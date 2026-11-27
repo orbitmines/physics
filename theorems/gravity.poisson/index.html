@@ -527,10 +527,10 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   </div>
   <div class="step">
     <div class="because">spreading<span class="kind">theorem</span></div>
-    <div class="step-eq"><i>δ</i>per site = <span class="frac"><span class="o"><i>δ</i>·<i>r</i><sup>-<span class="paren"><b class="k">D</b> - 1</span></sup>·<span class="paren"><i>n</i><sub><i>f</i></sub> + 1</span></span><span class="u"><i>ω</i></span></span></div>
+    <div class="step-eq"><i>δ</i>per site = <span class="frac"><span class="o"><i>δ</i>·<i>r</i><sup>-<span class="paren"><b class="k">D</b> - 1</span></sup>·<span class="paren">2·<i>n</i><sub><i>f</i></sub> + 1</span></span><span class="u"><i>ω</i></span></span></div>
     <div class="work"><div>what crosses one site: <i>δ</i>/shell = <i>δ</i>·<i>r</i><sup>-<span class="paren"><b class="k">D</b> - 1</span></sup></div>
-<div>and it dwells 1/v there, with <i>v</i> = <span class="frac"><span class="o"><i>ω</i></span><span class="u"><i>n</i><sub><i>f</i></sub> + 1</span></span> off turns's own draw</div>
-<div><i>δ</i>per site = <span class="frac"><span class="o"><i>δ</i>·<i>r</i><sup>-<span class="paren"><b class="k">D</b> - 1</span></sup>·<span class="paren"><i>n</i><sub><i>f</i></sub> + 1</span></span><span class="u"><i>ω</i></span></span></div></div>
+<div>and it dwells 1/v there, with <i>v</i> = <span class="frac"><span class="o"><i>ω</i></span><span class="u">2·<i>n</i><sub><i>f</i></sub> + 1</span></span> off turns's own draw</div>
+<div><i>δ</i>per site = <span class="frac"><span class="o"><i>δ</i>·<i>r</i><sup>-<span class="paren"><b class="k">D</b> - 1</span></sup>·<span class="paren">2·<i>n</i><sub><i>f</i></sub> + 1</span></span><span class="u"><i>ω</i></span></span></div></div>
     <p>count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not</p>
   </div>
   <div class="step">
@@ -621,21 +621,29 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
     <p>READ OFF THE CONTINUOUS MODEL - the term + <i>σ</i><span class="paren">1 - <i>ω</i></span>n of the continuous model: 0 rays a firing, at rate <i>σ</i>, on the share 1 - <i>ω</i>of the matches, of degree 1 in the density; what this fact takes from it is below. every active ray goes ONE CELL along its own exit in one tick, which is what the streaming term says - so a step is one cell, and that is the only length the lattice has to measure anything else against</p>
   </div>
   <div class="step">
+    <div class="because">read off the continuous model<span class="kind">theorem</span></div>
+    <div class="step-eq">what a heading keeps = <span class="frac"><span class="o">1</span><span class="u">2·<i>n</i><sub><i>f</i></sub> + 1</span></span></div>
+    <div class="work"><div>read off the term - <i>σ</i>Fn<span class="acc tld"><i>n</i></span> of the continuous model: -2 rays a firing, at rate <i>σ</i>, on the share F of the matches, of degree 2 in the density</div>
+<div>the choice is 1 way straight on against <i>n</i><sub><i>f</i></sub> folded, each at what it holds</div>
+<div>what a heading keeps = <span class="frac"><span class="o">1</span><span class="u">2·<i>n</i><sub><i>f</i></sub> + 1</span></span></div></div>
+    <p>READ OFF THE CONTINUOUS MODEL - the term - <i>σ</i>Fn<span class="acc tld"><i>n</i></span> of the continuous model: -2 rays a firing, at rate <i>σ</i>, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. the rule's body draws a ray straight on at one against every folded way, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two - and what is left of a heading after one such draw is the share that went straight on</p>
+  </div>
+  <div class="step">
     <div class="because">how fast a carrier goes, which is the share of its step that was straight<span class="kind">theorem</span></div>
-    <div class="step-eq"><i>v</i> = <span class="frac"><span class="o"><i>ω</i></span><span class="u"><i>n</i><sub><i>f</i></sub> + 1</span></span></div>
-    <div class="work"><div>turns: 1 way straight on against folds[<i>d</i>] ways out along <i>d</i></div>
-<div>so a ray keeps its heading with 1/(1 + <i>n</i><sub><i>f</i></sub>)</div>
-<div><i>v</i> = <b class="k"><span class="bar"><i>c</i></span></b>/(1 + <i>n</i><sub><i>f</i></sub>) = <span class="frac"><span class="o"><i>ω</i></span><span class="u"><i>n</i><sub><i>f</i></sub> + 1</span></span></div>
+    <div class="step-eq"><i>v</i> = <span class="frac"><span class="o"><i>ω</i></span><span class="u">2·<i>n</i><sub><i>f</i></sub> + 1</span></span></div>
+    <div class="work"><div>turns: 1 way straight on against folds[<i>d</i>] ways out along <i>d</i>, each at what its folds hold</div>
+<div>so a ray keeps its heading with <i>g</i> = <span class="frac"><span class="o">1</span><span class="u">2·<i>n</i><sub><i>f</i></sub> + 1</span></span></div>
+<div><i>v</i> = <b class="k"><span class="bar"><i>c</i></span></b><i>g</i> = <span class="frac"><span class="o"><i>ω</i></span><span class="u">2·<i>n</i><sub><i>f</i></sub> + 1</span></span></div>
 <div><i>n</i><sub><i>f</i></sub> small: <i>v</i> -&gt; one cell a tick, and the carrier streams</div>
-<div><i>n</i><sub><i>f</i></sub> large: <i>v</i> -&gt; <b class="k"><span class="bar"><i>c</i></span></b>/<i>n</i><sub><i>f</i></sub>, and it does not</div></div>
-    <p>MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded. A place that has swallowed <i>n</i><sub><i>f</i></sub> folds sends it straight with 1/(1 + <i>n</i><sub><i>f</i></sub>) and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier</p>
+<div><i>n</i><sub><i>f</i></sub> large: v falls as one over the record, and it does not</div></div>
+    <p>MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two. A place that has swallowed <i>n</i><sub><i>f</i></sub> folds sends it straight with what the turn keeps and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier</p>
   </div>
   <div class="step">
     <div class="because">general relativity's equations, off these rules<span class="kind">theorem</span></div>
     <div class="step-eq">the flux through any shell = <i>δ</i></div>
     <div class="work"><div>shell = <i>r</i><sup><b class="k">D</b> - 1</sup></div>
-<div>what is at each = <span class="frac"><span class="o"><i>δ</i>·<i>r</i><sup>-<span class="paren"><b class="k">D</b> - 1</span></sup>·<span class="paren"><i>n</i><sub><i>f</i></sub> + 1</span></span><span class="u"><i>ω</i></span></span></div>
-<div>how fast = <span class="frac"><span class="o"><i>ω</i></span><span class="u"><i>n</i><sub><i>f</i></sub> + 1</span></span></div>
+<div>what is at each = <span class="frac"><span class="o"><i>δ</i>·<i>r</i><sup>-<span class="paren"><b class="k">D</b> - 1</span></sup>·<span class="paren">2·<i>n</i><sub><i>f</i></sub> + 1</span></span><span class="u"><i>ω</i></span></span></div>
+<div>how fast = <span class="frac"><span class="o"><i>ω</i></span><span class="u">2·<i>n</i><sub><i>f</i></sub> + 1</span></span></div>
 <div>their product = <i>δ</i>, which carries no <i>r</i></div></div>
     <p>GAUSS'S LAW, and it comes out as an identity rather than a postulate. Count what crosses a shell in one tick: the sites on it, times what is at each, times the share of a step that went outward. `spreading` has all three and `MOVEMENT` neither makes nor destroys, so the product is the SOURCE and is the same at every radius - which is what a flux law says. General relativity gets the same statement out of the Bianchi identity; here it is arithmetic</p>
   </div>

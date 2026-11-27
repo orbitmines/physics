@@ -1144,11 +1144,15 @@ Inferences := class {
       gate := s.fact("is", "what share of a step advances")
       parts := [c.to]
       parts.push(gate.to) if gate != None
-      parts.push(Expr.pown(Expr.add([Expr.num(1), Expr.field("n_{{f}}")]), -1))
+      /* what the turn keeps of a heading: each folded way offered at what its folds hold */
+      kept := s.fact("is", "what a heading keeps")
+      keep := kept == None ? Expr.pown(Expr.add([Expr.num(1), Expr.field("n_{{f}}")]), -1) : kept.to
+      parts.push(keep)
       got := Expr.simplify(Expr.mul(parts))
-      [Inferences.step("v", got, "how fast a carrier goes, which is the share of its step that was straight", [nf.key, c.key],
-        "MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded. A place that has swallowed n_{{f}} folds sends it straight with 1/(1 + n_{{f}}) and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier",
-        ["turns: 1 way straight on against folds[d] ways out along d", "so a ray keeps its heading with 1/(1 + n_{{f}})", "v = \\bar{{c}}/(1 + n_{{f}}) = {Expr.show(got)}", "n_{{f}} small: v -> one cell a tick, and the carrier streams", "n_{{f}} large: v -> \\bar{{c}}/n_{{f}}, and it does not"])]
+      on := kept == None ? [nf.key, c.key] : [nf.key, c.key, kept.key]
+      [Inferences.step("v", got, "how fast a carrier goes, which is the share of its step that was straight", on,
+        "MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two. A place that has swallowed n_{{f}} folds sends it straight with what the turn keeps and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier",
+        ["turns: 1 way straight on against folds[d] ways out along d, each at what its folds hold", "so a ray keeps its heading with g = {Expr.show(keep)}", "v = \\bar{{c}}g = {Expr.show(got)}", "n_{{f}} small: v -> one cell a tick, and the carrier streams", "n_{{f}} large: v falls as one over the record, and it does not"])]
     })
 
   static transporting (): Inference => Inference(name: "what crosses a shell is the room times what is at each site times how fast it goes",
@@ -1160,7 +1164,7 @@ Inferences := class {
       return [] if shell == None | v == None | nf == None | s.has("is", "n")
       got := Expr.simplify(Expr.mul([Expr.sym("\\Phi"), Expr.pown(shell.to, -1), Expr.pown(v.to, -1)]))
       [Inferences.step("n", got, "what crosses a shell is the room times what is at each site times how fast it goes", [shell.key, v.key, nf.key],
-        "count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so 1 + n_{{f}} rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not",
+        "count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not",
         ["\\Phi = shell·n·v", "v = {Expr.show(v.to)}", "n = \\Phi/(shell·v) = {Expr.show(got)}", "n_{{f}} = {Expr.show(nf.to)}, which grows with how far a ray has come"])]
     })
 }

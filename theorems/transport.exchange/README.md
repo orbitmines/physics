@@ -59,23 +59,23 @@ shell(r) = ball(r) - ball(r-1) ∝ r^(D-1)
 
 the rules give a point, DEG ways out of it, and where each one leads - and nothing else about where anything is. So how far is how many steps were taken, and how many places are that far out is a count of walks. D is how many of those ways are independent, so within r steps there are r choices along each of D and the places within r go as r^(D); the places at exactly r are the difference between two of those, which is r^(D-1). Every step is whole and every place counted once, so this is the count itself and not an approximation to one
 
-**\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}**  
+**\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}**  
 <sub>theorem · spreading</sub>  
 
 ```
 what crosses one site: \delta/shell = \delta·r^{-\paren{D - 1}}
-and it dwells 1/v there, with v = \frac{\omega}{n_f + 1} off turns's own draw
-\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
+and it dwells 1/v there, with v = \frac{\omega}{2·n_f + 1} off turns's own draw
+\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 ```
 
 count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not
 
-**\delta screened = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}**  
+**\delta screened = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}**  
 <sub>theorem · what is pushed back is screened</sub>  
 
 ```
 nothing restores \delta, so survives(r) = 1
-\delta = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
+\delta = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 ```
 
 nothing in the line pushes \delta back, so the chance of surviving one step is one and the chance of surviving r of them is one. What is left at r is what spread there, and the dilution is the whole of the law
@@ -183,13 +183,13 @@ read off the continuous model: what a body puts out, which stands on every term 
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. a body lights its exits alike, so what leaves it goes every way alike
 
-**what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}**  
+**what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}**  
 <sub>theorem · spreading</sub>  
 
 ```
 what crosses one site: what a body puts out/shell = what a body puts out·r^{-\paren{D - 1}}
-and it dwells 1/v there, with v = \frac{\omega}{n_f + 1} off turns's own draw
-what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
+and it dwells 1/v there, with v = \frac{\omega}{2·n_f + 1} off turns's own draw
+what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 ```
 
 count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not
@@ -208,7 +208,7 @@ READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the con
 
 ```
 n_A+n_B squared has a cross piece 2n_An_B
-each thins as \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
+each thins as \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 \sum_l n_An_B is largest at either end, cut off at c̄
 1 means r̄ cells is r̄ ticks, and a body crosses \beta of a cell a tick
 two rays a tick apart land 1 - \beta\cdot\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body

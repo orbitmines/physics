@@ -3866,6 +3866,30 @@ static void C_G(Cls& c) {
     return make(S<"Asked">(), { kw(S<"asks">(), "the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?"), kw(S<"about">(), "\\Delta_{t}S_{l}"), kw(S<"also">(), "S_{l}"), kw(S<"leads">(), "THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact."), kw(S<"then">(), "AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead.") });
     return null;
   })) }); });
+  c.staticField("theorem stars.laid", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.laid"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    return make(S<"Asked">(), { kw(S<"asks">(), "the mass equation is nought where no body stands. Lay three stars - A, B, C, at masses 3, 2, 1 - in the settled vacuum: what does the source term become?"), kw(S<"about">(), "l.\\bar{m} \\aside{three stars}"), kw(S<"leads">(), "THREE STARS: the mass equation filled in for three bodies, step by step.") });
+    return null;
+  })) }); });
+  c.staticField("theorem stars.rays", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.rays"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    return make(S<"Asked">(), { kw(S<"asks">(), "solved back along every heading, what density do the three stars' own rays leave at a place?"), kw(S<"about">(), "\\rho_{l} \\aside{three stars}") });
+    return null;
+  })) }); });
+  c.staticField("theorem stars.record", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.record"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    return make(S<"Asked">(), { kw(S<"asks">(), "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"), kw(S<"about">(), "S_{l} \\aside{three stars}") });
+    return null;
+  })) }); });
+  c.staticField("theorem stars.arrival", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.arrival"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    return make(S<"Asked">(), { kw(S<"asks">(), "the pull is the record's slope. What arrives at a place from the three stars?"), kw(S<"about">(), "g_{N} \\aside{three stars}") });
+    return null;
+  })) }); });
+  c.staticField("theorem stars.closing", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.closing"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    return make(S<"Asked">(), { kw(S<"asks">(), "what is felt is what arrives landed on the room made in a heading. Read at each place, what do the three stars make felt - and can that be the whole of it?"), kw(S<"about">(), "F_{g} \\aside{three stars, read at a place}") });
+    return null;
+  })) }); });
+  c.staticField("theorem stars.made", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.made"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    return make(S<"Asked">(), { kw(S<"asks">(), "the room the vacuum made pulls as a mass does. Solved over the whole field, what do the three stars make felt?"), kw(S<"about">(), "g \\aside{three stars, solved over the field}") });
+    return null;
+  })) }); });
   c.staticField("theorem gravity.bent", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "gravity.bent"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
     return make(S<"Asked">(), { kw(S<"asks">(), "the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?"), kw(S<"about">(), "g \\aside{bent}"), kw(S<"also">(), "a·\\nabla S_{l}") });
     return null;

@@ -324,6 +324,12 @@ Prover := class < theory: Theory {
         "what removes a RAY is not what removes a DIRECTION: a turn that sends it on nearly the way it was going has hardly removed it, so what attenuates a shadow is the rate times what the turn does NOT keep",
         ["g = {Expr.show(g)}", "\\sigma_{{tr}} = \\sigma(1-g) = {Expr.show(tr)}"])]
       out.push(st)
+      /* and what the turn keeps of a heading, on its own: the share of a step that goes straight on, so the speed a carrier is carried at */
+      keeps := Step.of(Fact.stands("what a heading keeps", g), via.empty ? "the turn" : via, [],
+        "the rule's body draws a ray straight on at one against every folded way, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two - and what is left of a heading after one such draw is the share that went straight on",
+        ["the choice is 1 way straight on against n_{{f}} folded, each at what it holds", "what a heading keeps = {Expr.show(g)}"])
+      keeps.rule = turning.rules[0]
+      out.push(keeps)
       sw := Step.of(Fact.stands("what swings a heading", turning.drifts), "the kernel", [],
         "the line's direction term is the kernel's first moment - which way a turn leans on average", [])
       inner := Step.of(Fact.stands("what swings a heading", turning.drifts), via.empty ? "the turn" : via, [],
@@ -1593,8 +1599,8 @@ Prover := class < theory: Theory {
     rho := Expr.field("\\rho_{{l}}")
     rhs := Expr.add([Expr.mul([Expr.sub(Expr.field("DEG"), Expr.field("S_{{l}}")), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.field("l.balance"))])
     Step.of(Fact.stands("\\Delta_{{t}}S_{{l}}", rhs), "the record, in rays' worth", [rec.fact.key],
-      "S is twice the record - two, because a meeting turns two rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this",
-      ["S_{{l}} = 2n_{{f,l}}: the folds ledger doubled - \\rho_{{l}}^{{2}} - S_{{l}}\\paren{{1 - \\rho_{{l}}}}", "\\Delta_{{t}}S_{{l}} = {Expr.show(rhs)}: the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{{t}}S_{{l}} = \\paren{{DEG - S_{{l}}}}\\paren{{1 - \\rho_{{\\infty}}}}; far from every body: the sum over the locals"])
+      "S is the record in what a fold holds - {Expr.show(this.fold_weight)}, because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this",
+      ["S_{{l}} = {Expr.show(this.fold_weight)}n_{{f,l}}: the folds ledger doubled - \\rho_{{l}}^{{2}} - S_{{l}}\\paren{{1 - \\rho_{{l}}}}", "\\Delta_{{t}}S_{{l}} = {Expr.show(rhs)}: the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{{t}}S_{{l}} = \\paren{{DEG - S_{{l}}}}\\paren{{1 - \\rho_{{\\infty}}}}; far from every body: the sum over the locals"])
   }
   /*
    * WHAT S IS, BEFORE ANY LINE IS RUN ON IT: the folds ledger weighed into rays' worth. The line the equation is
@@ -1649,7 +1655,7 @@ Prover := class < theory: Theory {
     bend := Expr.mul([Expr.field("\\partial_{{\\hat{{d}}}}\\rho_{{l}}"), Expr.field("g")])
     Step.of(Fact.stands("a·\\nabla S_{{l}}", bend), "the bending, read as the pull", [quiet.fact.key, lean_.fact.key],
       "the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{{1}}{{2}}\\nabla S_{{l}}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from",
-      ["a = \\frac{{1}}{{2}}\\partial_{{\\hat{{d}}}}\\rho_{{l}} (vacuum.lean)", "S_{{l}} = 2n_{{f,l}}, and TRANSPORT carries a body along \\nabla n_{{f}}: g = \\frac{{1}}{{2}}\\nabla S_{{l}}", "a·\\nabla S_{{l}} = \\frac{{1}}{{2}}\\partial_{{\\hat{{d}}}}\\rho_{{l}}·2g = {Expr.show(bend)}"])
+      ["a = \\frac{{1}}{{2}}\\partial_{{\\hat{{d}}}}\\rho_{{l}} (vacuum.lean)", "S_{{l}} = {Expr.show(this.fold_weight)}n_{{f,l}}, and TRANSPORT carries a body along \\nabla n_{{f}}: g = \\frac{{1}}{{2}}\\nabla S_{{l}}", "a·\\nabla S_{{l}} = \\frac{{1}}{{2}}\\partial_{{\\hat{{d}}}}\\rho_{{l}}·2g = {Expr.show(bend)}"])
   }
   /* what that bending comes to far from a body: the density's difference across the headings is the rays alone - the vacuum's are alike every way - and those are gone in a free path. So the enhancement is screened, and it stands on g_N, not on a_0 */
   bent_far (bent: Step, known: Step, quiet: Step): Step => {
@@ -1897,6 +1903,10 @@ Prover := class < theory: Theory {
     [rays_l, space_l, at_, follow, lean_, bal, worth, big_s, far, quiet, quiet_s, bent, bent_far, here, slope].filter(x => x != None).for(st => { named.set(st.fact.of, st) })
     /* the model's own pieces - each rule at a local, the movement, the ways - answer by name too */
     model.filter(x => x.via != Prover.RAYS_PER_WAY & x.via != "the ways move with the record" & x.via != "the mass is what the vacuum leaves over").for(st => { named.set(st.fact.of, st) })
+    /* the worked example, three stars through the whole model (Stars.ray) - only where a theorem asks for it */
+    if this.theory.theorems.some(t => t.asked.about.contains("three stars")) {
+      this.stars.for(st => { named.set(st.fact.of, st) })
+    }
     proved := this.theory.theorems.map(t => {
       q := t.asked
       p := Proved(theorem: t.id, theory: this.theory.name, asks: q.asks, about: q.about)

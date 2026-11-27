@@ -496,6 +496,12 @@ method body after loading.
   `Source.velocity(u)`, `potential` on Vertex/Cell, nought in a 2-D box). `Inferences.held_tests` →
   `γ \aside{{PPN}}`, `Δφ` (off S.v: the standing share's a₁ a₂ a₃ plus the lean), `Δt \aside{{Shapiro}}`
   (off N); `held_shadow` and the geodesic stay as checks. Helpers `in_m`, `at_nought`, `partial`.
+- **Three stars, worked** (`Stars.ray`, `Prover.stars`, theorems `stars.*`): the mass equation filled in for three
+  stars through the whole continuous model, every number off Aggregate (settled vacuum, record, shell, reach).
+  `laid` → `rays` (near field) → `record` (unrolled sum, linearity checked) → `arrival` (½∇S_l, superposed) →
+  `closing` (read at a place: not additive, w has curl) → `made` (−∇·w on a 61³ grid, its pull summed as a mass's;
+  one star gives the closing back to ~0.3%). Built in `proof()` only when a theorem's `about` names "three stars"
+  (~20 s). Gotcha: a local named `filled` shadows the generated helper behind `Array.filled` - don't use that name.
 - **Prove.ray**: `Fact(kind, of, to)` (`is | grows | restored | conserved | isotropic | positive`),
   `Step(fact, via, rule?, from, because, working, derivation)`, `Store` (first arrival keeps the slot),
   `Inference(name, because, fire: (s: Store) => Step[])`, `Prover(theory)`: `premises` read off the

@@ -435,6 +435,30 @@ ray_impl_sfield "theorem vacuum.record" : Theorem := do
   return (← new! Theorem (id := "vacuum.record", body := (fn! [] do
     if true then return (← new! Asked («asks» := ("the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?" : String), «about» := ("\\Delta_{t}S_{l}" : String), «also» := ("S_{l}" : String), «leads» := ("THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact." : String), «then» := ("AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead." : String)))
     return ωnull)))
+ray_impl_sfield "theorem stars.laid" : Theorem := do
+  return (← new! Theorem (id := "stars.laid", body := (fn! [] do
+    if true then return (← new! Asked («asks» := ("the mass equation is nought where no body stands. Lay three stars - A, B, C, at masses 3, 2, 1 - in the settled vacuum: what does the source term become?" : String), «about» := ("l.\\bar{m} \\aside{three stars}" : String), «leads» := ("THREE STARS: the mass equation filled in for three bodies, step by step." : String)))
+    return ωnull)))
+ray_impl_sfield "theorem stars.rays" : Theorem := do
+  return (← new! Theorem (id := "stars.rays", body := (fn! [] do
+    if true then return (← new! Asked («asks» := ("solved back along every heading, what density do the three stars' own rays leave at a place?" : String), «about» := ("\\rho_{l} \\aside{three stars}" : String)))
+    return ωnull)))
+ray_impl_sfield "theorem stars.record" : Theorem := do
+  return (← new! Theorem (id := "stars.record", body := (fn! [] do
+    if true then return (← new! Asked («asks» := ("rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?" : String), «about» := ("S_{l} \\aside{three stars}" : String)))
+    return ωnull)))
+ray_impl_sfield "theorem stars.arrival" : Theorem := do
+  return (← new! Theorem (id := "stars.arrival", body := (fn! [] do
+    if true then return (← new! Asked («asks» := ("the pull is the record's slope. What arrives at a place from the three stars?" : String), «about» := ("g_{N} \\aside{three stars}" : String)))
+    return ωnull)))
+ray_impl_sfield "theorem stars.closing" : Theorem := do
+  return (← new! Theorem (id := "stars.closing", body := (fn! [] do
+    if true then return (← new! Asked («asks» := ("what is felt is what arrives landed on the room made in a heading. Read at each place, what do the three stars make felt - and can that be the whole of it?" : String), «about» := ("F_{g} \\aside{three stars, read at a place}" : String)))
+    return ωnull)))
+ray_impl_sfield "theorem stars.made" : Theorem := do
+  return (← new! Theorem (id := "stars.made", body := (fn! [] do
+    if true then return (← new! Asked («asks» := ("the room the vacuum made pulls as a mass does. Solved over the whole field, what do the three stars make felt?" : String), «about» := ("g \\aside{three stars, solved over the field}" : String)))
+    return ωnull)))
 ray_impl_sfield "theorem gravity.bent" : Theorem := do
   return (← new! Theorem (id := "gravity.bent", body := (fn! [] do
     if true then return (← new! Asked («asks» := ("the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?" : String), «about» := ("g \\aside{bent}" : String), «also» := ("a·\\nabla S_{l}" : String)))

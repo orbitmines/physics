@@ -59,13 +59,13 @@ shell(r) = ball(r) - ball(r-1) ∝ r^(D-1)
 
 the rules give a point, DEG ways out of it, and where each one leads - and nothing else about where anything is. So how far is how many steps were taken, and how many places are that far out is a count of walks. D is how many of those ways are independent, so within r steps there are r choices along each of D and the places within r go as r^(D); the places at exactly r are the difference between two of those, which is r^(D-1). Every step is whole and every place counted once, so this is the count itself and not an approximation to one
 
-**\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}**  
+**\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}**  
 <sub>theorem · spreading</sub>  
 
 ```
 what crosses one site: \delta/shell = \delta·r^{-\paren{D - 1}}
-and it dwells 1/v there, with v = \frac{\omega}{n_f + 1} off turns's own draw
-\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
+and it dwells 1/v there, with v = \frac{\omega}{2·n_f + 1} off turns's own draw
+\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 ```
 
 count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not
@@ -184,26 +184,37 @@ read off the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a
 
 READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density; what this fact takes from it is below. every active ray goes ONE CELL along its own exit in one tick, which is what the streaming term says - so a step is one cell, and that is the only length the lattice has to measure anything else against
 
-**v = \frac{\omega}{n_f + 1}**  
+**what a heading keeps = \frac{1}{2·n_f + 1}**  
+<sub>theorem · read off the continuous model</sub>  
+
+```
+read off the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density
+the choice is 1 way straight on against n_f folded, each at what it holds
+what a heading keeps = \frac{1}{2·n_f + 1}
+```
+
+READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. the rule's body draws a ray straight on at one against every folded way, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two - and what is left of a heading after one such draw is the share that went straight on
+
+**v = \frac{\omega}{2·n_f + 1}**  
 <sub>theorem · how fast a carrier goes, which is the share of its step that was straight</sub>  
 
 ```
-turns: 1 way straight on against folds[d] ways out along d
-so a ray keeps its heading with 1/(1 + n_f)
-v = c̄/(1 + n_f) = \frac{\omega}{n_f + 1}
+turns: 1 way straight on against folds[d] ways out along d, each at what its folds hold
+so a ray keeps its heading with g = \frac{1}{2·n_f + 1}
+v = c̄g = \frac{\omega}{2·n_f + 1}
 n_f small: v -> one cell a tick, and the carrier streams
-n_f large: v -> c̄/n_f, and it does not
+n_f large: v falls as one over the record, and it does not
 ```
 
-MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded. A place that has swallowed n_f folds sends it straight with 1/(1 + n_f) and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier
+MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two. A place that has swallowed n_f folds sends it straight with what the turn keeps and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier
 
 **the flux through any shell = \delta**  
 <sub>theorem · general relativity's equations, off these rules</sub>  
 
 ```
 shell = r^(D - 1)
-what is at each = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
-how fast = \frac{\omega}{n_f + 1}
+what is at each = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
+how fast = \frac{\omega}{2·n_f + 1}
 their product = \delta, which carries no r
 ```
 

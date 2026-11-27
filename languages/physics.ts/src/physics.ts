@@ -5136,6 +5136,17 @@ export class Prover extends Node {
   static TAKES = `takes`;
   static RAYS_PER_WAY = `the rays at a local, per way`;
   static WAYS_LINE = `the ways at a local, a tick on`;
+  static STAR_NAMES = [`A`, `B`, `C`];
+  static STAR_M = [3, 2, 1];
+  static STAR_X = [0, 10, 3];
+  static STAR_Y = [0, 0, 8];
+  static PROBE_NAMES = [`P`, `Q`, `O`];
+  static PROBE_X = [5, 4, 4];
+  static PROBE_Y = [0, 3, (-18)];
+  static GRID_H = 1;
+  static GRID_L = 30;
+  static TAB_STEP = 0.01;
+  static TAB_FAR = 80;
   get population_line(): (Step | null) { return this.read("population_line", () => null); }
   set population_line(v: (Step | null)) { this.write("population_line", v); }
   get record_line(): (Step | null) { return this.read("record_line", () => null); }
@@ -5229,6 +5240,9 @@ export class Prover extends Node {
       let st = Step.of(Fact.stands(`\\sigma_{tr}`, tr), `the kernel`, [], `what removes a DIRECTION is not what removes a ray: a turn that sends it on nearly the way it was going has hardly removed it, so the transport cross section is sigma times what the turn does NOT keep`, []);
       st.derivation = [gs, Step.of(Fact.stands(`\\sigma_{tr}`, tr), `and so the transport cross section`, [Fact.key_of(`is`, `g`)], `what removes a RAY is not what removes a DIRECTION: a turn that sends it on nearly the way it was going has hardly removed it, so what attenuates a shadow is the rate times what the turn does NOT keep`, [`g = ${Expr.show(g)}`, `\\sigma_{tr} = \\sigma(1-g) = ${Expr.show(tr)}`])];
       push(out, st);
+      let keeps = Step.of(Fact.stands(`what a heading keeps`, g), ((via.length === 0) ? `the turn` : via), [], `the rule's body draws a ray straight on at one against every folded way, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two - and what is left of a heading after one such draw is the share that went straight on`, [`the choice is 1 way straight on against n_{f} folded, each at what it holds`, `what a heading keeps = ${Expr.show(g)}`]);
+      keeps.rule = elem(turning.rules, 0);
+      push(out, keeps);
       let sw = Step.of(Fact.stands(`what swings a heading`, turning.drifts), `the kernel`, [], `the line's direction term is the kernel's first moment - which way a turn leans on average`, []);
       let inner = Step.of(Fact.stands(`what swings a heading`, turning.drifts), ((via.length === 0) ? `the turn` : via), [], `the same choice, read as a first moment rather than as a cosine: where the cosine says how much of a heading survives, this says which way what is left of it leans - and it leans toward where the folds are, since those are the ways the choice offers besides straight on`, [`the choice is 1 way straight on against n_{f} folded`, `<d^> = ${Expr.show(Expr.simplify(turning.drifts))}`]);
       inner.rule = elem(turning.rules, 0);
@@ -6428,7 +6442,7 @@ export class Prover extends Node {
   record_S(rec: Step, folded: (Step | null) = null): Step {
     let rho = Expr.field(`\\rho_{l}`);
     let rhs = Expr.add([Expr.mul([Expr.sub(Expr.field(`DEG`), Expr.field(`S_{l}`)), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.field(`l.balance`))]);
-    return Step.of(Fact.stands(`\\Delta_{t}S_{l}`, rhs), `the record, in rays' worth`, [rec.fact.key], `S is twice the record - two, because a meeting turns two rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this`, [`S_{l} = 2n_{f,l}: the folds ledger doubled - \\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}`, `\\Delta_{t}S_{l} = ${Expr.show(rhs)}: the imbalance with the opposite sign, and the record above DEG cleared`, `settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals`]);
+    return Step.of(Fact.stands(`\\Delta_{t}S_{l}`, rhs), `the record, in rays' worth`, [rec.fact.key], `S is the record in what a fold holds - ${Expr.show(this.fold_weight)}, because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this`, [`S_{l} = ${Expr.show(this.fold_weight)}n_{f,l}: the folds ledger doubled - \\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}`, `\\Delta_{t}S_{l} = ${Expr.show(rhs)}: the imbalance with the opposite sign, and the record above DEG cleared`, `settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals`]);
   }
   record_worth(rec: Step, folded: (Step | null) = null): Step {
     let k = this.fold_weight;
@@ -6455,7 +6469,7 @@ export class Prover extends Node {
   }
   bent_line(quiet: Step, lean_: Step, s: Store): Step {
     let bend = Expr.mul([Expr.field(`\\partial_{\\hat{d}}\\rho_{l}`), Expr.field(`g`)]);
-    return Step.of(Fact.stands(`a·\\nabla S_{l}`, bend), `the bending, read as the pull`, [quiet.fact.key, lean_.fact.key], `the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from`, [`a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)`, `S_{l} = 2n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}`, `a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = ${Expr.show(bend)}`]);
+    return Step.of(Fact.stands(`a·\\nabla S_{l}`, bend), `the bending, read as the pull`, [quiet.fact.key, lean_.fact.key], `the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from`, [`a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)`, `S_{l} = ${Expr.show(this.fold_weight)}n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}`, `a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = ${Expr.show(bend)}`]);
   }
   bent_far(bent: Step, known: Step, quiet: Step): Step {
     let screened = Expr.call(`\\sum_{x = x_{@t}}`, Expr.mul([Expr.field(`x.\\bar{m}`), Prover.reach(`x.\\bar{R}`)]));
@@ -6766,6 +6780,13 @@ export class Prover extends Node {
     }))]) {
       named.set(st.fact.of, st);
     };
+    if (this.theory.theorems.some(((t: any) => {
+      return contains(t.asked.about, `three stars`);
+    }))) {
+      for (const st of [...this.stars]) {
+        named.set(st.fact.of, st);
+      };
+    }
     let proved = this.theory.theorems.map(((t: any) => {
       let q = t.asked;
       let p = new Proved({ theorem: t.id, theory: this.theory.name, asks: q.asks, about: q.about });
@@ -6857,6 +6878,333 @@ export class Prover extends Node {
       s.known_[k] = Prover.names_known(s, at);
     }
     return elem(s.known_, k);
+  }
+  static tab(table: number[], R: number): number {
+    let u = div(R, Prover.TAB_STEP);
+    let i = Math.floor(u);
+    if (ge(i, sub(table.length, 1))) {
+      return elem(table, sub(table.length, 1));
+    }
+    if (lt(i, 0)) {
+      return elem(table, 0);
+    }
+    let f = sub(u, i);
+    return add(mul(elem(table, i), (sub(1, f))), mul(elem(table, add(i, 1)), f));
+  }
+  static pull_of(q: number[], ms: number[], xs: number[], ys: number[], px: number, py: number, pz: number): number[] {
+    let gx = 0;
+    let gy = 0;
+    let gz = 0;
+    for (let i = 0; i < ms.length; i++) {
+      let dx = sub(elem(xs, i), px);
+      let dy = sub(elem(ys, i), py);
+      let dz = sub(0, pz);
+      let R = Math.sqrt((add(add(mul(dx, dx), mul(dy, dy)), mul(dz, dz))));
+      if (gt(R, 0)) {
+        let p = div(mul(elem(ms, i), Prover.tab(q, R)), R);
+        gx = add(gx, mul(p, dx));
+        gy = add(gy, mul(p, dy));
+        gz = add(gz, mul(p, dz));
+      }
+    };
+    return [gx, gy, gz];
+  }
+  static closed(g: number[], a0: number): number[] {
+    let n = Math.sqrt((add(add(mul(elem(g, 0), elem(g, 0)), mul(elem(g, 1), elem(g, 1))), mul(elem(g, 2), elem(g, 2)))));
+    if (le(n, 0)) {
+      return [0, 0, 0];
+    }
+    let F = add(div(n, 2), Math.sqrt((add(div(mul(n, n), 4), mul(n, a0)))));
+    return [div(mul(elem(g, 0), F), n), div(mul(elem(g, 1), F), n), div(mul(elem(g, 2), F), n)];
+  }
+  static norm3(v: number[]): number {
+    return Math.sqrt((add(add(mul(elem(v, 0), elem(v, 0)), mul(elem(v, 1), elem(v, 1))), mul(elem(v, 2), elem(v, 2)))));
+  }
+  static vec(v: number[], d: number): string {
+    return `(${Fmt.fixed(elem(v, 0), d)}, ${Fmt.fixed(elem(v, 1), d)})`;
+  }
+  static excess_at(q: number[], ms: number[], xs: number[], ys: number[], px: number, py: number, pz: number, a0: number): number[] {
+    let g = Prover.pull_of(q, ms, xs, ys, px, py, pz);
+    let F = Prover.closed(g, a0);
+    return [sub(elem(F, 0), elem(g, 0)), sub(elem(F, 1), elem(g, 1)), sub(elem(F, 2), elem(g, 2))];
+  }
+  static curl_at(q: number[], ms: number[], xs: number[], ys: number[], px: number, py: number, a0: number): number {
+    let h = 0.05;
+    let wyp = elem(Prover.excess_at(q, ms, xs, ys, add(px, h), py, 0, a0), 1);
+    let wym = elem(Prover.excess_at(q, ms, xs, ys, sub(px, h), py, 0, a0), 1);
+    let wxp = elem(Prover.excess_at(q, ms, xs, ys, px, add(py, h), 0, a0), 0);
+    let wxm = elem(Prover.excess_at(q, ms, xs, ys, px, sub(py, h), 0, a0), 0);
+    return sub(div((sub(wyp, wym)), (mul(2, h))), div((sub(wxp, wxm)), (mul(2, h))));
+  }
+  static one_star(e: Expr, m: number, name: string): Expr {
+    let R = `R_{${name}}`;
+    let t = Expr.replace(e, `x.\\bar{m}`, Expr.num(m));
+    t = Expr.replace(t, `x.\\bar{R}`, Expr.field(R));
+    t = Expr.replace(t, `l.reach\\paren{x.\\bar{R}}`, Expr.field(`l.reach\\paren{${R}}`));
+    return Expr.replace(t, `l.shell\\paren{x.\\bar{R}}`, Expr.field(`l.shell\\paren{${R}}`));
+  }
+  static unrolled(e: Expr, ms: number[], names: string[]): Expr {
+    let k = e.kind;
+    if ((eq(k, `call`) && e.label.startsWith(`\\sum`))) {
+      return Expr.add(range(ms.length).map(((i: any) => {
+        return Prover.one_star(e.base, elem(ms, i), elem(names, i));
+      })));
+    }
+    if (eq(k, `add`)) {
+      return Expr.add(e.of.map(((x: any) => {
+        return Prover.unrolled(x, ms, names);
+      })));
+    }
+    if (eq(k, `mul`)) {
+      return Expr.mul(e.of.map(((x: any) => {
+        return Prover.unrolled(x, ms, names);
+      })));
+    }
+    if (eq(k, `pow`)) {
+      return Expr.to_power(Prover.unrolled(e.base, ms, names), e.power);
+    }
+    return e;
+  }
+  get stars(): Step[] {
+    let agg = Aggregate.of(this.theory);
+    let rec = agg.step(`record`);
+    if (eq(rec, null)) {
+      return [];
+    }
+    let names = Prover.STAR_NAMES;
+    let ms = Prover.STAR_M;
+    let xs = Prover.STAR_X;
+    let ys = Prover.STAR_Y;
+    let pn = Prover.PROBE_NAMES;
+    let px = Prover.PROBE_X;
+    let py = Prover.PROBE_Y;
+    let n3 = names.length;
+    let rho = agg.rho_inf;
+    let nf0 = agg.nf_inf;
+    let k = agg.fold_weight;
+    let D = agg.D;
+    let deg = agg.DEG;
+    let lam = agg.fact_at(`\\lambda`, agg.base);
+    let dist = ((i: number, x: number, y: number) => {
+      return Fmt.hypot(sub(elem(xs, i), x), sub(elem(ys, i), y));
+    });
+    let src = Expr.add(range(n3).map(((i: any) => {
+      return Expr.mul([Expr.num(elem(ms, i)), Expr.field(`[l = ${elem(names, i)}.l]`)]);
+    })));
+    let pairs = [`AB`, `AC`, `BC`];
+    let apart = [dist(0, elem(xs, 1), elem(ys, 1)), dist(0, elem(xs, 2), elem(ys, 2)), dist(1, elem(xs, 2), elem(ys, 2))];
+    let apart_t = range(3).map(((i: any) => {
+      return `${elem(pairs, i)} ${Fmt.fixed(elem(apart, i), 2)}`;
+    })).join(`, `);
+    let laid = Step.of(Fact.stands(`l.\\bar{m} \\aside{three stars}`, src), `three stars laid`, [rec.fact.key], `the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the ${D}-dimensional vacuum, at rest, and further apart than a free path, so each one's near field has died before it reaches another and the line between them is the settled one. Everything below is what the continuous model makes of these three numbers`, range(n3).map(((i: any) => {
+      return `star ${elem(names, i)}: \\bar{m}_{${elem(names, i)}} = ${Fmt.fixed(elem(ms, i), 0)} at (${Fmt.fixed(elem(xs, i), 0)}, ${Fmt.fixed(elem(ys, i), 0)}) - on its own cells l.\\bar{m} = l.choose\\paren{\\bar{m}_{x}·l.DEG·\\paren{1 - \\beta}}, at rest \\beta = 0`;
+    })).concat([`everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there`, `the settled vacuum underneath, off the line: \\rho_{\\infty} = ${Fmt.fixed(rho, 4)} (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(nf0, 4)}, so S = ${Fmt.fixed(k, 0)}n_{f} = ${Fmt.fixed(mul(k, nf0), 4)} = DEG`, `a free path \\lambda = ${Fmt.fixed(lam, 4)}; the stars are ${apart_t} apart - every one past it`, `l.\\bar{m} = ${Expr.show(src)}`]));
+    let rays_e = Expr.add([Expr.field(`\\rho_{\\infty}`)].concat(range(n3).map(((i: any) => {
+      return Expr.mul([Expr.num(elem(ms, i)), Expr.field(`l.reach\\paren{R_{${elem(names, i)}}}`)]);
+    }))));
+    let reach_f = this.store.fact(`is`, `l.reach\\paren{\\bar{R}}`);
+    let reach_t = (eq(reach_f, null) ? `-` : Expr.show(reach_f.to));
+    let rays_w = [`solved back along every heading, the sum over the path keeps only the paths that end on a star: \\rho_{l} = \\rho_{\\infty} + \\sum_{x} l.reach\\paren{x.\\bar{R}}·x.\\bar{m}`, `l.reach\\paren{\\bar{R}} = ${reach_t} = (1 - \\rho_{\\infty}/2)^{\\bar{R}}: what is still on a heading \\bar{R} steps on`];
+    for (let j = 0; j < pn.length; j++) {
+      let parts = range(n3).map(((i: any) => {
+        return mul(elem(ms, i), agg.reach_at(dist(i, elem(px, j), elem(py, j))));
+      }));
+      let told = range(n3).map(((i: any) => {
+        return `${elem(names, i)} at ${Fmt.fixed(dist(i, elem(px, j), elem(py, j)), 2)} gives ${Fmt.exponential(elem(parts, i), 3)}`;
+      })).join(`; `);
+      push(rays_w, `at ${elem(pn, j)} (${Fmt.fixed(elem(px, j), 0)}, ${Fmt.fixed(elem(py, j), 0)}): ${told} - \\rho_{l} = ${Fmt.fixed(add(rho, sum(parts)), 6)}`);
+    };
+    let near1 = mul(elem(ms, 0), agg.reach_at(1));
+    push(rays_w, `one c-bar off A it is ${Fmt.fixed(near1, 4)} above \\rho_{\\infty}: the near field lives within a few free paths of a star and is gone between them`);
+    push(rays_w, `\\rho_{l} = ${Expr.show(rays_e)}`);
+    let rays = Step.of(Fact.stands(`\\rho_{l} \\aside{three stars}`, rays_e), `the rays alone`, [laid.fact.key], `the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record`, rays_w);
+    rays.derivation = [laid];
+    let written = Prover.neat(Prover.unrolled(rec.fact.to, ms, names));
+    let S_e = Prover.neat(Expr.mul([Expr.num(k), written]));
+    let base = agg.record_of([], [], (-1));
+    let rec_w = [`what a body puts out is never lost to the vacuum - a meeting turns ${Fmt.fixed(k, 0)} rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: ${Expr.show(rec.fact.to)}`, `for the three stars, each term its own star's: n_{f,l} = ${Expr.show(written)}`];
+    let exact = 0;
+    for (let j = 0; j < pn.length; j++) {
+      let Rs = range(n3).map(((i: any) => {
+        return dist(i, elem(px, j), elem(py, j));
+      }));
+      let each = range(n3).map(((i: any) => {
+        return sub(agg.record_of([elem(ms, i)], [elem(Rs, i)], (-1)), base);
+      }));
+      let all = agg.record_of(ms, Rs, (-1));
+      exact = Fmt.max(exact, Math.abs((sub(sub(all, base), sum(each)))));
+      let told = range(n3).map(((i: any) => {
+        return `${elem(names, i)} ${Fmt.exponential(elem(each, i), 4)}`;
+      })).join(`, `);
+      push(rec_w, `at ${elem(pn, j)}: ${told} over n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(base, 4)} - n_{f,l} = ${Fmt.fixed(all, 6)}, S_{l} = ${Fmt.fixed(mul(k, all), 6)}`);
+    };
+    push(rec_w, `the three read together against the three read alone and added: the most they differ by is ${Fmt.exponential(exact, 2)} - the record is linear in the stars, so three stars' record is three one-star records on the settled one`);
+    push(rec_w, `S_{l} = ${Fmt.fixed(k, 0)}n_{f,l} = ${Expr.show(S_e)}`);
+    let record = Step.of(Fact.stands(`S_{l} \\aside{three stars}`, S_e), `the record the three leave`, [rays.fact.key], `the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left`, rec_w);
+    record.derivation = [rays];
+    let Rmax = Prover.TAB_FAR;
+    let nt = add(Math.round((div(Rmax, Prover.TAB_STEP))), 1);
+    let f = range(nt).map(((i: any) => {
+      return sub(agg.record_of([1], [mul(i, Prover.TAB_STEP)], (-1)), base);
+    }));
+    let q = range(nt).map(((i: any) => {
+      return (((eq(i, 0) || eq(i, sub(nt, 1)))) ? 0 : div(mul(div((sub(elem(f, sub(i, 1)), elem(f, add(i, 1)))), (mul(2, Prover.TAB_STEP))), k), 2));
+    }));
+    let arr_w = [`what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{${Fmt.fixed(k, 0)}}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star`];
+    for (let j = 0; j < pn.length; j++) {
+      let each = range(n3).map(((i: any) => {
+        return Prover.pull_of(q, [elem(ms, i)], [elem(xs, i)], [elem(ys, i)], elem(px, j), elem(py, j), 0);
+      }));
+      let g = Prover.pull_of(q, ms, xs, ys, elem(px, j), elem(py, j), 0);
+      let h = 0.01;
+      let Rs = ((x: number, y: number) => {
+        return range(n3).map(((i: any) => {
+          return dist(i, x, y);
+        }));
+      });
+      let dgx = div(mul(div((sub(agg.record_of(ms, Rs(add(elem(px, j), h), elem(py, j)), (-1)), agg.record_of(ms, Rs(sub(elem(px, j), h), elem(py, j)), (-1)))), (mul(2, h))), k), 2);
+      let dgy = div(mul(div((sub(agg.record_of(ms, Rs(elem(px, j), add(elem(py, j), h)), (-1)), agg.record_of(ms, Rs(elem(px, j), sub(elem(py, j), h)), (-1)))), (mul(2, h))), k), 2);
+      let told = range(n3).map(((i: any) => {
+        return `${elem(names, i)} ${Prover.vec(elem(each, i), 5)}`;
+      })).join(` + `);
+      push(arr_w, `at ${elem(pn, j)}: ${told} = ${Prover.vec(g, 5)}; the slope of the three's record read there directly: (${Fmt.fixed(dgx, 5)}, ${Fmt.fixed(dgy, 5)})`);
+    };
+    let strength = [10, 20, 40, 70].map(((R: any) => {
+      return mul(mul(Prover.tab(q, R), R), R);
+    }));
+    let strength_t = strength.map(((x: any) => {
+      return Fmt.fixed(x, 4);
+    })).join(`, `);
+    push(arr_w, `each star's own pull times its distance squared, a unit mass at 10, 20, 40, 70: ${strength_t} - an inverse square at the far field's strength, D\\sigma F\\rho_{\\infty}/2 = ${Fmt.fixed(div(mul(mul(D, 0.5), rho), 2), 4)}, with the shell's own record on it (one over the distance more) once the reach has died`);
+    let gN_e = Expr.add(range(n3).map(((i: any) => {
+      return Expr.mul([Expr.num(elem(ms, i)), Expr.field(`l.pull\\paren{R_{${elem(names, i)}}}`), Expr.field(`\\hat{R}_{${elem(names, i)}}`)]);
+    })));
+    push(arr_w, `g_{N} = ${Expr.show(gN_e)}, l.pull the pull of a unit mass`);
+    let arrival = Step.of(Fact.stands(`g_{N} \\aside{three stars}`, gN_e), `what arrives from the three`, [record.fact.key], `the pull is the slope of the record, and a slope of a sum is the sum of the slopes: three pulls, each toward its own star, at its own mass and distance. That is Newton's superposition, arrived at rather than assumed - it holds because the record's line is linear. Past a free path each is an inverse square`, arr_w);
+    arrival.derivation = [record];
+    let eps = agg.fact_at(`\\varepsilon`, agg.base);
+    let v = div(1, (add(1, mul(k, nf0))));
+    let a0 = div(mul(v, eps), D);
+    let falls = range(n3).map(((i: any) => {
+      return `${elem(names, i)} at ${Fmt.fixed(Math.sqrt((div(div(mul(mul(mul(elem(ms, i), D), 0.5), rho), 2), a0))), 1)}`;
+    })).join(`, `);
+    let close_w = [`the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = 1/(1 + ${Fmt.fixed(k, 0)}n_{f}) = ${Fmt.fixed(v, 4)}, H_{\\Lambda} = \\varepsilon/D = ${Fmt.fixed(div(eps, D), 5)} - a_{0} = ${Fmt.exponential(a0, 4)} in c-bar a tick squared`, `where one star's pull falls to a_{0}: ${falls}`];
+    for (let j = 0; j < pn.length; j++) {
+      let g = Prover.pull_of(q, ms, xs, ys, elem(px, j), elem(py, j), 0);
+      let F = Prover.closed(g, a0);
+      let added = [0, 0, 0];
+      for (let i = 0; i < n3; i++) {
+        let Fi = Prover.closed(Prover.pull_of(q, [elem(ms, i)], [elem(xs, i)], [elem(ys, i)], elem(px, j), elem(py, j), 0), a0);
+        added = [add(elem(added, 0), elem(Fi, 0)), add(elem(added, 1), elem(Fi, 1)), add(elem(added, 2), elem(Fi, 2))];
+      };
+      push(close_w, `at ${elem(pn, j)}: |g_{N}| = ${Fmt.exponential(Prover.norm3(g), 4)} = ${Fmt.fixed(div(Prover.norm3(g), a0), 3)} a_{0}; closed, F_{g} = ${Fmt.exponential(Prover.norm3(F), 4)} (${Fmt.fixed(div(Prover.norm3(F), Prover.norm3(g)), 4)} of the arrival); the three closed alone and added: ${Fmt.exponential(Prover.norm3(added), 4)}, which is ${Fmt.fixed(mul(100, (sub(div(Prover.norm3(added), Prover.norm3(F)), 1))), 1)}% from closing the three together`);
+    };
+    let curls = range(pn.length).map(((j: any) => {
+      return Prover.curl_at(q, ms, xs, ys, elem(px, j), elem(py, j), a0);
+    }));
+    let alone = range(pn.length).map(((j: any) => {
+      return Prover.curl_at(q, [elem(ms, 0)], [elem(xs, 0)], [elem(ys, 0)], elem(px, j), elem(py, j), a0);
+    }));
+    let curls_t = curls.map(((x: any) => {
+      return Fmt.exponential(x, 3);
+    })).join(`, `);
+    let alone_t = alone.map(((x: any) => {
+      return Fmt.exponential(x, 3);
+    })).join(`, `);
+    push(close_w, `the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: ${curls_t}; with A alone: ${alone_t}`);
+    push(close_w, `a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)`);
+    let half = Expr.mul([Expr.field(`g_{N}`), Expr.num(0.5)]);
+    let F_e = Prover.neat(Expr.add([half, Expr.pown(Expr.add([Expr.mul([half, half]), Expr.mul([Expr.field(`g_{N}`), Expr.field(`a_{0}`)])]), 0.5)]));
+    let closing = Step.of(Fact.stands(`F_{g} \\aside{three stars, read at a place}`, F_e), `the closing, read at a place`, [arrival.fact.key], `the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have`, close_w);
+    closing.derivation = [arrival];
+    let hh = Prover.GRID_H;
+    let L = Prover.GRID_L;
+    let cx = div(sum(range(n3).map(((i: any) => {
+      return mul(elem(ms, i), elem(xs, i));
+    }))), sum(ms));
+    let cy = div(sum(range(n3).map(((i: any) => {
+      return mul(elem(ms, i), elem(ys, i));
+    }))), sum(ms));
+    let ox = Math.round(cx);
+    let oy = Math.round(cy);
+    let half_n = Math.round((div(L, hh)));
+    let n = add(mul(2, half_n), 1);
+    let nn = mul(n, n);
+    let at = ((a: number) => {
+      return mul(sub(a, half_n), hh);
+    });
+    let solve = ((sm: number[], sx: number[], sy: number[]) => {
+      let wx = filled(mul(nn, n), 0);
+      let wy = filled(mul(nn, n), 0);
+      let wz = filled(mul(nn, n), 0);
+      for (let c = 0; c < n; c++) {
+        for (let b = 0; b < n; b++) {
+          for (let a = 0; a < n; a++) {
+            let w = Prover.excess_at(q, sm, sx, sy, add(ox, at(a)), add(oy, at(b)), at(c), a0);
+            let i = add(add(a, mul(n, b)), mul(nn, c));
+            wx[i] = elem(w, 0);
+            wy[i] = elem(w, 1);
+            wz[i] = elem(w, 2);
+          };
+        };
+      };
+      let made = filled(mul(nn, n), 0);
+      for (let c0 = 0; c0 < sub(n, 2); c0++) {
+        let c = add(c0, 1);
+        for (let b0 = 0; b0 < sub(n, 2); b0++) {
+          let b = add(b0, 1);
+          for (let a0_ = 0; a0_ < sub(n, 2); a0_++) {
+            let a = add(a0_, 1);
+            let i = add(add(a, mul(n, b)), mul(nn, c));
+            made[i] = sub(0, div((add(add((sub(elem(wx, add(i, 1)), elem(wx, sub(i, 1)))), (sub(elem(wy, add(i, n)), elem(wy, sub(i, n))))), (sub(elem(wz, add(i, nn)), elem(wz, sub(i, nn)))))), (mul(2, hh))));
+          };
+        };
+      };
+      return made;
+    });
+    let pull_made = ((made: number[], x: number, y: number) => {
+      let gx = 0;
+      let gy = 0;
+      for (let c = 0; c < n; c++) {
+        for (let b = 0; b < n; b++) {
+          for (let a = 0; a < n; a++) {
+            let dx = sub(add(ox, at(a)), x);
+            let dy = sub(add(oy, at(b)), y);
+            let dz = at(c);
+            let r2 = add(add(mul(dx, dx), mul(dy, dy)), mul(dz, dz));
+            if ((gt(r2, div(mul(hh, hh), 4)) && le((add(add(mul(at(a), at(a)), mul(at(b), at(b))), mul(at(c), at(c)))), mul(L, L)))) {
+              let m = div(mul(mul(mul(elem(made, add(add(a, mul(n, b)), mul(nn, c))), hh), hh), hh), (mul(mul(mul(4, Math.PI), r2), Math.sqrt(r2))));
+              gx = add(gx, mul(m, dx));
+              gy = add(gy, mul(m, dy));
+            }
+          };
+        };
+      };
+      return [gx, gy, 0];
+    });
+    let made3 = solve(ms, xs, ys);
+    let madeA = solve([elem(ms, 0)], [elem(xs, 0)], [elem(ys, 0)]);
+    let total = 0;
+    for (const x of [...made3]) {
+      total = add(total, mul(mul(mul(x, hh), hh), hh));
+    };
+    let made_w = [`the excess the closing hands every place, w = F_{g} - g_{N}, read on a grid of ${n}^{3} nodes a c-bar apart round the middle of the three (${Fmt.fixed(cx, 2)}, ${Fmt.fixed(cy, 2)})`, `where w changes the vacuum made room: made = -\\nabla\\cdot w, a source of the record like any mass - so what is felt is what arrives and the pull of all the space made, g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w, summed as masses are over the sphere of ${L} round the middle`, `space made inside it, all told: ${Fmt.fixed(total, 4)}, against the three stars' ${Fmt.fixed(sum(ms), 0)} - it grows with the sphere, as a flat curve's halo does: far out the excess falls as one over the distance, so each shell of made space holds as much as the last. Past the sphere it is nearly round about the middle, and a round shell pulls nothing inside it`];
+    for (let j = 0; j < pn.length; j++) {
+      let gN = Prover.pull_of(q, ms, xs, ys, elem(px, j), elem(py, j), 0);
+      let F = Prover.closed(gN, a0);
+      let wm = pull_made(made3, elem(px, j), elem(py, j));
+      let g = [add(elem(gN, 0), elem(wm, 0)), add(elem(gN, 1), elem(wm, 1)), 0];
+      let gA = Prover.pull_of(q, [elem(ms, 0)], [elem(xs, 0)], [elem(ys, 0)], elem(px, j), elem(py, j), 0);
+      let FA = Prover.closed(gA, a0);
+      let wA = pull_made(madeA, elem(px, j), elem(py, j));
+      let solvedA = Prover.norm3([add(elem(gA, 0), elem(wA, 0)), add(elem(gA, 1), elem(wA, 1)), 0]);
+      push(made_w, `at ${elem(pn, j)}: arrives ${Prover.vec(gN, 5)}; read at the place ${Prover.vec(F, 5)}; solved over the field ${Prover.vec(g, 5)}, ${Fmt.fixed(mul(100, (sub(div(Prover.norm3(g), Prover.norm3(F)), 1))), 1)}% from the reading at the place. A alone: closed ${Fmt.exponential(Prover.norm3(FA), 4)}, solved ${Fmt.exponential(solvedA, 4)} (${Fmt.fixed(mul(100, (sub(div(solvedA, Prover.norm3(FA)), 1))), 2)}%)`);
+    };
+    push(made_w, `one star alone, the space made is a shell round it and its pull is w itself, so the solve gives the closing back - the few tenths of a percent left are the grid and the sphere's edge. Three stars do not: the same arrival is felt differently by where the room was made, which is what shapes a galaxy's curve`);
+    let g_e = Expr.field(`g_{N} - \\nabla\\psi, \\;-\\nabla^{2}\\psi = \\nabla\\cdot\\paren{F_{g} - g_{N}}`);
+    let made = Step.of(Fact.stands(`g \\aside{three stars, solved over the field}`, g_e), `the space made, solved over the field`, [closing.fact.key], `the closing says how much more is felt than arrives, but read place by place it has curl. What is felt is a record's slope, and the record holds the room the vacuum made: made where the excess changes, as much as it changes, and pulling as a mass does. Summed over the whole field it gives a pull with no curl, which round one star is the closing exactly and round three is not`, made_w);
+    made.derivation = [closing];
+    return [laid, rays, record, arrival, closing, made];
   }
 }
 
@@ -7891,9 +8239,12 @@ export class Inferences extends Node {
       if (!eq(gate, null)) {
         push(parts, gate.to);
       }
-      push(parts, Expr.pown(Expr.add([Expr.num(1), Expr.field(`n_{f}`)]), (-1)));
+      let kept = s.fact(`is`, `what a heading keeps`);
+      let keep = (eq(kept, null) ? Expr.pown(Expr.add([Expr.num(1), Expr.field(`n_{f}`)]), (-1)) : kept.to);
+      push(parts, keep);
       let got = Expr.simplify(Expr.mul(parts));
-      return [Inferences.step(`v`, got, `how fast a carrier goes, which is the share of its step that was straight`, [nf.key, c.key], `MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded. A place that has swallowed n_{f} folds sends it straight with 1/(1 + n_{f}) and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier`, [`turns: 1 way straight on against folds[d] ways out along d`, `so a ray keeps its heading with 1/(1 + n_{f})`, `v = \\bar{c}/(1 + n_{f}) = ${Expr.show(got)}`, `n_{f} small: v -> one cell a tick, and the carrier streams`, `n_{f} large: v -> \\bar{c}/n_{f}, and it does not`])];
+      let on = (eq(kept, null) ? [nf.key, c.key] : [nf.key, c.key, kept.key]);
+      return [Inferences.step(`v`, got, `how fast a carrier goes, which is the share of its step that was straight`, on, `MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two. A place that has swallowed n_{f} folds sends it straight with what the turn keeps and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier`, [`turns: 1 way straight on against folds[d] ways out along d, each at what its folds hold`, `so a ray keeps its heading with g = ${Expr.show(keep)}`, `v = \\bar{c}g = ${Expr.show(got)}`, `n_{f} small: v -> one cell a tick, and the carrier streams`, `n_{f} large: v falls as one over the record, and it does not`])];
     }) });
   }
   static get transporting(): Inference {
@@ -7905,7 +8256,7 @@ export class Inferences extends Node {
         return [];
       }
       let got = Expr.simplify(Expr.mul([Expr.sym(`\\Phi`), Expr.pown(shell.to, (-1)), Expr.pown(v.to, (-1))]));
-      return [Inferences.step(`n`, got, `what crosses a shell is the room times what is at each site times how fast it goes`, [shell.key, v.key, nf.key], `count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so 1 + n_{f} rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not`, [`\\Phi = shell·n·v`, `v = ${Expr.show(v.to)}`, `n = \\Phi/(shell·v) = ${Expr.show(got)}`, `n_{f} = ${Expr.show(nf.to)}, which grows with how far a ray has come`])];
+      return [Inferences.step(`n`, got, `what crosses a shell is the room times what is at each site times how fast it goes`, [shell.key, v.key, nf.key], `count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not`, [`\\Phi = shell·n·v`, `v = ${Expr.show(v.to)}`, `n = \\Phi/(shell·v) = ${Expr.show(got)}`, `n_{f} = ${Expr.show(nf.to)}, which grows with how far a ray has come`])];
     }) });
   }
 }
@@ -18152,6 +18503,24 @@ export const G = new (class G extends Theory {
   } });
   static "theorem vacuum.record" = new Theorem({ id: "vacuum.record", body: () => {
     return new Asked({ asks: `the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?`, about: `\\Delta_{t}S_{l}`, also: `S_{l}`, leads: `THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact.`, then: `AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead.` });
+  } });
+  static "theorem stars.laid" = new Theorem({ id: "stars.laid", body: () => {
+    return new Asked({ asks: `the mass equation is nought where no body stands. Lay three stars - A, B, C, at masses 3, 2, 1 - in the settled vacuum: what does the source term become?`, about: `l.\\bar{m} \\aside{three stars}`, leads: `THREE STARS: the mass equation filled in for three bodies, step by step.` });
+  } });
+  static "theorem stars.rays" = new Theorem({ id: "stars.rays", body: () => {
+    return new Asked({ asks: `solved back along every heading, what density do the three stars' own rays leave at a place?`, about: `\\rho_{l} \\aside{three stars}` });
+  } });
+  static "theorem stars.record" = new Theorem({ id: "stars.record", body: () => {
+    return new Asked({ asks: `rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?`, about: `S_{l} \\aside{three stars}` });
+  } });
+  static "theorem stars.arrival" = new Theorem({ id: "stars.arrival", body: () => {
+    return new Asked({ asks: `the pull is the record's slope. What arrives at a place from the three stars?`, about: `g_{N} \\aside{three stars}` });
+  } });
+  static "theorem stars.closing" = new Theorem({ id: "stars.closing", body: () => {
+    return new Asked({ asks: `what is felt is what arrives landed on the room made in a heading. Read at each place, what do the three stars make felt - and can that be the whole of it?`, about: `F_{g} \\aside{three stars, read at a place}` });
+  } });
+  static "theorem stars.made" = new Theorem({ id: "stars.made", body: () => {
+    return new Asked({ asks: `the room the vacuum made pulls as a mass does. Solved over the whole field, what do the three stars make felt?`, about: `g \\aside{three stars, solved over the field}` });
   } });
   static "theorem gravity.bent" = new Theorem({ id: "gravity.bent", body: () => {
     return new Asked({ asks: `the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?`, about: `g \\aside{bent}`, also: `a·\\nabla S_{l}` });

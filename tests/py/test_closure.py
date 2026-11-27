@@ -113,13 +113,13 @@ class TestG(unittest.TestCase):
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "it.standing(f\"gravity.horizon\")")
 
-    _want("closure", lambda: G.proved, "tests/theorems.ray:15 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: eq(len(it.ids), 68))
+    _want("closure", lambda: G.proved, "tests/theorems.ray:15 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: eq(len(it.ids), 74))
 
     def test_tests_theorems_ray_15_on_closure(self):
         got = _outcome("closure", "tests/theorems.ray:15 on closure")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "eq(len(it.ids), 68)")
+        self.assertTrue(got, "eq(len(it.ids), 74)")
 
     _want("closure", lambda: G.proved, "tests/theorems.ray:16 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.made"))
 
@@ -153,74 +153,98 @@ class TestG(unittest.TestCase):
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "it.standing(f\"gravity.perihelion\")")
 
-    _want("closure", lambda: G.proved, "tests/theorems.ray:22 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.shapiro"))
-
-    def test_tests_theorems_ray_22_on_closure(self):
-        got = _outcome("closure", "tests/theorems.ray:22 on closure")
-        if got is _SKIP: self.skipTest("the refinement never held")
-        if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "it.standing(f\"gravity.shapiro\")")
-
-    _want("closure", lambda: G.proved, "tests/theorems.ray:23 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.ppn"))
+    _want("closure", lambda: G.proved, "tests/theorems.ray:23 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"stars.laid"))
 
     def test_tests_theorems_ray_23_on_closure(self):
         got = _outcome("closure", "tests/theorems.ray:23 on closure")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "it.standing(f\"gravity.ppn\")")
+        self.assertTrue(got, "it.standing(f\"stars.laid\")")
 
-    _want("closure", lambda: G.proved, "tests/theorems.ray:24 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.coupling"))
+    _want("closure", lambda: G.proved, "tests/theorems.ray:24 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"stars.record"))
 
     def test_tests_theorems_ray_24_on_closure(self):
         got = _outcome("closure", "tests/theorems.ray:24 on closure")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "it.standing(f\"gravity.coupling\")")
+        self.assertTrue(got, "it.standing(f\"stars.record\")")
 
-    _want("closure", lambda: G.proved, "tests/theorems.ray:25 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.closing"))
+    _want("closure", lambda: G.proved, "tests/theorems.ray:25 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"stars.made"))
 
     def test_tests_theorems_ray_25_on_closure(self):
         got = _outcome("closure", "tests/theorems.ray:25 on closure")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "it.standing(f\"gravity.closing\")")
+        self.assertTrue(got, "it.standing(f\"stars.made\")")
 
-    _want("closure", lambda: G.proved, "tests/theorems.ray:26 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.coincidence"))
+    _want("closure", lambda: G.proved, "tests/theorems.ray:26 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.shapiro"))
 
     def test_tests_theorems_ray_26_on_closure(self):
         got = _outcome("closure", "tests/theorems.ray:26 on closure")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "it.standing(f\"gravity.coincidence\")")
+        self.assertTrue(got, "it.standing(f\"gravity.shapiro\")")
 
-    _want("closure", lambda: G.proved, "tests/theorems.ray:27 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.bent"))
+    _want("closure", lambda: G.proved, "tests/theorems.ray:27 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.ppn"))
 
     def test_tests_theorems_ray_27_on_closure(self):
         got = _outcome("closure", "tests/theorems.ray:27 on closure")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "it.standing(f\"gravity.bent\")")
+        self.assertTrue(got, "it.standing(f\"gravity.ppn\")")
 
-    _want("closure", lambda: G.proved, "tests/theorems.ray:28 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.standing"))
+    _want("closure", lambda: G.proved, "tests/theorems.ray:28 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.coupling"))
 
     def test_tests_theorems_ray_28_on_closure(self):
         got = _outcome("closure", "tests/theorems.ray:28 on closure")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "it.standing(f\"gravity.standing\")")
+        self.assertTrue(got, "it.standing(f\"gravity.coupling\")")
 
-    _want("closure", lambda: G.proved, "tests/theorems.ray:29 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.mass"))
+    _want("closure", lambda: G.proved, "tests/theorems.ray:29 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.closing"))
 
     def test_tests_theorems_ray_29_on_closure(self):
         got = _outcome("closure", "tests/theorems.ray:29 on closure")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "it.standing(f\"gravity.mass\")")
+        self.assertTrue(got, "it.standing(f\"gravity.closing\")")
 
-    _want("closure", lambda: G.proved, "tests/theorems.ray:30 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.newton"))
+    _want("closure", lambda: G.proved, "tests/theorems.ray:30 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.coincidence"))
 
     def test_tests_theorems_ray_30_on_closure(self):
         got = _outcome("closure", "tests/theorems.ray:30 on closure")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "it.standing(f\"gravity.coincidence\")")
+
+    _want("closure", lambda: G.proved, "tests/theorems.ray:31 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.bent"))
+
+    def test_tests_theorems_ray_31_on_closure(self):
+        got = _outcome("closure", "tests/theorems.ray:31 on closure")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "it.standing(f\"gravity.bent\")")
+
+    _want("closure", lambda: G.proved, "tests/theorems.ray:32 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.standing"))
+
+    def test_tests_theorems_ray_32_on_closure(self):
+        got = _outcome("closure", "tests/theorems.ray:32 on closure")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "it.standing(f\"gravity.standing\")")
+
+    _want("closure", lambda: G.proved, "tests/theorems.ray:33 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.mass"))
+
+    def test_tests_theorems_ray_33_on_closure(self):
+        got = _outcome("closure", "tests/theorems.ray:33 on closure")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "it.standing(f\"gravity.mass\")")
+
+    _want("closure", lambda: G.proved, "tests/theorems.ray:34 on closure", lambda it: eq(it.theory, f"G"), 8, lambda it: it.standing(f"gravity.newton"))
+
+    def test_tests_theorems_ray_34_on_closure(self):
+        got = _outcome("closure", "tests/theorems.ray:34 on closure")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "it.standing(f\"gravity.newton\")")

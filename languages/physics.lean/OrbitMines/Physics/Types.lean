@@ -967,6 +967,17 @@ ray_sfield "LIGHTS" : Value
 ray_sfield "TAKES" : Value
 ray_sfield "RAYS_PER_WAY" : Value
 ray_sfield "WAYS_LINE" : Value
+ray_sfield "STAR_NAMES" : Value
+ray_sfield "STAR_M" : Value
+ray_sfield "STAR_X" : Value
+ray_sfield "STAR_Y" : Value
+ray_sfield "PROBE_NAMES" : Value
+ray_sfield "PROBE_X" : Value
+ray_sfield "PROBE_Y" : Value
+ray_sfield "GRID_H" : Value
+ray_sfield "GRID_L" : Value
+ray_sfield "TAB_STEP" : Value
+ray_sfield "TAB_FAR" : Value
 ray_field "population_line" : Step
 ray_field "record_line" : Step
 ray_field "store" : Store
@@ -1080,6 +1091,16 @@ ray_static "is_rule_name" (via_0 : String) : Bool
 ray_getter "proof" : Proof
 ray_method "chain" (s_0 : Store) : Keyed
 ray_static "names_kept" (s_0 : Store) (at__0 : String) : Keyed
+ray_static "tab" (table_0 : (RList Float)) (R_0 : Float) : Float
+ray_static "pull_of" (q_0 : (RList Float)) (ms_0 : (RList Float)) (xs_0 : (RList Float)) (ys_0 : (RList Float)) (px_0 : Float) (py_0 : Float) (pz_0 : Float) : (RList Float)
+ray_static "closed" (g_0 : (RList Float)) (a0_0 : Float) : (RList Float)
+ray_static "norm3" (v_0 : (RList Float)) : Float
+ray_static "vec" (v_0 : (RList Float)) (d_0 : Float) : String
+ray_static "excess_at" (q_0 : (RList Float)) (ms_0 : (RList Float)) (xs_0 : (RList Float)) (ys_0 : (RList Float)) (px_0 : Float) (py_0 : Float) (pz_0 : Float) (a0_0 : Float) : (RList Float)
+ray_static "curl_at" (q_0 : (RList Float)) (ms_0 : (RList Float)) (xs_0 : (RList Float)) (ys_0 : (RList Float)) (px_0 : Float) (py_0 : Float) (a0_0 : Float) : Float
+ray_static "one_star" (e_0 : Expr) (m_0 : Float) (name_0 : String) : Expr
+ray_static "unrolled" (e_0 : Expr) (ms_0 : (RList Float)) (names_0 : (RList String)) : Expr
+ray_getter "stars" : (RList Step)
 end Prover
 
 namespace Inferences
@@ -2586,6 +2607,12 @@ ray_sfield "theorem vacuum.balance" : Theorem
 ray_sfield "theorem vacuum.settled" : Theorem
 ray_sfield "theorem vacuum.worth" : Theorem
 ray_sfield "theorem vacuum.record" : Theorem
+ray_sfield "theorem stars.laid" : Theorem
+ray_sfield "theorem stars.rays" : Theorem
+ray_sfield "theorem stars.record" : Theorem
+ray_sfield "theorem stars.arrival" : Theorem
+ray_sfield "theorem stars.closing" : Theorem
+ray_sfield "theorem stars.made" : Theorem
 ray_sfield "theorem gravity.bent" : Theorem
 ray_sfield "theorem gravity.standing" : Theorem
 ray_sfield "theorem gravity.coincidence" : Theorem

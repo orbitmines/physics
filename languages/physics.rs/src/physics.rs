@@ -8416,6 +8416,9 @@ pub mod c_Prover {
         let st_0 = cell(&Value::Null); wr(&st_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\sigma_{tr}"], rd(&tr_0)]), sv!["the kernel"], list![], sv!["what removes a DIRECTION is not what removes a ray: a turn that sends it on nearly the way it was going has hardly removed it, so the transport cross section is sigma times what the turn does NOT keep"], list![]]));
         set(&rd(&st_0), "derivation", &list![rd(&gs_0), call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\sigma_{tr}"], rd(&tr_0)]), sv!["and so the transport cross section"], list![call(&k!("Fact"), "key_of", args![sv!["is"], sv!["g"]])], sv!["what removes a RAY is not what removes a DIRECTION: a turn that sends it on nearly the way it was going has hardly removed it, so what attenuates a shadow is the rate times what the turn does NOT keep"], list![sv!["g = ", &tos(&call(&k!("Expr"), "show", args![rd(&g_0)])), ""], sv!["\\sigma_{tr} = \\sigma(1-g) = ", &tos(&call(&k!("Expr"), "show", args![rd(&tr_0)])), ""]]])]);
         m_push(&rd(&out_0), args![rd(&st_0)]);
+        let keeps_0 = cell(&Value::Null); wr(&keeps_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["what a heading keeps"], rd(&g_0)]), (if truthy(&m_empty(&rd(&via_0))) { own(&sv!["the turn"]) } else { own(&rd(&via_0)) }), list![], sv!["the rule's body draws a ray straight on at one against every folded way, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two - and what is left of a heading after one such draw is the share that went straight on"], list![sv!["the choice is 1 way straight on against n_{f} folded, each at what it holds"], sv!["what a heading keeps = ", &tos(&call(&k!("Expr"), "show", args![rd(&g_0)])), ""]]]));
+        set(&rd(&keeps_0), "rule", &elem(&get(&rd(&turning_0), "rules"), &0.0));
+        m_push(&rd(&out_0), args![rd(&keeps_0)]);
         let sw_0 = cell(&Value::Null); wr(&sw_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["what swings a heading"], get(&rd(&turning_0), "drifts")]), sv!["the kernel"], list![], sv!["the line's direction term is the kernel's first moment - which way a turn leans on average"], list![]]));
         let inner_0 = cell(&Value::Null); wr(&inner_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["what swings a heading"], get(&rd(&turning_0), "drifts")]), (if truthy(&m_empty(&rd(&via_0))) { own(&sv!["the turn"]) } else { own(&rd(&via_0)) }), list![], sv!["the same choice, read as a first moment rather than as a cosine: where the cosine says how much of a heading survives, this says which way what is left of it leans - and it leans toward where the folds are, since those are the ways the choice offers besides straight on"], list![sv!["the choice is 1 way straight on against n_{f} folded"], sv!["<d^> = ", &tos(&call(&k!("Expr"), "show", args![call(&k!("Expr"), "simplify", args![get(&rd(&turning_0), "drifts")])])), ""]]]));
         set(&rd(&inner_0), "rule", &elem(&get(&rd(&turning_0), "rules"), &0.0));
@@ -10284,7 +10287,7 @@ pub mod c_Prover {
       }
       let rho_0 = cell(&Value::Null); wr(&rho_0, &call(&k!("Expr"), "field", args![sv!["\\rho_{l}"]]));
       let rhs_0 = cell(&Value::Null); wr(&rhs_0, &call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "sub", args![call(&k!("Expr"), "field", args![sv!["DEG"]]), call(&k!("Expr"), "field", args![sv!["S_{l}"]])]), call(&k!("Expr"), "sub", args![call(&k!("Expr"), "num", args![1.0]), rd(&rho_0)])]]), call(&k!("Expr"), "neg", args![call(&k!("Expr"), "field", args![sv!["l.balance"]])])]]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\Delta_{t}S_{l}"], rd(&rhs_0)]), sv!["the record, in rays' worth"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["S is twice the record - two, because a meeting turns two rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this"], list![sv!["S_{l} = 2n_{f,l}: the folds ledger doubled - \\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}"], sv!["\\Delta_{t}S_{l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ": the imbalance with the opposite sign, and the record above DEG cleared"], sv!["settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals"]]]));
+      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\Delta_{t}S_{l}"], rd(&rhs_0)]), sv!["the record, in rays' worth"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["S is the record in what a fold holds - ", &tos(&call(&k!("Expr"), "show", args![get(&self_, "fold_weight")])), ", because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this"], list![sv!["S_{l} = ", &tos(&call(&k!("Expr"), "show", args![get(&self_, "fold_weight")])), "n_{f,l}: the folds ledger doubled - \\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}"], sv!["\\Delta_{t}S_{l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ": the imbalance with the opposite sign, and the record above DEG cleared"], sv!["settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals"]]]));
       Value::Null
     }
   }
@@ -10347,7 +10350,7 @@ pub mod c_Prover {
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let quiet_0 = cell(&arg(a1, 0)); let lean__0 = cell(&arg(a1, 1)); let s_0 = cell(&arg(a1, 2));
       let bend_0 = cell(&Value::Null); wr(&bend_0, &call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["\\partial_{\\hat{d}}\\rho_{l}"]]), call(&k!("Expr"), "field", args![sv!["g"]])]]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["a·\\nabla S_{l}"], rd(&bend_0)]), sv!["the bending, read as the pull"], list![get(&get(&rd(&quiet_0), "fact"), "key"), get(&get(&rd(&lean__0), "fact"), "key")], sv!["the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from"], list![sv!["a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)"], sv!["S_{l} = 2n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}"], sv!["a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = ", &tos(&call(&k!("Expr"), "show", args![rd(&bend_0)])), ""]]]));
+      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["a·\\nabla S_{l}"], rd(&bend_0)]), sv!["the bending, read as the pull"], list![get(&get(&rd(&quiet_0), "fact"), "key"), get(&get(&rd(&lean__0), "fact"), "key")], sv!["the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from"], list![sv!["a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)"], sv!["S_{l} = ", &tos(&call(&k!("Expr"), "show", args![get(&self_, "fold_weight")])), "n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}"], sv!["a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = ", &tos(&call(&k!("Expr"), "show", args![rd(&bend_0)])), ""]]]));
       Value::Null
     }
   }
@@ -10791,6 +10794,17 @@ pub mod c_Prover {
         let st_1 = cell(&e1);
         call(&rd(&named_0), "set", args![get(&get(&rd(&st_1), "fact"), "of"), rd(&st_1)]);
       };
+      if truthy(&m_some(&get(&get(&self_, "theory"), "theorems"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let t_2 = cell(&arg(a3, 0));
+        return own(&m_contains(&get(&get(&rd(&t_2), "asked"), "about"), args![sv!["three stars"]]));
+        Value::Null
+      }) }])) {
+        for e1 in items(&get(&self_, "stars")) {
+          let st_1 = cell(&e1);
+          call(&rd(&named_0), "set", args![get(&get(&rd(&st_1), "fact"), "of"), rd(&st_1)]);
+        };
+      }
       let proved_0 = cell(&Value::Null); wr(&proved_0, &m_map(&get(&get(&self_, "theory"), "theorems"), args![{ let self_: Value = self_.clone(); cl!(named_0, s_0, model_0, chain_0, whole_line_0, agg_0, short_0, whole_0, missing_0, fill_0); fnv(move |a3: &[&Value]| -> Value {
         let self_: &Value = &self_;
         let t_2 = cell(&arg(a3, 0));
@@ -10919,6 +10933,495 @@ pub mod c_Prover {
       Value::Null
     }
   }
+  pub mod s_tab {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let table_0 = cell(&arg(a1, 0)); let R_0 = cell(&arg(a1, 1));
+      let u_0 = cell(&Value::Null); wr(&u_0, &div(&rd(&R_0), &get(&k!("Prover"), "TAB_STEP")));
+      let i_0 = cell(&Value::Null); wr(&i_0, &m_floor(&rd(&u_0)));
+      if truthy(&ge(&rd(&i_0), &sub(&len(&rd(&table_0)), &1.0))) {
+        return own(&elem(&rd(&table_0), &sub(&len(&rd(&table_0)), &1.0)));
+      }
+      if truthy(&lt(&rd(&i_0), &0.0)) {
+        return own(&elem(&rd(&table_0), &0.0));
+      }
+      let f_0 = cell(&Value::Null); wr(&f_0, &sub(&rd(&u_0), &rd(&i_0)));
+      return own(&add(&mul(&elem(&rd(&table_0), &rd(&i_0)), &(sub(&1.0, &rd(&f_0)))), &mul(&elem(&rd(&table_0), &add(&rd(&i_0), &1.0)), &rd(&f_0))));
+      Value::Null
+    }
+  }
+  pub mod s_pull_of {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let q_0 = cell(&arg(a1, 0)); let ms_0 = cell(&arg(a1, 1)); let xs_0 = cell(&arg(a1, 2)); let ys_0 = cell(&arg(a1, 3)); let px_0 = cell(&arg(a1, 4)); let py_0 = cell(&arg(a1, 5)); let pz_0 = cell(&arg(a1, 6));
+      let gx_0 = cell(&Value::Null); wr(&gx_0, &0.0);
+      let gy_0 = cell(&Value::Null); wr(&gy_0, &0.0);
+      let gz_0 = cell(&Value::Null); wr(&gz_0, &0.0);
+      for i1 in 0..(num(&len(&rd(&ms_0))).ceil() as i64) {
+        let i_1 = cell(&(i1 as f64));
+        let dx_1 = cell(&Value::Null); wr(&dx_1, &sub(&elem(&rd(&xs_0), &rd(&i_1)), &rd(&px_0)));
+        let dy_1 = cell(&Value::Null); wr(&dy_1, &sub(&elem(&rd(&ys_0), &rd(&i_1)), &rd(&py_0)));
+        let dz_1 = cell(&Value::Null); wr(&dz_1, &sub(&0.0, &rd(&pz_0)));
+        let R_1 = cell(&Value::Null); wr(&R_1, &m_sqrt(&(add(&add(&mul(&rd(&dx_1), &rd(&dx_1)), &mul(&rd(&dy_1), &rd(&dy_1))), &mul(&rd(&dz_1), &rd(&dz_1))))));
+        if truthy(&gt(&rd(&R_1), &0.0)) {
+          let p_1 = cell(&Value::Null); wr(&p_1, &div(&mul(&elem(&rd(&ms_0), &rd(&i_1)), &call(&k!("Prover"), "tab", args![rd(&q_0), rd(&R_1)])), &rd(&R_1)));
+          wr(&gx_0, &add(&rd(&gx_0), &mul(&rd(&p_1), &rd(&dx_1))));
+          wr(&gy_0, &add(&rd(&gy_0), &mul(&rd(&p_1), &rd(&dy_1))));
+          wr(&gz_0, &add(&rd(&gz_0), &mul(&rd(&p_1), &rd(&dz_1))));
+        }
+      };
+      return own(&list![rd(&gx_0), rd(&gy_0), rd(&gz_0)]);
+      Value::Null
+    }
+  }
+  pub mod s_closed {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let g_0 = cell(&arg(a1, 0)); let a0_0 = cell(&arg(a1, 1));
+      let n_0 = cell(&Value::Null); wr(&n_0, &m_sqrt(&(add(&add(&mul(&elem(&rd(&g_0), &0.0), &elem(&rd(&g_0), &0.0)), &mul(&elem(&rd(&g_0), &1.0), &elem(&rd(&g_0), &1.0))), &mul(&elem(&rd(&g_0), &2.0), &elem(&rd(&g_0), &2.0))))));
+      if truthy(&le(&rd(&n_0), &0.0)) {
+        return own(&list![0.0, 0.0, 0.0]);
+      }
+      let F_0 = cell(&Value::Null); wr(&F_0, &add(&div(&rd(&n_0), &2.0), &m_sqrt(&(add(&div(&mul(&rd(&n_0), &rd(&n_0)), &4.0), &mul(&rd(&n_0), &rd(&a0_0)))))));
+      return own(&list![div(&mul(&elem(&rd(&g_0), &0.0), &rd(&F_0)), &rd(&n_0)), div(&mul(&elem(&rd(&g_0), &1.0), &rd(&F_0)), &rd(&n_0)), div(&mul(&elem(&rd(&g_0), &2.0), &rd(&F_0)), &rd(&n_0))]);
+      Value::Null
+    }
+  }
+  pub mod s_norm3 {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let v_0 = cell(&arg(a1, 0));
+      return own(&m_sqrt(&(add(&add(&mul(&elem(&rd(&v_0), &0.0), &elem(&rd(&v_0), &0.0)), &mul(&elem(&rd(&v_0), &1.0), &elem(&rd(&v_0), &1.0))), &mul(&elem(&rd(&v_0), &2.0), &elem(&rd(&v_0), &2.0))))));
+      Value::Null
+    }
+  }
+  pub mod s_vec {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let v_0 = cell(&arg(a1, 0)); let d_0 = cell(&arg(a1, 1));
+      return own(&sv!["(", &tos(&call(&k!("Fmt"), "fixed", args![elem(&rd(&v_0), &0.0), rd(&d_0)])), ", ", &tos(&call(&k!("Fmt"), "fixed", args![elem(&rd(&v_0), &1.0), rd(&d_0)])), ")"]);
+      Value::Null
+    }
+  }
+  pub mod s_excess_at {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let q_0 = cell(&arg(a1, 0)); let ms_0 = cell(&arg(a1, 1)); let xs_0 = cell(&arg(a1, 2)); let ys_0 = cell(&arg(a1, 3)); let px_0 = cell(&arg(a1, 4)); let py_0 = cell(&arg(a1, 5)); let pz_0 = cell(&arg(a1, 6)); let a0_0 = cell(&arg(a1, 7));
+      let g_0 = cell(&Value::Null); wr(&g_0, &call(&k!("Prover"), "pull_of", args![rd(&q_0), rd(&ms_0), rd(&xs_0), rd(&ys_0), rd(&px_0), rd(&py_0), rd(&pz_0)]));
+      let F_0 = cell(&Value::Null); wr(&F_0, &call(&k!("Prover"), "closed", args![rd(&g_0), rd(&a0_0)]));
+      return own(&list![sub(&elem(&rd(&F_0), &0.0), &elem(&rd(&g_0), &0.0)), sub(&elem(&rd(&F_0), &1.0), &elem(&rd(&g_0), &1.0)), sub(&elem(&rd(&F_0), &2.0), &elem(&rd(&g_0), &2.0))]);
+      Value::Null
+    }
+  }
+  pub mod s_curl_at {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let q_0 = cell(&arg(a1, 0)); let ms_0 = cell(&arg(a1, 1)); let xs_0 = cell(&arg(a1, 2)); let ys_0 = cell(&arg(a1, 3)); let px_0 = cell(&arg(a1, 4)); let py_0 = cell(&arg(a1, 5)); let a0_0 = cell(&arg(a1, 6));
+      let h_0 = cell(&Value::Null); wr(&h_0, &0.05);
+      let wyp_0 = cell(&Value::Null); wr(&wyp_0, &elem(&call(&k!("Prover"), "excess_at", args![rd(&q_0), rd(&ms_0), rd(&xs_0), rd(&ys_0), add(&rd(&px_0), &rd(&h_0)), rd(&py_0), 0.0, rd(&a0_0)]), &1.0));
+      let wym_0 = cell(&Value::Null); wr(&wym_0, &elem(&call(&k!("Prover"), "excess_at", args![rd(&q_0), rd(&ms_0), rd(&xs_0), rd(&ys_0), sub(&rd(&px_0), &rd(&h_0)), rd(&py_0), 0.0, rd(&a0_0)]), &1.0));
+      let wxp_0 = cell(&Value::Null); wr(&wxp_0, &elem(&call(&k!("Prover"), "excess_at", args![rd(&q_0), rd(&ms_0), rd(&xs_0), rd(&ys_0), rd(&px_0), add(&rd(&py_0), &rd(&h_0)), 0.0, rd(&a0_0)]), &0.0));
+      let wxm_0 = cell(&Value::Null); wr(&wxm_0, &elem(&call(&k!("Prover"), "excess_at", args![rd(&q_0), rd(&ms_0), rd(&xs_0), rd(&ys_0), rd(&px_0), sub(&rd(&py_0), &rd(&h_0)), 0.0, rd(&a0_0)]), &0.0));
+      return own(&sub(&div(&(sub(&rd(&wyp_0), &rd(&wym_0))), &(mul(&2.0, &rd(&h_0)))), &div(&(sub(&rd(&wxp_0), &rd(&wxm_0))), &(mul(&2.0, &rd(&h_0))))));
+      Value::Null
+    }
+  }
+  pub mod s_one_star {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let e_0 = cell(&arg(a1, 0)); let m_0 = cell(&arg(a1, 1)); let name_0 = cell(&arg(a1, 2));
+      let R_0 = cell(&Value::Null); wr(&R_0, &sv!["R_{", &tos(&rd(&name_0)), "}"]);
+      let t_0 = cell(&Value::Null); wr(&t_0, &call(&k!("Expr"), "replace", args![rd(&e_0), sv!["x.\\bar{m}"], call(&k!("Expr"), "num", args![rd(&m_0)])]));
+      wr(&t_0, &call(&k!("Expr"), "replace", args![rd(&t_0), sv!["x.\\bar{R}"], call(&k!("Expr"), "field", args![rd(&R_0)])]));
+      wr(&t_0, &call(&k!("Expr"), "replace", args![rd(&t_0), sv!["l.reach\\paren{x.\\bar{R}}"], call(&k!("Expr"), "field", args![sv!["l.reach\\paren{", &tos(&rd(&R_0)), "}"]])]));
+      return own(&call(&k!("Expr"), "replace", args![rd(&t_0), sv!["l.shell\\paren{x.\\bar{R}}"], call(&k!("Expr"), "field", args![sv!["l.shell\\paren{", &tos(&rd(&R_0)), "}"]])]));
+      Value::Null
+    }
+  }
+  pub mod s_unrolled {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let e_0 = cell(&arg(a1, 0)); let ms_0 = cell(&arg(a1, 1)); let names_0 = cell(&arg(a1, 2));
+      let k_0 = cell(&Value::Null); wr(&k_0, &get(&rd(&e_0), "kind"));
+      if truthy(&(truthy(&eq(&rd(&k_0), &sv!["call"])) && truthy(&m_starts_with(&get(&rd(&e_0), "label"), args![sv!["\\sum"]])))) {
+        return own(&call(&k!("Expr"), "add", args![m_map(&rng(&len(&rd(&ms_0))), args![{ let self_: Value = self_.clone(); cl!(e_0, ms_0, names_0); fnv(move |a3: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let i_2 = cell(&arg(a3, 0));
+          return own(&call(&k!("Prover"), "one_star", args![get(&rd(&e_0), "base"), elem(&rd(&ms_0), &rd(&i_2)), elem(&rd(&names_0), &rd(&i_2))]));
+          Value::Null
+        }) }])]));
+      }
+      if truthy(&eq(&rd(&k_0), &sv!["add"])) {
+        return own(&call(&k!("Expr"), "add", args![m_map(&get(&rd(&e_0), "of"), args![{ let self_: Value = self_.clone(); cl!(ms_0, names_0); fnv(move |a3: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let x_2 = cell(&arg(a3, 0));
+          return own(&call(&k!("Prover"), "unrolled", args![rd(&x_2), rd(&ms_0), rd(&names_0)]));
+          Value::Null
+        }) }])]));
+      }
+      if truthy(&eq(&rd(&k_0), &sv!["mul"])) {
+        return own(&call(&k!("Expr"), "mul", args![m_map(&get(&rd(&e_0), "of"), args![{ let self_: Value = self_.clone(); cl!(ms_0, names_0); fnv(move |a3: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let x_2 = cell(&arg(a3, 0));
+          return own(&call(&k!("Prover"), "unrolled", args![rd(&x_2), rd(&ms_0), rd(&names_0)]));
+          Value::Null
+        }) }])]));
+      }
+      if truthy(&eq(&rd(&k_0), &sv!["pow"])) {
+        return own(&call(&k!("Expr"), "to_power", args![call(&k!("Prover"), "unrolled", args![get(&rd(&e_0), "base"), rd(&ms_0), rd(&names_0)]), get(&rd(&e_0), "power")]));
+      }
+      return own(&rd(&e_0));
+      Value::Null
+    }
+  }
+  pub mod g_stars {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      let agg_0 = cell(&Value::Null); wr(&agg_0, &call(&k!("Aggregate"), "of", args![get(&self_, "theory")]));
+      let rec_0 = cell(&Value::Null); wr(&rec_0, &call(&rd(&agg_0), "step", args![sv!["record"]]));
+      if truthy(&eq(&rd(&rec_0), &Value::Null)) {
+        return own(&list![]);
+      }
+      let names_0 = cell(&Value::Null); wr(&names_0, &get(&k!("Prover"), "STAR_NAMES"));
+      let ms_0 = cell(&Value::Null); wr(&ms_0, &get(&k!("Prover"), "STAR_M"));
+      let xs_0 = cell(&Value::Null); wr(&xs_0, &get(&k!("Prover"), "STAR_X"));
+      let ys_0 = cell(&Value::Null); wr(&ys_0, &get(&k!("Prover"), "STAR_Y"));
+      let pn_0 = cell(&Value::Null); wr(&pn_0, &get(&k!("Prover"), "PROBE_NAMES"));
+      let px_0 = cell(&Value::Null); wr(&px_0, &get(&k!("Prover"), "PROBE_X"));
+      let py_0 = cell(&Value::Null); wr(&py_0, &get(&k!("Prover"), "PROBE_Y"));
+      let n3_0 = cell(&Value::Null); wr(&n3_0, &len(&rd(&names_0)));
+      let rho_0 = cell(&Value::Null); wr(&rho_0, &get(&rd(&agg_0), "rho_inf"));
+      let nf0_0 = cell(&Value::Null); wr(&nf0_0, &get(&rd(&agg_0), "nf_inf"));
+      let k_0 = cell(&Value::Null); wr(&k_0, &get(&rd(&agg_0), "fold_weight"));
+      let D_0 = cell(&Value::Null); wr(&D_0, &get(&rd(&agg_0), "D"));
+      let deg_0 = cell(&Value::Null); wr(&deg_0, &get(&rd(&agg_0), "DEG"));
+      let lam_0 = cell(&Value::Null); wr(&lam_0, &call(&rd(&agg_0), "fact_at", args![sv!["\\lambda"], get(&rd(&agg_0), "base")]));
+      let dist_0 = cell(&Value::Null); wr(&dist_0, &{ let self_: Value = self_.clone(); cl!(xs_0, ys_0); fnv(move |a2: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_1 = cell(&arg(a2, 0)); let x_1 = cell(&arg(a2, 1)); let y_1 = cell(&arg(a2, 2));
+        return own(&call(&k!("Fmt"), "hypot", args![sub(&elem(&rd(&xs_0), &rd(&i_1)), &rd(&x_1)), sub(&elem(&rd(&ys_0), &rd(&i_1)), &rd(&y_1))]));
+        Value::Null
+      }) });
+      let src_0 = cell(&Value::Null); wr(&src_0, &call(&k!("Expr"), "add", args![m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(ms_0, names_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![elem(&rd(&ms_0), &rd(&i_2))]), call(&k!("Expr"), "field", args![sv!["[l = ", &tos(&elem(&rd(&names_0), &rd(&i_2))), ".l]"]])]]));
+        Value::Null
+      }) }])]));
+      let pairs_0 = cell(&Value::Null); wr(&pairs_0, &list![sv!["AB"], sv!["AC"], sv!["BC"]]);
+      let apart_0 = cell(&Value::Null); wr(&apart_0, &list![invoke(&rd(&dist_0), args![0.0, elem(&rd(&xs_0), &1.0), elem(&rd(&ys_0), &1.0)]), invoke(&rd(&dist_0), args![0.0, elem(&rd(&xs_0), &2.0), elem(&rd(&ys_0), &2.0)]), invoke(&rd(&dist_0), args![1.0, elem(&rd(&xs_0), &2.0), elem(&rd(&ys_0), &2.0)])]);
+      let apart_t_0 = cell(&Value::Null); wr(&apart_t_0, &m_join(&m_map(&rng(&3.0), args![{ let self_: Value = self_.clone(); cl!(pairs_0, apart_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&sv!["", &tos(&elem(&rd(&pairs_0), &rd(&i_2))), " ", &tos(&call(&k!("Fmt"), "fixed", args![elem(&rd(&apart_0), &rd(&i_2)), 2.0])), ""]);
+        Value::Null
+      }) }]), args![sv![", "]]));
+      let laid_0 = cell(&Value::Null); wr(&laid_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["l.\\bar{m} \\aside{three stars}"], rd(&src_0)]), sv!["three stars laid"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the ", &tos(&rd(&D_0)), "-dimensional vacuum, at rest, and further apart than a free path, so each one's near field has died before it reaches another and the line between them is the settled one. Everything below is what the continuous model makes of these three numbers"], m_concat(&m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(names_0, ms_0, xs_0, ys_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&sv!["star ", &tos(&elem(&rd(&names_0), &rd(&i_2))), ": \\bar{m}_{", &tos(&elem(&rd(&names_0), &rd(&i_2))), "} = ", &tos(&call(&k!("Fmt"), "fixed", args![elem(&rd(&ms_0), &rd(&i_2)), 0.0])), " at (", &tos(&call(&k!("Fmt"), "fixed", args![elem(&rd(&xs_0), &rd(&i_2)), 0.0])), ", ", &tos(&call(&k!("Fmt"), "fixed", args![elem(&rd(&ys_0), &rd(&i_2)), 0.0])), ") - on its own cells l.\\bar{m} = l.choose\\paren{\\bar{m}_{x}·l.DEG·\\paren{1 - \\beta}}, at rest \\beta = 0"]);
+        Value::Null
+      }) }]), args![list![sv!["everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there"], sv!["the settled vacuum underneath, off the line: \\rho_{\\infty} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&rho_0), 4.0])), " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&nf0_0), 4.0])), ", so S = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&k_0), 0.0])), "n_{f} = ", &tos(&call(&k!("Fmt"), "fixed", args![mul(&rd(&k_0), &rd(&nf0_0)), 4.0])), " = DEG"], sv!["a free path \\lambda = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&lam_0), 4.0])), "; the stars are ", &tos(&rd(&apart_t_0)), " apart - every one past it"], sv!["l.\\bar{m} = ", &tos(&call(&k!("Expr"), "show", args![rd(&src_0)])), ""]]])]));
+      let rays_e_0 = cell(&Value::Null); wr(&rays_e_0, &call(&k!("Expr"), "add", args![m_concat(&list![call(&k!("Expr"), "field", args![sv!["\\rho_{\\infty}"]])], args![m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(ms_0, names_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![elem(&rd(&ms_0), &rd(&i_2))]), call(&k!("Expr"), "field", args![sv!["l.reach\\paren{R_{", &tos(&elem(&rd(&names_0), &rd(&i_2))), "}}"]])]]));
+        Value::Null
+      }) }])])]));
+      let reach_f_0 = cell(&Value::Null); wr(&reach_f_0, &call(&get(&self_, "store"), "fact", args![sv!["is"], sv!["l.reach\\paren{\\bar{R}}"]]));
+      let reach_t_0 = cell(&Value::Null); wr(&reach_t_0, &(if truthy(&eq(&rd(&reach_f_0), &Value::Null)) { own(&sv!["-"]) } else { own(&call(&k!("Expr"), "show", args![get(&rd(&reach_f_0), "to")])) }));
+      let rays_w_0 = cell(&Value::Null); wr(&rays_w_0, &list![sv!["solved back along every heading, the sum over the path keeps only the paths that end on a star: \\rho_{l} = \\rho_{\\infty} + \\sum_{x} l.reach\\paren{x.\\bar{R}}·x.\\bar{m}"], sv!["l.reach\\paren{\\bar{R}} = ", &tos(&rd(&reach_t_0)), " = (1 - \\rho_{\\infty}/2)^{\\bar{R}}: what is still on a heading \\bar{R} steps on"]]);
+      for i1 in 0..(num(&len(&rd(&pn_0))).ceil() as i64) {
+        let j_1 = cell(&(i1 as f64));
+        let parts_1 = cell(&Value::Null); wr(&parts_1, &m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(ms_0, agg_0, dist_0, px_0, j_1, py_0); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let i_3 = cell(&arg(a4, 0));
+          return own(&mul(&elem(&rd(&ms_0), &rd(&i_3)), &call(&rd(&agg_0), "reach_at", args![invoke(&rd(&dist_0), args![rd(&i_3), elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1))])])));
+          Value::Null
+        }) }]));
+        let told_1 = cell(&Value::Null); wr(&told_1, &m_join(&m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(names_0, dist_0, px_0, j_1, py_0, parts_1); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let i_3 = cell(&arg(a4, 0));
+          return own(&sv!["", &tos(&elem(&rd(&names_0), &rd(&i_3))), " at ", &tos(&call(&k!("Fmt"), "fixed", args![invoke(&rd(&dist_0), args![rd(&i_3), elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1))]), 2.0])), " gives ", &tos(&call(&k!("Fmt"), "exponential", args![elem(&rd(&parts_1), &rd(&i_3)), 3.0])), ""]);
+          Value::Null
+        }) }]), args![sv!["; "]]));
+        m_push(&rd(&rays_w_0), args![sv!["at ", &tos(&elem(&rd(&pn_0), &rd(&j_1))), " (", &tos(&call(&k!("Fmt"), "fixed", args![elem(&rd(&px_0), &rd(&j_1)), 0.0])), ", ", &tos(&call(&k!("Fmt"), "fixed", args![elem(&rd(&py_0), &rd(&j_1)), 0.0])), "): ", &tos(&rd(&told_1)), " - \\rho_{l} = ", &tos(&call(&k!("Fmt"), "fixed", args![add(&rd(&rho_0), &m_sum(&rd(&parts_1))), 6.0])), ""]]);
+      };
+      let near1_0 = cell(&Value::Null); wr(&near1_0, &mul(&elem(&rd(&ms_0), &0.0), &call(&rd(&agg_0), "reach_at", args![1.0])));
+      m_push(&rd(&rays_w_0), args![sv!["one c-bar off A it is ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&near1_0), 4.0])), " above \\rho_{\\infty}: the near field lives within a few free paths of a star and is gone between them"]]);
+      m_push(&rd(&rays_w_0), args![sv!["\\rho_{l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rays_e_0)])), ""]]);
+      let rays_0 = cell(&Value::Null); wr(&rays_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\rho_{l} \\aside{three stars}"], rd(&rays_e_0)]), sv!["the rays alone"], list![get(&get(&rd(&laid_0), "fact"), "key")], sv!["the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record"], rd(&rays_w_0)]));
+      set(&rd(&rays_0), "derivation", &list![rd(&laid_0)]);
+      let written_0 = cell(&Value::Null); wr(&written_0, &call(&k!("Prover"), "neat", args![call(&k!("Prover"), "unrolled", args![get(&get(&rd(&rec_0), "fact"), "to"), rd(&ms_0), rd(&names_0)])]));
+      let S_e_0 = cell(&Value::Null); wr(&S_e_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![rd(&k_0)]), rd(&written_0)]])]));
+      let base_0 = cell(&Value::Null); wr(&base_0, &call(&rd(&agg_0), "record_of", args![list![], list![], neg(&1.0)]));
+      let rec_w_0 = cell(&Value::Null); wr(&rec_w_0, &list![sv!["what a body puts out is never lost to the vacuum - a meeting turns ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&k_0), 0.0])), " rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: ", &tos(&call(&k!("Expr"), "show", args![get(&get(&rd(&rec_0), "fact"), "to")])), ""], sv!["for the three stars, each term its own star's: n_{f,l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&written_0)])), ""]]);
+      let exact_0 = cell(&Value::Null); wr(&exact_0, &0.0);
+      for i1 in 0..(num(&len(&rd(&pn_0))).ceil() as i64) {
+        let j_1 = cell(&(i1 as f64));
+        let Rs_1 = cell(&Value::Null); wr(&Rs_1, &m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(dist_0, px_0, j_1, py_0); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let i_3 = cell(&arg(a4, 0));
+          return own(&invoke(&rd(&dist_0), args![rd(&i_3), elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1))]));
+          Value::Null
+        }) }]));
+        let each_1 = cell(&Value::Null); wr(&each_1, &m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(agg_0, ms_0, Rs_1, base_0); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let i_3 = cell(&arg(a4, 0));
+          return own(&sub(&call(&rd(&agg_0), "record_of", args![list![elem(&rd(&ms_0), &rd(&i_3))], list![elem(&rd(&Rs_1), &rd(&i_3))], neg(&1.0)]), &rd(&base_0)));
+          Value::Null
+        }) }]));
+        let all_1 = cell(&Value::Null); wr(&all_1, &call(&rd(&agg_0), "record_of", args![rd(&ms_0), rd(&Rs_1), neg(&1.0)]));
+        wr(&exact_0, &call(&k!("Fmt"), "max", args![rd(&exact_0), m_abs(&(sub(&sub(&rd(&all_1), &rd(&base_0)), &m_sum(&rd(&each_1)))))]));
+        let told_1 = cell(&Value::Null); wr(&told_1, &m_join(&m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(names_0, each_1); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let i_3 = cell(&arg(a4, 0));
+          return own(&sv!["", &tos(&elem(&rd(&names_0), &rd(&i_3))), " ", &tos(&call(&k!("Fmt"), "exponential", args![elem(&rd(&each_1), &rd(&i_3)), 4.0])), ""]);
+          Value::Null
+        }) }]), args![sv![", "]]));
+        m_push(&rd(&rec_w_0), args![sv!["at ", &tos(&elem(&rd(&pn_0), &rd(&j_1))), ": ", &tos(&rd(&told_1)), " over n_{f}\\paren{\\rho_{\\infty}} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&base_0), 4.0])), " - n_{f,l} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&all_1), 6.0])), ", S_{l} = ", &tos(&call(&k!("Fmt"), "fixed", args![mul(&rd(&k_0), &rd(&all_1)), 6.0])), ""]]);
+      };
+      m_push(&rd(&rec_w_0), args![sv!["the three read together against the three read alone and added: the most they differ by is ", &tos(&call(&k!("Fmt"), "exponential", args![rd(&exact_0), 2.0])), " - the record is linear in the stars, so three stars' record is three one-star records on the settled one"]]);
+      m_push(&rd(&rec_w_0), args![sv!["S_{l} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&k_0), 0.0])), "n_{f,l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&S_e_0)])), ""]]);
+      let record_0 = cell(&Value::Null); wr(&record_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["S_{l} \\aside{three stars}"], rd(&S_e_0)]), sv!["the record the three leave"], list![get(&get(&rd(&rays_0), "fact"), "key")], sv!["the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left"], rd(&rec_w_0)]));
+      set(&rd(&record_0), "derivation", &list![rd(&rays_0)]);
+      let Rmax_0 = cell(&Value::Null); wr(&Rmax_0, &get(&k!("Prover"), "TAB_FAR"));
+      let nt_0 = cell(&Value::Null); wr(&nt_0, &add(&m_round(&(div(&rd(&Rmax_0), &get(&k!("Prover"), "TAB_STEP")))), &1.0));
+      let f_0 = cell(&Value::Null); wr(&f_0, &m_map(&rng(&rd(&nt_0)), args![{ let self_: Value = self_.clone(); cl!(agg_0, base_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&sub(&call(&rd(&agg_0), "record_of", args![list![1.0], list![mul(&rd(&i_2), &get(&k!("Prover"), "TAB_STEP"))], neg(&1.0)]), &rd(&base_0)));
+        Value::Null
+      }) }]));
+      let q_0 = cell(&Value::Null); wr(&q_0, &m_map(&rng(&rd(&nt_0)), args![{ let self_: Value = self_.clone(); cl!(nt_0, f_0, k_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&(if truthy(&((truthy(&eq(&rd(&i_2), &0.0)) || truthy(&eq(&rd(&i_2), &sub(&rd(&nt_0), &1.0)))))) { own(&0.0) } else { own(&div(&mul(&div(&(sub(&elem(&rd(&f_0), &sub(&rd(&i_2), &1.0)), &elem(&rd(&f_0), &add(&rd(&i_2), &1.0)))), &(mul(&2.0, &get(&k!("Prover"), "TAB_STEP")))), &rd(&k_0)), &2.0)) }));
+        Value::Null
+      }) }]));
+      let arr_w_0 = cell(&Value::Null); wr(&arr_w_0, &list![sv!["what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{", &tos(&call(&k!("Fmt"), "fixed", args![rd(&k_0), 0.0])), "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star"]]);
+      for i1 in 0..(num(&len(&rd(&pn_0))).ceil() as i64) {
+        let j_1 = cell(&(i1 as f64));
+        let each_1 = cell(&Value::Null); wr(&each_1, &m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(q_0, ms_0, xs_0, ys_0, px_0, j_1, py_0); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let i_3 = cell(&arg(a4, 0));
+          return own(&call(&k!("Prover"), "pull_of", args![rd(&q_0), list![elem(&rd(&ms_0), &rd(&i_3))], list![elem(&rd(&xs_0), &rd(&i_3))], list![elem(&rd(&ys_0), &rd(&i_3))], elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1)), 0.0]));
+          Value::Null
+        }) }]));
+        let g_1 = cell(&Value::Null); wr(&g_1, &call(&k!("Prover"), "pull_of", args![rd(&q_0), rd(&ms_0), rd(&xs_0), rd(&ys_0), elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1)), 0.0]));
+        let h_1 = cell(&Value::Null); wr(&h_1, &0.01);
+        let Rs_1 = cell(&Value::Null); wr(&Rs_1, &{ let self_: Value = self_.clone(); cl!(n3_0, dist_0); fnv(move |a3: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let x_2 = cell(&arg(a3, 0)); let y_2 = cell(&arg(a3, 1));
+          return own(&m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(dist_0, x_2, y_2); fnv(move |a5: &[&Value]| -> Value {
+            let self_: &Value = &self_;
+            let i_4 = cell(&arg(a5, 0));
+            return own(&invoke(&rd(&dist_0), args![rd(&i_4), rd(&x_2), rd(&y_2)]));
+            Value::Null
+          }) }]));
+          Value::Null
+        }) });
+        let dgx_1 = cell(&Value::Null); wr(&dgx_1, &div(&mul(&div(&(sub(&call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![add(&elem(&rd(&px_0), &rd(&j_1)), &rd(&h_1)), elem(&rd(&py_0), &rd(&j_1))]), neg(&1.0)]), &call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![sub(&elem(&rd(&px_0), &rd(&j_1)), &rd(&h_1)), elem(&rd(&py_0), &rd(&j_1))]), neg(&1.0)]))), &(mul(&2.0, &rd(&h_1)))), &rd(&k_0)), &2.0));
+        let dgy_1 = cell(&Value::Null); wr(&dgy_1, &div(&mul(&div(&(sub(&call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![elem(&rd(&px_0), &rd(&j_1)), add(&elem(&rd(&py_0), &rd(&j_1)), &rd(&h_1))]), neg(&1.0)]), &call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![elem(&rd(&px_0), &rd(&j_1)), sub(&elem(&rd(&py_0), &rd(&j_1)), &rd(&h_1))]), neg(&1.0)]))), &(mul(&2.0, &rd(&h_1)))), &rd(&k_0)), &2.0));
+        let told_1 = cell(&Value::Null); wr(&told_1, &m_join(&m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(names_0, each_1); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let i_3 = cell(&arg(a4, 0));
+          return own(&sv!["", &tos(&elem(&rd(&names_0), &rd(&i_3))), " ", &tos(&call(&k!("Prover"), "vec", args![elem(&rd(&each_1), &rd(&i_3)), 5.0])), ""]);
+          Value::Null
+        }) }]), args![sv![" + "]]));
+        m_push(&rd(&arr_w_0), args![sv!["at ", &tos(&elem(&rd(&pn_0), &rd(&j_1))), ": ", &tos(&rd(&told_1)), " = ", &tos(&call(&k!("Prover"), "vec", args![rd(&g_1), 5.0])), "; the slope of the three's record read there directly: (", &tos(&call(&k!("Fmt"), "fixed", args![rd(&dgx_1), 5.0])), ", ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&dgy_1), 5.0])), ")"]]);
+      };
+      let strength_0 = cell(&Value::Null); wr(&strength_0, &m_map(&list![10.0, 20.0, 40.0, 70.0], args![{ let self_: Value = self_.clone(); cl!(q_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let R_2 = cell(&arg(a3, 0));
+        return own(&mul(&mul(&call(&k!("Prover"), "tab", args![rd(&q_0), rd(&R_2)]), &rd(&R_2)), &rd(&R_2)));
+        Value::Null
+      }) }]));
+      let strength_t_0 = cell(&Value::Null); wr(&strength_t_0, &m_join(&m_map(&rd(&strength_0), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let x_2 = cell(&arg(a3, 0));
+        return own(&call(&k!("Fmt"), "fixed", args![rd(&x_2), 4.0]));
+        Value::Null
+      }) }]), args![sv![", "]]));
+      m_push(&rd(&arr_w_0), args![sv!["each star's own pull times its distance squared, a unit mass at 10, 20, 40, 70: ", &tos(&rd(&strength_t_0)), " - an inverse square at the far field's strength, D\\sigma F\\rho_{\\infty}/2 = ", &tos(&call(&k!("Fmt"), "fixed", args![div(&mul(&mul(&rd(&D_0), &0.5), &rd(&rho_0)), &2.0), 4.0])), ", with the shell's own record on it (one over the distance more) once the reach has died"]]);
+      let gN_e_0 = cell(&Value::Null); wr(&gN_e_0, &call(&k!("Expr"), "add", args![m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(ms_0, names_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![elem(&rd(&ms_0), &rd(&i_2))]), call(&k!("Expr"), "field", args![sv!["l.pull\\paren{R_{", &tos(&elem(&rd(&names_0), &rd(&i_2))), "}}"]]), call(&k!("Expr"), "field", args![sv!["\\hat{R}_{", &tos(&elem(&rd(&names_0), &rd(&i_2))), "}"]])]]));
+        Value::Null
+      }) }])]));
+      m_push(&rd(&arr_w_0), args![sv!["g_{N} = ", &tos(&call(&k!("Expr"), "show", args![rd(&gN_e_0)])), ", l.pull the pull of a unit mass"]]);
+      let arrival_0 = cell(&Value::Null); wr(&arrival_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["g_{N} \\aside{three stars}"], rd(&gN_e_0)]), sv!["what arrives from the three"], list![get(&get(&rd(&record_0), "fact"), "key")], sv!["the pull is the slope of the record, and a slope of a sum is the sum of the slopes: three pulls, each toward its own star, at its own mass and distance. That is Newton's superposition, arrived at rather than assumed - it holds because the record's line is linear. Past a free path each is an inverse square"], rd(&arr_w_0)]));
+      set(&rd(&arrival_0), "derivation", &list![rd(&record_0)]);
+      let eps_0 = cell(&Value::Null); wr(&eps_0, &call(&rd(&agg_0), "fact_at", args![sv!["\\varepsilon"], get(&rd(&agg_0), "base")]));
+      let v_0 = cell(&Value::Null); wr(&v_0, &div(&1.0, &(add(&1.0, &mul(&rd(&k_0), &rd(&nf0_0))))));
+      let a0_0 = cell(&Value::Null); wr(&a0_0, &div(&mul(&rd(&v_0), &rd(&eps_0)), &rd(&D_0)));
+      let falls_0 = cell(&Value::Null); wr(&falls_0, &m_join(&m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(names_0, ms_0, D_0, rho_0, a0_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&sv!["", &tos(&elem(&rd(&names_0), &rd(&i_2))), " at ", &tos(&call(&k!("Fmt"), "fixed", args![m_sqrt(&(div(&div(&mul(&mul(&mul(&elem(&rd(&ms_0), &rd(&i_2)), &rd(&D_0)), &0.5), &rd(&rho_0)), &2.0), &rd(&a0_0)))), 1.0])), ""]);
+        Value::Null
+      }) }]), args![sv![", "]]));
+      let close_w_0 = cell(&Value::Null); wr(&close_w_0, &list![sv!["the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = 1/(1 + ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&k_0), 0.0])), "n_{f}) = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&v_0), 4.0])), ", H_{\\Lambda} = \\varepsilon/D = ", &tos(&call(&k!("Fmt"), "fixed", args![div(&rd(&eps_0), &rd(&D_0)), 5.0])), " - a_{0} = ", &tos(&call(&k!("Fmt"), "exponential", args![rd(&a0_0), 4.0])), " in c-bar a tick squared"], sv!["where one star's pull falls to a_{0}: ", &tos(&rd(&falls_0)), ""]]);
+      for i1 in 0..(num(&len(&rd(&pn_0))).ceil() as i64) {
+        let j_1 = cell(&(i1 as f64));
+        let g_1 = cell(&Value::Null); wr(&g_1, &call(&k!("Prover"), "pull_of", args![rd(&q_0), rd(&ms_0), rd(&xs_0), rd(&ys_0), elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1)), 0.0]));
+        let F_1 = cell(&Value::Null); wr(&F_1, &call(&k!("Prover"), "closed", args![rd(&g_1), rd(&a0_0)]));
+        let added_1 = cell(&Value::Null); wr(&added_1, &list![0.0, 0.0, 0.0]);
+        for i2 in 0..(num(&rd(&n3_0)).ceil() as i64) {
+          let i_2 = cell(&(i2 as f64));
+          let Fi_2 = cell(&Value::Null); wr(&Fi_2, &call(&k!("Prover"), "closed", args![call(&k!("Prover"), "pull_of", args![rd(&q_0), list![elem(&rd(&ms_0), &rd(&i_2))], list![elem(&rd(&xs_0), &rd(&i_2))], list![elem(&rd(&ys_0), &rd(&i_2))], elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1)), 0.0]), rd(&a0_0)]));
+          wr(&added_1, &list![add(&elem(&rd(&added_1), &0.0), &elem(&rd(&Fi_2), &0.0)), add(&elem(&rd(&added_1), &1.0), &elem(&rd(&Fi_2), &1.0)), add(&elem(&rd(&added_1), &2.0), &elem(&rd(&Fi_2), &2.0))]);
+        };
+        m_push(&rd(&close_w_0), args![sv!["at ", &tos(&elem(&rd(&pn_0), &rd(&j_1))), ": |g_{N}| = ", &tos(&call(&k!("Fmt"), "exponential", args![call(&k!("Prover"), "norm3", args![rd(&g_1)]), 4.0])), " = ", &tos(&call(&k!("Fmt"), "fixed", args![div(&call(&k!("Prover"), "norm3", args![rd(&g_1)]), &rd(&a0_0)), 3.0])), " a_{0}; closed, F_{g} = ", &tos(&call(&k!("Fmt"), "exponential", args![call(&k!("Prover"), "norm3", args![rd(&F_1)]), 4.0])), " (", &tos(&call(&k!("Fmt"), "fixed", args![div(&call(&k!("Prover"), "norm3", args![rd(&F_1)]), &call(&k!("Prover"), "norm3", args![rd(&g_1)])), 4.0])), " of the arrival); the three closed alone and added: ", &tos(&call(&k!("Fmt"), "exponential", args![call(&k!("Prover"), "norm3", args![rd(&added_1)]), 4.0])), ", which is ", &tos(&call(&k!("Fmt"), "fixed", args![mul(&100.0, &(sub(&div(&call(&k!("Prover"), "norm3", args![rd(&added_1)]), &call(&k!("Prover"), "norm3", args![rd(&F_1)])), &1.0))), 1.0])), "% from closing the three together"]]);
+      };
+      let curls_0 = cell(&Value::Null); wr(&curls_0, &m_map(&rng(&len(&rd(&pn_0))), args![{ let self_: Value = self_.clone(); cl!(q_0, ms_0, xs_0, ys_0, px_0, py_0, a0_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let j_2 = cell(&arg(a3, 0));
+        return own(&call(&k!("Prover"), "curl_at", args![rd(&q_0), rd(&ms_0), rd(&xs_0), rd(&ys_0), elem(&rd(&px_0), &rd(&j_2)), elem(&rd(&py_0), &rd(&j_2)), rd(&a0_0)]));
+        Value::Null
+      }) }]));
+      let alone_0 = cell(&Value::Null); wr(&alone_0, &m_map(&rng(&len(&rd(&pn_0))), args![{ let self_: Value = self_.clone(); cl!(q_0, ms_0, xs_0, ys_0, px_0, py_0, a0_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let j_2 = cell(&arg(a3, 0));
+        return own(&call(&k!("Prover"), "curl_at", args![rd(&q_0), list![elem(&rd(&ms_0), &0.0)], list![elem(&rd(&xs_0), &0.0)], list![elem(&rd(&ys_0), &0.0)], elem(&rd(&px_0), &rd(&j_2)), elem(&rd(&py_0), &rd(&j_2)), rd(&a0_0)]));
+        Value::Null
+      }) }]));
+      let curls_t_0 = cell(&Value::Null); wr(&curls_t_0, &m_join(&m_map(&rd(&curls_0), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let x_2 = cell(&arg(a3, 0));
+        return own(&call(&k!("Fmt"), "exponential", args![rd(&x_2), 3.0]));
+        Value::Null
+      }) }]), args![sv![", "]]));
+      let alone_t_0 = cell(&Value::Null); wr(&alone_t_0, &m_join(&m_map(&rd(&alone_0), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let x_2 = cell(&arg(a3, 0));
+        return own(&call(&k!("Fmt"), "exponential", args![rd(&x_2), 3.0]));
+        Value::Null
+      }) }]), args![sv![", "]]));
+      m_push(&rd(&close_w_0), args![sv!["the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: ", &tos(&rd(&curls_t_0)), "; with A alone: ", &tos(&rd(&alone_t_0)), ""]]);
+      m_push(&rd(&close_w_0), args![sv!["a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)"]]);
+      let half_0 = cell(&Value::Null); wr(&half_0, &call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["g_{N}"]]), call(&k!("Expr"), "num", args![0.5])]]));
+      let F_e_0 = cell(&Value::Null); wr(&F_e_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "add", args![list![rd(&half_0), call(&k!("Expr"), "pown", args![call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "mul", args![list![rd(&half_0), rd(&half_0)]]), call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["g_{N}"]]), call(&k!("Expr"), "field", args![sv!["a_{0}"]])]])]]), 0.5])]])]));
+      let closing_0 = cell(&Value::Null); wr(&closing_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["F_{g} \\aside{three stars, read at a place}"], rd(&F_e_0)]), sv!["the closing, read at a place"], list![get(&get(&rd(&arrival_0), "fact"), "key")], sv!["the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have"], rd(&close_w_0)]));
+      set(&rd(&closing_0), "derivation", &list![rd(&arrival_0)]);
+      let hh_0 = cell(&Value::Null); wr(&hh_0, &get(&k!("Prover"), "GRID_H"));
+      let L_0 = cell(&Value::Null); wr(&L_0, &get(&k!("Prover"), "GRID_L"));
+      let cx_0 = cell(&Value::Null); wr(&cx_0, &div(&m_sum(&m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(ms_0, xs_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&mul(&elem(&rd(&ms_0), &rd(&i_2)), &elem(&rd(&xs_0), &rd(&i_2))));
+        Value::Null
+      }) }])), &m_sum(&rd(&ms_0))));
+      let cy_0 = cell(&Value::Null); wr(&cy_0, &div(&m_sum(&m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(ms_0, ys_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let i_2 = cell(&arg(a3, 0));
+        return own(&mul(&elem(&rd(&ms_0), &rd(&i_2)), &elem(&rd(&ys_0), &rd(&i_2))));
+        Value::Null
+      }) }])), &m_sum(&rd(&ms_0))));
+      let ox_0 = cell(&Value::Null); wr(&ox_0, &m_round(&rd(&cx_0)));
+      let oy_0 = cell(&Value::Null); wr(&oy_0, &m_round(&rd(&cy_0)));
+      let half_n_0 = cell(&Value::Null); wr(&half_n_0, &m_round(&(div(&rd(&L_0), &rd(&hh_0)))));
+      let n_0 = cell(&Value::Null); wr(&n_0, &add(&mul(&2.0, &rd(&half_n_0)), &1.0));
+      let nn_0 = cell(&Value::Null); wr(&nn_0, &mul(&rd(&n_0), &rd(&n_0)));
+      let at_0 = cell(&Value::Null); wr(&at_0, &{ let self_: Value = self_.clone(); cl!(half_n_0, hh_0); fnv(move |a2: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let a_1 = cell(&arg(a2, 0));
+        return own(&mul(&sub(&rd(&a_1), &rd(&half_n_0)), &rd(&hh_0)));
+        Value::Null
+      }) });
+      let solve_0 = cell(&Value::Null); wr(&solve_0, &{ let self_: Value = self_.clone(); cl!(nn_0, n_0, q_0, ox_0, at_0, oy_0, a0_0, hh_0); fnv(move |a2: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let sm_1 = cell(&arg(a2, 0)); let sx_1 = cell(&arg(a2, 1)); let sy_1 = cell(&arg(a2, 2));
+        let wx_1 = cell(&Value::Null); wr(&wx_1, &filled(&mul(&rd(&nn_0), &rd(&n_0)), &0.0));
+        let wy_1 = cell(&Value::Null); wr(&wy_1, &filled(&mul(&rd(&nn_0), &rd(&n_0)), &0.0));
+        let wz_1 = cell(&Value::Null); wr(&wz_1, &filled(&mul(&rd(&nn_0), &rd(&n_0)), &0.0));
+        for i2 in 0..(num(&rd(&n_0)).ceil() as i64) {
+          let c__2 = cell(&(i2 as f64));
+          for i3 in 0..(num(&rd(&n_0)).ceil() as i64) {
+            let b_3 = cell(&(i3 as f64));
+            for i4 in 0..(num(&rd(&n_0)).ceil() as i64) {
+              let a_4 = cell(&(i4 as f64));
+              let w_4 = cell(&Value::Null); wr(&w_4, &call(&k!("Prover"), "excess_at", args![rd(&q_0), rd(&sm_1), rd(&sx_1), rd(&sy_1), add(&rd(&ox_0), &invoke(&rd(&at_0), args![rd(&a_4)])), add(&rd(&oy_0), &invoke(&rd(&at_0), args![rd(&b_3)])), invoke(&rd(&at_0), args![rd(&c__2)]), rd(&a0_0)]));
+              let i_4 = cell(&Value::Null); wr(&i_4, &add(&add(&rd(&a_4), &mul(&rd(&n_0), &rd(&b_3))), &mul(&rd(&nn_0), &rd(&c__2))));
+              set_at(&rd(&wx_1), &rd(&i_4), &elem(&rd(&w_4), &0.0));
+              set_at(&rd(&wy_1), &rd(&i_4), &elem(&rd(&w_4), &1.0));
+              set_at(&rd(&wz_1), &rd(&i_4), &elem(&rd(&w_4), &2.0));
+            };
+          };
+        };
+        let made_1 = cell(&Value::Null); wr(&made_1, &filled(&mul(&rd(&nn_0), &rd(&n_0)), &0.0));
+        for i2 in 0..(num(&sub(&rd(&n_0), &2.0)).ceil() as i64) {
+          let c0_2 = cell(&(i2 as f64));
+          let c__2 = cell(&Value::Null); wr(&c__2, &add(&rd(&c0_2), &1.0));
+          for i3 in 0..(num(&sub(&rd(&n_0), &2.0)).ceil() as i64) {
+            let b0_3 = cell(&(i3 as f64));
+            let b_3 = cell(&Value::Null); wr(&b_3, &add(&rd(&b0_3), &1.0));
+            for i4 in 0..(num(&sub(&rd(&n_0), &2.0)).ceil() as i64) {
+              let a0__4 = cell(&(i4 as f64));
+              let a_4 = cell(&Value::Null); wr(&a_4, &add(&rd(&a0__4), &1.0));
+              let i_4 = cell(&Value::Null); wr(&i_4, &add(&add(&rd(&a_4), &mul(&rd(&n_0), &rd(&b_3))), &mul(&rd(&nn_0), &rd(&c__2))));
+              set_at(&rd(&made_1), &rd(&i_4), &sub(&0.0, &div(&(add(&add(&(sub(&elem(&rd(&wx_1), &add(&rd(&i_4), &1.0)), &elem(&rd(&wx_1), &sub(&rd(&i_4), &1.0)))), &(sub(&elem(&rd(&wy_1), &add(&rd(&i_4), &rd(&n_0))), &elem(&rd(&wy_1), &sub(&rd(&i_4), &rd(&n_0)))))), &(sub(&elem(&rd(&wz_1), &add(&rd(&i_4), &rd(&nn_0))), &elem(&rd(&wz_1), &sub(&rd(&i_4), &rd(&nn_0))))))), &(mul(&2.0, &rd(&hh_0))))));
+            };
+          };
+        };
+        return own(&rd(&made_1));
+        Value::Null
+      }) });
+      let pull_made_0 = cell(&Value::Null); wr(&pull_made_0, &{ let self_: Value = self_.clone(); cl!(n_0, ox_0, at_0, oy_0, hh_0, L_0, nn_0); fnv(move |a2: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let made_1 = cell(&arg(a2, 0)); let x_1 = cell(&arg(a2, 1)); let y_1 = cell(&arg(a2, 2));
+        let gx_1 = cell(&Value::Null); wr(&gx_1, &0.0);
+        let gy_1 = cell(&Value::Null); wr(&gy_1, &0.0);
+        for i2 in 0..(num(&rd(&n_0)).ceil() as i64) {
+          let c__2 = cell(&(i2 as f64));
+          for i3 in 0..(num(&rd(&n_0)).ceil() as i64) {
+            let b_3 = cell(&(i3 as f64));
+            for i4 in 0..(num(&rd(&n_0)).ceil() as i64) {
+              let a_4 = cell(&(i4 as f64));
+              let dx_4 = cell(&Value::Null); wr(&dx_4, &sub(&add(&rd(&ox_0), &invoke(&rd(&at_0), args![rd(&a_4)])), &rd(&x_1)));
+              let dy_4 = cell(&Value::Null); wr(&dy_4, &sub(&add(&rd(&oy_0), &invoke(&rd(&at_0), args![rd(&b_3)])), &rd(&y_1)));
+              let dz_4 = cell(&Value::Null); wr(&dz_4, &invoke(&rd(&at_0), args![rd(&c__2)]));
+              let r2_4 = cell(&Value::Null); wr(&r2_4, &add(&add(&mul(&rd(&dx_4), &rd(&dx_4)), &mul(&rd(&dy_4), &rd(&dy_4))), &mul(&rd(&dz_4), &rd(&dz_4))));
+              if truthy(&(truthy(&gt(&rd(&r2_4), &div(&mul(&rd(&hh_0), &rd(&hh_0)), &4.0))) && truthy(&le(&(add(&add(&mul(&invoke(&rd(&at_0), args![rd(&a_4)]), &invoke(&rd(&at_0), args![rd(&a_4)])), &mul(&invoke(&rd(&at_0), args![rd(&b_3)]), &invoke(&rd(&at_0), args![rd(&b_3)]))), &mul(&invoke(&rd(&at_0), args![rd(&c__2)]), &invoke(&rd(&at_0), args![rd(&c__2)])))), &mul(&rd(&L_0), &rd(&L_0)))))) {
+                let m_4 = cell(&Value::Null); wr(&m_4, &div(&mul(&mul(&mul(&elem(&rd(&made_1), &add(&add(&rd(&a_4), &mul(&rd(&n_0), &rd(&b_3))), &mul(&rd(&nn_0), &rd(&c__2)))), &rd(&hh_0)), &rd(&hh_0)), &rd(&hh_0)), &(mul(&mul(&mul(&4.0, &std::f64::consts::PI), &rd(&r2_4)), &m_sqrt(&rd(&r2_4))))));
+                wr(&gx_1, &add(&rd(&gx_1), &mul(&rd(&m_4), &rd(&dx_4))));
+                wr(&gy_1, &add(&rd(&gy_1), &mul(&rd(&m_4), &rd(&dy_4))));
+              }
+            };
+          };
+        };
+        return own(&list![rd(&gx_1), rd(&gy_1), 0.0]);
+        Value::Null
+      }) });
+      let made3_0 = cell(&Value::Null); wr(&made3_0, &invoke(&rd(&solve_0), args![rd(&ms_0), rd(&xs_0), rd(&ys_0)]));
+      let madeA_0 = cell(&Value::Null); wr(&madeA_0, &invoke(&rd(&solve_0), args![list![elem(&rd(&ms_0), &0.0)], list![elem(&rd(&xs_0), &0.0)], list![elem(&rd(&ys_0), &0.0)]]));
+      let total_0 = cell(&Value::Null); wr(&total_0, &0.0);
+      for e1 in items(&rd(&made3_0)) {
+        let x_1 = cell(&e1);
+        wr(&total_0, &add(&rd(&total_0), &mul(&mul(&mul(&rd(&x_1), &rd(&hh_0)), &rd(&hh_0)), &rd(&hh_0))));
+      };
+      let made_w_0 = cell(&Value::Null); wr(&made_w_0, &list![sv!["the excess the closing hands every place, w = F_{g} - g_{N}, read on a grid of ", &tos(&rd(&n_0)), "^{3} nodes a c-bar apart round the middle of the three (", &tos(&call(&k!("Fmt"), "fixed", args![rd(&cx_0), 2.0])), ", ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&cy_0), 2.0])), ")"], sv!["where w changes the vacuum made room: made = -\\nabla\\cdot w, a source of the record like any mass - so what is felt is what arrives and the pull of all the space made, g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w, summed as masses are over the sphere of ", &tos(&rd(&L_0)), " round the middle"], sv!["space made inside it, all told: ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&total_0), 4.0])), ", against the three stars' ", &tos(&call(&k!("Fmt"), "fixed", args![m_sum(&rd(&ms_0)), 0.0])), " - it grows with the sphere, as a flat curve's halo does: far out the excess falls as one over the distance, so each shell of made space holds as much as the last. Past the sphere it is nearly round about the middle, and a round shell pulls nothing inside it"]]);
+      for i1 in 0..(num(&len(&rd(&pn_0))).ceil() as i64) {
+        let j_1 = cell(&(i1 as f64));
+        let gN_1 = cell(&Value::Null); wr(&gN_1, &call(&k!("Prover"), "pull_of", args![rd(&q_0), rd(&ms_0), rd(&xs_0), rd(&ys_0), elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1)), 0.0]));
+        let F_1 = cell(&Value::Null); wr(&F_1, &call(&k!("Prover"), "closed", args![rd(&gN_1), rd(&a0_0)]));
+        let wm_1 = cell(&Value::Null); wr(&wm_1, &invoke(&rd(&pull_made_0), args![rd(&made3_0), elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1))]));
+        let g_1 = cell(&Value::Null); wr(&g_1, &list![add(&elem(&rd(&gN_1), &0.0), &elem(&rd(&wm_1), &0.0)), add(&elem(&rd(&gN_1), &1.0), &elem(&rd(&wm_1), &1.0)), 0.0]);
+        let gA_1 = cell(&Value::Null); wr(&gA_1, &call(&k!("Prover"), "pull_of", args![rd(&q_0), list![elem(&rd(&ms_0), &0.0)], list![elem(&rd(&xs_0), &0.0)], list![elem(&rd(&ys_0), &0.0)], elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1)), 0.0]));
+        let FA_1 = cell(&Value::Null); wr(&FA_1, &call(&k!("Prover"), "closed", args![rd(&gA_1), rd(&a0_0)]));
+        let wA_1 = cell(&Value::Null); wr(&wA_1, &invoke(&rd(&pull_made_0), args![rd(&madeA_0), elem(&rd(&px_0), &rd(&j_1)), elem(&rd(&py_0), &rd(&j_1))]));
+        let solvedA_1 = cell(&Value::Null); wr(&solvedA_1, &call(&k!("Prover"), "norm3", args![list![add(&elem(&rd(&gA_1), &0.0), &elem(&rd(&wA_1), &0.0)), add(&elem(&rd(&gA_1), &1.0), &elem(&rd(&wA_1), &1.0)), 0.0]]));
+        m_push(&rd(&made_w_0), args![sv!["at ", &tos(&elem(&rd(&pn_0), &rd(&j_1))), ": arrives ", &tos(&call(&k!("Prover"), "vec", args![rd(&gN_1), 5.0])), "; read at the place ", &tos(&call(&k!("Prover"), "vec", args![rd(&F_1), 5.0])), "; solved over the field ", &tos(&call(&k!("Prover"), "vec", args![rd(&g_1), 5.0])), ", ", &tos(&call(&k!("Fmt"), "fixed", args![mul(&100.0, &(sub(&div(&call(&k!("Prover"), "norm3", args![rd(&g_1)]), &call(&k!("Prover"), "norm3", args![rd(&F_1)])), &1.0))), 1.0])), "% from the reading at the place. A alone: closed ", &tos(&call(&k!("Fmt"), "exponential", args![call(&k!("Prover"), "norm3", args![rd(&FA_1)]), 4.0])), ", solved ", &tos(&call(&k!("Fmt"), "exponential", args![rd(&solvedA_1), 4.0])), " (", &tos(&call(&k!("Fmt"), "fixed", args![mul(&100.0, &(sub(&div(&rd(&solvedA_1), &call(&k!("Prover"), "norm3", args![rd(&FA_1)])), &1.0))), 2.0])), "%)"]]);
+      };
+      m_push(&rd(&made_w_0), args![sv!["one star alone, the space made is a shell round it and its pull is w itself, so the solve gives the closing back - the few tenths of a percent left are the grid and the sphere's edge. Three stars do not: the same arrival is felt differently by where the room was made, which is what shapes a galaxy's curve"]]);
+      let g_e_0 = cell(&Value::Null); wr(&g_e_0, &call(&k!("Expr"), "field", args![sv!["g_{N} - \\nabla\\psi, \\;-\\nabla^{2}\\psi = \\nabla\\cdot\\paren{F_{g} - g_{N}}"]]));
+      let made_0 = cell(&Value::Null); wr(&made_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["g \\aside{three stars, solved over the field}"], rd(&g_e_0)]), sv!["the space made, solved over the field"], list![get(&get(&rd(&closing_0), "fact"), "key")], sv!["the closing says how much more is felt than arrives, but read place by place it has curl. What is felt is a record's slope, and the record holds the room the vacuum made: made where the excess changes, as much as it changes, and pulling as a mass does. Summed over the whole field it gives a pull with no curl, which round one star is the closing exactly and round three is not"], rd(&made_w_0)]));
+      set(&rd(&made_0), "derivation", &list![rd(&closing_0)]);
+      return own(&list![rd(&laid_0), rd(&rays_0), rd(&record_0), rd(&arrival_0), rd(&closing_0), rd(&made_0)]);
+      Value::Null
+    }
+  }
   pub fn define(c: &mut Cls) {
     c.field_none("theory");//<
     c.static_field("PROOFS", |self_: &Value| -> Value { own(&node()) });//<
@@ -10929,6 +11432,17 @@ pub mod c_Prover {
     c.static_field("TAKES", |self_: &Value| -> Value { own(&sv!["takes"]) });//<
     c.static_field("RAYS_PER_WAY", |self_: &Value| -> Value { own(&sv!["the rays at a local, per way"]) });//<
     c.static_field("WAYS_LINE", |self_: &Value| -> Value { own(&sv!["the ways at a local, a tick on"]) });//<
+    c.static_field("STAR_NAMES", |self_: &Value| -> Value { own(&list![sv!["A"], sv!["B"], sv!["C"]]) });//<
+    c.static_field("STAR_M", |self_: &Value| -> Value { own(&list![3.0, 2.0, 1.0]) });//<
+    c.static_field("STAR_X", |self_: &Value| -> Value { own(&list![0.0, 10.0, 3.0]) });//<
+    c.static_field("STAR_Y", |self_: &Value| -> Value { own(&list![0.0, 0.0, 8.0]) });//<
+    c.static_field("PROBE_NAMES", |self_: &Value| -> Value { own(&list![sv!["P"], sv!["Q"], sv!["O"]]) });//<
+    c.static_field("PROBE_X", |self_: &Value| -> Value { own(&list![5.0, 4.0, 4.0]) });//<
+    c.static_field("PROBE_Y", |self_: &Value| -> Value { own(&list![0.0, 3.0, neg(&18.0)]) });//<
+    c.static_field("GRID_H", |self_: &Value| -> Value { own(&1.0) });//<
+    c.static_field("GRID_L", |self_: &Value| -> Value { own(&30.0) });//<
+    c.static_field("TAB_STEP", |self_: &Value| -> Value { own(&0.01) });//<
+    c.static_field("TAB_FAR", |self_: &Value| -> Value { own(&80.0) });//<
     c.field("population_line", |self_: &Value| -> Value { own(&Value::Null) });//<
     c.field("record_line", |self_: &Value| -> Value { own(&Value::Null) });//<
     c.field("store", |self_: &Value| -> Value { own(&make_k(&k!("Store"), args![])) });//<
@@ -11042,6 +11556,16 @@ pub mod c_Prover {
     c.getter("proof", g_proof::f);//<
     c.method("chain", m_chain::f);//<
     c.statik("names_kept", s_names_kept::f);//<
+    c.statik("tab", s_tab::f);//<
+    c.statik("pull_of", s_pull_of::f);//<
+    c.statik("closed", s_closed::f);//<
+    c.statik("norm3", s_norm3::f);//<
+    c.statik("vec", s_vec::f);//<
+    c.statik("excess_at", s_excess_at::f);//<
+    c.statik("curl_at", s_curl_at::f);//<
+    c.statik("one_star", s_one_star::f);//<
+    c.statik("unrolled", s_unrolled::f);//<
+    c.getter("stars", g_stars::f);//<
   }
 }
 
@@ -12593,9 +13117,12 @@ pub mod c_Inferences {
         if truthy(&(!eq(&rd(&gate_2), &Value::Null))) {
           m_push(&rd(&parts_2), args![get(&rd(&gate_2), "to")]);
         }
-        m_push(&rd(&parts_2), args![call(&k!("Expr"), "pown", args![call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "num", args![1.0]), call(&k!("Expr"), "field", args![sv!["n_{f}"]])]]), neg(&1.0)])]);
+        let kept_2 = cell(&Value::Null); wr(&kept_2, &call(&rd(&s_2), "fact", args![sv!["is"], sv!["what a heading keeps"]]));
+        let keep_2 = cell(&Value::Null); wr(&keep_2, &(if truthy(&eq(&rd(&kept_2), &Value::Null)) { own(&call(&k!("Expr"), "pown", args![call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "num", args![1.0]), call(&k!("Expr"), "field", args![sv!["n_{f}"]])]]), neg(&1.0)])) } else { own(&get(&rd(&kept_2), "to")) }));
+        m_push(&rd(&parts_2), args![rd(&keep_2)]);
         let got_2 = cell(&Value::Null); wr(&got_2, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![rd(&parts_2)])]));
-        return own(&list![call(&k!("Inferences"), "step", args![sv!["v"], rd(&got_2), sv!["how fast a carrier goes, which is the share of its step that was straight"], list![get(&rd(&nf_2), "key"), get(&rd(&c__2), "key")], sv!["MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded. A place that has swallowed n_{f} folds sends it straight with 1/(1 + n_{f}) and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier"], list![sv!["turns: 1 way straight on against folds[d] ways out along d"], sv!["so a ray keeps its heading with 1/(1 + n_{f})"], sv!["v = \\bar{c}/(1 + n_{f}) = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_2)])), ""], sv!["n_{f} small: v -> one cell a tick, and the carrier streams"], sv!["n_{f} large: v -> \\bar{c}/n_{f}, and it does not"]]])]);
+        let on_2 = cell(&Value::Null); wr(&on_2, &(if truthy(&eq(&rd(&kept_2), &Value::Null)) { own(&list![get(&rd(&nf_2), "key"), get(&rd(&c__2), "key")]) } else { own(&list![get(&rd(&nf_2), "key"), get(&rd(&c__2), "key"), get(&rd(&kept_2), "key")]) }));
+        return own(&list![call(&k!("Inferences"), "step", args![sv!["v"], rd(&got_2), sv!["how fast a carrier goes, which is the share of its step that was straight"], rd(&on_2), sv!["MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two. A place that has swallowed n_{f} folds sends it straight with what the turn keeps and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier"], list![sv!["turns: 1 way straight on against folds[d] ways out along d, each at what its folds hold"], sv!["so a ray keeps its heading with g = ", &tos(&call(&k!("Expr"), "show", args![rd(&keep_2)])), ""], sv!["v = \\bar{c}g = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_2)])), ""], sv!["n_{f} small: v -> one cell a tick, and the carrier streams"], sv!["n_{f} large: v falls as one over the record, and it does not"]]])]);
         Value::Null
       }) })]));
       Value::Null
@@ -12614,7 +13141,7 @@ pub mod c_Inferences {
           return own(&list![]);
         }
         let got_2 = cell(&Value::Null); wr(&got_2, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "sym", args![sv!["\\Phi"]]), call(&k!("Expr"), "pown", args![get(&rd(&shell_2), "to"), neg(&1.0)]), call(&k!("Expr"), "pown", args![get(&rd(&v_2), "to"), neg(&1.0)])]])]));
-        return own(&list![call(&k!("Inferences"), "step", args![sv!["n"], rd(&got_2), sv!["what crosses a shell is the room times what is at each site times how fast it goes"], list![get(&rd(&shell_2), "key"), get(&rd(&v_2), "key"), get(&rd(&nf_2), "key")], sv!["count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so 1 + n_{f} rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not"], list![sv!["\\Phi = shell·n·v"], sv!["v = ", &tos(&call(&k!("Expr"), "show", args![get(&rd(&v_2), "to")])), ""], sv!["n = \\Phi/(shell·v) = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_2)])), ""], sv!["n_{f} = ", &tos(&call(&k!("Expr"), "show", args![get(&rd(&nf_2), "to")])), ", which grows with how far a ray has come"]]])]);
+        return own(&list![call(&k!("Inferences"), "step", args![sv!["n"], rd(&got_2), sv!["what crosses a shell is the room times what is at each site times how fast it goes"], list![get(&rd(&shell_2), "key"), get(&rd(&v_2), "key"), get(&rd(&nf_2), "key")], sv!["count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not"], list![sv!["\\Phi = shell·n·v"], sv!["v = ", &tos(&call(&k!("Expr"), "show", args![get(&rd(&v_2), "to")])), ""], sv!["n = \\Phi/(shell·v) = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_2)])), ""], sv!["n_{f} = ", &tos(&call(&k!("Expr"), "show", args![get(&rd(&nf_2), "to")])), ", which grows with how far a ray has come"]]])]);
         Value::Null
       }) })]));
       Value::Null
@@ -27935,6 +28462,66 @@ pub mod c_G {
   }) })])
     }
   }
+  pub mod h_stars_laid {
+    use crate::rt::*;
+    pub fn f(self_: &Value) -> Value {
+      make("Theorem", args![kw("id", "stars.laid"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+    let self_: &Value = &self_;
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the mass equation is nought where no body stands. Lay three stars - A, B, C, at masses 3, 2, 1 - in the settled vacuum: what does the source term become?"]), kw("about", &sv!["l.\\bar{m} \\aside{three stars}"]), kw("leads", &sv!["THREE STARS: the mass equation filled in for three bodies, step by step."])]));
+    Value::Null
+  }) })])
+    }
+  }
+  pub mod h_stars_rays {
+    use crate::rt::*;
+    pub fn f(self_: &Value) -> Value {
+      make("Theorem", args![kw("id", "stars.rays"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+    let self_: &Value = &self_;
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["solved back along every heading, what density do the three stars' own rays leave at a place?"]), kw("about", &sv!["\\rho_{l} \\aside{three stars}"])]));
+    Value::Null
+  }) })])
+    }
+  }
+  pub mod h_stars_record {
+    use crate::rt::*;
+    pub fn f(self_: &Value) -> Value {
+      make("Theorem", args![kw("id", "stars.record"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+    let self_: &Value = &self_;
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"]), kw("about", &sv!["S_{l} \\aside{three stars}"])]));
+    Value::Null
+  }) })])
+    }
+  }
+  pub mod h_stars_arrival {
+    use crate::rt::*;
+    pub fn f(self_: &Value) -> Value {
+      make("Theorem", args![kw("id", "stars.arrival"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+    let self_: &Value = &self_;
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the pull is the record's slope. What arrives at a place from the three stars?"]), kw("about", &sv!["g_{N} \\aside{three stars}"])]));
+    Value::Null
+  }) })])
+    }
+  }
+  pub mod h_stars_closing {
+    use crate::rt::*;
+    pub fn f(self_: &Value) -> Value {
+      make("Theorem", args![kw("id", "stars.closing"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+    let self_: &Value = &self_;
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["what is felt is what arrives landed on the room made in a heading. Read at each place, what do the three stars make felt - and can that be the whole of it?"]), kw("about", &sv!["F_{g} \\aside{three stars, read at a place}"])]));
+    Value::Null
+  }) })])
+    }
+  }
+  pub mod h_stars_made {
+    use crate::rt::*;
+    pub fn f(self_: &Value) -> Value {
+      make("Theorem", args![kw("id", "stars.made"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+    let self_: &Value = &self_;
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the room the vacuum made pulls as a mass does. Solved over the whole field, what do the three stars make felt?"]), kw("about", &sv!["g \\aside{three stars, solved over the field}"])]));
+    Value::Null
+  }) })])
+    }
+  }
   pub mod h_gravity_bent {
     use crate::rt::*;
     pub fn f(self_: &Value) -> Value {
@@ -28571,6 +29158,12 @@ pub mod c_G {
     c.static_field("theorem vacuum.settled", h_vacuum_settled::f);//<
     c.static_field("theorem vacuum.worth", h_vacuum_worth::f);//<
     c.static_field("theorem vacuum.record", h_vacuum_record::f);//<
+    c.static_field("theorem stars.laid", h_stars_laid::f);//<
+    c.static_field("theorem stars.rays", h_stars_rays::f);//<
+    c.static_field("theorem stars.record", h_stars_record::f);//<
+    c.static_field("theorem stars.arrival", h_stars_arrival::f);//<
+    c.static_field("theorem stars.closing", h_stars_closing::f);//<
+    c.static_field("theorem stars.made", h_stars_made::f);//<
     c.static_field("theorem gravity.bent", h_gravity_bent::f);//<
     c.static_field("theorem gravity.standing", h_gravity_standing::f);//<
     c.static_field("theorem gravity.coincidence", h_gravity_coincidence::f);//<

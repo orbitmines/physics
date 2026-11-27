@@ -9,54 +9,6 @@
 
 namespace orbitmines::physics {
 
-static void C_Annulus(Cls& c) {
-  c.field("inner", nullptr);
-  c.field("outer", nullptr);
-  c.field("thick", nullptr);
-  c.method("pull", [](Value self, const Args& a1) -> Value {
-    auto r_0 = cell(arg(a1, 0)); auto nsub_0 = cell(arg(a1, 1)); auto nphi_0 = cell(arg(a1, 2));
-    auto total_0 = cell(); total_0->v = 0.0;
-    auto weight_0 = cell(); weight_0->v = 0.0;
-    for (double i1 = 0, n1 = num(nsub_0->v); i1 < n1; i1++) {
-      auto s_1 = cell(i1);
-      auto rs_1 = cell(); rs_1->v = add(get(self, S<"inner">()), div(mul((sub(get(self, S<"outer">()), get(self, S<"inner">()))), (add(s_1->v, 0.5))), nsub_0->v));
-      auto ring_1 = cell(); ring_1->v = 0.0;
-      for (double i2 = 0, n2 = num(nphi_0->v); i2 < n2; i2++) {
-        auto p_2 = cell(i2);
-        auto half_2 = cell(); half_2->v = m_sin((div(div(mul(RAY_PI, (add(p_2->v, 0.5))), nphi_0->v), 2.0)));
-        auto bend_2 = cell(); bend_2->v = mul(mul(2.0, half_2->v), half_2->v);
-        auto d2_2 = cell(); d2_2->v = add(add(mul((sub(r_0->v, rs_1->v)), (sub(r_0->v, rs_1->v))), mul(mul(mul(2.0, r_0->v), rs_1->v), bend_2->v)), mul(get(self, S<"thick">()), get(self, S<"thick">())));
-        ring_1->v = add(ring_1->v, div((add((sub(r_0->v, rs_1->v)), mul(rs_1->v, bend_2->v))), (mul(d2_2->v, m_sqrt(d2_2->v)))));
-      };
-      total_0->v = add(total_0->v, div(mul(rs_1->v, ring_1->v), nphi_0->v));
-      weight_0->v = add(weight_0->v, rs_1->v);
-    };
-    return (truthy(gt(weight_0->v, 0.0)) ? Value(div(total_0->v, weight_0->v)) : Value(0.0));
-    return null;
-  });
-  c.method("arrives", [](Value self, const Args& a1) -> Value {
-    auto r_0 = cell(arg(a1, 0)); auto nsub_0 = cell(arg(a1, 1)); auto nphi_0 = cell(arg(a1, 2));
-    auto total_0 = cell(); total_0->v = 0.0;
-    auto weight_0 = cell(); weight_0->v = 0.0;
-    for (double i1 = 0, n1 = num(nsub_0->v); i1 < n1; i1++) {
-      auto s_1 = cell(i1);
-      auto rs_1 = cell(); rs_1->v = add(get(self, S<"inner">()), div(mul((sub(get(self, S<"outer">()), get(self, S<"inner">()))), (add(s_1->v, 0.5))), nsub_0->v));
-      auto ring_1 = cell(); ring_1->v = 0.0;
-      for (double i2 = 0, n2 = num(nphi_0->v); i2 < n2; i2++) {
-        auto p_2 = cell(i2);
-        auto half_2 = cell(); half_2->v = m_sin((div(div(mul(RAY_PI, (add(p_2->v, 0.5))), nphi_0->v), 2.0)));
-        auto d2_2 = cell(); d2_2->v = add(add(mul((sub(r_0->v, rs_1->v)), (sub(r_0->v, rs_1->v))), mul(mul(mul(mul(4.0, r_0->v), rs_1->v), half_2->v), half_2->v)), mul(get(self, S<"thick">()), get(self, S<"thick">())));
-        ring_1->v = add(ring_1->v, div(1.0, d2_2->v));
-      };
-      total_0->v = add(total_0->v, div(mul(rs_1->v, ring_1->v), nphi_0->v));
-      weight_0->v = add(weight_0->v, rs_1->v);
-    };
-    return (truthy(gt(weight_0->v, 0.0)) ? Value(div(total_0->v, weight_0->v)) : Value(0.0));
-    return null;
-  });
-}
-static const bool R_Annulus = define_class("Annulus", "Node", &C_Annulus);
-
 static void C_Simulation(Cls& c) {
   c.field("deg", nullptr);
   c.staticField("UNIT_G", [](const Value& self) -> Value { return div(mul(get(K(S<"Sparc">()), S<"KMS">()), get(K(S<"Sparc">()), S<"KMS">())), get(K(S<"Sparc">()), S<"KPC">())); });

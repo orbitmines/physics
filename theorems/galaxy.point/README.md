@@ -59,23 +59,23 @@ shell(r) = ball(r) - ball(r-1) ∝ r^(D-1)
 
 the rules give a point, DEG ways out of it, and where each one leads - and nothing else about where anything is. So how far is how many steps were taken, and how many places are that far out is a count of walks. D is how many of those ways are independent, so within r steps there are r choices along each of D and the places within r go as r^(D); the places at exactly r are the difference between two of those, which is r^(D-1). Every step is whole and every place counted once, so this is the count itself and not an approximation to one
 
-**\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}**  
+**\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}**  
 <sub>theorem · spreading</sub>  
 
 ```
 what crosses one site: \delta/shell = \delta·r^{-\paren{D - 1}}
-and it dwells 1/v there, with v = \frac{\omega}{n_f + 1} off turns's own draw
-\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
+and it dwells 1/v there, with v = \frac{\omega}{2·n_f + 1} off turns's own draw
+\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 ```
 
 count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not
 
-**\delta screened = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}**  
+**\delta screened = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}**  
 <sub>theorem · what is pushed back is screened</sub>  
 
 ```
 nothing restores \delta, so survives(r) = 1
-\delta = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
+\delta = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 ```
 
 nothing in the line pushes \delta back, so the chance of surviving one step is one and the chance of surviving r of them is one. What is left at r is what spread there, and the dilution is the whole of the law
@@ -183,13 +183,13 @@ read off the continuous model: what a body puts out, which stands on every term 
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. a body lights its exits alike, so what leaves it goes every way alike
 
-**what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}**  
+**what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}**  
 <sub>theorem · spreading</sub>  
 
 ```
 what crosses one site: what a body puts out/shell = what a body puts out·r^{-\paren{D - 1}}
-and it dwells 1/v there, with v = \frac{\omega}{n_f + 1} off turns's own draw
-what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
+and it dwells 1/v there, with v = \frac{\omega}{2·n_f + 1} off turns's own draw
+what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 ```
 
 count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not
@@ -208,7 +208,7 @@ READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the con
 
 ```
 n_A+n_B squared has a cross piece 2n_An_B
-each thins as \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega}
+each thins as \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 \sum_l n_An_B is largest at either end, cut off at c̄
 1 means r̄ cells is r̄ ticks, and a body crosses \beta of a cell a tick
 two rays a tick apart land 1 - \beta\cdot\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body
@@ -241,17 +241,17 @@ the term is \omega l.m̄
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED m̄_x BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of c̄ whose period is 1/m̄_x. Calling the same number \Sigma_0 here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them
 
-**g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{n_{f} + 1}}{\sigma^{2}·F^{2}·\rho^{2}} + \frac{1}{\sigma^{2}·F^{2}·\rho^{2}}·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^{2}·\omega^{2}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄'}}·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}**  
+**g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma^{2}·F^{2}·\rho^{2}} + \frac{1}{\sigma^{2}·F^{2}·\rho^{2}}·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^{2}·\omega^{2}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄'}}·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}**  
 <sub>theorem · what one puts in, thinned, times what the other is open to</sub>  
 
 ```
 the vacuum's channel - what the near body prevents, CARRIED as the \delta that spreads rather than multiplied onto it afterwards, over what the far one is open to:
-  S = 0,  thinned \frac{\delta·r̄^{-\paren{D - 1}}·\paren{n_f + 1}}{\omega},  open to \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄'}}}{\sigma·F·\rho}
-  = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{n_{f} + 1}}{\sigma^{2}·F^{2}·\rho^{2}}
+  S = 0,  thinned \frac{\delta·r̄^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega},  open to \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄'}}}{\sigma·F·\rho}
+  = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma^{2}·F^{2}·\rho^{2}}
 the meetings' channel - the two bodies' own radiation, meeting:
   = \frac{1}{\sigma^(2)·F^(2)·\rho^(2)}·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega^(2)·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}
 and the expansion is not a third - it is the same shortfall where nothing is in the way
-g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{n_{f} + 1}}{\sigma^{2}·F^{2}·\rho^{2}} + \frac{1}{\sigma^{2}·F^{2}·\rho^{2}}·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^{2}·\omega^{2}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄'}}·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}
+g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma^{2}·F^{2}·\rho^{2}} + \frac{1}{\sigma^{2}·F^{2}·\rho^{2}}·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^{2}·\omega^{2}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄'}}·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}
 ```
 
 TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice

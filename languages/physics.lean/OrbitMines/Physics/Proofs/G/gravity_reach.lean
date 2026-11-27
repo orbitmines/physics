@@ -13,8 +13,8 @@ every body in the world is casting a shortfall everywhere. Adding up what all of
 
 Lean checked 3 of its 7 steps; 4 are premises read off the program and 0 are not checked. And the answer is CHECKED (claim 7 with the settled numbers put in).
 
-- step 5 (spreading), checked: the inference's relation (claim 8, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{n_{f} + 1}, with \omega = 1 put in - is this line, by algebra
-- step 6 (what is pushed back is screened), checked: the inference's relation (claim 11, read off its code) with the lines it stands on put in - \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_{f} + 1}}{\omega}, with \omega = 1 put in - is this line, by algebra
+- step 5 (spreading), checked: the inference's relation (claim 8, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra
+- step 6 (what is pushed back is screened), checked: the inference's relation (claim 11, read off its code) with the lines it stands on put in - \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega}, with \omega = 1 put in - is this line, by algebra
 - step 7 (adding it up over every shell), checked: the inference's relation (claim 12, read off its code) with the lines it stands on put in -  - is this line, by algebra
 - line 9, read without being cited (how fast a carrier goes, which is the share of its step that was straight), NOT checked: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
 - answer (the answer), checked: claim 7 with the settled numbers put in
@@ -45,8 +45,8 @@ structure Premises («the continuous model» «\sigma» «F» «n» «DEG» «\n
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
 structure Unchecked («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ) : Prop where
-  /-- a line an inference read without the step citing it (how fast a carrier goes, which is the share of its step that was straight): v = \frac{\omega}{n_{f} + 1} - NOT CHECKED: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_gravity_reach_9 : «v» = («\omega» * ((«n_{f}» + (1 : ℝ)))⁻¹)
+  /-- a line an inference read without the step citing it (how fast a carrier goes, which is the share of its step that was straight): v = \frac{\omega}{2·n_{f} + 1} - NOT CHECKED: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_reach_9 : «v» = («\omega» * ((((2 : ℝ) * «n_{f}») + (1 : ℝ)))⁻¹)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ) : Prop where
@@ -54,15 +54,15 @@ structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\nu
   ne_0 : «\omega» ≠ 0
   /-- v is not nought -/
   ne_1 : «v» ≠ 0
-  /-- n_{f} + 1 is not nought -/
-  ne_2 : («n_{f}» + (1 : ℝ)) ≠ 0
+  /-- 2·n_{f} + 1 is not nought -/
+  ne_2 : (((2 : ℝ) * «n_{f}») + (1 : ℝ)) ≠ 0
   /-- r is positive: it is raised to a real power -/
   pos_0 : 0 < «r»
 
-/-- step 5 (spreading): \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 8, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
+/-- step 5 (spreading): \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 8, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
 theorem check_5 («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») :
-    «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹ * («n_{f}» + (1 : ℝ))) := by
+    «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹ * (((2 : ℝ) * «n_{f}») + (1 : ℝ))) := by
   have h8 := p.«the inference 'spreading': \delta per site»
   have h9 := u.unchecked_gravity_reach_9
   have h10 := p.«read off the continuous model: \omega»
@@ -76,10 +76,10 @@ theorem check_5 («the continuous model» «\sigma» «F» «n» «DEG» «\nu»
   try simp only [neg_one_mul, r0] at *
   check_algebra
 
-/-- step 6 (what is pushed back is screened): \delta screened = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 11, read off its code) with the lines it stands on put in - \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{n_{f} + 1}}{\omega}, with \omega = 1 put in - is this line, by algebra -/
+/-- step 6 (what is pushed back is screened): \delta screened = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 11, read off its code) with the lines it stands on put in - \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega}, with \omega = 1 put in - is this line, by algebra -/
 theorem check_6 («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») :
-    «\delta screened» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹ * («n_{f}» + (1 : ℝ))) := by
+    «\delta screened» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹ * (((2 : ℝ) * «n_{f}») + (1 : ℝ))) := by
   have h11 := p.«the inference 'what is pushed back is screened': \delta screened»
   have h5 := check_5 «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» p u w
   have h10 := p.«read off the continuous model: \omega»

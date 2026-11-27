@@ -14,6 +14,12 @@ import OrbitMines.Physics.Proofs.G.vacuum_balance
 import OrbitMines.Physics.Proofs.G.vacuum_settled
 import OrbitMines.Physics.Proofs.G.vacuum_worth
 import OrbitMines.Physics.Proofs.G.vacuum_record
+import OrbitMines.Physics.Proofs.G.stars_laid
+import OrbitMines.Physics.Proofs.G.stars_rays
+import OrbitMines.Physics.Proofs.G.stars_record
+import OrbitMines.Physics.Proofs.G.stars_arrival
+import OrbitMines.Physics.Proofs.G.stars_closing
+import OrbitMines.Physics.Proofs.G.stars_made
 import OrbitMines.Physics.Proofs.G.gravity_bent
 import OrbitMines.Physics.Proofs.G.gravity_standing
 import OrbitMines.Physics.Proofs.G.gravity_coincidence

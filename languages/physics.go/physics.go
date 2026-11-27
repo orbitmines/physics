@@ -9437,6 +9437,17 @@ func init() {
     c.StaticField("TAKES", func(self any) any { return "takes" })
     c.StaticField("RAYS_PER_WAY", func(self any) any { return "the rays at a local, per way" })
     c.StaticField("WAYS_LINE", func(self any) any { return "the ways at a local, a tick on" })
+    c.StaticField("STAR_NAMES", func(self any) any { return Lst("A", "B", "C") })
+    c.StaticField("STAR_M", func(self any) any { return Lst(3.0, 2.0, 1.0) })
+    c.StaticField("STAR_X", func(self any) any { return Lst(0.0, 10.0, 3.0) })
+    c.StaticField("STAR_Y", func(self any) any { return Lst(0.0, 0.0, 8.0) })
+    c.StaticField("PROBE_NAMES", func(self any) any { return Lst("P", "Q", "O") })
+    c.StaticField("PROBE_X", func(self any) any { return Lst(5.0, 4.0, 4.0) })
+    c.StaticField("PROBE_Y", func(self any) any { return Lst(0.0, 3.0, Neg(18.0)) })
+    c.StaticField("GRID_H", func(self any) any { return 1.0 })
+    c.StaticField("GRID_L", func(self any) any { return 30.0 })
+    c.StaticField("TAB_STEP", func(self any) any { return 0.01 })
+    c.StaticField("TAB_FAR", func(self any) any { return 80.0 })
     c.Field("population_line", func(self any) any { return nil })
     c.Field("record_line", func(self any) any { return nil })
     c.Field("store", func(self any) any { return Make("Store", []any{  }...) })
@@ -9635,6 +9646,11 @@ func init() {
         _ = st_0
         Set(st_0, "derivation", Lst(gs_0, Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\sigma_{tr}", tr_0 }), "and so the transport cross section", Lst(Call(K("Fact"), "key_of", []any{ "is", "g" })), "what removes a RAY is not what removes a DIRECTION: a turn that sends it on nearly the way it was going has hardly removed it, so what attenuates a shadow is the rate times what the turn does NOT keep", Lst("g = " + Str(Call(K("Expr"), "show", []any{ g_0 })) + "", "\\sigma_{tr} = \\sigma(1-g) = " + Str(Call(K("Expr"), "show", []any{ tr_0 })) + "") })))
         M_push(out_0, st_0)
+        var keeps_0 any
+        keeps_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "what a heading keeps", g_0 }), Tern(Truthy(M_empty(via_0)), func() any { return "the turn" }, func() any { return via_0 }), Lst(), "the rule's body draws a ray straight on at one against every folded way, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two - and what is left of a heading after one such draw is the share that went straight on", Lst("the choice is 1 way straight on against n_{f} folded, each at what it holds", "what a heading keeps = " + Str(Call(K("Expr"), "show", []any{ g_0 })) + "") })
+        _ = keeps_0
+        Set(keeps_0, "rule", Elem(Get(turning_0, "rules"), 0.0))
+        M_push(out_0, keeps_0)
         var sw_0 any
         sw_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "what swings a heading", Get(turning_0, "drifts") }), "the kernel", Lst(), "the line's direction term is the kernel's first moment - which way a turn leans on average", Lst() })
         _ = sw_0
@@ -12420,7 +12436,7 @@ func init() {
       rhs_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "field", []any{ "S_{l}" }) }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), rho_0 })) }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "field", []any{ "l.balance" }) })) })
       _ = rhs_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\Delta_{t}S_{l}", rhs_0 }), "the record, in rays' worth", Lst(Get(Get(rec_0, "fact"), "key")), "S is twice the record - two, because a meeting turns two rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this", Lst("S_{l} = 2n_{f,l}: the folds ledger doubled - \\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}", "\\Delta_{t}S_{l} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + ": the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\Delta_{t}S_{l}", rhs_0 }), "the record, in rays' worth", Lst(Get(Get(rec_0, "fact"), "key")), "S is the record in what a fold holds - " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + ", because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this", Lst("S_{l} = " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + "n_{f,l}: the folds ledger doubled - \\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}", "\\Delta_{t}S_{l} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + ": the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals") })
       }
       return nil
     })
@@ -12495,7 +12511,7 @@ func init() {
       bend_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "\\partial_{\\hat{d}}\\rho_{l}" }), Call(K("Expr"), "field", []any{ "g" })) })
       _ = bend_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "a·\\nabla S_{l}", bend_0 }), "the bending, read as the pull", Lst(Get(Get(quiet_0, "fact"), "key"), Get(Get(lean__0, "fact"), "key")), "the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from", Lst("a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)", "S_{l} = 2n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}", "a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = " + Str(Call(K("Expr"), "show", []any{ bend_0 })) + "") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "a·\\nabla S_{l}", bend_0 }), "the bending, read as the pull", Lst(Get(Get(quiet_0, "fact"), "key"), Get(Get(lean__0, "fact"), "key")), "the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from", Lst("a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)", "S_{l} = " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + "n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}", "a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = " + Str(Call(K("Expr"), "show", []any{ bend_0 })) + "") })
       }
       return nil
     })
@@ -13165,6 +13181,19 @@ func init() {
         _ = st_1
         Call(named_0, "set", []any{ Get(Get(st_1, "fact"), "of"), st_1 })
       }
+      if Truthy(M_some(Get(Get(self, "theory"), "theorems"), Fn(func(a3 []any) any {
+        var t_2 any = Arg(a3, 0); _ = t_2;
+        if true {
+          return M_contains(Get(Get(t_2, "asked"), "about"), "three stars")
+        }
+        return nil
+      }))) {
+        for _, e1 := range Items(Get(self, "stars")) {
+          var st_1 any = e1
+          _ = st_1
+          Call(named_0, "set", []any{ Get(Get(st_1, "fact"), "of"), st_1 })
+        }
+      }
       var proved_0 any
       proved_0 = M_map(Get(Get(self, "theory"), "theorems"), Fn(func(a3 []any) any {
         var t_2 any = Arg(a3, 0); _ = t_2;
@@ -13353,6 +13382,826 @@ func init() {
       }
       if true {
         return Elem(Get(s_0, "known_"), k_0)
+      }
+      return nil
+    })
+    c.Static("tab", func(self any, a1 []any) any {
+      var table_0 any = Arg(a1, 0); _ = table_0; var R_0 any = Arg(a1, 1); _ = R_0;
+      var u_0 any
+      u_0 = Div(R_0, Get(K("Prover"), "TAB_STEP"))
+      _ = u_0
+      var i_0 any
+      i_0 = M_floor(u_0)
+      _ = i_0
+      if Truthy(Ge(i_0, Sub(Len(table_0), 1.0))) {
+        if true {
+          return Elem(table_0, Sub(Len(table_0), 1.0))
+        }
+      }
+      if Truthy(Lt(i_0, 0.0)) {
+        if true {
+          return Elem(table_0, 0.0)
+        }
+      }
+      var f_0 any
+      f_0 = Sub(u_0, i_0)
+      _ = f_0
+      if true {
+        return Add(Mul(Elem(table_0, i_0), (Sub(1.0, f_0))), Mul(Elem(table_0, Add(i_0, 1.0)), f_0))
+      }
+      return nil
+    })
+    c.Static("pull_of", func(self any, a1 []any) any {
+      var q_0 any = Arg(a1, 0); _ = q_0; var ms_0 any = Arg(a1, 1); _ = ms_0; var xs_0 any = Arg(a1, 2); _ = xs_0; var ys_0 any = Arg(a1, 3); _ = ys_0; var px_0 any = Arg(a1, 4); _ = px_0; var py_0 any = Arg(a1, 5); _ = py_0; var pz_0 any = Arg(a1, 6); _ = pz_0;
+      var gx_0 any
+      gx_0 = 0.0
+      _ = gx_0
+      var gy_0 any
+      gy_0 = 0.0
+      _ = gy_0
+      var gz_0 any
+      gz_0 = 0.0
+      _ = gz_0
+      for i1 := 0.0; i1 < Num(Len(ms_0)); i1++ {
+        var i_1 any = Box(i1)
+        _ = i_1
+        var dx_1 any
+        dx_1 = Sub(Elem(xs_0, i_1), px_0)
+        _ = dx_1
+        var dy_1 any
+        dy_1 = Sub(Elem(ys_0, i_1), py_0)
+        _ = dy_1
+        var dz_1 any
+        dz_1 = Sub(0.0, pz_0)
+        _ = dz_1
+        var R_1 any
+        R_1 = M_sqrt((Add(Add(Mul(dx_1, dx_1), Mul(dy_1, dy_1)), Mul(dz_1, dz_1))))
+        _ = R_1
+        if Truthy(Gt(R_1, 0.0)) {
+          var p_1 any
+          p_1 = Div(Mul(Elem(ms_0, i_1), Call(K("Prover"), "tab", []any{ q_0, R_1 })), R_1)
+          _ = p_1
+          gx_0 = Add(gx_0, Mul(p_1, dx_1))
+          gy_0 = Add(gy_0, Mul(p_1, dy_1))
+          gz_0 = Add(gz_0, Mul(p_1, dz_1))
+        }
+      }
+      if true {
+        return Lst(gx_0, gy_0, gz_0)
+      }
+      return nil
+    })
+    c.Static("closed", func(self any, a1 []any) any {
+      var g_0 any = Arg(a1, 0); _ = g_0; var a0_0 any = Arg(a1, 1); _ = a0_0;
+      var n_0 any
+      n_0 = M_sqrt((Add(Add(Mul(Elem(g_0, 0.0), Elem(g_0, 0.0)), Mul(Elem(g_0, 1.0), Elem(g_0, 1.0))), Mul(Elem(g_0, 2.0), Elem(g_0, 2.0)))))
+      _ = n_0
+      if Truthy(Le(n_0, 0.0)) {
+        if true {
+          return Lst(0.0, 0.0, 0.0)
+        }
+      }
+      var F_0 any
+      F_0 = Add(Div(n_0, 2.0), M_sqrt((Add(Div(Mul(n_0, n_0), 4.0), Mul(n_0, a0_0)))))
+      _ = F_0
+      if true {
+        return Lst(Div(Mul(Elem(g_0, 0.0), F_0), n_0), Div(Mul(Elem(g_0, 1.0), F_0), n_0), Div(Mul(Elem(g_0, 2.0), F_0), n_0))
+      }
+      return nil
+    })
+    c.Static("norm3", func(self any, a1 []any) any {
+      var v_0 any = Arg(a1, 0); _ = v_0;
+      if true {
+        return M_sqrt((Add(Add(Mul(Elem(v_0, 0.0), Elem(v_0, 0.0)), Mul(Elem(v_0, 1.0), Elem(v_0, 1.0))), Mul(Elem(v_0, 2.0), Elem(v_0, 2.0)))))
+      }
+      return nil
+    })
+    c.Static("vec", func(self any, a1 []any) any {
+      var v_0 any = Arg(a1, 0); _ = v_0; var d_0 any = Arg(a1, 1); _ = d_0;
+      if true {
+        return "(" + Str(Call(K("Fmt"), "fixed", []any{ Elem(v_0, 0.0), d_0 })) + ", " + Str(Call(K("Fmt"), "fixed", []any{ Elem(v_0, 1.0), d_0 })) + ")"
+      }
+      return nil
+    })
+    c.Static("excess_at", func(self any, a1 []any) any {
+      var q_0 any = Arg(a1, 0); _ = q_0; var ms_0 any = Arg(a1, 1); _ = ms_0; var xs_0 any = Arg(a1, 2); _ = xs_0; var ys_0 any = Arg(a1, 3); _ = ys_0; var px_0 any = Arg(a1, 4); _ = px_0; var py_0 any = Arg(a1, 5); _ = py_0; var pz_0 any = Arg(a1, 6); _ = pz_0; var a0_0 any = Arg(a1, 7); _ = a0_0;
+      var g_0 any
+      g_0 = Call(K("Prover"), "pull_of", []any{ q_0, ms_0, xs_0, ys_0, px_0, py_0, pz_0 })
+      _ = g_0
+      var F_0 any
+      F_0 = Call(K("Prover"), "closed", []any{ g_0, a0_0 })
+      _ = F_0
+      if true {
+        return Lst(Sub(Elem(F_0, 0.0), Elem(g_0, 0.0)), Sub(Elem(F_0, 1.0), Elem(g_0, 1.0)), Sub(Elem(F_0, 2.0), Elem(g_0, 2.0)))
+      }
+      return nil
+    })
+    c.Static("curl_at", func(self any, a1 []any) any {
+      var q_0 any = Arg(a1, 0); _ = q_0; var ms_0 any = Arg(a1, 1); _ = ms_0; var xs_0 any = Arg(a1, 2); _ = xs_0; var ys_0 any = Arg(a1, 3); _ = ys_0; var px_0 any = Arg(a1, 4); _ = px_0; var py_0 any = Arg(a1, 5); _ = py_0; var a0_0 any = Arg(a1, 6); _ = a0_0;
+      var h_0 any
+      h_0 = 0.05
+      _ = h_0
+      var wyp_0 any
+      wyp_0 = Elem(Call(K("Prover"), "excess_at", []any{ q_0, ms_0, xs_0, ys_0, Add(px_0, h_0), py_0, 0.0, a0_0 }), 1.0)
+      _ = wyp_0
+      var wym_0 any
+      wym_0 = Elem(Call(K("Prover"), "excess_at", []any{ q_0, ms_0, xs_0, ys_0, Sub(px_0, h_0), py_0, 0.0, a0_0 }), 1.0)
+      _ = wym_0
+      var wxp_0 any
+      wxp_0 = Elem(Call(K("Prover"), "excess_at", []any{ q_0, ms_0, xs_0, ys_0, px_0, Add(py_0, h_0), 0.0, a0_0 }), 0.0)
+      _ = wxp_0
+      var wxm_0 any
+      wxm_0 = Elem(Call(K("Prover"), "excess_at", []any{ q_0, ms_0, xs_0, ys_0, px_0, Sub(py_0, h_0), 0.0, a0_0 }), 0.0)
+      _ = wxm_0
+      if true {
+        return Sub(Div((Sub(wyp_0, wym_0)), (Mul(2.0, h_0))), Div((Sub(wxp_0, wxm_0)), (Mul(2.0, h_0))))
+      }
+      return nil
+    })
+    c.Static("one_star", func(self any, a1 []any) any {
+      var e_0 any = Arg(a1, 0); _ = e_0; var m_0 any = Arg(a1, 1); _ = m_0; var name_0 any = Arg(a1, 2); _ = name_0;
+      var R_0 any
+      R_0 = "R_{" + Str(name_0) + "}"
+      _ = R_0
+      var t_0 any
+      t_0 = Call(K("Expr"), "replace", []any{ e_0, "x.\\bar{m}", Call(K("Expr"), "num", []any{ m_0 }) })
+      _ = t_0
+      t_0 = Call(K("Expr"), "replace", []any{ t_0, "x.\\bar{R}", Call(K("Expr"), "field", []any{ R_0 }) })
+      t_0 = Call(K("Expr"), "replace", []any{ t_0, "l.reach\\paren{x.\\bar{R}}", Call(K("Expr"), "field", []any{ "l.reach\\paren{" + Str(R_0) + "}" }) })
+      if true {
+        return Call(K("Expr"), "replace", []any{ t_0, "l.shell\\paren{x.\\bar{R}}", Call(K("Expr"), "field", []any{ "l.shell\\paren{" + Str(R_0) + "}" }) })
+      }
+      return nil
+    })
+    c.Static("unrolled", func(self any, a1 []any) any {
+      var e_0 any = Arg(a1, 0); _ = e_0; var ms_0 any = Arg(a1, 1); _ = ms_0; var names_0 any = Arg(a1, 2); _ = names_0;
+      var k_0 any
+      k_0 = Get(e_0, "kind")
+      _ = k_0
+      if Truthy((Truthy(Eq(k_0, "call")) && Truthy(M_starts_with(Get(e_0, "label"), "\\sum")))) {
+        if true {
+          return Call(K("Expr"), "add", []any{ M_map(Rng(Len(ms_0)), Fn(func(a3 []any) any {
+          var i_2 any = Arg(a3, 0); _ = i_2;
+          if true {
+            return Call(K("Prover"), "one_star", []any{ Get(e_0, "base"), Elem(ms_0, i_2), Elem(names_0, i_2) })
+          }
+          return nil
+        })) })
+        }
+      }
+      if Truthy(Eq(k_0, "add")) {
+        if true {
+          return Call(K("Expr"), "add", []any{ M_map(Get(e_0, "of"), Fn(func(a3 []any) any {
+          var x_2 any = Arg(a3, 0); _ = x_2;
+          if true {
+            return Call(K("Prover"), "unrolled", []any{ x_2, ms_0, names_0 })
+          }
+          return nil
+        })) })
+        }
+      }
+      if Truthy(Eq(k_0, "mul")) {
+        if true {
+          return Call(K("Expr"), "mul", []any{ M_map(Get(e_0, "of"), Fn(func(a3 []any) any {
+          var x_2 any = Arg(a3, 0); _ = x_2;
+          if true {
+            return Call(K("Prover"), "unrolled", []any{ x_2, ms_0, names_0 })
+          }
+          return nil
+        })) })
+        }
+      }
+      if Truthy(Eq(k_0, "pow")) {
+        if true {
+          return Call(K("Expr"), "to_power", []any{ Call(K("Prover"), "unrolled", []any{ Get(e_0, "base"), ms_0, names_0 }), Get(e_0, "power") })
+        }
+      }
+      if true {
+        return e_0
+      }
+      return nil
+    })
+    c.Getter("stars", func(self any, a1 []any) any {
+      var agg_0 any
+      agg_0 = Call(K("Aggregate"), "of", []any{ Get(self, "theory") })
+      _ = agg_0
+      var rec_0 any
+      rec_0 = Call(agg_0, "step", []any{ "record" })
+      _ = rec_0
+      if Truthy(Eq(rec_0, nil)) {
+        if true {
+          return Lst()
+        }
+      }
+      var names_0 any
+      names_0 = Get(K("Prover"), "STAR_NAMES")
+      _ = names_0
+      var ms_0 any
+      ms_0 = Get(K("Prover"), "STAR_M")
+      _ = ms_0
+      var xs_0 any
+      xs_0 = Get(K("Prover"), "STAR_X")
+      _ = xs_0
+      var ys_0 any
+      ys_0 = Get(K("Prover"), "STAR_Y")
+      _ = ys_0
+      var pn_0 any
+      pn_0 = Get(K("Prover"), "PROBE_NAMES")
+      _ = pn_0
+      var px_0 any
+      px_0 = Get(K("Prover"), "PROBE_X")
+      _ = px_0
+      var py_0 any
+      py_0 = Get(K("Prover"), "PROBE_Y")
+      _ = py_0
+      var n3_0 any
+      n3_0 = Len(names_0)
+      _ = n3_0
+      var rho_0 any
+      rho_0 = Get(agg_0, "rho_inf")
+      _ = rho_0
+      var nf0_0 any
+      nf0_0 = Get(agg_0, "nf_inf")
+      _ = nf0_0
+      var k_0 any
+      k_0 = Get(agg_0, "fold_weight")
+      _ = k_0
+      var D_0 any
+      D_0 = Get(agg_0, "D")
+      _ = D_0
+      var deg_0 any
+      deg_0 = Get(agg_0, "DEG")
+      _ = deg_0
+      var lam_0 any
+      lam_0 = Call(agg_0, "fact_at", []any{ "\\lambda", Get(agg_0, "base") })
+      _ = lam_0
+      var dist_0 any
+      dist_0 = Fn(func(a2 []any) any {
+        var i_1 any = Arg(a2, 0); _ = i_1; var x_1 any = Arg(a2, 1); _ = x_1; var y_1 any = Arg(a2, 2); _ = y_1;
+        if true {
+          return Call(K("Fmt"), "hypot", []any{ Sub(Elem(xs_0, i_1), x_1), Sub(Elem(ys_0, i_1), y_1) })
+        }
+        return nil
+      })
+      _ = dist_0
+      var src_0 any
+      src_0 = Call(K("Expr"), "add", []any{ M_map(Rng(n3_0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Elem(ms_0, i_2) }), Call(K("Expr"), "field", []any{ "[l = " + Str(Elem(names_0, i_2)) + ".l]" })) })
+        }
+        return nil
+      })) })
+      _ = src_0
+      var pairs_0 any
+      pairs_0 = Lst("AB", "AC", "BC")
+      _ = pairs_0
+      var apart_0 any
+      apart_0 = Lst(Invoke(dist_0, []any{ 0.0, Elem(xs_0, 1.0), Elem(ys_0, 1.0) }), Invoke(dist_0, []any{ 0.0, Elem(xs_0, 2.0), Elem(ys_0, 2.0) }), Invoke(dist_0, []any{ 1.0, Elem(xs_0, 2.0), Elem(ys_0, 2.0) }))
+      _ = apart_0
+      var apart_t_0 any
+      apart_t_0 = M_join(M_map(Rng(3.0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return "" + Str(Elem(pairs_0, i_2)) + " " + Str(Call(K("Fmt"), "fixed", []any{ Elem(apart_0, i_2), 2.0 })) + ""
+        }
+        return nil
+      })), ", ")
+      _ = apart_t_0
+      var laid_0 any
+      laid_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "l.\\bar{m} \\aside{three stars}", src_0 }), "three stars laid", Lst(Get(Get(rec_0, "fact"), "key")), "the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the " + Str(D_0) + "-dimensional vacuum, at rest, and further apart than a free path, so each one's near field has died before it reaches another and the line between them is the settled one. Everything below is what the continuous model makes of these three numbers", M_concat(M_map(Rng(n3_0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return "star " + Str(Elem(names_0, i_2)) + ": \\bar{m}_{" + Str(Elem(names_0, i_2)) + "} = " + Str(Call(K("Fmt"), "fixed", []any{ Elem(ms_0, i_2), 0.0 })) + " at (" + Str(Call(K("Fmt"), "fixed", []any{ Elem(xs_0, i_2), 0.0 })) + ", " + Str(Call(K("Fmt"), "fixed", []any{ Elem(ys_0, i_2), 0.0 })) + ") - on its own cells l.\\bar{m} = l.choose\\paren{\\bar{m}_{x}·l.DEG·\\paren{1 - \\beta}}, at rest \\beta = 0"
+        }
+        return nil
+      })), Lst("everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there", "the settled vacuum underneath, off the line: \\rho_{\\infty} = " + Str(Call(K("Fmt"), "fixed", []any{ rho_0, 4.0 })) + " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = " + Str(Call(K("Fmt"), "fixed", []any{ nf0_0, 4.0 })) + ", so S = " + Str(Call(K("Fmt"), "fixed", []any{ k_0, 0.0 })) + "n_{f} = " + Str(Call(K("Fmt"), "fixed", []any{ Mul(k_0, nf0_0), 4.0 })) + " = DEG", "a free path \\lambda = " + Str(Call(K("Fmt"), "fixed", []any{ lam_0, 4.0 })) + "; the stars are " + Str(apart_t_0) + " apart - every one past it", "l.\\bar{m} = " + Str(Call(K("Expr"), "show", []any{ src_0 })) + "")) })
+      _ = laid_0
+      var rays_e_0 any
+      rays_e_0 = Call(K("Expr"), "add", []any{ M_concat(Lst(Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" })), M_map(Rng(n3_0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Elem(ms_0, i_2) }), Call(K("Expr"), "field", []any{ "l.reach\\paren{R_{" + Str(Elem(names_0, i_2)) + "}}" })) })
+        }
+        return nil
+      }))) })
+      _ = rays_e_0
+      var reach_f_0 any
+      reach_f_0 = Call(Get(self, "store"), "fact", []any{ "is", "l.reach\\paren{\\bar{R}}" })
+      _ = reach_f_0
+      var reach_t_0 any
+      reach_t_0 = Tern(Truthy(Eq(reach_f_0, nil)), func() any { return "-" }, func() any { return Call(K("Expr"), "show", []any{ Get(reach_f_0, "to") }) })
+      _ = reach_t_0
+      var rays_w_0 any
+      rays_w_0 = Lst("solved back along every heading, the sum over the path keeps only the paths that end on a star: \\rho_{l} = \\rho_{\\infty} + \\sum_{x} l.reach\\paren{x.\\bar{R}}·x.\\bar{m}", "l.reach\\paren{\\bar{R}} = " + Str(reach_t_0) + " = (1 - \\rho_{\\infty}/2)^{\\bar{R}}: what is still on a heading \\bar{R} steps on")
+      _ = rays_w_0
+      for i1 := 0.0; i1 < Num(Len(pn_0)); i1++ {
+        var j_1 any = Box(i1)
+        _ = j_1
+        var parts_1 any
+        parts_1 = M_map(Rng(n3_0), Fn(func(a4 []any) any {
+          var i_3 any = Arg(a4, 0); _ = i_3;
+          if true {
+            return Mul(Elem(ms_0, i_3), Call(agg_0, "reach_at", []any{ Invoke(dist_0, []any{ i_3, Elem(px_0, j_1), Elem(py_0, j_1) }) }))
+          }
+          return nil
+        }))
+        _ = parts_1
+        var told_1 any
+        told_1 = M_join(M_map(Rng(n3_0), Fn(func(a4 []any) any {
+          var i_3 any = Arg(a4, 0); _ = i_3;
+          if true {
+            return "" + Str(Elem(names_0, i_3)) + " at " + Str(Call(K("Fmt"), "fixed", []any{ Invoke(dist_0, []any{ i_3, Elem(px_0, j_1), Elem(py_0, j_1) }), 2.0 })) + " gives " + Str(Call(K("Fmt"), "exponential", []any{ Elem(parts_1, i_3), 3.0 })) + ""
+          }
+          return nil
+        })), "; ")
+        _ = told_1
+        M_push(rays_w_0, "at " + Str(Elem(pn_0, j_1)) + " (" + Str(Call(K("Fmt"), "fixed", []any{ Elem(px_0, j_1), 0.0 })) + ", " + Str(Call(K("Fmt"), "fixed", []any{ Elem(py_0, j_1), 0.0 })) + "): " + Str(told_1) + " - \\rho_{l} = " + Str(Call(K("Fmt"), "fixed", []any{ Add(rho_0, M_sum(parts_1)), 6.0 })) + "")
+      }
+      var near1_0 any
+      near1_0 = Mul(Elem(ms_0, 0.0), Call(agg_0, "reach_at", []any{ 1.0 }))
+      _ = near1_0
+      M_push(rays_w_0, "one c-bar off A it is " + Str(Call(K("Fmt"), "fixed", []any{ near1_0, 4.0 })) + " above \\rho_{\\infty}: the near field lives within a few free paths of a star and is gone between them")
+      M_push(rays_w_0, "\\rho_{l} = " + Str(Call(K("Expr"), "show", []any{ rays_e_0 })) + "")
+      var rays_0 any
+      rays_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\rho_{l} \\aside{three stars}", rays_e_0 }), "the rays alone", Lst(Get(Get(laid_0, "fact"), "key")), "the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record", rays_w_0 })
+      _ = rays_0
+      Set(rays_0, "derivation", Lst(laid_0))
+      var written_0 any
+      written_0 = Call(K("Prover"), "neat", []any{ Call(K("Prover"), "unrolled", []any{ Get(Get(rec_0, "fact"), "to"), ms_0, names_0 }) })
+      _ = written_0
+      var S_e_0 any
+      S_e_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ k_0 }), written_0) }) })
+      _ = S_e_0
+      var base_0 any
+      base_0 = Call(agg_0, "record_of", []any{ Lst(), Lst(), Neg(1.0) })
+      _ = base_0
+      var rec_w_0 any
+      rec_w_0 = Lst("what a body puts out is never lost to the vacuum - a meeting turns " + Str(Call(K("Fmt"), "fixed", []any{ k_0, 0.0 })) + " rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: " + Str(Call(K("Expr"), "show", []any{ Get(Get(rec_0, "fact"), "to") })) + "", "for the three stars, each term its own star's: n_{f,l} = " + Str(Call(K("Expr"), "show", []any{ written_0 })) + "")
+      _ = rec_w_0
+      var exact_0 any
+      exact_0 = 0.0
+      _ = exact_0
+      for i1 := 0.0; i1 < Num(Len(pn_0)); i1++ {
+        var j_1 any = Box(i1)
+        _ = j_1
+        var Rs_1 any
+        Rs_1 = M_map(Rng(n3_0), Fn(func(a4 []any) any {
+          var i_3 any = Arg(a4, 0); _ = i_3;
+          if true {
+            return Invoke(dist_0, []any{ i_3, Elem(px_0, j_1), Elem(py_0, j_1) })
+          }
+          return nil
+        }))
+        _ = Rs_1
+        var each_1 any
+        each_1 = M_map(Rng(n3_0), Fn(func(a4 []any) any {
+          var i_3 any = Arg(a4, 0); _ = i_3;
+          if true {
+            return Sub(Call(agg_0, "record_of", []any{ Lst(Elem(ms_0, i_3)), Lst(Elem(Rs_1, i_3)), Neg(1.0) }), base_0)
+          }
+          return nil
+        }))
+        _ = each_1
+        var all_1 any
+        all_1 = Call(agg_0, "record_of", []any{ ms_0, Rs_1, Neg(1.0) })
+        _ = all_1
+        exact_0 = Call(K("Fmt"), "max", []any{ exact_0, M_abs((Sub(Sub(all_1, base_0), M_sum(each_1)))) })
+        var told_1 any
+        told_1 = M_join(M_map(Rng(n3_0), Fn(func(a4 []any) any {
+          var i_3 any = Arg(a4, 0); _ = i_3;
+          if true {
+            return "" + Str(Elem(names_0, i_3)) + " " + Str(Call(K("Fmt"), "exponential", []any{ Elem(each_1, i_3), 4.0 })) + ""
+          }
+          return nil
+        })), ", ")
+        _ = told_1
+        M_push(rec_w_0, "at " + Str(Elem(pn_0, j_1)) + ": " + Str(told_1) + " over n_{f}\\paren{\\rho_{\\infty}} = " + Str(Call(K("Fmt"), "fixed", []any{ base_0, 4.0 })) + " - n_{f,l} = " + Str(Call(K("Fmt"), "fixed", []any{ all_1, 6.0 })) + ", S_{l} = " + Str(Call(K("Fmt"), "fixed", []any{ Mul(k_0, all_1), 6.0 })) + "")
+      }
+      M_push(rec_w_0, "the three read together against the three read alone and added: the most they differ by is " + Str(Call(K("Fmt"), "exponential", []any{ exact_0, 2.0 })) + " - the record is linear in the stars, so three stars' record is three one-star records on the settled one")
+      M_push(rec_w_0, "S_{l} = " + Str(Call(K("Fmt"), "fixed", []any{ k_0, 0.0 })) + "n_{f,l} = " + Str(Call(K("Expr"), "show", []any{ S_e_0 })) + "")
+      var record_0 any
+      record_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "S_{l} \\aside{three stars}", S_e_0 }), "the record the three leave", Lst(Get(Get(rays_0, "fact"), "key")), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w_0 })
+      _ = record_0
+      Set(record_0, "derivation", Lst(rays_0))
+      var Rmax_0 any
+      Rmax_0 = Get(K("Prover"), "TAB_FAR")
+      _ = Rmax_0
+      var nt_0 any
+      nt_0 = Add(M_round((Div(Rmax_0, Get(K("Prover"), "TAB_STEP")))), 1.0)
+      _ = nt_0
+      var f_0 any
+      f_0 = M_map(Rng(nt_0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return Sub(Call(agg_0, "record_of", []any{ Lst(1.0), Lst(Mul(i_2, Get(K("Prover"), "TAB_STEP"))), Neg(1.0) }), base_0)
+        }
+        return nil
+      }))
+      _ = f_0
+      var q_0 any
+      q_0 = M_map(Rng(nt_0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return Tern(Truthy(((Truthy(Eq(i_2, 0.0)) || Truthy(Eq(i_2, Sub(nt_0, 1.0)))))), func() any { return 0.0 }, func() any { return Div(Mul(Div((Sub(Elem(f_0, Sub(i_2, 1.0)), Elem(f_0, Add(i_2, 1.0)))), (Mul(2.0, Get(K("Prover"), "TAB_STEP")))), k_0), 2.0) })
+        }
+        return nil
+      }))
+      _ = q_0
+      var arr_w_0 any
+      arr_w_0 = Lst("what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{" + Str(Call(K("Fmt"), "fixed", []any{ k_0, 0.0 })) + "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star")
+      _ = arr_w_0
+      for i1 := 0.0; i1 < Num(Len(pn_0)); i1++ {
+        var j_1 any = Box(i1)
+        _ = j_1
+        var each_1 any
+        each_1 = M_map(Rng(n3_0), Fn(func(a4 []any) any {
+          var i_3 any = Arg(a4, 0); _ = i_3;
+          if true {
+            return Call(K("Prover"), "pull_of", []any{ q_0, Lst(Elem(ms_0, i_3)), Lst(Elem(xs_0, i_3)), Lst(Elem(ys_0, i_3)), Elem(px_0, j_1), Elem(py_0, j_1), 0.0 })
+          }
+          return nil
+        }))
+        _ = each_1
+        var g_1 any
+        g_1 = Call(K("Prover"), "pull_of", []any{ q_0, ms_0, xs_0, ys_0, Elem(px_0, j_1), Elem(py_0, j_1), 0.0 })
+        _ = g_1
+        var h_1 any
+        h_1 = 0.01
+        _ = h_1
+        var Rs_1 any
+        Rs_1 = Fn(func(a3 []any) any {
+          var x_2 any = Arg(a3, 0); _ = x_2; var y_2 any = Arg(a3, 1); _ = y_2;
+          if true {
+            return M_map(Rng(n3_0), Fn(func(a5 []any) any {
+            var i_4 any = Arg(a5, 0); _ = i_4;
+            if true {
+              return Invoke(dist_0, []any{ i_4, x_2, y_2 })
+            }
+            return nil
+          }))
+          }
+          return nil
+        })
+        _ = Rs_1
+        var dgx_1 any
+        dgx_1 = Div(Mul(Div((Sub(Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Add(Elem(px_0, j_1), h_1), Elem(py_0, j_1) }), Neg(1.0) }), Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Sub(Elem(px_0, j_1), h_1), Elem(py_0, j_1) }), Neg(1.0) }))), (Mul(2.0, h_1))), k_0), 2.0)
+        _ = dgx_1
+        var dgy_1 any
+        dgy_1 = Div(Mul(Div((Sub(Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Elem(px_0, j_1), Add(Elem(py_0, j_1), h_1) }), Neg(1.0) }), Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Elem(px_0, j_1), Sub(Elem(py_0, j_1), h_1) }), Neg(1.0) }))), (Mul(2.0, h_1))), k_0), 2.0)
+        _ = dgy_1
+        var told_1 any
+        told_1 = M_join(M_map(Rng(n3_0), Fn(func(a4 []any) any {
+          var i_3 any = Arg(a4, 0); _ = i_3;
+          if true {
+            return "" + Str(Elem(names_0, i_3)) + " " + Str(Call(K("Prover"), "vec", []any{ Elem(each_1, i_3), 5.0 })) + ""
+          }
+          return nil
+        })), " + ")
+        _ = told_1
+        M_push(arr_w_0, "at " + Str(Elem(pn_0, j_1)) + ": " + Str(told_1) + " = " + Str(Call(K("Prover"), "vec", []any{ g_1, 5.0 })) + "; the slope of the three's record read there directly: (" + Str(Call(K("Fmt"), "fixed", []any{ dgx_1, 5.0 })) + ", " + Str(Call(K("Fmt"), "fixed", []any{ dgy_1, 5.0 })) + ")")
+      }
+      var strength_0 any
+      strength_0 = M_map(Lst(10.0, 20.0, 40.0, 70.0), Fn(func(a3 []any) any {
+        var R_2 any = Arg(a3, 0); _ = R_2;
+        if true {
+          return Mul(Mul(Call(K("Prover"), "tab", []any{ q_0, R_2 }), R_2), R_2)
+        }
+        return nil
+      }))
+      _ = strength_0
+      var strength_t_0 any
+      strength_t_0 = M_join(M_map(strength_0, Fn(func(a3 []any) any {
+        var x_2 any = Arg(a3, 0); _ = x_2;
+        if true {
+          return Call(K("Fmt"), "fixed", []any{ x_2, 4.0 })
+        }
+        return nil
+      })), ", ")
+      _ = strength_t_0
+      M_push(arr_w_0, "each star's own pull times its distance squared, a unit mass at 10, 20, 40, 70: " + Str(strength_t_0) + " - an inverse square at the far field's strength, D\\sigma F\\rho_{\\infty}/2 = " + Str(Call(K("Fmt"), "fixed", []any{ Div(Mul(Mul(D_0, 0.5), rho_0), 2.0), 4.0 })) + ", with the shell's own record on it (one over the distance more) once the reach has died")
+      var gN_e_0 any
+      gN_e_0 = Call(K("Expr"), "add", []any{ M_map(Rng(n3_0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Elem(ms_0, i_2) }), Call(K("Expr"), "field", []any{ "l.pull\\paren{R_{" + Str(Elem(names_0, i_2)) + "}}" }), Call(K("Expr"), "field", []any{ "\\hat{R}_{" + Str(Elem(names_0, i_2)) + "}" })) })
+        }
+        return nil
+      })) })
+      _ = gN_e_0
+      M_push(arr_w_0, "g_{N} = " + Str(Call(K("Expr"), "show", []any{ gN_e_0 })) + ", l.pull the pull of a unit mass")
+      var arrival_0 any
+      arrival_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g_{N} \\aside{three stars}", gN_e_0 }), "what arrives from the three", Lst(Get(Get(record_0, "fact"), "key")), "the pull is the slope of the record, and a slope of a sum is the sum of the slopes: three pulls, each toward its own star, at its own mass and distance. That is Newton's superposition, arrived at rather than assumed - it holds because the record's line is linear. Past a free path each is an inverse square", arr_w_0 })
+      _ = arrival_0
+      Set(arrival_0, "derivation", Lst(record_0))
+      var eps_0 any
+      eps_0 = Call(agg_0, "fact_at", []any{ "\\varepsilon", Get(agg_0, "base") })
+      _ = eps_0
+      var v_0 any
+      v_0 = Div(1.0, (Add(1.0, Mul(k_0, nf0_0))))
+      _ = v_0
+      var a0_0 any
+      a0_0 = Div(Mul(v_0, eps_0), D_0)
+      _ = a0_0
+      var falls_0 any
+      falls_0 = M_join(M_map(Rng(n3_0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return "" + Str(Elem(names_0, i_2)) + " at " + Str(Call(K("Fmt"), "fixed", []any{ M_sqrt((Div(Div(Mul(Mul(Mul(Elem(ms_0, i_2), D_0), 0.5), rho_0), 2.0), a0_0))), 1.0 })) + ""
+        }
+        return nil
+      })), ", ")
+      _ = falls_0
+      var close_w_0 any
+      close_w_0 = Lst("the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = 1/(1 + " + Str(Call(K("Fmt"), "fixed", []any{ k_0, 0.0 })) + "n_{f}) = " + Str(Call(K("Fmt"), "fixed", []any{ v_0, 4.0 })) + ", H_{\\Lambda} = \\varepsilon/D = " + Str(Call(K("Fmt"), "fixed", []any{ Div(eps_0, D_0), 5.0 })) + " - a_{0} = " + Str(Call(K("Fmt"), "exponential", []any{ a0_0, 4.0 })) + " in c-bar a tick squared", "where one star's pull falls to a_{0}: " + Str(falls_0) + "")
+      _ = close_w_0
+      for i1 := 0.0; i1 < Num(Len(pn_0)); i1++ {
+        var j_1 any = Box(i1)
+        _ = j_1
+        var g_1 any
+        g_1 = Call(K("Prover"), "pull_of", []any{ q_0, ms_0, xs_0, ys_0, Elem(px_0, j_1), Elem(py_0, j_1), 0.0 })
+        _ = g_1
+        var F_1 any
+        F_1 = Call(K("Prover"), "closed", []any{ g_1, a0_0 })
+        _ = F_1
+        var added_1 any
+        added_1 = Lst(0.0, 0.0, 0.0)
+        _ = added_1
+        for i2 := 0.0; i2 < Num(n3_0); i2++ {
+          var i_2 any = Box(i2)
+          _ = i_2
+          var Fi_2 any
+          Fi_2 = Call(K("Prover"), "closed", []any{ Call(K("Prover"), "pull_of", []any{ q_0, Lst(Elem(ms_0, i_2)), Lst(Elem(xs_0, i_2)), Lst(Elem(ys_0, i_2)), Elem(px_0, j_1), Elem(py_0, j_1), 0.0 }), a0_0 })
+          _ = Fi_2
+          added_1 = Lst(Add(Elem(added_1, 0.0), Elem(Fi_2, 0.0)), Add(Elem(added_1, 1.0), Elem(Fi_2, 1.0)), Add(Elem(added_1, 2.0), Elem(Fi_2, 2.0)))
+        }
+        M_push(close_w_0, "at " + Str(Elem(pn_0, j_1)) + ": |g_{N}| = " + Str(Call(K("Fmt"), "exponential", []any{ Call(K("Prover"), "norm3", []any{ g_1 }), 4.0 })) + " = " + Str(Call(K("Fmt"), "fixed", []any{ Div(Call(K("Prover"), "norm3", []any{ g_1 }), a0_0), 3.0 })) + " a_{0}; closed, F_{g} = " + Str(Call(K("Fmt"), "exponential", []any{ Call(K("Prover"), "norm3", []any{ F_1 }), 4.0 })) + " (" + Str(Call(K("Fmt"), "fixed", []any{ Div(Call(K("Prover"), "norm3", []any{ F_1 }), Call(K("Prover"), "norm3", []any{ g_1 })), 4.0 })) + " of the arrival); the three closed alone and added: " + Str(Call(K("Fmt"), "exponential", []any{ Call(K("Prover"), "norm3", []any{ added_1 }), 4.0 })) + ", which is " + Str(Call(K("Fmt"), "fixed", []any{ Mul(100.0, (Sub(Div(Call(K("Prover"), "norm3", []any{ added_1 }), Call(K("Prover"), "norm3", []any{ F_1 })), 1.0))), 1.0 })) + "% from closing the three together")
+      }
+      var curls_0 any
+      curls_0 = M_map(Rng(Len(pn_0)), Fn(func(a3 []any) any {
+        var j_2 any = Arg(a3, 0); _ = j_2;
+        if true {
+          return Call(K("Prover"), "curl_at", []any{ q_0, ms_0, xs_0, ys_0, Elem(px_0, j_2), Elem(py_0, j_2), a0_0 })
+        }
+        return nil
+      }))
+      _ = curls_0
+      var alone_0 any
+      alone_0 = M_map(Rng(Len(pn_0)), Fn(func(a3 []any) any {
+        var j_2 any = Arg(a3, 0); _ = j_2;
+        if true {
+          return Call(K("Prover"), "curl_at", []any{ q_0, Lst(Elem(ms_0, 0.0)), Lst(Elem(xs_0, 0.0)), Lst(Elem(ys_0, 0.0)), Elem(px_0, j_2), Elem(py_0, j_2), a0_0 })
+        }
+        return nil
+      }))
+      _ = alone_0
+      var curls_t_0 any
+      curls_t_0 = M_join(M_map(curls_0, Fn(func(a3 []any) any {
+        var x_2 any = Arg(a3, 0); _ = x_2;
+        if true {
+          return Call(K("Fmt"), "exponential", []any{ x_2, 3.0 })
+        }
+        return nil
+      })), ", ")
+      _ = curls_t_0
+      var alone_t_0 any
+      alone_t_0 = M_join(M_map(alone_0, Fn(func(a3 []any) any {
+        var x_2 any = Arg(a3, 0); _ = x_2;
+        if true {
+          return Call(K("Fmt"), "exponential", []any{ x_2, 3.0 })
+        }
+        return nil
+      })), ", ")
+      _ = alone_t_0
+      M_push(close_w_0, "the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: " + Str(curls_t_0) + "; with A alone: " + Str(alone_t_0) + "")
+      M_push(close_w_0, "a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)")
+      var half_0 any
+      half_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "g_{N}" }), Call(K("Expr"), "num", []any{ 0.5 })) })
+      _ = half_0
+      var F_e_0 any
+      F_e_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "add", []any{ Lst(half_0, Call(K("Expr"), "pown", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "mul", []any{ Lst(half_0, half_0) }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "g_{N}" }), Call(K("Expr"), "field", []any{ "a_{0}" })) })) }), 0.5 })) }) })
+      _ = F_e_0
+      var closing_0 any
+      closing_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "F_{g} \\aside{three stars, read at a place}", F_e_0 }), "the closing, read at a place", Lst(Get(Get(arrival_0, "fact"), "key")), "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have", close_w_0 })
+      _ = closing_0
+      Set(closing_0, "derivation", Lst(arrival_0))
+      var hh_0 any
+      hh_0 = Get(K("Prover"), "GRID_H")
+      _ = hh_0
+      var L_0 any
+      L_0 = Get(K("Prover"), "GRID_L")
+      _ = L_0
+      var cx_0 any
+      cx_0 = Div(M_sum(M_map(Rng(n3_0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return Mul(Elem(ms_0, i_2), Elem(xs_0, i_2))
+        }
+        return nil
+      }))), M_sum(ms_0))
+      _ = cx_0
+      var cy_0 any
+      cy_0 = Div(M_sum(M_map(Rng(n3_0), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return Mul(Elem(ms_0, i_2), Elem(ys_0, i_2))
+        }
+        return nil
+      }))), M_sum(ms_0))
+      _ = cy_0
+      var ox_0 any
+      ox_0 = M_round(cx_0)
+      _ = ox_0
+      var oy_0 any
+      oy_0 = M_round(cy_0)
+      _ = oy_0
+      var half_n_0 any
+      half_n_0 = M_round((Div(L_0, hh_0)))
+      _ = half_n_0
+      var n_0 any
+      n_0 = Add(Mul(2.0, half_n_0), 1.0)
+      _ = n_0
+      var nn_0 any
+      nn_0 = Mul(n_0, n_0)
+      _ = nn_0
+      var at_0 any
+      at_0 = Fn(func(a2 []any) any {
+        var a_1 any = Arg(a2, 0); _ = a_1;
+        if true {
+          return Mul(Sub(a_1, half_n_0), hh_0)
+        }
+        return nil
+      })
+      _ = at_0
+      var solve_0 any
+      solve_0 = Fn(func(a2 []any) any {
+        var sm_1 any = Arg(a2, 0); _ = sm_1; var sx_1 any = Arg(a2, 1); _ = sx_1; var sy_1 any = Arg(a2, 2); _ = sy_1;
+        var wx_1 any
+        wx_1 = Filled(Mul(nn_0, n_0), 0.0)
+        _ = wx_1
+        var wy_1 any
+        wy_1 = Filled(Mul(nn_0, n_0), 0.0)
+        _ = wy_1
+        var wz_1 any
+        wz_1 = Filled(Mul(nn_0, n_0), 0.0)
+        _ = wz_1
+        for i2 := 0.0; i2 < Num(n_0); i2++ {
+          var c__2 any = Box(i2)
+          _ = c__2
+          for i3 := 0.0; i3 < Num(n_0); i3++ {
+            var b_3 any = Box(i3)
+            _ = b_3
+            for i4 := 0.0; i4 < Num(n_0); i4++ {
+              var a_4 any = Box(i4)
+              _ = a_4
+              var w_4 any
+              w_4 = Call(K("Prover"), "excess_at", []any{ q_0, sm_1, sx_1, sy_1, Add(ox_0, Invoke(at_0, []any{ a_4 })), Add(oy_0, Invoke(at_0, []any{ b_3 })), Invoke(at_0, []any{ c__2 }), a0_0 })
+              _ = w_4
+              var i_4 any
+              i_4 = Add(Add(a_4, Mul(n_0, b_3)), Mul(nn_0, c__2))
+              _ = i_4
+              SetAt(wx_1, i_4, Elem(w_4, 0.0))
+              SetAt(wy_1, i_4, Elem(w_4, 1.0))
+              SetAt(wz_1, i_4, Elem(w_4, 2.0))
+            }
+          }
+        }
+        var made_1 any
+        made_1 = Filled(Mul(nn_0, n_0), 0.0)
+        _ = made_1
+        for i2 := 0.0; i2 < Num(Sub(n_0, 2.0)); i2++ {
+          var c0_2 any = Box(i2)
+          _ = c0_2
+          var c__2 any
+          c__2 = Add(c0_2, 1.0)
+          _ = c__2
+          for i3 := 0.0; i3 < Num(Sub(n_0, 2.0)); i3++ {
+            var b0_3 any = Box(i3)
+            _ = b0_3
+            var b_3 any
+            b_3 = Add(b0_3, 1.0)
+            _ = b_3
+            for i4 := 0.0; i4 < Num(Sub(n_0, 2.0)); i4++ {
+              var a0__4 any = Box(i4)
+              _ = a0__4
+              var a_4 any
+              a_4 = Add(a0__4, 1.0)
+              _ = a_4
+              var i_4 any
+              i_4 = Add(Add(a_4, Mul(n_0, b_3)), Mul(nn_0, c__2))
+              _ = i_4
+              SetAt(made_1, i_4, Sub(0.0, Div((Add(Add((Sub(Elem(wx_1, Add(i_4, 1.0)), Elem(wx_1, Sub(i_4, 1.0)))), (Sub(Elem(wy_1, Add(i_4, n_0)), Elem(wy_1, Sub(i_4, n_0))))), (Sub(Elem(wz_1, Add(i_4, nn_0)), Elem(wz_1, Sub(i_4, nn_0)))))), (Mul(2.0, hh_0)))))
+            }
+          }
+        }
+        if true {
+          return made_1
+        }
+        return nil
+      })
+      _ = solve_0
+      var pull_made_0 any
+      pull_made_0 = Fn(func(a2 []any) any {
+        var made_1 any = Arg(a2, 0); _ = made_1; var x_1 any = Arg(a2, 1); _ = x_1; var y_1 any = Arg(a2, 2); _ = y_1;
+        var gx_1 any
+        gx_1 = 0.0
+        _ = gx_1
+        var gy_1 any
+        gy_1 = 0.0
+        _ = gy_1
+        for i2 := 0.0; i2 < Num(n_0); i2++ {
+          var c__2 any = Box(i2)
+          _ = c__2
+          for i3 := 0.0; i3 < Num(n_0); i3++ {
+            var b_3 any = Box(i3)
+            _ = b_3
+            for i4 := 0.0; i4 < Num(n_0); i4++ {
+              var a_4 any = Box(i4)
+              _ = a_4
+              var dx_4 any
+              dx_4 = Sub(Add(ox_0, Invoke(at_0, []any{ a_4 })), x_1)
+              _ = dx_4
+              var dy_4 any
+              dy_4 = Sub(Add(oy_0, Invoke(at_0, []any{ b_3 })), y_1)
+              _ = dy_4
+              var dz_4 any
+              dz_4 = Invoke(at_0, []any{ c__2 })
+              _ = dz_4
+              var r2_4 any
+              r2_4 = Add(Add(Mul(dx_4, dx_4), Mul(dy_4, dy_4)), Mul(dz_4, dz_4))
+              _ = r2_4
+              if Truthy((Truthy(Gt(r2_4, Div(Mul(hh_0, hh_0), 4.0))) && Truthy(Le((Add(Add(Mul(Invoke(at_0, []any{ a_4 }), Invoke(at_0, []any{ a_4 })), Mul(Invoke(at_0, []any{ b_3 }), Invoke(at_0, []any{ b_3 }))), Mul(Invoke(at_0, []any{ c__2 }), Invoke(at_0, []any{ c__2 })))), Mul(L_0, L_0))))) {
+                var m_4 any
+                m_4 = Div(Mul(Mul(Mul(Elem(made_1, Add(Add(a_4, Mul(n_0, b_3)), Mul(nn_0, c__2))), hh_0), hh_0), hh_0), (Mul(Mul(Mul(4.0, math.Pi), r2_4), M_sqrt(r2_4))))
+                _ = m_4
+                gx_1 = Add(gx_1, Mul(m_4, dx_4))
+                gy_1 = Add(gy_1, Mul(m_4, dy_4))
+              }
+            }
+          }
+        }
+        if true {
+          return Lst(gx_1, gy_1, 0.0)
+        }
+        return nil
+      })
+      _ = pull_made_0
+      var made3_0 any
+      made3_0 = Invoke(solve_0, []any{ ms_0, xs_0, ys_0 })
+      _ = made3_0
+      var madeA_0 any
+      madeA_0 = Invoke(solve_0, []any{ Lst(Elem(ms_0, 0.0)), Lst(Elem(xs_0, 0.0)), Lst(Elem(ys_0, 0.0)) })
+      _ = madeA_0
+      var total_0 any
+      total_0 = 0.0
+      _ = total_0
+      for _, e1 := range Items(made3_0) {
+        var x_1 any = e1
+        _ = x_1
+        total_0 = Add(total_0, Mul(Mul(Mul(x_1, hh_0), hh_0), hh_0))
+      }
+      var made_w_0 any
+      made_w_0 = Lst("the excess the closing hands every place, w = F_{g} - g_{N}, read on a grid of " + Str(n_0) + "^{3} nodes a c-bar apart round the middle of the three (" + Str(Call(K("Fmt"), "fixed", []any{ cx_0, 2.0 })) + ", " + Str(Call(K("Fmt"), "fixed", []any{ cy_0, 2.0 })) + ")", "where w changes the vacuum made room: made = -\\nabla\\cdot w, a source of the record like any mass - so what is felt is what arrives and the pull of all the space made, g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w, summed as masses are over the sphere of " + Str(L_0) + " round the middle", "space made inside it, all told: " + Str(Call(K("Fmt"), "fixed", []any{ total_0, 4.0 })) + ", against the three stars' " + Str(Call(K("Fmt"), "fixed", []any{ M_sum(ms_0), 0.0 })) + " - it grows with the sphere, as a flat curve's halo does: far out the excess falls as one over the distance, so each shell of made space holds as much as the last. Past the sphere it is nearly round about the middle, and a round shell pulls nothing inside it")
+      _ = made_w_0
+      for i1 := 0.0; i1 < Num(Len(pn_0)); i1++ {
+        var j_1 any = Box(i1)
+        _ = j_1
+        var gN_1 any
+        gN_1 = Call(K("Prover"), "pull_of", []any{ q_0, ms_0, xs_0, ys_0, Elem(px_0, j_1), Elem(py_0, j_1), 0.0 })
+        _ = gN_1
+        var F_1 any
+        F_1 = Call(K("Prover"), "closed", []any{ gN_1, a0_0 })
+        _ = F_1
+        var wm_1 any
+        wm_1 = Invoke(pull_made_0, []any{ made3_0, Elem(px_0, j_1), Elem(py_0, j_1) })
+        _ = wm_1
+        var g_1 any
+        g_1 = Lst(Add(Elem(gN_1, 0.0), Elem(wm_1, 0.0)), Add(Elem(gN_1, 1.0), Elem(wm_1, 1.0)), 0.0)
+        _ = g_1
+        var gA_1 any
+        gA_1 = Call(K("Prover"), "pull_of", []any{ q_0, Lst(Elem(ms_0, 0.0)), Lst(Elem(xs_0, 0.0)), Lst(Elem(ys_0, 0.0)), Elem(px_0, j_1), Elem(py_0, j_1), 0.0 })
+        _ = gA_1
+        var FA_1 any
+        FA_1 = Call(K("Prover"), "closed", []any{ gA_1, a0_0 })
+        _ = FA_1
+        var wA_1 any
+        wA_1 = Invoke(pull_made_0, []any{ madeA_0, Elem(px_0, j_1), Elem(py_0, j_1) })
+        _ = wA_1
+        var solvedA_1 any
+        solvedA_1 = Call(K("Prover"), "norm3", []any{ Lst(Add(Elem(gA_1, 0.0), Elem(wA_1, 0.0)), Add(Elem(gA_1, 1.0), Elem(wA_1, 1.0)), 0.0) })
+        _ = solvedA_1
+        M_push(made_w_0, "at " + Str(Elem(pn_0, j_1)) + ": arrives " + Str(Call(K("Prover"), "vec", []any{ gN_1, 5.0 })) + "; read at the place " + Str(Call(K("Prover"), "vec", []any{ F_1, 5.0 })) + "; solved over the field " + Str(Call(K("Prover"), "vec", []any{ g_1, 5.0 })) + ", " + Str(Call(K("Fmt"), "fixed", []any{ Mul(100.0, (Sub(Div(Call(K("Prover"), "norm3", []any{ g_1 }), Call(K("Prover"), "norm3", []any{ F_1 })), 1.0))), 1.0 })) + "% from the reading at the place. A alone: closed " + Str(Call(K("Fmt"), "exponential", []any{ Call(K("Prover"), "norm3", []any{ FA_1 }), 4.0 })) + ", solved " + Str(Call(K("Fmt"), "exponential", []any{ solvedA_1, 4.0 })) + " (" + Str(Call(K("Fmt"), "fixed", []any{ Mul(100.0, (Sub(Div(solvedA_1, Call(K("Prover"), "norm3", []any{ FA_1 })), 1.0))), 2.0 })) + "%)")
+      }
+      M_push(made_w_0, "one star alone, the space made is a shell round it and its pull is w itself, so the solve gives the closing back - the few tenths of a percent left are the grid and the sphere's edge. Three stars do not: the same arrival is felt differently by where the room was made, which is what shapes a galaxy's curve")
+      var g_e_0 any
+      g_e_0 = Call(K("Expr"), "field", []any{ "g_{N} - \\nabla\\psi, \\;-\\nabla^{2}\\psi = \\nabla\\cdot\\paren{F_{g} - g_{N}}" })
+      _ = g_e_0
+      var made_0 any
+      made_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{three stars, solved over the field}", g_e_0 }), "the space made, solved over the field", Lst(Get(Get(closing_0, "fact"), "key")), "the closing says how much more is felt than arrives, but read place by place it has curl. What is felt is a record's slope, and the record holds the room the vacuum made: made where the excess changes, as much as it changes, and pulling as a mass does. Summed over the whole field it gives a pull with no curl, which round one star is the closing exactly and round three is not", made_w_0 })
+      _ = made_0
+      Set(made_0, "derivation", Lst(closing_0))
+      if true {
+        return Lst(laid_0, rays_0, record_0, arrival_0, closing_0, made_0)
       }
       return nil
     })
@@ -15791,12 +16640,21 @@ func init() {
         if Truthy(!Eq(gate_2, nil)) {
           M_push(parts_2, Get(gate_2, "to"))
         }
-        M_push(parts_2, Call(K("Expr"), "pown", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "n_{f}" })) }), Neg(1.0) }))
+        var kept_2 any
+        kept_2 = Call(s_2, "fact", []any{ "is", "what a heading keeps" })
+        _ = kept_2
+        var keep_2 any
+        keep_2 = Tern(Truthy(Eq(kept_2, nil)), func() any { return Call(K("Expr"), "pown", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "n_{f}" })) }), Neg(1.0) }) }, func() any { return Get(kept_2, "to") })
+        _ = keep_2
+        M_push(parts_2, keep_2)
         var got_2 any
         got_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ parts_2 }) })
         _ = got_2
+        var on_2 any
+        on_2 = Tern(Truthy(Eq(kept_2, nil)), func() any { return Lst(Get(nf_2, "key"), Get(c__2, "key")) }, func() any { return Lst(Get(nf_2, "key"), Get(c__2, "key"), Get(kept_2, "key")) })
+        _ = on_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "v", got_2, "how fast a carrier goes, which is the share of its step that was straight", Lst(Get(nf_2, "key"), Get(c__2, "key")), "MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded. A place that has swallowed n_{f} folds sends it straight with 1/(1 + n_{f}) and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier", Lst("turns: 1 way straight on against folds[d] ways out along d", "so a ray keeps its heading with 1/(1 + n_{f})", "v = \\bar{c}/(1 + n_{f}) = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "", "n_{f} small: v -> one cell a tick, and the carrier streams", "n_{f} large: v -> \\bar{c}/n_{f}, and it does not") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "v", got_2, "how fast a carrier goes, which is the share of its step that was straight", on_2, "MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two. A place that has swallowed n_{f} folds sends it straight with what the turn keeps and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier", Lst("turns: 1 way straight on against folds[d] ways out along d, each at what its folds hold", "so a ray keeps its heading with g = " + Str(Call(K("Expr"), "show", []any{ keep_2 })) + "", "v = \\bar{c}g = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "", "n_{f} small: v -> one cell a tick, and the carrier streams", "n_{f} large: v falls as one over the record, and it does not") }))
         }
         return nil
       })) }...)
@@ -15825,7 +16683,7 @@ func init() {
         got_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sym", []any{ "\\Phi" }), Call(K("Expr"), "pown", []any{ Get(shell_2, "to"), Neg(1.0) }), Call(K("Expr"), "pown", []any{ Get(v_2, "to"), Neg(1.0) })) }) })
         _ = got_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "n", got_2, "what crosses a shell is the room times what is at each site times how fast it goes", Lst(Get(shell_2, "key"), Get(v_2, "key"), Get(nf_2, "key")), "count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so 1 + n_{f} rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not", Lst("\\Phi = shell·n·v", "v = " + Str(Call(K("Expr"), "show", []any{ Get(v_2, "to") })) + "", "n = \\Phi/(shell·v) = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "", "n_{f} = " + Str(Call(K("Expr"), "show", []any{ Get(nf_2, "to") })) + ", which grows with how far a ray has come") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "n", got_2, "what crosses a shell is the room times what is at each site times how fast it goes", Lst(Get(shell_2, "key"), Get(v_2, "key"), Get(nf_2, "key")), "count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not", Lst("\\Phi = shell·n·v", "v = " + Str(Call(K("Expr"), "show", []any{ Get(v_2, "to") })) + "", "n = \\Phi/(shell·v) = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "", "n_{f} = " + Str(Call(K("Expr"), "show", []any{ Get(nf_2, "to") })) + ", which grows with how far a ray has come") }))
         }
         return nil
       })) }...)
@@ -35984,6 +36842,54 @@ func init() {
       return Make(Theorem, Kw("id", "vacuum.record"), Kw("body", Fn(func(a1 []any) any {
         if true {
           return Make("Asked", []any{ Kw("asks", "the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?"), Kw("about", "\\Delta_{t}S_{l}"), Kw("also", "S_{l}"), Kw("leads", "THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact."), Kw("then", "AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead.") }...)
+        }
+        return nil
+      })))
+    })
+    c.StaticField("theorem stars.laid", func(self any) any {
+      return Make(Theorem, Kw("id", "stars.laid"), Kw("body", Fn(func(a1 []any) any {
+        if true {
+          return Make("Asked", []any{ Kw("asks", "the mass equation is nought where no body stands. Lay three stars - A, B, C, at masses 3, 2, 1 - in the settled vacuum: what does the source term become?"), Kw("about", "l.\\bar{m} \\aside{three stars}"), Kw("leads", "THREE STARS: the mass equation filled in for three bodies, step by step.") }...)
+        }
+        return nil
+      })))
+    })
+    c.StaticField("theorem stars.rays", func(self any) any {
+      return Make(Theorem, Kw("id", "stars.rays"), Kw("body", Fn(func(a1 []any) any {
+        if true {
+          return Make("Asked", []any{ Kw("asks", "solved back along every heading, what density do the three stars' own rays leave at a place?"), Kw("about", "\\rho_{l} \\aside{three stars}") }...)
+        }
+        return nil
+      })))
+    })
+    c.StaticField("theorem stars.record", func(self any) any {
+      return Make(Theorem, Kw("id", "stars.record"), Kw("body", Fn(func(a1 []any) any {
+        if true {
+          return Make("Asked", []any{ Kw("asks", "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"), Kw("about", "S_{l} \\aside{three stars}") }...)
+        }
+        return nil
+      })))
+    })
+    c.StaticField("theorem stars.arrival", func(self any) any {
+      return Make(Theorem, Kw("id", "stars.arrival"), Kw("body", Fn(func(a1 []any) any {
+        if true {
+          return Make("Asked", []any{ Kw("asks", "the pull is the record's slope. What arrives at a place from the three stars?"), Kw("about", "g_{N} \\aside{three stars}") }...)
+        }
+        return nil
+      })))
+    })
+    c.StaticField("theorem stars.closing", func(self any) any {
+      return Make(Theorem, Kw("id", "stars.closing"), Kw("body", Fn(func(a1 []any) any {
+        if true {
+          return Make("Asked", []any{ Kw("asks", "what is felt is what arrives landed on the room made in a heading. Read at each place, what do the three stars make felt - and can that be the whole of it?"), Kw("about", "F_{g} \\aside{three stars, read at a place}") }...)
+        }
+        return nil
+      })))
+    })
+    c.StaticField("theorem stars.made", func(self any) any {
+      return Make(Theorem, Kw("id", "stars.made"), Kw("body", Fn(func(a1 []any) any {
+        if true {
+          return Make("Asked", []any{ Kw("asks", "the room the vacuum made pulls as a mass does. Solved over the whole field, what do the three stars make felt?"), Kw("about", "g \\aside{three stars, solved over the field}") }...)
         }
         return nil
       })))
