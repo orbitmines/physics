@@ -39,6 +39,6 @@ the index: N = 1 + 2.0000\delta n_f + ..., \delta n_f = m̄/r
 Earth to Saturn grazing the sun, there and back: 283.5 \mu s; Cassini measured general relativity's to 10^(-5)
 ```
 
-THE DELAY, off the index the rules give light (`N`): light always goes at c-bar, a cell a tick, but a place that has swallowed folds offers it what those folds hold - two rays a fold - so a cell there takes the index's worth of ticks. One more than flat by the index's slope times the record, and the record is the potential: summed along a straight path from r_1 to r_2 that grazes at b it is Shapiro's \paren{1 + \gamma}m̄\ln\paren{4r_1r_2/b^(2)}, \gamma = 1
+THE DELAY, off the index the rules give light (`N`): light always goes at c-bar, a cell a tick, but a place that has swallowed folds offers it those folds as ways - so a cell there takes the index's worth of ticks. One more than flat by the index's slope times the record, and the record is the potential: summed along a straight path from r_1 to r_2 that grazes at b it is Shapiro's \paren{1 + \gamma}m̄\ln\paren{4r_1r_2/b^(2)}, \gamma = 1
 
 #### what the runs found

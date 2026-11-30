@@ -47,7 +47,7 @@ the same narrowings, counted in the points that stand at l. A meeting folds one 
 <sub>theorem · the ways at a local</sub>  
 
 ```
-Ray.turns = draw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]]): straight on at one, each folded way at what its folds hold
+Ray.turns = draw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]]): straight on at one, each folded way as it is offered
 Vertex.fold = return if b == this
 d := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)
 this.folds[d] = this.folds[d] + 1 if d != None
@@ -305,7 +305,7 @@ the index: N = 1 + 2.0000\delta n_f + ..., \delta n_f = m̄/r
 Earth to Saturn grazing the sun, there and back: 283.5 \mu s; Cassini measured general relativity's to 10^(-5)
 ```
 
-THE DELAY, off the index the rules give light (`N`): light always goes at c-bar, a cell a tick, but a place that has swallowed folds offers it what those folds hold - two rays a fold - so a cell there takes the index's worth of ticks. One more than flat by the index's slope times the record, and the record is the potential: summed along a straight path from r_1 to r_2 that grazes at b it is Shapiro's \paren{1 + \gamma}m̄\ln\paren{4r_1r_2/b^(2)}, \gamma = 1
+THE DELAY, off the index the rules give light (`N`): light always goes at c-bar, a cell a tick, but a place that has swallowed folds offers it those folds as ways - so a cell there takes the index's worth of ticks. One more than flat by the index's slope times the record, and the record is the potential: summed along a straight path from r_1 to r_2 that grazes at b it is Shapiro's \paren{1 + \gamma}m̄\ln\paren{4r_1r_2/b^(2)}, \gamma = 1
 
 **\partial_tV \aside{inside} = 0**  
 <sub>theorem · what the settled vacuum grows</sub>  
@@ -328,16 +328,17 @@ R = c̄t, so H = \dot{R}/R = \frac{1}{t}
 
 so what grows the world is the frontier alone: a ray with nowhere to step makes the room and steps into it, the same tick - a ray never waits. The frontier advances a cell a tick, so a world grown from a point is as wide as it is old, R = c̄t, and its rate of growth is one over its age: H = \dot{R}/R = 1/t. It is not a constant: it thins as the world ages, a coasting expansion, and today it is one over the age
 
-**v \aside{straight} = \frac{1}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}**  
+**v \aside{straight} = \frac{\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}**  
 <sub>theorem · what a heading keeps straight</sub>  
 
 ```
 the draw: 1 straight on against the folded ways, each at what it holds
+kept on its heading: straight on, and the folded way along its own exit - \frac{\paren{1 + \frac{2·n_f}{DEG}}}{1 + 2·n_f}
 n_f at \rho_\infty = \frac{DEG·\rho_\infty^(2)}{4·\paren{1 - \rho_\infty}}
-v = \frac{1}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}
+v = \frac{\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}
 ```
 
-MOVEMENT draws a ray straight on at one against every folded way its place holds, each at what it holds, so what a heading keeps of itself a step is one over one more than the record in what it holds - and far from every body the record is the settled one, half the lattice's ways. It is the share of a step that goes where it was going: the speed a carrier's heading is carried at
+MOVEMENT draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_f/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by
 
 **\varepsilon = 2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}**  
 <sub>theorem · what the vacuum would grow, had no mass been there</sub>  
@@ -360,7 +361,7 @@ H_\Lambda = \varepsilon/D = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho
 
 room made at every point grows what is inside a radius at that times how many points there are, R^(D), so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate
 
-**a_0 = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·D}**  
+**a_0 = \frac{2·\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·D}**  
 <sub>theorem · the scale is the vacuum's own growth</sub>  
 
 ```
@@ -368,28 +369,28 @@ CREATION: fires at a free point, lights every way - the vacuum pulses, every oth
 EMISSION: a source moves or emits, so each move flips the parity, fore against aft
 steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off
 H_\Lambda = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{D}
-a_0 = vH_\Lambda = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·D}
+a_0 = vH_\Lambda = \frac{2·\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·D}
 ```
 
 CREATION fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. EMISSION sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch
 
-**\tau \aside{a heading} = \frac{1}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}**  
+**\tau \aside{a heading} = \frac{\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}**  
 <sub>theorem · how long a heading lasts</sub>  
 
 ```
-what a heading keeps: v = \frac{1}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}
-\tau = v/g = \frac{1}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}
+what a heading keeps: v = \frac{\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}
+\tau = v/g = \frac{\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}
 ```
 
 MOVEMENT keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips EMISSION sends with cancel fore and aft; accelerating, they pile up for that long
 
-**the room made in a heading = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}**  
+**the room made in a heading = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}**  
 <sub>theorem · the room the vacuum makes meanwhile</sub>  
 
 ```
 H_\Lambda = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{D}
-H_\Lambda\tau = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}
-= a_0/g, a_0 = vH_\Lambda = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·D}
+H_\Lambda\tau = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}
+= a_0/g, a_0 = vH_\Lambda = \frac{2·\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·D}
 ```
 
 what settles the mismatch is the room the vacuum makes while it piles up: H_\Lambda a tick, the growth it would have had no mass been there (ANNIHILATION at every meeting). Over a heading's time that is H_\Lambdav/g - which is a_0/g, the scale over what is felt
@@ -432,12 +433,12 @@ a disc: \nabla\psi \neq -w - solved over the field (Felt)
 
 what is felt is a record's slope, so it is what arrives and the slope of the record of the space made - not the closing read at a place, which would have curl wherever the field is not round. Round a single body the made space is a shell, its record is w itself, and the closing comes back exactly; round a disc it does not, and two places that receive the same arrival can feel differently. That is a galaxy's own curve
 
-**\frac{a_0}{cH} = \frac{1}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}**  
+**\frac{a_0}{cH} = \frac{\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}**  
 <sub>theorem · the scale against the vacuum's growth</sub>  
 
 ```
 a_0 = vH_vac, cH_vac = c̄H_vac
-\frac{a_0}{cH_vac} = \frac{1}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}
+\frac{a_0}{cH_vac} = \frac{\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}
 against what is measured: a_0/cH_0 = v\sqrt{\Omega_\Lambda}, \Omega_\Lambda = \paren{H_vac/H_0}^(2)
 ```
 

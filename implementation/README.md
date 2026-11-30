@@ -491,7 +491,9 @@ method body after loading.
   rays it holds (`Vertex.WORTH = 2`, `Vertex.worth`; `Ray.turns` draws against it; `Field.tally`/`carried`
   and `Kernels.total`/the carry follow). The prover reads the weight off ANNIHILATION's rays per fold
   (`TermInfo.worth`, set in `Prover.infos` when the draw's weight alias is `S_f`), so `keeps` = 1/(1 + 2n_f),
-  the index N = 1/(1 − 2δn_f) and v = a₀/cH_Λ = 1/(1 + DEG). `metric_of` gives the rules' clock and ruler in the
+  the index N = 1/(1 − 2δn_f). The scale reads `TermInfo.stays`, not `keeps`: the share that stays on its heading,
+  straight on plus the folded way along its own exit, (1 + 2n_f/DEG)/(1 + 2n_f), so v = a₀/cH_Λ = 2/(1 + DEG) = 2/9
+  (a₀ = 1.25e-10). `keeps` (the mean advance, 1/(1 + 2n_f)) stays on transport.speed, σ_tr and T_vac. `metric_of` gives the rules' clock and ruler in the
   lattice radius (B = 1/(1−δn_f)², A = 1 − 2δn_f(1−δn_f)). S.v moves or stands (`Source.standing(u)`,
   `Source.velocity(u)`, `potential` on Vertex/Cell, nought in a 2-D box). `Inferences.held_tests` →
   `γ \aside{{PPN}}`, `Δφ` (off S.v: the standing share's a₁ a₂ a₃ plus the lean), `Δt \aside{{Shapiro}}`

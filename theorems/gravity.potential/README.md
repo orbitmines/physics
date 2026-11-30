@@ -188,24 +188,24 @@ READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the con
 
 ```
 read off the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density
-the choice is 1 way straight on against n_f folded, each at what it holds
+the choice is 1 way straight on against n_f folded, each at 2
 what a heading keeps = \frac{1}{2·n_f + 1}
 ```
 
-READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. the rule's body draws a ray straight on at one against every folded way, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two - and what is left of a heading after one such draw is the share that went straight on
+READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. the rule's body draws a ray straight on at one against every folded way, each offered at what its folds hold, 2 a fold - and what is left of a heading after one such draw is the share that went straight on
 
 **v = \frac{\omega}{2·n_f + 1}**  
 <sub>theorem · how fast a carrier goes, which is the share of its step that was straight</sub>  
 
 ```
-turns: 1 way straight on against folds[d] ways out along d, each at what its folds hold
+turns: 1 way straight on against folds[d] ways out along d
 so a ray keeps its heading with g = \frac{1}{2·n_f + 1}
 v = c̄g = \frac{\omega}{2·n_f + 1}
 n_f small: v -> one cell a tick, and the carrier streams
 n_f large: v falls as one over the record, and it does not
 ```
 
-MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two. A place that has swallowed n_f folds sends it straight with what the turn keeps and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier
+MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded, each offered as the rule offers it (what a heading keeps). A place that has swallowed n_f folds sends it straight with what the turn keeps and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier
 
 **the flux through any shell = \delta**  
 <sub>theorem · general relativity's equations, off these rules</sub>  

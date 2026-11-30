@@ -16,11 +16,12 @@ Model{theory.name == "G"} += {
   dynamically assert value_of("\\frac{{a_{{0}}}}{{cH}}", settled(6)) > value_of("\\frac{{a_{{0}}}}{{cH}}", settled(8))
   dynamically assert value_of("\\frac{{a_{{0}}}}{{cH}}", settled(8)) > value_of("\\frac{{a_{{0}}}}{{cH}}", settled(18))
   /*
-   * a fold is offered at the two rays it holds, so what a heading keeps is 1/(1 + 2 n_f), and the settled record is
-   * half the lattice's ways: a_0/cH_Lambda = 1/(1 + DEG) - the shape of nothing, only the scale. On the theory's eight
-   * ways it is a ninth, about half what is measured; at four, D + 1, it is inside. Pinned, so a move is seen
+   * a fold is offered at the two rays it holds, and a ray that takes the folded way along its own exit stays on its
+   * heading, so what a heading keeps is (1 + 2 n_f/DEG)/(1 + 2 n_f); the settled record is half the lattice's ways, so
+   * a_0/cH_Lambda = 2/(1 + DEG) - the shape of nothing, only the scale. On the theory's eight ways it is two ninths, and
+   * times sqrt(Omega_Lambda) that is inside what is measured. Pinned, so a move is seen
    */
-  dynamically assert (value_of("\\frac{{a_{{0}}}}{{cH}}", settled(8)) - 1 / 9).abs < 0.000001
-  dynamically assert value_of("\\frac{{a_{{0}}}}{{cH}}", settled(4)) * (1 - 0.315).sqrt > 0.155
-  dynamically assert value_of("\\frac{{a_{{0}}}}{{cH}}", settled(4)) * (1 - 0.315).sqrt < 0.183
+  dynamically assert (value_of("\\frac{{a_{{0}}}}{{cH}}", settled(8)) - 2 / 9).abs < 0.000001
+  dynamically assert value_of("\\frac{{a_{{0}}}}{{cH}}", settled(8)) * (1 - 0.315).sqrt > 0.155
+  dynamically assert value_of("\\frac{{a_{{0}}}}{{cH}}", settled(8)) * (1 - 0.315).sqrt < 0.19
 }

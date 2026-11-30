@@ -324,6 +324,12 @@ static void C_TermInfo(Cls& c) {
     return call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(self, S<"worth">()), call(K(S<"Expr">()), S<"grad">(), { call(K(S<"Expr">()), S<"field">(), { "n_{f}" }) }) }) }) });
     return null;
   });
+  c.getter("stays", [](Value self, const Args& a1) -> Value {
+    auto held_0 = cell(); held_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(self, S<"worth">()), call(K(S<"Expr">()), S<"field">(), { "n_{f}" }) }) }) });
+    auto own_0 = cell(); own_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(self, S<"worth">()), call(K(S<"Expr">()), S<"field">(), { "n_{f}" }), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "DEG" }), neg(1.0) }) }) }) });
+    return call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), own_0->v }) }), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), held_0->v }) }), neg(1.0) }) }) });
+    return null;
+  });
   c.statik("COUNTS", [](Value self, const Args& a1) -> Value {
     auto s_0 = cell(); s_0->v = make(S<"Node">(), { });
     set(s_0->v, Sym(str("DEG")), 8.0);

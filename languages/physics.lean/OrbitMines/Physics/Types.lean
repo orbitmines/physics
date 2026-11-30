@@ -949,6 +949,7 @@ ray_getter "kernel" : Bool
 ray_field "worth" : Expr
 ray_getter "keeps" : Expr
 ray_getter "drifts" : Expr
+ray_getter "stays" : Expr
 ray_static "COUNTS" : object
 ray_getter "expr" : Expr
 ray_getter "gate" : String

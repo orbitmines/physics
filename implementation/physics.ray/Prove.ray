@@ -198,6 +198,17 @@ TermInfo := class < term: EquationTerm {
   worth: Expr = Expr.num(1)
   keeps (): Expr => Expr.pown(Expr.add([Expr.num(1), Prover.neat(Expr.mul([this.worth, Expr.field("n_{{f}}")]))]), -1)
   drifts (): Expr => Prover.neat(Expr.mul([this.worth, Expr.grad(Expr.field("n_{{f}}"))]))
+  /*
+   * what goes on ALONG its own heading: straight on, and the folded way along its own exit too - a ray that takes folded
+   * way d goes on along d, and for its own exit that is the heading it had. With the folds alike on every way, n_f/DEG of
+   * them lie on its own. Not the mean advance (`keeps`): the way opposite reverses a heading and cancels its own in the
+   * mean, so the advance stays one over one more than the record, while the share that stays on its heading does not
+   */
+  stays (): Expr => {
+    held := Prover.neat(Expr.mul([this.worth, Expr.field("n_{{f}}")]))
+    own := Prover.neat(Expr.mul([this.worth, Expr.field("n_{{f}}"), Expr.pown(Expr.field("DEG"), -1)]))
+    Expr.mul([Expr.add([Expr.num(1), own]), Expr.pown(Expr.add([Expr.num(1), held]), -1)])
+  }
   static COUNTS (): {} => { s := { }; s["DEG"] = 8; s }
   /* the term as an expression over the line's names: rate, share and the power of the density - or, from outside, the mass at the local and what is around it */
   expr (): Expr => {
@@ -325,9 +336,10 @@ Prover := class < theory: Theory {
         ["g = {Expr.show(g)}", "\\sigma_{{tr}} = \\sigma(1-g) = {Expr.show(tr)}"])]
       out.push(st)
       /* and what the turn keeps of a heading, on its own: the share of a step that goes straight on, so the speed a carrier is carried at */
+      offered := Expr.show(turning.worth) == "1" ? "at one for every fold on it - a fold is one way more" : "at what its folds hold, {Expr.show(turning.worth)} a fold"
       keeps := Step.of(Fact.stands("what a heading keeps", g), via.empty ? "the turn" : via, [],
-        "the rule's body draws a ray straight on at one against every folded way, each offered at what its folds hold - a meeting folds two rays into one, so a fold holds two - and what is left of a heading after one such draw is the share that went straight on",
-        ["the choice is 1 way straight on against n_{{f}} folded, each at what it holds", "what a heading keeps = {Expr.show(g)}"])
+        "the rule's body draws a ray straight on at one against every folded way, each offered {offered} - and what is left of a heading after one such draw is the share that went straight on",
+        ["the choice is 1 way straight on against n_{{f}} folded, each at {Expr.show(turning.worth)}", "what a heading keeps = {Expr.show(g)}"])
       keeps.rule = turning.rules[0]
       out.push(keeps)
       sw := Step.of(Fact.stands("what swings a heading", turning.drifts), "the kernel", [],
@@ -1120,7 +1132,7 @@ Prover := class < theory: Theory {
     own := Expr.add([Prover.LATTICE, Expr.field("n_{{f,l}}")])
     st := Step.of(Fact.stands("DEG", own), "the ways at a local", [one.fact.key],
       "a ray at l goes on by l's own way, at weight one, or across a folded way, at the folds written on it - so a fold is a way of l, and l has its own DEG and one more for every fold it holds. DEG is not the lattice's: it is l's, and only what folds and unfolds at l moves it",
-      ["Ray.turns = {draws}: straight on at one, each folded way at what its folds hold", "Vertex.fold = {folding}: a fold written on a way", "DEG = {Expr.show(own)}"])
+      ["Ray.turns = {draws}: straight on at one, each folded way as it is offered", "Vertex.fold = {folding}: a fold written on a way", "DEG = {Expr.show(own)}"])
     st.derivation = behind
     st
   }
@@ -1420,14 +1432,14 @@ Prover := class < theory: Theory {
     vac := Expr.field("\\rho_{{\\infty}}")
     /* far from every body a place's ways are its lattice's */
     nf := Prover.neat(Expr.replace(Expr.replace(settles.fact.to, "\\rho", vac), "DEG_{{0}}", Expr.field("DEG")))
-    /* what the draw keeps straight on against the folds there - each offered at what it holds (TermInfo.keeps) */
+    /* what the draw keeps on its heading against the folds there - straight on, and the folded way along its own exit (TermInfo.stays) */
     drawn := this.infos.filter(t => t.transport & t.kernel).first
-    v := Prover.neat(drawn == None ? Expr.pown(Expr.add([Expr.num(1), nf]), -1) : Expr.replace(drawn.keeps, "n_{{f}}", nf))
+    v := Prover.neat(drawn == None ? Expr.pown(Expr.add([Expr.num(1), nf]), -1) : Expr.replace(drawn.stays, "n_{{f}}", nf))
     mover := this.infos.filter(t => t.term.rule != None & t.carries).first
     moved := mover == None ? "MOVEMENT" : mover.term.rule.name.upper
     straight := Step.of(Fact.stands("v \\aside{{straight}}", v), "what a heading keeps straight", [settles.fact.key],
-      "{moved} draws a ray straight on at one against every folded way its place holds, each at what it holds, so what a heading keeps of itself a step is one over one more than the record in what it holds - and far from every body the record is the settled one, half the lattice's ways. It is the share of a step that goes where it was going: the speed a carrier's heading is carried at",
-      ["the draw: 1 straight on against the folded ways, each at what it holds", "n_{{f}} at \\rho_{{\\infty}} = {Expr.show(nf)}", "v = {Expr.show(v)}"])
+      "{moved} draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{{f}}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by",
+      ["the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - {Expr.show(drawn == None ? Expr.num(0) : drawn.stays)}", "n_{{f}} at \\rho_{{\\infty}} = {Expr.show(nf)}", "v = {Expr.show(v)}"])
     straight.derivation = [settles]
     lights := this.relights
     lit := lights == None ? "CREATION" : lights.term.rule.name.upper

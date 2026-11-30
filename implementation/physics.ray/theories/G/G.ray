@@ -74,8 +74,9 @@ G: Theory = class {
   name = "G"
   /*
    * three dimensions on the cube's corners, eight ways (BCC8). The ways set only the SCALE, never a shape: with a fold
-   * offered at the two rays it holds, a_0/cH_Lambda = v = 1/(1 + DEG), a ninth here - half what is measured, which four
-   * ways (D + 1) would meet. Kept at eight for now; DEG is dynamic, the settled vacuum holding half as many again
+   * offered at the two rays it holds and the folded way along a ray's own exit keeping its heading, a_0/cH_Lambda = v =
+   * 2/(1 + DEG), two ninths here: a_0 = 1.25e-10 m/s^2, inside what is measured. DEG is dynamic, the settled vacuum
+   * holding half as many again
    */
   lattice (): Geometry => BCC8
 

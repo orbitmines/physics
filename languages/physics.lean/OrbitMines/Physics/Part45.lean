@@ -114,6 +114,11 @@ ray_impl_getter "keeps" : Expr := do
 ray_impl_getter "drifts" : Expr := do
   if true then return (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← ωget self "worth"), (← call! (← cls% Expr) "grad" ((← call! (← cls% Expr) "field" (("n_{f}" : String)))))])))))
   return ωnull
+ray_impl_getter "stays" : Expr := do
+  let held_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← ωget self "worth"), (← call! (← cls% Expr) "field" (("n_{f}" : String)))])))))
+  let own_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← ωget self "worth"), (← call! (← cls% Expr) "field" (("n_{f}" : String))), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "field" (("DEG" : String))), (← ωneg (1 : Float))))])))))
+  if true then return (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← own_0.get)]))), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← held_0.get)]))), (← ωneg (1 : Float))))])))
+  return ωnull
 ray_impl_static "COUNTS" : object := do
   let s_0 ← IO.mkRef (← RMap.new)
   (← (ωatSetter (← s_0.get) ("DEG" : String)) (8 : Float)) |> ωsink
