@@ -1031,6 +1031,7 @@ ray_getter "edge_from_an_end" : Step
 ray_getter "standing_at" : Step
 ray_static "members_of" (t_0 : TermInfo) (rays_0 : Bool) : Expr
 ray_static "per_member" (count_0 : Expr) (members_0 : Expr) : Float
+ray_static "on_a_way" (t_0 : TermInfo) : Expr
 ray_static "weighed" (w_0 : Float) (at__0 : Expr) : Expr
 ray_method "narrowed_term" (t_0 : TermInfo) (rays_0 : Bool) (edge_0 : Step) : Step
 ray_method "narrowed" (ledger_0 : String) (upon_0 : Step) : Step

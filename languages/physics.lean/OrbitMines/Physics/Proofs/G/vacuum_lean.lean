@@ -22,21 +22,21 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.lean»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = DEG·\nu·\paren{1 - \rho} + l.\bar{m}·\omega - 2·\sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * (2 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + («DEG» * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop where
+  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
+  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop where
+structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop where
   /-- step 2 (the lean): a = \frac{1}{2}\partial_{\hat{d}}\rho_{l} - NOT CHECKED: the inference 'the lean' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
   unchecked_vacuum_lean_2 : «a» = «\frac{1}{2}\partial_{\hat{d}}\rho_{l}»
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop
+structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop
 
 /-- the answer (the answer): a = \frac{1}{2}\partial_{\hat{d}}\rho_{l} - CHECKED: it names a again (claim 2), and its value is the earlier one's by algebra -/
-theorem answer («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}») :
+theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\frac{1}{2}\partial_{\hat{d}}\rho_{l}») :
     «a» = «\frac{1}{2}\partial_{\hat{d}}\rho_{l}» := by
   have h2 := u.unchecked_vacuum_lean_2
   check_algebra

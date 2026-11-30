@@ -5308,6 +5308,13 @@ export class Prover extends Node {
         c.rule = elem(t.rules, 0);
         push(out, c);
       };
+      let w = (eq(t.rays, `0`) ? null : Prover.per_member(t.ray_count, Prover.members_of(t, true)));
+      if (!eq(w, null)) {
+        let members = Expr.show(Prover.members_of(t, true));
+        let c = Step.of(Fact.stands(`the rays a way of what is ${which}`, Expr.num(w)), elem(t.rules, 0), [], `${nm} moves ${Expr.show(t.ray_count)} rays a firing, and one match of it is ${members} of a point's ways - so on each of those ways it moves ${Expr.show(Expr.num(w))}. That is the count a line written on one heading carries: the line's n is the rays on one way, not on a point`, [`rays a firing: ${Expr.show(t.ray_count)}`, `one match: ${members} ways`, `rays a way: ${Expr.show(Expr.num(w))}`]);
+        c.rule = elem(t.rules, 0);
+        push(out, c);
+      }
     };
     let maker = first(acting.filter(((t: any) => {
       return gt(t.sign, 0);
@@ -5467,7 +5474,7 @@ export class Prover extends Node {
       return (t.rules.length === 0);
     })));
     let rhs = Expr.add(right.map(((t: any) => {
-      return Expr.mul([t.ray_count, t.expr]);
+      return Expr.mul([Prover.on_a_way(t), t.expr]);
     })));
     let st = Step.of(Fact.stands(`the continuous model`, rhs), `the reading`, [], `the rules, read as a line: every rule of the theory is a term, the reading having run each rule's program on a symbolic match and counted what it does to the population - what it makes, what it takes, what it carries, what a body puts in - so the line is what the rules come to as a crowd rather than a description of them. Everything a theorem of this theory stands on is a term of this line or a reading of one, so every premise below is read off it, and every derivation passes through it`, [this.line_text, this.space_text]);
     st.derivation = this.line_steps;
@@ -5607,7 +5614,7 @@ export class Prover extends Node {
     for (let i = 0; i < right.length; i++) {
       let t = elem(right, i);
       let piece = (eq(i, 0) ? ((eq(t.sign, (-1)) ? `-` : ``)) : ((eq(t.sign, (-1)) ? ` - ` : ` + `)));
-      let n = t.ray_count;
+      let n = Prover.on_a_way(t);
       let size = Expr.show(Expr.simplify(Expr.mul([Expr.num(t.sign), n])));
       let times = (eq(size, `1`) ? `` : `${size}·`);
       rhs = `${rhs}${piece}${times}${t.symbol}`;
@@ -5649,7 +5656,7 @@ export class Prover extends Node {
     })));
     let used = Prover.constants_in(s, fill, right);
     let rhs = Expr.add(right.map(((t: any) => {
-      return Prover.neat(Expr.mul([t.ray_count, this.filled_term(t, fill)]));
+      return Prover.neat(Expr.mul([Prover.on_a_way(t), this.filled_term(t, fill)]));
     })));
     let lhs = this.operators_on(Expr.show(Prover.POPULATION));
     return Step.of(Fact.stands(lhs, rhs), `with every factor written in`, used.map(((n: any) => {
@@ -5907,6 +5914,13 @@ export class Prover extends Node {
     });
     let a = at(8);
     return (eq(a, at(12)) ? a : null);
+  }
+  static on_a_way(t: TermInfo): Expr {
+    if ((eq(t.term.rule, null) || t.outside)) {
+      return t.ray_count;
+    }
+    let w = Prover.per_member(t.ray_count, Prover.members_of(t, true));
+    return (eq(w, null) ? t.ray_count : Expr.num(w));
   }
   static weighed(w: number, at: Expr): Expr {
     return (eq(w, 1) ? at : ((eq(w, (-1)) ? Expr.neg(at) : Expr.mul([Expr.num(w), at]))));
@@ -6429,20 +6443,24 @@ export class Prover extends Node {
     if (eq(inf, null)) {
       return null;
     }
+    let F = Expr.simplify(Expr.evaluate(Expr.field(`F`), Prover.settled(s)));
+    if (!eq(F.kind, `num`)) {
+      return null;
+    }
     let rho = Expr.field(`\\rho_{l}`);
     let inf_ = Expr.field(`\\rho_{\\infty}`);
-    let got = Expr.mul([Expr.sub(inf_, rho), Expr.add([rho, inf_, Expr.field(`DEG`)])]);
-    let raw = Expr.sub(Expr.mul([Expr.field(`DEG`), Expr.sub(Expr.num(1), rho)]), Expr.to_power(rho, Expr.num(2)));
+    let got = Expr.mul([F, Expr.sub(inf_, rho), Expr.add([rho, inf_, Expr.num(div(1, F.value))])]);
+    let raw = Expr.sub(Expr.sub(Expr.num(1), rho), Expr.mul([F, Expr.to_power(rho, Expr.num(2))]));
     let diff = Expr.simplify(Expr.expand(Expr.sub(got, raw)));
-    diff = Expr.gather(Expr.expand(Expr.swap(diff, Expr.to_power(inf_, Expr.num(2)), Expr.mul([Expr.field(`DEG`), Expr.sub(Expr.num(1), inf_)]))));
+    diff = Expr.gather(Expr.expand(Expr.swap(diff, Expr.to_power(inf_, Expr.num(2)), Expr.mul([Expr.num(div(1, F.value)), Expr.sub(Expr.num(1), inf_)]))));
     let exact = (eq(diff.kind, `num`) && eq(diff.value, 0));
     let check = (exact ? ` - checked exact` : ``);
-    return Step.of(Fact.stands(`l.balance`, got), `where the making pays for the taking`, [rec.fact.key, inf.key], `the vacuum's balance at the local: the making, creation lighting every dark exit of a point, less the taking, the meetings. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the ways a point has to relight. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays, and on the record's with the opposite sign, as what the meetings write above what creation clears - one quantity in both, and its cancelling between them is the conservation of rays plus record`, [`DEG\\paren{1 - \\rho_{l}} - \\rho_{l}^{2} = ${Expr.show(got)}, since \\rho_{\\infty}^{2} = DEG\\paren{1 - \\rho_{\\infty}}${check}`, `l.balance = ${Expr.show(got)}`, `nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere`]);
+    return Step.of(Fact.stands(`l.balance`, got), `where the making pays for the taking`, [rec.fact.key, inf.key], `the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record`, [`\\paren{1 - \\rho_{l}} - ${Expr.show(F)}\\rho_{l}^{2} = ${Expr.show(got)}, since ${Expr.show(F)}\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}${check}`, `l.balance = ${Expr.show(got)}`, `nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere`]);
   }
   record_S(rec: Step, folded: (Step | null) = null): Step {
     let rho = Expr.field(`\\rho_{l}`);
-    let rhs = Expr.add([Expr.mul([Expr.sub(Expr.field(`DEG`), Expr.field(`S_{l}`)), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.field(`l.balance`))]);
-    return Step.of(Fact.stands(`\\Delta_{t}S_{l}`, rhs), `the record, in rays' worth`, [rec.fact.key], `S is the record in what a fold holds - ${Expr.show(this.fold_weight)}, because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this`, [`S_{l} = ${Expr.show(this.fold_weight)}n_{f,l}: the folds ledger doubled - \\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}`, `\\Delta_{t}S_{l} = ${Expr.show(rhs)}: the imbalance with the opposite sign, and the record above DEG cleared`, `settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals`]);
+    let rhs = Expr.add([Expr.mul([Expr.sub(Expr.field(`DEG`), Expr.field(`S_{l}`)), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.mul([Expr.field(`DEG`), Expr.field(`l.balance`)]))]);
+    return Step.of(Fact.stands(`\\Delta_{t}S_{l}`, rhs), `the record, in rays' worth`, [rec.fact.key], `S is the record in what a fold holds - ${Expr.show(this.fold_weight)}, because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line and times the DEG ways a point has, since the record is a point's and the balance is a way's - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this`, [`S_{l} = ${Expr.show(this.fold_weight)}n_{f,l}: the folds ledger doubled - DEG·F\\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}, a meeting on each of a point's ways`, `\\Delta_{t}S_{l} = ${Expr.show(rhs)}: the imbalance with the opposite sign, and the record above DEG cleared`, `settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals`]);
   }
   record_worth(rec: Step, folded: (Step | null) = null): Step {
     let k = this.fold_weight;
@@ -6495,11 +6513,15 @@ export class Prover extends Node {
     let rho = `\\rho_{l}`;
     let dS = Prover.neat(Expr.d(elem(here.parts_, 0), rho));
     let at = Expr.replace(dS, rho, Expr.field(`\\rho_{\\infty}`));
-    at = Prover.tidy(Expr.swap(Expr.expand(at), Expr.to_power(Expr.field(`\\rho_{\\infty}`), Expr.num(2)), Expr.mul([Expr.field(`DEG`), Expr.sub(Expr.num(1), Expr.field(`\\rho_{\\infty}`))])));
+    let F = Expr.simplify(Expr.evaluate(Expr.field(`F`), Prover.settled(s)));
+    if (!eq(F.kind, `num`)) {
+      return null;
+    }
+    at = Prover.tidy(Expr.swap(Expr.expand(at), Expr.to_power(Expr.field(`\\rho_{\\infty}`), Expr.num(2)), Expr.mul([Expr.num(div(1, F.value)), Expr.sub(Expr.num(1), Expr.field(`\\rho_{\\infty}`))])));
     at = Prover.tidy(Expr.reduced(Expr.expand(Expr.reduced(at))));
     let Q = Prover.tidy(Expr.reduced(Expr.mul([Expr.num(0.5), at])));
     let got = Expr.mul([Q, Expr.field(`\\nabla\\rho_{l}`)]);
-    return Step.of(Fact.stands(`g \\aside{at} \\rho_{\\infty}`, got), `the pull off the record standing here`, [here.fact.key, inf.key], `what a body feels is the record's slope, g = \\frac{1}{2}\\nabla S_{l}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by \\frac{2\\rho_{\\infty} + DEG}{1 - \\rho_{\\infty}}, and it is large because the clearing share 1 - \\rho_{\\infty} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{0}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance`, [`g = \\frac{1}{2}\\nabla S_{l} = \\frac{1}{2}\\frac{\\partial S_{l}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}`, `\\frac{\\partial S_{l}}{\\partial \\rho_{l}} = ${Expr.show(dS)}`, `at \\rho_{\\infty}, with \\rho_{\\infty}^{2} = DEG\\paren{1 - \\rho_{\\infty}}: ${Expr.show(at)}`, `g \\aside{at} \\rho_{\\infty} = ${Expr.show(got)}`]);
+    return Step.of(Fact.stands(`g \\aside{at} \\rho_{\\infty}`, got), `the pull off the record standing here`, [here.fact.key, inf.key], `what a body feels is the record's slope, g = \\frac{1}{2}\\nabla S_{l}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by ${Expr.show(at)}, and it is large because the clearing share 1 - \\rho_{\\infty} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{0}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance`, [`g = \\frac{1}{2}\\nabla S_{l} = \\frac{1}{2}\\frac{\\partial S_{l}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}`, `\\frac{\\partial S_{l}}{\\partial \\rho_{l}} = ${Expr.show(dS)}`, `at \\rho_{\\infty}, with ${Expr.show(F)}\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}: ${Expr.show(at)}`, `g \\aside{at} \\rho_{\\infty} = ${Expr.show(got)}`]);
   }
   get space_text(): string {
     let moving = this.infos.filter(((t: any) => {
@@ -7532,7 +7554,7 @@ export class Inferences extends Node {
       let settled = Expr.simplify(Expr.div(Expr.neg(elem(parts, 1)), elem(parts, 0)));
       let got = Expr.simplify(Expr.add([settled, sourced]));
       let via = `what a place has swallowed, where the folding pays for the handing back`;
-      return [Inferences.step(`\\delta n_{f}`, sourced, via, [line.key, puts.key], `what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is`, [`\\delta n_{f} = ${Expr.show(sourced)}`]), Inferences.step(`n_{f}`, got, via, [line.key, puts.key], `a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. \`turns\` draws on the sum, so both belong`, [`the folds line: ${Expr.show(line.to)} = 0`, `linear in the record: ${Expr.show(elem(parts, 0))}·n_{f} + ${Expr.show(elem(parts, 1))} = 0`, `the vacuum's own record: n_{f} = ${Expr.show(settled)}`, `at \\rho_{\\infty}, where DEG\\paren{1 - \\rho} = 2F\\rho^{2}, that is DEG/2`, `and a body's, one power weaker than what it prevents: ${Expr.show(sourced)}`, `n_{f} = ${Expr.show(got)}`])];
+      return [Inferences.step(`\\delta n_{f}`, sourced, via, [line.key, puts.key], `what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is`, [`\\delta n_{f} = ${Expr.show(sourced)}`]), Inferences.step(`n_{f}`, got, via, [line.key, puts.key], `a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. \`turns\` draws on the sum, so both belong`, [`the folds line: ${Expr.show(line.to)} = 0`, `linear in the record: ${Expr.show(elem(parts, 0))}·n_{f} + ${Expr.show(elem(parts, 1))} = 0`, `the vacuum's own record: n_{f} = ${Expr.show(settled)}`, `at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2`, `and a body's, one power weaker than what it prevents: ${Expr.show(sourced)}`, `n_{f} = ${Expr.show(got)}`])];
     }) });
   }
   static get substituting(): Inference {
@@ -7561,8 +7583,8 @@ export class Inferences extends Node {
     return new Inference({ name: `where the making pays for the taking`, because: `with nothing driving it the line collapses to what is made against what is taken, and the medium settles where the two are equal`, fire: ((s: Store) => {
       let made = s.fact(`is`, `what is made`);
       let took = s.fact(`is`, `what is taken`);
-      let mkC = s.fact(`is`, `the rays count of what is made`);
-      let tkC = s.fact(`is`, `the rays count of what is taken`);
+      let mkC = s.fact(`is`, `the rays a way of what is made`);
+      let tkC = s.fact(`is`, `the rays a way of what is taken`);
       if (((((eq(mkC, null) || eq(tkC, null)) || eq(made, null)) || eq(took, null)) || s.has(`is`, `\\rho_{\\infty}`))) {
         return [];
       }
@@ -7574,7 +7596,7 @@ export class Inferences extends Node {
       };
       let root = Expr.root(body, `\\rho`);
       let via = `where the making pays for the taking`;
-      return [Inferences.step(`\\rho`, root, via, [made.key, took.key], `and the density the line's own terms carry IS that settled one, everywhere the line is about the vacuum rather than about a source - so a law written in terms of the density can be written in terms of the rates instead`, [`\\rho = \\rho_{\\infty} = ${Expr.show(root)}`]), Inferences.step(`\\rho_{\\infty}`, root, via, [made.key, took.key], `the vacuum settles where a neutral point's splitting exactly pays for what the meetings take. That is one equation in one unknown and it has one root that is not negative - so the density is FIXED by the rules rather than chosen, and it is the same on every lattice`, [`${Expr.show(made.to)} = ${Expr.show(took.to)}`, `rays made a firing: ${Expr.show(mkC.to)},  rays taken a meeting: ${Expr.show(tkC.to)}`, `a point is free when all DEG of its ways out are dark: ${Expr.show(made.to)}`, `${Expr.show(mkC.to)}·${Expr.show(made.to)} + ${Expr.show(tkC.to)}·F·${Expr.show(took.to)} = 0`, `\\rho_{\\infty} = ${Expr.show(root)}`])];
+      return [Inferences.step(`\\rho`, root, via, [made.key, took.key], `and the density the line's own terms carry IS that settled one, everywhere the line is about the vacuum rather than about a source - so a law written in terms of the density can be written in terms of the rates instead`, [`\\rho = \\rho_{\\infty} = ${Expr.show(root)}`]), Inferences.step(`\\rho_{\\infty}`, root, via, [made.key, took.key], `the vacuum settles where a neutral point's splitting exactly pays for what the meetings take, counted on ONE WAY: a firing lights every way of its point, one ray each, and a meeting takes the one ray on each of the two ways its edge is. Counted per firing instead, a creation's DEG would stand against a meeting's two, and that is wrong by the ways a point has over the ends an edge has - a point has DEG ways but only DEG/2 edges of its own. On one way the lattice's count is gone: one equation in one unknown, one root that is not negative, so the density is FIXED by the rules rather than chosen, and it is the same on every lattice`, [`${Expr.show(made.to)} = ${Expr.show(took.to)}`, `rays a way made by a firing: ${Expr.show(mkC.to)},  taken by a meeting: ${Expr.show(tkC.to)}`, `${Expr.show(mkC.to)}·${Expr.show(made.to)} + ${Expr.show(tkC.to)}·${Expr.show(took.to)} = ${Expr.show(body)} = 0`, `\\rho_{\\infty} = ${Expr.show(root)}`])];
     }) });
   }
   static get counting(): Inference {
@@ -7864,8 +7886,8 @@ export class Inferences extends Node {
     return new Inference({ name: `the density where a body is, which is not the density of empty space`, because: `the settled density solves the making against the taking, and near a body the taking has a piece the empty-space balance has not got - the body's own carriers, which the meeting rule accepts because it never asks whose a ray is`, fire: ((s: Store) => {
       let made = s.fact(`is`, `what is made`);
       let took = s.fact(`is`, `what is taken`);
-      let mkC = s.fact(`is`, `the rays count of what is made`);
-      let tkC = s.fact(`is`, `the rays count of what is taken`);
+      let mkC = s.fact(`is`, `the rays a way of what is made`);
+      let tkC = s.fact(`is`, `the rays a way of what is taken`);
       let puts = s.fact(`is`, `what a body puts into the medium`);
       let per = s.fact(`is`, `\\delta per site`);
       if (((((((eq(made, null) || eq(took, null)) || eq(mkC, null)) || eq(tkC, null)) || eq(puts, null)) || eq(per, null)) || s.has(`is`, `\\rho at R`))) {
@@ -7879,7 +7901,7 @@ export class Inferences extends Node {
       let via = `the density where a body is, which is not the density of empty space`;
       let upon = [made.key, took.key, puts.key];
       let a0 = Expr.simplify(Expr.mul([Expr.field(`\\sigma`), Expr.simplify(total)]));
-      return [Inferences.step(`\\rho at R`, root, via, upon, `the empty-space density is the root of the making against the taking, and it was derived under a condition it is then used outside of: it holds where the line is about the vacuum and NOT about a source. Near a body there is a source. The meeting rule never asks which body a ray belongs to, so the body's own carriers are taken against as readily as the vacuum's and the balance gains a cross piece - AND IT IS THE SAME BALANCE otherwise, read off the same terms with the same counts, so a change in what a rule does moves both together. Far out the body's carriers are nothing and it returns the empty-space root exactly`, [`the body's carriers where the far one stands: n = ${Expr.show(n)}`, `the population where the body stands: \\rho + n`, `${Expr.show(mkC.to)}·${Expr.show(making_with_body)} + ${Expr.show(tkC.to)}·F·${Expr.show(with_body)} = 0`, `\\rho at R = ${Expr.show(root)}`]), Inferences.step(`the population at R`, Expr.simplify(total), via, upon, `what is at a place near a body is the vacuum's settled share and the body's own carriers together - MOVEMENT moves a lit ray whoever lit it, so the line's population is every ray there. The vacuum's share is what the BALANCE solves for, because that is what the making and the taking act on; the POPULATION is what the transport and the frontier see, and they are not the same number near matter`, [`the vacuum's settled share there: \\rho at R`, `the body's carriers there: ${Expr.show(n)}`, `the population at R = ${Expr.show(Expr.simplify(total))}`]), Inferences.step(`a_{0} at R`, a0, via, upon, `the space line's frontier term is \\sigma times the population, and near a body the population is the vacuum's share plus the body's carriers. So the scale the transport turns over at is NOT the vacuum's own everywhere: it falls where a body suppresses the splitting and rises where the body's own carriers outnumber what it suppressed, and which of those wins is a question about the body rather than an assumption about the answer`, [`the space line's frontier term: \\sigma n, degree one in the population`, `a_{0} at R = \\sigma·(the population at R) = ${Expr.show(a0)}`])];
+      return [Inferences.step(`\\rho at R`, root, via, upon, `the empty-space density is the root of the making against the taking, and it was derived under a condition it is then used outside of: it holds where the line is about the vacuum and NOT about a source. Near a body there is a source. The meeting rule never asks which body a ray belongs to, so the body's own carriers are taken against as readily as the vacuum's and the balance gains a cross piece - AND IT IS THE SAME BALANCE otherwise, read off the same terms with the same counts, so a change in what a rule does moves both together. Far out the body's carriers are nothing and it returns the empty-space root exactly`, [`the body's carriers where the far one stands: n = ${Expr.show(n)}`, `the population where the body stands: \\rho + n`, `${Expr.show(mkC.to)}·${Expr.show(making_with_body)} + ${Expr.show(tkC.to)}·${Expr.show(with_body)} = 0`, `\\rho at R = ${Expr.show(root)}`]), Inferences.step(`the population at R`, Expr.simplify(total), via, upon, `what is at a place near a body is the vacuum's settled share and the body's own carriers together - MOVEMENT moves a lit ray whoever lit it, so the line's population is every ray there. The vacuum's share is what the BALANCE solves for, because that is what the making and the taking act on; the POPULATION is what the transport and the frontier see, and they are not the same number near matter`, [`the vacuum's settled share there: \\rho at R`, `the body's carriers there: ${Expr.show(n)}`, `the population at R = ${Expr.show(Expr.simplify(total))}`]), Inferences.step(`a_{0} at R`, a0, via, upon, `the space line's frontier term is \\sigma times the population, and near a body the population is the vacuum's share plus the body's carriers. So the scale the transport turns over at is NOT the vacuum's own everywhere: it falls where a body suppresses the splitting and rises where the body's own carriers outnumber what it suppressed, and which of those wins is a question about the body rather than an assumption about the answer`, [`the space line's frontier term: \\sigma n, degree one in the population`, `a_{0} at R = \\sigma·(the population at R) = ${Expr.show(a0)}`])];
     }) });
   }
   static get at_that_density(): Inference {

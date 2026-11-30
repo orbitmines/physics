@@ -22,21 +22,21 @@ namespace OrbitMines.Physics.Proofs.G.«gravity.made»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = DEG·\nu·\paren{1 - \rho} + l.\bar{m}·\omega - 2·\sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * (2 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + («DEG» * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi» : ℝ) : Prop where
+  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
+  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi» : ℝ) : Prop where
+structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi» : ℝ) : Prop where
   /-- step 2 (what is felt, solved over the whole field): g \aside{field} = g_{N} - \nabla\psi - NOT CHECKED: the inference 'what is felt, solved over the whole field' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
   unchecked_gravity_made_2 : «g \aside{field}» = («g_{N}» + ((-1 : ℝ) * «\nabla\psi»))
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi» : ℝ) : Prop
+structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi» : ℝ) : Prop
 
 /-- the answer (the answer): g \aside{field} = g_{N} - \nabla\psi - CHECKED: it names g \aside{field} again (claim 2), and its value is the earlier one's by algebra -/
-theorem answer («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi») :
+theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{field}» «g_{N}» «\nabla\psi») :
     «g \aside{field}» = («g_{N}» + ((-1 : ℝ) * «\nabla\psi»)) := by
   have h2 := u.unchecked_gravity_made_2
   check_algebra

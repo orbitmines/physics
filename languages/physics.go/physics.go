@@ -9792,6 +9792,19 @@ func init() {
           Set(c__2, "rule", Elem(Get(t_1, "rules"), 0.0))
           M_push(out_0, c__2)
         }
+        var w_1 any
+        w_1 = Tern(Truthy(Eq(Get(t_1, "rays"), "0")), func() any { return nil }, func() any { return Call(K("Prover"), "per_member", []any{ Get(t_1, "ray_count"), Call(K("Prover"), "members_of", []any{ t_1, true }) }) })
+        _ = w_1
+        if Truthy(!Eq(w_1, nil)) {
+          var members_1 any
+          members_1 = Call(K("Expr"), "show", []any{ Call(K("Prover"), "members_of", []any{ t_1, true }) })
+          _ = members_1
+          var c__1 any
+          c__1 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "the rays a way of what is " + Str(which_1) + "", Call(K("Expr"), "num", []any{ w_1 }) }), Elem(Get(t_1, "rules"), 0.0), Lst(), "" + Str(nm_1) + " moves " + Str(Call(K("Expr"), "show", []any{ Get(t_1, "ray_count") })) + " rays a firing, and one match of it is " + Str(members_1) + " of a point's ways - so on each of those ways it moves " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "num", []any{ w_1 }) })) + ". That is the count a line written on one heading carries: the line's n is the rays on one way, not on a point", Lst("rays a firing: " + Str(Call(K("Expr"), "show", []any{ Get(t_1, "ray_count") })) + "", "one match: " + Str(members_1) + " ways", "rays a way: " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "num", []any{ w_1 }) })) + "") })
+          _ = c__1
+          Set(c__1, "rule", Elem(Get(t_1, "rules"), 0.0))
+          M_push(out_0, c__1)
+        }
       }
       var maker_0 any
       maker_0 = M_first(Filt(acting_0, Fn(func(a3 []any) any {
@@ -10110,7 +10123,7 @@ func init() {
       rhs_0 = Call(K("Expr"), "add", []any{ M_map(right_0, Fn(func(a3 []any) any {
         var t_2 any = Arg(a3, 0); _ = t_2;
         if true {
-          return Call(K("Expr"), "mul", []any{ Lst(Get(t_2, "ray_count"), Get(t_2, "expr")) })
+          return Call(K("Expr"), "mul", []any{ Lst(Call(K("Prover"), "on_a_way", []any{ t_2 }), Get(t_2, "expr")) })
         }
         return nil
       })) })
@@ -10422,7 +10435,7 @@ func init() {
         piece_1 = Tern(Truthy(Eq(i_1, 0.0)), func() any { return (Tern(Truthy(Eq(Get(t_1, "sign"), Neg(1.0))), func() any { return "-" }, func() any { return "" })) }, func() any { return (Tern(Truthy(Eq(Get(t_1, "sign"), Neg(1.0))), func() any { return " - " }, func() any { return " + " })) })
         _ = piece_1
         var n_1 any
-        n_1 = Get(t_1, "ray_count")
+        n_1 = Call(K("Prover"), "on_a_way", []any{ t_1 })
         _ = n_1
         var size_1 any
         size_1 = Call(K("Expr"), "show", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Get(t_1, "sign") }), n_1) }) }) })
@@ -10520,7 +10533,7 @@ func init() {
       rhs_0 = Call(K("Expr"), "add", []any{ M_map(right_0, Fn(func(a3 []any) any {
         var t_2 any = Arg(a3, 0); _ = t_2;
         if true {
-          return Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(t_2, "ray_count"), Call(self, "filled_term", []any{ t_2, fill_0 })) }) })
+          return Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Prover"), "on_a_way", []any{ t_2 }), Call(self, "filled_term", []any{ t_2, fill_0 })) }) })
         }
         return nil
       })) })
@@ -11163,6 +11176,21 @@ func init() {
       _ = a_0
       if true {
         return Tern(Truthy(Eq(a_0, Invoke(at_0, []any{ 12.0 }))), func() any { return a_0 }, func() any { return nil })
+      }
+      return nil
+    })
+    c.Static("on_a_way", func(self any, a1 []any) any {
+      var t_0 any = Arg(a1, 0); _ = t_0;
+      if Truthy((Truthy(Eq(Get(Get(t_0, "term"), "rule"), nil)) || Truthy(Get(t_0, "outside")))) {
+        if true {
+          return Get(t_0, "ray_count")
+        }
+      }
+      var w_0 any
+      w_0 = Call(K("Prover"), "per_member", []any{ Get(t_0, "ray_count"), Call(K("Prover"), "members_of", []any{ t_0, true }) })
+      _ = w_0
+      if true {
+        return Tern(Truthy(Eq(w_0, nil)), func() any { return Get(t_0, "ray_count") }, func() any { return Call(K("Expr"), "num", []any{ w_0 }) })
       }
       return nil
     })
@@ -12397,6 +12425,14 @@ func init() {
           return nil
         }
       }
+      var F_0 any
+      F_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "evaluate", []any{ Call(K("Expr"), "field", []any{ "F" }), Call(K("Prover"), "settled", []any{ s_0 }) }) })
+      _ = F_0
+      if Truthy(!Eq(Get(F_0, "kind"), "num")) {
+        if true {
+          return nil
+        }
+      }
       var rho_0 any
       rho_0 = Call(K("Expr"), "field", []any{ "\\rho_{l}" })
       _ = rho_0
@@ -12404,15 +12440,15 @@ func init() {
       inf__0 = Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" })
       _ = inf__0
       var got_0 any
-      got_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ inf__0, rho_0 }), Call(K("Expr"), "add", []any{ Lst(rho_0, inf__0, Call(K("Expr"), "field", []any{ "DEG" })) })) })
+      got_0 = Call(K("Expr"), "mul", []any{ Lst(F_0, Call(K("Expr"), "sub", []any{ inf__0, rho_0 }), Call(K("Expr"), "add", []any{ Lst(rho_0, inf__0, Call(K("Expr"), "num", []any{ Div(1.0, Get(F_0, "value")) })) })) })
       _ = got_0
       var raw_0 any
-      raw_0 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), rho_0 })) }), Call(K("Expr"), "to_power", []any{ rho_0, Call(K("Expr"), "num", []any{ 2.0 }) }) })
+      raw_0 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), rho_0 }), Call(K("Expr"), "mul", []any{ Lst(F_0, Call(K("Expr"), "to_power", []any{ rho_0, Call(K("Expr"), "num", []any{ 2.0 }) })) }) })
       _ = raw_0
       var diff_0 any
       diff_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "sub", []any{ got_0, raw_0 }) }) })
       _ = diff_0
-      diff_0 = Call(K("Expr"), "gather", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "swap", []any{ diff_0, Call(K("Expr"), "to_power", []any{ inf__0, Call(K("Expr"), "num", []any{ 2.0 }) }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), inf__0 })) }) }) }) })
+      diff_0 = Call(K("Expr"), "gather", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "swap", []any{ diff_0, Call(K("Expr"), "to_power", []any{ inf__0, Call(K("Expr"), "num", []any{ 2.0 }) }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Div(1.0, Get(F_0, "value")) }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), inf__0 })) }) }) }) })
       var exact_0 any
       exact_0 = (Truthy(Eq(Get(diff_0, "kind"), "num")) && Truthy(Eq(Get(diff_0, "value"), 0.0)))
       _ = exact_0
@@ -12420,7 +12456,7 @@ func init() {
       check_0 = Tern(Truthy(exact_0), func() any { return " - checked exact" }, func() any { return "" })
       _ = check_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "l.balance", got_0 }), "where the making pays for the taking", Lst(Get(Get(rec_0, "fact"), "key"), Get(inf_0, "key")), "the vacuum's balance at the local: the making, creation lighting every dark exit of a point, less the taking, the meetings. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the ways a point has to relight. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays, and on the record's with the opposite sign, as what the meetings write above what creation clears - one quantity in both, and its cancelling between them is the conservation of rays plus record", Lst("DEG\\paren{1 - \\rho_{l}} - \\rho_{l}^{2} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + ", since \\rho_{\\infty}^{2} = DEG\\paren{1 - \\rho_{\\infty}}" + Str(check_0) + "", "l.balance = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "l.balance", got_0 }), "where the making pays for the taking", Lst(Get(Get(rec_0, "fact"), "key"), Get(inf_0, "key")), "the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", Lst("\\paren{1 - \\rho_{l}} - " + Str(Call(K("Expr"), "show", []any{ F_0 })) + "\\rho_{l}^{2} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + ", since " + Str(Call(K("Expr"), "show", []any{ F_0 })) + "\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}" + Str(check_0) + "", "l.balance = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere") })
       }
       return nil
     })
@@ -12433,10 +12469,10 @@ func init() {
       rho_0 = Call(K("Expr"), "field", []any{ "\\rho_{l}" })
       _ = rho_0
       var rhs_0 any
-      rhs_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "field", []any{ "S_{l}" }) }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), rho_0 })) }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "field", []any{ "l.balance" }) })) })
+      rhs_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "field", []any{ "S_{l}" }) }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), rho_0 })) }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "field", []any{ "l.balance" })) }) })) })
       _ = rhs_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\Delta_{t}S_{l}", rhs_0 }), "the record, in rays' worth", Lst(Get(Get(rec_0, "fact"), "key")), "S is the record in what a fold holds - " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + ", because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this", Lst("S_{l} = " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + "n_{f,l}: the folds ledger doubled - \\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}", "\\Delta_{t}S_{l} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + ": the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\Delta_{t}S_{l}", rhs_0 }), "the record, in rays' worth", Lst(Get(Get(rec_0, "fact"), "key")), "S is the record in what a fold holds - " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + ", because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line and times the DEG ways a point has, since the record is a point's and the balance is a way's - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this", Lst("S_{l} = " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + "n_{f,l}: the folds ledger doubled - DEG·F\\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}, a meeting on each of a point's ways", "\\Delta_{t}S_{l} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + ": the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals") })
       }
       return nil
     })
@@ -12572,7 +12608,15 @@ func init() {
       var at_0 any
       at_0 = Call(K("Expr"), "replace", []any{ dS_0, rho_0, Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }) })
       _ = at_0
-      at_0 = Call(K("Prover"), "tidy", []any{ Call(K("Expr"), "swap", []any{ Call(K("Expr"), "expand", []any{ at_0 }), Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }), Call(K("Expr"), "num", []any{ 2.0 }) }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }) })) }) }) })
+      var F_0 any
+      F_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "evaluate", []any{ Call(K("Expr"), "field", []any{ "F" }), Call(K("Prover"), "settled", []any{ s_0 }) }) })
+      _ = F_0
+      if Truthy(!Eq(Get(F_0, "kind"), "num")) {
+        if true {
+          return nil
+        }
+      }
+      at_0 = Call(K("Prover"), "tidy", []any{ Call(K("Expr"), "swap", []any{ Call(K("Expr"), "expand", []any{ at_0 }), Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }), Call(K("Expr"), "num", []any{ 2.0 }) }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Div(1.0, Get(F_0, "value")) }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }) })) }) }) })
       at_0 = Call(K("Prover"), "tidy", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "reduced", []any{ at_0 }) }) }) })
       var Q_0 any
       Q_0 = Call(K("Prover"), "tidy", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 0.5 }), at_0) }) }) })
@@ -12581,7 +12625,7 @@ func init() {
       got_0 = Call(K("Expr"), "mul", []any{ Lst(Q_0, Call(K("Expr"), "field", []any{ "\\nabla\\rho_{l}" })) })
       _ = got_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{at} \\rho_{\\infty}", got_0 }), "the pull off the record standing here", Lst(Get(Get(here_0, "fact"), "key"), Get(inf_0, "key")), "what a body feels is the record's slope, g = \\frac{1}{2}\\nabla S_{l}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by \\frac{2\\rho_{\\infty} + DEG}{1 - \\rho_{\\infty}}, and it is large because the clearing share 1 - \\rho_{\\infty} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{0}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance", Lst("g = \\frac{1}{2}\\nabla S_{l} = \\frac{1}{2}\\frac{\\partial S_{l}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}", "\\frac{\\partial S_{l}}{\\partial \\rho_{l}} = " + Str(Call(K("Expr"), "show", []any{ dS_0 })) + "", "at \\rho_{\\infty}, with \\rho_{\\infty}^{2} = DEG\\paren{1 - \\rho_{\\infty}}: " + Str(Call(K("Expr"), "show", []any{ at_0 })) + "", "g \\aside{at} \\rho_{\\infty} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{at} \\rho_{\\infty}", got_0 }), "the pull off the record standing here", Lst(Get(Get(here_0, "fact"), "key"), Get(inf_0, "key")), "what a body feels is the record's slope, g = \\frac{1}{2}\\nabla S_{l}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by " + Str(Call(K("Expr"), "show", []any{ at_0 })) + ", and it is large because the clearing share 1 - \\rho_{\\infty} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{0}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance", Lst("g = \\frac{1}{2}\\nabla S_{l} = \\frac{1}{2}\\frac{\\partial S_{l}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}", "\\frac{\\partial S_{l}}{\\partial \\rho_{l}} = " + Str(Call(K("Expr"), "show", []any{ dS_0 })) + "", "at \\rho_{\\infty}, with " + Str(Call(K("Expr"), "show", []any{ F_0 })) + "\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}: " + Str(Call(K("Expr"), "show", []any{ at_0 })) + "", "g \\aside{at} \\rho_{\\infty} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "") })
       }
       return nil
     })
@@ -14970,7 +15014,7 @@ func init() {
         via_2 = "what a place has swallowed, where the folding pays for the handing back"
         _ = via_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "\\delta n_{f}", sourced_2, via_2, Lst(Get(line_2, "key"), Get(puts_2, "key")), "what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is", Lst("\\delta n_{f} = " + Str(Call(K("Expr"), "show", []any{ sourced_2 })) + "") }), Call(K("Inferences"), "step", []any{ "n_{f}", got_2, via_2, Lst(Get(line_2, "key"), Get(puts_2, "key")), "a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong", Lst("the folds line: " + Str(Call(K("Expr"), "show", []any{ Get(line_2, "to") })) + " = 0", "linear in the record: " + Str(Call(K("Expr"), "show", []any{ Elem(parts_2, 0.0) })) + "·n_{f} + " + Str(Call(K("Expr"), "show", []any{ Elem(parts_2, 1.0) })) + " = 0", "the vacuum's own record: n_{f} = " + Str(Call(K("Expr"), "show", []any{ settled_2 })) + "", "at \\rho_{\\infty}, where DEG\\paren{1 - \\rho} = 2F\\rho^{2}, that is DEG/2", "and a body's, one power weaker than what it prevents: " + Str(Call(K("Expr"), "show", []any{ sourced_2 })) + "", "n_{f} = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "\\delta n_{f}", sourced_2, via_2, Lst(Get(line_2, "key"), Get(puts_2, "key")), "what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is", Lst("\\delta n_{f} = " + Str(Call(K("Expr"), "show", []any{ sourced_2 })) + "") }), Call(K("Inferences"), "step", []any{ "n_{f}", got_2, via_2, Lst(Get(line_2, "key"), Get(puts_2, "key")), "a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong", Lst("the folds line: " + Str(Call(K("Expr"), "show", []any{ Get(line_2, "to") })) + " = 0", "linear in the record: " + Str(Call(K("Expr"), "show", []any{ Elem(parts_2, 0.0) })) + "·n_{f} + " + Str(Call(K("Expr"), "show", []any{ Elem(parts_2, 1.0) })) + " = 0", "the vacuum's own record: n_{f} = " + Str(Call(K("Expr"), "show", []any{ settled_2 })) + "", "at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2", "and a body's, one power weaker than what it prevents: " + Str(Call(K("Expr"), "show", []any{ sourced_2 })) + "", "n_{f} = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "") }))
         }
         return nil
       })) }...)
@@ -15031,10 +15075,10 @@ func init() {
         took_2 = Call(s_2, "fact", []any{ "is", "what is taken" })
         _ = took_2
         var mkC_2 any
-        mkC_2 = Call(s_2, "fact", []any{ "is", "the rays count of what is made" })
+        mkC_2 = Call(s_2, "fact", []any{ "is", "the rays a way of what is made" })
         _ = mkC_2
         var tkC_2 any
-        tkC_2 = Call(s_2, "fact", []any{ "is", "the rays count of what is taken" })
+        tkC_2 = Call(s_2, "fact", []any{ "is", "the rays a way of what is taken" })
         _ = tkC_2
         if Truthy((Truthy((Truthy((Truthy((Truthy(Eq(mkC_2, nil)) || Truthy(Eq(tkC_2, nil)))) || Truthy(Eq(made_2, nil)))) || Truthy(Eq(took_2, nil)))) || Truthy(Call(s_2, "has", []any{ "is", "\\rho_{\\infty}" })))) {
           if true {
@@ -15058,7 +15102,7 @@ func init() {
         via_2 = "where the making pays for the taking"
         _ = via_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "\\rho", root_2, via_2, Lst(Get(made_2, "key"), Get(took_2, "key")), "and the density the line's own terms carry IS that settled one, everywhere the line is about the vacuum rather than about a source - so a law written in terms of the density can be written in terms of the rates instead", Lst("\\rho = \\rho_{\\infty} = " + Str(Call(K("Expr"), "show", []any{ root_2 })) + "") }), Call(K("Inferences"), "step", []any{ "\\rho_{\\infty}", root_2, via_2, Lst(Get(made_2, "key"), Get(took_2, "key")), "the vacuum settles where a neutral point's splitting exactly pays for what the meetings take. That is one equation in one unknown and it has one root that is not negative - so the density is FIXED by the rules rather than chosen, and it is the same on every lattice", Lst("" + Str(Call(K("Expr"), "show", []any{ Get(made_2, "to") })) + " = " + Str(Call(K("Expr"), "show", []any{ Get(took_2, "to") })) + "", "rays made a firing: " + Str(Call(K("Expr"), "show", []any{ Get(mkC_2, "to") })) + ",  rays taken a meeting: " + Str(Call(K("Expr"), "show", []any{ Get(tkC_2, "to") })) + "", "a point is free when all DEG of its ways out are dark: " + Str(Call(K("Expr"), "show", []any{ Get(made_2, "to") })) + "", "" + Str(Call(K("Expr"), "show", []any{ Get(mkC_2, "to") })) + "·" + Str(Call(K("Expr"), "show", []any{ Get(made_2, "to") })) + " + " + Str(Call(K("Expr"), "show", []any{ Get(tkC_2, "to") })) + "·F·" + Str(Call(K("Expr"), "show", []any{ Get(took_2, "to") })) + " = 0", "\\rho_{\\infty} = " + Str(Call(K("Expr"), "show", []any{ root_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "\\rho", root_2, via_2, Lst(Get(made_2, "key"), Get(took_2, "key")), "and the density the line's own terms carry IS that settled one, everywhere the line is about the vacuum rather than about a source - so a law written in terms of the density can be written in terms of the rates instead", Lst("\\rho = \\rho_{\\infty} = " + Str(Call(K("Expr"), "show", []any{ root_2 })) + "") }), Call(K("Inferences"), "step", []any{ "\\rho_{\\infty}", root_2, via_2, Lst(Get(made_2, "key"), Get(took_2, "key")), "the vacuum settles where a neutral point's splitting exactly pays for what the meetings take, counted on ONE WAY: a firing lights every way of its point, one ray each, and a meeting takes the one ray on each of the two ways its edge is. Counted per firing instead, a creation's DEG would stand against a meeting's two, and that is wrong by the ways a point has over the ends an edge has - a point has DEG ways but only DEG/2 edges of its own. On one way the lattice's count is gone: one equation in one unknown, one root that is not negative, so the density is FIXED by the rules rather than chosen, and it is the same on every lattice", Lst("" + Str(Call(K("Expr"), "show", []any{ Get(made_2, "to") })) + " = " + Str(Call(K("Expr"), "show", []any{ Get(took_2, "to") })) + "", "rays a way made by a firing: " + Str(Call(K("Expr"), "show", []any{ Get(mkC_2, "to") })) + ",  taken by a meeting: " + Str(Call(K("Expr"), "show", []any{ Get(tkC_2, "to") })) + "", "" + Str(Call(K("Expr"), "show", []any{ Get(mkC_2, "to") })) + "·" + Str(Call(K("Expr"), "show", []any{ Get(made_2, "to") })) + " + " + Str(Call(K("Expr"), "show", []any{ Get(tkC_2, "to") })) + "·" + Str(Call(K("Expr"), "show", []any{ Get(took_2, "to") })) + " = " + Str(Call(K("Expr"), "show", []any{ body_2 })) + " = 0", "\\rho_{\\infty} = " + Str(Call(K("Expr"), "show", []any{ root_2 })) + "") }))
         }
         return nil
       })) }...)
@@ -15782,10 +15826,10 @@ func init() {
         took_2 = Call(s_2, "fact", []any{ "is", "what is taken" })
         _ = took_2
         var mkC_2 any
-        mkC_2 = Call(s_2, "fact", []any{ "is", "the rays count of what is made" })
+        mkC_2 = Call(s_2, "fact", []any{ "is", "the rays a way of what is made" })
         _ = mkC_2
         var tkC_2 any
-        tkC_2 = Call(s_2, "fact", []any{ "is", "the rays count of what is taken" })
+        tkC_2 = Call(s_2, "fact", []any{ "is", "the rays a way of what is taken" })
         _ = tkC_2
         var puts_2 any
         puts_2 = Call(s_2, "fact", []any{ "is", "what a body puts into the medium" })
@@ -15823,7 +15867,7 @@ func init() {
         a0_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "\\sigma" }), Call(K("Expr"), "simplify", []any{ total_2 })) }) })
         _ = a0_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "\\rho at R", root_2, via_2, upon_2, "the empty-space density is the root of the making against the taking, and it was derived under a condition it is then used outside of: it holds where the line is about the vacuum and NOT about a source. Near a body there is a source. The meeting rule never asks which body a ray belongs to, so the body's own carriers are taken against as readily as the vacuum's and the balance gains a cross piece - AND IT IS THE SAME BALANCE otherwise, read off the same terms with the same counts, so a change in what a rule does moves both together. Far out the body's carriers are nothing and it returns the empty-space root exactly", Lst("the body's carriers where the far one stands: n = " + Str(Call(K("Expr"), "show", []any{ n_2 })) + "", "the population where the body stands: \\rho + n", "" + Str(Call(K("Expr"), "show", []any{ Get(mkC_2, "to") })) + "·" + Str(Call(K("Expr"), "show", []any{ making_with_body_2 })) + " + " + Str(Call(K("Expr"), "show", []any{ Get(tkC_2, "to") })) + "·F·" + Str(Call(K("Expr"), "show", []any{ with_body_2 })) + " = 0", "\\rho at R = " + Str(Call(K("Expr"), "show", []any{ root_2 })) + "") }), Call(K("Inferences"), "step", []any{ "the population at R", Call(K("Expr"), "simplify", []any{ total_2 }), via_2, upon_2, "what is at a place near a body is the vacuum's settled share and the body's own carriers together - MOVEMENT moves a lit ray whoever lit it, so the line's population is every ray there. The vacuum's share is what the BALANCE solves for, because that is what the making and the taking act on; the POPULATION is what the transport and the frontier see, and they are not the same number near matter", Lst("the vacuum's settled share there: \\rho at R", "the body's carriers there: " + Str(Call(K("Expr"), "show", []any{ n_2 })) + "", "the population at R = " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "simplify", []any{ total_2 }) })) + "") }), Call(K("Inferences"), "step", []any{ "a_{0} at R", a0_2, via_2, upon_2, "the space line's frontier term is \\sigma times the population, and near a body the population is the vacuum's share plus the body's carriers. So the scale the transport turns over at is NOT the vacuum's own everywhere: it falls where a body suppresses the splitting and rises where the body's own carriers outnumber what it suppressed, and which of those wins is a question about the body rather than an assumption about the answer", Lst("the space line's frontier term: \\sigma n, degree one in the population", "a_{0} at R = \\sigma·(the population at R) = " + Str(Call(K("Expr"), "show", []any{ a0_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "\\rho at R", root_2, via_2, upon_2, "the empty-space density is the root of the making against the taking, and it was derived under a condition it is then used outside of: it holds where the line is about the vacuum and NOT about a source. Near a body there is a source. The meeting rule never asks which body a ray belongs to, so the body's own carriers are taken against as readily as the vacuum's and the balance gains a cross piece - AND IT IS THE SAME BALANCE otherwise, read off the same terms with the same counts, so a change in what a rule does moves both together. Far out the body's carriers are nothing and it returns the empty-space root exactly", Lst("the body's carriers where the far one stands: n = " + Str(Call(K("Expr"), "show", []any{ n_2 })) + "", "the population where the body stands: \\rho + n", "" + Str(Call(K("Expr"), "show", []any{ Get(mkC_2, "to") })) + "·" + Str(Call(K("Expr"), "show", []any{ making_with_body_2 })) + " + " + Str(Call(K("Expr"), "show", []any{ Get(tkC_2, "to") })) + "·" + Str(Call(K("Expr"), "show", []any{ with_body_2 })) + " = 0", "\\rho at R = " + Str(Call(K("Expr"), "show", []any{ root_2 })) + "") }), Call(K("Inferences"), "step", []any{ "the population at R", Call(K("Expr"), "simplify", []any{ total_2 }), via_2, upon_2, "what is at a place near a body is the vacuum's settled share and the body's own carriers together - MOVEMENT moves a lit ray whoever lit it, so the line's population is every ray there. The vacuum's share is what the BALANCE solves for, because that is what the making and the taking act on; the POPULATION is what the transport and the frontier see, and they are not the same number near matter", Lst("the vacuum's settled share there: \\rho at R", "the body's carriers there: " + Str(Call(K("Expr"), "show", []any{ n_2 })) + "", "the population at R = " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "simplify", []any{ total_2 }) })) + "") }), Call(K("Inferences"), "step", []any{ "a_{0} at R", a0_2, via_2, upon_2, "the space line's frontier term is \\sigma times the population, and near a body the population is the vacuum's share plus the body's carriers. So the scale the transport turns over at is NOT the vacuum's own everywhere: it falls where a body suppresses the splitting and rises where the body's own carriers outnumber what it suppressed, and which of those wins is a question about the body rather than an assumption about the answer", Lst("the space line's frontier term: \\sigma n, degree one in the population", "a_{0} at R = \\sigma·(the population at R) = " + Str(Call(K("Expr"), "show", []any{ a0_2 })) + "") }))
         }
         return nil
       })) }...)

@@ -421,6 +421,16 @@ Prover := class < theory: Theory {
         c.rule = t.rules[0]
         out.push(c)
       })
+      /* and per way: what one firing moves on each of the ways one match is - the count the line on a heading carries */
+      w := t.rays == "0" ? None : Prover.per_member(t.ray_count, Prover.members_of(t, true))
+      if w != None {
+        members := Expr.show(Prover.members_of(t, true))
+        c := Step.of(Fact.stands("the rays a way of what is {which}", Expr.num(w)), t.rules[0], [],
+          "{nm} moves {Expr.show(t.ray_count)} rays a firing, and one match of it is {members} of a point's ways - so on each of those ways it moves {Expr.show(Expr.num(w))}. That is the count a line written on one heading carries: the line's n is the rays on one way, not on a point",
+          ["rays a firing: {Expr.show(t.ray_count)}", "one match: {members} ways", "rays a way: {Expr.show(Expr.num(w))}"])
+        c.rule = t.rules[0]
+        out.push(c)
+      }
     })
     /* S: what a body puts into the medium is the making that did not happen where it sits */
     maker := acting.filter(t => t.sign > 0).first
@@ -574,7 +584,7 @@ Prover := class < theory: Theory {
     infos := this.infos
     right := infos.filter(t => t.side == "right" & (t.rules.empty | t.rays != "0"))
     right = right.filter(t => !t.rules.empty).concat(right.filter(t => t.rules.empty))
-    rhs := Expr.add(right.map(t => Expr.mul([t.ray_count, t.expr])))
+    rhs := Expr.add(right.map(t => Expr.mul([Prover.on_a_way(t), t.expr])))
     st := Step.of(Fact.stands("the continuous model", rhs), "the reading", [],
       "the rules, read as a line: every rule of the theory is a term, the reading having run each rule's program on a symbolic match and counted what it does to the population - what it makes, what it takes, what it carries, what a body puts in - so the line is what the rules come to as a crowd rather than a description of them. Everything a theorem of this theory stands on is a term of this line or a reading of one, so every premise below is read off it, and every derivation passes through it",
       [this.line_text, this.space_text])
@@ -687,8 +697,8 @@ Prover := class < theory: Theory {
     Array.range(right.length).for(i => {
       t := right[i]
       piece := i == 0 ? (t.sign == -1 ? "-" : "") : (t.sign == -1 ? " - " : " + ")
-      /* times the rays one firing puts in or takes out, as the line's own sum is written - a meeting takes two, a creation lights DEG */
-      n := t.ray_count
+      /* times the rays one firing puts in or takes out on one way, as the line on a heading is written - a creation lights one on each of its point's ways, a meeting takes one from each end of its edge */
+      n := Prover.on_a_way(t)
       size := Expr.show(Expr.simplify(Expr.mul([Expr.num(t.sign), n])))
       times := size == "1" ? "" : "{size}·"
       rhs = "{rhs}{piece}{times}{t.symbol}"
@@ -722,8 +732,8 @@ Prover := class < theory: Theory {
     right = right.filter(t => !t.rules.empty).concat(right.filter(t => t.rules.empty))
     used := Prover.constants_in(s, fill, right)
     /* each term filled on its own, and the sum left as the terms - so the line keeps its shape and only the numbers move */
-    /* each term times the rays one firing puts in or takes out - the count the reading wrote on it, as the other ledgers carry theirs */
-    rhs := Expr.add(right.map(t => Prover.neat(Expr.mul([t.ray_count, this.filled_term(t, fill)]))))
+    /* each term times the rays one firing puts in or takes out on one way - the count the reading wrote on it, over the ways one match is */
+    rhs := Expr.add(right.map(t => Prover.neat(Expr.mul([Prover.on_a_way(t), this.filled_term(t, fill)]))))
     lhs := this.operators_on(Expr.show(Prover.POPULATION))
     Step.of(Fact.stands(lhs, rhs), "with every factor written in", used.map(n => Fact.key_of("is", n)).concat([Fact.key_of("is", "n")]),
       "a name that has a law of its own is not a primitive - it is what that law shows it to be, so it stands in for itself. The constants the rules fix - a rate, which is one per match per tick, the facing factor, which is what isotropy leaves - are filled in here and nowhere earlier, so the line above is what the rules say and this is what it comes to",
@@ -1024,6 +1034,12 @@ Prover := class < theory: Theory {
     }
     a := at(8)
     a == at(12) ? a : None
+  }
+  /* A TERM'S COUNT ON ONE WAY: the line is written on a heading, so a term moves what one firing does over the ways one match is - a creation's DEG over its point's DEG ways, a meeting's two over its edge's two ends. What comes from outside has no match and keeps its own count */
+  static on_a_way (t: TermInfo): Expr => {
+    return t.ray_count if t.term.rule == None | t.outside
+    w := Prover.per_member(t.ray_count, Prover.members_of(t, true))
+    w == None ? t.ray_count : Expr.num(w)
   }
   static weighed (w: Real, at: Expr): Expr => w == 1 ? at : (w == -1 ? Expr.neg(at) : Expr.mul([Expr.num(w), at]))
   /* one rule's part of a ledger's line: its own pattern, as a narrowing of l, and what one firing of it moves there */
@@ -1577,30 +1593,32 @@ Prover := class < theory: Theory {
       "the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{{l'}} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it",
       ["l'_{{@t}}: the source at l', as it was at the tick @t", "l'_{{@t}}.\\bar{{m}}: its mass then - its choice at that tick, \\beta inside it", "in the sum over the locals, @t is the tick the rays that reach l left l'"])
   }
-  /* THE VACUUM'S BALANCE AT A LOCAL, named: the making less the taking, DEG(1 - rho) - rho^2 - and since rho_infty is its root (vacuum.occupancy), it factors: how far the density is from settled, times the rate the vacuum pulls it back at. It stands in the population's line and, with the opposite sign, in the record's: one quantity, and its cancelling between them is the conservation of rays plus record */
+  /* THE VACUUM'S BALANCE AT A LOCAL, named: the making less the taking on one way, (1 - rho) - F rho^2 - and since rho_infty is its root (vacuum.occupancy), it factors: how far the density is from settled, times the rate the vacuum pulls it back at. It stands in the population's line and, times the ways a point has and with the opposite sign, in the record's: one quantity, and its cancelling between them is the conservation of rays plus record */
   balance (rec: Step, s: Store): Step? => {
     inf := s.fact("is", "\\rho_{{\\infty}}")
     return None if inf == None
+    F := Expr.simplify(Expr.evaluate(Expr.field("F"), Prover.settled(s)))
+    return None if F.kind != "num"
     rho := Expr.field("\\rho_{{l}}")
     inf_ := Expr.field("\\rho_{{\\infty}}")
-    got := Expr.mul([Expr.sub(inf_, rho), Expr.add([rho, inf_, Expr.field("DEG")])])
-    /* checked: multiplied out and rho_infty squared put as DEG(1 - rho_infty), it is the balance */
-    raw := Expr.sub(Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), rho)]), Expr.to_power(rho, Expr.num(2)))
+    got := Expr.mul([F, Expr.sub(inf_, rho), Expr.add([rho, inf_, Expr.num(1 / F.value)])])
+    /* checked: multiplied out and F rho_infty squared put as 1 - rho_infty, it is the balance */
+    raw := Expr.sub(Expr.sub(Expr.num(1), rho), Expr.mul([F, Expr.to_power(rho, Expr.num(2))]))
     diff := Expr.simplify(Expr.expand(Expr.sub(got, raw)))
-    diff = Expr.gather(Expr.expand(Expr.swap(diff, Expr.to_power(inf_, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), inf_)]))))
+    diff = Expr.gather(Expr.expand(Expr.swap(diff, Expr.to_power(inf_, Expr.num(2)), Expr.mul([Expr.num(1 / F.value), Expr.sub(Expr.num(1), inf_)]))))
     exact := diff.kind == "num" & diff.value == 0
     check := exact ? " - checked exact" : ""
     Step.of(Fact.stands("l.balance", got), "where the making pays for the taking", [rec.fact.key, inf.key],
-      "the vacuum's balance at the local: the making, creation lighting every dark exit of a point, less the taking, the meetings. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the ways a point has to relight. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays, and on the record's with the opposite sign, as what the meetings write above what creation clears - one quantity in both, and its cancelling between them is the conservation of rays plus record",
-      ["DEG\\paren{{1 - \\rho_{{l}}}} - \\rho_{{l}}^{{2}} = {Expr.show(got)}, since \\rho_{{\\infty}}^{{2}} = DEG\\paren{{1 - \\rho_{{\\infty}}}}{check}", "l.balance = {Expr.show(got)}", "nought where the vacuum has settled; a pull back toward \\rho_{{\\infty}} elsewhere"])
+      "the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record",
+      ["\\paren{{1 - \\rho_{{l}}}} - {Expr.show(F)}\\rho_{{l}}^{{2}} = {Expr.show(got)}, since {Expr.show(F)}\\rho_{{\\infty}}^{{2}} = 1 - \\rho_{{\\infty}}{check}", "l.balance = {Expr.show(got)}", "nought where the vacuum has settled; a pull back toward \\rho_{{\\infty}} elsewhere"])
   }
   /* THE RECORD'S OWN LINE, in rays' worth: twice the folds ledger, S = 2 n_f. What the meetings write above what creation clears is the imbalance, with the opposite sign to the population's; and creation clears the record above the settled one, DEG, at its own rate */
   record_S (rec: Step, folded: Step? = None): Step => {
     rho := Expr.field("\\rho_{{l}}")
-    rhs := Expr.add([Expr.mul([Expr.sub(Expr.field("DEG"), Expr.field("S_{{l}}")), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.field("l.balance"))])
+    rhs := Expr.add([Expr.mul([Expr.sub(Expr.field("DEG"), Expr.field("S_{{l}}")), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.mul([Expr.field("DEG"), Expr.field("l.balance")]))])
     Step.of(Fact.stands("\\Delta_{{t}}S_{{l}}", rhs), "the record, in rays' worth", [rec.fact.key],
-      "S is the record in what a fold holds - {Expr.show(this.fold_weight)}, because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this",
-      ["S_{{l}} = {Expr.show(this.fold_weight)}n_{{f,l}}: the folds ledger doubled - \\rho_{{l}}^{{2}} - S_{{l}}\\paren{{1 - \\rho_{{l}}}}", "\\Delta_{{t}}S_{{l}} = {Expr.show(rhs)}: the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{{t}}S_{{l}} = \\paren{{DEG - S_{{l}}}}\\paren{{1 - \\rho_{{\\infty}}}}; far from every body: the sum over the locals"])
+      "S is the record in what a fold holds - {Expr.show(this.fold_weight)}, because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line and times the DEG ways a point has, since the record is a point's and the balance is a way's - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this",
+      ["S_{{l}} = {Expr.show(this.fold_weight)}n_{{f,l}}: the folds ledger doubled - DEG·F\\rho_{{l}}^{{2}} - S_{{l}}\\paren{{1 - \\rho_{{l}}}}, a meeting on each of a point's ways", "\\Delta_{{t}}S_{{l}} = {Expr.show(rhs)}: the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{{t}}S_{{l}} = \\paren{{DEG - S_{{l}}}}\\paren{{1 - \\rho_{{\\infty}}}}; far from every body: the sum over the locals"])
   }
   /*
    * WHAT S IS, BEFORE ANY LINE IS RUN ON IT: the folds ledger weighed into rays' worth. The line the equation is
@@ -1688,14 +1706,16 @@ Prover := class < theory: Theory {
     rho := "\\rho_{{l}}"
     dS := Prover.neat(Expr.d(here.parts_[0], rho))
     at := Expr.replace(dS, rho, Expr.field("\\rho_{{\\infty}}"))
-    /* rho_infty squared is DEG(1 - rho_infty), which is what makes it collapse */
-    at = Prover.tidy(Expr.swap(Expr.expand(at), Expr.to_power(Expr.field("\\rho_{{\\infty}}"), Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Expr.field("\\rho_{{\\infty}}"))])))
+    /* F rho_infty squared is 1 - rho_infty, the balance on a way, which is what makes it collapse */
+    F := Expr.simplify(Expr.evaluate(Expr.field("F"), Prover.settled(s)))
+    return None if F.kind != "num"
+    at = Prover.tidy(Expr.swap(Expr.expand(at), Expr.to_power(Expr.field("\\rho_{{\\infty}}"), Expr.num(2)), Expr.mul([Expr.num(1 / F.value), Expr.sub(Expr.num(1), Expr.field("\\rho_{{\\infty}}"))])))
     at = Prover.tidy(Expr.reduced(Expr.expand(Expr.reduced(at))))
     Q := Prover.tidy(Expr.reduced(Expr.mul([Expr.num(0.5), at])))
     got := Expr.mul([Q, Expr.field("\\nabla\\rho_{{l}}")])
     Step.of(Fact.stands("g \\aside{{at}} \\rho_{{\\infty}}", got), "the pull off the record standing here", [here.fact.key, inf.key],
-      "what a body feels is the record's slope, g = \\frac{{1}}{{2}}\\nabla S_{{l}}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by \\frac{{2\\rho_{{\\infty}} + DEG}}{{1 - \\rho_{{\\infty}}}}, and it is large because the clearing share 1 - \\rho_{{\\infty}} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{{0}}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance",
-      ["g = \\frac{{1}}{{2}}\\nabla S_{{l}} = \\frac{{1}}{{2}}\\frac{{\\partial S_{{l}}}}{{\\partial \\rho_{{l}}}}·\\nabla\\rho_{{l}}", "\\frac{{\\partial S_{{l}}}}{{\\partial \\rho_{{l}}}} = {Expr.show(dS)}", "at \\rho_{{\\infty}}, with \\rho_{{\\infty}}^{{2}} = DEG\\paren{{1 - \\rho_{{\\infty}}}}: {Expr.show(at)}", "g \\aside{{at}} \\rho_{{\\infty}} = {Expr.show(got)}"])
+      "what a body feels is the record's slope, g = \\frac{{1}}{{2}}\\nabla S_{{l}}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by {Expr.show(at)}, and it is large because the clearing share 1 - \\rho_{{\\infty}} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{{0}}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance",
+      ["g = \\frac{{1}}{{2}}\\nabla S_{{l}} = \\frac{{1}}{{2}}\\frac{{\\partial S_{{l}}}}{{\\partial \\rho_{{l}}}}·\\nabla\\rho_{{l}}", "\\frac{{\\partial S_{{l}}}}{{\\partial \\rho_{{l}}}} = {Expr.show(dS)}", "at \\rho_{{\\infty}}, with {Expr.show(F)}\\rho_{{\\infty}}^{{2}} = 1 - \\rho_{{\\infty}}: {Expr.show(at)}", "g \\aside{{at}} \\rho_{{\\infty}} = {Expr.show(got)}"])
   }
   space_text (): String => {
     moving := this.infos.filter(t => t.space != "0")

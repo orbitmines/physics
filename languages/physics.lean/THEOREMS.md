@@ -21,7 +21,7 @@ A step of the prover is a READING (a rule's own body, the continuous model, the 
 
 What stays NOT CHECKED, each with its reason in the module: an inference that concludes nothing when its lines stand as names (it looks inside a value, or a guard goes the other way); a relation holding a root in the density that the lines it stands on are written in (the prover puts them in under the root by name; a prover's substitution does not); a relation that, with the lines put back, is not the line (the inference did something else to them than it does to names); a cancellation of a sum carrying a real power (1 - q^R), which the algebra of a field cannot show is not nought; and the equation chain's readings - the line solved along a heading, the past taken as infinite, the sum over bodies - which are not algebra at all.
 
-In all: 650 steps in 74 theorems - 317 premises, 169 checked, 164 not checked; 63 of the 74 answers checked.
+In all: 650 steps in 74 theorems - 317 premises, 169 checked, 164 not checked; 62 of the 74 answers checked.
 
 | theorem | steps | premises | checked | not checked | answer |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ In all: 650 steps in 74 theorems - 317 premises, 169 checked, 164 not checked; 6
 | [gravity.bent](OrbitMines/Physics/Proofs/G/gravity_bent.lean) | 2 | 1 | 0 | 1 | checked |
 | [gravity.standing](OrbitMines/Physics/Proofs/G/gravity_standing.lean) | 2 | 1 | 0 | 1 | checked |
 | [gravity.coincidence](OrbitMines/Physics/Proofs/G/gravity_coincidence.lean) | 2 | 1 | 0 | 1 | checked |
-| [vacuum.occupancy](OrbitMines/Physics/Proofs/G/vacuum_occupancy.lean) | 4 | 3 | 0 | 1 | checked |
+| [vacuum.occupancy](OrbitMines/Physics/Proofs/G/vacuum_occupancy.lean) | 4 | 3 | 0 | 1 | not checked |
 | [force.range](OrbitMines/Physics/Proofs/G/force_range.lean) | 5 | 3 | 1 | 1 | checked |
 | [transport.speed](OrbitMines/Physics/Proofs/G/transport_speed.lean) | 13 | 8 | 3 | 2 | checked |
 | [transport.thinning](OrbitMines/Physics/Proofs/G/transport_thinning.lean) | 15 | 9 | 4 | 2 | checked |
@@ -338,11 +338,10 @@ Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not
 
 the vacuum makes and takes at once. Left alone, where does it settle - and is that a number the rules fix, or one somebody chose?
 
-Lean checked 0 of its 4 steps; 3 are premises read off the program and 1 are not checked. And the answer is CHECKED (claim 4 with the settled numbers put in, with F = \frac{1}{2} put in).
+Lean checked 0 of its 4 steps; 3 are premises read off the program and 1 are not checked. And the answer is NOT checked: with the settled numbers in, the algebra does not give it from claim 4: the filling evaluated something a prover cannot follow by algebra (a root found by bisection, a limit, a number read off a table).
 
 - step 4 (where the making pays for the taking), NOT checked: the inference 'where the making pays for the taking' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do; and with every line of the store standing as its name: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do. So there is no relation to check the line against, and it is stated as the prover wrote it
-- settled number 5 (isotropy leaves no mean heading), NOT checked: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: claim 4 with the settled numbers put in, with F = \frac{1}{2} put in
+- answer (the answer), NOT checked: with the settled numbers in, the algebra does not give it from claim 4: the filling evaluated something a prover cannot follow by algebra (a root found by bisection, a limit, a number read off a table)
 
 ### force.range (G)
 

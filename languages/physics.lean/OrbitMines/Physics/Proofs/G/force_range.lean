@@ -24,9 +24,9 @@ namespace OrbitMines.Physics.Proofs.G.«force.range»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = DEG·\nu·\paren{1 - \rho} + l.\bar{m}·\omega - 2·\sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * (2 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + («DEG» * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ) : Prop where
+  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
+  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
   /-- step 2 (read off the continuous model): what is taken = \sigma·F·\rho^{2} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: what is taken» : «what is taken» = («\sigma» * «F» * («\rho» ^ 2))
   /-- step 3 (read off the continuous model): what is made = \nu·\paren{1 - \rho} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
@@ -37,14 +37,14 @@ structure Premises («the continuous model» «\sigma» «F» «n» «DEG» «\n
   «read off the continuous model: \sigma» : «\sigma» = (1 : ℝ)
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ) : Prop where
-  /-- step 4 (where the making pays for the taking): \rho_{\infty} = \text{the } \rho \text{ where } DEG·\paren{1 - \rho} - 2·F·\rho^{2} = 0 - NOT CHECKED: the inference 'where the making pays for the taking' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do; and with every line of the store standing as its name: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do. So there is no relation to check the line against, and it is stated as the prover wrote it -/
-  unchecked_force_range_4 : «\rho_{\infty}» = (RootOf (fun («\rho» : ℝ) => ((«DEG» * (((-1 : ℝ) * «\rho») + (1 : ℝ))) + ((-2 : ℝ) * «F» * («\rho» ^ 2)))))
+structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ) : Prop where
+  /-- step 4 (where the making pays for the taking): \rho_{\infty} = \text{the } \rho \text{ where } \rho = 1 - F·\rho^{2} - NOT CHECKED: the inference 'where the making pays for the taking' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do; and with every line of the store standing as its name: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do. So there is no relation to check the line against, and it is stated as the prover wrote it -/
+  unchecked_force_range_4 : «\rho_{\infty}» = (RootOf (fun («\rho» : ℝ) => (((-1 : ℝ) * «\rho») + ((-1 : ℝ) * «F» * («\rho» ^ 2)) + (1 : ℝ))))
   /-- a settled number (isotropy leaves no mean heading): F = \frac{1}{2} - NOT CHECKED: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
   unchecked_force_range_8 : «F» = ((1 : ℝ) * ((2 : ℝ))⁻¹)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ) : Prop where
+structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ) : Prop where
   /-- \sigma is not nought -/
   ne_0 : «\sigma» ≠ 0
   /-- F is not nought -/
@@ -55,8 +55,8 @@ structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\nu
   ne_3 : «what is taken» ≠ 0
 
 /-- step 5 (one over the rate it is removed at): \lambda = \frac{1}{\sigma·F·\rho} - CHECKED: the inference's relation (claim 6, read off its code) with the lines it stands on put in - what is taken = \sigma·F·\rho^{2}, with \sigma = 1, F = \frac{1}{2} put in - is this line, by algebra -/
-theorem check_5 («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») :
+theorem check_5 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») :
     «\lambda» = ((«\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹) := by
   have h6 := p.«the inference 'one over the rate it is removed at': \lambda»
   have h2 := p.«read off the continuous model: what is taken»
@@ -69,10 +69,10 @@ theorem check_5 («the continuous model» «\sigma» «F» «n» «DEG» «\nu»
   check_algebra
 
 /-- the answer (the answer): \lambda = \frac{2}{\rho} - CHECKED: claim 5 with the settled numbers put in, with \sigma = 1, F = \frac{1}{2} put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») :
+theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda») :
     «\lambda» = ((2 : ℝ) * («\rho»)⁻¹) := by
-  have h5 := check_5 «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» p u w
+  have h5 := check_5 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «what is taken» «what is made» «\rho_{\infty}» «\lambda» p u w
   have h7 := p.«read off the continuous model: \sigma»
   have h8 := u.unchecked_force_range_8
   have w0 := w.ne_0

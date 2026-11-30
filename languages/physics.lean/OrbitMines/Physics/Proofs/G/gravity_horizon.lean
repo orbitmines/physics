@@ -24,9 +24,9 @@ namespace OrbitMines.Physics.Proofs.G.«gravity.horizon»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = DEG·\nu·\paren{1 - \rho} + l.\bar{m}·\omega - 2·\sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * (2 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + («DEG» * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ) : Prop where
+  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
+  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
   /-- step 2 (read off the continuous model): \delta is conserved on its way out - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: \delta» : Conserved "\\delta"
   /-- step 3 (the lattice): \delta goes every way alike - a fact of the lattice itself -/
@@ -43,12 +43,12 @@ structure Premises («the continuous model» «\sigma» «F» «n» «DEG» «\n
   «the inference 'where the falloff meets the ceiling': S at the horizon» : «S at the horizon» = («the ways out of a point» * («r» ^ («D» + (-1 : ℝ))))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v» : ℝ) : Prop where
+structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ) : Prop where
   /-- a line an inference read without the step citing it (how fast a carrier goes, which is the share of its step that was straight): v = \frac{\omega}{2·n_{f} + 1} - NOT CHECKED: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
   unchecked_gravity_horizon_9 : «v» = («\omega» * ((((2 : ℝ) * «n_{f}») + (1 : ℝ)))⁻¹)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v» : ℝ) : Prop where
+structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ) : Prop where
   /-- \omega is not nought -/
   ne_0 : «\omega» ≠ 0
   /-- v is not nought -/
@@ -59,8 +59,8 @@ structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\nu
   pos_0 : 0 < «r»
 
 /-- step 5 (spreading): \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 8, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
-theorem check_5 («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v») :
+theorem check_5 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») :
     «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹ * (((2 : ℝ) * «n_{f}») + (1 : ℝ))) := by
   have h8 := p.«the inference 'spreading': \delta per site»
   have h9 := u.unchecked_gravity_horizon_9
@@ -76,8 +76,8 @@ theorem check_5 («the continuous model» «\sigma» «F» «n» «DEG» «\nu»
   check_algebra
 
 /-- step 7 (where the falloff meets the ceiling): S at the horizon = DEG·r^{D - 1} - CHECKED: the inference's relation (claim 11, read off its code) with the lines it stands on put in - the ways out of a point = DEG - is this line, by algebra -/
-theorem check_7 («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v») :
+theorem check_7 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») :
     «S at the horizon» = («DEG» * («r» ^ («D» + (-1 : ℝ)))) := by
   have h11 := p.«the inference 'where the falloff meets the ceiling': S at the horizon»
   have h6 := p.«read off the continuous model: the ways out of a point»
@@ -92,10 +92,10 @@ theorem check_7 («the continuous model» «\sigma» «F» «n» «DEG» «\nu»
   check_algebra
 
 /-- the answer (the answer): S at the horizon = DEG·r^{D - 1} - CHECKED: claim 7 with the settled numbers put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v») :
+theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») :
     «S at the horizon» = («DEG» * («r» ^ («D» + (-1 : ℝ)))) := by
-  have h7 := check_7 «the continuous model» «\sigma» «F» «n» «DEG» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «S at the horizon» «v» p u w
+  have h7 := check_7 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» p u w
   have w0 := w.ne_0
   have w1 := w.ne_1
   have w2 := w.ne_2
