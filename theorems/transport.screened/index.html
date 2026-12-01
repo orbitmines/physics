@@ -550,14 +550,11 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
     <p>READ OFF THE CONTINUOUS MODEL - the term - <i>σ</i>Fn<span class="acc tld"><i>n</i></span> of the continuous model: -2 rays a firing, at rate <i>σ</i>, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. ANNIHILATION fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own</p>
   </div>
   <div class="step">
-    <div class="because">EMISSION<span class="kind">rule</span></div>
-    <button class="claim step-claim" data-derive="stransport_screened_6">
-           <div class="eq">what a body feels = <span class="big"><span class="sign">&#8721;</span></span><span class="acc hat"><i>d</i></span></div>
-           <span class="tag">read off &rsaquo;</span>
-         </button>
-    <div class="work"><div>each absorbed ray adds its exit</div>
-<div>force = <span class="big"><span class="sign">&#8721;</span></span><span class="acc hat"><i>d</i></span> over what arrives</div></div>
-    <p>the rule adds the ray's own exit to the body's momentum, once per ray taken - so what a body feels is the vector sum of the directions that arrived at it, and a count of them would be a different quantity that is not what any rule computes</p>
+    <div class="because">TRANSPORT<span class="kind">rule</span></div>
+    <div class="step-eq">what a body feels = <span class="acc dot"><i>p</i></span></div>
+    <div class="work"><div>TRANSPORT: <span class="mu">x.</span><b class="k">momentum</b> + <span class="mu">x.</span><b class="k">cells</b>.first.sinks * (<span class="mu">x.</span><b class="k">mass</b> * (1 - 2 * <i>u</i>) / <span class="mu">x.</span><b class="k">standing</b>(<i>u</i>))</div>
+<div><span class="acc dot"><i>p</i></span> = the sum of those terms, per tick</div></div>
+    <p>what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says</p>
   </div>
   <div class="step">
     <div class="because">read off the continuous model<span class="kind">theorem</span></div>
@@ -689,22 +686,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
     <p>the screened transport in three dimensions</p>
   </div>
 </div>
-<div class="panel" id="stransport_screened_6" tabindex="-1">
-  <div class="panel-head">
-    <div class="t">EMISSION<div class="n">G</div></div>
-    <button data-close="1">esc</button>
-  </div>
-  <div class="claim-eq">what a body feels = <span class="big"><span class="sign">&#8721;</span></span><span class="acc hat"><i>d</i></span></div>
-  <p class="n">the rule adds the ray's own exit to the body's momentum, once per ray taken - so what a body feels is the vector sum of the directions that arrived at it, and a count of them would be a different quantity that is not what any rule computes</p>
-  <h2>the rewrite it is about</h2>
-  <pre class="src">rule /S.1 "Emission" (x: 1 Boundary{emits &amp; vertex.source.spare}) =&gt; {
-  s := x.vertex.source
-  out := x.ray.steps
-  if out != None { ... }
-}</pre>
-  <pre class="src">emits &amp; vertex.source.spare</pre>
-  
-</div>
+
 <script>/* Opening the working behind an equation. One panel at a time, because the backdrop
    covers the viewport and a click meant for a second equation would close the first. */
 (function () {

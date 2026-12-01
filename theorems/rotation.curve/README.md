@@ -79,15 +79,15 @@ read off the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing
 
 READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. ANNIHILATION fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own
 
-**what a body feels = \sum\hat{d}**  
-<sub>rule · EMISSION</sub>  
+**what a body feels = \dot{p}**  
+<sub>rule · TRANSPORT</sub>  
 
 ```
-each absorbed ray adds its exit
-force = \sum \hat{d} over what arrives
+TRANSPORT: x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))
+\dot{p} = the sum of those terms, per tick
 ```
 
-the rule adds the ray's own exit to the body's momentum, once per ray taken - so what a body feels is the vector sum of the directions that arrived at it, and a count of them would be a different quantity that is not what any rule computes
+what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says
 
 **what is taken = \sigma·F·\rho^(2)**  
 <sub>theorem · read off the continuous model</sub>  

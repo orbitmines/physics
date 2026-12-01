@@ -5285,8 +5285,10 @@ export class Prover extends Node {
       push(out, Step.of(Fact.stands(`what bodies' rays grow where they meet`, grown), named, [], `${named} read on two bodies' rays: each still leaves the point behind it where the way behind is dark, and behind a body's ray - lit by a source, not by CREATE, and met in the vacuum's dark half - nothing stands, so both gates are open`, [`behind a vacuum ray: the ray CREATE lit with it, so nothing is grown`, `behind a body's ray in the dark half: nothing, so a point is grown`, `grown a meeting = ${Expr.show(grown)}`]));
       let rho_ = Prover.rho;
       push(out, Step.of(Fact.stands(`\\bar{n}`, Expr.num(0)), `the world`, [], `how much of a way carries some body's ray, on the world's mean - a fact about what the world holds, not about its rules, so it is put in; in the settled vacuum, with no body in it, it is nought`, [`\\bar{n} = 0 in the empty vacuum, an input where a world is asked about`]));
-      let eps = Expr.simplify(Expr.mul([Expr.num(2), Expr.field(`\\sigma`), Expr.field(`F`), Expr.sub(Expr.num(1), rho_), Expr.pown(rho_, 2)]));
-      push(out, Step.of(Fact.stands(`\\varepsilon`, eps), `the vacuum`, [], `what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing`, [`\\varepsilon = ${Expr.show(eps)}: \\sigma F\\rho^{2} meetings, two ends, dark behind at 1 - \\rho`]));
+      let ends_n = Prover.edge_ends.length;
+      let edge_src = Prover.source_of(`Edge.active`);
+      let eps = Expr.simplify(Expr.mul([Expr.num(ends_n), Expr.field(`\\sigma`), Expr.field(`F`), Expr.sub(Expr.num(1), rho_), Expr.pown(rho_, 2)]));
+      push(out, Step.of(Fact.stands(`\\varepsilon`, eps), `the vacuum`, [], `what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing`, [`Edge.active = ${edge_src}: ${ends_n} ends to a meeting`, `\\varepsilon = ${Expr.show(eps)}: \\sigma F\\rho^{2} meetings, ${ends_n} ends, dark behind at 1 - \\rho`]));
       let matter = Expr.simplify(Expr.mul([Expr.field(`\\sigma`), Expr.field(`F`), Expr.pown(Expr.field(`\\bar{n}`), 2), grown]));
       push(out, Step.of(Fact.stands(`the world's matter grows`, matter), named, [Fact.key_of(`is`, `what bodies' rays grow where they meet`), Fact.key_of(`is`, `\\bar{n}`)], `two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows`, [`\\sigma F \\bar{n}^{2}: two bodies' rays facing on a way`, `times ${Expr.show(grown)} grown a meeting`, `= ${Expr.show(matter)}`]));
     }
@@ -5360,8 +5362,22 @@ export class Prover extends Node {
       push(out, Step.of(Fact.stands(`what a body puts out`, sigma), `put in from outside`, [], `what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED \\bar{m}_{x} BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of \\bar{c} whose period is 1/\\bar{m}_{x}. Calling the same number \\Sigma_{0} here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them`, [`the term is ${source.symbol}`]));
       push(out, Step.of(new Fact({ kind: `conserved`, of: `what a body puts out` }), `the kernel`, [], `what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it`, []));
       push(out, Step.of(new Fact({ kind: `isotropic`, of: `what a body puts out` }), `put in from outside`, [], `a body lights its exits alike, so what leaves it goes every way alike`, []));
-      let feels = Step.of(Fact.stands(`what a body feels`, Expr.field(`\\sum\\hat{d}`)), `EMISSION`, [], `the rule adds the ray's own exit to the body's momentum, once per ray taken - so what a body feels is the vector sum of the directions that arrived at it, and a count of them would be a different quantity that is not what any rule computes`, [`each absorbed ray adds its exit`, `force = \\sum \\hat{d} over what arrives`]);
-      feels.rule = `EMISSION`;
+      let movers = this.theory.rules.filter(((r: any) => {
+        return contains(r.source, `momentum = `);
+      }));
+      let terms = movers.map(((r: any) => {
+        return r.source.split(`\n`).filter(((x: any) => {
+          return contains(x, `momentum = `);
+        })).map(((x: any) => {
+          return elem(x.split(`momentum = `), 1).trim();
+        })).join(`; `);
+      }));
+      let by_rule = range(movers.length).map(((i: any) => {
+        return `${elem(movers, i).name.toUpperCase()}: ${elem(terms, i)}`;
+      }));
+      let felt = Expr.field(`\\dot{p}`);
+      let feels = Step.of(Fact.stands(`what a body feels`, felt), ((movers.length === 0) ? `EMISSION` : elem(movers, 0).name.toUpperCase()), [], `what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says`, by_rule.concat([`\\dot{p} = the sum of those terms, per tick`]));
+      feels.rule = ((movers.length === 0) ? `EMISSION` : elem(movers, 0).name.toUpperCase());
       push(out, feels);
     }
     let carrying = infos.filter(((t: any) => {
@@ -6439,7 +6455,10 @@ export class Prover extends Node {
     return [rays_l, space_l, ways, moved].concat(pieces).concat([moving_, rays_c, ways_c, moves, settles, left]).concat(this.relativity_of(s, left, mass)).concat(this.expansion_of(s, settles)).concat([mass]);
   }
   lean(rec: Step): Step {
-    return Step.of(Fact.stands(`a`, Expr.field(`\\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}`)), `the lean`, [rec.fact.key], `the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend`, [`a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}: how the heading is being turned`, `streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading`, `bending: \\Delta_{a}S_{l} - the record along the lean`]);
+    let per = Prover.neat(Expr.div(Expr.num(1), Expr.num(Vertex.WORTH)));
+    let turns = Prover.source_of(`Ray.turns`);
+    let lean_e = Prover.neat(Expr.mul([per, Expr.field(`\\partial_{\\hat{d}}\\rho_{l}`)]));
+    return Step.of(Fact.stands(`a`, lean_e), `the lean`, [rec.fact.key], `the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend`, [`Ray.turns = ${turns}: straight on at one, a folded way at what it holds`, `Vertex.WORTH = ${Vertex.WORTH}: a meeting folds two rays into one`, `a = ${Expr.show(lean_e)}: how the heading is being turned`, `streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading`, `bending: \\Delta_{a}S_{l} - the record along the lean`]);
   }
   at_time(rec: Step): Step {
     return Step.of(Fact.stands(`l'_{@t}`, Expr.field(`l' \\aside{at} @t`)), `at a particular time`, [rec.fact.key], `the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{l'} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it`, [`l'_{@t}: the source at l', as it was at the tick @t`, `l'_{@t}.\\bar{m}: its mass then - its choice at that tick, \\beta inside it`, `in the sum over the locals, @t is the tick the rays that reach l left l'`]);

@@ -37,15 +37,15 @@ MOVEMENT: \sigma \omegan into folds 0
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. every term of the line does something to the folds ledger - its rate, times what its gates let through, times the count one firing puts in - and what the ledger does per point per tick is those added up. Nothing is left out and nothing is counted twice, which is the whole reason for reading it off the line rather than assembling it again wherever it is wanted
 
-**what a body feels = \sum\hat{d}**  
-<sub>rule · EMISSION</sub>  
+**what a body feels = \dot{p}**  
+<sub>rule · TRANSPORT</sub>  
 
 ```
-each absorbed ray adds its exit
-force = \sum \hat{d} over what arrives
+TRANSPORT: x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))
+\dot{p} = the sum of those terms, per tick
 ```
 
-the rule adds the ray's own exit to the body's momentum, once per ray taken - so what a body feels is the vector sum of the directions that arrived at it, and a count of them would be a different quantity that is not what any rule computes
+what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says
 
 **S = 0**  
 <sub>theorem · read off the continuous model</sub>  
