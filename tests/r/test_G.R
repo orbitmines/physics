@@ -1863,7 +1863,7 @@ t_case("tests/theorems.ray:15 on closure", function() {
     if (guard > 8 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(eq(len(it$ids), 74))) "pass" else paste0("failed: ", "eq(len(it$ids), 74)")
+  if (truthy(eq(len(it$ids), 75))) "pass" else paste0("failed: ", "eq(len(it$ids), 75)")
 })
 
 t_case("tests/theorems.ray:16 on closure", function() {

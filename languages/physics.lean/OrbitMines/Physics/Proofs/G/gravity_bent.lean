@@ -9,7 +9,7 @@ open OrbitMines.Physics.Proofs
 /-!
 # gravity.bent (G)
 
-the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?
+the folds' slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?
 
 Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names g \aside{bent} again (claim 2), and its value is the earlier one's by algebra).
 

@@ -1166,7 +1166,7 @@ t["tests/theorems.ray:15 on closure", Module[{it, guard = 0},
   it = G["proved"];
   Catch[
     While[!truthy[eq[it["theory"], "G"]], If[++guard > 8 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[eq[len[it["ids"]], 74.]], "pass", "failed: " <> "eq[len[it[\"ids\"]], 74.]"],
+    If[truthy[eq[len[it["ids"]], 75.]], "pass", "failed: " <> "eq[len[it[\"ids\"]], 75.]"],
     skip]]];
 
 t["tests/theorems.ray:16 on closure", Module[{it, guard = 0},

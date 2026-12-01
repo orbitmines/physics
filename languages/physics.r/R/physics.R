@@ -5992,6 +5992,26 @@ Prover <- ray_class("Prover", Node, function(cl) {
       feels <- Step$of(Fact$stands("what a body feels", felt), (if (truthy(m_empty(movers))) "EMISSION" else m_upper(elem(movers, 0)$name)), lst(), "what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says", m_concat(by_rule, lst("\\dot{p} = the sum of those terms, per tick")))
       .set(feels, "rule", (if (truthy(m_empty(movers))) "EMISSION" else m_upper(elem(movers, 0)$name)))
       m_push(out, feels)
+      carrier <- m_first(filt(movers, function(r = NULL, ...) {
+        return(m_contains(r$source, "sinks * "))
+        NULL
+      }))
+      if (truthy((!eq(carrier, NULL)))) {
+        line <- m_trim(m_first(filt(m_split(carrier$source, "\n"), function(x = NULL, ...) {
+          return(m_contains(x, "sinks * "))
+          NULL
+        })))
+        at_rest <- Node$new()
+        .set(at_rest, key_("m"), 1)
+        .set(at_rest, key_("p"), 0)
+        .set(at_rest, key_("A"), 1)
+        st_ <- Expr$mul(lst(Expr$field("m"), Expr$pown(Expr$field("A"), 0.5), Expr$pown(Expr$add(lst(Expr$pown(Expr$field("m"), 2), Expr$pown(Expr$field("p"), 2))), neg(0.5))))
+        stands_v <- Expr$numeric(st_, at_rest)
+        moved_by <- Prover$neat(Expr$mul(lst(Expr$num(r_div(1, stands_v)), Expr$field("\\bar{m}'"))))
+        st <- Step$of(Fact$stands("what a body is moved by", moved_by), m_upper(carrier$name), lst(), "a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass", lst("" %+% text_of(m_upper(carrier$name)) %+% ": " %+% text_of(line) %+% "", "at rest far off: u = 0, p = 0, it stands " %+% text_of(Fmt$fixed(stands_v, 6)) %+% " of a tick", "what a body is moved by = " %+% text_of(Expr$show(moved_by)) %+% ""))
+        .set(st, "rule", m_upper(carrier$name))
+        m_push(out, st)
+      }
     }
     carrying <- filt(infos, function(t = NULL, ...) {
       return(t$transport)
@@ -6140,7 +6160,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     NULL
   })
   statik(cl, "not_the_lines", function(st = NULL, ...) {
-    return((if (truthy(.x <- eq(st$fact$of, "what a body feels"))) .x else eq(st$via, "the lattice")))
+    return((if (truthy(.x <- (if (truthy(.x <- eq(st$fact$of, "what a body feels"))) .x else eq(st$fact$of, "what a body is moved by")))) .x else eq(st$via, "the lattice")))
     NULL
   })
   getter(cl, "closure", function() {
@@ -7028,7 +7048,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     slope <- Expr$simplify(Expr$reduced(Expr$mul(lst(Expr$num(neg(1)), Expr$d(worth_far, R$label)))))
     pull <- Prover$neat(Expr$mul(lst(Expr$num(0.5), slope)))
     strength <- Prover$neat(Expr$div(pull, Expr$mul(lst(m, Expr$to_power(R, Expr$sub(Expr$num(1), dim))))))
-    g_ <- Step$of(Fact$stands("g \\aside{far}", pull), "the pull far from a body", lst(left$fact$key), "what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = " %+% text_of(Expr$show(k)) %+% "n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", lst("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " %+% text_of(Expr$show(grad_n)) %+% "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " %+% text_of(Expr$show(far)) %+% ", past the free path", "g = \\frac{" %+% text_of(Expr$show(k)) %+% "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " %+% text_of(Expr$show(pull)) %+% "", "G = \\frac{D}{2\\lambda} = " %+% text_of(Expr$show(strength)) %+% ""))
+    g_ <- Step$of(Fact$stands("g \\aside{far}", pull), "the pull far from a body", lst(left$fact$key), "what a body is carried along is the folds' slope, g = \\frac{" %+% text_of(Expr$show(k)) %+% "}{" %+% text_of(Vertex$WORTH) %+% "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", lst("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " %+% text_of(Expr$show(grad_n)) %+% "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " %+% text_of(Expr$show(far)) %+% ", past the free path", "g = \\frac{" %+% text_of(Expr$show(k)) %+% "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " %+% text_of(Expr$show(pull)) %+% "", "G = \\frac{D}{2\\lambda} = " %+% text_of(Expr$show(strength)) %+% ""))
     pot <- Prover$neat(Expr$mul(lst(half_k, far)))
     phi <- Step$of(Fact$stands("\\Phi \\aside{far}", pot), "the potential is the record", lst(g_$fact$key), "the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record", lst("\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = " %+% text_of(Expr$show(pot)) %+% "", "= \\frac{" %+% text_of(Expr$show(k)) %+% "}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out"))
     beta <- Expr$field("\\beta")
@@ -7323,7 +7343,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     per <- Prover$neat(Expr$div(Expr$num(1), Expr$num(Vertex$WORTH)))
     turns <- Prover$source_of("Ray.turns")
     lean_e <- Prover$neat(Expr$mul(lst(per, Expr$field("\\partial_{\\hat{d}}\\rho_{l}"))))
-    return(Step$of(Fact$stands("a", lean_e), "the lean", lst(rec$fact$key), "the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend", lst("Ray.turns = " %+% text_of(turns) %+% ": straight on at one, a folded way at what it holds", "Vertex.WORTH = " %+% text_of(Vertex$WORTH) %+% ": a meeting folds two rays into one", "a = " %+% text_of(Expr$show(lean_e)) %+% ": how the heading is being turned", "streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading", "bending: \\Delta_{a}S_{l} - the record along the lean")))
+    return(Step$of(Fact$stands("a", lean_e), "the lean", lst(rec$fact$key), "the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend", lst("Ray.turns = " %+% text_of(turns) %+% ": straight on at one, a folded way at what it holds", "Vertex.WORTH = " %+% text_of(Vertex$WORTH) %+% ": a meeting folds two rays into one", "a = " %+% text_of(Expr$show(lean_e)) %+% ": how the heading is being turned", "streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading", "bending: the folds along the lean")))
     NULL
   })
   method(cl, "at_time", function(rec = NULL, ...) {
@@ -7355,63 +7375,67 @@ Prover <- ray_class("Prover", Node, function(cl) {
       .w("folded", NULL)
     }
     rho <- Expr$field("\\rho_{l}")
-    rhs <- Expr$add(lst(Expr$mul(lst(Expr$sub(Expr$field("DEG"), Expr$field("S_{l}")), Expr$sub(Expr$num(1), rho))), Expr$neg(Expr$mul(lst(Expr$field("DEG"), Expr$field("l.balance"))))))
-    return(Step$of(Fact$stands("\\Delta_{t}S_{l}", rhs), "the record, in rays' worth", lst(rec$fact$key), "S is the record in what a fold holds - " %+% text_of(Expr$show(self$fold_weight)) %+% ", because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line and times the DEG ways a point has, since the record is a point's and the balance is a way's - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this", lst("S_{l} = " %+% text_of(Expr$show(self$fold_weight)) %+% "n_{f,l}: the folds ledger doubled - DEG·F\\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}, a meeting on each of a point's ways", "\\Delta_{t}S_{l} = " %+% text_of(Expr$show(rhs)) %+% ": the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals")))
-    NULL
-  })
-  method(cl, "record_worth", function(rec = NULL, folded = NULL, ...) {
-    if (truthy(eq(folded, NULL))) {
-      .w("folded", NULL)
-    }
     k <- self$fold_weight
-    rhs <- Expr$mul(lst(k, Expr$field("n_{f,l}")))
-    return(Step$of(Fact$stands("S_{l} \\aside{rays' worth}", rhs), "the record the line is written in", lst(rec$fact$key), "the equation's bending term is read against a record S, and S is the folds ledger in rays' worth: the count of points the meetings have destroyed at this local, weighed by what a meeting costs in rays. ANNIHILATION takes " %+% text_of(Expr$show(k)) %+% " rays and leaves one fold, so a fold is worth " %+% text_of(Expr$show(k)) %+% " rays and the record and the population stand in one unit - which is what lets the balance cancel between their two lines. The weight is read off the rules rather than put here, so a theory whose meeting costs something else moves this with it. Everything else said about the record is a line on this: how it changes a tick (the record's own line) and what it comes to far from every body (the sum over the locals)", lst("n_{f,l}: the folds ledger at the local - one per point destroyed here, by the way it was destroyed on", "a meeting: " %+% text_of(Expr$show(k)) %+% " rays in, one fold out - so the record counts " %+% text_of(Expr$show(k)) %+% " to one", "S_{l} = " %+% text_of(Expr$show(rhs)) %+% "")))
+    worth <- Expr$add(lst(Expr$mul(lst(Expr$sub(Expr$field("DEG"), Expr$field("S")), Expr$sub(Expr$num(1), rho))), Expr$neg(Expr$mul(lst(Expr$field("DEG"), Expr$field("l.balance"))))))
+    rhs <- Prover$neat(Expr$expand(Expr$div(Expr$replace(worth, "S", Expr$mul(lst(k, Expr$field("n_{f}")))), k)))
+    return(Step$of(Fact$stands("\\Delta_{t}n_{f}", rhs), "the folds, written and cleared", lst(rec$fact$key), "the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds " %+% text_of(Expr$show(k)) %+% " rays, so in folds the meetings' share is the balance's taking over " %+% text_of(Expr$show(k)) %+% "", lst("a meeting: " %+% text_of(Expr$show(k)) %+% " rays in, one fold out", "\\Delta_{t}n_{f} = " %+% text_of(Expr$show(rhs)) %+% "")))
     NULL
   })
-  method(cl, "record_sum", function(rec = NULL, ...) {
-    per <- Expr$mul(lst(Expr$field("l'_{@t}.\\bar{m}"), Expr$sub(Expr$pown(Expr$field("l.shell\\paren{l.distance\\paren{l'}}"), neg(1)), Prover$reach("l.distance\\paren{l'}"))))
-    total <- Expr$add(lst(Expr$field("DEG"), Expr$call("\\sum_{l'}", per)))
-    return(Step$of(Fact$stands("S_{l}", total), "summed over the locals, settled", lst(rec$fact$key), "the record's line, run out from every mass on the settled vacuum: the settled record, DEG, and over it what every local's mass sent here, each read at the tick its rays left, spread over the shell at this local's walk to it, less the part still in flight as rays. A body is the locals it stands on and the mass at a local is nought where none does, so this is the sum of the masses; a local does not move, so each one's tick is fixed; a body that moves is a trail of locals read at different ticks, so mass and speed may vary per tick exactly. It holds where the vacuum along every path is the settled one - beyond a free path of any body; inside that the record's own line has to be run", lst("l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - nought where no body stood", "S_{l} = " %+% text_of(Expr$show(total)) %+% "")))
+  method(cl, "bent_line", function(lean_ = NULL, s = NULL, ...) {
+    k <- self$fold_weight
+    sinks <- Prover$source_of("Vertex.sinks")
+    per <- Prover$neat(Expr$div(k, Expr$num(Vertex$WORTH)))
+    pull <- Prover$neat(Expr$mul(lst(per, Expr$field("\\nabla n_{f}"))))
+    bend <- Prover$neat(Expr$mul(lst(lean_$fact$to, Expr$num(Vertex$WORTH), Expr$field("g"))))
+    st <- Step$of(Fact$stands("g \\aside{the pull}", pull), "what a body is carried along", lst(lean_$fact$key), "a body goes where its point sinks (TRANSPORT), and a point sinks into the point it was folded into - so a body is carried along the folds' slope. That slope is the pull. A heading is turned along the same slope (vacuum.lean), each fold worth " %+% text_of(Expr$show(k)) %+% " rays: that is the bending term of the line", lst("Vertex.sinks = " %+% text_of(sinks) %+% "", "a fold holds " %+% text_of(Expr$show(k)) %+% " rays and a meeting folds " %+% text_of(Vertex$WORTH) %+% ": g = " %+% text_of(Expr$show(pull)) %+% "", "bending: a·" %+% text_of(Expr$show(k)) %+% "\\nabla n_{f} = " %+% text_of(Expr$show(bend)) %+% ""))
+    .set(st, "parts_", lst(bend))
+    return(st)
     NULL
   })
-  method(cl, "one_line", function(rec = NULL, given = NULL, ...) {
-    if (truthy(eq(given, NULL))) {
-      .w("given", NULL)
-    }
-    lhs <- "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l}"
-    rhs <- Expr$add(lst(Expr$field("l.balance"), Expr$field("l.\\bar{m}")))
-    return(Step$of(Fact$stands(lhs, rhs), "one line for every mass", lst(rec$fact$key), "the population's own line, with its names: STREAMING, the density followed along its heading - what the ray finds one step on; plus BENDING, the record's slope along the lean - how the record every mass left here turns the heading; equals the vacuum's BALANCE, the making less the taking, which pulls the density back toward the settled one; plus the mass standing here. The balance is kept on the line and not cancelled against the record, because every theorem of this theory stands on it: the settled density is its root, the free path is one over its taking, the mass law is the source through the taking over a body's depth, the screening is the taking along the way - and the transport's turn is the lean. So this is the line the theorems follow from, one step of indirection from the rules: the rules' own terms, with the constants filled in and the record given its name. Adding the record's own line to it cancels the balance and gives the conserved line, rays plus record, which is a consequence and is kept as one. TO FILL IT IN: l.\\bar{m} as a field over the locals and the ticks - where each body stands at each tick and what it lights then - and S from the record's line, or, far from every body, from the sum over the locals", lst("" %+% text_of(lhs) %+% " = " %+% text_of(Expr$show(rhs)) %+% "", "streaming + bending = the balance + the mass here", "the theorems' roots: the making and the taking (the balance), the source (emission), the transport and its turn (movement, the kernel) - all on this line", "the conserved line, rays plus record, is this plus the record's own line - a consequence")))
+  method(cl, "one_line", function(rec = NULL, mass = NULL, pulled = NULL, ...) {
+    flow <- Expr$field("\\Delta_{\\hat{d}}\\rho_{l}")
+    bend <- elem(pulled$parts_, 0)
+    rhs <- Expr$add(lst(flow, bend, Expr$field(Prover$LOSS), Expr$neg(Expr$field(Prover$GAIN))))
+    upon <- m_concat(((if (truthy(eq(mass, NULL))) lst() else lst(mass$fact$key))), lst(rec$fact$key, pulled$fact$key))
+    st <- Step$of(Fact$stands("l.\\bar{m} \\aside{as gravity}", rhs), "the mass equation, with the rays' move written out", upon, "the mass equation, \\bar{m} = \\Delta\\rho + S^{-} - S^{+}, with \\Delta\\rho written out: a ray is followed a step along its heading - STREAMING - and turned by the folds it passes - BENDING, the lean along the folds' slope, which is the pull. So the one equation carries the pull in it: the mass at a local is what streams out, plus what the pull bends, plus what is taken, less what is made", lst("\\Delta\\rho = " %+% text_of(Expr$show(flow)) %+% " + " %+% text_of(Expr$show(bend)) %+% ": streaming and bending", "" %+% text_of(Expr$show(bend)) %+% ": the lean along the folds' slope, g = \\nabla n_{f}", "l.\\bar{m} = " %+% text_of(Expr$show(rhs)) %+% ""))
+    .set(st, "derivation", m_concat(((if (truthy(eq(mass, NULL))) lst() else lst(mass))), lst(pulled)))
+    return(st)
     NULL
   })
   method(cl, "settled_line", function(line = NULL, bal = NULL, ...) {
-    lhs <- "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}"
-    return(Step$of(Fact$stands(lhs, Expr$field("l.\\bar{m}")), "the vacuum settled", lst(line$fact$key, bal$fact$key), "where the vacuum has settled, the density is the settled one and the balance is nought: the making pays for the taking exactly, and what the vacuum does to the rays on its own is gone from the line. That is the far field - beyond a free path of every body, where the density along every path is \\rho_{\\infty} - and it is the assumption that the near-field terms do not matter, made once and named. What is left is streaming plus bending equals the mass standing here: the rays are carried, the record every mass left here turns them, and only a body adds anything. The record's line loses its imbalance the same way and relaxes to the settled record at the creation rate", lst("l.balance = 0 at \\rho_{l} = \\rho_{\\infty}", "" %+% text_of(lhs) %+% " = l.\\bar{m}", "and the record: \\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}")))
+    rhs <- Prover$neat(Expr$replace(Expr$replace(line$fact$to, Prover$LOSS, Expr$num(0)), Prover$GAIN, Expr$num(0)))
+    st <- Step$of(Fact$stands("l.\\bar{m} \\aside{settled}", rhs), "the vacuum settled", lst(line$fact$key, bal$fact$key), "where the vacuum has settled the making pays for the taking exactly, S^{-} = S^{+}, and what is left of the mass equation is the far field: streaming and the pull's bending, beyond a free path of every body", lst("l.balance = 0 at \\rho_{l} = \\rho_{\\infty}: S^{-} = S^{+}", "l.\\bar{m} = " %+% text_of(Expr$show(rhs)) %+% ""))
+    .set(st, "derivation", lst(line, bal))
+    return(st)
     NULL
   })
-  method(cl, "settled_S", function(line = NULL, bal = NULL, ...) {
-    rhs <- Expr$mul(lst(Expr$sub(Expr$field("DEG"), Expr$field("S_{l}")), Expr$sub(Expr$num(1), Expr$field("\\rho_{\\infty}"))))
-    return(Step$of(Fact$stands("\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}", rhs), "the vacuum settled", lst(line$fact$key, bal$fact$key), "the record's line at the settled density: the imbalance is nought, and creation clears whatever record stands above the settled one, DEG, at its own rate - so the record relaxes to DEG where nothing is sent, and far from every body what stands above DEG is the sum over the locals of what the masses sent", lst("\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = " %+% text_of(Expr$show(rhs)) %+% "")))
-    NULL
-  })
-  method(cl, "bent_line", function(quiet = NULL, lean_ = NULL, s = NULL, ...) {
-    bend <- Expr$mul(lst(Expr$field("\\partial_{\\hat{d}}\\rho_{l}"), Expr$field("g")))
-    return(Step$of(Fact$stands("a·\\nabla S_{l}", bend), "the bending, read as the pull", lst(quiet$fact$key, lean_$fact$key), "the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from", lst("a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)", "S_{l} = " %+% text_of(Expr$show(self$fold_weight)) %+% "n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}", "a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = " %+% text_of(Expr$show(bend)) %+% "")))
+  method(cl, "mass_as_gravity", function(quiet = NULL, s = NULL, ...) {
+    full <- s$fact("is", "F_{g} as one equation in full")
+    moved <- s$fact("is", "what a body is moved by")
+    if (truthy((if (truthy(.x <- eq(full, NULL))) .x else eq(moved, NULL)))) {
+      return(NULL)
+    }
+    per <- Prover$neat(Expr$div(full$to, moved$to))
+    rhs <- Expr$replace(quiet$fact$to, "g", per)
+    st <- Step$of(Fact$stands("l.\\bar{m} \\aside{gravity}", rhs), "the mass equation, with the pull written in", lst(quiet$fact$key, full$key, moved$key), "one equation: the mass equation where the vacuum has settled - what streams out of a local and what the pull bends there - with the pull written as what it is: the force law between two bodies, over the mass the far body is moved by. So the force law is not a second equation beside the mass equation; it is the mass equation's own bending term, in full", lst("" %+% text_of(Expr$show(quiet$fact$to)) %+% " = l.\\bar{m}", "g = F_{g}/" %+% text_of(Expr$show(moved$to)) %+% ", with F_{g} = " %+% text_of(Expr$show(full$to)) %+% "", "l.\\bar{m} = " %+% text_of(Expr$show(rhs)) %+% ""))
+    .set(st, "derivation", lst(quiet))
+    return(st)
     NULL
   })
   method(cl, "bent_far", function(bent = NULL, known = NULL, quiet = NULL, ...) {
     screened <- Expr$call("\\sum_{x = x_{@t}}", Expr$mul(lst(Expr$field("x.\\bar{m}"), Prover$reach("x.\\bar{R}"))))
     got <- Expr$div(Expr$field("g_{N}"), Expr$sub(Expr$num(1), screened))
-    return(Step$of(Fact$stands("g \\aside{bent}", got), "the far field, bent", lst(bent$fact$key, known$fact$key, quiet$fact$key), "what streams into a local along a heading is the mass there less what the record bends off it: \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone, since the vacuum's own rays are alike on every heading and the record sits on the point, not on a heading: it is what the bodies' rays put there, \\rho_{l} - \\rho_{\\infty} = \\sum x.\\bar{m}·l.reach\\paren{x.\\bar{R}} (ignorant of what came before). So what a body feels is what arrives, g_{N}, plus that difference times g - and solved for g it is g_{N} over one less the rays' own screened sum. THE ENHANCEMENT IS ON g_{N} AND IT IS SCREENED: l.reach dies in a free path, so beyond one the bending gives the arrival back unchanged. This reading puts no a_{0}/g on the line; whatever the recursion of the force law is, it is not this term far from a body", lst("\\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - a·\\nabla S_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g", "\\partial_{\\hat{d}}\\rho_{l}: the rays alone - " %+% text_of(Expr$show(screened)) %+% "", "g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g", "g \\aside{bent} = " %+% text_of(Expr$show(got)) %+% "", "l.reach\\paren{\\bar{R}} -> 0 past a free path: g -> g_{N}")))
+    return(Step$of(Fact$stands("g \\aside{bent}", got), "the far field, bent", lst(bent$fact$key, known$fact$key, quiet$fact$key), "the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out", lst("" %+% text_of(Expr$show(quiet$fact$to)) %+% " = l.\\bar{m}", "\\partial_{\\hat{d}}\\rho_{l}: the rays alone - " %+% text_of(Expr$show(screened)) %+% "", "g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g", "g \\aside{bent} = " %+% text_of(Expr$show(got)) %+% "")))
     NULL
   })
   method(cl, "record_here", function(big_s = NULL, bal = NULL, ...) {
-    parts <- m_split(Expr, big_s$fact$to, "S_{l}")
+    parts <- m_split(Expr, big_s$fact$to, "n_{f}")
     if (truthy(eq(parts, NULL))) {
       return(NULL)
     }
     here <- Prover$neat(Expr$div(Expr$neg(elem(parts, 1)), elem(parts, 0)))
     written <- Prover$neat(Expr$replace(here, "l.balance", bal$fact$to))
-    st <- Step$of(Fact$stands("S_{l} \\aside{standing}", written), "the record standing against the density here", lst(big_s$fact$key, bal$fact$key), "the record's line at a standstill, \\Delta_{t}S_{l} = 0, is linear in the record: the meetings write it and creation clears what stands above DEG at the share of dark ways here, 1 - \\rho_{l}. Solved for S_{l} it is DEG less the balance over that share - and the balance is how far the density here is from settled times the rate the vacuum pulls it back. Where a body's rays raise the density the balance is negative and the clearing is slow, so the record stands ABOVE DEG by that quotient. Nothing in it is at \\rho_{\\infty}: this is the record where the density is what it is", lst("\\Delta_{t}S_{l} = 0: " %+% text_of(Expr$show(big_s$fact$to)) %+% " = 0", "S_{l} = " %+% text_of(Expr$show(here)) %+% "", "l.balance = " %+% text_of(Expr$show(bal$fact$to)) %+% "", "S_{l} = " %+% text_of(Expr$show(written)) %+% ""))
+    st <- Step$of(Fact$stands("n_{f} \\aside{standing}", written), "the folds standing against the density here", lst(big_s$fact$key, bal$fact$key), "the folds' line at a standstill, \\Delta_{t}n_{f} = 0, is linear in the folds: the meetings write them and creation clears what stands above the lattice's own at the share of dark ways here. Solved, it is a function of the density here alone", lst("\\Delta_{t}n_{f} = 0: " %+% text_of(Expr$show(big_s$fact$to)) %+% " = 0", "n_{f} = " %+% text_of(Expr$show(here)) %+% "", "l.balance = " %+% text_of(Expr$show(bal$fact$to)) %+% "", "n_{f} = " %+% text_of(Expr$show(written)) %+% ""))
     .set(st, "parts_", lst(written))
     return(st)
     NULL
@@ -7422,17 +7446,16 @@ Prover <- ray_class("Prover", Node, function(cl) {
       return(NULL)
     }
     rho <- "\\rho_{l}"
-    dS <- Prover$neat(Expr$d(elem(here$parts_, 0), rho))
-    at <- Expr$replace(dS, rho, Expr$field("\\rho_{\\infty}"))
+    dn <- Prover$neat(Expr$d(elem(here$parts_, 0), rho))
+    at <- Expr$replace(dn, rho, Expr$field("\\rho_{\\infty}"))
     F <- Expr$simplify(Expr$evaluate(Expr$field("F"), Prover$settled(s)))
     if (truthy((!eq(F$kind, "num")))) {
       return(NULL)
     }
     .w("at", Prover$tidy(Expr$swap(Expr$expand(at), Expr$to_power(Expr$field("\\rho_{\\infty}"), Expr$num(2)), Expr$mul(lst(Expr$num(r_div(1, F$value)), Expr$sub(Expr$num(1), Expr$field("\\rho_{\\infty}")))))))
-    .w("at", Prover$tidy(Expr$reduced(Expr$expand(Expr$reduced(at)))))
-    Q <- Prover$tidy(Expr$reduced(Expr$mul(lst(Expr$num(0.5), at))))
+    Q <- Prover$tidy(Expr$reduced(Expr$expand(Expr$reduced(at))))
     got <- Expr$mul(lst(Q, Expr$field("\\nabla\\rho_{l}")))
-    return(Step$of(Fact$stands("g \\aside{at} \\rho_{\\infty}", got), "the pull off the record standing here", lst(here$fact$key, inf$key), "what a body feels is the record's slope, g = \\frac{1}{2}\\nabla S_{l}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by " %+% text_of(Expr$show(at)) %+% ", and it is large because the clearing share 1 - \\rho_{\\infty} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{0}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance", lst("g = \\frac{1}{2}\\nabla S_{l} = \\frac{1}{2}\\frac{\\partial S_{l}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}", "\\frac{\\partial S_{l}}{\\partial \\rho_{l}} = " %+% text_of(Expr$show(dS)) %+% "", "at \\rho_{\\infty}, with " %+% text_of(Expr$show(F)) %+% "\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}: " %+% text_of(Expr$show(at)) %+% "", "g \\aside{at} \\rho_{\\infty} = " %+% text_of(Expr$show(got)) %+% "")))
+    return(Step$of(Fact$stands("g \\aside{at} \\rho_{\\infty}", got), "the pull off the folds standing here", lst(here$fact$key, inf$key), "the pull is the folds' slope, g = \\nabla n_{f}, and the folds standing here are a function of the density here alone - so their slope is their slope in the density times the density's slope. Read where the vacuum has settled it is a number of the lattice alone", lst("g = \\nabla n_{f} = \\frac{\\partial n_{f}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}", "\\frac{\\partial n_{f}}{\\partial \\rho_{l}} = " %+% text_of(Expr$show(dn)) %+% "", "at \\rho_{\\infty}: " %+% text_of(Expr$show(Q)) %+% "", "g \\aside{at} \\rho_{\\infty} = " %+% text_of(Expr$show(got)) %+% "")))
     NULL
   })
   getter(cl, "space_text", function() {
@@ -7759,23 +7782,25 @@ Prover <- ray_class("Prover", Node, function(cl) {
     follow <- (if (truthy(eq(locals, NULL))) NULL else self$following(locals))
     lean_ <- (if (truthy(eq(locals, NULL))) NULL else self$lean(locals))
     bal <- (if (truthy(eq(locals, NULL))) NULL else self$balance(locals, s))
-    worth <- (if (truthy(eq(bal, NULL))) NULL else self$record_worth(locals, folded))
     big_s <- (if (truthy(eq(bal, NULL))) NULL else self$record_S(locals, folded))
-    far <- (if (truthy(eq(bal, NULL))) NULL else self$record_sum(locals))
-    whole_line <- (if (truthy(eq(bal, NULL))) NULL else self$one_line(locals, filled))
+    mass_eq <- m_first(filt(model, function(x = NULL, ...) {
+      return(eq(x$via, "the mass is what the vacuum leaves over"))
+      NULL
+    }))
+    bent <- (if (truthy(eq(lean_, NULL))) NULL else self$bent_line(lean_, s))
+    whole_line <- (if (truthy(((if (truthy(.x <- eq(bal, NULL))) .x else eq(bent, NULL))))) NULL else self$one_line(locals, mass_eq, bent))
     quiet <- (if (truthy(eq(whole_line, NULL))) NULL else self$settled_line(whole_line, bal))
-    quiet_s <- (if (truthy(eq(whole_line, NULL))) NULL else self$settled_S(whole_line, bal))
-    bent <- (if (truthy(((if (truthy(.x <- eq(quiet, NULL))) .x else eq(lean_, NULL))))) NULL else self$bent_line(quiet, lean_, s))
+    as_gravity <- (if (truthy(eq(quiet, NULL))) NULL else self$mass_as_gravity(quiet, s))
     bent_far <- (if (truthy(((if (truthy(.x <- eq(bent, NULL))) .x else eq(known, NULL))))) NULL else self$bent_far(bent, known, quiet))
     here <- (if (truthy(((if (truthy(.x <- eq(big_s, NULL))) .x else eq(bal, NULL))))) NULL else self$record_here(big_s, bal))
     slope <- (if (truthy(eq(here, NULL))) NULL else self$record_slope(here, s))
-    solved <- filt(lst(back, each, known, pull, one_, rec, locals, at_, follow, lean_, bal, worth, big_s, far, whole_line, quiet, quiet_s, bent, bent_far, here, slope), function(x = NULL, ...) {
+    solved <- filt(lst(back, each, known, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope), function(x = NULL, ...) {
       return((!eq(x, NULL)))
       NULL
     })
     chain <- m_concat(m_concat(m_concat(m_concat(line, lst(self$isotropic_population, filled, spaced, folded, one, whole)), (if (truthy(eq(settled, NULL))) lst() else lst(settled, short))), (if (truthy(eq(agg, NULL))) lst() else lst(agg))), solved)
     named <- Keyed$new()
-    .r <- for_each(filt(lst(rays_l, space_l, at_, follow, lean_, bal, worth, big_s, far, quiet, quiet_s, bent, bent_far, here, slope), function(x = NULL, ...) {
+    .r <- for_each(filt(lst(rays_l, space_l, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope), function(x = NULL, ...) {
       return((!eq(x, NULL)))
       NULL
     }), function(st) {
@@ -8075,7 +8100,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     rays <- Step$of(Fact$stands("\\rho_{l} \\aside{three stars}", rays_e), "the rays alone", lst(laid$fact$key), "the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record", rays_w)
     .set(rays, "derivation", lst(laid))
     written <- Prover$neat(Prover$unrolled(rec$fact$to, ms, names))
-    S_e <- Prover$neat(Expr$mul(lst(Expr$num(k), written)))
+    S_e <- written
     base <- agg$record_of(lst(), lst(), neg(1))
     rec_w <- lst("what a body puts out is never lost to the vacuum - a meeting turns " %+% text_of(Fmt$fixed(k, 0)) %+% " rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: " %+% text_of(Expr$show(rec$fact$to)) %+% "", "for the three stars, each term its own star's: n_{f,l} = " %+% text_of(Expr$show(written)) %+% "")
     exact <- 0
@@ -8094,13 +8119,13 @@ Prover <- ray_class("Prover", Node, function(cl) {
         return("" %+% text_of(elem(names, i)) %+% " " %+% text_of(Fmt$exponential(elem(each, i), 4)) %+% "")
         NULL
       }), ", ")
-      m_push(rec_w, "at " %+% text_of(elem(pn, j)) %+% ": " %+% text_of(told) %+% " over n_{f}\\paren{\\rho_{\\infty}} = " %+% text_of(Fmt$fixed(base, 4)) %+% " - n_{f,l} = " %+% text_of(Fmt$fixed(all, 6)) %+% ", S_{l} = " %+% text_of(Fmt$fixed(r_mul(k, all), 6)) %+% "")
+      m_push(rec_w, "at " %+% text_of(elem(pn, j)) %+% ": " %+% text_of(told) %+% " over n_{f}\\paren{\\rho_{\\infty}} = " %+% text_of(Fmt$fixed(base, 4)) %+% " - n_{f,l} = " %+% text_of(Fmt$fixed(all, 6)) %+% "")
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
     m_push(rec_w, "the three read together against the three read alone and added: the most they differ by is " %+% text_of(Fmt$exponential(exact, 2)) %+% " - the record is linear in the stars, so three stars' record is three one-star records on the settled one")
-    m_push(rec_w, "S_{l} = " %+% text_of(Fmt$fixed(k, 0)) %+% "n_{f,l} = " %+% text_of(Expr$show(S_e)) %+% "")
-    record <- Step$of(Fact$stands("S_{l} \\aside{three stars}", S_e), "the record the three leave", lst(rays$fact$key), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w)
+    m_push(rec_w, "n_{f} = " %+% text_of(Expr$show(S_e)) %+% "")
+    record <- Step$of(Fact$stands("n_{f} \\aside{three stars}", S_e), "the folds the three leave", lst(rays$fact$key), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w)
     .set(record, "derivation", lst(rays))
     Rmax <- Prover$TAB_FAR
     nt <- r_add(m_round((r_div(Rmax, Prover$TAB_STEP))), 1)
@@ -8109,10 +8134,10 @@ Prover <- ray_class("Prover", Node, function(cl) {
       NULL
     })
     q <- m_map(rng(nt), function(i = NULL, ...) {
-      return((if (truthy(((if (truthy(.x <- eq(i, 0))) .x else eq(i, r_sub(nt, 1)))))) 0 else r_div(r_mul(r_div((r_sub(elem(f, r_sub(i, 1)), elem(f, r_add(i, 1)))), (r_mul(2, Prover$TAB_STEP))), k), 2)))
+      return((if (truthy(((if (truthy(.x <- eq(i, 0))) .x else eq(i, r_sub(nt, 1)))))) 0 else r_div(r_mul(r_div((r_sub(elem(f, r_sub(i, 1)), elem(f, r_add(i, 1)))), (r_mul(2, Prover$TAB_STEP))), k), Vertex$WORTH)))
       NULL
     })
-    arr_w <- lst("what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{" %+% text_of(Fmt$fixed(k, 0)) %+% "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star")
+    arr_w <- lst("what a body is carried along is the folds' slope, g_{N} = \\frac{" %+% text_of(Fmt$fixed(k, 0)) %+% "}{" %+% text_of(Fmt$fixed(Vertex$WORTH, 0)) %+% "}\\nabla n_{f}, and the record is a sum - so the pull is three pulls added, each toward its own star")
     .r <- for_range(len(pn), function(j) {
       each <- m_map(rng(n3), function(i = NULL, ...) {
         return(Prover$pull_of(q, lst(elem(ms, i)), lst(elem(xs, i)), lst(elem(ys, i)), elem(px, j), elem(py, j), 0))
@@ -8127,8 +8152,8 @@ Prover <- ray_class("Prover", Node, function(cl) {
         }))
         NULL
       }
-      dgx <- r_div(r_mul(r_div((r_sub(agg$record_of(ms, (Rs)(r_add(elem(px, j), h), elem(py, j)), neg(1)), agg$record_of(ms, (Rs)(r_sub(elem(px, j), h), elem(py, j)), neg(1)))), (r_mul(2, h))), k), 2)
-      dgy <- r_div(r_mul(r_div((r_sub(agg$record_of(ms, (Rs)(elem(px, j), r_add(elem(py, j), h)), neg(1)), agg$record_of(ms, (Rs)(elem(px, j), r_sub(elem(py, j), h)), neg(1)))), (r_mul(2, h))), k), 2)
+      dgx <- r_div(r_mul(r_div((r_sub(agg$record_of(ms, (Rs)(r_add(elem(px, j), h), elem(py, j)), neg(1)), agg$record_of(ms, (Rs)(r_sub(elem(px, j), h), elem(py, j)), neg(1)))), (r_mul(2, h))), k), Vertex$WORTH)
+      dgy <- r_div(r_mul(r_div((r_sub(agg$record_of(ms, (Rs)(elem(px, j), r_add(elem(py, j), h)), neg(1)), agg$record_of(ms, (Rs)(elem(px, j), r_sub(elem(py, j), h)), neg(1)))), (r_mul(2, h))), k), Vertex$WORTH)
       told <- m_join(m_map(rng(n3), function(i = NULL, ...) {
         return("" %+% text_of(elem(names, i)) %+% " " %+% text_of(Prover$vec(elem(each, i), 5)) %+% "")
         NULL
@@ -8919,13 +8944,13 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
     NULL
   })
   static_getter(cl, "receiving", function() {
-    return(Inference$new(name = "what is there per site, times the sites it has", because = "a region is open on every exit of every cell it owns, so what it receives is what is there per site times how many of them it has - which is the dilution argument read the other way round", fire = function(s = NULL, ...) {
-      puts <- s$fact("is", "what a body puts into the medium")
-      if (truthy((if (truthy(.x <- eq(puts, NULL))) .x else s$has("is", "what a body is open to")))) {
+    return(Inference$new(name = "what moves a body, read off its rule", because = "a source is transparent: nothing that arrives is taken in, so what the far body responds with is what its own rule moves it by", fire = function(s = NULL, ...) {
+      moved <- s$fact("is", "what a body is moved by")
+      if (truthy((if (truthy(.x <- eq(moved, NULL))) .x else s$has("is", "what a body is open to")))) {
         return(lst())
       }
-      open <- Expr$simplify(Expr$replace(Expr$replace(Expr$replace(puts$to, "m", Expr$field("m'")), "A", Expr$field("A'")), "\\bar{R}", Expr$field("\\bar{R}'")))
-      return(lst(Inferences$step("what a body is open to", open, "what is there per site, times the sites it has", lst(puts$key), "a body is open the way it is emitting: on its skin. The rules never say that a cell hidden behind another can still take what the front one stopped, and `shadowing` is the same argument whichever way the rays are going - so what a body is open to is its own mass, the same law the emitting side is written in, and not a count of its cells times the ways out of one", lst("the emitting side is " %+% text_of(Expr$show(puts$to)) %+% "", "and the far body is the same law about the far body", "what it is open to = " %+% text_of(Expr$show(open)) %+% ""))))
+      open <- moved$to
+      return(lst(Inferences$step("what a body is open to", open, "what moves a body, read off its rule", lst(moved$key), "a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that", lst("the far body is carried, not hit: " %+% text_of(Expr$show(moved$to)) %+% "", "what it is open to = " %+% text_of(Expr$show(open)) %+% ""))))
       NULL
     }))
     NULL
@@ -21315,15 +21340,19 @@ GTheory <- ray_class("G", Theory, function(cl) {
     NULL
   }))
   static_field(cl, "theorem vacuum.settled", function() Theorem$new(`id` = "vacuum.settled", `body` = function(...) {
-    return(Asked$new(asks = "and where the vacuum has settled, so that the near-field terms do not matter - what is left of the line?", about = "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}", also = "\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}", leads = "THE FAR FIELD: streaming plus bending equals the mass standing here. The vacuum's own balance is gone from the line, because at the settled density the making pays for the taking exactly.", then = "AND THE RECORD THERE, with nothing sent: creation clears whatever stands above the settled record at its own rate, so it relaxes to DEG. What the masses sent stands above DEG only through their own rays' meetings - the density above the settled one, which this line has set aside - and that part is the sum over the locals of vacuum.record."))
+    return(Asked$new(asks = "the mass equation, with the rays' move written out - and where the vacuum has settled, what is left of it?", about = "l.\\bar{m} \\aside{settled}", also = "l.\\bar{m} \\aside{as gravity}", leads = "THE FAR FIELD: where the vacuum has settled the making pays for the taking, and the mass equation is streaming plus the pull's bending.", then = "THE MASS EQUATION, IN FULL: a ray followed a step along its heading and turned by the folds it passes - the pull is inside the one equation."))
+    NULL
+  }))
+  static_field(cl, "theorem gravity.equation", function() Theorem$new(`id` = "gravity.equation", `body` = function(...) {
+    return(Asked$new(asks = "one equation for gravity: the mass equation, with the pull in it written as the force law. What is it?", about = "l.\\bar{m} \\aside{gravity}"))
     NULL
   }))
   static_field(cl, "theorem vacuum.worth", function() Theorem$new(`id` = "vacuum.worth", `body` = function(...) {
-    return(Asked$new(asks = "the equation is written against a record S. What IS that, at a local - and where does it come from?", about = "S_{l} \\aside{rays' worth}"))
+    return(Asked$new(asks = "a body goes where its point sinks. What is it carried along - what IS the pull?", about = "g \\aside{the pull}"))
     NULL
   }))
   static_field(cl, "theorem vacuum.record", function() Theorem$new(`id` = "vacuum.record", `body` = function(...) {
-    return(Asked$new(asks = "the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?", about = "\\Delta_{t}S_{l}", also = "S_{l}", leads = "THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact.", then = "AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead."))
+    return(Asked$new(asks = "the folded ways at a local - what writes them, and what clears them?", about = "\\Delta_{t}n_{f}", leads = "THE FOLDS' OWN LINE - written by the meetings, cleared by creation at its own rate times how many stand above the lattice's own."))
     NULL
   }))
   static_field(cl, "theorem stars.laid", function() Theorem$new(`id` = "stars.laid", `body` = function(...) {
@@ -21335,7 +21364,7 @@ GTheory <- ray_class("G", Theory, function(cl) {
     NULL
   }))
   static_field(cl, "theorem stars.record", function() Theorem$new(`id` = "stars.record", `body` = function(...) {
-    return(Asked$new(asks = "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?", about = "S_{l} \\aside{three stars}"))
+    return(Asked$new(asks = "rays plus record the vacuum never loses. What folds do the three stars leave at a place - and is it three one-star folds added?", about = "n_{f} \\aside{three stars}"))
     NULL
   }))
   static_field(cl, "theorem stars.arrival", function() Theorem$new(`id` = "stars.arrival", `body` = function(...) {
@@ -21351,11 +21380,11 @@ GTheory <- ray_class("G", Theory, function(cl) {
     NULL
   }))
   static_field(cl, "theorem gravity.bent", function() Theorem$new(`id` = "gravity.bent", `body` = function(...) {
-    return(Asked$new(asks = "the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?", about = "g \\aside{bent}", also = "a·\\nabla S_{l}"))
+    return(Asked$new(asks = "the folds' slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?", about = "g \\aside{bent}", also = "g \\aside{the pull}"))
     NULL
   }))
   static_field(cl, "theorem gravity.standing", function() Theorem$new(`id` = "gravity.standing", `body` = function(...) {
-    return(Asked$new(asks = "the record above DEG is cleared at the share of dark ways, and a body's rays take that share away. What record stands against the density here, and what pull is its slope - where does the lattice stand in it?", about = "g \\aside{at} \\rho_{\\infty}", also = "S_{l} \\aside{standing}"))
+    return(Asked$new(asks = "the folds are cleared at the share of dark ways, and a body's rays take that share away. What folds stand against the density here, and what pull is its slope - where does the lattice stand in it?", about = "g \\aside{at} \\rho_{\\infty}", also = "n_{f} \\aside{standing}"))
     NULL
   }))
   static_field(cl, "theorem gravity.coincidence", function() Theorem$new(`id` = "gravity.coincidence", `body` = function(...) {

@@ -9,12 +9,12 @@ open OrbitMines.Physics.Proofs
 /-!
 # vacuum.worth (G)
 
-the equation is written against a record S. What IS that, at a local - and where does it come from?
+a body goes where its point sinks. What is it carried along - what IS the pull?
 
-Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names S_{l} \aside{rays' worth} again (claim 2), and its value is the earlier one's by algebra).
+Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names g \aside{the pull} again (claim 2), and its value is the earlier one's by algebra).
 
-- step 2 (the record the line is written in), NOT checked: the inference 'the record the line is written in' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: it names S_{l} \aside{rays' worth} again (claim 2), and its value is the earlier one's by algebra
+- step 2 (what a body is carried along), NOT checked: the inference 'what a body is carried along' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- answer (the answer), checked: it names g \aside{the pull} again (claim 2), and its value is the earlier one's by algebra
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«vacuum.worth»
@@ -22,22 +22,22 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.worth»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S_{l} \aside{rays' worth}» «n_{f,l}» : ℝ) : Prop where
+structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{the pull}» «\nabla n_{f}» : ℝ) : Prop where
   /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
   «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S_{l} \aside{rays' worth}» «n_{f,l}» : ℝ) : Prop where
-  /-- step 2 (the record the line is written in): S_{l} \aside{rays' worth} = 2·n_{f,l} - NOT CHECKED: the inference 'the record the line is written in' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_vacuum_worth_2 : «S_{l} \aside{rays' worth}» = ((2 : ℝ) * «n_{f,l}»)
+structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{the pull}» «\nabla n_{f}» : ℝ) : Prop where
+  /-- step 2 (what a body is carried along): g \aside{the pull} = \nabla n_{f} - NOT CHECKED: the inference 'what a body is carried along' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_vacuum_worth_2 : «g \aside{the pull}» = «\nabla n_{f}»
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S_{l} \aside{rays' worth}» «n_{f,l}» : ℝ) : Prop
+structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{the pull}» «\nabla n_{f}» : ℝ) : Prop
 
-/-- the answer (the answer): S_{l} \aside{rays' worth} = 2·n_{f,l} - CHECKED: it names S_{l} \aside{rays' worth} again (claim 2), and its value is the earlier one's by algebra -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S_{l} \aside{rays' worth}» «n_{f,l}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S_{l} \aside{rays' worth}» «n_{f,l}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S_{l} \aside{rays' worth}» «n_{f,l}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S_{l} \aside{rays' worth}» «n_{f,l}») :
-    «S_{l} \aside{rays' worth}» = ((2 : ℝ) * «n_{f,l}») := by
+/-- the answer (the answer): g \aside{the pull} = \nabla n_{f} - CHECKED: it names g \aside{the pull} again (claim 2), and its value is the earlier one's by algebra -/
+theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{the pull}» «\nabla n_{f}» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{the pull}» «\nabla n_{f}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{the pull}» «\nabla n_{f}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{the pull}» «\nabla n_{f}») :
+    «g \aside{the pull}» = «\nabla n_{f}» := by
   have h2 := u.unchecked_vacuum_worth_2
   check_algebra
 

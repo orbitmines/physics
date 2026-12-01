@@ -12,6 +12,7 @@ import OrbitMines.Physics.Proofs.G.vacuum_following
 import OrbitMines.Physics.Proofs.G.vacuum_lean
 import OrbitMines.Physics.Proofs.G.vacuum_balance
 import OrbitMines.Physics.Proofs.G.vacuum_settled
+import OrbitMines.Physics.Proofs.G.gravity_equation
 import OrbitMines.Physics.Proofs.G.vacuum_worth
 import OrbitMines.Physics.Proofs.G.vacuum_record
 import OrbitMines.Physics.Proofs.G.stars_laid

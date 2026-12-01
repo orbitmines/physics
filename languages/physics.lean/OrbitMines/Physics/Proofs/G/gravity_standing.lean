@@ -9,11 +9,11 @@ open OrbitMines.Physics.Proofs
 /-!
 # gravity.standing (G)
 
-the record above DEG is cleared at the share of dark ways, and a body's rays take that share away. What record stands against the density here, and what pull is its slope - where does the lattice stand in it?
+the folds are cleared at the share of dark ways, and a body's rays take that share away. What folds stand against the density here, and what pull is its slope - where does the lattice stand in it?
 
 Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names g \aside{at} \rho_{\infty} again (claim 2), and its value is the earlier one's by algebra).
 
-- step 2 (the pull off the record standing here), NOT checked: the inference 'the pull off the record standing here' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- step 2 (the pull off the folds standing here), NOT checked: the inference 'the pull off the folds standing here' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
 - answer (the answer), checked: it names g \aside{at} \rho_{\infty} again (claim 2), and its value is the earlier one's by algebra
 -/
 
@@ -28,18 +28,18 @@ structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\r
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
 structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{at} \rho_{\infty}» «DEG» «\rho_{\infty}» «\nabla\rho_{l}» : ℝ) : Prop where
-  /-- step 2 (the pull off the record standing here): g \aside{at} \rho_{\infty} = \frac{DEG·\paren{-\frac{\rho_{\infty}}{2} - \frac{1}{2}}·\nabla\rho_{l}}{\rho_{\infty} - 1} - NOT CHECKED: the inference 'the pull off the record standing here' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_gravity_standing_2 : «g \aside{at} \rho_{\infty}» = («DEG» * ((«\rho_{\infty}» + (-1 : ℝ)))⁻¹ * ((((-5 : ℝ) / 10) * «\rho_{\infty}») + ((-5 : ℝ) / 10)) * «\nabla\rho_{l}»)
+  /-- step 2 (the pull off the folds standing here): g \aside{at} \rho_{\infty} = \frac{DEG·\paren{\frac{1}{2·\paren{\rho_{\infty} - 1}} - \frac{\rho_{\infty}}{2} - \frac{\rho_{\infty}}{2·\paren{\rho_{\infty} - 1}}}·\nabla\rho_{l}}{\rho_{\infty} - 1} - NOT CHECKED: the inference 'the pull off the folds standing here' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_standing_2 : «g \aside{at} \rho_{\infty}» = («DEG» * ((«\rho_{\infty}» + (-1 : ℝ)))⁻¹ * ((((-5 : ℝ) / 10) * «\rho_{\infty}») + (((-5 : ℝ) / 10) * «\rho_{\infty}» * ((«\rho_{\infty}» + (-1 : ℝ)))⁻¹) + (((5 : ℝ) / 10) * ((«\rho_{\infty}» + (-1 : ℝ)))⁻¹)) * «\nabla\rho_{l}»)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{at} \rho_{\infty}» «DEG» «\rho_{\infty}» «\nabla\rho_{l}» : ℝ) : Prop where
   /-- \rho_{\infty} - 1 is not nought -/
   ne_0 : («\rho_{\infty}» + (-1 : ℝ)) ≠ 0
 
-/-- the answer (the answer): g \aside{at} \rho_{\infty} = \frac{DEG·\paren{-\frac{\rho_{\infty}}{2} - \frac{1}{2}}·\nabla\rho_{l}}{\rho_{\infty} - 1} - CHECKED: it names g \aside{at} \rho_{\infty} again (claim 2), and its value is the earlier one's by algebra -/
+/-- the answer (the answer): g \aside{at} \rho_{\infty} = \frac{DEG·\paren{\frac{1}{2·\paren{\rho_{\infty} - 1}} - \frac{\rho_{\infty}}{2} - \frac{\rho_{\infty}}{2·\paren{\rho_{\infty} - 1}}}·\nabla\rho_{l}}{\rho_{\infty} - 1} - CHECKED: it names g \aside{at} \rho_{\infty} again (claim 2), and its value is the earlier one's by algebra -/
 theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{at} \rho_{\infty}» «DEG» «\rho_{\infty}» «\nabla\rho_{l}» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{at} \rho_{\infty}» «DEG» «\rho_{\infty}» «\nabla\rho_{l}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{at} \rho_{\infty}» «DEG» «\rho_{\infty}» «\nabla\rho_{l}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{at} \rho_{\infty}» «DEG» «\rho_{\infty}» «\nabla\rho_{l}») :
-    «g \aside{at} \rho_{\infty}» = («DEG» * ((«\rho_{\infty}» + (-1 : ℝ)))⁻¹ * ((((-5 : ℝ) / 10) * «\rho_{\infty}») + ((-5 : ℝ) / 10)) * «\nabla\rho_{l}») := by
+    «g \aside{at} \rho_{\infty}» = («DEG» * ((«\rho_{\infty}» + (-1 : ℝ)))⁻¹ * ((((-5 : ℝ) / 10) * «\rho_{\infty}») + (((-5 : ℝ) / 10) * «\rho_{\infty}» * ((«\rho_{\infty}» + (-1 : ℝ)))⁻¹) + (((5 : ℝ) / 10) * ((«\rho_{\infty}» + (-1 : ℝ)))⁻¹)) * «\nabla\rho_{l}») := by
   have h2 := u.unchecked_gravity_standing_2
   have w0 := w.ne_0
   check_algebra

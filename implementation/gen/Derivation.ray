@@ -151,21 +151,20 @@ Derivations := class {
     follow := locals == None ? None : pr.following(locals)
     lean_ := locals == None ? None : pr.lean(locals)
     bal := locals == None ? None : pr.balance(locals, s)
-    worth := bal == None ? None : pr.record_worth(locals, folded)
     big_s := bal == None ? None : pr.record_S(locals, folded)
-    far := bal == None ? None : pr.record_sum(locals)
-    whole_line := bal == None ? None : pr.one_line(locals, filled)
+    mass_eq := model.filter(x => x.via == "the mass is what the vacuum leaves over").first
+    bent := lean_ == None ? None : pr.bent_line(lean_, s)
+    whole_line := (bal == None | bent == None) ? None : pr.one_line(locals, mass_eq, bent)
     quiet := whole_line == None ? None : pr.settled_line(whole_line, bal)
-    quiet_s := whole_line == None ? None : pr.settled_S(whole_line, bal)
-    bent := (quiet == None | lean_ == None) ? None : pr.bent_line(quiet, lean_, s)
+    as_gravity := quiet == None ? None : pr.mass_as_gravity(quiet, s)
     bent_far := (bent == None | known == None) ? None : pr.bent_far(bent, known, quiet)
     here := (big_s == None | bal == None) ? None : pr.record_here(big_s, bal)
     slope := here == None ? None : pr.record_slope(here, s)
-    solved := [back, each_, known, pull, one_, rec, locals, at_, follow, lean_, bal, worth, big_s, far, whole_line, quiet, quiet_s, bent, bent_far, here, slope].filter(x => x != None)
+    solved := [back, each_, known, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None)
     old_chain := line.concat([pr.isotropic_population, filled, spaced, folded, one, whole]).concat(settled == None ? [] : [settled, short]).concat(agg == None ? [] : [agg]).concat(solved)
     chain := model.empty ? old_chain : model
     named := Keyed()
-    [rays_l, space_l, at_, follow, lean_, bal, worth, big_s, far, quiet, quiet_s, bent, bent_far, here, slope].filter(x => x != None).for(st => { named.set(st.fact.of, st) })
+    [rays_l, space_l, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None).for(st => { named.set(st.fact.of, st) })
     model.filter(x => x.via != Prover.RAYS_PER_WAY & x.via != "the ways move with the record" & x.via != "the mass is what the vacuum leaves over").for(st => { named.set(st.fact.of, st) })
     /*
      * THE CHAIN'S OWN ALGEBRA, read off its methods as an inference's is: the steps that are algebra on the lines they are

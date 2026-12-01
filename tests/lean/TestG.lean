@@ -1506,7 +1506,7 @@ initialize addTest "tests/theorems.ray:15 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωeqv (← dot! (← ωget it "ids") rlength ()) (74 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← dot! (← ωget it \"ids\") rlength ()) (74 : Float))"))
+  return (if truthy (← ωeqv (← dot! (← ωget it "ids") rlength ()) (75 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← dot! (← ωget it \"ids\") rlength ()) (75 : Float))"))
 
 initialize addTest "tests/theorems.ray:16 on closure" (do
   let it := (← ωget (← cls% G) "proved")

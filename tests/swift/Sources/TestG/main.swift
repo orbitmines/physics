@@ -2041,8 +2041,8 @@ t("tests/theorems.ray:15 on closure") {
     if guard_ > 8 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(V.b(try eq(try len(try get(it, "ids")), 74.0)))
-  return ok ? PASS : "failed: " + "V.b(try eq(try len(try get(it, \"ids\")), 74.0))"
+  let ok: Bool = truthy(V.b(try eq(try len(try get(it, "ids")), 75.0)))
+  return ok ? PASS : "failed: " + "V.b(try eq(try len(try get(it, \"ids\")), 75.0))"
 }
 
 t("tests/theorems.ray:16 on closure") {

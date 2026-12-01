@@ -9,12 +9,12 @@ open OrbitMines.Physics.Proofs
 /-!
 # vacuum.record (G)
 
-the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?
+the folded ways at a local - what writes them, and what clears them?
 
-Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names \Delta_{t}S_{l} again (claim 2), and its value is the earlier one's by algebra).
+Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names \Delta_{t}n_{f} again (claim 2), and its value is the earlier one's by algebra).
 
-- step 2 (the record, in rays' worth), NOT checked: the inference 'the record, in rays' worth' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: it names \Delta_{t}S_{l} again (claim 2), and its value is the earlier one's by algebra
+- step 2 (the folds, written and cleared), NOT checked: the inference 'the folds, written and cleared' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- answer (the answer), checked: it names \Delta_{t}n_{f} again (claim 2), and its value is the earlier one's by algebra
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«vacuum.record»
@@ -22,22 +22,22 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.record»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}S_{l}» «DEG» «S_{l}» «\rho_{l}» «l.balance» : ℝ) : Prop where
+structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance» : ℝ) : Prop where
   /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
   «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}S_{l}» «DEG» «S_{l}» «\rho_{l}» «l.balance» : ℝ) : Prop where
-  /-- step 2 (the record, in rays' worth): \Delta_{t}S_{l} = \paren{DEG - S_{l}}·\paren{1 - \rho_{l}} - DEG·l.balance - NOT CHECKED: the inference 'the record, in rays' worth' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_vacuum_record_2 : «\Delta_{t}S_{l}» = (((«DEG» + ((-1 : ℝ) * «S_{l}»)) * ((1 : ℝ) + ((-1 : ℝ) * «\rho_{l}»))) + ((-1 : ℝ) * «DEG» * «l.balance»))
+structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance» : ℝ) : Prop where
+  /-- step 2 (the folds, written and cleared): \Delta_{t}n_{f} = \frac{DEG}{2} + n_{f}·\rho_{l} - \frac{DEG·\rho_{l}}{2} - n_{f} - \frac{DEG·l.balance}{2} - NOT CHECKED: the inference 'the folds, written and cleared' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_vacuum_record_2 : «\Delta_{t}n_{f}» = ((((-5 : ℝ) / 10) * «DEG» * «\rho_{l}») + (((5 : ℝ) / 10) * «DEG») + («n_{f}» * «\rho_{l}») + ((-1 : ℝ) * «n_{f}») + (((-5 : ℝ) / 10) * «DEG» * «l.balance»))
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}S_{l}» «DEG» «S_{l}» «\rho_{l}» «l.balance» : ℝ) : Prop
+structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance» : ℝ) : Prop
 
-/-- the answer (the answer): \Delta_{t}S_{l} = \paren{DEG - S_{l}}·\paren{1 - \rho_{l}} - DEG·l.balance - CHECKED: it names \Delta_{t}S_{l} again (claim 2), and its value is the earlier one's by algebra -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}S_{l}» «DEG» «S_{l}» «\rho_{l}» «l.balance» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}S_{l}» «DEG» «S_{l}» «\rho_{l}» «l.balance») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}S_{l}» «DEG» «S_{l}» «\rho_{l}» «l.balance») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}S_{l}» «DEG» «S_{l}» «\rho_{l}» «l.balance») :
-    «\Delta_{t}S_{l}» = (((«DEG» + ((-1 : ℝ) * «S_{l}»)) * ((1 : ℝ) + ((-1 : ℝ) * «\rho_{l}»))) + ((-1 : ℝ) * «DEG» * «l.balance»)) := by
+/-- the answer (the answer): \Delta_{t}n_{f} = \frac{DEG}{2} + n_{f}·\rho_{l} - \frac{DEG·\rho_{l}}{2} - n_{f} - \frac{DEG·l.balance}{2} - CHECKED: it names \Delta_{t}n_{f} again (claim 2), and its value is the earlier one's by algebra -/
+theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance») :
+    «\Delta_{t}n_{f}» = ((((-5 : ℝ) / 10) * «DEG» * «\rho_{l}») + (((5 : ℝ) / 10) * «DEG») + («n_{f}» * «\rho_{l}») + ((-1 : ℝ) * «n_{f}») + (((-5 : ℝ) / 10) * «DEG» * «l.balance»)) := by
   have h2 := u.unchecked_vacuum_record_2
   check_algebra
 

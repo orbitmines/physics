@@ -2013,7 +2013,7 @@ run_case(j"tests/theorems.ray:15 on closure", @dynamic_names(() -> begin
     (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((length(ids(it)) == 74.0)) ? TEST_PASS : Base.:*("failed: ", j"(length(ids(it)) == 74.0)")
+  truthy((length(ids(it)) == 75.0)) ? TEST_PASS : Base.:*("failed: ", j"(length(ids(it)) == 75.0)")
 end))
 
 
