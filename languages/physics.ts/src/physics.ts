@@ -5379,6 +5379,24 @@ export class Prover extends Node {
       let feels = Step.of(Fact.stands(`what a body feels`, felt), ((movers.length === 0) ? `EMISSION` : elem(movers, 0).name.toUpperCase()), [], `what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says`, by_rule.concat([`\\dot{p} = the sum of those terms, per tick`]));
       feels.rule = ((movers.length === 0) ? `EMISSION` : elem(movers, 0).name.toUpperCase());
       push(out, feels);
+      let carrier = first(movers.filter(((r: any) => {
+        return contains(r.source, `sinks * `);
+      })));
+      if (!eq(carrier, null)) {
+        let line = first(carrier.source.split(`\n`).filter(((x: any) => {
+          return contains(x, `sinks * `);
+        }))).trim();
+        let at_rest = ({});
+        at_rest[`m`] = 1;
+        at_rest[`p`] = 0;
+        at_rest[`A`] = 1;
+        let st_ = Expr.mul([Expr.field(`m`), Expr.pown(Expr.field(`A`), 0.5), Expr.pown(Expr.add([Expr.pown(Expr.field(`m`), 2), Expr.pown(Expr.field(`p`), 2)]), (-0.5))]);
+        let stands_v = Expr.numeric(st_, at_rest);
+        let moved_by = Prover.neat(Expr.mul([Expr.num(div(1, stands_v)), Expr.field(`\\bar{m}'`)]));
+        let st = Step.of(Fact.stands(`what a body is moved by`, moved_by), carrier.name.toUpperCase(), [], `a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass`, [`${carrier.name.toUpperCase()}: ${line}`, `at rest far off: u = 0, p = 0, it stands ${Fmt.fixed(stands_v, 6)} of a tick`, `what a body is moved by = ${Expr.show(moved_by)}`]);
+        st.rule = carrier.name.toUpperCase();
+        push(out, st);
+      }
     }
     let carrying = infos.filter(((t: any) => {
       return t.transport;
@@ -5503,7 +5521,7 @@ export class Prover extends Node {
     return st;
   }
   static not_the_lines(st: Step): boolean {
-    return (eq(st.fact.of, `what a body feels`) || eq(st.via, `the lattice`));
+    return ((eq(st.fact.of, `what a body feels`) || eq(st.fact.of, `what a body is moved by`)) || eq(st.via, `the lattice`));
   }
   get closure(): Store {
     let model = this.model_step;
@@ -6249,7 +6267,7 @@ export class Prover extends Node {
     let slope = Expr.simplify(Expr.reduced(Expr.mul([Expr.num((-1)), Expr.d(worth_far, R.label)])));
     let pull = Prover.neat(Expr.mul([Expr.num(0.5), slope]));
     let strength = Prover.neat(Expr.div(pull, Expr.mul([m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))])));
-    let g_ = Step.of(Fact.stands(`g \\aside{far}`, pull), `the pull far from a body`, [left.fact.key], `what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = ${Expr.show(k)}n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path`, [`J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = ${Expr.show(grad_n)}`, `n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = ${Expr.show(far)}, past the free path`, `g = \\frac{${Expr.show(k)}}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ${Expr.show(pull)}`, `G = \\frac{D}{2\\lambda} = ${Expr.show(strength)}`]);
+    let g_ = Step.of(Fact.stands(`g \\aside{far}`, pull), `the pull far from a body`, [left.fact.key], `what a body is carried along is the folds' slope, g = \\frac{${Expr.show(k)}}{${Vertex.WORTH}}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path`, [`J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = ${Expr.show(grad_n)}`, `n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = ${Expr.show(far)}, past the free path`, `g = \\frac{${Expr.show(k)}}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ${Expr.show(pull)}`, `G = \\frac{D}{2\\lambda} = ${Expr.show(strength)}`]);
     let pot = Prover.neat(Expr.mul([half_k, far]));
     let phi = Step.of(Fact.stands(`\\Phi \\aside{far}`, pot), `the potential is the record`, [g_.fact.key], `the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record`, [`\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = ${Expr.show(pot)}`, `= \\frac{${Expr.show(k)}}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out`]);
     let beta = Expr.field(`\\beta`);
@@ -6515,7 +6533,7 @@ export class Prover extends Node {
     let per = Prover.neat(Expr.div(Expr.num(1), Expr.num(Vertex.WORTH)));
     let turns = Prover.source_of(`Ray.turns`);
     let lean_e = Prover.neat(Expr.mul([per, Expr.field(`\\partial_{\\hat{d}}\\rho_{l}`)]));
-    return Step.of(Fact.stands(`a`, lean_e), `the lean`, [rec.fact.key], `the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend`, [`Ray.turns = ${turns}: straight on at one, a folded way at what it holds`, `Vertex.WORTH = ${Vertex.WORTH}: a meeting folds two rays into one`, `a = ${Expr.show(lean_e)}: how the heading is being turned`, `streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading`, `bending: \\Delta_{a}S_{l} - the record along the lean`]);
+    return Step.of(Fact.stands(`a`, lean_e), `the lean`, [rec.fact.key], `the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend`, [`Ray.turns = ${turns}: straight on at one, a folded way at what it holds`, `Vertex.WORTH = ${Vertex.WORTH}: a meeting folds two rays into one`, `a = ${Expr.show(lean_e)}: how the heading is being turned`, `streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading`, `bending: the folds along the lean`]);
   }
   at_time(rec: Step): Step {
     return Step.of(Fact.stands(`l'_{@t}`, Expr.field(`l' \\aside{at} @t`)), `at a particular time`, [rec.fact.key], `the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{l'} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it`, [`l'_{@t}: the source at l', as it was at the tick @t`, `l'_{@t}.\\bar{m}: its mass then - its choice at that tick, \\beta inside it`, `in the sum over the locals, @t is the tick the rays that reach l left l'`]);
@@ -6541,49 +6559,61 @@ export class Prover extends Node {
   }
   record_S(rec: Step, folded: (Step | null) = null): Step {
     let rho = Expr.field(`\\rho_{l}`);
-    let rhs = Expr.add([Expr.mul([Expr.sub(Expr.field(`DEG`), Expr.field(`S_{l}`)), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.mul([Expr.field(`DEG`), Expr.field(`l.balance`)]))]);
-    return Step.of(Fact.stands(`\\Delta_{t}S_{l}`, rhs), `the record, in rays' worth`, [rec.fact.key], `S is the record in what a fold holds - ${Expr.show(this.fold_weight)}, because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line and times the DEG ways a point has, since the record is a point's and the balance is a way's - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this`, [`S_{l} = ${Expr.show(this.fold_weight)}n_{f,l}: the folds ledger doubled - DEG·F\\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}, a meeting on each of a point's ways`, `\\Delta_{t}S_{l} = ${Expr.show(rhs)}: the imbalance with the opposite sign, and the record above DEG cleared`, `settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals`]);
-  }
-  record_worth(rec: Step, folded: (Step | null) = null): Step {
     let k = this.fold_weight;
-    let rhs = Expr.mul([k, Expr.field(`n_{f,l}`)]);
-    return Step.of(Fact.stands(`S_{l} \\aside{rays' worth}`, rhs), `the record the line is written in`, [rec.fact.key], `the equation's bending term is read against a record S, and S is the folds ledger in rays' worth: the count of points the meetings have destroyed at this local, weighed by what a meeting costs in rays. ANNIHILATION takes ${Expr.show(k)} rays and leaves one fold, so a fold is worth ${Expr.show(k)} rays and the record and the population stand in one unit - which is what lets the balance cancel between their two lines. The weight is read off the rules rather than put here, so a theory whose meeting costs something else moves this with it. Everything else said about the record is a line on this: how it changes a tick (the record's own line) and what it comes to far from every body (the sum over the locals)`, [`n_{f,l}: the folds ledger at the local - one per point destroyed here, by the way it was destroyed on`, `a meeting: ${Expr.show(k)} rays in, one fold out - so the record counts ${Expr.show(k)} to one`, `S_{l} = ${Expr.show(rhs)}`]);
+    let worth = Expr.add([Expr.mul([Expr.sub(Expr.field(`DEG`), Expr.field(`S`)), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.mul([Expr.field(`DEG`), Expr.field(`l.balance`)]))]);
+    let rhs = Prover.neat(Expr.expand(Expr.div(Expr.replace(worth, `S`, Expr.mul([k, Expr.field(`n_{f}`)])), k)));
+    return Step.of(Fact.stands(`\\Delta_{t}n_{f}`, rhs), `the folds, written and cleared`, [rec.fact.key], `the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds ${Expr.show(k)} rays, so in folds the meetings' share is the balance's taking over ${Expr.show(k)}`, [`a meeting: ${Expr.show(k)} rays in, one fold out`, `\\Delta_{t}n_{f} = ${Expr.show(rhs)}`]);
   }
-  record_sum(rec: Step): Step {
-    let per = Expr.mul([Expr.field(`l'_{@t}.\\bar{m}`), Expr.sub(Expr.pown(Expr.field(`l.shell\\paren{l.distance\\paren{l'}}`), (-1)), Prover.reach(`l.distance\\paren{l'}`))]);
-    let total = Expr.add([Expr.field(`DEG`), Expr.call(`\\sum_{l'}`, per)]);
-    return Step.of(Fact.stands(`S_{l}`, total), `summed over the locals, settled`, [rec.fact.key], `the record's line, run out from every mass on the settled vacuum: the settled record, DEG, and over it what every local's mass sent here, each read at the tick its rays left, spread over the shell at this local's walk to it, less the part still in flight as rays. A body is the locals it stands on and the mass at a local is nought where none does, so this is the sum of the masses; a local does not move, so each one's tick is fixed; a body that moves is a trail of locals read at different ticks, so mass and speed may vary per tick exactly. It holds where the vacuum along every path is the settled one - beyond a free path of any body; inside that the record's own line has to be run`, [`l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - nought where no body stood`, `S_{l} = ${Expr.show(total)}`]);
+  bent_line(lean_: Step, s: Store): Step {
+    let k = this.fold_weight;
+    let sinks = Prover.source_of(`Vertex.sinks`);
+    let per = Prover.neat(Expr.div(k, Expr.num(Vertex.WORTH)));
+    let pull = Prover.neat(Expr.mul([per, Expr.field(`\\nabla n_{f}`)]));
+    let bend = Prover.neat(Expr.mul([lean_.fact.to, Expr.num(Vertex.WORTH), Expr.field(`g`)]));
+    let st = Step.of(Fact.stands(`g \\aside{the pull}`, pull), `what a body is carried along`, [lean_.fact.key], `a body goes where its point sinks (TRANSPORT), and a point sinks into the point it was folded into - so a body is carried along the folds' slope. That slope is the pull. A heading is turned along the same slope (vacuum.lean), each fold worth ${Expr.show(k)} rays: that is the bending term of the line`, [`Vertex.sinks = ${sinks}`, `a fold holds ${Expr.show(k)} rays and a meeting folds ${Vertex.WORTH}: g = ${Expr.show(pull)}`, `bending: a·${Expr.show(k)}\\nabla n_{f} = ${Expr.show(bend)}`]);
+    st.parts_ = [bend];
+    return st;
   }
-  one_line(rec: Step, given: (Step | null) = null): Step {
-    let lhs = `\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l}`;
-    let rhs = Expr.add([Expr.field(`l.balance`), Expr.field(`l.\\bar{m}`)]);
-    return Step.of(Fact.stands(lhs, rhs), `one line for every mass`, [rec.fact.key], `the population's own line, with its names: STREAMING, the density followed along its heading - what the ray finds one step on; plus BENDING, the record's slope along the lean - how the record every mass left here turns the heading; equals the vacuum's BALANCE, the making less the taking, which pulls the density back toward the settled one; plus the mass standing here. The balance is kept on the line and not cancelled against the record, because every theorem of this theory stands on it: the settled density is its root, the free path is one over its taking, the mass law is the source through the taking over a body's depth, the screening is the taking along the way - and the transport's turn is the lean. So this is the line the theorems follow from, one step of indirection from the rules: the rules' own terms, with the constants filled in and the record given its name. Adding the record's own line to it cancels the balance and gives the conserved line, rays plus record, which is a consequence and is kept as one. TO FILL IT IN: l.\\bar{m} as a field over the locals and the ticks - where each body stands at each tick and what it lights then - and S from the record's line, or, far from every body, from the sum over the locals`, [`${lhs} = ${Expr.show(rhs)}`, `streaming + bending = the balance + the mass here`, `the theorems' roots: the making and the taking (the balance), the source (emission), the transport and its turn (movement, the kernel) - all on this line`, `the conserved line, rays plus record, is this plus the record's own line - a consequence`]);
+  one_line(rec: Step, mass: (Step | null), pulled: Step): Step {
+    let flow = Expr.field(`\\Delta_{\\hat{d}}\\rho_{l}`);
+    let bend = elem(pulled.parts_, 0);
+    let rhs = Expr.add([flow, bend, Expr.field(Prover.LOSS), Expr.neg(Expr.field(Prover.GAIN))]);
+    let upon = ((eq(mass, null) ? [] : [mass.fact.key])).concat([rec.fact.key, pulled.fact.key]);
+    let st = Step.of(Fact.stands(`l.\\bar{m} \\aside{as gravity}`, rhs), `the mass equation, with the rays' move written out`, upon, `the mass equation, \\bar{m} = \\Delta\\rho + S^{-} - S^{+}, with \\Delta\\rho written out: a ray is followed a step along its heading - STREAMING - and turned by the folds it passes - BENDING, the lean along the folds' slope, which is the pull. So the one equation carries the pull in it: the mass at a local is what streams out, plus what the pull bends, plus what is taken, less what is made`, [`\\Delta\\rho = ${Expr.show(flow)} + ${Expr.show(bend)}: streaming and bending`, `${Expr.show(bend)}: the lean along the folds' slope, g = \\nabla n_{f}`, `l.\\bar{m} = ${Expr.show(rhs)}`]);
+    st.derivation = ((eq(mass, null) ? [] : [mass])).concat([pulled]);
+    return st;
   }
   settled_line(line: Step, bal: Step): Step {
-    let lhs = `\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}`;
-    return Step.of(Fact.stands(lhs, Expr.field(`l.\\bar{m}`)), `the vacuum settled`, [line.fact.key, bal.fact.key], `where the vacuum has settled, the density is the settled one and the balance is nought: the making pays for the taking exactly, and what the vacuum does to the rays on its own is gone from the line. That is the far field - beyond a free path of every body, where the density along every path is \\rho_{\\infty} - and it is the assumption that the near-field terms do not matter, made once and named. What is left is streaming plus bending equals the mass standing here: the rays are carried, the record every mass left here turns them, and only a body adds anything. The record's line loses its imbalance the same way and relaxes to the settled record at the creation rate`, [`l.balance = 0 at \\rho_{l} = \\rho_{\\infty}`, `${lhs} = l.\\bar{m}`, `and the record: \\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}`]);
+    let rhs = Prover.neat(Expr.replace(Expr.replace(line.fact.to, Prover.LOSS, Expr.num(0)), Prover.GAIN, Expr.num(0)));
+    let st = Step.of(Fact.stands(`l.\\bar{m} \\aside{settled}`, rhs), `the vacuum settled`, [line.fact.key, bal.fact.key], `where the vacuum has settled the making pays for the taking exactly, S^{-} = S^{+}, and what is left of the mass equation is the far field: streaming and the pull's bending, beyond a free path of every body`, [`l.balance = 0 at \\rho_{l} = \\rho_{\\infty}: S^{-} = S^{+}`, `l.\\bar{m} = ${Expr.show(rhs)}`]);
+    st.derivation = [line, bal];
+    return st;
   }
-  settled_S(line: Step, bal: Step): Step {
-    let rhs = Expr.mul([Expr.sub(Expr.field(`DEG`), Expr.field(`S_{l}`)), Expr.sub(Expr.num(1), Expr.field(`\\rho_{\\infty}`))]);
-    return Step.of(Fact.stands(`\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}`, rhs), `the vacuum settled`, [line.fact.key, bal.fact.key], `the record's line at the settled density: the imbalance is nought, and creation clears whatever record stands above the settled one, DEG, at its own rate - so the record relaxes to DEG where nothing is sent, and far from every body what stands above DEG is the sum over the locals of what the masses sent`, [`\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = ${Expr.show(rhs)}`]);
-  }
-  bent_line(quiet: Step, lean_: Step, s: Store): Step {
-    let bend = Expr.mul([Expr.field(`\\partial_{\\hat{d}}\\rho_{l}`), Expr.field(`g`)]);
-    return Step.of(Fact.stands(`a·\\nabla S_{l}`, bend), `the bending, read as the pull`, [quiet.fact.key, lean_.fact.key], `the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from`, [`a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)`, `S_{l} = ${Expr.show(this.fold_weight)}n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}`, `a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = ${Expr.show(bend)}`]);
+  mass_as_gravity(quiet: Step, s: Store): (Step | null) {
+    let full = s.fact(`is`, `F_{g} as one equation in full`);
+    let moved = s.fact(`is`, `what a body is moved by`);
+    if ((eq(full, null) || eq(moved, null))) {
+      return null;
+    }
+    let per = Prover.neat(Expr.div(full.to, moved.to));
+    let rhs = Expr.replace(quiet.fact.to, `g`, per);
+    let st = Step.of(Fact.stands(`l.\\bar{m} \\aside{gravity}`, rhs), `the mass equation, with the pull written in`, [quiet.fact.key, full.key, moved.key], `one equation: the mass equation where the vacuum has settled - what streams out of a local and what the pull bends there - with the pull written as what it is: the force law between two bodies, over the mass the far body is moved by. So the force law is not a second equation beside the mass equation; it is the mass equation's own bending term, in full`, [`${Expr.show(quiet.fact.to)} = l.\\bar{m}`, `g = F_{g}/${Expr.show(moved.to)}, with F_{g} = ${Expr.show(full.to)}`, `l.\\bar{m} = ${Expr.show(rhs)}`]);
+    st.derivation = [quiet];
+    return st;
   }
   bent_far(bent: Step, known: Step, quiet: Step): Step {
     let screened = Expr.call(`\\sum_{x = x_{@t}}`, Expr.mul([Expr.field(`x.\\bar{m}`), Prover.reach(`x.\\bar{R}`)]));
     let got = Expr.div(Expr.field(`g_{N}`), Expr.sub(Expr.num(1), screened));
-    return Step.of(Fact.stands(`g \\aside{bent}`, got), `the far field, bent`, [bent.fact.key, known.fact.key, quiet.fact.key], `what streams into a local along a heading is the mass there less what the record bends off it: \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone, since the vacuum's own rays are alike on every heading and the record sits on the point, not on a heading: it is what the bodies' rays put there, \\rho_{l} - \\rho_{\\infty} = \\sum x.\\bar{m}·l.reach\\paren{x.\\bar{R}} (ignorant of what came before). So what a body feels is what arrives, g_{N}, plus that difference times g - and solved for g it is g_{N} over one less the rays' own screened sum. THE ENHANCEMENT IS ON g_{N} AND IT IS SCREENED: l.reach dies in a free path, so beyond one the bending gives the arrival back unchanged. This reading puts no a_{0}/g on the line; whatever the recursion of the force law is, it is not this term far from a body`, [`\\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - a·\\nabla S_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g`, `\\partial_{\\hat{d}}\\rho_{l}: the rays alone - ${Expr.show(screened)}`, `g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g`, `g \\aside{bent} = ${Expr.show(got)}`, `l.reach\\paren{\\bar{R}} -> 0 past a free path: g -> g_{N}`]);
+    return Step.of(Fact.stands(`g \\aside{bent}`, got), `the far field, bent`, [bent.fact.key, known.fact.key, quiet.fact.key], `the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out`, [`${Expr.show(quiet.fact.to)} = l.\\bar{m}`, `\\partial_{\\hat{d}}\\rho_{l}: the rays alone - ${Expr.show(screened)}`, `g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g`, `g \\aside{bent} = ${Expr.show(got)}`]);
   }
   record_here(big_s: Step, bal: Step): (Step | null) {
-    let parts = Expr.split(big_s.fact.to, `S_{l}`);
+    let parts = Expr.split(big_s.fact.to, `n_{f}`);
     if (eq(parts, null)) {
       return null;
     }
     let here = Prover.neat(Expr.div(Expr.neg(elem(parts, 1)), elem(parts, 0)));
     let written = Prover.neat(Expr.replace(here, `l.balance`, bal.fact.to));
-    let st = Step.of(Fact.stands(`S_{l} \\aside{standing}`, written), `the record standing against the density here`, [big_s.fact.key, bal.fact.key], `the record's line at a standstill, \\Delta_{t}S_{l} = 0, is linear in the record: the meetings write it and creation clears what stands above DEG at the share of dark ways here, 1 - \\rho_{l}. Solved for S_{l} it is DEG less the balance over that share - and the balance is how far the density here is from settled times the rate the vacuum pulls it back. Where a body's rays raise the density the balance is negative and the clearing is slow, so the record stands ABOVE DEG by that quotient. Nothing in it is at \\rho_{\\infty}: this is the record where the density is what it is`, [`\\Delta_{t}S_{l} = 0: ${Expr.show(big_s.fact.to)} = 0`, `S_{l} = ${Expr.show(here)}`, `l.balance = ${Expr.show(bal.fact.to)}`, `S_{l} = ${Expr.show(written)}`]);
+    let st = Step.of(Fact.stands(`n_{f} \\aside{standing}`, written), `the folds standing against the density here`, [big_s.fact.key, bal.fact.key], `the folds' line at a standstill, \\Delta_{t}n_{f} = 0, is linear in the folds: the meetings write them and creation clears what stands above the lattice's own at the share of dark ways here. Solved, it is a function of the density here alone`, [`\\Delta_{t}n_{f} = 0: ${Expr.show(big_s.fact.to)} = 0`, `n_{f} = ${Expr.show(here)}`, `l.balance = ${Expr.show(bal.fact.to)}`, `n_{f} = ${Expr.show(written)}`]);
     st.parts_ = [written];
     return st;
   }
@@ -6593,17 +6623,16 @@ export class Prover extends Node {
       return null;
     }
     let rho = `\\rho_{l}`;
-    let dS = Prover.neat(Expr.d(elem(here.parts_, 0), rho));
-    let at = Expr.replace(dS, rho, Expr.field(`\\rho_{\\infty}`));
+    let dn = Prover.neat(Expr.d(elem(here.parts_, 0), rho));
+    let at = Expr.replace(dn, rho, Expr.field(`\\rho_{\\infty}`));
     let F = Expr.simplify(Expr.evaluate(Expr.field(`F`), Prover.settled(s)));
     if (!eq(F.kind, `num`)) {
       return null;
     }
     at = Prover.tidy(Expr.swap(Expr.expand(at), Expr.to_power(Expr.field(`\\rho_{\\infty}`), Expr.num(2)), Expr.mul([Expr.num(div(1, F.value)), Expr.sub(Expr.num(1), Expr.field(`\\rho_{\\infty}`))])));
-    at = Prover.tidy(Expr.reduced(Expr.expand(Expr.reduced(at))));
-    let Q = Prover.tidy(Expr.reduced(Expr.mul([Expr.num(0.5), at])));
+    let Q = Prover.tidy(Expr.reduced(Expr.expand(Expr.reduced(at))));
     let got = Expr.mul([Q, Expr.field(`\\nabla\\rho_{l}`)]);
-    return Step.of(Fact.stands(`g \\aside{at} \\rho_{\\infty}`, got), `the pull off the record standing here`, [here.fact.key, inf.key], `what a body feels is the record's slope, g = \\frac{1}{2}\\nabla S_{l}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by ${Expr.show(at)}, and it is large because the clearing share 1 - \\rho_{\\infty} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{0}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance`, [`g = \\frac{1}{2}\\nabla S_{l} = \\frac{1}{2}\\frac{\\partial S_{l}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}`, `\\frac{\\partial S_{l}}{\\partial \\rho_{l}} = ${Expr.show(dS)}`, `at \\rho_{\\infty}, with ${Expr.show(F)}\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}: ${Expr.show(at)}`, `g \\aside{at} \\rho_{\\infty} = ${Expr.show(got)}`]);
+    return Step.of(Fact.stands(`g \\aside{at} \\rho_{\\infty}`, got), `the pull off the folds standing here`, [here.fact.key, inf.key], `the pull is the folds' slope, g = \\nabla n_{f}, and the folds standing here are a function of the density here alone - so their slope is their slope in the density times the density's slope. Read where the vacuum has settled it is a number of the lattice alone`, [`g = \\nabla n_{f} = \\frac{\\partial n_{f}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}`, `\\frac{\\partial n_{f}}{\\partial \\rho_{l}} = ${Expr.show(dn)}`, `at \\rho_{\\infty}: ${Expr.show(Q)}`, `g \\aside{at} \\rho_{\\infty} = ${Expr.show(got)}`]);
   }
   get space_text(): string {
     let moving = this.infos.filter(((t: any) => {
@@ -6884,22 +6913,23 @@ export class Prover extends Node {
     let follow = (eq(locals, null) ? null : this.following(locals));
     let lean_ = (eq(locals, null) ? null : this.lean(locals));
     let bal = (eq(locals, null) ? null : this.balance(locals, s));
-    let worth = (eq(bal, null) ? null : this.record_worth(locals, folded));
     let big_s = (eq(bal, null) ? null : this.record_S(locals, folded));
-    let far = (eq(bal, null) ? null : this.record_sum(locals));
-    let whole_line = (eq(bal, null) ? null : this.one_line(locals, filled));
+    let mass_eq = first(model.filter(((x: any) => {
+      return eq(x.via, `the mass is what the vacuum leaves over`);
+    })));
+    let bent = (eq(lean_, null) ? null : this.bent_line(lean_, s));
+    let whole_line = (((eq(bal, null) || eq(bent, null))) ? null : this.one_line(locals, mass_eq, bent));
     let quiet = (eq(whole_line, null) ? null : this.settled_line(whole_line, bal));
-    let quiet_s = (eq(whole_line, null) ? null : this.settled_S(whole_line, bal));
-    let bent = (((eq(quiet, null) || eq(lean_, null))) ? null : this.bent_line(quiet, lean_, s));
+    let as_gravity = (eq(quiet, null) ? null : this.mass_as_gravity(quiet, s));
     let bent_far = (((eq(bent, null) || eq(known, null))) ? null : this.bent_far(bent, known, quiet));
     let here = (((eq(big_s, null) || eq(bal, null))) ? null : this.record_here(big_s, bal));
     let slope = (eq(here, null) ? null : this.record_slope(here, s));
-    let solved = [back, each, known, pull, one_, rec, locals, at_, follow, lean_, bal, worth, big_s, far, whole_line, quiet, quiet_s, bent, bent_far, here, slope].filter(((x: any) => {
+    let solved = [back, each, known, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(((x: any) => {
       return !eq(x, null);
     }));
     let chain = line.concat([this.isotropic_population, filled, spaced, folded, one, whole]).concat((eq(settled, null) ? [] : [settled, short])).concat((eq(agg, null) ? [] : [agg])).concat(solved);
     let named = new Keyed({  });
-    for (const st of [...[rays_l, space_l, at_, follow, lean_, bal, worth, big_s, far, quiet, quiet_s, bent, bent_far, here, slope].filter(((x: any) => {
+    for (const st of [...[rays_l, space_l, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(((x: any) => {
       return !eq(x, null);
     }))]) {
       named.set(st.fact.of, st);
@@ -7150,7 +7180,7 @@ export class Prover extends Node {
     let rays = Step.of(Fact.stands(`\\rho_{l} \\aside{three stars}`, rays_e), `the rays alone`, [laid.fact.key], `the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record`, rays_w);
     rays.derivation = [laid];
     let written = Prover.neat(Prover.unrolled(rec.fact.to, ms, names));
-    let S_e = Prover.neat(Expr.mul([Expr.num(k), written]));
+    let S_e = written;
     let base = agg.record_of([], [], (-1));
     let rec_w = [`what a body puts out is never lost to the vacuum - a meeting turns ${Fmt.fixed(k, 0)} rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: ${Expr.show(rec.fact.to)}`, `for the three stars, each term its own star's: n_{f,l} = ${Expr.show(written)}`];
     let exact = 0;
@@ -7166,11 +7196,11 @@ export class Prover extends Node {
       let told = range(n3).map(((i: any) => {
         return `${elem(names, i)} ${Fmt.exponential(elem(each, i), 4)}`;
       })).join(`, `);
-      push(rec_w, `at ${elem(pn, j)}: ${told} over n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(base, 4)} - n_{f,l} = ${Fmt.fixed(all, 6)}, S_{l} = ${Fmt.fixed(mul(k, all), 6)}`);
+      push(rec_w, `at ${elem(pn, j)}: ${told} over n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(base, 4)} - n_{f,l} = ${Fmt.fixed(all, 6)}`);
     };
     push(rec_w, `the three read together against the three read alone and added: the most they differ by is ${Fmt.exponential(exact, 2)} - the record is linear in the stars, so three stars' record is three one-star records on the settled one`);
-    push(rec_w, `S_{l} = ${Fmt.fixed(k, 0)}n_{f,l} = ${Expr.show(S_e)}`);
-    let record = Step.of(Fact.stands(`S_{l} \\aside{three stars}`, S_e), `the record the three leave`, [rays.fact.key], `the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left`, rec_w);
+    push(rec_w, `n_{f} = ${Expr.show(S_e)}`);
+    let record = Step.of(Fact.stands(`n_{f} \\aside{three stars}`, S_e), `the folds the three leave`, [rays.fact.key], `the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left`, rec_w);
     record.derivation = [rays];
     let Rmax = Prover.TAB_FAR;
     let nt = add(Math.round((div(Rmax, Prover.TAB_STEP))), 1);
@@ -7178,9 +7208,9 @@ export class Prover extends Node {
       return sub(agg.record_of([1], [mul(i, Prover.TAB_STEP)], (-1)), base);
     }));
     let q = range(nt).map(((i: any) => {
-      return (((eq(i, 0) || eq(i, sub(nt, 1)))) ? 0 : div(mul(div((sub(elem(f, sub(i, 1)), elem(f, add(i, 1)))), (mul(2, Prover.TAB_STEP))), k), 2));
+      return (((eq(i, 0) || eq(i, sub(nt, 1)))) ? 0 : div(mul(div((sub(elem(f, sub(i, 1)), elem(f, add(i, 1)))), (mul(2, Prover.TAB_STEP))), k), Vertex.WORTH));
     }));
-    let arr_w = [`what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{${Fmt.fixed(k, 0)}}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star`];
+    let arr_w = [`what a body is carried along is the folds' slope, g_{N} = \\frac{${Fmt.fixed(k, 0)}}{${Fmt.fixed(Vertex.WORTH, 0)}}\\nabla n_{f}, and the record is a sum - so the pull is three pulls added, each toward its own star`];
     for (let j = 0; j < pn.length; j++) {
       let each = range(n3).map(((i: any) => {
         return Prover.pull_of(q, [elem(ms, i)], [elem(xs, i)], [elem(ys, i)], elem(px, j), elem(py, j), 0);
@@ -7192,8 +7222,8 @@ export class Prover extends Node {
           return dist(i, x, y);
         }));
       });
-      let dgx = div(mul(div((sub(agg.record_of(ms, Rs(add(elem(px, j), h), elem(py, j)), (-1)), agg.record_of(ms, Rs(sub(elem(px, j), h), elem(py, j)), (-1)))), (mul(2, h))), k), 2);
-      let dgy = div(mul(div((sub(agg.record_of(ms, Rs(elem(px, j), add(elem(py, j), h)), (-1)), agg.record_of(ms, Rs(elem(px, j), sub(elem(py, j), h)), (-1)))), (mul(2, h))), k), 2);
+      let dgx = div(mul(div((sub(agg.record_of(ms, Rs(add(elem(px, j), h), elem(py, j)), (-1)), agg.record_of(ms, Rs(sub(elem(px, j), h), elem(py, j)), (-1)))), (mul(2, h))), k), Vertex.WORTH);
+      let dgy = div(mul(div((sub(agg.record_of(ms, Rs(elem(px, j), add(elem(py, j), h)), (-1)), agg.record_of(ms, Rs(elem(px, j), sub(elem(py, j), h)), (-1)))), (mul(2, h))), k), Vertex.WORTH);
       let told = range(n3).map(((i: any) => {
         return `${elem(names, i)} ${Prover.vec(elem(each, i), 5)}`;
       })).join(` + `);
@@ -7851,13 +7881,13 @@ export class Inferences extends Node {
     }) });
   }
   static get receiving(): Inference {
-    return new Inference({ name: `what is there per site, times the sites it has`, because: `a region is open on every exit of every cell it owns, so what it receives is what is there per site times how many of them it has - which is the dilution argument read the other way round`, fire: ((s: Store) => {
-      let puts = s.fact(`is`, `what a body puts into the medium`);
-      if ((eq(puts, null) || s.has(`is`, `what a body is open to`))) {
+    return new Inference({ name: `what moves a body, read off its rule`, because: `a source is transparent: nothing that arrives is taken in, so what the far body responds with is what its own rule moves it by`, fire: ((s: Store) => {
+      let moved = s.fact(`is`, `what a body is moved by`);
+      if ((eq(moved, null) || s.has(`is`, `what a body is open to`))) {
         return [];
       }
-      let open = Expr.simplify(Expr.replace(Expr.replace(Expr.replace(puts.to, `m`, Expr.field(`m'`)), `A`, Expr.field(`A'`)), `\\bar{R}`, Expr.field(`\\bar{R}'`)));
-      return [Inferences.step(`what a body is open to`, open, `what is there per site, times the sites it has`, [puts.key], `a body is open the way it is emitting: on its skin. The rules never say that a cell hidden behind another can still take what the front one stopped, and \`shadowing\` is the same argument whichever way the rays are going - so what a body is open to is its own mass, the same law the emitting side is written in, and not a count of its cells times the ways out of one`, [`the emitting side is ${Expr.show(puts.to)}`, `and the far body is the same law about the far body`, `what it is open to = ${Expr.show(open)}`])];
+      let open = moved.to;
+      return [Inferences.step(`what a body is open to`, open, `what moves a body, read off its rule`, [moved.key], `a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that`, [`the far body is carried, not hit: ${Expr.show(moved.to)}`, `what it is open to = ${Expr.show(open)}`])];
     }) });
   }
   static get assembling(): Inference {
@@ -18633,13 +18663,16 @@ export const G = new (class G extends Theory {
     return new Asked({ asks: `the vacuum makes and takes at once. What does the difference come to at a local, and which way does it push?`, about: `l.balance` });
   } });
   static "theorem vacuum.settled" = new Theorem({ id: "vacuum.settled", body: () => {
-    return new Asked({ asks: `and where the vacuum has settled, so that the near-field terms do not matter - what is left of the line?`, about: `\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}`, also: `\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}`, leads: `THE FAR FIELD: streaming plus bending equals the mass standing here. The vacuum's own balance is gone from the line, because at the settled density the making pays for the taking exactly.`, then: `AND THE RECORD THERE, with nothing sent: creation clears whatever stands above the settled record at its own rate, so it relaxes to DEG. What the masses sent stands above DEG only through their own rays' meetings - the density above the settled one, which this line has set aside - and that part is the sum over the locals of vacuum.record.` });
+    return new Asked({ asks: `the mass equation, with the rays' move written out - and where the vacuum has settled, what is left of it?`, about: `l.\\bar{m} \\aside{settled}`, also: `l.\\bar{m} \\aside{as gravity}`, leads: `THE FAR FIELD: where the vacuum has settled the making pays for the taking, and the mass equation is streaming plus the pull's bending.`, then: `THE MASS EQUATION, IN FULL: a ray followed a step along its heading and turned by the folds it passes - the pull is inside the one equation.` });
+  } });
+  static "theorem gravity.equation" = new Theorem({ id: "gravity.equation", body: () => {
+    return new Asked({ asks: `one equation for gravity: the mass equation, with the pull in it written as the force law. What is it?`, about: `l.\\bar{m} \\aside{gravity}` });
   } });
   static "theorem vacuum.worth" = new Theorem({ id: "vacuum.worth", body: () => {
-    return new Asked({ asks: `the equation is written against a record S. What IS that, at a local - and where does it come from?`, about: `S_{l} \\aside{rays' worth}` });
+    return new Asked({ asks: `a body goes where its point sinks. What is it carried along - what IS the pull?`, about: `g \\aside{the pull}` });
   } });
   static "theorem vacuum.record" = new Theorem({ id: "vacuum.record", body: () => {
-    return new Asked({ asks: `the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?`, about: `\\Delta_{t}S_{l}`, also: `S_{l}`, leads: `THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact.`, then: `AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead.` });
+    return new Asked({ asks: `the folded ways at a local - what writes them, and what clears them?`, about: `\\Delta_{t}n_{f}`, leads: `THE FOLDS' OWN LINE - written by the meetings, cleared by creation at its own rate times how many stand above the lattice's own.` });
   } });
   static "theorem stars.laid" = new Theorem({ id: "stars.laid", body: () => {
     return new Asked({ asks: `the mass equation is nought where no body stands. Lay three stars - A, B, C, at masses 3, 2, 1 - in the settled vacuum: what does the source term become?`, about: `l.\\bar{m} \\aside{three stars}`, leads: `THREE STARS: the mass equation filled in for three bodies, step by step.` });
@@ -18648,7 +18681,7 @@ export const G = new (class G extends Theory {
     return new Asked({ asks: `solved back along every heading, what density do the three stars' own rays leave at a place?`, about: `\\rho_{l} \\aside{three stars}` });
   } });
   static "theorem stars.record" = new Theorem({ id: "stars.record", body: () => {
-    return new Asked({ asks: `rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?`, about: `S_{l} \\aside{three stars}` });
+    return new Asked({ asks: `rays plus record the vacuum never loses. What folds do the three stars leave at a place - and is it three one-star folds added?`, about: `n_{f} \\aside{three stars}` });
   } });
   static "theorem stars.arrival" = new Theorem({ id: "stars.arrival", body: () => {
     return new Asked({ asks: `the pull is the record's slope. What arrives at a place from the three stars?`, about: `g_{N} \\aside{three stars}` });
@@ -18660,10 +18693,10 @@ export const G = new (class G extends Theory {
     return new Asked({ asks: `the room the vacuum made pulls as a mass does. Solved over the whole field, what do the three stars make felt?`, about: `g \\aside{three stars, solved over the field}` });
   } });
   static "theorem gravity.bent" = new Theorem({ id: "gravity.bent", body: () => {
-    return new Asked({ asks: `the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?`, about: `g \\aside{bent}`, also: `a·\\nabla S_{l}` });
+    return new Asked({ asks: `the folds' slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?`, about: `g \\aside{bent}`, also: `g \\aside{the pull}` });
   } });
   static "theorem gravity.standing" = new Theorem({ id: "gravity.standing", body: () => {
-    return new Asked({ asks: `the record above DEG is cleared at the share of dark ways, and a body's rays take that share away. What record stands against the density here, and what pull is its slope - where does the lattice stand in it?`, about: `g \\aside{at} \\rho_{\\infty}`, also: `S_{l} \\aside{standing}` });
+    return new Asked({ asks: `the folds are cleared at the share of dark ways, and a body's rays take that share away. What folds stand against the density here, and what pull is its slope - where does the lattice stand in it?`, about: `g \\aside{at} \\rho_{\\infty}`, also: `n_{f} \\aside{standing}` });
   } });
   static "theorem gravity.coincidence" = new Theorem({ id: "gravity.coincidence", body: () => {
     return new Asked({ asks: `the scale a rotation curve turns over at and the rate the world expands at are both rates of the one vacuum. What is their ratio - and which lattice puts it where it is measured?`, about: `\\frac{a_{0}}{cH}` });

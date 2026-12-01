@@ -157,7 +157,7 @@ Prover += {
 
     /* 3. THE RECORD: rays plus record conserved, written out for the three */
     written := Prover.neat(Prover.unrolled(rec.fact.to, ms, names))
-    S_e := Prover.neat(Expr.mul([Expr.num(k), written]))
+    S_e := written
     base := agg.record_of([], [], -1)
     rec_w := ["what a body puts out is never lost to the vacuum - a meeting turns {Fmt.fixed(k, 0)} rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: {Expr.show(rec.fact.to)}", "for the three stars, each term its own star's: n_{{f,l}} = {Expr.show(written)}"]
     exact := 0
@@ -167,11 +167,11 @@ Prover += {
       all := agg.record_of(ms, Rs, -1)
       exact = Fmt.max(exact, (all - base - each.sum).abs)
       told := Array.range(n3).map(i => "{names[i]} {Fmt.exponential(each[i], 4)}").join(", ")
-      rec_w.push("at {pn[j]}: {told} over n_{{f}}\\paren{{\\rho_{{\\infty}}}} = {Fmt.fixed(base, 4)} - n_{{f,l}} = {Fmt.fixed(all, 6)}, S_{{l}} = {Fmt.fixed(k * all, 6)}")
+      rec_w.push("at {pn[j]}: {told} over n_{{f}}\\paren{{\\rho_{{\\infty}}}} = {Fmt.fixed(base, 4)} - n_{{f,l}} = {Fmt.fixed(all, 6)}")
     })
     rec_w.push("the three read together against the three read alone and added: the most they differ by is {Fmt.exponential(exact, 2)} - the record is linear in the stars, so three stars' record is three one-star records on the settled one")
-    rec_w.push("S_{{l}} = {Fmt.fixed(k, 0)}n_{{f,l}} = {Expr.show(S_e)}")
-    record := Step.of(Fact.stands("S_{{l}} \\aside{{three stars}}", S_e), "the record the three leave", [rays.fact.key],
+    rec_w.push("n_{{f}} = {Expr.show(S_e)}")
+    record := Step.of(Fact.stands("n_{{f}} \\aside{{three stars}}", S_e), "the folds the three leave", [rays.fact.key],
       "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left",
       rec_w)
     record.derivation = [rays]
@@ -180,15 +180,15 @@ Prover += {
     Rmax := Prover.TAB_FAR
     nt := (Rmax / Prover.TAB_STEP).round + 1
     f := Array.range(nt).map(i => agg.record_of([1], [Real.of(i) * Prover.TAB_STEP], -1) - base)
-    q := Array.range(nt).map(i => (i == 0 | i == nt - 1) ? 0 : (f[i - 1] - f[i + 1]) / (2 * Prover.TAB_STEP) * k / 2)
-    arr_w := ["what a body feels is the record's slope in rays' worth, g_{{N}} = \\frac{{1}}{{2}}\\nabla S_{{l}} = \\frac{{{Fmt.fixed(k, 0)}}}{{2}}\\nabla n_{{f,l}}, and the record is a sum - so the pull is three pulls added, each toward its own star"]
+    q := Array.range(nt).map(i => (i == 0 | i == nt - 1) ? 0 : (f[i - 1] - f[i + 1]) / (2 * Prover.TAB_STEP) * k / Vertex.WORTH)
+    arr_w := ["what a body is carried along is the folds' slope, g_{{N}} = \\frac{{{Fmt.fixed(k, 0)}}}{{{Fmt.fixed(Vertex.WORTH, 0)}}}\\nabla n_{{f}}, and the record is a sum - so the pull is three pulls added, each toward its own star"]
     Array.range(pn.length).for(j => {
       each := Array.range(n3).map(i => Prover.pull_of(q, [ms[i]], [xs[i]], [ys[i]], px[j], py[j], 0))
       g := Prover.pull_of(q, ms, xs, ys, px[j], py[j], 0)
       h := 0.01
       Rs := (x: Real, y: Real): Real[] => Array.range(n3).map(i => dist(i, x, y))
-      dgx := (agg.record_of(ms, Rs(px[j] + h, py[j]), -1) - agg.record_of(ms, Rs(px[j] - h, py[j]), -1)) / (2 * h) * k / 2
-      dgy := (agg.record_of(ms, Rs(px[j], py[j] + h), -1) - agg.record_of(ms, Rs(px[j], py[j] - h), -1)) / (2 * h) * k / 2
+      dgx := (agg.record_of(ms, Rs(px[j] + h, py[j]), -1) - agg.record_of(ms, Rs(px[j] - h, py[j]), -1)) / (2 * h) * k / Vertex.WORTH
+      dgy := (agg.record_of(ms, Rs(px[j], py[j] + h), -1) - agg.record_of(ms, Rs(px[j], py[j] - h), -1)) / (2 * h) * k / Vertex.WORTH
       told := Array.range(n3).map(i => "{names[i]} {Prover.vec(each[i], 5)}").join(" + ")
       arr_w.push("at {pn[j]}: {told} = {Prover.vec(g, 5)}; the slope of the three's record read there directly: ({Fmt.fixed(dgx, 5)}, {Fmt.fixed(dgy, 5)})")
     })

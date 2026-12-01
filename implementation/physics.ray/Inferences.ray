@@ -562,15 +562,15 @@ Inferences := class {
         ["each cell prevents {Expr.show(S.to)}", "a cell at depth d survives d steps: {Expr.show(q)}^{{d}}", "the body is \\bar{{R}} = m/A deep, so the sum runs to there and not past it", "\\sum_{{d=0}}^{{T}} q^{{d}} = \\lambda\\paren{{1 - q^{{T}}}}", "deep: that is \\lambda, the skin.  shallow: it is T, the whole of it", "what a body puts into the medium = {Expr.show(got)}"])]
     })
 
-  static receiving (): Inference => Inference(name: "what is there per site, times the sites it has",
-    because: "a region is open on every exit of every cell it owns, so what it receives is what is there per site times how many of them it has - which is the dilution argument read the other way round",
+  static receiving (): Inference => Inference(name: "what moves a body, read off its rule",
+    because: "a source is transparent: nothing that arrives is taken in, so what the far body responds with is what its own rule moves it by",
     fire: (s: Store) => {
-      puts := s.fact("is", "what a body puts into the medium")
-      return [] if puts == None | s.has("is", "what a body is open to")
-      open := Expr.simplify(Expr.replace(Expr.replace(Expr.replace(puts.to, "m", Expr.field("m'")), "A", Expr.field("A'")), "\\bar{{R}}", Expr.field("\\bar{{R}}'")))
-      [Inferences.step("what a body is open to", open, "what is there per site, times the sites it has", [puts.key],
-        "a body is open the way it is emitting: on its skin. The rules never say that a cell hidden behind another can still take what the front one stopped, and `shadowing` is the same argument whichever way the rays are going - so what a body is open to is its own mass, the same law the emitting side is written in, and not a count of its cells times the ways out of one",
-        ["the emitting side is {Expr.show(puts.to)}", "and the far body is the same law about the far body", "what it is open to = {Expr.show(open)}"])]
+      moved := s.fact("is", "what a body is moved by")
+      return [] if moved == None | s.has("is", "what a body is open to")
+      open := moved.to
+      [Inferences.step("what a body is open to", open, "what moves a body, read off its rule", [moved.key],
+        "a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that",
+        ["the far body is carried, not hit: {Expr.show(moved.to)}", "what it is open to = {Expr.show(open)}"])]
     })
 
   static assembling (): Inference => Inference(name: "what one puts in, thinned, times what the other is open to",

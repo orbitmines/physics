@@ -79,80 +79,26 @@ read off the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing
 
 READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. ANNIHILATION fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own
 
-**what a body feels = \dot{p}**  
+**what a body is moved by = m̄'**  
 <sub>rule · TRANSPORT</sub>  
 
 ```
-TRANSPORT: x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))
-\dot{p} = the sum of those terms, per tick
+TRANSPORT: x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))
+at rest far off: u = 0, p = 0, it stands 1.000000 of a tick
+what a body is moved by = m̄'
 ```
 
-what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says
+a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass
 
-**what is taken = \sigma·F·\rho^(2)**  
-<sub>theorem · read off the continuous model</sub>  
-
-```
-read off the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density
-```
-
-READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. ANNIHILATION takes at \sigma·F·\rho^(2) - its rate, times what its gates let through, times the density to the power its quantifier gives
-
-**what is made = \nu·\paren{1 - \rho}**  
-<sub>theorem · read off the continuous model</sub>  
+**what a body is open to = m̄'**  
+<sub>theorem · what moves a body, read off its rule</sub>  
 
 ```
-read off the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density
+the far body is carried, not hit: m̄'
+what it is open to = m̄'
 ```
 
-READ OFF THE CONTINUOUS MODEL - the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density; what this fact takes from it is below. CREATION makes at \nu·\paren{1 - \rho} - its rate, times what its gates let through, times the density to the power its quantifier gives
-
-**\rho_\infty = \text{the } \rho \text{ where } \rho = 1 - F·\rho^(2)**  
-<sub>theorem · where the making pays for the taking</sub>  
-
-```
-\nu·\paren{1 - \rho} = \sigma·F·\rho^(2)
-rays a way made by a firing: 1,  taken by a meeting: -1
-1·\nu·\paren{1 - \rho} + -1·\sigma·F·\rho^(2) = 1 - \rho - F·\rho^(2) = 0
-\rho_\infty = \text{the } \rho \text{ where } \rho = 1 - F·\rho^(2)
-```
-
-the vacuum settles where a neutral point's splitting exactly pays for what the meetings take, counted on ONE WAY: a firing lights every way of its point, one ray each, and a meeting takes the one ray on each of the two ways its edge is. Counted per firing instead, a creation's DEG would stand against a meeting's two, and that is wrong by the ways a point has over the ends an edge has - a point has DEG ways but only DEG/2 edges of its own. On one way the lattice's count is gone: one equation in one unknown, one root that is not negative, so the density is FIXED by the rules rather than chosen, and it is the same on every lattice
-
-**\lambda = \frac{1}{\sigma·F·\rho}**  
-<sub>theorem · one over the rate it is removed at</sub>  
-
-```
-removed at \sigma·F·\rho^(2) per \rho
-\lambda = 1/(\sigma·F·\rho) = \frac{1}{\sigma·F·\rho}
-```
-
-what removes a ray is the meeting term, and a rate per unit of what is there is a rate per unit length once the density is settled. One over it is how far one carrier gets, which is the length everything else in this model is screened in
-
-**what a body puts into the medium = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}}{\sigma·F·\rho}**  
-<sub>theorem · a body's own cells thin one another</sub>  
-
-```
-each cell prevents 0
-a cell at depth d survives d steps: 1 - \sigma·F·\rho^(d)
-the body is R̄ = m/A deep, so the sum runs to there and not past it
-\sum_d=0^(T) q^(d) = \lambda\paren{1 - q^(T)}
-deep: that is \lambda, the skin.  shallow: it is T, the whole of it
-what a body puts into the medium = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}}{\sigma·F·\rho}
-```
-
-a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^(-d/\lambda), and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says
-
-**what a body is open to = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}}{\sigma·F·\rho}**  
-<sub>theorem · what is there per site, times the sites it has</sub>  
-
-```
-the emitting side is \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}}{\sigma·F·\rho}
-and the far body is the same law about the far body
-what it is open to = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}}{\sigma·F·\rho}
-```
-
-a body is open the way it is emitting: on its skin. The rules never say that a cell hidden behind another can still take what the front one stopped, and `shadowing` is the same argument whichever way the rays are going - so what a body is open to is its own mass, the same law the emitting side is written in, and not a count of its cells times the ways out of one
+a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that
 
 **what a body puts out is conserved on its way out**  
 <sub>theorem · read off the continuous model</sub>  
@@ -182,6 +128,15 @@ what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·
 ```
 
 count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not
+
+**what is taken = \sigma·F·\rho^(2)**  
+<sub>theorem · read off the continuous model</sub>  
+
+```
+read off the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density
+```
+
+READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. ANNIHILATION takes at \sigma·F·\rho^(2) - its rate, times what its gates let through, times the density to the power its quantifier gives
 
 **c̄ = 1**  
 <sub>theorem · read off the continuous model</sub>  
@@ -230,14 +185,69 @@ the term is \omega l.m̄
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED m̄_x BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of c̄ whose period is 1/m̄_x. Calling the same number \Sigma_0 here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them
 
-**the vacuum's channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma^{2}·F^{2}·\rho^{2}}**  
+**the vacuum's channel = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho}**  
 <sub>theorem · what one puts in, thinned, times what the other is open to</sub>  
 
 ```
-the vacuum's channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma^{2}·F^{2}·\rho^{2}}
+the vacuum's channel = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho}
 ```
 
 the near body prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. NEITHER BODY HAS TO EMIT ANYTHING for this one - it is the making that did not happen, carried out to R and met by whatever is open to it
+
+**what a body feels = \dot{p}**  
+<sub>rule · TRANSPORT</sub>  
+
+```
+TRANSPORT: x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))
+\dot{p} = the sum of those terms, per tick
+```
+
+what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says
+
+**what is made = \nu·\paren{1 - \rho}**  
+<sub>theorem · read off the continuous model</sub>  
+
+```
+read off the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density
+```
+
+READ OFF THE CONTINUOUS MODEL - the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density; what this fact takes from it is below. CREATION makes at \nu·\paren{1 - \rho} - its rate, times what its gates let through, times the density to the power its quantifier gives
+
+**\rho_\infty = \text{the } \rho \text{ where } \rho = 1 - F·\rho^(2)**  
+<sub>theorem · where the making pays for the taking</sub>  
+
+```
+\nu·\paren{1 - \rho} = \sigma·F·\rho^(2)
+rays a way made by a firing: 1,  taken by a meeting: -1
+1·\nu·\paren{1 - \rho} + -1·\sigma·F·\rho^(2) = 1 - \rho - F·\rho^(2) = 0
+\rho_\infty = \text{the } \rho \text{ where } \rho = 1 - F·\rho^(2)
+```
+
+the vacuum settles where a neutral point's splitting exactly pays for what the meetings take, counted on ONE WAY: a firing lights every way of its point, one ray each, and a meeting takes the one ray on each of the two ways its edge is. Counted per firing instead, a creation's DEG would stand against a meeting's two, and that is wrong by the ways a point has over the ends an edge has - a point has DEG ways but only DEG/2 edges of its own. On one way the lattice's count is gone: one equation in one unknown, one root that is not negative, so the density is FIXED by the rules rather than chosen, and it is the same on every lattice
+
+**\lambda = \frac{1}{\sigma·F·\rho}**  
+<sub>theorem · one over the rate it is removed at</sub>  
+
+```
+removed at \sigma·F·\rho^(2) per \rho
+\lambda = 1/(\sigma·F·\rho) = \frac{1}{\sigma·F·\rho}
+```
+
+what removes a ray is the meeting term, and a rate per unit of what is there is a rate per unit length once the density is settled. One over it is how far one carrier gets, which is the length everything else in this model is screened in
+
+**what a body puts into the medium = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}}{\sigma·F·\rho}**  
+<sub>theorem · a body's own cells thin one another</sub>  
+
+```
+each cell prevents 0
+a cell at depth d survives d steps: 1 - \sigma·F·\rho^(d)
+the body is R̄ = m/A deep, so the sum runs to there and not past it
+\sum_d=0^(T) q^(d) = \lambda\paren{1 - q^(T)}
+deep: that is \lambda, the skin.  shallow: it is T, the whole of it
+what a body puts into the medium = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}}{\sigma·F·\rho}
+```
+
+a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^(-d/\lambda), and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says
 
 **r̄ = m.distance\paren{m'}**  
 <sub>theorem · the bodies, the separation, and what carries between them</sub>  
@@ -252,18 +262,18 @@ the separation is what the pair has and neither body does - and it is not `R`, w
 <sub>theorem · the bodies, the separation, and what carries between them</sub>  
 
 ```
-the vacuum's channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma^{2}·F^{2}·\rho^{2}}
-over the two bodies, \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega^(2)·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}}{\sigma^(2)·F^(2)·\rho^(2)}, and over the shell they share:
+the vacuum's channel = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho}
+over the two bodies, \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'}{\sigma·F·\rho}, and over the shell they share:
 T_vac = the channel over its bodies over r̄^{-\paren{D - 1}} = \frac{\paren{2·n_f + 1}}{\omega}
 ```
 
 the vacuum's channel with its two bodies and the shell divided out - a SCREENED transport, which is what is left of a shortfall that spread and was damped. The damping is a power and not an exponential because a carrier takes whole steps and on each one is either destroyed or not, and `L` is where damping balances dilution
 
-**the meetings' channel = \frac{1}{\sigma^(2)·F^(2)·\rho^(2)}·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega^(2)·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}**  
+**the meetings' channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}**  
 <sub>theorem · what one puts in, thinned, times what the other is open to</sub>  
 
 ```
-the meetings' channel = \frac{1}{\sigma^(2)·F^(2)·\rho^(2)}·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega^(2)·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}
+the meetings' channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}
 ```
 
 the cross piece of the quadratic: one body's radiation meeting the other's. It needs BOTH to be shining, which is why it carries both masses and the motion factor twice
@@ -272,7 +282,7 @@ the cross piece of the quadratic: one body's radiation meeting the other's. It n
 <sub>theorem · the bodies, the separation, and what carries between them</sub>  
 
 ```
-the meetings' channel = \frac{1}{\sigma^(2)·F^(2)·\rho^(2)}·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega^(2)·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}
+the meetings' channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}
 over the same two bodies and the same shell:
 T_met = the channel over its bodies over r̄^{-\paren{D - 1}} = 2·\sigma·F·c̄^{-\paren{D - 2}} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}
 ```
@@ -284,7 +294,7 @@ the meetings' channel the same way - the interference term of the two bodies' ow
 
 ```
 m̄ = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}}{\sigma·F·\rho}
-m̄' = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A'·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄')}}{\sigma·F·\rho}
+m̄' = m̄'
 g_N = m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{2·\sigma·F·c̄^{-\paren{D - 2}} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}
 ```
 

@@ -93,12 +93,12 @@ test("tests/theorems.ray:14 on closure", (t) => {
   assert.ok(got, "it.standing(`gravity.horizon`)");
 });
 
-want("closure", () => G.proved, { label: "tests/theorems.ray:15 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => eq(it.ids.length, 74) });
+want("closure", () => G.proved, { label: "tests/theorems.ray:15 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => eq(it.ids.length, 75) });
 test("tests/theorems.ray:15 on closure", (t) => {
   const got = outcome("closure", "tests/theorems.ray:15 on closure");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "eq(it.ids.length, 74)");
+  assert.ok(got, "eq(it.ids.length, 75)");
 });
 
 want("closure", () => G.proved, { label: "tests/theorems.ray:16 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => it.standing(`gravity.made`) });

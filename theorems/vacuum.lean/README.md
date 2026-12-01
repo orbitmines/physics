@@ -28,7 +28,7 @@ Ray.turns = draw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward
 Vertex.WORTH = 2: a meeting folds two rays into one
 a = \frac{\partial_{\hat{d}}\rho_{l}}{2}: how the heading is being turned
 streaming: \Delta_{\hat{d}}\rho_{l} - the density along its heading
-bending: \Delta_aS_l - the record along the lean
+bending: the folds along the lean
 ```
 
 the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend

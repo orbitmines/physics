@@ -170,7 +170,7 @@ g = \frac{2}{2}·\frac{-\partial n_f,l}{\partial x.R̄} = \frac{x.R̄^(1 - D)·x
 G = \frac{D}{2\lambda} = \frac{D·\sigma·F·\rho_\infty}{2}
 ```
 
-what a body feels is the record's slope in rays' worth, g = \frac{1}{2}\nabla S_l, and S_l = 2n_f,l. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path
+what a body is carried along is the folds' slope, g = \frac{2}{2}\nabla n_f. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path
 
 **\Phi \aside{far} = -\frac{x.m̄·D·\sigma·F·\rho_\infty·x.R̄^(2 - D)}{2·\paren{2 - D}}**  
 <sub>theorem · the potential is the record</sub>  
