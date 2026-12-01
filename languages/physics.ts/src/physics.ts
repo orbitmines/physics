@@ -6262,9 +6262,9 @@ export class Prover extends Node {
       at[`A`] = elem(v, 2);
       off = add(off, Math.abs((sub(Expr.numeric(both, at), elem(v, 2)))));
     };
-    let far = ({});
-    far[`u`] = 0;
-    let clock_far = Expr.numeric(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), Expr.field(`u`), Expr.sub(Expr.num(1), Expr.field(`u`))])), far);
+    let unclocked = ({});
+    unclocked[`u`] = 0;
+    let clock_far = Expr.numeric(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), Expr.field(`u`), Expr.sub(Expr.num(1), Expr.field(`u`))])), unclocked);
     let beat = Expr.pown(Expr.sub(Expr.num(clock_far), Expr.pown(beta, 2)), 0.5);
     let clock_src = Prover.source_of(`Source.clock_at`);
     let standing_src = Prover.source_of(`Source.standing`);
