@@ -6542,6 +6542,28 @@ public static class C_Prover {
         object feels_1 = null; feels_1 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "what a body feels", felt_1 }), (truthy(m_empty(movers_1)) ? (object) "EMISSION" : (object) m_upper(get(elem(movers_1, 0.0), "name"))), list(), "what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says", m_concat(by_rule_1, list("\\dot{p} = the sum of those terms, per tick")) });
         set(feels_1, "rule", (truthy(m_empty(movers_1)) ? (object) "EMISSION" : (object) m_upper(get(elem(movers_1, 0.0), "name"))));
         m_push(out__0, feels_1);
+        object carrier_1 = null; carrier_1 = m_first(filt(movers_1, new Fn((a4) => {
+          object r_3 = arg(a4, 0);
+          return m_contains(get(r_3, "source"), "sinks * ");
+          return null;
+        })));
+        if (truthy(!eq(carrier_1, null))) {
+          object line_2 = null; line_2 = m_trim(m_first(filt(m_split(get(carrier_1, "source"), "\n"), new Fn((a5) => {
+            object x_4 = arg(a5, 0);
+            return m_contains(x_4, "sinks * ");
+            return null;
+          }))));
+          object at_rest_2 = null; at_rest_2 = make(NODE);
+          set(at_rest_2, str("m"), 1.0);
+          set(at_rest_2, str("p"), 0.0);
+          set(at_rest_2, str("A"), 1.0);
+          object st__2 = null; st__2 = call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "field", new object[] { "m" }), call(K("Expr"), "pown", new object[] { call(K("Expr"), "field", new object[] { "A" }), 0.5 }), call(K("Expr"), "pown", new object[] { call(K("Expr"), "add", new object[] { list(call(K("Expr"), "pown", new object[] { call(K("Expr"), "field", new object[] { "m" }), 2.0 }), call(K("Expr"), "pown", new object[] { call(K("Expr"), "field", new object[] { "p" }), 2.0 })) }), neg(0.5) })) });
+          object stands_v_2 = null; stands_v_2 = call(K("Expr"), "numeric", new object[] { st__2, at_rest_2 });
+          object moved_by_2 = null; moved_by_2 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { div(1.0, stands_v_2) }), call(K("Expr"), "field", new object[] { "\\bar{m}'" })) }) });
+          object st_2 = null; st_2 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "what a body is moved by", moved_by_2 }), m_upper(get(carrier_1, "name")), list(), "a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass", list("" + str(m_upper(get(carrier_1, "name"))) + ": " + str(line_2) + "", "at rest far off: u = 0, p = 0, it stands " + str(call(K("Fmt"), "fixed", new object[] { stands_v_2, 6.0 })) + " of a tick", "what a body is moved by = " + str(call(K("Expr"), "show", new object[] { moved_by_2 })) + "") });
+          set(st_2, "rule", m_upper(get(carrier_1, "name")));
+          m_push(out__0, st_2);
+        };
       };
       object carrying_0 = null; carrying_0 = filt(infos_0, new Fn((a3) => {
         object t_2 = arg(a3, 0);
@@ -6701,7 +6723,7 @@ public static class C_Prover {
     });
     c.statik("not_the_lines", (self, a1) => {
       object st_0 = arg(a1, 0);
-      return (truthy(eq(get(get(st_0, "fact"), "of"), "what a body feels")) || truthy(eq(get(st_0, "via"), "the lattice")));
+      return (truthy((truthy(eq(get(get(st_0, "fact"), "of"), "what a body feels")) || truthy(eq(get(get(st_0, "fact"), "of"), "what a body is moved by")))) || truthy(eq(get(st_0, "via"), "the lattice")));
       return null;
     });
     c.getter("closure", (self, a1) => {
@@ -7684,7 +7706,7 @@ public static class C_Prover {
       object slope_0 = null; slope_0 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "reduced", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { neg(1.0) }), call(K("Expr"), "d", new object[] { worth_far_0, get(R_0, "label") })) }) }) });
       object pull_0 = null; pull_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { 0.5 }), slope_0) }) });
       object strength_0 = null; strength_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "div", new object[] { pull_0, call(K("Expr"), "mul", new object[] { list(m_0, call(K("Expr"), "to_power", new object[] { R_0, call(K("Expr"), "sub", new object[] { call(K("Expr"), "num", new object[] { 1.0 }), dim_0 }) })) }) }) });
-      object g__0 = null; g__0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "g \\aside{far}", pull_0 }), "the pull far from a body", list(get(get(left_0, "fact"), "key")), "what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = " + str(call(K("Expr"), "show", new object[] { k_0 })) + "n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", list("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " + str(call(K("Expr"), "show", new object[] { grad_n_0 })) + "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " + str(call(K("Expr"), "show", new object[] { far_0 })) + ", past the free path", "g = \\frac{" + str(call(K("Expr"), "show", new object[] { k_0 })) + "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " + str(call(K("Expr"), "show", new object[] { pull_0 })) + "", "G = \\frac{D}{2\\lambda} = " + str(call(K("Expr"), "show", new object[] { strength_0 })) + "") });
+      object g__0 = null; g__0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "g \\aside{far}", pull_0 }), "the pull far from a body", list(get(get(left_0, "fact"), "key")), "what a body is carried along is the folds' slope, g = \\frac{" + str(call(K("Expr"), "show", new object[] { k_0 })) + "}{" + str(get(K("Vertex"), "WORTH")) + "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", list("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " + str(call(K("Expr"), "show", new object[] { grad_n_0 })) + "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " + str(call(K("Expr"), "show", new object[] { far_0 })) + ", past the free path", "g = \\frac{" + str(call(K("Expr"), "show", new object[] { k_0 })) + "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " + str(call(K("Expr"), "show", new object[] { pull_0 })) + "", "G = \\frac{D}{2\\lambda} = " + str(call(K("Expr"), "show", new object[] { strength_0 })) + "") });
       object pot_0 = null; pot_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "mul", new object[] { list(half_k_0, far_0) }) });
       object phi_0 = null; phi_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "\\Phi \\aside{far}", pot_0 }), "the potential is the record", list(get(get(g__0, "fact"), "key")), "the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record", list("\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = " + str(call(K("Expr"), "show", new object[] { pot_0 })) + "", "= \\frac{" + str(call(K("Expr"), "show", new object[] { k_0 })) + "}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out") });
       object beta_0 = null; beta_0 = call(K("Expr"), "field", new object[] { "\\beta" });
@@ -7996,7 +8018,7 @@ public static class C_Prover {
       object per_0 = null; per_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "div", new object[] { call(K("Expr"), "num", new object[] { 1.0 }), call(K("Expr"), "num", new object[] { get(K("Vertex"), "WORTH") }) }) });
       object turns_0 = null; turns_0 = call(K("Prover"), "source_of", new object[] { "Ray.turns" });
       object lean_e_0 = null; lean_e_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "mul", new object[] { list(per_0, call(K("Expr"), "field", new object[] { "\\partial_{\\hat{d}}\\rho_{l}" })) }) });
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "a", lean_e_0 }), "the lean", list(get(get(rec_0, "fact"), "key")), "the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend", list("Ray.turns = " + str(turns_0) + ": straight on at one, a folded way at what it holds", "Vertex.WORTH = " + str(get(K("Vertex"), "WORTH")) + ": a meeting folds two rays into one", "a = " + str(call(K("Expr"), "show", new object[] { lean_e_0 })) + ": how the heading is being turned", "streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading", "bending: \\Delta_{a}S_{l} - the record along the lean") });
+      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "a", lean_e_0 }), "the lean", list(get(get(rec_0, "fact"), "key")), "the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend", list("Ray.turns = " + str(turns_0) + ": straight on at one, a folded way at what it holds", "Vertex.WORTH = " + str(get(K("Vertex"), "WORTH")) + ": a meeting folds two rays into one", "a = " + str(call(K("Expr"), "show", new object[] { lean_e_0 })) + ": how the heading is being turned", "streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading", "bending: the folds along the lean") });
       return null;
     });
     c.method("at_time", (self, a1) => {
@@ -8031,71 +8053,73 @@ public static class C_Prover {
         folded_0 = null;
       }
       object rho_0 = null; rho_0 = call(K("Expr"), "field", new object[] { "\\rho_{l}" });
-      object rhs_0 = null; rhs_0 = call(K("Expr"), "add", new object[] { list(call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "sub", new object[] { call(K("Expr"), "field", new object[] { "DEG" }), call(K("Expr"), "field", new object[] { "S_{l}" }) }), call(K("Expr"), "sub", new object[] { call(K("Expr"), "num", new object[] { 1.0 }), rho_0 })) }), call(K("Expr"), "neg", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "field", new object[] { "DEG" }), call(K("Expr"), "field", new object[] { "l.balance" })) }) })) });
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "\\Delta_{t}S_{l}", rhs_0 }), "the record, in rays' worth", list(get(get(rec_0, "fact"), "key")), "S is the record in what a fold holds - " + str(call(K("Expr"), "show", new object[] { get(self, "fold_weight") })) + ", because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line and times the DEG ways a point has, since the record is a point's and the balance is a way's - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this", list("S_{l} = " + str(call(K("Expr"), "show", new object[] { get(self, "fold_weight") })) + "n_{f,l}: the folds ledger doubled - DEG·F\\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}, a meeting on each of a point's ways", "\\Delta_{t}S_{l} = " + str(call(K("Expr"), "show", new object[] { rhs_0 })) + ": the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals") });
-      return null;
-    });
-    c.method("record_worth", (self, a1) => {
-      object rec_0 = arg(a1, 0); object folded_0 = arg(a1, 1);
-      if (truthy(eq(folded_0, null))) {
-        folded_0 = null;
-      }
       object k_0 = null; k_0 = get(self, "fold_weight");
-      object rhs_0 = null; rhs_0 = call(K("Expr"), "mul", new object[] { list(k_0, call(K("Expr"), "field", new object[] { "n_{f,l}" })) });
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "S_{l} \\aside{rays' worth}", rhs_0 }), "the record the line is written in", list(get(get(rec_0, "fact"), "key")), "the equation's bending term is read against a record S, and S is the folds ledger in rays' worth: the count of points the meetings have destroyed at this local, weighed by what a meeting costs in rays. ANNIHILATION takes " + str(call(K("Expr"), "show", new object[] { k_0 })) + " rays and leaves one fold, so a fold is worth " + str(call(K("Expr"), "show", new object[] { k_0 })) + " rays and the record and the population stand in one unit - which is what lets the balance cancel between their two lines. The weight is read off the rules rather than put here, so a theory whose meeting costs something else moves this with it. Everything else said about the record is a line on this: how it changes a tick (the record's own line) and what it comes to far from every body (the sum over the locals)", list("n_{f,l}: the folds ledger at the local - one per point destroyed here, by the way it was destroyed on", "a meeting: " + str(call(K("Expr"), "show", new object[] { k_0 })) + " rays in, one fold out - so the record counts " + str(call(K("Expr"), "show", new object[] { k_0 })) + " to one", "S_{l} = " + str(call(K("Expr"), "show", new object[] { rhs_0 })) + "") });
+      object worth_0 = null; worth_0 = call(K("Expr"), "add", new object[] { list(call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "sub", new object[] { call(K("Expr"), "field", new object[] { "DEG" }), call(K("Expr"), "field", new object[] { "S" }) }), call(K("Expr"), "sub", new object[] { call(K("Expr"), "num", new object[] { 1.0 }), rho_0 })) }), call(K("Expr"), "neg", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "field", new object[] { "DEG" }), call(K("Expr"), "field", new object[] { "l.balance" })) }) })) });
+      object rhs_0 = null; rhs_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "expand", new object[] { call(K("Expr"), "div", new object[] { call(K("Expr"), "replace", new object[] { worth_0, "S", call(K("Expr"), "mul", new object[] { list(k_0, call(K("Expr"), "field", new object[] { "n_{f}" })) }) }), k_0 }) }) });
+      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "\\Delta_{t}n_{f}", rhs_0 }), "the folds, written and cleared", list(get(get(rec_0, "fact"), "key")), "the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds " + str(call(K("Expr"), "show", new object[] { k_0 })) + " rays, so in folds the meetings' share is the balance's taking over " + str(call(K("Expr"), "show", new object[] { k_0 })) + "", list("a meeting: " + str(call(K("Expr"), "show", new object[] { k_0 })) + " rays in, one fold out", "\\Delta_{t}n_{f} = " + str(call(K("Expr"), "show", new object[] { rhs_0 })) + "") });
       return null;
     });
-    c.method("record_sum", (self, a1) => {
-      object rec_0 = arg(a1, 0);
-      object per_0 = null; per_0 = call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "field", new object[] { "l'_{@t}.\\bar{m}" }), call(K("Expr"), "sub", new object[] { call(K("Expr"), "pown", new object[] { call(K("Expr"), "field", new object[] { "l.shell\\paren{l.distance\\paren{l'}}" }), neg(1.0) }), call(K("Prover"), "reach", new object[] { "l.distance\\paren{l'}" }) })) });
-      object total_0 = null; total_0 = call(K("Expr"), "add", new object[] { list(call(K("Expr"), "field", new object[] { "DEG" }), call(K("Expr"), "call", new object[] { "\\sum_{l'}", per_0 })) });
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "S_{l}", total_0 }), "summed over the locals, settled", list(get(get(rec_0, "fact"), "key")), "the record's line, run out from every mass on the settled vacuum: the settled record, DEG, and over it what every local's mass sent here, each read at the tick its rays left, spread over the shell at this local's walk to it, less the part still in flight as rays. A body is the locals it stands on and the mass at a local is nought where none does, so this is the sum of the masses; a local does not move, so each one's tick is fixed; a body that moves is a trail of locals read at different ticks, so mass and speed may vary per tick exactly. It holds where the vacuum along every path is the settled one - beyond a free path of any body; inside that the record's own line has to be run", list("l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - nought where no body stood", "S_{l} = " + str(call(K("Expr"), "show", new object[] { total_0 })) + "") });
+    c.method("bent_line", (self, a1) => {
+      object lean__0 = arg(a1, 0); object s_0 = arg(a1, 1);
+      object k_0 = null; k_0 = get(self, "fold_weight");
+      object sinks_0 = null; sinks_0 = call(K("Prover"), "source_of", new object[] { "Vertex.sinks" });
+      object per_0 = null; per_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "div", new object[] { k_0, call(K("Expr"), "num", new object[] { get(K("Vertex"), "WORTH") }) }) });
+      object pull_0 = null; pull_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "mul", new object[] { list(per_0, call(K("Expr"), "field", new object[] { "\\nabla n_{f}" })) }) });
+      object bend_0 = null; bend_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "mul", new object[] { list(get(get(lean__0, "fact"), "to"), call(K("Expr"), "num", new object[] { get(K("Vertex"), "WORTH") }), call(K("Expr"), "field", new object[] { "g" })) }) });
+      object st_0 = null; st_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "g \\aside{the pull}", pull_0 }), "what a body is carried along", list(get(get(lean__0, "fact"), "key")), "a body goes where its point sinks (TRANSPORT), and a point sinks into the point it was folded into - so a body is carried along the folds' slope. That slope is the pull. A heading is turned along the same slope (vacuum.lean), each fold worth " + str(call(K("Expr"), "show", new object[] { k_0 })) + " rays: that is the bending term of the line", list("Vertex.sinks = " + str(sinks_0) + "", "a fold holds " + str(call(K("Expr"), "show", new object[] { k_0 })) + " rays and a meeting folds " + str(get(K("Vertex"), "WORTH")) + ": g = " + str(call(K("Expr"), "show", new object[] { pull_0 })) + "", "bending: a·" + str(call(K("Expr"), "show", new object[] { k_0 })) + "\\nabla n_{f} = " + str(call(K("Expr"), "show", new object[] { bend_0 })) + "") });
+      set(st_0, "parts_", list(bend_0));
+      return st_0;
       return null;
     });
     c.method("one_line", (self, a1) => {
-      object rec_0 = arg(a1, 0); object given_0 = arg(a1, 1);
-      if (truthy(eq(given_0, null))) {
-        given_0 = null;
-      }
-      object lhs_0 = null; lhs_0 = "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l}";
-      object rhs_0 = null; rhs_0 = call(K("Expr"), "add", new object[] { list(call(K("Expr"), "field", new object[] { "l.balance" }), call(K("Expr"), "field", new object[] { "l.\\bar{m}" })) });
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { lhs_0, rhs_0 }), "one line for every mass", list(get(get(rec_0, "fact"), "key")), "the population's own line, with its names: STREAMING, the density followed along its heading - what the ray finds one step on; plus BENDING, the record's slope along the lean - how the record every mass left here turns the heading; equals the vacuum's BALANCE, the making less the taking, which pulls the density back toward the settled one; plus the mass standing here. The balance is kept on the line and not cancelled against the record, because every theorem of this theory stands on it: the settled density is its root, the free path is one over its taking, the mass law is the source through the taking over a body's depth, the screening is the taking along the way - and the transport's turn is the lean. So this is the line the theorems follow from, one step of indirection from the rules: the rules' own terms, with the constants filled in and the record given its name. Adding the record's own line to it cancels the balance and gives the conserved line, rays plus record, which is a consequence and is kept as one. TO FILL IT IN: l.\\bar{m} as a field over the locals and the ticks - where each body stands at each tick and what it lights then - and S from the record's line, or, far from every body, from the sum over the locals", list("" + str(lhs_0) + " = " + str(call(K("Expr"), "show", new object[] { rhs_0 })) + "", "streaming + bending = the balance + the mass here", "the theorems' roots: the making and the taking (the balance), the source (emission), the transport and its turn (movement, the kernel) - all on this line", "the conserved line, rays plus record, is this plus the record's own line - a consequence") });
+      object rec_0 = arg(a1, 0); object mass_0 = arg(a1, 1); object pulled_0 = arg(a1, 2);
+      object flow_0 = null; flow_0 = call(K("Expr"), "field", new object[] { "\\Delta_{\\hat{d}}\\rho_{l}" });
+      object bend_0 = null; bend_0 = elem(get(pulled_0, "parts_"), 0.0);
+      object rhs_0 = null; rhs_0 = call(K("Expr"), "add", new object[] { list(flow_0, bend_0, call(K("Expr"), "field", new object[] { get(K("Prover"), "LOSS") }), call(K("Expr"), "neg", new object[] { call(K("Expr"), "field", new object[] { get(K("Prover"), "GAIN") }) })) });
+      object upon_0 = null; upon_0 = m_concat(((truthy(eq(mass_0, null)) ? (object) list() : (object) list(get(get(mass_0, "fact"), "key")))), list(get(get(rec_0, "fact"), "key"), get(get(pulled_0, "fact"), "key")));
+      object st_0 = null; st_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "l.\\bar{m} \\aside{as gravity}", rhs_0 }), "the mass equation, with the rays' move written out", upon_0, "the mass equation, \\bar{m} = \\Delta\\rho + S^{-} - S^{+}, with \\Delta\\rho written out: a ray is followed a step along its heading - STREAMING - and turned by the folds it passes - BENDING, the lean along the folds' slope, which is the pull. So the one equation carries the pull in it: the mass at a local is what streams out, plus what the pull bends, plus what is taken, less what is made", list("\\Delta\\rho = " + str(call(K("Expr"), "show", new object[] { flow_0 })) + " + " + str(call(K("Expr"), "show", new object[] { bend_0 })) + ": streaming and bending", "" + str(call(K("Expr"), "show", new object[] { bend_0 })) + ": the lean along the folds' slope, g = \\nabla n_{f}", "l.\\bar{m} = " + str(call(K("Expr"), "show", new object[] { rhs_0 })) + "") });
+      set(st_0, "derivation", m_concat(((truthy(eq(mass_0, null)) ? (object) list() : (object) list(mass_0))), list(pulled_0)));
+      return st_0;
       return null;
     });
     c.method("settled_line", (self, a1) => {
       object line_0 = arg(a1, 0); object bal_0 = arg(a1, 1);
-      object lhs_0 = null; lhs_0 = "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}";
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { lhs_0, call(K("Expr"), "field", new object[] { "l.\\bar{m}" }) }), "the vacuum settled", list(get(get(line_0, "fact"), "key"), get(get(bal_0, "fact"), "key")), "where the vacuum has settled, the density is the settled one and the balance is nought: the making pays for the taking exactly, and what the vacuum does to the rays on its own is gone from the line. That is the far field - beyond a free path of every body, where the density along every path is \\rho_{\\infty} - and it is the assumption that the near-field terms do not matter, made once and named. What is left is streaming plus bending equals the mass standing here: the rays are carried, the record every mass left here turns them, and only a body adds anything. The record's line loses its imbalance the same way and relaxes to the settled record at the creation rate", list("l.balance = 0 at \\rho_{l} = \\rho_{\\infty}", "" + str(lhs_0) + " = l.\\bar{m}", "and the record: \\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}") });
+      object rhs_0 = null; rhs_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "replace", new object[] { call(K("Expr"), "replace", new object[] { get(get(line_0, "fact"), "to"), get(K("Prover"), "LOSS"), call(K("Expr"), "num", new object[] { 0.0 }) }), get(K("Prover"), "GAIN"), call(K("Expr"), "num", new object[] { 0.0 }) }) });
+      object st_0 = null; st_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "l.\\bar{m} \\aside{settled}", rhs_0 }), "the vacuum settled", list(get(get(line_0, "fact"), "key"), get(get(bal_0, "fact"), "key")), "where the vacuum has settled the making pays for the taking exactly, S^{-} = S^{+}, and what is left of the mass equation is the far field: streaming and the pull's bending, beyond a free path of every body", list("l.balance = 0 at \\rho_{l} = \\rho_{\\infty}: S^{-} = S^{+}", "l.\\bar{m} = " + str(call(K("Expr"), "show", new object[] { rhs_0 })) + "") });
+      set(st_0, "derivation", list(line_0, bal_0));
+      return st_0;
       return null;
     });
-    c.method("settled_S", (self, a1) => {
-      object line_0 = arg(a1, 0); object bal_0 = arg(a1, 1);
-      object rhs_0 = null; rhs_0 = call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "sub", new object[] { call(K("Expr"), "field", new object[] { "DEG" }), call(K("Expr"), "field", new object[] { "S_{l}" }) }), call(K("Expr"), "sub", new object[] { call(K("Expr"), "num", new object[] { 1.0 }), call(K("Expr"), "field", new object[] { "\\rho_{\\infty}" }) })) });
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}", rhs_0 }), "the vacuum settled", list(get(get(line_0, "fact"), "key"), get(get(bal_0, "fact"), "key")), "the record's line at the settled density: the imbalance is nought, and creation clears whatever record stands above the settled one, DEG, at its own rate - so the record relaxes to DEG where nothing is sent, and far from every body what stands above DEG is the sum over the locals of what the masses sent", list("\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = " + str(call(K("Expr"), "show", new object[] { rhs_0 })) + "") });
-      return null;
-    });
-    c.method("bent_line", (self, a1) => {
-      object quiet_0 = arg(a1, 0); object lean__0 = arg(a1, 1); object s_0 = arg(a1, 2);
-      object bend_0 = null; bend_0 = call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "field", new object[] { "\\partial_{\\hat{d}}\\rho_{l}" }), call(K("Expr"), "field", new object[] { "g" })) });
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "a·\\nabla S_{l}", bend_0 }), "the bending, read as the pull", list(get(get(quiet_0, "fact"), "key"), get(get(lean__0, "fact"), "key")), "the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from", list("a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)", "S_{l} = " + str(call(K("Expr"), "show", new object[] { get(self, "fold_weight") })) + "n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}", "a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = " + str(call(K("Expr"), "show", new object[] { bend_0 })) + "") });
+    c.method("mass_as_gravity", (self, a1) => {
+      object quiet_0 = arg(a1, 0); object s_0 = arg(a1, 1);
+      object full_0 = null; full_0 = call(s_0, "fact", new object[] { "is", "F_{g} as one equation in full" });
+      object moved_0 = null; moved_0 = call(s_0, "fact", new object[] { "is", "what a body is moved by" });
+      if (truthy((truthy(eq(full_0, null)) || truthy(eq(moved_0, null))))) {
+        return null;
+      }
+      object per_0 = null; per_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "div", new object[] { get(full_0, "to"), get(moved_0, "to") }) });
+      object rhs_0 = null; rhs_0 = call(K("Expr"), "replace", new object[] { get(get(quiet_0, "fact"), "to"), "g", per_0 });
+      object st_0 = null; st_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "l.\\bar{m} \\aside{gravity}", rhs_0 }), "the mass equation, with the pull written in", list(get(get(quiet_0, "fact"), "key"), get(full_0, "key"), get(moved_0, "key")), "one equation: the mass equation where the vacuum has settled - what streams out of a local and what the pull bends there - with the pull written as what it is: the force law between two bodies, over the mass the far body is moved by. So the force law is not a second equation beside the mass equation; it is the mass equation's own bending term, in full", list("" + str(call(K("Expr"), "show", new object[] { get(get(quiet_0, "fact"), "to") })) + " = l.\\bar{m}", "g = F_{g}/" + str(call(K("Expr"), "show", new object[] { get(moved_0, "to") })) + ", with F_{g} = " + str(call(K("Expr"), "show", new object[] { get(full_0, "to") })) + "", "l.\\bar{m} = " + str(call(K("Expr"), "show", new object[] { rhs_0 })) + "") });
+      set(st_0, "derivation", list(quiet_0));
+      return st_0;
       return null;
     });
     c.method("bent_far", (self, a1) => {
       object bent_0 = arg(a1, 0); object known_0 = arg(a1, 1); object quiet_0 = arg(a1, 2);
       object screened_0 = null; screened_0 = call(K("Expr"), "call", new object[] { "\\sum_{x = x_{@t}}", call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "field", new object[] { "x.\\bar{m}" }), call(K("Prover"), "reach", new object[] { "x.\\bar{R}" })) }) });
       object got_0 = null; got_0 = call(K("Expr"), "div", new object[] { call(K("Expr"), "field", new object[] { "g_{N}" }), call(K("Expr"), "sub", new object[] { call(K("Expr"), "num", new object[] { 1.0 }), screened_0 }) });
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "g \\aside{bent}", got_0 }), "the far field, bent", list(get(get(bent_0, "fact"), "key"), get(get(known_0, "fact"), "key"), get(get(quiet_0, "fact"), "key")), "what streams into a local along a heading is the mass there less what the record bends off it: \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone, since the vacuum's own rays are alike on every heading and the record sits on the point, not on a heading: it is what the bodies' rays put there, \\rho_{l} - \\rho_{\\infty} = \\sum x.\\bar{m}·l.reach\\paren{x.\\bar{R}} (ignorant of what came before). So what a body feels is what arrives, g_{N}, plus that difference times g - and solved for g it is g_{N} over one less the rays' own screened sum. THE ENHANCEMENT IS ON g_{N} AND IT IS SCREENED: l.reach dies in a free path, so beyond one the bending gives the arrival back unchanged. This reading puts no a_{0}/g on the line; whatever the recursion of the force law is, it is not this term far from a body", list("\\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - a·\\nabla S_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g", "\\partial_{\\hat{d}}\\rho_{l}: the rays alone - " + str(call(K("Expr"), "show", new object[] { screened_0 })) + "", "g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g", "g \\aside{bent} = " + str(call(K("Expr"), "show", new object[] { got_0 })) + "", "l.reach\\paren{\\bar{R}} -> 0 past a free path: g -> g_{N}") });
+      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "g \\aside{bent}", got_0 }), "the far field, bent", list(get(get(bent_0, "fact"), "key"), get(get(known_0, "fact"), "key"), get(get(quiet_0, "fact"), "key")), "the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out", list("" + str(call(K("Expr"), "show", new object[] { get(get(quiet_0, "fact"), "to") })) + " = l.\\bar{m}", "\\partial_{\\hat{d}}\\rho_{l}: the rays alone - " + str(call(K("Expr"), "show", new object[] { screened_0 })) + "", "g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g", "g \\aside{bent} = " + str(call(K("Expr"), "show", new object[] { got_0 })) + "") });
       return null;
     });
     c.method("record_here", (self, a1) => {
       object big_s_0 = arg(a1, 0); object bal_0 = arg(a1, 1);
-      object parts_0 = null; parts_0 = m_split(K("Expr"), get(get(big_s_0, "fact"), "to"), "S_{l}");
+      object parts_0 = null; parts_0 = m_split(K("Expr"), get(get(big_s_0, "fact"), "to"), "n_{f}");
       if (truthy(eq(parts_0, null))) {
         return null;
       }
       object here_0 = null; here_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "div", new object[] { call(K("Expr"), "neg", new object[] { elem(parts_0, 1.0) }), elem(parts_0, 0.0) }) });
       object written_0 = null; written_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "replace", new object[] { here_0, "l.balance", get(get(bal_0, "fact"), "to") }) });
-      object st_0 = null; st_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "S_{l} \\aside{standing}", written_0 }), "the record standing against the density here", list(get(get(big_s_0, "fact"), "key"), get(get(bal_0, "fact"), "key")), "the record's line at a standstill, \\Delta_{t}S_{l} = 0, is linear in the record: the meetings write it and creation clears what stands above DEG at the share of dark ways here, 1 - \\rho_{l}. Solved for S_{l} it is DEG less the balance over that share - and the balance is how far the density here is from settled times the rate the vacuum pulls it back. Where a body's rays raise the density the balance is negative and the clearing is slow, so the record stands ABOVE DEG by that quotient. Nothing in it is at \\rho_{\\infty}: this is the record where the density is what it is", list("\\Delta_{t}S_{l} = 0: " + str(call(K("Expr"), "show", new object[] { get(get(big_s_0, "fact"), "to") })) + " = 0", "S_{l} = " + str(call(K("Expr"), "show", new object[] { here_0 })) + "", "l.balance = " + str(call(K("Expr"), "show", new object[] { get(get(bal_0, "fact"), "to") })) + "", "S_{l} = " + str(call(K("Expr"), "show", new object[] { written_0 })) + "") });
+      object st_0 = null; st_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "n_{f} \\aside{standing}", written_0 }), "the folds standing against the density here", list(get(get(big_s_0, "fact"), "key"), get(get(bal_0, "fact"), "key")), "the folds' line at a standstill, \\Delta_{t}n_{f} = 0, is linear in the folds: the meetings write them and creation clears what stands above the lattice's own at the share of dark ways here. Solved, it is a function of the density here alone", list("\\Delta_{t}n_{f} = 0: " + str(call(K("Expr"), "show", new object[] { get(get(big_s_0, "fact"), "to") })) + " = 0", "n_{f} = " + str(call(K("Expr"), "show", new object[] { here_0 })) + "", "l.balance = " + str(call(K("Expr"), "show", new object[] { get(get(bal_0, "fact"), "to") })) + "", "n_{f} = " + str(call(K("Expr"), "show", new object[] { written_0 })) + "") });
       set(st_0, "parts_", list(written_0));
       return st_0;
       return null;
@@ -8107,17 +8131,16 @@ public static class C_Prover {
         return null;
       }
       object rho_0 = null; rho_0 = "\\rho_{l}";
-      object dS_0 = null; dS_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "d", new object[] { elem(get(here_0, "parts_"), 0.0), rho_0 }) });
-      object at_0 = null; at_0 = call(K("Expr"), "replace", new object[] { dS_0, rho_0, call(K("Expr"), "field", new object[] { "\\rho_{\\infty}" }) });
+      object dn_0 = null; dn_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "d", new object[] { elem(get(here_0, "parts_"), 0.0), rho_0 }) });
+      object at_0 = null; at_0 = call(K("Expr"), "replace", new object[] { dn_0, rho_0, call(K("Expr"), "field", new object[] { "\\rho_{\\infty}" }) });
       object F_0 = null; F_0 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "evaluate", new object[] { call(K("Expr"), "field", new object[] { "F" }), call(K("Prover"), "settled", new object[] { s_0 }) }) });
       if (truthy(!eq(get(F_0, "kind"), "num"))) {
         return null;
       }
       at_0 = call(K("Prover"), "tidy", new object[] { call(K("Expr"), "swap", new object[] { call(K("Expr"), "expand", new object[] { at_0 }), call(K("Expr"), "to_power", new object[] { call(K("Expr"), "field", new object[] { "\\rho_{\\infty}" }), call(K("Expr"), "num", new object[] { 2.0 }) }), call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { div(1.0, get(F_0, "value")) }), call(K("Expr"), "sub", new object[] { call(K("Expr"), "num", new object[] { 1.0 }), call(K("Expr"), "field", new object[] { "\\rho_{\\infty}" }) })) }) }) });
-      at_0 = call(K("Prover"), "tidy", new object[] { call(K("Expr"), "reduced", new object[] { call(K("Expr"), "expand", new object[] { call(K("Expr"), "reduced", new object[] { at_0 }) }) }) });
-      object Q_0 = null; Q_0 = call(K("Prover"), "tidy", new object[] { call(K("Expr"), "reduced", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { 0.5 }), at_0) }) }) });
+      object Q_0 = null; Q_0 = call(K("Prover"), "tidy", new object[] { call(K("Expr"), "reduced", new object[] { call(K("Expr"), "expand", new object[] { call(K("Expr"), "reduced", new object[] { at_0 }) }) }) });
       object got_0 = null; got_0 = call(K("Expr"), "mul", new object[] { list(Q_0, call(K("Expr"), "field", new object[] { "\\nabla\\rho_{l}" })) });
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "g \\aside{at} \\rho_{\\infty}", got_0 }), "the pull off the record standing here", list(get(get(here_0, "fact"), "key"), get(inf_0, "key")), "what a body feels is the record's slope, g = \\frac{1}{2}\\nabla S_{l}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by " + str(call(K("Expr"), "show", new object[] { at_0 })) + ", and it is large because the clearing share 1 - \\rho_{\\infty} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{0}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance", list("g = \\frac{1}{2}\\nabla S_{l} = \\frac{1}{2}\\frac{\\partial S_{l}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}", "\\frac{\\partial S_{l}}{\\partial \\rho_{l}} = " + str(call(K("Expr"), "show", new object[] { dS_0 })) + "", "at \\rho_{\\infty}, with " + str(call(K("Expr"), "show", new object[] { F_0 })) + "\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}: " + str(call(K("Expr"), "show", new object[] { at_0 })) + "", "g \\aside{at} \\rho_{\\infty} = " + str(call(K("Expr"), "show", new object[] { got_0 })) + "") });
+      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "g \\aside{at} \\rho_{\\infty}", got_0 }), "the pull off the folds standing here", list(get(get(here_0, "fact"), "key"), get(inf_0, "key")), "the pull is the folds' slope, g = \\nabla n_{f}, and the folds standing here are a function of the density here alone - so their slope is their slope in the density times the density's slope. Read where the vacuum has settled it is a number of the lattice alone", list("g = \\nabla n_{f} = \\frac{\\partial n_{f}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}", "\\frac{\\partial n_{f}}{\\partial \\rho_{l}} = " + str(call(K("Expr"), "show", new object[] { dn_0 })) + "", "at \\rho_{\\infty}: " + str(call(K("Expr"), "show", new object[] { Q_0 })) + "", "g \\aside{at} \\rho_{\\infty} = " + str(call(K("Expr"), "show", new object[] { got_0 })) + "") });
       return null;
     });
     c.getter("space_text", (self, a1) => {
@@ -8461,24 +8484,27 @@ public static class C_Prover {
       object follow_0 = null; follow_0 = (truthy(eq(locals_0, null)) ? (object) null : (object) call(self, "following", new object[] { locals_0 }));
       object lean__0 = null; lean__0 = (truthy(eq(locals_0, null)) ? (object) null : (object) call(self, "lean", new object[] { locals_0 }));
       object bal_0 = null; bal_0 = (truthy(eq(locals_0, null)) ? (object) null : (object) call(self, "balance", new object[] { locals_0, s_0 }));
-      object worth_0 = null; worth_0 = (truthy(eq(bal_0, null)) ? (object) null : (object) call(self, "record_worth", new object[] { locals_0, folded_0 }));
       object big_s_0 = null; big_s_0 = (truthy(eq(bal_0, null)) ? (object) null : (object) call(self, "record_S", new object[] { locals_0, folded_0 }));
-      object far_0 = null; far_0 = (truthy(eq(bal_0, null)) ? (object) null : (object) call(self, "record_sum", new object[] { locals_0 }));
-      object whole_line_0 = null; whole_line_0 = (truthy(eq(bal_0, null)) ? (object) null : (object) call(self, "one_line", new object[] { locals_0, filled_0 }));
+      object mass_eq_0 = null; mass_eq_0 = m_first(filt(model_0, new Fn((a3) => {
+        object x_2 = arg(a3, 0);
+        return eq(get(x_2, "via"), "the mass is what the vacuum leaves over");
+        return null;
+      })));
+      object bent_0 = null; bent_0 = (truthy(eq(lean__0, null)) ? (object) null : (object) call(self, "bent_line", new object[] { lean__0, s_0 }));
+      object whole_line_0 = null; whole_line_0 = (truthy(((truthy(eq(bal_0, null)) || truthy(eq(bent_0, null))))) ? (object) null : (object) call(self, "one_line", new object[] { locals_0, mass_eq_0, bent_0 }));
       object quiet_0 = null; quiet_0 = (truthy(eq(whole_line_0, null)) ? (object) null : (object) call(self, "settled_line", new object[] { whole_line_0, bal_0 }));
-      object quiet_s_0 = null; quiet_s_0 = (truthy(eq(whole_line_0, null)) ? (object) null : (object) call(self, "settled_S", new object[] { whole_line_0, bal_0 }));
-      object bent_0 = null; bent_0 = (truthy(((truthy(eq(quiet_0, null)) || truthy(eq(lean__0, null))))) ? (object) null : (object) call(self, "bent_line", new object[] { quiet_0, lean__0, s_0 }));
+      object as_gravity_0 = null; as_gravity_0 = (truthy(eq(quiet_0, null)) ? (object) null : (object) call(self, "mass_as_gravity", new object[] { quiet_0, s_0 }));
       object bent_far_0 = null; bent_far_0 = (truthy(((truthy(eq(bent_0, null)) || truthy(eq(known_0, null))))) ? (object) null : (object) call(self, "bent_far", new object[] { bent_0, known_0, quiet_0 }));
       object here_0 = null; here_0 = (truthy(((truthy(eq(big_s_0, null)) || truthy(eq(bal_0, null))))) ? (object) null : (object) call(self, "record_here", new object[] { big_s_0, bal_0 }));
       object slope_0 = null; slope_0 = (truthy(eq(here_0, null)) ? (object) null : (object) call(self, "record_slope", new object[] { here_0, s_0 }));
-      object solved_0 = null; solved_0 = filt(list(back_0, each_0, known_0, pull_0, one__0, rec_0, locals_0, at__0, follow_0, lean__0, bal_0, worth_0, big_s_0, far_0, whole_line_0, quiet_0, quiet_s_0, bent_0, bent_far_0, here_0, slope_0), new Fn((a3) => {
+      object solved_0 = null; solved_0 = filt(list(back_0, each_0, known_0, pull_0, one__0, rec_0, locals_0, at__0, follow_0, lean__0, bal_0, big_s_0, bent_0, whole_line_0, quiet_0, as_gravity_0, bent_far_0, here_0, slope_0), new Fn((a3) => {
         object x_2 = arg(a3, 0);
         return !eq(x_2, null);
         return null;
       }));
       object chain_0 = null; chain_0 = m_concat(m_concat(m_concat(m_concat(line_0, list(get(self, "isotropic_population"), filled_0, spaced_0, folded_0, one_0, whole_0)), (truthy(eq(settled_0, null)) ? (object) list() : (object) list(settled_0, short__0))), (truthy(eq(agg_0, null)) ? (object) list() : (object) list(agg_0))), solved_0);
       object named_0 = null; named_0 = make("Keyed", new object[] {  });
-      foreach (object e1 in each_of(filt(list(rays_l_0, space_l_0, at__0, follow_0, lean__0, bal_0, worth_0, big_s_0, far_0, quiet_0, quiet_s_0, bent_0, bent_far_0, here_0, slope_0), new Fn((a4) => {
+      foreach (object e1 in each_of(filt(list(rays_l_0, space_l_0, at__0, follow_0, lean__0, bal_0, big_s_0, bent_0, whole_line_0, quiet_0, as_gravity_0, bent_far_0, here_0, slope_0), new Fn((a4) => {
         object x_3 = arg(a4, 0);
         return !eq(x_3, null);
         return null;
@@ -8802,7 +8828,7 @@ public static class C_Prover {
       object rays_0 = null; rays_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "\\rho_{l} \\aside{three stars}", rays_e_0 }), "the rays alone", list(get(get(laid_0, "fact"), "key")), "the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record", rays_w_0 });
       set(rays_0, "derivation", list(laid_0));
       object written_0 = null; written_0 = call(K("Prover"), "neat", new object[] { call(K("Prover"), "unrolled", new object[] { get(get(rec_0, "fact"), "to"), ms_0, names_0 }) });
-      object S_e_0 = null; S_e_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { k_0 }), written_0) }) });
+      object S_e_0 = null; S_e_0 = written_0;
       object base__0 = null; base__0 = call(agg_0, "record_of", new object[] { list(), list(), neg(1.0) });
       object rec_w_0 = null; rec_w_0 = list("what a body puts out is never lost to the vacuum - a meeting turns " + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + " rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: " + str(call(K("Expr"), "show", new object[] { get(get(rec_0, "fact"), "to") })) + "", "for the three stars, each term its own star's: n_{f,l} = " + str(call(K("Expr"), "show", new object[] { written_0 })) + "");
       object exact_0 = null; exact_0 = 0.0;
@@ -8825,11 +8851,11 @@ public static class C_Prover {
           return "" + str(elem(names_0, i_3)) + " " + str(call(K("Fmt"), "exponential", new object[] { elem(each_1, i_3), 4.0 })) + "";
           return null;
         })), ", ");
-        m_push(rec_w_0, "at " + str(elem(pn_0, j_1)) + ": " + str(told_1) + " over n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K("Fmt"), "fixed", new object[] { base__0, 4.0 })) + " - n_{f,l} = " + str(call(K("Fmt"), "fixed", new object[] { all_1, 6.0 })) + ", S_{l} = " + str(call(K("Fmt"), "fixed", new object[] { mul(k_0, all_1), 6.0 })) + "");
+        m_push(rec_w_0, "at " + str(elem(pn_0, j_1)) + ": " + str(told_1) + " over n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K("Fmt"), "fixed", new object[] { base__0, 4.0 })) + " - n_{f,l} = " + str(call(K("Fmt"), "fixed", new object[] { all_1, 6.0 })) + "");
       };
       m_push(rec_w_0, "the three read together against the three read alone and added: the most they differ by is " + str(call(K("Fmt"), "exponential", new object[] { exact_0, 2.0 })) + " - the record is linear in the stars, so three stars' record is three one-star records on the settled one");
-      m_push(rec_w_0, "S_{l} = " + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "n_{f,l} = " + str(call(K("Expr"), "show", new object[] { S_e_0 })) + "");
-      object record__0 = null; record__0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "S_{l} \\aside{three stars}", S_e_0 }), "the record the three leave", list(get(get(rays_0, "fact"), "key")), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w_0 });
+      m_push(rec_w_0, "n_{f} = " + str(call(K("Expr"), "show", new object[] { S_e_0 })) + "");
+      object record__0 = null; record__0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "n_{f} \\aside{three stars}", S_e_0 }), "the folds the three leave", list(get(get(rays_0, "fact"), "key")), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w_0 });
       set(record__0, "derivation", list(rays_0));
       object Rmax_0 = null; Rmax_0 = get(K("Prover"), "TAB_FAR");
       object nt_0 = null; nt_0 = add(m_round((div(Rmax_0, get(K("Prover"), "TAB_STEP")))), 1.0);
@@ -8840,10 +8866,10 @@ public static class C_Prover {
       }));
       object q_0 = null; q_0 = m_map(rng(nt_0), new Fn((a3) => {
         object i_2 = arg(a3, 0);
-        return (truthy(((truthy(eq(i_2, 0.0)) || truthy(eq(i_2, sub(nt_0, 1.0)))))) ? (object) 0.0 : (object) div(mul(div((sub(elem(f_0, sub(i_2, 1.0)), elem(f_0, add(i_2, 1.0)))), (mul(2.0, get(K("Prover"), "TAB_STEP")))), k_0), 2.0));
+        return (truthy(((truthy(eq(i_2, 0.0)) || truthy(eq(i_2, sub(nt_0, 1.0)))))) ? (object) 0.0 : (object) div(mul(div((sub(elem(f_0, sub(i_2, 1.0)), elem(f_0, add(i_2, 1.0)))), (mul(2.0, get(K("Prover"), "TAB_STEP")))), k_0), get(K("Vertex"), "WORTH")));
         return null;
       }));
-      object arr_w_0 = null; arr_w_0 = list("what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{" + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star");
+      object arr_w_0 = null; arr_w_0 = list("what a body is carried along is the folds' slope, g_{N} = \\frac{" + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "}{" + str(call(K("Fmt"), "fixed", new object[] { get(K("Vertex"), "WORTH"), 0.0 })) + "}\\nabla n_{f}, and the record is a sum - so the pull is three pulls added, each toward its own star");
       for (double i1 = 0; i1 < num(len(pn_0)); i1++) {
         object j_1 = i1;
         object each_1 = null; each_1 = m_map(rng(n3_0), new Fn((a4) => {
@@ -8862,8 +8888,8 @@ public static class C_Prover {
           }));
           return null;
         });
-        object dgx_1 = null; dgx_1 = div(mul(div((sub(call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { add(elem(px_0, j_1), h_1), elem(py_0, j_1) }), neg(1.0) }), call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { sub(elem(px_0, j_1), h_1), elem(py_0, j_1) }), neg(1.0) }))), (mul(2.0, h_1))), k_0), 2.0);
-        object dgy_1 = null; dgy_1 = div(mul(div((sub(call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { elem(px_0, j_1), add(elem(py_0, j_1), h_1) }), neg(1.0) }), call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { elem(px_0, j_1), sub(elem(py_0, j_1), h_1) }), neg(1.0) }))), (mul(2.0, h_1))), k_0), 2.0);
+        object dgx_1 = null; dgx_1 = div(mul(div((sub(call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { add(elem(px_0, j_1), h_1), elem(py_0, j_1) }), neg(1.0) }), call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { sub(elem(px_0, j_1), h_1), elem(py_0, j_1) }), neg(1.0) }))), (mul(2.0, h_1))), k_0), get(K("Vertex"), "WORTH"));
+        object dgy_1 = null; dgy_1 = div(mul(div((sub(call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { elem(px_0, j_1), add(elem(py_0, j_1), h_1) }), neg(1.0) }), call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { elem(px_0, j_1), sub(elem(py_0, j_1), h_1) }), neg(1.0) }))), (mul(2.0, h_1))), k_0), get(K("Vertex"), "WORTH"));
         object told_1 = null; told_1 = m_join(m_map(rng(n3_0), new Fn((a4) => {
           object i_3 = arg(a4, 0);
           return "" + str(elem(names_0, i_3)) + " " + str(call(K("Prover"), "vec", new object[] { elem(each_1, i_3), 5.0 })) + "";
@@ -9690,14 +9716,14 @@ public static class C_Inferences {
       return null;
     });
     c.statik("receiving", (self, a1) => {
-      return make("Inference", new object[] { kw("name", "what is there per site, times the sites it has"), kw("because", "a region is open on every exit of every cell it owns, so what it receives is what is there per site times how many of them it has - which is the dilution argument read the other way round"), kw("fire", new Fn((a3) => {
+      return make("Inference", new object[] { kw("name", "what moves a body, read off its rule"), kw("because", "a source is transparent: nothing that arrives is taken in, so what the far body responds with is what its own rule moves it by"), kw("fire", new Fn((a3) => {
         object s_2 = arg(a3, 0);
-        object puts_2 = null; puts_2 = call(s_2, "fact", new object[] { "is", "what a body puts into the medium" });
-        if (truthy((truthy(eq(puts_2, null)) || truthy(call(s_2, "has", new object[] { "is", "what a body is open to" }))))) {
+        object moved_2 = null; moved_2 = call(s_2, "fact", new object[] { "is", "what a body is moved by" });
+        if (truthy((truthy(eq(moved_2, null)) || truthy(call(s_2, "has", new object[] { "is", "what a body is open to" }))))) {
           return list();
         }
-        object open_2 = null; open_2 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "replace", new object[] { call(K("Expr"), "replace", new object[] { call(K("Expr"), "replace", new object[] { get(puts_2, "to"), "m", call(K("Expr"), "field", new object[] { "m'" }) }), "A", call(K("Expr"), "field", new object[] { "A'" }) }), "\\bar{R}", call(K("Expr"), "field", new object[] { "\\bar{R}'" }) }) });
-        return list(call(K("Inferences"), "step", new object[] { "what a body is open to", open_2, "what is there per site, times the sites it has", list(get(puts_2, "key")), "a body is open the way it is emitting: on its skin. The rules never say that a cell hidden behind another can still take what the front one stopped, and `shadowing` is the same argument whichever way the rays are going - so what a body is open to is its own mass, the same law the emitting side is written in, and not a count of its cells times the ways out of one", list("the emitting side is " + str(call(K("Expr"), "show", new object[] { get(puts_2, "to") })) + "", "and the far body is the same law about the far body", "what it is open to = " + str(call(K("Expr"), "show", new object[] { open_2 })) + "") }));
+        object open_2 = null; open_2 = get(moved_2, "to");
+        return list(call(K("Inferences"), "step", new object[] { "what a body is open to", open_2, "what moves a body, read off its rule", list(get(moved_2, "key")), "a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that", list("the far body is carried, not hit: " + str(call(K("Expr"), "show", new object[] { get(moved_2, "to") })) + "", "what it is open to = " + str(call(K("Expr"), "show", new object[] { open_2 })) + "") }));
         return null;
       })) });
       return null;
@@ -22656,15 +22682,19 @@ public static class C_G {
       return null;
     }))));
     c.staticField("theorem vacuum.settled", self => make(Theorem, kw("id", "vacuum.settled"), kw("body", new Fn((a1) => {
-      return make("Asked", new object[] { kw("asks", "and where the vacuum has settled, so that the near-field terms do not matter - what is left of the line?"), kw("about", "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}"), kw("also", "\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}"), kw("leads", "THE FAR FIELD: streaming plus bending equals the mass standing here. The vacuum's own balance is gone from the line, because at the settled density the making pays for the taking exactly."), kw("then", "AND THE RECORD THERE, with nothing sent: creation clears whatever stands above the settled record at its own rate, so it relaxes to DEG. What the masses sent stands above DEG only through their own rays' meetings - the density above the settled one, which this line has set aside - and that part is the sum over the locals of vacuum.record.") });
+      return make("Asked", new object[] { kw("asks", "the mass equation, with the rays' move written out - and where the vacuum has settled, what is left of it?"), kw("about", "l.\\bar{m} \\aside{settled}"), kw("also", "l.\\bar{m} \\aside{as gravity}"), kw("leads", "THE FAR FIELD: where the vacuum has settled the making pays for the taking, and the mass equation is streaming plus the pull's bending."), kw("then", "THE MASS EQUATION, IN FULL: a ray followed a step along its heading and turned by the folds it passes - the pull is inside the one equation.") });
+      return null;
+    }))));
+    c.staticField("theorem gravity.equation", self => make(Theorem, kw("id", "gravity.equation"), kw("body", new Fn((a1) => {
+      return make("Asked", new object[] { kw("asks", "one equation for gravity: the mass equation, with the pull in it written as the force law. What is it?"), kw("about", "l.\\bar{m} \\aside{gravity}") });
       return null;
     }))));
     c.staticField("theorem vacuum.worth", self => make(Theorem, kw("id", "vacuum.worth"), kw("body", new Fn((a1) => {
-      return make("Asked", new object[] { kw("asks", "the equation is written against a record S. What IS that, at a local - and where does it come from?"), kw("about", "S_{l} \\aside{rays' worth}") });
+      return make("Asked", new object[] { kw("asks", "a body goes where its point sinks. What is it carried along - what IS the pull?"), kw("about", "g \\aside{the pull}") });
       return null;
     }))));
     c.staticField("theorem vacuum.record", self => make(Theorem, kw("id", "vacuum.record"), kw("body", new Fn((a1) => {
-      return make("Asked", new object[] { kw("asks", "the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?"), kw("about", "\\Delta_{t}S_{l}"), kw("also", "S_{l}"), kw("leads", "THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact."), kw("then", "AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead.") });
+      return make("Asked", new object[] { kw("asks", "the folded ways at a local - what writes them, and what clears them?"), kw("about", "\\Delta_{t}n_{f}"), kw("leads", "THE FOLDS' OWN LINE - written by the meetings, cleared by creation at its own rate times how many stand above the lattice's own.") });
       return null;
     }))));
     c.staticField("theorem stars.laid", self => make(Theorem, kw("id", "stars.laid"), kw("body", new Fn((a1) => {
@@ -22676,7 +22706,7 @@ public static class C_G {
       return null;
     }))));
     c.staticField("theorem stars.record", self => make(Theorem, kw("id", "stars.record"), kw("body", new Fn((a1) => {
-      return make("Asked", new object[] { kw("asks", "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"), kw("about", "S_{l} \\aside{three stars}") });
+      return make("Asked", new object[] { kw("asks", "rays plus record the vacuum never loses. What folds do the three stars leave at a place - and is it three one-star folds added?"), kw("about", "n_{f} \\aside{three stars}") });
       return null;
     }))));
     c.staticField("theorem stars.arrival", self => make(Theorem, kw("id", "stars.arrival"), kw("body", new Fn((a1) => {
@@ -22692,11 +22722,11 @@ public static class C_G {
       return null;
     }))));
     c.staticField("theorem gravity.bent", self => make(Theorem, kw("id", "gravity.bent"), kw("body", new Fn((a1) => {
-      return make("Asked", new object[] { kw("asks", "the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?"), kw("about", "g \\aside{bent}"), kw("also", "a·\\nabla S_{l}") });
+      return make("Asked", new object[] { kw("asks", "the folds' slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?"), kw("about", "g \\aside{bent}"), kw("also", "g \\aside{the pull}") });
       return null;
     }))));
     c.staticField("theorem gravity.standing", self => make(Theorem, kw("id", "gravity.standing"), kw("body", new Fn((a1) => {
-      return make("Asked", new object[] { kw("asks", "the record above DEG is cleared at the share of dark ways, and a body's rays take that share away. What record stands against the density here, and what pull is its slope - where does the lattice stand in it?"), kw("about", "g \\aside{at} \\rho_{\\infty}"), kw("also", "S_{l} \\aside{standing}") });
+      return make("Asked", new object[] { kw("asks", "the folds are cleared at the share of dark ways, and a body's rays take that share away. What folds stand against the density here, and what pull is its slope - where does the lattice stand in it?"), kw("about", "g \\aside{at} \\rho_{\\infty}"), kw("also", "n_{f} \\aside{standing}") });
       return null;
     }))));
     c.staticField("theorem gravity.coincidence", self => make(Theorem, kw("id", "gravity.coincidence"), kw("body", new Fn((a1) => {

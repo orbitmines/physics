@@ -2062,7 +2062,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&eq(&len(&get(&it, "ids")), &74.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&len(&get(&it, \"ids\")), &74.0)") }
+      if truthy(&eq(&len(&get(&it, "ids")), &75.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&len(&get(&it, \"ids\")), &75.0)") }
     });
 
     t(s, "tests/theorems.ray:16 on closure", || {

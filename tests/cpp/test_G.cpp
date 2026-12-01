@@ -1726,7 +1726,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(eq(len(get(it, S<"ids">())), 74.0)) ? std::string(PASS) : std::string("failed: ") + "eq(len(get(it, S<\"ids\">())), 74.0)";
+    return truthy(eq(len(get(it, S<"ids">())), 75.0)) ? std::string(PASS) : std::string("failed: ") + "eq(len(get(it, S<\"ids\">())), 75.0)";
   });
 
   t("tests/theorems.ray:16 on closure", [&]() -> std::string {

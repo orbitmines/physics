@@ -1827,7 +1827,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.eq(it.ids.length, 74), "Ops.eq(it.ids.length, 74)")
+    assert(Ops.eq(it.ids.length, 75), "Ops.eq(it.ids.length, 75)")
   end
 
   def test_tests_theorems_ray_16_on_closure

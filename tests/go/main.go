@@ -2921,10 +2921,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Eq(Len(Get(it, "ids")), 74.0)) {
+    if Truthy(Eq(Len(Get(it, "ids")), 75.0)) {
       return pass_
     }
-    return "failed: " + "Eq(Len(Get(it, \"ids\")), 74.0)"
+    return "failed: " + "Eq(Len(Get(it, \"ids\")), 75.0)"
   })
 
   t("tests/theorems.ray:16 on closure", func() any {

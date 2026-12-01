@@ -3855,15 +3855,19 @@ static void C_G(Cls& c) {
     return null;
   })) }); });
   c.staticField("theorem vacuum.settled", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "vacuum.settled"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "and where the vacuum has settled, so that the near-field terms do not matter - what is left of the line?"), kw(S<"about">(), "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}"), kw(S<"also">(), "\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}"), kw(S<"leads">(), "THE FAR FIELD: streaming plus bending equals the mass standing here. The vacuum's own balance is gone from the line, because at the settled density the making pays for the taking exactly."), kw(S<"then">(), "AND THE RECORD THERE, with nothing sent: creation clears whatever stands above the settled record at its own rate, so it relaxes to DEG. What the masses sent stands above DEG only through their own rays' meetings - the density above the settled one, which this line has set aside - and that part is the sum over the locals of vacuum.record.") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "the mass equation, with the rays' move written out - and where the vacuum has settled, what is left of it?"), kw(S<"about">(), "l.\\bar{m} \\aside{settled}"), kw(S<"also">(), "l.\\bar{m} \\aside{as gravity}"), kw(S<"leads">(), "THE FAR FIELD: where the vacuum has settled the making pays for the taking, and the mass equation is streaming plus the pull's bending."), kw(S<"then">(), "THE MASS EQUATION, IN FULL: a ray followed a step along its heading and turned by the folds it passes - the pull is inside the one equation.") });
+    return null;
+  })) }); });
+  c.staticField("theorem gravity.equation", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "gravity.equation"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    return make(S<"Asked">(), { kw(S<"asks">(), "one equation for gravity: the mass equation, with the pull in it written as the force law. What is it?"), kw(S<"about">(), "l.\\bar{m} \\aside{gravity}") });
     return null;
   })) }); });
   c.staticField("theorem vacuum.worth", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "vacuum.worth"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "the equation is written against a record S. What IS that, at a local - and where does it come from?"), kw(S<"about">(), "S_{l} \\aside{rays' worth}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "a body goes where its point sinks. What is it carried along - what IS the pull?"), kw(S<"about">(), "g \\aside{the pull}") });
     return null;
   })) }); });
   c.staticField("theorem vacuum.record", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "vacuum.record"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?"), kw(S<"about">(), "\\Delta_{t}S_{l}"), kw(S<"also">(), "S_{l}"), kw(S<"leads">(), "THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact."), kw(S<"then">(), "AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead.") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "the folded ways at a local - what writes them, and what clears them?"), kw(S<"about">(), "\\Delta_{t}n_{f}"), kw(S<"leads">(), "THE FOLDS' OWN LINE - written by the meetings, cleared by creation at its own rate times how many stand above the lattice's own.") });
     return null;
   })) }); });
   c.staticField("theorem stars.laid", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.laid"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
@@ -3875,7 +3879,7 @@ static void C_G(Cls& c) {
     return null;
   })) }); });
   c.staticField("theorem stars.record", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.record"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"), kw(S<"about">(), "S_{l} \\aside{three stars}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "rays plus record the vacuum never loses. What folds do the three stars leave at a place - and is it three one-star folds added?"), kw(S<"about">(), "n_{f} \\aside{three stars}") });
     return null;
   })) }); });
   c.staticField("theorem stars.arrival", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.arrival"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
@@ -3891,11 +3895,11 @@ static void C_G(Cls& c) {
     return null;
   })) }); });
   c.staticField("theorem gravity.bent", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "gravity.bent"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?"), kw(S<"about">(), "g \\aside{bent}"), kw(S<"also">(), "a·\\nabla S_{l}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "the folds' slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?"), kw(S<"about">(), "g \\aside{bent}"), kw(S<"also">(), "g \\aside{the pull}") });
     return null;
   })) }); });
   c.staticField("theorem gravity.standing", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "gravity.standing"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "the record above DEG is cleared at the share of dark ways, and a body's rays take that share away. What record stands against the density here, and what pull is its slope - where does the lattice stand in it?"), kw(S<"about">(), "g \\aside{at} \\rho_{\\infty}"), kw(S<"also">(), "S_{l} \\aside{standing}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "the folds are cleared at the share of dark ways, and a body's rays take that share away. What folds stand against the density here, and what pull is its slope - where does the lattice stand in it?"), kw(S<"about">(), "g \\aside{at} \\rho_{\\infty}"), kw(S<"also">(), "n_{f} \\aside{standing}") });
     return null;
   })) }); });
   c.staticField("theorem gravity.coincidence", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "gravity.coincidence"), kw(S<"body">(), fn([=](const Args& a1) -> Value {

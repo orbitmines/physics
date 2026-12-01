@@ -1068,12 +1068,10 @@ ray_method "lean" (rec_0 : Step) : Step
 ray_method "at_time" (rec_0 : Step) : Step
 ray_method "balance" (rec_0 : Step) (s_0 : Store) : Step
 ray_method "record_S" (rec_0 : Step) (folded_0 : Step := ωnull) : Step
-ray_method "record_worth" (rec_0 : Step) (folded_0 : Step := ωnull) : Step
-ray_method "record_sum" (rec_0 : Step) : Step
-ray_method "one_line" (rec_0 : Step) (given_0 : Step := ωnull) : Step
+ray_method "bent_line" (lean__0 : Step) (s_0 : Store) : Step
+ray_method "one_line" (rec_0 : Step) (mass_0 : Step) (pulled_0 : Step) : Step
 ray_method "settled_line" (line_0 : Step) (bal_0 : Step) : Step
-ray_method "settled_S" (line_0 : Step) (bal_0 : Step) : Step
-ray_method "bent_line" (quiet_0 : Step) (lean__0 : Step) (s_0 : Store) : Step
+ray_method "mass_as_gravity" (quiet_0 : Step) (s_0 : Store) : Step
 ray_method "bent_far" (bent_0 : Step) (known_0 : Step) (quiet_0 : Step) : Step
 ray_method "record_here" (big_s_0 : Step) (bal_0 : Step) : Step
 ray_method "record_slope" (here_0 : Step) (s_0 : Store) : Step
@@ -2609,6 +2607,7 @@ ray_sfield "theorem vacuum.following" : Theorem
 ray_sfield "theorem vacuum.lean" : Theorem
 ray_sfield "theorem vacuum.balance" : Theorem
 ray_sfield "theorem vacuum.settled" : Theorem
+ray_sfield "theorem gravity.equation" : Theorem
 ray_sfield "theorem vacuum.worth" : Theorem
 ray_sfield "theorem vacuum.record" : Theorem
 ray_sfield "theorem stars.laid" : Theorem

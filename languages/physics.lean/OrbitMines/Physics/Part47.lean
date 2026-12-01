@@ -547,13 +547,13 @@ ray_impl_static "shadowing" : Inference := do
     return ωnull)))
   return ωnull
 ray_impl_static "receiving" : Inference := do
-  if true then return (← new! Inference («name» := ("what is there per site, times the sites it has" : String), «because» := ("a region is open on every exit of every cell it owns, so what it receives is what is there per site times how many of them it has - which is the dilution argument read the other way round" : String), «fire» := (fn! [(s_2 : Store)] do
-    let puts_2 ← IO.mkRef (← call! (← s_2.get) "fact" (("is" : String), ("what a body puts into the medium" : String)))
-    if ωtruthy (← ωorV (ωisNull (← puts_2.get)) (do pure (← call! (← s_2.get) "has" (("is" : String), ("what a body is open to" : String))))) then
+  if true then return (← new! Inference («name» := ("what moves a body, read off its rule" : String), «because» := ("a source is transparent: nothing that arrives is taken in, so what the far body responds with is what its own rule moves it by" : String), «fire» := (fn! [(s_2 : Store)] do
+    let moved_2 ← IO.mkRef (← call! (← s_2.get) "fact" (("is" : String), ("what a body is moved by" : String)))
+    if ωtruthy (← ωorV (ωisNull (← moved_2.get)) (do pure (← call! (← s_2.get) "has" (("is" : String), ("what a body is open to" : String))))) then
       if true then return (← ωlst #[])
       pure ()
-    let open__2 ← IO.mkRef (← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "replace" ((← call! (← cls% Expr) "replace" ((← call! (← cls% Expr) "replace" ((← ωget (← puts_2.get) "to"), ("m" : String), (← call! (← cls% Expr) "field" (("m'" : String))))), ("A" : String), (← call! (← cls% Expr) "field" (("A'" : String))))), ("\\bar{R}" : String), (← call! (← cls% Expr) "field" (("\\bar{R}'" : String)))))))
-    if true then return (← ωlst #[(← call! (← cls% Inferences) "step" (("what a body is open to" : String), (← open__2.get), ("what is there per site, times the sites it has" : String), (← ωlst #[(← ωget (← puts_2.get) "key")]), ("a body is open the way it is emitting: on its skin. The rules never say that a cell hidden behind another can still take what the front one stopped, and `shadowing` is the same argument whichever way the rays are going - so what a body is open to is its own mass, the same law the emitting side is written in, and not a count of its cells times the ways out of one" : String), (← ωlst #[("the emitting side is " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← puts_2.get) "to")))) ++ "" : String), ("and the far body is the same law about the far body" : String), ("what it is open to = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← open__2.get)))) ++ "" : String)])))])
+    let open__2 ← IO.mkRef (← ωget (← moved_2.get) "to")
+    if true then return (← ωlst #[(← call! (← cls% Inferences) "step" (("what a body is open to" : String), (← open__2.get), ("what moves a body, read off its rule" : String), (← ωlst #[(← ωget (← moved_2.get) "key")]), ("a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that" : String), (← ωlst #[("the far body is carried, not hit: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← moved_2.get) "to")))) ++ "" : String), ("what it is open to = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← open__2.get)))) ++ "" : String)])))])
     return ωnull)))
   return ωnull
 ray_impl_static "assembling" : Inference := do

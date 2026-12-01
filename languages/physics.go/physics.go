@@ -9944,6 +9944,46 @@ func init() {
         _ = feels_0
         Set(feels_0, "rule", Tern(Truthy(M_empty(movers_0)), func() any { return "EMISSION" }, func() any { return M_upper(Get(Elem(movers_0, 0.0), "name")) }))
         M_push(out_0, feels_0)
+        var carrier_0 any
+        carrier_0 = M_first(Filt(movers_0, Fn(func(a3 []any) any {
+          var r_2 any = Arg(a3, 0); _ = r_2;
+          if true {
+            return M_contains(Get(r_2, "source"), "sinks * ")
+          }
+          return nil
+        })))
+        _ = carrier_0
+        if Truthy(!Eq(carrier_0, nil)) {
+          var line_0 any
+          line_0 = M_trim(M_first(Filt(M_split(Get(carrier_0, "source"), "\n"), Fn(func(a3 []any) any {
+            var x_2 any = Arg(a3, 0); _ = x_2;
+            if true {
+              return M_contains(x_2, "sinks * ")
+            }
+            return nil
+          }))))
+          _ = line_0
+          var at_rest_0 any
+          at_rest_0 = Make(Node)
+          _ = at_rest_0
+          Set(at_rest_0, Str("m"), 1.0)
+          Set(at_rest_0, Str("p"), 0.0)
+          Set(at_rest_0, Str("A"), 1.0)
+          var st__0 any
+          st__0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "m" }), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "A" }), 0.5 }), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "m" }), 2.0 }), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "p" }), 2.0 })) }), Neg(0.5) })) })
+          _ = st__0
+          var stands_v_0 any
+          stands_v_0 = Call(K("Expr"), "numeric", []any{ st__0, at_rest_0 })
+          _ = stands_v_0
+          var moved_by_0 any
+          moved_by_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Div(1.0, stands_v_0) }), Call(K("Expr"), "field", []any{ "\\bar{m}'" })) }) })
+          _ = moved_by_0
+          var st_0 any
+          st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "what a body is moved by", moved_by_0 }), M_upper(Get(carrier_0, "name")), Lst(), "a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass", Lst("" + Str(M_upper(Get(carrier_0, "name"))) + ": " + Str(line_0) + "", "at rest far off: u = 0, p = 0, it stands " + Str(Call(K("Fmt"), "fixed", []any{ stands_v_0, 6.0 })) + " of a tick", "what a body is moved by = " + Str(Call(K("Expr"), "show", []any{ moved_by_0 })) + "") })
+          _ = st_0
+          Set(st_0, "rule", M_upper(Get(carrier_0, "name")))
+          M_push(out_0, st_0)
+        }
       }
       var carrying_0 any
       carrying_0 = Filt(infos_0, Fn(func(a3 []any) any {
@@ -10203,7 +10243,7 @@ func init() {
     c.Static("not_the_lines", func(self any, a1 []any) any {
       var st_0 any = Arg(a1, 0); _ = st_0;
       if true {
-        return (Truthy(Eq(Get(Get(st_0, "fact"), "of"), "what a body feels")) || Truthy(Eq(Get(st_0, "via"), "the lattice")))
+        return (Truthy((Truthy(Eq(Get(Get(st_0, "fact"), "of"), "what a body feels")) || Truthy(Eq(Get(Get(st_0, "fact"), "of"), "what a body is moved by")))) || Truthy(Eq(Get(st_0, "via"), "the lattice")))
       }
       return nil
     })
@@ -11961,7 +12001,7 @@ func init() {
       strength_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ pull_0, Call(K("Expr"), "mul", []any{ Lst(m_0, Call(K("Expr"), "to_power", []any{ R_0, Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), dim_0 }) })) }) }) })
       _ = strength_0
       var g__0 any
-      g__0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{far}", pull_0 }), "the pull far from a body", Lst(Get(Get(left_0, "fact"), "key")), "what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = " + Str(Call(K("Expr"), "show", []any{ k_0 })) + "n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", Lst("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ grad_n_0 })) + "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ far_0 })) + ", past the free path", "g = \\frac{" + Str(Call(K("Expr"), "show", []any{ k_0 })) + "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " + Str(Call(K("Expr"), "show", []any{ pull_0 })) + "", "G = \\frac{D}{2\\lambda} = " + Str(Call(K("Expr"), "show", []any{ strength_0 })) + "") })
+      g__0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{far}", pull_0 }), "the pull far from a body", Lst(Get(Get(left_0, "fact"), "key")), "what a body is carried along is the folds' slope, g = \\frac{" + Str(Call(K("Expr"), "show", []any{ k_0 })) + "}{" + Str(Get(K("Vertex"), "WORTH")) + "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", Lst("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ grad_n_0 })) + "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ far_0 })) + ", past the free path", "g = \\frac{" + Str(Call(K("Expr"), "show", []any{ k_0 })) + "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " + Str(Call(K("Expr"), "show", []any{ pull_0 })) + "", "G = \\frac{D}{2\\lambda} = " + Str(Call(K("Expr"), "show", []any{ strength_0 })) + "") })
       _ = g__0
       var pot_0 any
       pot_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(half_k_0, far_0) }) })
@@ -12621,7 +12661,7 @@ func init() {
       lean_e_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(per_0, Call(K("Expr"), "field", []any{ "\\partial_{\\hat{d}}\\rho_{l}" })) }) })
       _ = lean_e_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "a", lean_e_0 }), "the lean", Lst(Get(Get(rec_0, "fact"), "key")), "the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend", Lst("Ray.turns = " + Str(turns_0) + ": straight on at one, a folded way at what it holds", "Vertex.WORTH = " + Str(Get(K("Vertex"), "WORTH")) + ": a meeting folds two rays into one", "a = " + Str(Call(K("Expr"), "show", []any{ lean_e_0 })) + ": how the heading is being turned", "streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading", "bending: \\Delta_{a}S_{l} - the record along the lean") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "a", lean_e_0 }), "the lean", Lst(Get(Get(rec_0, "fact"), "key")), "the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend", Lst("Ray.turns = " + Str(turns_0) + ": straight on at one, a folded way at what it holds", "Vertex.WORTH = " + Str(Get(K("Vertex"), "WORTH")) + ": a meeting folds two rays into one", "a = " + Str(Call(K("Expr"), "show", []any{ lean_e_0 })) + ": how the heading is being turned", "streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading", "bending: the folds along the lean") })
       }
       return nil
     })
@@ -12685,86 +12725,108 @@ func init() {
       var rho_0 any
       rho_0 = Call(K("Expr"), "field", []any{ "\\rho_{l}" })
       _ = rho_0
-      var rhs_0 any
-      rhs_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "field", []any{ "S_{l}" }) }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), rho_0 })) }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "field", []any{ "l.balance" })) }) })) })
-      _ = rhs_0
-      if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\Delta_{t}S_{l}", rhs_0 }), "the record, in rays' worth", Lst(Get(Get(rec_0, "fact"), "key")), "S is the record in what a fold holds - " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + ", because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line and times the DEG ways a point has, since the record is a point's and the balance is a way's - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this", Lst("S_{l} = " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + "n_{f,l}: the folds ledger doubled - DEG·F\\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}, a meeting on each of a point's ways", "\\Delta_{t}S_{l} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + ": the imbalance with the opposite sign, and the record above DEG cleared", "settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals") })
-      }
-      return nil
-    })
-    c.Method("record_worth", func(self any, a1 []any) any {
-      var rec_0 any = Arg(a1, 0); _ = rec_0; var folded_0 any = Arg(a1, 1); _ = folded_0;
-      if Truthy(Eq(folded_0, nil)) {
-        folded_0 = nil
-      }
       var k_0 any
       k_0 = Get(self, "fold_weight")
       _ = k_0
+      var worth_0 any
+      worth_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "field", []any{ "S" }) }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), rho_0 })) }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "field", []any{ "l.balance" })) }) })) })
+      _ = worth_0
       var rhs_0 any
-      rhs_0 = Call(K("Expr"), "mul", []any{ Lst(k_0, Call(K("Expr"), "field", []any{ "n_{f,l}" })) })
+      rhs_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "replace", []any{ worth_0, "S", Call(K("Expr"), "mul", []any{ Lst(k_0, Call(K("Expr"), "field", []any{ "n_{f}" })) }) }), k_0 }) }) })
       _ = rhs_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "S_{l} \\aside{rays' worth}", rhs_0 }), "the record the line is written in", Lst(Get(Get(rec_0, "fact"), "key")), "the equation's bending term is read against a record S, and S is the folds ledger in rays' worth: the count of points the meetings have destroyed at this local, weighed by what a meeting costs in rays. ANNIHILATION takes " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " rays and leaves one fold, so a fold is worth " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " rays and the record and the population stand in one unit - which is what lets the balance cancel between their two lines. The weight is read off the rules rather than put here, so a theory whose meeting costs something else moves this with it. Everything else said about the record is a line on this: how it changes a tick (the record's own line) and what it comes to far from every body (the sum over the locals)", Lst("n_{f,l}: the folds ledger at the local - one per point destroyed here, by the way it was destroyed on", "a meeting: " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " rays in, one fold out - so the record counts " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " to one", "S_{l} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\Delta_{t}n_{f}", rhs_0 }), "the folds, written and cleared", Lst(Get(Get(rec_0, "fact"), "key")), "the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " rays, so in folds the meetings' share is the balance's taking over " + Str(Call(K("Expr"), "show", []any{ k_0 })) + "", Lst("a meeting: " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " rays in, one fold out", "\\Delta_{t}n_{f} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
       }
       return nil
     })
-    c.Method("record_sum", func(self any, a1 []any) any {
-      var rec_0 any = Arg(a1, 0); _ = rec_0;
+    c.Method("bent_line", func(self any, a1 []any) any {
+      var lean__0 any = Arg(a1, 0); _ = lean__0; var s_0 any = Arg(a1, 1); _ = s_0;
+      var k_0 any
+      k_0 = Get(self, "fold_weight")
+      _ = k_0
+      var sinks_0 any
+      sinks_0 = Call(K("Prover"), "source_of", []any{ "Vertex.sinks" })
+      _ = sinks_0
       var per_0 any
-      per_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "l'_{@t}.\\bar{m}" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "l.shell\\paren{l.distance\\paren{l'}}" }), Neg(1.0) }), Call(K("Prover"), "reach", []any{ "l.distance\\paren{l'}" }) })) })
+      per_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ k_0, Call(K("Expr"), "num", []any{ Get(K("Vertex"), "WORTH") }) }) })
       _ = per_0
-      var total_0 any
-      total_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "call", []any{ "\\sum_{l'}", per_0 })) })
-      _ = total_0
+      var pull_0 any
+      pull_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(per_0, Call(K("Expr"), "field", []any{ "\\nabla n_{f}" })) }) })
+      _ = pull_0
+      var bend_0 any
+      bend_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(Get(lean__0, "fact"), "to"), Call(K("Expr"), "num", []any{ Get(K("Vertex"), "WORTH") }), Call(K("Expr"), "field", []any{ "g" })) }) })
+      _ = bend_0
+      var st_0 any
+      st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{the pull}", pull_0 }), "what a body is carried along", Lst(Get(Get(lean__0, "fact"), "key")), "a body goes where its point sinks (TRANSPORT), and a point sinks into the point it was folded into - so a body is carried along the folds' slope. That slope is the pull. A heading is turned along the same slope (vacuum.lean), each fold worth " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " rays: that is the bending term of the line", Lst("Vertex.sinks = " + Str(sinks_0) + "", "a fold holds " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " rays and a meeting folds " + Str(Get(K("Vertex"), "WORTH")) + ": g = " + Str(Call(K("Expr"), "show", []any{ pull_0 })) + "", "bending: a·" + Str(Call(K("Expr"), "show", []any{ k_0 })) + "\\nabla n_{f} = " + Str(Call(K("Expr"), "show", []any{ bend_0 })) + "") })
+      _ = st_0
+      Set(st_0, "parts_", Lst(bend_0))
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "S_{l}", total_0 }), "summed over the locals, settled", Lst(Get(Get(rec_0, "fact"), "key")), "the record's line, run out from every mass on the settled vacuum: the settled record, DEG, and over it what every local's mass sent here, each read at the tick its rays left, spread over the shell at this local's walk to it, less the part still in flight as rays. A body is the locals it stands on and the mass at a local is nought where none does, so this is the sum of the masses; a local does not move, so each one's tick is fixed; a body that moves is a trail of locals read at different ticks, so mass and speed may vary per tick exactly. It holds where the vacuum along every path is the settled one - beyond a free path of any body; inside that the record's own line has to be run", Lst("l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - nought where no body stood", "S_{l} = " + Str(Call(K("Expr"), "show", []any{ total_0 })) + "") })
+        return st_0
       }
       return nil
     })
     c.Method("one_line", func(self any, a1 []any) any {
-      var rec_0 any = Arg(a1, 0); _ = rec_0; var given_0 any = Arg(a1, 1); _ = given_0;
-      if Truthy(Eq(given_0, nil)) {
-        given_0 = nil
-      }
-      var lhs_0 any
-      lhs_0 = "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l}"
-      _ = lhs_0
+      var rec_0 any = Arg(a1, 0); _ = rec_0; var mass_0 any = Arg(a1, 1); _ = mass_0; var pulled_0 any = Arg(a1, 2); _ = pulled_0;
+      var flow_0 any
+      flow_0 = Call(K("Expr"), "field", []any{ "\\Delta_{\\hat{d}}\\rho_{l}" })
+      _ = flow_0
+      var bend_0 any
+      bend_0 = Elem(Get(pulled_0, "parts_"), 0.0)
+      _ = bend_0
       var rhs_0 any
-      rhs_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "field", []any{ "l.balance" }), Call(K("Expr"), "field", []any{ "l.\\bar{m}" })) })
+      rhs_0 = Call(K("Expr"), "add", []any{ Lst(flow_0, bend_0, Call(K("Expr"), "field", []any{ Get(K("Prover"), "LOSS") }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "field", []any{ Get(K("Prover"), "GAIN") }) })) })
       _ = rhs_0
+      var upon_0 any
+      upon_0 = M_concat((Tern(Truthy(Eq(mass_0, nil)), func() any { return Lst() }, func() any { return Lst(Get(Get(mass_0, "fact"), "key")) })), Lst(Get(Get(rec_0, "fact"), "key"), Get(Get(pulled_0, "fact"), "key")))
+      _ = upon_0
+      var st_0 any
+      st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "l.\\bar{m} \\aside{as gravity}", rhs_0 }), "the mass equation, with the rays' move written out", upon_0, "the mass equation, \\bar{m} = \\Delta\\rho + S^{-} - S^{+}, with \\Delta\\rho written out: a ray is followed a step along its heading - STREAMING - and turned by the folds it passes - BENDING, the lean along the folds' slope, which is the pull. So the one equation carries the pull in it: the mass at a local is what streams out, plus what the pull bends, plus what is taken, less what is made", Lst("\\Delta\\rho = " + Str(Call(K("Expr"), "show", []any{ flow_0 })) + " + " + Str(Call(K("Expr"), "show", []any{ bend_0 })) + ": streaming and bending", "" + Str(Call(K("Expr"), "show", []any{ bend_0 })) + ": the lean along the folds' slope, g = \\nabla n_{f}", "l.\\bar{m} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
+      _ = st_0
+      Set(st_0, "derivation", M_concat((Tern(Truthy(Eq(mass_0, nil)), func() any { return Lst() }, func() any { return Lst(mass_0) })), Lst(pulled_0)))
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ lhs_0, rhs_0 }), "one line for every mass", Lst(Get(Get(rec_0, "fact"), "key")), "the population's own line, with its names: STREAMING, the density followed along its heading - what the ray finds one step on; plus BENDING, the record's slope along the lean - how the record every mass left here turns the heading; equals the vacuum's BALANCE, the making less the taking, which pulls the density back toward the settled one; plus the mass standing here. The balance is kept on the line and not cancelled against the record, because every theorem of this theory stands on it: the settled density is its root, the free path is one over its taking, the mass law is the source through the taking over a body's depth, the screening is the taking along the way - and the transport's turn is the lean. So this is the line the theorems follow from, one step of indirection from the rules: the rules' own terms, with the constants filled in and the record given its name. Adding the record's own line to it cancels the balance and gives the conserved line, rays plus record, which is a consequence and is kept as one. TO FILL IT IN: l.\\bar{m} as a field over the locals and the ticks - where each body stands at each tick and what it lights then - and S from the record's line, or, far from every body, from the sum over the locals", Lst("" + Str(lhs_0) + " = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "", "streaming + bending = the balance + the mass here", "the theorems' roots: the making and the taking (the balance), the source (emission), the transport and its turn (movement, the kernel) - all on this line", "the conserved line, rays plus record, is this plus the record's own line - a consequence") })
+        return st_0
       }
       return nil
     })
     c.Method("settled_line", func(self any, a1 []any) any {
       var line_0 any = Arg(a1, 0); _ = line_0; var bal_0 any = Arg(a1, 1); _ = bal_0;
-      var lhs_0 any
-      lhs_0 = "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}"
-      _ = lhs_0
-      if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ lhs_0, Call(K("Expr"), "field", []any{ "l.\\bar{m}" }) }), "the vacuum settled", Lst(Get(Get(line_0, "fact"), "key"), Get(Get(bal_0, "fact"), "key")), "where the vacuum has settled, the density is the settled one and the balance is nought: the making pays for the taking exactly, and what the vacuum does to the rays on its own is gone from the line. That is the far field - beyond a free path of every body, where the density along every path is \\rho_{\\infty} - and it is the assumption that the near-field terms do not matter, made once and named. What is left is streaming plus bending equals the mass standing here: the rays are carried, the record every mass left here turns them, and only a body adds anything. The record's line loses its imbalance the same way and relaxes to the settled record at the creation rate", Lst("l.balance = 0 at \\rho_{l} = \\rho_{\\infty}", "" + Str(lhs_0) + " = l.\\bar{m}", "and the record: \\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}") })
-      }
-      return nil
-    })
-    c.Method("settled_S", func(self any, a1 []any) any {
-      var line_0 any = Arg(a1, 0); _ = line_0; var bal_0 any = Arg(a1, 1); _ = bal_0;
       var rhs_0 any
-      rhs_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "field", []any{ "S_{l}" }) }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }) })) })
+      rhs_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "replace", []any{ Call(K("Expr"), "replace", []any{ Get(Get(line_0, "fact"), "to"), Get(K("Prover"), "LOSS"), Call(K("Expr"), "num", []any{ 0.0 }) }), Get(K("Prover"), "GAIN"), Call(K("Expr"), "num", []any{ 0.0 }) }) })
       _ = rhs_0
+      var st_0 any
+      st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "l.\\bar{m} \\aside{settled}", rhs_0 }), "the vacuum settled", Lst(Get(Get(line_0, "fact"), "key"), Get(Get(bal_0, "fact"), "key")), "where the vacuum has settled the making pays for the taking exactly, S^{-} = S^{+}, and what is left of the mass equation is the far field: streaming and the pull's bending, beyond a free path of every body", Lst("l.balance = 0 at \\rho_{l} = \\rho_{\\infty}: S^{-} = S^{+}", "l.\\bar{m} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
+      _ = st_0
+      Set(st_0, "derivation", Lst(line_0, bal_0))
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}", rhs_0 }), "the vacuum settled", Lst(Get(Get(line_0, "fact"), "key"), Get(Get(bal_0, "fact"), "key")), "the record's line at the settled density: the imbalance is nought, and creation clears whatever record stands above the settled one, DEG, at its own rate - so the record relaxes to DEG where nothing is sent, and far from every body what stands above DEG is the sum over the locals of what the masses sent", Lst("\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
+        return st_0
       }
       return nil
     })
-    c.Method("bent_line", func(self any, a1 []any) any {
-      var quiet_0 any = Arg(a1, 0); _ = quiet_0; var lean__0 any = Arg(a1, 1); _ = lean__0; var s_0 any = Arg(a1, 2); _ = s_0;
-      var bend_0 any
-      bend_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "\\partial_{\\hat{d}}\\rho_{l}" }), Call(K("Expr"), "field", []any{ "g" })) })
-      _ = bend_0
+    c.Method("mass_as_gravity", func(self any, a1 []any) any {
+      var quiet_0 any = Arg(a1, 0); _ = quiet_0; var s_0 any = Arg(a1, 1); _ = s_0;
+      var full_0 any
+      full_0 = Call(s_0, "fact", []any{ "is", "F_{g} as one equation in full" })
+      _ = full_0
+      var moved_0 any
+      moved_0 = Call(s_0, "fact", []any{ "is", "what a body is moved by" })
+      _ = moved_0
+      if Truthy((Truthy(Eq(full_0, nil)) || Truthy(Eq(moved_0, nil)))) {
+        if true {
+          return nil
+        }
+      }
+      var per_0 any
+      per_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ Get(full_0, "to"), Get(moved_0, "to") }) })
+      _ = per_0
+      var rhs_0 any
+      rhs_0 = Call(K("Expr"), "replace", []any{ Get(Get(quiet_0, "fact"), "to"), "g", per_0 })
+      _ = rhs_0
+      var st_0 any
+      st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "l.\\bar{m} \\aside{gravity}", rhs_0 }), "the mass equation, with the pull written in", Lst(Get(Get(quiet_0, "fact"), "key"), Get(full_0, "key"), Get(moved_0, "key")), "one equation: the mass equation where the vacuum has settled - what streams out of a local and what the pull bends there - with the pull written as what it is: the force law between two bodies, over the mass the far body is moved by. So the force law is not a second equation beside the mass equation; it is the mass equation's own bending term, in full", Lst("" + Str(Call(K("Expr"), "show", []any{ Get(Get(quiet_0, "fact"), "to") })) + " = l.\\bar{m}", "g = F_{g}/" + Str(Call(K("Expr"), "show", []any{ Get(moved_0, "to") })) + ", with F_{g} = " + Str(Call(K("Expr"), "show", []any{ Get(full_0, "to") })) + "", "l.\\bar{m} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
+      _ = st_0
+      Set(st_0, "derivation", Lst(quiet_0))
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "a·\\nabla S_{l}", bend_0 }), "the bending, read as the pull", Lst(Get(Get(quiet_0, "fact"), "key"), Get(Get(lean__0, "fact"), "key")), "the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from", Lst("a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)", "S_{l} = " + Str(Call(K("Expr"), "show", []any{ Get(self, "fold_weight") })) + "n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}", "a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = " + Str(Call(K("Expr"), "show", []any{ bend_0 })) + "") })
+        return st_0
       }
       return nil
     })
@@ -12777,14 +12839,14 @@ func init() {
       got_0 = Call(K("Expr"), "div", []any{ Call(K("Expr"), "field", []any{ "g_{N}" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), screened_0 }) })
       _ = got_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{bent}", got_0 }), "the far field, bent", Lst(Get(Get(bent_0, "fact"), "key"), Get(Get(known_0, "fact"), "key"), Get(Get(quiet_0, "fact"), "key")), "what streams into a local along a heading is the mass there less what the record bends off it: \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone, since the vacuum's own rays are alike on every heading and the record sits on the point, not on a heading: it is what the bodies' rays put there, \\rho_{l} - \\rho_{\\infty} = \\sum x.\\bar{m}·l.reach\\paren{x.\\bar{R}} (ignorant of what came before). So what a body feels is what arrives, g_{N}, plus that difference times g - and solved for g it is g_{N} over one less the rays' own screened sum. THE ENHANCEMENT IS ON g_{N} AND IT IS SCREENED: l.reach dies in a free path, so beyond one the bending gives the arrival back unchanged. This reading puts no a_{0}/g on the line; whatever the recursion of the force law is, it is not this term far from a body", Lst("\\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - a·\\nabla S_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g", "\\partial_{\\hat{d}}\\rho_{l}: the rays alone - " + Str(Call(K("Expr"), "show", []any{ screened_0 })) + "", "g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g", "g \\aside{bent} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "", "l.reach\\paren{\\bar{R}} -> 0 past a free path: g -> g_{N}") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{bent}", got_0 }), "the far field, bent", Lst(Get(Get(bent_0, "fact"), "key"), Get(Get(known_0, "fact"), "key"), Get(Get(quiet_0, "fact"), "key")), "the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out", Lst("" + Str(Call(K("Expr"), "show", []any{ Get(Get(quiet_0, "fact"), "to") })) + " = l.\\bar{m}", "\\partial_{\\hat{d}}\\rho_{l}: the rays alone - " + Str(Call(K("Expr"), "show", []any{ screened_0 })) + "", "g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g", "g \\aside{bent} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "") })
       }
       return nil
     })
     c.Method("record_here", func(self any, a1 []any) any {
       var big_s_0 any = Arg(a1, 0); _ = big_s_0; var bal_0 any = Arg(a1, 1); _ = bal_0;
       var parts_0 any
-      parts_0 = M_split(K("Expr"), Get(Get(big_s_0, "fact"), "to"), "S_{l}")
+      parts_0 = M_split(K("Expr"), Get(Get(big_s_0, "fact"), "to"), "n_{f}")
       _ = parts_0
       if Truthy(Eq(parts_0, nil)) {
         if true {
@@ -12798,7 +12860,7 @@ func init() {
       written_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "replace", []any{ here_0, "l.balance", Get(Get(bal_0, "fact"), "to") }) })
       _ = written_0
       var st_0 any
-      st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "S_{l} \\aside{standing}", written_0 }), "the record standing against the density here", Lst(Get(Get(big_s_0, "fact"), "key"), Get(Get(bal_0, "fact"), "key")), "the record's line at a standstill, \\Delta_{t}S_{l} = 0, is linear in the record: the meetings write it and creation clears what stands above DEG at the share of dark ways here, 1 - \\rho_{l}. Solved for S_{l} it is DEG less the balance over that share - and the balance is how far the density here is from settled times the rate the vacuum pulls it back. Where a body's rays raise the density the balance is negative and the clearing is slow, so the record stands ABOVE DEG by that quotient. Nothing in it is at \\rho_{\\infty}: this is the record where the density is what it is", Lst("\\Delta_{t}S_{l} = 0: " + Str(Call(K("Expr"), "show", []any{ Get(Get(big_s_0, "fact"), "to") })) + " = 0", "S_{l} = " + Str(Call(K("Expr"), "show", []any{ here_0 })) + "", "l.balance = " + Str(Call(K("Expr"), "show", []any{ Get(Get(bal_0, "fact"), "to") })) + "", "S_{l} = " + Str(Call(K("Expr"), "show", []any{ written_0 })) + "") })
+      st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "n_{f} \\aside{standing}", written_0 }), "the folds standing against the density here", Lst(Get(Get(big_s_0, "fact"), "key"), Get(Get(bal_0, "fact"), "key")), "the folds' line at a standstill, \\Delta_{t}n_{f} = 0, is linear in the folds: the meetings write them and creation clears what stands above the lattice's own at the share of dark ways here. Solved, it is a function of the density here alone", Lst("\\Delta_{t}n_{f} = 0: " + Str(Call(K("Expr"), "show", []any{ Get(Get(big_s_0, "fact"), "to") })) + " = 0", "n_{f} = " + Str(Call(K("Expr"), "show", []any{ here_0 })) + "", "l.balance = " + Str(Call(K("Expr"), "show", []any{ Get(Get(bal_0, "fact"), "to") })) + "", "n_{f} = " + Str(Call(K("Expr"), "show", []any{ written_0 })) + "") })
       _ = st_0
       Set(st_0, "parts_", Lst(written_0))
       if true {
@@ -12819,11 +12881,11 @@ func init() {
       var rho_0 any
       rho_0 = "\\rho_{l}"
       _ = rho_0
-      var dS_0 any
-      dS_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "d", []any{ Elem(Get(here_0, "parts_"), 0.0), rho_0 }) })
-      _ = dS_0
+      var dn_0 any
+      dn_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "d", []any{ Elem(Get(here_0, "parts_"), 0.0), rho_0 }) })
+      _ = dn_0
       var at_0 any
-      at_0 = Call(K("Expr"), "replace", []any{ dS_0, rho_0, Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }) })
+      at_0 = Call(K("Expr"), "replace", []any{ dn_0, rho_0, Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }) })
       _ = at_0
       var F_0 any
       F_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "evaluate", []any{ Call(K("Expr"), "field", []any{ "F" }), Call(K("Prover"), "settled", []any{ s_0 }) }) })
@@ -12834,15 +12896,14 @@ func init() {
         }
       }
       at_0 = Call(K("Prover"), "tidy", []any{ Call(K("Expr"), "swap", []any{ Call(K("Expr"), "expand", []any{ at_0 }), Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }), Call(K("Expr"), "num", []any{ 2.0 }) }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Div(1.0, Get(F_0, "value")) }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }) })) }) }) })
-      at_0 = Call(K("Prover"), "tidy", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "reduced", []any{ at_0 }) }) }) })
       var Q_0 any
-      Q_0 = Call(K("Prover"), "tidy", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 0.5 }), at_0) }) }) })
+      Q_0 = Call(K("Prover"), "tidy", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "reduced", []any{ at_0 }) }) }) })
       _ = Q_0
       var got_0 any
       got_0 = Call(K("Expr"), "mul", []any{ Lst(Q_0, Call(K("Expr"), "field", []any{ "\\nabla\\rho_{l}" })) })
       _ = got_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{at} \\rho_{\\infty}", got_0 }), "the pull off the record standing here", Lst(Get(Get(here_0, "fact"), "key"), Get(inf_0, "key")), "what a body feels is the record's slope, g = \\frac{1}{2}\\nabla S_{l}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by " + Str(Call(K("Expr"), "show", []any{ at_0 })) + ", and it is large because the clearing share 1 - \\rho_{\\infty} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{0}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance", Lst("g = \\frac{1}{2}\\nabla S_{l} = \\frac{1}{2}\\frac{\\partial S_{l}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}", "\\frac{\\partial S_{l}}{\\partial \\rho_{l}} = " + Str(Call(K("Expr"), "show", []any{ dS_0 })) + "", "at \\rho_{\\infty}, with " + Str(Call(K("Expr"), "show", []any{ F_0 })) + "\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}: " + Str(Call(K("Expr"), "show", []any{ at_0 })) + "", "g \\aside{at} \\rho_{\\infty} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{at} \\rho_{\\infty}", got_0 }), "the pull off the folds standing here", Lst(Get(Get(here_0, "fact"), "key"), Get(inf_0, "key")), "the pull is the folds' slope, g = \\nabla n_{f}, and the folds standing here are a function of the density here alone - so their slope is their slope in the density times the density's slope. Read where the vacuum has settled it is a number of the lattice alone", Lst("g = \\nabla n_{f} = \\frac{\\partial n_{f}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}", "\\frac{\\partial n_{f}}{\\partial \\rho_{l}} = " + Str(Call(K("Expr"), "show", []any{ dn_0 })) + "", "at \\rho_{\\infty}: " + Str(Call(K("Expr"), "show", []any{ Q_0 })) + "", "g \\aside{at} \\rho_{\\infty} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "") })
       }
       return nil
     })
@@ -13440,27 +13501,30 @@ func init() {
       var bal_0 any
       bal_0 = Tern(Truthy(Eq(locals_0, nil)), func() any { return nil }, func() any { return Call(self, "balance", []any{ locals_0, s_0 }) })
       _ = bal_0
-      var worth_0 any
-      worth_0 = Tern(Truthy(Eq(bal_0, nil)), func() any { return nil }, func() any { return Call(self, "record_worth", []any{ locals_0, folded_0 }) })
-      _ = worth_0
       var big_s_0 any
       big_s_0 = Tern(Truthy(Eq(bal_0, nil)), func() any { return nil }, func() any { return Call(self, "record_S", []any{ locals_0, folded_0 }) })
       _ = big_s_0
-      var far_0 any
-      far_0 = Tern(Truthy(Eq(bal_0, nil)), func() any { return nil }, func() any { return Call(self, "record_sum", []any{ locals_0 }) })
-      _ = far_0
+      var mass_eq_0 any
+      mass_eq_0 = M_first(Filt(model_0, Fn(func(a3 []any) any {
+        var x_2 any = Arg(a3, 0); _ = x_2;
+        if true {
+          return Eq(Get(x_2, "via"), "the mass is what the vacuum leaves over")
+        }
+        return nil
+      })))
+      _ = mass_eq_0
+      var bent_0 any
+      bent_0 = Tern(Truthy(Eq(lean__0, nil)), func() any { return nil }, func() any { return Call(self, "bent_line", []any{ lean__0, s_0 }) })
+      _ = bent_0
       var whole_line_0 any
-      whole_line_0 = Tern(Truthy(Eq(bal_0, nil)), func() any { return nil }, func() any { return Call(self, "one_line", []any{ locals_0, filled_0 }) })
+      whole_line_0 = Tern(Truthy(((Truthy(Eq(bal_0, nil)) || Truthy(Eq(bent_0, nil))))), func() any { return nil }, func() any { return Call(self, "one_line", []any{ locals_0, mass_eq_0, bent_0 }) })
       _ = whole_line_0
       var quiet_0 any
       quiet_0 = Tern(Truthy(Eq(whole_line_0, nil)), func() any { return nil }, func() any { return Call(self, "settled_line", []any{ whole_line_0, bal_0 }) })
       _ = quiet_0
-      var quiet_s_0 any
-      quiet_s_0 = Tern(Truthy(Eq(whole_line_0, nil)), func() any { return nil }, func() any { return Call(self, "settled_S", []any{ whole_line_0, bal_0 }) })
-      _ = quiet_s_0
-      var bent_0 any
-      bent_0 = Tern(Truthy(((Truthy(Eq(quiet_0, nil)) || Truthy(Eq(lean__0, nil))))), func() any { return nil }, func() any { return Call(self, "bent_line", []any{ quiet_0, lean__0, s_0 }) })
-      _ = bent_0
+      var as_gravity_0 any
+      as_gravity_0 = Tern(Truthy(Eq(quiet_0, nil)), func() any { return nil }, func() any { return Call(self, "mass_as_gravity", []any{ quiet_0, s_0 }) })
+      _ = as_gravity_0
       var bent_far_0 any
       bent_far_0 = Tern(Truthy(((Truthy(Eq(bent_0, nil)) || Truthy(Eq(known_0, nil))))), func() any { return nil }, func() any { return Call(self, "bent_far", []any{ bent_0, known_0, quiet_0 }) })
       _ = bent_far_0
@@ -13471,7 +13535,7 @@ func init() {
       slope_0 = Tern(Truthy(Eq(here_0, nil)), func() any { return nil }, func() any { return Call(self, "record_slope", []any{ here_0, s_0 }) })
       _ = slope_0
       var solved_0 any
-      solved_0 = Filt(Lst(back_0, each_0, known_0, pull_0, one__0, rec_0, locals_0, at__0, follow_0, lean__0, bal_0, worth_0, big_s_0, far_0, whole_line_0, quiet_0, quiet_s_0, bent_0, bent_far_0, here_0, slope_0), Fn(func(a3 []any) any {
+      solved_0 = Filt(Lst(back_0, each_0, known_0, pull_0, one__0, rec_0, locals_0, at__0, follow_0, lean__0, bal_0, big_s_0, bent_0, whole_line_0, quiet_0, as_gravity_0, bent_far_0, here_0, slope_0), Fn(func(a3 []any) any {
         var x_2 any = Arg(a3, 0); _ = x_2;
         if true {
           return !Eq(x_2, nil)
@@ -13485,7 +13549,7 @@ func init() {
       var named_0 any
       named_0 = Make("Keyed", []any{  }...)
       _ = named_0
-      for _, e1 := range Items(Filt(Lst(rays_l_0, space_l_0, at__0, follow_0, lean__0, bal_0, worth_0, big_s_0, far_0, quiet_0, quiet_s_0, bent_0, bent_far_0, here_0, slope_0), Fn(func(a4 []any) any {
+      for _, e1 := range Items(Filt(Lst(rays_l_0, space_l_0, at__0, follow_0, lean__0, bal_0, big_s_0, bent_0, whole_line_0, quiet_0, as_gravity_0, bent_far_0, here_0, slope_0), Fn(func(a4 []any) any {
         var x_3 any = Arg(a4, 0); _ = x_3;
         if true {
           return !Eq(x_3, nil)
@@ -14060,7 +14124,7 @@ func init() {
       written_0 = Call(K("Prover"), "neat", []any{ Call(K("Prover"), "unrolled", []any{ Get(Get(rec_0, "fact"), "to"), ms_0, names_0 }) })
       _ = written_0
       var S_e_0 any
-      S_e_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ k_0 }), written_0) }) })
+      S_e_0 = written_0
       _ = S_e_0
       var base_0 any
       base_0 = Call(agg_0, "record_of", []any{ Lst(), Lst(), Neg(1.0) })
@@ -14105,12 +14169,12 @@ func init() {
           return nil
         })), ", ")
         _ = told_1
-        M_push(rec_w_0, "at " + Str(Elem(pn_0, j_1)) + ": " + Str(told_1) + " over n_{f}\\paren{\\rho_{\\infty}} = " + Str(Call(K("Fmt"), "fixed", []any{ base_0, 4.0 })) + " - n_{f,l} = " + Str(Call(K("Fmt"), "fixed", []any{ all_1, 6.0 })) + ", S_{l} = " + Str(Call(K("Fmt"), "fixed", []any{ Mul(k_0, all_1), 6.0 })) + "")
+        M_push(rec_w_0, "at " + Str(Elem(pn_0, j_1)) + ": " + Str(told_1) + " over n_{f}\\paren{\\rho_{\\infty}} = " + Str(Call(K("Fmt"), "fixed", []any{ base_0, 4.0 })) + " - n_{f,l} = " + Str(Call(K("Fmt"), "fixed", []any{ all_1, 6.0 })) + "")
       }
       M_push(rec_w_0, "the three read together against the three read alone and added: the most they differ by is " + Str(Call(K("Fmt"), "exponential", []any{ exact_0, 2.0 })) + " - the record is linear in the stars, so three stars' record is three one-star records on the settled one")
-      M_push(rec_w_0, "S_{l} = " + Str(Call(K("Fmt"), "fixed", []any{ k_0, 0.0 })) + "n_{f,l} = " + Str(Call(K("Expr"), "show", []any{ S_e_0 })) + "")
+      M_push(rec_w_0, "n_{f} = " + Str(Call(K("Expr"), "show", []any{ S_e_0 })) + "")
       var record_0 any
-      record_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "S_{l} \\aside{three stars}", S_e_0 }), "the record the three leave", Lst(Get(Get(rays_0, "fact"), "key")), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w_0 })
+      record_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "n_{f} \\aside{three stars}", S_e_0 }), "the folds the three leave", Lst(Get(Get(rays_0, "fact"), "key")), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w_0 })
       _ = record_0
       Set(record_0, "derivation", Lst(rays_0))
       var Rmax_0 any
@@ -14132,13 +14196,13 @@ func init() {
       q_0 = M_map(Rng(nt_0), Fn(func(a3 []any) any {
         var i_2 any = Arg(a3, 0); _ = i_2;
         if true {
-          return Tern(Truthy(((Truthy(Eq(i_2, 0.0)) || Truthy(Eq(i_2, Sub(nt_0, 1.0)))))), func() any { return 0.0 }, func() any { return Div(Mul(Div((Sub(Elem(f_0, Sub(i_2, 1.0)), Elem(f_0, Add(i_2, 1.0)))), (Mul(2.0, Get(K("Prover"), "TAB_STEP")))), k_0), 2.0) })
+          return Tern(Truthy(((Truthy(Eq(i_2, 0.0)) || Truthy(Eq(i_2, Sub(nt_0, 1.0)))))), func() any { return 0.0 }, func() any { return Div(Mul(Div((Sub(Elem(f_0, Sub(i_2, 1.0)), Elem(f_0, Add(i_2, 1.0)))), (Mul(2.0, Get(K("Prover"), "TAB_STEP")))), k_0), Get(K("Vertex"), "WORTH")) })
         }
         return nil
       }))
       _ = q_0
       var arr_w_0 any
-      arr_w_0 = Lst("what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{" + Str(Call(K("Fmt"), "fixed", []any{ k_0, 0.0 })) + "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star")
+      arr_w_0 = Lst("what a body is carried along is the folds' slope, g_{N} = \\frac{" + Str(Call(K("Fmt"), "fixed", []any{ k_0, 0.0 })) + "}{" + Str(Call(K("Fmt"), "fixed", []any{ Get(K("Vertex"), "WORTH"), 0.0 })) + "}\\nabla n_{f}, and the record is a sum - so the pull is three pulls added, each toward its own star")
       _ = arr_w_0
       for i1 := 0.0; i1 < Num(Len(pn_0)); i1++ {
         var j_1 any = Box(i1)
@@ -14174,10 +14238,10 @@ func init() {
         })
         _ = Rs_1
         var dgx_1 any
-        dgx_1 = Div(Mul(Div((Sub(Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Add(Elem(px_0, j_1), h_1), Elem(py_0, j_1) }), Neg(1.0) }), Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Sub(Elem(px_0, j_1), h_1), Elem(py_0, j_1) }), Neg(1.0) }))), (Mul(2.0, h_1))), k_0), 2.0)
+        dgx_1 = Div(Mul(Div((Sub(Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Add(Elem(px_0, j_1), h_1), Elem(py_0, j_1) }), Neg(1.0) }), Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Sub(Elem(px_0, j_1), h_1), Elem(py_0, j_1) }), Neg(1.0) }))), (Mul(2.0, h_1))), k_0), Get(K("Vertex"), "WORTH"))
         _ = dgx_1
         var dgy_1 any
-        dgy_1 = Div(Mul(Div((Sub(Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Elem(px_0, j_1), Add(Elem(py_0, j_1), h_1) }), Neg(1.0) }), Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Elem(px_0, j_1), Sub(Elem(py_0, j_1), h_1) }), Neg(1.0) }))), (Mul(2.0, h_1))), k_0), 2.0)
+        dgy_1 = Div(Mul(Div((Sub(Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Elem(px_0, j_1), Add(Elem(py_0, j_1), h_1) }), Neg(1.0) }), Call(agg_0, "record_of", []any{ ms_0, Invoke(Rs_1, []any{ Elem(px_0, j_1), Sub(Elem(py_0, j_1), h_1) }), Neg(1.0) }))), (Mul(2.0, h_1))), k_0), Get(K("Vertex"), "WORTH"))
         _ = dgy_1
         var told_1 any
         told_1 = M_join(M_map(Rng(n3_0), Fn(func(a4 []any) any {
@@ -15745,21 +15809,21 @@ func init() {
     })
     c.Static("receiving", func(self any, a1 []any) any {
       if true {
-        return Make("Inference", []any{ Kw("name", "what is there per site, times the sites it has"), Kw("because", "a region is open on every exit of every cell it owns, so what it receives is what is there per site times how many of them it has - which is the dilution argument read the other way round"), Kw("fire", Fn(func(a3 []any) any {
+        return Make("Inference", []any{ Kw("name", "what moves a body, read off its rule"), Kw("because", "a source is transparent: nothing that arrives is taken in, so what the far body responds with is what its own rule moves it by"), Kw("fire", Fn(func(a3 []any) any {
         var s_2 any = Arg(a3, 0); _ = s_2;
-        var puts_2 any
-        puts_2 = Call(s_2, "fact", []any{ "is", "what a body puts into the medium" })
-        _ = puts_2
-        if Truthy((Truthy(Eq(puts_2, nil)) || Truthy(Call(s_2, "has", []any{ "is", "what a body is open to" })))) {
+        var moved_2 any
+        moved_2 = Call(s_2, "fact", []any{ "is", "what a body is moved by" })
+        _ = moved_2
+        if Truthy((Truthy(Eq(moved_2, nil)) || Truthy(Call(s_2, "has", []any{ "is", "what a body is open to" })))) {
           if true {
             return Lst()
           }
         }
         var open_2 any
-        open_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "replace", []any{ Call(K("Expr"), "replace", []any{ Call(K("Expr"), "replace", []any{ Get(puts_2, "to"), "m", Call(K("Expr"), "field", []any{ "m'" }) }), "A", Call(K("Expr"), "field", []any{ "A'" }) }), "\\bar{R}", Call(K("Expr"), "field", []any{ "\\bar{R}'" }) }) })
+        open_2 = Get(moved_2, "to")
         _ = open_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "what a body is open to", open_2, "what is there per site, times the sites it has", Lst(Get(puts_2, "key")), "a body is open the way it is emitting: on its skin. The rules never say that a cell hidden behind another can still take what the front one stopped, and `shadowing` is the same argument whichever way the rays are going - so what a body is open to is its own mass, the same law the emitting side is written in, and not a count of its cells times the ways out of one", Lst("the emitting side is " + Str(Call(K("Expr"), "show", []any{ Get(puts_2, "to") })) + "", "and the far body is the same law about the far body", "what it is open to = " + Str(Call(K("Expr"), "show", []any{ open_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "what a body is open to", open_2, "what moves a body, read off its rule", Lst(Get(moved_2, "key")), "a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that", Lst("the far body is carried, not hit: " + Str(Call(K("Expr"), "show", []any{ Get(moved_2, "to") })) + "", "what it is open to = " + Str(Call(K("Expr"), "show", []any{ open_2 })) + "") }))
         }
         return nil
       })) }...)
@@ -37171,7 +37235,15 @@ func init() {
     c.StaticField("theorem vacuum.settled", func(self any) any {
       return Make(Theorem, Kw("id", "vacuum.settled"), Kw("body", Fn(func(a1 []any) any {
         if true {
-          return Make("Asked", []any{ Kw("asks", "and where the vacuum has settled, so that the near-field terms do not matter - what is left of the line?"), Kw("about", "\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}"), Kw("also", "\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}"), Kw("leads", "THE FAR FIELD: streaming plus bending equals the mass standing here. The vacuum's own balance is gone from the line, because at the settled density the making pays for the taking exactly."), Kw("then", "AND THE RECORD THERE, with nothing sent: creation clears whatever stands above the settled record at its own rate, so it relaxes to DEG. What the masses sent stands above DEG only through their own rays' meetings - the density above the settled one, which this line has set aside - and that part is the sum over the locals of vacuum.record.") }...)
+          return Make("Asked", []any{ Kw("asks", "the mass equation, with the rays' move written out - and where the vacuum has settled, what is left of it?"), Kw("about", "l.\\bar{m} \\aside{settled}"), Kw("also", "l.\\bar{m} \\aside{as gravity}"), Kw("leads", "THE FAR FIELD: where the vacuum has settled the making pays for the taking, and the mass equation is streaming plus the pull's bending."), Kw("then", "THE MASS EQUATION, IN FULL: a ray followed a step along its heading and turned by the folds it passes - the pull is inside the one equation.") }...)
+        }
+        return nil
+      })))
+    })
+    c.StaticField("theorem gravity.equation", func(self any) any {
+      return Make(Theorem, Kw("id", "gravity.equation"), Kw("body", Fn(func(a1 []any) any {
+        if true {
+          return Make("Asked", []any{ Kw("asks", "one equation for gravity: the mass equation, with the pull in it written as the force law. What is it?"), Kw("about", "l.\\bar{m} \\aside{gravity}") }...)
         }
         return nil
       })))
@@ -37179,7 +37251,7 @@ func init() {
     c.StaticField("theorem vacuum.worth", func(self any) any {
       return Make(Theorem, Kw("id", "vacuum.worth"), Kw("body", Fn(func(a1 []any) any {
         if true {
-          return Make("Asked", []any{ Kw("asks", "the equation is written against a record S. What IS that, at a local - and where does it come from?"), Kw("about", "S_{l} \\aside{rays' worth}") }...)
+          return Make("Asked", []any{ Kw("asks", "a body goes where its point sinks. What is it carried along - what IS the pull?"), Kw("about", "g \\aside{the pull}") }...)
         }
         return nil
       })))
@@ -37187,7 +37259,7 @@ func init() {
     c.StaticField("theorem vacuum.record", func(self any) any {
       return Make(Theorem, Kw("id", "vacuum.record"), Kw("body", Fn(func(a1 []any) any {
         if true {
-          return Make("Asked", []any{ Kw("asks", "the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?"), Kw("about", "\\Delta_{t}S_{l}"), Kw("also", "S_{l}"), Kw("leads", "THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact."), Kw("then", "AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead.") }...)
+          return Make("Asked", []any{ Kw("asks", "the folded ways at a local - what writes them, and what clears them?"), Kw("about", "\\Delta_{t}n_{f}"), Kw("leads", "THE FOLDS' OWN LINE - written by the meetings, cleared by creation at its own rate times how many stand above the lattice's own.") }...)
         }
         return nil
       })))
@@ -37211,7 +37283,7 @@ func init() {
     c.StaticField("theorem stars.record", func(self any) any {
       return Make(Theorem, Kw("id", "stars.record"), Kw("body", Fn(func(a1 []any) any {
         if true {
-          return Make("Asked", []any{ Kw("asks", "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"), Kw("about", "S_{l} \\aside{three stars}") }...)
+          return Make("Asked", []any{ Kw("asks", "rays plus record the vacuum never loses. What folds do the three stars leave at a place - and is it three one-star folds added?"), Kw("about", "n_{f} \\aside{three stars}") }...)
         }
         return nil
       })))
@@ -37243,7 +37315,7 @@ func init() {
     c.StaticField("theorem gravity.bent", func(self any) any {
       return Make(Theorem, Kw("id", "gravity.bent"), Kw("body", Fn(func(a1 []any) any {
         if true {
-          return Make("Asked", []any{ Kw("asks", "the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?"), Kw("about", "g \\aside{bent}"), Kw("also", "a·\\nabla S_{l}") }...)
+          return Make("Asked", []any{ Kw("asks", "the folds' slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?"), Kw("about", "g \\aside{bent}"), Kw("also", "g \\aside{the pull}") }...)
         }
         return nil
       })))
@@ -37251,7 +37323,7 @@ func init() {
     c.StaticField("theorem gravity.standing", func(self any) any {
       return Make(Theorem, Kw("id", "gravity.standing"), Kw("body", Fn(func(a1 []any) any {
         if true {
-          return Make("Asked", []any{ Kw("asks", "the record above DEG is cleared at the share of dark ways, and a body's rays take that share away. What record stands against the density here, and what pull is its slope - where does the lattice stand in it?"), Kw("about", "g \\aside{at} \\rho_{\\infty}"), Kw("also", "S_{l} \\aside{standing}") }...)
+          return Make("Asked", []any{ Kw("asks", "the folds are cleared at the share of dark ways, and a body's rays take that share away. What folds stand against the density here, and what pull is its slope - where does the lattice stand in it?"), Kw("about", "g \\aside{at} \\rho_{\\infty}"), Kw("also", "n_{f} \\aside{standing}") }...)
         }
         return nil
       })))

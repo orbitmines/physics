@@ -8609,6 +8609,30 @@ pub mod c_Prover {
         let feels_0 = cell(&Value::Null); wr(&feels_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["what a body feels"], rd(&felt_0)]), (if truthy(&m_empty(&rd(&movers_0))) { own(&sv!["EMISSION"]) } else { own(&m_upper(&get(&elem(&rd(&movers_0), &0.0), "name"))) }), list![], sv!["what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says"], m_concat(&rd(&by_rule_0), args![list![sv!["\\dot{p} = the sum of those terms, per tick"]]])]));
         set(&rd(&feels_0), "rule", &(if truthy(&m_empty(&rd(&movers_0))) { own(&sv!["EMISSION"]) } else { own(&m_upper(&get(&elem(&rd(&movers_0), &0.0), "name"))) }));
         m_push(&rd(&out_0), args![rd(&feels_0)]);
+        let carrier_0 = cell(&Value::Null); wr(&carrier_0, &m_first(&filt(&rd(&movers_0), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let r_2 = cell(&arg(a3, 0));
+          return own(&m_contains(&get(&rd(&r_2), "source"), args![sv!["sinks * "]]));
+          Value::Null
+        }) })));
+        if truthy(&(!eq(&rd(&carrier_0), &Value::Null))) {
+          let line_0 = cell(&Value::Null); wr(&line_0, &m_trim(&m_first(&filt(&m_split(&get(&rd(&carrier_0), "source"), args![sv!["\n"]]), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+            let self_: &Value = &self_;
+            let x_2 = cell(&arg(a3, 0));
+            return own(&m_contains(&rd(&x_2), args![sv!["sinks * "]]));
+            Value::Null
+          }) }))));
+          let at_rest_0 = cell(&Value::Null); wr(&at_rest_0, &node());
+          set(&rd(&at_rest_0), &tos(&sv!["m"]), &1.0);
+          set(&rd(&at_rest_0), &tos(&sv!["p"]), &0.0);
+          set(&rd(&at_rest_0), &tos(&sv!["A"]), &1.0);
+          let st__0 = cell(&Value::Null); wr(&st__0, &call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["m"]]), call(&k!("Expr"), "pown", args![call(&k!("Expr"), "field", args![sv!["A"]]), 0.5]), call(&k!("Expr"), "pown", args![call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "pown", args![call(&k!("Expr"), "field", args![sv!["m"]]), 2.0]), call(&k!("Expr"), "pown", args![call(&k!("Expr"), "field", args![sv!["p"]]), 2.0])]]), neg(&0.5)])]]));
+          let stands_v_0 = cell(&Value::Null); wr(&stands_v_0, &call(&k!("Expr"), "numeric", args![rd(&st__0), rd(&at_rest_0)]));
+          let moved_by_0 = cell(&Value::Null); wr(&moved_by_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![div(&1.0, &rd(&stands_v_0))]), call(&k!("Expr"), "field", args![sv!["\\bar{m}'"]])]])]));
+          let st_0 = cell(&Value::Null); wr(&st_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["what a body is moved by"], rd(&moved_by_0)]), m_upper(&get(&rd(&carrier_0), "name")), list![], sv!["a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass"], list![sv!["", &tos(&m_upper(&get(&rd(&carrier_0), "name"))), ": ", &tos(&rd(&line_0)), ""], sv!["at rest far off: u = 0, p = 0, it stands ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&stands_v_0), 6.0])), " of a tick"], sv!["what a body is moved by = ", &tos(&call(&k!("Expr"), "show", args![rd(&moved_by_0)])), ""]]]));
+          set(&rd(&st_0), "rule", &m_upper(&get(&rd(&carrier_0), "name")));
+          m_push(&rd(&out_0), args![rd(&st_0)]);
+        }
       }
       let carrying_0 = cell(&Value::Null); wr(&carrying_0, &filt(&rd(&infos_0), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
         let self_: &Value = &self_;
@@ -8793,7 +8817,7 @@ pub mod c_Prover {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let st_0 = cell(&arg(a1, 0));
-      return own(&(truthy(&eq(&get(&get(&rd(&st_0), "fact"), "of"), &sv!["what a body feels"])) || truthy(&eq(&get(&rd(&st_0), "via"), &sv!["the lattice"]))));
+      return own(&(truthy(&(truthy(&eq(&get(&get(&rd(&st_0), "fact"), "of"), &sv!["what a body feels"])) || truthy(&eq(&get(&get(&rd(&st_0), "fact"), "of"), &sv!["what a body is moved by"])))) || truthy(&eq(&get(&rd(&st_0), "via"), &sv!["the lattice"]))));
       Value::Null
     }
   }
@@ -10030,7 +10054,7 @@ pub mod c_Prover {
       let slope_0 = cell(&Value::Null); wr(&slope_0, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "reduced", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![neg(&1.0)]), call(&k!("Expr"), "d", args![rd(&worth_far_0), get(&rd(&R_0), "label")])]])])]));
       let pull_0 = cell(&Value::Null); wr(&pull_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![0.5]), rd(&slope_0)]])]));
       let strength_0 = cell(&Value::Null); wr(&strength_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "div", args![rd(&pull_0), call(&k!("Expr"), "mul", args![list![rd(&m_0), call(&k!("Expr"), "to_power", args![rd(&R_0), call(&k!("Expr"), "sub", args![call(&k!("Expr"), "num", args![1.0]), rd(&dim_0)])])]])])]));
-      let g__0 = cell(&Value::Null); wr(&g__0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["g \\aside{far}"], rd(&pull_0)]), sv!["the pull far from a body"], list![get(&get(&rd(&left_0), "fact"), "key")], sv!["what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), "n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path"], list![sv!["J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = ", &tos(&call(&k!("Expr"), "show", args![rd(&grad_n_0)])), ""], sv!["n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = ", &tos(&call(&k!("Expr"), "show", args![rd(&far_0)])), ", past the free path"], sv!["g = \\frac{", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ", &tos(&call(&k!("Expr"), "show", args![rd(&pull_0)])), ""], sv!["G = \\frac{D}{2\\lambda} = ", &tos(&call(&k!("Expr"), "show", args![rd(&strength_0)])), ""]]]));
+      let g__0 = cell(&Value::Null); wr(&g__0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["g \\aside{far}"], rd(&pull_0)]), sv!["the pull far from a body"], list![get(&get(&rd(&left_0), "fact"), "key")], sv!["what a body is carried along is the folds' slope, g = \\frac{", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), "}{", &tos(&get(&k!("Vertex"), "WORTH")), "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path"], list![sv!["J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = ", &tos(&call(&k!("Expr"), "show", args![rd(&grad_n_0)])), ""], sv!["n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = ", &tos(&call(&k!("Expr"), "show", args![rd(&far_0)])), ", past the free path"], sv!["g = \\frac{", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ", &tos(&call(&k!("Expr"), "show", args![rd(&pull_0)])), ""], sv!["G = \\frac{D}{2\\lambda} = ", &tos(&call(&k!("Expr"), "show", args![rd(&strength_0)])), ""]]]));
       let pot_0 = cell(&Value::Null); wr(&pot_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "mul", args![list![rd(&half_k_0), rd(&far_0)]])]));
       let phi_0 = cell(&Value::Null); wr(&phi_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\Phi \\aside{far}"], rd(&pot_0)]), sv!["the potential is the record"], list![get(&get(&rd(&g__0), "fact"), "key")], sv!["the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record"], list![sv!["\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = ", &tos(&call(&k!("Expr"), "show", args![rd(&pot_0)])), ""], sv!["= \\frac{", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), "}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out"]]]));
       let beta_0 = cell(&Value::Null); wr(&beta_0, &call(&k!("Expr"), "field", args![sv!["\\beta"]]));
@@ -10375,7 +10399,7 @@ pub mod c_Prover {
       let per_0 = cell(&Value::Null); wr(&per_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "div", args![call(&k!("Expr"), "num", args![1.0]), call(&k!("Expr"), "num", args![get(&k!("Vertex"), "WORTH")])])]));
       let turns_0 = cell(&Value::Null); wr(&turns_0, &call(&k!("Prover"), "source_of", args![sv!["Ray.turns"]]));
       let lean_e_0 = cell(&Value::Null); wr(&lean_e_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "mul", args![list![rd(&per_0), call(&k!("Expr"), "field", args![sv!["\\partial_{\\hat{d}}\\rho_{l}"]])]])]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["a"], rd(&lean_e_0)]), sv!["the lean"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend"], list![sv!["Ray.turns = ", &tos(&rd(&turns_0)), ": straight on at one, a folded way at what it holds"], sv!["Vertex.WORTH = ", &tos(&get(&k!("Vertex"), "WORTH")), ": a meeting folds two rays into one"], sv!["a = ", &tos(&call(&k!("Expr"), "show", args![rd(&lean_e_0)])), ": how the heading is being turned"], sv!["streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading"], sv!["bending: \\Delta_{a}S_{l} - the record along the lean"]]]));
+      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["a"], rd(&lean_e_0)]), sv!["the lean"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend"], list![sv!["Ray.turns = ", &tos(&rd(&turns_0)), ": straight on at one, a folded way at what it holds"], sv!["Vertex.WORTH = ", &tos(&get(&k!("Vertex"), "WORTH")), ": a meeting folds two rays into one"], sv!["a = ", &tos(&call(&k!("Expr"), "show", args![rd(&lean_e_0)])), ": how the heading is being turned"], sv!["streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading"], sv!["bending: the folds along the lean"]]]));
       Value::Null
     }
   }
@@ -10419,44 +10443,39 @@ pub mod c_Prover {
         wr(&folded_0, &Value::Null);
       }
       let rho_0 = cell(&Value::Null); wr(&rho_0, &call(&k!("Expr"), "field", args![sv!["\\rho_{l}"]]));
-      let rhs_0 = cell(&Value::Null); wr(&rhs_0, &call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "sub", args![call(&k!("Expr"), "field", args![sv!["DEG"]]), call(&k!("Expr"), "field", args![sv!["S_{l}"]])]), call(&k!("Expr"), "sub", args![call(&k!("Expr"), "num", args![1.0]), rd(&rho_0)])]]), call(&k!("Expr"), "neg", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["DEG"]]), call(&k!("Expr"), "field", args![sv!["l.balance"]])]])])]]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\Delta_{t}S_{l}"], rd(&rhs_0)]), sv!["the record, in rays' worth"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["S is the record in what a fold holds - ", &tos(&call(&k!("Expr"), "show", args![get(&self_, "fold_weight")])), ", because a meeting turns that many rays into one fold, so rays and folds are counted in one unit, rays' worth. Its line is the folds ledger's, doubled: the meetings write it, at the rate rays meet, and creation clears it, at the creation rate times how much there is to clear. Written through the balance: what the meetings write above what creation would clear at the settled record is the vacuum's imbalance, with the opposite sign to the population's line and times the DEG ways a point has, since the record is a point's and the balance is a way's - the same quantity, one line writing what the other takes - and what is left is creation clearing the record above the settled one, DEG, one fold for every two ways, at its own rate. Where the vacuum has settled the first term is gone and the record relaxes to DEG; far from every body it is the sum over the locals of what every mass sent here, each read at its own time - the line under this"], list![sv!["S_{l} = ", &tos(&call(&k!("Expr"), "show", args![get(&self_, "fold_weight")])), "n_{f,l}: the folds ledger doubled - DEG·F\\rho_{l}^{2} - S_{l}\\paren{1 - \\rho_{l}}, a meeting on each of a point's ways"], sv!["\\Delta_{t}S_{l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ": the imbalance with the opposite sign, and the record above DEG cleared"], sv!["settled: \\Delta_{t}S_{l} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}; far from every body: the sum over the locals"]]]));
-      Value::Null
-    }
-  }
-  pub mod m_record_worth {
-    use crate::rt::*;
-    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let rec_0 = cell(&arg(a1, 0)); let folded_0 = cell(&arg(a1, 1));
-      if truthy(&eq(&rd(&folded_0), &Value::Null)) {
-        wr(&folded_0, &Value::Null);
-      }
       let k_0 = cell(&Value::Null); wr(&k_0, &get(&self_, "fold_weight"));
-      let rhs_0 = cell(&Value::Null); wr(&rhs_0, &call(&k!("Expr"), "mul", args![list![rd(&k_0), call(&k!("Expr"), "field", args![sv!["n_{f,l}"]])]]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["S_{l} \\aside{rays' worth}"], rd(&rhs_0)]), sv!["the record the line is written in"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["the equation's bending term is read against a record S, and S is the folds ledger in rays' worth: the count of points the meetings have destroyed at this local, weighed by what a meeting costs in rays. ANNIHILATION takes ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), " rays and leaves one fold, so a fold is worth ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), " rays and the record and the population stand in one unit - which is what lets the balance cancel between their two lines. The weight is read off the rules rather than put here, so a theory whose meeting costs something else moves this with it. Everything else said about the record is a line on this: how it changes a tick (the record's own line) and what it comes to far from every body (the sum over the locals)"], list![sv!["n_{f,l}: the folds ledger at the local - one per point destroyed here, by the way it was destroyed on"], sv!["a meeting: ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), " rays in, one fold out - so the record counts ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), " to one"], sv!["S_{l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ""]]]));
+      let worth_0 = cell(&Value::Null); wr(&worth_0, &call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "sub", args![call(&k!("Expr"), "field", args![sv!["DEG"]]), call(&k!("Expr"), "field", args![sv!["S"]])]), call(&k!("Expr"), "sub", args![call(&k!("Expr"), "num", args![1.0]), rd(&rho_0)])]]), call(&k!("Expr"), "neg", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["DEG"]]), call(&k!("Expr"), "field", args![sv!["l.balance"]])]])])]]));
+      let rhs_0 = cell(&Value::Null); wr(&rhs_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "expand", args![call(&k!("Expr"), "div", args![call(&k!("Expr"), "replace", args![rd(&worth_0), sv!["S"], call(&k!("Expr"), "mul", args![list![rd(&k_0), call(&k!("Expr"), "field", args![sv!["n_{f}"]])]])]), rd(&k_0)])])]));
+      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\Delta_{t}n_{f}"], rd(&rhs_0)]), sv!["the folds, written and cleared"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), " rays, so in folds the meetings' share is the balance's taking over ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), ""], list![sv!["a meeting: ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), " rays in, one fold out"], sv!["\\Delta_{t}n_{f} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ""]]]));
       Value::Null
     }
   }
-  pub mod m_record_sum {
+  pub mod m_bent_line {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let rec_0 = cell(&arg(a1, 0));
-      let per_0 = cell(&Value::Null); wr(&per_0, &call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["l'_{@t}.\\bar{m}"]]), call(&k!("Expr"), "sub", args![call(&k!("Expr"), "pown", args![call(&k!("Expr"), "field", args![sv!["l.shell\\paren{l.distance\\paren{l'}}"]]), neg(&1.0)]), call(&k!("Prover"), "reach", args![sv!["l.distance\\paren{l'}"]])])]]));
-      let total_0 = cell(&Value::Null); wr(&total_0, &call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "field", args![sv!["DEG"]]), call(&k!("Expr"), "call", args![sv!["\\sum_{l'}"], rd(&per_0)])]]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["S_{l}"], rd(&total_0)]), sv!["summed over the locals, settled"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["the record's line, run out from every mass on the settled vacuum: the settled record, DEG, and over it what every local's mass sent here, each read at the tick its rays left, spread over the shell at this local's walk to it, less the part still in flight as rays. A body is the locals it stands on and the mass at a local is nought where none does, so this is the sum of the masses; a local does not move, so each one's tick is fixed; a body that moves is a trail of locals read at different ticks, so mass and speed may vary per tick exactly. It holds where the vacuum along every path is the settled one - beyond a free path of any body; inside that the record's own line has to be run"], list![sv!["l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - nought where no body stood"], sv!["S_{l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&total_0)])), ""]]]));
+    let lean__0 = cell(&arg(a1, 0)); let s_0 = cell(&arg(a1, 1));
+      let k_0 = cell(&Value::Null); wr(&k_0, &get(&self_, "fold_weight"));
+      let sinks_0 = cell(&Value::Null); wr(&sinks_0, &call(&k!("Prover"), "source_of", args![sv!["Vertex.sinks"]]));
+      let per_0 = cell(&Value::Null); wr(&per_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "div", args![rd(&k_0), call(&k!("Expr"), "num", args![get(&k!("Vertex"), "WORTH")])])]));
+      let pull_0 = cell(&Value::Null); wr(&pull_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "mul", args![list![rd(&per_0), call(&k!("Expr"), "field", args![sv!["\\nabla n_{f}"]])]])]));
+      let bend_0 = cell(&Value::Null); wr(&bend_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "mul", args![list![get(&get(&rd(&lean__0), "fact"), "to"), call(&k!("Expr"), "num", args![get(&k!("Vertex"), "WORTH")]), call(&k!("Expr"), "field", args![sv!["g"]])]])]));
+      let st_0 = cell(&Value::Null); wr(&st_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["g \\aside{the pull}"], rd(&pull_0)]), sv!["what a body is carried along"], list![get(&get(&rd(&lean__0), "fact"), "key")], sv!["a body goes where its point sinks (TRANSPORT), and a point sinks into the point it was folded into - so a body is carried along the folds' slope. That slope is the pull. A heading is turned along the same slope (vacuum.lean), each fold worth ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), " rays: that is the bending term of the line"], list![sv!["Vertex.sinks = ", &tos(&rd(&sinks_0)), ""], sv!["a fold holds ", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), " rays and a meeting folds ", &tos(&get(&k!("Vertex"), "WORTH")), ": g = ", &tos(&call(&k!("Expr"), "show", args![rd(&pull_0)])), ""], sv!["bending: a·", &tos(&call(&k!("Expr"), "show", args![rd(&k_0)])), "\\nabla n_{f} = ", &tos(&call(&k!("Expr"), "show", args![rd(&bend_0)])), ""]]]));
+      set(&rd(&st_0), "parts_", &list![rd(&bend_0)]);
+      return own(&rd(&st_0));
       Value::Null
     }
   }
   pub mod m_one_line {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let rec_0 = cell(&arg(a1, 0)); let given_0 = cell(&arg(a1, 1));
-      if truthy(&eq(&rd(&given_0), &Value::Null)) {
-        wr(&given_0, &Value::Null);
-      }
-      let lhs_0 = cell(&Value::Null); wr(&lhs_0, &sv!["\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l}"]);
-      let rhs_0 = cell(&Value::Null); wr(&rhs_0, &call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "field", args![sv!["l.balance"]]), call(&k!("Expr"), "field", args![sv!["l.\\bar{m}"]])]]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![rd(&lhs_0), rd(&rhs_0)]), sv!["one line for every mass"], list![get(&get(&rd(&rec_0), "fact"), "key")], sv!["the population's own line, with its names: STREAMING, the density followed along its heading - what the ray finds one step on; plus BENDING, the record's slope along the lean - how the record every mass left here turns the heading; equals the vacuum's BALANCE, the making less the taking, which pulls the density back toward the settled one; plus the mass standing here. The balance is kept on the line and not cancelled against the record, because every theorem of this theory stands on it: the settled density is its root, the free path is one over its taking, the mass law is the source through the taking over a body's depth, the screening is the taking along the way - and the transport's turn is the lean. So this is the line the theorems follow from, one step of indirection from the rules: the rules' own terms, with the constants filled in and the record given its name. Adding the record's own line to it cancels the balance and gives the conserved line, rays plus record, which is a consequence and is kept as one. TO FILL IT IN: l.\\bar{m} as a field over the locals and the ticks - where each body stands at each tick and what it lights then - and S from the record's line, or, far from every body, from the sum over the locals"], list![sv!["", &tos(&rd(&lhs_0)), " = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ""], sv!["streaming + bending = the balance + the mass here"], sv!["the theorems' roots: the making and the taking (the balance), the source (emission), the transport and its turn (movement, the kernel) - all on this line"], sv!["the conserved line, rays plus record, is this plus the record's own line - a consequence"]]]));
+    let rec_0 = cell(&arg(a1, 0)); let mass_0 = cell(&arg(a1, 1)); let pulled_0 = cell(&arg(a1, 2));
+      let flow_0 = cell(&Value::Null); wr(&flow_0, &call(&k!("Expr"), "field", args![sv!["\\Delta_{\\hat{d}}\\rho_{l}"]]));
+      let bend_0 = cell(&Value::Null); wr(&bend_0, &elem(&get(&rd(&pulled_0), "parts_"), &0.0));
+      let rhs_0 = cell(&Value::Null); wr(&rhs_0, &call(&k!("Expr"), "add", args![list![rd(&flow_0), rd(&bend_0), call(&k!("Expr"), "field", args![get(&k!("Prover"), "LOSS")]), call(&k!("Expr"), "neg", args![call(&k!("Expr"), "field", args![get(&k!("Prover"), "GAIN")])])]]));
+      let upon_0 = cell(&Value::Null); wr(&upon_0, &m_concat(&((if truthy(&eq(&rd(&mass_0), &Value::Null)) { own(&list![]) } else { own(&list![get(&get(&rd(&mass_0), "fact"), "key")]) })), args![list![get(&get(&rd(&rec_0), "fact"), "key"), get(&get(&rd(&pulled_0), "fact"), "key")]]));
+      let st_0 = cell(&Value::Null); wr(&st_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["l.\\bar{m} \\aside{as gravity}"], rd(&rhs_0)]), sv!["the mass equation, with the rays' move written out"], rd(&upon_0), sv!["the mass equation, \\bar{m} = \\Delta\\rho + S^{-} - S^{+}, with \\Delta\\rho written out: a ray is followed a step along its heading - STREAMING - and turned by the folds it passes - BENDING, the lean along the folds' slope, which is the pull. So the one equation carries the pull in it: the mass at a local is what streams out, plus what the pull bends, plus what is taken, less what is made"], list![sv!["\\Delta\\rho = ", &tos(&call(&k!("Expr"), "show", args![rd(&flow_0)])), " + ", &tos(&call(&k!("Expr"), "show", args![rd(&bend_0)])), ": streaming and bending"], sv!["", &tos(&call(&k!("Expr"), "show", args![rd(&bend_0)])), ": the lean along the folds' slope, g = \\nabla n_{f}"], sv!["l.\\bar{m} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ""]]]));
+      set(&rd(&st_0), "derivation", &m_concat(&((if truthy(&eq(&rd(&mass_0), &Value::Null)) { own(&list![]) } else { own(&list![rd(&mass_0)]) })), args![list![rd(&pulled_0)]]));
+      return own(&rd(&st_0));
       Value::Null
     }
   }
@@ -10464,26 +10483,27 @@ pub mod c_Prover {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let line_0 = cell(&arg(a1, 0)); let bal_0 = cell(&arg(a1, 1));
-      let lhs_0 = cell(&Value::Null); wr(&lhs_0, &sv!["\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}"]);
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![rd(&lhs_0), call(&k!("Expr"), "field", args![sv!["l.\\bar{m}"]])]), sv!["the vacuum settled"], list![get(&get(&rd(&line_0), "fact"), "key"), get(&get(&rd(&bal_0), "fact"), "key")], sv!["where the vacuum has settled, the density is the settled one and the balance is nought: the making pays for the taking exactly, and what the vacuum does to the rays on its own is gone from the line. That is the far field - beyond a free path of every body, where the density along every path is \\rho_{\\infty} - and it is the assumption that the near-field terms do not matter, made once and named. What is left is streaming plus bending equals the mass standing here: the rays are carried, the record every mass left here turns them, and only a body adds anything. The record's line loses its imbalance the same way and relaxes to the settled record at the creation rate"], list![sv!["l.balance = 0 at \\rho_{l} = \\rho_{\\infty}"], sv!["", &tos(&rd(&lhs_0)), " = l.\\bar{m}"], sv!["and the record: \\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = \\paren{DEG - S_{l}}\\paren{1 - \\rho_{\\infty}}"]]]));
+      let rhs_0 = cell(&Value::Null); wr(&rhs_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "replace", args![call(&k!("Expr"), "replace", args![get(&get(&rd(&line_0), "fact"), "to"), get(&k!("Prover"), "LOSS"), call(&k!("Expr"), "num", args![0.0])]), get(&k!("Prover"), "GAIN"), call(&k!("Expr"), "num", args![0.0])])]));
+      let st_0 = cell(&Value::Null); wr(&st_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["l.\\bar{m} \\aside{settled}"], rd(&rhs_0)]), sv!["the vacuum settled"], list![get(&get(&rd(&line_0), "fact"), "key"), get(&get(&rd(&bal_0), "fact"), "key")], sv!["where the vacuum has settled the making pays for the taking exactly, S^{-} = S^{+}, and what is left of the mass equation is the far field: streaming and the pull's bending, beyond a free path of every body"], list![sv!["l.balance = 0 at \\rho_{l} = \\rho_{\\infty}: S^{-} = S^{+}"], sv!["l.\\bar{m} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ""]]]));
+      set(&rd(&st_0), "derivation", &list![rd(&line_0), rd(&bal_0)]);
+      return own(&rd(&st_0));
       Value::Null
     }
   }
-  pub mod m_settled_S {
+  pub mod m_mass_as_gravity {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let line_0 = cell(&arg(a1, 0)); let bal_0 = cell(&arg(a1, 1));
-      let rhs_0 = cell(&Value::Null); wr(&rhs_0, &call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "sub", args![call(&k!("Expr"), "field", args![sv!["DEG"]]), call(&k!("Expr"), "field", args![sv!["S_{l}"]])]), call(&k!("Expr"), "sub", args![call(&k!("Expr"), "num", args![1.0]), call(&k!("Expr"), "field", args![sv!["\\rho_{\\infty}"]])])]]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}"], rd(&rhs_0)]), sv!["the vacuum settled"], list![get(&get(&rd(&line_0), "fact"), "key"), get(&get(&rd(&bal_0), "fact"), "key")], sv!["the record's line at the settled density: the imbalance is nought, and creation clears whatever record stands above the settled one, DEG, at its own rate - so the record relaxes to DEG where nothing is sent, and far from every body what stands above DEG is the sum over the locals of what the masses sent"], list![sv!["\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ""]]]));
-      Value::Null
-    }
-  }
-  pub mod m_bent_line {
-    use crate::rt::*;
-    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let quiet_0 = cell(&arg(a1, 0)); let lean__0 = cell(&arg(a1, 1)); let s_0 = cell(&arg(a1, 2));
-      let bend_0 = cell(&Value::Null); wr(&bend_0, &call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["\\partial_{\\hat{d}}\\rho_{l}"]]), call(&k!("Expr"), "field", args![sv!["g"]])]]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["a·\\nabla S_{l}"], rd(&bend_0)]), sv!["the bending, read as the pull"], list![get(&get(&rd(&quiet_0), "fact"), "key"), get(&get(&rd(&lean__0), "fact"), "key")], sv!["the bending term of the settled line is the lean times the record's slope. The lean is half the density's difference across the headings (vacuum.lean), and the record's slope is what a body is carried along: TRANSPORT leans a body on the folds of the points across each way, so what a body feels, g, is the record's gradient - and the record in rays' worth is twice the folds, so g = \\frac{1}{2}\\nabla S_{l}. Put the two in and the bending is the density's difference across the headings times the pull: g stands on the line's own left side, and that is where the recursion is read from"], list![sv!["a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l} (vacuum.lean)"], sv!["S_{l} = ", &tos(&call(&k!("Expr"), "show", args![get(&self_, "fold_weight")])), "n_{f,l}, and TRANSPORT carries a body along \\nabla n_{f}: g = \\frac{1}{2}\\nabla S_{l}"], sv!["a·\\nabla S_{l} = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}·2g = ", &tos(&call(&k!("Expr"), "show", args![rd(&bend_0)])), ""]]]));
+    let quiet_0 = cell(&arg(a1, 0)); let s_0 = cell(&arg(a1, 1));
+      let full_0 = cell(&Value::Null); wr(&full_0, &call(&rd(&s_0), "fact", args![sv!["is"], sv!["F_{g} as one equation in full"]]));
+      let moved_0 = cell(&Value::Null); wr(&moved_0, &call(&rd(&s_0), "fact", args![sv!["is"], sv!["what a body is moved by"]]));
+      if truthy(&(truthy(&eq(&rd(&full_0), &Value::Null)) || truthy(&eq(&rd(&moved_0), &Value::Null)))) {
+        return own(&Value::Null);
+      }
+      let per_0 = cell(&Value::Null); wr(&per_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "div", args![get(&rd(&full_0), "to"), get(&rd(&moved_0), "to")])]));
+      let rhs_0 = cell(&Value::Null); wr(&rhs_0, &call(&k!("Expr"), "replace", args![get(&get(&rd(&quiet_0), "fact"), "to"), sv!["g"], rd(&per_0)]));
+      let st_0 = cell(&Value::Null); wr(&st_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["l.\\bar{m} \\aside{gravity}"], rd(&rhs_0)]), sv!["the mass equation, with the pull written in"], list![get(&get(&rd(&quiet_0), "fact"), "key"), get(&rd(&full_0), "key"), get(&rd(&moved_0), "key")], sv!["one equation: the mass equation where the vacuum has settled - what streams out of a local and what the pull bends there - with the pull written as what it is: the force law between two bodies, over the mass the far body is moved by. So the force law is not a second equation beside the mass equation; it is the mass equation's own bending term, in full"], list![sv!["", &tos(&call(&k!("Expr"), "show", args![get(&get(&rd(&quiet_0), "fact"), "to")])), " = l.\\bar{m}"], sv!["g = F_{g}/", &tos(&call(&k!("Expr"), "show", args![get(&rd(&moved_0), "to")])), ", with F_{g} = ", &tos(&call(&k!("Expr"), "show", args![get(&rd(&full_0), "to")])), ""], sv!["l.\\bar{m} = ", &tos(&call(&k!("Expr"), "show", args![rd(&rhs_0)])), ""]]]));
+      set(&rd(&st_0), "derivation", &list![rd(&quiet_0)]);
+      return own(&rd(&st_0));
       Value::Null
     }
   }
@@ -10493,7 +10513,7 @@ pub mod c_Prover {
     let bent_0 = cell(&arg(a1, 0)); let known_0 = cell(&arg(a1, 1)); let quiet_0 = cell(&arg(a1, 2));
       let screened_0 = cell(&Value::Null); wr(&screened_0, &call(&k!("Expr"), "call", args![sv!["\\sum_{x = x_{@t}}"], call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["x.\\bar{m}"]]), call(&k!("Prover"), "reach", args![sv!["x.\\bar{R}"]])]])]));
       let got_0 = cell(&Value::Null); wr(&got_0, &call(&k!("Expr"), "div", args![call(&k!("Expr"), "field", args![sv!["g_{N}"]]), call(&k!("Expr"), "sub", args![call(&k!("Expr"), "num", args![1.0]), rd(&screened_0)])]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["g \\aside{bent}"], rd(&got_0)]), sv!["the far field, bent"], list![get(&get(&rd(&bent_0), "fact"), "key"), get(&get(&rd(&known_0), "fact"), "key"), get(&get(&rd(&quiet_0), "fact"), "key")], sv!["what streams into a local along a heading is the mass there less what the record bends off it: \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone, since the vacuum's own rays are alike on every heading and the record sits on the point, not on a heading: it is what the bodies' rays put there, \\rho_{l} - \\rho_{\\infty} = \\sum x.\\bar{m}·l.reach\\paren{x.\\bar{R}} (ignorant of what came before). So what a body feels is what arrives, g_{N}, plus that difference times g - and solved for g it is g_{N} over one less the rays' own screened sum. THE ENHANCEMENT IS ON g_{N} AND IT IS SCREENED: l.reach dies in a free path, so beyond one the bending gives the arrival back unchanged. This reading puts no a_{0}/g on the line; whatever the recursion of the force law is, it is not this term far from a body"], list![sv!["\\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - a·\\nabla S_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g"], sv!["\\partial_{\\hat{d}}\\rho_{l}: the rays alone - ", &tos(&call(&k!("Expr"), "show", args![rd(&screened_0)])), ""], sv!["g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g"], sv!["g \\aside{bent} = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_0)])), ""], sv!["l.reach\\paren{\\bar{R}} -> 0 past a free path: g -> g_{N}"]]]));
+      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["g \\aside{bent}"], rd(&got_0)]), sv!["the far field, bent"], list![get(&get(&rd(&bent_0), "fact"), "key"), get(&get(&rd(&known_0), "fact"), "key"), get(&get(&rd(&quiet_0), "fact"), "key")], sv!["the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out"], list![sv!["", &tos(&call(&k!("Expr"), "show", args![get(&get(&rd(&quiet_0), "fact"), "to")])), " = l.\\bar{m}"], sv!["\\partial_{\\hat{d}}\\rho_{l}: the rays alone - ", &tos(&call(&k!("Expr"), "show", args![rd(&screened_0)])), ""], sv!["g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g"], sv!["g \\aside{bent} = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_0)])), ""]]]));
       Value::Null
     }
   }
@@ -10501,13 +10521,13 @@ pub mod c_Prover {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let big_s_0 = cell(&arg(a1, 0)); let bal_0 = cell(&arg(a1, 1));
-      let parts_0 = cell(&Value::Null); wr(&parts_0, &m_split(&k!("Expr"), args![get(&get(&rd(&big_s_0), "fact"), "to"), sv!["S_{l}"]]));
+      let parts_0 = cell(&Value::Null); wr(&parts_0, &m_split(&k!("Expr"), args![get(&get(&rd(&big_s_0), "fact"), "to"), sv!["n_{f}"]]));
       if truthy(&eq(&rd(&parts_0), &Value::Null)) {
         return own(&Value::Null);
       }
       let here_0 = cell(&Value::Null); wr(&here_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "div", args![call(&k!("Expr"), "neg", args![elem(&rd(&parts_0), &1.0)]), elem(&rd(&parts_0), &0.0)])]));
       let written_0 = cell(&Value::Null); wr(&written_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "replace", args![rd(&here_0), sv!["l.balance"], get(&get(&rd(&bal_0), "fact"), "to")])]));
-      let st_0 = cell(&Value::Null); wr(&st_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["S_{l} \\aside{standing}"], rd(&written_0)]), sv!["the record standing against the density here"], list![get(&get(&rd(&big_s_0), "fact"), "key"), get(&get(&rd(&bal_0), "fact"), "key")], sv!["the record's line at a standstill, \\Delta_{t}S_{l} = 0, is linear in the record: the meetings write it and creation clears what stands above DEG at the share of dark ways here, 1 - \\rho_{l}. Solved for S_{l} it is DEG less the balance over that share - and the balance is how far the density here is from settled times the rate the vacuum pulls it back. Where a body's rays raise the density the balance is negative and the clearing is slow, so the record stands ABOVE DEG by that quotient. Nothing in it is at \\rho_{\\infty}: this is the record where the density is what it is"], list![sv!["\\Delta_{t}S_{l} = 0: ", &tos(&call(&k!("Expr"), "show", args![get(&get(&rd(&big_s_0), "fact"), "to")])), " = 0"], sv!["S_{l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&here_0)])), ""], sv!["l.balance = ", &tos(&call(&k!("Expr"), "show", args![get(&get(&rd(&bal_0), "fact"), "to")])), ""], sv!["S_{l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&written_0)])), ""]]]));
+      let st_0 = cell(&Value::Null); wr(&st_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["n_{f} \\aside{standing}"], rd(&written_0)]), sv!["the folds standing against the density here"], list![get(&get(&rd(&big_s_0), "fact"), "key"), get(&get(&rd(&bal_0), "fact"), "key")], sv!["the folds' line at a standstill, \\Delta_{t}n_{f} = 0, is linear in the folds: the meetings write them and creation clears what stands above the lattice's own at the share of dark ways here. Solved, it is a function of the density here alone"], list![sv!["\\Delta_{t}n_{f} = 0: ", &tos(&call(&k!("Expr"), "show", args![get(&get(&rd(&big_s_0), "fact"), "to")])), " = 0"], sv!["n_{f} = ", &tos(&call(&k!("Expr"), "show", args![rd(&here_0)])), ""], sv!["l.balance = ", &tos(&call(&k!("Expr"), "show", args![get(&get(&rd(&bal_0), "fact"), "to")])), ""], sv!["n_{f} = ", &tos(&call(&k!("Expr"), "show", args![rd(&written_0)])), ""]]]));
       set(&rd(&st_0), "parts_", &list![rd(&written_0)]);
       return own(&rd(&st_0));
       Value::Null
@@ -10522,17 +10542,16 @@ pub mod c_Prover {
         return own(&Value::Null);
       }
       let rho_0 = cell(&Value::Null); wr(&rho_0, &sv!["\\rho_{l}"]);
-      let dS_0 = cell(&Value::Null); wr(&dS_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "d", args![elem(&get(&rd(&here_0), "parts_"), &0.0), rd(&rho_0)])]));
-      let at_0 = cell(&Value::Null); wr(&at_0, &call(&k!("Expr"), "replace", args![rd(&dS_0), rd(&rho_0), call(&k!("Expr"), "field", args![sv!["\\rho_{\\infty}"]])]));
+      let dn_0 = cell(&Value::Null); wr(&dn_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "d", args![elem(&get(&rd(&here_0), "parts_"), &0.0), rd(&rho_0)])]));
+      let at_0 = cell(&Value::Null); wr(&at_0, &call(&k!("Expr"), "replace", args![rd(&dn_0), rd(&rho_0), call(&k!("Expr"), "field", args![sv!["\\rho_{\\infty}"]])]));
       let F_0 = cell(&Value::Null); wr(&F_0, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "evaluate", args![call(&k!("Expr"), "field", args![sv!["F"]]), call(&k!("Prover"), "settled", args![rd(&s_0)])])]));
       if truthy(&(!eq(&get(&rd(&F_0), "kind"), &sv!["num"]))) {
         return own(&Value::Null);
       }
       wr(&at_0, &call(&k!("Prover"), "tidy", args![call(&k!("Expr"), "swap", args![call(&k!("Expr"), "expand", args![rd(&at_0)]), call(&k!("Expr"), "to_power", args![call(&k!("Expr"), "field", args![sv!["\\rho_{\\infty}"]]), call(&k!("Expr"), "num", args![2.0])]), call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![div(&1.0, &get(&rd(&F_0), "value"))]), call(&k!("Expr"), "sub", args![call(&k!("Expr"), "num", args![1.0]), call(&k!("Expr"), "field", args![sv!["\\rho_{\\infty}"]])])]])])]));
-      wr(&at_0, &call(&k!("Prover"), "tidy", args![call(&k!("Expr"), "reduced", args![call(&k!("Expr"), "expand", args![call(&k!("Expr"), "reduced", args![rd(&at_0)])])])]));
-      let Q_0 = cell(&Value::Null); wr(&Q_0, &call(&k!("Prover"), "tidy", args![call(&k!("Expr"), "reduced", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![0.5]), rd(&at_0)]])])]));
+      let Q_0 = cell(&Value::Null); wr(&Q_0, &call(&k!("Prover"), "tidy", args![call(&k!("Expr"), "reduced", args![call(&k!("Expr"), "expand", args![call(&k!("Expr"), "reduced", args![rd(&at_0)])])])]));
       let got_0 = cell(&Value::Null); wr(&got_0, &call(&k!("Expr"), "mul", args![list![rd(&Q_0), call(&k!("Expr"), "field", args![sv!["\\nabla\\rho_{l}"]])]]));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["g \\aside{at} \\rho_{\\infty}"], rd(&got_0)]), sv!["the pull off the record standing here"], list![get(&get(&rd(&here_0), "fact"), "key"), get(&rd(&inf_0), "key")], sv!["what a body feels is the record's slope, g = \\frac{1}{2}\\nabla S_{l}, and the record standing here is a function of the density here alone - so its slope is its slope in the density times the density's slope, by the chain rule. Read where the vacuum has settled, the slope in the density is a number of the lattice: the record answers a rise in the density by ", &tos(&call(&k!("Expr"), "show", args![rd(&at_0)])), ", and it is large because the clearing share 1 - \\rho_{\\infty} is small. THAT FACTOR IS WHERE DEG STANDS IN THE FAR FIELD: not in the shape of the curve, which the density's slope sets, but in how much record a given density buys. It is not a_{0}/g either - the density's slope is what the bodies' rays make at the local, screened, so this reading amplifies the near field rather than the arrival at a distance"], list![sv!["g = \\frac{1}{2}\\nabla S_{l} = \\frac{1}{2}\\frac{\\partial S_{l}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}"], sv!["\\frac{\\partial S_{l}}{\\partial \\rho_{l}} = ", &tos(&call(&k!("Expr"), "show", args![rd(&dS_0)])), ""], sv!["at \\rho_{\\infty}, with ", &tos(&call(&k!("Expr"), "show", args![rd(&F_0)])), "\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}: ", &tos(&call(&k!("Expr"), "show", args![rd(&at_0)])), ""], sv!["g \\aside{at} \\rho_{\\infty} = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_0)])), ""]]]));
+      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["g \\aside{at} \\rho_{\\infty}"], rd(&got_0)]), sv!["the pull off the folds standing here"], list![get(&get(&rd(&here_0), "fact"), "key"), get(&rd(&inf_0), "key")], sv!["the pull is the folds' slope, g = \\nabla n_{f}, and the folds standing here are a function of the density here alone - so their slope is their slope in the density times the density's slope. Read where the vacuum has settled it is a number of the lattice alone"], list![sv!["g = \\nabla n_{f} = \\frac{\\partial n_{f}}{\\partial \\rho_{l}}·\\nabla\\rho_{l}"], sv!["\\frac{\\partial n_{f}}{\\partial \\rho_{l}} = ", &tos(&call(&k!("Expr"), "show", args![rd(&dn_0)])), ""], sv!["at \\rho_{\\infty}: ", &tos(&call(&k!("Expr"), "show", args![rd(&Q_0)])), ""], sv!["g \\aside{at} \\rho_{\\infty} = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_0)])), ""]]]));
       Value::Null
     }
   }
@@ -10936,17 +10955,21 @@ pub mod c_Prover {
       let follow_0 = cell(&Value::Null); wr(&follow_0, &(if truthy(&eq(&rd(&locals_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "following", args![rd(&locals_0)])) }));
       let lean__0 = cell(&Value::Null); wr(&lean__0, &(if truthy(&eq(&rd(&locals_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "lean", args![rd(&locals_0)])) }));
       let bal_0 = cell(&Value::Null); wr(&bal_0, &(if truthy(&eq(&rd(&locals_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "balance", args![rd(&locals_0), rd(&s_0)])) }));
-      let worth_0 = cell(&Value::Null); wr(&worth_0, &(if truthy(&eq(&rd(&bal_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "record_worth", args![rd(&locals_0), rd(&folded_0)])) }));
       let big_s_0 = cell(&Value::Null); wr(&big_s_0, &(if truthy(&eq(&rd(&bal_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "record_S", args![rd(&locals_0), rd(&folded_0)])) }));
-      let far_0 = cell(&Value::Null); wr(&far_0, &(if truthy(&eq(&rd(&bal_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "record_sum", args![rd(&locals_0)])) }));
-      let whole_line_0 = cell(&Value::Null); wr(&whole_line_0, &(if truthy(&eq(&rd(&bal_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "one_line", args![rd(&locals_0), rd(&filled_0)])) }));
+      let mass_eq_0 = cell(&Value::Null); wr(&mass_eq_0, &m_first(&filt(&rd(&model_0), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let x_2 = cell(&arg(a3, 0));
+        return own(&eq(&get(&rd(&x_2), "via"), &sv!["the mass is what the vacuum leaves over"]));
+        Value::Null
+      }) })));
+      let bent_0 = cell(&Value::Null); wr(&bent_0, &(if truthy(&eq(&rd(&lean__0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "bent_line", args![rd(&lean__0), rd(&s_0)])) }));
+      let whole_line_0 = cell(&Value::Null); wr(&whole_line_0, &(if truthy(&((truthy(&eq(&rd(&bal_0), &Value::Null)) || truthy(&eq(&rd(&bent_0), &Value::Null))))) { own(&Value::Null) } else { own(&call(&self_, "one_line", args![rd(&locals_0), rd(&mass_eq_0), rd(&bent_0)])) }));
       let quiet_0 = cell(&Value::Null); wr(&quiet_0, &(if truthy(&eq(&rd(&whole_line_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "settled_line", args![rd(&whole_line_0), rd(&bal_0)])) }));
-      let quiet_s_0 = cell(&Value::Null); wr(&quiet_s_0, &(if truthy(&eq(&rd(&whole_line_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "settled_S", args![rd(&whole_line_0), rd(&bal_0)])) }));
-      let bent_0 = cell(&Value::Null); wr(&bent_0, &(if truthy(&((truthy(&eq(&rd(&quiet_0), &Value::Null)) || truthy(&eq(&rd(&lean__0), &Value::Null))))) { own(&Value::Null) } else { own(&call(&self_, "bent_line", args![rd(&quiet_0), rd(&lean__0), rd(&s_0)])) }));
+      let as_gravity_0 = cell(&Value::Null); wr(&as_gravity_0, &(if truthy(&eq(&rd(&quiet_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "mass_as_gravity", args![rd(&quiet_0), rd(&s_0)])) }));
       let bent_far_0 = cell(&Value::Null); wr(&bent_far_0, &(if truthy(&((truthy(&eq(&rd(&bent_0), &Value::Null)) || truthy(&eq(&rd(&known_0), &Value::Null))))) { own(&Value::Null) } else { own(&call(&self_, "bent_far", args![rd(&bent_0), rd(&known_0), rd(&quiet_0)])) }));
       let here_0 = cell(&Value::Null); wr(&here_0, &(if truthy(&((truthy(&eq(&rd(&big_s_0), &Value::Null)) || truthy(&eq(&rd(&bal_0), &Value::Null))))) { own(&Value::Null) } else { own(&call(&self_, "record_here", args![rd(&big_s_0), rd(&bal_0)])) }));
       let slope_0 = cell(&Value::Null); wr(&slope_0, &(if truthy(&eq(&rd(&here_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "record_slope", args![rd(&here_0), rd(&s_0)])) }));
-      let solved_0 = cell(&Value::Null); wr(&solved_0, &filt(&list![rd(&back_0), rd(&each_0), rd(&known_0), rd(&pull_0), rd(&one__0), rd(&rec_0), rd(&locals_0), rd(&at__0), rd(&follow_0), rd(&lean__0), rd(&bal_0), rd(&worth_0), rd(&big_s_0), rd(&far_0), rd(&whole_line_0), rd(&quiet_0), rd(&quiet_s_0), rd(&bent_0), rd(&bent_far_0), rd(&here_0), rd(&slope_0)], &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+      let solved_0 = cell(&Value::Null); wr(&solved_0, &filt(&list![rd(&back_0), rd(&each_0), rd(&known_0), rd(&pull_0), rd(&one__0), rd(&rec_0), rd(&locals_0), rd(&at__0), rd(&follow_0), rd(&lean__0), rd(&bal_0), rd(&big_s_0), rd(&bent_0), rd(&whole_line_0), rd(&quiet_0), rd(&as_gravity_0), rd(&bent_far_0), rd(&here_0), rd(&slope_0)], &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
         let self_: &Value = &self_;
         let x_2 = cell(&arg(a3, 0));
         return own(&(!eq(&rd(&x_2), &Value::Null)));
@@ -10954,7 +10977,7 @@ pub mod c_Prover {
       }) }));
       let chain_0 = cell(&Value::Null); wr(&chain_0, &m_concat(&m_concat(&m_concat(&m_concat(&rd(&line_0), args![list![get(&self_, "isotropic_population"), rd(&filled_0), rd(&spaced_0), rd(&folded_0), rd(&one_0), rd(&whole_0)]]), args![(if truthy(&eq(&rd(&settled_0), &Value::Null)) { own(&list![]) } else { own(&list![rd(&settled_0), rd(&short_0)]) })]), args![(if truthy(&eq(&rd(&agg_0), &Value::Null)) { own(&list![]) } else { own(&list![rd(&agg_0)]) })]), args![rd(&solved_0)]));
       let named_0 = cell(&Value::Null); wr(&named_0, &make_k(&k!("Keyed"), args![]));
-      for e1 in items(&filt(&list![rd(&rays_l_0), rd(&space_l_0), rd(&at__0), rd(&follow_0), rd(&lean__0), rd(&bal_0), rd(&worth_0), rd(&big_s_0), rd(&far_0), rd(&quiet_0), rd(&quiet_s_0), rd(&bent_0), rd(&bent_far_0), rd(&here_0), rd(&slope_0)], &{ let self_: Value = self_.clone(); cl!(); fnv(move |a4: &[&Value]| -> Value {
+      for e1 in items(&filt(&list![rd(&rays_l_0), rd(&space_l_0), rd(&at__0), rd(&follow_0), rd(&lean__0), rd(&bal_0), rd(&big_s_0), rd(&bent_0), rd(&whole_line_0), rd(&quiet_0), rd(&as_gravity_0), rd(&bent_far_0), rd(&here_0), rd(&slope_0)], &{ let self_: Value = self_.clone(); cl!(); fnv(move |a4: &[&Value]| -> Value {
         let self_: &Value = &self_;
         let x_3 = cell(&arg(a4, 0));
         return own(&(!eq(&rd(&x_3), &Value::Null)));
@@ -11335,7 +11358,7 @@ pub mod c_Prover {
       let rays_0 = cell(&Value::Null); wr(&rays_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\rho_{l} \\aside{three stars}"], rd(&rays_e_0)]), sv!["the rays alone"], list![get(&get(&rd(&laid_0), "fact"), "key")], sv!["the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record"], rd(&rays_w_0)]));
       set(&rd(&rays_0), "derivation", &list![rd(&laid_0)]);
       let written_0 = cell(&Value::Null); wr(&written_0, &call(&k!("Prover"), "neat", args![call(&k!("Prover"), "unrolled", args![get(&get(&rd(&rec_0), "fact"), "to"), rd(&ms_0), rd(&names_0)])]));
-      let S_e_0 = cell(&Value::Null); wr(&S_e_0, &call(&k!("Prover"), "neat", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![rd(&k_0)]), rd(&written_0)]])]));
+      let S_e_0 = cell(&Value::Null); wr(&S_e_0, &rd(&written_0));
       let base_0 = cell(&Value::Null); wr(&base_0, &call(&rd(&agg_0), "record_of", args![list![], list![], neg(&1.0)]));
       let rec_w_0 = cell(&Value::Null); wr(&rec_w_0, &list![sv!["what a body puts out is never lost to the vacuum - a meeting turns ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&k_0), 0.0])), " rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: ", &tos(&call(&k!("Expr"), "show", args![get(&get(&rd(&rec_0), "fact"), "to")])), ""], sv!["for the three stars, each term its own star's: n_{f,l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&written_0)])), ""]]);
       let exact_0 = cell(&Value::Null); wr(&exact_0, &0.0);
@@ -11361,11 +11384,11 @@ pub mod c_Prover {
           return own(&sv!["", &tos(&elem(&rd(&names_0), &rd(&i_3))), " ", &tos(&call(&k!("Fmt"), "exponential", args![elem(&rd(&each_1), &rd(&i_3)), 4.0])), ""]);
           Value::Null
         }) }]), args![sv![", "]]));
-        m_push(&rd(&rec_w_0), args![sv!["at ", &tos(&elem(&rd(&pn_0), &rd(&j_1))), ": ", &tos(&rd(&told_1)), " over n_{f}\\paren{\\rho_{\\infty}} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&base_0), 4.0])), " - n_{f,l} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&all_1), 6.0])), ", S_{l} = ", &tos(&call(&k!("Fmt"), "fixed", args![mul(&rd(&k_0), &rd(&all_1)), 6.0])), ""]]);
+        m_push(&rd(&rec_w_0), args![sv!["at ", &tos(&elem(&rd(&pn_0), &rd(&j_1))), ": ", &tos(&rd(&told_1)), " over n_{f}\\paren{\\rho_{\\infty}} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&base_0), 4.0])), " - n_{f,l} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&all_1), 6.0])), ""]]);
       };
       m_push(&rd(&rec_w_0), args![sv!["the three read together against the three read alone and added: the most they differ by is ", &tos(&call(&k!("Fmt"), "exponential", args![rd(&exact_0), 2.0])), " - the record is linear in the stars, so three stars' record is three one-star records on the settled one"]]);
-      m_push(&rd(&rec_w_0), args![sv!["S_{l} = ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&k_0), 0.0])), "n_{f,l} = ", &tos(&call(&k!("Expr"), "show", args![rd(&S_e_0)])), ""]]);
-      let record_0 = cell(&Value::Null); wr(&record_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["S_{l} \\aside{three stars}"], rd(&S_e_0)]), sv!["the record the three leave"], list![get(&get(&rd(&rays_0), "fact"), "key")], sv!["the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left"], rd(&rec_w_0)]));
+      m_push(&rd(&rec_w_0), args![sv!["n_{f} = ", &tos(&call(&k!("Expr"), "show", args![rd(&S_e_0)])), ""]]);
+      let record_0 = cell(&Value::Null); wr(&record_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["n_{f} \\aside{three stars}"], rd(&S_e_0)]), sv!["the folds the three leave"], list![get(&get(&rd(&rays_0), "fact"), "key")], sv!["the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left"], rd(&rec_w_0)]));
       set(&rd(&record_0), "derivation", &list![rd(&rays_0)]);
       let Rmax_0 = cell(&Value::Null); wr(&Rmax_0, &get(&k!("Prover"), "TAB_FAR"));
       let nt_0 = cell(&Value::Null); wr(&nt_0, &add(&m_round(&(div(&rd(&Rmax_0), &get(&k!("Prover"), "TAB_STEP")))), &1.0));
@@ -11378,10 +11401,10 @@ pub mod c_Prover {
       let q_0 = cell(&Value::Null); wr(&q_0, &m_map(&rng(&rd(&nt_0)), args![{ let self_: Value = self_.clone(); cl!(nt_0, f_0, k_0); fnv(move |a3: &[&Value]| -> Value {
         let self_: &Value = &self_;
         let i_2 = cell(&arg(a3, 0));
-        return own(&(if truthy(&((truthy(&eq(&rd(&i_2), &0.0)) || truthy(&eq(&rd(&i_2), &sub(&rd(&nt_0), &1.0)))))) { own(&0.0) } else { own(&div(&mul(&div(&(sub(&elem(&rd(&f_0), &sub(&rd(&i_2), &1.0)), &elem(&rd(&f_0), &add(&rd(&i_2), &1.0)))), &(mul(&2.0, &get(&k!("Prover"), "TAB_STEP")))), &rd(&k_0)), &2.0)) }));
+        return own(&(if truthy(&((truthy(&eq(&rd(&i_2), &0.0)) || truthy(&eq(&rd(&i_2), &sub(&rd(&nt_0), &1.0)))))) { own(&0.0) } else { own(&div(&mul(&div(&(sub(&elem(&rd(&f_0), &sub(&rd(&i_2), &1.0)), &elem(&rd(&f_0), &add(&rd(&i_2), &1.0)))), &(mul(&2.0, &get(&k!("Prover"), "TAB_STEP")))), &rd(&k_0)), &get(&k!("Vertex"), "WORTH"))) }));
         Value::Null
       }) }]));
-      let arr_w_0 = cell(&Value::Null); wr(&arr_w_0, &list![sv!["what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{", &tos(&call(&k!("Fmt"), "fixed", args![rd(&k_0), 0.0])), "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star"]]);
+      let arr_w_0 = cell(&Value::Null); wr(&arr_w_0, &list![sv!["what a body is carried along is the folds' slope, g_{N} = \\frac{", &tos(&call(&k!("Fmt"), "fixed", args![rd(&k_0), 0.0])), "}{", &tos(&call(&k!("Fmt"), "fixed", args![get(&k!("Vertex"), "WORTH"), 0.0])), "}\\nabla n_{f}, and the record is a sum - so the pull is three pulls added, each toward its own star"]]);
       for i1 in 0..(num(&len(&rd(&pn_0))).ceil() as i64) {
         let j_1 = cell(&(i1 as f64));
         let each_1 = cell(&Value::Null); wr(&each_1, &m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(q_0, ms_0, xs_0, ys_0, px_0, j_1, py_0); fnv(move |a4: &[&Value]| -> Value {
@@ -11403,8 +11426,8 @@ pub mod c_Prover {
           }) }]));
           Value::Null
         }) });
-        let dgx_1 = cell(&Value::Null); wr(&dgx_1, &div(&mul(&div(&(sub(&call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![add(&elem(&rd(&px_0), &rd(&j_1)), &rd(&h_1)), elem(&rd(&py_0), &rd(&j_1))]), neg(&1.0)]), &call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![sub(&elem(&rd(&px_0), &rd(&j_1)), &rd(&h_1)), elem(&rd(&py_0), &rd(&j_1))]), neg(&1.0)]))), &(mul(&2.0, &rd(&h_1)))), &rd(&k_0)), &2.0));
-        let dgy_1 = cell(&Value::Null); wr(&dgy_1, &div(&mul(&div(&(sub(&call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![elem(&rd(&px_0), &rd(&j_1)), add(&elem(&rd(&py_0), &rd(&j_1)), &rd(&h_1))]), neg(&1.0)]), &call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![elem(&rd(&px_0), &rd(&j_1)), sub(&elem(&rd(&py_0), &rd(&j_1)), &rd(&h_1))]), neg(&1.0)]))), &(mul(&2.0, &rd(&h_1)))), &rd(&k_0)), &2.0));
+        let dgx_1 = cell(&Value::Null); wr(&dgx_1, &div(&mul(&div(&(sub(&call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![add(&elem(&rd(&px_0), &rd(&j_1)), &rd(&h_1)), elem(&rd(&py_0), &rd(&j_1))]), neg(&1.0)]), &call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![sub(&elem(&rd(&px_0), &rd(&j_1)), &rd(&h_1)), elem(&rd(&py_0), &rd(&j_1))]), neg(&1.0)]))), &(mul(&2.0, &rd(&h_1)))), &rd(&k_0)), &get(&k!("Vertex"), "WORTH")));
+        let dgy_1 = cell(&Value::Null); wr(&dgy_1, &div(&mul(&div(&(sub(&call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![elem(&rd(&px_0), &rd(&j_1)), add(&elem(&rd(&py_0), &rd(&j_1)), &rd(&h_1))]), neg(&1.0)]), &call(&rd(&agg_0), "record_of", args![rd(&ms_0), invoke(&rd(&Rs_1), args![elem(&rd(&px_0), &rd(&j_1)), sub(&elem(&rd(&py_0), &rd(&j_1)), &rd(&h_1))]), neg(&1.0)]))), &(mul(&2.0, &rd(&h_1)))), &rd(&k_0)), &get(&k!("Vertex"), "WORTH")));
         let told_1 = cell(&Value::Null); wr(&told_1, &m_join(&m_map(&rng(&rd(&n3_0)), args![{ let self_: Value = self_.clone(); cl!(names_0, each_1); fnv(move |a4: &[&Value]| -> Value {
           let self_: &Value = &self_;
           let i_3 = cell(&arg(a4, 0));
@@ -11713,12 +11736,10 @@ pub mod c_Prover {
     c.method("at_time", m_at_time::f);//<
     c.method("balance", m_balance::f);//<
     c.method("record_S", m_record_S::f);//<
-    c.method("record_worth", m_record_worth::f);//<
-    c.method("record_sum", m_record_sum::f);//<
+    c.method("bent_line", m_bent_line::f);//<
     c.method("one_line", m_one_line::f);//<
     c.method("settled_line", m_settled_line::f);//<
-    c.method("settled_S", m_settled_S::f);//<
-    c.method("bent_line", m_bent_line::f);//<
+    c.method("mass_as_gravity", m_mass_as_gravity::f);//<
     c.method("bent_far", m_bent_far::f);//<
     c.method("record_here", m_record_here::f);//<
     c.method("record_slope", m_record_slope::f);//<
@@ -12541,15 +12562,15 @@ pub mod c_Inferences {
   pub mod s_receiving {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-      return own(&make_k(&k!("Inference"), args![kw("name", &sv!["what is there per site, times the sites it has"]), kw("because", &sv!["a region is open on every exit of every cell it owns, so what it receives is what is there per site times how many of them it has - which is the dilution argument read the other way round"]), kw("fire", &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+      return own(&make_k(&k!("Inference"), args![kw("name", &sv!["what moves a body, read off its rule"]), kw("because", &sv!["a source is transparent: nothing that arrives is taken in, so what the far body responds with is what its own rule moves it by"]), kw("fire", &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
         let self_: &Value = &self_;
         let s_2 = cell(&arg(a3, 0));
-        let puts_2 = cell(&Value::Null); wr(&puts_2, &call(&rd(&s_2), "fact", args![sv!["is"], sv!["what a body puts into the medium"]]));
-        if truthy(&(truthy(&eq(&rd(&puts_2), &Value::Null)) || truthy(&call(&rd(&s_2), "has", args![sv!["is"], sv!["what a body is open to"]])))) {
+        let moved_2 = cell(&Value::Null); wr(&moved_2, &call(&rd(&s_2), "fact", args![sv!["is"], sv!["what a body is moved by"]]));
+        if truthy(&(truthy(&eq(&rd(&moved_2), &Value::Null)) || truthy(&call(&rd(&s_2), "has", args![sv!["is"], sv!["what a body is open to"]])))) {
           return own(&list![]);
         }
-        let open_2 = cell(&Value::Null); wr(&open_2, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "replace", args![call(&k!("Expr"), "replace", args![call(&k!("Expr"), "replace", args![get(&rd(&puts_2), "to"), sv!["m"], call(&k!("Expr"), "field", args![sv!["m'"]])]), sv!["A"], call(&k!("Expr"), "field", args![sv!["A'"]])]), sv!["\\bar{R}"], call(&k!("Expr"), "field", args![sv!["\\bar{R}'"]])])]));
-        return own(&list![call(&k!("Inferences"), "step", args![sv!["what a body is open to"], rd(&open_2), sv!["what is there per site, times the sites it has"], list![get(&rd(&puts_2), "key")], sv!["a body is open the way it is emitting: on its skin. The rules never say that a cell hidden behind another can still take what the front one stopped, and `shadowing` is the same argument whichever way the rays are going - so what a body is open to is its own mass, the same law the emitting side is written in, and not a count of its cells times the ways out of one"], list![sv!["the emitting side is ", &tos(&call(&k!("Expr"), "show", args![get(&rd(&puts_2), "to")])), ""], sv!["and the far body is the same law about the far body"], sv!["what it is open to = ", &tos(&call(&k!("Expr"), "show", args![rd(&open_2)])), ""]]])]);
+        let open_2 = cell(&Value::Null); wr(&open_2, &get(&rd(&moved_2), "to"));
+        return own(&list![call(&k!("Inferences"), "step", args![sv!["what a body is open to"], rd(&open_2), sv!["what moves a body, read off its rule"], list![get(&rd(&moved_2), "key")], sv!["a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that"], list![sv!["the far body is carried, not hit: ", &tos(&call(&k!("Expr"), "show", args![get(&rd(&moved_2), "to")])), ""], sv!["what it is open to = ", &tos(&call(&k!("Expr"), "show", args![rd(&open_2)])), ""]]])]);
         Value::Null
       }) })]));
       Value::Null
@@ -28629,7 +28650,17 @@ pub mod c_G {
     pub fn f(self_: &Value) -> Value {
       make("Theorem", args![kw("id", "vacuum.settled"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
-    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["and where the vacuum has settled, so that the near-field terms do not matter - what is left of the line?"]), kw("about", &sv!["\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}"]), kw("also", &sv!["\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}"]), kw("leads", &sv!["THE FAR FIELD: streaming plus bending equals the mass standing here. The vacuum's own balance is gone from the line, because at the settled density the making pays for the taking exactly."]), kw("then", &sv!["AND THE RECORD THERE, with nothing sent: creation clears whatever stands above the settled record at its own rate, so it relaxes to DEG. What the masses sent stands above DEG only through their own rays' meetings - the density above the settled one, which this line has set aside - and that part is the sum over the locals of vacuum.record."])]));
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the mass equation, with the rays' move written out - and where the vacuum has settled, what is left of it?"]), kw("about", &sv!["l.\\bar{m} \\aside{settled}"]), kw("also", &sv!["l.\\bar{m} \\aside{as gravity}"]), kw("leads", &sv!["THE FAR FIELD: where the vacuum has settled the making pays for the taking, and the mass equation is streaming plus the pull's bending."]), kw("then", &sv!["THE MASS EQUATION, IN FULL: a ray followed a step along its heading and turned by the folds it passes - the pull is inside the one equation."])]));
+    Value::Null
+  }) })])
+    }
+  }
+  pub mod h_gravity_equation {
+    use crate::rt::*;
+    pub fn f(self_: &Value) -> Value {
+      make("Theorem", args![kw("id", "gravity.equation"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+    let self_: &Value = &self_;
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["one equation for gravity: the mass equation, with the pull in it written as the force law. What is it?"]), kw("about", &sv!["l.\\bar{m} \\aside{gravity}"])]));
     Value::Null
   }) })])
     }
@@ -28639,7 +28670,7 @@ pub mod c_G {
     pub fn f(self_: &Value) -> Value {
       make("Theorem", args![kw("id", "vacuum.worth"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
-    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the equation is written against a record S. What IS that, at a local - and where does it come from?"]), kw("about", &sv!["S_{l} \\aside{rays' worth}"])]));
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["a body goes where its point sinks. What is it carried along - what IS the pull?"]), kw("about", &sv!["g \\aside{the pull}"])]));
     Value::Null
   }) })])
     }
@@ -28649,7 +28680,7 @@ pub mod c_G {
     pub fn f(self_: &Value) -> Value {
       make("Theorem", args![kw("id", "vacuum.record"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
-    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?"]), kw("about", &sv!["\\Delta_{t}S_{l}"]), kw("also", &sv!["S_{l}"]), kw("leads", &sv!["THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact."]), kw("then", &sv!["AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead."])]));
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the folded ways at a local - what writes them, and what clears them?"]), kw("about", &sv!["\\Delta_{t}n_{f}"]), kw("leads", &sv!["THE FOLDS' OWN LINE - written by the meetings, cleared by creation at its own rate times how many stand above the lattice's own."])]));
     Value::Null
   }) })])
     }
@@ -28679,7 +28710,7 @@ pub mod c_G {
     pub fn f(self_: &Value) -> Value {
       make("Theorem", args![kw("id", "stars.record"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
-    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"]), kw("about", &sv!["S_{l} \\aside{three stars}"])]));
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["rays plus record the vacuum never loses. What folds do the three stars leave at a place - and is it three one-star folds added?"]), kw("about", &sv!["n_{f} \\aside{three stars}"])]));
     Value::Null
   }) })])
     }
@@ -28719,7 +28750,7 @@ pub mod c_G {
     pub fn f(self_: &Value) -> Value {
       make("Theorem", args![kw("id", "gravity.bent"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
-    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?"]), kw("about", &sv!["g \\aside{bent}"]), kw("also", &sv!["a·\\nabla S_{l}"])]));
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the folds' slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?"]), kw("about", &sv!["g \\aside{bent}"]), kw("also", &sv!["g \\aside{the pull}"])]));
     Value::Null
   }) })])
     }
@@ -28729,7 +28760,7 @@ pub mod c_G {
     pub fn f(self_: &Value) -> Value {
       make("Theorem", args![kw("id", "gravity.standing"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
-    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the record above DEG is cleared at the share of dark ways, and a body's rays take that share away. What record stands against the density here, and what pull is its slope - where does the lattice stand in it?"]), kw("about", &sv!["g \\aside{at} \\rho_{\\infty}"]), kw("also", &sv!["S_{l} \\aside{standing}"])]));
+    return own(&make_k(&k!("Asked"), args![kw("asks", &sv!["the folds are cleared at the share of dark ways, and a body's rays take that share away. What folds stand against the density here, and what pull is its slope - where does the lattice stand in it?"]), kw("about", &sv!["g \\aside{at} \\rho_{\\infty}"]), kw("also", &sv!["n_{f} \\aside{standing}"])]));
     Value::Null
   }) })])
     }
@@ -29348,6 +29379,7 @@ pub mod c_G {
     c.static_field("theorem vacuum.lean", h_vacuum_lean::f);//<
     c.static_field("theorem vacuum.balance", h_vacuum_balance::f);//<
     c.static_field("theorem vacuum.settled", h_vacuum_settled::f);//<
+    c.static_field("theorem gravity.equation", h_gravity_equation::f);//<
     c.static_field("theorem vacuum.worth", h_vacuum_worth::f);//<
     c.static_field("theorem vacuum.record", h_vacuum_record::f);//<
     c.static_field("theorem stars.laid", h_stars_laid::f);//<

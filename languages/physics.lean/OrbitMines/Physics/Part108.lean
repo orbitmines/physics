@@ -425,15 +425,19 @@ ray_impl_sfield "theorem vacuum.balance" : Theorem := do
     return ωnull)))
 ray_impl_sfield "theorem vacuum.settled" : Theorem := do
   return (← new! Theorem (id := "vacuum.settled", body := (fn! [] do
-    if true then return (← new! Asked («asks» := ("and where the vacuum has settled, so that the near-field terms do not matter - what is left of the line?" : String), «about» := ("\\Delta_{\\hat{d}}\\rho_{l} + a·\\nabla S_{l} \\aside{at} \\rho_{\\infty}" : String), «also» := ("\\Delta_{t}S_{l} \\aside{at} \\rho_{\\infty}" : String), «leads» := ("THE FAR FIELD: streaming plus bending equals the mass standing here. The vacuum's own balance is gone from the line, because at the settled density the making pays for the taking exactly." : String), «then» := ("AND THE RECORD THERE, with nothing sent: creation clears whatever stands above the settled record at its own rate, so it relaxes to DEG. What the masses sent stands above DEG only through their own rays' meetings - the density above the settled one, which this line has set aside - and that part is the sum over the locals of vacuum.record." : String)))
+    if true then return (← new! Asked («asks» := ("the mass equation, with the rays' move written out - and where the vacuum has settled, what is left of it?" : String), «about» := ("l.\\bar{m} \\aside{settled}" : String), «also» := ("l.\\bar{m} \\aside{as gravity}" : String), «leads» := ("THE FAR FIELD: where the vacuum has settled the making pays for the taking, and the mass equation is streaming plus the pull's bending." : String), «then» := ("THE MASS EQUATION, IN FULL: a ray followed a step along its heading and turned by the folds it passes - the pull is inside the one equation." : String)))
+    return ωnull)))
+ray_impl_sfield "theorem gravity.equation" : Theorem := do
+  return (← new! Theorem (id := "gravity.equation", body := (fn! [] do
+    if true then return (← new! Asked («asks» := ("one equation for gravity: the mass equation, with the pull in it written as the force law. What is it?" : String), «about» := ("l.\\bar{m} \\aside{gravity}" : String)))
     return ωnull)))
 ray_impl_sfield "theorem vacuum.worth" : Theorem := do
   return (← new! Theorem (id := "vacuum.worth", body := (fn! [] do
-    if true then return (← new! Asked («asks» := ("the equation is written against a record S. What IS that, at a local - and where does it come from?" : String), «about» := ("S_{l} \\aside{rays' worth}" : String)))
+    if true then return (← new! Asked («asks» := ("a body goes where its point sinks. What is it carried along - what IS the pull?" : String), «about» := ("g \\aside{the pull}" : String)))
     return ωnull)))
 ray_impl_sfield "theorem vacuum.record" : Theorem := do
   return (← new! Theorem (id := "vacuum.record", body := (fn! [] do
-    if true then return (← new! Asked («asks» := ("the record every mass leaves at a local, in rays' worth - what writes it, what clears it, and what does it come to far from every body?" : String), «about» := ("\\Delta_{t}S_{l}" : String), «also» := ("S_{l}" : String), «leads» := ("THE RECORD'S OWN LINE - written by the meetings, cleared by creation at its own rate times how much there is to clear. This is what the record does at any local, near a body or far, and it is exact." : String), «then» := ("AND WHAT IT SETTLES TO FAR FROM EVERY BODY, where the vacuum along every path is the settled one: the sum over the locals of what every mass sent here, each read at its own time. Inside a free path of a body the line above has to be run instead." : String)))
+    if true then return (← new! Asked («asks» := ("the folded ways at a local - what writes them, and what clears them?" : String), «about» := ("\\Delta_{t}n_{f}" : String), «leads» := ("THE FOLDS' OWN LINE - written by the meetings, cleared by creation at its own rate times how many stand above the lattice's own." : String)))
     return ωnull)))
 ray_impl_sfield "theorem stars.laid" : Theorem := do
   return (← new! Theorem (id := "stars.laid", body := (fn! [] do
@@ -445,7 +449,7 @@ ray_impl_sfield "theorem stars.rays" : Theorem := do
     return ωnull)))
 ray_impl_sfield "theorem stars.record" : Theorem := do
   return (← new! Theorem (id := "stars.record", body := (fn! [] do
-    if true then return (← new! Asked («asks» := ("rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?" : String), «about» := ("S_{l} \\aside{three stars}" : String)))
+    if true then return (← new! Asked («asks» := ("rays plus record the vacuum never loses. What folds do the three stars leave at a place - and is it three one-star folds added?" : String), «about» := ("n_{f} \\aside{three stars}" : String)))
     return ωnull)))
 ray_impl_sfield "theorem stars.arrival" : Theorem := do
   return (← new! Theorem (id := "stars.arrival", body := (fn! [] do
@@ -461,11 +465,11 @@ ray_impl_sfield "theorem stars.made" : Theorem := do
     return ωnull)))
 ray_impl_sfield "theorem gravity.bent" : Theorem := do
   return (← new! Theorem (id := "gravity.bent", body := (fn! [] do
-    if true then return (← new! Asked («asks» := ("the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?" : String), «about» := ("g \\aside{bent}" : String), «also» := ("a·\\nabla S_{l}" : String)))
+    if true then return (← new! Asked («asks» := ("the folds' slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?" : String), «about» := ("g \\aside{bent}" : String), «also» := ("g \\aside{the pull}" : String)))
     return ωnull)))
 ray_impl_sfield "theorem gravity.standing" : Theorem := do
   return (← new! Theorem (id := "gravity.standing", body := (fn! [] do
-    if true then return (← new! Asked («asks» := ("the record above DEG is cleared at the share of dark ways, and a body's rays take that share away. What record stands against the density here, and what pull is its slope - where does the lattice stand in it?" : String), «about» := ("g \\aside{at} \\rho_{\\infty}" : String), «also» := ("S_{l} \\aside{standing}" : String)))
+    if true then return (← new! Asked («asks» := ("the folds are cleared at the share of dark ways, and a body's rays take that share away. What folds stand against the density here, and what pull is its slope - where does the lattice stand in it?" : String), «about» := ("g \\aside{at} \\rho_{\\infty}" : String), «also» := ("n_{f} \\aside{standing}" : String)))
     return ωnull)))
 ray_impl_sfield "theorem gravity.coincidence" : Theorem := do
   return (← new! Theorem (id := "gravity.coincidence", body := (fn! [] do

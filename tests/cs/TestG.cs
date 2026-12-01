@@ -1718,7 +1718,7 @@ public static class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(eq(len(get(it, "ids")), 74.0)) ? PASS : "failed: " + "eq(len(get(it, \"ids\")), 74.0)";
+      return truthy(eq(len(get(it, "ids")), 75.0)) ? PASS : "failed: " + "eq(len(get(it, \"ids\")), 75.0)";
     });
 
     t("tests/theorems.ray:16 on closure", () => {

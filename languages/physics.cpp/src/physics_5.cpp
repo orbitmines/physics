@@ -647,14 +647,14 @@ static void C_Inferences(Cls& c) {
     return null;
   });
   c.statik("receiving", [](Value self, const Args& a1) -> Value {
-    return make(S<"Inference">(), { kw(S<"name">(), "what is there per site, times the sites it has"), kw(S<"because">(), "a region is open on every exit of every cell it owns, so what it receives is what is there per site times how many of them it has - which is the dilution argument read the other way round"), kw(S<"fire">(), fn([=](const Args& a3) -> Value {
+    return make(S<"Inference">(), { kw(S<"name">(), "what moves a body, read off its rule"), kw(S<"because">(), "a source is transparent: nothing that arrives is taken in, so what the far body responds with is what its own rule moves it by"), kw(S<"fire">(), fn([=](const Args& a3) -> Value {
       auto s_2 = cell(arg(a3, 0));
-      auto puts_2 = cell(); puts_2->v = call(s_2->v, S<"fact">(), { "is", "what a body puts into the medium" });
-      if (truthy((truthy(eq(puts_2->v, null)) || truthy(call(s_2->v, S<"has">(), { "is", "what a body is open to" }))))) {
+      auto moved_2 = cell(); moved_2->v = call(s_2->v, S<"fact">(), { "is", "what a body is moved by" });
+      if (truthy((truthy(eq(moved_2->v, null)) || truthy(call(s_2->v, S<"has">(), { "is", "what a body is open to" }))))) {
         return list({  });
       }
-      auto open_2 = cell(); open_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"replace">(), { get(puts_2->v, S<"to">()), "m", call(K(S<"Expr">()), S<"field">(), { "m'" }) }), "A", call(K(S<"Expr">()), S<"field">(), { "A'" }) }), "\\bar{R}", call(K(S<"Expr">()), S<"field">(), { "\\bar{R}'" }) }) });
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "what a body is open to", open_2->v, "what is there per site, times the sites it has", list({ get(puts_2->v, S<"key">()) }), "a body is open the way it is emitting: on its skin. The rules never say that a cell hidden behind another can still take what the front one stopped, and `shadowing` is the same argument whichever way the rays are going - so what a body is open to is its own mass, the same law the emitting side is written in, and not a count of its cells times the ways out of one", list({ "the emitting side is " + str(call(K(S<"Expr">()), S<"show">(), { get(puts_2->v, S<"to">()) })) + "", "and the far body is the same law about the far body", "what it is open to = " + str(call(K(S<"Expr">()), S<"show">(), { open_2->v })) + "" }) }) });
+      auto open_2 = cell(); open_2->v = get(moved_2->v, S<"to">());
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "what a body is open to", open_2->v, "what moves a body, read off its rule", list({ get(moved_2->v, S<"key">()) }), "a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that", list({ "the far body is carried, not hit: " + str(call(K(S<"Expr">()), S<"show">(), { get(moved_2->v, S<"to">()) })) + "", "what it is open to = " + str(call(K(S<"Expr">()), S<"show">(), { open_2->v })) + "" }) }) });
       return null;
     })) });
     return null;
