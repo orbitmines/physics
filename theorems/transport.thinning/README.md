@@ -32,16 +32,6 @@ shell(r) = ball(r) - ball(r-1) ∝ r^(D-1)
 
 the rules give a point, DEG ways out of it, and where each one leads - and nothing else about where anything is. So how far is how many steps were taken, and how many places are that far out is a count of walks. D is how many of those ways are independent, so within r steps there are r choices along each of D and the places within r go as r^(D); the places at exactly r are the difference between two of those, which is r^(D-1). Every step is whole and every place counted once, so this is the count itself and not an approximation to one
 
-**the continuous model = \nu·\paren{1 - \rho} + l.m̄·\omega - \sigma·F·n^(2)**  
-<sub>theorem · the reading</sub>  
-
-```
-(\partial_t + \hat{d}·\nabla_l + \paren{2·\nabla n_f}·\nabla_{\hat{d}})n = -\sigma Fn\tilde{n} + \nu \paren{1 - \rho} + \omega l.m̄
-\partial_ts = -\sigma Fn\tilde{n} + \sigma 0n\tilde{n} + \sigma 0n\tilde{n} + \nu n_f·\paren{1 - \rho} + \sigma \paren{1 - \omega}n
-```
-
-the rules, read as a line: every rule of the theory is a term, the reading having run each rule's program on a symbolic match and counted what it does to the population - what it makes, what it takes, what it carries, what a body puts in - so the line is what the rules come to as a crowd rather than a description of them. Everything a theorem of this theory stands on is a term of this line or a reading of one, so every premise below is read off it, and every derivation passes through it
-
 **the folds line nets = \sigma·F·\rho^(2) - \nu·n_f·\paren{1 - \rho}**  
 <sub>theorem · read off the continuous model</sub>  
 

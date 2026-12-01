@@ -30,16 +30,6 @@ force = \sum \hat{d} over what arrives
 
 the rule adds the ray's own exit to the body's momentum, once per ray taken - so what a body feels is the vector sum of the directions that arrived at it, and a count of them would be a different quantity that is not what any rule computes
 
-**the continuous model = \nu·\paren{1 - \rho} + l.m̄·\omega - \sigma·F·n^(2)**  
-<sub>theorem · the reading</sub>  
-
-```
-(\partial_t + \hat{d}·\nabla_l + \paren{2·\nabla n_f}·\nabla_{\hat{d}})n = -\sigma Fn\tilde{n} + \nu \paren{1 - \rho} + \omega l.m̄
-\partial_ts = -\sigma Fn\tilde{n} + \sigma 0n\tilde{n} + \sigma 0n\tilde{n} + \nu n_f·\paren{1 - \rho} + \sigma \paren{1 - \omega}n
-```
-
-the rules, read as a line: every rule of the theory is a term, the reading having run each rule's program on a symbolic match and counted what it does to the population - what it makes, what it takes, what it carries, what a body puts in - so the line is what the rules come to as a crowd rather than a description of them. Everything a theorem of this theory stands on is a term of this line or a reading of one, so every premise below is read off it, and every derivation passes through it
-
 **S = 0**  
 <sub>theorem · read off the continuous model</sub>  
 

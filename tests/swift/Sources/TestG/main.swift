@@ -2113,8 +2113,8 @@ t("tests/theorems.ray:24 on closure") {
     if guard_ > 8 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(try call(it, "standing", [V.s(cat("stars.record"))]))
-  return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"stars.record\"))])"
+  let ok: Bool = truthy(try call(it, "standing", [V.s(cat("stars.between"))]))
+  return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"stars.between\"))])"
 }
 
 t("tests/theorems.ray:25 on closure") {
@@ -2125,11 +2125,23 @@ t("tests/theorems.ray:25 on closure") {
     if guard_ > 8 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(try call(it, "standing", [V.s(cat("stars.made"))]))
-  return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"stars.made\"))])"
+  let ok: Bool = truthy(try call(it, "standing", [V.s(cat("stars.since"))]))
+  return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"stars.since\"))])"
 }
 
 t("tests/theorems.ray:26 on closure") {
+  let it: V = try get((try K("G")), "proved")
+  var guard_: Int = 0
+  while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {
+    guard_ += 1
+    if guard_ > 8 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try call(it, "standing", [V.s(cat("vacuum.gravity"))]))
+  return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"vacuum.gravity\"))])"
+}
+
+t("tests/theorems.ray:27 on closure") {
   let it: V = try get((try K("G")), "proved")
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {
@@ -2141,7 +2153,7 @@ t("tests/theorems.ray:26 on closure") {
   return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"gravity.shapiro\"))])"
 }
 
-t("tests/theorems.ray:27 on closure") {
+t("tests/theorems.ray:28 on closure") {
   let it: V = try get((try K("G")), "proved")
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {
@@ -2153,7 +2165,7 @@ t("tests/theorems.ray:27 on closure") {
   return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"gravity.ppn\"))])"
 }
 
-t("tests/theorems.ray:28 on closure") {
+t("tests/theorems.ray:29 on closure") {
   let it: V = try get((try K("G")), "proved")
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {
@@ -2165,7 +2177,7 @@ t("tests/theorems.ray:28 on closure") {
   return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"gravity.coupling\"))])"
 }
 
-t("tests/theorems.ray:29 on closure") {
+t("tests/theorems.ray:30 on closure") {
   let it: V = try get((try K("G")), "proved")
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {
@@ -2177,7 +2189,7 @@ t("tests/theorems.ray:29 on closure") {
   return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"gravity.closing\"))])"
 }
 
-t("tests/theorems.ray:30 on closure") {
+t("tests/theorems.ray:31 on closure") {
   let it: V = try get((try K("G")), "proved")
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {
@@ -2189,7 +2201,7 @@ t("tests/theorems.ray:30 on closure") {
   return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"gravity.coincidence\"))])"
 }
 
-t("tests/theorems.ray:31 on closure") {
+t("tests/theorems.ray:32 on closure") {
   let it: V = try get((try K("G")), "proved")
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {
@@ -2201,7 +2213,7 @@ t("tests/theorems.ray:31 on closure") {
   return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"gravity.bent\"))])"
 }
 
-t("tests/theorems.ray:32 on closure") {
+t("tests/theorems.ray:33 on closure") {
   let it: V = try get((try K("G")), "proved")
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {
@@ -2213,7 +2225,7 @@ t("tests/theorems.ray:32 on closure") {
   return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"gravity.standing\"))])"
 }
 
-t("tests/theorems.ray:33 on closure") {
+t("tests/theorems.ray:34 on closure") {
   let it: V = try get((try K("G")), "proved")
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {
@@ -2225,7 +2237,7 @@ t("tests/theorems.ray:33 on closure") {
   return ok ? PASS : "failed: " + "try call(it, \"standing\", [V.s(cat(\"gravity.mass\"))])"
 }
 
-t("tests/theorems.ray:34 on closure") {
+t("tests/theorems.ray:35 on closure") {
   let it: V = try get((try K("G")), "proved")
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "theory"), V.s(cat("G"))))) {

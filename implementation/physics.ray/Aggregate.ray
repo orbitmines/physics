@@ -1,12 +1,14 @@
 /*
  * THE AGGREGATE - the continuous equation, as the prover derives it, made evaluable.
  *
- * `vacuum.equation` is one line for every body: l.m-bar = Delta rho + S^- - S^+ on every way. `Prover.chain` builds
- * the same steps `Prover.proof` prints, keyed by their role, and `Aggregate` reads off them the numbers a box is
- * integrated with - the settled density and record, the near field (`l.shell` and `l.reach`, the closure's own
- * facts, evaluated), and what a body of mass m does at a distance R: the line solved on a heading of the settled
- * vacuum (`slopes`, `carried`, `pull`). Nothing here is written by hand about any of it - edit the derivation and
- * every backend follows, since they read it here rather than transcribing it.
+ * `vacuum.equation` does not stop at the line: it settles the vacuum, writes the record every body
+ * leaves at a local, and puts that record into the turn - "one line for every body". Everything a
+ * backend needs to run a world is in those steps, and nothing here is written by hand about any of
+ * it: `Prover.chain` builds the same steps `Prover.proof` prints, keyed by their role, and `Aggregate`
+ * reads off them the numbers a box is integrated with - the settled density and record, the record a
+ * body of mass m leaves at a distance R (`l.shell` and `l.reach` are the closure's own facts, evaluated),
+ * and the field of any list of bodies at a place, with its gradient. Edit the derivation and every
+ * backend follows, since they read it here rather than transcribing it.
  *
  * WHAT IS READ, BY ROLE - all of it off the continuous model (`Prover.model_chain`), none off the older chain.
  * `population`/`space`/`growth`: the rules' ledgers with every factor in; `rays` (and `line`): the rays at a
@@ -209,6 +211,58 @@ Aggregate := class < theory: Theory {
   reach (R: Real): Real => R > this.FAR ? this.reach_at(R) : this.tabled(this.reaches, R)
 
   /*
+   * THE RECORD EVERY BODY LEAVES AT A LOCAL, evaluated: the step's own expression, with its sum over the bodies
+   * run over the bodies given - each at its own distance, its shell and its reach read off the closure - and
+   * every other name bound to the settled vacuum. `masses` are what leaves each body's face, `xs`/`ys` where
+   * they stand, in c-bar; `skip` leaves one body out (a body does not stand in its own field)
+   */
+  record_at (masses: Real[], xs: Real[], ys: Real[], x: Real, y: Real, skip: Z): Real => this.record_of(masses, Array.range(masses.length).map(i => Fmt.hypot(xs[i] - x, ys[i] - y)), skip)
+  /* the record at a place from the bodies at the distances given */
+  record_of (masses: Real[], Rs: Real[], skip: Z): Real => {
+    st := this.step("record")
+    return Real.NAN if st == None
+    this.value(st.fact.to, this.base, masses, Rs, skip)
+  }
+  /* an expression at numbers, with a sum over the bodies where the derivation wrote one */
+  value (e: Expr, at: {}, masses: Real[], Rs: Real[], skip: Z): Real => {
+    k := e.kind
+    if k == "call" & e.label.starts_with("\\sum") {
+      total := 0
+      names := this.per_body
+      kinds := this.per_body_kinds
+      Array.range(masses.length).for(i => {
+        unless i == skip {
+          R := Rs[i]
+          /* the body's own names, bound on the same record for the summand and unbound after it: its mass, its distance, its shell and its reach */
+          Array.range(names.length).for(j => { at[names[j]] = this.per_body_value(kinds[j], masses[i], R) })
+          total = total + this.value(e.base, at, masses, Rs, skip)
+          names.for(nm => { at[nm] = None })
+        }
+      })
+      return total
+    }
+    return e.value if k == "num"
+    if k == "sym" | k == "field" {
+      v := at[e.label]
+      return v == None ? Real.NAN : v
+    }
+    return e.of.map(p => this.value(p, at, masses, Rs, skip)).sum if k == "add"
+    return e.of.reduce(1, (prod, p) => prod * this.value(p, at, masses, Rs, skip)) if k == "mul"
+    return this.value(e.base, at, masses, Rs, skip) ^ this.value(e.power, at, masses, Rs, skip) if k == "pow"
+    return this.value(e.base, at, masses, Rs, skip).ln if k == "log"
+    return this.value(e.base, at, masses, Rs, skip).exp if k == "exp"
+    /* anything else the algebra evaluates on its own */
+    Aggregate.numeric_of(e, at)
+  }
+  /* the record's gradient at a place, in c-bar: what bends a heading through it, and what pulls a body standing on it */
+  lean_at (masses: Real[], xs: Real[], ys: Real[], x: Real, y: Real, skip: Z): Real[] => {
+    h := 0.25
+    gx := (this.record_at(masses, xs, ys, x + h, y, skip) - this.record_at(masses, xs, ys, x - h, y, skip)) / (2 * h)
+    gy := (this.record_at(masses, xs, ys, x, y + h, skip) - this.record_at(masses, xs, ys, x, y - h, skip)) / (2 * h)
+    [gx, gy]
+  }
+
+  /*
    * RETARDED: the derivation reads each body from where it WAS when the ray left it - at the tick t less its distance,
    * a step being a tick - so a body's field trails it at c-bar as its rays do. A body's history is its place at every
    * tick, the last entry now; the distance to the body as it was is found by going back that far, reading where it
@@ -235,58 +289,29 @@ Aggregate := class < theory: Theory {
     [px, py, R]
   }
   retarded (hx: Real[], hy: Real[], x: Real, y: Real): Real => this.read_at(hx, hy, x, y)[2]
+  record_history (masses: Real[], hx: Real[][], hy: Real[][], x: Real, y: Real, skip: Z): Real => this.record_of(masses, Array.range(masses.length).map(i => this.retarded(hx[i], hy[i], x, y)), skip)
+  lean_history (masses: Real[], hx: Real[][], hy: Real[][], x: Real, y: Real, skip: Z): Real[] => {
+    h := 0.25
+    gx := (this.record_history(masses, hx, hy, x + h, y, skip) - this.record_history(masses, hx, hy, x - h, y, skip)) / (2 * h)
+    gy := (this.record_history(masses, hx, hy, x, y + h, skip) - this.record_history(masses, hx, hy, x, y - h, skip)) / (2 * h)
+    [gx, gy]
+  }
 
   /*
-   * A BODY'S RAYS ON A HEADING, SOLVED - `vacuum.equation` itself, l.m-bar = Delta rho + S^- - S^+, on every heading of
-   * the settled vacuum, held to first order in what a body sends. Two numbers of the line are all it asks: how much
-   * creation answers a ray more here (c = -dS^+/drho), and how much a meeting takes off each of two facing rays
-   * (a = dS^-/d(rho~) = dS^-/drho). A heading at angle mu to a wave k meets its facing ray one c-bar on, so the two
-   * solve together, and their determinant is 4(1 - a) sin^2(k mu / 2): the steady line on a heading is
-   *
-   *   f(mu) = q [ -1/2 - i (1 + a) / (2 (1 - a)) cot(k mu / 2) ],   q = m-bar - c <f>
-   *
-   * at every k, not only a long one. Its even half, -q/2 at every k, is a body's own cell and nothing past it:
-   * <f> = -m-bar/(2 - c) there, and with it the record, which the line writes from the meetings and the density
-   * where they are. Its odd half is a beam out along every heading that nothing thins but the shell it crosses: a
-   * meeting takes a ray off each of two facing rays, so what goes out and what comes in are taken alike and the
-   * current between them is kept. What a body sends therefore reaches every distance as a current through the shell,
-   * (1 + a)/(1 - a) times q, and q is twice what is sent, since the cell it stands on is left thinner by as much
-   * again and creation fills it
+   * THE ORBIT, SOLVED: a body at distance R from a mass m is pulled by the record's slope there, toward the mass
+   * where the record rises toward it. A circle of radius rho needs v squared over rho of pull, so v = sqrt(pull rho):
+   * a planet round a held sun at rho = R, each of two twins at rho = R/2 pulled by the other at R. NaN where the
+   * record falls toward the mass - no circle holds there under this derivation
    */
-  slopes (): Real[] => {
-    gain := this.chain.get(Prover.GAIN)
-    loss := this.chain.get(Prover.LOSS)
-    return [Real.NAN, Real.NAN, Real.NAN] if gain == None | loss == None
-    e := this.settled_env
-    e[Prover.HERE.label] = this.rho_inf
-    e[Prover.ACROSS.label] = this.rho_inf
-    [0 - Aggregate.numeric_of(Expr.d(gain.fact.to, Prover.HERE.label), e), Aggregate.numeric_of(Expr.d(loss.fact.to, Prover.HERE.label), e), Aggregate.numeric_of(Expr.d(loss.fact.to, Prover.ACROSS.label), e)]
+  pull (m: Real, R: Real): Real => {
+    g := this.lean_at([m], [0], [0], R, 0, -1)
+    0 - g[0]
   }
-  /* creation's answer to a ray more here, and the share a meeting takes off a ray from the one facing it */
-  renews (): Real => this.slopes[0]
-  facing (): Real => {
-    s := this.slopes
-    fail("a meeting takes from the two facing rays unalike ({s[1]} here, {s[2]} across) - the heading's solve takes them alike") if (s[1] - s[2]).abs > 0.000000001
-    s[2]
-  }
-  /* what stands on a body's own cell per ray it sends, <f> = -1/(2 - c): the even half, nothing of it past the cell */
-  stays (): Real => 0 - 1 / (2 - this.renews)
-  /* the current through every shell per ray sent: q (1 + a)/(1 - a), q = 2/(2 - c) of it */
-  carried (): Real => 2 * (1 + this.facing) / ((2 - this.renews) * (1 - this.facing))
-  /* the current a body of m-bar sends, per place of the shell R out (the closure's own l.shell) */
-  current (m: Real, R: Real): Real => this.carried * m / this.shell(R)
-  /*
-   * THE ORBIT, SOLVED: what arrives at a place is that current, and a body standing there meets each ray of it at the
-   * facing share, every meeting folding its point toward where the ray came from - so the pull is a times the current,
-   * toward the body that sent it. A circle of radius rho needs v squared over rho of pull, so v = sqrt(pull rho): a
-   * planet round a held sun at rho = R, each of two twins at rho = R/2 pulled by the other at R
-   */
-  pull (m: Real, R: Real): Real => this.facing * this.current(m, R)
-  /* the pull of a unit mass tabled by radius as the shell and the reach are, since a launch runs it millions of times; the heading's solve is linear in a body's mass, which is checked once here and not assumed */
+  /* the pull of a unit mass tabled by radius as the shell and the reach are, since a launch runs it millions of times; the record is linear in a body's mass, which is checked once here and not assumed */
   pulls: Real[] = Array.range((this.FAR / this.STEP).round + 1).map(i => this.pull(1, Real.of(i) * this.STEP))
   linear: boolean = (this.pull(2, 5) - 2 * this.pull(1, 5)).abs < 0.000000001 * (this.pull(1, 5).abs + 0.000000000001)
   quick (m: Real, R: Real): Real => {
-    fail("the pull is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it") if !this.linear
+    fail("the record is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it") if !this.linear
     R > this.FAR ? this.pull(m, R) : m * this.tabled(this.pulls, R)
   }
   circling (m: Real, R: Real, rho: Real): Real => {
@@ -323,7 +348,7 @@ Aggregate := class < theory: Theory {
 
   /*
    * THE LAUNCH WITH EVERY BODY: the derivation's own dynamics run on the bodies alone - every one pulled by every
-   * other at the current the other sends to its distance (`pull`), the first held where it is or not - and each
+   * other at the rate the other's record rises at its distance (`pull`), the first held where it is or not - and each
    * body's speed at its farthest from the first found so that it comes no nearer than its nearest, by bisection on
    * that run; body by body, a few rounds over, since each one's speed moves the others' a little. What comes back
    * is each body's speed across the line to the first, at its farthest, with every other body there and moving
@@ -408,5 +433,126 @@ Aggregate := class < theory: Theory {
       })
     })
     speeds
+  }
+
+  /*
+   * THE RECORD AS SHADER CODE - the same expressions a device evaluates at every cell (Kernels.medium): the sum over
+   * the bodies is a loop there, so the record is written as its outside with the sum a name (`SUM`), and its
+   * summand on its own with the body's names (`\bar{{m}}_{{i}}`, its shell and its reach); the shell and the
+   * reach are the closure's own facts in the distance. Every other name is a constant the host binds off `base`
+   */
+  /*
+   * THE BODY'S OWN NAMES in the summand, read off it rather than assumed: whatever the derivation calls the body's
+   * mass (a name carrying \bar{{m}}), its distance (\bar{{R}}), the shell at that distance (l.shell) and the reach
+   * (l.reach) - so the sum may be written over i, over x, or over a body at the tick its ray left it, and this
+   * still binds each. A body is read where it stands now: the derivation's own "ignorant of what came before"
+   */
+  static kind_of (name: String): String => {
+    return "shell" if name.starts_with("l.shell")
+    return "reach" if name.starts_with("l.reach")
+    return "mass" if name.contains("\\bar{{m}}")
+    return "distance" if name.contains("\\bar{{R}}")
+    "constant"
+  }
+  per_body (): String[] => Model.unbound(this.summand).filter(n => Aggregate.kind_of(n) != "constant")
+  per_body_kinds (): String[] => this.per_body.map(n => Aggregate.kind_of(n))
+  per_body_value (kind: String, m: Real, R: Real): Real => {
+    return m if kind == "mass"
+    return R if kind == "distance"
+    return this.shell(R) if kind == "shell"
+    this.reach(R)
+  }
+  /* the sum over the bodies in an expression, if it has one */
+  static summing (e: Expr): Expr? => {
+    k := e.kind
+    return e if k == "call" & e.label.starts_with("\\sum")
+    if k == "add" | k == "mul" {
+      found := None
+      e.of.for(x => { found = Aggregate.summing(x) if found == None })
+      return found
+    }
+    return Aggregate.summing(e.base) ?? Aggregate.summing(e.power) if k == "pow"
+    return Aggregate.summing(e.base) if k == "log" | k == "exp" | k == "call" | k == "grad"
+    None
+  }
+  record_expr (): Expr => {
+    st := this.step("record")
+    st == None ? Expr.num(0) : st.fact.to
+  }
+  summand (): Expr => {
+    sum := Aggregate.summing(this.record_expr)
+    sum == None ? Expr.num(0) : sum.base
+  }
+  outer (): Expr => {
+    sum := Aggregate.summing(this.record_expr)
+    sum == None ? this.record_expr : Expr.swap(this.record_expr, sum, Expr.field("SUM"))
+  }
+  shell_expr (): Expr => {
+    f := this.store.fact("is", "l.shell\\paren{{\\bar{{R}}}}")
+    f == None ? Expr.num(1) : f.to
+  }
+  reach_expr (): Expr => {
+    f := this.store.fact("is", "l.reach\\paren{{\\bar{{R}}}}")
+    f == None ? Expr.num(0) : f.to
+  }
+  /* every name the four pieces stand on, in one order: the per-body ones first, then the constants */
+  names (): String[] => {
+    [this.outer, this.summand, this.shell_expr, this.reach_expr].reduce(this.per_body.concat(["SUM"]), (out, e) => Model.unbound(e).filter(n => n != "\\bar{{R}}" & !n.ends_with("\\paren{{...}}")).reduce(out, (o, n) => o.contains(n) ? o : o.push(n)))
+  }
+  /* the constants, by the names' order: nought for a per-body name and the sum, and a name the closure does not settle is an error */
+  constants (): Real[] => this.names.map(n => {
+    v := (n == "SUM" | Aggregate.kind_of(n) != "constant") ? 0 : this.base[n]
+    fail("the record stands on {n}, which the settled vacuum does not bind - bind it in Aggregate.env or fix the derivation") if v == None
+    v
+  })
+  /* the per-body names' slots and kinds, for a kernel to bind each body's own: "k:kind" per name */
+  bindings (): String[] => {
+    names := this.names
+    this.per_body.map(n => "{names.index_of(n)}:{Aggregate.kind_of(n)}")
+  }
+  /*
+   * THE RECORD'S OWN LINE, tick by tick: folds written at the meeting rate and taken off at the creation rate - the
+   * `folds` step, with every factor in - so a box can grow the record from the annihilations that actually happen at
+   * each cell, from the rays actually there, rather than take the closed form. It stands on the density and the
+   * record alone; any other name is an error
+   */
+  folds_expr (): Expr => {
+    st := this.step("folds")
+    lattice := { }
+    lattice["DEG_{{0}}"] = this.DEG
+    st == None ? Expr.num(0) : Expr.evaluate(st.fact.to, lattice)
+  }
+  static FOLDS_NAMES = ["\\rho", "n_{{f}}"]
+  folds_rate (rho: Real, nf: Real): Real => {
+    at := this.base
+    was_rho := at["\\rho"]
+    at["\\rho"] = rho
+    at["n_{{f}}"] = nf
+    got := Expr.numeric(this.folds_expr, at)
+    at["\\rho"] = was_rho
+    at["n_{{f}}"] = None
+    got
+  }
+  /* the four pieces as WGSL functions over `e`, the names' values: shell_at(x), reach_at(x), summand(), record_of(); and the record's line as folds_rate(rho, nf) */
+  wgsl (): String => {
+    stray := Model.unbound(this.folds_expr).filter(n => !Aggregate.FOLDS_NAMES.contains(n))
+    fail("the record's line stands on {stray.join(", ")}, which a cell does not hold - fill the derivation's constants in") if !stray.empty
+    folds_code := Shaded.wgsl(this.folds_expr, Aggregate.FOLDS_NAMES, None)
+    names := this.names
+    NV := names.length
+    rb := "\\bar{{R}}"
+    shell_code := Shaded.wgsl(this.shell_expr, names, rb)
+    reach_code := Shaded.wgsl(this.reach_expr, names, rb)
+    summand_code := Shaded.wgsl(this.summand, names, None)
+    outer_code := Shaded.wgsl(this.outer, names, None)
+    nl := String(chars: [10])
+    [
+      "var<private> e: array<f32, {NV}>;",
+      "fn shell_at(x: f32) -> f32 {{ return {shell_code}; }}",
+      "fn reach_at(x: f32) -> f32 {{ return {reach_code}; }}",
+      "fn summand() -> f32 {{ return {summand_code}; }}",
+      "fn record_of() -> f32 {{ return {outer_code}; }}",
+      "fn folds_rate(rho: f32, nf: f32) -> f32 {{ e[0] = rho; e[1] = nf; return {folds_code}; }}"
+    ].join(nl)
   }
 }

@@ -2134,7 +2134,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["stars.record"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"stars.record\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["stars.between"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"stars.between\"]])") }
     });
 
     t(s, "tests/theorems.ray:25 on closure", || {
@@ -2146,7 +2146,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["stars.made"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"stars.made\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["stars.since"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"stars.since\"]])") }
     });
 
     t(s, "tests/theorems.ray:26 on closure", || {
@@ -2158,7 +2158,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["gravity.shapiro"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.shapiro\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["vacuum.gravity"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"vacuum.gravity\"]])") }
     });
 
     t(s, "tests/theorems.ray:27 on closure", || {
@@ -2170,7 +2170,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["gravity.ppn"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.ppn\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["gravity.shapiro"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.shapiro\"]])") }
     });
 
     t(s, "tests/theorems.ray:28 on closure", || {
@@ -2182,7 +2182,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["gravity.coupling"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.coupling\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["gravity.ppn"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.ppn\"]])") }
     });
 
     t(s, "tests/theorems.ray:29 on closure", || {
@@ -2194,7 +2194,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["gravity.closing"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.closing\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["gravity.coupling"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.coupling\"]])") }
     });
 
     t(s, "tests/theorems.ray:30 on closure", || {
@@ -2206,7 +2206,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["gravity.coincidence"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.coincidence\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["gravity.closing"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.closing\"]])") }
     });
 
     t(s, "tests/theorems.ray:31 on closure", || {
@@ -2218,7 +2218,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["gravity.bent"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.bent\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["gravity.coincidence"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.coincidence\"]])") }
     });
 
     t(s, "tests/theorems.ray:32 on closure", || {
@@ -2230,7 +2230,7 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["gravity.standing"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.standing\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["gravity.bent"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.bent\"]])") }
     });
 
     t(s, "tests/theorems.ray:33 on closure", || {
@@ -2242,10 +2242,22 @@ fn run(only: Option<String>) -> bool {
         if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&call(&it, "standing", args![sv!["gravity.mass"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.mass\"]])") }
+      if truthy(&call(&it, "standing", args![sv!["gravity.standing"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.standing\"]])") }
     });
 
     t(s, "tests/theorems.ray:34 on closure", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&get(&k!("G"), "proved"))));
+      let mut guard = 0;
+      while !truthy(&eq(&get(&it, "theory"), &sv!["G"])) {
+        guard += 1;
+        if guard > 8 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&call(&it, "standing", args![sv!["gravity.mass"]])) { PASS.to_string() } else { format!("failed: {}", "call(&it, \"standing\", args![sv![\"gravity.mass\"]])") }
+    });
+
+    t(s, "tests/theorems.ray:35 on closure", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&get(&k!("G"), "proved"))));
       let mut guard = 0;

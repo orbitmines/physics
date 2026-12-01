@@ -12,7 +12,7 @@ Proof{theory == "G"} += {
   dynamically assert concluded("force.range") == "\\lambda = \\frac{{2}}{{\\rho}}"
   dynamically assert standing("gravity.falloff")
   dynamically assert standing("gravity.horizon")
-  dynamically assert ids.length == 67
+  dynamically assert ids.length == 74
   dynamically assert standing("gravity.made")
   /* the held metric is Schwarzschild's, so its shadow is general relativity's 3 sqrt 3 */
   dynamically assert standing("gravity.shadow")
@@ -21,14 +21,15 @@ Proof{theory == "G"} += {
   dynamically assert standing("gravity.perihelion")
   /* the worked example: three stars through the whole continuous model */
   dynamically assert standing("stars.laid")
-  dynamically assert standing("stars.between")
-  dynamically assert standing("stars.since")
-  dynamically assert standing("vacuum.gravity")
+  dynamically assert standing("stars.record")
+  dynamically assert standing("stars.made")
   dynamically assert standing("gravity.shapiro")
   dynamically assert standing("gravity.ppn")
   dynamically assert standing("gravity.coupling")
   dynamically assert standing("gravity.closing")
   dynamically assert standing("gravity.coincidence")
+  dynamically assert standing("gravity.bent")
+  dynamically assert standing("gravity.standing")
   dynamically assert standing("gravity.mass")
   dynamically assert standing("gravity.newton")
 }
