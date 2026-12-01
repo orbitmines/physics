@@ -1095,11 +1095,11 @@ if (Deno.env.get("RAY_ONLY") === "medium-galaxy") {
   Deno.exit(0);
 }
 
-/* RAY_ONLY=probe: what the chain says a body does at a distance - its own shell, reach, record and pull - printed, nothing run on the device */
+/* RAY_ONLY=probe: what the chain says a body does at a distance - its own shell, reach, current and pull - printed, nothing run on the device */
 if (Deno.env.get("RAY_ONLY") === "probe") {
   const agg = physics.Aggregate.of(physics.G, Math.round(deg));
   console.log(`\n  the chain at DEG ${Math.round(deg)}: rho_inf ${agg.rho_inf}, n_f ${agg.nf_inf}`);
-  for (const role of ["record", "felt", "line"]) console.log(`  ${role.padEnd(8)} ${agg.says(role)}`);
+  for (const role of ["line", "felt"]) console.log(`  ${role.padEnd(8)} ${agg.says(role)}`);
   const model = new physics.Model({ theory: physics.G });
   for (const name of ["what bodies' rays grow where they meet", "\\bar{n}", "the world's matter grows", "the space line nets", "H", "cH", "a_{0}", "a_{0} along the path", "\\frac{a_{0}}{cH}", "F_{g}"]) {
     const f = model.fact(name);
@@ -1114,10 +1114,10 @@ if (Deno.env.get("RAY_ONLY") === "probe") {
   console.log(`  shell    ${shellF ? physics.Expr.show(shellF.to) : "-"}`);
   console.log(`  reach    ${reachF ? physics.Expr.show(reachF.to) : "-"}`);
   const at = (name: string, R: number) => { const e = agg.base; e["\\bar{R}"] = R; const v = agg.fact_at(name, e); e["\\bar{R}"] = null; return v; };
-  console.log(`\n  R (c-bar)      shell(R) raw     reach(R) raw     record(1 at R)    pull(1, R)     d ln pull / d ln R`);
+  console.log(`\n  R (c-bar)      shell(R) raw     reach(R) raw     current(1, R)     pull(1, R)     d ln pull / d ln R`);
   for (const R of [1e-4, 1e-3, 1e-2, 0.1, 0.5, 1, 2, 4, 8, 16, 32, 64, 128]) {
     const p = agg.pull(1, R), p2 = agg.pull(1, R * 1.1);
-    console.log(`  ${R.toExponential(1).padEnd(14)} ${at("l.shell\\paren{\\bar{R}}", R).toExponential(4).padEnd(16)} ${at("l.reach\\paren{\\bar{R}}", R).toExponential(4).padEnd(16)} ${agg.record_of([1], [R], -1).toExponential(4).padEnd(17)} ${p.toExponential(4).padEnd(14)} ${(Math.log(p2 / p) / Math.log(1.1)).toFixed(3)}`);
+    console.log(`  ${R.toExponential(1).padEnd(14)} ${at("l.shell\\paren{\\bar{R}}", R).toExponential(4).padEnd(16)} ${at("l.reach\\paren{\\bar{R}}", R).toExponential(4).padEnd(16)} ${agg.current(1, R).toExponential(4).padEnd(17)} ${p.toExponential(4).padEnd(14)} ${(Math.log(p2 / p) / Math.log(1.1)).toFixed(3)}`);
   }
   Deno.exit(0);
 }

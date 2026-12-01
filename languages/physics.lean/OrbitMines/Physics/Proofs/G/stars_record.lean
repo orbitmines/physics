@@ -9,7 +9,7 @@ open OrbitMines.Physics.Proofs
 /-!
 # stars.record (G)
 
-rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?
+the record is written from the meetings and the density where they are. What record do the three stars leave at a place?
 
 Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And the answer is NOT checked: the last step is not about S_{l} \aside{three stars}.
 
@@ -25,18 +25,18 @@ structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
 structure Unchecked ( : ℝ) : Prop where
-  /-- the answer (the answer): S_{l} \aside{three stars} = 2·\paren{\frac{DEG_{0}·\rho_{\infty}^{2}}{4·\paren{1 - \rho_{\infty}}} + \frac{3·\paren{1 - l.reach\paren{R_{A}}}·\paren{\frac{D·R_{A}·\sigma·F·\rho_{\infty}}{D - 2} + 1}}{2·l.shell\paren{R_{A}}} + \frac{\paren{1 - l.reach\paren{R_{B}}}·\paren{\frac{D·R_{B}·\sigma·F·\rho_{\infty}}{D - 2} + 1}}{l.shell\paren{R_{B}}} + \frac{\paren{1 - l.reach\paren{R_{C}}}·\paren{\frac{D·R_{C}·\sigma·F·\rho_{\infty}}{D - 2} + 1}}{2·l.shell\paren{R_{C}}}} - NOT CHECKED: the last step is not about S_{l} \aside{three stars} -/
-  unchecked_stars_record_1 : Stated "S_{l} \\aside{three stars} = 2·\\paren{\\frac{DEG_{0}·\\rho_{\\infty}^{2}}{4·\\paren{1 - \\rho_{\\infty}}} + \\frac{3·\\paren{1 - l.reach\\paren{R_{A}}}·\\paren{\\frac{D·R_{A}·\\sigma·F·\\rho_{\\infty}}{D - 2} + 1}}{2·l.shell\\paren{R_{A}}} + \\frac{\\paren{1 - l.reach\\paren{R_{B}}}·\\paren{\\frac{D·R_{B}·\\sigma·F·\\rho_{\\infty}}{D - 2} + 1}}{l.shell\\paren{R_{B}}} + \\frac{\\paren{1 - l.reach\\paren{R_{C}}}·\\paren{\\frac{D·R_{C}·\\sigma·F·\\rho_{\\infty}}{D - 2} + 1}}{2·l.shell\\paren{R_{C}}}}"
+  /-- the answer (the answer): S_{l} \aside{three stars} = 2·n_{f}\paren{\rho_{\infty}} - 296.42047106606003·[l = A.l] - 197.61364737737335·[l = B.l] - 98.80682368868668·[l = C.l] - NOT CHECKED: the last step is not about S_{l} \aside{three stars} -/
+  unchecked_stars_record_1 : Stated "S_{l} \\aside{three stars} = 2·n_{f}\\paren{\\rho_{\\infty}} - 296.42047106606003·[l = A.l] - 197.61364737737335·[l = B.l] - 98.80682368868668·[l = C.l]"
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined ( : ℝ) : Prop
 
 
 
-/-- the answer (the answer): S_{l} \aside{three stars} = 2·\paren{\frac{DEG_{0}·\rho_{\infty}^{2}}{4·\paren{1 - \rho_{\infty}}} + \frac{3·\paren{1 - l.reach\paren{R_{A}}}·\paren{\frac{D·R_{A}·\sigma·F·\rho_{\infty}}{D - 2} + 1}}{2·l.shell\paren{R_{A}}} + \frac{\paren{1 - l.reach\paren{R_{B}}}·\paren{\frac{D·R_{B}·\sigma·F·\rho_{\infty}}{D - 2} + 1}}{l.shell\paren{R_{B}}} + \frac{\paren{1 - l.reach\paren{R_{C}}}·\paren{\frac{D·R_{C}·\sigma·F·\rho_{\infty}}{D - 2} + 1}}{2·l.shell\paren{R_{C}}}} - NOT CHECKED: the last step is not about S_{l} \aside{three stars} -/
+/-- the answer (the answer): S_{l} \aside{three stars} = 2·n_{f}\paren{\rho_{\infty}} - 296.42047106606003·[l = A.l] - 197.61364737737335·[l = B.l] - 98.80682368868668·[l = C.l] - NOT CHECKED: the last step is not about S_{l} \aside{three stars} -/
 theorem answer ( : ℝ)
     (p : Premises ) (u : Unchecked ) (w : Defined ) :
-    Stated "S_{l} \\aside{three stars} = 2·\\paren{\\frac{DEG_{0}·\\rho_{\\infty}^{2}}{4·\\paren{1 - \\rho_{\\infty}}} + \\frac{3·\\paren{1 - l.reach\\paren{R_{A}}}·\\paren{\\frac{D·R_{A}·\\sigma·F·\\rho_{\\infty}}{D - 2} + 1}}{2·l.shell\\paren{R_{A}}} + \\frac{\\paren{1 - l.reach\\paren{R_{B}}}·\\paren{\\frac{D·R_{B}·\\sigma·F·\\rho_{\\infty}}{D - 2} + 1}}{l.shell\\paren{R_{B}}} + \\frac{\\paren{1 - l.reach\\paren{R_{C}}}·\\paren{\\frac{D·R_{C}·\\sigma·F·\\rho_{\\infty}}{D - 2} + 1}}{2·l.shell\\paren{R_{C}}}}" :=
+    Stated "S_{l} \\aside{three stars} = 2·n_{f}\\paren{\\rho_{\\infty}} - 296.42047106606003·[l = A.l] - 197.61364737737335·[l = B.l] - 98.80682368868668·[l = C.l]" :=
   u.unchecked_stars_record_1
 
 end OrbitMines.Physics.Proofs.G.«stars.record»

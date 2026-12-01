@@ -8907,8 +8907,8 @@ enum C_Prover {
     })
     c.getter("stars", { (this_: V, a1: [V]) throws -> V in
       var agg_0: V = V.null; agg_0 = try call((try K("Aggregate")), "of", [try get(this_, "theory")])
-      var rec_0: V = V.null; rec_0 = try call(agg_0, "step", [V.s(cat("record"))])
-      if truthy(V.b(try eq(rec_0, V.null))) {
+      var line_0: V = V.null; line_0 = try call(agg_0, "step", [V.s(cat("rays"))])
+      if truthy(V.b(try eq(line_0, V.null))) {
         return list()
       }
       var names_0: V = V.null; names_0 = try get((try K("Prover")), "STAR_NAMES")
@@ -8924,7 +8924,6 @@ enum C_Prover {
       var k_0: V = V.null; k_0 = try get(agg_0, "fold_weight")
       var D_0: V = V.null; D_0 = try get(agg_0, "D")
       var deg_0: V = V.null; deg_0 = try get(agg_0, "DEG")
-      var lam_0: V = V.null; lam_0 = try call(agg_0, "fact_at", [V.s(cat("\\lambda")), try get(agg_0, "base")])
       var dist_0: V = V.null; dist_0 = V.fn({ (a2: [V]) throws -> V in
         var i_1: V = arg(a2, 0); var x_1: V = arg(a2, 1); var y_1: V = arg(a2, 2);
         return try call((try K("Fmt")), "hypot", [try sub(try elem(xs_0, i_1), x_1), try sub(try elem(ys_0, i_1), y_1)])
@@ -8942,89 +8941,65 @@ enum C_Prover {
         return V.s(cat("", try str(try elem(pairs_0, i_2)), " ", try str(try call((try K("Fmt")), "fixed", [try elem(apart_0, i_2), 2.0])), ""))
         return V.null
       })), V.s(cat(", ")))
-      var laid_0: V = V.null; laid_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("l.\\bar{m} \\aside{three stars}")), src_0]), V.s(cat("three stars laid")), list(try get(try get(rec_0, "fact"), "key")), V.s(cat("the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the ", try str(D_0), "-dimensional vacuum, at rest, and further apart than a free path, so each one's near field has died before it reaches another and the line between them is the settled one. Everything below is what the continuous model makes of these three numbers")), try m_concat(try m_map(rng(n3_0), V.fn({ (a3: [V]) throws -> V in
+      var laid_0: V = V.null; laid_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("l.\\bar{m} \\aside{three stars}")), src_0]), V.s(cat("three stars laid")), list(try get(try get(line_0, "fact"), "key")), V.s(cat("the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the ", try str(D_0), "-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers")), try m_concat(try m_map(rng(n3_0), V.fn({ (a3: [V]) throws -> V in
         var i_2: V = arg(a3, 0);
         return V.s(cat("star ", try str(try elem(names_0, i_2)), ": \\bar{m}_{", try str(try elem(names_0, i_2)), "} = ", try str(try call((try K("Fmt")), "fixed", [try elem(ms_0, i_2), 0.0])), " at (", try str(try call((try K("Fmt")), "fixed", [try elem(xs_0, i_2), 0.0])), ", ", try str(try call((try K("Fmt")), "fixed", [try elem(ys_0, i_2), 0.0])), ") - on its own cells l.\\bar{m} = l.choose\\paren{\\bar{m}_{x}·l.DEG·\\paren{1 - \\beta}}, at rest \\beta = 0"))
         return V.null
-      })), list(V.s(cat("everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there")), V.s(cat("the settled vacuum underneath, off the line: \\rho_{\\infty} = ", try str(try call((try K("Fmt")), "fixed", [rho_0, 4.0])), " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = ", try str(try call((try K("Fmt")), "fixed", [nf0_0, 4.0])), ", so S = ", try str(try call((try K("Fmt")), "fixed", [k_0, 0.0])), "n_{f} = ", try str(try call((try K("Fmt")), "fixed", [try mul(k_0, nf0_0), 4.0])), " = DEG")), V.s(cat("a free path \\lambda = ", try str(try call((try K("Fmt")), "fixed", [lam_0, 4.0])), "; the stars are ", try str(apart_t_0), " apart - every one past it")), V.s(cat("l.\\bar{m} = ", try str(try call((try K("Expr")), "show", [src_0])), ""))))])
+      })), list(V.s(cat("everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there")), V.s(cat("the settled vacuum underneath, off the line: \\rho_{\\infty} = ", try str(try call((try K("Fmt")), "fixed", [rho_0, 4.0])), " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = ", try str(try call((try K("Fmt")), "fixed", [nf0_0, 4.0])), ", so S = ", try str(try call((try K("Fmt")), "fixed", [k_0, 0.0])), "n_{f} = ", try str(try call((try K("Fmt")), "fixed", [try mul(k_0, nf0_0), 4.0])), " = DEG")), V.s(cat("the stars are ", try str(apart_t_0), " apart")), V.s(cat("l.\\bar{m} = ", try str(try call((try K("Expr")), "show", [src_0])), ""))))])
+      var c_0: V = V.null; c_0 = try get(agg_0, "renews")
+      var fa_0: V = V.null; fa_0 = try get(agg_0, "facing")
+      var K_0: V = V.null; K_0 = try get(agg_0, "carried")
+      var held_0: V = V.null; held_0 = try get(agg_0, "stays")
       var rays_e_0: V = V.null; rays_e_0 = try call((try K("Expr")), "add", [try m_concat(list(try call((try K("Expr")), "field", [V.s(cat("\\rho_{\\infty}"))])), try m_map(rng(n3_0), V.fn({ (a3: [V]) throws -> V in
         var i_2: V = arg(a3, 0);
-        return try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try elem(ms_0, i_2)]), try call((try K("Expr")), "field", [V.s(cat("l.reach\\paren{R_{", try str(try elem(names_0, i_2)), "}}"))]))])
+        return try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try mul(held_0, try elem(ms_0, i_2))]), try call((try K("Expr")), "field", [V.s(cat("[l = ", try str(try elem(names_0, i_2)), ".l]"))]))])
         return V.null
       })))])
-      var reach_f_0: V = V.null; reach_f_0 = try call(try get(this_, "store"), "fact", [V.s(cat("is")), V.s(cat("l.reach\\paren{\\bar{R}}"))])
-      var reach_t_0: V = V.null; reach_t_0 = try sel(truthy(V.b(try eq(reach_f_0, V.null))), V.s(cat("-")), try call((try K("Expr")), "show", [try get(reach_f_0, "to")]))
-      var rays_w_0: V = V.null; rays_w_0 = list(V.s(cat("solved back along every heading, the sum over the path keeps only the paths that end on a star: \\rho_{l} = \\rho_{\\infty} + \\sum_{x} l.reach\\paren{x.\\bar{R}}·x.\\bar{m}")), V.s(cat("l.reach\\paren{\\bar{R}} = ", try str(reach_t_0), " = (1 - \\rho_{\\infty}/2)^{\\bar{R}}: what is still on a heading \\bar{R} steps on")))
+      var rays_w_0: V = V.null; rays_w_0 = list(V.s(cat("the line on a heading of the settled vacuum, to first order in what a star sends: its two slopes there are all it asks - creation answers a ray more here at c = -\\partial S^{+}/\\partial\\rho = ", try str(try call((try K("Fmt")), "fixed", [c_0, 4.0])), ", and a meeting takes a = \\partial S^{-}/\\partial\\tilde{\\rho} = \\partial S^{-}/\\partial\\rho = ", try str(try call((try K("Fmt")), "fixed", [fa_0, 4.0])), " off each of two facing rays")), V.s(cat("a heading at angle \\mu to a wave k meets its facing ray one c-bar on, so the two solve together; their determinant is 4(1 - a)\\sin^{2}(k\\mu/2), and the steady line on a heading is f(\\mu) = q[-1/2 - i\\frac{1 + a}{2(1 - a)}\\cot(k\\mu/2)], q = \\bar{m} - c\\langle f\\rangle - at every k")), V.s(cat("its even half is -q/2 at every k: a star's own cell and nothing past it. There \\langle f\\rangle = -\\bar{m}/(2 - c) = ", try str(try call((try K("Fmt")), "fixed", [held_0, 4.0])), "\\bar{m} - the cell a star stands on is left thinner than the vacuum by what it sends, and creation fills it again")), V.s(cat("its odd half is a beam out along every heading (stars.arrival), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays")))
       do {
         var i1: Double = 0
         while i1 < num(try len(pn_0)) {
           var j_1: V = V.num(i1)
-          var parts_1: V = V.null; parts_1 = try m_map(rng(n3_0), V.fn({ (a4: [V]) throws -> V in
-            var i_3: V = arg(a4, 0);
-            return try mul(try elem(ms_0, i_3), try call(agg_0, "reach_at", [try invoke(dist_0, [i_3, try elem(px_0, j_1), try elem(py_0, j_1)])]))
-            return V.null
-          }))
           var told_1: V = V.null; told_1 = try m_join(try m_map(rng(n3_0), V.fn({ (a4: [V]) throws -> V in
             var i_3: V = arg(a4, 0);
-            return V.s(cat("", try str(try elem(names_0, i_3)), " at ", try str(try call((try K("Fmt")), "fixed", [try invoke(dist_0, [i_3, try elem(px_0, j_1), try elem(py_0, j_1)]), 2.0])), " gives ", try str(try call((try K("Fmt")), "exponential", [try elem(parts_1, i_3), 3.0])), ""))
-            return V.null
-          })), V.s(cat("; ")))
-          try m_push(rays_w_0, V.s(cat("at ", try str(try elem(pn_0, j_1)), " (", try str(try call((try K("Fmt")), "fixed", [try elem(px_0, j_1), 0.0])), ", ", try str(try call((try K("Fmt")), "fixed", [try elem(py_0, j_1), 0.0])), "): ", try str(told_1), " - \\rho_{l} = ", try str(try call((try K("Fmt")), "fixed", [try add(rho_0, try m_sum(parts_1)), 6.0])), "")))
-          i1 += 1
-        }
-      }
-      var near1_0: V = V.null; near1_0 = try mul(try elem(ms_0, 0.0), try call(agg_0, "reach_at", [1.0]))
-      try m_push(rays_w_0, V.s(cat("one c-bar off A it is ", try str(try call((try K("Fmt")), "fixed", [near1_0, 4.0])), " above \\rho_{\\infty}: the near field lives within a few free paths of a star and is gone between them")))
-      try m_push(rays_w_0, V.s(cat("\\rho_{l} = ", try str(try call((try K("Expr")), "show", [rays_e_0])), "")))
-      var rays_0: V = V.null; rays_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\rho_{l} \\aside{three stars}")), rays_e_0]), V.s(cat("the rays alone")), list(try get(try get(laid_0, "fact"), "key")), V.s(cat("the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record")), rays_w_0])
-      try set(rays_0, "derivation", list(laid_0))
-      var written_0: V = V.null; written_0 = try call((try K("Prover")), "neat", [try call((try K("Prover")), "unrolled", [try get(try get(rec_0, "fact"), "to"), ms_0, names_0])])
-      var S_e_0: V = V.null; S_e_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [k_0]), written_0)])])
-      var base_0: V = V.null; base_0 = try call(agg_0, "record_of", [list(), list(), try neg(1.0)])
-      var rec_w_0: V = V.null; rec_w_0 = list(V.s(cat("what a body puts out is never lost to the vacuum - a meeting turns ", try str(try call((try K("Fmt")), "fixed", [k_0, 0.0])), " rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: ", try str(try call((try K("Expr")), "show", [try get(try get(rec_0, "fact"), "to")])), "")), V.s(cat("for the three stars, each term its own star's: n_{f,l} = ", try str(try call((try K("Expr")), "show", [written_0])), "")))
-      var exact_0: V = V.null; exact_0 = 0.0
-      do {
-        var i1: Double = 0
-        while i1 < num(try len(pn_0)) {
-          var j_1: V = V.num(i1)
-          var Rs_1: V = V.null; Rs_1 = try m_map(rng(n3_0), V.fn({ (a4: [V]) throws -> V in
-            var i_3: V = arg(a4, 0);
-            return try invoke(dist_0, [i_3, try elem(px_0, j_1), try elem(py_0, j_1)])
-            return V.null
-          }))
-          var each_1: V = V.null; each_1 = try m_map(rng(n3_0), V.fn({ (a4: [V]) throws -> V in
-            var i_3: V = arg(a4, 0);
-            return try sub(try call(agg_0, "record_of", [list(try elem(ms_0, i_3)), list(try elem(Rs_1, i_3)), try neg(1.0)]), base_0)
-            return V.null
-          }))
-          var all_1: V = V.null; all_1 = try call(agg_0, "record_of", [ms_0, Rs_1, try neg(1.0)])
-          exact_0 = try call((try K("Fmt")), "max", [exact_0, try m_abs((try sub(try sub(all_1, base_0), try m_sum(each_1))))])
-          var told_1: V = V.null; told_1 = try m_join(try m_map(rng(n3_0), V.fn({ (a4: [V]) throws -> V in
-            var i_3: V = arg(a4, 0);
-            return V.s(cat("", try str(try elem(names_0, i_3)), " ", try str(try call((try K("Fmt")), "exponential", [try elem(each_1, i_3), 4.0])), ""))
+            return V.s(cat("", try str(try elem(names_0, i_3)), " at ", try str(try call((try K("Fmt")), "fixed", [try invoke(dist_0, [i_3, try elem(px_0, j_1), try elem(py_0, j_1)]), 2.0])), ""))
             return V.null
           })), V.s(cat(", ")))
-          try m_push(rec_w_0, V.s(cat("at ", try str(try elem(pn_0, j_1)), ": ", try str(told_1), " over n_{f}\\paren{\\rho_{\\infty}} = ", try str(try call((try K("Fmt")), "fixed", [base_0, 4.0])), " - n_{f,l} = ", try str(try call((try K("Fmt")), "fixed", [all_1, 6.0])), ", S_{l} = ", try str(try call((try K("Fmt")), "fixed", [try mul(k_0, all_1), 6.0])), "")))
+          try m_push(rays_w_0, V.s(cat("at ", try str(try elem(pn_0, j_1)), " (", try str(try call((try K("Fmt")), "fixed", [try elem(px_0, j_1), 0.0])), ", ", try str(try call((try K("Fmt")), "fixed", [try elem(py_0, j_1), 0.0])), "), ", try str(told_1), " away: \\rho_{l} = \\rho_{\\infty} = ", try str(try call((try K("Fmt")), "fixed", [rho_0, 6.0])), "")))
           i1 += 1
         }
       }
-      try m_push(rec_w_0, V.s(cat("the three read together against the three read alone and added: the most they differ by is ", try str(try call((try K("Fmt")), "exponential", [exact_0, 2.0])), " - the record is linear in the stars, so three stars' record is three one-star records on the settled one")))
-      try m_push(rec_w_0, V.s(cat("S_{l} = ", try str(try call((try K("Fmt")), "fixed", [k_0, 0.0])), "n_{f,l} = ", try str(try call((try K("Expr")), "show", [S_e_0])), "")))
-      var record_0: V = V.null; record_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("S_{l} \\aside{three stars}")), S_e_0]), V.s(cat("the record the three leave")), list(try get(try get(rays_0, "fact"), "key")), V.s(cat("the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left")), rec_w_0])
-      try set(record_0, "derivation", list(rays_0))
-      var Rmax_0: V = V.null; Rmax_0 = try get((try K("Prover")), "TAB_FAR")
-      var nt_0: V = V.null; nt_0 = try add(try m_round((try div(Rmax_0, try get((try K("Prover")), "TAB_STEP")))), 1.0)
-      var f_0: V = V.null; f_0 = try m_map(rng(nt_0), V.fn({ (a3: [V]) throws -> V in
+      try m_push(rays_w_0, V.s(cat("\\rho_{l} = ", try str(try call((try K("Expr")), "show", [rays_e_0])), "")))
+      var rays_0: V = V.null; rays_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\rho_{l} \\aside{three stars}")), rays_e_0]), V.s(cat("the line solved on a heading")), list(try get(try get(laid_0, "fact"), "key")), V.s(cat("the mass equation is one line on every heading, and the vacuum under the stars is its settled solution; what the stars add is solved on each heading against the ray facing it one c-bar on. Its even half - the density a place reads - is each star's own cell and nothing further, so between the stars the density is the settled vacuum's")), rays_w_0])
+      try set(rays_0, "derivation", list(laid_0))
+      var DEG0_0: V = V.null; DEG0_0 = deg_0
+      var q0_0: V = V.null; q0_0 = try div(2.0, (try sub(2.0, c_0)))
+      var meet_0: V = V.null; meet_0 = try sub(0.0, try div(try mul(try mul(2.0, fa_0), q0_0), (try sub(1.0, fa_0))))
+      var one_rec_0: V = V.null; one_rec_0 = try div((try add(try mul(try div(DEG0_0, 2.0), meet_0), try mul(nf0_0, held_0))), (try sub(1.0, rho_0)))
+      var S_e_0: V = V.null; S_e_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "add", [try m_concat(list(try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [k_0]), try call((try K("Expr")), "field", [V.s(cat("n_{f}\\paren{\\rho_{\\infty}}"))]))])), try m_map(rng(n3_0), V.fn({ (a3: [V]) throws -> V in
         var i_2: V = arg(a3, 0);
-        return try sub(try call(agg_0, "record_of", [list(1.0), list(try mul(i_2, try get((try K("Prover")), "TAB_STEP"))), try neg(1.0)]), base_0)
+        return try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try mul(try mul(k_0, one_rec_0), try elem(ms_0, i_2))]), try call((try K("Expr")), "field", [V.s(cat("[l = ", try str(try elem(names_0, i_2)), ".l]"))]))])
         return V.null
-      }))
+      })))])])
+      var rec_w_0: V = V.null; rec_w_0 = list(V.s(cat("the record's line writes folds from the meetings and clears them at creation's share, both where they happen: \\Delta n_{f} = \\frac{DEG_{0}S^{-}}{2} - n_{f}S^{+}, so a star's record stands where its line changes the meetings and the density")), V.s(cat("the meetings a star changes, summed over its headings: a\\langle f + \\tilde{f}\\rangle = -2aq/(1 - a) = ", try str(try call((try K("Fmt")), "fixed", [meet_0, 4.0])), " a ray sent - the beam's facing want is met less, and the cell's own deficit too")), V.s(cat("so a star's record, all told, is (\\frac{DEG_{0}}{2}·", try str(try call((try K("Fmt")), "fixed", [meet_0, 4.0])), " + n_{f}·", try str(try call((try K("Fmt")), "fixed", [held_0, 4.0])), ")/(1 - \\rho_{\\infty}) = ", try str(try call((try K("Fmt")), "fixed", [one_rec_0, 3.0])), " folds a ray sent, on the star's own cell and the c-bar to its facing ray - none of it between the stars")), V.s(cat("the record is not the field: what reaches a place from a star is the current it sends (stars.arrival), which the record never holds")))
+      do {
+        var i1: Double = 0
+        while i1 < num(try len(pn_0)) {
+          var j_1: V = V.num(i1)
+          try m_push(rec_w_0, V.s(cat("at ", try str(try elem(pn_0, j_1)), ": n_{f,l} = n_{f}\\paren{\\rho_{\\infty}} = ", try str(try call((try K("Fmt")), "fixed", [nf0_0, 6.0])), ", S_{l} = ", try str(try call((try K("Fmt")), "fixed", [try mul(k_0, nf0_0), 6.0])), "")))
+          i1 += 1
+        }
+      }
+      try m_push(rec_w_0, V.s(cat("S_{l} = ", try str(try call((try K("Expr")), "show", [S_e_0])), "")))
+      var record_0: V = V.null; record_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("S_{l} \\aside{three stars}")), S_e_0]), V.s(cat("the record the three leave")), list(try get(try get(rays_0, "fact"), "key")), V.s(cat("the record's own line is written from the meetings and the density where they are, and the heading's solve leaves both changed only at a star - so the record of three stars is the settled one with three cells deepened, each a star's own, and nothing between them to be a slope")), rec_w_0])
+      try set(record_0, "derivation", list(rays_0))
+      var nt_0: V = V.null; nt_0 = try add(try m_round((try div(try get((try K("Prover")), "TAB_FAR"), try get((try K("Prover")), "TAB_STEP")))), 1.0)
       var q_0: V = V.null; q_0 = try m_map(rng(nt_0), V.fn({ (a3: [V]) throws -> V in
         var i_2: V = arg(a3, 0);
-        return try sel(truthy((try or_(V.b(try eq(i_2, 0.0)), V.b(try eq(i_2, try sub(nt_0, 1.0)))))), 0.0, try div(try mul(try div((try sub(try elem(f_0, try sub(i_2, 1.0)), try elem(f_0, try add(i_2, 1.0)))), (try mul(2.0, try get((try K("Prover")), "TAB_STEP")))), k_0), 2.0))
+        return try sel(truthy(V.b(try eq(i_2, 0.0))), 0.0, try call(agg_0, "pull", [1.0, try mul(i_2, try get((try K("Prover")), "TAB_STEP"))]))
         return V.null
       }))
-      var arr_w_0: V = V.null; arr_w_0 = list(V.s(cat("what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{", try str(try call((try K("Fmt")), "fixed", [k_0, 0.0])), "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star")))
+      var arr_w_0: V = V.null; arr_w_0 = list(V.s(cat("the odd half of the heading's line is a beam out along every heading, and every meeting keeps it: a meeting takes a ray off each of two facing rays, so what goes out and the want of rays coming in are taken alike, and the current between them - their difference - is what the meeting leaves. Creation lights every heading alike and adds none")), V.s(cat("so what a star sends reaches every distance as a current through the shell, (1 + a)/(1 - a) of q, q = 2\\bar{m}/(2 - c) - twice what is sent, since its cell is left thinner by as much again and creation fills it: l.current = ", try str(try call((try K("Fmt")), "fixed", [K_0, 4.0])), "\\bar{m}/l.shell\\paren{\\bar{R}} a place")), V.s(cat("a body standing in it meets each arriving ray at the facing share and every meeting folds its point toward where the ray came from, so the pull is a times the current: l.pull\\paren{\\bar{R}} = a·", try str(try call((try K("Fmt")), "fixed", [K_0, 4.0])), "/l.shell\\paren{\\bar{R}} = ", try str(try call((try K("Fmt")), "fixed", [try mul(fa_0, K_0), 4.0])), "/l.shell\\paren{\\bar{R}} a unit mass")))
       do {
         var i1: Double = 0
         while i1 < num(try len(pn_0)) {
@@ -9035,30 +9010,18 @@ enum C_Prover {
             return V.null
           }))
           var g_1: V = V.null; g_1 = try call((try K("Prover")), "pull_of", [q_0, ms_0, xs_0, ys_0, try elem(px_0, j_1), try elem(py_0, j_1), 0.0])
-          var h_1: V = V.null; h_1 = 0.01
-          var Rs_1: V = V.null; Rs_1 = V.fn({ (a3: [V]) throws -> V in
-            var x_2: V = arg(a3, 0); var y_2: V = arg(a3, 1);
-            return try m_map(rng(n3_0), V.fn({ (a5: [V]) throws -> V in
-              var i_4: V = arg(a5, 0);
-              return try invoke(dist_0, [i_4, x_2, y_2])
-              return V.null
-            }))
-            return V.null
-          })
-          var dgx_1: V = V.null; dgx_1 = try div(try mul(try div((try sub(try call(agg_0, "record_of", [ms_0, try invoke(Rs_1, [try add(try elem(px_0, j_1), h_1), try elem(py_0, j_1)]), try neg(1.0)]), try call(agg_0, "record_of", [ms_0, try invoke(Rs_1, [try sub(try elem(px_0, j_1), h_1), try elem(py_0, j_1)]), try neg(1.0)]))), (try mul(2.0, h_1))), k_0), 2.0)
-          var dgy_1: V = V.null; dgy_1 = try div(try mul(try div((try sub(try call(agg_0, "record_of", [ms_0, try invoke(Rs_1, [try elem(px_0, j_1), try add(try elem(py_0, j_1), h_1)]), try neg(1.0)]), try call(agg_0, "record_of", [ms_0, try invoke(Rs_1, [try elem(px_0, j_1), try sub(try elem(py_0, j_1), h_1)]), try neg(1.0)]))), (try mul(2.0, h_1))), k_0), 2.0)
           var told_1: V = V.null; told_1 = try m_join(try m_map(rng(n3_0), V.fn({ (a4: [V]) throws -> V in
             var i_3: V = arg(a4, 0);
             return V.s(cat("", try str(try elem(names_0, i_3)), " ", try str(try call((try K("Prover")), "vec", [try elem(each_1, i_3), 5.0])), ""))
             return V.null
           })), V.s(cat(" + ")))
-          try m_push(arr_w_0, V.s(cat("at ", try str(try elem(pn_0, j_1)), ": ", try str(told_1), " = ", try str(try call((try K("Prover")), "vec", [g_1, 5.0])), "; the slope of the three's record read there directly: (", try str(try call((try K("Fmt")), "fixed", [dgx_1, 5.0])), ", ", try str(try call((try K("Fmt")), "fixed", [dgy_1, 5.0])), ")")))
+          try m_push(arr_w_0, V.s(cat("at ", try str(try elem(pn_0, j_1)), ": ", try str(told_1), " = ", try str(try call((try K("Prover")), "vec", [g_1, 5.0])), "")))
           i1 += 1
         }
       }
       var strength_0: V = V.null; strength_0 = try m_map(list(10.0, 20.0, 40.0, 70.0), V.fn({ (a3: [V]) throws -> V in
         var R_2: V = arg(a3, 0);
-        return try mul(try mul(try call((try K("Prover")), "tab", [q_0, R_2]), R_2), R_2)
+        return try mul(try call((try K("Prover")), "tab", [q_0, R_2]), try call(agg_0, "shell", [R_2]))
         return V.null
       }))
       var strength_t_0: V = V.null; strength_t_0 = try m_join(try m_map(strength_0, V.fn({ (a3: [V]) throws -> V in
@@ -9066,24 +9029,25 @@ enum C_Prover {
         return try call((try K("Fmt")), "fixed", [x_2, 4.0])
         return V.null
       })), V.s(cat(", ")))
-      try m_push(arr_w_0, V.s(cat("each star's own pull times its distance squared, a unit mass at 10, 20, 40, 70: ", try str(strength_t_0), " - an inverse square at the far field's strength, D\\sigma F\\rho_{\\infty}/2 = ", try str(try call((try K("Fmt")), "fixed", [try div(try mul(try mul(D_0, 0.5), rho_0), 2.0), 4.0])), ", with the shell's own record on it (one over the distance more) once the reach has died")))
+      try m_push(arr_w_0, V.s(cat("each star's own pull times the shell at its distance, a unit mass at 10, 20, 40, 70: ", try str(strength_t_0), " - the current through every shell is the same, so the pull falls as the shell does and no faster")))
+      try m_push(arr_w_0, V.s(cat("the three add exactly: the heading's line is linear in what the stars send, so three stars' current is three one-star currents - Newton's superposition, solved rather than assumed")))
       var gN_e_0: V = V.null; gN_e_0 = try call((try K("Expr")), "add", [try m_map(rng(n3_0), V.fn({ (a3: [V]) throws -> V in
         var i_2: V = arg(a3, 0);
         return try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try elem(ms_0, i_2)]), try call((try K("Expr")), "field", [V.s(cat("l.pull\\paren{R_{", try str(try elem(names_0, i_2)), "}}"))]), try call((try K("Expr")), "field", [V.s(cat("\\hat{R}_{", try str(try elem(names_0, i_2)), "}"))]))])
         return V.null
       }))])
       try m_push(arr_w_0, V.s(cat("g_{N} = ", try str(try call((try K("Expr")), "show", [gN_e_0])), ", l.pull the pull of a unit mass")))
-      var arrival_0: V = V.null; arrival_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("g_{N} \\aside{three stars}")), gN_e_0]), V.s(cat("what arrives from the three")), list(try get(try get(record_0, "fact"), "key")), V.s(cat("the pull is the slope of the record, and a slope of a sum is the sum of the slopes: three pulls, each toward its own star, at its own mass and distance. That is Newton's superposition, arrived at rather than assumed - it holds because the record's line is linear. Past a free path each is an inverse square")), arr_w_0])
+      var arrival_0: V = V.null; arrival_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("g_{N} \\aside{three stars}")), gN_e_0]), V.s(cat("what arrives from the three")), list(try get(try get(record_0, "fact"), "key")), V.s(cat("what reaches a place from a star is the odd half of the heading's line - a current every meeting keeps, so it crosses every shell whole - and a body there meets it at the facing share. Three stars send three currents and the line is linear in them, so the pull is three pulls added, each toward its own star, each an inverse square")), arr_w_0])
       try set(arrival_0, "derivation", list(record_0))
       var eps_0: V = V.null; eps_0 = try call(agg_0, "fact_at", [V.s(cat("\\varepsilon")), try get(agg_0, "base")])
-      var v_0: V = V.null; v_0 = try div(1.0, (try add(1.0, try mul(k_0, nf0_0))))
+      var v_0: V = V.null; v_0 = try div((try add(1.0, try div(try mul(k_0, nf0_0), deg_0))), (try add(1.0, try mul(k_0, nf0_0))))
       var a0_0: V = V.null; a0_0 = try div(try mul(v_0, eps_0), D_0)
       var falls_0: V = V.null; falls_0 = try m_join(try m_map(rng(n3_0), V.fn({ (a3: [V]) throws -> V in
         var i_2: V = arg(a3, 0);
-        return V.s(cat("", try str(try elem(names_0, i_2)), " at ", try str(try call((try K("Fmt")), "fixed", [try m_sqrt((try div(try div(try mul(try mul(try mul(try elem(ms_0, i_2), D_0), 0.5), rho_0), 2.0), a0_0))), 1.0])), ""))
+        return V.s(cat("", try str(try elem(names_0, i_2)), " at ", try str(try call((try K("Fmt")), "fixed", [try power((try div(try mul(try mul(try elem(ms_0, i_2), fa_0), K_0), a0_0)), (try div(1.0, try sub(D_0, 1.0)))), 1.0])), ""))
         return V.null
       })), V.s(cat(", ")))
-      var close_w_0: V = V.null; close_w_0 = list(V.s(cat("the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = 1/(1 + ", try str(try call((try K("Fmt")), "fixed", [k_0, 0.0])), "n_{f}) = ", try str(try call((try K("Fmt")), "fixed", [v_0, 4.0])), ", H_{\\Lambda} = \\varepsilon/D = ", try str(try call((try K("Fmt")), "fixed", [try div(eps_0, D_0), 5.0])), " - a_{0} = ", try str(try call((try K("Fmt")), "exponential", [a0_0, 4.0])), " in c-bar a tick squared")), V.s(cat("where one star's pull falls to a_{0}: ", try str(falls_0), "")))
+      var close_w_0: V = V.null; close_w_0 = list(V.s(cat("the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = (1 + ", try str(try call((try K("Fmt")), "fixed", [k_0, 0.0])), "n_{f}/DEG)/(1 + ", try str(try call((try K("Fmt")), "fixed", [k_0, 0.0])), "n_{f}) = ", try str(try call((try K("Fmt")), "fixed", [v_0, 4.0])), ", H_{\\Lambda} = \\varepsilon/D = ", try str(try call((try K("Fmt")), "fixed", [try div(eps_0, D_0), 5.0])), " - a_{0} = ", try str(try call((try K("Fmt")), "exponential", [a0_0, 4.0])), " in c-bar a tick squared")), V.s(cat("where one star's pull falls to a_{0}: ", try str(falls_0), "")))
       do {
         var i1: Double = 0
         while i1 < num(try len(pn_0)) {
@@ -9125,10 +9089,10 @@ enum C_Prover {
         return V.null
       })), V.s(cat(", ")))
       try m_push(close_w_0, V.s(cat("the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: ", try str(curls_t_0), "; with A alone: ", try str(alone_t_0), "")))
-      try m_push(close_w_0, V.s(cat("a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)")))
+      try m_push(close_w_0, V.s(cat("what arrives is a sum of round currents and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)")))
       var half_0: V = V.null; half_0 = try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("g_{N}"))]), try call((try K("Expr")), "num", [0.5]))])
       var F_e_0: V = V.null; F_e_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "add", [list(half_0, try call((try K("Expr")), "pown", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "mul", [list(half_0, half_0)]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("g_{N}"))]), try call((try K("Expr")), "field", [V.s(cat("a_{0}"))]))]))]), 0.5]))])])
-      var closing_0: V = V.null; closing_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("F_{g} \\aside{three stars, read at a place}")), F_e_0]), V.s(cat("the closing, read at a place")), list(try get(try get(arrival_0, "fact"), "key")), V.s(cat("the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have")), close_w_0])
+      var closing_0: V = V.null; closing_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("F_{g} \\aside{three stars, read at a place}")), F_e_0]), V.s(cat("the closing, read at a place")), list(try get(try get(arrival_0, "fact"), "key")), V.s(cat("the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no sum of round currents can have")), close_w_0])
       try set(closing_0, "derivation", list(arrival_0))
       var hh_0: V = V.null; hh_0 = try get((try K("Prover")), "GRID_H")
       var L_0: V = V.null; L_0 = try get((try K("Prover")), "GRID_L")
@@ -10606,7 +10570,6 @@ enum C_Aggregate {
     c.field("theory", nil)
     c.staticField("CACHE", { (this_: V) throws -> V in return makeNode() })
     c.staticField("ROUNDS", { (this_: V) throws -> V in return 4.0 })
-    c.staticField("FOLDS_NAMES", { (this_: V) throws -> V in return list(V.s(cat("\\rho")), V.s(cat("n_{f}"))) })
     c.field("D", { (this_: V) throws -> V in return 2.0 })
     c.field("DEG", { (this_: V) throws -> V in return 8.0 })
     c.statik("of", { (this_: V, a1: [V]) throws -> V in
@@ -10833,97 +10796,6 @@ enum C_Aggregate {
       return try sel(truthy(try gt(R_0, try get(this_, "FAR"))), try call(this_, "reach_at", [R_0]), try call(this_, "tabled", [try get(this_, "reaches"), R_0]))
       return V.null
     })
-    c.method("record_at", { (this_: V, a1: [V]) throws -> V in
-      var masses_0: V = arg(a1, 0); var xs_0: V = arg(a1, 1); var ys_0: V = arg(a1, 2); var x_0: V = arg(a1, 3); var y_0: V = arg(a1, 4); var skip_0: V = arg(a1, 5);
-      return try call(this_, "record_of", [masses_0, try m_map(rng(try len(masses_0)), V.fn({ (a3: [V]) throws -> V in
-        var i_2: V = arg(a3, 0);
-        return try call((try K("Fmt")), "hypot", [try sub(try elem(xs_0, i_2), x_0), try sub(try elem(ys_0, i_2), y_0)])
-        return V.null
-      })), skip_0])
-      return V.null
-    })
-    c.method("record_of", { (this_: V, a1: [V]) throws -> V in
-      var masses_0: V = arg(a1, 0); var Rs_0: V = arg(a1, 1); var skip_0: V = arg(a1, 2);
-      var st_0: V = V.null; st_0 = try call(this_, "step", [V.s(cat("record"))])
-      if truthy(V.b(try eq(st_0, V.null))) {
-        return V.num(Double.nan)
-      }
-      return try call(this_, "value", [try get(try get(st_0, "fact"), "to"), try get(this_, "base"), masses_0, Rs_0, skip_0])
-      return V.null
-    })
-    c.method("value", { (this_: V, a1: [V]) throws -> V in
-      var e_0: V = arg(a1, 0); var at_0: V = arg(a1, 1); var masses_0: V = arg(a1, 2); var Rs_0: V = arg(a1, 3); var skip_0: V = arg(a1, 4);
-      var k_0: V = V.null; k_0 = try get(e_0, "kind")
-      if truthy(try and_(V.b(try eq(k_0, V.s(cat("call")))), try m_starts_with(try get(e_0, "label"), V.s(cat("\\sum"))))) {
-        var total_0: V = V.null; total_0 = 0.0
-        var names_0: V = V.null; names_0 = try get(this_, "per_body")
-        var kinds_0: V = V.null; kinds_0 = try get(this_, "per_body_kinds")
-        do {
-          var i1: Double = 0
-          while i1 < num(try len(masses_0)) {
-            var i_1: V = V.num(i1)
-            if !truthy(V.b(try eq(i_1, skip_0))) {
-              var R_1: V = V.null; R_1 = try elem(Rs_0, i_1)
-              do {
-                var i2: Double = 0
-                while i2 < num(try len(names_0)) {
-                  var j_2: V = V.num(i2)
-                  try setAt(at_0, try elem(names_0, j_2), try call(this_, "per_body_value", [try elem(kinds_0, j_2), try elem(masses_0, i_1), R_1]))
-                  i2 += 1
-                }
-              }
-              total_0 = try add(total_0, try call(this_, "value", [try get(e_0, "base"), at_0, masses_0, Rs_0, skip_0]))
-              for e2 in try items(names_0) {
-                var nm_2: V = e2
-                try setAt(at_0, nm_2, V.null)
-              }
-            }
-            i1 += 1
-          }
-        }
-        return total_0
-      }
-      if truthy(V.b(try eq(k_0, V.s(cat("num"))))) {
-        return try get(e_0, "value")
-      }
-      if truthy(try or_(V.b(try eq(k_0, V.s(cat("sym")))), V.b(try eq(k_0, V.s(cat("field")))))) {
-        var v_0: V = V.null; v_0 = try elem(at_0, try get(e_0, "label"))
-        return try sel(truthy(V.b(try eq(v_0, V.null))), V.num(Double.nan), v_0)
-      }
-      if truthy(V.b(try eq(k_0, V.s(cat("add"))))) {
-        return try m_sum(try m_map(try get(e_0, "of"), V.fn({ (a3: [V]) throws -> V in
-          var p_2: V = arg(a3, 0);
-          return try call(this_, "value", [p_2, at_0, masses_0, Rs_0, skip_0])
-          return V.null
-        })))
-      }
-      if truthy(V.b(try eq(k_0, V.s(cat("mul"))))) {
-        return try m_reduce(try get(e_0, "of"), 1.0, V.fn({ (a3: [V]) throws -> V in
-          var prod_2: V = arg(a3, 0); var p_2: V = arg(a3, 1);
-          return try mul(prod_2, try call(this_, "value", [p_2, at_0, masses_0, Rs_0, skip_0]))
-          return V.null
-        }))
-      }
-      if truthy(V.b(try eq(k_0, V.s(cat("pow"))))) {
-        return try power(try call(this_, "value", [try get(e_0, "base"), at_0, masses_0, Rs_0, skip_0]), try call(this_, "value", [try get(e_0, "power"), at_0, masses_0, Rs_0, skip_0]))
-      }
-      if truthy(V.b(try eq(k_0, V.s(cat("log"))))) {
-        return try m_ln(try call(this_, "value", [try get(e_0, "base"), at_0, masses_0, Rs_0, skip_0]))
-      }
-      if truthy(V.b(try eq(k_0, V.s(cat("exp"))))) {
-        return try m_exp(try call(this_, "value", [try get(e_0, "base"), at_0, masses_0, Rs_0, skip_0]))
-      }
-      return try call((try K("Aggregate")), "numeric_of", [e_0, at_0])
-      return V.null
-    })
-    c.method("lean_at", { (this_: V, a1: [V]) throws -> V in
-      var masses_0: V = arg(a1, 0); var xs_0: V = arg(a1, 1); var ys_0: V = arg(a1, 2); var x_0: V = arg(a1, 3); var y_0: V = arg(a1, 4); var skip_0: V = arg(a1, 5);
-      var h_0: V = V.null; h_0 = 0.25
-      var gx_0: V = V.null; gx_0 = try div((try sub(try call(this_, "record_at", [masses_0, xs_0, ys_0, try add(x_0, h_0), y_0, skip_0]), try call(this_, "record_at", [masses_0, xs_0, ys_0, try sub(x_0, h_0), y_0, skip_0]))), (try mul(2.0, h_0)))
-      var gy_0: V = V.null; gy_0 = try div((try sub(try call(this_, "record_at", [masses_0, xs_0, ys_0, x_0, try add(y_0, h_0), skip_0]), try call(this_, "record_at", [masses_0, xs_0, ys_0, x_0, try sub(y_0, h_0), skip_0]))), (try mul(2.0, h_0)))
-      return list(gx_0, gy_0)
-      return V.null
-    })
     c.method("read_at", { (this_: V, a1: [V]) throws -> V in
       var hx_0: V = arg(a1, 0); var hy_0: V = arg(a1, 1); var x_0: V = arg(a1, 2); var y_0: V = arg(a1, 3);
       var last_0: V = V.null; last_0 = try sub(try len(hx_0), 1.0)
@@ -10955,27 +10827,46 @@ enum C_Aggregate {
       return try elem(try call(this_, "read_at", [hx_0, hy_0, x_0, y_0]), 2.0)
       return V.null
     })
-    c.method("record_history", { (this_: V, a1: [V]) throws -> V in
-      var masses_0: V = arg(a1, 0); var hx_0: V = arg(a1, 1); var hy_0: V = arg(a1, 2); var x_0: V = arg(a1, 3); var y_0: V = arg(a1, 4); var skip_0: V = arg(a1, 5);
-      return try call(this_, "record_of", [masses_0, try m_map(rng(try len(masses_0)), V.fn({ (a3: [V]) throws -> V in
-        var i_2: V = arg(a3, 0);
-        return try call(this_, "retarded", [try elem(hx_0, i_2), try elem(hy_0, i_2), x_0, y_0])
-        return V.null
-      })), skip_0])
+    c.getter("slopes", { (this_: V, a1: [V]) throws -> V in
+      var gain_0: V = V.null; gain_0 = try call(try get(this_, "chain"), "get", [try get((try K("Prover")), "GAIN")])
+      var loss_0: V = V.null; loss_0 = try call(try get(this_, "chain"), "get", [try get((try K("Prover")), "LOSS")])
+      if truthy(try or_(V.b(try eq(gain_0, V.null)), V.b(try eq(loss_0, V.null)))) {
+        return list(V.num(Double.nan), V.num(Double.nan), V.num(Double.nan))
+      }
+      var e_0: V = V.null; e_0 = try get(this_, "settled_env")
+      try setAt(e_0, try get(try get((try K("Prover")), "HERE"), "label"), try get(this_, "rho_inf"))
+      try setAt(e_0, try get(try get((try K("Prover")), "ACROSS"), "label"), try get(this_, "rho_inf"))
+      return list(try sub(0.0, try call((try K("Aggregate")), "numeric_of", [try call((try K("Expr")), "d", [try get(try get(gain_0, "fact"), "to"), try get(try get((try K("Prover")), "HERE"), "label")]), e_0])), try call((try K("Aggregate")), "numeric_of", [try call((try K("Expr")), "d", [try get(try get(loss_0, "fact"), "to"), try get(try get((try K("Prover")), "HERE"), "label")]), e_0]), try call((try K("Aggregate")), "numeric_of", [try call((try K("Expr")), "d", [try get(try get(loss_0, "fact"), "to"), try get(try get((try K("Prover")), "ACROSS"), "label")]), e_0]))
       return V.null
     })
-    c.method("lean_history", { (this_: V, a1: [V]) throws -> V in
-      var masses_0: V = arg(a1, 0); var hx_0: V = arg(a1, 1); var hy_0: V = arg(a1, 2); var x_0: V = arg(a1, 3); var y_0: V = arg(a1, 4); var skip_0: V = arg(a1, 5);
-      var h_0: V = V.null; h_0 = 0.25
-      var gx_0: V = V.null; gx_0 = try div((try sub(try call(this_, "record_history", [masses_0, hx_0, hy_0, try add(x_0, h_0), y_0, skip_0]), try call(this_, "record_history", [masses_0, hx_0, hy_0, try sub(x_0, h_0), y_0, skip_0]))), (try mul(2.0, h_0)))
-      var gy_0: V = V.null; gy_0 = try div((try sub(try call(this_, "record_history", [masses_0, hx_0, hy_0, x_0, try add(y_0, h_0), skip_0]), try call(this_, "record_history", [masses_0, hx_0, hy_0, x_0, try sub(y_0, h_0), skip_0]))), (try mul(2.0, h_0)))
-      return list(gx_0, gy_0)
+    c.getter("renews", { (this_: V, a1: [V]) throws -> V in
+      return try elem(try get(this_, "slopes"), 0.0)
+      return V.null
+    })
+    c.getter("facing", { (this_: V, a1: [V]) throws -> V in
+      var s_0: V = V.null; s_0 = try get(this_, "slopes")
+      if truthy(try gt(try m_abs((try sub(try elem(s_0, 1.0), try elem(s_0, 2.0)))), 0.000000001)) {
+        try invoke(fail, [V.s(cat("a meeting takes from the two facing rays unalike (", try str(try elem(s_0, 1.0)), " here, ", try str(try elem(s_0, 2.0)), " across) - the heading's solve takes them alike"))])
+      }
+      return try elem(s_0, 2.0)
+      return V.null
+    })
+    c.getter("stays", { (this_: V, a1: [V]) throws -> V in
+      return try sub(0.0, try div(1.0, (try sub(2.0, try get(this_, "renews")))))
+      return V.null
+    })
+    c.getter("carried", { (this_: V, a1: [V]) throws -> V in
+      return try div(try mul(2.0, (try add(1.0, try get(this_, "facing")))), (try mul((try sub(2.0, try get(this_, "renews"))), (try sub(1.0, try get(this_, "facing"))))))
+      return V.null
+    })
+    c.method("current", { (this_: V, a1: [V]) throws -> V in
+      var m_0: V = arg(a1, 0); var R_0: V = arg(a1, 1);
+      return try div(try mul(try get(this_, "carried"), m_0), try call(this_, "shell", [R_0]))
       return V.null
     })
     c.method("pull", { (this_: V, a1: [V]) throws -> V in
       var m_0: V = arg(a1, 0); var R_0: V = arg(a1, 1);
-      var g_0: V = V.null; g_0 = try call(this_, "lean_at", [list(m_0), list(0.0), list(0.0), R_0, 0.0, try neg(1.0)])
-      return try sub(0.0, try elem(g_0, 0.0))
+      return try mul(try get(this_, "facing"), try call(this_, "current", [m_0, R_0]))
       return V.null
     })
     c.field("pulls", { (this_: V) throws -> V in return try m_map(rng(try add(try m_round((try div(try get(this_, "FAR"), try get(this_, "STEP")))), 1.0)), V.fn({ (a2: [V]) throws -> V in
@@ -10987,7 +10878,7 @@ enum C_Aggregate {
     c.method("quick", { (this_: V, a1: [V]) throws -> V in
       var m_0: V = arg(a1, 0); var R_0: V = arg(a1, 1);
       if truthy(not(try get(this_, "linear"))) {
-        try invoke(fail, [V.s(cat("the record is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it"))])
+        try invoke(fail, [V.s(cat("the pull is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it"))])
       }
       return try sel(truthy(try gt(R_0, try get(this_, "FAR"))), try call(this_, "pull", [m_0, R_0]), try mul(m_0, try call(this_, "tabled", [try get(this_, "pulls"), R_0])))
       return V.null
@@ -11200,180 +11091,6 @@ enum C_Aggregate {
         }
       }
       return speeds_0
-      return V.null
-    })
-    c.statik("kind_of", { (this_: V, a1: [V]) throws -> V in
-      var name_0: V = arg(a1, 0);
-      if truthy(try m_starts_with(name_0, V.s(cat("l.shell")))) {
-        return V.s(cat("shell"))
-      }
-      if truthy(try m_starts_with(name_0, V.s(cat("l.reach")))) {
-        return V.s(cat("reach"))
-      }
-      if truthy(try m_contains(name_0, V.s(cat("\\bar{m}")))) {
-        return V.s(cat("mass"))
-      }
-      if truthy(try m_contains(name_0, V.s(cat("\\bar{R}")))) {
-        return V.s(cat("distance"))
-      }
-      return V.s(cat("constant"))
-      return V.null
-    })
-    c.getter("per_body", { (this_: V, a1: [V]) throws -> V in
-      return try filt(try call((try K("Model")), "unbound", [try get(this_, "summand")]), V.fn({ (a3: [V]) throws -> V in
-        var n_2: V = arg(a3, 0);
-        return V.b(!(try eq(try call((try K("Aggregate")), "kind_of", [n_2]), V.s(cat("constant")))))
-        return V.null
-      }))
-      return V.null
-    })
-    c.getter("per_body_kinds", { (this_: V, a1: [V]) throws -> V in
-      return try m_map(try get(this_, "per_body"), V.fn({ (a3: [V]) throws -> V in
-        var n_2: V = arg(a3, 0);
-        return try call((try K("Aggregate")), "kind_of", [n_2])
-        return V.null
-      }))
-      return V.null
-    })
-    c.method("per_body_value", { (this_: V, a1: [V]) throws -> V in
-      var kind_0: V = arg(a1, 0); var m_0: V = arg(a1, 1); var R_0: V = arg(a1, 2);
-      if truthy(V.b(try eq(kind_0, V.s(cat("mass"))))) {
-        return m_0
-      }
-      if truthy(V.b(try eq(kind_0, V.s(cat("distance"))))) {
-        return R_0
-      }
-      if truthy(V.b(try eq(kind_0, V.s(cat("shell"))))) {
-        return try call(this_, "shell", [R_0])
-      }
-      return try call(this_, "reach", [R_0])
-      return V.null
-    })
-    c.statik("summing", { (this_: V, a1: [V]) throws -> V in
-      var e_0: V = arg(a1, 0);
-      var k_0: V = V.null; k_0 = try get(e_0, "kind")
-      if truthy(try and_(V.b(try eq(k_0, V.s(cat("call")))), try m_starts_with(try get(e_0, "label"), V.s(cat("\\sum"))))) {
-        return e_0
-      }
-      if truthy(try or_(V.b(try eq(k_0, V.s(cat("add")))), V.b(try eq(k_0, V.s(cat("mul")))))) {
-        var found_0: V = V.null; found_0 = V.null
-        for e1 in try items(try get(e_0, "of")) {
-          var x_1: V = e1
-          if truthy(V.b(try eq(found_0, V.null))) {
-            found_0 = try call((try K("Aggregate")), "summing", [x_1])
-          }
-        }
-        return found_0
-      }
-      if truthy(V.b(try eq(k_0, V.s(cat("pow"))))) {
-        return try orElse(try call((try K("Aggregate")), "summing", [try get(e_0, "base")]), try call((try K("Aggregate")), "summing", [try get(e_0, "power")]))
-      }
-      if truthy(try or_(try or_(try or_(V.b(try eq(k_0, V.s(cat("log")))), V.b(try eq(k_0, V.s(cat("exp"))))), V.b(try eq(k_0, V.s(cat("call"))))), V.b(try eq(k_0, V.s(cat("grad")))))) {
-        return try call((try K("Aggregate")), "summing", [try get(e_0, "base")])
-      }
-      return V.null
-      return V.null
-    })
-    c.getter("record_expr", { (this_: V, a1: [V]) throws -> V in
-      var st_0: V = V.null; st_0 = try call(this_, "step", [V.s(cat("record"))])
-      return try sel(truthy(V.b(try eq(st_0, V.null))), try call((try K("Expr")), "num", [0.0]), try get(try get(st_0, "fact"), "to"))
-      return V.null
-    })
-    c.getter("summand", { (this_: V, a1: [V]) throws -> V in
-      var sum_0: V = V.null; sum_0 = try call((try K("Aggregate")), "summing", [try get(this_, "record_expr")])
-      return try sel(truthy(V.b(try eq(sum_0, V.null))), try call((try K("Expr")), "num", [0.0]), try get(sum_0, "base"))
-      return V.null
-    })
-    c.getter("outer", { (this_: V, a1: [V]) throws -> V in
-      var sum_0: V = V.null; sum_0 = try call((try K("Aggregate")), "summing", [try get(this_, "record_expr")])
-      return try sel(truthy(V.b(try eq(sum_0, V.null))), try get(this_, "record_expr"), try call((try K("Expr")), "swap", [try get(this_, "record_expr"), sum_0, try call((try K("Expr")), "field", [V.s(cat("SUM"))])]))
-      return V.null
-    })
-    c.getter("shell_expr", { (this_: V, a1: [V]) throws -> V in
-      var f_0: V = V.null; f_0 = try call(try get(this_, "store"), "fact", [V.s(cat("is")), V.s(cat("l.shell\\paren{\\bar{R}}"))])
-      return try sel(truthy(V.b(try eq(f_0, V.null))), try call((try K("Expr")), "num", [1.0]), try get(f_0, "to"))
-      return V.null
-    })
-    c.getter("reach_expr", { (this_: V, a1: [V]) throws -> V in
-      var f_0: V = V.null; f_0 = try call(try get(this_, "store"), "fact", [V.s(cat("is")), V.s(cat("l.reach\\paren{\\bar{R}}"))])
-      return try sel(truthy(V.b(try eq(f_0, V.null))), try call((try K("Expr")), "num", [0.0]), try get(f_0, "to"))
-      return V.null
-    })
-    c.getter("names", { (this_: V, a1: [V]) throws -> V in
-      return try m_reduce(list(try get(this_, "outer"), try get(this_, "summand"), try get(this_, "shell_expr"), try get(this_, "reach_expr")), try m_concat(try get(this_, "per_body"), list(V.s(cat("SUM")))), V.fn({ (a3: [V]) throws -> V in
-        var out_2: V = arg(a3, 0); var e_2: V = arg(a3, 1);
-        return try m_reduce(try filt(try call((try K("Model")), "unbound", [e_2]), V.fn({ (a6: [V]) throws -> V in
-          var n_5: V = arg(a6, 0);
-          return try and_(V.b(!(try eq(n_5, V.s(cat("\\bar{R}"))))), not(try m_ends_with(n_5, V.s(cat("\\paren{...}")))))
-          return V.null
-        })), out_2, V.fn({ (a5: [V]) throws -> V in
-          var o_4: V = arg(a5, 0); var n_4: V = arg(a5, 1);
-          return try sel(truthy(try m_contains(o_4, n_4)), o_4, try m_push(o_4, n_4))
-          return V.null
-        }))
-        return V.null
-      }))
-      return V.null
-    })
-    c.getter("constants", { (this_: V, a1: [V]) throws -> V in
-      return try m_map(try get(this_, "names"), V.fn({ (a3: [V]) throws -> V in
-        var n_2: V = arg(a3, 0);
-        var v_2: V = V.null; v_2 = try sel(truthy((try or_(V.b(try eq(n_2, V.s(cat("SUM")))), V.b(!(try eq(try call((try K("Aggregate")), "kind_of", [n_2]), V.s(cat("constant")))))))), 0.0, try elem(try get(this_, "base"), n_2))
-        if truthy(V.b(try eq(v_2, V.null))) {
-          try invoke(fail, [V.s(cat("the record stands on ", try str(n_2), ", which the settled vacuum does not bind - bind it in Aggregate.env or fix the derivation"))])
-        }
-        return v_2
-        return V.null
-      }))
-      return V.null
-    })
-    c.getter("bindings", { (this_: V, a1: [V]) throws -> V in
-      var names_0: V = V.null; names_0 = try get(this_, "names")
-      return try m_map(try get(this_, "per_body"), V.fn({ (a3: [V]) throws -> V in
-        var n_2: V = arg(a3, 0);
-        return V.s(cat("", try str(try m_index_of(names_0, n_2)), ":", try str(try call((try K("Aggregate")), "kind_of", [n_2])), ""))
-        return V.null
-      }))
-      return V.null
-    })
-    c.getter("folds_expr", { (this_: V, a1: [V]) throws -> V in
-      var st_0: V = V.null; st_0 = try call(this_, "step", [V.s(cat("folds"))])
-      var lattice_0: V = V.null; lattice_0 = makeNode()
-      try set(lattice_0, Name(try str(V.s(cat("DEG_{0}")))), try get(this_, "DEG"))
-      return try sel(truthy(V.b(try eq(st_0, V.null))), try call((try K("Expr")), "num", [0.0]), try call((try K("Expr")), "evaluate", [try get(try get(st_0, "fact"), "to"), lattice_0]))
-      return V.null
-    })
-    c.method("folds_rate", { (this_: V, a1: [V]) throws -> V in
-      var rho_0: V = arg(a1, 0); var nf_0: V = arg(a1, 1);
-      var at_0: V = V.null; at_0 = try get(this_, "base")
-      var was_rho_0: V = V.null; was_rho_0 = try get(at_0, Name(try str(V.s(cat("\\rho")))))
-      try set(at_0, Name(try str(V.s(cat("\\rho")))), rho_0)
-      try set(at_0, Name(try str(V.s(cat("n_{f}")))), nf_0)
-      var got_0: V = V.null; got_0 = try call((try K("Expr")), "numeric", [try get(this_, "folds_expr"), at_0])
-      try set(at_0, Name(try str(V.s(cat("\\rho")))), was_rho_0)
-      try set(at_0, Name(try str(V.s(cat("n_{f}")))), V.null)
-      return got_0
-      return V.null
-    })
-    c.getter("wgsl", { (this_: V, a1: [V]) throws -> V in
-      var stray_0: V = V.null; stray_0 = try filt(try call((try K("Model")), "unbound", [try get(this_, "folds_expr")]), V.fn({ (a3: [V]) throws -> V in
-        var n_2: V = arg(a3, 0);
-        return not(try m_contains(try get((try K("Aggregate")), "FOLDS_NAMES"), n_2))
-        return V.null
-      }))
-      if truthy(not(try m_empty(stray_0))) {
-        try invoke(fail, [V.s(cat("the record's line stands on ", try str(try get(stray_0, "join")), "")), V.s(cat(")}, which a cell does not hold - fill the derivation's constants in"))])
-      }
-      var folds_code_0: V = V.null; folds_code_0 = try call((try K("Shaded")), "wgsl", [try get(this_, "folds_expr"), try get((try K("Aggregate")), "FOLDS_NAMES"), V.null])
-      var names_0: V = V.null; names_0 = try get(this_, "names")
-      var NV_0: V = V.null; NV_0 = try len(names_0)
-      var rb_0: V = V.null; rb_0 = V.s(cat("\\bar{R}"))
-      var shell_code_0: V = V.null; shell_code_0 = try call((try K("Shaded")), "wgsl", [try get(this_, "shell_expr"), names_0, rb_0])
-      var reach_code_0: V = V.null; reach_code_0 = try call((try K("Shaded")), "wgsl", [try get(this_, "reach_expr"), names_0, rb_0])
-      var summand_code_0: V = V.null; summand_code_0 = try call((try K("Shaded")), "wgsl", [try get(this_, "summand"), names_0, V.null])
-      var outer_code_0: V = V.null; outer_code_0 = try call((try K("Shaded")), "wgsl", [try get(this_, "outer"), names_0, V.null])
-      var nl_0: V = V.null; nl_0 = try fromCodepoints(list(10.0))
-      return try m_join(list(V.s(cat("var<private> e: array<f32, ", try str(NV_0), ">;")), V.s(cat("fn shell_at(x: f32) -> f32 { return ", try str(shell_code_0), "; }")), V.s(cat("fn reach_at(x: f32) -> f32 { return ", try str(reach_code_0), "; }")), V.s(cat("fn summand() -> f32 { return ", try str(summand_code_0), "; }")), V.s(cat("fn record_of() -> f32 { return ", try str(outer_code_0), "; }")), V.s(cat("fn folds_rate(rho: f32, nf: f32) -> f32 { e[0] = rho; e[1] = nf; return ", try str(folds_code_0), "; }"))), nl_0)
       return V.null
     })
   }
@@ -24256,15 +23973,15 @@ enum C_G {
       return V.null
     }))]) })
     c.staticField("theorem stars.rays", { (this_: V) throws -> V in return try makeNamed("Theorem", [kw("id", V.s("stars.rays")), kw("body", V.fn({ (a1: [V]) throws -> V in
-      return try makeNamed("Asked", [kw("asks", V.s(cat("solved back along every heading, what density do the three stars' own rays leave at a place?"))), kw("about", V.s(cat("\\rho_{l} \\aside{three stars}")))])
+      return try makeNamed("Asked", [kw("asks", V.s(cat("the mass equation solved on every heading, against the ray facing it: what density do the three stars leave at a place?"))), kw("about", V.s(cat("\\rho_{l} \\aside{three stars}")))])
       return V.null
     }))]) })
     c.staticField("theorem stars.record", { (this_: V) throws -> V in return try makeNamed("Theorem", [kw("id", V.s("stars.record")), kw("body", V.fn({ (a1: [V]) throws -> V in
-      return try makeNamed("Asked", [kw("asks", V.s(cat("rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"))), kw("about", V.s(cat("S_{l} \\aside{three stars}")))])
+      return try makeNamed("Asked", [kw("asks", V.s(cat("the record is written from the meetings and the density where they are. What record do the three stars leave at a place?"))), kw("about", V.s(cat("S_{l} \\aside{three stars}")))])
       return V.null
     }))]) })
     c.staticField("theorem stars.arrival", { (this_: V) throws -> V in return try makeNamed("Theorem", [kw("id", V.s("stars.arrival")), kw("body", V.fn({ (a1: [V]) throws -> V in
-      return try makeNamed("Asked", [kw("asks", V.s(cat("the pull is the record's slope. What arrives at a place from the three stars?"))), kw("about", V.s(cat("g_{N} \\aside{three stars}")))])
+      return try makeNamed("Asked", [kw("asks", V.s(cat("every meeting takes alike off two facing rays, so the current between them is kept. What arrives at a place from the three stars - and is it three one-star pulls added?"))), kw("about", V.s(cat("g_{N} \\aside{three stars}")))])
       return V.null
     }))]) })
     c.staticField("theorem stars.closing", { (this_: V) throws -> V in return try makeNamed("Theorem", [kw("id", V.s("stars.closing")), kw("body", V.fn({ (a1: [V]) throws -> V in

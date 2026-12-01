@@ -39,10 +39,10 @@ star B: m̄_B = 2 at (10, 0) - on its own cells l.m̄ = l.choose\paren{m̄_x·l.
 star C: m̄_C = 1 at (3, 8) - on its own cells l.m̄ = l.choose\paren{m̄_x·l.DEG·\paren{1 - \beta}}, at rest \beta = 0
 everywhere else l.m̄ = 0: the vacuum's making pays for its taking there
 the settled vacuum underneath, off the line: \rho_\infty = 0.7321 (\sqrt{3} - 1), n_f\paren{\rho_\infty} = 4.0000, so S = 2n_f = 8.0000 = DEG
-a free path \lambda = 2.7321; the stars are AB 10.00, AC 8.54, BC 10.63 apart - every one past it
+the stars are AB 10.00, AC 8.54, BC 10.63 apart
 l.m̄ = 3·[l = A.l] + 2·[l = B.l] + [l = C.l]
 ```
 
-the mass equation, l.m̄ = \Delta\rho + S^(-) - S^(+), is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the 3-dimensional vacuum, at rest, and further apart than a free path, so each one's near field has died before it reaches another and the line between them is the settled one. Everything below is what the continuous model makes of these three numbers
+the mass equation, l.m̄ = \Delta\rho + S^(-) - S^(+), is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the 3-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers
 
 #### what the runs found

@@ -6995,8 +6995,8 @@ export class Prover extends Node {
   }
   get stars(): Step[] {
     let agg = Aggregate.of(this.theory);
-    let rec = agg.step(`record`);
-    if (eq(rec, null)) {
+    let line = agg.step(`rays`);
+    if (eq(line, null)) {
       return [];
     }
     let names = Prover.STAR_NAMES;
@@ -7012,7 +7012,6 @@ export class Prover extends Node {
     let k = agg.fold_weight;
     let D = agg.D;
     let deg = agg.DEG;
-    let lam = agg.fact_at(`\\lambda`, agg.base);
     let dist = ((i: number, x: number, y: number) => {
       return Fmt.hypot(sub(elem(xs, i), x), sub(elem(ys, i), y));
     });
@@ -7024,99 +7023,76 @@ export class Prover extends Node {
     let apart_t = range(3).map(((i: any) => {
       return `${elem(pairs, i)} ${Fmt.fixed(elem(apart, i), 2)}`;
     })).join(`, `);
-    let laid = Step.of(Fact.stands(`l.\\bar{m} \\aside{three stars}`, src), `three stars laid`, [rec.fact.key], `the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the ${D}-dimensional vacuum, at rest, and further apart than a free path, so each one's near field has died before it reaches another and the line between them is the settled one. Everything below is what the continuous model makes of these three numbers`, range(n3).map(((i: any) => {
+    let laid = Step.of(Fact.stands(`l.\\bar{m} \\aside{three stars}`, src), `three stars laid`, [line.fact.key], `the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the ${D}-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers`, range(n3).map(((i: any) => {
       return `star ${elem(names, i)}: \\bar{m}_{${elem(names, i)}} = ${Fmt.fixed(elem(ms, i), 0)} at (${Fmt.fixed(elem(xs, i), 0)}, ${Fmt.fixed(elem(ys, i), 0)}) - on its own cells l.\\bar{m} = l.choose\\paren{\\bar{m}_{x}·l.DEG·\\paren{1 - \\beta}}, at rest \\beta = 0`;
-    })).concat([`everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there`, `the settled vacuum underneath, off the line: \\rho_{\\infty} = ${Fmt.fixed(rho, 4)} (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(nf0, 4)}, so S = ${Fmt.fixed(k, 0)}n_{f} = ${Fmt.fixed(mul(k, nf0), 4)} = DEG`, `a free path \\lambda = ${Fmt.fixed(lam, 4)}; the stars are ${apart_t} apart - every one past it`, `l.\\bar{m} = ${Expr.show(src)}`]));
+    })).concat([`everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there`, `the settled vacuum underneath, off the line: \\rho_{\\infty} = ${Fmt.fixed(rho, 4)} (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(nf0, 4)}, so S = ${Fmt.fixed(k, 0)}n_{f} = ${Fmt.fixed(mul(k, nf0), 4)} = DEG`, `the stars are ${apart_t} apart`, `l.\\bar{m} = ${Expr.show(src)}`]));
+    let c = agg.renews;
+    let fa = agg.facing;
+    let K = agg.carried;
+    let held = agg.stays;
     let rays_e = Expr.add([Expr.field(`\\rho_{\\infty}`)].concat(range(n3).map(((i: any) => {
-      return Expr.mul([Expr.num(elem(ms, i)), Expr.field(`l.reach\\paren{R_{${elem(names, i)}}}`)]);
+      return Expr.mul([Expr.num(mul(held, elem(ms, i))), Expr.field(`[l = ${elem(names, i)}.l]`)]);
     }))));
-    let reach_f = this.store.fact(`is`, `l.reach\\paren{\\bar{R}}`);
-    let reach_t = (eq(reach_f, null) ? `-` : Expr.show(reach_f.to));
-    let rays_w = [`solved back along every heading, the sum over the path keeps only the paths that end on a star: \\rho_{l} = \\rho_{\\infty} + \\sum_{x} l.reach\\paren{x.\\bar{R}}·x.\\bar{m}`, `l.reach\\paren{\\bar{R}} = ${reach_t} = (1 - \\rho_{\\infty}/2)^{\\bar{R}}: what is still on a heading \\bar{R} steps on`];
+    let rays_w = [`the line on a heading of the settled vacuum, to first order in what a star sends: its two slopes there are all it asks - creation answers a ray more here at c = -\\partial S^{+}/\\partial\\rho = ${Fmt.fixed(c, 4)}, and a meeting takes a = \\partial S^{-}/\\partial\\tilde{\\rho} = \\partial S^{-}/\\partial\\rho = ${Fmt.fixed(fa, 4)} off each of two facing rays`, `a heading at angle \\mu to a wave k meets its facing ray one c-bar on, so the two solve together; their determinant is 4(1 - a)\\sin^{2}(k\\mu/2), and the steady line on a heading is f(\\mu) = q[-1/2 - i\\frac{1 + a}{2(1 - a)}\\cot(k\\mu/2)], q = \\bar{m} - c\\langle f\\rangle - at every k`, `its even half is -q/2 at every k: a star's own cell and nothing past it. There \\langle f\\rangle = -\\bar{m}/(2 - c) = ${Fmt.fixed(held, 4)}\\bar{m} - the cell a star stands on is left thinner than the vacuum by what it sends, and creation fills it again`, `its odd half is a beam out along every heading (stars.arrival), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays`];
     for (let j = 0; j < pn.length; j++) {
-      let parts = range(n3).map(((i: any) => {
-        return mul(elem(ms, i), agg.reach_at(dist(i, elem(px, j), elem(py, j))));
-      }));
       let told = range(n3).map(((i: any) => {
-        return `${elem(names, i)} at ${Fmt.fixed(dist(i, elem(px, j), elem(py, j)), 2)} gives ${Fmt.exponential(elem(parts, i), 3)}`;
-      })).join(`; `);
-      push(rays_w, `at ${elem(pn, j)} (${Fmt.fixed(elem(px, j), 0)}, ${Fmt.fixed(elem(py, j), 0)}): ${told} - \\rho_{l} = ${Fmt.fixed(add(rho, sum(parts)), 6)}`);
-    };
-    let near1 = mul(elem(ms, 0), agg.reach_at(1));
-    push(rays_w, `one c-bar off A it is ${Fmt.fixed(near1, 4)} above \\rho_{\\infty}: the near field lives within a few free paths of a star and is gone between them`);
-    push(rays_w, `\\rho_{l} = ${Expr.show(rays_e)}`);
-    let rays = Step.of(Fact.stands(`\\rho_{l} \\aside{three stars}`, rays_e), `the rays alone`, [laid.fact.key], `the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record`, rays_w);
-    rays.derivation = [laid];
-    let written = Prover.neat(Prover.unrolled(rec.fact.to, ms, names));
-    let S_e = Prover.neat(Expr.mul([Expr.num(k), written]));
-    let base = agg.record_of([], [], (-1));
-    let rec_w = [`what a body puts out is never lost to the vacuum - a meeting turns ${Fmt.fixed(k, 0)} rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: ${Expr.show(rec.fact.to)}`, `for the three stars, each term its own star's: n_{f,l} = ${Expr.show(written)}`];
-    let exact = 0;
-    for (let j = 0; j < pn.length; j++) {
-      let Rs = range(n3).map(((i: any) => {
-        return dist(i, elem(px, j), elem(py, j));
-      }));
-      let each = range(n3).map(((i: any) => {
-        return sub(agg.record_of([elem(ms, i)], [elem(Rs, i)], (-1)), base);
-      }));
-      let all = agg.record_of(ms, Rs, (-1));
-      exact = Fmt.max(exact, Math.abs((sub(sub(all, base), sum(each)))));
-      let told = range(n3).map(((i: any) => {
-        return `${elem(names, i)} ${Fmt.exponential(elem(each, i), 4)}`;
+        return `${elem(names, i)} at ${Fmt.fixed(dist(i, elem(px, j), elem(py, j)), 2)}`;
       })).join(`, `);
-      push(rec_w, `at ${elem(pn, j)}: ${told} over n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(base, 4)} - n_{f,l} = ${Fmt.fixed(all, 6)}, S_{l} = ${Fmt.fixed(mul(k, all), 6)}`);
+      push(rays_w, `at ${elem(pn, j)} (${Fmt.fixed(elem(px, j), 0)}, ${Fmt.fixed(elem(py, j), 0)}), ${told} away: \\rho_{l} = \\rho_{\\infty} = ${Fmt.fixed(rho, 6)}`);
     };
-    push(rec_w, `the three read together against the three read alone and added: the most they differ by is ${Fmt.exponential(exact, 2)} - the record is linear in the stars, so three stars' record is three one-star records on the settled one`);
-    push(rec_w, `S_{l} = ${Fmt.fixed(k, 0)}n_{f,l} = ${Expr.show(S_e)}`);
-    let record = Step.of(Fact.stands(`S_{l} \\aside{three stars}`, S_e), `the record the three leave`, [rays.fact.key], `the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left`, rec_w);
+    push(rays_w, `\\rho_{l} = ${Expr.show(rays_e)}`);
+    let rays = Step.of(Fact.stands(`\\rho_{l} \\aside{three stars}`, rays_e), `the line solved on a heading`, [laid.fact.key], `the mass equation is one line on every heading, and the vacuum under the stars is its settled solution; what the stars add is solved on each heading against the ray facing it one c-bar on. Its even half - the density a place reads - is each star's own cell and nothing further, so between the stars the density is the settled vacuum's`, rays_w);
+    rays.derivation = [laid];
+    let DEG0 = deg;
+    let q0 = div(2, (sub(2, c)));
+    let meet = sub(0, div(mul(mul(2, fa), q0), (sub(1, fa))));
+    let one_rec = div((add(mul(div(DEG0, 2), meet), mul(nf0, held))), (sub(1, rho)));
+    let S_e = Prover.neat(Expr.add([Expr.mul([Expr.num(k), Expr.field(`n_{f}\\paren{\\rho_{\\infty}}`)])].concat(range(n3).map(((i: any) => {
+      return Expr.mul([Expr.num(mul(mul(k, one_rec), elem(ms, i))), Expr.field(`[l = ${elem(names, i)}.l]`)]);
+    })))));
+    let rec_w = [`the record's line writes folds from the meetings and clears them at creation's share, both where they happen: \\Delta n_{f} = \\frac{DEG_{0}S^{-}}{2} - n_{f}S^{+}, so a star's record stands where its line changes the meetings and the density`, `the meetings a star changes, summed over its headings: a\\langle f + \\tilde{f}\\rangle = -2aq/(1 - a) = ${Fmt.fixed(meet, 4)} a ray sent - the beam's facing want is met less, and the cell's own deficit too`, `so a star's record, all told, is (\\frac{DEG_{0}}{2}·${Fmt.fixed(meet, 4)} + n_{f}·${Fmt.fixed(held, 4)})/(1 - \\rho_{\\infty}) = ${Fmt.fixed(one_rec, 3)} folds a ray sent, on the star's own cell and the c-bar to its facing ray - none of it between the stars`, `the record is not the field: what reaches a place from a star is the current it sends (stars.arrival), which the record never holds`];
+    for (let j = 0; j < pn.length; j++) {
+      push(rec_w, `at ${elem(pn, j)}: n_{f,l} = n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(nf0, 6)}, S_{l} = ${Fmt.fixed(mul(k, nf0), 6)}`);
+    };
+    push(rec_w, `S_{l} = ${Expr.show(S_e)}`);
+    let record = Step.of(Fact.stands(`S_{l} \\aside{three stars}`, S_e), `the record the three leave`, [rays.fact.key], `the record's own line is written from the meetings and the density where they are, and the heading's solve leaves both changed only at a star - so the record of three stars is the settled one with three cells deepened, each a star's own, and nothing between them to be a slope`, rec_w);
     record.derivation = [rays];
-    let Rmax = Prover.TAB_FAR;
-    let nt = add(Math.round((div(Rmax, Prover.TAB_STEP))), 1);
-    let f = range(nt).map(((i: any) => {
-      return sub(agg.record_of([1], [mul(i, Prover.TAB_STEP)], (-1)), base);
-    }));
+    let nt = add(Math.round((div(Prover.TAB_FAR, Prover.TAB_STEP))), 1);
     let q = range(nt).map(((i: any) => {
-      return (((eq(i, 0) || eq(i, sub(nt, 1)))) ? 0 : div(mul(div((sub(elem(f, sub(i, 1)), elem(f, add(i, 1)))), (mul(2, Prover.TAB_STEP))), k), 2));
+      return (eq(i, 0) ? 0 : agg.pull(1, mul(i, Prover.TAB_STEP)));
     }));
-    let arr_w = [`what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{${Fmt.fixed(k, 0)}}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star`];
+    let arr_w = [`the odd half of the heading's line is a beam out along every heading, and every meeting keeps it: a meeting takes a ray off each of two facing rays, so what goes out and the want of rays coming in are taken alike, and the current between them - their difference - is what the meeting leaves. Creation lights every heading alike and adds none`, `so what a star sends reaches every distance as a current through the shell, (1 + a)/(1 - a) of q, q = 2\\bar{m}/(2 - c) - twice what is sent, since its cell is left thinner by as much again and creation fills it: l.current = ${Fmt.fixed(K, 4)}\\bar{m}/l.shell\\paren{\\bar{R}} a place`, `a body standing in it meets each arriving ray at the facing share and every meeting folds its point toward where the ray came from, so the pull is a times the current: l.pull\\paren{\\bar{R}} = a·${Fmt.fixed(K, 4)}/l.shell\\paren{\\bar{R}} = ${Fmt.fixed(mul(fa, K), 4)}/l.shell\\paren{\\bar{R}} a unit mass`];
     for (let j = 0; j < pn.length; j++) {
       let each = range(n3).map(((i: any) => {
         return Prover.pull_of(q, [elem(ms, i)], [elem(xs, i)], [elem(ys, i)], elem(px, j), elem(py, j), 0);
       }));
       let g = Prover.pull_of(q, ms, xs, ys, elem(px, j), elem(py, j), 0);
-      let h = 0.01;
-      let Rs = ((x: number, y: number) => {
-        return range(n3).map(((i: any) => {
-          return dist(i, x, y);
-        }));
-      });
-      let dgx = div(mul(div((sub(agg.record_of(ms, Rs(add(elem(px, j), h), elem(py, j)), (-1)), agg.record_of(ms, Rs(sub(elem(px, j), h), elem(py, j)), (-1)))), (mul(2, h))), k), 2);
-      let dgy = div(mul(div((sub(agg.record_of(ms, Rs(elem(px, j), add(elem(py, j), h)), (-1)), agg.record_of(ms, Rs(elem(px, j), sub(elem(py, j), h)), (-1)))), (mul(2, h))), k), 2);
       let told = range(n3).map(((i: any) => {
         return `${elem(names, i)} ${Prover.vec(elem(each, i), 5)}`;
       })).join(` + `);
-      push(arr_w, `at ${elem(pn, j)}: ${told} = ${Prover.vec(g, 5)}; the slope of the three's record read there directly: (${Fmt.fixed(dgx, 5)}, ${Fmt.fixed(dgy, 5)})`);
+      push(arr_w, `at ${elem(pn, j)}: ${told} = ${Prover.vec(g, 5)}`);
     };
     let strength = [10, 20, 40, 70].map(((R: any) => {
-      return mul(mul(Prover.tab(q, R), R), R);
+      return mul(Prover.tab(q, R), agg.shell(R));
     }));
     let strength_t = strength.map(((x: any) => {
       return Fmt.fixed(x, 4);
     })).join(`, `);
-    push(arr_w, `each star's own pull times its distance squared, a unit mass at 10, 20, 40, 70: ${strength_t} - an inverse square at the far field's strength, D\\sigma F\\rho_{\\infty}/2 = ${Fmt.fixed(div(mul(mul(D, 0.5), rho), 2), 4)}, with the shell's own record on it (one over the distance more) once the reach has died`);
+    push(arr_w, `each star's own pull times the shell at its distance, a unit mass at 10, 20, 40, 70: ${strength_t} - the current through every shell is the same, so the pull falls as the shell does and no faster`);
+    push(arr_w, `the three add exactly: the heading's line is linear in what the stars send, so three stars' current is three one-star currents - Newton's superposition, solved rather than assumed`);
     let gN_e = Expr.add(range(n3).map(((i: any) => {
       return Expr.mul([Expr.num(elem(ms, i)), Expr.field(`l.pull\\paren{R_{${elem(names, i)}}}`), Expr.field(`\\hat{R}_{${elem(names, i)}}`)]);
     })));
     push(arr_w, `g_{N} = ${Expr.show(gN_e)}, l.pull the pull of a unit mass`);
-    let arrival = Step.of(Fact.stands(`g_{N} \\aside{three stars}`, gN_e), `what arrives from the three`, [record.fact.key], `the pull is the slope of the record, and a slope of a sum is the sum of the slopes: three pulls, each toward its own star, at its own mass and distance. That is Newton's superposition, arrived at rather than assumed - it holds because the record's line is linear. Past a free path each is an inverse square`, arr_w);
+    let arrival = Step.of(Fact.stands(`g_{N} \\aside{three stars}`, gN_e), `what arrives from the three`, [record.fact.key], `what reaches a place from a star is the odd half of the heading's line - a current every meeting keeps, so it crosses every shell whole - and a body there meets it at the facing share. Three stars send three currents and the line is linear in them, so the pull is three pulls added, each toward its own star, each an inverse square`, arr_w);
     arrival.derivation = [record];
     let eps = agg.fact_at(`\\varepsilon`, agg.base);
-    let v = div(1, (add(1, mul(k, nf0))));
+    let v = div((add(1, div(mul(k, nf0), deg))), (add(1, mul(k, nf0))));
     let a0 = div(mul(v, eps), D);
     let falls = range(n3).map(((i: any) => {
-      return `${elem(names, i)} at ${Fmt.fixed(Math.sqrt((div(div(mul(mul(mul(elem(ms, i), D), 0.5), rho), 2), a0))), 1)}`;
+      return `${elem(names, i)} at ${Fmt.fixed(Math.pow((div(mul(mul(elem(ms, i), fa), K), a0)), (div(1, sub(D, 1)))), 1)}`;
     })).join(`, `);
-    let close_w = [`the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = 1/(1 + ${Fmt.fixed(k, 0)}n_{f}) = ${Fmt.fixed(v, 4)}, H_{\\Lambda} = \\varepsilon/D = ${Fmt.fixed(div(eps, D), 5)} - a_{0} = ${Fmt.exponential(a0, 4)} in c-bar a tick squared`, `where one star's pull falls to a_{0}: ${falls}`];
+    let close_w = [`the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = (1 + ${Fmt.fixed(k, 0)}n_{f}/DEG)/(1 + ${Fmt.fixed(k, 0)}n_{f}) = ${Fmt.fixed(v, 4)}, H_{\\Lambda} = \\varepsilon/D = ${Fmt.fixed(div(eps, D), 5)} - a_{0} = ${Fmt.exponential(a0, 4)} in c-bar a tick squared`, `where one star's pull falls to a_{0}: ${falls}`];
     for (let j = 0; j < pn.length; j++) {
       let g = Prover.pull_of(q, ms, xs, ys, elem(px, j), elem(py, j), 0);
       let F = Prover.closed(g, a0);
@@ -7140,10 +7116,10 @@ export class Prover extends Node {
       return Fmt.exponential(x, 3);
     })).join(`, `);
     push(close_w, `the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: ${curls_t}; with A alone: ${alone_t}`);
-    push(close_w, `a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)`);
+    push(close_w, `what arrives is a sum of round currents and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)`);
     let half = Expr.mul([Expr.field(`g_{N}`), Expr.num(0.5)]);
     let F_e = Prover.neat(Expr.add([half, Expr.pown(Expr.add([Expr.mul([half, half]), Expr.mul([Expr.field(`g_{N}`), Expr.field(`a_{0}`)])]), 0.5)]));
-    let closing = Step.of(Fact.stands(`F_{g} \\aside{three stars, read at a place}`, F_e), `the closing, read at a place`, [arrival.fact.key], `the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have`, close_w);
+    let closing = Step.of(Fact.stands(`F_{g} \\aside{three stars, read at a place}`, F_e), `the closing, read at a place`, [arrival.fact.key], `the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no sum of round currents can have`, close_w);
     closing.derivation = [arrival];
     let hh = Prover.GRID_H;
     let L = Prover.GRID_L;
@@ -8294,7 +8270,6 @@ export class Aggregate extends Node {
   set theory(v: Theory) { this.write("theory", v); }
   static CACHE = ({});
   static ROUNDS = 4;
-  static FOLDS_NAMES = [`\\rho`, `n_{f}`];
   get D(): number { return this.read("D", () => 2); }
   set D(v: number) { this.write("D", v); }
   get DEG(): number { return this.read("DEG", () => 8); }
@@ -8481,72 +8456,6 @@ export class Aggregate extends Node {
   reach(R: number): number {
     return (gt(R, this.FAR) ? this.reach_at(R) : this.tabled(this.reaches, R));
   }
-  record_at(masses: number[], xs: number[], ys: number[], x: number, y: number, skip: number): number {
-    return this.record_of(masses, range(masses.length).map(((i: any) => {
-      return Fmt.hypot(sub(elem(xs, i), x), sub(elem(ys, i), y));
-    })), skip);
-  }
-  record_of(masses: number[], Rs: number[], skip: number): number {
-    let st = this.step(`record`);
-    if (eq(st, null)) {
-      return NaN;
-    }
-    return this.value(st.fact.to, this.base, masses, Rs, skip);
-  }
-  value(e: Expr, at: object, masses: number[], Rs: number[], skip: number): number {
-    let k = e.kind;
-    if ((eq(k, `call`) && e.label.startsWith(`\\sum`))) {
-      let total = 0;
-      let names = this.per_body;
-      let kinds = this.per_body_kinds;
-      for (let i = 0; i < masses.length; i++) {
-        if (!(eq(i, skip))) {
-          let R = elem(Rs, i);
-          for (let j = 0; j < names.length; j++) {
-            at[elem(names, j)] = this.per_body_value(elem(kinds, j), elem(masses, i), R);
-          };
-          total = add(total, this.value(e.base, at, masses, Rs, skip));
-          for (const nm of [...names]) {
-            at[nm] = null;
-          };
-        }
-      };
-      return total;
-    }
-    if (eq(k, `num`)) {
-      return e.value;
-    }
-    if ((eq(k, `sym`) || eq(k, `field`))) {
-      let v = elem(at, e.label);
-      return (eq(v, null) ? NaN : v);
-    }
-    if (eq(k, `add`)) {
-      return sum(e.of.map(((p: any) => {
-        return this.value(p, at, masses, Rs, skip);
-      })));
-    }
-    if (eq(k, `mul`)) {
-      return e.of.reduce(((prod: any, p: any) => {
-        return mul(prod, this.value(p, at, masses, Rs, skip));
-      }), 1);
-    }
-    if (eq(k, `pow`)) {
-      return Math.pow(this.value(e.base, at, masses, Rs, skip), this.value(e.power, at, masses, Rs, skip));
-    }
-    if (eq(k, `log`)) {
-      return Math.log(this.value(e.base, at, masses, Rs, skip));
-    }
-    if (eq(k, `exp`)) {
-      return Math.exp(this.value(e.base, at, masses, Rs, skip));
-    }
-    return Aggregate.numeric_of(e, at);
-  }
-  lean_at(masses: number[], xs: number[], ys: number[], x: number, y: number, skip: number): number[] {
-    let h = 0.25;
-    let gx = div((sub(this.record_at(masses, xs, ys, add(x, h), y, skip), this.record_at(masses, xs, ys, sub(x, h), y, skip))), (mul(2, h)));
-    let gy = div((sub(this.record_at(masses, xs, ys, x, add(y, h), skip), this.record_at(masses, xs, ys, x, sub(y, h), skip))), (mul(2, h)));
-    return [gx, gy];
-  }
   read_at(hx: number[], hy: number[], x: number, y: number): number[] {
     let last = sub(hx.length, 1);
     let R = Fmt.hypot(sub(elem(hx, last), x), sub(elem(hy, last), y));
@@ -8569,20 +8478,38 @@ export class Aggregate extends Node {
   retarded(hx: number[], hy: number[], x: number, y: number): number {
     return elem(this.read_at(hx, hy, x, y), 2);
   }
-  record_history(masses: number[], hx: number[][], hy: number[][], x: number, y: number, skip: number): number {
-    return this.record_of(masses, range(masses.length).map(((i: any) => {
-      return this.retarded(elem(hx, i), elem(hy, i), x, y);
-    })), skip);
+  get slopes(): number[] {
+    let gain = this.chain.get(Prover.GAIN);
+    let loss = this.chain.get(Prover.LOSS);
+    if ((eq(gain, null) || eq(loss, null))) {
+      return [NaN, NaN, NaN];
+    }
+    let e = this.settled_env;
+    e[Prover.HERE.label] = this.rho_inf;
+    e[Prover.ACROSS.label] = this.rho_inf;
+    return [sub(0, Aggregate.numeric_of(Expr.d(gain.fact.to, Prover.HERE.label), e)), Aggregate.numeric_of(Expr.d(loss.fact.to, Prover.HERE.label), e), Aggregate.numeric_of(Expr.d(loss.fact.to, Prover.ACROSS.label), e)];
   }
-  lean_history(masses: number[], hx: number[][], hy: number[][], x: number, y: number, skip: number): number[] {
-    let h = 0.25;
-    let gx = div((sub(this.record_history(masses, hx, hy, add(x, h), y, skip), this.record_history(masses, hx, hy, sub(x, h), y, skip))), (mul(2, h)));
-    let gy = div((sub(this.record_history(masses, hx, hy, x, add(y, h), skip), this.record_history(masses, hx, hy, x, sub(y, h), skip))), (mul(2, h)));
-    return [gx, gy];
+  get renews(): number {
+    return elem(this.slopes, 0);
+  }
+  get facing(): number {
+    let s = this.slopes;
+    if (gt(Math.abs((sub(elem(s, 1), elem(s, 2)))), 0.000000001)) {
+      fail(`a meeting takes from the two facing rays unalike (${elem(s, 1)} here, ${elem(s, 2)} across) - the heading's solve takes them alike`);
+    }
+    return elem(s, 2);
+  }
+  get stays(): number {
+    return sub(0, div(1, (sub(2, this.renews))));
+  }
+  get carried(): number {
+    return div(mul(2, (add(1, this.facing))), (mul((sub(2, this.renews)), (sub(1, this.facing)))));
+  }
+  current(m: number, R: number): number {
+    return div(mul(this.carried, m), this.shell(R));
   }
   pull(m: number, R: number): number {
-    let g = this.lean_at([m], [0], [0], R, 0, (-1));
-    return sub(0, elem(g, 0));
+    return mul(this.facing, this.current(m, R));
   }
   get pulls(): number[] { return this.read("pulls", () => range(add(Math.round((div(this.FAR, this.STEP))), 1)).map(((i: any) => {
     return this.pull(1, mul(i, this.STEP));
@@ -8592,7 +8519,7 @@ export class Aggregate extends Node {
   set linear(v: boolean) { this.write("linear", v); }
   quick(m: number, R: number): number {
     if (!(this.linear)) {
-      fail(`the record is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it`);
+      fail(`the pull is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it`);
     }
     return (gt(R, this.FAR) ? this.pull(m, R) : mul(m, this.tabled(this.pulls, R)));
   }
@@ -8738,143 +8665,6 @@ export class Aggregate extends Node {
       };
     };
     return speeds;
-  }
-  static kind_of(name: string): string {
-    if (name.startsWith(`l.shell`)) {
-      return `shell`;
-    }
-    if (name.startsWith(`l.reach`)) {
-      return `reach`;
-    }
-    if (contains(name, `\\bar{m}`)) {
-      return `mass`;
-    }
-    if (contains(name, `\\bar{R}`)) {
-      return `distance`;
-    }
-    return `constant`;
-  }
-  get per_body(): string[] {
-    return Model.unbound(this.summand).filter(((n: any) => {
-      return !eq(Aggregate.kind_of(n), `constant`);
-    }));
-  }
-  get per_body_kinds(): string[] {
-    return this.per_body.map(((n: any) => {
-      return Aggregate.kind_of(n);
-    }));
-  }
-  per_body_value(kind: string, m: number, R: number): number {
-    if (eq(kind, `mass`)) {
-      return m;
-    }
-    if (eq(kind, `distance`)) {
-      return R;
-    }
-    if (eq(kind, `shell`)) {
-      return this.shell(R);
-    }
-    return this.reach(R);
-  }
-  static summing(e: Expr): (Expr | null) {
-    let k = e.kind;
-    if ((eq(k, `call`) && e.label.startsWith(`\\sum`))) {
-      return e;
-    }
-    if ((eq(k, `add`) || eq(k, `mul`))) {
-      let found = null;
-      for (const x of [...e.of]) {
-        if (eq(found, null)) {
-          found = Aggregate.summing(x);
-        }
-      };
-      return found;
-    }
-    if (eq(k, `pow`)) {
-      return (Aggregate.summing(e.base) ?? Aggregate.summing(e.power));
-    }
-    if ((((eq(k, `log`) || eq(k, `exp`)) || eq(k, `call`)) || eq(k, `grad`))) {
-      return Aggregate.summing(e.base);
-    }
-    return null;
-  }
-  get record_expr(): Expr {
-    let st = this.step(`record`);
-    return (eq(st, null) ? Expr.num(0) : st.fact.to);
-  }
-  get summand(): Expr {
-    let sum = Aggregate.summing(this.record_expr);
-    return (eq(sum, null) ? Expr.num(0) : sum.base);
-  }
-  get outer(): Expr {
-    let sum = Aggregate.summing(this.record_expr);
-    return (eq(sum, null) ? this.record_expr : Expr.swap(this.record_expr, sum, Expr.field(`SUM`)));
-  }
-  get shell_expr(): Expr {
-    let f = this.store.fact(`is`, `l.shell\\paren{\\bar{R}}`);
-    return (eq(f, null) ? Expr.num(1) : f.to);
-  }
-  get reach_expr(): Expr {
-    let f = this.store.fact(`is`, `l.reach\\paren{\\bar{R}}`);
-    return (eq(f, null) ? Expr.num(0) : f.to);
-  }
-  get names(): string[] {
-    return [this.outer, this.summand, this.shell_expr, this.reach_expr].reduce(((out: any, e: any) => {
-      return Model.unbound(e).filter(((n: any) => {
-        return (!eq(n, `\\bar{R}`) && !(n.endsWith(`\\paren{...}`)));
-      })).reduce(((o: any, n: any) => {
-        return (contains(o, n) ? o : push(o, n));
-      }), out);
-    }), this.per_body.concat([`SUM`]));
-  }
-  get constants(): number[] {
-    return this.names.map(((n: any) => {
-      let v = (((eq(n, `SUM`) || !eq(Aggregate.kind_of(n), `constant`))) ? 0 : elem(this.base, n));
-      if (eq(v, null)) {
-        fail(`the record stands on ${n}, which the settled vacuum does not bind - bind it in Aggregate.env or fix the derivation`);
-      }
-      return v;
-    }));
-  }
-  get bindings(): string[] {
-    let names = this.names;
-    return this.per_body.map(((n: any) => {
-      return `${index_of(names, n)}:${Aggregate.kind_of(n)}`;
-    }));
-  }
-  get folds_expr(): Expr {
-    let st = this.step(`folds`);
-    let lattice = ({});
-    lattice[`DEG_{0}`] = this.DEG;
-    return (eq(st, null) ? Expr.num(0) : Expr.evaluate(st.fact.to, lattice));
-  }
-  folds_rate(rho: number, nf: number): number {
-    let at = this.base;
-    let was_rho = at[`\\rho`];
-    at[`\\rho`] = rho;
-    at[`n_{f}`] = nf;
-    let got = Expr.numeric(this.folds_expr, at);
-    at[`\\rho`] = was_rho;
-    at[`n_{f}`] = null;
-    return got;
-  }
-  get wgsl(): string {
-    let stray = Model.unbound(this.folds_expr).filter(((n: any) => {
-      return !(contains(Aggregate.FOLDS_NAMES, n));
-    }));
-    if (!((stray.length === 0))) {
-      fail(`the record's line stands on ${stray.join}`, `)}, which a cell does not hold - fill the derivation's constants in`);
-    }
-    let folds_code = Shaded.wgsl(this.folds_expr, Aggregate.FOLDS_NAMES, null);
-    let names = this.names;
-    let NV = names.length;
-    let rb = `\\bar{R}`;
-    let shell_code = Shaded.wgsl(this.shell_expr, names, rb);
-    let reach_code = Shaded.wgsl(this.reach_expr, names, rb);
-    let summand_code = Shaded.wgsl(this.summand, names, null);
-    let outer_code = Shaded.wgsl(this.outer, names, null);
-    let nl = String.fromCodePoint(...[10]);
-    return [`var<private> e: array<f32, ${NV}>;`, `fn shell_at(x: f32) -> f32 { return ${shell_code}; }`, `fn reach_at(x: f32) -> f32 { return ${reach_code}; }`, `fn summand() -> f32 { return ${summand_code}; }`, `fn record_of() -> f32 { return ${outer_code}; }`, `fn folds_rate(rho: f32, nf: f32) -> f32 { e[0] = rho; e[1] = nf; return ${folds_code}; }`].join(nl);
   }
 }
 
@@ -18536,13 +18326,13 @@ export const G = new (class G extends Theory {
     return new Asked({ asks: `the mass equation is nought where no body stands. Lay three stars - A, B, C, at masses 3, 2, 1 - in the settled vacuum: what does the source term become?`, about: `l.\\bar{m} \\aside{three stars}`, leads: `THREE STARS: the mass equation filled in for three bodies, step by step.` });
   } });
   static "theorem stars.rays" = new Theorem({ id: "stars.rays", body: () => {
-    return new Asked({ asks: `solved back along every heading, what density do the three stars' own rays leave at a place?`, about: `\\rho_{l} \\aside{three stars}` });
+    return new Asked({ asks: `the mass equation solved on every heading, against the ray facing it: what density do the three stars leave at a place?`, about: `\\rho_{l} \\aside{three stars}` });
   } });
   static "theorem stars.record" = new Theorem({ id: "stars.record", body: () => {
-    return new Asked({ asks: `rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?`, about: `S_{l} \\aside{three stars}` });
+    return new Asked({ asks: `the record is written from the meetings and the density where they are. What record do the three stars leave at a place?`, about: `S_{l} \\aside{three stars}` });
   } });
   static "theorem stars.arrival" = new Theorem({ id: "stars.arrival", body: () => {
-    return new Asked({ asks: `the pull is the record's slope. What arrives at a place from the three stars?`, about: `g_{N} \\aside{three stars}` });
+    return new Asked({ asks: `every meeting takes alike off two facing rays, so the current between them is kept. What arrives at a place from the three stars - and is it three one-star pulls added?`, about: `g_{N} \\aside{three stars}` });
   } });
   static "theorem stars.closing" = new Theorem({ id: "stars.closing", body: () => {
     return new Asked({ asks: `what is felt is what arrives landed on the room made in a heading. Read at each place, what do the three stars make felt - and can that be the whole of it?`, about: `F_{g} \\aside{three stars, read at a place}` });

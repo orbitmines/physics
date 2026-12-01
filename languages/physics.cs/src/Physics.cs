@@ -8606,8 +8606,8 @@ public static class C_Prover {
     });
     c.getter("stars", (self, a1) => {
       object agg_0 = null; agg_0 = call(K("Aggregate"), "of", new object[] { get(self, "theory") });
-      object rec_0 = null; rec_0 = call(agg_0, "step", new object[] { "record" });
-      if (truthy(eq(rec_0, null))) {
+      object line_0 = null; line_0 = call(agg_0, "step", new object[] { "rays" });
+      if (truthy(eq(line_0, null))) {
         return list();
       }
       object names_0 = null; names_0 = get(K("Prover"), "STAR_NAMES");
@@ -8623,7 +8623,6 @@ public static class C_Prover {
       object k_0 = null; k_0 = get(agg_0, "fold_weight");
       object D_0 = null; D_0 = get(agg_0, "D");
       object deg_0 = null; deg_0 = get(agg_0, "DEG");
-      object lam_0 = null; lam_0 = call(agg_0, "fact_at", new object[] { "\\lambda", get(agg_0, "base") });
       object dist_0 = null; dist_0 = new Fn((a2) => {
         object i_1 = arg(a2, 0); object x_1 = arg(a2, 1); object y_1 = arg(a2, 2);
         return call(K("Fmt"), "hypot", new object[] { sub(elem(xs_0, i_1), x_1), sub(elem(ys_0, i_1), y_1) });
@@ -8641,81 +8640,57 @@ public static class C_Prover {
         return "" + str(elem(pairs_0, i_2)) + " " + str(call(K("Fmt"), "fixed", new object[] { elem(apart_0, i_2), 2.0 })) + "";
         return null;
       })), ", ");
-      object laid_0 = null; laid_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "l.\\bar{m} \\aside{three stars}", src_0 }), "three stars laid", list(get(get(rec_0, "fact"), "key")), "the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the " + str(D_0) + "-dimensional vacuum, at rest, and further apart than a free path, so each one's near field has died before it reaches another and the line between them is the settled one. Everything below is what the continuous model makes of these three numbers", m_concat(m_map(rng(n3_0), new Fn((a3) => {
+      object laid_0 = null; laid_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "l.\\bar{m} \\aside{three stars}", src_0 }), "three stars laid", list(get(get(line_0, "fact"), "key")), "the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the " + str(D_0) + "-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers", m_concat(m_map(rng(n3_0), new Fn((a3) => {
         object i_2 = arg(a3, 0);
         return "star " + str(elem(names_0, i_2)) + ": \\bar{m}_{" + str(elem(names_0, i_2)) + "} = " + str(call(K("Fmt"), "fixed", new object[] { elem(ms_0, i_2), 0.0 })) + " at (" + str(call(K("Fmt"), "fixed", new object[] { elem(xs_0, i_2), 0.0 })) + ", " + str(call(K("Fmt"), "fixed", new object[] { elem(ys_0, i_2), 0.0 })) + ") - on its own cells l.\\bar{m} = l.choose\\paren{\\bar{m}_{x}·l.DEG·\\paren{1 - \\beta}}, at rest \\beta = 0";
         return null;
-      })), list("everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there", "the settled vacuum underneath, off the line: \\rho_{\\infty} = " + str(call(K("Fmt"), "fixed", new object[] { rho_0, 4.0 })) + " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K("Fmt"), "fixed", new object[] { nf0_0, 4.0 })) + ", so S = " + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "n_{f} = " + str(call(K("Fmt"), "fixed", new object[] { mul(k_0, nf0_0), 4.0 })) + " = DEG", "a free path \\lambda = " + str(call(K("Fmt"), "fixed", new object[] { lam_0, 4.0 })) + "; the stars are " + str(apart_t_0) + " apart - every one past it", "l.\\bar{m} = " + str(call(K("Expr"), "show", new object[] { src_0 })) + "")) });
+      })), list("everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there", "the settled vacuum underneath, off the line: \\rho_{\\infty} = " + str(call(K("Fmt"), "fixed", new object[] { rho_0, 4.0 })) + " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K("Fmt"), "fixed", new object[] { nf0_0, 4.0 })) + ", so S = " + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "n_{f} = " + str(call(K("Fmt"), "fixed", new object[] { mul(k_0, nf0_0), 4.0 })) + " = DEG", "the stars are " + str(apart_t_0) + " apart", "l.\\bar{m} = " + str(call(K("Expr"), "show", new object[] { src_0 })) + "")) });
+      object c__0 = null; c__0 = get(agg_0, "renews");
+      object fa_0 = null; fa_0 = get(agg_0, "facing");
+      object K_0 = null; K_0 = get(agg_0, "carried");
+      object held_0 = null; held_0 = get(agg_0, "stays");
       object rays_e_0 = null; rays_e_0 = call(K("Expr"), "add", new object[] { m_concat(list(call(K("Expr"), "field", new object[] { "\\rho_{\\infty}" })), m_map(rng(n3_0), new Fn((a3) => {
         object i_2 = arg(a3, 0);
-        return call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { elem(ms_0, i_2) }), call(K("Expr"), "field", new object[] { "l.reach\\paren{R_{" + str(elem(names_0, i_2)) + "}}" })) });
+        return call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { mul(held_0, elem(ms_0, i_2)) }), call(K("Expr"), "field", new object[] { "[l = " + str(elem(names_0, i_2)) + ".l]" })) });
         return null;
       }))) });
-      object reach_f_0 = null; reach_f_0 = call(get(self, "store"), "fact", new object[] { "is", "l.reach\\paren{\\bar{R}}" });
-      object reach_t_0 = null; reach_t_0 = (truthy(eq(reach_f_0, null)) ? (object) "-" : (object) call(K("Expr"), "show", new object[] { get(reach_f_0, "to") }));
-      object rays_w_0 = null; rays_w_0 = list("solved back along every heading, the sum over the path keeps only the paths that end on a star: \\rho_{l} = \\rho_{\\infty} + \\sum_{x} l.reach\\paren{x.\\bar{R}}·x.\\bar{m}", "l.reach\\paren{\\bar{R}} = " + str(reach_t_0) + " = (1 - \\rho_{\\infty}/2)^{\\bar{R}}: what is still on a heading \\bar{R} steps on");
+      object rays_w_0 = null; rays_w_0 = list("the line on a heading of the settled vacuum, to first order in what a star sends: its two slopes there are all it asks - creation answers a ray more here at c = -\\partial S^{+}/\\partial\\rho = " + str(call(K("Fmt"), "fixed", new object[] { c__0, 4.0 })) + ", and a meeting takes a = \\partial S^{-}/\\partial\\tilde{\\rho} = \\partial S^{-}/\\partial\\rho = " + str(call(K("Fmt"), "fixed", new object[] { fa_0, 4.0 })) + " off each of two facing rays", "a heading at angle \\mu to a wave k meets its facing ray one c-bar on, so the two solve together; their determinant is 4(1 - a)\\sin^{2}(k\\mu/2), and the steady line on a heading is f(\\mu) = q[-1/2 - i\\frac{1 + a}{2(1 - a)}\\cot(k\\mu/2)], q = \\bar{m} - c\\langle f\\rangle - at every k", "its even half is -q/2 at every k: a star's own cell and nothing past it. There \\langle f\\rangle = -\\bar{m}/(2 - c) = " + str(call(K("Fmt"), "fixed", new object[] { held_0, 4.0 })) + "\\bar{m} - the cell a star stands on is left thinner than the vacuum by what it sends, and creation fills it again", "its odd half is a beam out along every heading (stars.arrival), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays");
       for (double i1 = 0; i1 < num(len(pn_0)); i1++) {
         object j_1 = i1;
-        object parts_1 = null; parts_1 = m_map(rng(n3_0), new Fn((a4) => {
-          object i_3 = arg(a4, 0);
-          return mul(elem(ms_0, i_3), call(agg_0, "reach_at", new object[] { invoke(dist_0, new object[] { i_3, elem(px_0, j_1), elem(py_0, j_1) }) }));
-          return null;
-        }));
         object told_1 = null; told_1 = m_join(m_map(rng(n3_0), new Fn((a4) => {
           object i_3 = arg(a4, 0);
-          return "" + str(elem(names_0, i_3)) + " at " + str(call(K("Fmt"), "fixed", new object[] { invoke(dist_0, new object[] { i_3, elem(px_0, j_1), elem(py_0, j_1) }), 2.0 })) + " gives " + str(call(K("Fmt"), "exponential", new object[] { elem(parts_1, i_3), 3.0 })) + "";
-          return null;
-        })), "; ");
-        m_push(rays_w_0, "at " + str(elem(pn_0, j_1)) + " (" + str(call(K("Fmt"), "fixed", new object[] { elem(px_0, j_1), 0.0 })) + ", " + str(call(K("Fmt"), "fixed", new object[] { elem(py_0, j_1), 0.0 })) + "): " + str(told_1) + " - \\rho_{l} = " + str(call(K("Fmt"), "fixed", new object[] { add(rho_0, m_sum(parts_1)), 6.0 })) + "");
-      };
-      object near1_0 = null; near1_0 = mul(elem(ms_0, 0.0), call(agg_0, "reach_at", new object[] { 1.0 }));
-      m_push(rays_w_0, "one c-bar off A it is " + str(call(K("Fmt"), "fixed", new object[] { near1_0, 4.0 })) + " above \\rho_{\\infty}: the near field lives within a few free paths of a star and is gone between them");
-      m_push(rays_w_0, "\\rho_{l} = " + str(call(K("Expr"), "show", new object[] { rays_e_0 })) + "");
-      object rays_0 = null; rays_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "\\rho_{l} \\aside{three stars}", rays_e_0 }), "the rays alone", list(get(get(laid_0, "fact"), "key")), "the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record", rays_w_0 });
-      set(rays_0, "derivation", list(laid_0));
-      object written_0 = null; written_0 = call(K("Prover"), "neat", new object[] { call(K("Prover"), "unrolled", new object[] { get(get(rec_0, "fact"), "to"), ms_0, names_0 }) });
-      object S_e_0 = null; S_e_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { k_0 }), written_0) }) });
-      object base__0 = null; base__0 = call(agg_0, "record_of", new object[] { list(), list(), neg(1.0) });
-      object rec_w_0 = null; rec_w_0 = list("what a body puts out is never lost to the vacuum - a meeting turns " + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + " rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: " + str(call(K("Expr"), "show", new object[] { get(get(rec_0, "fact"), "to") })) + "", "for the three stars, each term its own star's: n_{f,l} = " + str(call(K("Expr"), "show", new object[] { written_0 })) + "");
-      object exact_0 = null; exact_0 = 0.0;
-      for (double i1 = 0; i1 < num(len(pn_0)); i1++) {
-        object j_1 = i1;
-        object Rs_1 = null; Rs_1 = m_map(rng(n3_0), new Fn((a4) => {
-          object i_3 = arg(a4, 0);
-          return invoke(dist_0, new object[] { i_3, elem(px_0, j_1), elem(py_0, j_1) });
-          return null;
-        }));
-        object each_1 = null; each_1 = m_map(rng(n3_0), new Fn((a4) => {
-          object i_3 = arg(a4, 0);
-          return sub(call(agg_0, "record_of", new object[] { list(elem(ms_0, i_3)), list(elem(Rs_1, i_3)), neg(1.0) }), base__0);
-          return null;
-        }));
-        object all_1 = null; all_1 = call(agg_0, "record_of", new object[] { ms_0, Rs_1, neg(1.0) });
-        exact_0 = call(K("Fmt"), "max", new object[] { exact_0, m_abs((sub(sub(all_1, base__0), m_sum(each_1)))) });
-        object told_1 = null; told_1 = m_join(m_map(rng(n3_0), new Fn((a4) => {
-          object i_3 = arg(a4, 0);
-          return "" + str(elem(names_0, i_3)) + " " + str(call(K("Fmt"), "exponential", new object[] { elem(each_1, i_3), 4.0 })) + "";
+          return "" + str(elem(names_0, i_3)) + " at " + str(call(K("Fmt"), "fixed", new object[] { invoke(dist_0, new object[] { i_3, elem(px_0, j_1), elem(py_0, j_1) }), 2.0 })) + "";
           return null;
         })), ", ");
-        m_push(rec_w_0, "at " + str(elem(pn_0, j_1)) + ": " + str(told_1) + " over n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K("Fmt"), "fixed", new object[] { base__0, 4.0 })) + " - n_{f,l} = " + str(call(K("Fmt"), "fixed", new object[] { all_1, 6.0 })) + ", S_{l} = " + str(call(K("Fmt"), "fixed", new object[] { mul(k_0, all_1), 6.0 })) + "");
+        m_push(rays_w_0, "at " + str(elem(pn_0, j_1)) + " (" + str(call(K("Fmt"), "fixed", new object[] { elem(px_0, j_1), 0.0 })) + ", " + str(call(K("Fmt"), "fixed", new object[] { elem(py_0, j_1), 0.0 })) + "), " + str(told_1) + " away: \\rho_{l} = \\rho_{\\infty} = " + str(call(K("Fmt"), "fixed", new object[] { rho_0, 6.0 })) + "");
       };
-      m_push(rec_w_0, "the three read together against the three read alone and added: the most they differ by is " + str(call(K("Fmt"), "exponential", new object[] { exact_0, 2.0 })) + " - the record is linear in the stars, so three stars' record is three one-star records on the settled one");
-      m_push(rec_w_0, "S_{l} = " + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "n_{f,l} = " + str(call(K("Expr"), "show", new object[] { S_e_0 })) + "");
-      object record__0 = null; record__0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "S_{l} \\aside{three stars}", S_e_0 }), "the record the three leave", list(get(get(rays_0, "fact"), "key")), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w_0 });
-      set(record__0, "derivation", list(rays_0));
-      object Rmax_0 = null; Rmax_0 = get(K("Prover"), "TAB_FAR");
-      object nt_0 = null; nt_0 = add(m_round((div(Rmax_0, get(K("Prover"), "TAB_STEP")))), 1.0);
-      object f_0 = null; f_0 = m_map(rng(nt_0), new Fn((a3) => {
+      m_push(rays_w_0, "\\rho_{l} = " + str(call(K("Expr"), "show", new object[] { rays_e_0 })) + "");
+      object rays_0 = null; rays_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "\\rho_{l} \\aside{three stars}", rays_e_0 }), "the line solved on a heading", list(get(get(laid_0, "fact"), "key")), "the mass equation is one line on every heading, and the vacuum under the stars is its settled solution; what the stars add is solved on each heading against the ray facing it one c-bar on. Its even half - the density a place reads - is each star's own cell and nothing further, so between the stars the density is the settled vacuum's", rays_w_0 });
+      set(rays_0, "derivation", list(laid_0));
+      object DEG0_0 = null; DEG0_0 = deg_0;
+      object q0_0 = null; q0_0 = div(2.0, (sub(2.0, c__0)));
+      object meet_0 = null; meet_0 = sub(0.0, div(mul(mul(2.0, fa_0), q0_0), (sub(1.0, fa_0))));
+      object one_rec_0 = null; one_rec_0 = div((add(mul(div(DEG0_0, 2.0), meet_0), mul(nf0_0, held_0))), (sub(1.0, rho_0)));
+      object S_e_0 = null; S_e_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "add", new object[] { m_concat(list(call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { k_0 }), call(K("Expr"), "field", new object[] { "n_{f}\\paren{\\rho_{\\infty}}" })) })), m_map(rng(n3_0), new Fn((a3) => {
         object i_2 = arg(a3, 0);
-        return sub(call(agg_0, "record_of", new object[] { list(1.0), list(mul(i_2, get(K("Prover"), "TAB_STEP"))), neg(1.0) }), base__0);
+        return call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { mul(mul(k_0, one_rec_0), elem(ms_0, i_2)) }), call(K("Expr"), "field", new object[] { "[l = " + str(elem(names_0, i_2)) + ".l]" })) });
         return null;
-      }));
+      }))) }) });
+      object rec_w_0 = null; rec_w_0 = list("the record's line writes folds from the meetings and clears them at creation's share, both where they happen: \\Delta n_{f} = \\frac{DEG_{0}S^{-}}{2} - n_{f}S^{+}, so a star's record stands where its line changes the meetings and the density", "the meetings a star changes, summed over its headings: a\\langle f + \\tilde{f}\\rangle = -2aq/(1 - a) = " + str(call(K("Fmt"), "fixed", new object[] { meet_0, 4.0 })) + " a ray sent - the beam's facing want is met less, and the cell's own deficit too", "so a star's record, all told, is (\\frac{DEG_{0}}{2}·" + str(call(K("Fmt"), "fixed", new object[] { meet_0, 4.0 })) + " + n_{f}·" + str(call(K("Fmt"), "fixed", new object[] { held_0, 4.0 })) + ")/(1 - \\rho_{\\infty}) = " + str(call(K("Fmt"), "fixed", new object[] { one_rec_0, 3.0 })) + " folds a ray sent, on the star's own cell and the c-bar to its facing ray - none of it between the stars", "the record is not the field: what reaches a place from a star is the current it sends (stars.arrival), which the record never holds");
+      for (double i1 = 0; i1 < num(len(pn_0)); i1++) {
+        object j_1 = i1;
+        m_push(rec_w_0, "at " + str(elem(pn_0, j_1)) + ": n_{f,l} = n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K("Fmt"), "fixed", new object[] { nf0_0, 6.0 })) + ", S_{l} = " + str(call(K("Fmt"), "fixed", new object[] { mul(k_0, nf0_0), 6.0 })) + "");
+      };
+      m_push(rec_w_0, "S_{l} = " + str(call(K("Expr"), "show", new object[] { S_e_0 })) + "");
+      object record__0 = null; record__0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "S_{l} \\aside{three stars}", S_e_0 }), "the record the three leave", list(get(get(rays_0, "fact"), "key")), "the record's own line is written from the meetings and the density where they are, and the heading's solve leaves both changed only at a star - so the record of three stars is the settled one with three cells deepened, each a star's own, and nothing between them to be a slope", rec_w_0 });
+      set(record__0, "derivation", list(rays_0));
+      object nt_0 = null; nt_0 = add(m_round((div(get(K("Prover"), "TAB_FAR"), get(K("Prover"), "TAB_STEP")))), 1.0);
       object q_0 = null; q_0 = m_map(rng(nt_0), new Fn((a3) => {
         object i_2 = arg(a3, 0);
-        return (truthy(((truthy(eq(i_2, 0.0)) || truthy(eq(i_2, sub(nt_0, 1.0)))))) ? (object) 0.0 : (object) div(mul(div((sub(elem(f_0, sub(i_2, 1.0)), elem(f_0, add(i_2, 1.0)))), (mul(2.0, get(K("Prover"), "TAB_STEP")))), k_0), 2.0));
+        return (truthy(eq(i_2, 0.0)) ? (object) 0.0 : (object) call(agg_0, "pull", new object[] { 1.0, mul(i_2, get(K("Prover"), "TAB_STEP")) }));
         return null;
       }));
-      object arr_w_0 = null; arr_w_0 = list("what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{" + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star");
+      object arr_w_0 = null; arr_w_0 = list("the odd half of the heading's line is a beam out along every heading, and every meeting keeps it: a meeting takes a ray off each of two facing rays, so what goes out and the want of rays coming in are taken alike, and the current between them - their difference - is what the meeting leaves. Creation lights every heading alike and adds none", "so what a star sends reaches every distance as a current through the shell, (1 + a)/(1 - a) of q, q = 2\\bar{m}/(2 - c) - twice what is sent, since its cell is left thinner by as much again and creation fills it: l.current = " + str(call(K("Fmt"), "fixed", new object[] { K_0, 4.0 })) + "\\bar{m}/l.shell\\paren{\\bar{R}} a place", "a body standing in it meets each arriving ray at the facing share and every meeting folds its point toward where the ray came from, so the pull is a times the current: l.pull\\paren{\\bar{R}} = a·" + str(call(K("Fmt"), "fixed", new object[] { K_0, 4.0 })) + "/l.shell\\paren{\\bar{R}} = " + str(call(K("Fmt"), "fixed", new object[] { mul(fa_0, K_0), 4.0 })) + "/l.shell\\paren{\\bar{R}} a unit mass");
       for (double i1 = 0; i1 < num(len(pn_0)); i1++) {
         object j_1 = i1;
         object each_1 = null; each_1 = m_map(rng(n3_0), new Fn((a4) => {
@@ -8724,28 +8699,16 @@ public static class C_Prover {
           return null;
         }));
         object g_1 = null; g_1 = call(K("Prover"), "pull_of", new object[] { q_0, ms_0, xs_0, ys_0, elem(px_0, j_1), elem(py_0, j_1), 0.0 });
-        object h_1 = null; h_1 = 0.01;
-        object Rs_1 = null; Rs_1 = new Fn((a3) => {
-          object x_2 = arg(a3, 0); object y_2 = arg(a3, 1);
-          return m_map(rng(n3_0), new Fn((a5) => {
-            object i_4 = arg(a5, 0);
-            return invoke(dist_0, new object[] { i_4, x_2, y_2 });
-            return null;
-          }));
-          return null;
-        });
-        object dgx_1 = null; dgx_1 = div(mul(div((sub(call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { add(elem(px_0, j_1), h_1), elem(py_0, j_1) }), neg(1.0) }), call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { sub(elem(px_0, j_1), h_1), elem(py_0, j_1) }), neg(1.0) }))), (mul(2.0, h_1))), k_0), 2.0);
-        object dgy_1 = null; dgy_1 = div(mul(div((sub(call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { elem(px_0, j_1), add(elem(py_0, j_1), h_1) }), neg(1.0) }), call(agg_0, "record_of", new object[] { ms_0, invoke(Rs_1, new object[] { elem(px_0, j_1), sub(elem(py_0, j_1), h_1) }), neg(1.0) }))), (mul(2.0, h_1))), k_0), 2.0);
         object told_1 = null; told_1 = m_join(m_map(rng(n3_0), new Fn((a4) => {
           object i_3 = arg(a4, 0);
           return "" + str(elem(names_0, i_3)) + " " + str(call(K("Prover"), "vec", new object[] { elem(each_1, i_3), 5.0 })) + "";
           return null;
         })), " + ");
-        m_push(arr_w_0, "at " + str(elem(pn_0, j_1)) + ": " + str(told_1) + " = " + str(call(K("Prover"), "vec", new object[] { g_1, 5.0 })) + "; the slope of the three's record read there directly: (" + str(call(K("Fmt"), "fixed", new object[] { dgx_1, 5.0 })) + ", " + str(call(K("Fmt"), "fixed", new object[] { dgy_1, 5.0 })) + ")");
+        m_push(arr_w_0, "at " + str(elem(pn_0, j_1)) + ": " + str(told_1) + " = " + str(call(K("Prover"), "vec", new object[] { g_1, 5.0 })) + "");
       };
       object strength_0 = null; strength_0 = m_map(list(10.0, 20.0, 40.0, 70.0), new Fn((a3) => {
         object R_2 = arg(a3, 0);
-        return mul(mul(call(K("Prover"), "tab", new object[] { q_0, R_2 }), R_2), R_2);
+        return mul(call(K("Prover"), "tab", new object[] { q_0, R_2 }), call(agg_0, "shell", new object[] { R_2 }));
         return null;
       }));
       object strength_t_0 = null; strength_t_0 = m_join(m_map(strength_0, new Fn((a3) => {
@@ -8753,24 +8716,25 @@ public static class C_Prover {
         return call(K("Fmt"), "fixed", new object[] { x_2, 4.0 });
         return null;
       })), ", ");
-      m_push(arr_w_0, "each star's own pull times its distance squared, a unit mass at 10, 20, 40, 70: " + str(strength_t_0) + " - an inverse square at the far field's strength, D\\sigma F\\rho_{\\infty}/2 = " + str(call(K("Fmt"), "fixed", new object[] { div(mul(mul(D_0, 0.5), rho_0), 2.0), 4.0 })) + ", with the shell's own record on it (one over the distance more) once the reach has died");
+      m_push(arr_w_0, "each star's own pull times the shell at its distance, a unit mass at 10, 20, 40, 70: " + str(strength_t_0) + " - the current through every shell is the same, so the pull falls as the shell does and no faster");
+      m_push(arr_w_0, "the three add exactly: the heading's line is linear in what the stars send, so three stars' current is three one-star currents - Newton's superposition, solved rather than assumed");
       object gN_e_0 = null; gN_e_0 = call(K("Expr"), "add", new object[] { m_map(rng(n3_0), new Fn((a3) => {
         object i_2 = arg(a3, 0);
         return call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { elem(ms_0, i_2) }), call(K("Expr"), "field", new object[] { "l.pull\\paren{R_{" + str(elem(names_0, i_2)) + "}}" }), call(K("Expr"), "field", new object[] { "\\hat{R}_{" + str(elem(names_0, i_2)) + "}" })) });
         return null;
       })) });
       m_push(arr_w_0, "g_{N} = " + str(call(K("Expr"), "show", new object[] { gN_e_0 })) + ", l.pull the pull of a unit mass");
-      object arrival_0 = null; arrival_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "g_{N} \\aside{three stars}", gN_e_0 }), "what arrives from the three", list(get(get(record__0, "fact"), "key")), "the pull is the slope of the record, and a slope of a sum is the sum of the slopes: three pulls, each toward its own star, at its own mass and distance. That is Newton's superposition, arrived at rather than assumed - it holds because the record's line is linear. Past a free path each is an inverse square", arr_w_0 });
+      object arrival_0 = null; arrival_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "g_{N} \\aside{three stars}", gN_e_0 }), "what arrives from the three", list(get(get(record__0, "fact"), "key")), "what reaches a place from a star is the odd half of the heading's line - a current every meeting keeps, so it crosses every shell whole - and a body there meets it at the facing share. Three stars send three currents and the line is linear in them, so the pull is three pulls added, each toward its own star, each an inverse square", arr_w_0 });
       set(arrival_0, "derivation", list(record__0));
       object eps_0 = null; eps_0 = call(agg_0, "fact_at", new object[] { "\\varepsilon", get(agg_0, "base") });
-      object v_0 = null; v_0 = div(1.0, (add(1.0, mul(k_0, nf0_0))));
+      object v_0 = null; v_0 = div((add(1.0, div(mul(k_0, nf0_0), deg_0))), (add(1.0, mul(k_0, nf0_0))));
       object a0_0 = null; a0_0 = div(mul(v_0, eps_0), D_0);
       object falls_0 = null; falls_0 = m_join(m_map(rng(n3_0), new Fn((a3) => {
         object i_2 = arg(a3, 0);
-        return "" + str(elem(names_0, i_2)) + " at " + str(call(K("Fmt"), "fixed", new object[] { m_sqrt((div(div(mul(mul(mul(elem(ms_0, i_2), D_0), 0.5), rho_0), 2.0), a0_0))), 1.0 })) + "";
+        return "" + str(elem(names_0, i_2)) + " at " + str(call(K("Fmt"), "fixed", new object[] { power((div(mul(mul(elem(ms_0, i_2), fa_0), K_0), a0_0)), (div(1.0, sub(D_0, 1.0)))), 1.0 })) + "";
         return null;
       })), ", ");
-      object close_w_0 = null; close_w_0 = list("the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = 1/(1 + " + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "n_{f}) = " + str(call(K("Fmt"), "fixed", new object[] { v_0, 4.0 })) + ", H_{\\Lambda} = \\varepsilon/D = " + str(call(K("Fmt"), "fixed", new object[] { div(eps_0, D_0), 5.0 })) + " - a_{0} = " + str(call(K("Fmt"), "exponential", new object[] { a0_0, 4.0 })) + " in c-bar a tick squared", "where one star's pull falls to a_{0}: " + str(falls_0) + "");
+      object close_w_0 = null; close_w_0 = list("the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = (1 + " + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "n_{f}/DEG)/(1 + " + str(call(K("Fmt"), "fixed", new object[] { k_0, 0.0 })) + "n_{f}) = " + str(call(K("Fmt"), "fixed", new object[] { v_0, 4.0 })) + ", H_{\\Lambda} = \\varepsilon/D = " + str(call(K("Fmt"), "fixed", new object[] { div(eps_0, D_0), 5.0 })) + " - a_{0} = " + str(call(K("Fmt"), "exponential", new object[] { a0_0, 4.0 })) + " in c-bar a tick squared", "where one star's pull falls to a_{0}: " + str(falls_0) + "");
       for (double i1 = 0; i1 < num(len(pn_0)); i1++) {
         object j_1 = i1;
         object g_1 = null; g_1 = call(K("Prover"), "pull_of", new object[] { q_0, ms_0, xs_0, ys_0, elem(px_0, j_1), elem(py_0, j_1), 0.0 });
@@ -8804,10 +8768,10 @@ public static class C_Prover {
         return null;
       })), ", ");
       m_push(close_w_0, "the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: " + str(curls_t_0) + "; with A alone: " + str(alone_t_0) + "");
-      m_push(close_w_0, "a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)");
+      m_push(close_w_0, "what arrives is a sum of round currents and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)");
       object half_0 = null; half_0 = call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "field", new object[] { "g_{N}" }), call(K("Expr"), "num", new object[] { 0.5 })) });
       object F_e_0 = null; F_e_0 = call(K("Prover"), "neat", new object[] { call(K("Expr"), "add", new object[] { list(half_0, call(K("Expr"), "pown", new object[] { call(K("Expr"), "add", new object[] { list(call(K("Expr"), "mul", new object[] { list(half_0, half_0) }), call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "field", new object[] { "g_{N}" }), call(K("Expr"), "field", new object[] { "a_{0}" })) })) }), 0.5 })) }) });
-      object closing_0 = null; closing_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "F_{g} \\aside{three stars, read at a place}", F_e_0 }), "the closing, read at a place", list(get(get(arrival_0, "fact"), "key")), "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have", close_w_0 });
+      object closing_0 = null; closing_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "F_{g} \\aside{three stars, read at a place}", F_e_0 }), "the closing, read at a place", list(get(get(arrival_0, "fact"), "key")), "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no sum of round currents can have", close_w_0 });
       set(closing_0, "derivation", list(arrival_0));
       object hh_0 = null; hh_0 = get(K("Prover"), "GRID_H");
       object L_0 = null; L_0 = get(K("Prover"), "GRID_L");
@@ -10231,7 +10195,6 @@ public static class C_Aggregate {
     c.field("theory", null);
     c.staticField("CACHE", self => make(NODE));
     c.staticField("ROUNDS", self => 4.0);
-    c.staticField("FOLDS_NAMES", self => list("\\rho", "n_{f}"));
     c.field("D", self => 2.0);
     c.field("DEG", self => 8.0);
     c.statik("of", (self, a1) => {
@@ -10454,89 +10417,6 @@ public static class C_Aggregate {
       return (truthy(gt(R_0, get(self, "FAR"))) ? (object) call(self, "reach_at", new object[] { R_0 }) : (object) call(self, "tabled", new object[] { get(self, "reaches"), R_0 }));
       return null;
     });
-    c.method("record_at", (self, a1) => {
-      object masses_0 = arg(a1, 0); object xs_0 = arg(a1, 1); object ys_0 = arg(a1, 2); object x_0 = arg(a1, 3); object y_0 = arg(a1, 4); object skip_0 = arg(a1, 5);
-      return call(self, "record_of", new object[] { masses_0, m_map(rng(len(masses_0)), new Fn((a3) => {
-        object i_2 = arg(a3, 0);
-        return call(K("Fmt"), "hypot", new object[] { sub(elem(xs_0, i_2), x_0), sub(elem(ys_0, i_2), y_0) });
-        return null;
-      })), skip_0 });
-      return null;
-    });
-    c.method("record_of", (self, a1) => {
-      object masses_0 = arg(a1, 0); object Rs_0 = arg(a1, 1); object skip_0 = arg(a1, 2);
-      object st_0 = null; st_0 = call(self, "step", new object[] { "record" });
-      if (truthy(eq(st_0, null))) {
-        return double.NaN;
-      }
-      return call(self, "value", new object[] { get(get(st_0, "fact"), "to"), get(self, "base"), masses_0, Rs_0, skip_0 });
-      return null;
-    });
-    c.method("value", (self, a1) => {
-      object e_0 = arg(a1, 0); object at_0 = arg(a1, 1); object masses_0 = arg(a1, 2); object Rs_0 = arg(a1, 3); object skip_0 = arg(a1, 4);
-      object k_0 = null; k_0 = get(e_0, "kind");
-      if (truthy((truthy(eq(k_0, "call")) && truthy(m_starts_with(get(e_0, "label"), "\\sum"))))) {
-        object total_1 = null; total_1 = 0.0;
-        object names_1 = null; names_1 = get(self, "per_body");
-        object kinds_1 = null; kinds_1 = get(self, "per_body_kinds");
-        for (double i2 = 0; i2 < num(len(masses_0)); i2++) {
-          object i_2 = i2;
-          if (!truthy(eq(i_2, skip_0))) {
-            object R_2 = null; R_2 = elem(Rs_0, i_2);
-            for (double i3 = 0; i3 < num(len(names_1)); i3++) {
-              object j_3 = i3;
-              setAt(at_0, elem(names_1, j_3), call(self, "per_body_value", new object[] { elem(kinds_1, j_3), elem(masses_0, i_2), R_2 }));
-            };
-            total_1 = add(total_1, call(self, "value", new object[] { get(e_0, "base"), at_0, masses_0, Rs_0, skip_0 }));
-            foreach (object e3 in each_of(names_1)) {
-              object nm_3 = e3;
-              setAt(at_0, nm_3, null);
-            };
-          }
-        };
-        return total_1;
-      };
-      if (truthy(eq(k_0, "num"))) {
-        return get(e_0, "value");
-      }
-      if (truthy((truthy(eq(k_0, "sym")) || truthy(eq(k_0, "field"))))) {
-        object v_1 = null; v_1 = elem(at_0, get(e_0, "label"));
-        return (truthy(eq(v_1, null)) ? (object) double.NaN : (object) v_1);
-      };
-      if (truthy(eq(k_0, "add"))) {
-        return m_sum(m_map(get(e_0, "of"), new Fn((a3) => {
-          object p_2 = arg(a3, 0);
-          return call(self, "value", new object[] { p_2, at_0, masses_0, Rs_0, skip_0 });
-          return null;
-        })));
-      }
-      if (truthy(eq(k_0, "mul"))) {
-        return m_reduce(get(e_0, "of"), 1.0, new Fn((a3) => {
-          object prod_2 = arg(a3, 0); object p_2 = arg(a3, 1);
-          return mul(prod_2, call(self, "value", new object[] { p_2, at_0, masses_0, Rs_0, skip_0 }));
-          return null;
-        }));
-      }
-      if (truthy(eq(k_0, "pow"))) {
-        return power(call(self, "value", new object[] { get(e_0, "base"), at_0, masses_0, Rs_0, skip_0 }), call(self, "value", new object[] { get(e_0, "power"), at_0, masses_0, Rs_0, skip_0 }));
-      }
-      if (truthy(eq(k_0, "log"))) {
-        return m_ln(call(self, "value", new object[] { get(e_0, "base"), at_0, masses_0, Rs_0, skip_0 }));
-      }
-      if (truthy(eq(k_0, "exp"))) {
-        return m_exp(call(self, "value", new object[] { get(e_0, "base"), at_0, masses_0, Rs_0, skip_0 }));
-      }
-      return call(K("Aggregate"), "numeric_of", new object[] { e_0, at_0 });
-      return null;
-    });
-    c.method("lean_at", (self, a1) => {
-      object masses_0 = arg(a1, 0); object xs_0 = arg(a1, 1); object ys_0 = arg(a1, 2); object x_0 = arg(a1, 3); object y_0 = arg(a1, 4); object skip_0 = arg(a1, 5);
-      object h_0 = null; h_0 = 0.25;
-      object gx_0 = null; gx_0 = div((sub(call(self, "record_at", new object[] { masses_0, xs_0, ys_0, add(x_0, h_0), y_0, skip_0 }), call(self, "record_at", new object[] { masses_0, xs_0, ys_0, sub(x_0, h_0), y_0, skip_0 }))), (mul(2.0, h_0)));
-      object gy_0 = null; gy_0 = div((sub(call(self, "record_at", new object[] { masses_0, xs_0, ys_0, x_0, add(y_0, h_0), skip_0 }), call(self, "record_at", new object[] { masses_0, xs_0, ys_0, x_0, sub(y_0, h_0), skip_0 }))), (mul(2.0, h_0)));
-      return list(gx_0, gy_0);
-      return null;
-    });
     c.method("read_at", (self, a1) => {
       object hx_0 = arg(a1, 0); object hy_0 = arg(a1, 1); object x_0 = arg(a1, 2); object y_0 = arg(a1, 3);
       object last_0 = null; last_0 = sub(len(hx_0), 1.0);
@@ -10564,27 +10444,46 @@ public static class C_Aggregate {
       return elem(call(self, "read_at", new object[] { hx_0, hy_0, x_0, y_0 }), 2.0);
       return null;
     });
-    c.method("record_history", (self, a1) => {
-      object masses_0 = arg(a1, 0); object hx_0 = arg(a1, 1); object hy_0 = arg(a1, 2); object x_0 = arg(a1, 3); object y_0 = arg(a1, 4); object skip_0 = arg(a1, 5);
-      return call(self, "record_of", new object[] { masses_0, m_map(rng(len(masses_0)), new Fn((a3) => {
-        object i_2 = arg(a3, 0);
-        return call(self, "retarded", new object[] { elem(hx_0, i_2), elem(hy_0, i_2), x_0, y_0 });
-        return null;
-      })), skip_0 });
+    c.getter("slopes", (self, a1) => {
+      object gain_0 = null; gain_0 = call(get(self, "chain"), "get", new object[] { get(K("Prover"), "GAIN") });
+      object loss_0 = null; loss_0 = call(get(self, "chain"), "get", new object[] { get(K("Prover"), "LOSS") });
+      if (truthy((truthy(eq(gain_0, null)) || truthy(eq(loss_0, null))))) {
+        return list(double.NaN, double.NaN, double.NaN);
+      }
+      object e_0 = null; e_0 = get(self, "settled_env");
+      setAt(e_0, get(get(K("Prover"), "HERE"), "label"), get(self, "rho_inf"));
+      setAt(e_0, get(get(K("Prover"), "ACROSS"), "label"), get(self, "rho_inf"));
+      return list(sub(0.0, call(K("Aggregate"), "numeric_of", new object[] { call(K("Expr"), "d", new object[] { get(get(gain_0, "fact"), "to"), get(get(K("Prover"), "HERE"), "label") }), e_0 })), call(K("Aggregate"), "numeric_of", new object[] { call(K("Expr"), "d", new object[] { get(get(loss_0, "fact"), "to"), get(get(K("Prover"), "HERE"), "label") }), e_0 }), call(K("Aggregate"), "numeric_of", new object[] { call(K("Expr"), "d", new object[] { get(get(loss_0, "fact"), "to"), get(get(K("Prover"), "ACROSS"), "label") }), e_0 }));
       return null;
     });
-    c.method("lean_history", (self, a1) => {
-      object masses_0 = arg(a1, 0); object hx_0 = arg(a1, 1); object hy_0 = arg(a1, 2); object x_0 = arg(a1, 3); object y_0 = arg(a1, 4); object skip_0 = arg(a1, 5);
-      object h_0 = null; h_0 = 0.25;
-      object gx_0 = null; gx_0 = div((sub(call(self, "record_history", new object[] { masses_0, hx_0, hy_0, add(x_0, h_0), y_0, skip_0 }), call(self, "record_history", new object[] { masses_0, hx_0, hy_0, sub(x_0, h_0), y_0, skip_0 }))), (mul(2.0, h_0)));
-      object gy_0 = null; gy_0 = div((sub(call(self, "record_history", new object[] { masses_0, hx_0, hy_0, x_0, add(y_0, h_0), skip_0 }), call(self, "record_history", new object[] { masses_0, hx_0, hy_0, x_0, sub(y_0, h_0), skip_0 }))), (mul(2.0, h_0)));
-      return list(gx_0, gy_0);
+    c.getter("renews", (self, a1) => {
+      return elem(get(self, "slopes"), 0.0);
+      return null;
+    });
+    c.getter("facing", (self, a1) => {
+      object s_0 = null; s_0 = get(self, "slopes");
+      if (truthy(gt(m_abs((sub(elem(s_0, 1.0), elem(s_0, 2.0)))), 0.000000001))) {
+        invoke(fail, new object[] { "a meeting takes from the two facing rays unalike (" + str(elem(s_0, 1.0)) + " here, " + str(elem(s_0, 2.0)) + " across) - the heading's solve takes them alike" });
+      }
+      return elem(s_0, 2.0);
+      return null;
+    });
+    c.getter("stays", (self, a1) => {
+      return sub(0.0, div(1.0, (sub(2.0, get(self, "renews")))));
+      return null;
+    });
+    c.getter("carried", (self, a1) => {
+      return div(mul(2.0, (add(1.0, get(self, "facing")))), (mul((sub(2.0, get(self, "renews"))), (sub(1.0, get(self, "facing"))))));
+      return null;
+    });
+    c.method("current", (self, a1) => {
+      object m_0 = arg(a1, 0); object R_0 = arg(a1, 1);
+      return div(mul(get(self, "carried"), m_0), call(self, "shell", new object[] { R_0 }));
       return null;
     });
     c.method("pull", (self, a1) => {
       object m_0 = arg(a1, 0); object R_0 = arg(a1, 1);
-      object g_0 = null; g_0 = call(self, "lean_at", new object[] { list(m_0), list(0.0), list(0.0), R_0, 0.0, neg(1.0) });
-      return sub(0.0, elem(g_0, 0.0));
+      return mul(get(self, "facing"), call(self, "current", new object[] { m_0, R_0 }));
       return null;
     });
     c.field("pulls", self => m_map(rng(add(m_round((div(get(self, "FAR"), get(self, "STEP")))), 1.0)), new Fn((a2) => {
@@ -10596,7 +10495,7 @@ public static class C_Aggregate {
     c.method("quick", (self, a1) => {
       object m_0 = arg(a1, 0); object R_0 = arg(a1, 1);
       if (truthy(not(get(self, "linear")))) {
-        invoke(fail, new object[] { "the record is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it" });
+        invoke(fail, new object[] { "the pull is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it" });
       }
       return (truthy(gt(R_0, get(self, "FAR"))) ? (object) call(self, "pull", new object[] { m_0, R_0 }) : (object) mul(m_0, call(self, "tabled", new object[] { get(self, "pulls"), R_0 })));
       return null;
@@ -10781,180 +10680,6 @@ public static class C_Aggregate {
         };
       };
       return speeds_0;
-      return null;
-    });
-    c.statik("kind_of", (self, a1) => {
-      object name_0 = arg(a1, 0);
-      if (truthy(m_starts_with(name_0, "l.shell"))) {
-        return "shell";
-      }
-      if (truthy(m_starts_with(name_0, "l.reach"))) {
-        return "reach";
-      }
-      if (truthy(m_contains(name_0, "\\bar{m}"))) {
-        return "mass";
-      }
-      if (truthy(m_contains(name_0, "\\bar{R}"))) {
-        return "distance";
-      }
-      return "constant";
-      return null;
-    });
-    c.getter("per_body", (self, a1) => {
-      return filt(call(K("Model"), "unbound", new object[] { get(self, "summand") }), new Fn((a3) => {
-        object n_2 = arg(a3, 0);
-        return !eq(call(K("Aggregate"), "kind_of", new object[] { n_2 }), "constant");
-        return null;
-      }));
-      return null;
-    });
-    c.getter("per_body_kinds", (self, a1) => {
-      return m_map(get(self, "per_body"), new Fn((a3) => {
-        object n_2 = arg(a3, 0);
-        return call(K("Aggregate"), "kind_of", new object[] { n_2 });
-        return null;
-      }));
-      return null;
-    });
-    c.method("per_body_value", (self, a1) => {
-      object kind_0 = arg(a1, 0); object m_0 = arg(a1, 1); object R_0 = arg(a1, 2);
-      if (truthy(eq(kind_0, "mass"))) {
-        return m_0;
-      }
-      if (truthy(eq(kind_0, "distance"))) {
-        return R_0;
-      }
-      if (truthy(eq(kind_0, "shell"))) {
-        return call(self, "shell", new object[] { R_0 });
-      }
-      return call(self, "reach", new object[] { R_0 });
-      return null;
-    });
-    c.statik("summing", (self, a1) => {
-      object e_0 = arg(a1, 0);
-      object k_0 = null; k_0 = get(e_0, "kind");
-      if (truthy((truthy(eq(k_0, "call")) && truthy(m_starts_with(get(e_0, "label"), "\\sum"))))) {
-        return e_0;
-      }
-      if (truthy((truthy(eq(k_0, "add")) || truthy(eq(k_0, "mul"))))) {
-        object found_1 = null; found_1 = null;
-        foreach (object e2 in each_of(get(e_0, "of"))) {
-          object x_2 = e2;
-          if (truthy(eq(found_1, null))) {
-            found_1 = call(K("Aggregate"), "summing", new object[] { x_2 });
-          }
-        };
-        return found_1;
-      };
-      if (truthy(eq(k_0, "pow"))) {
-        return orElse(call(K("Aggregate"), "summing", new object[] { get(e_0, "base") }), () => call(K("Aggregate"), "summing", new object[] { get(e_0, "power") }));
-      }
-      if (truthy((truthy((truthy((truthy(eq(k_0, "log")) || truthy(eq(k_0, "exp")))) || truthy(eq(k_0, "call")))) || truthy(eq(k_0, "grad"))))) {
-        return call(K("Aggregate"), "summing", new object[] { get(e_0, "base") });
-      }
-      return null;
-      return null;
-    });
-    c.getter("record_expr", (self, a1) => {
-      object st_0 = null; st_0 = call(self, "step", new object[] { "record" });
-      return (truthy(eq(st_0, null)) ? (object) call(K("Expr"), "num", new object[] { 0.0 }) : (object) get(get(st_0, "fact"), "to"));
-      return null;
-    });
-    c.getter("summand", (self, a1) => {
-      object sum_0 = null; sum_0 = call(K("Aggregate"), "summing", new object[] { get(self, "record_expr") });
-      return (truthy(eq(sum_0, null)) ? (object) call(K("Expr"), "num", new object[] { 0.0 }) : (object) get(sum_0, "base"));
-      return null;
-    });
-    c.getter("outer", (self, a1) => {
-      object sum_0 = null; sum_0 = call(K("Aggregate"), "summing", new object[] { get(self, "record_expr") });
-      return (truthy(eq(sum_0, null)) ? (object) get(self, "record_expr") : (object) call(K("Expr"), "swap", new object[] { get(self, "record_expr"), sum_0, call(K("Expr"), "field", new object[] { "SUM" }) }));
-      return null;
-    });
-    c.getter("shell_expr", (self, a1) => {
-      object f_0 = null; f_0 = call(get(self, "store"), "fact", new object[] { "is", "l.shell\\paren{\\bar{R}}" });
-      return (truthy(eq(f_0, null)) ? (object) call(K("Expr"), "num", new object[] { 1.0 }) : (object) get(f_0, "to"));
-      return null;
-    });
-    c.getter("reach_expr", (self, a1) => {
-      object f_0 = null; f_0 = call(get(self, "store"), "fact", new object[] { "is", "l.reach\\paren{\\bar{R}}" });
-      return (truthy(eq(f_0, null)) ? (object) call(K("Expr"), "num", new object[] { 0.0 }) : (object) get(f_0, "to"));
-      return null;
-    });
-    c.getter("names", (self, a1) => {
-      return m_reduce(list(get(self, "outer"), get(self, "summand"), get(self, "shell_expr"), get(self, "reach_expr")), m_concat(get(self, "per_body"), list("SUM")), new Fn((a3) => {
-        object out__2 = arg(a3, 0); object e_2 = arg(a3, 1);
-        return m_reduce(filt(call(K("Model"), "unbound", new object[] { e_2 }), new Fn((a6) => {
-          object n_5 = arg(a6, 0);
-          return (truthy(!eq(n_5, "\\bar{R}")) && truthy(not(m_ends_with(n_5, "\\paren{...}"))));
-          return null;
-        })), out__2, new Fn((a5) => {
-          object o_4 = arg(a5, 0); object n_4 = arg(a5, 1);
-          return (truthy(m_contains(o_4, n_4)) ? (object) o_4 : (object) m_push(o_4, n_4));
-          return null;
-        }));
-        return null;
-      }));
-      return null;
-    });
-    c.getter("constants", (self, a1) => {
-      return m_map(get(self, "names"), new Fn((a3) => {
-        object n_2 = arg(a3, 0);
-        object v_2 = null; v_2 = (truthy(((truthy(eq(n_2, "SUM")) || truthy(!eq(call(K("Aggregate"), "kind_of", new object[] { n_2 }), "constant"))))) ? (object) 0.0 : (object) elem(get(self, "base"), n_2));
-        if (truthy(eq(v_2, null))) {
-          invoke(fail, new object[] { "the record stands on " + str(n_2) + ", which the settled vacuum does not bind - bind it in Aggregate.env or fix the derivation" });
-        }
-        return v_2;
-        return null;
-      }));
-      return null;
-    });
-    c.getter("bindings", (self, a1) => {
-      object names_0 = null; names_0 = get(self, "names");
-      return m_map(get(self, "per_body"), new Fn((a3) => {
-        object n_2 = arg(a3, 0);
-        return "" + str(m_index_of(names_0, n_2)) + ":" + str(call(K("Aggregate"), "kind_of", new object[] { n_2 })) + "";
-        return null;
-      }));
-      return null;
-    });
-    c.getter("folds_expr", (self, a1) => {
-      object st_0 = null; st_0 = call(self, "step", new object[] { "folds" });
-      object lattice_0 = null; lattice_0 = make(NODE);
-      set(lattice_0, str("DEG_{0}"), get(self, "DEG"));
-      return (truthy(eq(st_0, null)) ? (object) call(K("Expr"), "num", new object[] { 0.0 }) : (object) call(K("Expr"), "evaluate", new object[] { get(get(st_0, "fact"), "to"), lattice_0 }));
-      return null;
-    });
-    c.method("folds_rate", (self, a1) => {
-      object rho_0 = arg(a1, 0); object nf_0 = arg(a1, 1);
-      object at_0 = null; at_0 = get(self, "base");
-      object was_rho_0 = null; was_rho_0 = get(at_0, str("\\rho"));
-      set(at_0, str("\\rho"), rho_0);
-      set(at_0, str("n_{f}"), nf_0);
-      object got_0 = null; got_0 = call(K("Expr"), "numeric", new object[] { get(self, "folds_expr"), at_0 });
-      set(at_0, str("\\rho"), was_rho_0);
-      set(at_0, str("n_{f}"), null);
-      return got_0;
-      return null;
-    });
-    c.getter("wgsl", (self, a1) => {
-      object stray_0 = null; stray_0 = filt(call(K("Model"), "unbound", new object[] { get(self, "folds_expr") }), new Fn((a3) => {
-        object n_2 = arg(a3, 0);
-        return not(m_contains(get(K("Aggregate"), "FOLDS_NAMES"), n_2));
-        return null;
-      }));
-      if (truthy(not(m_empty(stray_0)))) {
-        invoke(fail, new object[] { "the record's line stands on " + str(get(stray_0, "join")) + "", ")}, which a cell does not hold - fill the derivation's constants in" });
-      }
-      object folds_code_0 = null; folds_code_0 = call(K("Shaded"), "wgsl", new object[] { get(self, "folds_expr"), get(K("Aggregate"), "FOLDS_NAMES"), null });
-      object names_0 = null; names_0 = get(self, "names");
-      object NV_0 = null; NV_0 = len(names_0);
-      object rb_0 = null; rb_0 = "\\bar{R}";
-      object shell_code_0 = null; shell_code_0 = call(K("Shaded"), "wgsl", new object[] { get(self, "shell_expr"), names_0, rb_0 });
-      object reach_code_0 = null; reach_code_0 = call(K("Shaded"), "wgsl", new object[] { get(self, "reach_expr"), names_0, rb_0 });
-      object summand_code_0 = null; summand_code_0 = call(K("Shaded"), "wgsl", new object[] { get(self, "summand"), names_0, null });
-      object outer_code_0 = null; outer_code_0 = call(K("Shaded"), "wgsl", new object[] { get(self, "outer"), names_0, null });
-      object nl_0 = null; nl_0 = fromCodepoints(list(10.0));
-      return m_join(list("var<private> e: array<f32, " + str(NV_0) + ">;", "fn shell_at(x: f32) -> f32 { return " + str(shell_code_0) + "; }", "fn reach_at(x: f32) -> f32 { return " + str(reach_code_0) + "; }", "fn summand() -> f32 { return " + str(summand_code_0) + "; }", "fn record_of() -> f32 { return " + str(outer_code_0) + "; }", "fn folds_rate(rho: f32, nf: f32) -> f32 { e[0] = rho; e[1] = nf; return " + str(folds_code_0) + "; }"), nl_0);
       return null;
     });
   }
@@ -22537,15 +22262,15 @@ public static class C_G {
       return null;
     }))));
     c.staticField("theorem stars.rays", self => make(Theorem, kw("id", "stars.rays"), kw("body", new Fn((a1) => {
-      return make("Asked", new object[] { kw("asks", "solved back along every heading, what density do the three stars' own rays leave at a place?"), kw("about", "\\rho_{l} \\aside{three stars}") });
+      return make("Asked", new object[] { kw("asks", "the mass equation solved on every heading, against the ray facing it: what density do the three stars leave at a place?"), kw("about", "\\rho_{l} \\aside{three stars}") });
       return null;
     }))));
     c.staticField("theorem stars.record", self => make(Theorem, kw("id", "stars.record"), kw("body", new Fn((a1) => {
-      return make("Asked", new object[] { kw("asks", "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"), kw("about", "S_{l} \\aside{three stars}") });
+      return make("Asked", new object[] { kw("asks", "the record is written from the meetings and the density where they are. What record do the three stars leave at a place?"), kw("about", "S_{l} \\aside{three stars}") });
       return null;
     }))));
     c.staticField("theorem stars.arrival", self => make(Theorem, kw("id", "stars.arrival"), kw("body", new Fn((a1) => {
-      return make("Asked", new object[] { kw("asks", "the pull is the record's slope. What arrives at a place from the three stars?"), kw("about", "g_{N} \\aside{three stars}") });
+      return make("Asked", new object[] { kw("asks", "every meeting takes alike off two facing rays, so the current between them is kept. What arrives at a place from the three stars - and is it three one-star pulls added?"), kw("about", "g_{N} \\aside{three stars}") });
       return null;
     }))));
     c.staticField("theorem stars.closing", self => make(Theorem, kw("id", "stars.closing"), kw("body", new Fn((a1) => {

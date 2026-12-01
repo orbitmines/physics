@@ -3871,15 +3871,15 @@ static void C_G(Cls& c) {
     return null;
   })) }); });
   c.staticField("theorem stars.rays", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.rays"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "solved back along every heading, what density do the three stars' own rays leave at a place?"), kw(S<"about">(), "\\rho_{l} \\aside{three stars}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "the mass equation solved on every heading, against the ray facing it: what density do the three stars leave at a place?"), kw(S<"about">(), "\\rho_{l} \\aside{three stars}") });
     return null;
   })) }); });
   c.staticField("theorem stars.record", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.record"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"), kw(S<"about">(), "S_{l} \\aside{three stars}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "the record is written from the meetings and the density where they are. What record do the three stars leave at a place?"), kw(S<"about">(), "S_{l} \\aside{three stars}") });
     return null;
   })) }); });
   c.staticField("theorem stars.arrival", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.arrival"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "the pull is the record's slope. What arrives at a place from the three stars?"), kw(S<"about">(), "g_{N} \\aside{three stars}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "every meeting takes alike off two facing rays, so the current between them is kept. What arrives at a place from the three stars - and is it three one-star pulls added?"), kw(S<"about">(), "g_{N} \\aside{three stars}") });
     return null;
   })) }); });
   c.staticField("theorem stars.closing", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.closing"), kw(S<"body">(), fn([=](const Args& a1) -> Value {

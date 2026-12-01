@@ -36,10 +36,10 @@ the rules, read as a line: every rule of the theory is a term, the reading havin
 ```
 the excess the closing hands every place, w = F_g - g_N, read on a grid of 61^(3) nodes a c-bar apart round the middle of the three (3.83, 1.33)
 where w changes the vacuum made room: made = -\nabla\cdot w, a source of the record like any mass - so what is felt is what arrives and the pull of all the space made, g = g_N - \nabla\psi, -\nabla^(2)\psi = \nabla\cdot w, summed as masses are over the sphere of 30 round the middle
-space made inside it, all told: 43.4492, against the three stars' 6 - it grows with the sphere, as a flat curve's halo does: far out the excess falls as one over the distance, so each shell of made space holds as much as the last. Past the sphere it is nearly round about the middle, and a round shell pulls nothing inside it
-at P: arrives (-0.02298, 0.00858); read at the place (-0.02719, 0.01015); solved over the field (-0.02439, 0.00966), -9.6% from the reading at the place. A alone: closed 6.7433e-2, solved 6.7213e-2 (-0.33%)
-at Q: arrives (-0.03108, -0.02914); read at the place (-0.03457, -0.03241); solved over the field (-0.03325, -0.03134), -3.6% from the reading at the place. A alone: closed 6.7433e-2, solved 6.7227e-2 (-0.30%)
-at O: arrives (-0.00013, 0.00922); read at the place (-0.00018, 0.01299); solved over the field (-0.00019, 0.01292), -0.6% from the reading at the place. A alone: closed 8.5981e-3, solved 8.5939e-3 (-0.05%)
+space made inside it, all told: 96.1177, against the three stars' 6 - it grows with the sphere, as a flat curve's halo does: far out the excess falls as one over the distance, so each shell of made space holds as much as the last. Past the sphere it is nearly round about the middle, and a round shell pulls nothing inside it
+at P: arrives (-0.06872, 0.02250); read at the place (-0.07766, 0.02543); solved over the field (-0.07158, 0.02429), -7.5% from the reading at the place. A alone: closed 1.9938e-1, solved 1.9889e-1 (-0.24%)
+at Q: arrives (-0.10062, -0.08543); read at the place (-0.10816, -0.09184); solved over the field (-0.10525, -0.08995), -2.4% from the reading at the place. A alone: closed 1.9938e-1, solved 1.9892e-1 (-0.23%)
+at O: arrives (-0.00034, 0.02423); read at the place (-0.00045, 0.03222); solved over the field (-0.00046, 0.03205), -0.5% from the reading at the place. A alone: closed 2.0975e-2, solved 2.0967e-2 (-0.04%)
 one star alone, the space made is a shell round it and its pull is w itself, so the solve gives the closing back - the few tenths of a percent left are the grid and the sphere's edge. Three stars do not: the same arrival is felt differently by where the room was made, which is what shapes a galaxy's curve
 ```
 

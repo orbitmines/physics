@@ -13,7 +13,6 @@ static void C_Aggregate(Cls& c) {
   c.field("theory", nullptr);
   c.staticField("CACHE", [](const Value& self) -> Value { return make(S<"Node">(), { }); });
   c.staticField("ROUNDS", [](const Value& self) -> Value { return 4.0; });
-  c.staticField("FOLDS_NAMES", [](const Value& self) -> Value { return list({ "\\rho", "n_{f}" }); });
   c.field("D", [](const Value& self) -> Value { return 2.0; });
   c.field("DEG", [](const Value& self) -> Value { return 8.0; });
   c.statik("of", [](Value self, const Args& a1) -> Value {
@@ -236,89 +235,6 @@ static void C_Aggregate(Cls& c) {
     return (truthy(gt(R_0->v, get(self, S<"FAR">()))) ? Value(call(self, S<"reach_at">(), { R_0->v })) : Value(call(self, S<"tabled">(), { get(self, S<"reaches">()), R_0->v })));
     return null;
   });
-  c.method("record_at", [](Value self, const Args& a1) -> Value {
-    auto masses_0 = cell(arg(a1, 0)); auto xs_0 = cell(arg(a1, 1)); auto ys_0 = cell(arg(a1, 2)); auto x_0 = cell(arg(a1, 3)); auto y_0 = cell(arg(a1, 4)); auto skip_0 = cell(arg(a1, 5));
-    return call(self, S<"record_of">(), { masses_0->v, m_map(rng(len(masses_0->v)), fn([=](const Args& a3) -> Value {
-      auto i_2 = cell(arg(a3, 0));
-      return call(K(S<"Fmt">()), S<"hypot">(), { sub(elem(xs_0->v, i_2->v), x_0->v), sub(elem(ys_0->v, i_2->v), y_0->v) });
-      return null;
-    })), skip_0->v });
-    return null;
-  });
-  c.method("record_of", [](Value self, const Args& a1) -> Value {
-    auto masses_0 = cell(arg(a1, 0)); auto Rs_0 = cell(arg(a1, 1)); auto skip_0 = cell(arg(a1, 2));
-    auto st_0 = cell(); st_0->v = call(self, S<"step">(), { "record" });
-    if (truthy(eq(st_0->v, null))) {
-      return RAY_NAN;
-    }
-    return call(self, S<"value">(), { get(get(st_0->v, S<"fact">()), S<"to">()), get(self, S<"base">()), masses_0->v, Rs_0->v, skip_0->v });
-    return null;
-  });
-  c.method("value", [](Value self, const Args& a1) -> Value {
-    auto e_0 = cell(arg(a1, 0)); auto at_0 = cell(arg(a1, 1)); auto masses_0 = cell(arg(a1, 2)); auto Rs_0 = cell(arg(a1, 3)); auto skip_0 = cell(arg(a1, 4));
-    auto k_0 = cell(); k_0->v = get(e_0->v, S<"kind">());
-    if (truthy((truthy(eq(k_0->v, "call")) && truthy(m_starts_with(get(e_0->v, S<"label">()), "\\sum"))))) {
-      auto total_0 = cell(); total_0->v = 0.0;
-      auto names_0 = cell(); names_0->v = get(self, S<"per_body">());
-      auto kinds_0 = cell(); kinds_0->v = get(self, S<"per_body_kinds">());
-      for (double i1 = 0, n1 = num(len(masses_0->v)); i1 < n1; i1++) {
-        auto i_1 = cell(i1);
-        if (!truthy(eq(i_1->v, skip_0->v))) {
-          auto R_1 = cell(); R_1->v = elem(Rs_0->v, i_1->v);
-          for (double i2 = 0, n2 = num(len(names_0->v)); i2 < n2; i2++) {
-            auto j_2 = cell(i2);
-            setAt(at_0->v, elem(names_0->v, j_2->v), call(self, S<"per_body_value">(), { elem(kinds_0->v, j_2->v), elem(masses_0->v, i_1->v), R_1->v }));
-          };
-          total_0->v = add(total_0->v, call(self, S<"value">(), { get(e_0->v, S<"base">()), at_0->v, masses_0->v, Rs_0->v, skip_0->v }));
-          for (const Value& e2 : Each(names_0->v)) {
-            auto nm_2 = cell(e2);
-            setAt(at_0->v, nm_2->v, null);
-          };
-        }
-      };
-      return total_0->v;
-    }
-    if (truthy(eq(k_0->v, "num"))) {
-      return get(e_0->v, S<"value">());
-    }
-    if (truthy((truthy(eq(k_0->v, "sym")) || truthy(eq(k_0->v, "field"))))) {
-      auto v_0 = cell(); v_0->v = elem(at_0->v, get(e_0->v, S<"label">()));
-      return (truthy(eq(v_0->v, null)) ? Value(RAY_NAN) : Value(v_0->v));
-    }
-    if (truthy(eq(k_0->v, "add"))) {
-      return m_sum(m_map(get(e_0->v, S<"of">()), fn([=](const Args& a3) -> Value {
-        auto p_2 = cell(arg(a3, 0));
-        return call(self, S<"value">(), { p_2->v, at_0->v, masses_0->v, Rs_0->v, skip_0->v });
-        return null;
-      })));
-    }
-    if (truthy(eq(k_0->v, "mul"))) {
-      return m_reduce(get(e_0->v, S<"of">()), 1.0, fn([=](const Args& a3) -> Value {
-        auto prod_2 = cell(arg(a3, 0)); auto p_2 = cell(arg(a3, 1));
-        return mul(prod_2->v, call(self, S<"value">(), { p_2->v, at_0->v, masses_0->v, Rs_0->v, skip_0->v }));
-        return null;
-      }));
-    }
-    if (truthy(eq(k_0->v, "pow"))) {
-      return power(call(self, S<"value">(), { get(e_0->v, S<"base">()), at_0->v, masses_0->v, Rs_0->v, skip_0->v }), call(self, S<"value">(), { get(e_0->v, S<"power">()), at_0->v, masses_0->v, Rs_0->v, skip_0->v }));
-    }
-    if (truthy(eq(k_0->v, "log"))) {
-      return m_ln(call(self, S<"value">(), { get(e_0->v, S<"base">()), at_0->v, masses_0->v, Rs_0->v, skip_0->v }));
-    }
-    if (truthy(eq(k_0->v, "exp"))) {
-      return m_exp(call(self, S<"value">(), { get(e_0->v, S<"base">()), at_0->v, masses_0->v, Rs_0->v, skip_0->v }));
-    }
-    return call(K(S<"Aggregate">()), S<"numeric_of">(), { e_0->v, at_0->v });
-    return null;
-  });
-  c.method("lean_at", [](Value self, const Args& a1) -> Value {
-    auto masses_0 = cell(arg(a1, 0)); auto xs_0 = cell(arg(a1, 1)); auto ys_0 = cell(arg(a1, 2)); auto x_0 = cell(arg(a1, 3)); auto y_0 = cell(arg(a1, 4)); auto skip_0 = cell(arg(a1, 5));
-    auto h_0 = cell(); h_0->v = 0.25;
-    auto gx_0 = cell(); gx_0->v = div((sub(call(self, S<"record_at">(), { masses_0->v, xs_0->v, ys_0->v, add(x_0->v, h_0->v), y_0->v, skip_0->v }), call(self, S<"record_at">(), { masses_0->v, xs_0->v, ys_0->v, sub(x_0->v, h_0->v), y_0->v, skip_0->v }))), (mul(2.0, h_0->v)));
-    auto gy_0 = cell(); gy_0->v = div((sub(call(self, S<"record_at">(), { masses_0->v, xs_0->v, ys_0->v, x_0->v, add(y_0->v, h_0->v), skip_0->v }), call(self, S<"record_at">(), { masses_0->v, xs_0->v, ys_0->v, x_0->v, sub(y_0->v, h_0->v), skip_0->v }))), (mul(2.0, h_0->v)));
-    return list({ gx_0->v, gy_0->v });
-    return null;
-  });
   c.method("read_at", [](Value self, const Args& a1) -> Value {
     auto hx_0 = cell(arg(a1, 0)); auto hy_0 = cell(arg(a1, 1)); auto x_0 = cell(arg(a1, 2)); auto y_0 = cell(arg(a1, 3));
     auto last_0 = cell(); last_0->v = sub(len(hx_0->v), 1.0);
@@ -346,27 +262,46 @@ static void C_Aggregate(Cls& c) {
     return elem(call(self, S<"read_at">(), { hx_0->v, hy_0->v, x_0->v, y_0->v }), 2.0);
     return null;
   });
-  c.method("record_history", [](Value self, const Args& a1) -> Value {
-    auto masses_0 = cell(arg(a1, 0)); auto hx_0 = cell(arg(a1, 1)); auto hy_0 = cell(arg(a1, 2)); auto x_0 = cell(arg(a1, 3)); auto y_0 = cell(arg(a1, 4)); auto skip_0 = cell(arg(a1, 5));
-    return call(self, S<"record_of">(), { masses_0->v, m_map(rng(len(masses_0->v)), fn([=](const Args& a3) -> Value {
-      auto i_2 = cell(arg(a3, 0));
-      return call(self, S<"retarded">(), { elem(hx_0->v, i_2->v), elem(hy_0->v, i_2->v), x_0->v, y_0->v });
-      return null;
-    })), skip_0->v });
+  c.getter("slopes", [](Value self, const Args& a1) -> Value {
+    auto gain_0 = cell(); gain_0->v = call(get(self, S<"chain">()), S<"get">(), { get(K(S<"Prover">()), S<"GAIN">()) });
+    auto loss_0 = cell(); loss_0->v = call(get(self, S<"chain">()), S<"get">(), { get(K(S<"Prover">()), S<"LOSS">()) });
+    if (truthy((truthy(eq(gain_0->v, null)) || truthy(eq(loss_0->v, null))))) {
+      return list({ RAY_NAN, RAY_NAN, RAY_NAN });
+    }
+    auto e_0 = cell(); e_0->v = get(self, S<"settled_env">());
+    setAt(e_0->v, get(get(K(S<"Prover">()), S<"HERE">()), S<"label">()), get(self, S<"rho_inf">()));
+    setAt(e_0->v, get(get(K(S<"Prover">()), S<"ACROSS">()), S<"label">()), get(self, S<"rho_inf">()));
+    return list({ sub(0.0, call(K(S<"Aggregate">()), S<"numeric_of">(), { call(K(S<"Expr">()), S<"d">(), { get(get(gain_0->v, S<"fact">()), S<"to">()), get(get(K(S<"Prover">()), S<"HERE">()), S<"label">()) }), e_0->v })), call(K(S<"Aggregate">()), S<"numeric_of">(), { call(K(S<"Expr">()), S<"d">(), { get(get(loss_0->v, S<"fact">()), S<"to">()), get(get(K(S<"Prover">()), S<"HERE">()), S<"label">()) }), e_0->v }), call(K(S<"Aggregate">()), S<"numeric_of">(), { call(K(S<"Expr">()), S<"d">(), { get(get(loss_0->v, S<"fact">()), S<"to">()), get(get(K(S<"Prover">()), S<"ACROSS">()), S<"label">()) }), e_0->v }) });
     return null;
   });
-  c.method("lean_history", [](Value self, const Args& a1) -> Value {
-    auto masses_0 = cell(arg(a1, 0)); auto hx_0 = cell(arg(a1, 1)); auto hy_0 = cell(arg(a1, 2)); auto x_0 = cell(arg(a1, 3)); auto y_0 = cell(arg(a1, 4)); auto skip_0 = cell(arg(a1, 5));
-    auto h_0 = cell(); h_0->v = 0.25;
-    auto gx_0 = cell(); gx_0->v = div((sub(call(self, S<"record_history">(), { masses_0->v, hx_0->v, hy_0->v, add(x_0->v, h_0->v), y_0->v, skip_0->v }), call(self, S<"record_history">(), { masses_0->v, hx_0->v, hy_0->v, sub(x_0->v, h_0->v), y_0->v, skip_0->v }))), (mul(2.0, h_0->v)));
-    auto gy_0 = cell(); gy_0->v = div((sub(call(self, S<"record_history">(), { masses_0->v, hx_0->v, hy_0->v, x_0->v, add(y_0->v, h_0->v), skip_0->v }), call(self, S<"record_history">(), { masses_0->v, hx_0->v, hy_0->v, x_0->v, sub(y_0->v, h_0->v), skip_0->v }))), (mul(2.0, h_0->v)));
-    return list({ gx_0->v, gy_0->v });
+  c.getter("renews", [](Value self, const Args& a1) -> Value {
+    return elem(get(self, S<"slopes">()), 0.0);
+    return null;
+  });
+  c.getter("facing", [](Value self, const Args& a1) -> Value {
+    auto s_0 = cell(); s_0->v = get(self, S<"slopes">());
+    if (truthy(gt(m_abs((sub(elem(s_0->v, 1.0), elem(s_0->v, 2.0)))), 0.000000001))) {
+      invoke(fail, { "a meeting takes from the two facing rays unalike (" + str(elem(s_0->v, 1.0)) + " here, " + str(elem(s_0->v, 2.0)) + " across) - the heading's solve takes them alike" });
+    }
+    return elem(s_0->v, 2.0);
+    return null;
+  });
+  c.getter("stays", [](Value self, const Args& a1) -> Value {
+    return sub(0.0, div(1.0, (sub(2.0, get(self, S<"renews">())))));
+    return null;
+  });
+  c.getter("carried", [](Value self, const Args& a1) -> Value {
+    return div(mul(2.0, (add(1.0, get(self, S<"facing">())))), (mul((sub(2.0, get(self, S<"renews">()))), (sub(1.0, get(self, S<"facing">()))))));
+    return null;
+  });
+  c.method("current", [](Value self, const Args& a1) -> Value {
+    auto m_0 = cell(arg(a1, 0)); auto R_0 = cell(arg(a1, 1));
+    return div(mul(get(self, S<"carried">()), m_0->v), call(self, S<"shell">(), { R_0->v }));
     return null;
   });
   c.method("pull", [](Value self, const Args& a1) -> Value {
     auto m_0 = cell(arg(a1, 0)); auto R_0 = cell(arg(a1, 1));
-    auto g_0 = cell(); g_0->v = call(self, S<"lean_at">(), { list({ m_0->v }), list({ 0.0 }), list({ 0.0 }), R_0->v, 0.0, neg(1.0) });
-    return sub(0.0, elem(g_0->v, 0.0));
+    return mul(get(self, S<"facing">()), call(self, S<"current">(), { m_0->v, R_0->v }));
     return null;
   });
   c.field("pulls", [](const Value& self) -> Value { return m_map(rng(add(m_round((div(get(self, S<"FAR">()), get(self, S<"STEP">())))), 1.0)), fn([=](const Args& a2) -> Value {
@@ -378,7 +313,7 @@ static void C_Aggregate(Cls& c) {
   c.method("quick", [](Value self, const Args& a1) -> Value {
     auto m_0 = cell(arg(a1, 0)); auto R_0 = cell(arg(a1, 1));
     if (truthy((!truthy(get(self, S<"linear">()))))) {
-      invoke(fail, { "the record is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it" });
+      invoke(fail, { "the pull is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it" });
     }
     return (truthy(gt(R_0->v, get(self, S<"FAR">()))) ? Value(call(self, S<"pull">(), { m_0->v, R_0->v })) : Value(mul(m_0->v, call(self, S<"tabled">(), { get(self, S<"pulls">()), R_0->v }))));
     return null;
@@ -563,180 +498,6 @@ static void C_Aggregate(Cls& c) {
       };
     };
     return speeds_0->v;
-    return null;
-  });
-  c.statik("kind_of", [](Value self, const Args& a1) -> Value {
-    auto name_0 = cell(arg(a1, 0));
-    if (truthy(m_starts_with(name_0->v, "l.shell"))) {
-      return "shell";
-    }
-    if (truthy(m_starts_with(name_0->v, "l.reach"))) {
-      return "reach";
-    }
-    if (truthy(m_contains(name_0->v, "\\bar{m}"))) {
-      return "mass";
-    }
-    if (truthy(m_contains(name_0->v, "\\bar{R}"))) {
-      return "distance";
-    }
-    return "constant";
-    return null;
-  });
-  c.getter("per_body", [](Value self, const Args& a1) -> Value {
-    return filt(call(K(S<"Model">()), S<"unbound">(), { get(self, S<"summand">()) }), fn([=](const Args& a3) -> Value {
-      auto n_2 = cell(arg(a3, 0));
-      return (!eq(call(K(S<"Aggregate">()), S<"kind_of">(), { n_2->v }), "constant"));
-      return null;
-    }));
-    return null;
-  });
-  c.getter("per_body_kinds", [](Value self, const Args& a1) -> Value {
-    return m_map(get(self, S<"per_body">()), fn([=](const Args& a3) -> Value {
-      auto n_2 = cell(arg(a3, 0));
-      return call(K(S<"Aggregate">()), S<"kind_of">(), { n_2->v });
-      return null;
-    }));
-    return null;
-  });
-  c.method("per_body_value", [](Value self, const Args& a1) -> Value {
-    auto kind_0 = cell(arg(a1, 0)); auto m_0 = cell(arg(a1, 1)); auto R_0 = cell(arg(a1, 2));
-    if (truthy(eq(kind_0->v, "mass"))) {
-      return m_0->v;
-    }
-    if (truthy(eq(kind_0->v, "distance"))) {
-      return R_0->v;
-    }
-    if (truthy(eq(kind_0->v, "shell"))) {
-      return call(self, S<"shell">(), { R_0->v });
-    }
-    return call(self, S<"reach">(), { R_0->v });
-    return null;
-  });
-  c.statik("summing", [](Value self, const Args& a1) -> Value {
-    auto e_0 = cell(arg(a1, 0));
-    auto k_0 = cell(); k_0->v = get(e_0->v, S<"kind">());
-    if (truthy((truthy(eq(k_0->v, "call")) && truthy(m_starts_with(get(e_0->v, S<"label">()), "\\sum"))))) {
-      return e_0->v;
-    }
-    if (truthy((truthy(eq(k_0->v, "add")) || truthy(eq(k_0->v, "mul"))))) {
-      auto found_0 = cell(); found_0->v = null;
-      for (const Value& e1 : Each(get(e_0->v, S<"of">()))) {
-        auto x_1 = cell(e1);
-        if (truthy(eq(found_0->v, null))) {
-          found_0->v = call(K(S<"Aggregate">()), S<"summing">(), { x_1->v });
-        }
-      };
-      return found_0->v;
-    }
-    if (truthy(eq(k_0->v, "pow"))) {
-      return orElse(call(K(S<"Aggregate">()), S<"summing">(), { get(e_0->v, S<"base">()) }), [&]() -> Value { return call(K(S<"Aggregate">()), S<"summing">(), { get(e_0->v, S<"power">()) }); });
-    }
-    if (truthy((truthy((truthy((truthy(eq(k_0->v, "log")) || truthy(eq(k_0->v, "exp")))) || truthy(eq(k_0->v, "call")))) || truthy(eq(k_0->v, "grad"))))) {
-      return call(K(S<"Aggregate">()), S<"summing">(), { get(e_0->v, S<"base">()) });
-    }
-    return null;
-    return null;
-  });
-  c.getter("record_expr", [](Value self, const Args& a1) -> Value {
-    auto st_0 = cell(); st_0->v = call(self, S<"step">(), { "record" });
-    return (truthy(eq(st_0->v, null)) ? Value(call(K(S<"Expr">()), S<"num">(), { 0.0 })) : Value(get(get(st_0->v, S<"fact">()), S<"to">())));
-    return null;
-  });
-  c.getter("summand", [](Value self, const Args& a1) -> Value {
-    auto sum_0 = cell(); sum_0->v = call(K(S<"Aggregate">()), S<"summing">(), { get(self, S<"record_expr">()) });
-    return (truthy(eq(sum_0->v, null)) ? Value(call(K(S<"Expr">()), S<"num">(), { 0.0 })) : Value(get(sum_0->v, S<"base">())));
-    return null;
-  });
-  c.getter("outer", [](Value self, const Args& a1) -> Value {
-    auto sum_0 = cell(); sum_0->v = call(K(S<"Aggregate">()), S<"summing">(), { get(self, S<"record_expr">()) });
-    return (truthy(eq(sum_0->v, null)) ? Value(get(self, S<"record_expr">())) : Value(call(K(S<"Expr">()), S<"swap">(), { get(self, S<"record_expr">()), sum_0->v, call(K(S<"Expr">()), S<"field">(), { "SUM" }) })));
-    return null;
-  });
-  c.getter("shell_expr", [](Value self, const Args& a1) -> Value {
-    auto f_0 = cell(); f_0->v = call(get(self, S<"store">()), S<"fact">(), { "is", "l.shell\\paren{\\bar{R}}" });
-    return (truthy(eq(f_0->v, null)) ? Value(call(K(S<"Expr">()), S<"num">(), { 1.0 })) : Value(get(f_0->v, S<"to">())));
-    return null;
-  });
-  c.getter("reach_expr", [](Value self, const Args& a1) -> Value {
-    auto f_0 = cell(); f_0->v = call(get(self, S<"store">()), S<"fact">(), { "is", "l.reach\\paren{\\bar{R}}" });
-    return (truthy(eq(f_0->v, null)) ? Value(call(K(S<"Expr">()), S<"num">(), { 0.0 })) : Value(get(f_0->v, S<"to">())));
-    return null;
-  });
-  c.getter("names", [](Value self, const Args& a1) -> Value {
-    return m_reduce(list({ get(self, S<"outer">()), get(self, S<"summand">()), get(self, S<"shell_expr">()), get(self, S<"reach_expr">()) }), m_concat(get(self, S<"per_body">()), list({ "SUM" })), fn([=](const Args& a3) -> Value {
-      auto out_2 = cell(arg(a3, 0)); auto e_2 = cell(arg(a3, 1));
-      return m_reduce(filt(call(K(S<"Model">()), S<"unbound">(), { e_2->v }), fn([=](const Args& a6) -> Value {
-        auto n_5 = cell(arg(a6, 0));
-        return (truthy((!eq(n_5->v, "\\bar{R}"))) && truthy((!truthy(m_ends_with(n_5->v, "\\paren{...}")))));
-        return null;
-      })), out_2->v, fn([=](const Args& a5) -> Value {
-        auto o_4 = cell(arg(a5, 0)); auto n_4 = cell(arg(a5, 1));
-        return (truthy(m_contains(o_4->v, n_4->v)) ? Value(o_4->v) : Value(m_push(o_4->v, n_4->v)));
-        return null;
-      }));
-      return null;
-    }));
-    return null;
-  });
-  c.getter("constants", [](Value self, const Args& a1) -> Value {
-    return m_map(get(self, S<"names">()), fn([=](const Args& a3) -> Value {
-      auto n_2 = cell(arg(a3, 0));
-      auto v_2 = cell(); v_2->v = (truthy(((truthy(eq(n_2->v, "SUM")) || truthy((!eq(call(K(S<"Aggregate">()), S<"kind_of">(), { n_2->v }), "constant")))))) ? Value(0.0) : Value(elem(get(self, S<"base">()), n_2->v)));
-      if (truthy(eq(v_2->v, null))) {
-        invoke(fail, { "the record stands on " + str(n_2->v) + ", which the settled vacuum does not bind - bind it in Aggregate.env or fix the derivation" });
-      }
-      return v_2->v;
-      return null;
-    }));
-    return null;
-  });
-  c.getter("bindings", [](Value self, const Args& a1) -> Value {
-    auto names_0 = cell(); names_0->v = get(self, S<"names">());
-    return m_map(get(self, S<"per_body">()), fn([=](const Args& a3) -> Value {
-      auto n_2 = cell(arg(a3, 0));
-      return "" + str(m_index_of(names_0->v, n_2->v)) + ":" + str(call(K(S<"Aggregate">()), S<"kind_of">(), { n_2->v })) + "";
-      return null;
-    }));
-    return null;
-  });
-  c.getter("folds_expr", [](Value self, const Args& a1) -> Value {
-    auto st_0 = cell(); st_0->v = call(self, S<"step">(), { "folds" });
-    auto lattice_0 = cell(); lattice_0->v = make(S<"Node">(), { });
-    set(lattice_0->v, Sym(str("DEG_{0}")), get(self, S<"DEG">()));
-    return (truthy(eq(st_0->v, null)) ? Value(call(K(S<"Expr">()), S<"num">(), { 0.0 })) : Value(call(K(S<"Expr">()), S<"evaluate">(), { get(get(st_0->v, S<"fact">()), S<"to">()), lattice_0->v })));
-    return null;
-  });
-  c.method("folds_rate", [](Value self, const Args& a1) -> Value {
-    auto rho_0 = cell(arg(a1, 0)); auto nf_0 = cell(arg(a1, 1));
-    auto at_0 = cell(); at_0->v = get(self, S<"base">());
-    auto was_rho_0 = cell(); was_rho_0->v = get(at_0->v, Sym(str("\\rho")));
-    set(at_0->v, Sym(str("\\rho")), rho_0->v);
-    set(at_0->v, Sym(str("n_{f}")), nf_0->v);
-    auto got_0 = cell(); got_0->v = call(K(S<"Expr">()), S<"numeric">(), { get(self, S<"folds_expr">()), at_0->v });
-    set(at_0->v, Sym(str("\\rho")), was_rho_0->v);
-    set(at_0->v, Sym(str("n_{f}")), null);
-    return got_0->v;
-    return null;
-  });
-  c.getter("wgsl", [](Value self, const Args& a1) -> Value {
-    auto stray_0 = cell(); stray_0->v = filt(call(K(S<"Model">()), S<"unbound">(), { get(self, S<"folds_expr">()) }), fn([=](const Args& a3) -> Value {
-      auto n_2 = cell(arg(a3, 0));
-      return (!truthy(m_contains(get(K(S<"Aggregate">()), S<"FOLDS_NAMES">()), n_2->v)));
-      return null;
-    }));
-    if (truthy((!truthy(m_empty(stray_0->v))))) {
-      invoke(fail, { "the record's line stands on " + str(get(stray_0->v, S<"join">())) + "", ")}, which a cell does not hold - fill the derivation's constants in" });
-    }
-    auto folds_code_0 = cell(); folds_code_0->v = call(K(S<"Shaded">()), S<"wgsl">(), { get(self, S<"folds_expr">()), get(K(S<"Aggregate">()), S<"FOLDS_NAMES">()), null });
-    auto names_0 = cell(); names_0->v = get(self, S<"names">());
-    auto NV_0 = cell(); NV_0->v = len(names_0->v);
-    auto rb_0 = cell(); rb_0->v = "\\bar{R}";
-    auto shell_code_0 = cell(); shell_code_0->v = call(K(S<"Shaded">()), S<"wgsl">(), { get(self, S<"shell_expr">()), names_0->v, rb_0->v });
-    auto reach_code_0 = cell(); reach_code_0->v = call(K(S<"Shaded">()), S<"wgsl">(), { get(self, S<"reach_expr">()), names_0->v, rb_0->v });
-    auto summand_code_0 = cell(); summand_code_0->v = call(K(S<"Shaded">()), S<"wgsl">(), { get(self, S<"summand">()), names_0->v, null });
-    auto outer_code_0 = cell(); outer_code_0->v = call(K(S<"Shaded">()), S<"wgsl">(), { get(self, S<"outer">()), names_0->v, null });
-    auto nl_0 = cell(); nl_0->v = fromCodepoints(list({ 10.0 }));
-    return m_join(list({ "var<private> e: array<f32, " + str(NV_0->v) + ">;", "fn shell_at(x: f32) -> f32 { return " + str(shell_code_0->v) + "; }", "fn reach_at(x: f32) -> f32 { return " + str(reach_code_0->v) + "; }", "fn summand() -> f32 { return " + str(summand_code_0->v) + "; }", "fn record_of() -> f32 { return " + str(outer_code_0->v) + "; }", "fn folds_rate(rho: f32, nf: f32) -> f32 { e[0] = rho; e[1] = nf; return " + str(folds_code_0->v) + "; }" }), nl_0->v);
     return null;
   });
 }

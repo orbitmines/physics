@@ -9,7 +9,7 @@ open OrbitMines.Physics.Proofs
 /-!
 # stars.rays (G)
 
-solved back along every heading, what density do the three stars' own rays leave at a place?
+the mass equation solved on every heading, against the ray facing it: what density do the three stars leave at a place?
 
 Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And the answer is NOT checked: the last step is not about \rho_{l} \aside{three stars}.
 
@@ -25,18 +25,18 @@ structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
 structure Unchecked ( : ℝ) : Prop where
-  /-- the answer (the answer): \rho_{l} \aside{three stars} = \rho_{\infty} + 3·l.reach\paren{R_{A}} + 2·l.reach\paren{R_{B}} + l.reach\paren{R_{C}} - NOT CHECKED: the last step is not about \rho_{l} \aside{three stars} -/
-  unchecked_stars_rays_1 : Stated "\\rho_{l} \\aside{three stars} = \\rho_{\\infty} + 3·l.reach\\paren{R_{A}} + 2·l.reach\\paren{R_{B}} + l.reach\\paren{R_{C}}"
+  /-- the answer (the answer): \rho_{l} \aside{three stars} = \rho_{\infty} - 3·[l = A.l] - 2·[l = B.l] - [l = C.l] - NOT CHECKED: the last step is not about \rho_{l} \aside{three stars} -/
+  unchecked_stars_rays_1 : Stated "\\rho_{l} \\aside{three stars} = \\rho_{\\infty} - 3·[l = A.l] - 2·[l = B.l] - [l = C.l]"
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined ( : ℝ) : Prop
 
 
 
-/-- the answer (the answer): \rho_{l} \aside{three stars} = \rho_{\infty} + 3·l.reach\paren{R_{A}} + 2·l.reach\paren{R_{B}} + l.reach\paren{R_{C}} - NOT CHECKED: the last step is not about \rho_{l} \aside{three stars} -/
+/-- the answer (the answer): \rho_{l} \aside{three stars} = \rho_{\infty} - 3·[l = A.l] - 2·[l = B.l] - [l = C.l] - NOT CHECKED: the last step is not about \rho_{l} \aside{three stars} -/
 theorem answer ( : ℝ)
     (p : Premises ) (u : Unchecked ) (w : Defined ) :
-    Stated "\\rho_{l} \\aside{three stars} = \\rho_{\\infty} + 3·l.reach\\paren{R_{A}} + 2·l.reach\\paren{R_{B}} + l.reach\\paren{R_{C}}" :=
+    Stated "\\rho_{l} \\aside{three stars} = \\rho_{\\infty} - 3·[l = A.l] - 2·[l = B.l] - [l = C.l]" :=
   u.unchecked_stars_rays_1
 
 end OrbitMines.Physics.Proofs.G.«stars.rays»

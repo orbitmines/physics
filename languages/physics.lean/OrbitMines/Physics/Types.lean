@@ -1183,7 +1183,6 @@ namespace Aggregate
 ray_field "theory" : Theory
 ray_sfield "CACHE" : Value
 ray_sfield "ROUNDS" : Value
-ray_sfield "FOLDS_NAMES" : Value
 ray_field "D" : Float
 ray_field "DEG" : Float
 ray_static "of" (theory_0 : Theory) (DEG_0 : Float := ωnull) (D_0 : Float := ωnull) : Aggregate
@@ -1221,14 +1220,14 @@ ray_field "reaches" : (RList Float)
 ray_method "tabled" (table_0 : (RList Float)) (R_0 : Float) : Float
 ray_method "shell" (R_0 : Float) : Float
 ray_method "reach" (R_0 : Float) : Float
-ray_method "record_at" (masses_0 : (RList Float)) (xs_0 : (RList Float)) (ys_0 : (RList Float)) (x_0 : Float) (y_0 : Float) (skip_0 : Float) : Float
-ray_method "record_of" (masses_0 : (RList Float)) (Rs_0 : (RList Float)) (skip_0 : Float) : Float
-ray_method "value" (e_0 : Expr) (at__0 : object) (masses_0 : (RList Float)) (Rs_0 : (RList Float)) (skip_0 : Float) : Float
-ray_method "lean_at" (masses_0 : (RList Float)) (xs_0 : (RList Float)) (ys_0 : (RList Float)) (x_0 : Float) (y_0 : Float) (skip_0 : Float) : (RList Float)
 ray_method "read_at" (hx_0 : (RList Float)) (hy_0 : (RList Float)) (x_0 : Float) (y_0 : Float) : (RList Float)
 ray_method "retarded" (hx_0 : (RList Float)) (hy_0 : (RList Float)) (x_0 : Float) (y_0 : Float) : Float
-ray_method "record_history" (masses_0 : (RList Float)) (hx_0 : (RList (RList Float))) (hy_0 : (RList (RList Float))) (x_0 : Float) (y_0 : Float) (skip_0 : Float) : Float
-ray_method "lean_history" (masses_0 : (RList Float)) (hx_0 : (RList (RList Float))) (hy_0 : (RList (RList Float))) (x_0 : Float) (y_0 : Float) (skip_0 : Float) : (RList Float)
+ray_getter "slopes" : (RList Float)
+ray_getter "renews" : Float
+ray_getter "facing" : Float
+ray_getter "stays" : Float
+ray_getter "carried" : Float
+ray_method "current" (m_0 : Float) (R_0 : Float) : Float
 ray_method "pull" (m_0 : Float) (R_0 : Float) : Float
 ray_field "pulls" : (RList Float)
 ray_field "linear" : Bool
@@ -1240,22 +1239,6 @@ ray_method "arriving" (m_0 : Float) (R_far_0 : Float) (R_near_0 : Float) (twins_
 ray_method "step_bodies" (ms_0 : (RList Float)) (hx_0 : (RList (RList Float))) (hy_0 : (RList (RList Float))) (vx_0 : (RList Float)) (vy_0 : (RList Float)) (moving_0 : (RList Bool)) : Value
 ray_method "nearest" (ms_0 : (RList Float)) (fars_0 : (RList Float)) (speeds_0 : (RList Float)) (k_0 : Float) (held_0 : Bool) (limit_0 : Float) : Float
 ray_method "launches" (ms_0 : (RList Float)) (fars_0 : (RList Float)) (nears_0 : (RList Float)) (held_0 : Bool) (rounds_0 : Float) : (RList Float)
-ray_static "kind_of" (name_0 : String) : String
-ray_getter "per_body" : (RList String)
-ray_getter "per_body_kinds" : (RList String)
-ray_method "per_body_value" (kind_0 : String) (m_0 : Float) (R_0 : Float) : Float
-ray_static "summing" (e_0 : Expr) : Expr
-ray_getter "record_expr" : Expr
-ray_getter "summand" : Expr
-ray_getter "outer" : Expr
-ray_getter "shell_expr" : Expr
-ray_getter "reach_expr" : Expr
-ray_getter "names" : (RList String)
-ray_getter "constants" : (RList Float)
-ray_getter "bindings" : (RList String)
-ray_getter "folds_expr" : Expr
-ray_method "folds_rate" (rho_0 : Float) (nf_0 : Float) : Float
-ray_getter "wgsl" : String
 end Aggregate
 
 namespace Medium

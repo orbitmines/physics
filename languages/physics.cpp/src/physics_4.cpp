@@ -2378,8 +2378,8 @@ static void C_Prover(Cls& c) {
   });
   c.getter("stars", [](Value self, const Args& a1) -> Value {
     auto agg_0 = cell(); agg_0->v = call(K(S<"Aggregate">()), S<"of">(), { get(self, S<"theory">()) });
-    auto rec_0 = cell(); rec_0->v = call(agg_0->v, S<"step">(), { "record" });
-    if (truthy(eq(rec_0->v, null))) {
+    auto line_0 = cell(); line_0->v = call(agg_0->v, S<"step">(), { "rays" });
+    if (truthy(eq(line_0->v, null))) {
       return list({  });
     }
     auto names_0 = cell(); names_0->v = get(K(S<"Prover">()), S<"STAR_NAMES">());
@@ -2395,7 +2395,6 @@ static void C_Prover(Cls& c) {
     auto k_0 = cell(); k_0->v = get(agg_0->v, S<"fold_weight">());
     auto D_0 = cell(); D_0->v = get(agg_0->v, S<"D">());
     auto deg_0 = cell(); deg_0->v = get(agg_0->v, S<"DEG">());
-    auto lam_0 = cell(); lam_0->v = call(agg_0->v, S<"fact_at">(), { "\\lambda", get(agg_0->v, S<"base">()) });
     auto dist_0 = cell(); dist_0->v = fn([=](const Args& a2) -> Value {
       auto i_1 = cell(arg(a2, 0)); auto x_1 = cell(arg(a2, 1)); auto y_1 = cell(arg(a2, 2));
       return call(K(S<"Fmt">()), S<"hypot">(), { sub(elem(xs_0->v, i_1->v), x_1->v), sub(elem(ys_0->v, i_1->v), y_1->v) });
@@ -2413,81 +2412,57 @@ static void C_Prover(Cls& c) {
       return "" + str(elem(pairs_0->v, i_2->v)) + " " + str(call(K(S<"Fmt">()), S<"fixed">(), { elem(apart_0->v, i_2->v), 2.0 })) + "";
       return null;
     })), ", ");
-    auto laid_0 = cell(); laid_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "l.\\bar{m} \\aside{three stars}", src_0->v }), "three stars laid", list({ get(get(rec_0->v, S<"fact">()), S<"key">()) }), "the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the " + str(D_0->v) + "-dimensional vacuum, at rest, and further apart than a free path, so each one's near field has died before it reaches another and the line between them is the settled one. Everything below is what the continuous model makes of these three numbers", m_concat(m_map(rng(n3_0->v), fn([=](const Args& a3) -> Value {
+    auto laid_0 = cell(); laid_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "l.\\bar{m} \\aside{three stars}", src_0->v }), "three stars laid", list({ get(get(line_0->v, S<"fact">()), S<"key">()) }), "the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the " + str(D_0->v) + "-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers", m_concat(m_map(rng(n3_0->v), fn([=](const Args& a3) -> Value {
       auto i_2 = cell(arg(a3, 0));
       return "star " + str(elem(names_0->v, i_2->v)) + ": \\bar{m}_{" + str(elem(names_0->v, i_2->v)) + "} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { elem(ms_0->v, i_2->v), 0.0 })) + " at (" + str(call(K(S<"Fmt">()), S<"fixed">(), { elem(xs_0->v, i_2->v), 0.0 })) + ", " + str(call(K(S<"Fmt">()), S<"fixed">(), { elem(ys_0->v, i_2->v), 0.0 })) + ") - on its own cells l.\\bar{m} = l.choose\\paren{\\bar{m}_{x}·l.DEG·\\paren{1 - \\beta}}, at rest \\beta = 0";
       return null;
-    })), list({ "everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there", "the settled vacuum underneath, off the line: \\rho_{\\infty} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { rho_0->v, 4.0 })) + " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { nf0_0->v, 4.0 })) + ", so S = " + str(call(K(S<"Fmt">()), S<"fixed">(), { k_0->v, 0.0 })) + "n_{f} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { mul(k_0->v, nf0_0->v), 4.0 })) + " = DEG", "a free path \\lambda = " + str(call(K(S<"Fmt">()), S<"fixed">(), { lam_0->v, 4.0 })) + "; the stars are " + str(apart_t_0->v) + " apart - every one past it", "l.\\bar{m} = " + str(call(K(S<"Expr">()), S<"show">(), { src_0->v })) + "" })) });
+    })), list({ "everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there", "the settled vacuum underneath, off the line: \\rho_{\\infty} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { rho_0->v, 4.0 })) + " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { nf0_0->v, 4.0 })) + ", so S = " + str(call(K(S<"Fmt">()), S<"fixed">(), { k_0->v, 0.0 })) + "n_{f} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { mul(k_0->v, nf0_0->v), 4.0 })) + " = DEG", "the stars are " + str(apart_t_0->v) + " apart", "l.\\bar{m} = " + str(call(K(S<"Expr">()), S<"show">(), { src_0->v })) + "" })) });
+    auto c__0 = cell(); c__0->v = get(agg_0->v, S<"renews">());
+    auto fa_0 = cell(); fa_0->v = get(agg_0->v, S<"facing">());
+    auto K_0 = cell(); K_0->v = get(agg_0->v, S<"carried">());
+    auto held_0 = cell(); held_0->v = get(agg_0->v, S<"stays">());
     auto rays_e_0 = cell(); rays_e_0->v = call(K(S<"Expr">()), S<"add">(), { m_concat(list({ call(K(S<"Expr">()), S<"field">(), { "\\rho_{\\infty}" }) }), m_map(rng(n3_0->v), fn([=](const Args& a3) -> Value {
       auto i_2 = cell(arg(a3, 0));
-      return call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { elem(ms_0->v, i_2->v) }), call(K(S<"Expr">()), S<"field">(), { "l.reach\\paren{R_{" + str(elem(names_0->v, i_2->v)) + "}}" }) }) });
+      return call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { mul(held_0->v, elem(ms_0->v, i_2->v)) }), call(K(S<"Expr">()), S<"field">(), { "[l = " + str(elem(names_0->v, i_2->v)) + ".l]" }) }) });
       return null;
     }))) });
-    auto reach_f_0 = cell(); reach_f_0->v = call(get(self, S<"store">()), S<"fact">(), { "is", "l.reach\\paren{\\bar{R}}" });
-    auto reach_t_0 = cell(); reach_t_0->v = (truthy(eq(reach_f_0->v, null)) ? Value("-") : Value(call(K(S<"Expr">()), S<"show">(), { get(reach_f_0->v, S<"to">()) })));
-    auto rays_w_0 = cell(); rays_w_0->v = list({ "solved back along every heading, the sum over the path keeps only the paths that end on a star: \\rho_{l} = \\rho_{\\infty} + \\sum_{x} l.reach\\paren{x.\\bar{R}}·x.\\bar{m}", "l.reach\\paren{\\bar{R}} = " + str(reach_t_0->v) + " = (1 - \\rho_{\\infty}/2)^{\\bar{R}}: what is still on a heading \\bar{R} steps on" });
+    auto rays_w_0 = cell(); rays_w_0->v = list({ "the line on a heading of the settled vacuum, to first order in what a star sends: its two slopes there are all it asks - creation answers a ray more here at c = -\\partial S^{+}/\\partial\\rho = " + str(call(K(S<"Fmt">()), S<"fixed">(), { c__0->v, 4.0 })) + ", and a meeting takes a = \\partial S^{-}/\\partial\\tilde{\\rho} = \\partial S^{-}/\\partial\\rho = " + str(call(K(S<"Fmt">()), S<"fixed">(), { fa_0->v, 4.0 })) + " off each of two facing rays", "a heading at angle \\mu to a wave k meets its facing ray one c-bar on, so the two solve together; their determinant is 4(1 - a)\\sin^{2}(k\\mu/2), and the steady line on a heading is f(\\mu) = q[-1/2 - i\\frac{1 + a}{2(1 - a)}\\cot(k\\mu/2)], q = \\bar{m} - c\\langle f\\rangle - at every k", "its even half is -q/2 at every k: a star's own cell and nothing past it. There \\langle f\\rangle = -\\bar{m}/(2 - c) = " + str(call(K(S<"Fmt">()), S<"fixed">(), { held_0->v, 4.0 })) + "\\bar{m} - the cell a star stands on is left thinner than the vacuum by what it sends, and creation fills it again", "its odd half is a beam out along every heading (stars.arrival), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays" });
     for (double i1 = 0, n1 = num(len(pn_0->v)); i1 < n1; i1++) {
       auto j_1 = cell(i1);
-      auto parts_1 = cell(); parts_1->v = m_map(rng(n3_0->v), fn([=](const Args& a4) -> Value {
-        auto i_3 = cell(arg(a4, 0));
-        return mul(elem(ms_0->v, i_3->v), call(agg_0->v, S<"reach_at">(), { invoke(dist_0->v, { i_3->v, elem(px_0->v, j_1->v), elem(py_0->v, j_1->v) }) }));
-        return null;
-      }));
       auto told_1 = cell(); told_1->v = m_join(m_map(rng(n3_0->v), fn([=](const Args& a4) -> Value {
         auto i_3 = cell(arg(a4, 0));
-        return "" + str(elem(names_0->v, i_3->v)) + " at " + str(call(K(S<"Fmt">()), S<"fixed">(), { invoke(dist_0->v, { i_3->v, elem(px_0->v, j_1->v), elem(py_0->v, j_1->v) }), 2.0 })) + " gives " + str(call(K(S<"Fmt">()), S<"exponential">(), { elem(parts_1->v, i_3->v), 3.0 })) + "";
-        return null;
-      })), "; ");
-      m_push(rays_w_0->v, "at " + str(elem(pn_0->v, j_1->v)) + " (" + str(call(K(S<"Fmt">()), S<"fixed">(), { elem(px_0->v, j_1->v), 0.0 })) + ", " + str(call(K(S<"Fmt">()), S<"fixed">(), { elem(py_0->v, j_1->v), 0.0 })) + "): " + str(told_1->v) + " - \\rho_{l} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { add(rho_0->v, m_sum(parts_1->v)), 6.0 })) + "");
-    };
-    auto near1_0 = cell(); near1_0->v = mul(elem(ms_0->v, 0.0), call(agg_0->v, S<"reach_at">(), { 1.0 }));
-    m_push(rays_w_0->v, "one c-bar off A it is " + str(call(K(S<"Fmt">()), S<"fixed">(), { near1_0->v, 4.0 })) + " above \\rho_{\\infty}: the near field lives within a few free paths of a star and is gone between them");
-    m_push(rays_w_0->v, "\\rho_{l} = " + str(call(K(S<"Expr">()), S<"show">(), { rays_e_0->v })) + "");
-    auto rays_0 = cell(); rays_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\rho_{l} \\aside{three stars}", rays_e_0->v }), "the rays alone", list({ get(get(laid_0->v, S<"fact">()), S<"key">()) }), "the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record", rays_w_0->v });
-    set(rays_0->v, S<"derivation">(), list({ laid_0->v }));
-    auto written_0 = cell(); written_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Prover">()), S<"unrolled">(), { get(get(rec_0->v, S<"fact">()), S<"to">()), ms_0->v, names_0->v }) });
-    auto S_e_0 = cell(); S_e_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { k_0->v }), written_0->v }) }) });
-    auto base_0 = cell(); base_0->v = call(agg_0->v, S<"record_of">(), { list({  }), list({  }), neg(1.0) });
-    auto rec_w_0 = cell(); rec_w_0->v = list({ "what a body puts out is never lost to the vacuum - a meeting turns " + str(call(K(S<"Fmt">()), S<"fixed">(), { k_0->v, 0.0 })) + " rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: " + str(call(K(S<"Expr">()), S<"show">(), { get(get(rec_0->v, S<"fact">()), S<"to">()) })) + "", "for the three stars, each term its own star's: n_{f,l} = " + str(call(K(S<"Expr">()), S<"show">(), { written_0->v })) + "" });
-    auto exact_0 = cell(); exact_0->v = 0.0;
-    for (double i1 = 0, n1 = num(len(pn_0->v)); i1 < n1; i1++) {
-      auto j_1 = cell(i1);
-      auto Rs_1 = cell(); Rs_1->v = m_map(rng(n3_0->v), fn([=](const Args& a4) -> Value {
-        auto i_3 = cell(arg(a4, 0));
-        return invoke(dist_0->v, { i_3->v, elem(px_0->v, j_1->v), elem(py_0->v, j_1->v) });
-        return null;
-      }));
-      auto each_1 = cell(); each_1->v = m_map(rng(n3_0->v), fn([=](const Args& a4) -> Value {
-        auto i_3 = cell(arg(a4, 0));
-        return sub(call(agg_0->v, S<"record_of">(), { list({ elem(ms_0->v, i_3->v) }), list({ elem(Rs_1->v, i_3->v) }), neg(1.0) }), base_0->v);
-        return null;
-      }));
-      auto all_1 = cell(); all_1->v = call(agg_0->v, S<"record_of">(), { ms_0->v, Rs_1->v, neg(1.0) });
-      exact_0->v = call(K(S<"Fmt">()), S<"max">(), { exact_0->v, m_abs((sub(sub(all_1->v, base_0->v), m_sum(each_1->v)))) });
-      auto told_1 = cell(); told_1->v = m_join(m_map(rng(n3_0->v), fn([=](const Args& a4) -> Value {
-        auto i_3 = cell(arg(a4, 0));
-        return "" + str(elem(names_0->v, i_3->v)) + " " + str(call(K(S<"Fmt">()), S<"exponential">(), { elem(each_1->v, i_3->v), 4.0 })) + "";
+        return "" + str(elem(names_0->v, i_3->v)) + " at " + str(call(K(S<"Fmt">()), S<"fixed">(), { invoke(dist_0->v, { i_3->v, elem(px_0->v, j_1->v), elem(py_0->v, j_1->v) }), 2.0 })) + "";
         return null;
       })), ", ");
-      m_push(rec_w_0->v, "at " + str(elem(pn_0->v, j_1->v)) + ": " + str(told_1->v) + " over n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { base_0->v, 4.0 })) + " - n_{f,l} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { all_1->v, 6.0 })) + ", S_{l} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { mul(k_0->v, all_1->v), 6.0 })) + "");
+      m_push(rays_w_0->v, "at " + str(elem(pn_0->v, j_1->v)) + " (" + str(call(K(S<"Fmt">()), S<"fixed">(), { elem(px_0->v, j_1->v), 0.0 })) + ", " + str(call(K(S<"Fmt">()), S<"fixed">(), { elem(py_0->v, j_1->v), 0.0 })) + "), " + str(told_1->v) + " away: \\rho_{l} = \\rho_{\\infty} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { rho_0->v, 6.0 })) + "");
     };
-    m_push(rec_w_0->v, "the three read together against the three read alone and added: the most they differ by is " + str(call(K(S<"Fmt">()), S<"exponential">(), { exact_0->v, 2.0 })) + " - the record is linear in the stars, so three stars' record is three one-star records on the settled one");
-    m_push(rec_w_0->v, "S_{l} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { k_0->v, 0.0 })) + "n_{f,l} = " + str(call(K(S<"Expr">()), S<"show">(), { S_e_0->v })) + "");
-    auto record_0 = cell(); record_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "S_{l} \\aside{three stars}", S_e_0->v }), "the record the three leave", list({ get(get(rays_0->v, S<"fact">()), S<"key">()) }), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w_0->v });
-    set(record_0->v, S<"derivation">(), list({ rays_0->v }));
-    auto Rmax_0 = cell(); Rmax_0->v = get(K(S<"Prover">()), S<"TAB_FAR">());
-    auto nt_0 = cell(); nt_0->v = add(m_round((div(Rmax_0->v, get(K(S<"Prover">()), S<"TAB_STEP">())))), 1.0);
-    auto f_0 = cell(); f_0->v = m_map(rng(nt_0->v), fn([=](const Args& a3) -> Value {
+    m_push(rays_w_0->v, "\\rho_{l} = " + str(call(K(S<"Expr">()), S<"show">(), { rays_e_0->v })) + "");
+    auto rays_0 = cell(); rays_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\rho_{l} \\aside{three stars}", rays_e_0->v }), "the line solved on a heading", list({ get(get(laid_0->v, S<"fact">()), S<"key">()) }), "the mass equation is one line on every heading, and the vacuum under the stars is its settled solution; what the stars add is solved on each heading against the ray facing it one c-bar on. Its even half - the density a place reads - is each star's own cell and nothing further, so between the stars the density is the settled vacuum's", rays_w_0->v });
+    set(rays_0->v, S<"derivation">(), list({ laid_0->v }));
+    auto DEG0_0 = cell(); DEG0_0->v = deg_0->v;
+    auto q0_0 = cell(); q0_0->v = div(2.0, (sub(2.0, c__0->v)));
+    auto meet_0 = cell(); meet_0->v = sub(0.0, div(mul(mul(2.0, fa_0->v), q0_0->v), (sub(1.0, fa_0->v))));
+    auto one_rec_0 = cell(); one_rec_0->v = div((add(mul(div(DEG0_0->v, 2.0), meet_0->v), mul(nf0_0->v, held_0->v))), (sub(1.0, rho_0->v)));
+    auto S_e_0 = cell(); S_e_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"add">(), { m_concat(list({ call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { k_0->v }), call(K(S<"Expr">()), S<"field">(), { "n_{f}\\paren{\\rho_{\\infty}}" }) }) }) }), m_map(rng(n3_0->v), fn([=](const Args& a3) -> Value {
       auto i_2 = cell(arg(a3, 0));
-      return sub(call(agg_0->v, S<"record_of">(), { list({ 1.0 }), list({ mul(i_2->v, get(K(S<"Prover">()), S<"TAB_STEP">())) }), neg(1.0) }), base_0->v);
+      return call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { mul(mul(k_0->v, one_rec_0->v), elem(ms_0->v, i_2->v)) }), call(K(S<"Expr">()), S<"field">(), { "[l = " + str(elem(names_0->v, i_2->v)) + ".l]" }) }) });
       return null;
-    }));
+    }))) }) });
+    auto rec_w_0 = cell(); rec_w_0->v = list({ "the record's line writes folds from the meetings and clears them at creation's share, both where they happen: \\Delta n_{f} = \\frac{DEG_{0}S^{-}}{2} - n_{f}S^{+}, so a star's record stands where its line changes the meetings and the density", "the meetings a star changes, summed over its headings: a\\langle f + \\tilde{f}\\rangle = -2aq/(1 - a) = " + str(call(K(S<"Fmt">()), S<"fixed">(), { meet_0->v, 4.0 })) + " a ray sent - the beam's facing want is met less, and the cell's own deficit too", "so a star's record, all told, is (\\frac{DEG_{0}}{2}·" + str(call(K(S<"Fmt">()), S<"fixed">(), { meet_0->v, 4.0 })) + " + n_{f}·" + str(call(K(S<"Fmt">()), S<"fixed">(), { held_0->v, 4.0 })) + ")/(1 - \\rho_{\\infty}) = " + str(call(K(S<"Fmt">()), S<"fixed">(), { one_rec_0->v, 3.0 })) + " folds a ray sent, on the star's own cell and the c-bar to its facing ray - none of it between the stars", "the record is not the field: what reaches a place from a star is the current it sends (stars.arrival), which the record never holds" });
+    for (double i1 = 0, n1 = num(len(pn_0->v)); i1 < n1; i1++) {
+      auto j_1 = cell(i1);
+      m_push(rec_w_0->v, "at " + str(elem(pn_0->v, j_1->v)) + ": n_{f,l} = n_{f}\\paren{\\rho_{\\infty}} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { nf0_0->v, 6.0 })) + ", S_{l} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { mul(k_0->v, nf0_0->v), 6.0 })) + "");
+    };
+    m_push(rec_w_0->v, "S_{l} = " + str(call(K(S<"Expr">()), S<"show">(), { S_e_0->v })) + "");
+    auto record_0 = cell(); record_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "S_{l} \\aside{three stars}", S_e_0->v }), "the record the three leave", list({ get(get(rays_0->v, S<"fact">()), S<"key">()) }), "the record's own line is written from the meetings and the density where they are, and the heading's solve leaves both changed only at a star - so the record of three stars is the settled one with three cells deepened, each a star's own, and nothing between them to be a slope", rec_w_0->v });
+    set(record_0->v, S<"derivation">(), list({ rays_0->v }));
+    auto nt_0 = cell(); nt_0->v = add(m_round((div(get(K(S<"Prover">()), S<"TAB_FAR">()), get(K(S<"Prover">()), S<"TAB_STEP">())))), 1.0);
     auto q_0 = cell(); q_0->v = m_map(rng(nt_0->v), fn([=](const Args& a3) -> Value {
       auto i_2 = cell(arg(a3, 0));
-      return (truthy(((truthy(eq(i_2->v, 0.0)) || truthy(eq(i_2->v, sub(nt_0->v, 1.0)))))) ? Value(0.0) : Value(div(mul(div((sub(elem(f_0->v, sub(i_2->v, 1.0)), elem(f_0->v, add(i_2->v, 1.0)))), (mul(2.0, get(K(S<"Prover">()), S<"TAB_STEP">())))), k_0->v), 2.0)));
+      return (truthy(eq(i_2->v, 0.0)) ? Value(0.0) : Value(call(agg_0->v, S<"pull">(), { 1.0, mul(i_2->v, get(K(S<"Prover">()), S<"TAB_STEP">())) })));
       return null;
     }));
-    auto arr_w_0 = cell(); arr_w_0->v = list({ "what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{" + str(call(K(S<"Fmt">()), S<"fixed">(), { k_0->v, 0.0 })) + "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star" });
+    auto arr_w_0 = cell(); arr_w_0->v = list({ "the odd half of the heading's line is a beam out along every heading, and every meeting keeps it: a meeting takes a ray off each of two facing rays, so what goes out and the want of rays coming in are taken alike, and the current between them - their difference - is what the meeting leaves. Creation lights every heading alike and adds none", "so what a star sends reaches every distance as a current through the shell, (1 + a)/(1 - a) of q, q = 2\\bar{m}/(2 - c) - twice what is sent, since its cell is left thinner by as much again and creation fills it: l.current = " + str(call(K(S<"Fmt">()), S<"fixed">(), { K_0->v, 4.0 })) + "\\bar{m}/l.shell\\paren{\\bar{R}} a place", "a body standing in it meets each arriving ray at the facing share and every meeting folds its point toward where the ray came from, so the pull is a times the current: l.pull\\paren{\\bar{R}} = a·" + str(call(K(S<"Fmt">()), S<"fixed">(), { K_0->v, 4.0 })) + "/l.shell\\paren{\\bar{R}} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { mul(fa_0->v, K_0->v), 4.0 })) + "/l.shell\\paren{\\bar{R}} a unit mass" });
     for (double i1 = 0, n1 = num(len(pn_0->v)); i1 < n1; i1++) {
       auto j_1 = cell(i1);
       auto each_1 = cell(); each_1->v = m_map(rng(n3_0->v), fn([=](const Args& a4) -> Value {
@@ -2496,28 +2471,16 @@ static void C_Prover(Cls& c) {
         return null;
       }));
       auto g_1 = cell(); g_1->v = call(K(S<"Prover">()), S<"pull_of">(), { q_0->v, ms_0->v, xs_0->v, ys_0->v, elem(px_0->v, j_1->v), elem(py_0->v, j_1->v), 0.0 });
-      auto h_1 = cell(); h_1->v = 0.01;
-      auto Rs_1 = cell(); Rs_1->v = fn([=](const Args& a3) -> Value {
-        auto x_2 = cell(arg(a3, 0)); auto y_2 = cell(arg(a3, 1));
-        return m_map(rng(n3_0->v), fn([=](const Args& a5) -> Value {
-          auto i_4 = cell(arg(a5, 0));
-          return invoke(dist_0->v, { i_4->v, x_2->v, y_2->v });
-          return null;
-        }));
-        return null;
-      });
-      auto dgx_1 = cell(); dgx_1->v = div(mul(div((sub(call(agg_0->v, S<"record_of">(), { ms_0->v, invoke(Rs_1->v, { add(elem(px_0->v, j_1->v), h_1->v), elem(py_0->v, j_1->v) }), neg(1.0) }), call(agg_0->v, S<"record_of">(), { ms_0->v, invoke(Rs_1->v, { sub(elem(px_0->v, j_1->v), h_1->v), elem(py_0->v, j_1->v) }), neg(1.0) }))), (mul(2.0, h_1->v))), k_0->v), 2.0);
-      auto dgy_1 = cell(); dgy_1->v = div(mul(div((sub(call(agg_0->v, S<"record_of">(), { ms_0->v, invoke(Rs_1->v, { elem(px_0->v, j_1->v), add(elem(py_0->v, j_1->v), h_1->v) }), neg(1.0) }), call(agg_0->v, S<"record_of">(), { ms_0->v, invoke(Rs_1->v, { elem(px_0->v, j_1->v), sub(elem(py_0->v, j_1->v), h_1->v) }), neg(1.0) }))), (mul(2.0, h_1->v))), k_0->v), 2.0);
       auto told_1 = cell(); told_1->v = m_join(m_map(rng(n3_0->v), fn([=](const Args& a4) -> Value {
         auto i_3 = cell(arg(a4, 0));
         return "" + str(elem(names_0->v, i_3->v)) + " " + str(call(K(S<"Prover">()), S<"vec">(), { elem(each_1->v, i_3->v), 5.0 })) + "";
         return null;
       })), " + ");
-      m_push(arr_w_0->v, "at " + str(elem(pn_0->v, j_1->v)) + ": " + str(told_1->v) + " = " + str(call(K(S<"Prover">()), S<"vec">(), { g_1->v, 5.0 })) + "; the slope of the three's record read there directly: (" + str(call(K(S<"Fmt">()), S<"fixed">(), { dgx_1->v, 5.0 })) + ", " + str(call(K(S<"Fmt">()), S<"fixed">(), { dgy_1->v, 5.0 })) + ")");
+      m_push(arr_w_0->v, "at " + str(elem(pn_0->v, j_1->v)) + ": " + str(told_1->v) + " = " + str(call(K(S<"Prover">()), S<"vec">(), { g_1->v, 5.0 })) + "");
     };
     auto strength_0 = cell(); strength_0->v = m_map(list({ 10.0, 20.0, 40.0, 70.0 }), fn([=](const Args& a3) -> Value {
       auto R_2 = cell(arg(a3, 0));
-      return mul(mul(call(K(S<"Prover">()), S<"tab">(), { q_0->v, R_2->v }), R_2->v), R_2->v);
+      return mul(call(K(S<"Prover">()), S<"tab">(), { q_0->v, R_2->v }), call(agg_0->v, S<"shell">(), { R_2->v }));
       return null;
     }));
     auto strength_t_0 = cell(); strength_t_0->v = m_join(m_map(strength_0->v, fn([=](const Args& a3) -> Value {
@@ -2525,24 +2488,25 @@ static void C_Prover(Cls& c) {
       return call(K(S<"Fmt">()), S<"fixed">(), { x_2->v, 4.0 });
       return null;
     })), ", ");
-    m_push(arr_w_0->v, "each star's own pull times its distance squared, a unit mass at 10, 20, 40, 70: " + str(strength_t_0->v) + " - an inverse square at the far field's strength, D\\sigma F\\rho_{\\infty}/2 = " + str(call(K(S<"Fmt">()), S<"fixed">(), { div(mul(mul(D_0->v, 0.5), rho_0->v), 2.0), 4.0 })) + ", with the shell's own record on it (one over the distance more) once the reach has died");
+    m_push(arr_w_0->v, "each star's own pull times the shell at its distance, a unit mass at 10, 20, 40, 70: " + str(strength_t_0->v) + " - the current through every shell is the same, so the pull falls as the shell does and no faster");
+    m_push(arr_w_0->v, "the three add exactly: the heading's line is linear in what the stars send, so three stars' current is three one-star currents - Newton's superposition, solved rather than assumed");
     auto gN_e_0 = cell(); gN_e_0->v = call(K(S<"Expr">()), S<"add">(), { m_map(rng(n3_0->v), fn([=](const Args& a3) -> Value {
       auto i_2 = cell(arg(a3, 0));
       return call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { elem(ms_0->v, i_2->v) }), call(K(S<"Expr">()), S<"field">(), { "l.pull\\paren{R_{" + str(elem(names_0->v, i_2->v)) + "}}" }), call(K(S<"Expr">()), S<"field">(), { "\\hat{R}_{" + str(elem(names_0->v, i_2->v)) + "}" }) }) });
       return null;
     })) });
     m_push(arr_w_0->v, "g_{N} = " + str(call(K(S<"Expr">()), S<"show">(), { gN_e_0->v })) + ", l.pull the pull of a unit mass");
-    auto arrival_0 = cell(); arrival_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "g_{N} \\aside{three stars}", gN_e_0->v }), "what arrives from the three", list({ get(get(record_0->v, S<"fact">()), S<"key">()) }), "the pull is the slope of the record, and a slope of a sum is the sum of the slopes: three pulls, each toward its own star, at its own mass and distance. That is Newton's superposition, arrived at rather than assumed - it holds because the record's line is linear. Past a free path each is an inverse square", arr_w_0->v });
+    auto arrival_0 = cell(); arrival_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "g_{N} \\aside{three stars}", gN_e_0->v }), "what arrives from the three", list({ get(get(record_0->v, S<"fact">()), S<"key">()) }), "what reaches a place from a star is the odd half of the heading's line - a current every meeting keeps, so it crosses every shell whole - and a body there meets it at the facing share. Three stars send three currents and the line is linear in them, so the pull is three pulls added, each toward its own star, each an inverse square", arr_w_0->v });
     set(arrival_0->v, S<"derivation">(), list({ record_0->v }));
     auto eps_0 = cell(); eps_0->v = call(agg_0->v, S<"fact_at">(), { "\\varepsilon", get(agg_0->v, S<"base">()) });
-    auto v_0 = cell(); v_0->v = div(1.0, (add(1.0, mul(k_0->v, nf0_0->v))));
+    auto v_0 = cell(); v_0->v = div((add(1.0, div(mul(k_0->v, nf0_0->v), deg_0->v))), (add(1.0, mul(k_0->v, nf0_0->v))));
     auto a0_0 = cell(); a0_0->v = div(mul(v_0->v, eps_0->v), D_0->v);
     auto falls_0 = cell(); falls_0->v = m_join(m_map(rng(n3_0->v), fn([=](const Args& a3) -> Value {
       auto i_2 = cell(arg(a3, 0));
-      return "" + str(elem(names_0->v, i_2->v)) + " at " + str(call(K(S<"Fmt">()), S<"fixed">(), { m_sqrt((div(div(mul(mul(mul(elem(ms_0->v, i_2->v), D_0->v), 0.5), rho_0->v), 2.0), a0_0->v))), 1.0 })) + "";
+      return "" + str(elem(names_0->v, i_2->v)) + " at " + str(call(K(S<"Fmt">()), S<"fixed">(), { power((div(mul(mul(elem(ms_0->v, i_2->v), fa_0->v), K_0->v), a0_0->v)), (div(1.0, sub(D_0->v, 1.0)))), 1.0 })) + "";
       return null;
     })), ", ");
-    auto close_w_0 = cell(); close_w_0->v = list({ "the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = 1/(1 + " + str(call(K(S<"Fmt">()), S<"fixed">(), { k_0->v, 0.0 })) + "n_{f}) = " + str(call(K(S<"Fmt">()), S<"fixed">(), { v_0->v, 4.0 })) + ", H_{\\Lambda} = \\varepsilon/D = " + str(call(K(S<"Fmt">()), S<"fixed">(), { div(eps_0->v, D_0->v), 5.0 })) + " - a_{0} = " + str(call(K(S<"Fmt">()), S<"exponential">(), { a0_0->v, 4.0 })) + " in c-bar a tick squared", "where one star's pull falls to a_{0}: " + str(falls_0->v) + "" });
+    auto close_w_0 = cell(); close_w_0->v = list({ "the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = (1 + " + str(call(K(S<"Fmt">()), S<"fixed">(), { k_0->v, 0.0 })) + "n_{f}/DEG)/(1 + " + str(call(K(S<"Fmt">()), S<"fixed">(), { k_0->v, 0.0 })) + "n_{f}) = " + str(call(K(S<"Fmt">()), S<"fixed">(), { v_0->v, 4.0 })) + ", H_{\\Lambda} = \\varepsilon/D = " + str(call(K(S<"Fmt">()), S<"fixed">(), { div(eps_0->v, D_0->v), 5.0 })) + " - a_{0} = " + str(call(K(S<"Fmt">()), S<"exponential">(), { a0_0->v, 4.0 })) + " in c-bar a tick squared", "where one star's pull falls to a_{0}: " + str(falls_0->v) + "" });
     for (double i1 = 0, n1 = num(len(pn_0->v)); i1 < n1; i1++) {
       auto j_1 = cell(i1);
       auto g_1 = cell(); g_1->v = call(K(S<"Prover">()), S<"pull_of">(), { q_0->v, ms_0->v, xs_0->v, ys_0->v, elem(px_0->v, j_1->v), elem(py_0->v, j_1->v), 0.0 });
@@ -2576,10 +2540,10 @@ static void C_Prover(Cls& c) {
       return null;
     })), ", ");
     m_push(close_w_0->v, "the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: " + str(curls_t_0->v) + "; with A alone: " + str(alone_t_0->v) + "");
-    m_push(close_w_0->v, "a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)");
+    m_push(close_w_0->v, "what arrives is a sum of round currents and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)");
     auto half_0 = cell(); half_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "g_{N}" }), call(K(S<"Expr">()), S<"num">(), { 0.5 }) }) });
     auto F_e_0 = cell(); F_e_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"add">(), { list({ half_0->v, call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"mul">(), { list({ half_0->v, half_0->v }) }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "g_{N}" }), call(K(S<"Expr">()), S<"field">(), { "a_{0}" }) }) }) }) }), 0.5 }) }) }) });
-    auto closing_0 = cell(); closing_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "F_{g} \\aside{three stars, read at a place}", F_e_0->v }), "the closing, read at a place", list({ get(get(arrival_0->v, S<"fact">()), S<"key">()) }), "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have", close_w_0->v });
+    auto closing_0 = cell(); closing_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "F_{g} \\aside{three stars, read at a place}", F_e_0->v }), "the closing, read at a place", list({ get(get(arrival_0->v, S<"fact">()), S<"key">()) }), "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no sum of round currents can have", close_w_0->v });
     set(closing_0->v, S<"derivation">(), list({ arrival_0->v }));
     auto hh_0 = cell(); hh_0->v = get(K(S<"Prover">()), S<"GRID_H">());
     auto L_0 = cell(); L_0->v = get(K(S<"Prover">()), S<"GRID_L">());

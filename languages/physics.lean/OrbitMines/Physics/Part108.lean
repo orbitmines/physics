@@ -441,15 +441,15 @@ ray_impl_sfield "theorem stars.laid" : Theorem := do
     return ωnull)))
 ray_impl_sfield "theorem stars.rays" : Theorem := do
   return (← new! Theorem (id := "stars.rays", body := (fn! [] do
-    if true then return (← new! Asked («asks» := ("solved back along every heading, what density do the three stars' own rays leave at a place?" : String), «about» := ("\\rho_{l} \\aside{three stars}" : String)))
+    if true then return (← new! Asked («asks» := ("the mass equation solved on every heading, against the ray facing it: what density do the three stars leave at a place?" : String), «about» := ("\\rho_{l} \\aside{three stars}" : String)))
     return ωnull)))
 ray_impl_sfield "theorem stars.record" : Theorem := do
   return (← new! Theorem (id := "stars.record", body := (fn! [] do
-    if true then return (← new! Asked («asks» := ("rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?" : String), «about» := ("S_{l} \\aside{three stars}" : String)))
+    if true then return (← new! Asked («asks» := ("the record is written from the meetings and the density where they are. What record do the three stars leave at a place?" : String), «about» := ("S_{l} \\aside{three stars}" : String)))
     return ωnull)))
 ray_impl_sfield "theorem stars.arrival" : Theorem := do
   return (← new! Theorem (id := "stars.arrival", body := (fn! [] do
-    if true then return (← new! Asked («asks» := ("the pull is the record's slope. What arrives at a place from the three stars?" : String), «about» := ("g_{N} \\aside{three stars}" : String)))
+    if true then return (← new! Asked («asks» := ("every meeting takes alike off two facing rays, so the current between them is kept. What arrives at a place from the three stars - and is it three one-star pulls added?" : String), «about» := ("g_{N} \\aside{three stars}" : String)))
     return ωnull)))
 ray_impl_sfield "theorem stars.closing" : Theorem := do
   return (← new! Theorem (id := "stars.closing", body := (fn! [] do

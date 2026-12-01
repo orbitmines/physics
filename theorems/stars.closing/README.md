@@ -34,15 +34,15 @@ the rules, read as a line: every rule of the theory is a term, the reading havin
 <sub>theorem · the closing, read at a place</sub>  
 
 ```
-the scale, off the settled vacuum: a_0 = vH_\Lambda, v = 1/(1 + 2n_f) = 0.1111, H_\Lambda = \varepsilon/D = 0.04786 - a_0 = 5.3183e-3 in c-bar a tick squared
-where one star's pull falls to a_0: A at 17.6, B at 14.4, C at 10.2
-at P: |g_N| = 2.4527e-2 = 4.612 a_0; closed, F_g = 2.9022e-2 (1.1832 of the arrival); the three closed alone and added: 2.6963e-2, which is -7.1% from closing the three together
-at Q: |g_N| = 4.2606e-2 = 8.011 a_0; closed, F_g = 4.7387e-2 (1.1122 of the arrival); the three closed alone and added: 4.3632e-2, which is -7.9% from closing the three together
-at O: |g_N| = 9.2200e-3 = 1.734 a_0; closed, F_g = 1.2994e-2 (1.4093 of the arrival); the three closed alone and added: 1.6899e-2, which is 30.1% from closing the three together
-the excess w = F_g - g_N has curl across the plane at P, Q, O: 2.584e-3, -2.346e-4, 3.276e-6; with A alone: 0.000e+0, 3.608e-8, -2.956e-10
-a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)
+the scale, off the settled vacuum: a_0 = vH_\Lambda, v = (1 + 2n_f/DEG)/(1 + 2n_f) = 0.2222, H_\Lambda = \varepsilon/D = 0.04786 - a_0 = 1.0637e-2 in c-bar a tick squared
+where one star's pull falls to a_0: A at 21.1, B at 17.2, C at 12.2
+at P: |g_N| = 7.2311e-2 = 6.798 a_0; closed, F_g = 8.1722e-2 (1.1302 of the arrival); the three closed alone and added: 7.7039e-2, which is -5.7% from closing the three together
+at Q: |g_N| = 1.3200e-1 = 12.410 a_0; closed, F_g = 1.4189e-1 (1.0750 of the arrival); the three closed alone and added: 1.3392e-1, which is -5.6% from closing the three together
+at O: |g_N| = 2.4230e-2 = 2.278 a_0; closed, F_g = 3.2227e-2 (1.3300 of the arrival); the three closed alone and added: 4.0964e-2, which is 27.1% from closing the three together
+the excess w = F_g - g_N has curl across the plane at P, Q, O: 6.104e-3, -2.115e-4, 6.975e-6; with A alone: 0.000e+0, 7.238e-8, -3.769e-10
+what arrives is a sum of round currents and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)
 ```
 
-the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_N\paren{1 + a_0/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have
+the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_N\paren{1 + a_0/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no sum of round currents can have
 
 #### what the runs found
