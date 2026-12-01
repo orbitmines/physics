@@ -1339,7 +1339,16 @@ Prover := class < theory: Theory {
     m := Expr.field("x.\\bar{{m}}")
     k := this.fold_weight
     /* the record far out: what the walk leaves, past the free path and past the reach */
-    far := Prover.neat(Expr.mul([Expr.pown(k, -1), m, dim, Expr.pown(Expr.mul([Expr.sub(dim, Expr.num(2)), walks]), -1), Expr.to_power(R, Expr.sub(Expr.num(2), dim))]))
+    /*
+     * the walk's own flux law: past the free path a fold record diffuses, J = -(lambda/D) grad n, and what the body sends,
+     * m/k in folds, crosses every shell r^(D-1) whole - so grad n = -m D / (k lambda r^(D-1)), integrated in from far off
+     */
+    r_ := Expr.sym("r")
+    grad_n := Prover.neat(Expr.mul([Expr.num(-1), m, dim, Expr.pown(Expr.mul([k, walks]), -1), Expr.to_power(r_, Expr.sub(Expr.num(1), dim))]))
+    anti := Expr.integrate(grad_n, "r")
+    return [] if anti == None
+    /* -\int_R^\infty dn = F(R) - F(\infty), and F vanishes far off for D > 2 */
+    far := Prover.neat(Expr.reduced(Expr.replace(anti, "r", R)))
     /* the pull is the record's slope and the potential the record, both in rays' worth and halved: computed off the far record, not written */
     half_k := Prover.neat(Expr.div(k, Expr.num(2)))
     worth_far := Prover.neat(Expr.mul([k, far]))
@@ -1348,7 +1357,7 @@ Prover := class < theory: Theory {
     strength := Prover.neat(Expr.div(pull, Expr.mul([m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))])))
     g_ := Step.of(Fact.stands("g \\aside{{far}}", pull), "the pull far from a body", [left.fact.key],
       "what a body feels is the record's slope in rays' worth, g = \\frac{{1}}{{2}}\\nabla S_{{l}}, and S_{{l}} = {Expr.show(k)}n_{{f,l}}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path",
-      ["n_{{f,l}} - n_{{f}}\\paren{{\\rho_{{\\infty}}}} \\to {Expr.show(far)}, past the free path", "g = \\frac{{{Expr.show(k)}}}{{2}}·\\frac{{-\\partial n_{{f,l}}}}{{\\partial x.\\bar{{R}}}} = {Expr.show(pull)}", "G = \\frac{{D}}{{2\\lambda}} = {Expr.show(strength)}"])
+      ["J = -\\frac{{\\lambda}}{{D}}\\nabla n, m/k through every shell r^{{D - 1}}: \\partial_{{r}}n = {Expr.show(grad_n)}", "n_{{f,l}} - n_{{f}}\\paren{{\\rho_{{\\infty}}}} = -\\int_{{x.\\bar{{R}}}}^{{\\infty}}\\partial_{{r}}n = {Expr.show(far)}, past the free path", "g = \\frac{{{Expr.show(k)}}}{{2}}·\\frac{{-\\partial n_{{f,l}}}}{{\\partial x.\\bar{{R}}}} = {Expr.show(pull)}", "G = \\frac{{D}}{{2\\lambda}} = {Expr.show(strength)}"])
     pot := Prover.neat(Expr.mul([half_k, far]))
     phi := Step.of(Fact.stands("\\Phi \\aside{{far}}", pot), "the potential is the record", [g_.fact.key],
       "the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record",
@@ -1374,9 +1383,9 @@ Prover := class < theory: Theory {
       at["A"] = v[2]
       off = off + (Expr.numeric(both, at) - v[2]).abs
     })
-    far := { }
-    far["u"] = 0
-    clock_far := Expr.numeric(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), Expr.field("u"), Expr.sub(Expr.num(1), Expr.field("u"))])), far)
+    unclocked := { }
+    unclocked["u"] = 0
+    clock_far := Expr.numeric(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), Expr.field("u"), Expr.sub(Expr.num(1), Expr.field("u"))])), unclocked)
     beat := Expr.pown(Expr.sub(Expr.num(clock_far), Expr.pown(beta, 2)), 0.5)
     clock_src := Prover.source_of("Source.clock_at")
     standing_src := Prover.source_of("Source.standing")
@@ -1403,10 +1412,42 @@ Prover := class < theory: Theory {
       "and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it",
       ["B = \\frac{{1}}{{A}} = {Expr.show(B)}", "A·B = 1"])
     b := Expr.sym("b")
-    bend := Prover.neat(Expr.mul([Expr.num(2), Expr.field("r_{{s}}"), Expr.pown(b, -1)]))
+    /*
+     * the turn, integrated off the metric itself: light's index is sqrt(B/A), and a ray crossing at b turns by the index's
+     * slope across its path summed along it. Done on A and B as derived, at three dimensions and a small r_s, along
+     * z = b tan(theta) so the whole line is covered - and the turn per r_s/b is what comes back
+     */
+    index := Expr.pown(Expr.div(B, A), 0.5)
+    turn_at := (rs_v: Real): Real => {
+      at_r := (rr: Real): Real => {
+        e := { }
+        e["r"] = rr
+        e["r_{{s}}"] = rs_v
+        e["D"] = 3
+        Expr.numeric(index, e)
+      }
+      steps_n := 4000
+      turn := 0
+      hb := 0.0001
+      Array.range(steps_n).for(i => {
+        th := (Real.PI * (i + 0.5) / steps_n) - Real.PI / 2
+        z := th.sin / th.cos
+        dz := 1 / (th.cos * th.cos) * Real.PI / steps_n
+        up := at_r(((1 + hb) * (1 + hb) + z * z).sqrt)
+        down := at_r(((1 - hb) * (1 - hb) + z * z).sqrt)
+        turn = turn - (up - down) / (2 * hb) * dz
+      })
+      turn / rs_v
+    }
+    /* the turn per r_s/b at two small r_s, and the r_s -> 0 limit off them: what is first order in the mass */
+    one_ := turn_at(0.0002)
+    two_ := turn_at(0.0001)
+    limit := 2 * two_ - one_
+    per := (limit * 10000).round / 10000
+    bend := Prover.neat(Expr.mul([Expr.num(per), Expr.field("r_{{s}}"), Expr.pown(b, -1)]))
     defl := Step.of(Fact.stands("\\alpha \\aside{{held}}", bend), "light crossing a held field", [held.fact.key, ruler.fact.key],
       "light has no beat: it goes at A over B's root, so where the clock is slow and the ruler long it is slowed twice, once by each - the index is \\sqrt{{B/A}} = 1 + 2\\Phi to first order, where a stone falling past reads only the A. Crossed at closest approach b, at three dimensions, the turn is the index's slope across the path summed along it: twice Newton's. And it is what was measured",
-      ["the index: \\sqrt{{B/A}} = 1 + r_{{s}}/r + \\ldots", "\\alpha = \\int \\partial_{{b}}\\paren{{r_{{s}}/\\sqrt{{b^{{2}} + z^{{2}}}}}}\\,dz = 2r_{{s}}/b at D = 3", "a stone at c-bar reads A alone: r_{{s}}/b, half of it"])
+      ["the index: \\sqrt{{B/A}} = 1 + r_{{s}}/r + \\ldots", "\\alpha = -\\int \\partial_{{b}}\\sqrt{{B/A}}\\,dz, integrated on the held A and B at D = 3: {Fmt.fixed(one_, 6)} at r_{{s}} = 0.0002, {Fmt.fixed(two_, 6)} at 0.0001, so {Fmt.fixed(limit, 6)} r_{{s}}/b as r_{{s}} \\to 0", "a stone at c-bar reads A alone: r_{{s}}/b, half of it"])
     g_.derivation = [left]
     phi.derivation = [g_]
     tick.derivation = [mass]

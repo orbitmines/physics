@@ -781,9 +781,22 @@ Inferences := class {
       scale := Expr.simplify(Expr.mul([spd.to, rate.to]))
       g := Expr.field("g_{{N}}")
       a := Expr.field("a_{{0}}")
-      half := Expr.mul([g, Expr.num(0.5)])
-      got := Expr.simplify(Expr.add([half, Expr.pown(Expr.add([Expr.mul([half, half]), Expr.mul([g, a])]), 0.5)]))
+      /* the law, written once with g on both sides, and solved for g by the expression engine - not typed */
       one := Expr.root(Expr.simplify(Expr.sub(Expr.mul([g, Expr.add([Expr.num(1), Expr.mul([a, Expr.pown(Expr.field("g"), -1)])])]), Expr.field("g"))), "g")
+      /* solved: times g it is a quadratic in g; its coefficients are read off by differentiating, and its positive root is what is felt */
+      gg := Expr.field("g")
+      law := Expr.expand(Expr.mul([gg, Expr.sub(Expr.mul([g, Expr.add([Expr.num(1), Expr.mul([a, Expr.pown(gg, -1)])])]), gg)]))
+      zero := (e: Expr): Expr => Expr.simplify(Expr.replace(e, "g", Expr.num(0)))
+      c2 := Expr.simplify(Expr.mul([Expr.num(0.5), zero(Expr.d(Expr.d(law, "g"), "g"))]))
+      c1 := zero(Expr.d(law, "g"))
+      c0 := zero(law)
+      disc := Expr.simplify(Expr.sub(Expr.mul([c1, c1]), Expr.mul([Expr.num(4), c2, c0])))
+      got := Expr.simplify(Expr.div(Expr.sub(Expr.pown(disc, 0.5), c1), Expr.mul([Expr.num(2), c2])))
+      check := { }
+      check["g_{{N}}"] = 0.37
+      check["a_{{0}}"] = 0.11
+      g_v := Expr.numeric(got, check)
+      residual := (g_v - 0.37 * (1 + 0.11 / g_v)).abs
       via := "the phase between the two pulses, which the body's own acceleration keeps from cancelling"
       [
         Inferences.step("a_{{0}}", scale, via, [rate.key, spd.key],
@@ -791,7 +804,7 @@ Inferences := class {
           ["the scale is set by what does not change: the empty vacuum's own growth", "v = {Expr.show(spd.to)}", "H_{{\\Lambda}} = {Expr.show(rate.to)}", "a_{{0}} = v H_{{\\Lambda}} = {Expr.show(scale)}"]),
         Inferences.step("F_{{g}} as one equation", one, via, [gN.key, lam.key],
           "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{{0}}/g. So g = g_{{N}}(1 + a_{{0}}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold",
-          ["the mismatch, measured against the vacuum's own rate: a_{{0}}/g", "g = g_{{N}}\\paren{{1 + \\frac{{a_{{0}}}}{{g}}}}", "and solved: {Expr.show(got)}"]),
+          ["the mismatch, measured against the vacuum's own rate: a_{{0}}/g", "g = g_{{N}}\\paren{{1 + \\frac{{a_{{0}}}}{{g}}}}", "times g: {Expr.show(c2)}g^{{2}} + \\paren{{{Expr.show(c1)}}}g + {Expr.show(c0)} = 0", "the positive root: {Expr.show(got)}", "put back at g_{{N}} = 0.37, a_{{0}} = 0.11: off by {Fmt.fixed(residual, 12)}"]),
         Inferences.step("F_{{g}}", got, via, [gN.key, lam.key],
           "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{{0}}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{{N}} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{{N}} carries whole",
           ["CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{{1}}{{2}}g\\lambda^{{2}} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{{N}}(1 + 1/(g\\lambda)),  and a_{{0}} = 1/\\lambda", "g^{{2}} - g_{{N}}g - g_{{N}}a_{{0}} = 0", "F_{{g}} = {Expr.show(got)}"])

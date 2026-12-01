@@ -6237,13 +6237,19 @@ export class Prover extends Node {
     let R = Expr.field(`x.\\bar{R}`);
     let m = Expr.field(`x.\\bar{m}`);
     let k = this.fold_weight;
-    let far = Prover.neat(Expr.mul([Expr.pown(k, (-1)), m, dim, Expr.pown(Expr.mul([Expr.sub(dim, Expr.num(2)), walks]), (-1)), Expr.to_power(R, Expr.sub(Expr.num(2), dim))]));
+    let r_ = Expr.sym(`r`);
+    let grad_n = Prover.neat(Expr.mul([Expr.num((-1)), m, dim, Expr.pown(Expr.mul([k, walks]), (-1)), Expr.to_power(r_, Expr.sub(Expr.num(1), dim))]));
+    let anti = Expr.integrate(grad_n, `r`);
+    if (eq(anti, null)) {
+      return [];
+    }
+    let far = Prover.neat(Expr.reduced(Expr.replace(anti, `r`, R)));
     let half_k = Prover.neat(Expr.div(k, Expr.num(2)));
     let worth_far = Prover.neat(Expr.mul([k, far]));
     let slope = Expr.simplify(Expr.reduced(Expr.mul([Expr.num((-1)), Expr.d(worth_far, R.label)])));
     let pull = Prover.neat(Expr.mul([Expr.num(0.5), slope]));
     let strength = Prover.neat(Expr.div(pull, Expr.mul([m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))])));
-    let g_ = Step.of(Fact.stands(`g \\aside{far}`, pull), `the pull far from a body`, [left.fact.key], `what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = ${Expr.show(k)}n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path`, [`n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} \\to ${Expr.show(far)}, past the free path`, `g = \\frac{${Expr.show(k)}}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ${Expr.show(pull)}`, `G = \\frac{D}{2\\lambda} = ${Expr.show(strength)}`]);
+    let g_ = Step.of(Fact.stands(`g \\aside{far}`, pull), `the pull far from a body`, [left.fact.key], `what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = ${Expr.show(k)}n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path`, [`J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = ${Expr.show(grad_n)}`, `n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = ${Expr.show(far)}, past the free path`, `g = \\frac{${Expr.show(k)}}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ${Expr.show(pull)}`, `G = \\frac{D}{2\\lambda} = ${Expr.show(strength)}`]);
     let pot = Prover.neat(Expr.mul([half_k, far]));
     let phi = Step.of(Fact.stands(`\\Phi \\aside{far}`, pot), `the potential is the record`, [g_.fact.key], `the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record`, [`\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = ${Expr.show(pot)}`, `= \\frac{${Expr.show(k)}}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out`]);
     let beta = Expr.field(`\\beta`);
@@ -6284,8 +6290,34 @@ export class Prover extends Node {
     let B = Prover.neat(Expr.pown(A, (-1)));
     let ruler = Step.of(Fact.stands(`B \\aside{held}`, B), `a ruler held where a body falls`, [held.fact.key], `and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it`, [`B = \\frac{1}{A} = ${Expr.show(B)}`, `A·B = 1`]);
     let b = Expr.sym(`b`);
-    let bend = Prover.neat(Expr.mul([Expr.num(2), Expr.field(`r_{s}`), Expr.pown(b, (-1))]));
-    let defl = Step.of(Fact.stands(`\\alpha \\aside{held}`, bend), `light crossing a held field`, [held.fact.key, ruler.fact.key], `light has no beat: it goes at A over B's root, so where the clock is slow and the ruler long it is slowed twice, once by each - the index is \\sqrt{B/A} = 1 + 2\\Phi to first order, where a stone falling past reads only the A. Crossed at closest approach b, at three dimensions, the turn is the index's slope across the path summed along it: twice Newton's. And it is what was measured`, [`the index: \\sqrt{B/A} = 1 + r_{s}/r + \\ldots`, `\\alpha = \\int \\partial_{b}\\paren{r_{s}/\\sqrt{b^{2} + z^{2}}}\\,dz = 2r_{s}/b at D = 3`, `a stone at c-bar reads A alone: r_{s}/b, half of it`]);
+    let index = Expr.pown(Expr.div(B, A), 0.5);
+    let turn_at = ((rs_v: number) => {
+      let at_r = ((rr: number) => {
+        let e = ({});
+        e[`r`] = rr;
+        e[`r_{s}`] = rs_v;
+        e[`D`] = 3;
+        return Expr.numeric(index, e);
+      });
+      let steps_n = 4000;
+      let turn = 0;
+      let hb = 0.0001;
+      for (let i = 0; i < steps_n; i++) {
+        let th = sub((div(mul(Math.PI, (add(i, 0.5))), steps_n)), div(Math.PI, 2));
+        let z = div(Math.sin(th), Math.cos(th));
+        let dz = div(mul(div(1, (mul(Math.cos(th), Math.cos(th)))), Math.PI), steps_n);
+        let up = at_r(Math.sqrt((add(mul((add(1, hb)), (add(1, hb))), mul(z, z)))));
+        let down = at_r(Math.sqrt((add(mul((sub(1, hb)), (sub(1, hb))), mul(z, z)))));
+        turn = sub(turn, mul(div((sub(up, down)), (mul(2, hb))), dz));
+      };
+      return div(turn, rs_v);
+    });
+    let one_ = turn_at(0.0002);
+    let two_ = turn_at(0.0001);
+    let limit = sub(mul(2, two_), one_);
+    let per = div(Math.round((mul(limit, 10000))), 10000);
+    let bend = Prover.neat(Expr.mul([Expr.num(per), Expr.field(`r_{s}`), Expr.pown(b, (-1))]));
+    let defl = Step.of(Fact.stands(`\\alpha \\aside{held}`, bend), `light crossing a held field`, [held.fact.key, ruler.fact.key], `light has no beat: it goes at A over B's root, so where the clock is slow and the ruler long it is slowed twice, once by each - the index is \\sqrt{B/A} = 1 + 2\\Phi to first order, where a stone falling past reads only the A. Crossed at closest approach b, at three dimensions, the turn is the index's slope across the path summed along it: twice Newton's. And it is what was measured`, [`the index: \\sqrt{B/A} = 1 + r_{s}/r + \\ldots`, `\\alpha = -\\int \\partial_{b}\\sqrt{B/A}\\,dz, integrated on the held A and B at D = 3: ${Fmt.fixed(one_, 6)} at r_{s} = 0.0002, ${Fmt.fixed(two_, 6)} at 0.0001, so ${Fmt.fixed(limit, 6)} r_{s}/b as r_{s} \\to 0`, `a stone at c-bar reads A alone: r_{s}/b, half of it`]);
     g_.derivation = [left];
     phi.derivation = [g_];
     tick.derivation = [mass];

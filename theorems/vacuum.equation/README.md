@@ -160,22 +160,23 @@ n_f,l\paren{t} = \frac{DEG_0·\rho_\infty^(2)}{4·\paren{1 - \rho_\infty}} + \fr
 
 a meeting turns 2 of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and 2 times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \rho_\infty. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^(D-2) deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over 2, on the settled record. Each body is read as it was when its rays left it, at its own distance then
 
-**g \aside{far} = \frac{x.R̄^(1 - D)·D·x.m̄·\sigma·F·\rho_\infty}{2}**  
+**g \aside{far} = \frac{x.R̄^(1 - D)·x.m̄·D·\sigma·F·\rho_\infty}{2}**  
 <sub>theorem · the pull far from a body</sub>  
 
 ```
-n_f,l - n_f\paren{\rho_\infty} \to \frac{x.m̄·D·\sigma·F·\rho_\infty·x.R̄^(2 - D)}{2·\paren{D - 2}}, past the free path
-g = \frac{2}{2}·\frac{-\partial n_f,l}{\partial x.R̄} = \frac{x.R̄^(1 - D)·D·x.m̄·\sigma·F·\rho_\infty}{2}
+J = -\frac{\lambda}{D}\nabla n, m/k through every shell r^(D - 1): \partial_rn = -\frac{x.m̄·D·\sigma·F·\rho_\infty·r^(1 - D)}{2}
+n_f,l - n_f\paren{\rho_\infty} = -\int_x.R̄^(\infty)\partial_rn = -\frac{x.m̄·D·\sigma·F·\rho_\infty·x.R̄^(2 - D)}{2·\paren{2 - D}}, past the free path
+g = \frac{2}{2}·\frac{-\partial n_f,l}{\partial x.R̄} = \frac{x.R̄^(1 - D)·x.m̄·D·\sigma·F·\rho_\infty}{2}
 G = \frac{D}{2\lambda} = \frac{D·\sigma·F·\rho_\infty}{2}
 ```
 
 what a body feels is the record's slope in rays' worth, g = \frac{1}{2}\nabla S_l, and S_l = 2n_f,l. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path
 
-**\Phi \aside{far} = \frac{x.m̄·D·\sigma·F·\rho_\infty·x.R̄^(2 - D)}{2·\paren{D - 2}}**  
+**\Phi \aside{far} = -\frac{x.m̄·D·\sigma·F·\rho_\infty·x.R̄^(2 - D)}{2·\paren{2 - D}}**  
 <sub>theorem · the potential is the record</sub>  
 
 ```
-\Phi = \int_x.R̄^(\infty) g = \frac{x.m̄·D·\sigma·F·\rho_\infty·x.R̄^(2 - D)}{2·\paren{D - 2}}
+\Phi = \int_x.R̄^(\infty) g = -\frac{x.m̄·D·\sigma·F·\rho_\infty·x.R̄^(2 - D)}{2·\paren{2 - D}}
 = \frac{2}{2}\paren{n_f,l - n_f\paren{\rho_\infty}}, far out
 ```
 
@@ -210,7 +211,7 @@ a body let go at rest far off gains speed as the pull does work on it: \frac{d}{
 
 ```
 \paren{d\tau/dt}^(2) = 1 - \beta^(2) = 1 - 2\Phi
-r_s = \frac{x.m̄·D·\sigma·F·\rho_\infty}{D - 2}
+r_s = -\frac{x.m̄·D·\sigma·F·\rho_\infty}{2 - D}
 A = 1 - r_s·r^(2 - D)
 ```
 
@@ -231,7 +232,7 @@ and the ruler: laid along the fall it is moving against the falling body at the 
 
 ```
 the index: \sqrt{B/A} = 1 + r_s/r + \ldots
-\alpha = \int \partial_b\paren{r_s/\sqrt{b^(2) + z^(2)}}\,dz = 2r_s/b at D = 3
+\alpha = -\int \partial_b\sqrt{B/A}\,dz, integrated on the held A and B at D = 3: 2.000632 at r_s = 0.0002, 2.000314 at 0.0001, so 1.999997 r_s/b as r_s \to 0
 a stone at c-bar reads A alone: r_s/b, half of it
 ```
 
@@ -254,8 +255,8 @@ THE SHADOW, off the held metric alone - the one a body's move-or-emit gives, a c
 <sub>theorem · the time part answers the potential</sub>  
 
 ```
-1 - A = r_s·r^(2 - D), r_s = \frac{x.m̄·D·\sigma·F·\rho_\infty}{D - 2}
-2\Phi \aside{far} = \frac{x.m̄·D·\sigma·F·\rho_\infty·x.R̄^(2 - D)}{D - 2}
+1 - A = r_s·r^(2 - D), r_s = -\frac{x.m̄·D·\sigma·F·\rho_\infty}{2 - D}
+2\Phi \aside{far} = -\frac{x.m̄·D·\sigma·F·\rho_\infty·x.R̄^(2 - D)}{2 - D}
 \frac{1 - A}{2\Phi} = 1
 so \nabla^(2)\paren{1 - A} = 2\nabla^(2)\Phi = 8\pi G\rho, Einstein's
 ```
