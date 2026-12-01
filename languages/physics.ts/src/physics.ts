@@ -5888,7 +5888,7 @@ export class Prover extends Node {
     return Step.of(Fact.stands(`\\Delta_{v}f`, Expr.field(`f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}`)), `following`, [rec.fact.key], `the difference taken following something: the change per tick seen by whatever moves along v. On the lattice it is exact and it is one step - the value one local along v, a tick later, less the value here now. It is the material derivative, D/Dt, with the velocity marked, since two different velocities stand on the line. Three differences are on the line and they are not the same move: \\Delta_{v} follows v through the lattice, a step and a tick; \\nabla is the difference along a way at one tick, the neighbour less here; \\partial_{\\hat{d}} is the difference across the headings at one local, the next way's density less this one's - no move through space at all`, [`\\Delta_{v}f = f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}: one step along v, one tick`, `\\nabla f: along a way, at one tick`, `\\partial_{\\hat{d}}\\rho: across the headings, at one local`]);
   }
   static get sources_read(): string {
-    return [[`Edge.active`, Edge.method(`active`).source], [`Ray.facing`, Ray.method(`facing`).source], [`Ray.turns`, Ray.method(`turns`).source], [`Vertex.fold`, Vertex.method(`fold`).source], [`Vertex.alive`, Vertex.method(`alive`).source], [`Vertex.sinks`, Vertex.method(`sinks`).source]].map(((p: any) => {
+    return [[`Edge.active`, Edge.method(`active`).source], [`Ray.facing`, Ray.method(`facing`).source], [`Ray.turns`, Ray.method(`turns`).source], [`Vertex.fold`, Vertex.method(`fold`).source], [`Vertex.alive`, Vertex.method(`alive`).source], [`Vertex.sinks`, Vertex.method(`sinks`).source], [`Source.clock_at`, Source.method(`clock_at`).source], [`Source.standing`, Source.method(`standing`).source], [`Source.velocity`, Source.method(`velocity`).source]].map(((p: any) => {
       return `${Prover.MARK}${elem(p, 0)}\n${elem(p, 1)}`;
     })).join(``);
   }
@@ -6238,21 +6238,46 @@ export class Prover extends Node {
     let m = Expr.field(`x.\\bar{m}`);
     let k = this.fold_weight;
     let far = Prover.neat(Expr.mul([Expr.pown(k, (-1)), m, dim, Expr.pown(Expr.mul([Expr.sub(dim, Expr.num(2)), walks]), (-1)), Expr.to_power(R, Expr.sub(Expr.num(2), dim))]));
-    let strength = Prover.neat(Expr.div(dim, Expr.mul([Expr.num(2), walks])));
-    let pull = Prover.neat(Expr.mul([strength, m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))]));
+    let half_k = Prover.neat(Expr.div(k, Expr.num(2)));
+    let worth_far = Prover.neat(Expr.mul([k, far]));
+    let slope = Expr.simplify(Expr.reduced(Expr.mul([Expr.num((-1)), Expr.d(worth_far, R.label)])));
+    let pull = Prover.neat(Expr.mul([Expr.num(0.5), slope]));
+    let strength = Prover.neat(Expr.div(pull, Expr.mul([m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))])));
     let g_ = Step.of(Fact.stands(`g \\aside{far}`, pull), `the pull far from a body`, [left.fact.key], `what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = ${Expr.show(k)}n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path`, [`n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} \\to ${Expr.show(far)}, past the free path`, `g = \\frac{${Expr.show(k)}}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ${Expr.show(pull)}`, `G = \\frac{D}{2\\lambda} = ${Expr.show(strength)}`]);
-    let pot = Prover.neat(Expr.mul([strength, m, Expr.pown(Expr.sub(dim, Expr.num(2)), (-1)), Expr.to_power(R, Expr.sub(Expr.num(2), dim))]));
+    let pot = Prover.neat(Expr.mul([half_k, far]));
     let phi = Step.of(Fact.stands(`\\Phi \\aside{far}`, pot), `the potential is the record`, [g_.fact.key], `the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record`, [`\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = ${Expr.show(pot)}`, `= \\frac{${Expr.show(k)}}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out`]);
     let beta = Expr.field(`\\beta`);
-    let beat = Expr.pown(Expr.sub(Expr.num(1), Expr.pown(beta, 2)), 0.5);
+    let m_ = Expr.field(`m`);
+    let p_ = Expr.field(`p`);
+    let A_ = Expr.field(`A`);
+    let over = Expr.pown(Expr.add([Expr.pown(m_, 2), Expr.pown(p_, 2)]), (-0.5));
+    let standing_e = Expr.mul([m_, Expr.pown(A_, 0.5), over]);
+    let going_e = Expr.mul([p_, Expr.pown(A_, 0.5), over]);
+    let both = Expr.add([Expr.pown(standing_e, 2), Expr.pown(going_e, 2)]);
+    let off = 0;
+    for (const v of [...[[1, 0, 1], [1, 2, 0.7], [3, 0.5, 0.4], [0.2, 5, 0.9]]]) {
+      let at = ({});
+      at[`m`] = elem(v, 0);
+      at[`p`] = elem(v, 1);
+      at[`A`] = elem(v, 2);
+      off = add(off, Math.abs((sub(Expr.numeric(both, at), elem(v, 2)))));
+    };
+    let far = ({});
+    far[`u`] = 0;
+    let clock_far = Expr.numeric(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), Expr.field(`u`), Expr.sub(Expr.num(1), Expr.field(`u`))])), far);
+    let beat = Expr.pown(Expr.sub(Expr.num(clock_far), Expr.pown(beta, 2)), 0.5);
+    let clock_src = Prover.source_of(`Source.clock_at`);
+    let standing_src = Prover.source_of(`Source.standing`);
+    let velocity_src = Prover.source_of(`Source.velocity`);
+    let off_s = Fmt.fixed(off, 12);
     let mover = first(this.infos.filter(((t: any) => {
       return (!eq(t.term.rule, null) && t.carries);
     })));
     let moved = (eq(mover, null) ? `MOVEMENT` : mover.term.rule.name.toUpperCase());
-    let tick = Step.of(Fact.stands(`\\frac{d\\tau}{dt}`, beat), `a body moves or it emits`, [mass.fact.key], `${moved} steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}`, [`${moved}: every ray a cell a tick, so a body's step is c-bar whatever it does`, `a source moves or it emits: what it spends going, it does not spend shining`, `\\beta^{2} + \\paren{d\\tau/dt}^{2} = 1`, `fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = ${Expr.show(beat)}`]);
+    let tick = Step.of(Fact.stands(`\\frac{d\\tau}{dt}`, beat), `a body moves or it emits`, [mass.fact.key], `${moved} steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}`, [`Source.standing = ${standing_src}`, `Source.velocity = ${velocity_src}`, `Source.clock_at = ${clock_src}`, `standing^{2} + \\beta^{2} = ${Expr.show(both)} = A: off by ${off_s} on four bodies`, `far off, u = 0: A = ${Fmt.fixed(clock_far, 6)}, so \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1`, `fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = ${Expr.show(beat)}`]);
     let fall = Prover.neat(Expr.mul([Expr.num(2), Expr.field(`\\Phi`)]));
     let falls = Step.of(Fact.stands(`\\beta^{2} \\aside{falling}`, fall), `a body falling in from far`, [phi.fact.key], `a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it`, [`\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta = -\\frac{d\\Phi}{dt}`, `from rest far off: \\beta^{2} = 2\\Phi`]);
-    let rs = Prover.neat(Expr.mul([Expr.num(2), strength, m, Expr.pown(Expr.sub(dim, Expr.num(2)), (-1))]));
+    let rs = Prover.neat(Expr.mul([Expr.num(2), pot, Expr.to_power(R, Expr.sub(dim, Expr.num(2)))]));
     let r = Expr.sym(`r`);
     let A = Prover.neat(Expr.sub(Expr.num(1), Expr.mul([Expr.field(`r_{s}`), Expr.to_power(r, Expr.sub(Expr.num(2), dim))])));
     let held = Step.of(Fact.stands(`A \\aside{held}`, A), `a clock held where a body falls`, [tick.fact.key, falls.fact.key], `a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat`, [`\\paren{d\\tau/dt}^{2} = 1 - \\beta^{2} = 1 - 2\\Phi`, `r_{s} = ${Expr.show(rs)}`, `A = ${Expr.show(A)}`]);
@@ -18803,4 +18828,4 @@ export const sep2 = `, `;
 export const plus = ` + `;
 export const ind2 = `  `;
 export const nl0 = `\n`;
-export const METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at";
+export const METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)";

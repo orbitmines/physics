@@ -1009,7 +1009,7 @@ Prover := class < theory: Theory {
    * same definitions everywhere
    */
   static MARK = "\n@@ "
-  static sources_read (): String => [["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source]].map(p => "{Prover.MARK}{p[0]}\n{p[1]}").join("")
+  static sources_read (): String => [["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source], ["Source.clock_at", Source.method("clock_at").source], ["Source.standing", Source.method("standing").source], ["Source.velocity", Source.method("velocity").source]].map(p => "{Prover.MARK}{p[0]}\n{p[1]}").join("")
   static source_of (key: String): String => {
     hit := METHOD_SOURCES.split(Prover.MARK).filter(p => p.starts_with("{key}\n")).first
     hit == None ? "" : hit.drop(key.length + 1)
@@ -1340,27 +1340,59 @@ Prover := class < theory: Theory {
     k := this.fold_weight
     /* the record far out: what the walk leaves, past the free path and past the reach */
     far := Prover.neat(Expr.mul([Expr.pown(k, -1), m, dim, Expr.pown(Expr.mul([Expr.sub(dim, Expr.num(2)), walks]), -1), Expr.to_power(R, Expr.sub(Expr.num(2), dim))]))
-    strength := Prover.neat(Expr.div(dim, Expr.mul([Expr.num(2), walks])))
-    pull := Prover.neat(Expr.mul([strength, m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))]))
+    /* the pull is the record's slope and the potential the record, both in rays' worth and halved: computed off the far record, not written */
+    half_k := Prover.neat(Expr.div(k, Expr.num(2)))
+    worth_far := Prover.neat(Expr.mul([k, far]))
+    slope := Expr.simplify(Expr.reduced(Expr.mul([Expr.num(-1), Expr.d(worth_far, R.label)])))
+    pull := Prover.neat(Expr.mul([Expr.num(0.5), slope]))
+    strength := Prover.neat(Expr.div(pull, Expr.mul([m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))])))
     g_ := Step.of(Fact.stands("g \\aside{{far}}", pull), "the pull far from a body", [left.fact.key],
       "what a body feels is the record's slope in rays' worth, g = \\frac{{1}}{{2}}\\nabla S_{{l}}, and S_{{l}} = {Expr.show(k)}n_{{f,l}}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path",
       ["n_{{f,l}} - n_{{f}}\\paren{{\\rho_{{\\infty}}}} \\to {Expr.show(far)}, past the free path", "g = \\frac{{{Expr.show(k)}}}{{2}}·\\frac{{-\\partial n_{{f,l}}}}{{\\partial x.\\bar{{R}}}} = {Expr.show(pull)}", "G = \\frac{{D}}{{2\\lambda}} = {Expr.show(strength)}"])
-    pot := Prover.neat(Expr.mul([strength, m, Expr.pown(Expr.sub(dim, Expr.num(2)), -1), Expr.to_power(R, Expr.sub(Expr.num(2), dim))]))
+    pot := Prover.neat(Expr.mul([half_k, far]))
     phi := Step.of(Fact.stands("\\Phi \\aside{{far}}", pot), "the potential is the record", [g_.fact.key],
       "the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record",
       ["\\Phi = \\int_{{x.\\bar{{R}}}}^{{\\infty}} g = {Expr.show(pot)}", "= \\frac{{{Expr.show(k)}}}{{2}}\\paren{{n_{{f,l}} - n_{{f}}\\paren{{\\rho_{{\\infty}}}}}}, far out"])
     beta := Expr.field("\\beta")
-    beat := Expr.pown(Expr.sub(Expr.num(1), Expr.pown(beta, 2)), 0.5)
+    /*
+     * THE TICK, off the source's own definitions: what it stands of a tick and how fast it goes, each over sqrt(m^2 + p^2)
+     * at the clock A where it is. Squared and added they come to A whatever it carries - checked on the definitions as
+     * written - so it stands sqrt(A - beta^2), and far off, where the clock reads one, sqrt(1 - beta^2)
+     */
+    m_ := Expr.field("m")
+    p_ := Expr.field("p")
+    A_ := Expr.field("A")
+    over := Expr.pown(Expr.add([Expr.pown(m_, 2), Expr.pown(p_, 2)]), -0.5)
+    standing_e := Expr.mul([m_, Expr.pown(A_, 0.5), over])
+    going_e := Expr.mul([p_, Expr.pown(A_, 0.5), over])
+    both := Expr.add([Expr.pown(standing_e, 2), Expr.pown(going_e, 2)])
+    off := 0
+    [[1, 0, 1], [1, 2, 0.7], [3, 0.5, 0.4], [0.2, 5, 0.9]].for(v => {
+      at := { }
+      at["m"] = v[0]
+      at["p"] = v[1]
+      at["A"] = v[2]
+      off = off + (Expr.numeric(both, at) - v[2]).abs
+    })
+    far := { }
+    far["u"] = 0
+    clock_far := Expr.numeric(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), Expr.field("u"), Expr.sub(Expr.num(1), Expr.field("u"))])), far)
+    beat := Expr.pown(Expr.sub(Expr.num(clock_far), Expr.pown(beta, 2)), 0.5)
+    clock_src := Prover.source_of("Source.clock_at")
+    standing_src := Prover.source_of("Source.standing")
+    velocity_src := Prover.source_of("Source.velocity")
+    off_s := Fmt.fixed(off, 12)
     mover := this.infos.filter(t => t.term.rule != None & t.carries).first
     moved := mover == None ? "MOVEMENT" : mover.term.rule.name.upper
     tick := Step.of(Fact.stands("\\frac{{d\\tau}}{{dt}}", beat), "a body moves or it emits", [mass.fact.key],
       "{moved} steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{{2}} + \\paren{{d\\tau/dt}}^{{2}} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{{\\paren{{1 - \\beta}}\\paren{{1 + \\beta}}}}",
-      ["{moved}: every ray a cell a tick, so a body's step is c-bar whatever it does", "a source moves or it emits: what it spends going, it does not spend shining", "\\beta^{{2}} + \\paren{{d\\tau/dt}}^{{2}} = 1", "fore 1 - \\beta, aft 1 + \\beta: \\sqrt{{\\paren{{1 - \\beta}}\\paren{{1 + \\beta}}}} = {Expr.show(beat)}"])
+      ["Source.standing = {standing_src}", "Source.velocity = {velocity_src}", "Source.clock_at = {clock_src}", "standing^{{2}} + \\beta^{{2}} = {Expr.show(both)} = A: off by {off_s} on four bodies", "far off, u = 0: A = {Fmt.fixed(clock_far, 6)}, so \\beta^{{2}} + \\paren{{d\\tau/dt}}^{{2}} = 1", "fore 1 - \\beta, aft 1 + \\beta: \\sqrt{{\\paren{{1 - \\beta}}\\paren{{1 + \\beta}}}} = {Expr.show(beat)}"])
     fall := Prover.neat(Expr.mul([Expr.num(2), Expr.field("\\Phi")]))
     falls := Step.of(Fact.stands("\\beta^{{2}} \\aside{{falling}}", fall), "a body falling in from far", [phi.fact.key],
       "a body let go at rest far off gains speed as the pull does work on it: \\frac{{d}}{{dt}}\\frac{{\\beta^{{2}}}}{{2}} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it",
       ["\\frac{{d}}{{dt}}\\frac{{\\beta^{{2}}}}{{2}} = g·\\beta = -\\frac{{d\\Phi}}{{dt}}", "from rest far off: \\beta^{{2}} = 2\\Phi"])
-    rs := Prover.neat(Expr.mul([Expr.num(2), strength, m, Expr.pown(Expr.sub(dim, Expr.num(2)), -1)]))
+    /* the clock held at r: the tick with the fall put in, 1 - beta^2 = 1 - 2 Phi - so r_s is twice the potential's coefficient */
+    rs := Prover.neat(Expr.mul([Expr.num(2), pot, Expr.to_power(R, Expr.sub(dim, Expr.num(2)))]))
     r := Expr.sym("r")
     A := Prover.neat(Expr.sub(Expr.num(1), Expr.mul([Expr.field("r_{{s}}"), Expr.to_power(r, Expr.sub(Expr.num(2), dim))])))
     held := Step.of(Fact.stands("A \\aside{{held}}", A), "a clock held where a body falls", [tick.fact.key, falls.fact.key],
