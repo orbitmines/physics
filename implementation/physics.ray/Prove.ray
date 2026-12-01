@@ -1573,8 +1573,8 @@ Prover := class < theory: Theory {
       ["H_{{\\Lambda}} = {Expr.show(own)}", "H_{{\\Lambda}}\\tau = {Expr.show(room)}", "= a_{{0}}/g, a_{{0}} = vH_{{\\Lambda}} = {Expr.show(a0)}"])
     roomed.derivation = [lasting, lam]
     /* what is felt is the arrival on that much more: g = g_N(1 + a_0/g), so g^2 - g_N g - g_N a_0 = 0, and the root that is the arrival where the scale is nothing */
-    half := Expr.mul([g, Expr.num(0.5)])
-    got := Prover.neat(Expr.add([half, Expr.pown(Expr.add([Expr.mul([half, half]), Expr.mul([g, a])]), 0.5)]))
+    solved := Prover.closing_root(g, a)
+    got := solved[4]
     check := { }
     check["g_{{N}}"] = 0.37
     check["a_{{0}}"] = 0.91
@@ -1967,6 +1967,30 @@ Prover := class < theory: Theory {
     t == None ? None : t.term.rule
   }
   /* a rule's name is written in capitals: ANNIHILATION, S.1, ... */
+  /*
+   * THE CLOSING, SOLVED: g = g_N(1 + a_0/g) written once, times g a quadratic in g. Its coefficients are read off by
+   * differentiating and its positive root is what is felt - [the law times g, c2, c1, c0, the root]
+   */
+  static closing_root (gN: Expr, a0: Expr): Expr[] => {
+    gg := Expr.field("g")
+    law := Expr.expand(Expr.mul([gg, Expr.sub(Expr.mul([gN, Expr.add([Expr.num(1), Expr.mul([a0, Expr.pown(gg, -1)])])]), gg)]))
+    zero := (e: Expr): Expr => Expr.simplify(Expr.replace(e, "g", Expr.num(0)))
+    at := { }
+    at[gN.label] = 0.37
+    at[a0.label] = 0.11
+    /* written with its g^2 positive */
+    lead := Expr.numeric(Expr.mul([Expr.num(0.5), zero(Expr.d(Expr.d(law, "g"), "g"))]), at)
+    law = lead < 0 ? Expr.expand(Expr.neg(law)) : law
+    c2 := Expr.simplify(Expr.mul([Expr.num(0.5), zero(Expr.d(Expr.d(law, "g"), "g"))]))
+    c1 := zero(Expr.d(law, "g"))
+    c0 := zero(law)
+    disc := Expr.simplify(Expr.sub(Expr.mul([c1, c1]), Expr.mul([Expr.num(4), c2, c0])))
+    plus := Prover.neat(Expr.div(Expr.sub(Expr.pown(disc, 0.5), c1), Expr.mul([Expr.num(2), c2])))
+    minus := Prover.neat(Expr.div(Expr.sub(Expr.neg(Expr.pown(disc, 0.5)), c1), Expr.mul([Expr.num(2), c2])))
+    /* a pull is felt toward what pulls: the root that is positive where the arrival and the scale are */
+    root := Expr.numeric(plus, at) > 0 ? plus : minus
+    [law, c2, c1, c0, root]
+  }
   /* the reading's own line is where every chain starts, not a step of any one derivation */
   static is_root (st: Step): boolean => st.via == "the reading"
   static is_rule_name (via: String): boolean => !via.empty & via.chars[0] >= 65 & via.chars[0] <= 90 & via.chars.every(c => (c >= 65 & c <= 90) | c == 95 | c == 46 | c == 47 | c == 32 | c == 43)

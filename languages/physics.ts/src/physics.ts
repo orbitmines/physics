@@ -6406,8 +6406,8 @@ export class Prover extends Node {
     let room = Prover.neat(Expr.mul([own, lasts]));
     let roomed = Step.of(Fact.stands(`the room made in a heading`, room), `the room the vacuum makes meanwhile`, [lasting.fact.key, lam.fact.key], `what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (${met} at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt`, [`H_{\\Lambda} = ${Expr.show(own)}`, `H_{\\Lambda}\\tau = ${Expr.show(room)}`, `= a_{0}/g, a_{0} = vH_{\\Lambda} = ${Expr.show(a0)}`]);
     roomed.derivation = [lasting, lam];
-    let half = Expr.mul([g, Expr.num(0.5)]);
-    let got = Prover.neat(Expr.add([half, Expr.pown(Expr.add([Expr.mul([half, half]), Expr.mul([g, a])]), 0.5)]));
+    let solved = Prover.closing_root(g, a);
+    let got = elem(solved, 4);
     let check = ({});
     check[`g_{N}`] = 0.37;
     check[`a_{0}`] = 0.91;
@@ -6827,6 +6827,26 @@ export class Prover extends Node {
     })));
     return (eq(t, null) ? null : t.term.rule);
   }
+  static closing_root(gN: Expr, a0: Expr): Expr[] {
+    let gg = Expr.field(`g`);
+    let law = Expr.expand(Expr.mul([gg, Expr.sub(Expr.mul([gN, Expr.add([Expr.num(1), Expr.mul([a0, Expr.pown(gg, (-1))])])]), gg)]));
+    let zero = ((e: Expr) => {
+      return Expr.simplify(Expr.replace(e, `g`, Expr.num(0)));
+    });
+    let at = ({});
+    at[gN.label] = 0.37;
+    at[a0.label] = 0.11;
+    let lead = Expr.numeric(Expr.mul([Expr.num(0.5), zero(Expr.d(Expr.d(law, `g`), `g`))]), at);
+    law = (lt(lead, 0) ? Expr.expand(Expr.neg(law)) : law);
+    let c2 = Expr.simplify(Expr.mul([Expr.num(0.5), zero(Expr.d(Expr.d(law, `g`), `g`))]));
+    let c1 = zero(Expr.d(law, `g`));
+    let c0 = zero(law);
+    let disc = Expr.simplify(Expr.sub(Expr.mul([c1, c1]), Expr.mul([Expr.num(4), c2, c0])));
+    let plus = Prover.neat(Expr.div(Expr.sub(Expr.pown(disc, 0.5), c1), Expr.mul([Expr.num(2), c2])));
+    let minus = Prover.neat(Expr.div(Expr.sub(Expr.neg(Expr.pown(disc, 0.5)), c1), Expr.mul([Expr.num(2), c2])));
+    let root = (gt(Expr.numeric(plus, at), 0) ? plus : minus);
+    return [law, c2, c1, c0, root];
+  }
   static is_root(st: Step): boolean {
     return eq(st.via, `the reading`);
   }
@@ -7223,8 +7243,7 @@ export class Prover extends Node {
     })).join(`, `);
     push(close_w, `the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: ${curls_t}; with A alone: ${alone_t}`);
     push(close_w, `a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)`);
-    let half = Expr.mul([Expr.field(`g_{N}`), Expr.num(0.5)]);
-    let F_e = Prover.neat(Expr.add([half, Expr.pown(Expr.add([Expr.mul([half, half]), Expr.mul([Expr.field(`g_{N}`), Expr.field(`a_{0}`)])]), 0.5)]));
+    let F_e = elem(Prover.closing_root(Expr.field(`g_{N}`), Expr.field(`a_{0}`)), 4);
     let closing = Step.of(Fact.stands(`F_{g} \\aside{three stars, read at a place}`, F_e), `the closing, read at a place`, [arrival.fact.key], `the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have`, close_w);
     closing.derivation = [arrival];
     let hh = Prover.GRID_H;
@@ -8016,11 +8035,19 @@ export class Inferences extends Node {
       let scale = Expr.simplify(Expr.mul([spd.to, rate.to]));
       let g = Expr.field(`g_{N}`);
       let a = Expr.field(`a_{0}`);
-      let half = Expr.mul([g, Expr.num(0.5)]);
-      let got = Expr.simplify(Expr.add([half, Expr.pown(Expr.add([Expr.mul([half, half]), Expr.mul([g, a])]), 0.5)]));
       let one = Expr.root(Expr.simplify(Expr.sub(Expr.mul([g, Expr.add([Expr.num(1), Expr.mul([a, Expr.pown(Expr.field(`g`), (-1))])])]), Expr.field(`g`))), `g`);
+      let solved = Prover.closing_root(g, a);
+      let c2 = elem(solved, 1);
+      let c1 = elem(solved, 2);
+      let c0 = elem(solved, 3);
+      let got = elem(solved, 4);
+      let check = ({});
+      check[`g_{N}`] = 0.37;
+      check[`a_{0}`] = 0.11;
+      let g_v = Expr.numeric(got, check);
+      let residual = Math.abs((sub(g_v, mul(0.37, (add(1, div(0.11, g_v)))))));
       let via = `the phase between the two pulses, which the body's own acceleration keeps from cancelling`;
-      return [Inferences.step(`a_{0}`, scale, via, [rate.key, spd.key], `THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (\`Medium\` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else`, [`the scale is set by what does not change: the empty vacuum's own growth`, `v = ${Expr.show(spd.to)}`, `H_{\\Lambda} = ${Expr.show(rate.to)}`, `a_{0} = v H_{\\Lambda} = ${Expr.show(scale)}`]), Inferences.step(`F_{g} as one equation`, one, via, [gN.key, lam.key], `what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold`, [`the mismatch, measured against the vacuum's own rate: a_{0}/g`, `g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}`, `and solved: ${Expr.show(got)}`]), Inferences.step(`F_{g}`, got, via, [gN.key, lam.key], `CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole`, [`CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two`, `propel + EMISSION: a source moves or pulses, never both -> the second pulse`, `an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity`, `each move flips it, opposite ways fore and aft`, `constant speed: the flips cancel.  accelerating: they accumulate, at g`, `a flip counts only while the carrier lasts, which is one mean free path`, `\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v`, `an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips`, `g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over`, `g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda`, `g^{2} - g_{N}g - g_{N}a_{0} = 0`, `F_{g} = ${Expr.show(got)}`])];
+      return [Inferences.step(`a_{0}`, scale, via, [rate.key, spd.key], `THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (\`Medium\` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else`, [`the scale is set by what does not change: the empty vacuum's own growth`, `v = ${Expr.show(spd.to)}`, `H_{\\Lambda} = ${Expr.show(rate.to)}`, `a_{0} = v H_{\\Lambda} = ${Expr.show(scale)}`]), Inferences.step(`F_{g} as one equation`, one, via, [gN.key, lam.key], `what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold`, [`the mismatch, measured against the vacuum's own rate: a_{0}/g`, `g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}`, `times g: ${Expr.show(c2)}g^{2} + \\paren{${Expr.show(c1)}}g + ${Expr.show(c0)} = 0`, `the positive root: ${Expr.show(got)}`, `put back at g_{N} = 0.37, a_{0} = 0.11: off by ${Fmt.fixed(residual, 12)}`]), Inferences.step(`F_{g}`, got, via, [gN.key, lam.key], `CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole`, [`CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two`, `propel + EMISSION: a source moves or pulses, never both -> the second pulse`, `an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity`, `each move flips it, opposite ways fore and aft`, `constant speed: the flips cancel.  accelerating: they accumulate, at g`, `a flip counts only while the carrier lasts, which is one mean free path`, `\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v`, `an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips`, `g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over`, `g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda`, `g^{2} - g_{N}g - g_{N}a_{0} = 0`, `F_{g} = ${Expr.show(got)}`])];
     }) });
   }
   static get thick(): Expr {

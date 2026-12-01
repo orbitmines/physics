@@ -398,12 +398,12 @@ H_\Lambda\tau = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\p
 
 what settles the mismatch is the room the vacuum makes while it piles up: H_\Lambda a tick, the growth it would have had no mass been there (ANNIHILATION at every meeting). Over a heading's time that is H_\Lambdav/g - which is a_0/g, the scale over what is felt
 
-**F_g \aside{closing} = \frac{g_N}{2} + \sqrt{\frac{g_N^(2)}{4} + g_N·a_0}**  
+**F_g \aside{closing} = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}**  
 <sub>theorem · what is felt, with the mismatch closed</sub>  
 
 ```
 g = g_N\paren{1 + H_\Lambda\tau} = g_N\paren{1 + \frac{a_0}{g}}
-g^(2) - g_Ng - g_Na_0 = 0, so F_g = \frac{g_N}{2} + \sqrt{\frac{g_N^(2)}{4} + g_N·a_0}
+g^(2) - g_Ng - g_Na_0 = 0, so F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
 checked at g_N = 0.37, a_0 = 0.91: the residual is 0.000000000000
 weak, g_N = 10^(-8)a_0: F_g/\sqrt{g_Na_0} = 1.000050; strong, 10^(8)a_0: F_g/g_N = 1.000000
 on a circle at D = 3, v^(2)/r = \sqrt{GMa_0}/r, so v^(4) = GMa_0: flat, and the Tully-Fisher law
@@ -411,13 +411,13 @@ on a circle at D = 3, v^(2)/r = \sqrt{GMa_0}/r, so v^(4) = GMa_0: flat, and the 
 
 what is felt is what arrives, g_N, landed on the room made in a heading on top of itself: g = g_N\paren{1 + a_0/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_N, a weak one the geometric mean \sqrt{g_Na_0}, and with g_N falling as the shell a speed on a circle stops falling
 
-**-\nabla^(2)\psi = \nabla\cdot\paren{\paren{\sqrt{\frac{g_N^(2)}{4} + g_N·a_0} - \frac{g_N}{2}}\hat{g}_N}**  
+**-\nabla^(2)\psi = \nabla\cdot\paren{\paren{\frac{\sqrt{g_N^(2) + 4·g_N·a_0}}{2} - \frac{g_N}{2}}\hat{g}_N}**  
 <sub>theorem · the space made, as a source</sub>  
 
 ```
-w = F_g - g_N = \sqrt{\frac{g_N^(2)}{4} + g_N·a_0} - \frac{g_N}{2}, along \hat{g}_N
+w = F_g - g_N = \frac{\sqrt{g_N^(2) + 4·g_N·a_0}}{2} - \frac{g_N}{2}, along \hat{g}_N
 made where w changes: \nabla\cdot w; a source of the record: -\nabla^(2)\psi = \nabla\cdot w
-round one body, D = 3, g_N = m̄/r^(2), a_0 = 1: made = r^(-2)\frac{d}{dr}\paren{r^(2)w} = \frac{\paren{2·r·\paren{\sqrt{\frac{m^(2)}{4·r^(4)} + \frac{m}{r^(2)}} - \frac{m}{2·r^(2)}} + \paren{\frac{m}{r^(3)} + \frac{\paren{\frac{-2·m}{r^(3)} - \frac{m^(2)}{r^(5)}}}{2·\sqrt{\frac{m^(2)}{4·r^(4)} + \frac{m}{r^(2)}}}}·r^(2)}}{r^(2)}
+round one body, D = 3, g_N = m̄/r^(2), a_0 = 1: made = r^(-2)\frac{d}{dr}\paren{r^(2)w} = \frac{\paren{2·r·\paren{\frac{\sqrt{\frac{m^(2)}{r^(4)} + \frac{4·m}{r^(2)}}}{2} - \frac{m}{2·r^(2)}} + \paren{\frac{\paren{\frac{-4·m^(2)}{r^(5)} + \frac{-8·m}{r^(3)}}}{4·\sqrt{\frac{m^(2)}{r^(4)} + \frac{4·m}{r^(2)}}} + \frac{m}{r^(3)}}·r^(2)}}{r^(2)}
 made at r = 0.3, 1, 3, 10: 5.71662, 0.89443, 0.10960, 0.00999 - all positive: space is made, not taken
 summed from r = 0.2 to 8.0: 7.477094, against what w carries across the two shells 7.477093 - so the made space's record is w itself, and the sphere gives the closing back
 ```

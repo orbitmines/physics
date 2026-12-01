@@ -251,7 +251,9 @@ TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs n
 ```
 the mismatch, measured against the vacuum's own rate: a_0/g
 g = g_N\paren{1 + \frac{a_0}{g}}
-and solved: \frac{g_N}{2} + \sqrt{\frac{g_N^(2)}{4} + g_N·a_0}
+times g: 1g^(2) + \paren{-g_N}g + -g_N·a_0 = 0
+the positive root: \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
+put back at g_N = 0.37, a_0 = 0.11: off by 0.000000000000
 ```
 
 what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_0/g. So g = g_N(1 + a_0/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold

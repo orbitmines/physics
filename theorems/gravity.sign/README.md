@@ -245,7 +245,7 @@ g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}^(2)·\omega·A'·\
 
 TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice
 
-**F_g = \frac{g_N}{2} + \sqrt{\frac{g_N^(2)}{4} + g_N·a_0}**  
+**F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}**  
 <sub>theorem · the phase between the two pulses, which the body's own acceleration keeps from cancelling</sub>  
 
 ```
@@ -260,7 +260,7 @@ an accelerating source displaces \frac{1}{2}g\lambda^(2) over it - that many fli
 g\lambda is the only dimensionless combination; g\lambda diverges, 1/(g\lambda) turns over
 g = g_N(1 + 1/(g\lambda)),  and a_0 = 1/\lambda
 g^(2) - g_Ng - g_Na_0 = 0
-F_g = \frac{g_N}{2} + \sqrt{\frac{g_N^(2)}{4} + g_N·a_0}
+F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
 ```
 
 CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_0/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_N exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_N carries whole
@@ -269,7 +269,7 @@ CREATION fires only where nothing is going on and lights every exit, so a point 
 <sub>theorem · with every factor written in</sub>  
 
 ```
-F_g = \frac{g_N}{2} + \sqrt{\frac{g_N^(2)}{4} + g_N·a_0}
+F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
 g_N = m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{2·\sigma·F·c̄^{-\paren{D - 2}} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}
 \sigma = 1
 c̄ = 1

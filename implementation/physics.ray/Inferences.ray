@@ -784,14 +784,11 @@ Inferences := class {
       /* the law, written once with g on both sides, and solved for g by the expression engine - not typed */
       one := Expr.root(Expr.simplify(Expr.sub(Expr.mul([g, Expr.add([Expr.num(1), Expr.mul([a, Expr.pown(Expr.field("g"), -1)])])]), Expr.field("g"))), "g")
       /* solved: times g it is a quadratic in g; its coefficients are read off by differentiating, and its positive root is what is felt */
-      gg := Expr.field("g")
-      law := Expr.expand(Expr.mul([gg, Expr.sub(Expr.mul([g, Expr.add([Expr.num(1), Expr.mul([a, Expr.pown(gg, -1)])])]), gg)]))
-      zero := (e: Expr): Expr => Expr.simplify(Expr.replace(e, "g", Expr.num(0)))
-      c2 := Expr.simplify(Expr.mul([Expr.num(0.5), zero(Expr.d(Expr.d(law, "g"), "g"))]))
-      c1 := zero(Expr.d(law, "g"))
-      c0 := zero(law)
-      disc := Expr.simplify(Expr.sub(Expr.mul([c1, c1]), Expr.mul([Expr.num(4), c2, c0])))
-      got := Expr.simplify(Expr.div(Expr.sub(Expr.pown(disc, 0.5), c1), Expr.mul([Expr.num(2), c2])))
+      solved := Prover.closing_root(g, a)
+      c2 := solved[1]
+      c1 := solved[2]
+      c0 := solved[3]
+      got := solved[4]
       check := { }
       check["g_{{N}}"] = 0.37
       check["a_{{0}}"] = 0.11
