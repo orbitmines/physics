@@ -3871,15 +3871,15 @@ static void C_G(Cls& c) {
     return null;
   })) }); });
   c.staticField("theorem stars.rays", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.rays"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "the mass equation solved on every heading, against the ray facing it: what density do the three stars leave at a place?"), kw(S<"about">(), "\\rho_{l} \\aside{three stars}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "solved back along every heading, what density do the three stars' own rays leave at a place?"), kw(S<"about">(), "\\rho_{l} \\aside{three stars}") });
     return null;
   })) }); });
   c.staticField("theorem stars.record", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.record"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "the record is written from the meetings and the density where they are. What record do the three stars leave at a place?"), kw(S<"about">(), "S_{l} \\aside{three stars}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?"), kw(S<"about">(), "S_{l} \\aside{three stars}") });
     return null;
   })) }); });
   c.staticField("theorem stars.arrival", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.arrival"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "every meeting takes alike off two facing rays, so the current between them is kept. What arrives at a place from the three stars - and is it three one-star pulls added?"), kw(S<"about">(), "g_{N} \\aside{three stars}") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "the pull is the record's slope. What arrives at a place from the three stars?"), kw(S<"about">(), "g_{N} \\aside{three stars}") });
     return null;
   })) }); });
   c.staticField("theorem stars.closing", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "stars.closing"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
@@ -4197,7 +4197,7 @@ static Value D_ind2() { return "  "; }
 static const bool R_D_ind2 = define_global("ind2", &D_ind2);
 static Value D_nl0() { return "\n"; }
 static const bool R_D_nl0 = define_global("nl0", &D_nl0);
-static Value D_METHOD_SOURCES() { return "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at"; }
+static Value D_METHOD_SOURCES() { return "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"; }
 static const bool R_D_METHOD_SOURCES = define_global("METHOD_SOURCES", &D_METHOD_SOURCES);
 
 

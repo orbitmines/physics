@@ -1777,7 +1777,7 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "stars.between" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"stars.between\" })";
+      return truthy(call(it, "standing", new Object[] { "stars.record" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"stars.record\" })";
     });
 
     t("tests/theorems.ray:25 on closure", () -> {
@@ -1787,7 +1787,7 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "stars.since" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"stars.since\" })";
+      return truthy(call(it, "standing", new Object[] { "stars.made" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"stars.made\" })";
     });
 
     t("tests/theorems.ray:26 on closure", () -> {
@@ -1797,7 +1797,7 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "vacuum.gravity" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"vacuum.gravity\" })";
+      return truthy(call(it, "standing", new Object[] { "gravity.shapiro" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.shapiro\" })";
     });
 
     t("tests/theorems.ray:27 on closure", () -> {
@@ -1807,7 +1807,7 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "gravity.shapiro" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.shapiro\" })";
+      return truthy(call(it, "standing", new Object[] { "gravity.ppn" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.ppn\" })";
     });
 
     t("tests/theorems.ray:28 on closure", () -> {
@@ -1817,7 +1817,7 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "gravity.ppn" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.ppn\" })";
+      return truthy(call(it, "standing", new Object[] { "gravity.coupling" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.coupling\" })";
     });
 
     t("tests/theorems.ray:29 on closure", () -> {
@@ -1827,7 +1827,7 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "gravity.coupling" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.coupling\" })";
+      return truthy(call(it, "standing", new Object[] { "gravity.closing" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.closing\" })";
     });
 
     t("tests/theorems.ray:30 on closure", () -> {
@@ -1837,7 +1837,7 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "gravity.closing" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.closing\" })";
+      return truthy(call(it, "standing", new Object[] { "gravity.coincidence" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.coincidence\" })";
     });
 
     t("tests/theorems.ray:31 on closure", () -> {
@@ -1847,7 +1847,7 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "gravity.coincidence" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.coincidence\" })";
+      return truthy(call(it, "standing", new Object[] { "gravity.bent" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.bent\" })";
     });
 
     t("tests/theorems.ray:32 on closure", () -> {
@@ -1857,7 +1857,7 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "gravity.bent" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.bent\" })";
+      return truthy(call(it, "standing", new Object[] { "gravity.standing" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.standing\" })";
     });
 
     t("tests/theorems.ray:33 on closure", () -> {
@@ -1867,20 +1867,10 @@ public final class TestG {
         if (++guard > 8 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(call(it, "standing", new Object[] { "gravity.standing" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.standing\" })";
-    });
-
-    t("tests/theorems.ray:34 on closure", () -> {
-      Object it = get(K("G"), "proved");
-      int guard = 0;
-      while (!truthy(eq(get(it, "theory"), "G"))) {
-        if (++guard > 8 || !has(it, "tick")) return SKIP;
-        get(it, "tick");
-      }
       return truthy(call(it, "standing", new Object[] { "gravity.mass" })) ? PASS : "failed: " + "call(it, \"standing\", new Object[] { \"gravity.mass\" })";
     });
 
-    t("tests/theorems.ray:35 on closure", () -> {
+    t("tests/theorems.ray:34 on closure", () -> {
       Object it = get(K("G"), "proved");
       int guard = 0;
       while (!truthy(eq(get(it, "theory"), "G"))) {

@@ -9,7 +9,7 @@ open OrbitMines.Physics.Proofs
 /-!
 # stars.arrival (G)
 
-every meeting takes alike off two facing rays, so the current between them is kept. What arrives at a place from the three stars - and is it three one-star pulls added?
+the pull is the record's slope. What arrives at a place from the three stars?
 
 Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And the answer is NOT checked: the last step is not about g_{N} \aside{three stars}.
 

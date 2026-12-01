@@ -5885,8 +5885,10 @@ Prover <- ray_class("Prover", Node, function(cl) {
       m_push(out, Step$of(Fact$stands("what bodies' rays grow where they meet", grown), named, lst(), "" %+% text_of(named) %+% " read on two bodies' rays: each still leaves the point behind it where the way behind is dark, and behind a body's ray - lit by a source, not by CREATE, and met in the vacuum's dark half - nothing stands, so both gates are open", lst("behind a vacuum ray: the ray CREATE lit with it, so nothing is grown", "behind a body's ray in the dark half: nothing, so a point is grown", "grown a meeting = " %+% text_of(Expr$show(grown)) %+% "")))
       rho_ <- Prover$rho
       m_push(out, Step$of(Fact$stands("\\bar{n}", Expr$num(0)), "the world", lst(), "how much of a way carries some body's ray, on the world's mean - a fact about what the world holds, not about its rules, so it is put in; in the settled vacuum, with no body in it, it is nought", lst("\\bar{n} = 0 in the empty vacuum, an input where a world is asked about")))
-      eps <- Expr$simplify(Expr$mul(lst(Expr$num(2), Expr$field("\\sigma"), Expr$field("F"), Expr$sub(Expr$num(1), rho_), Expr$pown(rho_, 2))))
-      m_push(out, Step$of(Fact$stands("\\varepsilon", eps), "the vacuum", lst(), "what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing", lst("\\varepsilon = " %+% text_of(Expr$show(eps)) %+% ": \\sigma F\\rho^{2} meetings, two ends, dark behind at 1 - \\rho")))
+      ends_n <- len(Prover$edge_ends)
+      edge_src <- Prover$source_of("Edge.active")
+      eps <- Expr$simplify(Expr$mul(lst(Expr$num(ends_n), Expr$field("\\sigma"), Expr$field("F"), Expr$sub(Expr$num(1), rho_), Expr$pown(rho_, 2))))
+      m_push(out, Step$of(Fact$stands("\\varepsilon", eps), "the vacuum", lst(), "what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing", lst("Edge.active = " %+% text_of(edge_src) %+% ": " %+% text_of(ends_n) %+% " ends to a meeting", "\\varepsilon = " %+% text_of(Expr$show(eps)) %+% ": \\sigma F\\rho^{2} meetings, " %+% text_of(ends_n) %+% " ends, dark behind at 1 - \\rho")))
       matter <- Expr$simplify(Expr$mul(lst(Expr$field("\\sigma"), Expr$field("F"), Expr$pown(Expr$field("\\bar{n}"), 2), grown)))
       m_push(out, Step$of(Fact$stands("the world's matter grows", matter), named, lst(Fact$key_of("is", "what bodies' rays grow where they meet"), Fact$key_of("is", "\\bar{n}")), "two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows", lst("\\sigma F \\bar{n}^{2}: two bodies' rays facing on a way", "times " %+% text_of(Expr$show(grown)) %+% " grown a meeting", "= " %+% text_of(Expr$show(matter)) %+% "")))
     }
@@ -5968,8 +5970,27 @@ Prover <- ray_class("Prover", Node, function(cl) {
       m_push(out, Step$of(Fact$stands("what a body puts out", sigma), "put in from outside", lst(), "what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED \\bar{m}_{x} BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of \\bar{c} whose period is 1/\\bar{m}_{x}. Calling the same number \\Sigma_{0} here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them", lst("the term is " %+% text_of(source$symbol) %+% "")))
       m_push(out, Step$of(Fact$new(kind = "conserved", of = "what a body puts out"), "the kernel", lst(), "what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it", lst()))
       m_push(out, Step$of(Fact$new(kind = "isotropic", of = "what a body puts out"), "put in from outside", lst(), "a body lights its exits alike, so what leaves it goes every way alike", lst()))
-      feels <- Step$of(Fact$stands("what a body feels", Expr$field("\\sum\\hat{d}")), "EMISSION", lst(), "the rule adds the ray's own exit to the body's momentum, once per ray taken - so what a body feels is the vector sum of the directions that arrived at it, and a count of them would be a different quantity that is not what any rule computes", lst("each absorbed ray adds its exit", "force = \\sum \\hat{d} over what arrives"))
-      .set(feels, "rule", "EMISSION")
+      movers <- filt(self$theory$rules, function(r = NULL, ...) {
+        return(m_contains(r$source, "momentum = "))
+        NULL
+      })
+      terms <- m_map(movers, function(r = NULL, ...) {
+        return(m_join(m_map(filt(m_split(r$source, "\n"), function(x = NULL, ...) {
+          return(m_contains(x, "momentum = "))
+          NULL
+        }), function(x = NULL, ...) {
+          return(m_trim(elem(m_split(x, "momentum = "), 1)))
+          NULL
+        }), "; "))
+        NULL
+      })
+      by_rule <- m_map(rng(len(movers)), function(i = NULL, ...) {
+        return("" %+% text_of(m_upper(elem(movers, i)$name)) %+% ": " %+% text_of(elem(terms, i)) %+% "")
+        NULL
+      })
+      felt <- Expr$field("\\dot{p}")
+      feels <- Step$of(Fact$stands("what a body feels", felt), (if (truthy(m_empty(movers))) "EMISSION" else m_upper(elem(movers, 0)$name)), lst(), "what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says", m_concat(by_rule, lst("\\dot{p} = the sum of those terms, per tick")))
+      .set(feels, "rule", (if (truthy(m_empty(movers))) "EMISSION" else m_upper(elem(movers, 0)$name)))
       m_push(out, feels)
     }
     carrying <- filt(infos, function(t = NULL, ...) {
@@ -6585,7 +6606,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     NULL
   })
   static_getter(cl, "sources_read", function() {
-    return(m_join(m_map(lst(lst("Edge.active", Edge$method("active")$source), lst("Ray.facing", Ray$method("facing")$source), lst("Ray.turns", Ray$method("turns")$source), lst("Vertex.fold", Vertex$method("fold")$source), lst("Vertex.alive", Vertex$method("alive")$source), lst("Vertex.sinks", Vertex$method("sinks")$source)), function(p = NULL, ...) {
+    return(m_join(m_map(lst(lst("Edge.active", Edge$method("active")$source), lst("Ray.facing", Ray$method("facing")$source), lst("Ray.turns", Ray$method("turns")$source), lst("Vertex.fold", Vertex$method("fold")$source), lst("Vertex.alive", Vertex$method("alive")$source), lst("Vertex.sinks", Vertex$method("sinks")$source), lst("Source.clock_at", Source$method("clock_at")$source), lst("Source.standing", Source$method("standing")$source), lst("Source.velocity", Source$method("velocity")$source)), function(p = NULL, ...) {
       return("" %+% text_of(Prover$MARK) %+% "" %+% text_of(elem(p, 0)) %+% "\n" %+% text_of(elem(p, 1)) %+% "")
       NULL
     }), ""))
@@ -6995,31 +7016,94 @@ Prover <- ray_class("Prover", Node, function(cl) {
     R <- Expr$field("x.\\bar{R}")
     m <- Expr$field("x.\\bar{m}")
     k <- self$fold_weight
-    far <- Prover$neat(Expr$mul(lst(Expr$pown(k, neg(1)), m, dim, Expr$pown(Expr$mul(lst(Expr$sub(dim, Expr$num(2)), walks)), neg(1)), Expr$to_power(R, Expr$sub(Expr$num(2), dim)))))
-    strength <- Prover$neat(Expr$div(dim, Expr$mul(lst(Expr$num(2), walks))))
-    pull <- Prover$neat(Expr$mul(lst(strength, m, Expr$to_power(R, Expr$sub(Expr$num(1), dim)))))
-    g_ <- Step$of(Fact$stands("g \\aside{far}", pull), "the pull far from a body", lst(left$fact$key), "what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = " %+% text_of(Expr$show(k)) %+% "n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", lst("n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} \\to " %+% text_of(Expr$show(far)) %+% ", past the free path", "g = \\frac{" %+% text_of(Expr$show(k)) %+% "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " %+% text_of(Expr$show(pull)) %+% "", "G = \\frac{D}{2\\lambda} = " %+% text_of(Expr$show(strength)) %+% ""))
-    pot <- Prover$neat(Expr$mul(lst(strength, m, Expr$pown(Expr$sub(dim, Expr$num(2)), neg(1)), Expr$to_power(R, Expr$sub(Expr$num(2), dim)))))
+    r_ <- Expr$sym("r")
+    grad_n <- Prover$neat(Expr$mul(lst(Expr$num(neg(1)), m, dim, Expr$pown(Expr$mul(lst(k, walks)), neg(1)), Expr$to_power(r_, Expr$sub(Expr$num(1), dim)))))
+    anti <- Expr$integrate(grad_n, "r")
+    if (truthy(eq(anti, NULL))) {
+      return(lst())
+    }
+    far <- Prover$neat(Expr$reduced(Expr$replace(anti, "r", R)))
+    half_k <- Prover$neat(Expr$div(k, Expr$num(2)))
+    worth_far <- Prover$neat(Expr$mul(lst(k, far)))
+    slope <- Expr$simplify(Expr$reduced(Expr$mul(lst(Expr$num(neg(1)), Expr$d(worth_far, R$label)))))
+    pull <- Prover$neat(Expr$mul(lst(Expr$num(0.5), slope)))
+    strength <- Prover$neat(Expr$div(pull, Expr$mul(lst(m, Expr$to_power(R, Expr$sub(Expr$num(1), dim))))))
+    g_ <- Step$of(Fact$stands("g \\aside{far}", pull), "the pull far from a body", lst(left$fact$key), "what a body feels is the record's slope in rays' worth, g = \\frac{1}{2}\\nabla S_{l}, and S_{l} = " %+% text_of(Expr$show(k)) %+% "n_{f,l}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", lst("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " %+% text_of(Expr$show(grad_n)) %+% "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " %+% text_of(Expr$show(far)) %+% ", past the free path", "g = \\frac{" %+% text_of(Expr$show(k)) %+% "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " %+% text_of(Expr$show(pull)) %+% "", "G = \\frac{D}{2\\lambda} = " %+% text_of(Expr$show(strength)) %+% ""))
+    pot <- Prover$neat(Expr$mul(lst(half_k, far)))
     phi <- Step$of(Fact$stands("\\Phi \\aside{far}", pot), "the potential is the record", lst(g_$fact$key), "the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record", lst("\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = " %+% text_of(Expr$show(pot)) %+% "", "= \\frac{" %+% text_of(Expr$show(k)) %+% "}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out"))
     beta <- Expr$field("\\beta")
-    beat <- Expr$pown(Expr$sub(Expr$num(1), Expr$pown(beta, 2)), 0.5)
+    m_ <- Expr$field("m")
+    p_ <- Expr$field("p")
+    A_ <- Expr$field("A")
+    over <- Expr$pown(Expr$add(lst(Expr$pown(m_, 2), Expr$pown(p_, 2))), neg(0.5))
+    standing_e <- Expr$mul(lst(m_, Expr$pown(A_, 0.5), over))
+    going_e <- Expr$mul(lst(p_, Expr$pown(A_, 0.5), over))
+    both <- Expr$add(lst(Expr$pown(standing_e, 2), Expr$pown(going_e, 2)))
+    off <- 0
+    .r <- for_each(lst(lst(1, 0, 1), lst(1, 2, 0.7), lst(3, 0.5, 0.4), lst(0.2, 5, 0.9)), function(v) {
+      at <- Node$new()
+      .set(at, key_("m"), elem(v, 0))
+      .set(at, key_("p"), elem(v, 1))
+      .set(at, key_("A"), elem(v, 2))
+      .w("off", r_add(off, m_abs((r_sub(Expr$numeric(both, at), elem(v, 2))))))
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    unclocked <- Node$new()
+    .set(unclocked, key_("u"), 0)
+    clock_far <- Expr$numeric(Expr$sub(Expr$num(1), Expr$mul(lst(Expr$num(2), Expr$field("u"), Expr$sub(Expr$num(1), Expr$field("u"))))), unclocked)
+    beat <- Expr$pown(Expr$sub(Expr$num(clock_far), Expr$pown(beta, 2)), 0.5)
+    clock_src <- Prover$source_of("Source.clock_at")
+    standing_src <- Prover$source_of("Source.standing")
+    velocity_src <- Prover$source_of("Source.velocity")
+    off_s <- Fmt$fixed(off, 12)
     mover <- m_first(filt(self$infos, function(t = NULL, ...) {
       return((if (truthy(.x <- (!eq(t$term$rule, NULL)))) t$carries else .x))
       NULL
     }))
     moved <- (if (truthy(eq(mover, NULL))) "MOVEMENT" else m_upper(mover$term$rule$name))
-    tick <- Step$of(Fact$stands("\\frac{d\\tau}{dt}", beat), "a body moves or it emits", lst(mass$fact$key), "" %+% text_of(moved) %+% " steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}", lst("" %+% text_of(moved) %+% ": every ray a cell a tick, so a body's step is c-bar whatever it does", "a source moves or it emits: what it spends going, it does not spend shining", "\\beta^{2} + \\paren{d\\tau/dt}^{2} = 1", "fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = " %+% text_of(Expr$show(beat)) %+% ""))
+    tick <- Step$of(Fact$stands("\\frac{d\\tau}{dt}", beat), "a body moves or it emits", lst(mass$fact$key), "" %+% text_of(moved) %+% " steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}", lst("Source.standing = " %+% text_of(standing_src) %+% "", "Source.velocity = " %+% text_of(velocity_src) %+% "", "Source.clock_at = " %+% text_of(clock_src) %+% "", "standing^{2} + \\beta^{2} = " %+% text_of(Expr$show(both)) %+% " = A: off by " %+% text_of(off_s) %+% " on four bodies", "far off, u = 0: A = " %+% text_of(Fmt$fixed(clock_far, 6)) %+% ", so \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1", "fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = " %+% text_of(Expr$show(beat)) %+% ""))
     fall <- Prover$neat(Expr$mul(lst(Expr$num(2), Expr$field("\\Phi"))))
     falls <- Step$of(Fact$stands("\\beta^{2} \\aside{falling}", fall), "a body falling in from far", lst(phi$fact$key), "a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it", lst("\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta = -\\frac{d\\Phi}{dt}", "from rest far off: \\beta^{2} = 2\\Phi"))
-    rs <- Prover$neat(Expr$mul(lst(Expr$num(2), strength, m, Expr$pown(Expr$sub(dim, Expr$num(2)), neg(1)))))
+    rs <- Prover$neat(Expr$mul(lst(Expr$num(2), pot, Expr$to_power(R, Expr$sub(dim, Expr$num(2))))))
     r <- Expr$sym("r")
     A <- Prover$neat(Expr$sub(Expr$num(1), Expr$mul(lst(Expr$field("r_{s}"), Expr$to_power(r, Expr$sub(Expr$num(2), dim))))))
     held <- Step$of(Fact$stands("A \\aside{held}", A), "a clock held where a body falls", lst(tick$fact$key, falls$fact$key), "a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat", lst("\\paren{d\\tau/dt}^{2} = 1 - \\beta^{2} = 1 - 2\\Phi", "r_{s} = " %+% text_of(Expr$show(rs)) %+% "", "A = " %+% text_of(Expr$show(A)) %+% ""))
     B <- Prover$neat(Expr$pown(A, neg(1)))
     ruler <- Step$of(Fact$stands("B \\aside{held}", B), "a ruler held where a body falls", lst(held$fact$key), "and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it", lst("B = \\frac{1}{A} = " %+% text_of(Expr$show(B)) %+% "", "A·B = 1"))
     b <- Expr$sym("b")
-    bend <- Prover$neat(Expr$mul(lst(Expr$num(2), Expr$field("r_{s}"), Expr$pown(b, neg(1)))))
-    defl <- Step$of(Fact$stands("\\alpha \\aside{held}", bend), "light crossing a held field", lst(held$fact$key, ruler$fact$key), "light has no beat: it goes at A over B's root, so where the clock is slow and the ruler long it is slowed twice, once by each - the index is \\sqrt{B/A} = 1 + 2\\Phi to first order, where a stone falling past reads only the A. Crossed at closest approach b, at three dimensions, the turn is the index's slope across the path summed along it: twice Newton's. And it is what was measured", lst("the index: \\sqrt{B/A} = 1 + r_{s}/r + \\ldots", "\\alpha = \\int \\partial_{b}\\paren{r_{s}/\\sqrt{b^{2} + z^{2}}}\\,dz = 2r_{s}/b at D = 3", "a stone at c-bar reads A alone: r_{s}/b, half of it"))
+    index <- Expr$pown(Expr$div(B, A), 0.5)
+    turn_at <- function(rs_v = NULL, ...) {
+      at_r <- function(rr = NULL, ...) {
+        e <- Node$new()
+        .set(e, key_("r"), rr)
+        .set(e, key_("r_{s}"), rs_v)
+        .set(e, key_("D"), 3)
+        return(Expr$numeric(index, e))
+        NULL
+      }
+      steps_n <- 4000
+      turn <- 0
+      hb <- 0.0001
+      .r <- for_range(steps_n, function(i) {
+        th <- r_sub((r_div(r_mul(pi, (r_add(i, 0.5))), steps_n)), r_div(pi, 2))
+        z <- r_div(m_sin(th), m_cos(th))
+        dz <- r_div(r_mul(r_div(1, (r_mul(m_cos(th), m_cos(th)))), pi), steps_n)
+        up <- (at_r)(m_sqrt((r_add(r_mul((r_add(1, hb)), (r_add(1, hb))), r_mul(z, z)))))
+        down <- (at_r)(m_sqrt((r_add(r_mul((r_sub(1, hb)), (r_sub(1, hb))), r_mul(z, z)))))
+        .w("turn", r_sub(turn, r_mul(r_div((r_sub(up, down)), (r_mul(2, hb))), dz)))
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      return(r_div(turn, rs_v))
+      NULL
+    }
+    one_ <- (turn_at)(0.0002)
+    two_ <- (turn_at)(0.0001)
+    limit <- r_sub(r_mul(2, two_), one_)
+    per <- r_div(m_round((r_mul(limit, 10000))), 10000)
+    bend <- Prover$neat(Expr$mul(lst(Expr$num(per), Expr$field("r_{s}"), Expr$pown(b, neg(1)))))
+    defl <- Step$of(Fact$stands("\\alpha \\aside{held}", bend), "light crossing a held field", lst(held$fact$key, ruler$fact$key), "light has no beat: it goes at A over B's root, so where the clock is slow and the ruler long it is slowed twice, once by each - the index is \\sqrt{B/A} = 1 + 2\\Phi to first order, where a stone falling past reads only the A. Crossed at closest approach b, at three dimensions, the turn is the index's slope across the path summed along it: twice Newton's. And it is what was measured", lst("the index: \\sqrt{B/A} = 1 + r_{s}/r + \\ldots", "\\alpha = -\\int \\partial_{b}\\sqrt{B/A}\\,dz, integrated on the held A and B at D = 3: " %+% text_of(Fmt$fixed(one_, 6)) %+% " at r_{s} = 0.0002, " %+% text_of(Fmt$fixed(two_, 6)) %+% " at 0.0001, so " %+% text_of(Fmt$fixed(limit, 6)) %+% " r_{s}/b as r_{s} \\to 0", "a stone at c-bar reads A alone: r_{s}/b, half of it"))
     .set(g_, "derivation", lst(left))
     .set(phi, "derivation", lst(g_))
     .set(tick, "derivation", lst(mass))
@@ -7117,8 +7201,8 @@ Prover <- ray_class("Prover", Node, function(cl) {
     room <- Prover$neat(Expr$mul(lst(own, lasts)))
     roomed <- Step$of(Fact$stands("the room made in a heading", room), "the room the vacuum makes meanwhile", lst(lasting$fact$key, lam$fact$key), "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" %+% text_of(met) %+% " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", lst("H_{\\Lambda} = " %+% text_of(Expr$show(own)) %+% "", "H_{\\Lambda}\\tau = " %+% text_of(Expr$show(room)) %+% "", "= a_{0}/g, a_{0} = vH_{\\Lambda} = " %+% text_of(Expr$show(a0)) %+% ""))
     .set(roomed, "derivation", lst(lasting, lam))
-    half <- Expr$mul(lst(g, Expr$num(0.5)))
-    got <- Prover$neat(Expr$add(lst(half, Expr$pown(Expr$add(lst(Expr$mul(lst(half, half)), Expr$mul(lst(g, a)))), 0.5))))
+    solved <- Prover$closing_root(g, a)
+    got <- elem(solved, 4)
     check <- Node$new()
     .set(check, key_("g_{N}"), 0.37)
     .set(check, key_("a_{0}"), 0.91)
@@ -7236,7 +7320,10 @@ Prover <- ray_class("Prover", Node, function(cl) {
     NULL
   })
   method(cl, "lean", function(rec = NULL, ...) {
-    return(Step$of(Fact$stands("a", Expr$field("\\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}")), "the lean", lst(rec$fact$key), "the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend", lst("a = \\frac{1}{2}\\partial_{\\hat{d}}\\rho_{l}: how the heading is being turned", "streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading", "bending: \\Delta_{a}S_{l} - the record along the lean")))
+    per <- Prover$neat(Expr$div(Expr$num(1), Expr$num(Vertex$WORTH)))
+    turns <- Prover$source_of("Ray.turns")
+    lean_e <- Prover$neat(Expr$mul(lst(per, Expr$field("\\partial_{\\hat{d}}\\rho_{l}"))))
+    return(Step$of(Fact$stands("a", lean_e), "the lean", lst(rec$fact$key), "the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend", lst("Ray.turns = " %+% text_of(turns) %+% ": straight on at one, a folded way at what it holds", "Vertex.WORTH = " %+% text_of(Vertex$WORTH) %+% ": a meeting folds two rays into one", "a = " %+% text_of(Expr$show(lean_e)) %+% ": how the heading is being turned", "streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading", "bending: \\Delta_{a}S_{l} - the record along the lean")))
     NULL
   })
   method(cl, "at_time", function(rec = NULL, ...) {
@@ -7592,7 +7679,10 @@ Prover <- ray_class("Prover", Node, function(cl) {
       .set(l, "source", r$source)
       .set(l, "gates", (if (truthy(eq(r$where, NULL))) lst() else lst(r$where$source)))
     }
-    .set(l, "derivation", m_map(st$derivation, function(x = NULL, ...) {
+    .set(l, "derivation", m_map(filt(st$derivation, function(x = NULL, ...) {
+      return((!truthy(Prover$is_root(x))))
+      NULL
+    }), function(x = NULL, ...) {
       return(self$line_of(x))
       NULL
     }))
@@ -7605,6 +7695,32 @@ Prover <- ray_class("Prover", Node, function(cl) {
       NULL
     }))
     return((if (truthy(eq(t, NULL))) NULL else t$term$rule))
+    NULL
+  })
+  statik(cl, "closing_root", function(gN = NULL, a0 = NULL, ...) {
+    gg <- Expr$field("g")
+    law <- Expr$expand(Expr$mul(lst(gg, Expr$sub(Expr$mul(lst(gN, Expr$add(lst(Expr$num(1), Expr$mul(lst(a0, Expr$pown(gg, neg(1)))))))), gg))))
+    zero <- function(e = NULL, ...) {
+      return(Expr$simplify(Expr$replace(e, "g", Expr$num(0))))
+      NULL
+    }
+    at <- Node$new()
+    set_at(at, gN$label, 0.37)
+    set_at(at, a0$label, 0.11)
+    lead <- Expr$numeric(Expr$mul(lst(Expr$num(0.5), (zero)(Expr$d(Expr$d(law, "g"), "g")))), at)
+    .w("law", (if (truthy(lt(lead, 0))) Expr$expand(Expr$neg(law)) else law))
+    c2 <- Expr$simplify(Expr$mul(lst(Expr$num(0.5), (zero)(Expr$d(Expr$d(law, "g"), "g")))))
+    c1 <- (zero)(Expr$d(law, "g"))
+    c0 <- (zero)(law)
+    disc <- Expr$simplify(Expr$sub(Expr$mul(lst(c1, c1)), Expr$mul(lst(Expr$num(4), c2, c0))))
+    plus <- Prover$neat(Expr$div(Expr$sub(Expr$pown(disc, 0.5), c1), Expr$mul(lst(Expr$num(2), c2))))
+    minus <- Prover$neat(Expr$div(Expr$sub(Expr$neg(Expr$pown(disc, 0.5)), c1), Expr$mul(lst(Expr$num(2), c2))))
+    root <- (if (truthy(gt(Expr$numeric(plus, at), 0))) plus else minus)
+    return(lst(law, c2, c1, c0, root))
+    NULL
+  })
+  statik(cl, "is_root", function(st = NULL, ...) {
+    return(eq(st$via, "the reading"))
     NULL
   })
   statik(cl, "is_rule_name", function(via = NULL, ...) {
@@ -7689,10 +7805,12 @@ Prover <- ray_class("Prover", Node, function(cl) {
       q <- t$asked
       p <- Proved$new(theorem = t$id, theory = self$theory$name, asks = q$asks, about = q$about)
       hit <- (if (truthy(m_empty(q$about))) NULL else named$get(q$about))
-      root <- elem(s$steps, Fact$key_of("is", "the continuous model"))
-      steps <- (if (truthy(m_empty(q$about))) ((if (truthy(m_empty(model))) chain else model)) else ((if (truthy((!eq(hit, NULL)))) ((if (truthy(eq(root, NULL))) lst(hit) else lst(root, hit))) else Prover$behind(s, q$about))))
+      steps <- (if (truthy(m_empty(q$about))) ((if (truthy(m_empty(model))) chain else model)) else ((if (truthy((!eq(hit, NULL)))) lst(hit) else Prover$behind(s, q$about))))
       end <- (if (truthy(m_empty(q$about))) NULL else m_last(steps))
-      .set(p, "steps", m_map(steps, function(st = NULL, ...) {
+      .set(p, "steps", m_map(filt(steps, function(st = NULL, ...) {
+        return((!truthy(Prover$is_root(st))))
+        NULL
+      }), function(st = NULL, ...) {
         return(self$line_of(st))
         NULL
       }))
@@ -7895,8 +8013,8 @@ Prover <- ray_class("Prover", Node, function(cl) {
   })
   getter(cl, "stars", function() {
     agg <- Aggregate$of(self$theory)
-    line <- agg$step("rays")
-    if (truthy(eq(line, NULL))) {
+    rec <- agg$step("record")
+    if (truthy(eq(rec, NULL))) {
       return(lst())
     }
     names <- Prover$STAR_NAMES
@@ -7912,6 +8030,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     k <- agg$fold_weight
     D <- agg$D
     deg <- agg$DEG
+    lam <- agg$fact_at("\\lambda", agg$base)
     dist <- function(i = NULL, x = NULL, y = NULL, ...) {
       return(Fmt$hypot(r_sub(elem(xs, i), x), r_sub(elem(ys, i), y)))
       NULL
@@ -7926,93 +8045,122 @@ Prover <- ray_class("Prover", Node, function(cl) {
       return("" %+% text_of(elem(pairs, i)) %+% " " %+% text_of(Fmt$fixed(elem(apart, i), 2)) %+% "")
       NULL
     }), ", ")
-    laid <- Step$of(Fact$stands("l.\\bar{m} \\aside{three stars}", src), "three stars laid", lst(line$fact$key), "the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the " %+% text_of(D) %+% "-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers", m_concat(m_map(rng(n3), function(i = NULL, ...) {
+    laid <- Step$of(Fact$stands("l.\\bar{m} \\aside{three stars}", src), "three stars laid", lst(rec$fact$key), "the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the " %+% text_of(D) %+% "-dimensional vacuum, at rest, and further apart than a free path, so each one's near field has died before it reaches another and the line between them is the settled one. Everything below is what the continuous model makes of these three numbers", m_concat(m_map(rng(n3), function(i = NULL, ...) {
       return("star " %+% text_of(elem(names, i)) %+% ": \\bar{m}_{" %+% text_of(elem(names, i)) %+% "} = " %+% text_of(Fmt$fixed(elem(ms, i), 0)) %+% " at (" %+% text_of(Fmt$fixed(elem(xs, i), 0)) %+% ", " %+% text_of(Fmt$fixed(elem(ys, i), 0)) %+% ") - on its own cells l.\\bar{m} = l.choose\\paren{\\bar{m}_{x}·l.DEG·\\paren{1 - \\beta}}, at rest \\beta = 0")
       NULL
-    }), lst("everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there", "the settled vacuum underneath, off the line: \\rho_{\\infty} = " %+% text_of(Fmt$fixed(rho, 4)) %+% " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = " %+% text_of(Fmt$fixed(nf0, 4)) %+% ", so S = " %+% text_of(Fmt$fixed(k, 0)) %+% "n_{f} = " %+% text_of(Fmt$fixed(r_mul(k, nf0), 4)) %+% " = DEG", "the stars are " %+% text_of(apart_t) %+% " apart", "l.\\bar{m} = " %+% text_of(Expr$show(src)) %+% "")))
-    c <- agg$renews
-    fa <- agg$facing
-    K <- agg$carried
-    held <- agg$stays
+    }), lst("everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there", "the settled vacuum underneath, off the line: \\rho_{\\infty} = " %+% text_of(Fmt$fixed(rho, 4)) %+% " (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = " %+% text_of(Fmt$fixed(nf0, 4)) %+% ", so S = " %+% text_of(Fmt$fixed(k, 0)) %+% "n_{f} = " %+% text_of(Fmt$fixed(r_mul(k, nf0), 4)) %+% " = DEG", "a free path \\lambda = " %+% text_of(Fmt$fixed(lam, 4)) %+% "; the stars are " %+% text_of(apart_t) %+% " apart - every one past it", "l.\\bar{m} = " %+% text_of(Expr$show(src)) %+% "")))
     rays_e <- Expr$add(m_concat(lst(Expr$field("\\rho_{\\infty}")), m_map(rng(n3), function(i = NULL, ...) {
-      return(Expr$mul(lst(Expr$num(r_mul(held, elem(ms, i))), Expr$field("[l = " %+% text_of(elem(names, i)) %+% ".l]"))))
+      return(Expr$mul(lst(Expr$num(elem(ms, i)), Expr$field("l.reach\\paren{R_{" %+% text_of(elem(names, i)) %+% "}}"))))
       NULL
     })))
-    rays_w <- lst("the line on a heading of the settled vacuum, to first order in what a star sends: its two slopes there are all it asks - creation answers a ray more here at c = -\\partial S^{+}/\\partial\\rho = " %+% text_of(Fmt$fixed(c, 4)) %+% ", and a meeting takes a = \\partial S^{-}/\\partial\\tilde{\\rho} = \\partial S^{-}/\\partial\\rho = " %+% text_of(Fmt$fixed(fa, 4)) %+% " off each of two facing rays", "a heading at angle \\mu to a wave k meets its facing ray one c-bar on, so the two solve together; their determinant is 4(1 - a)\\sin^{2}(k\\mu/2), and the steady line on a heading is f(\\mu) = q[-1/2 - i\\frac{1 + a}{2(1 - a)}\\cot(k\\mu/2)], q = \\bar{m} - c\\langle f\\rangle - at every k", "its even half is -q/2 at every k: a star's own cell and nothing past it. There \\langle f\\rangle = -\\bar{m}/(2 - c) = " %+% text_of(Fmt$fixed(held, 4)) %+% "\\bar{m} - the cell a star stands on is left thinner than the vacuum by what it sends, and creation fills it again", "its odd half is a beam out along every heading (stars.arrival), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays")
+    reach_f <- self$store$fact("is", "l.reach\\paren{\\bar{R}}")
+    reach_t <- (if (truthy(eq(reach_f, NULL))) "-" else Expr$show(reach_f$to))
+    rays_w <- lst("solved back along every heading, the sum over the path keeps only the paths that end on a star: \\rho_{l} = \\rho_{\\infty} + \\sum_{x} l.reach\\paren{x.\\bar{R}}·x.\\bar{m}", "l.reach\\paren{\\bar{R}} = " %+% text_of(reach_t) %+% " = (1 - \\rho_{\\infty}/2)^{\\bar{R}}: what is still on a heading \\bar{R} steps on")
     .r <- for_range(len(pn), function(j) {
+      parts <- m_map(rng(n3), function(i = NULL, ...) {
+        return(r_mul(elem(ms, i), agg$reach_at((dist)(i, elem(px, j), elem(py, j)))))
+        NULL
+      })
       told <- m_join(m_map(rng(n3), function(i = NULL, ...) {
-        return("" %+% text_of(elem(names, i)) %+% " at " %+% text_of(Fmt$fixed((dist)(i, elem(px, j), elem(py, j)), 2)) %+% "")
+        return("" %+% text_of(elem(names, i)) %+% " at " %+% text_of(Fmt$fixed((dist)(i, elem(px, j), elem(py, j)), 2)) %+% " gives " %+% text_of(Fmt$exponential(elem(parts, i), 3)) %+% "")
+        NULL
+      }), "; ")
+      m_push(rays_w, "at " %+% text_of(elem(pn, j)) %+% " (" %+% text_of(Fmt$fixed(elem(px, j), 0)) %+% ", " %+% text_of(Fmt$fixed(elem(py, j), 0)) %+% "): " %+% text_of(told) %+% " - \\rho_{l} = " %+% text_of(Fmt$fixed(r_add(rho, m_sum(parts)), 6)) %+% "")
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    near1 <- r_mul(elem(ms, 0), agg$reach_at(1))
+    m_push(rays_w, "one c-bar off A it is " %+% text_of(Fmt$fixed(near1, 4)) %+% " above \\rho_{\\infty}: the near field lives within a few free paths of a star and is gone between them")
+    m_push(rays_w, "\\rho_{l} = " %+% text_of(Expr$show(rays_e)) %+% "")
+    rays <- Step$of(Fact$stands("\\rho_{l} \\aside{three stars}", rays_e), "the rays alone", lst(laid$fact$key), "the line's left is streaming, so the density at a local is what its headings carry in from behind: the settled vacuum, and on every heading that ends on a star that star's mass times what of it is still on the heading. With three stars that is three terms, each its own star's at its own distance - the near field, the rays alone, which a free path takes into the record", rays_w)
+    .set(rays, "derivation", lst(laid))
+    written <- Prover$neat(Prover$unrolled(rec$fact$to, ms, names))
+    S_e <- Prover$neat(Expr$mul(lst(Expr$num(k), written)))
+    base <- agg$record_of(lst(), lst(), neg(1))
+    rec_w <- lst("what a body puts out is never lost to the vacuum - a meeting turns " %+% text_of(Fmt$fixed(k, 0)) %+% " rays into a fold, creation turns it back - so rays plus record only spread, and the record is what is left when the rays are taken off: " %+% text_of(Expr$show(rec$fact$to)) %+% "", "for the three stars, each term its own star's: n_{f,l} = " %+% text_of(Expr$show(written)) %+% "")
+    exact <- 0
+    .r <- for_range(len(pn), function(j) {
+      Rs <- m_map(rng(n3), function(i = NULL, ...) {
+        return((dist)(i, elem(px, j), elem(py, j)))
+        NULL
+      })
+      each <- m_map(rng(n3), function(i = NULL, ...) {
+        return(r_sub(agg$record_of(lst(elem(ms, i)), lst(elem(Rs, i)), neg(1)), base))
+        NULL
+      })
+      all <- agg$record_of(ms, Rs, neg(1))
+      .w("exact", Fmt$max(exact, m_abs((r_sub(r_sub(all, base), m_sum(each))))))
+      told <- m_join(m_map(rng(n3), function(i = NULL, ...) {
+        return("" %+% text_of(elem(names, i)) %+% " " %+% text_of(Fmt$exponential(elem(each, i), 4)) %+% "")
         NULL
       }), ", ")
-      m_push(rays_w, "at " %+% text_of(elem(pn, j)) %+% " (" %+% text_of(Fmt$fixed(elem(px, j), 0)) %+% ", " %+% text_of(Fmt$fixed(elem(py, j), 0)) %+% "), " %+% text_of(told) %+% " away: \\rho_{l} = \\rho_{\\infty} = " %+% text_of(Fmt$fixed(rho, 6)) %+% "")
+      m_push(rec_w, "at " %+% text_of(elem(pn, j)) %+% ": " %+% text_of(told) %+% " over n_{f}\\paren{\\rho_{\\infty}} = " %+% text_of(Fmt$fixed(base, 4)) %+% " - n_{f,l} = " %+% text_of(Fmt$fixed(all, 6)) %+% ", S_{l} = " %+% text_of(Fmt$fixed(r_mul(k, all), 6)) %+% "")
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
-    m_push(rays_w, "\\rho_{l} = " %+% text_of(Expr$show(rays_e)) %+% "")
-    rays <- Step$of(Fact$stands("\\rho_{l} \\aside{three stars}", rays_e), "the line solved on a heading", lst(laid$fact$key), "the mass equation is one line on every heading, and the vacuum under the stars is its settled solution; what the stars add is solved on each heading against the ray facing it one c-bar on. Its even half - the density a place reads - is each star's own cell and nothing further, so between the stars the density is the settled vacuum's", rays_w)
-    .set(rays, "derivation", lst(laid))
-    DEG0 <- deg
-    q0 <- r_div(2, (r_sub(2, c)))
-    meet <- r_sub(0, r_div(r_mul(r_mul(2, fa), q0), (r_sub(1, fa))))
-    one_rec <- r_div((r_add(r_mul(r_div(DEG0, 2), meet), r_mul(nf0, held))), (r_sub(1, rho)))
-    S_e <- Prover$neat(Expr$add(m_concat(lst(Expr$mul(lst(Expr$num(k), Expr$field("n_{f}\\paren{\\rho_{\\infty}}")))), m_map(rng(n3), function(i = NULL, ...) {
-      return(Expr$mul(lst(Expr$num(r_mul(r_mul(k, one_rec), elem(ms, i))), Expr$field("[l = " %+% text_of(elem(names, i)) %+% ".l]"))))
-      NULL
-    }))))
-    rec_w <- lst("the record's line writes folds from the meetings and clears them at creation's share, both where they happen: \\Delta n_{f} = \\frac{DEG_{0}S^{-}}{2} - n_{f}S^{+}, so a star's record stands where its line changes the meetings and the density", "the meetings a star changes, summed over its headings: a\\langle f + \\tilde{f}\\rangle = -2aq/(1 - a) = " %+% text_of(Fmt$fixed(meet, 4)) %+% " a ray sent - the beam's facing want is met less, and the cell's own deficit too", "so a star's record, all told, is (\\frac{DEG_{0}}{2}·" %+% text_of(Fmt$fixed(meet, 4)) %+% " + n_{f}·" %+% text_of(Fmt$fixed(held, 4)) %+% ")/(1 - \\rho_{\\infty}) = " %+% text_of(Fmt$fixed(one_rec, 3)) %+% " folds a ray sent, on the star's own cell and the c-bar to its facing ray - none of it between the stars", "the record is not the field: what reaches a place from a star is the current it sends (stars.arrival), which the record never holds")
-    .r <- for_range(len(pn), function(j) {
-      m_push(rec_w, "at " %+% text_of(elem(pn, j)) %+% ": n_{f,l} = n_{f}\\paren{\\rho_{\\infty}} = " %+% text_of(Fmt$fixed(nf0, 6)) %+% ", S_{l} = " %+% text_of(Fmt$fixed(r_mul(k, nf0), 6)) %+% "")
-      CONTINUE
-    })
-    if (!is.null(.r)) return(.r[[1]])
-    m_push(rec_w, "S_{l} = " %+% text_of(Expr$show(S_e)) %+% "")
-    record <- Step$of(Fact$stands("S_{l} \\aside{three stars}", S_e), "the record the three leave", lst(rays$fact$key), "the record's own line is written from the meetings and the density where they are, and the heading's solve leaves both changed only at a star - so the record of three stars is the settled one with three cells deepened, each a star's own, and nothing between them to be a slope", rec_w)
+    m_push(rec_w, "the three read together against the three read alone and added: the most they differ by is " %+% text_of(Fmt$exponential(exact, 2)) %+% " - the record is linear in the stars, so three stars' record is three one-star records on the settled one")
+    m_push(rec_w, "S_{l} = " %+% text_of(Fmt$fixed(k, 0)) %+% "n_{f,l} = " %+% text_of(Expr$show(S_e)) %+% "")
+    record <- Step$of(Fact$stands("S_{l} \\aside{three stars}", S_e), "the record the three leave", lst(rays$fact$key), "the far field is rays plus record, and that the vacuum conserves - so at a local it is every star's mass spread over the shell at its distance, and what is not still rays is record. The record's own line is linear in the record (the meetings write it, creation clears it at a rate times how much there is), so the three stars' record is the settled one and three terms on it, one a star, each at its own distance and read when its rays left", rec_w)
     .set(record, "derivation", lst(rays))
-    nt <- r_add(m_round((r_div(Prover$TAB_FAR, Prover$TAB_STEP))), 1)
-    q <- m_map(rng(nt), function(i = NULL, ...) {
-      return((if (truthy(eq(i, 0))) 0 else agg$pull(1, r_mul(i, Prover$TAB_STEP))))
+    Rmax <- Prover$TAB_FAR
+    nt <- r_add(m_round((r_div(Rmax, Prover$TAB_STEP))), 1)
+    f <- m_map(rng(nt), function(i = NULL, ...) {
+      return(r_sub(agg$record_of(lst(1), lst(r_mul(i, Prover$TAB_STEP)), neg(1)), base))
       NULL
     })
-    arr_w <- lst("the odd half of the heading's line is a beam out along every heading, and every meeting keeps it: a meeting takes a ray off each of two facing rays, so what goes out and the want of rays coming in are taken alike, and the current between them - their difference - is what the meeting leaves. Creation lights every heading alike and adds none", "so what a star sends reaches every distance as a current through the shell, (1 + a)/(1 - a) of q, q = 2\\bar{m}/(2 - c) - twice what is sent, since its cell is left thinner by as much again and creation fills it: l.current = " %+% text_of(Fmt$fixed(K, 4)) %+% "\\bar{m}/l.shell\\paren{\\bar{R}} a place", "a body standing in it meets each arriving ray at the facing share and every meeting folds its point toward where the ray came from, so the pull is a times the current: l.pull\\paren{\\bar{R}} = a·" %+% text_of(Fmt$fixed(K, 4)) %+% "/l.shell\\paren{\\bar{R}} = " %+% text_of(Fmt$fixed(r_mul(fa, K), 4)) %+% "/l.shell\\paren{\\bar{R}} a unit mass")
+    q <- m_map(rng(nt), function(i = NULL, ...) {
+      return((if (truthy(((if (truthy(.x <- eq(i, 0))) .x else eq(i, r_sub(nt, 1)))))) 0 else r_div(r_mul(r_div((r_sub(elem(f, r_sub(i, 1)), elem(f, r_add(i, 1)))), (r_mul(2, Prover$TAB_STEP))), k), 2)))
+      NULL
+    })
+    arr_w <- lst("what a body feels is the record's slope in rays' worth, g_{N} = \\frac{1}{2}\\nabla S_{l} = \\frac{" %+% text_of(Fmt$fixed(k, 0)) %+% "}{2}\\nabla n_{f,l}, and the record is a sum - so the pull is three pulls added, each toward its own star")
     .r <- for_range(len(pn), function(j) {
       each <- m_map(rng(n3), function(i = NULL, ...) {
         return(Prover$pull_of(q, lst(elem(ms, i)), lst(elem(xs, i)), lst(elem(ys, i)), elem(px, j), elem(py, j), 0))
         NULL
       })
       g <- Prover$pull_of(q, ms, xs, ys, elem(px, j), elem(py, j), 0)
+      h <- 0.01
+      Rs <- function(x = NULL, y = NULL, ...) {
+        return(m_map(rng(n3), function(i = NULL, ...) {
+          return((dist)(i, x, y))
+          NULL
+        }))
+        NULL
+      }
+      dgx <- r_div(r_mul(r_div((r_sub(agg$record_of(ms, (Rs)(r_add(elem(px, j), h), elem(py, j)), neg(1)), agg$record_of(ms, (Rs)(r_sub(elem(px, j), h), elem(py, j)), neg(1)))), (r_mul(2, h))), k), 2)
+      dgy <- r_div(r_mul(r_div((r_sub(agg$record_of(ms, (Rs)(elem(px, j), r_add(elem(py, j), h)), neg(1)), agg$record_of(ms, (Rs)(elem(px, j), r_sub(elem(py, j), h)), neg(1)))), (r_mul(2, h))), k), 2)
       told <- m_join(m_map(rng(n3), function(i = NULL, ...) {
         return("" %+% text_of(elem(names, i)) %+% " " %+% text_of(Prover$vec(elem(each, i), 5)) %+% "")
         NULL
       }), " + ")
-      m_push(arr_w, "at " %+% text_of(elem(pn, j)) %+% ": " %+% text_of(told) %+% " = " %+% text_of(Prover$vec(g, 5)) %+% "")
+      m_push(arr_w, "at " %+% text_of(elem(pn, j)) %+% ": " %+% text_of(told) %+% " = " %+% text_of(Prover$vec(g, 5)) %+% "; the slope of the three's record read there directly: (" %+% text_of(Fmt$fixed(dgx, 5)) %+% ", " %+% text_of(Fmt$fixed(dgy, 5)) %+% ")")
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
     strength <- m_map(lst(10, 20, 40, 70), function(R = NULL, ...) {
-      return(r_mul(Prover$tab(q, R), agg$shell(R)))
+      return(r_mul(r_mul(Prover$tab(q, R), R), R))
       NULL
     })
     strength_t <- m_join(m_map(strength, function(x = NULL, ...) {
       return(Fmt$fixed(x, 4))
       NULL
     }), ", ")
-    m_push(arr_w, "each star's own pull times the shell at its distance, a unit mass at 10, 20, 40, 70: " %+% text_of(strength_t) %+% " - the current through every shell is the same, so the pull falls as the shell does and no faster")
-    m_push(arr_w, "the three add exactly: the heading's line is linear in what the stars send, so three stars' current is three one-star currents - Newton's superposition, solved rather than assumed")
+    m_push(arr_w, "each star's own pull times its distance squared, a unit mass at 10, 20, 40, 70: " %+% text_of(strength_t) %+% " - an inverse square at the far field's strength, D\\sigma F\\rho_{\\infty}/2 = " %+% text_of(Fmt$fixed(r_div(r_mul(r_mul(D, 0.5), rho), 2), 4)) %+% ", with the shell's own record on it (one over the distance more) once the reach has died")
     gN_e <- Expr$add(m_map(rng(n3), function(i = NULL, ...) {
       return(Expr$mul(lst(Expr$num(elem(ms, i)), Expr$field("l.pull\\paren{R_{" %+% text_of(elem(names, i)) %+% "}}"), Expr$field("\\hat{R}_{" %+% text_of(elem(names, i)) %+% "}"))))
       NULL
     }))
     m_push(arr_w, "g_{N} = " %+% text_of(Expr$show(gN_e)) %+% ", l.pull the pull of a unit mass")
-    arrival <- Step$of(Fact$stands("g_{N} \\aside{three stars}", gN_e), "what arrives from the three", lst(record$fact$key), "what reaches a place from a star is the odd half of the heading's line - a current every meeting keeps, so it crosses every shell whole - and a body there meets it at the facing share. Three stars send three currents and the line is linear in them, so the pull is three pulls added, each toward its own star, each an inverse square", arr_w)
+    arrival <- Step$of(Fact$stands("g_{N} \\aside{three stars}", gN_e), "what arrives from the three", lst(record$fact$key), "the pull is the slope of the record, and a slope of a sum is the sum of the slopes: three pulls, each toward its own star, at its own mass and distance. That is Newton's superposition, arrived at rather than assumed - it holds because the record's line is linear. Past a free path each is an inverse square", arr_w)
     .set(arrival, "derivation", lst(record))
     eps <- agg$fact_at("\\varepsilon", agg$base)
-    v <- r_div((r_add(1, r_div(r_mul(k, nf0), deg))), (r_add(1, r_mul(k, nf0))))
+    v <- r_div(1, (r_add(1, r_mul(k, nf0))))
     a0 <- r_div(r_mul(v, eps), D)
     falls <- m_join(m_map(rng(n3), function(i = NULL, ...) {
-      return("" %+% text_of(elem(names, i)) %+% " at " %+% text_of(Fmt$fixed(r_pow((r_div(r_mul(r_mul(elem(ms, i), fa), K), a0)), (r_div(1, r_sub(D, 1)))), 1)) %+% "")
+      return("" %+% text_of(elem(names, i)) %+% " at " %+% text_of(Fmt$fixed(m_sqrt((r_div(r_div(r_mul(r_mul(r_mul(elem(ms, i), D), 0.5), rho), 2), a0))), 1)) %+% "")
       NULL
     }), ", ")
-    close_w <- lst("the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = (1 + " %+% text_of(Fmt$fixed(k, 0)) %+% "n_{f}/DEG)/(1 + " %+% text_of(Fmt$fixed(k, 0)) %+% "n_{f}) = " %+% text_of(Fmt$fixed(v, 4)) %+% ", H_{\\Lambda} = \\varepsilon/D = " %+% text_of(Fmt$fixed(r_div(eps, D), 5)) %+% " - a_{0} = " %+% text_of(Fmt$exponential(a0, 4)) %+% " in c-bar a tick squared", "where one star's pull falls to a_{0}: " %+% text_of(falls) %+% "")
+    close_w <- lst("the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = 1/(1 + " %+% text_of(Fmt$fixed(k, 0)) %+% "n_{f}) = " %+% text_of(Fmt$fixed(v, 4)) %+% ", H_{\\Lambda} = \\varepsilon/D = " %+% text_of(Fmt$fixed(r_div(eps, D), 5)) %+% " - a_{0} = " %+% text_of(Fmt$exponential(a0, 4)) %+% " in c-bar a tick squared", "where one star's pull falls to a_{0}: " %+% text_of(falls) %+% "")
     .r <- for_range(len(pn), function(j) {
       g <- Prover$pull_of(q, ms, xs, ys, elem(px, j), elem(py, j), 0)
       F <- Prover$closed(g, a0)
@@ -8044,10 +8192,9 @@ Prover <- ray_class("Prover", Node, function(cl) {
       NULL
     }), ", ")
     m_push(close_w, "the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: " %+% text_of(curls_t) %+% "; with A alone: " %+% text_of(alone_t) %+% "")
-    m_push(close_w, "what arrives is a sum of round currents and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)")
-    half <- Expr$mul(lst(Expr$field("g_{N}"), Expr$num(0.5)))
-    F_e <- Prover$neat(Expr$add(lst(half, Expr$pown(Expr$add(lst(Expr$mul(lst(half, half)), Expr$mul(lst(Expr$field("g_{N}"), Expr$field("a_{0}"))))), 0.5))))
-    closing <- Step$of(Fact$stands("F_{g} \\aside{three stars, read at a place}", F_e), "the closing, read at a place", lst(arrival$fact$key), "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no sum of round currents can have", close_w)
+    m_push(close_w, "a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)")
+    F_e <- elem(Prover$closing_root(Expr$field("g_{N}"), Expr$field("a_{0}")), 4)
+    closing <- Step$of(Fact$stands("F_{g} \\aside{three stars, read at a place}", F_e), "the closing, read at a place", lst(arrival$fact$key), "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have", close_w)
     .set(closing, "derivation", lst(arrival))
     hh <- Prover$GRID_H
     L <- Prover$GRID_L
@@ -8982,11 +9129,19 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
       scale <- Expr$simplify(Expr$mul(lst(spd$to, rate$to)))
       g <- Expr$field("g_{N}")
       a <- Expr$field("a_{0}")
-      half <- Expr$mul(lst(g, Expr$num(0.5)))
-      got <- Expr$simplify(Expr$add(lst(half, Expr$pown(Expr$add(lst(Expr$mul(lst(half, half)), Expr$mul(lst(g, a)))), 0.5))))
       one <- Expr$root(Expr$simplify(Expr$sub(Expr$mul(lst(g, Expr$add(lst(Expr$num(1), Expr$mul(lst(a, Expr$pown(Expr$field("g"), neg(1)))))))), Expr$field("g"))), "g")
+      solved <- Prover$closing_root(g, a)
+      c2 <- elem(solved, 1)
+      c1 <- elem(solved, 2)
+      c0 <- elem(solved, 3)
+      got <- elem(solved, 4)
+      check <- Node$new()
+      .set(check, key_("g_{N}"), 0.37)
+      .set(check, key_("a_{0}"), 0.11)
+      g_v <- Expr$numeric(got, check)
+      residual <- m_abs((r_sub(g_v, r_mul(0.37, (r_add(1, r_div(0.11, g_v)))))))
       via <- "the phase between the two pulses, which the body's own acceleration keeps from cancelling"
-      return(lst(Inferences$step("a_{0}", scale, via, lst(rate$key, spd$key), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", lst("the scale is set by what does not change: the empty vacuum's own growth", "v = " %+% text_of(Expr$show(spd$to)) %+% "", "H_{\\Lambda} = " %+% text_of(Expr$show(rate$to)) %+% "", "a_{0} = v H_{\\Lambda} = " %+% text_of(Expr$show(scale)) %+% "")), Inferences$step("F_{g} as one equation", one, via, lst(gN$key, lam$key), "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", lst("the mismatch, measured against the vacuum's own rate: a_{0}/g", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "and solved: " %+% text_of(Expr$show(got)) %+% "")), Inferences$step("F_{g}", got, via, lst(gN$key, lam$key), "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", lst("CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " %+% text_of(Expr$show(got)) %+% ""))))
+      return(lst(Inferences$step("a_{0}", scale, via, lst(rate$key, spd$key), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", lst("the scale is set by what does not change: the empty vacuum's own growth", "v = " %+% text_of(Expr$show(spd$to)) %+% "", "H_{\\Lambda} = " %+% text_of(Expr$show(rate$to)) %+% "", "a_{0} = v H_{\\Lambda} = " %+% text_of(Expr$show(scale)) %+% "")), Inferences$step("F_{g} as one equation", one, via, lst(gN$key, lam$key), "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", lst("the mismatch, measured against the vacuum's own rate: a_{0}/g", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " %+% text_of(Expr$show(c2)) %+% "g^{2} + \\paren{" %+% text_of(Expr$show(c1)) %+% "}g + " %+% text_of(Expr$show(c0)) %+% " = 0", "the positive root: " %+% text_of(Expr$show(got)) %+% "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " %+% text_of(Fmt$fixed(residual, 12)) %+% "")), Inferences$step("F_{g}", got, via, lst(gN$key, lam$key), "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", lst("CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " %+% text_of(Expr$show(got)) %+% ""))))
       NULL
     }))
     NULL
@@ -9398,6 +9553,7 @@ Aggregate <- ray_class("Aggregate", Node, function(cl) {
   field(cl, "theory", NULL)
   static_field(cl, "CACHE", function() Node$new())
   static_field(cl, "ROUNDS", function() 4)
+  static_field(cl, "FOLDS_NAMES", function() lst("\\rho", "n_{f}"))
   field(cl, "D", function() 2)
   field(cl, "DEG", function() 8)
   statik(cl, "of", function(theory = NULL, DEG = NULL, D = NULL, ...) {
@@ -9609,6 +9765,85 @@ Aggregate <- ray_class("Aggregate", Node, function(cl) {
     return((if (truthy(gt(R, self$FAR))) self$reach_at(R) else self$tabled(self$reaches, R)))
     NULL
   })
+  method(cl, "record_at", function(masses = NULL, xs = NULL, ys = NULL, x = NULL, y = NULL, skip = NULL, ...) {
+    return(self$record_of(masses, m_map(rng(len(masses)), function(i = NULL, ...) {
+      return(Fmt$hypot(r_sub(elem(xs, i), x), r_sub(elem(ys, i), y)))
+      NULL
+    }), skip))
+    NULL
+  })
+  method(cl, "record_of", function(masses = NULL, Rs = NULL, skip = NULL, ...) {
+    st <- self$step("record")
+    if (truthy(eq(st, NULL))) {
+      return(NaN)
+    }
+    return(self$value(st$fact$to, self$base, masses, Rs, skip))
+    NULL
+  })
+  method(cl, "value", function(e = NULL, at = NULL, masses = NULL, Rs = NULL, skip = NULL, ...) {
+    k <- e$kind
+    if (truthy((if (truthy(.x <- eq(k, "call"))) m_starts_with(e$label, "\\sum") else .x))) {
+      total <- 0
+      names <- self$per_body
+      kinds <- self$per_body_kinds
+      .r <- for_range(len(masses), function(i) {
+        if (!truthy(eq(i, skip))) {
+          R <- elem(Rs, i)
+          .r <- for_range(len(names), function(j) {
+            set_at(at, elem(names, j), self$per_body_value(elem(kinds, j), elem(masses, i), R))
+            CONTINUE
+          })
+          if (!is.null(.r)) return(.r[[1]])
+          .w("total", r_add(total, self$value(e$base, at, masses, Rs, skip)))
+          .r <- for_each(names, function(nm) {
+            set_at(at, nm, NULL)
+            CONTINUE
+          })
+          if (!is.null(.r)) return(.r[[1]])
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      return(total)
+    }
+    if (truthy(eq(k, "num"))) {
+      return(e$value)
+    }
+    if (truthy((if (truthy(.x <- eq(k, "sym"))) .x else eq(k, "field")))) {
+      v <- elem(at, e$label)
+      return((if (truthy(eq(v, NULL))) NaN else v))
+    }
+    if (truthy(eq(k, "add"))) {
+      return(m_sum(m_map(e$of, function(p = NULL, ...) {
+        return(self$value(p, at, masses, Rs, skip))
+        NULL
+      })))
+    }
+    if (truthy(eq(k, "mul"))) {
+      return(m_reduce(e$of, 1, function(prod = NULL, p = NULL, ...) {
+        return(r_mul(prod, self$value(p, at, masses, Rs, skip)))
+        NULL
+      }))
+    }
+    if (truthy(eq(k, "pow"))) {
+      return(r_pow(self$value(e$base, at, masses, Rs, skip), self$value(e$power, at, masses, Rs, skip)))
+    }
+    if (truthy(eq(k, "log"))) {
+      return(m_ln(self$value(e$base, at, masses, Rs, skip)))
+    }
+    if (truthy(eq(k, "exp"))) {
+      return(m_exp(self$value(e$base, at, masses, Rs, skip)))
+    }
+    return(Aggregate$numeric_of(e, at))
+    NULL
+  })
+  method(cl, "lean_at", function(masses = NULL, xs = NULL, ys = NULL, x = NULL, y = NULL, skip = NULL, ...) {
+    h <- 0.25
+    gx <- r_div((r_sub(self$record_at(masses, xs, ys, r_add(x, h), y, skip), self$record_at(masses, xs, ys, r_sub(x, h), y, skip))), (r_mul(2, h)))
+    gy <- r_div((r_sub(self$record_at(masses, xs, ys, x, r_add(y, h), skip), self$record_at(masses, xs, ys, x, r_sub(y, h), skip))), (r_mul(2, h)))
+    return(lst(gx, gy))
+    NULL
+  })
   method(cl, "read_at", function(hx = NULL, hy = NULL, x = NULL, y = NULL, ...) {
     last <- r_sub(len(hx), 1)
     R <- Fmt$hypot(r_sub(elem(hx, last), x), r_sub(elem(hy, last), y))
@@ -9635,44 +9870,23 @@ Aggregate <- ray_class("Aggregate", Node, function(cl) {
     return(elem(self$read_at(hx, hy, x, y), 2))
     NULL
   })
-  getter(cl, "slopes", function() {
-    gain <- self$chain$get(Prover$GAIN)
-    loss <- self$chain$get(Prover$LOSS)
-    if (truthy((if (truthy(.x <- eq(gain, NULL))) .x else eq(loss, NULL)))) {
-      return(lst(NaN, NaN, NaN))
-    }
-    e <- self$settled_env
-    set_at(e, Prover$HERE$label, self$rho_inf)
-    set_at(e, Prover$ACROSS$label, self$rho_inf)
-    return(lst(r_sub(0, Aggregate$numeric_of(Expr$d(gain$fact$to, Prover$HERE$label), e)), Aggregate$numeric_of(Expr$d(loss$fact$to, Prover$HERE$label), e), Aggregate$numeric_of(Expr$d(loss$fact$to, Prover$ACROSS$label), e)))
+  method(cl, "record_history", function(masses = NULL, hx = NULL, hy = NULL, x = NULL, y = NULL, skip = NULL, ...) {
+    return(self$record_of(masses, m_map(rng(len(masses)), function(i = NULL, ...) {
+      return(self$retarded(elem(hx, i), elem(hy, i), x, y))
+      NULL
+    }), skip))
     NULL
   })
-  getter(cl, "renews", function() {
-    return(elem(self$slopes, 0))
-    NULL
-  })
-  getter(cl, "facing", function() {
-    s <- self$slopes
-    if (truthy(gt(m_abs((r_sub(elem(s, 1), elem(s, 2)))), 0.000000001))) {
-      (fail)("a meeting takes from the two facing rays unalike (" %+% text_of(elem(s, 1)) %+% " here, " %+% text_of(elem(s, 2)) %+% " across) - the heading's solve takes them alike")
-    }
-    return(elem(s, 2))
-    NULL
-  })
-  getter(cl, "stays", function() {
-    return(r_sub(0, r_div(1, (r_sub(2, self$renews)))))
-    NULL
-  })
-  getter(cl, "carried", function() {
-    return(r_div(r_mul(2, (r_add(1, self$facing))), (r_mul((r_sub(2, self$renews)), (r_sub(1, self$facing))))))
-    NULL
-  })
-  method(cl, "current", function(m = NULL, R = NULL, ...) {
-    return(r_div(r_mul(self$carried, m), self$shell(R)))
+  method(cl, "lean_history", function(masses = NULL, hx = NULL, hy = NULL, x = NULL, y = NULL, skip = NULL, ...) {
+    h <- 0.25
+    gx <- r_div((r_sub(self$record_history(masses, hx, hy, r_add(x, h), y, skip), self$record_history(masses, hx, hy, r_sub(x, h), y, skip))), (r_mul(2, h)))
+    gy <- r_div((r_sub(self$record_history(masses, hx, hy, x, r_add(y, h), skip), self$record_history(masses, hx, hy, x, r_sub(y, h), skip))), (r_mul(2, h)))
+    return(lst(gx, gy))
     NULL
   })
   method(cl, "pull", function(m = NULL, R = NULL, ...) {
-    return(r_mul(self$facing, self$current(m, R)))
+    g <- self$lean_at(lst(m), lst(0), lst(0), R, 0, neg(1))
+    return(r_sub(0, elem(g, 0)))
     NULL
   })
   field(cl, "pulls", function() m_map(rng(r_add(m_round((r_div(self$FAR, self$STEP))), 1)), function(i = NULL, ...) {
@@ -9682,7 +9896,7 @@ Aggregate <- ray_class("Aggregate", Node, function(cl) {
   field(cl, "linear", function() lt(m_abs((r_sub(self$pull(2, 5), r_mul(2, self$pull(1, 5))))), r_mul(0.000000001, (r_add(m_abs(self$pull(1, 5)), 0.000000000001)))))
   method(cl, "quick", function(m = NULL, R = NULL, ...) {
     if (truthy((!truthy(self$linear)))) {
-      (fail)("the pull is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it")
+      (fail)("the record is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it")
     }
     return((if (truthy(gt(R, self$FAR))) self$pull(m, R) else r_mul(m, self$tabled(self$pulls, R))))
     NULL
@@ -9858,6 +10072,169 @@ Aggregate <- ray_class("Aggregate", Node, function(cl) {
     })
     if (!is.null(.r)) return(.r[[1]])
     return(speeds)
+    NULL
+  })
+  statik(cl, "kind_of", function(name = NULL, ...) {
+    if (truthy(m_starts_with(name, "l.shell"))) {
+      return("shell")
+    }
+    if (truthy(m_starts_with(name, "l.reach"))) {
+      return("reach")
+    }
+    if (truthy(m_contains(name, "\\bar{m}"))) {
+      return("mass")
+    }
+    if (truthy(m_contains(name, "\\bar{R}"))) {
+      return("distance")
+    }
+    return("constant")
+    NULL
+  })
+  getter(cl, "per_body", function() {
+    return(filt(Model$unbound(self$summand), function(n = NULL, ...) {
+      return((!eq(Aggregate$kind_of(n), "constant")))
+      NULL
+    }))
+    NULL
+  })
+  getter(cl, "per_body_kinds", function() {
+    return(m_map(self$per_body, function(n = NULL, ...) {
+      return(Aggregate$kind_of(n))
+      NULL
+    }))
+    NULL
+  })
+  method(cl, "per_body_value", function(kind = NULL, m = NULL, R = NULL, ...) {
+    if (truthy(eq(kind, "mass"))) {
+      return(m)
+    }
+    if (truthy(eq(kind, "distance"))) {
+      return(R)
+    }
+    if (truthy(eq(kind, "shell"))) {
+      return(self$shell(R))
+    }
+    return(self$reach(R))
+    NULL
+  })
+  statik(cl, "summing", function(e = NULL, ...) {
+    k <- e$kind
+    if (truthy((if (truthy(.x <- eq(k, "call"))) m_starts_with(e$label, "\\sum") else .x))) {
+      return(e)
+    }
+    if (truthy((if (truthy(.x <- eq(k, "add"))) .x else eq(k, "mul")))) {
+      found <- NULL
+      .r <- for_each(e$of, function(x) {
+        if (truthy(eq(found, NULL))) {
+          .w("found", Aggregate$summing(x))
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      return(found)
+    }
+    if (truthy(eq(k, "pow"))) {
+      return(or_else(Aggregate$summing(e$base), Aggregate$summing(e$power)))
+    }
+    if (truthy((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- eq(k, "log"))) .x else eq(k, "exp")))) .x else eq(k, "call")))) .x else eq(k, "grad")))) {
+      return(Aggregate$summing(e$base))
+    }
+    return(NULL)
+    NULL
+  })
+  getter(cl, "record_expr", function() {
+    st <- self$step("record")
+    return((if (truthy(eq(st, NULL))) Expr$num(0) else st$fact$to))
+    NULL
+  })
+  getter(cl, "summand", function() {
+    sum <- Aggregate$summing(self$record_expr)
+    return((if (truthy(eq(sum, NULL))) Expr$num(0) else sum$base))
+    NULL
+  })
+  getter(cl, "outer", function() {
+    sum <- Aggregate$summing(self$record_expr)
+    return((if (truthy(eq(sum, NULL))) self$record_expr else Expr$swap(self$record_expr, sum, Expr$field("SUM"))))
+    NULL
+  })
+  getter(cl, "shell_expr", function() {
+    f <- self$store$fact("is", "l.shell\\paren{\\bar{R}}")
+    return((if (truthy(eq(f, NULL))) Expr$num(1) else f$to))
+    NULL
+  })
+  getter(cl, "reach_expr", function() {
+    f <- self$store$fact("is", "l.reach\\paren{\\bar{R}}")
+    return((if (truthy(eq(f, NULL))) Expr$num(0) else f$to))
+    NULL
+  })
+  getter(cl, "names", function() {
+    return(m_reduce(lst(self$outer, self$summand, self$shell_expr, self$reach_expr), m_concat(self$per_body, lst("SUM")), function(out = NULL, e = NULL, ...) {
+      return(m_reduce(filt(Model$unbound(e), function(n = NULL, ...) {
+        return((if (truthy(.x <- (!eq(n, "\\bar{R}")))) (!truthy(m_ends_with(n, "\\paren{...}"))) else .x))
+        NULL
+      }), out, function(o = NULL, n = NULL, ...) {
+        return((if (truthy(m_contains(o, n))) o else m_push(o, n)))
+        NULL
+      }))
+      NULL
+    }))
+    NULL
+  })
+  getter(cl, "constants", function() {
+    return(m_map(self$names, function(n = NULL, ...) {
+      v <- (if (truthy(((if (truthy(.x <- eq(n, "SUM"))) .x else (!eq(Aggregate$kind_of(n), "constant")))))) 0 else elem(self$base, n))
+      if (truthy(eq(v, NULL))) {
+        (fail)("the record stands on " %+% text_of(n) %+% ", which the settled vacuum does not bind - bind it in Aggregate.env or fix the derivation")
+      }
+      return(v)
+      NULL
+    }))
+    NULL
+  })
+  getter(cl, "bindings", function() {
+    names <- self$names
+    return(m_map(self$per_body, function(n = NULL, ...) {
+      return("" %+% text_of(m_index_of(names, n)) %+% ":" %+% text_of(Aggregate$kind_of(n)) %+% "")
+      NULL
+    }))
+    NULL
+  })
+  getter(cl, "folds_expr", function() {
+    st <- self$step("folds")
+    lattice <- Node$new()
+    .set(lattice, key_("DEG_{0}"), self$DEG)
+    return((if (truthy(eq(st, NULL))) Expr$num(0) else Expr$evaluate(st$fact$to, lattice)))
+    NULL
+  })
+  method(cl, "folds_rate", function(rho = NULL, nf = NULL, ...) {
+    at <- self$base
+    was_rho <- mem(at, key_("\\rho"))
+    .set(at, key_("\\rho"), rho)
+    .set(at, key_("n_{f}"), nf)
+    got <- Expr$numeric(self$folds_expr, at)
+    .set(at, key_("\\rho"), was_rho)
+    .set(at, key_("n_{f}"), NULL)
+    return(got)
+    NULL
+  })
+  getter(cl, "wgsl", function() {
+    stray <- filt(Model$unbound(self$folds_expr), function(n = NULL, ...) {
+      return((!truthy(m_contains(Aggregate$FOLDS_NAMES, n))))
+      NULL
+    })
+    if (truthy((!truthy(m_empty(stray))))) {
+      (fail)("the record's line stands on " %+% text_of(stray$join) %+% "", ")}, which a cell does not hold - fill the derivation's constants in")
+    }
+    folds_code <- Shaded$wgsl(self$folds_expr, Aggregate$FOLDS_NAMES, NULL)
+    names <- self$names
+    NV <- len(names)
+    rb <- "\\bar{R}"
+    shell_code <- Shaded$wgsl(self$shell_expr, names, rb)
+    reach_code <- Shaded$wgsl(self$reach_expr, names, rb)
+    summand_code <- Shaded$wgsl(self$summand, names, NULL)
+    outer_code <- Shaded$wgsl(self$outer, names, NULL)
+    nl <- from_codepoints(lst(10))
+    return(m_join(lst("var<private> e: array<f32, " %+% text_of(NV) %+% ">;", "fn shell_at(x: f32) -> f32 { return " %+% text_of(shell_code) %+% "; }", "fn reach_at(x: f32) -> f32 { return " %+% text_of(reach_code) %+% "; }", "fn summand() -> f32 { return " %+% text_of(summand_code) %+% "; }", "fn record_of() -> f32 { return " %+% text_of(outer_code) %+% "; }", "fn folds_rate(rho: f32, nf: f32) -> f32 { e[0] = rho; e[1] = nf; return " %+% text_of(folds_code) %+% "; }"), nl))
     NULL
   })
 })
@@ -20954,15 +21331,15 @@ GTheory <- ray_class("G", Theory, function(cl) {
     NULL
   }))
   static_field(cl, "theorem stars.rays", function() Theorem$new(`id` = "stars.rays", `body` = function(...) {
-    return(Asked$new(asks = "the mass equation solved on every heading, against the ray facing it: what density do the three stars leave at a place?", about = "\\rho_{l} \\aside{three stars}"))
+    return(Asked$new(asks = "solved back along every heading, what density do the three stars' own rays leave at a place?", about = "\\rho_{l} \\aside{three stars}"))
     NULL
   }))
   static_field(cl, "theorem stars.record", function() Theorem$new(`id` = "stars.record", `body` = function(...) {
-    return(Asked$new(asks = "the record is written from the meetings and the density where they are. What record do the three stars leave at a place?", about = "S_{l} \\aside{three stars}"))
+    return(Asked$new(asks = "rays plus record the vacuum never loses. What record do the three stars leave at a place - and is it three one-star records added?", about = "S_{l} \\aside{three stars}"))
     NULL
   }))
   static_field(cl, "theorem stars.arrival", function() Theorem$new(`id` = "stars.arrival", `body` = function(...) {
-    return(Asked$new(asks = "every meeting takes alike off two facing rays, so the current between them is kept. What arrives at a place from the three stars - and is it three one-star pulls added?", about = "g_{N} \\aside{three stars}"))
+    return(Asked$new(asks = "the pull is the record's slope. What arrives at a place from the three stars?", about = "g_{N} \\aside{three stars}"))
     NULL
   }))
   static_field(cl, "theorem stars.closing", function() Theorem$new(`id` = "stars.closing", `body` = function(...) {
@@ -21265,7 +21642,7 @@ g_sep2 <- lazy_constant(function() ", ")
 g_plus <- lazy_constant(function() " + ")
 g_ind2 <- lazy_constant(function() "  ")
 g_nl0 <- lazy_constant(function() "\n")
-g_METHOD_SOURCES <- lazy_constant(function() "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at")
+g_METHOD_SOURCES <- lazy_constant(function() "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)")
 
 })
 .onLoad <- function(libname, pkgname) eval(.physics, asNamespace(pkgname))

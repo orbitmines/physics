@@ -1893,7 +1893,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("stars.between"), "it.standing(\"stars.between\")")
+    assert(it.standing("stars.record"), "it.standing(\"stars.record\")")
   end
 
   def test_tests_theorems_ray_25_on_closure
@@ -1904,7 +1904,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("stars.since"), "it.standing(\"stars.since\")")
+    assert(it.standing("stars.made"), "it.standing(\"stars.made\")")
   end
 
   def test_tests_theorems_ray_26_on_closure
@@ -1915,7 +1915,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("vacuum.gravity"), "it.standing(\"vacuum.gravity\")")
+    assert(it.standing("gravity.shapiro"), "it.standing(\"gravity.shapiro\")")
   end
 
   def test_tests_theorems_ray_27_on_closure
@@ -1926,7 +1926,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("gravity.shapiro"), "it.standing(\"gravity.shapiro\")")
+    assert(it.standing("gravity.ppn"), "it.standing(\"gravity.ppn\")")
   end
 
   def test_tests_theorems_ray_28_on_closure
@@ -1937,7 +1937,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("gravity.ppn"), "it.standing(\"gravity.ppn\")")
+    assert(it.standing("gravity.coupling"), "it.standing(\"gravity.coupling\")")
   end
 
   def test_tests_theorems_ray_29_on_closure
@@ -1948,7 +1948,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("gravity.coupling"), "it.standing(\"gravity.coupling\")")
+    assert(it.standing("gravity.closing"), "it.standing(\"gravity.closing\")")
   end
 
   def test_tests_theorems_ray_30_on_closure
@@ -1959,7 +1959,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("gravity.closing"), "it.standing(\"gravity.closing\")")
+    assert(it.standing("gravity.coincidence"), "it.standing(\"gravity.coincidence\")")
   end
 
   def test_tests_theorems_ray_31_on_closure
@@ -1970,7 +1970,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("gravity.coincidence"), "it.standing(\"gravity.coincidence\")")
+    assert(it.standing("gravity.bent"), "it.standing(\"gravity.bent\")")
   end
 
   def test_tests_theorems_ray_32_on_closure
@@ -1981,7 +1981,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("gravity.bent"), "it.standing(\"gravity.bent\")")
+    assert(it.standing("gravity.standing"), "it.standing(\"gravity.standing\")")
   end
 
   def test_tests_theorems_ray_33_on_closure
@@ -1992,21 +1992,10 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(it.standing("gravity.standing"), "it.standing(\"gravity.standing\")")
-  end
-
-  def test_tests_theorems_ray_34_on_closure
-    it = G.proved
-    guard = 0
-    until Ops.eq(it.theory, "G")
-      guard += 1
-      skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
-      it.tick
-    end
     assert(it.standing("gravity.mass"), "it.standing(\"gravity.mass\")")
   end
 
-  def test_tests_theorems_ray_35_on_closure
+  def test_tests_theorems_ray_34_on_closure
     it = G.proved
     guard = 0
     until Ops.eq(it.theory, "G")

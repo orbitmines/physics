@@ -1786,7 +1786,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "stars.between" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"stars.between\" })";
+    return truthy(call(it, S<"standing">(), { "stars.record" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"stars.record\" })";
   });
 
   t("tests/theorems.ray:25 on closure", [&]() -> std::string {
@@ -1796,7 +1796,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "stars.since" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"stars.since\" })";
+    return truthy(call(it, S<"standing">(), { "stars.made" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"stars.made\" })";
   });
 
   t("tests/theorems.ray:26 on closure", [&]() -> std::string {
@@ -1806,7 +1806,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "vacuum.gravity" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"vacuum.gravity\" })";
+    return truthy(call(it, S<"standing">(), { "gravity.shapiro" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.shapiro\" })";
   });
 
   t("tests/theorems.ray:27 on closure", [&]() -> std::string {
@@ -1816,7 +1816,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "gravity.shapiro" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.shapiro\" })";
+    return truthy(call(it, S<"standing">(), { "gravity.ppn" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.ppn\" })";
   });
 
   t("tests/theorems.ray:28 on closure", [&]() -> std::string {
@@ -1826,7 +1826,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "gravity.ppn" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.ppn\" })";
+    return truthy(call(it, S<"standing">(), { "gravity.coupling" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.coupling\" })";
   });
 
   t("tests/theorems.ray:29 on closure", [&]() -> std::string {
@@ -1836,7 +1836,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "gravity.coupling" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.coupling\" })";
+    return truthy(call(it, S<"standing">(), { "gravity.closing" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.closing\" })";
   });
 
   t("tests/theorems.ray:30 on closure", [&]() -> std::string {
@@ -1846,7 +1846,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "gravity.closing" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.closing\" })";
+    return truthy(call(it, S<"standing">(), { "gravity.coincidence" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.coincidence\" })";
   });
 
   t("tests/theorems.ray:31 on closure", [&]() -> std::string {
@@ -1856,7 +1856,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "gravity.coincidence" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.coincidence\" })";
+    return truthy(call(it, S<"standing">(), { "gravity.bent" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.bent\" })";
   });
 
   t("tests/theorems.ray:32 on closure", [&]() -> std::string {
@@ -1866,7 +1866,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "gravity.bent" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.bent\" })";
+    return truthy(call(it, S<"standing">(), { "gravity.standing" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.standing\" })";
   });
 
   t("tests/theorems.ray:33 on closure", [&]() -> std::string {
@@ -1876,20 +1876,10 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(call(it, S<"standing">(), { "gravity.standing" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.standing\" })";
-  });
-
-  t("tests/theorems.ray:34 on closure", [&]() -> std::string {
-    Value it = get(K(S<"G">()), S<"proved">());
-    int guard = 0;
-    while (!truthy(eq(get(it, S<"theory">()), "G"))) {
-      if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
     return truthy(call(it, S<"standing">(), { "gravity.mass" })) ? std::string(PASS) : std::string("failed: ") + "call(it, S<\"standing\">(), { \"gravity.mass\" })";
   });
 
-  t("tests/theorems.ray:35 on closure", [&]() -> std::string {
+  t("tests/theorems.ray:34 on closure", [&]() -> std::string {
     Value it = get(K(S<"G">()), S<"proved">());
     int guard = 0;
     while (!truthy(eq(get(it, S<"theory">()), "G"))) {

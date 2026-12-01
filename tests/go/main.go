@@ -3023,10 +3023,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Call(it, "standing", []any{ "stars.between" })) {
+    if Truthy(Call(it, "standing", []any{ "stars.record" })) {
       return pass_
     }
-    return "failed: " + "Call(it, \"standing\", []any{ \"stars.between\" })"
+    return "failed: " + "Call(it, \"standing\", []any{ \"stars.record\" })"
   })
 
   t("tests/theorems.ray:25 on closure", func() any {
@@ -3040,30 +3040,13 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Call(it, "standing", []any{ "stars.since" })) {
+    if Truthy(Call(it, "standing", []any{ "stars.made" })) {
       return pass_
     }
-    return "failed: " + "Call(it, \"standing\", []any{ \"stars.since\" })"
+    return "failed: " + "Call(it, \"standing\", []any{ \"stars.made\" })"
   })
 
   t("tests/theorems.ray:26 on closure", func() any {
-    var it any = Get(K("G"), "proved")
-    _ = it
-    guard := 0.0
-    for !Truthy(Eq(Get(it, "theory"), "G")) {
-      guard++
-      if guard > 8 || !Has(it, "tick") {
-        return skip_
-      }
-      Get(it, "tick")
-    }
-    if Truthy(Call(it, "standing", []any{ "vacuum.gravity" })) {
-      return pass_
-    }
-    return "failed: " + "Call(it, \"standing\", []any{ \"vacuum.gravity\" })"
-  })
-
-  t("tests/theorems.ray:27 on closure", func() any {
     var it any = Get(K("G"), "proved")
     _ = it
     guard := 0.0
@@ -3080,7 +3063,7 @@ func main() {
     return "failed: " + "Call(it, \"standing\", []any{ \"gravity.shapiro\" })"
   })
 
-  t("tests/theorems.ray:28 on closure", func() any {
+  t("tests/theorems.ray:27 on closure", func() any {
     var it any = Get(K("G"), "proved")
     _ = it
     guard := 0.0
@@ -3097,7 +3080,7 @@ func main() {
     return "failed: " + "Call(it, \"standing\", []any{ \"gravity.ppn\" })"
   })
 
-  t("tests/theorems.ray:29 on closure", func() any {
+  t("tests/theorems.ray:28 on closure", func() any {
     var it any = Get(K("G"), "proved")
     _ = it
     guard := 0.0
@@ -3114,7 +3097,7 @@ func main() {
     return "failed: " + "Call(it, \"standing\", []any{ \"gravity.coupling\" })"
   })
 
-  t("tests/theorems.ray:30 on closure", func() any {
+  t("tests/theorems.ray:29 on closure", func() any {
     var it any = Get(K("G"), "proved")
     _ = it
     guard := 0.0
@@ -3131,7 +3114,7 @@ func main() {
     return "failed: " + "Call(it, \"standing\", []any{ \"gravity.closing\" })"
   })
 
-  t("tests/theorems.ray:31 on closure", func() any {
+  t("tests/theorems.ray:30 on closure", func() any {
     var it any = Get(K("G"), "proved")
     _ = it
     guard := 0.0
@@ -3148,7 +3131,7 @@ func main() {
     return "failed: " + "Call(it, \"standing\", []any{ \"gravity.coincidence\" })"
   })
 
-  t("tests/theorems.ray:32 on closure", func() any {
+  t("tests/theorems.ray:31 on closure", func() any {
     var it any = Get(K("G"), "proved")
     _ = it
     guard := 0.0
@@ -3165,7 +3148,7 @@ func main() {
     return "failed: " + "Call(it, \"standing\", []any{ \"gravity.bent\" })"
   })
 
-  t("tests/theorems.ray:33 on closure", func() any {
+  t("tests/theorems.ray:32 on closure", func() any {
     var it any = Get(K("G"), "proved")
     _ = it
     guard := 0.0
@@ -3182,7 +3165,7 @@ func main() {
     return "failed: " + "Call(it, \"standing\", []any{ \"gravity.standing\" })"
   })
 
-  t("tests/theorems.ray:34 on closure", func() any {
+  t("tests/theorems.ray:33 on closure", func() any {
     var it any = Get(K("G"), "proved")
     _ = it
     guard := 0.0
@@ -3199,7 +3182,7 @@ func main() {
     return "failed: " + "Call(it, \"standing\", []any{ \"gravity.mass\" })"
   })
 
-  t("tests/theorems.ray:35 on closure", func() any {
+  t("tests/theorems.ray:34 on closure", func() any {
     var it any = Get(K("G"), "proved")
     _ = it
     guard := 0.0

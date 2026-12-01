@@ -14,6 +14,8 @@ ray_impl_sfield "CACHE" : Value := do
   return (← RMap.new)
 ray_impl_sfield "ROUNDS" : Value := do
   return (4 : Float)
+ray_impl_sfield "FOLDS_NAMES" : Value := do
+  return (← ωlst #[("\\rho" : String), ("n_{f}" : String)])
 ray_impl_field "D" : Float := do
   return (2 : Float)
 ray_impl_field "DEG" : Float := do
@@ -217,6 +219,78 @@ ray_impl_method "shell" (R_0 : Float) : Float := do
 ray_impl_method "reach" (R_0 : Float) : Float := do
   if true then return (← ωtern (ωtruthy (← ωgt (← R_0.get) (← ωget self "FAR"))) (do pure (← call! self "reach_at" ((← R_0.get)))) (do pure (← call! self "tabled" ((← ωget self "reaches"), (← R_0.get)))))
   return ωnull
+ray_impl_method "record_at" (masses_0 : (RList Float)) (xs_0 : (RList Float)) (ys_0 : (RList Float)) (x_0 : Float) (y_0 : Float) (skip_0 : Float) : Float := do
+  if true then return (← call! self "record_of" ((← masses_0.get), (← dot! (← ωrrange (← dot! (← masses_0.get) rlength ())) rmap ((fn! [i_2] do
+    if true then return (← call! (← cls% Fmt) "hypot" ((← ωsub (← ωelem (← xs_0.get) (← i_2.get)) (← x_0.get)), (← ωsub (← ωelem (← ys_0.get) (← i_2.get)) (← y_0.get))))
+    return ωnull))), (← skip_0.get)))
+  return ωnull
+ray_impl_method "record_of" (masses_0 : (RList Float)) (Rs_0 : (RList Float)) (skip_0 : Float) : Float := do
+  let st_0 ← IO.mkRef (← call! self "step" (("record" : String)))
+  if ωtruthy (ωisNull (← st_0.get)) then
+    if true then return (0.0 / 0.0 : Float)
+    pure ()
+  if true then return (← call! self "value" ((← ωget (← ωget (← st_0.get) "fact") "to"), (← ωget self "base"), (← masses_0.get), (← Rs_0.get), (← skip_0.get)))
+  return ωnull
+ray_impl_method "value" (e_0 : Expr) (at__0 : object) (masses_0 : (RList Float)) (Rs_0 : (RList Float)) (skip_0 : Float) : Float := do
+  let k_0 ← IO.mkRef (← ωget (← e_0.get) "kind")
+  if ωtruthy (← ωandV (← ωeqv (← k_0.get) ("call" : String)) (do pure (← dot! (← ωget (← e_0.get) "label") rstarts_with (("\\sum" : String))))) then
+    let total_0 ← IO.mkRef (0 : Float)
+    let names_0 ← IO.mkRef (← ωget self "per_body")
+    let kinds_0 ← IO.mkRef (← ωget self "per_body_kinds")
+    for i1 in [0:ωrangeN (← dot! (← masses_0.get) rlength ())] do
+      let i_1 ← IO.mkRef (ωnatF i1)
+      if !ωtruthy (← ωeqv (← i_1.get) (← skip_0.get)) then
+        let R_1 ← IO.mkRef (← ωelem (← Rs_0.get) (← i_1.get))
+        for i2 in [0:ωrangeN (← dot! (← names_0.get) rlength ())] do
+          let j_2 ← IO.mkRef (ωnatF i2)
+          (ωatSetter (← at__0.get) (← ωelem (← names_0.get) (← j_2.get))) (← call! self "per_body_value" ((← ωelem (← kinds_0.get) (← j_2.get)), (← ωelem (← masses_0.get) (← i_1.get)), (← R_1.get)))
+          pure ()
+        Value.null |> ωsink
+        (← ωwr total_0 (← ωadd (← total_0.get) (← call! self "value" ((← ωget (← e_0.get) "base"), (← at__0.get), (← masses_0.get), (← Rs_0.get), (← skip_0.get))))) |> ωsink
+        for e2 in (← ωitems (← names_0.get)) do
+          let nm_2 ← IO.mkRef e2
+          (ωatSetter (← at__0.get) (← nm_2.get)) ωnull
+          pure ()
+        Value.null |> ωsink
+        pure ()
+      pure ()
+    Value.null |> ωsink
+    if true then return (← total_0.get)
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("num" : String)) then
+    if true then return (← ωget (← e_0.get) "value")
+    pure ()
+  if ωtruthy (← ωorV (← ωeqv (← k_0.get) ("sym" : String)) (do pure (← ωeqv (← k_0.get) ("field" : String)))) then
+    let v_0 ← IO.mkRef (← ωelem (← at__0.get) (← ωget (← e_0.get) "label"))
+    if true then return (← ωtern (ωtruthy (ωisNull (← v_0.get))) (do pure (0.0 / 0.0 : Float)) (do pure (← v_0.get)))
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("add" : String)) then
+    if true then return (← dot! (← dot! (← ωget (← e_0.get) "of") rmap ((fn! [p_2] do
+      if true then return (← call! self "value" ((← p_2.get), (← at__0.get), (← masses_0.get), (← Rs_0.get), (← skip_0.get)))
+      return ωnull))) rsum ())
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("mul" : String)) then
+    if true then return (← dot! (← ωget (← e_0.get) "of") rreduce ((1 : Float), (fn! [prod_2 p_2] do
+      if true then return (← ωmul (← prod_2.get) (← call! self "value" ((← p_2.get), (← at__0.get), (← masses_0.get), (← Rs_0.get), (← skip_0.get))))
+      return ωnull)))
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("pow" : String)) then
+    if true then return (← ωpow (← call! self "value" ((← ωget (← e_0.get) "base"), (← at__0.get), (← masses_0.get), (← Rs_0.get), (← skip_0.get))) (← call! self "value" ((← ωget (← e_0.get) "power"), (← at__0.get), (← masses_0.get), (← Rs_0.get), (← skip_0.get))))
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("log" : String)) then
+    if true then return (← dot! (← call! self "value" ((← ωget (← e_0.get) "base"), (← at__0.get), (← masses_0.get), (← Rs_0.get), (← skip_0.get))) rln ())
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("exp" : String)) then
+    if true then return (← dot! (← call! self "value" ((← ωget (← e_0.get) "base"), (← at__0.get), (← masses_0.get), (← Rs_0.get), (← skip_0.get))) rexp ())
+    pure ()
+  if true then return (← call! (← cls% Aggregate) "numeric_of" ((← e_0.get), (← at__0.get)))
+  return ωnull
+ray_impl_method "lean_at" (masses_0 : (RList Float)) (xs_0 : (RList Float)) (ys_0 : (RList Float)) (x_0 : Float) (y_0 : Float) (skip_0 : Float) : (RList Float) := do
+  let h_0 ← IO.mkRef 0.25
+  let gx_0 ← IO.mkRef (← ωdiv ((← ωsub (← call! self "record_at" ((← masses_0.get), (← xs_0.get), (← ys_0.get), (← ωadd (← x_0.get) (← h_0.get)), (← y_0.get), (← skip_0.get))) (← call! self "record_at" ((← masses_0.get), (← xs_0.get), (← ys_0.get), (← ωsub (← x_0.get) (← h_0.get)), (← y_0.get), (← skip_0.get))))) ((← ωmul (2 : Float) (← h_0.get))))
+  let gy_0 ← IO.mkRef (← ωdiv ((← ωsub (← call! self "record_at" ((← masses_0.get), (← xs_0.get), (← ys_0.get), (← x_0.get), (← ωadd (← y_0.get) (← h_0.get)), (← skip_0.get))) (← call! self "record_at" ((← masses_0.get), (← xs_0.get), (← ys_0.get), (← x_0.get), (← ωsub (← y_0.get) (← h_0.get)), (← skip_0.get))))) ((← ωmul (2 : Float) (← h_0.get))))
+  if true then return (← ωlst #[(← gx_0.get), (← gy_0.get)])
+  return ωnull
 ray_impl_method "read_at" (hx_0 : (RList Float)) (hy_0 : (RList Float)) (x_0 : Float) (y_0 : Float) : (RList Float) := do
   let last_0 ← IO.mkRef (← ωsub (← dot! (← hx_0.get) rlength ()) (1 : Float))
   let R_0 ← IO.mkRef (← call! (← cls% Fmt) "hypot" ((← ωsub (← ωelem (← hx_0.get) (← last_0.get)) (← x_0.get)), (← ωsub (← ωelem (← hy_0.get) (← last_0.get)) (← y_0.get))))
@@ -241,38 +315,20 @@ ray_impl_method "read_at" (hx_0 : (RList Float)) (hy_0 : (RList Float)) (x_0 : F
 ray_impl_method "retarded" (hx_0 : (RList Float)) (hy_0 : (RList Float)) (x_0 : Float) (y_0 : Float) : Float := do
   if true then return (← ωelem (← call! self "read_at" ((← hx_0.get), (← hy_0.get), (← x_0.get), (← y_0.get))) (2 : Float))
   return ωnull
-ray_impl_getter "slopes" : (RList Float) := do
-  let gain_0 ← IO.mkRef (← call! (← ωget self "chain") "get" ((← ωget (← cls% Prover) "GAIN")))
-  let loss_0 ← IO.mkRef (← call! (← ωget self "chain") "get" ((← ωget (← cls% Prover) "LOSS")))
-  if ωtruthy (← ωorV (ωisNull (← gain_0.get)) (do pure (ωisNull (← loss_0.get)))) then
-    if true then return (← ωlst #[(0.0 / 0.0 : Float), (0.0 / 0.0 : Float), (0.0 / 0.0 : Float)])
-    pure ()
-  let e_0 ← IO.mkRef (← ωget self "settled_env")
-  (ωatSetter (← e_0.get) (← ωget (← ωget (← cls% Prover) "HERE") "label")) (← ωget self "rho_inf")
-  (ωatSetter (← e_0.get) (← ωget (← ωget (← cls% Prover) "ACROSS") "label")) (← ωget self "rho_inf")
-  if true then return (← ωlst #[(← ωsub (0 : Float) (← call! (← cls% Aggregate) "numeric_of" ((← call! (← cls% Expr) "d" ((← ωget (← ωget (← gain_0.get) "fact") "to"), (← ωget (← ωget (← cls% Prover) "HERE") "label"))), (← e_0.get)))), (← call! (← cls% Aggregate) "numeric_of" ((← call! (← cls% Expr) "d" ((← ωget (← ωget (← loss_0.get) "fact") "to"), (← ωget (← ωget (← cls% Prover) "HERE") "label"))), (← e_0.get))), (← call! (← cls% Aggregate) "numeric_of" ((← call! (← cls% Expr) "d" ((← ωget (← ωget (← loss_0.get) "fact") "to"), (← ωget (← ωget (← cls% Prover) "ACROSS") "label"))), (← e_0.get)))])
+ray_impl_method "record_history" (masses_0 : (RList Float)) (hx_0 : (RList (RList Float))) (hy_0 : (RList (RList Float))) (x_0 : Float) (y_0 : Float) (skip_0 : Float) : Float := do
+  if true then return (← call! self "record_of" ((← masses_0.get), (← dot! (← ωrrange (← dot! (← masses_0.get) rlength ())) rmap ((fn! [i_2] do
+    if true then return (← call! self "retarded" ((← ωelem (← hx_0.get) (← i_2.get)), (← ωelem (← hy_0.get) (← i_2.get)), (← x_0.get), (← y_0.get)))
+    return ωnull))), (← skip_0.get)))
   return ωnull
-ray_impl_getter "renews" : Float := do
-  if true then return (← ωelem (← ωget self "slopes") (0 : Float))
-  return ωnull
-ray_impl_getter "facing" : Float := do
-  let s_0 ← IO.mkRef (← ωget self "slopes")
-  if ωtruthy (← ωgt (← dot! ((← ωsub (← ωelem (← s_0.get) (1 : Float)) (← ωelem (← s_0.get) (2 : Float)))) rabs ()) 0.000000001) then
-    (← app! fail (("a meeting takes from the two facing rays unalike (" ++ (← ωtoStr (← ωelem (← s_0.get) (1 : Float))) ++ " here, " ++ (← ωtoStr (← ωelem (← s_0.get) (2 : Float))) ++ " across) - the heading's solve takes them alike" : String))) |> ωsink
-    pure ()
-  if true then return (← ωelem (← s_0.get) (2 : Float))
-  return ωnull
-ray_impl_getter "stays" : Float := do
-  if true then return (← ωsub (0 : Float) (← ωdiv (1 : Float) ((← ωsub (2 : Float) (← ωget self "renews")))))
-  return ωnull
-ray_impl_getter "carried" : Float := do
-  if true then return (← ωdiv (← ωmul (2 : Float) ((← ωadd (1 : Float) (← ωget self "facing")))) ((← ωmul ((← ωsub (2 : Float) (← ωget self "renews"))) ((← ωsub (1 : Float) (← ωget self "facing"))))))
-  return ωnull
-ray_impl_method "current" (m_0 : Float) (R_0 : Float) : Float := do
-  if true then return (← ωdiv (← ωmul (← ωget self "carried") (← m_0.get)) (← call! self "shell" ((← R_0.get))))
+ray_impl_method "lean_history" (masses_0 : (RList Float)) (hx_0 : (RList (RList Float))) (hy_0 : (RList (RList Float))) (x_0 : Float) (y_0 : Float) (skip_0 : Float) : (RList Float) := do
+  let h_0 ← IO.mkRef 0.25
+  let gx_0 ← IO.mkRef (← ωdiv ((← ωsub (← call! self "record_history" ((← masses_0.get), (← hx_0.get), (← hy_0.get), (← ωadd (← x_0.get) (← h_0.get)), (← y_0.get), (← skip_0.get))) (← call! self "record_history" ((← masses_0.get), (← hx_0.get), (← hy_0.get), (← ωsub (← x_0.get) (← h_0.get)), (← y_0.get), (← skip_0.get))))) ((← ωmul (2 : Float) (← h_0.get))))
+  let gy_0 ← IO.mkRef (← ωdiv ((← ωsub (← call! self "record_history" ((← masses_0.get), (← hx_0.get), (← hy_0.get), (← x_0.get), (← ωadd (← y_0.get) (← h_0.get)), (← skip_0.get))) (← call! self "record_history" ((← masses_0.get), (← hx_0.get), (← hy_0.get), (← x_0.get), (← ωsub (← y_0.get) (← h_0.get)), (← skip_0.get))))) ((← ωmul (2 : Float) (← h_0.get))))
+  if true then return (← ωlst #[(← gx_0.get), (← gy_0.get)])
   return ωnull
 ray_impl_method "pull" (m_0 : Float) (R_0 : Float) : Float := do
-  if true then return (← ωmul (← ωget self "facing") (← call! self "current" ((← m_0.get), (← R_0.get))))
+  let g_0 ← IO.mkRef (← call! self "lean_at" ((← ωlst #[(← m_0.get)]), (← ωlst #[(0 : Float)]), (← ωlst #[(0 : Float)]), (← R_0.get), (0 : Float), (← ωneg (1 : Float))))
+  if true then return (← ωsub (0 : Float) (← ωelem (← g_0.get) (0 : Float)))
   return ωnull
 ray_impl_field "pulls" : (RList Float) := do
   return (← dot! (← ωrrange (← ωadd (← dot! ((← ωdiv (← ωget self "FAR") (← ωget self "STEP"))) rround ()) (1 : Float))) rmap ((fn! [i_1] do
@@ -282,7 +338,7 @@ ray_impl_field "linear" : Bool := do
   return (← ωlt (← dot! ((← ωsub (← call! self "pull" ((2 : Float), (5 : Float))) (← ωmul (2 : Float) (← call! self "pull" ((1 : Float), (5 : Float)))))) rabs ()) (← ωmul 0.000000001 ((← ωadd (← dot! (← call! self "pull" ((1 : Float), (5 : Float))) rabs ()) 0.000000000001))))
 ray_impl_method "quick" (m_0 : Float) (R_0 : Float) : Float := do
   if ωtruthy (ωnotV (← ωget self "linear")) then
-    (← app! fail (("the pull is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it" : String))) |> ωsink
+    (← app! fail (("the record is not linear in a body's mass under this derivation: the tabled pull cannot stand in for it" : String))) |> ωsink
     pure ()
   if true then return (← ωtern (ωtruthy (← ωgt (← R_0.get) (← ωget self "FAR"))) (do pure (← call! self "pull" ((← m_0.get), (← R_0.get)))) (do pure (← ωmul (← m_0.get) (← call! self "tabled" ((← ωget self "pulls"), (← R_0.get))))))
   return ωnull
@@ -443,6 +499,145 @@ ray_impl_method "launches" (ms_0 : (RList Float)) (fars_0 : (RList Float)) (near
     pure ()
   Value.null |> ωsink
   if true then return (← speeds_0.get)
+  return ωnull
+ray_impl_static "kind_of" (name_0 : String) : String := do
+  if ωtruthy (← dot! (← name_0.get) rstarts_with (("l.shell" : String))) then
+    if true then return ("shell" : String)
+    pure ()
+  if ωtruthy (← dot! (← name_0.get) rstarts_with (("l.reach" : String))) then
+    if true then return ("reach" : String)
+    pure ()
+  if ωtruthy (← dot! (← name_0.get) rcontains (("\\bar{m}" : String))) then
+    if true then return ("mass" : String)
+    pure ()
+  if ωtruthy (← dot! (← name_0.get) rcontains (("\\bar{R}" : String))) then
+    if true then return ("distance" : String)
+    pure ()
+  if true then return ("constant" : String)
+  return ωnull
+ray_impl_getter "per_body" : (RList String) := do
+  if true then return (← dot! (← call! (← cls% Model) "unbound" ((← ωget self "summand"))) rfilter ((fn! [n_2] do
+    if true then return (← ωnev (← call! (← cls% Aggregate) "kind_of" ((← n_2.get))) ("constant" : String))
+    return ωnull)))
+  return ωnull
+ray_impl_getter "per_body_kinds" : (RList String) := do
+  if true then return (← dot! (← ωget self "per_body") rmap ((fn! [n_2] do
+    if true then return (← call! (← cls% Aggregate) "kind_of" ((← n_2.get)))
+    return ωnull)))
+  return ωnull
+ray_impl_method "per_body_value" (kind_0 : String) (m_0 : Float) (R_0 : Float) : Float := do
+  if ωtruthy (← ωeqv (← kind_0.get) ("mass" : String)) then
+    if true then return (← m_0.get)
+    pure ()
+  if ωtruthy (← ωeqv (← kind_0.get) ("distance" : String)) then
+    if true then return (← R_0.get)
+    pure ()
+  if ωtruthy (← ωeqv (← kind_0.get) ("shell" : String)) then
+    if true then return (← call! self "shell" ((← R_0.get)))
+    pure ()
+  if true then return (← call! self "reach" ((← R_0.get)))
+  return ωnull
+ray_impl_static "summing" (e_0 : Expr) : Expr := do
+  let k_0 ← IO.mkRef (← ωget (← e_0.get) "kind")
+  if ωtruthy (← ωandV (← ωeqv (← k_0.get) ("call" : String)) (do pure (← dot! (← ωget (← e_0.get) "label") rstarts_with (("\\sum" : String))))) then
+    if true then return (← e_0.get)
+    pure ()
+  if ωtruthy (← ωorV (← ωeqv (← k_0.get) ("add" : String)) (do pure (← ωeqv (← k_0.get) ("mul" : String)))) then
+    let found_0 ← IO.mkRef ωnull
+    for e1 in (← ωitems (← ωget (← e_0.get) "of")) do
+      let x_1 ← IO.mkRef e1
+      if ωtruthy (ωisNull (← found_0.get)) then
+        (← ωwr found_0 (← call! (← cls% Aggregate) "summing" ((← x_1.get)))) |> ωsink
+        pure ()
+      pure ()
+    Value.null |> ωsink
+    if true then return (← found_0.get)
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("pow" : String)) then
+    if true then return (← ωorElse (← call! (← cls% Aggregate) "summing" ((← ωget (← e_0.get) "base"))) (do pure (← call! (← cls% Aggregate) "summing" ((← ωget (← e_0.get) "power")))))
+    pure ()
+  if ωtruthy (← ωorV (← ωorV (← ωorV (← ωeqv (← k_0.get) ("log" : String)) (do pure (← ωeqv (← k_0.get) ("exp" : String)))) (do pure (← ωeqv (← k_0.get) ("call" : String)))) (do pure (← ωeqv (← k_0.get) ("grad" : String)))) then
+    if true then return (← call! (← cls% Aggregate) "summing" ((← ωget (← e_0.get) "base")))
+    pure ()
+  if true then return ωnull
+  return ωnull
+ray_impl_getter "record_expr" : Expr := do
+  let st_0 ← IO.mkRef (← call! self "step" (("record" : String)))
+  if true then return (← ωtern (ωtruthy (ωisNull (← st_0.get))) (do pure (← call! (← cls% Expr) "num" ((0 : Float)))) (do pure (← ωget (← ωget (← st_0.get) "fact") "to")))
+  return ωnull
+ray_impl_getter "summand" : Expr := do
+  let sum_0 ← IO.mkRef (← call! (← cls% Aggregate) "summing" ((← ωget self "record_expr")))
+  if true then return (← ωtern (ωtruthy (ωisNull (← sum_0.get))) (do pure (← call! (← cls% Expr) "num" ((0 : Float)))) (do pure (← ωget (← sum_0.get) "base")))
+  return ωnull
+ray_impl_getter "outer" : Expr := do
+  let sum_0 ← IO.mkRef (← call! (← cls% Aggregate) "summing" ((← ωget self "record_expr")))
+  if true then return (← ωtern (ωtruthy (ωisNull (← sum_0.get))) (do pure (← ωget self "record_expr")) (do pure (← call! (← cls% Expr) "swap" ((← ωget self "record_expr"), (← sum_0.get), (← call! (← cls% Expr) "field" (("SUM" : String)))))))
+  return ωnull
+ray_impl_getter "shell_expr" : Expr := do
+  let f_0 ← IO.mkRef (← call! (← ωget self "store") "fact" (("is" : String), ("l.shell\\paren{\\bar{R}}" : String)))
+  if true then return (← ωtern (ωtruthy (ωisNull (← f_0.get))) (do pure (← call! (← cls% Expr) "num" ((1 : Float)))) (do pure (← ωget (← f_0.get) "to")))
+  return ωnull
+ray_impl_getter "reach_expr" : Expr := do
+  let f_0 ← IO.mkRef (← call! (← ωget self "store") "fact" (("is" : String), ("l.reach\\paren{\\bar{R}}" : String)))
+  if true then return (← ωtern (ωtruthy (ωisNull (← f_0.get))) (do pure (← call! (← cls% Expr) "num" ((0 : Float)))) (do pure (← ωget (← f_0.get) "to")))
+  return ωnull
+ray_impl_getter "names" : (RList String) := do
+  if true then return (← dot! (← ωlst #[(← ωget self "outer"), (← ωget self "summand"), (← ωget self "shell_expr"), (← ωget self "reach_expr")]) rreduce ((← dot! (← ωget self "per_body") rconcat ((← ωlst #[("SUM" : String)]))), (fn! [out_2 e_2] do
+    if true then return (← dot! (← dot! (← call! (← cls% Model) "unbound" ((← e_2.get))) rfilter ((fn! [n_5] do
+      if true then return (← ωandV (← ωnev (← n_5.get) ("\\bar{R}" : String)) (do pure (ωnotV (← dot! (← n_5.get) rends_with (("\\paren{...}" : String))))))
+      return ωnull))) rreduce ((← out_2.get), (fn! [o_4 n_4] do
+      if true then return (← ωtern (ωtruthy (← dot! (← o_4.get) rcontains ((← n_4.get)))) (do pure (← o_4.get)) (do pure (← dot! (← o_4.get) rpush ((← n_4.get)))))
+      return ωnull)))
+    return ωnull)))
+  return ωnull
+ray_impl_getter "constants" : (RList Float) := do
+  if true then return (← dot! (← ωget self "names") rmap ((fn! [n_2] do
+    let v_2 ← IO.mkRef (← ωtern (ωtruthy ((← ωorV (← ωeqv (← n_2.get) ("SUM" : String)) (do pure (← ωnev (← call! (← cls% Aggregate) "kind_of" ((← n_2.get))) ("constant" : String)))))) (do pure (0 : Float)) (do pure (← ωelem (← ωget self "base") (← n_2.get))))
+    if ωtruthy (ωisNull (← v_2.get)) then
+      (← app! fail (("the record stands on " ++ (← ωtoStr (← n_2.get)) ++ ", which the settled vacuum does not bind - bind it in Aggregate.env or fix the derivation" : String))) |> ωsink
+      pure ()
+    if true then return (← v_2.get)
+    return ωnull)))
+  return ωnull
+ray_impl_getter "bindings" : (RList String) := do
+  let names_0 ← IO.mkRef (← ωget self "names")
+  if true then return (← dot! (← ωget self "per_body") rmap ((fn! [n_2] do
+    if true then return ("" ++ (← ωtoStr (← dot! (← names_0.get) rindex_of ((← n_2.get)))) ++ ":" ++ (← ωtoStr (← call! (← cls% Aggregate) "kind_of" ((← n_2.get)))) ++ "" : String)
+    return ωnull)))
+  return ωnull
+ray_impl_getter "folds_expr" : Expr := do
+  let st_0 ← IO.mkRef (← call! self "step" (("folds" : String)))
+  let lattice_0 ← IO.mkRef (← RMap.new)
+  (← (ωatSetter (← lattice_0.get) ("DEG_{0}" : String)) (← ωget self "DEG")) |> ωsink
+  if true then return (← ωtern (ωtruthy (ωisNull (← st_0.get))) (do pure (← call! (← cls% Expr) "num" ((0 : Float)))) (do pure (← call! (← cls% Expr) "evaluate" ((← ωget (← ωget (← st_0.get) "fact") "to"), (← lattice_0.get)))))
+  return ωnull
+ray_impl_method "folds_rate" (rho_0 : Float) (nf_0 : Float) : Float := do
+  let at__0 ← IO.mkRef (← ωget self "base")
+  let was_rho_0 ← IO.mkRef (← ωelem (← at__0.get) ("\\rho" : String))
+  (← (ωatSetter (← at__0.get) ("\\rho" : String)) (← rho_0.get)) |> ωsink
+  (← (ωatSetter (← at__0.get) ("n_{f}" : String)) (← nf_0.get)) |> ωsink
+  let got_0 ← IO.mkRef (← call! (← cls% Expr) "numeric" ((← ωget self "folds_expr"), (← at__0.get)))
+  (← (ωatSetter (← at__0.get) ("\\rho" : String)) (← was_rho_0.get)) |> ωsink
+  (← (ωatSetter (← at__0.get) ("n_{f}" : String)) ωnull) |> ωsink
+  if true then return (← got_0.get)
+  return ωnull
+ray_impl_getter "wgsl" : String := do
+  let stray_0 ← IO.mkRef (← dot! (← call! (← cls% Model) "unbound" ((← ωget self "folds_expr"))) rfilter ((fn! [n_2] do
+    if true then return (ωnotV (← dot! (← ωget (← cls% Aggregate) "FOLDS_NAMES") rcontains ((← n_2.get))))
+    return ωnull)))
+  if ωtruthy (ωnotV (← dot! (← stray_0.get) rempty ())) then
+    (← app! fail (("the record's line stands on " ++ (← ωtoStr (← ωget (← stray_0.get) "join")) ++ "" : String), (")}, which a cell does not hold - fill the derivation's constants in" : String))) |> ωsink
+    pure ()
+  let folds_code_0 ← IO.mkRef (← call! (← cls% Shaded) "wgsl" ((← ωget self "folds_expr"), (← ωget (← cls% Aggregate) "FOLDS_NAMES"), ωnull))
+  let names_0 ← IO.mkRef (← ωget self "names")
+  let NV_0 ← IO.mkRef (← dot! (← names_0.get) rlength ())
+  let rb_0 ← IO.mkRef ("\\bar{R}" : String)
+  let shell_code_0 ← IO.mkRef (← call! (← cls% Shaded) "wgsl" ((← ωget self "shell_expr"), (← names_0.get), (← rb_0.get)))
+  let reach_code_0 ← IO.mkRef (← call! (← cls% Shaded) "wgsl" ((← ωget self "reach_expr"), (← names_0.get), (← rb_0.get)))
+  let summand_code_0 ← IO.mkRef (← call! (← cls% Shaded) "wgsl" ((← ωget self "summand"), (← names_0.get), ωnull))
+  let outer_code_0 ← IO.mkRef (← call! (← cls% Shaded) "wgsl" ((← ωget self "outer"), (← names_0.get), ωnull))
+  let nl_0 ← IO.mkRef (← ωfromCodepoints (← ωlst #[(10 : Float)]))
+  if true then return (← dot! (← ωlst #[("var<private> e: array<f32, " ++ (← ωtoStr (← NV_0.get)) ++ ">;" : String), ("fn shell_at(x: f32) -> f32 { return " ++ (← ωtoStr (← shell_code_0.get)) ++ "; }" : String), ("fn reach_at(x: f32) -> f32 { return " ++ (← ωtoStr (← reach_code_0.get)) ++ "; }" : String), ("fn summand() -> f32 { return " ++ (← ωtoStr (← summand_code_0.get)) ++ "; }" : String), ("fn record_of() -> f32 { return " ++ (← ωtoStr (← outer_code_0.get)) ++ "; }" : String), ("fn folds_rate(rho: f32, nf: f32) -> f32 { e[0] = rho; e[1] = nf; return " ++ (← ωtoStr (← folds_code_0.get)) ++ "; }" : String)]) rjoin ((← nl_0.get)))
   return ωnull
 end Aggregate
 

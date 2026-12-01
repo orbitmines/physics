@@ -1560,7 +1560,7 @@ initialize addTest "tests/theorems.ray:24 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("stars.between" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"stars.between\" : String)))"))
+  return (if truthy (← call! it "standing" (("stars.record" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"stars.record\" : String)))"))
 
 initialize addTest "tests/theorems.ray:25 on closure" (do
   let it := (← ωget (← cls% G) "proved")
@@ -1569,7 +1569,7 @@ initialize addTest "tests/theorems.ray:25 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("stars.since" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"stars.since\" : String)))"))
+  return (if truthy (← call! it "standing" (("stars.made" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"stars.made\" : String)))"))
 
 initialize addTest "tests/theorems.ray:26 on closure" (do
   let it := (← ωget (← cls% G) "proved")
@@ -1578,7 +1578,7 @@ initialize addTest "tests/theorems.ray:26 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("vacuum.gravity" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"vacuum.gravity\" : String)))"))
+  return (if truthy (← call! it "standing" (("gravity.shapiro" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.shapiro\" : String)))"))
 
 initialize addTest "tests/theorems.ray:27 on closure" (do
   let it := (← ωget (← cls% G) "proved")
@@ -1587,7 +1587,7 @@ initialize addTest "tests/theorems.ray:27 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("gravity.shapiro" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.shapiro\" : String)))"))
+  return (if truthy (← call! it "standing" (("gravity.ppn" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.ppn\" : String)))"))
 
 initialize addTest "tests/theorems.ray:28 on closure" (do
   let it := (← ωget (← cls% G) "proved")
@@ -1596,7 +1596,7 @@ initialize addTest "tests/theorems.ray:28 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("gravity.ppn" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.ppn\" : String)))"))
+  return (if truthy (← call! it "standing" (("gravity.coupling" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.coupling\" : String)))"))
 
 initialize addTest "tests/theorems.ray:29 on closure" (do
   let it := (← ωget (← cls% G) "proved")
@@ -1605,7 +1605,7 @@ initialize addTest "tests/theorems.ray:29 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("gravity.coupling" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.coupling\" : String)))"))
+  return (if truthy (← call! it "standing" (("gravity.closing" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.closing\" : String)))"))
 
 initialize addTest "tests/theorems.ray:30 on closure" (do
   let it := (← ωget (← cls% G) "proved")
@@ -1614,7 +1614,7 @@ initialize addTest "tests/theorems.ray:30 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("gravity.closing" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.closing\" : String)))"))
+  return (if truthy (← call! it "standing" (("gravity.coincidence" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.coincidence\" : String)))"))
 
 initialize addTest "tests/theorems.ray:31 on closure" (do
   let it := (← ωget (← cls% G) "proved")
@@ -1623,7 +1623,7 @@ initialize addTest "tests/theorems.ray:31 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("gravity.coincidence" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.coincidence\" : String)))"))
+  return (if truthy (← call! it "standing" (("gravity.bent" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.bent\" : String)))"))
 
 initialize addTest "tests/theorems.ray:32 on closure" (do
   let it := (← ωget (← cls% G) "proved")
@@ -1632,7 +1632,7 @@ initialize addTest "tests/theorems.ray:32 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("gravity.bent" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.bent\" : String)))"))
+  return (if truthy (← call! it "standing" (("gravity.standing" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.standing\" : String)))"))
 
 initialize addTest "tests/theorems.ray:33 on closure" (do
   let it := (← ωget (← cls% G) "proved")
@@ -1641,18 +1641,9 @@ initialize addTest "tests/theorems.ray:33 on closure" (do
     guard := guard + 1
     if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← call! it "standing" (("gravity.standing" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.standing\" : String)))"))
-
-initialize addTest "tests/theorems.ray:34 on closure" (do
-  let it := (← ωget (← cls% G) "proved")
-  let mut guard := 0
-  while !truthy (← ωeqv (← ωget it "theory") ("G" : String)) do
-    guard := guard + 1
-    if guard > 8 || !(← ωhas (toValue it) "tick") then return "skip"
-    sink (← (toValue it).dynGet "tick")
   return (if truthy (← call! it "standing" (("gravity.mass" : String))) then "pass" else "failed: " ++ "(← call! it \"standing\" ((\"gravity.mass\" : String)))"))
 
-initialize addTest "tests/theorems.ray:35 on closure" (do
+initialize addTest "tests/theorems.ray:34 on closure" (do
   let it := (← ωget (← cls% G) "proved")
   let mut guard := 0
   while !truthy (← ωeqv (← ωget it "theory") ("G" : String)) do

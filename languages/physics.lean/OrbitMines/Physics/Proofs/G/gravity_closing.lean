@@ -28,16 +28,16 @@ structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\r
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
 structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «F_{g} \aside{closing}» «g_{N}» «a_{0}» : ℝ) : Prop where
-  /-- step 2 (what is felt, with the mismatch closed): F_{g} \aside{closing} = \frac{g_{N}}{2} + \sqrt{\frac{g_{N}^{2}}{4} + g_{N}·a_{0}} - NOT CHECKED: the inference 'what is felt, with the mismatch closed' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_gravity_closing_2 : «F_{g} \aside{closing}» = ((((5 : ℝ) / 10) * «g_{N}») + (Real.sqrt ((((25 : ℝ) / 100) * («g_{N}» ^ 2)) + («g_{N}» * «a_{0}»))))
+  /-- step 2 (what is felt, with the mismatch closed): F_{g} \aside{closing} = \frac{\paren{\sqrt{g_{N}^{2} + 4·g_{N}·a_{0}} + g_{N}}}{2} - NOT CHECKED: the inference 'what is felt, with the mismatch closed' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_closing_2 : «F_{g} \aside{closing}» = (((5 : ℝ) / 10) * ((Real.sqrt ((«g_{N}» ^ 2) + ((4 : ℝ) * «g_{N}» * «a_{0}»))) + «g_{N}»))
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «F_{g} \aside{closing}» «g_{N}» «a_{0}» : ℝ) : Prop
 
-/-- the answer (the answer): F_{g} \aside{closing} = \frac{g_{N}}{2} + \sqrt{\frac{g_{N}^{2}}{4} + g_{N}·a_{0}} - CHECKED: it names F_{g} \aside{closing} again (claim 2), and its value is the earlier one's by algebra -/
+/-- the answer (the answer): F_{g} \aside{closing} = \frac{\paren{\sqrt{g_{N}^{2} + 4·g_{N}·a_{0}} + g_{N}}}{2} - CHECKED: it names F_{g} \aside{closing} again (claim 2), and its value is the earlier one's by algebra -/
 theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «F_{g} \aside{closing}» «g_{N}» «a_{0}» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «F_{g} \aside{closing}» «g_{N}» «a_{0}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «F_{g} \aside{closing}» «g_{N}» «a_{0}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «F_{g} \aside{closing}» «g_{N}» «a_{0}») :
-    «F_{g} \aside{closing}» = ((((5 : ℝ) / 10) * «g_{N}») + (Real.sqrt ((((25 : ℝ) / 100) * («g_{N}» ^ 2)) + («g_{N}» * «a_{0}»)))) := by
+    «F_{g} \aside{closing}» = (((5 : ℝ) / 10) * ((Real.sqrt ((«g_{N}» ^ 2) + ((4 : ℝ) * «g_{N}» * «a_{0}»))) + «g_{N}»)) := by
   have h2 := u.unchecked_gravity_closing_2
   check_algebra
 
