@@ -37,7 +37,7 @@ the rules, read as a line: every rule of the theory is a term, the reading havin
 the line on a heading of the settled vacuum, to first order in what a star sends: its two slopes there are all it asks - creation answers a ray more here at c = -\partial S^(+)/\partial\rho = 1.0000, and a meeting takes a = \partial S^(-)/\partial\tilde{\rho} = \partial S^(-)/\partial\rho = 0.3660 off each of two facing rays
 a heading at angle \mu to a wave k meets its facing ray one c-bar on, so the two solve together; their determinant is 4(1 - a)\sin^(2)(k\mu/2), and the steady line on a heading is f(\mu) = q[-1/2 - i\frac{1 + a}{2(1 - a)}\cot(k\mu/2)], q = m̄ - c\langle f\rangle - at every k
 its even half is -q/2 at every k: a star's own cell and nothing past it. There \langle f\rangle = -m̄/(2 - c) = -1.0000m̄ - the cell a star stands on is left thinner than the vacuum by what it sends, and creation fills it again
-its odd half is a beam out along every heading (stars.arrival), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays
+its odd half is a beam out along every heading (vacuum.gravity), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays
 at P (5, 0), A at 5.00, B at 5.00, C at 8.25 away: \rho_l = \rho_\infty = 0.732051
 at Q (4, 3), A at 5.00, B at 6.71, C at 5.10 away: \rho_l = \rho_\infty = 0.732051
 at O (4, -18), A at 18.44, B at 18.97, C at 26.02 away: \rho_l = \rho_\infty = 0.732051

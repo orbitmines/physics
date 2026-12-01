@@ -5148,8 +5148,6 @@ export class Prover extends Node {
   static PROBE_NAMES = [`P`, `Q`, `O`];
   static PROBE_X = [5, 4, 4];
   static PROBE_Y = [0, 3, (-18)];
-  static GRID_H = 1;
-  static GRID_L = 30;
   static TAB_STEP = 0.01;
   static TAB_FAR = 80;
   get population_line(): (Step | null) { return this.read("population_line", () => null); }
@@ -6937,66 +6935,13 @@ export class Prover extends Node {
     };
     return [gx, gy, gz];
   }
-  static closed(g: number[], a0: number): number[] {
-    let n = Math.sqrt((add(add(mul(elem(g, 0), elem(g, 0)), mul(elem(g, 1), elem(g, 1))), mul(elem(g, 2), elem(g, 2)))));
-    if (le(n, 0)) {
-      return [0, 0, 0];
-    }
-    let F = add(div(n, 2), Math.sqrt((add(div(mul(n, n), 4), mul(n, a0)))));
-    return [div(mul(elem(g, 0), F), n), div(mul(elem(g, 1), F), n), div(mul(elem(g, 2), F), n)];
-  }
-  static norm3(v: number[]): number {
-    return Math.sqrt((add(add(mul(elem(v, 0), elem(v, 0)), mul(elem(v, 1), elem(v, 1))), mul(elem(v, 2), elem(v, 2)))));
-  }
   static vec(v: number[], d: number): string {
     return `(${Fmt.fixed(elem(v, 0), d)}, ${Fmt.fixed(elem(v, 1), d)})`;
   }
-  static excess_at(q: number[], ms: number[], xs: number[], ys: number[], px: number, py: number, pz: number, a0: number): number[] {
-    let g = Prover.pull_of(q, ms, xs, ys, px, py, pz);
-    let F = Prover.closed(g, a0);
-    return [sub(elem(F, 0), elem(g, 0)), sub(elem(F, 1), elem(g, 1)), sub(elem(F, 2), elem(g, 2))];
-  }
-  static curl_at(q: number[], ms: number[], xs: number[], ys: number[], px: number, py: number, a0: number): number {
-    let h = 0.05;
-    let wyp = elem(Prover.excess_at(q, ms, xs, ys, add(px, h), py, 0, a0), 1);
-    let wym = elem(Prover.excess_at(q, ms, xs, ys, sub(px, h), py, 0, a0), 1);
-    let wxp = elem(Prover.excess_at(q, ms, xs, ys, px, add(py, h), 0, a0), 0);
-    let wxm = elem(Prover.excess_at(q, ms, xs, ys, px, sub(py, h), 0, a0), 0);
-    return sub(div((sub(wyp, wym)), (mul(2, h))), div((sub(wxp, wxm)), (mul(2, h))));
-  }
-  static one_star(e: Expr, m: number, name: string): Expr {
-    let R = `R_{${name}}`;
-    let t = Expr.replace(e, `x.\\bar{m}`, Expr.num(m));
-    t = Expr.replace(t, `x.\\bar{R}`, Expr.field(R));
-    t = Expr.replace(t, `l.reach\\paren{x.\\bar{R}}`, Expr.field(`l.reach\\paren{${R}}`));
-    return Expr.replace(t, `l.shell\\paren{x.\\bar{R}}`, Expr.field(`l.shell\\paren{${R}}`));
-  }
-  static unrolled(e: Expr, ms: number[], names: string[]): Expr {
-    let k = e.kind;
-    if ((eq(k, `call`) && e.label.startsWith(`\\sum`))) {
-      return Expr.add(range(ms.length).map(((i: any) => {
-        return Prover.one_star(e.base, elem(ms, i), elem(names, i));
-      })));
-    }
-    if (eq(k, `add`)) {
-      return Expr.add(e.of.map(((x: any) => {
-        return Prover.unrolled(x, ms, names);
-      })));
-    }
-    if (eq(k, `mul`)) {
-      return Expr.mul(e.of.map(((x: any) => {
-        return Prover.unrolled(x, ms, names);
-      })));
-    }
-    if (eq(k, `pow`)) {
-      return Expr.to_power(Prover.unrolled(e.base, ms, names), e.power);
-    }
-    return e;
-  }
   get stars(): Step[] {
     let agg = Aggregate.of(this.theory);
-    let line = agg.step(`rays`);
-    if (eq(line, null)) {
+    let equation = agg.step(`mass`);
+    if (eq(equation, null)) {
       return [];
     }
     let names = Prover.STAR_NAMES;
@@ -7008,10 +6953,7 @@ export class Prover extends Node {
     let py = Prover.PROBE_Y;
     let n3 = names.length;
     let rho = agg.rho_inf;
-    let nf0 = agg.nf_inf;
-    let k = agg.fold_weight;
     let D = agg.D;
-    let deg = agg.DEG;
     let dist = ((i: number, x: number, y: number) => {
       return Fmt.hypot(sub(elem(xs, i), x), sub(elem(ys, i), y));
     });
@@ -7023,9 +6965,9 @@ export class Prover extends Node {
     let apart_t = range(3).map(((i: any) => {
       return `${elem(pairs, i)} ${Fmt.fixed(elem(apart, i), 2)}`;
     })).join(`, `);
-    let laid = Step.of(Fact.stands(`l.\\bar{m} \\aside{three stars}`, src), `three stars laid`, [line.fact.key], `the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the ${D}-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers`, range(n3).map(((i: any) => {
+    let laid = Step.of(Fact.stands(`l.\\bar{m} \\aside{three stars}`, src), `three stars laid`, [equation.fact.key], `the mass equation, l.\\bar{m} = \\Delta\\rho + S^{-} - S^{+}, is the whole of it - it is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the ${D}-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers`, range(n3).map(((i: any) => {
       return `star ${elem(names, i)}: \\bar{m}_{${elem(names, i)}} = ${Fmt.fixed(elem(ms, i), 0)} at (${Fmt.fixed(elem(xs, i), 0)}, ${Fmt.fixed(elem(ys, i), 0)}) - on its own cells l.\\bar{m} = l.choose\\paren{\\bar{m}_{x}·l.DEG·\\paren{1 - \\beta}}, at rest \\beta = 0`;
-    })).concat([`everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there`, `the settled vacuum underneath, off the line: \\rho_{\\infty} = ${Fmt.fixed(rho, 4)} (\\sqrt{3} - 1), n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(nf0, 4)}, so S = ${Fmt.fixed(k, 0)}n_{f} = ${Fmt.fixed(mul(k, nf0), 4)} = DEG`, `the stars are ${apart_t} apart`, `l.\\bar{m} = ${Expr.show(src)}`]));
+    })).concat([`everywhere else l.\\bar{m} = 0: the vacuum's making pays for its taking there`, `the settled vacuum underneath is the equation with no mass in it: \\Delta\\rho = 0 and S^{+} = S^{-}, 1 - \\rho = \\rho^{2}/2, so \\rho_{\\infty} = \\sqrt{3} - 1 = ${Fmt.fixed(rho, 4)} of every way lit`, `the stars are ${apart_t} apart`, `l.\\bar{m} = ${Expr.show(src)}`]));
     let c = agg.renews;
     let fa = agg.facing;
     let K = agg.carried;
@@ -7033,7 +6975,7 @@ export class Prover extends Node {
     let rays_e = Expr.add([Expr.field(`\\rho_{\\infty}`)].concat(range(n3).map(((i: any) => {
       return Expr.mul([Expr.num(mul(held, elem(ms, i))), Expr.field(`[l = ${elem(names, i)}.l]`)]);
     }))));
-    let rays_w = [`the line on a heading of the settled vacuum, to first order in what a star sends: its two slopes there are all it asks - creation answers a ray more here at c = -\\partial S^{+}/\\partial\\rho = ${Fmt.fixed(c, 4)}, and a meeting takes a = \\partial S^{-}/\\partial\\tilde{\\rho} = \\partial S^{-}/\\partial\\rho = ${Fmt.fixed(fa, 4)} off each of two facing rays`, `a heading at angle \\mu to a wave k meets its facing ray one c-bar on, so the two solve together; their determinant is 4(1 - a)\\sin^{2}(k\\mu/2), and the steady line on a heading is f(\\mu) = q[-1/2 - i\\frac{1 + a}{2(1 - a)}\\cot(k\\mu/2)], q = \\bar{m} - c\\langle f\\rangle - at every k`, `its even half is -q/2 at every k: a star's own cell and nothing past it. There \\langle f\\rangle = -\\bar{m}/(2 - c) = ${Fmt.fixed(held, 4)}\\bar{m} - the cell a star stands on is left thinner than the vacuum by what it sends, and creation fills it again`, `its odd half is a beam out along every heading (stars.arrival), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays`];
+    let rays_w = [`the line on a heading of the settled vacuum, to first order in what a star sends: its two slopes there are all it asks - creation answers a ray more here at c = -\\partial S^{+}/\\partial\\rho = ${Fmt.fixed(c, 4)}, and a meeting takes a = \\partial S^{-}/\\partial\\tilde{\\rho} = \\partial S^{-}/\\partial\\rho = ${Fmt.fixed(fa, 4)} off each of two facing rays`, `a heading at angle \\mu to a wave k meets its facing ray one c-bar on, so the two solve together; their determinant is 4(1 - a)\\sin^{2}(k\\mu/2), and the steady line on a heading is f(\\mu) = q[-1/2 - i\\frac{1 + a}{2(1 - a)}\\cot(k\\mu/2)], q = \\bar{m} - c\\langle f\\rangle - at every k`, `its even half is -q/2 at every k: a star's own cell and nothing past it. There \\langle f\\rangle = -\\bar{m}/(2 - c) = ${Fmt.fixed(held, 4)}\\bar{m} - the cell a star stands on is left thinner than the vacuum by what it sends, and creation fills it again`, `its odd half is a beam out along every heading (vacuum.gravity), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays`];
     for (let j = 0; j < pn.length; j++) {
       let told = range(n3).map(((i: any) => {
         return `${elem(names, i)} at ${Fmt.fixed(dist(i, elem(px, j), elem(py, j)), 2)}`;
@@ -7043,25 +6985,25 @@ export class Prover extends Node {
     push(rays_w, `\\rho_{l} = ${Expr.show(rays_e)}`);
     let rays = Step.of(Fact.stands(`\\rho_{l} \\aside{three stars}`, rays_e), `the line solved on a heading`, [laid.fact.key], `the mass equation is one line on every heading, and the vacuum under the stars is its settled solution; what the stars add is solved on each heading against the ray facing it one c-bar on. Its even half - the density a place reads - is each star's own cell and nothing further, so between the stars the density is the settled vacuum's`, rays_w);
     rays.derivation = [laid];
-    let DEG0 = deg;
-    let q0 = div(2, (sub(2, c)));
-    let meet = sub(0, div(mul(mul(2, fa), q0), (sub(1, fa))));
-    let one_rec = div((add(mul(div(DEG0, 2), meet), mul(nf0, held))), (sub(1, rho)));
-    let S_e = Prover.neat(Expr.add([Expr.mul([Expr.num(k), Expr.field(`n_{f}\\paren{\\rho_{\\infty}}`)])].concat(range(n3).map(((i: any) => {
-      return Expr.mul([Expr.num(mul(mul(k, one_rec), elem(ms, i))), Expr.field(`[l = ${elem(names, i)}.l]`)]);
-    })))));
-    let rec_w = [`the record's line writes folds from the meetings and clears them at creation's share, both where they happen: \\Delta n_{f} = \\frac{DEG_{0}S^{-}}{2} - n_{f}S^{+}, so a star's record stands where its line changes the meetings and the density`, `the meetings a star changes, summed over its headings: a\\langle f + \\tilde{f}\\rangle = -2aq/(1 - a) = ${Fmt.fixed(meet, 4)} a ray sent - the beam's facing want is met less, and the cell's own deficit too`, `so a star's record, all told, is (\\frac{DEG_{0}}{2}·${Fmt.fixed(meet, 4)} + n_{f}·${Fmt.fixed(held, 4)})/(1 - \\rho_{\\infty}) = ${Fmt.fixed(one_rec, 3)} folds a ray sent, on the star's own cell and the c-bar to its facing ray - none of it between the stars`, `the record is not the field: what reaches a place from a star is the current it sends (stars.arrival), which the record never holds`];
-    for (let j = 0; j < pn.length; j++) {
-      push(rec_w, `at ${elem(pn, j)}: n_{f,l} = n_{f}\\paren{\\rho_{\\infty}} = ${Fmt.fixed(nf0, 6)}, S_{l} = ${Fmt.fixed(mul(k, nf0), 6)}`);
-    };
-    push(rec_w, `S_{l} = ${Expr.show(S_e)}`);
-    let record = Step.of(Fact.stands(`S_{l} \\aside{three stars}`, S_e), `the record the three leave`, [rays.fact.key], `the record's own line is written from the meetings and the density where they are, and the heading's solve leaves both changed only at a star - so the record of three stars is the settled one with three cells deepened, each a star's own, and nothing between them to be a slope`, rec_w);
-    record.derivation = [rays];
     let nt = add(Math.round((div(Prover.TAB_FAR, Prover.TAB_STEP))), 1);
     let q = range(nt).map(((i: any) => {
       return (eq(i, 0) ? 0 : agg.pull(1, mul(i, Prover.TAB_STEP)));
     }));
-    let arr_w = [`the odd half of the heading's line is a beam out along every heading, and every meeting keeps it: a meeting takes a ray off each of two facing rays, so what goes out and the want of rays coming in are taken alike, and the current between them - their difference - is what the meeting leaves. Creation lights every heading alike and adds none`, `so what a star sends reaches every distance as a current through the shell, (1 + a)/(1 - a) of q, q = 2\\bar{m}/(2 - c) - twice what is sent, since its cell is left thinner by as much again and creation fills it: l.current = ${Fmt.fixed(K, 4)}\\bar{m}/l.shell\\paren{\\bar{R}} a place`, `a body standing in it meets each arriving ray at the facing share and every meeting folds its point toward where the ray came from, so the pull is a times the current: l.pull\\paren{\\bar{R}} = a·${Fmt.fixed(K, 4)}/l.shell\\paren{\\bar{R}} = ${Fmt.fixed(mul(fa, K), 4)}/l.shell\\paren{\\bar{R}} a unit mass`];
+    let aK = mul(fa, K);
+    let cur = [10, 20, 40, 70].map(((R: any) => {
+      return mul(agg.pull(1, R), agg.shell(R));
+    }));
+    let cur_t = cur.map(((x: any) => {
+      return Fmt.fixed(x, 4);
+    })).join(`, `);
+    let q0 = div(2, (sub(2, c)));
+    let meet = sub(0, div(mul(mul(2, fa), q0), (sub(1, fa))));
+    let refill = sub(0, mul(c, held));
+    let grav_w = [`\\Delta\\rho is what moves: summed over a local's headings it is how the rays standing there change, \\partial_{t}n, n = \\sum_{\\hat{d}}\\rho_{\\hat{d}}, and how much more leaves than comes in, \\nabla\\cdot J, J = \\sum_{\\hat{d}}\\hat{d}\\rho_{\\hat{d}} - the current`, `and the current is the pull. A source moves toward where its space is most annihilated (G/S.v): on a cell beside a body toward a star its own beam out meets the current in, across from it the want going in - the cross term of S^{-} = \\rho\\tilde{\\rho}/2 is +bj on the star's side and -bj across. So a body leans against the current at the meetings' share: g = -aJ, a = \\partial S^{-}/\\partial\\tilde{\\rho} = ${Fmt.fixed(fa, 4)}`, `so the mass equation, with nothing counted: l.\\bar{m} = \\partial_{t}n - \\nabla\\cdot g/a + S^{-} - S^{+}, S^{+} = 1 - \\rho and S^{-} = \\rho\\tilde{\\rho}/2 on every heading as the rules give them`, `no term touches the current: S^{-} takes one ray off each of two facing rays, off the going out and the coming in alike, and S^{+} lights every heading alike - so what a body sends leaves it whole, and crosses every shell whole`, `far from every body, settled: \\partial_{t}n = 0 and the making pays for the taking, S^{-} = S^{+} - so \\nabla\\cdot g = 0, and the pull only passes`, `at a body, settled: the heading's solve (stars.rays) leaves its cell thinner, so creation lights more there, -\\delta S^{+} = ${Fmt.fixed(refill, 4)}\\bar{m}, and the beam's facing want is met less, \\delta S^{-} = -2aq/(1 - a) = ${Fmt.fixed(meet, 4)}\\bar{m}: S^{-} - S^{+} = ${Fmt.fixed(sub(meet, refill), 4)}\\bar{m} = -(K - 1)\\bar{m}, K = ${Fmt.fixed(K, 4)} - each ray sent makes K of current. So -\\nabla\\cdot g = aK\\bar{m}, aK = ${Fmt.fixed(aK, 4)}: over any region, the pull flowing in is aK times the mass inside - masses in and pulls out, or pulls read and masses out`, `one body alone, settled: g = aK\\bar{m}/l.shell\\paren{\\bar{R}} toward it, l.pull\\paren{\\bar{R}} = ${Fmt.fixed(aK, 4)}/l.shell\\paren{\\bar{R}}. A unit mass's pull times the shell at 10, 20, 40, 70: ${cur_t} - the inverse square, solved rather than put in. And it is linear in the masses: two bodies' pull is the two pulls added`, `not settled: \\partial_{t}n stands, and the current goes out at c-bar - a body that began to send t ticks ago is felt to R = \\bar{c}t, and not past it`];
+    let grav_e = Expr.field(`\\partial_{t}n_{l} - \\frac{\\nabla\\cdot g_{l}}{a} + S^{-}_{l} - S^{+}_{l}`);
+    let gravity = Step.of(Fact.stands(`l.\\bar{m} \\aside{as gravity}`, grav_e), `the mass equation as gravity`, [rays.fact.key], `the mass equation with what moves written out: \\Delta\\rho is the rays standing changing and the current leaving, and the current is the pull, g = -aJ, since a body leans to where its own rays meet the most. So the mass at a local is what the pull flowing out of it, the meetings and the making leave over - settled and far from every body the making pays for the taking and the pull only passes; at a body the making outruns the taking, by K - 1 of what it sends, and the pull flowing out is aK times its mass`, grav_w);
+    gravity.derivation = [rays];
+    let force_w = [`three stars, settled: l.\\bar{m} = -\\nabla\\cdot g/a + S^{-} - S^{+}, and S^{-} - S^{+} = -(K - 1)l.\\bar{m} on each star's cell, so -\\nabla\\cdot g = aK\\,l.\\bar{m} with l.\\bar{m} from stars.laid. Each star alone gives its pull toward it, and the equation is linear, so the three add`];
     for (let j = 0; j < pn.length; j++) {
       let each = range(n3).map(((i: any) => {
         return Prover.pull_of(q, [elem(ms, i)], [elem(xs, i)], [elem(ys, i)], elem(px, j), elem(py, j), 0);
@@ -7070,145 +7012,61 @@ export class Prover extends Node {
       let told = range(n3).map(((i: any) => {
         return `${elem(names, i)} ${Prover.vec(elem(each, i), 5)}`;
       })).join(` + `);
-      push(arr_w, `at ${elem(pn, j)}: ${told} = ${Prover.vec(g, 5)}`);
+      push(force_w, `at ${elem(pn, j)}: ${told} = ${Prover.vec(g, 5)}`);
     };
-    let strength = [10, 20, 40, 70].map(((R: any) => {
-      return mul(Prover.tab(q, R), agg.shell(R));
-    }));
-    let strength_t = strength.map(((x: any) => {
-      return Fmt.fixed(x, 4);
-    })).join(`, `);
-    push(arr_w, `each star's own pull times the shell at its distance, a unit mass at 10, 20, 40, 70: ${strength_t} - the current through every shell is the same, so the pull falls as the shell does and no faster`);
-    push(arr_w, `the three add exactly: the heading's line is linear in what the stars send, so three stars' current is three one-star currents - Newton's superposition, solved rather than assumed`);
-    let gN_e = Expr.add(range(n3).map(((i: any) => {
+    let g_e = Expr.neg(Expr.add(range(n3).map(((i: any) => {
       return Expr.mul([Expr.num(elem(ms, i)), Expr.field(`l.pull\\paren{R_{${elem(names, i)}}}`), Expr.field(`\\hat{R}_{${elem(names, i)}}`)]);
-    })));
-    push(arr_w, `g_{N} = ${Expr.show(gN_e)}, l.pull the pull of a unit mass`);
-    let arrival = Step.of(Fact.stands(`g_{N} \\aside{three stars}`, gN_e), `what arrives from the three`, [record.fact.key], `what reaches a place from a star is the odd half of the heading's line - a current every meeting keeps, so it crosses every shell whole - and a body there meets it at the facing share. Three stars send three currents and the line is linear in them, so the pull is three pulls added, each toward its own star, each an inverse square`, arr_w);
-    arrival.derivation = [record];
-    let eps = agg.fact_at(`\\varepsilon`, agg.base);
-    let v = div((add(1, div(mul(k, nf0), deg))), (add(1, mul(k, nf0))));
-    let a0 = div(mul(v, eps), D);
-    let falls = range(n3).map(((i: any) => {
-      return `${elem(names, i)} at ${Fmt.fixed(Math.pow((div(mul(mul(elem(ms, i), fa), K), a0)), (div(1, sub(D, 1)))), 1)}`;
-    })).join(`, `);
-    let close_w = [`the scale, off the settled vacuum: a_{0} = vH_{\\Lambda}, v = (1 + ${Fmt.fixed(k, 0)}n_{f}/DEG)/(1 + ${Fmt.fixed(k, 0)}n_{f}) = ${Fmt.fixed(v, 4)}, H_{\\Lambda} = \\varepsilon/D = ${Fmt.fixed(div(eps, D), 5)} - a_{0} = ${Fmt.exponential(a0, 4)} in c-bar a tick squared`, `where one star's pull falls to a_{0}: ${falls}`];
-    for (let j = 0; j < pn.length; j++) {
-      let g = Prover.pull_of(q, ms, xs, ys, elem(px, j), elem(py, j), 0);
-      let F = Prover.closed(g, a0);
-      let added = [0, 0, 0];
-      for (let i = 0; i < n3; i++) {
-        let Fi = Prover.closed(Prover.pull_of(q, [elem(ms, i)], [elem(xs, i)], [elem(ys, i)], elem(px, j), elem(py, j), 0), a0);
-        added = [add(elem(added, 0), elem(Fi, 0)), add(elem(added, 1), elem(Fi, 1)), add(elem(added, 2), elem(Fi, 2))];
-      };
-      push(close_w, `at ${elem(pn, j)}: |g_{N}| = ${Fmt.exponential(Prover.norm3(g), 4)} = ${Fmt.fixed(div(Prover.norm3(g), a0), 3)} a_{0}; closed, F_{g} = ${Fmt.exponential(Prover.norm3(F), 4)} (${Fmt.fixed(div(Prover.norm3(F), Prover.norm3(g)), 4)} of the arrival); the three closed alone and added: ${Fmt.exponential(Prover.norm3(added), 4)}, which is ${Fmt.fixed(mul(100, (sub(div(Prover.norm3(added), Prover.norm3(F)), 1))), 1)}% from closing the three together`);
-    };
-    let curls = range(pn.length).map(((j: any) => {
-      return Prover.curl_at(q, ms, xs, ys, elem(px, j), elem(py, j), a0);
+    }))));
+    push(force_w, `g_{l} = ${Expr.show(g_e)}, \\hat{R}_{X} the heading from star X to l`);
+    let felt = Step.of(Fact.stands(`g_{l} \\aside{three stars}`, g_e), `what a body there feels`, [laid.fact.key, gravity.fact.key], `the mass equation as gravity, with the three stars laid in it: the pull at every place is three pulls added, each toward its own star, each falling as the shell grows`, force_w);
+    felt.derivation = [laid, gravity];
+    let on = range(n3).map(((i: any) => {
+      let ox = range(n3).filter(((j: any) => {
+        return !eq(j, i);
+      }));
+      let g = Prover.pull_of(q, ox.map(((j: any) => {
+        return elem(ms, j);
+      })), ox.map(((j: any) => {
+        return elem(xs, j);
+      })), ox.map(((j: any) => {
+        return elem(ys, j);
+      })), elem(xs, i), elem(ys, i), 0);
+      return [mul(elem(ms, i), elem(g, 0)), mul(elem(ms, i), elem(g, 1)), 0];
     }));
-    let alone = range(pn.length).map(((j: any) => {
-      return Prover.curl_at(q, [elem(ms, 0)], [elem(xs, 0)], [elem(ys, 0)], elem(px, j), elem(py, j), a0);
+    let between_w = [`a star feels the other two, as any body does; its own pull is round about it and pulls it nowhere`];
+    for (let i = 0; i < n3; i++) {
+      push(between_w, `on ${elem(names, i)}: \\bar{m}_{${elem(names, i)}}g = ${Prover.vec(elem(on, i), 5)}`);
+    };
+    let tot = [add(add(elem(elem(on, 0), 0), elem(elem(on, 1), 0)), elem(elem(on, 2), 0)), add(add(elem(elem(on, 0), 1), elem(elem(on, 1), 1)), elem(elem(on, 2), 1)), 0];
+    push(between_w, `all three added: ${Prover.vec(tot, 9)} - each pair pulls each other alike and oppositely, since the pull is the product of the two masses over the shell between them`);
+    let r0 = 1;
+    let nth = 48;
+    let nph = 96;
+    let dth = div(Math.PI, nth);
+    let dph = div(mul(2, Math.PI), nph);
+    let back = range(n3).map(((i: any) => {
+      let flow = 0;
+      for (let a = 0; a < nth; a++) {
+        let th = mul((add(a, 0.5)), dth);
+        for (let b = 0; b < nph; b++) {
+          let ph = mul((add(b, 0.5)), dph);
+          let nx = mul(Math.sin(th), Math.cos(ph));
+          let ny = mul(Math.sin(th), Math.sin(ph));
+          let nz = Math.cos(th);
+          let g = Prover.pull_of(q, ms, xs, ys, add(elem(xs, i), mul(r0, nx)), add(elem(ys, i), mul(r0, ny)), mul(r0, nz));
+          flow = add(flow, mul(mul(mul((add(add(mul(elem(g, 0), nx), mul(elem(g, 1), ny)), mul(elem(g, 2), nz))), Math.sin(th)), dth), dph));
+        };
+      };
+      return sub(0, div(mul(div(flow, (mul(4, Math.PI))), agg.shell(r0)), aK));
     }));
-    let curls_t = curls.map(((x: any) => {
-      return Fmt.exponential(x, 3);
+    let back_t = range(n3).map(((i: any) => {
+      return `${elem(names, i)} ${Fmt.fixed(elem(back, i), 4)}`;
     })).join(`, `);
-    let alone_t = alone.map(((x: any) => {
-      return Fmt.exponential(x, 3);
-    })).join(`, `);
-    push(close_w, `the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: ${curls_t}; with A alone: ${alone_t}`);
-    push(close_w, `what arrives is a sum of round currents and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)`);
-    let half = Expr.mul([Expr.field(`g_{N}`), Expr.num(0.5)]);
-    let F_e = Prover.neat(Expr.add([half, Expr.pown(Expr.add([Expr.mul([half, half]), Expr.mul([Expr.field(`g_{N}`), Expr.field(`a_{0}`)])]), 0.5)]));
-    let closing = Step.of(Fact.stands(`F_{g} \\aside{three stars, read at a place}`, F_e), `the closing, read at a place`, [arrival.fact.key], `the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no sum of round currents can have`, close_w);
-    closing.derivation = [arrival];
-    let hh = Prover.GRID_H;
-    let L = Prover.GRID_L;
-    let cx = div(sum(range(n3).map(((i: any) => {
-      return mul(elem(ms, i), elem(xs, i));
-    }))), sum(ms));
-    let cy = div(sum(range(n3).map(((i: any) => {
-      return mul(elem(ms, i), elem(ys, i));
-    }))), sum(ms));
-    let ox = Math.round(cx);
-    let oy = Math.round(cy);
-    let half_n = Math.round((div(L, hh)));
-    let n = add(mul(2, half_n), 1);
-    let nn = mul(n, n);
-    let at = ((a: number) => {
-      return mul(sub(a, half_n), hh);
-    });
-    let solve = ((sm: number[], sx: number[], sy: number[]) => {
-      let wx = filled(mul(nn, n), 0);
-      let wy = filled(mul(nn, n), 0);
-      let wz = filled(mul(nn, n), 0);
-      for (let c = 0; c < n; c++) {
-        for (let b = 0; b < n; b++) {
-          for (let a = 0; a < n; a++) {
-            let w = Prover.excess_at(q, sm, sx, sy, add(ox, at(a)), add(oy, at(b)), at(c), a0);
-            let i = add(add(a, mul(n, b)), mul(nn, c));
-            wx[i] = elem(w, 0);
-            wy[i] = elem(w, 1);
-            wz[i] = elem(w, 2);
-          };
-        };
-      };
-      let made = filled(mul(nn, n), 0);
-      for (let c0 = 0; c0 < sub(n, 2); c0++) {
-        let c = add(c0, 1);
-        for (let b0 = 0; b0 < sub(n, 2); b0++) {
-          let b = add(b0, 1);
-          for (let a0_ = 0; a0_ < sub(n, 2); a0_++) {
-            let a = add(a0_, 1);
-            let i = add(add(a, mul(n, b)), mul(nn, c));
-            made[i] = sub(0, div((add(add((sub(elem(wx, add(i, 1)), elem(wx, sub(i, 1)))), (sub(elem(wy, add(i, n)), elem(wy, sub(i, n))))), (sub(elem(wz, add(i, nn)), elem(wz, sub(i, nn)))))), (mul(2, hh))));
-          };
-        };
-      };
-      return made;
-    });
-    let pull_made = ((made: number[], x: number, y: number) => {
-      let gx = 0;
-      let gy = 0;
-      for (let c = 0; c < n; c++) {
-        for (let b = 0; b < n; b++) {
-          for (let a = 0; a < n; a++) {
-            let dx = sub(add(ox, at(a)), x);
-            let dy = sub(add(oy, at(b)), y);
-            let dz = at(c);
-            let r2 = add(add(mul(dx, dx), mul(dy, dy)), mul(dz, dz));
-            if ((gt(r2, div(mul(hh, hh), 4)) && le((add(add(mul(at(a), at(a)), mul(at(b), at(b))), mul(at(c), at(c)))), mul(L, L)))) {
-              let m = div(mul(mul(mul(elem(made, add(add(a, mul(n, b)), mul(nn, c))), hh), hh), hh), (mul(mul(mul(4, Math.PI), r2), Math.sqrt(r2))));
-              gx = add(gx, mul(m, dx));
-              gy = add(gy, mul(m, dy));
-            }
-          };
-        };
-      };
-      return [gx, gy, 0];
-    });
-    let made3 = solve(ms, xs, ys);
-    let madeA = solve([elem(ms, 0)], [elem(xs, 0)], [elem(ys, 0)]);
-    let total = 0;
-    for (const x of [...made3]) {
-      total = add(total, mul(mul(mul(x, hh), hh), hh));
-    };
-    let made_w = [`the excess the closing hands every place, w = F_{g} - g_{N}, read on a grid of ${n}^{3} nodes a c-bar apart round the middle of the three (${Fmt.fixed(cx, 2)}, ${Fmt.fixed(cy, 2)})`, `where w changes the vacuum made room: made = -\\nabla\\cdot w, a source of the record like any mass - so what is felt is what arrives and the pull of all the space made, g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w, summed as masses are over the sphere of ${L} round the middle`, `space made inside it, all told: ${Fmt.fixed(total, 4)}, against the three stars' ${Fmt.fixed(sum(ms), 0)} - it grows with the sphere, as a flat curve's halo does: far out the excess falls as one over the distance, so each shell of made space holds as much as the last. Past the sphere it is nearly round about the middle, and a round shell pulls nothing inside it`];
-    for (let j = 0; j < pn.length; j++) {
-      let gN = Prover.pull_of(q, ms, xs, ys, elem(px, j), elem(py, j), 0);
-      let F = Prover.closed(gN, a0);
-      let wm = pull_made(made3, elem(px, j), elem(py, j));
-      let g = [add(elem(gN, 0), elem(wm, 0)), add(elem(gN, 1), elem(wm, 1)), 0];
-      let gA = Prover.pull_of(q, [elem(ms, 0)], [elem(xs, 0)], [elem(ys, 0)], elem(px, j), elem(py, j), 0);
-      let FA = Prover.closed(gA, a0);
-      let wA = pull_made(madeA, elem(px, j), elem(py, j));
-      let solvedA = Prover.norm3([add(elem(gA, 0), elem(wA, 0)), add(elem(gA, 1), elem(wA, 1)), 0]);
-      push(made_w, `at ${elem(pn, j)}: arrives ${Prover.vec(gN, 5)}; read at the place ${Prover.vec(F, 5)}; solved over the field ${Prover.vec(g, 5)}, ${Fmt.fixed(mul(100, (sub(div(Prover.norm3(g), Prover.norm3(F)), 1))), 1)}% from the reading at the place. A alone: closed ${Fmt.exponential(Prover.norm3(FA), 4)}, solved ${Fmt.exponential(solvedA, 4)} (${Fmt.fixed(mul(100, (sub(div(solvedA, Prover.norm3(FA)), 1))), 2)}%)`);
-    };
-    push(made_w, `one star alone, the space made is a shell round it and its pull is w itself, so the solve gives the closing back - the few tenths of a percent left are the grid and the sphere's edge. Three stars do not: the same arrival is felt differently by where the room was made, which is what shapes a galaxy's curve`);
-    let g_e = Expr.field(`g_{N} - \\nabla\\psi, \\;-\\nabla^{2}\\psi = \\nabla\\cdot\\paren{F_{g} - g_{N}}`);
-    let made = Step.of(Fact.stands(`g \\aside{three stars, solved over the field}`, g_e), `the space made, solved over the field`, [closing.fact.key], `the closing says how much more is felt than arrives, but read place by place it has curl. What is felt is a record's slope, and the record holds the room the vacuum made: made where the excess changes, as much as it changes, and pulling as a mass does. Summed over the whole field it gives a pull with no curl, which round one star is the closing exactly and round three is not`, made_w);
-    made.derivation = [closing];
-    return [laid, rays, record, arrival, closing, made];
+    push(between_w, `and read the other way: the pull's flow out of a sphere of ${r0} round each star, over aK, with all three stars pulling - ${back_t}, against the 3, 2, 1 laid. The other two pull through the sphere and out again, and leave nothing`);
+    let F_e = Expr.mul([Expr.field(`\\bar{m}_{X}`), Expr.field(`\\bar{m}_{Y}`), Expr.field(`l.pull\\paren{R_{XY}}`), Expr.field(`\\hat{R}_{XY}`)]);
+    let between = Step.of(Fact.stands(`F_{X \\leftarrow Y} \\aside{three stars, on each other}`, F_e), `the stars on each other`, [felt.fact.key], `each star stands in the other two's pull, so it is pulled by each, toward each, as the product of the two masses over the shell between them - and the pairs pull alike and oppositely, so the three together are not pulled at all. Read the other way, the pull's flow out of a sphere round each star gives back its mass`, between_w);
+    between.derivation = [felt];
+    return [laid, rays, gravity, felt, between];
   }
 }
 
@@ -18328,17 +18186,14 @@ export const G = new (class G extends Theory {
   static "theorem stars.rays" = new Theorem({ id: "stars.rays", body: () => {
     return new Asked({ asks: `the mass equation solved on every heading, against the ray facing it: what density do the three stars leave at a place?`, about: `\\rho_{l} \\aside{three stars}` });
   } });
-  static "theorem stars.record" = new Theorem({ id: "stars.record", body: () => {
-    return new Asked({ asks: `the record is written from the meetings and the density where they are. What record do the three stars leave at a place?`, about: `S_{l} \\aside{three stars}` });
+  static "theorem vacuum.gravity" = new Theorem({ id: "vacuum.gravity", body: () => {
+    return new Asked({ asks: `\\Delta\\rho is what moves, and what moves a body is the pull. Written out so, what IS the mass equation - so that masses give the pulls, and pulls the masses?`, about: `l.\\bar{m} \\aside{as gravity}` });
   } });
-  static "theorem stars.arrival" = new Theorem({ id: "stars.arrival", body: () => {
-    return new Asked({ asks: `every meeting takes alike off two facing rays, so the current between them is kept. What arrives at a place from the three stars - and is it three one-star pulls added?`, about: `g_{N} \\aside{three stars}` });
+  static "theorem stars.force" = new Theorem({ id: "stars.force", body: () => {
+    return new Asked({ asks: `the mass equation as gravity, with the three stars laid in it: what does a body feel at a place?`, about: `g_{l} \\aside{three stars}` });
   } });
-  static "theorem stars.closing" = new Theorem({ id: "stars.closing", body: () => {
-    return new Asked({ asks: `what is felt is what arrives landed on the room made in a heading. Read at each place, what do the three stars make felt - and can that be the whole of it?`, about: `F_{g} \\aside{three stars, read at a place}` });
-  } });
-  static "theorem stars.made" = new Theorem({ id: "stars.made", body: () => {
-    return new Asked({ asks: `the room the vacuum made pulls as a mass does. Solved over the whole field, what do the three stars make felt?`, about: `g \\aside{three stars, solved over the field}` });
+  static "theorem stars.between" = new Theorem({ id: "stars.between", body: () => {
+    return new Asked({ asks: `and the stars on each other: how does each pull the others - and does the pull give back their masses?`, about: `F_{X \\leftarrow Y} \\aside{three stars, on each other}` });
   } });
   static "theorem gravity.bent" = new Theorem({ id: "gravity.bent", body: () => {
     return new Asked({ asks: `the record's slope turns the vacuum's own rays toward a mass. Read off the settled line, what does that bending add to what a body feels - and does it reach far?`, about: `g \\aside{bent}`, also: `a·\\nabla S_{l}` });
