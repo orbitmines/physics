@@ -7,9 +7,9 @@
  *   stars.laid     the source term: three stars, nought elsewhere
  *   stars.rays     the line solved on every heading: what stands at a place is the settled vacuum, and each star's
  *                  even half on its own cell - nothing of it between them
- *   vacuum.gravity the mass equation with what moves written out: l.m-bar = d_t n - div g / a + S^- - S^+, g = -aJ -
- *                  settled, S^- = S^+ far off and S^- - S^+ = -(K - 1) m-bar at a body, so -div g = aK m-bar
+ *   (vacuum.gravity, the mass equation as gravity, is the model's own - Gravity.ray - and the pulls are solved from it)
  *   stars.force    the pull at a place, solved from it: three pulls added, each an inverse square
+ *   stars.since    the same, t ticks after they began to send: each star felt only where its front, R = c-bar t, has passed
  *   stars.between  the stars on each other: pairwise, alike and opposite; and their masses read back off the pull
  *
  * The stars stand in one plane of the three-dimensional vacuum, at rest. The line is held to first order in what
@@ -76,24 +76,24 @@ Prover += {
     dist := (i: N, x: Real, y: Real): Real => Fmt.hypot(xs[i] - x, ys[i] - y)
 
     /* 1. THE SOURCE TERM */
-    src := Expr.add(Array.range(n3).map(i => Expr.mul([Expr.num(ms[i]), Expr.field("[l = {names[i]}.l]")])))
+    src := Expr.add(Array.range(n3).map(i => Expr.mul([Expr.num(ms[i]), Expr.field("\\delta_{{{names[i]}}}")])))
     pairs := ["AB", "AC", "BC"]
     apart := [dist(0, xs[1], ys[1]), dist(0, xs[2], ys[2]), dist(1, xs[2], ys[2])]
     apart_t := Array.range(3).map(i => "{pairs[i]} {Fmt.fixed(apart[i], 2)}").join(", ")
-    laid := Step.of(Fact.stands("l.\\bar{{m}} \\aside{{three stars}}", src), "three stars laid", [equation.fact.key],
-      "the mass equation, l.\\bar{{m}} = \\Delta\\rho + S^{{-}} - S^{{+}}, is the whole of it - it is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the {D}-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers",
-      Array.range(n3).map(i => "star {names[i]}: \\bar{{m}}_{{{names[i]}}} = {Fmt.fixed(ms[i], 0)} at ({Fmt.fixed(xs[i], 0)}, {Fmt.fixed(ys[i], 0)}) - on its own cells l.\\bar{{m}} = l.choose\\paren{{\\bar{{m}}_{{x}}·l.DEG·\\paren{{1 - \\beta}}}}, at rest \\beta = 0").concat([
-        "everywhere else l.\\bar{{m}} = 0: the vacuum's making pays for its taking there",
+    laid := Step.of(Fact.stands("\\bar{{m}} \\aside{{three stars}}", src), "three stars laid", [equation.fact.key],
+      "the mass equation, \\bar{{m}} = \\Delta\\rho + S^{{-}} - S^{{+}}, is the whole of it - it is nought at every local where no body stands, so laying three stars is saying where they stand and what leaves their faces - nothing else is put in. They stand in one plane of the {D}-dimensional vacuum, at rest. Everything below is what the line makes of these three numbers",
+      Array.range(n3).map(i => "star {names[i]}: \\bar{{m}}_{{{names[i]}}} = {Fmt.fixed(ms[i], 0)} at ({Fmt.fixed(xs[i], 0)}, {Fmt.fixed(ys[i], 0)}) - on its own cells \\bar{{m}} = l.choose\\paren{{\\bar{{m}}_{{x}}·l.DEG·\\paren{{1 - \\beta}}}}, at rest \\beta = 0").concat([
+        "everywhere else \\bar{{m}} = 0: the vacuum's making pays for its taking there",
         "the settled vacuum underneath is the equation with no mass in it: \\Delta\\rho = 0 and S^{{+}} = S^{{-}}, 1 - \\rho = \\rho^{{2}}/2, so \\rho_{{\\infty}} = \\sqrt{{3}} - 1 = {Fmt.fixed(rho, 4)} of every way lit",
         "the stars are {apart_t} apart",
-        "l.\\bar{{m}} = {Expr.show(src)}"]))
+        "\\bar{{m}} = {Expr.show(src)}"]))
 
     /* 2. THE LINE ON A HEADING, SOLVED */
     c := agg.renews
     fa := agg.facing
     K := agg.carried
     held := agg.stays
-    rays_e := Expr.add([Expr.field("\\rho_{{\\infty}}")].concat(Array.range(n3).map(i => Expr.mul([Expr.num(held * ms[i]), Expr.field("[l = {names[i]}.l]")]))))
+    rays_e := Expr.add([Expr.field("\\rho_{{\\infty}}")].concat(Array.range(n3).map(i => Expr.mul([Expr.num(held * ms[i]), Expr.field("\\delta_{{{names[i]}}}")]))))
     rays_w := [
       "the line on a heading of the settled vacuum, to first order in what a star sends: its two slopes there are all it asks - creation answers a ray more here at c = -\\partial S^{{+}}/\\partial\\rho = {Fmt.fixed(c, 4)}, and a meeting takes a = \\partial S^{{-}}/\\partial\\tilde{{\\rho}} = \\partial S^{{-}}/\\partial\\rho = {Fmt.fixed(fa, 4)} off each of two facing rays",
       "a heading at angle \\mu to a wave k meets its facing ray one c-bar on, so the two solve together; their determinant is 4(1 - a)\\sin^{{2}}(k\\mu/2), and the steady line on a heading is f(\\mu) = q[-1/2 - i\\frac{{1 + a}}{{2(1 - a)}}\\cot(k\\mu/2)], q = \\bar{{m}} - c\\langle f\\rangle - at every k",
@@ -101,52 +101,57 @@ Prover += {
       "its odd half is a beam out along every heading (vacuum.gravity), and a beam has no density of its own: what it carries out it carries in on the facing heading as a want of rays"]
     Array.range(pn.length).for(j => {
       told := Array.range(n3).map(i => "{names[i]} at {Fmt.fixed(dist(i, px[j], py[j]), 2)}").join(", ")
-      rays_w.push("at {pn[j]} ({Fmt.fixed(px[j], 0)}, {Fmt.fixed(py[j], 0)}), {told} away: \\rho_{{l}} = \\rho_{{\\infty}} = {Fmt.fixed(rho, 6)}")
+      rays_w.push("at {pn[j]} ({Fmt.fixed(px[j], 0)}, {Fmt.fixed(py[j], 0)}), {told} away: \\rho = \\rho_{{\\infty}} = {Fmt.fixed(rho, 6)}")
     })
-    rays_w.push("\\rho_{{l}} = {Expr.show(rays_e)}")
-    rays := Step.of(Fact.stands("\\rho_{{l}} \\aside{{three stars}}", rays_e), "the line solved on a heading", [laid.fact.key],
+    rays_w.push("\\rho = {Expr.show(rays_e)}")
+    rays := Step.of(Fact.stands("\\rho \\aside{{three stars}}", rays_e), "the line solved on a heading", [laid.fact.key],
       "the mass equation is one line on every heading, and the vacuum under the stars is its settled solution; what the stars add is solved on each heading against the ray facing it one c-bar on. Its even half - the density a place reads - is each star's own cell and nothing further, so between the stars the density is the settled vacuum's",
       rays_w)
     rays.derivation = [laid]
 
-    /* 3. THE MASS EQUATION AS GRAVITY: summed over a local's headings */
+    /* 3. THE MASS EQUATION AS GRAVITY - the model's own (Gravity.ray), nothing worked here */
+    gravity := agg.step("of:\\bar{{m}} \\aside{{as gravity}}")
+    return [laid, rays] if gravity == None
     nt := (Prover.TAB_FAR / Prover.TAB_STEP).round + 1
     q := Array.range(nt).map(i => i == 0 ? 0 : agg.pull(1, Real.of(i) * Prover.TAB_STEP))
     aK := fa * K
     cur := [10, 20, 40, 70].map(R => agg.pull(1, R) * agg.shell(R))
     cur_t := cur.map(x => Fmt.fixed(x, 4)).join(", ")
-    q0 := 2 / (2 - c)
-    meet := 0 - 2 * fa * q0 / (1 - fa)
-    refill := 0 - c * held
-    grav_w := [
-      "\\Delta\\rho is what moves: summed over a local's headings it is how the rays standing there change, \\partial_{{t}}n, n = \\sum_{{\\hat{{d}}}}\\rho_{{\\hat{{d}}}}, and how much more leaves than comes in, \\nabla\\cdot J, J = \\sum_{{\\hat{{d}}}}\\hat{{d}}\\rho_{{\\hat{{d}}}} - the current",
-      "and the current is the pull. A source moves toward where its space is most annihilated (G/S.v): on a cell beside a body toward a star its own beam out meets the current in, across from it the want going in - the cross term of S^{{-}} = \\rho\\tilde{{\\rho}}/2 is +bj on the star's side and -bj across. So a body leans against the current at the meetings' share: g = -aJ, a = \\partial S^{{-}}/\\partial\\tilde{{\\rho}} = {Fmt.fixed(fa, 4)}",
-      "so the mass equation, with nothing counted: l.\\bar{{m}} = \\partial_{{t}}n - \\nabla\\cdot g/a + S^{{-}} - S^{{+}}, S^{{+}} = 1 - \\rho and S^{{-}} = \\rho\\tilde{{\\rho}}/2 on every heading as the rules give them",
-      "no term touches the current: S^{{-}} takes one ray off each of two facing rays, off the going out and the coming in alike, and S^{{+}} lights every heading alike - so what a body sends leaves it whole, and crosses every shell whole",
-      "far from every body, settled: \\partial_{{t}}n = 0 and the making pays for the taking, S^{{-}} = S^{{+}} - so \\nabla\\cdot g = 0, and the pull only passes",
-      "at a body, settled: the heading's solve (stars.rays) leaves its cell thinner, so creation lights more there, -\\delta S^{{+}} = {Fmt.fixed(refill, 4)}\\bar{{m}}, and the beam's facing want is met less, \\delta S^{{-}} = -2aq/(1 - a) = {Fmt.fixed(meet, 4)}\\bar{{m}}: S^{{-}} - S^{{+}} = {Fmt.fixed(meet - refill, 4)}\\bar{{m}} = -(K - 1)\\bar{{m}}, K = {Fmt.fixed(K, 4)} - each ray sent makes K of current. So -\\nabla\\cdot g = aK\\bar{{m}}, aK = {Fmt.fixed(aK, 4)}: over any region, the pull flowing in is aK times the mass inside - masses in and pulls out, or pulls read and masses out",
-      "one body alone, settled: g = aK\\bar{{m}}/l.shell\\paren{{\\bar{{R}}}} toward it, l.pull\\paren{{\\bar{{R}}}} = {Fmt.fixed(aK, 4)}/l.shell\\paren{{\\bar{{R}}}}. A unit mass's pull times the shell at 10, 20, 40, 70: {cur_t} - the inverse square, solved rather than put in. And it is linear in the masses: two bodies' pull is the two pulls added",
-      "not settled: \\partial_{{t}}n stands, and the current goes out at c-bar - a body that began to send t ticks ago is felt to R = \\bar{{c}}t, and not past it"]
-    grav_e := Expr.field("\\partial_{{t}}n_{{l}} - \\frac{{\\nabla\\cdot g_{{l}}}}{{a}} + S^{{-}}_{{l}} - S^{{+}}_{{l}}")
-    gravity := Step.of(Fact.stands("l.\\bar{{m}} \\aside{{as gravity}}", grav_e), "the mass equation as gravity", [rays.fact.key],
-      "the mass equation with what moves written out: \\Delta\\rho is the rays standing changing and the current leaving, and the current is the pull, g = -aJ, since a body leans to where its own rays meet the most. So the mass at a local is what the pull flowing out of it, the meetings and the making leave over - settled and far from every body the making pays for the taking and the pull only passes; at a body the making outruns the taking, by K - 1 of what it sends, and the pull flowing out is aK times its mass",
-      grav_w)
-    gravity.derivation = [rays]
 
     /* 4. THE PULL AT A PLACE, solved from it */
-    force_w := ["three stars, settled: l.\\bar{{m}} = -\\nabla\\cdot g/a + S^{{-}} - S^{{+}}, and S^{{-}} - S^{{+}} = -(K - 1)l.\\bar{{m}} on each star's cell, so -\\nabla\\cdot g = aK\\,l.\\bar{{m}} with l.\\bar{{m}} from stars.laid. Each star alone gives its pull toward it, and the equation is linear, so the three add"]
+    force_w := ["one star's pull, a unit mass, times the shell at 10, 20, 40, 70: {cur_t} - aK = {Fmt.fixed(aK, 4)} through every shell, so it falls as the shell grows and no faster", "three stars, settled: \\bar{{m}} = -\\nabla\\cdot g/a + S^{{-}} - S^{{+}}, and S^{{-}} - S^{{+}} = -(K - 1)\\bar{{m}} on each star's cell, so -\\nabla\\cdot g = aK\\bar{{m}} with \\bar{{m}} from stars.laid. Each star alone gives its pull toward it, and the equation is linear, so the three add"]
     Array.range(pn.length).for(j => {
       each := Array.range(n3).map(i => Prover.pull_of(q, [ms[i]], [xs[i]], [ys[i]], px[j], py[j], 0))
       g := Prover.pull_of(q, ms, xs, ys, px[j], py[j], 0)
       told := Array.range(n3).map(i => "{names[i]} {Prover.vec(each[i], 5)}").join(" + ")
       force_w.push("at {pn[j]}: {told} = {Prover.vec(g, 5)}")
     })
-    g_e := Expr.neg(Expr.add(Array.range(n3).map(i => Expr.mul([Expr.num(ms[i]), Expr.field("l.pull\\paren{{R_{{{names[i]}}}}}"), Expr.field("\\hat{{R}}_{{{names[i]}}}")]))))
-    force_w.push("g_{{l}} = {Expr.show(g_e)}, \\hat{{R}}_{{X}} the heading from star X to l")
-    felt := Step.of(Fact.stands("g_{{l}} \\aside{{three stars}}", g_e), "what a body there feels", [laid.fact.key, gravity.fact.key],
+    g_e := Expr.neg(Expr.add(Array.range(n3).map(i => Expr.mul([Expr.num(ms[i]), Expr.field("\\frac{{aK}}{{4\\pi R_{{{names[i]}}}^{{2}}}}"), Expr.field("\\hat{{R}}_{{{names[i]}}}")]))))
+    force_w.push("g = {Expr.show(g_e)}, \\hat{{R}}_{{X}} the heading from star X to l")
+    felt := Step.of(Fact.stands("g \\aside{{three stars}}", g_e), "what a body there feels", [laid.fact.key, gravity.fact.key],
       "the mass equation as gravity, with the three stars laid in it: the pull at every place is three pulls added, each toward its own star, each falling as the shell grows",
       force_w)
     felt.derivation = [laid, gravity]
+
+    /* 4b. NOT YET SETTLED: t ticks after the stars began to send */
+    since_w := [
+      "the mass equation before it settles: \\partial_{{t}}n stands, and nothing in it moves faster than c-bar - every ray steps a cell a tick, a meeting and a creation act where they are. So what a star began to send t ticks ago has reached R = \\bar{{c}}t and no further: past it the vacuum is the settled one and pulls nothing",
+      "behind the front the current is what the star sends, carried untouched - no meeting and no creation changes it on the way - so once the star's own cell has settled, a place the front has passed feels the settled pull",
+      "so the pull t ticks on is the settled one with every star counted only where its front has arrived: g(t) = -\\sum_{{X}}\\bar{{m}}_{{X}}\\,pull\\paren{{R_{{X}}}}\\hat{{R}}_{{X}}\\,[R_{{X}} \\le \\bar{{c}}t] - and as t grows past every distance, the settled g"]
+    [4, 6, 9, 20].for(t => {
+      Array.range(pn.length).for(j => {
+        on_ := Array.range(n3).filter(i => dist(i, px[j], py[j]) <= Real.of(t))
+        g := Prover.pull_of(q, on_.map(i => ms[i]), on_.map(i => xs[i]), on_.map(i => ys[i]), px[j], py[j], 0)
+        felt_t := on_.empty ? "none yet" : on_.map(i => names[i]).join(", ")
+        since_w.push("t = {t}, at {pn[j]}: felt from {felt_t} - g = {Prover.vec(g, 5)}")
+      })
+    })
+    since_e := Expr.neg(Expr.add(Array.range(n3).map(i => Expr.mul([Expr.num(ms[i]), Expr.field("\\frac{{aK}}{{4\\pi R_{{{names[i]}}}^{{2}}}}"), Expr.field("\\hat{{R}}_{{{names[i]}}}"), Expr.field("[R_{{{names[i]}}} \\le \\bar{{c}}t]")]))))
+    since_w.push("g(t) = {Expr.show(since_e)}")
+    since := Step.of(Fact.stands("g(t) \\aside{{three stars, t ticks on}}", since_e), "the pull before it has settled", [felt.fact.key],
+      "the same mass equation t ticks after the stars began to send: the current goes out at c-bar and nothing in the equation moves faster, so a place feels a star only once that star's front has passed it - and then the settled pull, since nothing on the way changes the current",
+      since_w)
+    since.derivation = [felt]
 
     /* 5. ON EACH OTHER: the pulls between the stars, and their masses read back off the pull */
     on := Array.range(n3).map(i => {
@@ -181,12 +186,12 @@ Prover += {
     })
     back_t := Array.range(n3).map(i => "{names[i]} {Fmt.fixed(back[i], 4)}").join(", ")
     between_w.push("and read the other way: the pull's flow out of a sphere of {r0} round each star, over aK, with all three stars pulling - {back_t}, against the 3, 2, 1 laid. The other two pull through the sphere and out again, and leave nothing")
-    F_e := Expr.mul([Expr.field("\\bar{{m}}_{{X}}"), Expr.field("\\bar{{m}}_{{Y}}"), Expr.field("l.pull\\paren{{R_{{XY}}}}"), Expr.field("\\hat{{R}}_{{XY}}")])
+    F_e := Expr.mul([Expr.field("\\bar{{m}}_{{X}}"), Expr.field("\\bar{{m}}_{{Y}}"), Expr.field("\\frac{{aK}}{{4\\pi R_{{XY}}^{{2}}}}"), Expr.field("\\hat{{R}}_{{XY}}")])
     between := Step.of(Fact.stands("F_{{X \\leftarrow Y}} \\aside{{three stars, on each other}}", F_e), "the stars on each other", [felt.fact.key],
       "each star stands in the other two's pull, so it is pulled by each, toward each, as the product of the two masses over the shell between them - and the pairs pull alike and oppositely, so the three together are not pulled at all. Read the other way, the pull's flow out of a sphere round each star gives back its mass",
       between_w)
     between.derivation = [felt]
 
-    [laid, rays, gravity, felt, between]
+    [laid, rays, felt, since, between]
   }
 }

@@ -603,6 +603,8 @@ Prover := class < theory: Theory {
     st.derivation = this.line_steps
     st
   }
+  /* the reading's line, which every premise is read off: shown nowhere - an answer starts from the rules' own shares and the mass equation */
+  static is_root (st: Step): boolean => st.via == "the reading"
   /* premises the line does not carry: the body's own rule, and the lattice's own facts */
   static not_the_lines (st: Step): boolean => st.fact.of == "what a body feels" | st.via == "the lattice"
   closure (): Store => {
@@ -1317,31 +1319,22 @@ Prover := class < theory: Theory {
     Prover.neat(Expr.replace(Expr.pown(Prover.neat(Expr.sub(Expr.num(1), reach.to.base)), -1), "\\rho", Expr.field("\\rho_{{\\infty}}")))
   }
   /*
-   * GENERAL RELATIVITY, OFF THE RECORD AND THE TICK. Far from a body the record falls as the walk leaves it, and a body
-   * feels its slope: that is the pull, and its integral from far off is the potential - the record itself, in rays' worth.
-   * Then the tick: every ray steps a cell a tick, and a body is rays turning, so the share of a step a body spends going
+   * GENERAL RELATIVITY, OFF THE MASS EQUATION AND THE TICK. The mass equation as gravity (Gravity.ray) gives the pull of a
+   * body and its integral from far off, the potential. Then the tick - the (1 - beta) of the mass term: every ray steps a cell a tick, and a body is rays turning, so the share of a step a body spends going
    * somewhere is the share it does not spend standing and sending - it moves or it emits. Its beat is what is left, and
    * a clock held at R is passed by a body falling in from far at the speed the potential gives it: the held clock runs
    * at that body's beat, and a ruler laid along the fall is short by the same factor. Those are A and B, and light reads both
    */
-  relativity_of (s: Store, left: Step, mass: Step): Step[] => {
-    walks := this.walk_of(s)
-    return [] if walks == None
+  relativity_of (s: Store, grav: Step, mass: Step, sl: Expr[]): Step[] => {
     dim := Expr.field("D")
-    R := Expr.field("x.\\bar{{R}}")
-    m := Expr.field("x.\\bar{{m}}")
-    k := this.fold_weight
-    /* the record far out: what the walk leaves, past the free path and past the reach */
-    far := Prover.neat(Expr.mul([Expr.pown(k, -1), m, dim, Expr.pown(Expr.mul([Expr.sub(dim, Expr.num(2)), walks]), -1), Expr.to_power(R, Expr.sub(Expr.num(2), dim))]))
-    strength := Prover.neat(Expr.div(dim, Expr.mul([Expr.num(2), walks])))
-    pull := Prover.neat(Expr.mul([strength, m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))]))
-    g_ := Step.of(Fact.stands("g \\aside{{far}}", pull), "the pull far from a body", [left.fact.key],
-      "what a body feels is the record's slope in rays' worth, g = \\frac{{1}}{{2}}\\nabla S_{{l}}, and S_{{l}} = {Expr.show(k)}n_{{f,l}}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path",
-      ["n_{{f,l}} - n_{{f}}\\paren{{\\rho_{{\\infty}}}} \\to {Expr.show(far)}, past the free path", "g = \\frac{{{Expr.show(k)}}}{{2}}·\\frac{{-\\partial n_{{f,l}}}}{{\\partial x.\\bar{{R}}}} = {Expr.show(pull)}", "G = \\frac{{D}}{{2\\lambda}} = {Expr.show(strength)}"])
-    pot := Prover.neat(Expr.mul([strength, m, Expr.pown(Expr.sub(dim, Expr.num(2)), -1), Expr.to_power(R, Expr.sub(Expr.num(2), dim))]))
-    phi := Step.of(Fact.stands("\\Phi \\aside{{far}}", pot), "the potential is the record", [g_.fact.key],
-      "the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record",
-      ["\\Phi = \\int_{{x.\\bar{{R}}}}^{{\\infty}} g = {Expr.show(pot)}", "= \\frac{{{Expr.show(k)}}}{{2}}\\paren{{n_{{f,l}} - n_{{f}}\\paren{{\\rho_{{\\infty}}}}}}, far out"])
+    R := Expr.field("R")
+    m := Expr.field("\\bar{{m}}")
+    /* the pull and the potential, off the mass equation as gravity (Gravity.ray) - not the record */
+    newt := this.newtonian_of(grav, sl)
+    g_ := newt[0]
+    phi := newt[3]
+    strength := Prover.neat(Expr.div(Expr.field("aK"), Expr.field("\\Omega_{{D}}")))
+    pot := phi.fact.to
     beta := Expr.field("\\beta")
     beat := Expr.pown(Expr.sub(Expr.num(1), Expr.pown(beta, 2)), 0.5)
     mover := this.infos.filter(t => t.term.rule != None & t.carries).first
@@ -1368,8 +1361,6 @@ Prover := class < theory: Theory {
     defl := Step.of(Fact.stands("\\alpha \\aside{{held}}", bend), "light crossing a held field", [held.fact.key, ruler.fact.key],
       "light has no beat: it goes at A over B's root, so where the clock is slow and the ruler long it is slowed twice, once by each - the index is \\sqrt{{B/A}} = 1 + 2\\Phi to first order, where a stone falling past reads only the A. Crossed at closest approach b, at three dimensions, the turn is the index's slope across the path summed along it: twice Newton's. And it is what was measured",
       ["the index: \\sqrt{{B/A}} = 1 + r_{{s}}/r + \\ldots", "\\alpha = \\int \\partial_{{b}}\\paren{{r_{{s}}/\\sqrt{{b^{{2}} + z^{{2}}}}}}\\,dz = 2r_{{s}}/b at D = 3", "a stone at c-bar reads A alone: r_{{s}}/b, half of it"])
-    g_.derivation = [left]
-    phi.derivation = [g_]
     tick.derivation = [mass]
     falls.derivation = [phi]
     held.derivation = [tick, falls]
@@ -1381,8 +1372,8 @@ Prover := class < theory: Theory {
     /* the field equation, off the held time part: what the mass does to A is twice the potential, exactly */
     twice := Prover.neat(Expr.mul([Expr.num(2), Expr.field("\\Phi")]))
     less := Prover.neat(Expr.sub(Expr.num(1), A))
-    ratio := Prover.neat(Expr.div(Expr.replace(less, "r_{{s}}", rs), Expr.replace(Expr.mul([Expr.num(2), pot]), "x.\\bar{{R}}", r)))
-    fieldeq := Step.of(Fact.stands("the field equation", twice), "the time part answers the potential", [held.fact.key, phi.fact.key],
+    ratio := Prover.neat(Expr.div(Expr.replace(less, "r_{{s}}", rs), Expr.replace(Expr.mul([Expr.num(2), pot]), "R", r)))
+    fieldeq := Step.of(Fact.stands("1 - A", twice), "the time part answers the potential", [held.fact.key, phi.fact.key],
       "EINSTEIN'S FIELD EQUATION, in the static field where it is a statement about one function: G_{{\\mu\\nu}} = 8\\pi G T_{{\\mu\\nu}} comes to 1 - A = 2\\Phi with \\nabla^{{2}}\\Phi = 4\\pi G\\rho. The held clock beats at the falling body's beat, and that body's speed squared is twice the potential the pull integrates to - so 1 - A is 2\\Phi, the whole of it and not its first order. The same \\rho sources it, through the same flux law, at Einstein's coupling",
       ["1 - A = {Expr.show(less)}, r_{{s}} = {Expr.show(rs)}", "2\\Phi \\aside{{far}} = {Expr.show(Prover.neat(Expr.mul([Expr.num(2), pot])))}", "\\frac{{1 - A}}{{2\\Phi}} = {Expr.show(ratio)}", "so \\nabla^{{2}}\\paren{{1 - A}} = 2\\nabla^{{2}}\\Phi = 8\\pi G\\rho, Einstein's"])
     fieldeq.derivation = [held, phi]
@@ -1392,14 +1383,14 @@ Prover := class < theory: Theory {
     coupling.derivation = [fieldeq]
     tests := Inferences.held_tests(s, held.fact, ruler.fact)
     tests.for(t => { t.derivation = [held, ruler] })
-    [g_, phi, tick, falls, held, ruler, defl, shadow, fieldeq, coupling].concat(tests)
+    newt.concat([tick, falls, held, ruler, defl, shadow, fieldeq, coupling]).concat(tests)
   }
   /*
    * THE EXPANSION, OFF THE GROWTH LEDGER: inside the settled vacuum every ray has room ahead, so nothing grows there; the
    * one rule that grows a point is a ray with nowhere to step, and that is only at the world's frontier. The frontier
    * advances a cell a tick, since a ray never waits, so the world's radius is its age and its rate of growth one over it
    */
-  expansion_of (s: Store, settles: Step): Step[] => {
+  expansion_of (s: Store, settles: Step, grav: Step?): Step[] => {
     grown := this.growth_filled(s)
     inside := Prover.neat(grown.fact.to)
     frontier := this.infos.filter(t => t.term.rule != None & t.carries & t.grows != "0").first
@@ -1416,7 +1407,7 @@ Prover := class < theory: Theory {
       ["inside: {Expr.show(inside)}", "at the frontier: {named} at {gate}, one cell a tick", "R = \\bar{{c}}t, so H = \\dot{{R}}/R = {Expr.show(rate)}"])
     st.derivation = [grown]
     hub.derivation = [st]
-    [st, hub].concat(this.scale_of(hub, settles))
+    [st, hub].concat(this.scale_of(hub, settles, grav))
   }
   /*
    * THE SCALE, OFF THE AGE. A source moves or it emits, and the vacuum it emits into pulses: CREATION fires only at a free
@@ -1428,7 +1419,7 @@ Prover := class < theory: Theory {
    * a_0 = v H. H is the vacuum's own growth - what the frontier would grow it at had no mass been there; the rate a world
    * with matter in it is measured at carries the matter's growth too, so against that a_0 is v sqrt(Omega_Lambda)
    */
-  scale_of (hub: Step, settles: Step): Step[] => {
+  scale_of (hub: Step, settles: Step, grav: Step?): Step[] => {
     vac := Expr.field("\\rho_{{\\infty}}")
     /* far from every body a place's ways are its lattice's */
     nf := Prover.neat(Expr.replace(Expr.replace(settles.fact.to, "\\rho", vac), "DEG_{{0}}", Expr.field("DEG")))
@@ -1438,7 +1429,7 @@ Prover := class < theory: Theory {
     mover := this.infos.filter(t => t.term.rule != None & t.carries).first
     moved := mover == None ? "MOVEMENT" : mover.term.rule.name.upper
     straight := Step.of(Fact.stands("v \\aside{{straight}}", v), "what a heading keeps straight", [settles.fact.key],
-      "{moved} draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{{f}}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by",
+      "{moved} draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the folded ways' share of one way is n_{{f}}/DEG - the ways the meetings, S^{{-}}, folded in (vacuum.ways). Far from every body that is the settled vacuum's, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by",
       ["the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - {Expr.show(drawn == None ? Expr.num(0) : drawn.stays)}", "n_{{f}} at \\rho_{{\\infty}} = {Expr.show(nf)}", "v = {Expr.show(v)}"])
     straight.derivation = [settles]
     lights := this.relights
@@ -1514,14 +1505,14 @@ Prover := class < theory: Theory {
     closing.derivation = [roomed, scale]
     /*
      * THE CLOSING OVER A WHOLE FIELD. The closing says how much more is felt at a place than arrives there, w = F_g - g_N
-     * along the arrival. But what is felt is the slope of a record (the flux law: the pull is the record's gradient), so
-     * it has no curl, and w has curl wherever the field is not round. What the record holds is the room the vacuum made:
+     * along the arrival. But what is felt is a pull, a sum of round ones (the mass equation's flux law), so
+     * it has no curl, and w has curl wherever the field is not round. What it misses is the room the vacuum made:
      * space made where a body's rays meet the vacuum's, at the edge of its influence, as much as w changes there - its
-     * divergence. Space made is a source of the record like any other, so it is solved over the whole field at once
+     * divergence. Space made is a source of pull like any mass (S^+ - S^- in the mass equation), so it is solved over the whole field at once
      */
     psi := Expr.field("\\psi")
     w := Prover.neat(Expr.sub(got, g))
-    /* round one body at three dimensions, computed: g_N = m/r^2 (a_0 = 1), the space made at r is r^-2 d(r^2 w)/dr, and summed inside r it gives back r^2 w - the record of the made space is w itself */
+    /* round one body at three dimensions, computed: g_N = m/r^2 (a_0 = 1), the space made at r is r^-2 d(r^2 w)/dr, and summed inside r it gives back r^2 w - the made space's pull is w itself */
     rr := Expr.sym("r")
     w3 := Expr.replace(Expr.replace(w, "g_{{N}}", Expr.mul([Expr.field("m"), Expr.pown(rr, -2)])), "a_{{0}}", Expr.num(1))
     flux := Expr.mul([Expr.pown(rr, 2), w3])
@@ -1538,19 +1529,25 @@ Prover := class < theory: Theory {
     })
     carried := Expr.numeric(flux, Prover.at_rm(r1)) - Expr.numeric(flux, Prover.at_rm(r0))
     made := Step.of(Fact.stands("-\\nabla^{{2}}\\psi", Expr.field("\\nabla\\cdot\\paren{{\\paren{{{Expr.show(w)}}}\\hat{{g}}_{{N}}}}")), "the space made, as a source", [closing.fact.key],
-      "the closing hands every place w = F_{{g}} - g_{{N}} on top of what arrives, along it. Where w changes, the vacuum made room: the body's rays meet the vacuum's at the edge of its influence and each meeting leaves a point behind ({met}), and as much is made as w changes - its divergence. Space made is a source of the record like any other: what it holds walks out the way a body's own record does, so its record \\psi is the one whose flux is what was made. Round one body it is made everywhere outward, most where the arrival is weakest against the scale - the edge of the body's influence",
-      ["w = F_{{g}} - g_{{N}} = {Expr.show(w)}, along \\hat{{g}}_{{N}}", "made where w changes: \\nabla\\cdot w; a source of the record: -\\nabla^{{2}}\\psi = \\nabla\\cdot w", "round one body, D = 3, g_{{N}} = \\bar{{m}}/r^{{2}}, a_{{0}} = 1: made = r^{{-2}}\\frac{{d}}{{dr}}\\paren{{r^{{2}}w}} = {Expr.show(div3)}", "made at r = 0.3, 1, 3, 10: {made_at} - all positive: space is made, not taken", "summed from r = {Fmt.fixed(r0, 1)} to {Fmt.fixed(r1, 1)}: {Fmt.fixed(summed, 6)}, against what w carries across the two shells {Fmt.fixed(carried, 6)} - so the made space's record is w itself, and the sphere gives the closing back"])
+      "the closing hands every place w = F_{{g}} - g_{{N}} on top of what arrives, along it. Where w changes, the vacuum made room: the body's rays meet the vacuum's at the edge of its influence and each meeting leaves a point behind ({met}), and as much is made as w changes - its divergence. Space made is a source of the pull like any mass: in the mass equation it is creation outrunning the meetings off the bodies, S^{{+}} - S^{{-}} > 0, which sends current exactly as a body's emission does - so its pull is the slope of \\psi, the potential whose flux is what was made. Round one body it is made everywhere outward, most where the arrival is weakest against the scale - the edge of the body's influence",
+      ["w = F_{{g}} - g_{{N}} = {Expr.show(w)}, along \\hat{{g}}_{{N}}", "made where w changes: \\nabla\\cdot w; a source of pull, S^{{+}} - S^{{-}} in the mass equation: -\\nabla^{{2}}\\psi = \\nabla\\cdot w", "round one body, D = 3, g_{{N}} = \\bar{{m}}/r^{{2}}, a_{{0}} = 1: made = r^{{-2}}\\frac{{d}}{{dr}}\\paren{{r^{{2}}w}} = {Expr.show(div3)}", "made at r = 0.3, 1, 3, 10: {made_at} - all positive: space is made, not taken", "summed from r = {Fmt.fixed(r0, 1)} to {Fmt.fixed(r1, 1)}: {Fmt.fixed(summed, 6)}, against what w carries across the two shells {Fmt.fixed(carried, 6)} - so the made space's pull is w itself, and the sphere gives the closing back"])
     made.derivation = [closing, potential]
     field := Step.of(Fact.stands("g \\aside{{field}}", Prover.neat(Expr.sub(g, Expr.field("\\nabla\\psi")))), "what is felt, solved over the whole field", [made.fact.key, closing.fact.key],
-      "what is felt is a record's slope, so it is what arrives and the slope of the record of the space made - not the closing read at a place, which would have curl wherever the field is not round. Round a single body the made space is a shell, its record is w itself, and the closing comes back exactly; round a disc it does not, and two places that receive the same arrival can feel differently. That is a galaxy's own curve",
-      ["g = g_{{N}} - \\nabla\\psi, -\\nabla^{{2}}\\psi = \\nabla\\cdot w", "no curl: \\nabla\\times g = 0, as a record's slope", "a sphere: \\nabla\\psi = -w, so g = F_{{g}}", "a disc: \\nabla\\psi \\neq -w - solved over the field (Felt)"])
+      "what is felt is a pull, and pulls add: what arrives from the bodies and the pull of the space made - not the closing read at a place, which would have curl wherever the field is not round. Round a single body the made space is a shell, its pull is w itself, and the closing comes back exactly; round a disc it does not, and two places that receive the same arrival can feel differently. That is a galaxy's own curve",
+      ["g = g_{{N}} - \\nabla\\psi, -\\nabla^{{2}}\\psi = \\nabla\\cdot w", "no curl: \\nabla\\times g = 0, as a sum of round pulls", "a sphere: \\nabla\\psi = -w, so g = F_{{g}}", "a disc: \\nabla\\psi \\neq -w - solved over the field (Felt)"])
     field.derivation = [made]
+    /* and the same, as the mass equation: the made space is the S^+ - S^- the equation keeps off the bodies */
+    eq_made := Expr.field("\\partial_{{t}}n - \\frac{{\\nabla\\cdot g}}{{a}} + S^{{-}} - S^{{+}}, \\; S^{{+}} - S^{{-}} = -\\frac{{\\nabla\\cdot w}}{{a}} \\text{{ off the bodies}}")
+    with_made := Step.of(Fact.stands("\\bar{{m}} \\aside{{with the space made}}", eq_made), "the space made, in the mass equation", (grav == None ? [] : [grav.fact.key]).concat([field.fact.key]),
+      "the mass equation as gravity, with nothing added to it: off the bodies \\bar{{m}} = 0, and settled the making pays for the taking - except where the vacuum made room. There creation outruns the meetings, S^{{+}} - S^{{-}} > 0, and that is a source of pull exactly as a body is: -\\nabla\\cdot g/a = K\\bar{{m}} + (S^{{+}} - S^{{-}}). How much room is made is the closing's excess, as much as it changes: S^{{+}} - S^{{-}} = -\\nabla\\cdot w/a. So a galaxy's pull is the one equation, solved over the whole field with its masses and the room they made",
+      ["\\bar{{m}} = \\partial_{{t}}n - \\nabla\\cdot g/a + S^{{-}} - S^{{+}}", "at a body, settled: S^{{-}} - S^{{+}} = -(K - 1)\\bar{{m}}, so -\\nabla\\cdot g = aK\\bar{{m}} - Newton", "off the bodies where room was made: S^{{+}} - S^{{-}} = -\\nabla\\cdot w/a, so -\\nabla\\cdot g = -\\nabla\\cdot w", "together: g = g_{{N}} - \\nabla\\psi, -\\nabla^{{2}}\\psi = \\nabla\\cdot w - what is felt, solved over the whole field", "round one body the room is a shell and the pull is the closing, g = g_{{N}}(1 + a_{{0}}/g); far out it falls as one over the distance, so a circle's speed stops falling: v^{{4}} = \\frac{{aK\\bar{{m}}}}{{4\\pi}}a_{{0}} at D = 3"])
+    with_made.derivation = (grav == None ? [] : [grav]).concat([field])
     ratio := Prover.neat(Expr.div(a0, own))
     against := Step.of(Fact.stands("\\frac{{a_{{0}}}}{{cH}}", ratio), "the scale against the vacuum's growth", [scale.fact.key, lam.fact.key],
       "a_{{0}} is v times the rate the vacuum would grow at, so against c-bar times that rate it is v alone - a count of the tiling, the same at every epoch. What is measured is against H_{{0}}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{{\\Omega_{{\\Lambda}}}} of it - so a_{{0}}/cH_{{0}} = v\\sqrt{{\\Omega_{{\\Lambda}}}}. Measured it is 0.155 to 0.183",
       ["a_{{0}} = vH_{{vac}}, cH_{{vac}} = \\bar{{c}}H_{{vac}}", "\\frac{{a_{{0}}}}{{cH_{{vac}}}} = {Expr.show(Prover.neat(ratio))}", "against what is measured: a_{{0}}/cH_{{0}} = v\\sqrt{{\\Omega_{{\\Lambda}}}}, \\Omega_{{\\Lambda}} = \\paren{{H_{{vac}}/H_{{0}}}}^{{2}}"])
     against.derivation = [scale]
-    [straight, potential, lam, scale, lasting, roomed, closing, made, field, against]
+    [straight, potential, lam, scale, lasting, roomed, closing, made, field, with_made, against]
   }
   /* a place at r round a unit mass, for reading an expression there */
   static at_rm (x: Real): {} => {
@@ -1591,7 +1588,13 @@ Prover := class < theory: Theory {
     left := this.record_left(s, rays_c, ways_c, settles)
     mass := this.leftover(rays_c)
     return [] if mass == None
-    [rays_l, space_l, ways, moved].concat(pieces).concat([moving_, rays_c, ways_c, moves, settles, left]).concat(this.relativity_of(s, left, mass)).concat(this.expansion_of(s, settles)).concat([mass])
+    /* the mass equation's own derivation: the rays' line off the rules' shares and the movement, and the mass off that line */
+    if rays_c.derivation.empty { rays_c.derivation = pieces.concat([moving_]) }
+    if mass.derivation.empty { mass.derivation = [rays_c] }
+    sl := this.slopes_of(pieces)
+    gchain := sl == None ? [] : this.gravity_of(s, mass, sl, pieces)
+    grav := gchain.empty ? None : gchain.last
+    [rays_l, space_l, ways, moved].concat(pieces).concat([moving_, rays_c, ways_c, moves, settles, left]).concat(gchain).concat(grav == None ? [] : this.relativity_of(s, grav, mass, sl)).concat(this.expansion_of(s, settles, grav)).concat([mass])
   }
   /* THE LEAN: how the heading is being turned - half the density's difference across the headings, since a fold turns a heading by the weight it was folded. It is the velocity the record is followed along: the force term's velocity, as the streaming term's is the heading */
   lean (rec: Step): Step => {
@@ -1874,7 +1877,7 @@ Prover := class < theory: Theory {
       l.source = r.source
       l.gates = r.where == None ? [] : [r.where.source]
     }
-    l.derivation = st.derivation.map(x => this.line_of(x))
+    l.derivation = st.derivation.filter(x => !Prover.is_root(x)).map(x => this.line_of(x))
     l
   }
   /* the rewrite a step is about, by the name it is cited under: the rule as the equation's terms carry it */
@@ -1945,9 +1948,9 @@ Prover := class < theory: Theory {
       hit := q.about.empty ? None : named.get(q.about)
       /* a name of the line is answered by its chain step, shown behind the model it is read off */
       root := s.steps[Fact.key_of("is", "the continuous model")]
-      steps := q.about.empty ? (model.empty ? chain : model) : (hit != None ? (root == None ? [hit] : [root, hit]) : Prover.behind(s, q.about))
+      steps := q.about.empty ? (model.empty ? chain : model) : (hit != None ? [hit] : Prover.behind(s, q.about))
       end := q.about.empty ? None : steps.last
-      p.steps = steps.map(st => this.line_of(st))
+      p.steps = steps.filter(st => !Prover.is_root(st)).map(st => this.line_of(st))
       if q.about.empty {
         /* the line, and nothing under it: its names are theorems of their own */
         p.concluded = Prover.headline((model.empty ? (whole_line ?? agg ?? short ?? whole) : model.last).fact, None)

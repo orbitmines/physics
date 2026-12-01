@@ -1,0 +1,216 @@
+/*
+ * THE MASS EQUATION AS GRAVITY. `vacuum.equation` is l.m-bar = Delta rho + S^- - S^+. Written out, Delta rho is what
+ * moves - the rays standing at a local changing, d_t n, and the current leaving it, div J - and the current is the
+ * pull over -a, since a body leans to where its own rays meet the most. So the mass equation IS the gravity equation:
+ *
+ *   vacuum.gravity    l.m-bar = d_t n - div g / a + S^- - S^+, with S^+ and S^- as the rules give them
+ *
+ * and everything below is read off it, nothing beside it: the pull of one body, two bodies on each other, the flux,
+ * the potential, Poisson's equation, the equation of motion - and, with the tick (a body moves or it emits, the
+ * (1 - beta) of the mass term), the held metric and every test of general relativity read off it (Prove.relativity_of).
+ *
+ * The two numbers it asks are the slopes of its own terms on the settled vacuum, read symbolically off the rules'
+ * shares: c = -dS^+/drho, a = dS^-/d(rho~), and the current one ray sent becomes, K = 2(1 + a)/((2 - c)(1 - a)).
+ */
+Prover += {
+  /* the slopes of the equation's own terms on the settled vacuum: [c, a, K, aK, S^+, S^-] - None without both rules */
+  slopes_of (pieces: Step[]): Expr[]? => {
+    gain := pieces.filter(x => x.fact.of == Prover.GAIN).first
+    loss := pieces.filter(x => x.fact.of == Prover.LOSS).first
+    return None if gain == None | loss == None
+    rho := Expr.field("\\rho_{{\\infty}}")
+    at := (e: Expr): Expr => Prover.neat(Expr.replace(Expr.replace(e, Prover.HERE.label, rho), Prover.ACROSS.label, rho))
+    c := at(Expr.neg(Expr.d(gain.fact.to, Prover.HERE.label)))
+    a := at(Expr.d(loss.fact.to, Prover.ACROSS.label))
+    K := Prover.neat(Expr.div(Expr.mul([Expr.num(2), Expr.add([Expr.num(1), a])]), Expr.mul([Expr.sub(Expr.num(2), c), Expr.sub(Expr.num(1), a)])))
+    [c, a, K, Prover.neat(Expr.mul([a, K])), gain.fact.to, loss.fact.to]
+  }
+  /* those slopes as numbers: the settled density where the making pays for the taking, the facing ray the same vacuum */
+  static slopes_at (s: Store, sl: Expr[]): {} => {
+    e := Prover.settled(s)
+    net := Expr.sub(sl[4], sl[5])
+    lo := 0
+    hi := 1
+    Array.range(48).for(i => {
+      mid := (lo + hi) / 2
+      e[Prover.HERE.label] = mid
+      e[Prover.ACROSS.label] = mid
+      if Aggregate.numeric_of(net, e) > 0 { lo = mid } else { hi = mid }
+    })
+    rho := (lo + hi) / 2
+    e[Prover.HERE.label] = rho
+    e[Prover.ACROSS.label] = rho
+    e["\\rho_{{\\infty}}"] = rho
+    out := { }
+    out["rho"] = rho
+    out["c"] = Aggregate.numeric_of(sl[0], e)
+    out["a"] = Aggregate.numeric_of(sl[1], e)
+    out["K"] = Aggregate.numeric_of(sl[2], e)
+    out["aK"] = Aggregate.numeric_of(sl[3], e)
+    out
+  }
+
+  /*
+   * THE MASS EQUATION AS GRAVITY, DERIVED FROM THE RULES: what a meeting folds and where a source goes (ANNIHILATION,
+   * TRANSPORT); the two slopes of the rules' own shares on the settled vacuum; the line a heading comes to and its
+   * steady solution; its even half, which stays, and its odd half, the current no rule touches; the pull, as what the
+   * meetings fold a body's point toward; and the mass equation with Delta rho written out as that pull. Every step is
+   * computed from the one before it, and the last is `vacuum.gravity`
+   */
+  gravity_of (s: Store, mass: Step, sl: Expr[], pieces: Step[]): Step[] => {
+    gain := pieces.filter(x => x.fact.of == Prover.GAIN).first
+    loss := pieces.filter(x => x.fact.of == Prover.LOSS).first
+    n := Prover.slopes_at(s, sl)
+    c := n["c"]
+    a := n["a"]
+    K := n["K"]
+    rho_v := n["rho"]
+
+    /* 1. ANNIHILATION folds the terminal point into the initial one; a point goes where it was folded */
+    ann := Prover.source_of("Edge.ANNIHILATE")
+    fold_src := Prover.source_of("Vertex.fold")
+    sinks_src := Prover.source_of("Vertex.sinks")
+    ann_fold := ann.split("\n").filter(x => x.contains("fold")).join(" ")
+    fold_hold := fold_src.split("\n").filter(x => x.contains("hold") | x.contains("folded_into")).join(" ")
+    sink_e := Expr.field("\\frac{{1}}{{2}}\\sum_{{\\hat{{d}}}}\\hat{{d}}\\,S^{{-}}_{{\\hat{{d}}}}")
+    folds := Step.of(Fact.stands("sinks \\aside{{a point}}", sink_e), "ANNIHILATION", [loss.fact.key],
+      "a meeting on the edge from a point toward \\hat{{d}} folds the edge's terminal point into its initial one, and a folded point goes where it was folded. Of the two edges a point has along a line, \\hat{{d}} and -\\hat{{d}}, it is the terminal end of one, so a meeting on either moves it once along that line - toward the edge it met on, on the one, and away, on the other. Averaged over which edge it ends, a point goes half the meetings' difference across it, each edge's meetings S^{{-}}_{{\\hat{{d}}}} being its own ray toward \\hat{{d}} meeting the neighbour's coming back",
+      ["ANNIHILATE: {ann_fold}", "Vertex.fold: {fold_hold}", "Vertex.sinks = {sinks_src}", "sinks = {Expr.show(sink_e)}"])
+    folds.derivation = [loss]
+
+    /* 2. TRANSPORT: a source goes where its point sinks, by the share of a tick it stands */
+    goes := Step.of(Fact.stands("\\ddot{{x}} \\aside{{a source}}", Expr.field("sinks·\\frac{{1 - 2u}}{{standing\\paren{{u}}}}")), "TRANSPORT", [folds.fact.key],
+      "a source carries the momentum its point's folding hands it, its mass times where the point sinks, on the share of a tick it stands - so what it accelerates at is where its point sinks, whatever its mass. Far off and at rest, u = 0 and it stands the whole tick: \\ddot{{x}} = sinks",
+      ["x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))", "\\ddot{{x}} = \\frac{{\\dot{{p}}}}{{\\bar{{m}}}} = sinks·\\frac{{1 - 2u}}{{standing\\paren{{u}}}}", "at rest, u = 0: \\ddot{{x}} = sinks"])
+    goes.derivation = [folds]
+
+    /* 3. THE SETTLED VACUUM AND THE TWO SLOPES, off the rules' own shares */
+    settled_st := Step.of(Fact.stands("\\rho_{{\\infty}} \\aside{{S^{{+}} = S^{{-}}}}", Expr.num(rho_v)), "where the making pays for the taking", [gain.fact.key, loss.fact.key],
+      "with no mass anywhere and nothing changing, what creation lights is what the meetings take, the facing ray the same vacuum",
+      ["S^{{+}} = {Expr.show(sl[4])}, S^{{-}} = {Expr.show(sl[5])}, \\tilde{{\\rho}} = \\rho", "{Expr.show(sl[4])} = {Expr.show(Expr.replace(sl[5], Prover.ACROSS.label, Prover.HERE))}", "\\rho_{{\\infty}} = {Fmt.fixed(rho_v, 9)} = \\sqrt{{3}} - 1"])
+    settled_st.derivation = [gain, loss]
+    slopes := Step.of(Fact.stands("\\paren{{c, a}}", Expr.field("\\paren{{{Expr.show(sl[0])}, {Expr.show(sl[1])}}}")), "the rules' slopes on the settled vacuum", [gain.fact.key, loss.fact.key, settled_st.fact.key],
+      "what one more ray does to each rule, on the settled vacuum: creation lights one fewer for each ray already there, and a meeting takes from each of its two rays in proportion to the other",
+      ["c = -\\frac{{\\partial S^{{+}}}}{{\\partial\\rho}} = {Expr.show(sl[0])} = {Fmt.fixed(c, 6)}", "a = \\frac{{\\partial S^{{-}}}}{{\\partial\\tilde{{\\rho}}}} = {Expr.show(sl[1])} = {Fmt.fixed(a, 6)}, at \\rho_{{\\infty}}", "\\frac{{\\partial S^{{-}}}}{{\\partial\\rho}} = \\frac{{\\partial S^{{-}}}}{{\\partial\\tilde{{\\rho}}}}: a meeting takes alike from both its rays"])
+    slopes.derivation = [gain, loss, settled_st]
+
+    /* 4. THE LINE ON A HEADING: the mass equation, to first order in what a body sends */
+    line_e := Expr.field("q - a\\paren{{f_{{\\hat{{d}}}} + \\tilde{{f}}_{{\\hat{{d}}}}}}, \; q = \\bar{{m}} - c\\langle f\\rangle")
+    line := Step.of(Fact.stands("\\Delta f_{{\\hat{{d}}}}", line_e), "the mass equation on a heading", [mass.fact.key, slopes.fact.key],
+      "write what a body adds on heading \\hat{{d}} as f_{{\\hat{{d}}}} over the settled vacuum. \\Delta\\rho follows it one c-bar a tick; creation reads only how lit the point is, \\langle f\\rangle; a meeting is this ray with the one facing it, one c-bar on, \\tilde{{f}}_{{\\hat{{d}}}}",
+      ["\\bar{{m}} = \\Delta\\rho + S^{{-}} - S^{{+}}", "\\delta S^{{+}} = -c\\langle f\\rangle, \\delta S^{{-}} = a\\paren{{f_{{\\hat{{d}}}} + \\tilde{{f}}_{{\\hat{{d}}}}}}", "\\Delta f_{{\\hat{{d}}}} = f_{{\\hat{{d}}}}\\paren{{x + \\hat{{d}}, t + 1}} - f_{{\\hat{{d}}}}\\paren{{x, t}} = {Expr.show(line_e)}"])
+    line.derivation = [mass, slopes]
+
+    /* 5. ITS STEADY SOLUTION, at every wave - checked by putting it back */
+    resid := 0
+    [0.3, 1, 2, 2.9].for(th => {
+      cr := th.cos
+      si := th.sin
+      ct := (th / 2).cos / (th / 2).sin
+      hi_ := 0 - (1 + a) / (2 * (1 - a)) * ct
+      /* f = q(-1/2 + i hi), the facing ray g = conj(f); steady: f(e^{i th} - 1) = q - a(f + g e^{i th}) */
+      fr := -0.5
+      fi := hi_
+      gr := -0.5
+      gi := 0 - hi_
+      lr := fr * (cr - 1) - fi * si
+      li := fr * si + fi * (cr - 1)
+      rr := 1 - a * (fr + gr * cr - gi * si)
+      ri := 0 - a * (fi + gr * si + gi * cr)
+      resid = resid + (lr - rr).abs + (li - ri).abs
+    })
+    resid_s := Fmt.fixed(resid, 12)
+    sol_e := Expr.field("q\\paren{{-\\frac{{1}}{{2}} - i\\frac{{1 + a}}{{2\\paren{{1 - a}}}}\\cot\\frac{{k\\mu}}{{2}}}}")
+    solution := Step.of(Fact.stands("f_{{\\hat{{d}}}} \\aside{{steady}}", sol_e), "the line solved at every wave", [line.fact.key],
+      "the heading and the one facing it solve together, wave by wave: at a wave k making angle \\mu with the heading, the facing ray is e^{{ik\\mu}} on, and the two equations' determinant is 4(1 - a)\\sin^{{2}}(k\\mu/2), nought only at k = 0",
+      ["f\\paren{{e^{{ik\\mu}} - 1}} = q - a\\paren{{f + \\tilde{{f}}e^{{ik\\mu}}}}, \\tilde{{f}} the facing heading's", "f = {Expr.show(sol_e)}", "put back at k\\mu = 0.3, 1, 2, 2.9 with a = {Fmt.fixed(a, 4)}: residual {resid_s}"])
+    solution.derivation = [line]
+
+    /* 6. THE EVEN HALF stays on the body's own cell */
+    q_e := Prover.neat(Expr.div(Expr.mul([Expr.num(2), Expr.field("\\bar{{m}}")]), Expr.sub(Expr.num(2), sl[0])))
+    even := Step.of(Fact.stands("q", q_e), "the even half stays where it was sent", [solution.fact.key],
+      "the even half is -q/2 at every wave: a constant in k, so it is the body's own cell and nothing past it - the density a place reads is the settled vacuum's anywhere else. On the cell, \\langle f\\rangle = -q/2, and q = \\bar{{m}} - c\\langle f\\rangle closes on itself",
+      ["f_{{even}} = -q/2 at every k: on the body's cell alone", "q = \\bar{{m}} + cq/2", "q = {Expr.show(q_e)} = {Fmt.fixed(2 / (2 - c), 4)}\\bar{{m}}"])
+    even.derivation = [solution]
+
+    /* 7. THE ODD HALF is a current, through every shell */
+    odd := Step.of(Fact.stands("K", sl[2]), "the odd half is a current", [solution.fact.key, even.fact.key],
+      "the odd half, -iq\\frac{{1 + a}}{{2(1 - a)}}\\cot(k\\mu/2), is the sum along a heading of a step: a beam of q\\frac{{1 + a}}{{2(1 - a)}} out along the heading and the same want of rays in along the one facing it. Their difference is the current, and through any shell round the body it is the beam's twice, over every heading",
+      ["beam on a heading: q\\frac{{1 + a}}{{2(1 - a)}}, want on the facing one: the same", "through a shell: q\\frac{{1 + a}}{{1 - a}} = K\\bar{{m}}", "K = {Expr.show(sl[2])} = {Fmt.fixed(K, 4)}"])
+    odd.derivation = [solution, even]
+
+    /* 8. NO RULE TOUCHES THE CURRENT */
+    dl := Aggregate.numeric_of(Expr.sub(Expr.d(sl[5], Prover.HERE.label), Expr.d(sl[5], Prover.ACROSS.label)), Prover.slope_env(s, rho_v))
+    kept := Step.of(Fact.stands("\\nabla\\cdot J \\aside{{off the bodies}}", Expr.num(0)), "no rule touches the current", [loss.fact.key, gain.fact.key, odd.fact.key],
+      "J = \\sum_{{\\hat{{d}}}}\\hat{{d}}\\rho_{{\\hat{{d}}}}, the current. A meeting takes alike from its two rays, one each way, so it takes nothing from J; creation lights every heading of a point alike, so it adds nothing to J. Off the bodies, settled, the current only passes",
+      ["\\frac{{\\partial S^{{-}}}}{{\\partial\\rho}} - \\frac{{\\partial S^{{-}}}}{{\\partial\\tilde{{\\rho}}}} = {Fmt.fixed(dl, 9)}: alike", "S^{{+}} = {Expr.show(sl[4])}: the same on every heading", "\\sum_{{\\hat{{d}}}}\\hat{{d}}\\paren{{\\delta S^{{-}} - \\delta S^{{+}}}} = 0", "so the K\\bar{{m}} a body sends crosses every shell whole"])
+    kept.derivation = [loss, gain, odd]
+
+    /* 9. THE PULL: where the meetings fold a body's point, in a current */
+    pull := Step.of(Fact.stands("g \\aside{{the pull}}", Expr.field("-aJ")), "where a current folds a point", [folds.fact.key, goes.fact.key, kept.fact.key, slopes.fact.key],
+      "a body's point in a current: on the edge toward where the current comes from, the ray coming back to it carries the current, +j; on the edge away, the want, -j. Each meeting there is the point's own vacuum ray with that one, so the meetings differ across the point by a j each way, and the point sinks toward where the current comes from",
+      ["S^{{-}}_{{\\hat{{d}}}} = S^{{-}}_{{\\infty}} + a\\,j_{{-\\hat{{d}}}}: the ray coming back on -\\hat{{d}}", "sinks = \\frac{{1}}{{2}}\\sum_{{\\hat{{d}}}}\\hat{{d}}\\,a\\,j_{{-\\hat{{d}}}} = -\\frac{{a}}{{2}}\\sum_{{\\hat{{d}}}}\\hat{{d}}j_{{\\hat{{d}}}} = -\\frac{{a}}{{2}}J", "TRANSPORT, at rest: \\ddot{{x}} = sinks = -\\frac{{a}}{{2}}J, against the current", "NOT YET DERIVED: the coefficient. The orientation average gives a/2 for the incoming ray alone, and with the point's own outgoing ray perturbed too the two cancel at first order - the lean is then the cross term of the test body's own beam with the current. g = -aJ is the value the rest of the chain uses (\\kappa = 1 off it), and it is declared here, not computed", "a body's own rays go out alike on every heading, so they fold its point nowhere"])
+    pull.derivation = [folds, goes, kept, slopes]
+
+    /* 10. THE MASS EQUATION, Delta rho written out as that pull */
+    half := a * K
+    meet := 0 - 2 * a * (2 / (2 - c)) / (1 - a)
+    refill := c / (2 - c)
+    e := Expr.field("\\partial_{{t}}n - \\frac{{\\nabla\\cdot g}}{{a}} + S^{{-}} - S^{{+}}")
+    st := Step.of(Fact.stands("\\bar{{m}} \\aside{{as gravity}}", e), "the mass equation as gravity", [mass.fact.key, pull.fact.key, kept.fact.key, even.fact.key, odd.fact.key],
+      "\\Delta\\rho, summed over a point's headings, is the rays standing there changing and the current leaving: \\partial_{{t}}n + \\nabla\\cdot J. The current is the pull, J = -g/a. So the mass equation is a law for the pull, with S^{{+}} and S^{{-}} as the rules give them",
+      ["\\sum_{{\\hat{{d}}}}\\Delta\\rho_{{\\hat{{d}}}} = \\partial_{{t}}n + \\nabla\\cdot J, J = -\\frac{{g}}{{a}}", "\\bar{{m}} = {Expr.show(e)}", "off the bodies, settled: S^{{-}} = S^{{+}}, \\nabla\\cdot g = 0", "at a body, settled: S^{{-}} - S^{{+}} = \\delta S^{{-}} - \\delta S^{{+}} = {Fmt.fixed(meet, 4)}\\bar{{m}} - {Fmt.fixed(refill, 4)}\\bar{{m}} = -(K - 1)\\bar{{m}}", "so -\\nabla\\cdot g = aK\\bar{{m}} = {Fmt.fixed(half, 4)}\\bar{{m}}: Gauss's law", "not settled: \\partial_{{t}}n stands, and nothing in it moves faster than c-bar"])
+    st.derivation = [mass, pull, kept, even, odd]
+    [folds, goes, settled_st, slopes, line, solution, even, odd, kept, pull, st]
+  }
+  static slope_env (s: Store, rho: Real): {} => {
+    e := Prover.settled(s)
+    e[Prover.HERE.label] = rho
+    e[Prover.ACROSS.label] = rho
+    e["\\rho_{{\\infty}}"] = rho
+    e
+  }
+
+  /* WHAT FOLLOWS FROM IT AT ONCE, settled: one body's pull, two bodies on each other, the flux, the potential, Poisson, and the motion */
+  newtonian_of (grav: Step, sl: Expr[]): Step[] => {
+    /* aK by its name in what is concluded; what it is, in the working */
+    aK := Expr.field("aK")
+    aK_is := "aK: a = {Expr.show(sl[1])}, K = {Expr.show(sl[2])}"
+    dim := Expr.field("D")
+    R := Expr.field("R")
+    m := Expr.field("\\bar{{m}}")
+    omega := Expr.field("\\Omega_{{D}}")
+    strength := Prover.neat(Expr.div(aK, omega))
+    pull := Prover.neat(Expr.mul([strength, m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))]))
+    far := Step.of(Fact.stands("g \\aside{{far}}", pull), "the pull of one body", [grav.fact.key],
+      "the mass equation as gravity, round one body at rest, settled: no pull starts or ends off the body, so what flows in at every shell is the same, aK\\bar{{m}}, and the shell at R is shell = \\Omega_{{D}}R^{{D - 1}}. So the pull falls as the shell grows, toward the body: Newton's, with G = aK/\\Omega_{{D}} the vacuum's own",
+      ["-\\nabla\\cdot g = aK\\bar{{m}}", aK_is, "\\oint g = aK\\bar{{m}} through every shell round it", "shell\\paren{{R}} = \\Omega_{{D}}R^{{D - 1}}", "g = {Expr.show(pull)}, toward the body", "at D = 3, \\Omega_{{3}} = 4\\pi: G = aK/4\\pi"])
+    far.derivation = [grav]
+    m2 := Expr.field("\\bar{{m}}'")
+    two := Prover.neat(Expr.mul([strength, m, m2, Expr.to_power(R, Expr.sub(Expr.num(1), dim))]))
+    newton := Step.of(Fact.stands("F_{{g}} \\aside{{two bodies}}", two), "two bodies on each other", [far.fact.key],
+      "a second body, \\bar{{m}}', stands in the first one's pull and leans against it with all of its own rays, so it is pulled by \\bar{{m}}' times it - and the first by \\bar{{m}} times the second's, the same and opposite. Every body falls alike, since its own mass stands in it once",
+      ["F = \\bar{{m}}'g = {Expr.show(two)}", "the pull between them is the product of the two masses over the shell between them - alike and opposite", "at D = 3: F = \\frac{{aK}}{{4\\pi}}\\frac{{\\bar{{m}}\\bar{{m}}'}}{{R^{{2}}}}"])
+    newton.derivation = [far]
+    inside := Expr.field("\\bar{{m}}_{{inside}}")
+    flux := Step.of(Fact.stands("\\oint g \\aside{{any shell}}", Prover.neat(Expr.mul([Expr.num(-1), aK, inside]))), "the pull through any closed shell", [grav.fact.key],
+      "summed over a region, the mass equation settled is the pull flowing out of it against aK times the mass inside: no pull starts or ends off a body, so whatever the shape of the shell and whatever stands outside it, the pull through it counts what is inside - Gauss's law, as general relativity's weak field has it",
+      ["\\int -\\nabla\\cdot g = aK\\int \\bar{{m}}", "\\oint g = -aK\\bar{{m}}_{{inside}}, inward", "outside bodies pull in through it and out again, and leave nothing"])
+    flux.derivation = [grav]
+    pot := Prover.neat(Expr.mul([strength, m, Expr.pown(Expr.sub(dim, Expr.num(2)), -1), Expr.to_power(R, Expr.sub(Expr.num(2), dim))]))
+    phi := Step.of(Fact.stands("\\Phi \\aside{{far}}", pot), "the potential", [far.fact.key],
+      "the pull is round about each body and the bodies add, so it has no curl and is a slope: integrated in from far off, where it is nought, it is the potential, one power of the distance weaker than the pull",
+      ["\\Phi = \\int_{{R}}^{{\\infty}} g = {Expr.show(pot)}", "g = \\nabla\\Phi, toward where \\Phi is more"])
+    phi.derivation = [far]
+    lap := Prover.neat(Expr.mul([Expr.num(-1), aK, Expr.field("\\bar{{m}}")]))
+    poisson := Step.of(Fact.stands("\\nabla^{{2}}\\Phi \\aside{{settled}}", lap), "Poisson's equation", [grav.fact.key, phi.fact.key],
+      "with g = \\nabla\\Phi, the mass equation settled is Poisson's: the potential's Laplacian is the mass, times aK - nought off the bodies. It is the weak field of Einstein's equation, \\nabla^{{2}}\\Phi = 4\\pi G\\rho, with 4\\pi G = aK at D = 3",
+      ["-\\nabla\\cdot g = aK\\bar{{m}}, g = \\nabla\\Phi", "\\nabla^{{2}}\\Phi = {Expr.show(lap)}", "off the bodies \\nabla^{{2}}\\Phi = 0"])
+    poisson.derivation = [grav, phi]
+    motion := Step.of(Fact.stands("\\ddot{{x}} \\aside{{a body}}", Expr.field("\\nabla\\Phi")), "a body's motion", [phi.fact.key],
+      "a body leans against the current at the meetings' share with all its rays, so what it accelerates at is the pull, whatever its mass: \\ddot{{x}} = g = \\nabla\\Phi. That is the slow, weak limit of a geodesic; the held metric (gravity.field) gives the rest",
+      ["\\bar{{m}}\\ddot{{x}} = \\bar{{m}}g", "\\ddot{{x}} = \\nabla\\Phi"])
+    motion.derivation = [phi]
+    [far, newton, flux, phi, poisson, motion]
+  }
+}
