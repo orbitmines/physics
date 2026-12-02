@@ -258,6 +258,8 @@ Prover := class < theory: Theory {
   /* the population's and the record's filled lines, kept for the steps that read them */
   population_line: Step? = None
   record_line: Step? = None
+  /* the mass equation's own path: the rules narrowed at a place, each rule's term there, the move, the rays' line, and the line solved for the mass */
+  mass_path: Step[] = []
   store: Store = Store()
   equation (): Equation => this.theory.equation
   /* the theory's own equation, spelled so the read-once optimization (Optimizations.ray) finds it: the rules are read once per theory, not once per step */
@@ -721,6 +723,29 @@ Prover := class < theory: Theory {
   }
 
   /* the steps behind one name: what it rests on, premises first */
+  /*
+   * THE PATH BEHIND A STEP: everything it was read off, followed back through what it stands on and what it was derived
+   * from - across the model's own steps, which the store does not hold, and the store's - each step after what it needs
+   */
+  static path_of (st: Step, steps: Step[], s: Store): Step[] => {
+    by := { }
+    steps.for(x => { by[x.fact.key] = x })
+    out := []
+    seen := { }
+    walk := (x: Step) => {
+      unless seen[x.fact.key] == true {
+        seen[x.fact.key] = true
+        x.derivation.for(d => walk(d))
+        x.upon.for(k => {
+          y := by[k] ?? s.steps[k]
+          walk(y) if y != None
+        })
+        out.push(x)
+      }
+    }
+    walk(st)
+    out
+  }
   static behind (s: Store, about: String): Step[] => {
     out := []
     seen := { }
@@ -1505,6 +1530,29 @@ Prover := class < theory: Theory {
    * the steps it lasted, and a heading drawn afresh after it is uncorrelated with it, so in D dimensions the walk's spread
    * per tick, per direction, is <l^2>/(2 D <l>). That is the flux law's coefficient: J = -kappa grad n
    */
+  /*
+   * FICK'S LAW, COUNTED: a run of length l carries across a face what stood up to l behind it, less what stood up to l
+   * ahead, a 2D-th of it each way - with the record linear across the face, n0 + n1 x, the engine integrates that over
+   * the run. Averaged over the runs (their squares' sum L2, over how long a ray lasts X), what crosses is -kappa n1:
+   * kappa is read off the count, not written. [kappa, what one run carries]
+   */
+  static fick (L2: Expr, X: Expr): Expr[]? => {
+    x_ := Expr.sym("x")
+    s_ := Expr.sym("s")
+    n0 := Expr.field("n_{{0}}")
+    n1 := Expr.field("n_{{1}}")
+    n_at := (y: Expr): Expr => Expr.add([n0, Expr.mul([n1, y])])
+    across := Expr.simplify(Expr.expand(Expr.sub(n_at(Expr.sub(x_, s_)), n_at(Expr.add([x_, s_])))))
+    anti := Expr.integrate(across, "s")
+    return None if anti == None
+    run := Expr.simplify(Expr.sub(Expr.replace(anti, "s", Expr.sym("l")), Expr.replace(anti, "s", Expr.num(0))))
+    per_sq := Expr.simplify(Expr.reduced(Expr.div(run, Expr.to_power(Expr.sym("l"), Expr.num(2)))))
+    return None if Expr.has(per_sq, "l")
+    J := Expr.mul([per_sq, L2, Expr.pown(Expr.mul([Expr.num(2), Expr.field("D"), X]), -1)])
+    kappa := Prover.neat(Expr.reduced(Expr.simplify(Expr.div(Expr.neg(J), n1))))
+    return None if Expr.mentions(kappa, "n_{{1}}")
+    [kappa, Prover.neat(run)]
+  }
   spread_of (s: Store): Expr[]? => {
     reach := s.fact("is", "l.reach\\paren{{\\bar{{R}}}}")
     return None if this.relights == None | reach == None
@@ -1521,8 +1569,9 @@ Prover := class < theory: Theory {
     return None if py == None
     Y := Prover.neat(Expr.div(Expr.neg(py[1]), py[0]))
     L2 := Prover.neat(Expr.add([Expr.mul([Expr.num(2), Y]), X]))
-    kappa := Prover.neat(Expr.reduced(Expr.div(L2, Expr.mul([Expr.num(2), Expr.field("D"), X]))))
-    [kappa, q, X, Y, L2]
+    counted := Prover.fick(L2, X)
+    return None if counted == None
+    [counted[0], q, X, Y, L2, counted[1]]
   }
   /*
    * GENERAL RELATIVITY, OFF THE RECORD AND THE TICK. Far from a body the record falls as the walk leaves it, and a body
@@ -1548,7 +1597,12 @@ Prover := class < theory: Theory {
     spread := this.spread_of(s)
     return [] if spread == None
     kappa := spread[0]
-    grad_n := Prover.neat(Expr.mul([Expr.num(-1), m, Expr.pown(Expr.mul([k, kappa]), -1), Expr.to_power(r_, Expr.sub(Expr.num(1), dim))]))
+    /* what crosses the shell r^(D-1) by the walk, -kappa dn/dr a site, is what the body sends in folds, m/k: solved for the slope */
+    dn_ := Expr.field("\\partial_{{r}}n")
+    crossing_eq := Expr.sub(Expr.mul([Expr.neg(kappa), dn_, Expr.to_power(r_, Expr.sub(dim, Expr.num(1)))]), Expr.mul([m, Expr.pown(k, -1)]))
+    parts_n := Expr.split(Expr.simplify(Expr.expand(crossing_eq)), "\\partial_{{r}}n")
+    return [] if parts_n == None
+    grad_n := Prover.neat(Expr.reduced(Expr.div(Expr.neg(parts_n[1]), Expr.factored(parts_n[0]))))
     anti := Expr.integrate(grad_n, "r")
     return [] if anti == None
     /* -\int_R^\infty dn = F(R) - F(\infty), and F vanishes far off for D > 2 */
@@ -1561,7 +1615,7 @@ Prover := class < theory: Theory {
     strength := Prover.neat(Expr.div(pull, Expr.mul([m, Expr.to_power(R, Expr.sub(Expr.num(1), dim))])))
     g_ := Step.of(Fact.stands("g \\aside{{far}}", pull), "the pull far from a body", [left.fact.key],
       "what a body is carried along is the folds' slope, g = \\frac{{{Expr.show(k)}}}{{{Vertex.WORTH}}}\\nabla n_{{f}}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path",
-      ["the reach: a run is R steps or longer at q^{{R}}, q = {Expr.show(spread[1])}", "X = \\sum q^{{R}} = 1 + qX: X = {Expr.show(spread[2])}", "Y = \\sum Rq^{{R}} = q\\paren{{Y + X}}: Y = {Expr.show(spread[3])}", "\\langle l^{{2}}\\rangle = 2Y + X = {Expr.show(spread[4])}", "\\kappa = \\frac{{\\langle l^{{2}}\\rangle}}{{2D\\langle l\\rangle}} = {Expr.show(kappa)}", "J = -\\kappa\\nabla n, m/k through every shell r^{{D - 1}}: \\partial_{{r}}n = {Expr.show(grad_n)}", "n_{{f,l}} - n_{{f}}\\paren{{\\rho_{{\\infty}}}} = -\\int_{{x.\\bar{{R}}}}^{{\\infty}}\\partial_{{r}}n = {Expr.show(far)}, past the free path", "g = \\frac{{{Expr.show(k)}}}{{2}}·\\frac{{-\\partial n_{{f,l}}}}{{\\partial x.\\bar{{R}}}} = {Expr.show(pull)}", "G = \\frac{{D}}{{2\\lambda}} = {Expr.show(strength)}"])
+      ["a run of length l carries across a face \\int_{{0}}^{{l}}\\paren{{n\\paren{{x - s}} - n\\paren{{x + s}}}}ds = {Expr.show(spread[5])}, a 2D-th each way: \\kappa = {Expr.show(kappa)}", "across the shell: -\\kappa\\partial_{{r}}n·r^{{D - 1}} = m/k, so \\partial_{{r}}n = {Expr.show(grad_n)}", "the reach: a run is R steps or longer at q^{{R}}, q = {Expr.show(spread[1])}", "X = \\sum q^{{R}} = 1 + qX: X = {Expr.show(spread[2])}", "Y = \\sum Rq^{{R}} = q\\paren{{Y + X}}: Y = {Expr.show(spread[3])}", "\\langle l^{{2}}\\rangle = 2Y + X = {Expr.show(spread[4])}", "\\kappa = \\frac{{\\langle l^{{2}}\\rangle}}{{2D\\langle l\\rangle}} = {Expr.show(kappa)}", "J = -\\kappa\\nabla n, m/k through every shell r^{{D - 1}}: \\partial_{{r}}n = {Expr.show(grad_n)}", "n_{{f,l}} - n_{{f}}\\paren{{\\rho_{{\\infty}}}} = -\\int_{{x.\\bar{{R}}}}^{{\\infty}}\\partial_{{r}}n = {Expr.show(far)}, past the free path", "g = \\frac{{{Expr.show(k)}}}{{2}}·\\frac{{-\\partial n_{{f,l}}}}{{\\partial x.\\bar{{R}}}} = {Expr.show(pull)}", "G = \\frac{{D}}{{2\\lambda}} = {Expr.show(strength)}"])
     pot := Prover.neat(Expr.mul([half_k, far]))
     phi := Step.of(Fact.stands("\\Phi \\aside{{far}}", pot), "the potential is the record", [g_.fact.key],
       "the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record",
@@ -1586,10 +1640,18 @@ Prover := class < theory: Theory {
       at["A"] = v[2]
       off = off + (Expr.numeric(both, at) - v[2]).abs
     })
+    unclocked_A := (a: Real): {} => {
+      e := { }
+      e["A"] = a
+      e
+    }
     unclocked := { }
     unclocked["u"] = 0
     clock_far := Expr.numeric(Prover.read(Prover.source_of("Source.clock_at"), []), unclocked)
-    beat := Expr.pown(Expr.sub(Expr.num(clock_far), Expr.pown(beta, 2)), 0.5)
+    /* standing^2 + velocity^2 simplified by the engine: what it holds of m and p cancels, and what is left is the clock - so a body going at beta stands the square root of that less beta^2 */
+    identity := Prover.neat(Expr.reduced(Expr.simplify(Expr.expand(both))))
+    plain := !Expr.mentions(identity, "m") & !Expr.mentions(identity, "p")
+    beat := Expr.pown(Expr.sub(plain ? Expr.evaluate(identity, unclocked_A(clock_far)) : Expr.num(clock_far), Expr.pown(beta, 2)), 0.5)
     clock_src := Prover.source_of("Source.clock_at")
     standing_src := Prover.source_of("Source.standing")
     velocity_src := Prover.source_of("Source.velocity")
@@ -1768,14 +1830,24 @@ Prover := class < theory: Theory {
       "room made at every point grows what is inside a radius at that times how many points there are, R^{{D}}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate",
       ["\\dot{{V}} = \\varepsilon V with V \\propto R^{{D}}", "\\frac{{d\\ln V}}{{d\\ln R}} = \\frac{{R}}{{V}}\\frac{{dV}}{{dR}} = {Expr.show(per_radius)}", "H_{{\\Lambda}} = \\varepsilon/{Expr.show(per_radius)} = {Expr.show(own)}"])
     lam.derivation = [potential]
-    a0 := Prover.neat(Expr.mul([v, own]))
+    /* a heading lives v/g; the room the vacuum grows through it is H_Lambda integrated over that life, and the scale is that room per unit of 1/g - read off it, and it holds no g */
+    felt := Expr.field("g")
+    /* a heading's life: the speed turned by what is felt, \int_0^tau g, until it has turned by what a heading keeps, v - solved for tau */
+    turned := Expr.integrate(felt, "\\tau")
+    return [straight, potential, lam] if turned == None
+    life_parts := Expr.split(Expr.simplify(Expr.expand(Expr.sub(Expr.replace(turned, "\\tau", Expr.field("\\tau")), v))), "\\tau")
+    return [straight, potential, lam] if life_parts == None
+    lasts := Prover.neat(Expr.div(Expr.neg(life_parts[1]), life_parts[0]))
+    grown := Expr.integrate(own, "\\tau")
+    return [straight, potential, lam] if grown == None
+    room := Prover.neat(Expr.simplify(Expr.sub(Expr.replace(grown, "\\tau", lasts), Expr.replace(grown, "\\tau", Expr.num(0)))))
+    a0 := Prover.neat(Expr.simplify(Expr.reduced(Expr.mul([room, felt]))))
     scale := Step.of(Fact.stands("a_{{0}}", a0), "the scale is the vacuum's own growth", [straight.fact.key, lam.fact.key],
       "{lit} fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. {sent} sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch",
       ["{lit}: fires at a free point, lights every way - the vacuum pulses, every other tick", "{sent}: a source moves or emits, so each move flips the parity, fore against aft", "steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off", "H_{{\\Lambda}} = {Expr.show(own)}", "a_{{0}} = vH_{{\\Lambda}} = {Expr.show(a0)}"])
     scale.derivation = [straight, lam]
     g := Expr.field("g_{{N}}")
     a := Expr.field("a_{{0}}")
-    felt := Expr.field("g")
     /*
      * THE CLOSING, COMPUTED. A heading keeps v of itself a step, so a body's rays point where its motion points only
      * until its speed has changed by v: at an acceleration g that is a time v/g. Through that time the parity it sends
@@ -1783,15 +1855,13 @@ Prover := class < theory: Theory {
      * what settles the mismatch is the room the vacuum makes meanwhile - H_Lambda a tick, had no mass been there. So the
      * arrival lands on H_Lambda v/g more than itself, and what is felt is what is accelerated at
      */
-    lasts := Prover.neat(Expr.mul([v, Expr.pown(felt, -1)]))
     lasting := Step.of(Fact.stands("\\tau \\aside{{a heading}}", lasts), "how long a heading lasts", [straight.fact.key],
       "{moved} keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips {sent} sends with cancel fore and aft; accelerating, they pile up for that long",
-      ["what a heading keeps: v = {Expr.show(v)}", "\\tau = v/g = {Expr.show(lasts)}"])
+      ["what a heading keeps: v = {Expr.show(v)}", "turned by what is felt: \\int_{{0}}^{{\\tau}} g = {Expr.show(turned)}", "{Expr.show(turned)} = v: \\tau = {Expr.show(lasts)}"])
     lasting.derivation = [straight]
-    room := Prover.neat(Expr.mul([own, lasts]))
     roomed := Step.of(Fact.stands("the room made in a heading", room), "the room the vacuum makes meanwhile", [lasting.fact.key, lam.fact.key],
       "what settles the mismatch is the room the vacuum makes while it piles up: H_{{\\Lambda}} a tick, the growth it would have had no mass been there ({met} at every meeting). Over a heading's time that is H_{{\\Lambda}}v/g - which is a_{{0}}/g, the scale over what is felt",
-      ["H_{{\\Lambda}} = {Expr.show(own)}", "H_{{\\Lambda}}\\tau = {Expr.show(room)}", "= a_{{0}}/g, a_{{0}} = vH_{{\\Lambda}} = {Expr.show(a0)}"])
+      ["H_{{\\Lambda}} = {Expr.show(own)}", "\\int_{{0}}^{{\\tau}} H_{{\\Lambda}} d\\tau' = {Expr.show(grown)} at \\tau = v/g: {Expr.show(room)}", "per unit of 1/g, room times g: a_{{0}} = {Expr.show(a0)}"])
     roomed.derivation = [lasting, lam]
     /* the room, read against the scale: room times g over a_0, at any g, is one - so the room is a_0/g, computed and checked */
     ratio_e := Expr.mul([room, felt, Expr.pown(a0, -1)])
@@ -1800,6 +1870,10 @@ Prover := class < theory: Theory {
     Array.range(names_r.length).for(i => { probe_g[names_r[i]] = 0.3 + 0.17 * Real.of(i) })
     per_scale := Expr.numeric(ratio_e, probe_g)
     room_a := Expr.mul([a, Expr.pown(felt, -1)])
+    R0 := Expr.field("R_{{0}}")
+    swept := Expr.integrate(Expr.mul([own, R0]), "\\tau")
+    widened := swept == None ? None : Prover.neat(Expr.reduced(Expr.simplify(Expr.div(Expr.add([R0, Expr.sub(Expr.replace(swept, "\\tau", lasts), Expr.replace(swept, "\\tau", Expr.num(0)))]), R0))))
+    widened_s := widened == None ? "?" : Expr.show(widened)
     /* what is felt is the arrival on that much more: g = g_N(1 + room), times g a quadratic, and the root that is the arrival where the scale is nothing */
     at_cl := { }
     at_cl["g_{{N}}"] = 0.37
@@ -1821,7 +1895,7 @@ Prover := class < theory: Theory {
     strong := Expr.numeric(got, strong_) / 100000000
     closing := Step.of(Fact.stands("F_{{g}} \\aside{{closing}}", got), "what is felt, with the mismatch closed", [roomed.fact.key, scale.fact.key],
       "what is felt is what arrives, g_{{N}}, landed on the room made in a heading on top of itself: g = g_{{N}}\\paren{{1 + a_{{0}}/g}} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{{N}}, a weak one the geometric mean \\sqrt{{g_{{N}}a_{{0}}}}, and with g_{{N}} falling as the shell a speed on a circle stops falling",
-      ["g = g_{{N}}\\paren{{1 + H_{{\\Lambda}}\\tau}}, H_{{\\Lambda}}\\tau = {Expr.show(room)}", "H_{{\\Lambda}}\\tau·g/a_{{0}} = {Fmt.fixed(per_scale, 9)} at any value of every name in it: the room is a_{{0}}/g", "times g: {Expr.show(solved[0])} = 0, so F_{{g}} = {Expr.show(got)}", "checked at g_{{N}} = 0.37, a_{{0}} = 0.91: the residual is {Fmt.fixed(residual, 12)}", "weak, g_{{N}} = 10^{{-8}}a_{{0}}: F_{{g}}/\\sqrt{{g_{{N}}a_{{0}}}} = {Fmt.fixed(weak, 6)}; strong, 10^{{8}}a_{{0}}: F_{{g}}/g_{{N}} = {Fmt.fixed(strong, 6)}", "on a circle at D = 3, v^{{2}}/r = \\sqrt{{GMa_{{0}}}}/r, so v^{{4}} = GMa_{{0}}: flat, and the Tully-Fisher law"])
+      ["a radius grows at H_{{\\Lambda}}: R = R_{{0}} + \\int_{{0}}^{{\\tau}} H_{{\\Lambda}}R_{{0}}, so R/R_{{0}} = {widened_s}", "g = g_{{N}}·R/R_{{0}} = g_{{N}}\\paren{{1 + H_{{\\Lambda}}\\tau}}, H_{{\\Lambda}}\\tau = {Expr.show(room)}", "H_{{\\Lambda}}\\tau·g/a_{{0}} = {Fmt.fixed(per_scale, 9)} at any value of every name in it: the room is a_{{0}}/g", "times g: {Expr.show(solved[0])} = 0, so F_{{g}} = {Expr.show(got)}", "checked at g_{{N}} = 0.37, a_{{0}} = 0.91: the residual is {Fmt.fixed(residual, 12)}", "weak, g_{{N}} = 10^{{-8}}a_{{0}}: F_{{g}}/\\sqrt{{g_{{N}}a_{{0}}}} = {Fmt.fixed(weak, 6)}; strong, 10^{{8}}a_{{0}}: F_{{g}}/g_{{N}} = {Fmt.fixed(strong, 6)}", "on a circle at D = 3, v^{{2}}/r = \\sqrt{{GMa_{{0}}}}/r, so v^{{4}} = GMa_{{0}}: flat, and the Tully-Fisher law"])
     closing.derivation = [roomed, scale]
     /*
      * THE CLOSING OVER A WHOLE FIELD. The closing says how much more is felt at a place than arrives there, w = F_g - g_N
@@ -1904,6 +1978,7 @@ Prover := class < theory: Theory {
     left := this.record_left(s, rays_c, ways_c, settles)
     mass := this.leftover(rays_c)
     return [] if mass == None
+    this.mass_path = [rays_l].concat(pieces).concat([moving_, rays_c, mass])
     [rays_l, space_l, ways, moved].concat(pieces).concat([moving_, rays_c, ways_c, moves, settles, left]).concat(this.relativity_of(s, left, mass)).concat(this.expansion_of(s, settles)).concat([mass])
   }
   /* THE LEAN: how the heading is being turned - half the density's difference across the headings, since a fold turns a heading by the weight it was folded. It is the velocity the record is followed along: the force term's velocity, as the streaming term's is the heading */
@@ -2299,7 +2374,8 @@ Prover := class < theory: Theory {
       hit := q.about.empty ? None : named.get(q.about)
       /* a name of the line is answered by its chain step */
       the_mass := model.filter(x => x.via == "the mass is what the vacuum leaves over").first
-      steps := q.about.empty ? (the_mass != None ? [the_mass] : chain) : (hit != None ? [hit] : Prover.behind(s, q.about))
+      every := chain.concat(model).concat(named.values)
+      steps := q.about.empty ? (the_mass != None ? Prover.path_of(the_mass, every.concat(this.mass_path), s) : chain) : (hit != None ? Prover.path_of(hit, every, s) : Prover.behind(s, q.about))
       end := q.about.empty ? None : steps.last
       p.steps = steps.filter(st => !Prover.is_root(st)).map(st => this.line_of(st))
       if q.about.empty {

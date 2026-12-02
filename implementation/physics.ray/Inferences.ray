@@ -35,8 +35,10 @@ Inferences := class {
     py := Expr.split(Expr.simplify(Expr.expand(Expr.sub(Expr.mul([q, Expr.add([Y_, X])]), Y_))), "Y")
     return None if py == None
     Y := Expr.simplify(Expr.div(Expr.neg(py[1]), py[0]))
-    Expr.simplify(Expr.reduced(Expr.div(Expr.add([Expr.mul([Expr.num(2), Y]), X]), Expr.mul([Expr.num(2), Inferences.D, X]))))
+    counted := Prover.fick(Expr.add([Expr.mul([Expr.num(2), Y]), X]), X)
+    counted == None ? None : counted[0]
   }
+
   static closing_probe (): {} => {
     at := { }
     at["g_{{N}}"] = 0.37
@@ -71,8 +73,49 @@ Inferences := class {
     [Expr.simplify(Expr.mul([coef(0), from_step])), coef(a - 1)]
   }
   /* the general forms the line's two terms take, at D: checked against `line_end` at every whole dimension it is asked at */
-  static line_lead (D: Expr): Expr => Expr.mul([Expr.to_power(Inferences.rbar, Expr.neg(Expr.sub(D, Expr.num(1)))), Expr.to_power(Expr.field("\\bar{{c}}"), Expr.neg(Expr.sub(D, Expr.num(2)))), Expr.pown(Expr.sub(D, Expr.num(2)), -1)])
-  static line_log (D: Expr): Expr => Expr.mul([Expr.choose(Expr.mul([Expr.num(2), Expr.sub(D, Expr.num(2))]), Expr.sub(D, Expr.num(2))), Expr.to_power(Inferences.rbar, Expr.sub(Expr.num(3), Expr.mul([Expr.num(2), D])))])
+  /* the lead at any D: R^-(D-1) times the near end's tail, \int_cbar^inf s^-(D-1) ds, integrated by the engine on the symbolic power */
+  static line_lead (D: Expr): Expr => {
+    a := Expr.sub(D, Expr.num(1))
+    sv := Expr.sym("s")
+    near := Expr.integrate(Expr.to_power(sv, Expr.neg(a)), "s") ?? Expr.num(0)
+    tail := Expr.neg(Expr.replace(near, "s", Expr.field("\\bar{{c}}")))
+    got := Expr.simplify(Expr.mul([Expr.to_power(Inferences.rbar, Expr.neg(a)), tail]))
+    /* written over D - 2 rather than under 2 - D, where the two agree in number */
+    k1 := Expr.simplify(Expr.sub(Expr.num(1), a))
+    said := Expr.mul([Expr.to_power(Inferences.rbar, Expr.neg(a)), Expr.to_power(Expr.field("\\bar{{c}}"), k1), Expr.pown(Expr.simplify(Expr.sub(a, Expr.num(1))), -1)])
+    Inferences.agree(got, said) ? said : got
+  }
+  /* one derivative of (R - s)^-(a + k) in s, over (R - s)^-(a + k + 1): what each step of the series multiplies by - computed on symbolic a and k */
+  static line_step (): Expr => {
+    sv := Expr.sym("s")
+    a := Expr.field("a")
+    k := Expr.field("k")
+    f := Expr.to_power(Expr.sub(Inferences.rbar, sv), Expr.neg(Expr.add([a, k])))
+    Expr.simplify(Expr.reduced(Expr.div(Expr.d(f, "s"), Expr.to_power(Expr.sub(Inferences.rbar, sv), Expr.neg(Expr.add([a, k, Expr.num(1)]))))))
+  }
+  /*
+   * the log's weight at any D: the (D-2)-th term of (R - s)^-(D-1) about s = 0. Each derivative multiplies by a + k
+   * (line_step), so the k-th term is a(a+1)...(a+k-1)/k! R^-(a+k) - the rising product over k!, which is C(a+k-1, k) -
+   * at a = D - 1, k = D - 2
+   */
+  static line_log (D: Expr): Expr => {
+    a := Expr.sub(D, Expr.num(1))
+    k := Expr.sub(D, Expr.num(2))
+    got := Expr.simplify(Expr.mul([Expr.choose(Expr.simplify(Expr.add([a, k, Expr.num(-1)])), k), Expr.to_power(Inferences.rbar, Expr.neg(Expr.simplify(Expr.add([a, k]))))]))
+    /* the top written as twice the bottom, where the two agree in number */
+    said := Expr.mul([Expr.choose(Expr.mul([Expr.num(2), k]), k), Expr.to_power(Inferences.rbar, Expr.sub(Expr.num(3), Expr.mul([Expr.num(2), D])))])
+    Inferences.agree(got, said) ? said : got
+  }
+  /* two forms agree in number at D = 3, 4, 5 and every other name a sample */
+  static agree (x: Expr, y: Expr): boolean => {
+    names_ := Prover.names_in(Expr.add([x, y]))
+    [3, 4, 5].every(d => {
+      at := { }
+      Array.range(names_.length).for(i => { at[names_[i]] = 1.3 + 0.21 * Real.of(i) })
+      at["D"] = d
+      (Expr.numeric(x, at) - Expr.numeric(y, at)).abs < 0.000000001
+    })
+  }
   /* the most the general forms differ from the computed ends, at D = 3, 4, 5, R = 2.3, c-bar = 1 */
   static line_checked (): Real[] => {
     at := (d: N): Real[] => {
@@ -154,8 +197,11 @@ Inferences := class {
         if s.has("isotropic", c.of) {
           shell := s.fact("grows", "shell")
           if shell != None & !s.has("is", "{c.of} per site") {
+            /* what crosses a shell a tick is its sites times what is at each times the share that steps on, and that is what is carried out: solved for what is at each */
+            crossing := Expr.sub(Expr.mul([shell.to, Expr.field("x"), v]), Expr.sym(c.of))
+            parts_ := Expr.split(Expr.simplify(Expr.expand(crossing)), "x")
             flux := Expr.simplify(Expr.mul([Expr.sym(c.of), Expr.pown(shell.to, -1)]))
-            per := Expr.simplify(Expr.mul([flux, Expr.pown(v, -1)]))
+            per := parts_ == None ? Expr.simplify(Expr.mul([flux, Expr.pown(v, -1)])) : Expr.simplify(Expr.reduced(Expr.div(Expr.neg(parts_[1]), parts_[0])))
             out.push(Inferences.step("{c.of} per site", per, "spreading", [c.key, Fact.key_of("isotropic", c.of), shell.key],
               "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not",
               ["what crosses one site: {c.of}/shell = {Expr.show(flux)}", "and it dwells 1/v there, with v = {Expr.show(v)} off turns's own draw", "{c.of} per site = {Expr.show(per)}"]))
@@ -897,15 +943,24 @@ Inferences := class {
       own := s.fact("is", "H_{{\\Lambda}}")
       return [] if gN == None | lam == None | spd == None | hub == None | s.has("is", "F_{{g}}")
       rate := own == None ? hub : own
-      scale := Expr.simplify(Expr.mul([spd.to, rate.to]))
+      /* a heading lasts v/g - the share a step keeps, over what is felt - and the room the vacuum makes through it is its growth rate integrated over that life, by the engine */
+      felt_ := Expr.field("g")
+      turned_ := Expr.integrate(felt_, "\\tau")
+      return [] if turned_ == None
+      life_p := Expr.split(Expr.simplify(Expr.expand(Expr.sub(Expr.replace(turned_, "\\tau", Expr.field("\\tau")), spd.to))), "\\tau")
+      return [] if life_p == None
+      life := Prover.neat(Expr.div(Expr.neg(life_p[1]), life_p[0]))
+      grown := Expr.integrate(rate.to, "\\tau")
+      return [] if grown == None
+      room := Prover.neat(Expr.simplify(Expr.sub(Expr.replace(grown, "\\tau", life), Expr.replace(grown, "\\tau", Expr.num(0)))))
+      /* the scale is what the room is per unit of 1/g: read off, and it holds no g */
+      scale := Prover.neat(Expr.simplify(Expr.reduced(Expr.mul([room, felt_]))))
       g := Expr.field("g_{{N}}")
       a := Expr.field("a_{{0}}")
       /* the law, written once with g on both sides, and solved for g by the expression engine - not typed */
       one := Expr.root(Expr.simplify(Expr.sub(Expr.mul([g, Expr.add([Expr.num(1), Expr.mul([a, Expr.pown(Expr.field("g"), -1)])])]), Expr.field("g"))), "g")
       /* solved: times g it is a quadratic in g; its coefficients are read off by differentiating, and its positive root is what is felt */
       /* a heading lasts v/g - the share a step keeps, over what is felt - and through it the vacuum makes the rate times that of room */
-      felt_ := Expr.field("g")
-      room := Prover.neat(Expr.mul([rate.to, spd.to, Expr.pown(felt_, -1)]))
       ratio_e := Expr.mul([room, felt_, Expr.pown(scale, -1)])
       probe_g := { }
       names_r := Prover.names_in(ratio_e)
@@ -928,10 +983,10 @@ Inferences := class {
       [
         Inferences.step("a_{{0}}", scale, via, [rate.key, spd.key],
           "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{{\\Lambda}}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{{0}} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{{\\Lambda}}, and a_{{0}} = v H_{{\\Lambda}}. Measured, a_{{0}}/cH_{{0}} = v \\sqrt{{\\Omega_{{\\Lambda}}}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{{0}} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{{0}}/cH comes out as v itself, a count of the tiling and nothing else",
-          ["the scale is set by what does not change: the empty vacuum's own growth", "v = {Expr.show(spd.to)}", "H_{{\\Lambda}} = {Expr.show(rate.to)}", "a_{{0}} = v H_{{\\Lambda}} = {Expr.show(scale)}"]),
+          ["the scale is set by what does not change: the empty vacuum's own growth", "v = {Expr.show(spd.to)}", "H_{{\\Lambda}} = {Expr.show(rate.to)}", "a heading lives v/g = {Expr.show(life)}", "the room grown through it: \\int_{{0}}^{{v/g}} H_{{\\Lambda}} d\\tau = {Expr.show(room)}", "per unit of 1/g: a_{{0}} = {Expr.show(scale)}"]),
         Inferences.step("F_{{g}} as one equation", one, via, [gN.key, lam.key],
           "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{{0}}/g. So g = g_{{N}}(1 + a_{{0}}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold",
-          ["a heading lasts v/g, and the vacuum makes {Expr.show(rate.to)} a tick of room through it: {Expr.show(room)}", "that over a_{{0}}/g is {Fmt.fixed(per_scale, 9)} at any value of every name in it", "g = g_{{N}}\\paren{{1 + \\frac{{a_{{0}}}}{{g}}}}", "times g: {Expr.show(c2)}g^{{2}} + \\paren{{{Expr.show(c1)}}}g + {Expr.show(c0)} = 0", "the positive root: {Expr.show(got)}", "put back at g_{{N}} = 0.37, a_{{0}} = 0.11: off by {Fmt.fixed(residual, 12)}"]),
+          ["a heading lasts v/g, and the vacuum grows {Expr.show(rate.to)} a tick through it: \\int_{{0}}^{{v/g}} H_{{\\Lambda}} d\\tau = {Expr.show(room)}", "that over a_{{0}}/g is {Fmt.fixed(per_scale, 9)} at any value of every name in it", "g = g_{{N}}\\paren{{1 + \\frac{{a_{{0}}}}{{g}}}}", "times g: {Expr.show(c2)}g^{{2}} + \\paren{{{Expr.show(c1)}}}g + {Expr.show(c0)} = 0", "the positive root: {Expr.show(got)}", "put back at g_{{N}} = 0.37, a_{{0}} = 0.11: off by {Fmt.fixed(residual, 12)}"]),
         Inferences.step("F_{{g}}", got, via, [gN.key, lam.key],
           "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{{0}}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{{N}} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{{N}} carries whole",
           ["CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{{1}}{{2}}g\\lambda^{{2}} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{{N}}(1 + 1/(g\\lambda)),  and a_{{0}} = 1/\\lambda", "g^{{2}} - g_{{N}}g - g_{{N}}a_{{0}} = 0", "F_{{g}} = {Expr.show(got)}"])
@@ -1236,12 +1291,13 @@ Inferences := class {
       weight := Expr.num(2)
       near := Expr.simplify(Expr.mul([weight, Inferences.line_log(Expr.add([a, Expr.num(1)])), Expr.log(Expr.mul([Inferences.rbar, Expr.pown(Expr.field("\\bar{{c}}"), -1)]))]))
       log_s := Expr.show(Inferences.line_log(Expr.add([a, Expr.num(1)])))
+      step_s := Expr.show(Inferences.line_step())
       at3_s := Expr.show(at3[1])
       off_s := Fmt.exponential(ends_off[1], 2)
       full := Expr.simplify(Expr.add([met.to, Expr.mul([near, Inferences.doppler(""), Inferences.doppler("'")])]))
       [Inferences.step("met(R) in full", full, "the rest of the integral, which is a logarithm", [met.key, c.key, shell.key],
         "the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS",
-        ["s = Ru turns \\int \\frac{{ds}}{{s^{{a}}(R-s)^{{a}}}} into R^{{1-2a}}\\int \\frac{{du}}{{u^{{a}}(1-u)^{{a}}}},\\quad a = {Expr.show(Expr.simplify(a))}", "(1-u)^{{-a}} = \\sum_{{k}}\\binom{{a+k-1}}{{k}}u^{{k}}", "so the integrand is \\sum_{{k}}\\binom{{a+k-1}}{{k}}u^{{k-a}} - a power at every k except k = a-1, which is u^{{-1}}", "\\int u^{{-1}}du = \\ln u, taken between \\bar{{c}}/R and 1 - \\bar{{c}}/R", "the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: {at3_s}", "the general form {log_s}, against the computed term at D = 3, 4, 5: off by {off_s}", "two ends, so {Expr.show(near)}", "met(R) = {Expr.show(full)}"])]
+        ["s = Ru turns \\int \\frac{{ds}}{{s^{{a}}(R-s)^{{a}}}} into R^{{1-2a}}\\int \\frac{{du}}{{u^{{a}}(1-u)^{{a}}}},\\quad a = {Expr.show(Expr.simplify(a))}", "one derivative of (R - s)^{{-(a+k)}} in s is (R - s)^{{-(a+k+1)}} times {step_s}, so the k-th term is a(a+1)\\cdots(a+k-1)/k! = \\binom{{a+k-1}}{{k}}: (1-u)^{{-a}} = \\sum_{{k}}\\binom{{a+k-1}}{{k}}u^{{k}}", "so the integrand is \\sum_{{k}}\\binom{{a+k-1}}{{k}}u^{{k-a}} - a power at every k except k = a-1, which is u^{{-1}}", "\\int u^{{-1}}du = \\ln u, taken between \\bar{{c}}/R and 1 - \\bar{{c}}/R", "the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: {at3_s}", "the general form {log_s}, against the computed term at D = 3, 4, 5: off by {off_s}", "two ends, so {Expr.show(near)}", "met(R) = {Expr.show(full)}"])]
     })
 
   static in_motion (): Inference => Inference(name: "what one action a tick does to a moving body",
@@ -1367,7 +1423,11 @@ Inferences := class {
       v := s.fact("is", "v")
       nf := s.fact("is", "n_{{f}}")
       return [] if shell == None | v == None | nf == None | s.has("is", "n")
-      got := Expr.simplify(Expr.mul([Expr.sym("\\Phi"), Expr.pown(shell.to, -1), Expr.pown(v.to, -1)]))
+      /* what crosses a shell a tick: its sites, what is at each, the share that steps on - set to what is carried out, solved for what is at each */
+      crossing := Expr.sub(Expr.mul([shell.to, Expr.field("n"), v.to]), Expr.sym("\\Phi"))
+      parts_ := Expr.split(Expr.simplify(Expr.expand(crossing)), "n")
+      return [] if parts_ == None
+      got := Expr.simplify(Expr.reduced(Expr.div(Expr.neg(parts_[1]), parts_[0])))
       [Inferences.step("n", got, "what crosses a shell is the room times what is at each site times how fast it goes", [shell.key, v.key, nf.key],
         "count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not",
         ["\\Phi = shell·n·v", "v = {Expr.show(v.to)}", "n = \\Phi/(shell·v) = {Expr.show(got)}", "n_{{f}} = {Expr.show(nf.to)}, which grows with how far a ray has come"])]

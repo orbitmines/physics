@@ -707,6 +707,8 @@ Expr := class < kind: String {
   /* an antiderivative in a name, where one of the known shapes fits; None otherwise */
   static integrate (e: Expr, of: String): Expr? => {
     s := Expr.spread(e)
+    /* what does not hold the name is a constant in it: c, integrated, is c times the name */
+    return Expr.simplify(Expr.mul([s, Expr.sym(of)])) if !Expr.has(s, of)
     return s.base if s.kind == "grad"
     if s.kind == "mul" {
       g := s.of.filter(x => x.kind == "grad").first

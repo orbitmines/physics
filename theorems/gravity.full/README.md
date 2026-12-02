@@ -148,34 +148,34 @@ read off the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a
 
 READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density; what this fact takes from it is below. every active ray goes ONE CELL along its own exit in one tick, which is what the streaming term says - so a step is one cell, and that is the only length the lattice has to measure anything else against
 
-**met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2}**  
+**met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{2 - D}·\mathcal{D}·\mathcal{D}'}{D - 2}**  
 <sub>theorem · two bodies make meetings neither makes alone</sub>  
 
 ```
 \partial_{n_{A}}\partial_{n_{B}}\paren{n_{A} + n_{B}}^(2) = 2: the cross piece
 each thins as \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
 summed along the line from a step out of one end: \int_c̄ s^(1-D)\paren{r̄ - s}^(1-D)ds, (r̄ - s)^(1-D) expanded by the engine - its lead term at D = 3: \frac{1}{r̄^(2)·c̄}
-the general form \frac{r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}}{D - 2}, against the computed lead at D = 3, 4, 5: off by 0.00e+0
+the general form \frac{r̄^{-\paren{D - 1}}·c̄^{2 - D}}{D - 2}, against the computed lead at D = 3, 4, 5: off by 0.00e+0
 two ends, each the same
 1 means r̄ cells is r̄ ticks, and a body crosses \beta of a cell a tick
 two rays a tick apart land 1 - \beta\cdot\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body
-met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2}
+met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{2 - D}·\mathcal{D}·\mathcal{D}'}{D - 2}
 ```
 
 the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \beta of a cell a tick, so two rays sent a tick apart land 1 - \beta\cdot\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there
 
-**met(R) in full = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'**  
+**met(R) in full = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{2 - D}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'**  
 <sub>theorem · the rest of the integral, which is a logarithm</sub>  
 
 ```
 s = Ru turns \int \frac{ds}{s^(a)(R-s)^(a)} into R^(1-2a)\int \frac{du}{u^(a)(1-u)^(a)},\quad a = D - 1
-(1-u)^(-a) = \sum_k\binom{a+k-1}{k}u^(k)
+one derivative of (R - s)^(-(a+k)) in s is (R - s)^(-(a+k+1)) times a + k, so the k-th term is a(a+1)\cdots(a+k-1)/k! = \binom{a+k-1}{k}: (1-u)^(-a) = \sum_k\binom{a+k-1}{k}u^(k)
 so the integrand is \sum_k\binom{a+k-1}{k}u^(k-a) - a power at every k except k = a-1, which is u^(-1)
 \int u^(-1)du = \ln u, taken between c̄/R and 1 - c̄/R
 the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: \frac{2}{r̄^(3)}
 the general form \binom{2·\paren{D + 1 - 1 - 2}}{D + 1 - 1 - 2}·r̄^{3 - 2·\paren{D + 1 - 1}}, against the computed term at D = 3, 4, 5: off by 0.00e+0
 two ends, so 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^(3 - 2·D)·\ln\paren{\frac{r̄}{c̄}}
-met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'
+met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{2 - D}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'
 ```
 
 the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS
@@ -203,7 +203,7 @@ how a body is moved = sinks·m̄'
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said
 
-**g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}·m̄'}{\sigma·F·\rho} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}**  
+**g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}·m̄'}{\sigma·F·\rho} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{2 - D}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}**  
 <sub>theorem · what one puts in, thinned, times what the other is open to</sub>  
 
 ```
@@ -211,9 +211,9 @@ the vacuum's channel - what the near body prevents, CARRIED as the \delta that s
   S = 0,  thinned \frac{\delta·r̄^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega},  open to m̄'
   = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}·m̄'}{\sigma·F·\rho}
 the meetings' channel - the two bodies' own radiation, meeting:
-  = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}
+  = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{2 - D}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}
 and the expansion is not a third - it is the same shortfall where nothing is in the way
-g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}·m̄'}{\sigma·F·\rho} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}
+g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}·m̄'}{\sigma·F·\rho} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{2 - D}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}
 ```
 
 TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice
@@ -253,7 +253,7 @@ what removes a ray is the meeting term, and a rate per unit of what is there is 
 <sub>theorem · the phase between the two pulses, which the body's own acceleration keeps from cancelling</sub>  
 
 ```
-a heading lasts v/g, and the vacuum makes \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)}{D} a tick of room through it: \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)·\omega}{D·\paren{2·n_f + 1}·g}
+a heading lasts v/g, and the vacuum grows \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)}{D} a tick through it: \int_0^(v/g) H_\Lambda d\tau = \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)·\omega}{D·\paren{2·n_f + 1}·g}
 that over a_0/g is 1.000000000 at any value of every name in it
 g = g_N\paren{1 + \frac{a_0}{g}}
 times g: 1g^(2) + \paren{-g_N}g + -g_N·a_0 = 0
@@ -268,7 +268,7 @@ what is felt is what arrives, enhanced by the mismatch that accumulated over one
 
 ```
 F_g as one equation = \text{the } g \text{ where } g = g_N·\paren{\frac{a_0}{g} + 1}
-g_N = m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^{-\paren{D - 2}}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}
+g_N = m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^{2 - D}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}
 \sigma = 1
 c̄ = 1
 F = \frac{1}{2}

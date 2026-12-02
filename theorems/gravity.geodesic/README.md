@@ -210,21 +210,21 @@ their product = \delta, which carries no r
 
 GAUSS'S LAW, and it comes out as an identity rather than a postulate. Count what crosses a shell in one tick: the sites on it, times what is at each, times the share of a step that went outward. `spreading` has all three and `MOVEMENT` neither makes nor destroys, so the product is the SOURCE and is the same at every radius - which is what a flux law says. General relativity gets the same statement out of the Bianchi identity; here it is arithmetic
 
-**\Phi = m̄·r̄^(2 - D)·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^{-\paren{D - 2}}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}·\paren{\frac{a_0}{recur} + 1}**  
+**\Phi = m̄·r̄^(2 - D)·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^(2 - D)}{D - 2} + 2·r̄^(2 - D)·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}·\paren{\frac{a_0}{recur} + 1}**  
 <sub>theorem · general relativity's equations, off these rules</sub>  
 
 ```
 the force falls as r^{-\paren{D - 1}}
-\Phi = \int, one power weaker = m̄·r̄^(2 - D)·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^{-\paren{D - 2}}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}·\paren{\frac{a_0}{recur} + 1}
+\Phi = \int, one power weaker = m̄·r̄^(2 - D)·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^(2 - D)}{D - 2} + 2·r̄^(2 - D)·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}·\paren{\frac{a_0}{recur} + 1}
 ```
 
 THE POTENTIAL. The flux is fixed and the sites it is shared between go as the shell, so what one site is open to falls as `r^{-\paren{D - 1}}` and its integral - which is what a potential IS - falls one power weaker. Nobody types the exponent: it is the shell's, less one, and at three dimensions it is the `1/r` general relativity has
 
-**the equation of motion = m̄·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^{-\paren{D - 2}}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}·\paren{\frac{a_0}{recur} + 1}**  
+**the equation of motion = m̄·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^{2 - D}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}·\paren{\frac{a_0}{recur} + 1}**  
 <sub>theorem · general relativity's equations, off these rules</sub>  
 
 ```
-a = -\nabla\Phi = m̄·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^{-\paren{D - 2}}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}·\paren{\frac{a_0}{recur} + 1}
+a = -\nabla\Phi = m̄·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^{2 - D}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}·\paren{\frac{a_0}{recur} + 1}
 general relativity: the weak field limit of the geodesic equation
 these rules: momentum per tick from what arrives
 ```
