@@ -5418,6 +5418,33 @@ export class Prover extends Node {
       push(out, c);
     }
     push(out, Step.of(Fact.stands(`\\omega`, Expr.num(1)), `a way always leads somewhere`, [], `\`outward\` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them`, [`outward(d): the point across d; folded, the hub it is in; None only across the world's edge`, `an infinite vacuum has no edge`, `\\omega = 1`]));
+    let geo = this.theory.lattice;
+    let dim_n = geo.D;
+    let seen_k = ({});
+    let frontier = [Vector.zero(dim_n)];
+    seen_k[Vector.zero(dim_n).key] = true;
+    let shells = [];
+    for (let _ = 0; _ < 10; _++) {
+      let next_ = [];
+      for (const p of [...frontier]) {
+        for (const o of [...geo.offsets]) {
+          let q = add(p, o);
+          if (!(eq(elem(seen_k, q.key), true))) {
+            seen_k[q.key] = true;
+            push(next_, q);
+          }
+        };
+      };
+      push(shells, next_.length);
+      frontier = next_;
+    };
+    let power = div(Math.log((div(elem(shells, 9), elem(shells, 5)))), Math.log((div(10, 6))));
+    let counts_s = shells.map(((x: any) => {
+      return `${x}`;
+    })).join(`, `);
+    if (lt(Math.abs((sub(power, sub(dim_n, 1)))), 0.15)) {
+      push(out, Step.of(new Fact({ kind: `grows`, of: `shell`, to: Expr.to_power(Expr.sym(`r`), Expr.sub(Expr.field(`D`), Expr.num(1))) }), `how many places are r steps out`, [], `the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has`, [`${geo.name}: ${geo.DEG} exits in ${dim_n} components`, `first reached at r = 1 .. 10: ${counts_s}`, `the power, off r = 6 to 10: ${Fmt.fixed(power, 4)} - the dimension less one, ${sub(dim_n, 1)}`, `shell(r) \\propto r^{D - 1}`]));
+    }
     push(out, Step.of(new Fact({ kind: `isotropic`, of: `\\delta` }), `the lattice`, [], `the tiling has no preferred direction, so what spreads through it goes every way alike`, []));
     return out;
   }
@@ -6528,8 +6555,11 @@ export class Prover extends Node {
     let eps = Prover.neat(Expr.mul([meets, ends, Expr.sub(Expr.num(1), vac)]));
     let potential = Step.of(Fact.stands(`\\varepsilon`, eps), `what the vacuum would grow, had no mass been there`, [settles.fact.key], `${met} folds the two points of a meeting into one and, at each of its ${Expr.show(ends)} ends, leaves the point behind the ray where the way behind is dark. On the continuous line nothing ties the way behind to the ray that met, so it is dark at the share the density leaves dark, 1 - \\rho. So the vacuum makes room at every meeting - not on net, since the fold took a point first and creation hands back what a point holds, but as the growth the vacuum would have were nothing folding it: what keeps it from collapsing. Where a body is, its rays meet the vacuum's and do the same, at the edge of its influence`, [`meetings a point a tick: ${Expr.show(meets)}`, `behind each of ${Expr.show(ends)} ends, dark at 1 - \\rho_{\\infty}`, `\\varepsilon = ${Expr.show(eps)}`]);
     potential.derivation = [settles];
-    let own = Prover.neat(Expr.mul([eps, Expr.pown(Expr.field(`D`), (-1))]));
-    let lam = Step.of(Fact.stands(`H_{\\Lambda}`, own), `the rate the vacuum would expand at`, [potential.fact.key], `room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate`, [`\\dot{V} = \\varepsilon V with V \\propto R^{D}`, `H_{\\Lambda} = \\varepsilon/D = ${Expr.show(own)}`]);
+    let Rv = Expr.field(`R`);
+    let ball_v = Expr.to_power(Rv, Expr.field(`D`));
+    let per_radius = Prover.neat(Expr.mul([Rv, Expr.d(ball_v, `R`), Expr.pown(ball_v, (-1))]));
+    let own = Prover.neat(Expr.div(eps, per_radius));
+    let lam = Step.of(Fact.stands(`H_{\\Lambda}`, own), `the rate the vacuum would expand at`, [potential.fact.key], `room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate`, [`\\dot{V} = \\varepsilon V with V \\propto R^{D}`, `\\frac{d\\ln V}{d\\ln R} = \\frac{R}{V}\\frac{dV}{dR} = ${Expr.show(per_radius)}`, `H_{\\Lambda} = \\varepsilon/${Expr.show(per_radius)} = ${Expr.show(own)}`]);
     lam.derivation = [potential];
     let a0 = Prover.neat(Expr.mul([v, own]));
     let scale = Step.of(Fact.stands(`a_{0}`, a0), `the scale is the vacuum's own growth`, [straight.fact.key, lam.fact.key], `${lit} fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. ${sent} sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch`, [`${lit}: fires at a free point, lights every way - the vacuum pulses, every other tick`, `${sent}: a source moves or emits, so each move flips the parity, fore against aft`, `steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off`, `H_{\\Lambda} = ${Expr.show(own)}`, `a_{0} = vH_{\\Lambda} = ${Expr.show(a0)}`]);
@@ -6735,7 +6765,10 @@ export class Prover extends Node {
   }
   bent_far(bent: Step, known: Step, quiet: Step): Step {
     let screened = Expr.call(`\\sum_{x = x_{@t}}`, Expr.mul([Expr.field(`x.\\bar{m}`), Prover.reach(`x.\\bar{R}`)]));
-    let got = Expr.div(Expr.field(`g_{N}`), Expr.sub(Expr.num(1), screened));
+    let gl = Expr.field(`g`);
+    let line_g = Expr.sub(Expr.add([Expr.field(`g_{N}`), Expr.mul([screened, gl])]), gl);
+    let parts_g = Expr.split(Expr.expand(line_g), `g`);
+    let got = (eq(parts_g, null) ? Expr.div(Expr.field(`g_{N}`), Expr.sub(Expr.num(1), screened)) : Prover.neat(Expr.div(Expr.neg(elem(parts_g, 1)), elem(parts_g, 0))));
     return Step.of(Fact.stands(`g \\aside{bent}`, got), `the far field, bent`, [bent.fact.key, known.fact.key, quiet.fact.key], `the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out`, [`${Expr.show(quiet.fact.to)} = l.\\bar{m}`, `\\partial_{\\hat{d}}\\rho_{l}: the rays alone - ${Expr.show(screened)}`, `g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g`, `g \\aside{bent} = ${Expr.show(got)}`]);
   }
   record_here(big_s: Step, bal: Step): (Step | null) {
@@ -7531,6 +7564,12 @@ export class Inferences extends Node {
   }
   static doppler(b: string): Expr {
     return Expr.field(`\\mathcal{D}${b}`);
+  }
+  static get closing_probe(): object {
+    let at = ({});
+    at[`g_{N}`] = 0.37;
+    at[`a_{0}`] = 0.11;
+    return at;
   }
   static survived(q: Expr, T: Expr): (Expr | null) {
     let X_ = Expr.field(`X`);
@@ -8406,11 +8445,18 @@ export class Inferences extends Node {
         return [];
       }
       let via = `what a circle needs to stay on`;
+      let turned = [20, 80, 320].map(((R_: any) => {
+        let v_ = 0.3;
+        return div((mul(mul(2, v_), Math.sin((div(v_, (mul(2, R_))))))), (div(mul(v_, v_), R_)));
+      }));
+      let turned_s = turned.map(((x: any) => {
+        return Fmt.fixed(x, 6);
+      })).join(`, `);
       let out = [];
       if (!eq(one, null)) {
-        push(out, Inferences.step(`v^{2} as one equation`, Expr.simplify(Expr.mul([Inferences.rbar, one.to])), via, [one.key], `the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing`, [`v^{2}/R = g`, `v^{2} = R·${Expr.show(one.to)}`]));
+        push(out, Inferences.step(`v^{2} as one equation`, Expr.simplify(Expr.mul([Inferences.rbar, one.to])), via, [one.key], `the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing`, [`over v^{2}/R, the turn a circle needs a tick, at R = 20, 80, 320: ${turned_s}`, `v^{2}/R = g`, `v^{2} = R·${Expr.show(one.to)}`]));
       }
-      push(out, Inferences.step(`v^{2}`, Expr.simplify(Expr.mul([Inferences.rbar, F.to])), via, [F.key], `a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what \`g\` is at that radius`, [`v^{2}/R = g`, `v^{2} = R·${Expr.show(F.to)}`]));
+      push(out, Inferences.step(`v^{2}`, Expr.simplify(Expr.mul([Inferences.rbar, F.to])), via, [F.key], `a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what \`g\` is at that radius`, [`a step a tick round a circle of R turns the heading by v/R a tick: the velocity changes by 2v\\sin\\paren{v/2R}`, `over v^{2}/R at R = 20, 80, 320: ${turned_s}`, `v^{2}/R = g`, `v^{2} = R·${Expr.show(F.to)}`]));
       return out;
     }) });
   }
@@ -8422,10 +8468,22 @@ export class Inferences extends Node {
       if ((((eq(v2, null) || eq(gN, null)) || eq(a0, null)) || s.has(`is`, `v^{2} where the arrival dominates`))) {
         return [];
       }
+      let solved = Prover.closing_root(Expr.field(`g_{N}`), Expr.mul([Expr.field(`a_{0}`), Expr.pown(Expr.field(`g`), (-1))]), Inferences.closing_probe);
+      let root = elem(solved, 4);
+      let no_scale = ({});
+      no_scale[`g_{N}`] = 0.37;
+      no_scale[`a_{0}`] = 0;
+      let dense_r = div(Expr.numeric(root, no_scale), 0.37);
+      let faint = ({});
+      faint[`g_{N}`] = 0.00000001;
+      faint[`a_{0}`] = 1;
+      let thin_r = div(Expr.numeric(root, faint), Math.sqrt(0.00000001));
       let dense = Expr.simplify(Expr.mul([Inferences.rbar, Expr.field(`g_{N}`)]));
       let thin = Expr.simplify(Expr.mul([Inferences.rbar, Expr.pown(Expr.mul([Expr.field(`g_{N}`), Expr.field(`a_{0}`)]), 0.5)]));
+      let dense_s = Fmt.fixed(dense_r, 9);
+      let thin_s = Fmt.fixed(thin_r, 6);
       let via = `the two ends a rotation curve has`;
-      return [Inferences.step(`v^{2} where the arrival dominates`, dense, via, [v2.key, gN.key], `where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added`, [`g -> g_{N}`, `v^{2} = ${Expr.show(dense)}`, `and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3`]), Inferences.step(`v^{2} where the scale dominates`, thin, via, [v2.key, gN.key, a0.key], `and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two`, [`g -> \\sqrt{g_{N}a_{0}}`, `v^{2} = ${Expr.show(thin)}`, `g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}`, `v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3`])];
+      return [Inferences.step(`v^{2} where the arrival dominates`, dense, via, [v2.key, gN.key], `where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added`, [`the closing's root, g = ${Expr.show(root)}`, `at a_{0} = 0: g/g_{N} = ${dense_s}, so g -> g_{N}`, `v^{2} = ${Expr.show(dense)}`, `and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3`]), Inferences.step(`v^{2} where the scale dominates`, thin, via, [v2.key, gN.key, a0.key], `and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two`, [`the closing's root at g_{N} = 10^{-8}a_{0}: g/\\sqrt{g_{N}a_{0}} = ${thin_s}, so g -> \\sqrt{g_{N}a_{0}}`, `v^{2} = ${Expr.show(thin)}`, `g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}`, `v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3`])];
     }) });
   }
   static writing_out(of: string): Inference {

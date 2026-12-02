@@ -38,16 +38,17 @@ READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this i
 the tiling has no preferred direction, so what spreads through it goes every way alike
 
 **shell grows as r^(D - 1)**  
-<sub>theorem · how many places are r steps out</sub>  
+<sub>theorem · read off the continuous model</sub>  
 
 ```
-exits(p): the ways out of a point, DEG of them
-steps: where one exit leads - and that is all the rules say about where anything is
-D of those ways are independent, so places within r steps ∝ r^(D)
-shell(r) = ball(r) - ball(r-1) ∝ r^(D-1)
+read off the continuous model: shell, which stands on every term of it alike
+shells-3-3: 8 exits in 3 components
+first reached at r = 1 .. 10: 8, 26, 56, 98, 152, 218, 296, 386, 488, 602
+the power, off r = 6 to 10: 1.9885 - the dimension less one, 2
+shell(r) \propto r^(D - 1)
 ```
 
-the rules give a point, DEG ways out of it, and where each one leads - and nothing else about where anything is. So how far is how many steps were taken, and how many places are that far out is a count of walks. D is how many of those ways are independent, so within r steps there are r choices along each of D and the places within r go as r^(D); the places at exactly r are the difference between two of those, which is r^(D-1). Every step is whole and every place counted once, so this is the count itself and not an approximation to one
+READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has
 
 **\delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}**  
 <sub>theorem · spreading</sub>  
@@ -259,6 +260,8 @@ CREATION fires only where nothing is going on and lights every exit, so a point 
 <sub>theorem · what a circle needs to stay on</sub>  
 
 ```
+a step a tick round a circle of R turns the heading by v/R a tick: the velocity changes by 2v\sin\paren{v/2R}
+over v^(2)/R at R = 20, 80, 320: 0.999991, 0.999999, 1.000000
 v^(2)/R = g
 v^(2) = R·\frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
 ```

@@ -16,6 +16,12 @@ Inferences := class {
   static shell_at (r: Expr): Expr => Expr.to_power(r, Expr.neg(Expr.sub(Inferences.D, Expr.num(1))))
   static step (of: String, to: Expr, via: String, upon: String[], because: String, working: String[]): Step => Step.of(Fact.stands(of, to), via, upon, because, working)
   static doppler (b: String): Expr => Expr.field("\\mathcal{{D}}{b}")
+  static closing_probe (): {} => {
+    at := { }
+    at["g_{{N}}"] = 0.37
+    at["a_{{0}}"] = 0.11
+    at
+  }
   /* the survival summed over T steps, sum_{d<T} q^d, solved by its shift: one step on it is q times itself, plus the first term, less the one that fell off the end - X = 1 + qX - q^T */
   static survived (q: Expr, T: Expr): Expr? => {
     X_ := Expr.field("X")
@@ -1004,13 +1010,19 @@ Inferences := class {
       one := s.fact("is", "F_{{g}} as one equation")
       return [] if F == None | s.has("is", "v^{{2}}")
       via := "what a circle needs to stay on"
+      /* a circle of radius R at speed v, a step a tick: each tick the heading turns by v/R, so the velocity changes by 2v sin(v/2R) - read at a few radii, that over v^2/R goes to one */
+      turned := [20, 80, 320].map(R_ => {
+        v_ := 0.3
+        (2 * v_ * (v_ / (2 * R_)).sin) / (v_ * v_ / R_)
+      })
+      turned_s := turned.map(x => Fmt.fixed(x, 6)).join(", ")
       out := []
       out.push(Inferences.step("v^{{2}} as one equation", Expr.simplify(Expr.mul([Inferences.rbar, one.to])), via, [one.key],
         "the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing",
-        ["v^{{2}}/R = g", "v^{{2}} = R·{Expr.show(one.to)}"])) if one != None
+        ["over v^{{2}}/R, the turn a circle needs a tick, at R = 20, 80, 320: {turned_s}", "v^{{2}}/R = g", "v^{{2}} = R·{Expr.show(one.to)}"])) if one != None
       out.push(Inferences.step("v^{{2}}", Expr.simplify(Expr.mul([Inferences.rbar, F.to])), via, [F.key],
         "a circular orbit is an acceleration of v^{{2}}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius",
-        ["v^{{2}}/R = g", "v^{{2}} = R·{Expr.show(F.to)}"]))
+        ["a step a tick round a circle of R turns the heading by v/R a tick: the velocity changes by 2v\\sin\\paren{{v/2R}}", "over v^{{2}}/R at R = 20, 80, 320: {turned_s}", "v^{{2}}/R = g", "v^{{2}} = R·{Expr.show(F.to)}"]))
       out
     })
 
@@ -1021,16 +1033,29 @@ Inferences := class {
       gN := s.fact("is", "g_{{N}}")
       a0 := s.fact("is", "a_{{0}}")
       return [] if v2 == None | gN == None | a0 == None | s.has("is", "v^{{2}} where the arrival dominates")
+      /* the closing's root, read at its two ends: with no scale it is what arrives; with the arrival far below the scale, its ratio to the geometric mean goes to one */
+      solved := Prover.closing_root(Expr.field("g_{{N}}"), Expr.mul([Expr.field("a_{{0}}"), Expr.pown(Expr.field("g"), -1)]), Inferences.closing_probe)
+      root := solved[4]
+      no_scale := { }
+      no_scale["g_{{N}}"] = 0.37
+      no_scale["a_{{0}}"] = 0
+      dense_r := Expr.numeric(root, no_scale) / 0.37
+      faint := { }
+      faint["g_{{N}}"] = 0.00000001
+      faint["a_{{0}}"] = 1
+      thin_r := Expr.numeric(root, faint) / Real.of(0.00000001).sqrt
       dense := Expr.simplify(Expr.mul([Inferences.rbar, Expr.field("g_{{N}}")]))
       thin := Expr.simplify(Expr.mul([Inferences.rbar, Expr.pown(Expr.mul([Expr.field("g_{{N}}"), Expr.field("a_{{0}}")]), 0.5)]))
+      dense_s := Fmt.fixed(dense_r, 9)
+      thin_s := Fmt.fixed(thin_r, 6)
       via := "the two ends a rotation curve has"
       [
         Inferences.step("v^{{2}} where the arrival dominates", dense, via, [v2.key, gN.key],
           "where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added",
-          ["g -> g_{{N}}", "v^{{2}} = {Expr.show(dense)}", "and g_{{N}} goes as R^{{-(D-1)}}, so v^{{2}} goes as R^{{2-D}} - inverse R at D = 3"]),
+          ["the closing's root, g = {Expr.show(root)}", "at a_{{0}} = 0: g/g_{{N}} = {dense_s}, so g -> g_{{N}}", "v^{{2}} = {Expr.show(dense)}", "and g_{{N}} goes as R^{{-(D-1)}}, so v^{{2}} goes as R^{{2-D}} - inverse R at D = 3"]),
         Inferences.step("v^{{2}} where the scale dominates", thin, via, [v2.key, gN.key, a0.key],
           "and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two",
-          ["g -> \\sqrt{{g_{{N}}a_{{0}}}}", "v^{{2}} = {Expr.show(thin)}", "g_{{N}} \\propto R^{{-(D-1)}}, so \\sqrt{{g_{{N}}}} \\propto R^{{-(D-1)/2}}", "v^{{2}} \\propto R^{{1-(D-1)/2}} = R^{{0}} at D = 3 - flat, and only at D = 3"])
+          ["the closing's root at g_{{N}} = 10^{{-8}}a_{{0}}: g/\\sqrt{{g_{{N}}a_{{0}}}} = {thin_s}, so g -> \\sqrt{{g_{{N}}a_{{0}}}}", "v^{{2}} = {Expr.show(thin)}", "g_{{N}} \\propto R^{{-(D-1)}}, so \\sqrt{{g_{{N}}}} \\propto R^{{-(D-1)/2}}", "v^{{2}} \\propto R^{{1-(D-1)/2}} = R^{{0}} at D = 3 - flat, and only at D = 3"])
       ]
     })
 

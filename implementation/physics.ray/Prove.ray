@@ -542,6 +542,39 @@ Prover := class < theory: Theory {
     out.push(Step.of(Fact.stands("\\omega", Expr.num(1)), "a way always leads somewhere", [],
       "`outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them",
       ["outward(d): the point across d; folded, the hub it is in; None only across the world's edge", "an infinite vacuum has no edge", "\\omega = 1"]))
+    /*
+     * HOW MANY PLACES ARE r STEPS OUT, counted on the theory's own exits: walk the offsets r times from a point and count
+     * what is first reached at r. The count grows as a power of r, and the power is read off the counts - against how many
+     * components an offset has, the dimension
+     */
+    geo := this.theory.lattice
+    dim_n := geo.D
+    seen_k := { }
+    frontier := [Vector.zero(dim_n)]
+    seen_k[Vector.zero(dim_n).key] = true
+    shells := []
+    Array.range(10).for(_ => {
+      next_ := []
+      frontier.for(p => {
+        geo.offsets.for(o => {
+          q := p + o
+          unless seen_k[q.key] == true {
+            seen_k[q.key] = true
+            next_.push(q)
+          }
+        })
+      })
+      shells.push(next_.length)
+      frontier = next_
+    })
+    /* the power, off the last counts: log of the ratio of shell 10 to shell 6 over log 10/6 */
+    power := (Real.of(shells[9]) / Real.of(shells[5])).ln / (Real.of(10) / Real.of(6)).ln
+    counts_s := shells.map(x => "{x}").join(", ")
+    if (power - Real.of(dim_n - 1)).abs < 0.15 {
+      out.push(Step.of(Fact(kind: "grows", of: "shell", to: Expr.to_power(Expr.sym("r"), Expr.sub(Expr.field("D"), Expr.num(1)))), "how many places are r steps out", [],
+        "the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has",
+        ["{geo.name}: {geo.DEG} exits in {dim_n} components", "first reached at r = 1 .. 10: {counts_s}", "the power, off r = 6 to 10: {Fmt.fixed(power, 4)} - the dimension less one, {dim_n - 1}", "shell(r) \\propto r^{{D - 1}}"]))
+    }
     out.push(Step.of(Fact(kind: "isotropic", of: "\\delta"), "the lattice", [],
       "the tiling has no preferred direction, so what spreads through it goes every way alike", []))
     out
@@ -1662,10 +1695,14 @@ Prover := class < theory: Theory {
       "{met} folds the two points of a meeting into one and, at each of its {Expr.show(ends)} ends, leaves the point behind the ray where the way behind is dark. On the continuous line nothing ties the way behind to the ray that met, so it is dark at the share the density leaves dark, 1 - \\rho. So the vacuum makes room at every meeting - not on net, since the fold took a point first and creation hands back what a point holds, but as the growth the vacuum would have were nothing folding it: what keeps it from collapsing. Where a body is, its rays meet the vacuum's and do the same, at the edge of its influence",
       ["meetings a point a tick: {Expr.show(meets)}", "behind each of {Expr.show(ends)} ends, dark at 1 - \\rho_{{\\infty}}", "\\varepsilon = {Expr.show(eps)}"])
     potential.derivation = [settles]
-    own := Prover.neat(Expr.mul([eps, Expr.pown(Expr.field("D"), -1)]))
+    /* room made at every point grows the volume at epsilon; the radius grows at that over d ln V / d ln R, with V the ball of R - computed */
+    Rv := Expr.field("R")
+    ball_v := Expr.to_power(Rv, Expr.field("D"))
+    per_radius := Prover.neat(Expr.mul([Rv, Expr.d(ball_v, "R"), Expr.pown(ball_v, -1)]))
+    own := Prover.neat(Expr.div(eps, per_radius))
     lam := Step.of(Fact.stands("H_{{\\Lambda}}", own), "the rate the vacuum would expand at", [potential.fact.key],
       "room made at every point grows what is inside a radius at that times how many points there are, R^{{D}}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate",
-      ["\\dot{{V}} = \\varepsilon V with V \\propto R^{{D}}", "H_{{\\Lambda}} = \\varepsilon/D = {Expr.show(own)}"])
+      ["\\dot{{V}} = \\varepsilon V with V \\propto R^{{D}}", "\\frac{{d\\ln V}}{{d\\ln R}} = \\frac{{R}}{{V}}\\frac{{dV}}{{dR}} = {Expr.show(per_radius)}", "H_{{\\Lambda}} = \\varepsilon/{Expr.show(per_radius)} = {Expr.show(own)}"])
     lam.derivation = [potential]
     a0 := Prover.neat(Expr.mul([v, own]))
     scale := Step.of(Fact.stands("a_{{0}}", a0), "the scale is the vacuum's own growth", [straight.fact.key, lam.fact.key],
@@ -1915,7 +1952,11 @@ Prover := class < theory: Theory {
   /* what that bending comes to far from a body: the density's difference across the headings is the rays alone - the vacuum's are alike every way - and those are gone in a free path. So the enhancement is screened, and it stands on g_N, not on a_0 */
   bent_far (bent: Step, known: Step, quiet: Step): Step => {
     screened := Expr.call("\\sum_{{x = x_{{@t}}}}", Expr.mul([Expr.field("x.\\bar{{m}}"), Prover.reach("x.\\bar{{R}}")]))
-    got := Expr.div(Expr.field("g_{{N}}"), Expr.sub(Expr.num(1), screened))
+    /* g stands on both sides, g = g_N + (the rays alone) g: linear in g, so the engine solves it */
+    gl := Expr.field("g")
+    line_g := Expr.sub(Expr.add([Expr.field("g_{{N}}"), Expr.mul([screened, gl])]), gl)
+    parts_g := Expr.split(Expr.expand(line_g), "g")
+    got := parts_g == None ? Expr.div(Expr.field("g_{{N}}"), Expr.sub(Expr.num(1), screened)) : Prover.neat(Expr.div(Expr.neg(parts_g[1]), parts_g[0]))
     Step.of(Fact.stands("g \\aside{{bent}}", got), "the far field, bent", [bent.fact.key, known.fact.key, quiet.fact.key],
       "the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{{\\hat{{d}}}}\\rho_{{l}} = l.\\bar{{m}} - \\partial_{{\\hat{{d}}}}\\rho_{{l}}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out",
       ["{Expr.show(quiet.fact.to)} = l.\\bar{{m}}", "\\partial_{{\\hat{{d}}}}\\rho_{{l}}: the rays alone - {Expr.show(screened)}", "g = g_{{N}} + \\partial_{{\\hat{{d}}}}\\rho_{{l}}·g", "g \\aside{{bent}} = {Expr.show(got)}"])
