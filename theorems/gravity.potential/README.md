@@ -151,7 +151,7 @@ what a body puts into the medium = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 
 
 a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^(-d/\lambda), and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says
 
-**n_f = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r^{-\paren{D - 2}}}{\sigma·F·\rho} - \frac{\sigma·F·\rho^{2}}{\nu·\rho - \nu}**  
+**n_f = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}} - \frac{\sigma·F·\rho^(2)}{\nu·\rho - \nu}**  
 <sub>theorem · what a place has swallowed, where the folding pays for the handing back</sub>  
 
 ```
@@ -159,8 +159,8 @@ the folds line: \sigma·F·\rho^(2) - \nu·n_f·\paren{1 - \rho} = 0
 linear in the record: \nu·\rho - \nu·n_f + \sigma·F·\rho^(2) = 0
 the vacuum's own record: n_f = -\frac{\sigma·F·\rho^(2)}{\nu·\rho - \nu}
 at \rho_\infty, where 1 - \rho = F\rho^(2) on a way, that is DEG/2
-and a body's, one power weaker than what it prevents: \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r^{-\paren{D - 2}}}{\sigma·F·\rho}
-n_f = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r^{-\paren{D - 2}}}{\sigma·F·\rho} - \frac{\sigma·F·\rho^{2}}{\nu·\rho - \nu}
+and a body's, one power weaker than what it prevents: \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}}
+n_f = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}} - \frac{\sigma·F·\rho^(2)}{\nu·\rho - \nu}
 ```
 
 a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong

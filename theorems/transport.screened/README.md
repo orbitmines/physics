@@ -190,11 +190,24 @@ the term is \omega l.m̄
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED m̄_x BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of c̄ whose period is 1/m̄_x. Calling the same number \Sigma_0 here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them
 
-**the vacuum's channel = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho}**  
+**how a body is moved = sinks·m̄'**  
+<sub>theorem · read off the continuous model</sub>  
+
+```
+read off the continuous model: how a body is moved, which stands on every term of it alike
+TRANSPORT: momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))
+read: \frac{sinks·m·\paren{1 - 2·u}}{standing}
+at rest far off: u = 0, p = 0, A = 1.000000, standing = 1.000000
+how a body is moved = sinks·m̄'
+```
+
+READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said
+
+**the vacuum's channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}·m̄'}{\sigma·F·\rho}**  
 <sub>theorem · what one puts in, thinned, times what the other is open to</sub>  
 
 ```
-the vacuum's channel = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho}
+the vacuum's channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}·m̄'}{\sigma·F·\rho}
 ```
 
 the near body prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. NEITHER BODY HAS TO EMIT ANYTHING for this one - it is the making that did not happen, carried out to R and met by whatever is open to it
@@ -267,7 +280,7 @@ the separation is what the pair has and neither body does - and it is not `R`, w
 <sub>theorem · the bodies, the separation, and what carries between them</sub>  
 
 ```
-the vacuum's channel = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho}
+the vacuum's channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}·m̄'}{\sigma·F·\rho}
 over the two bodies, \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'}{\sigma·F·\rho}, and over the shell they share:
 T_vac = the channel over its bodies over r̄^{-\paren{D - 1}} = \frac{\paren{2·n_f + 1}}{\omega}
 ```

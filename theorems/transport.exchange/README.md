@@ -190,11 +190,24 @@ the term is \omega l.m̄
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED m̄_x BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of c̄ whose period is 1/m̄_x. Calling the same number \Sigma_0 here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them
 
-**the meetings' channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}**  
+**how a body is moved = sinks·m̄'**  
+<sub>theorem · read off the continuous model</sub>  
+
+```
+read off the continuous model: how a body is moved, which stands on every term of it alike
+TRANSPORT: momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))
+read: \frac{sinks·m·\paren{1 - 2·u}}{standing}
+at rest far off: u = 0, p = 0, A = 1.000000, standing = 1.000000
+how a body is moved = sinks·m̄'
+```
+
+READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said
+
+**the meetings' channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}**  
 <sub>theorem · what one puts in, thinned, times what the other is open to</sub>  
 
 ```
-the meetings' channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}
+the meetings' channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}
 ```
 
 the cross piece of the quadratic: one body's radiation meeting the other's. It needs BOTH to be shining, which is why it carries both masses and the motion factor twice
@@ -267,7 +280,7 @@ the separation is what the pair has and neither body does - and it is not `R`, w
 <sub>theorem · the bodies, the separation, and what carries between them</sub>  
 
 ```
-the meetings' channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}
+the meetings' channel = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}
 over the same two bodies and the same shell:
 T_met = the channel over its bodies over r̄^{-\paren{D - 1}} = \frac{2·\sigma·F·c̄^{-\paren{D - 2}}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}
 ```

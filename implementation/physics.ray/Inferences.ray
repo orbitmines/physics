@@ -16,6 +16,27 @@ Inferences := class {
   static shell_at (r: Expr): Expr => Expr.to_power(r, Expr.neg(Expr.sub(Inferences.D, Expr.num(1))))
   static step (of: String, to: Expr, via: String, upon: String[], because: String, working: String[]): Step => Step.of(Fact.stands(of, to), via, upon, because, working)
   static doppler (b: String): Expr => Expr.field("\\mathcal{{D}}{b}")
+  /* the power a name is raised to in an expression, where it is */
+  static power_of (e: Expr, name: String): Expr? => {
+    return e.power if e.kind == "pow" & e.base != None & (e.base.kind == "sym" | e.base.kind == "field") & e.base.label == name
+    return Expr.num(1) if (e.kind == "sym" | e.kind == "field") & e.label == name
+    found := None
+    e.of.for(x => { found = found ?? Inferences.power_of(x, name) })
+    found = found ?? (e.base == None ? None : Inferences.power_of(e.base, name)) if e.kind != "pow"
+    found
+  }
+  /* how fast a walk spreads, per direction per tick, off what one step keeps of a heading: <l^2>/(2D<l>), the sums solved by their shifts */
+  static spread (q: Expr): Expr? => {
+    X_ := Expr.field("X")
+    Y_ := Expr.field("Y")
+    px := Expr.split(Expr.simplify(Expr.expand(Expr.sub(Expr.add([Expr.num(1), Expr.mul([q, X_])]), X_))), "X")
+    return None if px == None
+    X := Expr.simplify(Expr.div(Expr.neg(px[1]), px[0]))
+    py := Expr.split(Expr.simplify(Expr.expand(Expr.sub(Expr.mul([q, Expr.add([Y_, X])]), Y_))), "Y")
+    return None if py == None
+    Y := Expr.simplify(Expr.div(Expr.neg(py[1]), py[0]))
+    Expr.simplify(Expr.reduced(Expr.div(Expr.add([Expr.mul([Expr.num(2), Y]), X]), Expr.mul([Expr.num(2), Inferences.D, X]))))
+  }
   static closing_probe (): {} => {
     at := { }
     at["g_{{N}}"] = 0.37
@@ -386,7 +407,19 @@ Inferences := class {
       took := s.fact("is", "what is taken")
       puts := s.fact("is", "what a body puts into the medium")
       return [] if line == None | S == None | made == None | took == None | puts == None | s.has("is", "n_{{f}}")
-      sourced := Expr.simplify(Expr.mul([puts.to, Expr.to_power(Expr.sym("r"), Expr.neg(Expr.sub(Inferences.D, Expr.num(2))))]))
+      /*
+       * what a body adds to the record far out, off the walk: what it puts in crosses every shell r^(D-1) whole, and past a
+       * free path the record spreads as a walk does, J = -kappa grad n, with kappa off the walk's own run lengths
+       * (Inferences.spread). So grad n = -puts r^(1-D)/kappa, integrated in from far off by the engine
+       */
+      lam_ := s.fact("is", "\\lambda")
+      return [] if lam_ == None
+      kappa := Inferences.spread(Expr.simplify(Expr.sub(Expr.num(1), Expr.pown(lam_.to, -1))))
+      return [] if kappa == None
+      grad_ := Expr.simplify(Expr.mul([Expr.num(-1), puts.to, Expr.pown(kappa, -1), Expr.to_power(Expr.sym("r"), Expr.sub(Expr.num(1), Inferences.D))]))
+      anti_ := Expr.integrate(grad_, "r")
+      return [] if anti_ == None
+      sourced := Expr.simplify(Expr.reduced(anti_))
       /* the record settles where its own line nets nought - and that line is linear in n_f (written at the meeting rate, cleared at the creation rate times how many there are to clear), so it is solved rather than searched */
       parts := Expr.split(Expr.simplify(line.to), "n_{{f}}")
       return [] if parts == None
@@ -396,7 +429,7 @@ Inferences := class {
       [
         Inferences.step("\\delta n_{{f}}", sourced, via, [line.key, puts.key],
           "what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is",
-          ["\\delta n_{{f}} = {Expr.show(sourced)}"]),
+          ["the walk spreads at \\kappa = {Expr.show(kappa)}, off its run lengths", "what a body puts in crosses every shell whole: \\partial_{{r}}n = {Expr.show(grad_)}", "integrated in from far off: \\delta n_{{f}} = {Expr.show(sourced)}"]),
         Inferences.step("n_{{f}}", got, via, [line.key, puts.key],
           "a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong",
           ["the folds line: {Expr.show(line.to)} = 0", "linear in the record: {Expr.show(parts[0])}·n_{{f}} + {Expr.show(parts[1])} = 0", "the vacuum's own record: n_{{f}} = {Expr.show(settled)}", "at \\rho_{{\\infty}}, where 1 - \\rho = F\\rho^{{2}} on a way, that is DEG/2", "and a body's, one power weaker than what it prevents: {Expr.show(sourced)}", "n_{{f}} = {Expr.show(got)}"])
@@ -586,10 +619,14 @@ Inferences := class {
       per := s.fact("is", "\\delta per site")
       ways := s.fact("is", "the ways out of a point")
       return [] if per == None | ways == None | s.has("is", "S at the horizon")
-      S := Expr.simplify(Expr.mul([ways.to, Expr.to_power(Expr.sym("r"), Expr.sub(Inferences.D, Expr.num(1)))]))
+      /* the per-site law with the source as the unknown, set against the ceiling and solved for the source */
+      at_ceiling := Expr.sub(Expr.replace(per.to, "\\delta", Expr.field("S")), ways.to)
+      parts := Expr.split(Expr.simplify(Expr.expand(at_ceiling)), "S")
+      return [] if parts == None
+      S := Expr.simplify(Expr.div(Expr.neg(parts[1]), parts[0]))
       [Inferences.step("S at the horizon", S, "where the falloff meets the ceiling", [per.key, ways.key],
         "the shortfall per site goes as S/r^{{D-1}} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there",
-        ["\\delta per site = {Expr.show(per.to)}", "\\delta per site \\le {Expr.show(ways.to)}, the ways out a point has", "S = {Expr.show(S)}", "so on three dimensions a mass goes as the AREA of its horizon, not as its radius"])]
+        ["\\delta per site = {Expr.show(per.to)}", "\\delta per site \\le {Expr.show(ways.to)}, the ways out a point has", "at the ceiling, linear in the source: {Expr.show(at_ceiling)} = 0", "S = {Expr.show(S)}", "so on three dimensions a mass goes as the AREA of its horizon, not as its radius"])]
     })
 
   static bending (): Inference => Inference(name: "the integral of the index across the path",
@@ -602,10 +639,25 @@ Inferences := class {
       env := { }
       env["\\delta n_{{f}}"] = 0
       slope := Expr.numeric(Expr.simplify(Expr.d(n.to, "\\delta n_{{f}}")), env)
-      alpha := Expr.simplify(Expr.mul([Expr.num(2 * slope), Expr.replace(rec.to, "r", Expr.sym("b"))]))
+      /* the record's falloff, read off it at D = 3: k = -d ln(record)/d ln r, every other name a sample */
+      /* the record's falloff, read off it: the power r is raised to in the record as derived, at D = 3 */
+      k_e := Expr.simplify(Expr.neg(Inferences.power_of(rec.to, "r") ?? Expr.num(0)))
+      at3_ := { }
+      at3_["D"] = 3
+      k := Expr.numeric(k_e, at3_)
+      /* and the leans across the whole pass, at b = 1: k times the integral of (1 + s^2)^(-k/2 - 1) over the line, along s = tan(theta) */
+      n_ := 4000
+      h_ := Real.PI / Real.of(n_)
+      across := k * Array.range(n_).map(i => {
+        th := h_ * (Real.of(i) + 0.5) - Real.PI / 2
+        c := th.cos
+        (1 + th.sin * th.sin / (c * c)).pow(0 - k / 2 - 1) / (c * c)
+      }).sum * h_
+      across_v := (across * 100000).round / 100000
+      alpha := Expr.simplify(Expr.mul([Expr.num(across_v * slope), Expr.replace(rec.to, "r", Expr.sym("b"))]))
       [Inferences.step("\\alpha", alpha, "the integral of the index across the path", [rec.key],
         "the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured",
-        ["turns: 1 way straight on against what folds[d] holds along d", "the index's slope in the record: {Fmt.fixed(slope, 4)}", "the fold record along the path: {Expr.show(rec.to)}", "the leans added up over the pass, r = \\sqrt{{b^{{2}}+s^{{2}}}}", "and \\int \\partial_{{b}}(r^{{-k}})\\,dl = 2·b^{{-k}} for the inverse power a potential has", "\\alpha = {Expr.show(alpha)}"])]
+        ["turns: 1 way straight on against what folds[d] holds along d", "the index's slope in the record: {Fmt.fixed(slope, 4)}", "the fold record along the path: {Expr.show(rec.to)}", "the leans added up over the pass, r = \\sqrt{{b^{{2}}+s^{{2}}}}", "the record falls as r^{{-k}}, read off it: k = {Expr.show(k_e)} = {Fmt.fixed(k, 6)} at D = 3", "the leans across the pass: \\left|\\int \\partial_{{b}}(r^{{-k}})\\,dl\\right| = k\\int\\paren{{1 + s^{{2}}}}^{{-k/2 - 1}}ds·b^{{-k}} = {Fmt.fixed(across, 6)}·b^{{-k}}, summed along s = \\tan\\theta", "\\alpha = {Expr.show(alpha)}"])]
     })
 
   static shadowing (): Inference => Inference(name: "a body's own cells thin one another",
@@ -651,12 +703,15 @@ Inferences := class {
       puts := s.fact("is", "what a body puts into the medium")
       sends := puts == None ? S.to : puts.to
       skin := Expr.replace(law.to, "\\delta", sends)
-      vac := Expr.simplify(Expr.mul([open, Expr.replace(skin, "r", Inferences.rbar)]))
-      meet := Expr.simplify(Expr.mul([sends, open, met.to]))
+      /* each channel is what arrives at the far body put in for what its point sinks, in the rule's own increment */
+      how := s.fact("is", "how a body is moved")
+      return [] if how == None
+      vac := Expr.simplify(Expr.replace(how.to, "sinks", Expr.replace(skin, "r", Inferences.rbar)))
+      meet := Expr.simplify(Expr.replace(how.to, "sinks", Expr.mul([sends, met.to])))
       F := Expr.simplify(Expr.add([vac, meet]))
       thinned := Expr.show(Expr.replace(law.to, "r", Inferences.rbar))
       via := "what one puts in, thinned, times what the other is open to"
-      upon := [law.key, S.key, opened.key, met.key, sig.key]
+      upon := [law.key, S.key, opened.key, met.key, sig.key, how.key]
       [
         Inferences.step("the vacuum's channel", vac, via, upon,
           "the near body prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. NEITHER BODY HAS TO EMIT ANYTHING for this one - it is the making that did not happen, carried out to R and met by whatever is open to it",
@@ -1195,9 +1250,17 @@ Inferences := class {
       F := s.fact("is", "F_{{g}}")
       sig := s.fact("is", "what a body puts out")
       return [] if F == None | sig == None | !Expr.mentions(sig.to, "\\beta") | s.has("is", "how motion moves it")
-      [Inferences.step("how motion moves it", Expr.simplify(Expr.pown(Expr.sub(Expr.num(1), Expr.field("\\beta")), 2)), "what one action a tick does to a moving body", [F.key, sig.key],
+      /* the share motion leaves of what a body puts out: that over the same at rest - and the meetings channel needs both bodies shining, so the share twice */
+      /* EMISSION asks the source be spare, and spare is not stepped - stepped is what beta names - so a body sends on the share of its ticks it did not step */
+      spare_src := Prover.source_of("Source.spare")
+      /* read off the body: a negation of stepped is the share stepped leaves, one less beta */
+      negated := spare_src.trim.starts_with("!") & spare_src.contains("stepped")
+      return [] if !negated
+      share := Expr.sub(Expr.num(1), Expr.field("\\beta"))
+      both_ := Expr.simplify(Expr.mul([share, share]))
+      [Inferences.step("how motion moves it", both_, "what one action a tick does to a moving body", [F.key, sig.key],
         "the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for",
-        ["what a body puts out: {Expr.show(sig.to)}", "the meetings channel needs both: (1-\\beta)^{{2}}", "the vacuum's channel needs neither: 1"])]
+        ["what a body puts out: {Expr.show(sig.to)}", "Source.spare = {spare_src}, and \\beta | stepped: it sends on {Expr.show(share)} of its ticks", "the meetings channel needs both: {Expr.show(both_)}", "the vacuum's channel needs neither: 1"])]
     })
 
   static in_three (): Inference => Inference(name: "and the same law in three dimensions",
@@ -1230,9 +1293,17 @@ Inferences := class {
       F := s.fact("is", "F_{{g}} in full")
       motion := s.fact("is", "how motion moves it")
       return [] if F == None | motion == None | s.has("is", "the sign of the force")
-      [Inferences.step("the sign of the force", Expr.num(1), "whether any of it can turn negative", [F.key, motion.key],
+      /* motion's factor across every share of ticks a body can spend moving, 0 to 1 */
+      lows := Array.range(101).map(i => {
+        e := { }
+        e["\\beta"] = Real.of(i) / 100
+        Expr.numeric(motion.to, e)
+      })
+      least := lows.reduce(lows[0], (p, q) => p < q ? p : q)
+      least_s := Fmt.fixed(least, 6)
+      [Inferences.step("the sign of the force", Expr.num(least >= 0 ? 1 : -1), "whether any of it can turn negative", [F.key, motion.key],
         "every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen",
-        ["motion contributes {Expr.show(motion.to)}", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "(1-\\beta)^{{2}} >= 0, with no direction in it", "and every other factor is a rate, a count or an exponential", "so F_{{g}} > 0 always - it weakens with motion and never reverses"])]
+        ["motion contributes {Expr.show(motion.to)}", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "motion's factor at \\beta = 0, 0.01, .., 1: never below {least_s}", "and every other factor is a rate, a count or an exponential", "so F_{{g}} > 0 always - it weakens with motion and never reverses"])]
     })
 
   static receding (): Inference => Inference(name: "space is made between them, and there is more of it the further apart they are",

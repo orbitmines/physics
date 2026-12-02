@@ -508,13 +508,30 @@ Prover := class < theory: Theory {
       carrier := movers.filter(r => r.source.contains("sinks * ")).first
       if carrier != None {
         line := carrier.source.split("\n").filter(x => x.contains("sinks * ")).first.trim
+        /* the increment the rule writes, read: what the medium sinks, times what the body makes of it */
+        increment := line.split("momentum + ").last
+        how := Prover.read(increment, ["x.cells.first.sinks", "sinks", "x.mass", "m", "x.standing(u)", "standing"])
+        clock := Prover.read(Prover.source_of("Source.clock_at"), [])
+        standing_e := Prover.read(Prover.source_of("Source.standing"), Prover.BODY)
         at_rest := { }
+        at_rest["u"] = 0
         at_rest["m"] = 1
         at_rest["p"] = 0
-        at_rest["A"] = 1
-        st_ := Expr.mul([Expr.field("m"), Expr.pown(Expr.field("A"), 0.5), Expr.pown(Expr.add([Expr.pown(Expr.field("m"), 2), Expr.pown(Expr.field("p"), 2)]), -0.5)])
-        stands_v := Expr.numeric(st_, at_rest)
-        moved_by := Prover.neat(Expr.mul([Expr.num(1 / stands_v), Expr.field("\\bar{{m}}'")]))
+        at_rest["A"] = Expr.numeric(clock, at_rest)
+        at_rest["standing"] = Expr.numeric(standing_e, at_rest)
+        at_rest["sinks"] = 1
+        /* per unit of mass and of sink, at rest far off: what the rule hands the body */
+        per_unit := Expr.numeric(how, at_rest)
+        a_rest_s := Fmt.fixed(Expr.numeric(clock, at_rest), 6)
+        st_rest_s := Fmt.fixed(Expr.numeric(standing_e, at_rest), 6)
+        moved_by := Prover.neat(Expr.mul([Expr.num(per_unit), Expr.field("\\bar{{m}}'")]))
+        how_e := Prover.neat(Expr.mul([Expr.field("sinks"), moved_by]))
+        st_how := Step.of(Fact.stands("how a body is moved", how_e), carrier.name.upper, [],
+          "the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said",
+          ["{carrier.name.upper}: momentum + {increment}", "read: {Expr.show(how)}", "at rest far off: u = 0, p = 0, A = {a_rest_s}, standing = {st_rest_s}", "how a body is moved = {Expr.show(how_e)}"])
+        st_how.rule = carrier.name.upper
+        out.push(st_how)
+        stands_v := at_rest["standing"]
         st := Step.of(Fact.stands("what a body is moved by", moved_by), carrier.name.upper, [],
           "a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass",
           ["{carrier.name.upper}: {line}", "at rest far off: u = 0, p = 0, it stands {Fmt.fixed(stands_v, 6)} of a tick", "what a body is moved by = {Expr.show(moved_by)}"])
@@ -961,11 +978,21 @@ Prover := class < theory: Theory {
   /* what reaches R steps out, by name: the near field's own count, the one the mass law sums over a body's depth */
   static reach (r: String): Expr => Expr.field("l.reach\\paren{{{r}}}")
   remembered (s: Store, agg: Step): Step => {
+    /*
+     * the streaming line followed back: over the settled vacuum, what stands at l now is what stood one local back a tick
+     * ago, the share q a step keeps of it, plus the mass here - rho_0 = q rho_1 + m_0. Unrolled by the engine four steps,
+     * every term is q^R m_R: the share kept R steps is the reach
+     */
+    reach_f := s.fact("is", "l.reach\\paren{{\\bar{{R}}}}")
+    q := (reach_f != None & reach_f.to.kind == "pow") ? reach_f.to.base : Expr.field("q")
+    unrolled := Expr.field("\\rho_{{4}}")
+    [3, 2, 1, 0].for(i => { unrolled = Expr.add([Expr.mul([q, unrolled]), Expr.field("m_{{{i}}}")]) })
+    unrolled = Prover.neat(Expr.expand(unrolled))
     each := Expr.mul([Prover.reach("R"), Expr.field("\\bar{{m}}_{{l_{{R}}}}\\paren{{t - R}}")])
     rhs := Expr.add([Expr.field("\\rho_{{\\infty}}"), Expr.call("\\sum_{{R \\ge 0}}", each)])
     Step.of(Fact.stands("\\rho_{{l}}\\paren{{t}}", rhs), "what a heading carries in from behind it", [agg.fact.key],
       "the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's",
-      ["l_{{R}}: the local R steps back along -\\hat{{d}}, as the lattice walks it - through a folded point into its hub", "l.reach\\paren{{R}}: what is still on the heading R steps later - the rays alone, the near field", "\\bar{{m}}_{{l_{{R}}}}\\paren{{t - R}}: the mass at the path's end, when the ray left it - nought where no body stands", "\\rho_{{l}}\\paren{{t}} = {Expr.show(rhs)}"])
+      ["one local back, a tick ago: \\rho_{{0}} = q\\rho_{{1}} + m_{{0}}, q = {Expr.show(q)} what a step keeps", "unrolled four steps: \\rho_{{0}} = {Expr.show(unrolled)}", "so every term is q^{{R}}m_{{R}}, and q^{{R}} is the reach", "l_{{R}}: the local R steps back along -\\hat{{d}}, as the lattice walks it - through a folded point into its hub", "l.reach\\paren{{R}}: what is still on the heading R steps later - the rays alone, the near field", "\\bar{{m}}_{{l_{{R}}}}\\paren{{t - R}}: the mass at the path's end, when the ray left it - nought where no body stands", "\\rho_{{l}}\\paren{{t}} = {Expr.show(rhs)}"])
   }
   /* THE SUM OVER R COLLAPSES TO THE BODIES: the mass is nought but where a body stands, so a term survives only where the path reaches one - at that body's own distance, and at the tick it was there */
   from_each (s: Store, back: Step): Step => {
@@ -1024,7 +1051,12 @@ Prover := class < theory: Theory {
     k := this.fold_weight
     nf := Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
     nf = Prover.tidy(nf)
-    per := Expr.mul([Expr.field("x.\\bar{{m}}"), Expr.sub(Expr.pown(Expr.field("l.shell\\paren{{x.\\bar{{R}}}}"), -1), Prover.reach("x.\\bar{{R}}"))])
+    /* what each body leaves as record: what it puts here as rays and record together (the far field), less what is still rays (the near field) - the two lines' own summands, subtracted */
+    both_sum := Prover.sum_in(pull.fact.to)
+    rays_sum := Prover.sum_in(known.fact.to)
+    c1 := { }
+    c1["\\bar{{c}}"] = 1
+    per := (both_sum == None | rays_sum == None) ? Expr.field("?") : Prover.neat(Expr.collected(Expr.sub(Expr.evaluate(both_sum.base, c1), rays_sum.base)))
     rhs := Expr.add([nf, Expr.mul([Expr.pown(k, -1), Expr.call("\\sum_{{x = x_{{@t}}}}", per)])])
     Step.of(Fact.stands("n_{{f,l}}\\paren{{t}}", rhs), "the record every body leaves at a local", [known.fact.key, pull.fact.key],
       "the far field is rays plus record, the near field the rays alone; what is left when the one is taken from the other is the record - the folds every body's rays wrote on their way through this local, over the settled record the vacuum keeps of its own. It is explicit in the bodies: each as it was when its rays left it, at its own distance then, the shell's spreading less what still arrives as rays. Within a free path of a body the two nearly cancel, which is the shadowing; beyond it only the spreading is left. This record is what bends every heading through the local, and its gradient is the pull",
@@ -1037,7 +1069,9 @@ Prover := class < theory: Theory {
     k := this.fold_weight
     nf := Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
     nf = Prover.tidy(nf)
-    per := Expr.mul([Expr.field("l'_{{@t}}.\\bar{{m}}"), Expr.sub(Expr.pown(Expr.field("l.shell\\paren{{l.distance\\paren{{l'}}}}"), -1), Prover.reach("l.distance\\paren{{l'}}"))])
+    /* the body's summand, read at a local: the body is the locals it stands on, so its mass is the local's and its distance the local's */
+    each_ := Prover.sum_in(rec.fact.to)
+    per := each_ == None ? Expr.field("?") : Expr.replace(Expr.replace(Expr.replace(Expr.replace(each_.base, "x.\\bar{{m}}", Expr.field("l'_{{@t}}.\\bar{{m}}")), "l.shell\\paren{{x.\\bar{{R}}}}", Expr.field("l.shell\\paren{{l.distance\\paren{{l'}}}}")), "l.reach\\paren{{x.\\bar{{R}}}}", Prover.reach("l.distance\\paren{{l'}}")), "x.\\bar{{R}}", Expr.field("l.distance\\paren{{l'}}"))
     rhs := Expr.add([nf, Expr.mul([Expr.pown(k, -1), Expr.call("\\sum_{{l'}}", per)])])
     Step.of(Fact.stands("n_{{f,l}}", rhs), "summed over the locals", [rec.fact.key, settled.fact.key],
       "a body is the locals it stands on, and the mass at a local is nought where no body does - so the sum over the bodies is a sum over every local of the lattice, and it is the same sum: only the locals that carry mass contribute. Each local is read at its own time, the tick the rays that reach here left it, l.distance\\paren{{l'}} ticks ago - a local does not move, so that tick is fixed and nothing is solved for. A body that moves is then a trail of locals each read at a different tick, its mass at each what its choice was then, \\beta inside it: any variation of mass or speed from tick to tick is carried exactly. The bracket is what a unit of mass at that local leaves here - spread over the shell at this local's walk to it, less what still arrives as rays",
@@ -1063,7 +1097,38 @@ Prover := class < theory: Theory {
    * same definitions everywhere
    */
   static MARK = "\n@@ "
-  static sources_read (): String => [["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source], ["Source.clock_at", Source.method("clock_at").source], ["Source.standing", Source.method("standing").source], ["Source.velocity", Source.method("velocity").source]].map(p => "{Prover.MARK}{p[0]}\n{p[1]}").join("")
+  static sources_read (): String => [["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source], ["Source.spare", Source.method("spare").source], ["Source.clock_at", Source.method("clock_at").source], ["Source.standing", Source.method("standing").source], ["Source.velocity", Source.method("velocity").source]].map(p => "{Prover.MARK}{p[0]}\n{p[1]}").join("")
+  /*
+   * A METHOD'S ARITHMETIC, READ OFF ITS SOURCE: its member paths named (renames, in pairs: the path, the name), and the rest -
+   * every operation, every number, every bracket - read by the engine's own reader. `.sqrt` is a half power
+   */
+  static read (text: String, renames: String[]): Expr => {
+    t := text
+    Array.range(renames.length / 2).for(i => { t = t.split(renames[2 * i]).join(renames[2 * i + 1]) })
+    Prover.halves(Expr.of_source(t))
+  }
+  static halves (e: Expr): Expr => {
+    k := e.kind
+    if k == "call" {
+      inner := Prover.halves(e.base)
+      return e.label == "sqrt" ? Expr.pown(inner, 0.5) : Expr.call(e.label, inner)
+    }
+    if k == "add" | k == "mul" {
+      out := Expr(kind: k)
+      out.of = e.of.map(x => Prover.halves(x))
+      return out
+    }
+    return Expr.to_power(Prover.halves(e.base), Prover.halves(e.power)) if k == "pow"
+    e
+  }
+  /* the sum over the bodies in a line, and what it sums */
+  static sum_in (e: Expr): Expr? => {
+    return e if e.kind == "call" & e.label.starts_with("\\sum")
+    return None if e.kind != "add"
+    e.of.filter(x => x.kind == "call" & x.label.starts_with("\\sum")).first
+  }
+  /* the source's own names for a body: its mass, its momentum's size, the clock where it is */
+  static BODY = ["this.momentum.norm", "p", "this.mass", "m", "this.clock_at(u)", "A"]
   static source_of (key: String): String => {
     hit := METHOD_SOURCES.split(Prover.MARK).filter(p => p.starts_with("{key}\n")).first
     hit == None ? "" : hit.drop(key.length + 1)
@@ -1510,9 +1575,8 @@ Prover := class < theory: Theory {
     m_ := Expr.field("m")
     p_ := Expr.field("p")
     A_ := Expr.field("A")
-    over := Expr.pown(Expr.add([Expr.pown(m_, 2), Expr.pown(p_, 2)]), -0.5)
-    standing_e := Expr.mul([m_, Expr.pown(A_, 0.5), over])
-    going_e := Expr.mul([p_, Expr.pown(A_, 0.5), over])
+    standing_e := Prover.read(Prover.source_of("Source.standing"), Prover.BODY)
+    going_e := Prover.read(Prover.source_of("Source.velocity"), Prover.BODY.concat(["this.momentum", "p"]))
     both := Expr.add([Expr.pown(standing_e, 2), Expr.pown(going_e, 2)])
     off := 0
     [[1, 0, 1], [1, 2, 0.7], [3, 0.5, 0.4], [0.2, 5, 0.9]].for(v => {
@@ -1524,7 +1588,7 @@ Prover := class < theory: Theory {
     })
     unclocked := { }
     unclocked["u"] = 0
-    clock_far := Expr.numeric(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), Expr.field("u"), Expr.sub(Expr.num(1), Expr.field("u"))])), unclocked)
+    clock_far := Expr.numeric(Prover.read(Prover.source_of("Source.clock_at"), []), unclocked)
     beat := Expr.pown(Expr.sub(Expr.num(clock_far), Expr.pown(beta, 2)), 0.5)
     clock_src := Prover.source_of("Source.clock_at")
     standing_src := Prover.source_of("Source.standing")
@@ -1951,7 +2015,8 @@ Prover := class < theory: Theory {
   }
   /* what that bending comes to far from a body: the density's difference across the headings is the rays alone - the vacuum's are alike every way - and those are gone in a free path. So the enhancement is screened, and it stands on g_N, not on a_0 */
   bent_far (bent: Step, known: Step, quiet: Step): Step => {
-    screened := Expr.call("\\sum_{{x = x_{{@t}}}}", Expr.mul([Expr.field("x.\\bar{{m}}"), Prover.reach("x.\\bar{{R}}")]))
+    /* the rays alone: the density step's own sum - the density less the settled vacuum */
+    screened := Prover.sum_in(known.fact.to) ?? Expr.field("?")
     /* g stands on both sides, g = g_N + (the rays alone) g: linear in g, so the engine solves it */
     gl := Expr.field("g")
     line_g := Expr.sub(Expr.add([Expr.field("g_{{N}}"), Expr.mul([screened, gl])]), gl)
