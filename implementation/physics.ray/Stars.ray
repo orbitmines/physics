@@ -224,7 +224,9 @@ Prover += {
     alone_t := alone.map(x => Fmt.exponential(x, 3)).join(", ")
     close_w.push("the excess w = F_{{g}} - g_{{N}} has curl across the plane at P, Q, O: {curls_t}; with A alone: {alone_t}")
     close_w.push("a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)")
-    F_e := Prover.closing_root(Expr.field("g_{{N}}"), Expr.field("a_{{0}}"))[4]
+    closed_st := agg.step("of:F_{{g}} \\aside{{closing}}")
+    return [] if closed_st == None
+    F_e := closed_st.fact.to
     closing := Step.of(Fact.stands("F_{{g}} \\aside{{three stars, read at a place}}", F_e), "the closing, read at a place", [arrival.fact.key],
       "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{{N}}\\paren{{1 + a_{{0}}/g}}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have",
       close_w)

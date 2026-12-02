@@ -147,21 +147,23 @@ read off the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a
 
 READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density; what this fact takes from it is below. every active ray goes ONE CELL along its own exit in one tick, which is what the streaming term says - so a step is one cell, and that is the only length the lattice has to measure anything else against
 
-**met(R) = 2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'**  
+**met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2}**  
 <sub>theorem · two bodies make meetings neither makes alone</sub>  
 
 ```
-n_A+n_B squared has a cross piece 2n_An_B
+\partial_{n_{A}}\partial_{n_{B}}\paren{n_{A} + n_{B}}^(2) = 2: the cross piece
 each thins as \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
-\sum_l n_An_B is largest at either end, cut off at c̄
+summed along the line from a step out of one end: \int_c̄ s^(1-D)\paren{r̄ - s}^(1-D)ds, (r̄ - s)^(1-D) expanded by the engine - its lead term at D = 3: \frac{1}{r̄^(2)·c̄}
+the general form \frac{r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}}{D - 2}, against the computed lead at D = 3, 4, 5: off by 0.00e+0
+two ends, each the same
 1 means r̄ cells is r̄ ticks, and a body crosses \beta of a cell a tick
 two rays a tick apart land 1 - \beta\cdot\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body
-met(R) = 2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'
+met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2}
 ```
 
 the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \beta of a cell a tick, so two rays sent a tick apart land 1 - \beta\cdot\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there
 
-**met(R) in full = 2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'**  
+**met(R) in full = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'**  
 <sub>theorem · the rest of the integral, which is a logarithm</sub>  
 
 ```
@@ -169,8 +171,10 @@ s = Ru turns \int \frac{ds}{s^(a)(R-s)^(a)} into R^(1-2a)\int \frac{du}{u^(a)(1-
 (1-u)^(-a) = \sum_k\binom{a+k-1}{k}u^(k)
 so the integrand is \sum_k\binom{a+k-1}{k}u^(k-a) - a power at every k except k = a-1, which is u^(-1)
 \int u^(-1)du = \ln u, taken between c̄/R and 1 - c̄/R
+the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: \frac{2}{r̄^(3)}
+the general form \binom{2·\paren{D + 1 - 1 - 2}}{D + 1 - 1 - 2}·r̄^{3 - 2·\paren{D + 1 - 1}}, against the computed term at D = 3, 4, 5: off by 0.00e+0
 two ends, so 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^(3 - 2·D)·\ln\paren{\frac{r̄}{c̄}}
-met(R) = 2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'
+met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'
 ```
 
 the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS
@@ -185,7 +189,7 @@ the term is \omega l.m̄
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED m̄_x BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of c̄ whose period is 1/m̄_x. Calling the same number \Sigma_0 here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them
 
-**g_N = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·m̄'·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}**  
+**g_N = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·m̄'·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}**  
 <sub>theorem · what one puts in, thinned, times what the other is open to</sub>  
 
 ```
@@ -193,9 +197,9 @@ the vacuum's channel - what the near body prevents, CARRIED as the \delta that s
   S = 0,  thinned \frac{\delta·r̄^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega},  open to m̄'
   = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho}
 the meetings' channel - the two bodies' own radiation, meeting:
-  = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}
+  = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·m̄'·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}
 and the expansion is not a third - it is the same shortfall where nothing is in the way
-g_N = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·m̄'·\paren{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}
+g_N = \frac{m̄'·l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\sigma·F·\rho} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{R̄}}·m̄'·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}}{\sigma·F·\rho}
 ```
 
 TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice
@@ -251,16 +255,16 @@ F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
 
 CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_0/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_N exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_N carries whole
 
-**F_g in full = \frac{2·a_0}{\sqrt{\frac{4·a_0}{m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{r̄} + 1}}} + 1} - 1}**  
+**F_g in full = \frac{2·a_0}{\sqrt{\frac{4·a_0}{m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{1}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{r̄}}}} + 1} - 1}**  
 <sub>theorem · with every factor written in</sub>  
 
 ```
 F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
-g_N = m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{2·\sigma·F·c̄^{-\paren{D - 2}} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}
+g_N = m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·c̄^{-\paren{D - 2}}}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{r̄}{c̄}}}}
 \sigma = 1
 c̄ = 1
 F = \frac{1}{2}
-F_g = \frac{2·a_0}{\sqrt{\frac{4·a_0}{m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{r̄} + 1}}} + 1} - 1}
+F_g = \frac{2·a_0}{\sqrt{\frac{4·a_0}{m̄·m̄'·r̄^{-\paren{D - 1}}·\paren{T_vac + \mathcal{D}·\mathcal{D}'·\paren{\frac{1}{D - 2} + 2·r̄^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{r̄}}}} + 1} - 1}
 ```
 
 what is read straight off a rewrite is written in, because a reader could not have known it; what has a theorem of its own KEEPS ITS NAME and is cited, because writing it in would replace a proof with its answer. What is left standing is the rules' own rates, the counts of the tiling, the two bodies, and the handful of quantities that have pages of their own

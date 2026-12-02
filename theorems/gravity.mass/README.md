@@ -107,6 +107,7 @@ a ray on a heading is taken at one over the free path per step, so the share of 
 ```
 l.shell at one = DEG, and only 1 - \rho of the exits are dark
 the body is R̄ cells thick
+a cell d deep gets out at 1 - \sigma·F·\rho^(d); summed over the depth, X = 1 + qX - q^(R̄): \frac{\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}}{\sigma·F·\rho}
 shadowing lets out \frac{R̄^(D - 1)·\paren{1 - l.reach\paren{R̄}}}{\sigma·F·\rho}
 and the mass is that over the face it went through, l.shell(R)
 m̄\paren{R̄} = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·\paren{1 - \rho}·R̄^(D - 1)·\paren{1 - l.reach\paren{R̄}}}{\sigma·F·\rho·l.shell\paren{R̄}}

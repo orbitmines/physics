@@ -147,21 +147,23 @@ read off the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a
 
 READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density; what this fact takes from it is below. every active ray goes ONE CELL along its own exit in one tick, which is what the streaming term says - so a step is one cell, and that is the only length the lattice has to measure anything else against
 
-**met(R) = 2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'**  
+**met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2}**  
 <sub>theorem · two bodies make meetings neither makes alone</sub>  
 
 ```
-n_A+n_B squared has a cross piece 2n_An_B
+\partial_{n_{A}}\partial_{n_{B}}\paren{n_{A} + n_{B}}^(2) = 2: the cross piece
 each thins as \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
-\sum_l n_An_B is largest at either end, cut off at c̄
+summed along the line from a step out of one end: \int_c̄ s^(1-D)\paren{r̄ - s}^(1-D)ds, (r̄ - s)^(1-D) expanded by the engine - its lead term at D = 3: \frac{1}{r̄^(2)·c̄}
+the general form \frac{r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}}{D - 2}, against the computed lead at D = 3, 4, 5: off by 0.00e+0
+two ends, each the same
 1 means r̄ cells is r̄ ticks, and a body crosses \beta of a cell a tick
 two rays a tick apart land 1 - \beta\cdot\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body
-met(R) = 2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'
+met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2}
 ```
 
 the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \beta of a cell a tick, so two rays sent a tick apart land 1 - \beta\cdot\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there
 
-**met(R) in full = 2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'**  
+**met(R) in full = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'**  
 <sub>theorem · the rest of the integral, which is a logarithm</sub>  
 
 ```
@@ -169,8 +171,10 @@ s = Ru turns \int \frac{ds}{s^(a)(R-s)^(a)} into R^(1-2a)\int \frac{du}{u^(a)(1-
 (1-u)^(-a) = \sum_k\binom{a+k-1}{k}u^(k)
 so the integrand is \sum_k\binom{a+k-1}{k}u^(k-a) - a power at every k except k = a-1, which is u^(-1)
 \int u^(-1)du = \ln u, taken between c̄/R and 1 - c̄/R
+the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: \frac{2}{r̄^(3)}
+the general form \binom{2·\paren{D + 1 - 1 - 2}}{D + 1 - 1 - 2}·r̄^{3 - 2·\paren{D + 1 - 1}}, against the computed term at D = 3, 4, 5: off by 0.00e+0
 two ends, so 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^(3 - 2·D)·\ln\paren{\frac{r̄}{c̄}}
-met(R) = 2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}' + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'
+met(R) = \frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{-\paren{D - 2}}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'
 ```
 
 the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS

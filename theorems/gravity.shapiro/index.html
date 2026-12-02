@@ -524,7 +524,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
            <span class="tag">read off &rsaquo;</span>
          </button>
     <div class="work"><div><span class="scripted"><span class="base"><span class="paren"><i>d</i><i>τ</i>/dt</span></span><span class="scripts"><sup>2</sup></span></span> = 1 - <i>β</i><sup>2</sup> = 1 - 2<i>Φ</i></div>
-<div><i>r</i><sub><i>s</i></sub> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2 - <b class="k">D</b></span></span></div>
+<div><i>r</i><sub><i>s</i></sub> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b></span><span class="u"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
 <div><i>A</i> = 1 - <i>r</i><sub><i>s</i></sub>·<i>r</i><sup>2 - <b class="k">D</b></sup></div></div>
     <p>a clock held at r is passed by a body falling in from far at <i>β</i><sup>2</sup> = 2<i>Φ</i>, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - <i>β</i><sup>2</sup> = 1 - 2<i>Φ</i>. In the mass the pull fixes this is 1 - <i>r</i><sub><i>s</i></sub>/<i>r</i>, with <i>r</i><sub><i>s</i></sub> twice G <span class="bar"><i>m</i></span> over <b class="k">D</b> - 2: Schwarzschild'<i>s</i>, the two not put in but the square of a beat</p>
   </div>
@@ -534,7 +534,8 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
            <div class="eq"><i>B</i> <span class="mu">held</span> = <span class="frac"><span class="o">1</span><span class="u">1 - <i>r</i><sub><i>s</i></sub>·<i>r</i><sup>2 - <b class="k">D</b></sup></span></span></div>
            <span class="tag">read off &rsaquo;</span>
          </button>
-    <div class="work"><div><i>B</i> = <span class="frac"><span class="o">1</span><span class="u"><i>A</i></span></span> = <span class="frac"><span class="o">1</span><span class="u">1 - <i>r</i><sub><i>s</i></sub>·<i>r</i><sup>2 - <b class="k">D</b></sup></span></span></div>
+    <div class="work"><div>the beat with the fall put in: <span class="scripted"><span class="base"><span class="paren"><i>d</i><i>τ</i>/dt</span></span><span class="scripts"><sup>2</sup></span></span> = 1 - 2·<i>Φ</i></div>
+<div><i>B</i> = <span class="scripted"><span class="base"><span class="paren"><i>d</i><i>τ</i>/dt</span></span><span class="scripts"><sup>-2</sup></span></span> = <span class="frac"><span class="o">1</span><span class="u"><i>A</i></span></span> = <span class="frac"><span class="o">1</span><span class="u">1 - <i>r</i><sub><i>s</i></sub>·<i>r</i><sup>2 - <b class="k">D</b></sup></span></span></div>
 <div><i>A</i>·<i>B</i> = 1</div></div>
     <p>and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, <i>A</i>·<i>B</i> = 1, as Schwarzschild has it</p>
   </div>
@@ -568,8 +569,10 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
            <div class="eq"><i>β</i><sup>2</sup> <span class="mu">falling</span> = 2·<i>Φ</i></div>
            <span class="tag">read off &rsaquo;</span>
          </button>
-    <div class="work"><div><span class="frac"><span class="o"><i>d</i></span><span class="u">dt</span></span><span class="frac"><span class="o"><i>β</i><sup>2</sup></span><span class="u">2</span></span> = <i>g</i>·<i>β</i> = -<span class="frac"><span class="o"><i>d</i><i>Φ</i></span><span class="u">dt</span></span></div>
-<div>from rest far off: <i>β</i><sup>2</sup> = 2<i>Φ</i></div></div>
+    <div class="work"><div><span class="frac"><span class="o"><i>d</i></span><span class="u">dt</span></span><span class="frac"><span class="o"><i>β</i><sup>2</sup></span><span class="u">2</span></span> = <i>g</i>·<i>β</i></div>
+<div>from rest far off: <i>β</i><sup>2</sup> = 2<span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span><i>g</i> dr = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
+<div>against 2<i>Φ</i>at <b class="k">D</b> = 3: off by 0.000000000000</div>
+<div><i>β</i><sup>2</sup> = 2<i>Φ</i></div></div>
     <p>a body let go at rest far off gains speed as the pull does work on it: <span class="frac"><span class="o"><i>d</i></span><span class="u">dt</span></span><span class="frac"><span class="o"><i>β</i><sup>2</sup></span><span class="u">2</span></span> = <i>g</i>·<i>β</i>, and the pull is the potential's slope - so at <span class="bar">R</span> its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it</p>
   </div>
 </div><div class="panel" id="sgravity_shapiro_0-0-0" tabindex="-1">
@@ -584,11 +587,239 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   
   <div class="step">
     <div class="because">the mass is what the vacuum leaves over<span class="kind">theorem</span></div>
-    <div class="step-eq"><span class="bar"><i>m</i></span> = <i>Δ</i><i>ρ</i> + <i>S</i><sup>-</sup> - <i>S</i><sup>+</sup></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-0-0">
+           <div class="eq"><span class="bar"><i>m</i></span> = <i>Δ</i><i>ρ</i> + <i>S</i><sup>-</sup> - <i>S</i><sup>+</sup></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
     <div class="work"><div><i>Δ</i><i>ρ</i> = <i>S</i><sup>+</sup> + <span class="bar"><i>m</i></span> - <i>S</i><sup>-</sup></div>
+<div>linear in <span class="bar"><i>m</i></span>: 1·<span class="bar"><i>m</i></span> + <i>S</i><sup>+</sup> - <i>S</i><sup>-</sup> - <i>Δ</i><i>ρ</i> = 0</div>
 <div><span class="bar"><i>m</i></span> = <i>Δ</i><i>ρ</i> + <i>S</i><sup>-</sup> - <i>S</i><sup>+</sup></div></div>
     <p>the rays' line is linear in what a source puts in, so it solves for it: the share of <span class="mu">l</span>'s ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source</p>
   </div>
+</div><div class="panel" id="sgravity_shapiro_0-0-0-0" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">the mass is what the vacuum leaves over<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><span class="bar"><i>m</i></span> = <i>Δ</i><i>ρ</i> + <i>S</i><sup>-</sup> - <i>S</i><sup>+</sup></div>
+  <p class="n">the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source</p>
+  
+  <h2>how it was reached</h2>
+  
+  <div class="step">
+    <div class="because">the rays at a local, per way<span class="kind">theorem</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-0-0-0">
+           <div class="eq"><i>Δ</i><i>ρ</i> = <i>S</i><sup>+</sup> + <span class="bar"><i>m</i></span> - <i>S</i><sup>-</sup></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>the narrowed line: <i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub> + <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub> - <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+<div>every narrowing of l is <span class="mu">l</span>'s ways times the share of them it holds, so the line is divided through by <span class="mu">l</span>'s ways</div>
+<div>the left: <i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> over <span class="mu">l</span>'s ways is how the lit share moved, followed along its heading - <i>Δ</i><i>ρ</i>(MOVEMENT)</div>
+<div>ANNIHILATION: one match moves -2 rays over 2 of <span class="mu">l</span>'s ways - -1 a way, at its share: -<i>S</i><sup>-</sup>, <i>S</i><sup>-</sup> = <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div>
+<div>CREATION: one match moves <span class="bar"><b class="k">DEG</b></span> rays over <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span>'s ways - 1 a way, at its share: <i>S</i><sup>+</sup>, <i>S</i><sup>+</sup> = 1 - <i>ρ</i></div>
+<div>EMISSION: one match moves 1 rays over 1 of <span class="mu">l</span>'s ways - 1 a way, at its share: <span class="bar"><i>m</i></span>, the share of <span class="mu">l</span>'s ways a source lights</div>
+<div>the rays at a local, per way: <i>Δ</i><i>ρ</i> = <i>S</i><sup>+</sup> + <span class="bar"><i>m</i></span> - <i>S</i><sup>-</sup></div></div>
+    <p>the rays' line over <span class="mu">l</span>'s ways: each narrowing is <span class="mu">l</span>'s ways times the share it holds, so over the ways every rule is its own share a tick - creation'<i>s</i>, the meetings', and a source'<i>s</i> - and the movement on the left. Nothing in it counts <span class="mu">l</span>'s ways: they are in how the rays move, at every place</p>
+  </div>
+</div><div class="panel" id="sgravity_shapiro_0-0-0-0-0" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">the rays at a local, per way<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>Δ</i><i>ρ</i> = <i>S</i><sup>+</sup> + <span class="bar"><i>m</i></span> - <i>S</i><sup>-</sup></div>
+  <p class="n">the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place</p>
+  
+  <h2>how it was reached</h2>
+  
+  <div class="step">
+    <div class="because">the rays at a local, as the rules narrow it<span class="kind">theorem</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-0-0-0-0">
+           <div class="eq"><i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub> + <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub> - <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>ANNIHILATION: -<span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+<div>CREATION: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div>
+<div>EMISSION: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div>
+<div><i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub> + <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub> - <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div></div>
+    <p>l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in <span class="mu">l</span>'s rays: what one firing lights or takes, over how many of <span class="mu">l</span>'s rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.</p>
+  </div>
+  <div class="step">
+    <div class="because">MOVEMENT<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-0-0-0-1">
+           <div class="eq"><i>Δ</i><i>ρ</i> = <i>ρ</i><sub>+<i>v</i></sub><span class="paren"><i>t</i> + 1</span> - <i>ρ</i><span class="paren"><i>t</i></span></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>Ray.turns = <b class="d">draw</b>([1, this.vertex.worth], [this.steps, (<i>d</i>) =&gt; this.vertex.<b class="d">outward</b>(<i>d</i>).rays[<i>d</i>]])</div>
+<div>at a place <span class="mu">x</span>: <i>n</i><sub><i>f</i></sub> = <span class="mu">x.</span><span class="bar"><b class="k">DEG</b></span> - <span class="bar"><b class="k">DEG</b></span><sub>0</sub>, its ways over the lattice's own</div>
+<div>kept straight at <span class="mu">x</span>: <span class="frac"><span class="o">1</span><span class="u">1 + 2·<i>n</i><sub><i>f</i></sub></span></span> = <span class="frac"><span class="o">1</span><span class="u">2·<span class="mu">x.</span><span class="bar"><b class="k">DEG</b></span> + 1 - 2·<span class="bar"><b class="k">DEG</b></span><sub>0</sub></span></span></div>
+<div><i>Δ</i><i>ρ</i> = <i>ρ</i><sub>+<i>v</i></sub><span class="paren"><i>t</i> + 1</span> - <i>ρ</i><span class="paren"><i>t</i></span></div></div>
+    <p>the lit share at <span class="mu">l</span>, followed a step and a tick: what it is one step on, along <i>v</i>, a tick later, less what it is here now. v is drawn at every place the ray passes, by that place's own ways - straight on at one against each folded way at its folds - so a place x keeps <span class="frac"><span class="o">1</span><span class="u">2·<span class="mu">x.</span><span class="bar"><b class="k">DEG</b></span> + 1 - 2·<span class="bar"><b class="k">DEG</b></span><sub>0</sub></span></span> of a heading straight and turns the rest across its folds. That is where the ways enter the line: not as a count at <span class="mu">l</span>, but in how the rays go on at each place</p>
+  </div>
+  <div class="step">
+    <div class="because">ANNIHILATION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-0-0-0-2">
+           <div class="eq"><i>S</i><sup>-</sup> = <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Edge{active}</div>
+<div>the rule's rate: <i>σ</i> = 1.000000</div>
+<div>what the pattern asks beyond its ends: <i>F</i> = <span class="frac"><span class="o">1</span><span class="u">2</span></span></div>
+<div><span class="mu">l</span>'s own end lit: <i>ρ</i></div>
+<div>1 end across the edge lit: <span class="acc tld"><i>ρ</i></span></div>
+<div>share of <span class="mu">l</span>'s ways: <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div>
+<div>one match: 2 of <span class="mu">l</span>'s ways, -1 a way</div>
+<div><i>S</i><sup>-</sup> = <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div></div>
+    <p>Annihilation at <span class="mu">l</span>, per way: its pattern narrows l to Edge{active}, which holds <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span> of <span class="mu">l</span>'s ways - its rate, what the pattern asked, and the ends it needs lit, <span class="mu">l</span>'s own and the one across its edge. One match is 2 of <span class="mu">l</span>'s ways and one firing takes 1 ray on each. So it takes <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span> of <span class="mu">l</span>'s ways a tick: written <i>S</i><sup>-</sup>: S for a rule, marked by what it does to the rays</p>
+  </div>
+  <div class="step">
+    <div class="because">CREATION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-0-0-0-3">
+           <div class="eq"><i>S</i><sup>+</sup> = 1 - <i>ρ</i></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Vertex{neutral}</div>
+<div>the rule's rate: <i>ν</i> = 1.000000</div>
+<div>what the pattern asks beyond its ends: 1 - <i>ρ</i> = 1 - <i>ρ</i></div>
+<div>share of <span class="mu">l</span>'s ways: 1 - <i>ρ</i></div>
+<div>one match: <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span>'s ways, 1 a way</div>
+<div><i>S</i><sup>+</sup> = 1 - <i>ρ</i></div></div>
+    <p>Creation at <span class="mu">l</span>, per way: its pattern narrows l to Vertex{neutral}, which holds 1 - <i>ρ</i>of <span class="mu">l</span>'s ways - its rate, what the pattern asked, and the ends it needs lit, <span class="mu">l</span>'s own and the one across its edge. One match is <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span>'s ways and one firing lights 1 ray on each. So it lights 1 - <i>ρ</i>of <span class="mu">l</span>'s ways a tick: written <i>S</i><sup>+</sup>: S for a rule, marked by what it does to the rays</p>
+  </div>
+</div><div class="panel" id="sgravity_shapiro_0-0-0-0-0-0" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">the rays at a local, as the rules narrow it<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub> + <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub> - <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+  <p class="n">l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.</p>
+  
+  <h2>how it was reached</h2>
+  
+  <div class="step">
+    <div class="because">an edge, seen from one of its ends<span class="kind">theorem</span></div>
+    <div class="step-eq">Edge<sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+    <div class="work"><div>Edge.active = this.initial != None &amp; this.terminal != None &amp; this.initial.active &amp; this.terminal.active</div>
+<div>Ray.facing = this.terminal.across.ray: the ray across the same edge - next</div>
+<div>Edge<sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub>, 2 ends to a meeting</div></div>
+    <p>an edge is active by its own definition: every end it joins is active. Seen from <span class="mu">l</span>, one of those ends is <span class="mu">l</span>'s own ray and the others are across the edge from it - the ray `facing` reads, which is <span class="mu">l</span>'s ray's next one. So a meeting is a ray of l that is lit and whose next ray is lit, and one meeting is as many of <span class="mu">l</span>'s members as the definition has ends: 2.</p>
+  </div>
+  <div class="step">
+    <div class="because">ANNIHILATION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-0-0-0-0-1">
+           <div class="eq"><span class="tx">Annihilation</span> <span class="mu">on the rays</span> = -<span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Edge{active} - of <span class="mu">l</span>: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+<div>one firing moves -2</div>
+<div>one match is 2 of <span class="mu">l</span></div>
+<div>so: -<span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div></div>
+    <p>the rule fires on an edge: its pattern, as a narrowing of <span class="mu">l</span>, is <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub>. One firing moves -2 on the rays, and one match is 2 of <span class="mu">l</span>'s members, so each member of the narrowing moves -1.</p>
+  </div>
+  <div class="step">
+    <div class="because">CREATION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-0-0-0-0-2">
+           <div class="eq"><span class="tx">Creation</span> <span class="mu">on the rays</span> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Vertex{neutral} - of <span class="mu">l</span>: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div>
+<div>one firing moves <span class="bar"><b class="k">DEG</b></span></div>
+<div>one match is <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span></div>
+<div>so: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div></div>
+    <p>the rule fires on a point: its pattern, as a narrowing of <span class="mu">l</span>, is <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub>. One firing moves <span class="bar"><b class="k">DEG</b></span> on the rays, and one match is <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span>'s members, so each member of the narrowing moves 1.</p>
+  </div>
+  <div class="step">
+    <div class="because">EMISSION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-0-0-0-0-3">
+           <div class="eq"><span class="tx">Emission</span> <span class="mu">on the rays</span> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Boundary{emits &amp; vertex.source.spare} - of <span class="mu">l</span>: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div>
+<div>one firing moves 1</div>
+<div>one match is 1 of <span class="mu">l</span></div>
+<div>so: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div></div>
+    <p>the rule fires on a way: its pattern, as a narrowing of <span class="mu">l</span>, is <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub>. One firing moves 1 on the rays, and one match is 1 of <span class="mu">l</span>'s members, so each member of the narrowing moves 1.</p>
+  </div>
+</div><div class="panel" id="sgravity_shapiro_0-0-0-0-0-0-1" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">ANNIHILATION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><span class="tx">Annihilation</span> <span class="mu">on the rays</span> = -<span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+  <p class="n">the rule fires on an edge: its pattern, as a narrowing of l, is \narrow{l}{active &amp; next.active}. One firing moves -2 on the rays, and one match is 2 of l's members, so each member of the narrowing moves -1.</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /1 "Annihilation" | σ (x: 1 Edge{active}) =&gt; x.ANNIHILATE</pre>
+  <pre class="src">active</pre>
+  
+</div><div class="panel" id="sgravity_shapiro_0-0-0-0-0-0-2" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">CREATION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><span class="tx">Creation</span> <span class="mu">on the rays</span> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div>
+  <p class="n">the rule fires on a point: its pattern, as a narrowing of l, is \narrow{l}{neutral}. One firing moves DEG on the rays, and one match is DEG of l's members, so each member of the narrowing moves 1.</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /2 "Creation" | ν (x: Vertex{neutral}) =&gt; x.CREATE</pre>
+  <pre class="src">neutral</pre>
+  
+</div><div class="panel" id="sgravity_shapiro_0-0-0-0-0-0-3" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">EMISSION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><span class="tx">Emission</span> <span class="mu">on the rays</span> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div>
+  <p class="n">the rule fires on a way: its pattern, as a narrowing of l, is \narrow{l}{emits &amp; vertex.source.spare}. One firing moves 1 on the rays, and one match is 1 of l's members, so each member of the narrowing moves 1.</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /S.1 "Emission" (x: 1 Boundary{emits &amp; vertex.source.spare}) =&gt; {
+  s := x.vertex.source
+  out := x.ray.steps
+  if out != None { ... }
+}</pre>
+  <pre class="src">emits &amp; vertex.source.spare</pre>
+  
+</div><div class="panel" id="sgravity_shapiro_0-0-0-0-0-1" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">MOVEMENT<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>Δ</i><i>ρ</i> = <i>ρ</i><sub>+<i>v</i></sub><span class="paren"><i>t</i> + 1</span> - <i>ρ</i><span class="paren"><i>t</i></span></div>
+  <p class="n">the lit share at l, followed a step and a tick: what it is one step on, along v, a tick later, less what it is here now. v is drawn at every place the ray passes, by that place's own ways - straight on at one against each folded way at its folds - so a place x keeps \frac{1}{2·x.DEG + 1 - 2·DEG_{0}} of a heading straight and turns the rest across its folds. That is where the ways enter the line: not as a count at l, but in how the rays go on at each place</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /c "Movement" | σ (x: Ray{active}) =&gt; x.MOVE</pre>
+  <pre class="src">active</pre>
+  
+</div><div class="panel" id="sgravity_shapiro_0-0-0-0-0-2" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">ANNIHILATION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>S</i><sup>-</sup> = <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div>
+  <p class="n">Annihilation at l, per way: its pattern narrows l to Edge\{active\}, which holds \frac{\rho·\tilde{\rho}}{2} of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is 2 of l's ways and one firing takes 1 ray on each. So it takes \frac{\rho·\tilde{\rho}}{2} of l's ways a tick: written S^{-}: S for a rule, marked by what it does to the rays</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /1 "Annihilation" | σ (x: 1 Edge{active}) =&gt; x.ANNIHILATE</pre>
+  <pre class="src">active</pre>
+  <h2>how it was reached</h2>
+  
+  <div class="step">
+    <div class="because">the share of the ray across that is coming back<span class="kind">theorem</span></div>
+    <div class="step-eq"><i>F</i> = <span class="frac"><span class="o">1</span><span class="u">2</span></span></div>
+    <div class="work"><div>Ray.facing = this.terminal.across.ray: the ray across the edge, coming the other way</div>
+<div>the sphere of headings in <b class="k">D</b> dimensions weighs <i>θ</i>at <b class="d">sin</b><sup><b class="k">D</b>-2</sup><i>θ</i></div>
+<div>back across: <i>θ</i>&gt; <span class="frac"><span class="o"><i>π</i></span><span class="u">2</span></span> - <b class="k">D</b> = 2: 0.500000, <b class="k">D</b> = 3: 0.500000, <b class="k">D</b> = 4: 0.500000, <b class="k">D</b> = 5: 0.500000</div>
+<div>the most the dimensions differ by: 3.33<i>e</i>-16</div>
+<div><i>F</i> = 0.500000</div></div>
+    <p>a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads - the one coming the other way. Its heading goes every way alike, so what of it is coming back across the edge is the part of the sphere of headings past a right angle to the edge. That is computed, by summing the sphere's own weight, and it is the same in every dimension</p>
+  </div>
+</div><div class="panel" id="sgravity_shapiro_0-0-0-0-0-3" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">CREATION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>S</i><sup>+</sup> = 1 - <i>ρ</i></div>
+  <p class="n">Creation at l, per way: its pattern narrows l to Vertex\{neutral\}, which holds 1 - \rho of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is DEG of l's ways and one firing lights 1 ray on each. So it lights 1 - \rho of l's ways a tick: written S^{+}: S for a rule, marked by what it does to the rays</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /2 "Creation" | ν (x: Vertex{neutral}) =&gt; x.CREATE</pre>
+  <pre class="src">neutral</pre>
+  
 </div><div class="panel" id="sgravity_shapiro_0-0-1" tabindex="-1">
   <div class="panel-head">
     <div class="t">a body falling in from far<div class="n">G</div></div>
@@ -602,10 +833,10 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   <div class="step">
     <div class="because">the potential is the record<span class="kind">theorem</span></div>
     <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-1-0">
-           <div class="eq"><i>Φ</i><span class="mu">far</span> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
+           <div class="eq"><i>Φ</i><span class="mu">far</span> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
            <span class="tag">read off &rsaquo;</span>
          </button>
-    <div class="work"><div><i>Φ</i> = <span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span> <i>g</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
+    <div class="work"><div><i>Φ</i> = <span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span> <i>g</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
 <div>= <span class="frac"><span class="o">2</span><span class="u">2</span></span><span class="paren"><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub> - <i>n</i><sub><i>f</i></sub><span class="paren"><i>ρ</i><sub>∞</sub></span></span>, far out</div></div>
     <p>the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record</p>
   </div>
@@ -614,7 +845,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
     <div class="t">the potential is the record<div class="n">G</div></div>
     <button data-close="1">esc</button>
   </div>
-  <div class="claim-eq"><i>Φ</i><span class="mu">far</span> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
+  <div class="claim-eq"><i>Φ</i><span class="mu">far</span> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
   <p class="n">the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record</p>
   
   <h2>how it was reached</h2>
@@ -622,13 +853,18 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   <div class="step">
     <div class="because">the pull far from a body<span class="kind">theorem</span></div>
     <button class="claim step-claim" data-derive="sgravity_shapiro_0-0-1-0-0">
-           <div class="eq"><i>g</i> <span class="mu">far</span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2</span></span></div>
+           <div class="eq"><i>g</i> <span class="mu">far</span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div>
            <span class="tag">read off &rsaquo;</span>
          </button>
-    <div class="work"><div><i>J</i> = -<span class="frac"><span class="o"><i>λ</i></span><span class="u"><b class="k">D</b></span></span>∇<i>n</i>, <span class="bar"><i>m</i></span>/k through every shell <i>r</i><sup><b class="k">D</b> - 1</sup>: ∂<sub><i>r</i></sub><i>n</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<i>r</i><sup>1 - <b class="k">D</b></sup></span><span class="u">2</span></span></div>
-<div><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub> - <i>n</i><sub><i>f</i></sub><span class="paren"><i>ρ</i><sub>∞</sub></span> = -<span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span>∂<sub><i>r</i></sub><i>n</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren">2 - <b class="k">D</b></span></span></span>, past the free path</div>
-<div><i>g</i> = <span class="frac"><span class="o">2</span><span class="u">2</span></span>·<span class="frac"><span class="o">-∂<i>n</i><sub><i>f</i>,<span class="mu">l</span></sub></span><span class="u">∂<span class="mu">x.</span><span class="bar">R</span></span></span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2</span></span></div>
-<div><i>G</i> = <span class="frac"><span class="o"><b class="k">D</b></span><span class="u">2<i>λ</i></span></span> = <span class="frac"><span class="o"><b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2</span></span></div></div>
+    <div class="work"><div>the reach: a run is <span class="bar">R</span> steps or longer at <i>q</i><sup><span class="bar">R</span></sup>, <i>q</i> = 1 - <i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></div>
+<div><i>X</i> = <span class="big"><span class="sign">&#8721;</span></span><i>q</i><sup><span class="bar">R</span></sup> = 1 + qX: <i>X</i> = <span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span></div>
+<div><i>Y</i> = <span class="big"><span class="sign">&#8721;</span></span>Rq<sup><span class="bar">R</span></sup> = <i>q</i><span class="paren"><i>Y</i> + <i>X</i></span>: <i>Y</i> = <span class="frac"><span class="o"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - 1</span></span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span></div>
+<div>⟨<span class="mu">l</span><sup>2</sup>⟩ = 2<i>Y</i> + <i>X</i> = <span class="frac"><span class="o"><span class="paren"><span class="frac"><span class="o">2</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - 1</span></span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span></div>
+<div><i>κ</i> = <span class="frac"><span class="o">⟨<span class="mu">l</span><sup>2</sup>⟩</span><span class="u">2<b class="k">D</b>⟨<span class="mu">l</span>⟩</span></span> = <span class="frac"><span class="o"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span><span class="u"><b class="k">D</b></span></span></div>
+<div><i>J</i> = -<i>κ</i>∇<i>n</i>, <span class="bar"><i>m</i></span>/k through every shell <i>r</i><sup><b class="k">D</b> - 1</sup>: ∂<sub><i>r</i></sub><i>n</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>r</i><sup>1 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div>
+<div><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub> - <i>n</i><sub><i>f</i></sub><span class="paren"><i>ρ</i><sub>∞</sub></span> = -<span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span>∂<sub><i>r</i></sub><i>n</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span>, past the free path</div>
+<div><i>g</i> = <span class="frac"><span class="o">2</span><span class="u">2</span></span>·<span class="frac"><span class="o">-∂<i>n</i><sub><i>f</i>,<span class="mu">l</span></sub></span><span class="u">∂<span class="mu">x.</span><span class="bar">R</span></span></span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div>
+<div><i>G</i> = <span class="frac"><span class="o"><b class="k">D</b></span><span class="u">2<i>λ</i></span></span> = <span class="frac"><span class="o"><b class="k">D</b></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div></div>
     <p>what a body is carried along is the folds' slope, <i>g</i> = <span class="frac"><span class="o">2</span><span class="u">2</span></span>∇<i>n</i><sub><i>f</i></sub>. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path</p>
   </div>
 </div><div class="panel" id="sgravity_shapiro_0-0-1-0-0" tabindex="-1">
@@ -636,19 +872,19 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
     <div class="t">the pull far from a body<div class="n">G</div></div>
     <button data-close="1">esc</button>
   </div>
-  <div class="claim-eq"><i>g</i> <span class="mu">far</span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2</span></span></div>
+  <div class="claim-eq"><i>g</i> <span class="mu">far</span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div>
   <p class="n">what a body is carried along is the folds' slope, g = \frac{2}{2}\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path</p>
   
   <h2>how it was reached</h2>
   
   <div class="step">
     <div class="because">the record every body leaves at a local<span class="kind">theorem</span></div>
-    <div class="step-eq"><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub><span class="paren"><i>t</i></span> = <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span> + <span class="frac"><span class="o"><span class="big"><span class="sign">&#8721;</span><span class="lim"><sup></sup><sub><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub></sub></span></span><span class="paren"><span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<span class="paren">1 - <span class="mu">l.</span><b class="k">reach</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span>·<span class="paren">1 + <span class="frac"><span class="o"><b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u"><b class="k">D</b> - 2</span></span></span></span><span class="u"><span class="mu">l.</span><b class="k">shell</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span></span></span></span><span class="u">2</span></span></div>
+    <div class="step-eq"><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub><span class="paren"><i>t</i></span> = <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span> + <span class="frac"><span class="o"><span class="big"><span class="sign">&#8721;</span><span class="lim"><sup></sup><sub><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub></sub></span></span><span class="paren"><span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<span class="paren">1 - <span class="mu">l.</span><b class="k">reach</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span>·<span class="paren">1 + <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span>·<b class="k">D</b></span><span class="u"><span class="paren"><b class="k">D</b> - 2</span>·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></span></span><span class="u"><span class="mu">l.</span><b class="k">shell</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span></span></span></span><span class="u">2</span></span></div>
     <div class="work"><div><i>Δ</i><span class="paren"><span class="bar"><b class="k">DEG</b></span>·<i>ρ</i> + 2·<i>n</i><sub><i>f</i></sub></span> = <span class="bar"><b class="k">DEG</b></span>·<span class="bar"><i>m</i></span> + <span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<i>S</i><sup>-</sup> + 2·<span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<i>S</i><sup>+</sup> - <span class="bar"><b class="k">DEG</b></span>·<i>S</i><sup>-</sup> - <span class="bar"><b class="k">DEG</b></span>·<i>S</i><sup>+</sup></div>
 <div>the settled vacuum underneath: <i>n</i><sub><i>f</i></sub> at <i>ρ</i><sub>∞</sub>, <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span></div>
 <div><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub>: every body at its own time, bound once in the sum; <span class="mu">x.</span><span class="bar">R</span> = <span class="mu">l.</span><b class="k">distance</b><span class="paren"><span class="mu">x.</span><b class="k">l</b></span>, from the local now to the body then</div>
-<div>the walk: CREATION lights all <span class="bar"><b class="k">DEG</b></span> of a point's ways, so a heading is drawn afresh; <i>λ</i> = <span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span>, outward at <b class="k"><span class="bar"><i>c</i></span></b>·<span class="paren"><b class="k">D</b> - 2</span><i>λ</i>/ <span class="paren"><b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span></span></div>
-<div><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub><span class="paren"><i>t</i></span> = <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span> + <span class="frac"><span class="o"><span class="big"><span class="sign">&#8721;</span><span class="lim"><sup></sup><sub><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub></sub></span></span><span class="paren"><span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<span class="paren">1 - <span class="mu">l.</span><b class="k">reach</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span>·<span class="paren">1 + <span class="frac"><span class="o"><b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u"><b class="k">D</b> - 2</span></span></span></span><span class="u"><span class="mu">l.</span><b class="k">shell</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span></span></span></span><span class="u">2</span></span></div></div>
+<div>the walk: CREATION lights all <span class="bar"><b class="k">DEG</b></span> of a point's ways, so a heading is drawn afresh; <i>κ</i> = <span class="frac"><span class="o"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span><span class="u"><b class="k">D</b></span></span>, outward at <b class="k"><span class="bar"><i>c</i></span></b>·<span class="paren"><b class="k">D</b> - 2</span><i>κ</i>/ <span class="mu">x.</span><span class="bar">R</span></div>
+<div><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub><span class="paren"><i>t</i></span> = <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span> + <span class="frac"><span class="o"><span class="big"><span class="sign">&#8721;</span><span class="lim"><sup></sup><sub><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub></sub></span></span><span class="paren"><span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<span class="paren">1 - <span class="mu">l.</span><b class="k">reach</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span>·<span class="paren">1 + <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span>·<b class="k">D</b></span><span class="u"><span class="paren"><b class="k">D</b> - 2</span>·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></span></span><span class="u"><span class="mu">l.</span><b class="k">shell</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span></span></span></span><span class="u">2</span></span></div></div>
     <p>a meeting turns 2 of <span class="mu">l</span>'s rays into a fold and a creation reads it back out, so <span class="mu">l</span>'s rays, <span class="bar"><b class="k">DEG</b></span> of them a way, and 2 times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at <i>ρ</i><sub>∞</sub>. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at <i>c</i>-bar (<b class="k">D</b> - 2) lambda / (<b class="k">D</b> <span class="bar">R</span>), lambda the free path, and beyond the free path stands 1/<span class="bar">R</span><sup><b class="k">D</b>-2</sup> deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over 2, on the settled record. Each body is read as it was when its rays left it, at its own distance then</p>
   </div>
 </div><div class="panel" id="sgravity_shapiro_0-1" tabindex="-1">
@@ -668,7 +904,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
            <span class="tag">read off &rsaquo;</span>
          </button>
     <div class="work"><div><span class="scripted"><span class="base"><span class="paren"><i>d</i><i>τ</i>/dt</span></span><span class="scripts"><sup>2</sup></span></span> = 1 - <i>β</i><sup>2</sup> = 1 - 2<i>Φ</i></div>
-<div><i>r</i><sub><i>s</i></sub> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2 - <b class="k">D</b></span></span></div>
+<div><i>r</i><sub><i>s</i></sub> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b></span><span class="u"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
 <div><i>A</i> = 1 - <i>r</i><sub><i>s</i></sub>·<i>r</i><sup>2 - <b class="k">D</b></sup></div></div>
     <p>a clock held at r is passed by a body falling in from far at <i>β</i><sup>2</sup> = 2<i>Φ</i>, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - <i>β</i><sup>2</sup> = 1 - 2<i>Φ</i>. In the mass the pull fixes this is 1 - <i>r</i><sub><i>s</i></sub>/<i>r</i>, with <i>r</i><sub><i>s</i></sub> twice G <span class="bar"><i>m</i></span> over <b class="k">D</b> - 2: Schwarzschild'<i>s</i>, the two not put in but the square of a beat</p>
   </div>
@@ -702,8 +938,10 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
            <div class="eq"><i>β</i><sup>2</sup> <span class="mu">falling</span> = 2·<i>Φ</i></div>
            <span class="tag">read off &rsaquo;</span>
          </button>
-    <div class="work"><div><span class="frac"><span class="o"><i>d</i></span><span class="u">dt</span></span><span class="frac"><span class="o"><i>β</i><sup>2</sup></span><span class="u">2</span></span> = <i>g</i>·<i>β</i> = -<span class="frac"><span class="o"><i>d</i><i>Φ</i></span><span class="u">dt</span></span></div>
-<div>from rest far off: <i>β</i><sup>2</sup> = 2<i>Φ</i></div></div>
+    <div class="work"><div><span class="frac"><span class="o"><i>d</i></span><span class="u">dt</span></span><span class="frac"><span class="o"><i>β</i><sup>2</sup></span><span class="u">2</span></span> = <i>g</i>·<i>β</i></div>
+<div>from rest far off: <i>β</i><sup>2</sup> = 2<span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span><i>g</i> dr = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
+<div>against 2<i>Φ</i>at <b class="k">D</b> = 3: off by 0.000000000000</div>
+<div><i>β</i><sup>2</sup> = 2<i>Φ</i></div></div>
     <p>a body let go at rest far off gains speed as the pull does work on it: <span class="frac"><span class="o"><i>d</i></span><span class="u">dt</span></span><span class="frac"><span class="o"><i>β</i><sup>2</sup></span><span class="u">2</span></span> = <i>g</i>·<i>β</i>, and the pull is the potential's slope - so at <span class="bar">R</span> its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it</p>
   </div>
 </div><div class="panel" id="sgravity_shapiro_0-1-0-0" tabindex="-1">
@@ -718,11 +956,239 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   
   <div class="step">
     <div class="because">the mass is what the vacuum leaves over<span class="kind">theorem</span></div>
-    <div class="step-eq"><span class="bar"><i>m</i></span> = <i>Δ</i><i>ρ</i> + <i>S</i><sup>-</sup> - <i>S</i><sup>+</sup></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-0-0">
+           <div class="eq"><span class="bar"><i>m</i></span> = <i>Δ</i><i>ρ</i> + <i>S</i><sup>-</sup> - <i>S</i><sup>+</sup></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
     <div class="work"><div><i>Δ</i><i>ρ</i> = <i>S</i><sup>+</sup> + <span class="bar"><i>m</i></span> - <i>S</i><sup>-</sup></div>
+<div>linear in <span class="bar"><i>m</i></span>: 1·<span class="bar"><i>m</i></span> + <i>S</i><sup>+</sup> - <i>S</i><sup>-</sup> - <i>Δ</i><i>ρ</i> = 0</div>
 <div><span class="bar"><i>m</i></span> = <i>Δ</i><i>ρ</i> + <i>S</i><sup>-</sup> - <i>S</i><sup>+</sup></div></div>
     <p>the rays' line is linear in what a source puts in, so it solves for it: the share of <span class="mu">l</span>'s ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source</p>
   </div>
+</div><div class="panel" id="sgravity_shapiro_0-1-0-0-0" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">the mass is what the vacuum leaves over<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><span class="bar"><i>m</i></span> = <i>Δ</i><i>ρ</i> + <i>S</i><sup>-</sup> - <i>S</i><sup>+</sup></div>
+  <p class="n">the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source</p>
+  
+  <h2>how it was reached</h2>
+  
+  <div class="step">
+    <div class="because">the rays at a local, per way<span class="kind">theorem</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-0-0-0">
+           <div class="eq"><i>Δ</i><i>ρ</i> = <i>S</i><sup>+</sup> + <span class="bar"><i>m</i></span> - <i>S</i><sup>-</sup></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>the narrowed line: <i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub> + <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub> - <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+<div>every narrowing of l is <span class="mu">l</span>'s ways times the share of them it holds, so the line is divided through by <span class="mu">l</span>'s ways</div>
+<div>the left: <i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> over <span class="mu">l</span>'s ways is how the lit share moved, followed along its heading - <i>Δ</i><i>ρ</i>(MOVEMENT)</div>
+<div>ANNIHILATION: one match moves -2 rays over 2 of <span class="mu">l</span>'s ways - -1 a way, at its share: -<i>S</i><sup>-</sup>, <i>S</i><sup>-</sup> = <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div>
+<div>CREATION: one match moves <span class="bar"><b class="k">DEG</b></span> rays over <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span>'s ways - 1 a way, at its share: <i>S</i><sup>+</sup>, <i>S</i><sup>+</sup> = 1 - <i>ρ</i></div>
+<div>EMISSION: one match moves 1 rays over 1 of <span class="mu">l</span>'s ways - 1 a way, at its share: <span class="bar"><i>m</i></span>, the share of <span class="mu">l</span>'s ways a source lights</div>
+<div>the rays at a local, per way: <i>Δ</i><i>ρ</i> = <i>S</i><sup>+</sup> + <span class="bar"><i>m</i></span> - <i>S</i><sup>-</sup></div></div>
+    <p>the rays' line over <span class="mu">l</span>'s ways: each narrowing is <span class="mu">l</span>'s ways times the share it holds, so over the ways every rule is its own share a tick - creation'<i>s</i>, the meetings', and a source'<i>s</i> - and the movement on the left. Nothing in it counts <span class="mu">l</span>'s ways: they are in how the rays move, at every place</p>
+  </div>
+</div><div class="panel" id="sgravity_shapiro_0-1-0-0-0-0" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">the rays at a local, per way<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>Δ</i><i>ρ</i> = <i>S</i><sup>+</sup> + <span class="bar"><i>m</i></span> - <i>S</i><sup>-</sup></div>
+  <p class="n">the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place</p>
+  
+  <h2>how it was reached</h2>
+  
+  <div class="step">
+    <div class="because">the rays at a local, as the rules narrow it<span class="kind">theorem</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-0-0-0-0">
+           <div class="eq"><i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub> + <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub> - <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>ANNIHILATION: -<span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+<div>CREATION: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div>
+<div>EMISSION: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div>
+<div><i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub> + <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub> - <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div></div>
+    <p>l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in <span class="mu">l</span>'s rays: what one firing lights or takes, over how many of <span class="mu">l</span>'s rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.</p>
+  </div>
+  <div class="step">
+    <div class="because">MOVEMENT<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-0-0-0-1">
+           <div class="eq"><i>Δ</i><i>ρ</i> = <i>ρ</i><sub>+<i>v</i></sub><span class="paren"><i>t</i> + 1</span> - <i>ρ</i><span class="paren"><i>t</i></span></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>Ray.turns = <b class="d">draw</b>([1, this.vertex.worth], [this.steps, (<i>d</i>) =&gt; this.vertex.<b class="d">outward</b>(<i>d</i>).rays[<i>d</i>]])</div>
+<div>at a place <span class="mu">x</span>: <i>n</i><sub><i>f</i></sub> = <span class="mu">x.</span><span class="bar"><b class="k">DEG</b></span> - <span class="bar"><b class="k">DEG</b></span><sub>0</sub>, its ways over the lattice's own</div>
+<div>kept straight at <span class="mu">x</span>: <span class="frac"><span class="o">1</span><span class="u">1 + 2·<i>n</i><sub><i>f</i></sub></span></span> = <span class="frac"><span class="o">1</span><span class="u">2·<span class="mu">x.</span><span class="bar"><b class="k">DEG</b></span> + 1 - 2·<span class="bar"><b class="k">DEG</b></span><sub>0</sub></span></span></div>
+<div><i>Δ</i><i>ρ</i> = <i>ρ</i><sub>+<i>v</i></sub><span class="paren"><i>t</i> + 1</span> - <i>ρ</i><span class="paren"><i>t</i></span></div></div>
+    <p>the lit share at <span class="mu">l</span>, followed a step and a tick: what it is one step on, along <i>v</i>, a tick later, less what it is here now. v is drawn at every place the ray passes, by that place's own ways - straight on at one against each folded way at its folds - so a place x keeps <span class="frac"><span class="o">1</span><span class="u">2·<span class="mu">x.</span><span class="bar"><b class="k">DEG</b></span> + 1 - 2·<span class="bar"><b class="k">DEG</b></span><sub>0</sub></span></span> of a heading straight and turns the rest across its folds. That is where the ways enter the line: not as a count at <span class="mu">l</span>, but in how the rays go on at each place</p>
+  </div>
+  <div class="step">
+    <div class="because">ANNIHILATION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-0-0-0-2">
+           <div class="eq"><i>S</i><sup>-</sup> = <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Edge{active}</div>
+<div>the rule's rate: <i>σ</i> = 1.000000</div>
+<div>what the pattern asks beyond its ends: <i>F</i> = <span class="frac"><span class="o">1</span><span class="u">2</span></span></div>
+<div><span class="mu">l</span>'s own end lit: <i>ρ</i></div>
+<div>1 end across the edge lit: <span class="acc tld"><i>ρ</i></span></div>
+<div>share of <span class="mu">l</span>'s ways: <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div>
+<div>one match: 2 of <span class="mu">l</span>'s ways, -1 a way</div>
+<div><i>S</i><sup>-</sup> = <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div></div>
+    <p>Annihilation at <span class="mu">l</span>, per way: its pattern narrows l to Edge{active}, which holds <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span> of <span class="mu">l</span>'s ways - its rate, what the pattern asked, and the ends it needs lit, <span class="mu">l</span>'s own and the one across its edge. One match is 2 of <span class="mu">l</span>'s ways and one firing takes 1 ray on each. So it takes <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span> of <span class="mu">l</span>'s ways a tick: written <i>S</i><sup>-</sup>: S for a rule, marked by what it does to the rays</p>
+  </div>
+  <div class="step">
+    <div class="because">CREATION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-0-0-0-3">
+           <div class="eq"><i>S</i><sup>+</sup> = 1 - <i>ρ</i></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Vertex{neutral}</div>
+<div>the rule's rate: <i>ν</i> = 1.000000</div>
+<div>what the pattern asks beyond its ends: 1 - <i>ρ</i> = 1 - <i>ρ</i></div>
+<div>share of <span class="mu">l</span>'s ways: 1 - <i>ρ</i></div>
+<div>one match: <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span>'s ways, 1 a way</div>
+<div><i>S</i><sup>+</sup> = 1 - <i>ρ</i></div></div>
+    <p>Creation at <span class="mu">l</span>, per way: its pattern narrows l to Vertex{neutral}, which holds 1 - <i>ρ</i>of <span class="mu">l</span>'s ways - its rate, what the pattern asked, and the ends it needs lit, <span class="mu">l</span>'s own and the one across its edge. One match is <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span>'s ways and one firing lights 1 ray on each. So it lights 1 - <i>ρ</i>of <span class="mu">l</span>'s ways a tick: written <i>S</i><sup>+</sup>: S for a rule, marked by what it does to the rays</p>
+  </div>
+</div><div class="panel" id="sgravity_shapiro_0-1-0-0-0-0-0" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">the rays at a local, as the rules narrow it<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>Δ</i><span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub> + <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub> - <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+  <p class="n">l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.</p>
+  
+  <h2>how it was reached</h2>
+  
+  <div class="step">
+    <div class="because">an edge, seen from one of its ends<span class="kind">theorem</span></div>
+    <div class="step-eq">Edge<sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+    <div class="work"><div>Edge.active = this.initial != None &amp; this.terminal != None &amp; this.initial.active &amp; this.terminal.active</div>
+<div>Ray.facing = this.terminal.across.ray: the ray across the same edge - next</div>
+<div>Edge<sub><span class="mu">{</span><b class="d">active</b><span class="mu">}</span></sub> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub>, 2 ends to a meeting</div></div>
+    <p>an edge is active by its own definition: every end it joins is active. Seen from <span class="mu">l</span>, one of those ends is <span class="mu">l</span>'s own ray and the others are across the edge from it - the ray `facing` reads, which is <span class="mu">l</span>'s ray's next one. So a meeting is a ray of l that is lit and whose next ray is lit, and one meeting is as many of <span class="mu">l</span>'s members as the definition has ends: 2.</p>
+  </div>
+  <div class="step">
+    <div class="because">ANNIHILATION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-0-0-0-0-1">
+           <div class="eq"><span class="tx">Annihilation</span> <span class="mu">on the rays</span> = -<span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Edge{active} - of <span class="mu">l</span>: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+<div>one firing moves -2</div>
+<div>one match is 2 of <span class="mu">l</span></div>
+<div>so: -<span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div></div>
+    <p>the rule fires on an edge: its pattern, as a narrowing of <span class="mu">l</span>, is <span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub>. One firing moves -2 on the rays, and one match is 2 of <span class="mu">l</span>'s members, so each member of the narrowing moves -1.</p>
+  </div>
+  <div class="step">
+    <div class="because">CREATION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-0-0-0-0-2">
+           <div class="eq"><span class="tx">Creation</span> <span class="mu">on the rays</span> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Vertex{neutral} - of <span class="mu">l</span>: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div>
+<div>one firing moves <span class="bar"><b class="k">DEG</b></span></div>
+<div>one match is <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span></div>
+<div>so: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div></div>
+    <p>the rule fires on a point: its pattern, as a narrowing of <span class="mu">l</span>, is <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub>. One firing moves <span class="bar"><b class="k">DEG</b></span> on the rays, and one match is <span class="bar"><b class="k">DEG</b></span> of <span class="mu">l</span>'s members, so each member of the narrowing moves 1.</p>
+  </div>
+  <div class="step">
+    <div class="because">EMISSION<span class="kind">rule</span></div>
+    <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-0-0-0-0-3">
+           <div class="eq"><span class="tx">Emission</span> <span class="mu">on the rays</span> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div>
+           <span class="tag">read off &rsaquo;</span>
+         </button>
+    <div class="work"><div>pattern: Boundary{emits &amp; vertex.source.spare} - of <span class="mu">l</span>: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div>
+<div>one firing moves 1</div>
+<div>one match is 1 of <span class="mu">l</span></div>
+<div>so: <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div></div>
+    <p>the rule fires on a way: its pattern, as a narrowing of <span class="mu">l</span>, is <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub>. One firing moves 1 on the rays, and one match is 1 of <span class="mu">l</span>'s members, so each member of the narrowing moves 1.</p>
+  </div>
+</div><div class="panel" id="sgravity_shapiro_0-1-0-0-0-0-0-1" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">ANNIHILATION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><span class="tx">Annihilation</span> <span class="mu">on the rays</span> = -<span class="mu">l</span><sub><span class="mu">{</span><b class="d">active</b> <span class="mu">&amp;</span> <b class="d">next</b><span class="mu">.</span><b class="d">active</b><span class="mu">}</span></sub></div>
+  <p class="n">the rule fires on an edge: its pattern, as a narrowing of l, is \narrow{l}{active &amp; next.active}. One firing moves -2 on the rays, and one match is 2 of l's members, so each member of the narrowing moves -1.</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /1 "Annihilation" | σ (x: 1 Edge{active}) =&gt; x.ANNIHILATE</pre>
+  <pre class="src">active</pre>
+  
+</div><div class="panel" id="sgravity_shapiro_0-1-0-0-0-0-0-2" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">CREATION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><span class="tx">Creation</span> <span class="mu">on the rays</span> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">neutral</b><span class="mu">}</span></sub></div>
+  <p class="n">the rule fires on a point: its pattern, as a narrowing of l, is \narrow{l}{neutral}. One firing moves DEG on the rays, and one match is DEG of l's members, so each member of the narrowing moves 1.</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /2 "Creation" | ν (x: Vertex{neutral}) =&gt; x.CREATE</pre>
+  <pre class="src">neutral</pre>
+  
+</div><div class="panel" id="sgravity_shapiro_0-1-0-0-0-0-0-3" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">EMISSION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><span class="tx">Emission</span> <span class="mu">on the rays</span> = <span class="mu">l</span><sub><span class="mu">{</span><b class="d">emits</b> <span class="mu">&amp;</span> <b class="d">vertex</b><span class="mu">.</span><b class="d">source</b><span class="mu">.</span><b class="d">spare</b><span class="mu">}</span></sub></div>
+  <p class="n">the rule fires on a way: its pattern, as a narrowing of l, is \narrow{l}{emits &amp; vertex.source.spare}. One firing moves 1 on the rays, and one match is 1 of l's members, so each member of the narrowing moves 1.</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /S.1 "Emission" (x: 1 Boundary{emits &amp; vertex.source.spare}) =&gt; {
+  s := x.vertex.source
+  out := x.ray.steps
+  if out != None { ... }
+}</pre>
+  <pre class="src">emits &amp; vertex.source.spare</pre>
+  
+</div><div class="panel" id="sgravity_shapiro_0-1-0-0-0-0-1" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">MOVEMENT<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>Δ</i><i>ρ</i> = <i>ρ</i><sub>+<i>v</i></sub><span class="paren"><i>t</i> + 1</span> - <i>ρ</i><span class="paren"><i>t</i></span></div>
+  <p class="n">the lit share at l, followed a step and a tick: what it is one step on, along v, a tick later, less what it is here now. v is drawn at every place the ray passes, by that place's own ways - straight on at one against each folded way at its folds - so a place x keeps \frac{1}{2·x.DEG + 1 - 2·DEG_{0}} of a heading straight and turns the rest across its folds. That is where the ways enter the line: not as a count at l, but in how the rays go on at each place</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /c "Movement" | σ (x: Ray{active}) =&gt; x.MOVE</pre>
+  <pre class="src">active</pre>
+  
+</div><div class="panel" id="sgravity_shapiro_0-1-0-0-0-0-2" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">ANNIHILATION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>S</i><sup>-</sup> = <span class="frac"><span class="o"><i>ρ</i>·<span class="acc tld"><i>ρ</i></span></span><span class="u">2</span></span></div>
+  <p class="n">Annihilation at l, per way: its pattern narrows l to Edge\{active\}, which holds \frac{\rho·\tilde{\rho}}{2} of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is 2 of l's ways and one firing takes 1 ray on each. So it takes \frac{\rho·\tilde{\rho}}{2} of l's ways a tick: written S^{-}: S for a rule, marked by what it does to the rays</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /1 "Annihilation" | σ (x: 1 Edge{active}) =&gt; x.ANNIHILATE</pre>
+  <pre class="src">active</pre>
+  <h2>how it was reached</h2>
+  
+  <div class="step">
+    <div class="because">the share of the ray across that is coming back<span class="kind">theorem</span></div>
+    <div class="step-eq"><i>F</i> = <span class="frac"><span class="o">1</span><span class="u">2</span></span></div>
+    <div class="work"><div>Ray.facing = this.terminal.across.ray: the ray across the edge, coming the other way</div>
+<div>the sphere of headings in <b class="k">D</b> dimensions weighs <i>θ</i>at <b class="d">sin</b><sup><b class="k">D</b>-2</sup><i>θ</i></div>
+<div>back across: <i>θ</i>&gt; <span class="frac"><span class="o"><i>π</i></span><span class="u">2</span></span> - <b class="k">D</b> = 2: 0.500000, <b class="k">D</b> = 3: 0.500000, <b class="k">D</b> = 4: 0.500000, <b class="k">D</b> = 5: 0.500000</div>
+<div>the most the dimensions differ by: 3.33<i>e</i>-16</div>
+<div><i>F</i> = 0.500000</div></div>
+    <p>a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads - the one coming the other way. Its heading goes every way alike, so what of it is coming back across the edge is the part of the sphere of headings past a right angle to the edge. That is computed, by summing the sphere's own weight, and it is the same in every dimension</p>
+  </div>
+</div><div class="panel" id="sgravity_shapiro_0-1-0-0-0-0-3" tabindex="-1">
+  <div class="panel-head">
+    <div class="t">CREATION<div class="n">G</div></div>
+    <button data-close="1">esc</button>
+  </div>
+  <div class="claim-eq"><i>S</i><sup>+</sup> = 1 - <i>ρ</i></div>
+  <p class="n">Creation at l, per way: its pattern narrows l to Vertex\{neutral\}, which holds 1 - \rho of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is DEG of l's ways and one firing lights 1 ray on each. So it lights 1 - \rho of l's ways a tick: written S^{+}: S for a rule, marked by what it does to the rays</p>
+  <h2>the rewrite it is about</h2>
+  <pre class="src">rule /2 "Creation" | ν (x: Vertex{neutral}) =&gt; x.CREATE</pre>
+  <pre class="src">neutral</pre>
+  
 </div><div class="panel" id="sgravity_shapiro_0-1-0-1" tabindex="-1">
   <div class="panel-head">
     <div class="t">a body falling in from far<div class="n">G</div></div>
@@ -736,10 +1202,10 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   <div class="step">
     <div class="because">the potential is the record<span class="kind">theorem</span></div>
     <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-1-0">
-           <div class="eq"><i>Φ</i><span class="mu">far</span> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
+           <div class="eq"><i>Φ</i><span class="mu">far</span> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
            <span class="tag">read off &rsaquo;</span>
          </button>
-    <div class="work"><div><i>Φ</i> = <span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span> <i>g</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
+    <div class="work"><div><i>Φ</i> = <span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span> <i>g</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
 <div>= <span class="frac"><span class="o">2</span><span class="u">2</span></span><span class="paren"><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub> - <i>n</i><sub><i>f</i></sub><span class="paren"><i>ρ</i><sub>∞</sub></span></span>, far out</div></div>
     <p>the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record</p>
   </div>
@@ -748,7 +1214,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
     <div class="t">the potential is the record<div class="n">G</div></div>
     <button data-close="1">esc</button>
   </div>
-  <div class="claim-eq"><i>Φ</i><span class="mu">far</span> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
+  <div class="claim-eq"><i>Φ</i><span class="mu">far</span> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span></div>
   <p class="n">the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record</p>
   
   <h2>how it was reached</h2>
@@ -756,13 +1222,18 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   <div class="step">
     <div class="because">the pull far from a body<span class="kind">theorem</span></div>
     <button class="claim step-claim" data-derive="sgravity_shapiro_0-1-0-1-0-0">
-           <div class="eq"><i>g</i> <span class="mu">far</span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2</span></span></div>
+           <div class="eq"><i>g</i> <span class="mu">far</span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div>
            <span class="tag">read off &rsaquo;</span>
          </button>
-    <div class="work"><div><i>J</i> = -<span class="frac"><span class="o"><i>λ</i></span><span class="u"><b class="k">D</b></span></span>∇<i>n</i>, <span class="bar"><i>m</i></span>/k through every shell <i>r</i><sup><b class="k">D</b> - 1</sup>: ∂<sub><i>r</i></sub><i>n</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<i>r</i><sup>1 - <b class="k">D</b></sup></span><span class="u">2</span></span></div>
-<div><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub> - <i>n</i><sub><i>f</i></sub><span class="paren"><i>ρ</i><sub>∞</sub></span> = -<span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span>∂<sub><i>r</i></sub><i>n</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren">2 - <b class="k">D</b></span></span></span>, past the free path</div>
-<div><i>g</i> = <span class="frac"><span class="o">2</span><span class="u">2</span></span>·<span class="frac"><span class="o">-∂<i>n</i><sub><i>f</i>,<span class="mu">l</span></sub></span><span class="u">∂<span class="mu">x.</span><span class="bar">R</span></span></span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2</span></span></div>
-<div><i>G</i> = <span class="frac"><span class="o"><b class="k">D</b></span><span class="u">2<i>λ</i></span></span> = <span class="frac"><span class="o"><b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2</span></span></div></div>
+    <div class="work"><div>the reach: a run is <span class="bar">R</span> steps or longer at <i>q</i><sup><span class="bar">R</span></sup>, <i>q</i> = 1 - <i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></div>
+<div><i>X</i> = <span class="big"><span class="sign">&#8721;</span></span><i>q</i><sup><span class="bar">R</span></sup> = 1 + qX: <i>X</i> = <span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span></div>
+<div><i>Y</i> = <span class="big"><span class="sign">&#8721;</span></span>Rq<sup><span class="bar">R</span></sup> = <i>q</i><span class="paren"><i>Y</i> + <i>X</i></span>: <i>Y</i> = <span class="frac"><span class="o"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - 1</span></span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span></div>
+<div>⟨<span class="mu">l</span><sup>2</sup>⟩ = 2<i>Y</i> + <i>X</i> = <span class="frac"><span class="o"><span class="paren"><span class="frac"><span class="o">2</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - 1</span></span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span></div>
+<div><i>κ</i> = <span class="frac"><span class="o">⟨<span class="mu">l</span><sup>2</sup>⟩</span><span class="u">2<b class="k">D</b>⟨<span class="mu">l</span>⟩</span></span> = <span class="frac"><span class="o"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span><span class="u"><b class="k">D</b></span></span></div>
+<div><i>J</i> = -<i>κ</i>∇<i>n</i>, <span class="bar"><i>m</i></span>/k through every shell <i>r</i><sup><b class="k">D</b> - 1</sup>: ∂<sub><i>r</i></sub><i>n</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>r</i><sup>1 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div>
+<div><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub> - <i>n</i><sub><i>f</i></sub><span class="paren"><i>ρ</i><sub>∞</sub></span> = -<span class="big"><span class="sign">&#8747;</span><span class="lim"><sup>∞</sup><sub><span class="mu">x.</span><span class="bar">R</span></sub></span></span>∂<sub><i>r</i></sub><i>n</i> = -<span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span><sup>2 - <b class="k">D</b></sup></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span>·<span class="paren">2 - <b class="k">D</b></span></span></span>, past the free path</div>
+<div><i>g</i> = <span class="frac"><span class="o">2</span><span class="u">2</span></span>·<span class="frac"><span class="o">-∂<i>n</i><sub><i>f</i>,<span class="mu">l</span></sub></span><span class="u">∂<span class="mu">x.</span><span class="bar">R</span></span></span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div>
+<div><i>G</i> = <span class="frac"><span class="o"><b class="k">D</b></span><span class="u">2<i>λ</i></span></span> = <span class="frac"><span class="o"><b class="k">D</b></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div></div>
     <p>what a body is carried along is the folds' slope, <i>g</i> = <span class="frac"><span class="o">2</span><span class="u">2</span></span>∇<i>n</i><sub><i>f</i></sub>. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path</p>
   </div>
 </div><div class="panel" id="sgravity_shapiro_0-1-0-1-0-0" tabindex="-1">
@@ -770,19 +1241,19 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
     <div class="t">the pull far from a body<div class="n">G</div></div>
     <button data-close="1">esc</button>
   </div>
-  <div class="claim-eq"><i>g</i> <span class="mu">far</span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u">2</span></span></div>
+  <div class="claim-eq"><i>g</i> <span class="mu">far</span> = <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span><sup>1 - <b class="k">D</b></sup>·<span class="mu">x.</span><span class="bar"><i>m</i></span>·<b class="k">D</b></span><span class="u">2·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></div>
   <p class="n">what a body is carried along is the folds' slope, g = \frac{2}{2}\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path</p>
   
   <h2>how it was reached</h2>
   
   <div class="step">
     <div class="because">the record every body leaves at a local<span class="kind">theorem</span></div>
-    <div class="step-eq"><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub><span class="paren"><i>t</i></span> = <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span> + <span class="frac"><span class="o"><span class="big"><span class="sign">&#8721;</span><span class="lim"><sup></sup><sub><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub></sub></span></span><span class="paren"><span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<span class="paren">1 - <span class="mu">l.</span><b class="k">reach</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span>·<span class="paren">1 + <span class="frac"><span class="o"><b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u"><b class="k">D</b> - 2</span></span></span></span><span class="u"><span class="mu">l.</span><b class="k">shell</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span></span></span></span><span class="u">2</span></span></div>
+    <div class="step-eq"><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub><span class="paren"><i>t</i></span> = <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span> + <span class="frac"><span class="o"><span class="big"><span class="sign">&#8721;</span><span class="lim"><sup></sup><sub><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub></sub></span></span><span class="paren"><span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<span class="paren">1 - <span class="mu">l.</span><b class="k">reach</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span>·<span class="paren">1 + <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span>·<b class="k">D</b></span><span class="u"><span class="paren"><b class="k">D</b> - 2</span>·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></span></span><span class="u"><span class="mu">l.</span><b class="k">shell</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span></span></span></span><span class="u">2</span></span></div>
     <div class="work"><div><i>Δ</i><span class="paren"><span class="bar"><b class="k">DEG</b></span>·<i>ρ</i> + 2·<i>n</i><sub><i>f</i></sub></span> = <span class="bar"><b class="k">DEG</b></span>·<span class="bar"><i>m</i></span> + <span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<i>S</i><sup>-</sup> + 2·<span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<i>S</i><sup>+</sup> - <span class="bar"><b class="k">DEG</b></span>·<i>S</i><sup>-</sup> - <span class="bar"><b class="k">DEG</b></span>·<i>S</i><sup>+</sup></div>
 <div>the settled vacuum underneath: <i>n</i><sub><i>f</i></sub> at <i>ρ</i><sub>∞</sub>, <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span></div>
 <div><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub>: every body at its own time, bound once in the sum; <span class="mu">x.</span><span class="bar">R</span> = <span class="mu">l.</span><b class="k">distance</b><span class="paren"><span class="mu">x.</span><b class="k">l</b></span>, from the local now to the body then</div>
-<div>the walk: CREATION lights all <span class="bar"><b class="k">DEG</b></span> of a point's ways, so a heading is drawn afresh; <i>λ</i> = <span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span>, outward at <b class="k"><span class="bar"><i>c</i></span></b>·<span class="paren"><b class="k">D</b> - 2</span><i>λ</i>/ <span class="paren"><b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span></span></div>
-<div><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub><span class="paren"><i>t</i></span> = <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span> + <span class="frac"><span class="o"><span class="big"><span class="sign">&#8721;</span><span class="lim"><sup></sup><sub><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub></sub></span></span><span class="paren"><span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<span class="paren">1 - <span class="mu">l.</span><b class="k">reach</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span>·<span class="paren">1 + <span class="frac"><span class="o"><b class="k">D</b>·<span class="mu">x.</span><span class="bar">R</span>·<i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span><span class="u"><b class="k">D</b> - 2</span></span></span></span><span class="u"><span class="mu">l.</span><b class="k">shell</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span></span></span></span><span class="u">2</span></span></div></div>
+<div>the walk: CREATION lights all <span class="bar"><b class="k">DEG</b></span> of a point's ways, so a heading is drawn afresh; <i>κ</i> = <span class="frac"><span class="o"><span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span><span class="u"><b class="k">D</b></span></span>, outward at <b class="k"><span class="bar"><i>c</i></span></b>·<span class="paren"><b class="k">D</b> - 2</span><i>κ</i>/ <span class="mu">x.</span><span class="bar">R</span></div>
+<div><i>n</i><sub><i>f</i>,<span class="mu">l</span></sub><span class="paren"><i>t</i></span> = <span class="frac"><span class="o"><span class="bar"><b class="k">DEG</b></span><sub>0</sub>·<span class="scripted"><span class="base"><i>ρ</i></span><span class="scripts"><sup>2</sup><sub>∞</sub></span></span></span><span class="u">4·<span class="paren">1 - <i>ρ</i><sub>∞</sub></span></span></span> + <span class="frac"><span class="o"><span class="big"><span class="sign">&#8721;</span><span class="lim"><sup></sup><sub><span class="mu">x</span> = <span class="mu">x</span><sub><b class="d">@t</b></sub></sub></span></span><span class="paren"><span class="frac"><span class="o"><span class="mu">x.</span><span class="bar"><i>m</i></span>·<span class="paren">1 - <span class="mu">l.</span><b class="k">reach</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span>·<span class="paren">1 + <span class="frac"><span class="o"><span class="mu">x.</span><span class="bar">R</span>·<b class="k">D</b></span><span class="u"><span class="paren"><b class="k">D</b> - 2</span>·<span class="paren"><span class="frac"><span class="o">1</span><span class="u"><i>σ</i>·<i>F</i>·<i>ρ</i><sub>∞</sub></span></span> - <span class="frac"><span class="o">1</span><span class="u">2</span></span></span></span></span></span></span><span class="u"><span class="mu">l.</span><b class="k">shell</b><span class="paren"><span class="mu">x.</span><span class="bar">R</span></span></span></span></span></span><span class="u">2</span></span></div></div>
     <p>a meeting turns 2 of <span class="mu">l</span>'s rays into a fold and a creation reads it back out, so <span class="mu">l</span>'s rays, <span class="bar"><b class="k">DEG</b></span> of them a way, and 2 times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at <i>ρ</i><sub>∞</sub>. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at <i>c</i>-bar (<b class="k">D</b> - 2) lambda / (<b class="k">D</b> <span class="bar">R</span>), lambda the free path, and beyond the free path stands 1/<span class="bar">R</span><sup><b class="k">D</b>-2</sup> deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over 2, on the settled record. Each body is read as it was when its rays left it, at its own distance then</p>
   </div>
 </div>

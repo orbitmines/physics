@@ -16,6 +16,57 @@ Inferences := class {
   static shell_at (r: Expr): Expr => Expr.to_power(r, Expr.neg(Expr.sub(Inferences.D, Expr.num(1))))
   static step (of: String, to: Expr, via: String, upon: String[], because: String, working: String[]): Step => Step.of(Fact.stands(of, to), via, upon, because, working)
   static doppler (b: String): Expr => Expr.field("\\mathcal{{D}}{b}")
+  /* the survival summed over T steps, sum_{d<T} q^d, solved by its shift: one step on it is q times itself, plus the first term, less the one that fell off the end - X = 1 + qX - q^T */
+  static survived (q: Expr, T: Expr): Expr? => {
+    X_ := Expr.field("X")
+    shift := Expr.sub(Expr.sub(Expr.add([Expr.num(1), Expr.mul([q, X_])]), Expr.to_power(q, T)), X_)
+    parts := Expr.split(Expr.simplify(Expr.expand(shift)), "X")
+    return None if parts == None
+    Expr.simplify(Expr.div(Expr.neg(parts[1]), parts[0]))
+  }
+  /*
+   * THE LINE BETWEEN TWO BODIES, SUMMED NEAR ONE END, at a = D - 1: one body's rays thin as s^-a, the other's as
+   * (R - s)^-a. The second is expanded about s = 0 by the engine - its k-th derivative there over k! - and each term
+   * integrated from a step out, c-bar: the k = 0 term is the lead, and the term that comes to s^-1 integrates to a log.
+   * Returns [the lead, the log's weight], each with R and c-bar in it
+   */
+  static line_end (a: N): Expr[] => {
+    sv := Expr.sym("s")
+    other := Expr.to_power(Expr.sub(Inferences.rbar, sv), Expr.num(0 - a))
+    coef := (k: N): Expr => {
+      e := other
+      Array.range(k).for(_ => { e = Expr.d(e, "s") })
+      kf := Array.range(k).reduce(1, (p, i) => p * (i + 1))
+      Expr.simplify(Expr.div(Expr.replace(e, "s", Expr.num(0)), Expr.num(kf)))
+    }
+    near := Expr.integrate(Expr.to_power(sv, Expr.num(0 - a)), "s")
+    from_step := Expr.simplify(Expr.neg(Expr.replace(near ?? Expr.num(0), "s", Expr.field("\\bar{{c}}"))))
+    [Expr.simplify(Expr.mul([coef(0), from_step])), coef(a - 1)]
+  }
+  /* the general forms the line's two terms take, at D: checked against `line_end` at every whole dimension it is asked at */
+  static line_lead (D: Expr): Expr => Expr.mul([Expr.to_power(Inferences.rbar, Expr.neg(Expr.sub(D, Expr.num(1)))), Expr.to_power(Expr.field("\\bar{{c}}"), Expr.neg(Expr.sub(D, Expr.num(2)))), Expr.pown(Expr.sub(D, Expr.num(2)), -1)])
+  static line_log (D: Expr): Expr => Expr.mul([Expr.choose(Expr.mul([Expr.num(2), Expr.sub(D, Expr.num(2))]), Expr.sub(D, Expr.num(2))), Expr.to_power(Inferences.rbar, Expr.sub(Expr.num(3), Expr.mul([Expr.num(2), D])))])
+  /* the most the general forms differ from the computed ends, at D = 3, 4, 5, R = 2.3, c-bar = 1 */
+  static line_checked (): Real[] => {
+    at := (d: N): Real[] => {
+      e := { }
+      e["D"] = d
+      e["\\bar{{r}}"] = 2.3
+      e["\\bar{{c}}"] = 1
+      got := Inferences.line_end(d - 1)
+      [(Expr.numeric(got[0], e) - Expr.numeric(Inferences.line_lead(Inferences.D), e)).abs, (Expr.numeric(got[1], e) - Expr.numeric(Inferences.line_log(Inferences.D), e)).abs]
+    }
+    all := [3, 4, 5].map(d => at(d))
+    [all.map(x => x[0]).reduce(0, (p, q) => Fmt.max(p, q)), all.map(x => x[1]).reduce(0, (p, q) => Fmt.max(p, q))]
+  }
+  /* what motion does to the spacing of arrivals: a ray sent at t from x0 + beta t, read L away along d-hat at c-bar, lands at t + (L - beta t d-hat)/c-bar - its slope in t is the spacing, and one over it how they crowd */
+  static arrivals (b: String, c: Expr): Expr[] => {
+    t := Expr.sym("t")
+    bd := Expr.field("\\beta{b}\\cdot\\hat{{d}}")
+    lands := Expr.add([t, Expr.mul([Expr.sub(Expr.field("L"), Expr.mul([bd, t])), Expr.pown(c, -1)])])
+    spacing := Expr.simplify(Expr.d(lands, "t"))
+    [lands, spacing, Expr.simplify(Expr.pown(spacing, -1))]
+  }
   static doppler_is (b: String): Expr => Expr.pown(Expr.sub(Expr.num(1), Expr.field("\\beta{b}\\cdot\\hat{{d}}")), -1)
   static fold_root (e: Expr): Expr => {
     return e if e.kind != "add" | e.of.length != 2
@@ -441,11 +492,15 @@ Inferences := class {
       dark := Expr.sub(Expr.num(1), Expr.field("\\rho"))
       deep := Inferences.Rb
       /* the survival summed over the body's own depth is a geometric series: lambda times one less what reaches the far side - carried by its name, l.reach, so the near field and this are seen to be one count */
-      skin := Expr.simplify(Expr.mul([shell.to, lam.to, Expr.sub(Expr.num(1), Expr.field("l.reach\\paren{{\\bar{{R}}}}"))]))
+      q := Expr.simplify(Expr.sub(Expr.num(1), Expr.pown(lam.to, -1)))
+      summed := Inferences.survived(q, Inferences.Rb)
+      return [] if summed == None
+      /* what reaches the far side, q^R, is the reach - carried by its name, so the near field and this are seen to be one count */
+      skin := Expr.simplify(Expr.mul([shell.to, Expr.swap(summed, reach.to, Expr.field("l.reach\\paren{{\\bar{{R}}}}"))]))
       got := Expr.simplify(Expr.div(Expr.mul([sig.to, dark, skin]), Expr.field("l.shell\\paren{{\\bar{{R}}}}")))
       [Inferences.step("\\bar{{m}}\\paren{{\\bar{{R}}}}", got, "what a body of that size sends", [shell.key, ball.key, lam.key, reach.key],
         "EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{{m}}_{{x}} and R; everything else here is a count of the tiling or a rate the rules already fixed",
-        ["l.shell at one = {Expr.show(ways.to)}, and only {Expr.show(dark)} of the exits are dark", "the body is {Expr.show(deep)} cells thick", "shadowing lets out {Expr.show(skin)}", "and the mass is that over the face it went through, l.shell(R)", "\\bar{{m}}\\paren{{\\bar{{R}}}} = {Expr.show(got)}"])]
+        ["l.shell at one = {Expr.show(ways.to)}, and only {Expr.show(dark)} of the exits are dark", "the body is {Expr.show(deep)} cells thick", "a cell d deep gets out at {Expr.show(q)}^{{d}}; summed over the depth, X = 1 + qX - q^{{\\bar{{R}}}}: {Expr.show(summed)}", "shadowing lets out {Expr.show(skin)}", "and the mass is that over the face it went through, l.shell(R)", "\\bar{{m}}\\paren{{\\bar{{R}}}} = {Expr.show(got)}"])]
     })
 
   static saturating (): Inference => Inference(name: "the mass, which is that at infinity",
@@ -457,7 +512,8 @@ Inferences := class {
       ways := s.fact("is", "the ways out of a point")
       sig := s.fact("is", "what a body puts out")
       return [] if m == None | shell == None | lam == None | ways == None | sig == None | s.has("is", "\\bar{{m}} solved")
-      got := Expr.simplify(Expr.mul([sig.to, Expr.sub(Expr.num(1), Expr.field("\\rho")), lam.to]))
+      /* deep past a free path, what reaches the far side is nothing - q < 1 to the R - so the limit is the law with the reach at nought */
+      got := Expr.simplify(Expr.replace(Expr.replace(m.to, "l.reach\\paren{{\\bar{{R}}}}", Expr.num(0)), "l.shell\\paren{{\\bar{{R}}}}", shell.to))
       as_limit := Expr.limit(Expr.field("\\bar{{m}}\\paren{{\\bar{{R}}}}"), "R")
       [
         Inferences.step("\\bar{{m}}", as_limit, "the mass, which is that at infinity", [m.key],
@@ -556,7 +612,9 @@ Inferences := class {
       return [] if feels == None | S == None | sig == None | lam == None | s.has("is", "what a body puts into the medium")
       T := Inferences.Rb
       q := Expr.simplify(Expr.sub(Expr.num(1), Expr.pown(lam.to, -1)))
-      got := Expr.simplify(Expr.mul([sig.to, Expr.field("A"), lam.to, Expr.sub(Expr.num(1), Expr.to_power(q, T))]))
+      summed := Inferences.survived(q, T)
+      return [] if summed == None
+      got := Expr.simplify(Expr.mul([sig.to, Expr.field("A"), summed]))
       [Inferences.step("what a body puts into the medium", got, "a body's own cells thin one another", [feels.key, S.key, lam.key],
         "a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^{{-d/\\lambda}}, and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says",
         ["each cell prevents {Expr.show(S.to)}", "a cell at depth d survives d steps: {Expr.show(q)}^{{d}}", "the body is \\bar{{R}} = m/A deep, so the sum runs to there and not past it", "\\sum_{{d=0}}^{{T}} q^{{d}} = \\lambda\\paren{{1 - q^{{T}}}}", "deep: that is \\lambda, the skin.  shallow: it is T, the whole of it", "what a body puts into the medium = {Expr.show(got)}"])]
@@ -784,7 +842,18 @@ Inferences := class {
       /* the law, written once with g on both sides, and solved for g by the expression engine - not typed */
       one := Expr.root(Expr.simplify(Expr.sub(Expr.mul([g, Expr.add([Expr.num(1), Expr.mul([a, Expr.pown(Expr.field("g"), -1)])])]), Expr.field("g"))), "g")
       /* solved: times g it is a quadratic in g; its coefficients are read off by differentiating, and its positive root is what is felt */
-      solved := Prover.closing_root(g, a)
+      /* a heading lasts v/g - the share a step keeps, over what is felt - and through it the vacuum makes the rate times that of room */
+      felt_ := Expr.field("g")
+      room := Prover.neat(Expr.mul([rate.to, spd.to, Expr.pown(felt_, -1)]))
+      ratio_e := Expr.mul([room, felt_, Expr.pown(scale, -1)])
+      probe_g := { }
+      names_r := Prover.names_in(ratio_e)
+      Array.range(names_r.length).for(i => { probe_g[names_r[i]] = 0.3 + 0.17 * Real.of(i) })
+      per_scale := Expr.numeric(ratio_e, probe_g)
+      at_cl := { }
+      at_cl["g_{{N}}"] = 0.37
+      at_cl["a_{{0}}"] = 0.11
+      solved := Prover.closing_root(g, Expr.mul([a, Expr.pown(felt_, -1)]), at_cl)
       c2 := solved[1]
       c1 := solved[2]
       c0 := solved[3]
@@ -801,7 +870,7 @@ Inferences := class {
           ["the scale is set by what does not change: the empty vacuum's own growth", "v = {Expr.show(spd.to)}", "H_{{\\Lambda}} = {Expr.show(rate.to)}", "a_{{0}} = v H_{{\\Lambda}} = {Expr.show(scale)}"]),
         Inferences.step("F_{{g}} as one equation", one, via, [gN.key, lam.key],
           "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{{0}}/g. So g = g_{{N}}(1 + a_{{0}}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold",
-          ["the mismatch, measured against the vacuum's own rate: a_{{0}}/g", "g = g_{{N}}\\paren{{1 + \\frac{{a_{{0}}}}{{g}}}}", "times g: {Expr.show(c2)}g^{{2}} + \\paren{{{Expr.show(c1)}}}g + {Expr.show(c0)} = 0", "the positive root: {Expr.show(got)}", "put back at g_{{N}} = 0.37, a_{{0}} = 0.11: off by {Fmt.fixed(residual, 12)}"]),
+          ["a heading lasts v/g, and the vacuum makes {Expr.show(rate.to)} a tick of room through it: {Expr.show(room)}", "that over a_{{0}}/g is {Fmt.fixed(per_scale, 9)} at any value of every name in it", "g = g_{{N}}\\paren{{1 + \\frac{{a_{{0}}}}{{g}}}}", "times g: {Expr.show(c2)}g^{{2}} + \\paren{{{Expr.show(c1)}}}g + {Expr.show(c0)} = 0", "the positive root: {Expr.show(got)}", "put back at g_{{N}} = 0.37, a_{{0}} = 0.11: off by {Fmt.fixed(residual, 12)}"]),
         Inferences.step("F_{{g}}", got, via, [gN.key, lam.key],
           "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{{0}}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{{N}} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{{N}} carries whole",
           ["CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{{1}}{{2}}g\\lambda^{{2}} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{{N}}(1 + 1/(g\\lambda)),  and a_{{0}} = 1/\\lambda", "g^{{2}} - g_{{N}}g - g_{{N}}a_{{0}} = 0", "F_{{g}} = {Expr.show(got)}"])
@@ -1019,10 +1088,11 @@ Inferences := class {
     because: "a moving body's emissions arrive closer together ahead of it than behind - the half of its motion that depends on where you stand, counted off the rules. The half that does not, the gate that dims it evenly, is in its mass",
     fire: (s: Store) => {
       took := s.fact("is", "what is taken")
-      return [] if took == None | s.has("is", "\\mathcal{{D}}")
-      ["", "'"].map(b => Inferences.step("\\mathcal{{D}}{b}", Inferences.doppler_is(b), "what motion does to what a body sends", [took.key],
+      c_ := s.fact("is", "\\bar{{c}}")
+      return [] if took == None | c_ == None | s.has("is", "\\mathcal{{D}}")
+      ["", "'"].map(b => Inferences.step("\\mathcal{{D}}{b}", Inferences.arrivals(b, c_.to)[2], "what motion does to what a body sends", [took.key, c_.key],
         "ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{{\\bar{{m}}_{{x·l.DEG·\\paren{{1 - \\beta}}}}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{{d}} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else",
-        ["EMISSION is gated on not(moving), so it shines on 1 - \\beta{b} of its ticks", "that is the same every way, so it is in \\bar{{m}}{b} and not here", "one cell a tick, so \\bar{{r}} cells is \\bar{{r}} ticks", "two rays a tick apart land 1 - \\beta{b}\\cdot\\hat{{d}} ticks apart", "\\mathcal{{D}}{b} = {Expr.show(Inferences.doppler_is(b))}"]))
+        ["EMISSION is gated on not(moving), so it shines on 1 - \\beta{b} of its ticks", "that is the same every way, so it is in \\bar{{m}}{b} and not here", "one cell a tick, so \\bar{{r}} cells is \\bar{{r}} ticks", "sent at t, read L away: lands at {Expr.show(Inferences.arrivals(b, c_.to)[0])}", "two rays a tick apart land {Expr.show(Inferences.arrivals(b, c_.to)[1])} ticks apart", "\\mathcal{{D}}{b} = {Expr.show(Inferences.arrivals(b, c_.to)[2])}"]))
     })
 
   static crossing (): Inference => Inference(name: "two bodies make meetings neither makes alone",
@@ -1033,20 +1103,43 @@ Inferences := class {
       c := s.fact("is", "\\bar{{c}}")
       return [] if per == None | took == None | c == None | s.has("is", "met(R)")
       rate := Expr.simplify(Expr.mul([Expr.field("\\sigma"), Expr.field("F")]))
-      met := Expr.simplify(Expr.mul([Expr.num(2), rate, Expr.to_power(Inferences.rbar, Expr.neg(Expr.sub(Inferences.D, Expr.num(1)))), Expr.to_power(Expr.field("\\bar{{c}}"), Expr.neg(Expr.sub(Inferences.D, Expr.num(2)))), Inferences.doppler(""), Inferences.doppler("'")]))
+      /* the cross piece of the meeting quadratic, read by the engine: (n_A + n_B)^2 differentiated once in each */
+      both := Expr.pown(Expr.add([Expr.field("n_{{A}}"), Expr.field("n_{{B}}")]), 2)
+      cross := Expr.simplify(Expr.d(Expr.d(both, "n_{{A}}"), "n_{{B}}"))
+      /* and the line summed near each end, computed at every whole dimension and checked against the general form */
+      ends_off := Inferences.line_checked()
+      at3 := Inferences.line_end(2)
+      met := Expr.simplify(Expr.mul([cross, rate, Inferences.line_lead(Inferences.D), Inferences.doppler(""), Inferences.doppler("'")]))
+      lead_s := Expr.show(Inferences.line_lead(Inferences.D))
+      at3_s := Expr.show(at3[0])
+      off_s := Fmt.exponential(ends_off[0], 2)
       [Inferences.step("met(R)", met, "two bodies make meetings neither makes alone", [per.key, took.key, c.key],
         "the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{{d}} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there",
-        ["n_{{A}}+n_{{B}} squared has a cross piece 2n_{{A}}n_{{B}}", "each thins as {Expr.show(per.to)}", "\\sum_{{l}} n_{{A}}n_{{B}} is largest at either end, cut off at \\bar{{c}}", "{Expr.show(c.to)} means \\bar{{r}} cells is \\bar{{r}} ticks, and a body crosses \\beta of a cell a tick", "two rays a tick apart land 1 - \\beta\\cdot\\hat{{d}} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body", "met(R) = {Expr.show(met)}"])]
+        ["\\partial_{{n_{{A}}}}\\partial_{{n_{{B}}}}\\paren{{n_{{A}} + n_{{B}}}}^{{2}} = {Expr.show(cross)}: the cross piece", "each thins as {Expr.show(per.to)}", "summed along the line from a step out of one end: \\int_{{\\bar{{c}}}} s^{{1-D}}\\paren{{\\bar{{r}} - s}}^{{1-D}}ds, (\\bar{{r}} - s)^{{1-D}} expanded by the engine - its lead term at D = 3: {at3_s}", "the general form {lead_s}, against the computed lead at D = 3, 4, 5: off by {off_s}", "two ends, each the same", "{Expr.show(c.to)} means \\bar{{r}} cells is \\bar{{r}} ticks, and a body crosses \\beta of a cell a tick", "two rays a tick apart land 1 - \\beta\\cdot\\hat{{d}} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body", "met(R) = {Expr.show(met)}"])]
     })
 
-  static unbiased (): Inference => Inference(name: "isotropy leaves no mean heading",
-    because: "a medium that goes every way alike has no preferred direction, so the dot product of a heading with its mean averages to nothing",
+  static unbiased (): Inference => Inference(name: "the share of the ray across that is coming back",
+    because: "an edge is active where both its ends are, and the end across is the ray coming the other way (`facing`). Where headings go every way alike, what of that ray is coming back across the edge is the share of the sphere of headings that points back - computed, in every dimension",
     fire: (s: Store) => {
       iso := s.all("isotropic")
       return [] if iso.empty | s.has("is", "F")
-      [Inferences.step("F", Expr.div(Expr.num(1), Expr.num(2)), "isotropy leaves no mean heading", [iso.first.key],
-        "the facing factor is (1 - d^·j^)/2 and j^ is what the opposing population is doing on average. Alike in every direction, that is nothing - so a meeting in an undisturbed vacuum carries exactly a half, and the two limits it interpolates are one head-on and nought co-moving",
-        ["F = (1 - d^·j^)/2", "j^ = 0 where nothing is biased", "F = 1/2"])]
+      facing := Prover.source_of("Ray.facing")
+      /* the sphere of headings in D dimensions weighs a polar angle theta at sin^(D-2); back across the edge is theta past a right angle */
+      share := (d: N): Real => {
+        n := 2000
+        h := Real.PI / Real.of(n)
+        w := Array.range(n).map(i => (h * (Real.of(i) + 0.5)).sin.pow(Real.of(d - 2)))
+        back := Array.range(n).filter(i => i >= n / 2).map(i => w[i]).sum
+        back / w.sum
+      }
+      dims := [2, 3, 4, 5]
+      got := dims.map(d => share(d))
+      spread := got.map(x => (x - got[1]).abs).reduce(0, (a, b) => Fmt.max(a, b))
+      F := (got[1] * 1000000).round / 1000000
+      told := Array.range(dims.length).map(i => "D = {dims[i]}: {Fmt.fixed(got[i], 6)}").join(", ")
+      [Inferences.step("F", Expr.num(F), "the share of the ray across that is coming back", [iso.first.key],
+        "a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads - the one coming the other way. Its heading goes every way alike, so what of it is coming back across the edge is the part of the sphere of headings past a right angle to the edge. That is computed, by summing the sphere's own weight, and it is the same in every dimension",
+        ["Ray.facing = {facing}: the ray across the edge, coming the other way", "the sphere of headings in D dimensions weighs \\theta at \\sin^{{D-2}}\\theta", "back across: \\theta > \\frac{{\\pi}}{{2}} - {told}", "the most the dimensions differ by: {Fmt.exponential(spread, 2)}", "F = {Fmt.fixed(F, 6)}"])]
     })
 
   static near_field (): Inference => Inference(name: "the rest of the integral, which is a logarithm",
@@ -1057,12 +1150,18 @@ Inferences := class {
       shell := s.fact("grows", "shell")
       return [] if met == None | c == None | shell == None | s.has("is", "met(R) in full")
       a := (shell.to.kind == "pow" & shell.to.power.kind != "num") ? shell.to.power : Expr.sub(Inferences.D, Expr.num(1))
-      weight := Expr.mul([Expr.num(2), Expr.choose(Expr.simplify(Expr.mul([Expr.num(2), Expr.sub(a, Expr.num(1))])), Expr.simplify(Expr.sub(a, Expr.num(1))))])
-      near := Expr.simplify(Expr.mul([weight, Expr.to_power(Inferences.rbar, Expr.simplify(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), a])))), Expr.log(Expr.mul([Inferences.rbar, Expr.pown(Expr.field("\\bar{{c}}"), -1)]))]))
+      /* the term of the end's series that comes to s^-1, computed at every whole dimension and checked against the general form; two ends */
+      ends_off := Inferences.line_checked()
+      at3 := Inferences.line_end(2)
+      weight := Expr.num(2)
+      near := Expr.simplify(Expr.mul([weight, Inferences.line_log(Expr.add([a, Expr.num(1)])), Expr.log(Expr.mul([Inferences.rbar, Expr.pown(Expr.field("\\bar{{c}}"), -1)]))]))
+      log_s := Expr.show(Inferences.line_log(Expr.add([a, Expr.num(1)])))
+      at3_s := Expr.show(at3[1])
+      off_s := Fmt.exponential(ends_off[1], 2)
       full := Expr.simplify(Expr.add([met.to, Expr.mul([near, Inferences.doppler(""), Inferences.doppler("'")])]))
       [Inferences.step("met(R) in full", full, "the rest of the integral, which is a logarithm", [met.key, c.key, shell.key],
         "the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS",
-        ["s = Ru turns \\int \\frac{{ds}}{{s^{{a}}(R-s)^{{a}}}} into R^{{1-2a}}\\int \\frac{{du}}{{u^{{a}}(1-u)^{{a}}}},\\quad a = {Expr.show(Expr.simplify(a))}", "(1-u)^{{-a}} = \\sum_{{k}}\\binom{{a+k-1}}{{k}}u^{{k}}", "so the integrand is \\sum_{{k}}\\binom{{a+k-1}}{{k}}u^{{k-a}} - a power at every k except k = a-1, which is u^{{-1}}", "\\int u^{{-1}}du = \\ln u, taken between \\bar{{c}}/R and 1 - \\bar{{c}}/R", "two ends, so {Expr.show(near)}", "met(R) = {Expr.show(full)}"])]
+        ["s = Ru turns \\int \\frac{{ds}}{{s^{{a}}(R-s)^{{a}}}} into R^{{1-2a}}\\int \\frac{{du}}{{u^{{a}}(1-u)^{{a}}}},\\quad a = {Expr.show(Expr.simplify(a))}", "(1-u)^{{-a}} = \\sum_{{k}}\\binom{{a+k-1}}{{k}}u^{{k}}", "so the integrand is \\sum_{{k}}\\binom{{a+k-1}}{{k}}u^{{k-a}} - a power at every k except k = a-1, which is u^{{-1}}", "\\int u^{{-1}}du = \\ln u, taken between \\bar{{c}}/R and 1 - \\bar{{c}}/R", "the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: {at3_s}", "the general form {log_s}, against the computed term at D = 3, 4, 5: off by {off_s}", "two ends, so {Expr.show(near)}", "met(R) = {Expr.show(full)}"])]
     })
 
   static in_motion (): Inference => Inference(name: "what one action a tick does to a moving body",

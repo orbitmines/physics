@@ -30,14 +30,16 @@ read off the continuous model: what a body puts out, which stands on every term 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. a body lights its exits alike, so what leaves it goes every way alike
 
 **F = \frac{1}{2}**  
-<sub>theorem · isotropy leaves no mean heading</sub>  
+<sub>theorem · the share of the ray across that is coming back</sub>  
 
 ```
-F = (1 - d^·j^)/2
-j^ = 0 where nothing is biased
-F = 1/2
+Ray.facing = this.terminal.across.ray: the ray across the edge, coming the other way
+the sphere of headings in D dimensions weighs \theta at \sin^(D-2)\theta
+back across: \theta > \frac{\pi}{2} - D = 2: 0.500000, D = 3: 0.500000, D = 4: 0.500000, D = 5: 0.500000
+the most the dimensions differ by: 3.33e-16
+F = 0.500000
 ```
 
-the facing factor is (1 - d^·j^)/2 and j^ is what the opposing population is doing on average. Alike in every direction, that is nothing - so a meeting in an undisturbed vacuum carries exactly a half, and the two limits it interpolates are one head-on and nought co-moving
+a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads - the one coming the other way. Its heading goes every way alike, so what of it is coming back across the edge is the part of the sphere of headings past a right angle to the edge. That is computed, by summing the sphere's own weight, and it is the same in every dimension
 
 #### what the runs found

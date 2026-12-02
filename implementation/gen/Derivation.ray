@@ -114,7 +114,8 @@ Derivations := class {
       p := proof.theorem(t.id)
       hit := q.about.empty ? None : named.get(q.about)
       /* the steps behind the answer, chosen as `Prover.proof` chooses them */
-      steps := q.about.empty ? chain : (hit != None ? (root == None ? [hit] : [root, hit]) : Prover.behind(s, q.about))
+      the_mass := chain.filter(x => x.via == "the mass is what the vacuum leaves over").first
+      steps := q.about.empty ? (the_mass != None ? [the_mass] : chain) : (hit != None ? [hit] : Prover.behind(s, q.about))
       Derivations.read(p, q, steps, s, fill, hit != None)
     })
     Derivations.MADE[theory.name] = out

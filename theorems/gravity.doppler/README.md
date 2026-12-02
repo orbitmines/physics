@@ -29,6 +29,15 @@ read off the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing
 
 READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. ANNIHILATION takes at \sigma·F·\rho^(2) - its rate, times what its gates let through, times the density to the power its quantifier gives
 
+**c̄ = 1**  
+<sub>theorem · read off the continuous model</sub>  
+
+```
+read off the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density
+```
+
+READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density; what this fact takes from it is below. every active ray goes ONE CELL along its own exit in one tick, which is what the streaming term says - so a step is one cell, and that is the only length the lattice has to measure anything else against
+
 **\mathcal{D} = \frac{1}{1 - \beta\cdot\hat{d}}**  
 <sub>theorem · what motion does to what a body sends</sub>  
 
@@ -36,6 +45,7 @@ READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous 
 EMISSION is gated on not(moving), so it shines on 1 - \beta of its ticks
 that is the same every way, so it is in m̄ and not here
 one cell a tick, so r̄ cells is r̄ ticks
+sent at t, read L away: lands at t + \frac{\paren{L - \beta\cdot\hat{d}·t}}{1}
 two rays a tick apart land 1 - \beta\cdot\hat{d} ticks apart
 \mathcal{D} = \frac{1}{1 - \beta\cdot\hat{d}}
 ```
