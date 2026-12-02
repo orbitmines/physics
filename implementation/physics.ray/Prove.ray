@@ -1680,10 +1680,29 @@ Prover := class < theory: Theory {
     /* the clock held at r: the tick with the fall put in, 1 - beta^2 = 1 - 2 Phi - so r_s is twice the potential's coefficient */
     rs := Prover.neat(Expr.mul([Expr.num(2), pot, Expr.to_power(R, Expr.sub(dim, Expr.num(2)))]))
     r := Expr.sym("r")
-    A := Prover.neat(Expr.sub(Expr.num(1), Expr.mul([Expr.field("r_{{s}}"), Expr.to_power(r, Expr.sub(Expr.num(2), dim))])))
+    /*
+     * TRANSPORT carries a body where the point it stands on goes, so a body let go goes with its points: the points at r
+     * move at the speed a body falling from far off has there. A clock held at r stands against points flowing past it at
+     * that speed - it moves through the medium at beta^2 = 2 Phi - and beats as anything going that fast does: the beat,
+     * with the fall and the far potential at r put in, computed. Named in Schwarzschild's terms where the two agree
+     */
+    carrier_ := this.theory.rules.filter(r => r.source.contains("momentum = ")).first
+    carry_line := carrier_ == None ? "" : carrier_.source.split("\n").filter(x => x.contains("momentum = ")).first ?? ""
+    beat_fall := Prover.neat(Expr.replace(Expr.pown(beat, 2), "\\beta", Expr.pown(fall, 0.5)))
+    A_comp := Prover.neat(Expr.reduced(Expr.replace(beat_fall, "\\Phi", Expr.replace(pot, R.label, r))))
+    A_named := Prover.neat(Expr.sub(Expr.num(1), Expr.mul([Expr.field("r_{{s}}"), Expr.to_power(r, Expr.sub(Expr.num(2), dim))])))
+    A_check := Expr.replace(A_named, "r_{{s}}", rs)
+    probe_a := { }
+    names_a := Prover.names_in(Expr.add([A_comp, A_check]))
+    Array.range(names_a.length).for(i => { probe_a[names_a[i]] = 0.4 + 0.11 * Real.of(i) })
+    probe_a["D"] = 3
+    probe_a["r"] = 2.7
+    off_a := (Expr.numeric(A_comp, probe_a) - Expr.numeric(A_check, probe_a)).abs
+    off_a_s := Fmt.fixed(off_a, 12)
+    A := off_a < 0.000000001 ? A_named : A_comp
     held := Step.of(Fact.stands("A \\aside{{held}}", A), "a clock held where a body falls", [tick.fact.key, falls.fact.key],
       "a clock held at r is passed by a body falling in from far at \\beta^{{2}} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{{2}} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{{s}}/r, with r_{{s}} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat",
-      ["\\paren{{d\\tau/dt}}^{{2}} = 1 - \\beta^{{2}} = 1 - 2\\Phi", "r_{{s}} = {Expr.show(rs)}", "A = {Expr.show(A)}"])
+      ["TRANSPORT: {carry_line.trim} - so the points at r flow in at the falling body's speed, and a held clock moves against them at \\beta^{{2}} = 2\\Phi", "its beat with that speed put in: \\paren{{d\\tau/dt}}^{{2}} = {Expr.show(beat_fall)}", "the far potential at r put in: A = {Expr.show(A_comp)}", "r_{{s}} = {Expr.show(rs)}: A = {Expr.show(A_named)}, off by {off_a_s}"])
     /* the ruler off the same beat: a held step is the falling body's step over its beat, and as a metric component it is that squared - one over the beat squared, with the fall put in */
     beat_sq := Prover.neat(Expr.replace(Expr.pown(beat, 2), "\\beta", Expr.pown(fall, 0.5)))
     B := Prover.neat(Expr.pown(A, -1))

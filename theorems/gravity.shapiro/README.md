@@ -555,9 +555,10 @@ a body let go at rest far off gains speed as the pull does work on it: \frac{d}{
 <sub>theorem · a clock held where a body falls</sub>  
 
 ```
-\paren{d\tau/dt}^(2) = 1 - \beta^(2) = 1 - 2\Phi
-r_s = \frac{x.m̄·D}{\paren{\frac{1}{2} - \frac{1}{\sigma·F·\rho_\infty}}·\paren{2 - D}}
-A = 1 - r_s·r^(2 - D)
+TRANSPORT: x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u)) - so the points at r flow in at the falling body's speed, and a held clock moves against them at \beta^(2) = 2\Phi
+its beat with that speed put in: \paren{d\tau/dt}^(2) = 1 - 2·\Phi
+the far potential at r put in: A = 1 - \frac{x.m̄·D·r^(2 - D)}{\paren{\frac{1}{2} - \frac{1}{\sigma·F·\rho_\infty}}·\paren{2 - D}}
+r_s = \frac{x.m̄·D}{\paren{\frac{1}{2} - \frac{1}{\sigma·F·\rho_\infty}}·\paren{2 - D}}: A = 1 - r_s·r^(2 - D), off by 0.000000000000
 ```
 
 a clock held at r is passed by a body falling in from far at \beta^(2) = 2\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \beta^(2) = 1 - 2\Phi. In the mass the pull fixes this is 1 - r_s/r, with r_s twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat

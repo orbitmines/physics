@@ -6580,8 +6580,27 @@ export class Prover extends Node {
     let falls = Step.of(Fact.stands(`\\beta^{2} \\aside{falling}`, fall), `a body falling in from far`, [phi.fact.key, g_.fact.key], `a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it`, [`\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta`, `from rest far off: \\beta^{2} = 2\\int_{x.\\bar{R}}^{\\infty}g\\,dr = ${gained_s}`, `against 2\\Phi at D = 3: off by ${off_fall_s}`, `\\beta^{2} = 2\\Phi`]);
     let rs = Prover.neat(Expr.mul([Expr.num(2), pot, Expr.to_power(R, Expr.sub(dim, Expr.num(2)))]));
     let r = Expr.sym(`r`);
-    let A = Prover.neat(Expr.sub(Expr.num(1), Expr.mul([Expr.field(`r_{s}`), Expr.to_power(r, Expr.sub(Expr.num(2), dim))])));
-    let held = Step.of(Fact.stands(`A \\aside{held}`, A), `a clock held where a body falls`, [tick.fact.key, falls.fact.key], `a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat`, [`\\paren{d\\tau/dt}^{2} = 1 - \\beta^{2} = 1 - 2\\Phi`, `r_{s} = ${Expr.show(rs)}`, `A = ${Expr.show(A)}`]);
+    let carrier_ = first(this.theory.rules.filter(((r: any) => {
+      return contains(r.source, `momentum = `);
+    })));
+    let carry_line = (eq(carrier_, null) ? `` : (first(carrier_.source.split(`\n`).filter(((x: any) => {
+      return contains(x, `momentum = `);
+    }))) ?? ``));
+    let beat_fall = Prover.neat(Expr.replace(Expr.pown(beat, 2), `\\beta`, Expr.pown(fall, 0.5)));
+    let A_comp = Prover.neat(Expr.reduced(Expr.replace(beat_fall, `\\Phi`, Expr.replace(pot, R.label, r))));
+    let A_named = Prover.neat(Expr.sub(Expr.num(1), Expr.mul([Expr.field(`r_{s}`), Expr.to_power(r, Expr.sub(Expr.num(2), dim))])));
+    let A_check = Expr.replace(A_named, `r_{s}`, rs);
+    let probe_a = ({});
+    let names_a = Prover.names_in(Expr.add([A_comp, A_check]));
+    for (let i = 0; i < names_a.length; i++) {
+      probe_a[elem(names_a, i)] = add(0.4, mul(0.11, i));
+    };
+    probe_a[`D`] = 3;
+    probe_a[`r`] = 2.7;
+    let off_a = Math.abs((sub(Expr.numeric(A_comp, probe_a), Expr.numeric(A_check, probe_a))));
+    let off_a_s = Fmt.fixed(off_a, 12);
+    let A = (lt(off_a, 0.000000001) ? A_named : A_comp);
+    let held = Step.of(Fact.stands(`A \\aside{held}`, A), `a clock held where a body falls`, [tick.fact.key, falls.fact.key], `a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat`, [`TRANSPORT: ${carry_line.trim()} - so the points at r flow in at the falling body's speed, and a held clock moves against them at \\beta^{2} = 2\\Phi`, `its beat with that speed put in: \\paren{d\\tau/dt}^{2} = ${Expr.show(beat_fall)}`, `the far potential at r put in: A = ${Expr.show(A_comp)}`, `r_{s} = ${Expr.show(rs)}: A = ${Expr.show(A_named)}, off by ${off_a_s}`]);
     let beat_sq = Prover.neat(Expr.replace(Expr.pown(beat, 2), `\\beta`, Expr.pown(fall, 0.5)));
     let B = Prover.neat(Expr.pown(A, (-1)));
     let ruler = Step.of(Fact.stands(`B \\aside{held}`, B), `a ruler held where a body falls`, [held.fact.key], `and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it`, [`the beat with the fall put in: \\paren{d\\tau/dt}^{2} = ${Expr.show(beat_sq)}`, `B = \\paren{d\\tau/dt}^{-2} = \\frac{1}{A} = ${Expr.show(B)}`, `A·B = 1`]);
