@@ -5061,6 +5061,9 @@ enum C_Expr {
     c.statik("integrate", { (this_: V, a1: [V]) throws -> V in
       var e_0: V = arg(a1, 0); var of_0: V = arg(a1, 1);
       var s_0: V = V.null; s_0 = try call((try K("Expr")), "spread", [e_0])
+      if truthy(not(try call((try K("Expr")), "has", [s_0, of_0]))) {
+        return try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(s_0, try call((try K("Expr")), "sym", [of_0]))])])
+      }
       if truthy(V.b(try eq(try get(s_0, "kind"), V.s(cat("grad"))))) {
         return try get(s_0, "base")
       }
@@ -6518,6 +6521,7 @@ enum C_Prover {
     c.field("theory", nil)
     c.staticField("PROOFS", { (this_: V) throws -> V in return makeNode() })
     c.staticField("MARK", { (this_: V) throws -> V in return V.s(cat("\n@@ ")) })
+    c.staticField("BODY", { (this_: V) throws -> V in return list(V.s(cat("this.momentum.norm")), V.s(cat("p")), V.s(cat("this.mass")), V.s(cat("m")), V.s(cat("this.clock_at(u)")), V.s(cat("A"))) })
     c.staticField("RAYS_SAY", { (this_: V) throws -> V in return V.s(cat("l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.")) })
     c.staticField("SPACE_SAY", { (this_: V) throws -> V in return V.s(cat("the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here.")) })
     c.staticField("LIGHTS", { (this_: V) throws -> V in return V.s(cat("lights")) })
@@ -6537,6 +6541,7 @@ enum C_Prover {
     c.staticField("TAB_FAR", { (this_: V) throws -> V in return 80.0 })
     c.field("population_line", { (this_: V) throws -> V in return V.null })
     c.field("record_line", { (this_: V) throws -> V in return V.null })
+    c.field("mass_path", { (this_: V) throws -> V in return list() })
     c.field("store", { (this_: V) throws -> V in return try makeNamed("Store", []) })
     c.getter("equation", { (this_: V, a1: [V]) throws -> V in
       return try get(try get(this_, "theory"), "equation")
@@ -6830,13 +6835,26 @@ enum C_Prover {
             return try m_contains(x_2, V.s(cat("sinks * ")))
             return V.null
           }))))
+          var increment_0: V = V.null; increment_0 = try m_last(try m_split(line_0, V.s(cat("momentum + "))))
+          var how_0: V = V.null; how_0 = try call((try K("Prover")), "read", [increment_0, list(V.s(cat("x.cells.first.sinks")), V.s(cat("sinks")), V.s(cat("x.mass")), V.s(cat("m")), V.s(cat("x.standing(u)")), V.s(cat("standing")))])
+          var clock_0: V = V.null; clock_0 = try call((try K("Prover")), "read", [try call((try K("Prover")), "source_of", [V.s(cat("Source.clock_at"))]), list()])
+          var standing_e_0: V = V.null; standing_e_0 = try call((try K("Prover")), "read", [try call((try K("Prover")), "source_of", [V.s(cat("Source.standing"))]), try get((try K("Prover")), "BODY")])
           var at_rest_0: V = V.null; at_rest_0 = makeNode()
+          try set(at_rest_0, Name(try str(V.s(cat("u")))), 0.0)
           try set(at_rest_0, Name(try str(V.s(cat("m")))), 1.0)
           try set(at_rest_0, Name(try str(V.s(cat("p")))), 0.0)
-          try set(at_rest_0, Name(try str(V.s(cat("A")))), 1.0)
-          var st__0: V = V.null; st__0 = try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("m"))]), try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("A"))]), 0.5]), try call((try K("Expr")), "pown", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("m"))]), 2.0]), try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("p"))]), 2.0]))]), try neg(0.5)]))])
-          var stands_v_0: V = V.null; stands_v_0 = try call((try K("Expr")), "numeric", [st__0, at_rest_0])
-          var moved_by_0: V = V.null; moved_by_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try div(1.0, stands_v_0)]), try call((try K("Expr")), "field", [V.s(cat("\\bar{m}'"))]))])])
+          try set(at_rest_0, Name(try str(V.s(cat("A")))), try call((try K("Expr")), "numeric", [clock_0, at_rest_0]))
+          try set(at_rest_0, Name(try str(V.s(cat("standing")))), try call((try K("Expr")), "numeric", [standing_e_0, at_rest_0]))
+          try set(at_rest_0, Name(try str(V.s(cat("sinks")))), 1.0)
+          var per_unit_0: V = V.null; per_unit_0 = try call((try K("Expr")), "numeric", [how_0, at_rest_0])
+          var a_rest_s_0: V = V.null; a_rest_s_0 = try call((try K("Fmt")), "fixed", [try call((try K("Expr")), "numeric", [clock_0, at_rest_0]), 6.0])
+          var st_rest_s_0: V = V.null; st_rest_s_0 = try call((try K("Fmt")), "fixed", [try call((try K("Expr")), "numeric", [standing_e_0, at_rest_0]), 6.0])
+          var moved_by_0: V = V.null; moved_by_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [per_unit_0]), try call((try K("Expr")), "field", [V.s(cat("\\bar{m}'"))]))])])
+          var how_e_0: V = V.null; how_e_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("sinks"))]), moved_by_0)])])
+          var st_how_0: V = V.null; st_how_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("how a body is moved")), how_e_0]), try m_upper(try get(carrier_0, "name")), list(), V.s(cat("the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said")), list(V.s(cat("", try str(try m_upper(try get(carrier_0, "name"))), ": momentum + ", try str(increment_0), "")), V.s(cat("read: ", try str(try call((try K("Expr")), "show", [how_0])), "")), V.s(cat("at rest far off: u = 0, p = 0, A = ", try str(a_rest_s_0), ", standing = ", try str(st_rest_s_0), "")), V.s(cat("how a body is moved = ", try str(try call((try K("Expr")), "show", [how_e_0])), "")))])
+          try set(st_how_0, "rule", try m_upper(try get(carrier_0, "name")))
+          try m_push(out_0, st_how_0)
+          var stands_v_0: V = V.null; stands_v_0 = try get(at_rest_0, Name(try str(V.s(cat("standing")))))
           var st_0: V = V.null; st_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("what a body is moved by")), moved_by_0]), try m_upper(try get(carrier_0, "name")), list(), V.s(cat("a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass")), list(V.s(cat("", try str(try m_upper(try get(carrier_0, "name"))), ": ", try str(line_0), "")), V.s(cat("at rest far off: u = 0, p = 0, it stands ", try str(try call((try K("Fmt")), "fixed", [stands_v_0, 6.0])), " of a tick")), V.s(cat("what a body is moved by = ", try str(try call((try K("Expr")), "show", [moved_by_0])), "")))])
           try set(st_0, "rule", try m_upper(try get(carrier_0, "name")))
           try m_push(out_0, st_0)
@@ -6868,6 +6886,42 @@ enum C_Prover {
         try m_push(out_0, c_0)
       }
       try m_push(out_0, try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\omega")), try call((try K("Expr")), "num", [1.0])]), V.s(cat("a way always leads somewhere")), list(), V.s(cat("`outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them")), list(V.s(cat("outward(d): the point across d; folded, the hub it is in; None only across the world's edge")), V.s(cat("an infinite vacuum has no edge")), V.s(cat("\\omega = 1")))]))
+      var geo_0: V = V.null; geo_0 = try get(try get(this_, "theory"), "lattice")
+      var dim_n_0: V = V.null; dim_n_0 = try get(geo_0, "D")
+      var seen_k_0: V = V.null; seen_k_0 = makeNode()
+      var frontier_0: V = V.null; frontier_0 = list(try call((try K("Vector")), "zero", [dim_n_0]))
+      try setAt(seen_k_0, try get(try call((try K("Vector")), "zero", [dim_n_0]), "key"), V.b(true))
+      var shells_0: V = V.null; shells_0 = list()
+      do {
+        var i1: Double = 0
+        while i1 < num(10.0) {
+          var __1: V = V.num(i1)
+          var next__1: V = V.null; next__1 = list()
+          for e2 in try items(frontier_0) {
+            var p_2: V = e2
+            for e3 in try items(try get(geo_0, "offsets")) {
+              var o_3: V = e3
+              var q_3: V = V.null; q_3 = try add(p_2, o_3)
+              if !truthy(V.b(try eq(try elem(seen_k_0, try get(q_3, "key")), V.b(true)))) {
+                try setAt(seen_k_0, try get(q_3, "key"), V.b(true))
+                try m_push(next__1, q_3)
+              }
+            }
+          }
+          try m_push(shells_0, try len(next__1))
+          frontier_0 = next__1
+          i1 += 1
+        }
+      }
+      var power_0: V = V.null; power_0 = try div(try m_ln((try div(try elem(shells_0, 9.0), try elem(shells_0, 5.0)))), try m_ln((try div(10.0, 6.0))))
+      var counts_s_0: V = V.null; counts_s_0 = try m_join(try m_map(shells_0, V.fn({ (a3: [V]) throws -> V in
+        var x_2: V = arg(a3, 0);
+        return V.s(cat("", try str(x_2), ""))
+        return V.null
+      })), V.s(cat(", ")))
+      if truthy(try lt(try m_abs((try sub(power_0, try sub(dim_n_0, 1.0)))), 0.15)) {
+        try m_push(out_0, try call((try K("Step")), "of", [try makeNamed("Fact", [kw("kind", V.s(cat("grows"))), kw("of", V.s(cat("shell"))), kw("to", try call((try K("Expr")), "to_power", [try call((try K("Expr")), "sym", [V.s(cat("r"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "field", [V.s(cat("D"))]), try call((try K("Expr")), "num", [1.0])])]))]), V.s(cat("how many places are r steps out")), list(), V.s(cat("the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has")), list(V.s(cat("", try str(try get(geo_0, "name")), ": ", try str(try get(geo_0, "DEG")), " exits in ", try str(dim_n_0), " components")), V.s(cat("first reached at r = 1 .. 10: ", try str(counts_s_0), "")), V.s(cat("the power, off r = 6 to 10: ", try str(try call((try K("Fmt")), "fixed", [power_0, 4.0])), " - the dimension less one, ", try str(try sub(dim_n_0, 1.0)), "")), V.s(cat("shell(r) \\propto r^{D - 1}")))]))
+      }
       try m_push(out_0, try call((try K("Step")), "of", [try makeNamed("Fact", [kw("kind", V.s(cat("isotropic"))), kw("of", V.s(cat("\\delta")))]), V.s(cat("the lattice")), list(), V.s(cat("the tiling has no preferred direction, so what spreads through it goes every way alike")), list()]))
       return out_0
       return V.null
@@ -7054,6 +7108,38 @@ enum C_Prover {
       })))) {
         try m_push(out_0, V.s(cat("nothing in the line swings a heading, so there is no index")))
       }
+      return out_0
+      return V.null
+    })
+    c.statik("path_of", { (this_: V, a1: [V]) throws -> V in
+      var st_0: V = arg(a1, 0); var steps_0: V = arg(a1, 1); var s_0: V = arg(a1, 2);
+      var by_0: V = V.null; by_0 = makeNode()
+      for e1 in try items(steps_0) {
+        var x_1: V = e1
+        try setAt(by_0, try get(try get(x_1, "fact"), "key"), x_1)
+      }
+      var out_0: V = V.null; out_0 = list()
+      var seen_0: V = V.null; seen_0 = makeNode()
+      var walk_0: V = V.null; walk_0 = V.fn({ (a2: [V]) throws -> V in
+        var x_1: V = arg(a2, 0);
+        if !truthy(V.b(try eq(try elem(seen_0, try get(try get(x_1, "fact"), "key")), V.b(true)))) {
+          try setAt(seen_0, try get(try get(x_1, "fact"), "key"), V.b(true))
+          for e2 in try items(try get(x_1, "derivation")) {
+            var d_2: V = e2
+            try invoke(walk_0, [d_2])
+          }
+          for e2 in try items(try get(x_1, "upon")) {
+            var k_2: V = e2
+            var y_2: V = V.null; y_2 = try orElse(try elem(by_0, k_2), try elem(try get(s_0, "steps"), k_2))
+            if truthy(V.b(!(try eq(y_2, V.null)))) {
+              try invoke(walk_0, [y_2])
+            }
+          }
+          try m_push(out_0, x_1)
+        }
+        return V.null
+      })
+      try invoke(walk_0, [st_0])
       return out_0
       return V.null
     })
@@ -7455,9 +7541,17 @@ enum C_Prover {
     })
     c.method("remembered", { (this_: V, a1: [V]) throws -> V in
       var s_0: V = arg(a1, 0); var agg_0: V = arg(a1, 1);
+      var reach_f_0: V = V.null; reach_f_0 = try call(s_0, "fact", [V.s(cat("is")), V.s(cat("l.reach\\paren{\\bar{R}}"))])
+      var q_0: V = V.null; q_0 = try sel(truthy((try and_(V.b(!(try eq(reach_f_0, V.null))), V.b(try eq(try get(try get(reach_f_0, "to"), "kind"), V.s(cat("pow"))))))), try get(try get(reach_f_0, "to"), "base"), try call((try K("Expr")), "field", [V.s(cat("q"))]))
+      var unrolled_0: V = V.null; unrolled_0 = try call((try K("Expr")), "field", [V.s(cat("\\rho_{4}"))])
+      for e1 in try items(list(3.0, 2.0, 1.0, 0.0)) {
+        var i_1: V = e1
+        unrolled_0 = try call((try K("Expr")), "add", [list(try call((try K("Expr")), "mul", [list(q_0, unrolled_0)]), try call((try K("Expr")), "field", [V.s(cat("m_{", try str(i_1), "}"))]))])
+      }
+      unrolled_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "expand", [unrolled_0])])
       var each_0: V = V.null; each_0 = try call((try K("Expr")), "mul", [list(try call((try K("Prover")), "reach", [V.s(cat("R"))]), try call((try K("Expr")), "field", [V.s(cat("\\bar{m}_{l_{R}}\\paren{t - R}"))]))])
       var rhs_0: V = V.null; rhs_0 = try call((try K("Expr")), "add", [list(try call((try K("Expr")), "field", [V.s(cat("\\rho_{\\infty}"))]), try call((try K("Expr")), "call", [V.s(cat("\\sum_{R \\ge 0}")), each_0]))])
-      return try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\rho_{l}\\paren{t}")), rhs_0]), V.s(cat("what a heading carries in from behind it")), list(try get(try get(agg_0, "fact"), "key")), V.s(cat("the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's")), list(V.s(cat("l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub")), V.s(cat("l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field")), V.s(cat("\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands")), V.s(cat("\\rho_{l}\\paren{t} = ", try str(try call((try K("Expr")), "show", [rhs_0])), "")))])
+      return try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\rho_{l}\\paren{t}")), rhs_0]), V.s(cat("what a heading carries in from behind it")), list(try get(try get(agg_0, "fact"), "key")), V.s(cat("the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's")), list(V.s(cat("one local back, a tick ago: \\rho_{0} = q\\rho_{1} + m_{0}, q = ", try str(try call((try K("Expr")), "show", [q_0])), " what a step keeps")), V.s(cat("unrolled four steps: \\rho_{0} = ", try str(try call((try K("Expr")), "show", [unrolled_0])), "")), V.s(cat("so every term is q^{R}m_{R}, and q^{R} is the reach")), V.s(cat("l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub")), V.s(cat("l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field")), V.s(cat("\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands")), V.s(cat("\\rho_{l}\\paren{t} = ", try str(try call((try K("Expr")), "show", [rhs_0])), "")))])
       return V.null
     })
     c.method("from_each", { (this_: V, a1: [V]) throws -> V in
@@ -7508,7 +7602,11 @@ enum C_Prover {
       var k_0: V = V.null; k_0 = try get(this_, "fold_weight")
       var nf_0: V = V.null; nf_0 = try call((try K("Expr")), "swap", [try get(try get(settled_0, "fact"), "to"), try call((try K("Expr")), "to_power", [try get((try K("Prover")), "POPULATION"), try call((try K("Expr")), "num", [2.0])]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("DEG"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try get((try K("Prover")), "POPULATION")]))])])
       nf_0 = try call((try K("Prover")), "tidy", [nf_0])
-      var per_0: V = V.null; per_0 = try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("x.\\bar{m}"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("l.shell\\paren{x.\\bar{R}}"))]), try neg(1.0)]), try call((try K("Prover")), "reach", [V.s(cat("x.\\bar{R}"))])]))])
+      var both_sum_0: V = V.null; both_sum_0 = try call((try K("Prover")), "sum_in", [try get(try get(pull_0, "fact"), "to")])
+      var rays_sum_0: V = V.null; rays_sum_0 = try call((try K("Prover")), "sum_in", [try get(try get(known_0, "fact"), "to")])
+      var c1_0: V = V.null; c1_0 = makeNode()
+      try set(c1_0, Name(try str(V.s(cat("\\bar{c}")))), 1.0)
+      var per_0: V = V.null; per_0 = try sel(truthy((try or_(V.b(try eq(both_sum_0, V.null)), V.b(try eq(rays_sum_0, V.null))))), try call((try K("Expr")), "field", [V.s(cat("?"))]), try call((try K("Prover")), "neat", [try call((try K("Expr")), "collected", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "evaluate", [try get(both_sum_0, "base"), c1_0]), try get(rays_sum_0, "base")])])]))
       var rhs_0: V = V.null; rhs_0 = try call((try K("Expr")), "add", [list(nf_0, try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "pown", [k_0, try neg(1.0)]), try call((try K("Expr")), "call", [V.s(cat("\\sum_{x = x_{@t}}")), per_0]))]))])
       return try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("n_{f,l}\\paren{t}")), rhs_0]), V.s(cat("the record every body leaves at a local")), list(try get(try get(known_0, "fact"), "key"), try get(try get(pull_0, "fact"), "key")), V.s(cat("the far field is rays plus record, the near field the rays alone; what is left when the one is taken from the other is the record - the folds every body's rays wrote on their way through this local, over the settled record the vacuum keeps of its own. It is explicit in the bodies: each as it was when its rays left it, at its own distance then, the shell's spreading less what still arrives as rays. Within a free path of a body the two nearly cancel, which is the shadowing; beyond it only the spreading is left. This record is what bends every heading through the local, and its gradient is the pull")), list(V.s(cat("far less near: \\paren{\\rho + ", try str(try call((try K("Expr")), "show", [k_0])), "·n_{f}}_{l} - \\rho_{l}, over ", try str(try call((try K("Expr")), "show", [k_0])), "")), V.s(cat("x = x_{@t}: every body at its own time, bound once in the sum - when its rays left, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then")), V.s(cat("n_{f,l}\\paren{t} = ", try str(try call((try K("Expr")), "show", [rhs_0])), "")))])
       return V.null
@@ -7518,7 +7616,8 @@ enum C_Prover {
       var k_0: V = V.null; k_0 = try get(this_, "fold_weight")
       var nf_0: V = V.null; nf_0 = try call((try K("Expr")), "swap", [try get(try get(settled_0, "fact"), "to"), try call((try K("Expr")), "to_power", [try get((try K("Prover")), "POPULATION"), try call((try K("Expr")), "num", [2.0])]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("DEG"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try get((try K("Prover")), "POPULATION")]))])])
       nf_0 = try call((try K("Prover")), "tidy", [nf_0])
-      var per_0: V = V.null; per_0 = try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("l'_{@t}.\\bar{m}"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("l.shell\\paren{l.distance\\paren{l'}}"))]), try neg(1.0)]), try call((try K("Prover")), "reach", [V.s(cat("l.distance\\paren{l'}"))])]))])
+      var each__0: V = V.null; each__0 = try call((try K("Prover")), "sum_in", [try get(try get(rec_0, "fact"), "to")])
+      var per_0: V = V.null; per_0 = try sel(truthy(V.b(try eq(each__0, V.null))), try call((try K("Expr")), "field", [V.s(cat("?"))]), try call((try K("Expr")), "replace", [try call((try K("Expr")), "replace", [try call((try K("Expr")), "replace", [try call((try K("Expr")), "replace", [try get(each__0, "base"), V.s(cat("x.\\bar{m}")), try call((try K("Expr")), "field", [V.s(cat("l'_{@t}.\\bar{m}"))])]), V.s(cat("l.shell\\paren{x.\\bar{R}}")), try call((try K("Expr")), "field", [V.s(cat("l.shell\\paren{l.distance\\paren{l'}}"))])]), V.s(cat("l.reach\\paren{x.\\bar{R}}")), try call((try K("Prover")), "reach", [V.s(cat("l.distance\\paren{l'}"))])]), V.s(cat("x.\\bar{R}")), try call((try K("Expr")), "field", [V.s(cat("l.distance\\paren{l'}"))])]))
       var rhs_0: V = V.null; rhs_0 = try call((try K("Expr")), "add", [list(nf_0, try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "pown", [k_0, try neg(1.0)]), try call((try K("Expr")), "call", [V.s(cat("\\sum_{l'}")), per_0]))]))])
       return try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("n_{f,l}")), rhs_0]), V.s(cat("summed over the locals")), list(try get(try get(rec_0, "fact"), "key"), try get(try get(settled_0, "fact"), "key")), V.s(cat("a body is the locals it stands on, and the mass at a local is nought where no body does - so the sum over the bodies is a sum over every local of the lattice, and it is the same sum: only the locals that carry mass contribute. Each local is read at its own time, the tick the rays that reach here left it, l.distance\\paren{l'} ticks ago - a local does not move, so that tick is fixed and nothing is solved for. A body that moves is then a trail of locals each read at a different tick, its mass at each what its choice was then, \\beta inside it: any variation of mass or speed from tick to tick is carried exactly. The bracket is what a unit of mass at that local leaves here - spread over the shell at this local's walk to it, less what still arrives as rays")), list(V.s(cat("l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - l.distance\\paren{l'} ticks ago; nought where no body stood")), V.s(cat("n_{f,l} = ", try str(try call((try K("Expr")), "show", [rhs_0])), "")))])
       return V.null
@@ -7529,11 +7628,62 @@ enum C_Prover {
       return V.null
     })
     c.statik("sources_read", { (this_: V, a1: [V]) throws -> V in
-      return try m_join(try m_map(list(list(V.s(cat("Edge.active")), try get(try call((try K("Edge")), "method", [V.s(cat("active"))]), "source")), list(V.s(cat("Ray.facing")), try get(try call((try K("Ray")), "method", [V.s(cat("facing"))]), "source")), list(V.s(cat("Ray.turns")), try get(try call((try K("Ray")), "method", [V.s(cat("turns"))]), "source")), list(V.s(cat("Vertex.fold")), try get(try call((try K("Vertex")), "method", [V.s(cat("fold"))]), "source")), list(V.s(cat("Vertex.alive")), try get(try call((try K("Vertex")), "method", [V.s(cat("alive"))]), "source")), list(V.s(cat("Vertex.sinks")), try get(try call((try K("Vertex")), "method", [V.s(cat("sinks"))]), "source")), list(V.s(cat("Source.clock_at")), try get(try call((try K("Source")), "method", [V.s(cat("clock_at"))]), "source")), list(V.s(cat("Source.standing")), try get(try call((try K("Source")), "method", [V.s(cat("standing"))]), "source")), list(V.s(cat("Source.velocity")), try get(try call((try K("Source")), "method", [V.s(cat("velocity"))]), "source"))), V.fn({ (a3: [V]) throws -> V in
+      return try m_join(try m_map(list(list(V.s(cat("Edge.active")), try get(try call((try K("Edge")), "method", [V.s(cat("active"))]), "source")), list(V.s(cat("Ray.facing")), try get(try call((try K("Ray")), "method", [V.s(cat("facing"))]), "source")), list(V.s(cat("Ray.turns")), try get(try call((try K("Ray")), "method", [V.s(cat("turns"))]), "source")), list(V.s(cat("Vertex.fold")), try get(try call((try K("Vertex")), "method", [V.s(cat("fold"))]), "source")), list(V.s(cat("Vertex.alive")), try get(try call((try K("Vertex")), "method", [V.s(cat("alive"))]), "source")), list(V.s(cat("Vertex.sinks")), try get(try call((try K("Vertex")), "method", [V.s(cat("sinks"))]), "source")), list(V.s(cat("Source.spare")), try get(try call((try K("Source")), "method", [V.s(cat("spare"))]), "source")), list(V.s(cat("Source.clock_at")), try get(try call((try K("Source")), "method", [V.s(cat("clock_at"))]), "source")), list(V.s(cat("Source.standing")), try get(try call((try K("Source")), "method", [V.s(cat("standing"))]), "source")), list(V.s(cat("Source.velocity")), try get(try call((try K("Source")), "method", [V.s(cat("velocity"))]), "source"))), V.fn({ (a3: [V]) throws -> V in
         var p_2: V = arg(a3, 0);
         return V.s(cat("", try str(try get((try K("Prover")), "MARK")), "", try str(try elem(p_2, 0.0)), "\n", try str(try elem(p_2, 1.0)), ""))
         return V.null
       })), V.s(cat("")))
+      return V.null
+    })
+    c.statik("read", { (this_: V, a1: [V]) throws -> V in
+      var text_0: V = arg(a1, 0); var renames_0: V = arg(a1, 1);
+      var t_0: V = V.null; t_0 = text_0
+      do {
+        var i1: Double = 0
+        while i1 < num(try div(try len(renames_0), 2.0)) {
+          var i_1: V = V.num(i1)
+          t_0 = try m_join(try m_split(t_0, try elem(renames_0, try mul(2.0, i_1))), try elem(renames_0, try add(try mul(2.0, i_1), 1.0)))
+          i1 += 1
+        }
+      }
+      return try call((try K("Prover")), "halves", [try call((try K("Expr")), "of_source", [t_0])])
+      return V.null
+    })
+    c.statik("halves", { (this_: V, a1: [V]) throws -> V in
+      var e_0: V = arg(a1, 0);
+      var k_0: V = V.null; k_0 = try get(e_0, "kind")
+      if truthy(V.b(try eq(k_0, V.s(cat("call"))))) {
+        var inner_0: V = V.null; inner_0 = try call((try K("Prover")), "halves", [try get(e_0, "base")])
+        return try sel(truthy(V.b(try eq(try get(e_0, "label"), V.s(cat("sqrt"))))), try call((try K("Expr")), "pown", [inner_0, 0.5]), try call((try K("Expr")), "call", [try get(e_0, "label"), inner_0]))
+      }
+      if truthy(try or_(V.b(try eq(k_0, V.s(cat("add")))), V.b(try eq(k_0, V.s(cat("mul")))))) {
+        var out_0: V = V.null; out_0 = try makeNamed("Expr", [kw("kind", k_0)])
+        try set(out_0, "of", try m_map(try get(e_0, "of"), V.fn({ (a3: [V]) throws -> V in
+          var x_2: V = arg(a3, 0);
+          return try call((try K("Prover")), "halves", [x_2])
+          return V.null
+        })))
+        return out_0
+      }
+      if truthy(V.b(try eq(k_0, V.s(cat("pow"))))) {
+        return try call((try K("Expr")), "to_power", [try call((try K("Prover")), "halves", [try get(e_0, "base")]), try call((try K("Prover")), "halves", [try get(e_0, "power")])])
+      }
+      return e_0
+      return V.null
+    })
+    c.statik("sum_in", { (this_: V, a1: [V]) throws -> V in
+      var e_0: V = arg(a1, 0);
+      if truthy(try and_(V.b(try eq(try get(e_0, "kind"), V.s(cat("call")))), try m_starts_with(try get(e_0, "label"), V.s(cat("\\sum"))))) {
+        return e_0
+      }
+      if truthy(V.b(!(try eq(try get(e_0, "kind"), V.s(cat("add")))))) {
+        return V.null
+      }
+      return try m_first(try filt(try get(e_0, "of"), V.fn({ (a3: [V]) throws -> V in
+        var x_2: V = arg(a3, 0);
+        return try and_(V.b(try eq(try get(x_2, "kind"), V.s(cat("call")))), try m_starts_with(try get(x_2, "label"), V.s(cat("\\sum"))))
+        return V.null
+      })))
       return V.null
     })
     c.statik("source_of", { (this_: V, a1: [V]) throws -> V in
@@ -7769,7 +7919,10 @@ enum C_Prover {
       return V.null
     })
     c.method("rule_piece", { (this_: V, a1: [V]) throws -> V in
-      var t_0: V = arg(a1, 0); var fill_0: V = arg(a1, 1);
+      var t_0: V = arg(a1, 0); var fill_0: V = arg(a1, 1); var s_0: V = arg(a1, 2);
+      if truthy(V.b(try eq(s_0, V.null))) {
+        s_0 = V.null
+      }
       if truthy(try get(t_0, "outside")) {
         return V.null
       }
@@ -7787,9 +7940,69 @@ enum C_Prover {
       var name_0: V = V.null; name_0 = try sel(truthy(try gt(w_0, 0.0)), try get((try K("Prover")), "GAIN"), try get((try K("Prover")), "LOSS"))
       var does_0: V = V.null; does_0 = try sel(truthy(try gt(w_0, 0.0)), try get((try K("Prover")), "LIGHTS"), try get((try K("Prover")), "TAKES"))
       var members_0: V = V.null; members_0 = try call((try K("Expr")), "show", [try call((try K("Prover")), "members_of", [t_0, V.b(true)])])
-      var st_0: V = V.null; st_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [name_0, got_0]), try m_upper(try get(r_0, "name")), list(), V.s(cat("", try str(try get(r_0, "name")), " at l, per way: its pattern narrows l to ", try str(try get(r_0, "over")), "\\{", try str(pattern_0), "\\}, which holds ", try str(try call((try K("Expr")), "show", [share_0])), " of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is ", try str(members_0), " of l's ways and one firing ", try str(does_0), " ", try str(try call((try K("Expr")), "show", [try call((try K("Expr")), "num", [try m_abs(w_0)])])), " ray on each. So it ", try str(does_0), " ", try str(try call((try K("Expr")), "show", [got_0])), " of l's ways a tick: written ", try str(name_0), ": S for a rule, marked by what it does to the rays")), list(V.s(cat("pattern: ", try str(try get(r_0, "over")), "\\{", try str(pattern_0), "\\}")), V.s(cat("share of l's ways: ", try str(try call((try K("Expr")), "show", [share_0])), "")), V.s(cat("one match: ", try str(members_0), " of l's ways, ", try str(try call((try K("Expr")), "show", [try call((try K("Expr")), "num", [w_0])])), " a way")), V.s(cat("", try str(name_0), " = ", try str(try call((try K("Expr")), "show", [got_0])), "")))])
+      var factors_0: V = V.null; factors_0 = list()
+      var behind_0: V = V.null; behind_0 = list()
+      if truthy(V.b(!(try eq(try get(t_0, "rate"), V.null)))) {
+        var rv_0: V = V.null; rv_0 = try elem(fill_0, try get(t_0, "rate"))
+        var rv_s_0: V = V.null; rv_s_0 = try sel(truthy(V.b(try eq(rv_0, V.null))), V.s(cat("")), V.s(cat(" = ", try str(try call((try K("Fmt")), "fixed", [rv_0, 6.0])), "")))
+        try m_push(factors_0, V.s(cat("the rule's rate: ", try str(try get(t_0, "rate")), "", try str(rv_s_0), "")))
+      }
+      if truthy(V.b(!(try eq(try get(t_0, "asked"), V.null)))) {
+        var asked_v_0: V = V.null; asked_v_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "evaluate", [try get(t_0, "asked"), fill_0])])
+        try m_push(factors_0, V.s(cat("what the pattern asks beyond its ends: ", try str(try call((try K("Expr")), "show", [try get(t_0, "asked")])), " = ", try str(try call((try K("Expr")), "show", [asked_v_0])), "")))
+        if truthy(V.b(!(try eq(s_0, V.null)))) {
+          for e1 in try items(try call((try K("Prover")), "names_in", [try get(t_0, "asked")])) {
+            var nm_1: V = e1
+            var at_1: V = V.null; at_1 = try call(s_0, "fact", [V.s(cat("is")), nm_1])
+            if truthy(try and_(V.b(!(try eq(at_1, V.null))), V.b(try eq(try get(try get(at_1, "to"), "kind"), V.s(cat("num")))))) {
+              var st__1: V = V.null; st__1 = try elem(try get(s_0, "steps"), try get(at_1, "key"))
+              if truthy(V.b(!(try eq(st__1, V.null)))) {
+                try m_push(behind_0, st__1)
+              }
+            }
+          }
+        }
+      }
+      if truthy(try gt(try get(t_0, "degree"), 0.0)) {
+        try m_push(factors_0, V.s(cat("l's own end lit: ", try str(try call((try K("Expr")), "show", [try get((try K("Prover")), "HERE")])), "")))
+      }
+      if truthy(try gt(try get(t_0, "degree"), 1.0)) {
+        try m_push(factors_0, V.s(cat("", try str(try sub(try get(t_0, "degree"), 1.0)), " end across the edge lit: ", try str(try call((try K("Expr")), "show", [try get((try K("Prover")), "ACROSS")])), "")))
+      }
+      var st_0: V = V.null; st_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [name_0, got_0]), try m_upper(try get(r_0, "name")), try m_map(behind_0, V.fn({ (a3: [V]) throws -> V in
+        var x_2: V = arg(a3, 0);
+        return try get(try get(x_2, "fact"), "key")
+        return V.null
+      })), V.s(cat("", try str(try get(r_0, "name")), " at l, per way: its pattern narrows l to ", try str(try get(r_0, "over")), "\\{", try str(pattern_0), "\\}, which holds ", try str(try call((try K("Expr")), "show", [share_0])), " of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is ", try str(members_0), " of l's ways and one firing ", try str(does_0), " ", try str(try call((try K("Expr")), "show", [try call((try K("Expr")), "num", [try m_abs(w_0)])])), " ray on each. So it ", try str(does_0), " ", try str(try call((try K("Expr")), "show", [got_0])), " of l's ways a tick: written ", try str(name_0), ": S for a rule, marked by what it does to the rays")), try m_concat(try m_concat(list(V.s(cat("pattern: ", try str(try get(r_0, "over")), "\\{", try str(pattern_0), "\\}"))), factors_0), list(V.s(cat("share of l's ways: ", try str(try call((try K("Expr")), "show", [share_0])), "")), V.s(cat("one match: ", try str(members_0), " of l's ways, ", try str(try call((try K("Expr")), "show", [try call((try K("Expr")), "num", [w_0])])), " a way")), V.s(cat("", try str(name_0), " = ", try str(try call((try K("Expr")), "show", [got_0])), ""))))])
       try set(st_0, "rule", try m_upper(try get(r_0, "name")))
+      try set(st_0, "derivation", behind_0)
       return st_0
+      return V.null
+    })
+    c.statik("names_in", { (this_: V, a1: [V]) throws -> V in
+      var e_0: V = arg(a1, 0);
+      var out_0: V = V.null; out_0 = list()
+      var walk_0: V = V.null; walk_0 = V.fn({ (a2: [V]) throws -> V in
+        var x_1: V = arg(a2, 0);
+        if truthy(try or_(V.b(try eq(try get(x_1, "kind"), V.s(cat("field")))), V.b(try eq(try get(x_1, "kind"), V.s(cat("sym")))))) {
+          if truthy(not(try m_contains(out_0, try get(x_1, "label")))) {
+            try m_push(out_0, try get(x_1, "label"))
+          }
+        }
+        for e2 in try items(try get(x_1, "of")) {
+          var y_2: V = e2
+          try invoke(walk_0, [y_2])
+        }
+        if truthy(V.b(!(try eq(try get(x_1, "base"), V.null)))) {
+          try invoke(walk_0, [try get(x_1, "base")])
+        }
+        if truthy(V.b(!(try eq(try get(x_1, "power"), V.null)))) {
+          try invoke(walk_0, [try get(x_1, "power")])
+        }
+        return V.null
+      })
+      try invoke(walk_0, [e_0])
+      return out_0
       return V.null
     })
     c.method("movement", { (this_: V, a1: [V]) throws -> V in
@@ -7835,15 +8048,36 @@ enum C_Prover {
         }
       }
       var rhs_0: V = V.null; rhs_0 = try call((try K("Expr")), "add", [parts_0])
+      var told_0: V = V.null; told_0 = list(V.s(cat("the narrowed line: ", try str(try get(try get(line_0, "fact"), "of")), " = ", try str(try call((try K("Expr")), "show", [try get(try get(line_0, "fact"), "to")])), "")), V.s(cat("every narrowing of l is l's ways times the share of them it holds, so the line is divided through by l's ways")))
+      try m_push(told_0, V.s(cat("the left: ", try str(try get(try get(line_0, "fact"), "of")), " over l's ways is how the lit share moved, followed along its heading - \\Delta\\rho (", try str(try get(moving__0, "via")), ")")))
+      for e1 in try items(try filt(try get(this_, "infos"), V.fn({ (a4: [V]) throws -> V in
+        var t_3: V = arg(a4, 0);
+        return try and_(try and_(try and_(V.b(!(try eq(try get(try get(t_3, "term"), "rule"), V.null))), not(try get(t_3, "transport"))), not(try get(t_3, "settles"))), V.b(!(try eq(try get(t_3, "rays"), V.s(cat("0"))))))
+        return V.null
+      }))) {
+        var t_1: V = e1
+        var w_1: V = V.null; w_1 = try call((try K("Prover")), "per_member", [try get(t_1, "ray_count"), try call((try K("Prover")), "members_of", [t_1, V.b(true)])])
+        if !truthy(V.b(try eq(w_1, V.null))) {
+          if !truthy(V.b(try eq(w_1, 0.0))) {
+            var nm_1: V = V.null; nm_1 = try m_upper(try get(try get(try get(t_1, "term"), "rule"), "name"))
+            var ends_1: V = V.null; ends_1 = try call((try K("Expr")), "show", [try call((try K("Prover")), "members_of", [t_1, V.b(true)])])
+            var piece_1: V = V.null; piece_1 = try m_first(try filt(pieces_0, V.fn({ (a4: [V]) throws -> V in
+              var x_3: V = arg(a4, 0);
+              return V.b(try eq(try get(x_3, "rule"), nm_1))
+              return V.null
+            })))
+            var term_1: V = V.null; term_1 = try sel(truthy(try get(t_1, "outside")), try call((try K("Expr")), "show", [try call((try K("Prover")), "weighed", [w_1, try call(this_, "share_at", [t_1, fill_0])])]), (try sel(truthy(try gt(w_1, 0.0)), try get((try K("Prover")), "GAIN"), V.s(cat("-", try str(try get((try K("Prover")), "LOSS")), "")))))
+            var what_1: V = V.null; what_1 = try sel(truthy(try get(t_1, "outside")), V.s(cat("the share of l's ways a source lights")), (try sel(truthy(V.b(try eq(piece_1, V.null))), V.s(cat("")), V.s(cat("", try str(try get(try get(piece_1, "fact"), "of")), " = ", try str(try call((try K("Expr")), "show", [try get(try get(piece_1, "fact"), "to")])), "")))))
+            try m_push(told_0, V.s(cat("", try str(nm_1), ": one match moves ", try str(try call((try K("Expr")), "show", [try get(t_1, "ray_count")])), " rays over ", try str(ends_1), " of l's ways - ", try str(try call((try K("Expr")), "show", [try call((try K("Expr")), "num", [w_1])])), " a way, at its share: ", try str(term_1), ", ", try str(what_1), "")))
+          }
+        }
+      }
+      try m_push(told_0, V.s(cat("", try str(try get((try K("Prover")), "RAYS_PER_WAY")), ": \\Delta\\rho = ", try str(try call((try K("Expr")), "show", [rhs_0])), "")))
       var st_0: V = V.null; st_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\Delta\\rho")), rhs_0]), try get((try K("Prover")), "RAYS_PER_WAY"), try m_concat(list(try get(try get(line_0, "fact"), "key"), try get(try get(moving__0, "fact"), "key")), try m_map(pieces_0, V.fn({ (a3: [V]) throws -> V in
         var x_2: V = arg(a3, 0);
         return try get(try get(x_2, "fact"), "key")
         return V.null
-      }))), V.s(cat("the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place")), try m_concat(try m_map(pieces_0, V.fn({ (a3: [V]) throws -> V in
-        var x_2: V = arg(a3, 0);
-        return V.s(cat("", try str(try get(try get(x_2, "fact"), "of")), " = ", try str(try call((try K("Expr")), "show", [try get(try get(x_2, "fact"), "to")])), " (", try str(try get(x_2, "via")), ")"))
-        return V.null
-      })), list(V.s(cat("", try str(try get((try K("Prover")), "RAYS_PER_WAY")), ": \\Delta\\rho = ", try str(try call((try K("Expr")), "show", [rhs_0])), ""))))])
+      }))), V.s(cat("the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place")), told_0])
       try set(st_0, "derivation", try m_concat(list(line_0, moving__0), pieces_0))
       return st_0
       return V.null
@@ -7940,13 +8174,14 @@ enum C_Prover {
       var relights_0: V = V.null; relights_0 = try get(this_, "relights")
       var walks_0: V = V.null; walks_0 = try call(this_, "walk_of", [s_0])
       var dim_0: V = V.null; dim_0 = try call((try K("Expr")), "field", [V.s(cat("D"))])
-      var deeper_0: V = V.null; deeper_0 = try sel(truthy(V.b(try eq(walks_0, V.null))), try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "add", [list(try call((try K("Expr")), "num", [1.0]), try call((try K("Prover")), "neat", [try call((try K("Expr")), "div", [try call((try K("Expr")), "mul", [list(dim_0, R_0)]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "sub", [dim_0, try call((try K("Expr")), "num", [2.0])]), walks_0)])])]))]))
+      var spread__0: V = V.null; spread__0 = try call(this_, "spread_of", [s_0])
+      var deeper_0: V = V.null; deeper_0 = try sel(truthy(V.b(try eq(spread__0, V.null))), try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "add", [list(try call((try K("Expr")), "num", [1.0]), try call((try K("Prover")), "neat", [try call((try K("Expr")), "div", [R_0, try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "sub", [dim_0, try call((try K("Expr")), "num", [2.0])]), try elem(spread__0, 0.0))])])]))]))
       var per_0: V = V.null; per_0 = try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("x.\\bar{m}"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Prover")), "reach", [V.s(cat("x.\\bar{R}"))])]), try call((try K("Expr")), "pown", [shell_0, try neg(1.0)]), deeper_0)])
-      var walked_0: V = V.null; walked_0 = try sel(truthy(V.b(try eq(walks_0, V.null))), V.s(cat("-")), try call((try K("Expr")), "show", [walks_0]))
+      var walked_0: V = V.null; walked_0 = try sel(truthy(V.b(try eq(spread__0, V.null))), V.s(cat("-")), try call((try K("Expr")), "show", [try elem(spread__0, 0.0)]))
       var afresh_0: V = V.null; afresh_0 = try sel(truthy(V.b(try eq(relights_0, V.null))), V.s(cat("-")), try m_upper(try get(try get(try get(relights_0, "term"), "rule"), "name")))
       var rhs_0: V = V.null; rhs_0 = try call((try K("Expr")), "add", [list(base_0, try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "pown", [k_0, try neg(1.0)]), try call((try K("Expr")), "call", [V.s(cat("\\sum_{x = x_{@t}}")), per_0]))]))])
       var lhs_0: V = V.null; lhs_0 = V.s(cat("\\Delta\\paren{DEG·\\rho + ", try str(try call((try K("Expr")), "show", [k_0])), "·n_{f}}"))
-      return try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("n_{f,l}\\paren{t}")), rhs_0]), V.s(cat("the record every body leaves at a local")), list(try get(try get(rays_c_0, "fact"), "key"), try get(try get(ways_c_0, "fact"), "key"), try get(try get(settles_0, "fact"), "key")), V.s(cat("a meeting turns ", try str(try call((try K("Expr")), "show", [k_0])), " of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and ", try str(try call((try K("Expr")), "show", [k_0])), " times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over ", try str(try call((try K("Expr")), "show", [k_0])), ", on the settled record. Each body is read as it was when its rays left it, at its own distance then")), list(V.s(cat("", try str(lhs_0), " = ", try str(try call((try K("Expr")), "show", [both_0])), "")), V.s(cat("the settled vacuum underneath: n_{f} at \\rho_{\\infty}, ", try str(try call((try K("Expr")), "show", [base_0])), "")), V.s(cat("x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then")), V.s(cat("the walk: ", try str(afresh_0), " lights all DEG of a point's ways, so a heading is drawn afresh; \\lambda = ", try str(walked_0), ", outward at \\bar{c}·\\paren{D - 2}\\lambda / \\paren{D·x.\\bar{R}}")), V.s(cat("n_{f,l}\\paren{t} = ", try str(try call((try K("Expr")), "show", [rhs_0])), "")))])
+      return try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("n_{f,l}\\paren{t}")), rhs_0]), V.s(cat("the record every body leaves at a local")), list(try get(try get(rays_c_0, "fact"), "key"), try get(try get(ways_c_0, "fact"), "key"), try get(try get(settles_0, "fact"), "key")), V.s(cat("a meeting turns ", try str(try call((try K("Expr")), "show", [k_0])), " of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and ", try str(try call((try K("Expr")), "show", [k_0])), " times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over ", try str(try call((try K("Expr")), "show", [k_0])), ", on the settled record. Each body is read as it was when its rays left it, at its own distance then")), list(V.s(cat("", try str(lhs_0), " = ", try str(try call((try K("Expr")), "show", [both_0])), "")), V.s(cat("the settled vacuum underneath: n_{f} at \\rho_{\\infty}, ", try str(try call((try K("Expr")), "show", [base_0])), "")), V.s(cat("x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then")), V.s(cat("the walk: ", try str(afresh_0), " lights all DEG of a point's ways, so a heading is drawn afresh; \\kappa = ", try str(walked_0), ", outward at \\bar{c}·\\paren{D - 2}\\kappa / x.\\bar{R}")), V.s(cat("n_{f,l}\\paren{t} = ", try str(try call((try K("Expr")), "show", [rhs_0])), "")))])
       return V.null
     })
     c.getter("relights", { (this_: V, a1: [V]) throws -> V in
@@ -7969,6 +8204,67 @@ enum C_Prover {
       return try call((try K("Prover")), "neat", [try call((try K("Expr")), "replace", [try call((try K("Expr")), "pown", [try call((try K("Prover")), "neat", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try get(try get(reach_0, "to"), "base")])]), try neg(1.0)]), V.s(cat("\\rho")), try call((try K("Expr")), "field", [V.s(cat("\\rho_{\\infty}"))])])])
       return V.null
     })
+    c.statik("fick", { (this_: V, a1: [V]) throws -> V in
+      var L2_0: V = arg(a1, 0); var X_0: V = arg(a1, 1);
+      var x__0: V = V.null; x__0 = try call((try K("Expr")), "sym", [V.s(cat("x"))])
+      var s__0: V = V.null; s__0 = try call((try K("Expr")), "sym", [V.s(cat("s"))])
+      var n0_0: V = V.null; n0_0 = try call((try K("Expr")), "field", [V.s(cat("n_{0}"))])
+      var n1_0: V = V.null; n1_0 = try call((try K("Expr")), "field", [V.s(cat("n_{1}"))])
+      var n_at_0: V = V.null; n_at_0 = V.fn({ (a2: [V]) throws -> V in
+        var y_1: V = arg(a2, 0);
+        return try call((try K("Expr")), "add", [list(n0_0, try call((try K("Expr")), "mul", [list(n1_0, y_1)]))])
+        return V.null
+      })
+      var across_0: V = V.null; across_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [try call((try K("Expr")), "sub", [try invoke(n_at_0, [try call((try K("Expr")), "sub", [x__0, s__0])]), try invoke(n_at_0, [try call((try K("Expr")), "add", [list(x__0, s__0)])])])])])
+      var anti_0: V = V.null; anti_0 = try call((try K("Expr")), "integrate", [across_0, V.s(cat("s"))])
+      if truthy(V.b(try eq(anti_0, V.null))) {
+        return V.null
+      }
+      var run_0: V = V.null; run_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "replace", [anti_0, V.s(cat("s")), try call((try K("Expr")), "sym", [V.s(cat("l"))])]), try call((try K("Expr")), "replace", [anti_0, V.s(cat("s")), try call((try K("Expr")), "num", [0.0])])])])
+      var per_sq_0: V = V.null; per_sq_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "div", [run_0, try call((try K("Expr")), "to_power", [try call((try K("Expr")), "sym", [V.s(cat("l"))]), try call((try K("Expr")), "num", [2.0])])])])])
+      if truthy(try call((try K("Expr")), "has", [per_sq_0, V.s(cat("l"))])) {
+        return V.null
+      }
+      var J_0: V = V.null; J_0 = try call((try K("Expr")), "mul", [list(per_sq_0, L2_0, try call((try K("Expr")), "pown", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), try call((try K("Expr")), "field", [V.s(cat("D"))]), X_0)]), try neg(1.0)]))])
+      var kappa_0: V = V.null; kappa_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [J_0]), n1_0])])])])
+      if truthy(try call((try K("Expr")), "mentions", [kappa_0, V.s(cat("n_{1}"))])) {
+        return V.null
+      }
+      return list(kappa_0, try call((try K("Prover")), "neat", [run_0]))
+      return V.null
+    })
+    c.method("spread_of", { (this_: V, a1: [V]) throws -> V in
+      var s_0: V = arg(a1, 0);
+      var reach_0: V = V.null; reach_0 = try call(s_0, "fact", [V.s(cat("is")), V.s(cat("l.reach\\paren{\\bar{R}}"))])
+      if truthy(try or_(V.b(try eq(try get(this_, "relights"), V.null)), V.b(try eq(reach_0, V.null)))) {
+        return V.null
+      }
+      if truthy(V.b(!(try eq(try get(try get(reach_0, "to"), "kind"), V.s(cat("pow")))))) {
+        return V.null
+      }
+      var q_0: V = V.null; q_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "replace", [try get(try get(reach_0, "to"), "base"), V.s(cat("\\rho")), try call((try K("Expr")), "field", [V.s(cat("\\rho_{\\infty}"))])])])
+      var X__0: V = V.null; X__0 = try call((try K("Expr")), "field", [V.s(cat("X"))])
+      var Y__0: V = V.null; Y__0 = try call((try K("Expr")), "field", [V.s(cat("Y"))])
+      var shift_x_0: V = V.null; shift_x_0 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "mul", [list(q_0, X__0)]))]), X__0])
+      var px_0: V = V.null; px_0 = try m_split((try K("Expr")), try call((try K("Prover")), "neat", [try call((try K("Expr")), "expand", [shift_x_0])]), V.s(cat("X")))
+      if truthy(V.b(try eq(px_0, V.null))) {
+        return V.null
+      }
+      var X_0: V = V.null; X_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(px_0, 1.0)]), try elem(px_0, 0.0)])])
+      var shift_y_0: V = V.null; shift_y_0 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "mul", [list(q_0, try call((try K("Expr")), "add", [list(Y__0, X_0)]))]), Y__0])
+      var py_0: V = V.null; py_0 = try m_split((try K("Expr")), try call((try K("Prover")), "neat", [try call((try K("Expr")), "expand", [shift_y_0])]), V.s(cat("Y")))
+      if truthy(V.b(try eq(py_0, V.null))) {
+        return V.null
+      }
+      var Y_0: V = V.null; Y_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(py_0, 1.0)]), try elem(py_0, 0.0)])])
+      var L2_0: V = V.null; L2_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), Y_0)]), X_0)])])
+      var counted_0: V = V.null; counted_0 = try call((try K("Prover")), "fick", [L2_0, X_0])
+      if truthy(V.b(try eq(counted_0, V.null))) {
+        return V.null
+      }
+      return list(try elem(counted_0, 0.0), q_0, X_0, Y_0, L2_0, try elem(counted_0, 1.0))
+      return V.null
+    })
     c.method("relativity_of", { (this_: V, a1: [V]) throws -> V in
       var s_0: V = arg(a1, 0); var left_0: V = arg(a1, 1); var mass_0: V = arg(a1, 2);
       var walks_0: V = V.null; walks_0 = try call(this_, "walk_of", [s_0])
@@ -7980,7 +8276,18 @@ enum C_Prover {
       var m_0: V = V.null; m_0 = try call((try K("Expr")), "field", [V.s(cat("x.\\bar{m}"))])
       var k_0: V = V.null; k_0 = try get(this_, "fold_weight")
       var r__0: V = V.null; r__0 = try call((try K("Expr")), "sym", [V.s(cat("r"))])
-      var grad_n_0: V = V.null; grad_n_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try neg(1.0)]), m_0, dim_0, try call((try K("Expr")), "pown", [try call((try K("Expr")), "mul", [list(k_0, walks_0)]), try neg(1.0)]), try call((try K("Expr")), "to_power", [r__0, try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), dim_0])]))])])
+      var spread_0: V = V.null; spread_0 = try call(this_, "spread_of", [s_0])
+      if truthy(V.b(try eq(spread_0, V.null))) {
+        return list()
+      }
+      var kappa_0: V = V.null; kappa_0 = try elem(spread_0, 0.0)
+      var dn__0: V = V.null; dn__0 = try call((try K("Expr")), "field", [V.s(cat("\\partial_{r}n"))])
+      var crossing_eq_0: V = V.null; crossing_eq_0 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "neg", [kappa_0]), dn__0, try call((try K("Expr")), "to_power", [r__0, try call((try K("Expr")), "sub", [dim_0, try call((try K("Expr")), "num", [1.0])])]))]), try call((try K("Expr")), "mul", [list(m_0, try call((try K("Expr")), "pown", [k_0, try neg(1.0)]))])])
+      var parts_n_0: V = V.null; parts_n_0 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [crossing_eq_0])]), V.s(cat("\\partial_{r}n")))
+      if truthy(V.b(try eq(parts_n_0, V.null))) {
+        return list()
+      }
+      var grad_n_0: V = V.null; grad_n_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(parts_n_0, 1.0)]), try call((try K("Expr")), "factored", [try elem(parts_n_0, 0.0)])])])])
       var anti_0: V = V.null; anti_0 = try call((try K("Expr")), "integrate", [grad_n_0, V.s(cat("r"))])
       if truthy(V.b(try eq(anti_0, V.null))) {
         return list()
@@ -7991,16 +8298,15 @@ enum C_Prover {
       var slope_0: V = V.null; slope_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try neg(1.0)]), try call((try K("Expr")), "d", [worth_far_0, try get(R_0, "label")]))])])])
       var pull_0: V = V.null; pull_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [0.5]), slope_0)])])
       var strength_0: V = V.null; strength_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "div", [pull_0, try call((try K("Expr")), "mul", [list(m_0, try call((try K("Expr")), "to_power", [R_0, try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), dim_0])]))])])])
-      var g__0: V = V.null; g__0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("g \\aside{far}")), pull_0]), V.s(cat("the pull far from a body")), list(try get(try get(left_0, "fact"), "key")), V.s(cat("what a body is carried along is the folds' slope, g = \\frac{", try str(try call((try K("Expr")), "show", [k_0])), "}{", try str(try get((try K("Vertex")), "WORTH")), "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path")), list(V.s(cat("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = ", try str(try call((try K("Expr")), "show", [grad_n_0])), "")), V.s(cat("n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = ", try str(try call((try K("Expr")), "show", [far_0])), ", past the free path")), V.s(cat("g = \\frac{", try str(try call((try K("Expr")), "show", [k_0])), "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ", try str(try call((try K("Expr")), "show", [pull_0])), "")), V.s(cat("G = \\frac{D}{2\\lambda} = ", try str(try call((try K("Expr")), "show", [strength_0])), "")))])
+      var g__0: V = V.null; g__0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("g \\aside{far}")), pull_0]), V.s(cat("the pull far from a body")), list(try get(try get(left_0, "fact"), "key")), V.s(cat("what a body is carried along is the folds' slope, g = \\frac{", try str(try call((try K("Expr")), "show", [k_0])), "}{", try str(try get((try K("Vertex")), "WORTH")), "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path")), list(V.s(cat("a run of length l carries across a face \\int_{0}^{l}\\paren{n\\paren{x - s} - n\\paren{x + s}}ds = ", try str(try call((try K("Expr")), "show", [try elem(spread_0, 5.0)])), ", a 2D-th each way: \\kappa = ", try str(try call((try K("Expr")), "show", [kappa_0])), "")), V.s(cat("across the shell: -\\kappa\\partial_{r}n·r^{D - 1} = m/k, so \\partial_{r}n = ", try str(try call((try K("Expr")), "show", [grad_n_0])), "")), V.s(cat("the reach: a run is R steps or longer at q^{R}, q = ", try str(try call((try K("Expr")), "show", [try elem(spread_0, 1.0)])), "")), V.s(cat("X = \\sum q^{R} = 1 + qX: X = ", try str(try call((try K("Expr")), "show", [try elem(spread_0, 2.0)])), "")), V.s(cat("Y = \\sum Rq^{R} = q\\paren{Y + X}: Y = ", try str(try call((try K("Expr")), "show", [try elem(spread_0, 3.0)])), "")), V.s(cat("\\langle l^{2}\\rangle = 2Y + X = ", try str(try call((try K("Expr")), "show", [try elem(spread_0, 4.0)])), "")), V.s(cat("\\kappa = \\frac{\\langle l^{2}\\rangle}{2D\\langle l\\rangle} = ", try str(try call((try K("Expr")), "show", [kappa_0])), "")), V.s(cat("J = -\\kappa\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = ", try str(try call((try K("Expr")), "show", [grad_n_0])), "")), V.s(cat("n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = ", try str(try call((try K("Expr")), "show", [far_0])), ", past the free path")), V.s(cat("g = \\frac{", try str(try call((try K("Expr")), "show", [k_0])), "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ", try str(try call((try K("Expr")), "show", [pull_0])), "")), V.s(cat("G = \\frac{D}{2\\lambda} = ", try str(try call((try K("Expr")), "show", [strength_0])), "")))])
       var pot_0: V = V.null; pot_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(half_k_0, far_0)])])
       var phi_0: V = V.null; phi_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\Phi \\aside{far}")), pot_0]), V.s(cat("the potential is the record")), list(try get(try get(g__0, "fact"), "key")), V.s(cat("the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record")), list(V.s(cat("\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = ", try str(try call((try K("Expr")), "show", [pot_0])), "")), V.s(cat("= \\frac{", try str(try call((try K("Expr")), "show", [k_0])), "}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out")))])
       var beta_0: V = V.null; beta_0 = try call((try K("Expr")), "field", [V.s(cat("\\beta"))])
       var m__0: V = V.null; m__0 = try call((try K("Expr")), "field", [V.s(cat("m"))])
       var p__0: V = V.null; p__0 = try call((try K("Expr")), "field", [V.s(cat("p"))])
       var A__0: V = V.null; A__0 = try call((try K("Expr")), "field", [V.s(cat("A"))])
-      var over_0: V = V.null; over_0 = try call((try K("Expr")), "pown", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "pown", [m__0, 2.0]), try call((try K("Expr")), "pown", [p__0, 2.0]))]), try neg(0.5)])
-      var standing_e_0: V = V.null; standing_e_0 = try call((try K("Expr")), "mul", [list(m__0, try call((try K("Expr")), "pown", [A__0, 0.5]), over_0)])
-      var going_e_0: V = V.null; going_e_0 = try call((try K("Expr")), "mul", [list(p__0, try call((try K("Expr")), "pown", [A__0, 0.5]), over_0)])
+      var standing_e_0: V = V.null; standing_e_0 = try call((try K("Prover")), "read", [try call((try K("Prover")), "source_of", [V.s(cat("Source.standing"))]), try get((try K("Prover")), "BODY")])
+      var going_e_0: V = V.null; going_e_0 = try call((try K("Prover")), "read", [try call((try K("Prover")), "source_of", [V.s(cat("Source.velocity"))]), try m_concat(try get((try K("Prover")), "BODY"), list(V.s(cat("this.momentum")), V.s(cat("p"))))])
       var both_0: V = V.null; both_0 = try call((try K("Expr")), "add", [list(try call((try K("Expr")), "pown", [standing_e_0, 2.0]), try call((try K("Expr")), "pown", [going_e_0, 2.0]))])
       var off_0: V = V.null; off_0 = 0.0
       for e1 in try items(list(list(1.0, 0.0, 1.0), list(1.0, 2.0, 0.7), list(3.0, 0.5, 0.4), list(0.2, 5.0, 0.9))) {
@@ -8011,10 +8317,19 @@ enum C_Prover {
         try set(at_1, Name(try str(V.s(cat("A")))), try elem(v_1, 2.0))
         off_0 = try add(off_0, try m_abs((try sub(try call((try K("Expr")), "numeric", [both_0, at_1]), try elem(v_1, 2.0)))))
       }
+      var unclocked_A_0: V = V.null; unclocked_A_0 = V.fn({ (a2: [V]) throws -> V in
+        var a_1: V = arg(a2, 0);
+        var e_1: V = V.null; e_1 = makeNode()
+        try set(e_1, Name(try str(V.s(cat("A")))), a_1)
+        return e_1
+        return V.null
+      })
       var unclocked_0: V = V.null; unclocked_0 = makeNode()
       try set(unclocked_0, Name(try str(V.s(cat("u")))), 0.0)
-      var clock_far_0: V = V.null; clock_far_0 = try call((try K("Expr")), "numeric", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), try call((try K("Expr")), "field", [V.s(cat("u"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "field", [V.s(cat("u"))])]))])]), unclocked_0])
-      var beat_0: V = V.null; beat_0 = try call((try K("Expr")), "pown", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [clock_far_0]), try call((try K("Expr")), "pown", [beta_0, 2.0])]), 0.5])
+      var clock_far_0: V = V.null; clock_far_0 = try call((try K("Expr")), "numeric", [try call((try K("Prover")), "read", [try call((try K("Prover")), "source_of", [V.s(cat("Source.clock_at"))]), list()]), unclocked_0])
+      var identity_0: V = V.null; identity_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [both_0])])])])
+      var plain_0: V = V.null; plain_0 = try and_(not(try call((try K("Expr")), "mentions", [identity_0, V.s(cat("m"))])), not(try call((try K("Expr")), "mentions", [identity_0, V.s(cat("p"))])))
+      var beat_0: V = V.null; beat_0 = try call((try K("Expr")), "pown", [try call((try K("Expr")), "sub", [try sel(truthy(plain_0), try call((try K("Expr")), "evaluate", [identity_0, try invoke(unclocked_A_0, [clock_far_0])]), try call((try K("Expr")), "num", [clock_far_0])), try call((try K("Expr")), "pown", [beta_0, 2.0])]), 0.5])
       var clock_src_0: V = V.null; clock_src_0 = try call((try K("Prover")), "source_of", [V.s(cat("Source.clock_at"))])
       var standing_src_0: V = V.null; standing_src_0 = try call((try K("Prover")), "source_of", [V.s(cat("Source.standing"))])
       var velocity_src_0: V = V.null; velocity_src_0 = try call((try K("Prover")), "source_of", [V.s(cat("Source.velocity"))])
@@ -8026,14 +8341,63 @@ enum C_Prover {
       })))
       var moved_0: V = V.null; moved_0 = try sel(truthy(V.b(try eq(mover_0, V.null))), V.s(cat("MOVEMENT")), try m_upper(try get(try get(try get(mover_0, "term"), "rule"), "name")))
       var tick_0: V = V.null; tick_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\frac{d\\tau}{dt}")), beat_0]), V.s(cat("a body moves or it emits")), list(try get(try get(mass_0, "fact"), "key")), V.s(cat("", try str(moved_0), " steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}")), list(V.s(cat("Source.standing = ", try str(standing_src_0), "")), V.s(cat("Source.velocity = ", try str(velocity_src_0), "")), V.s(cat("Source.clock_at = ", try str(clock_src_0), "")), V.s(cat("standing^{2} + \\beta^{2} = ", try str(try call((try K("Expr")), "show", [both_0])), " = A: off by ", try str(off_s_0), " on four bodies")), V.s(cat("far off, u = 0: A = ", try str(try call((try K("Fmt")), "fixed", [clock_far_0, 6.0])), ", so \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1")), V.s(cat("fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = ", try str(try call((try K("Expr")), "show", [beat_0])), "")))])
+      var pull_r_0: V = V.null; pull_r_0 = try call((try K("Expr")), "replace", [pull_0, try get(R_0, "label"), r__0])
+      var work_anti_0: V = V.null; work_anti_0 = try call((try K("Expr")), "integrate", [pull_r_0, V.s(cat("r"))])
+      if truthy(V.b(try eq(work_anti_0, V.null))) {
+        return list()
+      }
+      var gained_0: V = V.null; gained_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try neg(2.0)]), try call((try K("Expr")), "replace", [work_anti_0, V.s(cat("r")), R_0]))])])])
+      var probe_f_0: V = V.null; probe_f_0 = makeNode()
+      var names_f_0: V = V.null; names_f_0 = try call((try K("Prover")), "names_in", [try call((try K("Expr")), "add", [list(gained_0, pot_0)])])
+      do {
+        var i1: Double = 0
+        while i1 < num(try len(names_f_0)) {
+          var i_1: V = V.num(i1)
+          try setAt(probe_f_0, try elem(names_f_0, i_1), try add(0.4, try mul(0.13, i_1)))
+          i1 += 1
+        }
+      }
+      try set(probe_f_0, Name(try str(V.s(cat("D")))), 3.0)
+      var off_fall_0: V = V.null; off_fall_0 = try m_abs((try sub(try call((try K("Expr")), "numeric", [gained_0, probe_f_0]), try mul(2.0, try call((try K("Expr")), "numeric", [pot_0, probe_f_0])))))
+      var off_fall_s_0: V = V.null; off_fall_s_0 = try call((try K("Fmt")), "fixed", [off_fall_0, 12.0])
+      var gained_s_0: V = V.null; gained_s_0 = try call((try K("Expr")), "show", [gained_0])
       var fall_0: V = V.null; fall_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), try call((try K("Expr")), "field", [V.s(cat("\\Phi"))]))])])
-      var falls_0: V = V.null; falls_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\beta^{2} \\aside{falling}")), fall_0]), V.s(cat("a body falling in from far")), list(try get(try get(phi_0, "fact"), "key")), V.s(cat("a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it")), list(V.s(cat("\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta = -\\frac{d\\Phi}{dt}")), V.s(cat("from rest far off: \\beta^{2} = 2\\Phi")))])
+      var falls_0: V = V.null; falls_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\beta^{2} \\aside{falling}")), fall_0]), V.s(cat("a body falling in from far")), list(try get(try get(phi_0, "fact"), "key"), try get(try get(g__0, "fact"), "key")), V.s(cat("a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it")), list(V.s(cat("\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta")), V.s(cat("from rest far off: \\beta^{2} = 2\\int_{x.\\bar{R}}^{\\infty}g\\,dr = ", try str(gained_s_0), "")), V.s(cat("against 2\\Phi at D = 3: off by ", try str(off_fall_s_0), "")), V.s(cat("\\beta^{2} = 2\\Phi")))])
       var rs_0: V = V.null; rs_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), pot_0, try call((try K("Expr")), "to_power", [R_0, try call((try K("Expr")), "sub", [dim_0, try call((try K("Expr")), "num", [2.0])])]))])])
       var r_0: V = V.null; r_0 = try call((try K("Expr")), "sym", [V.s(cat("r"))])
-      var A_0: V = V.null; A_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("r_{s}"))]), try call((try K("Expr")), "to_power", [r_0, try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [2.0]), dim_0])]))])])])
-      var held_0: V = V.null; held_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("A \\aside{held}")), A_0]), V.s(cat("a clock held where a body falls")), list(try get(try get(tick_0, "fact"), "key"), try get(try get(falls_0, "fact"), "key")), V.s(cat("a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat")), list(V.s(cat("\\paren{d\\tau/dt}^{2} = 1 - \\beta^{2} = 1 - 2\\Phi")), V.s(cat("r_{s} = ", try str(try call((try K("Expr")), "show", [rs_0])), "")), V.s(cat("A = ", try str(try call((try K("Expr")), "show", [A_0])), "")))])
+      var carrier__0: V = V.null; carrier__0 = try m_first(try filt(try get(try get(this_, "theory"), "rules"), V.fn({ (a3: [V]) throws -> V in
+        var r_2: V = arg(a3, 0);
+        return try m_contains(try get(r_2, "source"), V.s(cat("momentum = ")))
+        return V.null
+      })))
+      var carry_line_0: V = V.null; carry_line_0 = try sel(truthy(V.b(try eq(carrier__0, V.null))), V.s(cat("")), try orElse(try m_first(try filt(try m_split(try get(carrier__0, "source"), V.s(cat("\n"))), V.fn({ (a3: [V]) throws -> V in
+        var x_2: V = arg(a3, 0);
+        return try m_contains(x_2, V.s(cat("momentum = ")))
+        return V.null
+      }))), V.s(cat(""))))
+      var beat_fall_0: V = V.null; beat_fall_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "replace", [try call((try K("Expr")), "pown", [beat_0, 2.0]), V.s(cat("\\beta")), try call((try K("Expr")), "pown", [fall_0, 0.5])])])
+      var A_comp_0: V = V.null; A_comp_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "replace", [beat_fall_0, V.s(cat("\\Phi")), try call((try K("Expr")), "replace", [pot_0, try get(R_0, "label"), r_0])])])])
+      var A_named_0: V = V.null; A_named_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("r_{s}"))]), try call((try K("Expr")), "to_power", [r_0, try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [2.0]), dim_0])]))])])])
+      var A_check_0: V = V.null; A_check_0 = try call((try K("Expr")), "replace", [A_named_0, V.s(cat("r_{s}")), rs_0])
+      var probe_a_0: V = V.null; probe_a_0 = makeNode()
+      var names_a_0: V = V.null; names_a_0 = try call((try K("Prover")), "names_in", [try call((try K("Expr")), "add", [list(A_comp_0, A_check_0)])])
+      do {
+        var i1: Double = 0
+        while i1 < num(try len(names_a_0)) {
+          var i_1: V = V.num(i1)
+          try setAt(probe_a_0, try elem(names_a_0, i_1), try add(0.4, try mul(0.11, i_1)))
+          i1 += 1
+        }
+      }
+      try set(probe_a_0, Name(try str(V.s(cat("D")))), 3.0)
+      try set(probe_a_0, Name(try str(V.s(cat("r")))), 2.7)
+      var off_a_0: V = V.null; off_a_0 = try m_abs((try sub(try call((try K("Expr")), "numeric", [A_comp_0, probe_a_0]), try call((try K("Expr")), "numeric", [A_check_0, probe_a_0]))))
+      var off_a_s_0: V = V.null; off_a_s_0 = try call((try K("Fmt")), "fixed", [off_a_0, 12.0])
+      var A_0: V = V.null; A_0 = try sel(truthy(try lt(off_a_0, 0.000000001)), A_named_0, A_comp_0)
+      var held_0: V = V.null; held_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("A \\aside{held}")), A_0]), V.s(cat("a clock held where a body falls")), list(try get(try get(tick_0, "fact"), "key"), try get(try get(falls_0, "fact"), "key")), V.s(cat("a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat")), list(V.s(cat("TRANSPORT: ", try str(try m_trim(carry_line_0)), " - so the points at r flow in at the falling body's speed, and a held clock moves against them at \\beta^{2} = 2\\Phi")), V.s(cat("its beat with that speed put in: \\paren{d\\tau/dt}^{2} = ", try str(try call((try K("Expr")), "show", [beat_fall_0])), "")), V.s(cat("the far potential at r put in: A = ", try str(try call((try K("Expr")), "show", [A_comp_0])), "")), V.s(cat("r_{s} = ", try str(try call((try K("Expr")), "show", [rs_0])), ": A = ", try str(try call((try K("Expr")), "show", [A_named_0])), ", off by ", try str(off_a_s_0), "")))])
+      var beat_sq_0: V = V.null; beat_sq_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "replace", [try call((try K("Expr")), "pown", [beat_0, 2.0]), V.s(cat("\\beta")), try call((try K("Expr")), "pown", [fall_0, 0.5])])])
       var B_0: V = V.null; B_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "pown", [A_0, try neg(1.0)])])
-      var ruler_0: V = V.null; ruler_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("B \\aside{held}")), B_0]), V.s(cat("a ruler held where a body falls")), list(try get(try get(held_0, "fact"), "key")), V.s(cat("and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it")), list(V.s(cat("B = \\frac{1}{A} = ", try str(try call((try K("Expr")), "show", [B_0])), "")), V.s(cat("A·B = 1")))])
+      var ruler_0: V = V.null; ruler_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("B \\aside{held}")), B_0]), V.s(cat("a ruler held where a body falls")), list(try get(try get(held_0, "fact"), "key")), V.s(cat("and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it")), list(V.s(cat("the beat with the fall put in: \\paren{d\\tau/dt}^{2} = ", try str(try call((try K("Expr")), "show", [beat_sq_0])), "")), V.s(cat("B = \\paren{d\\tau/dt}^{-2} = \\frac{1}{A} = ", try str(try call((try K("Expr")), "show", [B_0])), "")), V.s(cat("A·B = 1")))])
       var b_0: V = V.null; b_0 = try call((try K("Expr")), "sym", [V.s(cat("b"))])
       var index_0: V = V.null; index_0 = try call((try K("Expr")), "pown", [try call((try K("Expr")), "div", [B_0, A_0]), 0.5])
       var turn_at_0: V = V.null; turn_at_0 = V.fn({ (a2: [V]) throws -> V in
@@ -8160,22 +8524,57 @@ enum C_Prover {
       var eps_0: V = V.null; eps_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(meets_0, ends_0, try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), vac_0]))])])
       var potential_0: V = V.null; potential_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\varepsilon")), eps_0]), V.s(cat("what the vacuum would grow, had no mass been there")), list(try get(try get(settles_0, "fact"), "key")), V.s(cat("", try str(met_0), " folds the two points of a meeting into one and, at each of its ", try str(try call((try K("Expr")), "show", [ends_0])), " ends, leaves the point behind the ray where the way behind is dark. On the continuous line nothing ties the way behind to the ray that met, so it is dark at the share the density leaves dark, 1 - \\rho. So the vacuum makes room at every meeting - not on net, since the fold took a point first and creation hands back what a point holds, but as the growth the vacuum would have were nothing folding it: what keeps it from collapsing. Where a body is, its rays meet the vacuum's and do the same, at the edge of its influence")), list(V.s(cat("meetings a point a tick: ", try str(try call((try K("Expr")), "show", [meets_0])), "")), V.s(cat("behind each of ", try str(try call((try K("Expr")), "show", [ends_0])), " ends, dark at 1 - \\rho_{\\infty}")), V.s(cat("\\varepsilon = ", try str(try call((try K("Expr")), "show", [eps_0])), "")))])
       try set(potential_0, "derivation", list(settles_0))
-      var own_0: V = V.null; own_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(eps_0, try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("D"))]), try neg(1.0)]))])])
-      var lam_0: V = V.null; lam_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("H_{\\Lambda}")), own_0]), V.s(cat("the rate the vacuum would expand at")), list(try get(try get(potential_0, "fact"), "key")), V.s(cat("room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate")), list(V.s(cat("\\dot{V} = \\varepsilon V with V \\propto R^{D}")), V.s(cat("H_{\\Lambda} = \\varepsilon/D = ", try str(try call((try K("Expr")), "show", [own_0])), "")))])
+      var Rv_0: V = V.null; Rv_0 = try call((try K("Expr")), "field", [V.s(cat("R"))])
+      var ball_v_0: V = V.null; ball_v_0 = try call((try K("Expr")), "to_power", [Rv_0, try call((try K("Expr")), "field", [V.s(cat("D"))])])
+      var per_radius_0: V = V.null; per_radius_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(Rv_0, try call((try K("Expr")), "d", [ball_v_0, V.s(cat("R"))]), try call((try K("Expr")), "pown", [ball_v_0, try neg(1.0)]))])])
+      var own_0: V = V.null; own_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "div", [eps_0, per_radius_0])])
+      var lam_0: V = V.null; lam_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("H_{\\Lambda}")), own_0]), V.s(cat("the rate the vacuum would expand at")), list(try get(try get(potential_0, "fact"), "key")), V.s(cat("room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate")), list(V.s(cat("\\dot{V} = \\varepsilon V with V \\propto R^{D}")), V.s(cat("\\frac{d\\ln V}{d\\ln R} = \\frac{R}{V}\\frac{dV}{dR} = ", try str(try call((try K("Expr")), "show", [per_radius_0])), "")), V.s(cat("H_{\\Lambda} = \\varepsilon/", try str(try call((try K("Expr")), "show", [per_radius_0])), " = ", try str(try call((try K("Expr")), "show", [own_0])), "")))])
       try set(lam_0, "derivation", list(potential_0))
-      var a0_0: V = V.null; a0_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(v_0, own_0)])])
+      var felt_0: V = V.null; felt_0 = try call((try K("Expr")), "field", [V.s(cat("g"))])
+      var turned_0: V = V.null; turned_0 = try call((try K("Expr")), "integrate", [felt_0, V.s(cat("\\tau"))])
+      if truthy(V.b(try eq(turned_0, V.null))) {
+        return list(straight_0, potential_0, lam_0)
+      }
+      var life_parts_0: V = V.null; life_parts_0 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "replace", [turned_0, V.s(cat("\\tau")), try call((try K("Expr")), "field", [V.s(cat("\\tau"))])]), v_0])])]), V.s(cat("\\tau")))
+      if truthy(V.b(try eq(life_parts_0, V.null))) {
+        return list(straight_0, potential_0, lam_0)
+      }
+      var lasts_0: V = V.null; lasts_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(life_parts_0, 1.0)]), try elem(life_parts_0, 0.0)])])
+      var grown_0: V = V.null; grown_0 = try call((try K("Expr")), "integrate", [own_0, V.s(cat("\\tau"))])
+      if truthy(V.b(try eq(grown_0, V.null))) {
+        return list(straight_0, potential_0, lam_0)
+      }
+      var room_0: V = V.null; room_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "replace", [grown_0, V.s(cat("\\tau")), lasts_0]), try call((try K("Expr")), "replace", [grown_0, V.s(cat("\\tau")), try call((try K("Expr")), "num", [0.0])])])])])
+      var a0_0: V = V.null; a0_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "mul", [list(room_0, felt_0)])])])])
       var scale_0: V = V.null; scale_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("a_{0}")), a0_0]), V.s(cat("the scale is the vacuum's own growth")), list(try get(try get(straight_0, "fact"), "key"), try get(try get(lam_0, "fact"), "key")), V.s(cat("", try str(lit_0), " fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. ", try str(sent_0), " sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch")), list(V.s(cat("", try str(lit_0), ": fires at a free point, lights every way - the vacuum pulses, every other tick")), V.s(cat("", try str(sent_0), ": a source moves or emits, so each move flips the parity, fore against aft")), V.s(cat("steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off")), V.s(cat("H_{\\Lambda} = ", try str(try call((try K("Expr")), "show", [own_0])), "")), V.s(cat("a_{0} = vH_{\\Lambda} = ", try str(try call((try K("Expr")), "show", [a0_0])), "")))])
       try set(scale_0, "derivation", list(straight_0, lam_0))
       var g_0: V = V.null; g_0 = try call((try K("Expr")), "field", [V.s(cat("g_{N}"))])
       var a_0: V = V.null; a_0 = try call((try K("Expr")), "field", [V.s(cat("a_{0}"))])
-      var felt_0: V = V.null; felt_0 = try call((try K("Expr")), "field", [V.s(cat("g"))])
-      var lasts_0: V = V.null; lasts_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(v_0, try call((try K("Expr")), "pown", [felt_0, try neg(1.0)]))])])
-      var lasting_0: V = V.null; lasting_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\tau \\aside{a heading}")), lasts_0]), V.s(cat("how long a heading lasts")), list(try get(try get(straight_0, "fact"), "key")), V.s(cat("", try str(moved_0), " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips ", try str(sent_0), " sends with cancel fore and aft; accelerating, they pile up for that long")), list(V.s(cat("what a heading keeps: v = ", try str(try call((try K("Expr")), "show", [v_0])), "")), V.s(cat("\\tau = v/g = ", try str(try call((try K("Expr")), "show", [lasts_0])), "")))])
+      var lasting_0: V = V.null; lasting_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("\\tau \\aside{a heading}")), lasts_0]), V.s(cat("how long a heading lasts")), list(try get(try get(straight_0, "fact"), "key")), V.s(cat("", try str(moved_0), " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips ", try str(sent_0), " sends with cancel fore and aft; accelerating, they pile up for that long")), list(V.s(cat("what a heading keeps: v = ", try str(try call((try K("Expr")), "show", [v_0])), "")), V.s(cat("turned by what is felt: \\int_{0}^{\\tau} g = ", try str(try call((try K("Expr")), "show", [turned_0])), "")), V.s(cat("", try str(try call((try K("Expr")), "show", [turned_0])), " = v: \\tau = ", try str(try call((try K("Expr")), "show", [lasts_0])), "")))])
       try set(lasting_0, "derivation", list(straight_0))
-      var room_0: V = V.null; room_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "mul", [list(own_0, lasts_0)])])
-      var roomed_0: V = V.null; roomed_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("the room made in a heading")), room_0]), V.s(cat("the room the vacuum makes meanwhile")), list(try get(try get(lasting_0, "fact"), "key"), try get(try get(lam_0, "fact"), "key")), V.s(cat("what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (", try str(met_0), " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt")), list(V.s(cat("H_{\\Lambda} = ", try str(try call((try K("Expr")), "show", [own_0])), "")), V.s(cat("H_{\\Lambda}\\tau = ", try str(try call((try K("Expr")), "show", [room_0])), "")), V.s(cat("= a_{0}/g, a_{0} = vH_{\\Lambda} = ", try str(try call((try K("Expr")), "show", [a0_0])), "")))])
+      var roomed_0: V = V.null; roomed_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("the room made in a heading")), room_0]), V.s(cat("the room the vacuum makes meanwhile")), list(try get(try get(lasting_0, "fact"), "key"), try get(try get(lam_0, "fact"), "key")), V.s(cat("what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (", try str(met_0), " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt")), list(V.s(cat("H_{\\Lambda} = ", try str(try call((try K("Expr")), "show", [own_0])), "")), V.s(cat("\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = ", try str(try call((try K("Expr")), "show", [grown_0])), " at \\tau = v/g: ", try str(try call((try K("Expr")), "show", [room_0])), "")), V.s(cat("per unit of 1/g, room times g: a_{0} = ", try str(try call((try K("Expr")), "show", [a0_0])), "")))])
       try set(roomed_0, "derivation", list(lasting_0, lam_0))
-      var solved_0: V = V.null; solved_0 = try call((try K("Prover")), "closing_root", [g_0, a_0])
+      var ratio_e_0: V = V.null; ratio_e_0 = try call((try K("Expr")), "mul", [list(room_0, felt_0, try call((try K("Expr")), "pown", [a0_0, try neg(1.0)]))])
+      var probe_g_0: V = V.null; probe_g_0 = makeNode()
+      var names_r_0: V = V.null; names_r_0 = try call((try K("Prover")), "names_in", [ratio_e_0])
+      do {
+        var i1: Double = 0
+        while i1 < num(try len(names_r_0)) {
+          var i_1: V = V.num(i1)
+          try setAt(probe_g_0, try elem(names_r_0, i_1), try add(0.3, try mul(0.17, i_1)))
+          i1 += 1
+        }
+      }
+      var per_scale_0: V = V.null; per_scale_0 = try call((try K("Expr")), "numeric", [ratio_e_0, probe_g_0])
+      var room_a_0: V = V.null; room_a_0 = try call((try K("Expr")), "mul", [list(a_0, try call((try K("Expr")), "pown", [felt_0, try neg(1.0)]))])
+      var R0_0: V = V.null; R0_0 = try call((try K("Expr")), "field", [V.s(cat("R_{0}"))])
+      var swept_0: V = V.null; swept_0 = try call((try K("Expr")), "integrate", [try call((try K("Expr")), "mul", [list(own_0, R0_0)]), V.s(cat("\\tau"))])
+      var widened_0: V = V.null; widened_0 = try sel(truthy(V.b(try eq(swept_0, V.null))), V.null, try call((try K("Prover")), "neat", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "div", [try call((try K("Expr")), "add", [list(R0_0, try call((try K("Expr")), "sub", [try call((try K("Expr")), "replace", [swept_0, V.s(cat("\\tau")), lasts_0]), try call((try K("Expr")), "replace", [swept_0, V.s(cat("\\tau")), try call((try K("Expr")), "num", [0.0])])]))]), R0_0])])])]))
+      var widened_s_0: V = V.null; widened_s_0 = try sel(truthy(V.b(try eq(widened_0, V.null))), V.s(cat("?")), try call((try K("Expr")), "show", [widened_0]))
+      var at_cl_0: V = V.null; at_cl_0 = makeNode()
+      try set(at_cl_0, Name(try str(V.s(cat("g_{N}")))), 0.37)
+      try set(at_cl_0, Name(try str(V.s(cat("a_{0}")))), 0.11)
+      var solved_0: V = V.null; solved_0 = try call((try K("Prover")), "closing_root", [g_0, room_a_0, at_cl_0])
       var got_0: V = V.null; got_0 = try elem(solved_0, 4.0)
       var check_0: V = V.null; check_0 = makeNode()
       try set(check_0, Name(try str(V.s(cat("g_{N}")))), 0.37)
@@ -8190,7 +8589,7 @@ enum C_Prover {
       try set(strong__0, Name(try str(V.s(cat("g_{N}")))), 100000000.0)
       try set(strong__0, Name(try str(V.s(cat("a_{0}")))), 1.0)
       var strong_0: V = V.null; strong_0 = try div(try call((try K("Expr")), "numeric", [got_0, strong__0]), 100000000.0)
-      var closing_0: V = V.null; closing_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("F_{g} \\aside{closing}")), got_0]), V.s(cat("what is felt, with the mismatch closed")), list(try get(try get(roomed_0, "fact"), "key"), try get(try get(scale_0, "fact"), "key")), V.s(cat("what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling")), list(V.s(cat("g = g_{N}\\paren{1 + H_{\\Lambda}\\tau} = g_{N}\\paren{1 + \\frac{a_{0}}{g}}")), V.s(cat("g^{2} - g_{N}g - g_{N}a_{0} = 0, so F_{g} = ", try str(try call((try K("Expr")), "show", [got_0])), "")), V.s(cat("checked at g_{N} = 0.37, a_{0} = 0.91: the residual is ", try str(try call((try K("Fmt")), "fixed", [residual_0, 12.0])), "")), V.s(cat("weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = ", try str(try call((try K("Fmt")), "fixed", [weak_0, 6.0])), "; strong, 10^{8}a_{0}: F_{g}/g_{N} = ", try str(try call((try K("Fmt")), "fixed", [strong_0, 6.0])), "")), V.s(cat("on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law")))])
+      var closing_0: V = V.null; closing_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("F_{g} \\aside{closing}")), got_0]), V.s(cat("what is felt, with the mismatch closed")), list(try get(try get(roomed_0, "fact"), "key"), try get(try get(scale_0, "fact"), "key")), V.s(cat("what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling")), list(V.s(cat("a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = ", try str(widened_s_0), "")), V.s(cat("g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = ", try str(try call((try K("Expr")), "show", [room_0])), "")), V.s(cat("H_{\\Lambda}\\tau·g/a_{0} = ", try str(try call((try K("Fmt")), "fixed", [per_scale_0, 9.0])), " at any value of every name in it: the room is a_{0}/g")), V.s(cat("times g: ", try str(try call((try K("Expr")), "show", [try elem(solved_0, 0.0)])), " = 0, so F_{g} = ", try str(try call((try K("Expr")), "show", [got_0])), "")), V.s(cat("checked at g_{N} = 0.37, a_{0} = 0.91: the residual is ", try str(try call((try K("Fmt")), "fixed", [residual_0, 12.0])), "")), V.s(cat("weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = ", try str(try call((try K("Fmt")), "fixed", [weak_0, 6.0])), "; strong, 10^{8}a_{0}: F_{g}/g_{N} = ", try str(try call((try K("Fmt")), "fixed", [strong_0, 6.0])), "")), V.s(cat("on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law")))])
       try set(closing_0, "derivation", list(roomed_0, scale_0))
       var psi_0: V = V.null; psi_0 = try call((try K("Expr")), "field", [V.s(cat("\\psi"))])
       var w_0: V = V.null; w_0 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "sub", [got_0, g_0])])
@@ -8257,7 +8656,9 @@ enum C_Prover {
         return not(try call((try K("Expr")), "mentions", [x_2, try get(try get(rays_c_0, "fact"), "of")]))
         return V.null
       })))])
-      return try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [m_0, got_0]), V.s(cat("the mass is what the vacuum leaves over")), list(try get(try get(rays_c_0, "fact"), "key")), V.s(cat("the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source")), list(V.s(cat("", try str(try get(try get(rays_c_0, "fact"), "of")), " = ", try str(try call((try K("Expr")), "show", [try get(try get(rays_c_0, "fact"), "to")])), "")), V.s(cat("", try str(m_0), " = ", try str(try call((try K("Expr")), "show", [got_0])), "")))])
+      var st_0: V = V.null; st_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [m_0, got_0]), V.s(cat("the mass is what the vacuum leaves over")), list(try get(try get(rays_c_0, "fact"), "key")), V.s(cat("the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source")), list(V.s(cat("", try str(try get(try get(rays_c_0, "fact"), "of")), " = ", try str(try call((try K("Expr")), "show", [try get(try get(rays_c_0, "fact"), "to")])), "")), V.s(cat("linear in ", try str(m_0), ": ", try str(try call((try K("Expr")), "show", [try elem(parts_0, 0.0)])), "·", try str(m_0), " + ", try str(try call((try K("Expr")), "show", [try elem(parts_0, 1.0)])), " = 0")), V.s(cat("", try str(m_0), " = ", try str(try call((try K("Expr")), "show", [got_0])), "")))])
+      try set(st_0, "derivation", list(rays_c_0))
+      return st_0
       return V.null
     })
     c.method("model_chain", { (this_: V, a1: [V]) throws -> V in
@@ -8277,7 +8678,7 @@ enum C_Prover {
         return V.null
       })), V.fn({ (a4: [V]) throws -> V in
         var t_3: V = arg(a4, 0);
-        return try call(this_, "rule_piece", [t_3, fill_0])
+        return try call(this_, "rule_piece", [t_3, fill_0, s_0])
         return V.null
       })), V.fn({ (a3: [V]) throws -> V in
         var x_2: V = arg(a3, 0);
@@ -8303,6 +8704,7 @@ enum C_Prover {
       if truthy(V.b(try eq(mass_0, V.null))) {
         return list()
       }
+      try set(this_, "mass_path", try m_concat(try m_concat(list(rays_l_0), pieces_0), list(moving__0, rays_c_0, mass_0)))
       return try m_concat(try m_concat(try m_concat(try m_concat(try m_concat(list(rays_l_0, space_l_0, ways_0, moved_0), pieces_0), list(moving__0, rays_c_0, ways_c_0, moves_0, settles_0, left_0)), try call(this_, "relativity_of", [s_0, left_0, mass_0])), try call(this_, "expansion_of", [s_0, settles_0])), list(mass_0))
       return V.null
     })
@@ -8399,8 +8801,11 @@ enum C_Prover {
     })
     c.method("bent_far", { (this_: V, a1: [V]) throws -> V in
       var bent_0: V = arg(a1, 0); var known_0: V = arg(a1, 1); var quiet_0: V = arg(a1, 2);
-      var screened_0: V = V.null; screened_0 = try call((try K("Expr")), "call", [V.s(cat("\\sum_{x = x_{@t}}")), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("x.\\bar{m}"))]), try call((try K("Prover")), "reach", [V.s(cat("x.\\bar{R}"))]))])])
-      var got_0: V = V.null; got_0 = try call((try K("Expr")), "div", [try call((try K("Expr")), "field", [V.s(cat("g_{N}"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), screened_0])])
+      var screened_0: V = V.null; screened_0 = try orElse(try call((try K("Prover")), "sum_in", [try get(try get(known_0, "fact"), "to")]), try call((try K("Expr")), "field", [V.s(cat("?"))]))
+      var gl_0: V = V.null; gl_0 = try call((try K("Expr")), "field", [V.s(cat("g"))])
+      var line_g_0: V = V.null; line_g_0 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "field", [V.s(cat("g_{N}"))]), try call((try K("Expr")), "mul", [list(screened_0, gl_0)]))]), gl_0])
+      var parts_g_0: V = V.null; parts_g_0 = try m_split((try K("Expr")), try call((try K("Expr")), "expand", [line_g_0]), V.s(cat("g")))
+      var got_0: V = V.null; got_0 = try sel(truthy(V.b(try eq(parts_g_0, V.null))), try call((try K("Expr")), "div", [try call((try K("Expr")), "field", [V.s(cat("g_{N}"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), screened_0])]), try call((try K("Prover")), "neat", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(parts_g_0, 1.0)]), try elem(parts_g_0, 0.0)])]))
       return try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("g \\aside{bent}")), got_0]), V.s(cat("the far field, bent")), list(try get(try get(bent_0, "fact"), "key"), try get(try get(known_0, "fact"), "key"), try get(try get(quiet_0, "fact"), "key")), V.s(cat("the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out")), list(V.s(cat("", try str(try call((try K("Expr")), "show", [try get(try get(quiet_0, "fact"), "to")])), " = l.\\bar{m}")), V.s(cat("\\partial_{\\hat{d}}\\rho_{l}: the rays alone - ", try str(try call((try K("Expr")), "show", [screened_0])), "")), V.s(cat("g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g")), V.s(cat("g \\aside{bent} = ", try str(try call((try K("Expr")), "show", [got_0])), "")))])
       return V.null
     })
@@ -8715,17 +9120,14 @@ enum C_Prover {
       return V.null
     })
     c.statik("closing_root", { (this_: V, a1: [V]) throws -> V in
-      var gN_0: V = arg(a1, 0); var a0_0: V = arg(a1, 1);
+      var gN_0: V = arg(a1, 0); var room_0: V = arg(a1, 1); var at_0: V = arg(a1, 2);
       var gg_0: V = V.null; gg_0 = try call((try K("Expr")), "field", [V.s(cat("g"))])
-      var law_0: V = V.null; law_0 = try call((try K("Expr")), "expand", [try call((try K("Expr")), "mul", [list(gg_0, try call((try K("Expr")), "sub", [try call((try K("Expr")), "mul", [list(gN_0, try call((try K("Expr")), "add", [list(try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "mul", [list(a0_0, try call((try K("Expr")), "pown", [gg_0, try neg(1.0)]))]))]))]), gg_0]))])])
+      var law_0: V = V.null; law_0 = try call((try K("Expr")), "expand", [try call((try K("Expr")), "mul", [list(gg_0, try call((try K("Expr")), "sub", [try call((try K("Expr")), "mul", [list(gN_0, try call((try K("Expr")), "add", [list(try call((try K("Expr")), "num", [1.0]), room_0)]))]), gg_0]))])])
       var zero_0: V = V.null; zero_0 = V.fn({ (a2: [V]) throws -> V in
         var e_1: V = arg(a2, 0);
         return try call((try K("Expr")), "simplify", [try call((try K("Expr")), "replace", [e_1, V.s(cat("g")), try call((try K("Expr")), "num", [0.0])])])
         return V.null
       })
-      var at_0: V = V.null; at_0 = makeNode()
-      try setAt(at_0, try get(gN_0, "label"), 0.37)
-      try setAt(at_0, try get(a0_0, "label"), 0.11)
       var lead_0: V = V.null; lead_0 = try call((try K("Expr")), "numeric", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [0.5]), try invoke(zero_0, [try call((try K("Expr")), "d", [try call((try K("Expr")), "d", [law_0, V.s(cat("g"))]), V.s(cat("g"))])]))]), at_0])
       law_0 = try sel(truthy(try lt(lead_0, 0.0)), try call((try K("Expr")), "expand", [try call((try K("Expr")), "neg", [law_0])]), law_0)
       var c2_0: V = V.null; c2_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [0.5]), try invoke(zero_0, [try call((try K("Expr")), "d", [try call((try K("Expr")), "d", [law_0, V.s(cat("g"))]), V.s(cat("g"))])]))])])
@@ -8832,7 +9234,13 @@ enum C_Prover {
         var q_2: V = V.null; q_2 = try get(t_2, "asked")
         var p_2: V = V.null; p_2 = try makeNamed("Proved", [kw("theorem", try get(t_2, "id")), kw("theory", try get(try get(this_, "theory"), "name")), kw("asks", try get(q_2, "asks")), kw("about", try get(q_2, "about"))])
         var hit_2: V = V.null; hit_2 = try sel(truthy(try m_empty(try get(q_2, "about"))), V.null, try call(named_0, "get", [try get(q_2, "about")]))
-        var steps_2: V = V.null; steps_2 = try sel(truthy(try m_empty(try get(q_2, "about"))), (try sel(truthy(try m_empty(model_0)), chain_0, model_0)), (try sel(truthy(V.b(!(try eq(hit_2, V.null)))), list(hit_2), try call((try K("Prover")), "behind", [s_0, try get(q_2, "about")]))))
+        var the_mass_2: V = V.null; the_mass_2 = try m_first(try filt(model_0, V.fn({ (a5: [V]) throws -> V in
+          var x_4: V = arg(a5, 0);
+          return V.b(try eq(try get(x_4, "via"), V.s(cat("the mass is what the vacuum leaves over"))))
+          return V.null
+        })))
+        var every_2: V = V.null; every_2 = try m_concat(try m_concat(chain_0, model_0), try get(named_0, "values"))
+        var steps_2: V = V.null; steps_2 = try sel(truthy(try m_empty(try get(q_2, "about"))), (try sel(truthy(V.b(!(try eq(the_mass_2, V.null)))), try call((try K("Prover")), "path_of", [the_mass_2, try m_concat(every_2, try get(this_, "mass_path")), s_0]), chain_0)), (try sel(truthy(V.b(!(try eq(hit_2, V.null)))), try call((try K("Prover")), "path_of", [hit_2, every_2, s_0]), try call((try K("Prover")), "behind", [s_0, try get(q_2, "about")]))))
         var end_2: V = V.null; end_2 = try sel(truthy(try m_empty(try get(q_2, "about"))), V.null, try m_last(steps_2))
         try set(p_2, "steps", try m_map(try filt(steps_2, V.fn({ (a6: [V]) throws -> V in
           var st_5: V = arg(a6, 0);
@@ -9284,7 +9692,11 @@ enum C_Prover {
       })), V.s(cat(", ")))
       try m_push(close_w_0, V.s(cat("the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: ", try str(curls_t_0), "; with A alone: ", try str(alone_t_0), "")))
       try m_push(close_w_0, V.s(cat("a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)")))
-      var F_e_0: V = V.null; F_e_0 = try elem(try call((try K("Prover")), "closing_root", [try call((try K("Expr")), "field", [V.s(cat("g_{N}"))]), try call((try K("Expr")), "field", [V.s(cat("a_{0}"))])]), 4.0)
+      var closed_st_0: V = V.null; closed_st_0 = try call(agg_0, "step", [V.s(cat("of:F_{g} \\aside{closing}"))])
+      if truthy(V.b(try eq(closed_st_0, V.null))) {
+        return list()
+      }
+      var F_e_0: V = V.null; F_e_0 = try get(try get(closed_st_0, "fact"), "to")
       var closing_0: V = V.null; closing_0 = try call((try K("Step")), "of", [try call((try K("Fact")), "stands", [V.s(cat("F_{g} \\aside{three stars, read at a place}")), F_e_0]), V.s(cat("the closing, read at a place")), list(try get(try get(arrival_0, "fact"), "key")), V.s(cat("the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have")), close_w_0])
       try set(closing_0, "derivation", list(arrival_0))
       var hh_0: V = V.null; hh_0 = try get((try K("Prover")), "GRID_H")
@@ -9488,6 +9900,182 @@ enum C_Inferences {
       return try call((try K("Expr")), "field", [V.s(cat("\\mathcal{D}", try str(b_0), ""))])
       return V.null
     })
+    c.statik("power_of", { (this_: V, a1: [V]) throws -> V in
+      var e_0: V = arg(a1, 0); var name_0: V = arg(a1, 1);
+      if truthy(try and_(try and_(try and_(V.b(try eq(try get(e_0, "kind"), V.s(cat("pow")))), V.b(!(try eq(try get(e_0, "base"), V.null)))), (try or_(V.b(try eq(try get(try get(e_0, "base"), "kind"), V.s(cat("sym")))), V.b(try eq(try get(try get(e_0, "base"), "kind"), V.s(cat("field"))))))), V.b(try eq(try get(try get(e_0, "base"), "label"), name_0)))) {
+        return try get(e_0, "power")
+      }
+      if truthy(try and_((try or_(V.b(try eq(try get(e_0, "kind"), V.s(cat("sym")))), V.b(try eq(try get(e_0, "kind"), V.s(cat("field")))))), V.b(try eq(try get(e_0, "label"), name_0)))) {
+        return try call((try K("Expr")), "num", [1.0])
+      }
+      var found_0: V = V.null; found_0 = V.null
+      for e1 in try items(try get(e_0, "of")) {
+        var x_1: V = e1
+        found_0 = try orElse(found_0, try call((try K("Inferences")), "power_of", [x_1, name_0]))
+      }
+      if truthy(V.b(!(try eq(try get(e_0, "kind"), V.s(cat("pow")))))) {
+        found_0 = try orElse(found_0, (try sel(truthy(V.b(try eq(try get(e_0, "base"), V.null))), V.null, try call((try K("Inferences")), "power_of", [try get(e_0, "base"), name_0]))))
+      }
+      return found_0
+      return V.null
+    })
+    c.statik("spread", { (this_: V, a1: [V]) throws -> V in
+      var q_0: V = arg(a1, 0);
+      var X__0: V = V.null; X__0 = try call((try K("Expr")), "field", [V.s(cat("X"))])
+      var Y__0: V = V.null; Y__0 = try call((try K("Expr")), "field", [V.s(cat("Y"))])
+      var px_0: V = V.null; px_0 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "mul", [list(q_0, X__0)]))]), X__0])])]), V.s(cat("X")))
+      if truthy(V.b(try eq(px_0, V.null))) {
+        return V.null
+      }
+      var X_0: V = V.null; X_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(px_0, 1.0)]), try elem(px_0, 0.0)])])
+      var py_0: V = V.null; py_0 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "mul", [list(q_0, try call((try K("Expr")), "add", [list(Y__0, X_0)]))]), Y__0])])]), V.s(cat("Y")))
+      if truthy(V.b(try eq(py_0, V.null))) {
+        return V.null
+      }
+      var Y_0: V = V.null; Y_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(py_0, 1.0)]), try elem(py_0, 0.0)])])
+      var counted_0: V = V.null; counted_0 = try call((try K("Prover")), "fick", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), Y_0)]), X_0)]), X_0])
+      return try sel(truthy(V.b(try eq(counted_0, V.null))), V.null, try elem(counted_0, 0.0))
+      return V.null
+    })
+    c.statik("closing_probe", { (this_: V, a1: [V]) throws -> V in
+      var at_0: V = V.null; at_0 = makeNode()
+      try set(at_0, Name(try str(V.s(cat("g_{N}")))), 0.37)
+      try set(at_0, Name(try str(V.s(cat("a_{0}")))), 0.11)
+      return at_0
+      return V.null
+    })
+    c.statik("survived", { (this_: V, a1: [V]) throws -> V in
+      var q_0: V = arg(a1, 0); var T_0: V = arg(a1, 1);
+      var X__0: V = V.null; X__0 = try call((try K("Expr")), "field", [V.s(cat("X"))])
+      var shift_0: V = V.null; shift_0 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "mul", [list(q_0, X__0)]))]), try call((try K("Expr")), "to_power", [q_0, T_0])]), X__0])
+      var parts_0: V = V.null; parts_0 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [shift_0])]), V.s(cat("X")))
+      if truthy(V.b(try eq(parts_0, V.null))) {
+        return V.null
+      }
+      return try call((try K("Expr")), "simplify", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(parts_0, 1.0)]), try elem(parts_0, 0.0)])])
+      return V.null
+    })
+    c.statik("line_end", { (this_: V, a1: [V]) throws -> V in
+      var a_0: V = arg(a1, 0);
+      var sv_0: V = V.null; sv_0 = try call((try K("Expr")), "sym", [V.s(cat("s"))])
+      var other_0: V = V.null; other_0 = try call((try K("Expr")), "to_power", [try call((try K("Expr")), "sub", [try get((try K("Inferences")), "rbar"), sv_0]), try call((try K("Expr")), "num", [try sub(0.0, a_0)])])
+      var coef_0: V = V.null; coef_0 = V.fn({ (a2: [V]) throws -> V in
+        var k_1: V = arg(a2, 0);
+        var e_1: V = V.null; e_1 = other_0
+        do {
+          var i2: Double = 0
+          while i2 < num(k_1) {
+            var __2: V = V.num(i2)
+            e_1 = try call((try K("Expr")), "d", [e_1, V.s(cat("s"))])
+            i2 += 1
+          }
+        }
+        var kf_1: V = V.null; kf_1 = try m_reduce(rng(k_1), 1.0, V.fn({ (a4: [V]) throws -> V in
+          var p_3: V = arg(a4, 0); var i_3: V = arg(a4, 1);
+          return try mul(p_3, (try add(i_3, 1.0)))
+          return V.null
+        }))
+        return try call((try K("Expr")), "simplify", [try call((try K("Expr")), "div", [try call((try K("Expr")), "replace", [e_1, V.s(cat("s")), try call((try K("Expr")), "num", [0.0])]), try call((try K("Expr")), "num", [kf_1])])])
+        return V.null
+      })
+      var near_0: V = V.null; near_0 = try call((try K("Expr")), "integrate", [try call((try K("Expr")), "to_power", [sv_0, try call((try K("Expr")), "num", [try sub(0.0, a_0)])]), V.s(cat("s"))])
+      var from_step_0: V = V.null; from_step_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "neg", [try call((try K("Expr")), "replace", [try orElse(near_0, try call((try K("Expr")), "num", [0.0])), V.s(cat("s")), try call((try K("Expr")), "field", [V.s(cat("\\bar{c}"))])])])])
+      return list(try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try invoke(coef_0, [0.0]), from_step_0)])]), try invoke(coef_0, [try sub(a_0, 1.0)]))
+      return V.null
+    })
+    c.statik("line_lead", { (this_: V, a1: [V]) throws -> V in
+      var D_0: V = arg(a1, 0);
+      var a_0: V = V.null; a_0 = try call((try K("Expr")), "sub", [D_0, try call((try K("Expr")), "num", [1.0])])
+      var sv_0: V = V.null; sv_0 = try call((try K("Expr")), "sym", [V.s(cat("s"))])
+      var near_0: V = V.null; near_0 = try orElse(try call((try K("Expr")), "integrate", [try call((try K("Expr")), "to_power", [sv_0, try call((try K("Expr")), "neg", [a_0])]), V.s(cat("s"))]), try call((try K("Expr")), "num", [0.0]))
+      var tail_0: V = V.null; tail_0 = try call((try K("Expr")), "neg", [try call((try K("Expr")), "replace", [near_0, V.s(cat("s")), try call((try K("Expr")), "field", [V.s(cat("\\bar{c}"))])])])
+      var got_0: V = V.null; got_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "to_power", [try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "neg", [a_0])]), tail_0)])])
+      var k1_0: V = V.null; k1_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), a_0])])
+      var said_0: V = V.null; said_0 = try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "to_power", [try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "neg", [a_0])]), try call((try K("Expr")), "to_power", [try call((try K("Expr")), "field", [V.s(cat("\\bar{c}"))]), k1_0]), try call((try K("Expr")), "pown", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [a_0, try call((try K("Expr")), "num", [1.0])])]), try neg(1.0)]))])
+      return try sel(truthy(try call((try K("Inferences")), "agree", [got_0, said_0])), said_0, got_0)
+      return V.null
+    })
+    c.statik("line_step", { (this_: V, a1: [V]) throws -> V in
+      var sv_0: V = V.null; sv_0 = try call((try K("Expr")), "sym", [V.s(cat("s"))])
+      var a_0: V = V.null; a_0 = try call((try K("Expr")), "field", [V.s(cat("a"))])
+      var k_0: V = V.null; k_0 = try call((try K("Expr")), "field", [V.s(cat("k"))])
+      var f_0: V = V.null; f_0 = try call((try K("Expr")), "to_power", [try call((try K("Expr")), "sub", [try get((try K("Inferences")), "rbar"), sv_0]), try call((try K("Expr")), "neg", [try call((try K("Expr")), "add", [list(a_0, k_0)])])])
+      return try call((try K("Expr")), "simplify", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "div", [try call((try K("Expr")), "d", [f_0, V.s(cat("s"))]), try call((try K("Expr")), "to_power", [try call((try K("Expr")), "sub", [try get((try K("Inferences")), "rbar"), sv_0]), try call((try K("Expr")), "neg", [try call((try K("Expr")), "add", [list(a_0, k_0, try call((try K("Expr")), "num", [1.0]))])])])])])])
+      return V.null
+    })
+    c.statik("line_log", { (this_: V, a1: [V]) throws -> V in
+      var D_0: V = arg(a1, 0);
+      var a_0: V = V.null; a_0 = try call((try K("Expr")), "sub", [D_0, try call((try K("Expr")), "num", [1.0])])
+      var k_0: V = V.null; k_0 = try call((try K("Expr")), "sub", [D_0, try call((try K("Expr")), "num", [2.0])])
+      var got_0: V = V.null; got_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "choose", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "add", [list(a_0, k_0, try call((try K("Expr")), "num", [try neg(1.0)]))])]), k_0]), try call((try K("Expr")), "to_power", [try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "neg", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "add", [list(a_0, k_0)])])])]))])])
+      var said_0: V = V.null; said_0 = try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "choose", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), k_0)]), k_0]), try call((try K("Expr")), "to_power", [try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [3.0]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), D_0)])])]))])
+      return try sel(truthy(try call((try K("Inferences")), "agree", [got_0, said_0])), said_0, got_0)
+      return V.null
+    })
+    c.statik("agree", { (this_: V, a1: [V]) throws -> V in
+      var x_0: V = arg(a1, 0); var y_0: V = arg(a1, 1);
+      var names__0: V = V.null; names__0 = try call((try K("Prover")), "names_in", [try call((try K("Expr")), "add", [list(x_0, y_0)])])
+      return try m_every(list(3.0, 4.0, 5.0), V.fn({ (a3: [V]) throws -> V in
+        var d_2: V = arg(a3, 0);
+        var at_2: V = V.null; at_2 = makeNode()
+        do {
+          var i3: Double = 0
+          while i3 < num(try len(names__0)) {
+            var i_3: V = V.num(i3)
+            try setAt(at_2, try elem(names__0, i_3), try add(1.3, try mul(0.21, i_3)))
+            i3 += 1
+          }
+        }
+        try set(at_2, Name(try str(V.s(cat("D")))), d_2)
+        return try lt(try m_abs((try sub(try call((try K("Expr")), "numeric", [x_0, at_2]), try call((try K("Expr")), "numeric", [y_0, at_2])))), 0.000000001)
+        return V.null
+      }))
+      return V.null
+    })
+    c.statik("line_checked", { (this_: V, a1: [V]) throws -> V in
+      var at_0: V = V.null; at_0 = V.fn({ (a2: [V]) throws -> V in
+        var d_1: V = arg(a2, 0);
+        var e_1: V = V.null; e_1 = makeNode()
+        try set(e_1, Name(try str(V.s(cat("D")))), d_1)
+        try set(e_1, Name(try str(V.s(cat("\\bar{r}")))), 2.3)
+        try set(e_1, Name(try str(V.s(cat("\\bar{c}")))), 1.0)
+        var got_1: V = V.null; got_1 = try call((try K("Inferences")), "line_end", [try sub(d_1, 1.0)])
+        return list(try m_abs((try sub(try call((try K("Expr")), "numeric", [try elem(got_1, 0.0), e_1]), try call((try K("Expr")), "numeric", [try call((try K("Inferences")), "line_lead", [try get((try K("Inferences")), "D")]), e_1])))), try m_abs((try sub(try call((try K("Expr")), "numeric", [try elem(got_1, 1.0), e_1]), try call((try K("Expr")), "numeric", [try call((try K("Inferences")), "line_log", [try get((try K("Inferences")), "D")]), e_1])))))
+        return V.null
+      })
+      var all_0: V = V.null; all_0 = try m_map(list(3.0, 4.0, 5.0), V.fn({ (a3: [V]) throws -> V in
+        var d_2: V = arg(a3, 0);
+        return try invoke(at_0, [d_2])
+        return V.null
+      }))
+      return list(try m_reduce(try m_map(all_0, V.fn({ (a4: [V]) throws -> V in
+        var x_3: V = arg(a4, 0);
+        return try elem(x_3, 0.0)
+        return V.null
+      })), 0.0, V.fn({ (a3: [V]) throws -> V in
+        var p_2: V = arg(a3, 0); var q_2: V = arg(a3, 1);
+        return try call((try K("Fmt")), "max", [p_2, q_2])
+        return V.null
+      })), try m_reduce(try m_map(all_0, V.fn({ (a4: [V]) throws -> V in
+        var x_3: V = arg(a4, 0);
+        return try elem(x_3, 1.0)
+        return V.null
+      })), 0.0, V.fn({ (a3: [V]) throws -> V in
+        var p_2: V = arg(a3, 0); var q_2: V = arg(a3, 1);
+        return try call((try K("Fmt")), "max", [p_2, q_2])
+        return V.null
+      })))
+      return V.null
+    })
+    c.statik("arrivals", { (this_: V, a1: [V]) throws -> V in
+      var b_0: V = arg(a1, 0); var c_0: V = arg(a1, 1);
+      var t_0: V = V.null; t_0 = try call((try K("Expr")), "sym", [V.s(cat("t"))])
+      var bd_0: V = V.null; bd_0 = try call((try K("Expr")), "field", [V.s(cat("\\beta", try str(b_0), "\\cdot\\hat{d}"))])
+      var lands_0: V = V.null; lands_0 = try call((try K("Expr")), "add", [list(t_0, try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "sub", [try call((try K("Expr")), "field", [V.s(cat("L"))]), try call((try K("Expr")), "mul", [list(bd_0, t_0)])]), try call((try K("Expr")), "pown", [c_0, try neg(1.0)]))]))])
+      var spacing_0: V = V.null; spacing_0 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "d", [lands_0, V.s(cat("t"))])])
+      return list(lands_0, spacing_0, try call((try K("Expr")), "simplify", [try call((try K("Expr")), "pown", [spacing_0, try neg(1.0)])]))
+      return V.null
+    })
     c.statik("doppler_is", { (this_: V, a1: [V]) throws -> V in
       var b_0: V = arg(a1, 0);
       return try call((try K("Expr")), "pown", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "field", [V.s(cat("\\beta", try str(b_0), "\\cdot\\hat{d}"))])]), try neg(1.0)])
@@ -9616,8 +10204,10 @@ enum C_Inferences {
           if truthy(try call(s_2, "has", [V.s(cat("isotropic")), try get(c_3, "of")])) {
             var shell_3: V = V.null; shell_3 = try call(s_2, "fact", [V.s(cat("grows")), V.s(cat("shell"))])
             if truthy(try and_(V.b(!(try eq(shell_3, V.null))), not(try call(s_2, "has", [V.s(cat("is")), V.s(cat("", try str(try get(c_3, "of")), " per site"))])))) {
+              var crossing_3: V = V.null; crossing_3 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "mul", [list(try get(shell_3, "to"), try call((try K("Expr")), "field", [V.s(cat("x"))]), v_2)]), try call((try K("Expr")), "sym", [try get(c_3, "of")])])
+              var parts__3: V = V.null; parts__3 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [crossing_3])]), V.s(cat("x")))
               var flux_3: V = V.null; flux_3 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "sym", [try get(c_3, "of")]), try call((try K("Expr")), "pown", [try get(shell_3, "to"), try neg(1.0)]))])])
-              var per_3: V = V.null; per_3 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(flux_3, try call((try K("Expr")), "pown", [v_2, try neg(1.0)]))])])
+              var per_3: V = V.null; per_3 = try sel(truthy(V.b(try eq(parts__3, V.null))), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(flux_3, try call((try K("Expr")), "pown", [v_2, try neg(1.0)]))])]), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(parts__3, 1.0)]), try elem(parts__3, 0.0)])])]))
               try m_push(out_2, try call((try K("Inferences")), "step", [V.s(cat("", try str(try get(c_3, "of")), " per site")), per_3, V.s(cat("spreading")), list(try get(c_3, "key"), try call((try K("Fact")), "key_of", [V.s(cat("isotropic")), try get(c_3, "of")]), try get(shell_3, "key")), V.s(cat("count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not")), list(V.s(cat("what crosses one site: ", try str(try get(c_3, "of")), "/shell = ", try str(try call((try K("Expr")), "show", [flux_3])), "")), V.s(cat("and it dwells 1/v there, with v = ", try str(try call((try K("Expr")), "show", [v_2])), " off turns's own draw")), V.s(cat("", try str(try get(c_3, "of")), " per site = ", try str(try call((try K("Expr")), "show", [per_3])), "")))]))
             }
           }
@@ -9853,7 +10443,20 @@ enum C_Inferences {
         if truthy(try or_(try or_(try or_(try or_(try or_(V.b(try eq(line_2, V.null)), V.b(try eq(S_2, V.null))), V.b(try eq(made_2, V.null))), V.b(try eq(took_2, V.null))), V.b(try eq(puts_2, V.null))), try call(s_2, "has", [V.s(cat("is")), V.s(cat("n_{f}"))]))) {
           return list()
         }
-        var sourced_2: V = V.null; sourced_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get(puts_2, "to"), try call((try K("Expr")), "to_power", [try call((try K("Expr")), "sym", [V.s(cat("r"))]), try call((try K("Expr")), "neg", [try call((try K("Expr")), "sub", [try get((try K("Inferences")), "D"), try call((try K("Expr")), "num", [2.0])])])]))])])
+        var lam__2: V = V.null; lam__2 = try call(s_2, "fact", [V.s(cat("is")), V.s(cat("\\lambda"))])
+        if truthy(V.b(try eq(lam__2, V.null))) {
+          return list()
+        }
+        var kappa_2: V = V.null; kappa_2 = try call((try K("Inferences")), "spread", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "pown", [try get(lam__2, "to"), try neg(1.0)])])])])
+        if truthy(V.b(try eq(kappa_2, V.null))) {
+          return list()
+        }
+        var grad__2: V = V.null; grad__2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try neg(1.0)]), try get(puts_2, "to"), try call((try K("Expr")), "pown", [kappa_2, try neg(1.0)]), try call((try K("Expr")), "to_power", [try call((try K("Expr")), "sym", [V.s(cat("r"))]), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try get((try K("Inferences")), "D")])]))])])
+        var anti__2: V = V.null; anti__2 = try call((try K("Expr")), "integrate", [grad__2, V.s(cat("r"))])
+        if truthy(V.b(try eq(anti__2, V.null))) {
+          return list()
+        }
+        var sourced_2: V = V.null; sourced_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "reduced", [anti__2])])
         var parts_2: V = V.null; parts_2 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try get(line_2, "to")]), V.s(cat("n_{f}")))
         if truthy(V.b(try eq(parts_2, V.null))) {
           return list()
@@ -9861,7 +10464,7 @@ enum C_Inferences {
         var settled_2: V = V.null; settled_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(parts_2, 1.0)]), try elem(parts_2, 0.0)])])
         var got_2: V = V.null; got_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "add", [list(settled_2, sourced_2)])])
         var via_2: V = V.null; via_2 = V.s(cat("what a place has swallowed, where the folding pays for the handing back"))
-        return list(try call((try K("Inferences")), "step", [V.s(cat("\\delta n_{f}")), sourced_2, via_2, list(try get(line_2, "key"), try get(puts_2, "key")), V.s(cat("what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is")), list(V.s(cat("\\delta n_{f} = ", try str(try call((try K("Expr")), "show", [sourced_2])), "")))]), try call((try K("Inferences")), "step", [V.s(cat("n_{f}")), got_2, via_2, list(try get(line_2, "key"), try get(puts_2, "key")), V.s(cat("a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong")), list(V.s(cat("the folds line: ", try str(try call((try K("Expr")), "show", [try get(line_2, "to")])), " = 0")), V.s(cat("linear in the record: ", try str(try call((try K("Expr")), "show", [try elem(parts_2, 0.0)])), "·n_{f} + ", try str(try call((try K("Expr")), "show", [try elem(parts_2, 1.0)])), " = 0")), V.s(cat("the vacuum's own record: n_{f} = ", try str(try call((try K("Expr")), "show", [settled_2])), "")), V.s(cat("at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2")), V.s(cat("and a body's, one power weaker than what it prevents: ", try str(try call((try K("Expr")), "show", [sourced_2])), "")), V.s(cat("n_{f} = ", try str(try call((try K("Expr")), "show", [got_2])), "")))]))
+        return list(try call((try K("Inferences")), "step", [V.s(cat("\\delta n_{f}")), sourced_2, via_2, list(try get(line_2, "key"), try get(puts_2, "key")), V.s(cat("what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is")), list(V.s(cat("the walk spreads at \\kappa = ", try str(try call((try K("Expr")), "show", [kappa_2])), ", off its run lengths")), V.s(cat("what a body puts in crosses every shell whole: \\partial_{r}n = ", try str(try call((try K("Expr")), "show", [grad__2])), "")), V.s(cat("integrated in from far off: \\delta n_{f} = ", try str(try call((try K("Expr")), "show", [sourced_2])), "")))]), try call((try K("Inferences")), "step", [V.s(cat("n_{f}")), got_2, via_2, list(try get(line_2, "key"), try get(puts_2, "key")), V.s(cat("a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong")), list(V.s(cat("the folds line: ", try str(try call((try K("Expr")), "show", [try get(line_2, "to")])), " = 0")), V.s(cat("linear in the record: ", try str(try call((try K("Expr")), "show", [try elem(parts_2, 0.0)])), "·n_{f} + ", try str(try call((try K("Expr")), "show", [try elem(parts_2, 1.0)])), " = 0")), V.s(cat("the vacuum's own record: n_{f} = ", try str(try call((try K("Expr")), "show", [settled_2])), "")), V.s(cat("at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2")), V.s(cat("and a body's, one power weaker than what it prevents: ", try str(try call((try K("Expr")), "show", [sourced_2])), "")), V.s(cat("n_{f} = ", try str(try call((try K("Expr")), "show", [got_2])), "")))]))
         return V.null
       }))])
       return V.null
@@ -9960,9 +10563,14 @@ enum C_Inferences {
         }
         var dark_2: V = V.null; dark_2 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "field", [V.s(cat("\\rho"))])])
         var deep_2: V = V.null; deep_2 = try get((try K("Inferences")), "Rb")
-        var skin_2: V = V.null; skin_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get(shell_2, "to"), try get(lam_2, "to"), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "field", [V.s(cat("l.reach\\paren{\\bar{R}}"))])]))])])
+        var q_2: V = V.null; q_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "pown", [try get(lam_2, "to"), try neg(1.0)])])])
+        var summed_2: V = V.null; summed_2 = try call((try K("Inferences")), "survived", [q_2, try get((try K("Inferences")), "Rb")])
+        if truthy(V.b(try eq(summed_2, V.null))) {
+          return list()
+        }
+        var skin_2: V = V.null; skin_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get(shell_2, "to"), try call((try K("Expr")), "swap", [summed_2, try get(reach_2, "to"), try call((try K("Expr")), "field", [V.s(cat("l.reach\\paren{\\bar{R}}"))])]))])])
         var got_2: V = V.null; got_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "div", [try call((try K("Expr")), "mul", [list(try get(sig_2, "to"), dark_2, skin_2)]), try call((try K("Expr")), "field", [V.s(cat("l.shell\\paren{\\bar{R}}"))])])])
-        return list(try call((try K("Inferences")), "step", [V.s(cat("\\bar{m}\\paren{\\bar{R}}")), got_2, V.s(cat("what a body of that size sends")), list(try get(shell_2, "key"), try get(ball_2, "key"), try get(lam_2, "key"), try get(reach_2, "key")), V.s(cat("EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed")), list(V.s(cat("l.shell at one = ", try str(try call((try K("Expr")), "show", [try get(ways_2, "to")])), ", and only ", try str(try call((try K("Expr")), "show", [dark_2])), " of the exits are dark")), V.s(cat("the body is ", try str(try call((try K("Expr")), "show", [deep_2])), " cells thick")), V.s(cat("shadowing lets out ", try str(try call((try K("Expr")), "show", [skin_2])), "")), V.s(cat("and the mass is that over the face it went through, l.shell(R)")), V.s(cat("\\bar{m}\\paren{\\bar{R}} = ", try str(try call((try K("Expr")), "show", [got_2])), "")))]))
+        return list(try call((try K("Inferences")), "step", [V.s(cat("\\bar{m}\\paren{\\bar{R}}")), got_2, V.s(cat("what a body of that size sends")), list(try get(shell_2, "key"), try get(ball_2, "key"), try get(lam_2, "key"), try get(reach_2, "key")), V.s(cat("EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed")), list(V.s(cat("l.shell at one = ", try str(try call((try K("Expr")), "show", [try get(ways_2, "to")])), ", and only ", try str(try call((try K("Expr")), "show", [dark_2])), " of the exits are dark")), V.s(cat("the body is ", try str(try call((try K("Expr")), "show", [deep_2])), " cells thick")), V.s(cat("a cell d deep gets out at ", try str(try call((try K("Expr")), "show", [q_2])), "^{d}; summed over the depth, X = 1 + qX - q^{\\bar{R}}: ", try str(try call((try K("Expr")), "show", [summed_2])), "")), V.s(cat("shadowing lets out ", try str(try call((try K("Expr")), "show", [skin_2])), "")), V.s(cat("and the mass is that over the face it went through, l.shell(R)")), V.s(cat("\\bar{m}\\paren{\\bar{R}} = ", try str(try call((try K("Expr")), "show", [got_2])), "")))]))
         return V.null
       }))])
       return V.null
@@ -9978,7 +10586,7 @@ enum C_Inferences {
         if truthy(try or_(try or_(try or_(try or_(try or_(V.b(try eq(m_2, V.null)), V.b(try eq(shell_2, V.null))), V.b(try eq(lam_2, V.null))), V.b(try eq(ways_2, V.null))), V.b(try eq(sig_2, V.null))), try call(s_2, "has", [V.s(cat("is")), V.s(cat("\\bar{m} solved"))]))) {
           return list()
         }
-        var got_2: V = V.null; got_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get(sig_2, "to"), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "field", [V.s(cat("\\rho"))])]), try get(lam_2, "to"))])])
+        var got_2: V = V.null; got_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "replace", [try call((try K("Expr")), "replace", [try get(m_2, "to"), V.s(cat("l.reach\\paren{\\bar{R}}")), try call((try K("Expr")), "num", [0.0])]), V.s(cat("l.shell\\paren{\\bar{R}}")), try get(shell_2, "to")])])
         var as_limit_2: V = V.null; as_limit_2 = try call((try K("Expr")), "limit", [try call((try K("Expr")), "field", [V.s(cat("\\bar{m}\\paren{\\bar{R}}"))]), V.s(cat("R"))])
         return list(try call((try K("Inferences")), "step", [V.s(cat("\\bar{m}")), as_limit_2, V.s(cat("the mass, which is that at infinity")), list(try get(m_2, "key")), V.s(cat("the mass is what a body announces per unit of the face it announces through, at the size where its own depth has stopped mattering - which is a limit, and is written as one")), list(V.s(cat("\\bar{m} = \\lim_{R \\to \\infty} \\bar{m}\\paren{\\bar{R}}")))]), try call((try K("Inferences")), "step", [V.s(cat("\\bar{m} solved")), got_2, V.s(cat("what a body is worth per unit of its own face")), list(try get(m_2, "key"), try get(shell_2, "key")), V.s(cat("the body's thickness is its ball over its shell, and that grows with R - so past one mean free path the skin factor is one and every R cancels. What is left is a SURFACE DENSITY the vacuum fixes: one mean free path of announcement per unit of face, and no body of any size or make can exceed it. Since what is felt at a distance is this same quantity read at the far shell rather than the near one, the SURFACE GRAVITY of a large body saturates - which Newton's does not")), list(V.s(cat("\\bar{m}\\paren{\\bar{R}} = ", try str(try call((try K("Expr")), "show", [got_2])), "·\\paren{1 - \\paren{1 - \\frac{1}{\\lambda}}^{\\frac{l.ball(R).count}{l.shell(R)}}}")), V.s(cat("\\frac{l.ball(R).count}{l.shell(R)} \\to \\infty, so the bracket \\to 1")), V.s(cat("\\bar{m} = \\lim_{R \\to \\infty} \\bar{m}\\paren{\\bar{R}} = ", try str(try call((try K("Expr")), "show", [got_2])), "")))]))
         return V.null
@@ -10052,8 +10660,13 @@ enum C_Inferences {
         if truthy(try or_(try or_(V.b(try eq(per_2, V.null)), V.b(try eq(ways_2, V.null))), try call(s_2, "has", [V.s(cat("is")), V.s(cat("S at the horizon"))]))) {
           return list()
         }
-        var S_2: V = V.null; S_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get(ways_2, "to"), try call((try K("Expr")), "to_power", [try call((try K("Expr")), "sym", [V.s(cat("r"))]), try call((try K("Expr")), "sub", [try get((try K("Inferences")), "D"), try call((try K("Expr")), "num", [1.0])])]))])])
-        return list(try call((try K("Inferences")), "step", [V.s(cat("S at the horizon")), S_2, V.s(cat("where the falloff meets the ceiling")), list(try get(per_2, "key"), try get(ways_2, "key")), V.s(cat("the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there")), list(V.s(cat("\\delta per site = ", try str(try call((try K("Expr")), "show", [try get(per_2, "to")])), "")), V.s(cat("\\delta per site \\le ", try str(try call((try K("Expr")), "show", [try get(ways_2, "to")])), ", the ways out a point has")), V.s(cat("S = ", try str(try call((try K("Expr")), "show", [S_2])), "")), V.s(cat("so on three dimensions a mass goes as the AREA of its horizon, not as its radius")))]))
+        var at_ceiling_2: V = V.null; at_ceiling_2 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "replace", [try get(per_2, "to"), V.s(cat("\\delta")), try call((try K("Expr")), "field", [V.s(cat("S"))])]), try get(ways_2, "to")])
+        var parts_2: V = V.null; parts_2 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [at_ceiling_2])]), V.s(cat("S")))
+        if truthy(V.b(try eq(parts_2, V.null))) {
+          return list()
+        }
+        var S_2: V = V.null; S_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(parts_2, 1.0)]), try elem(parts_2, 0.0)])])
+        return list(try call((try K("Inferences")), "step", [V.s(cat("S at the horizon")), S_2, V.s(cat("where the falloff meets the ceiling")), list(try get(per_2, "key"), try get(ways_2, "key")), V.s(cat("the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there")), list(V.s(cat("\\delta per site = ", try str(try call((try K("Expr")), "show", [try get(per_2, "to")])), "")), V.s(cat("\\delta per site \\le ", try str(try call((try K("Expr")), "show", [try get(ways_2, "to")])), ", the ways out a point has")), V.s(cat("at the ceiling, linear in the source: ", try str(try call((try K("Expr")), "show", [at_ceiling_2])), " = 0")), V.s(cat("S = ", try str(try call((try K("Expr")), "show", [S_2])), "")), V.s(cat("so on three dimensions a mass goes as the AREA of its horizon, not as its radius")))]))
         return V.null
       }))])
       return V.null
@@ -10069,8 +10682,22 @@ enum C_Inferences {
         var env_2: V = V.null; env_2 = makeNode()
         try set(env_2, Name(try str(V.s(cat("\\delta n_{f}")))), 0.0)
         var slope_2: V = V.null; slope_2 = try call((try K("Expr")), "numeric", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "d", [try get(n_2, "to"), V.s(cat("\\delta n_{f}"))])]), env_2])
-        var alpha_2: V = V.null; alpha_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try mul(2.0, slope_2)]), try call((try K("Expr")), "replace", [try get(rec_2, "to"), V.s(cat("r")), try call((try K("Expr")), "sym", [V.s(cat("b"))])]))])])
-        return list(try call((try K("Inferences")), "step", [V.s(cat("\\alpha")), alpha_2, V.s(cat("the integral of the index across the path")), list(try get(rec_2, "key")), V.s(cat("the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured")), list(V.s(cat("turns: 1 way straight on against what folds[d] holds along d")), V.s(cat("the index's slope in the record: ", try str(try call((try K("Fmt")), "fixed", [slope_2, 4.0])), "")), V.s(cat("the fold record along the path: ", try str(try call((try K("Expr")), "show", [try get(rec_2, "to")])), "")), V.s(cat("the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}")), V.s(cat("and \\int \\partial_{b}(r^{-k})\\,dl = 2·b^{-k} for the inverse power a potential has")), V.s(cat("\\alpha = ", try str(try call((try K("Expr")), "show", [alpha_2])), "")))]))
+        var k_e_2: V = V.null; k_e_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "neg", [try orElse(try call((try K("Inferences")), "power_of", [try get(rec_2, "to"), V.s(cat("r"))]), try call((try K("Expr")), "num", [0.0]))])])
+        var at3__2: V = V.null; at3__2 = makeNode()
+        try set(at3__2, Name(try str(V.s(cat("D")))), 3.0)
+        var k_2: V = V.null; k_2 = try call((try K("Expr")), "numeric", [k_e_2, at3__2])
+        var n__2: V = V.null; n__2 = 4000.0
+        var h__2: V = V.null; h__2 = try div(V.num(Double.pi), n__2)
+        var across_2: V = V.null; across_2 = try mul(try mul(k_2, try m_sum(try m_map(rng(n__2), V.fn({ (a5: [V]) throws -> V in
+          var i_4: V = arg(a5, 0);
+          var th_4: V = V.null; th_4 = try sub(try mul(h__2, (try add(i_4, 0.5))), try div(V.num(Double.pi), 2.0))
+          var c_4: V = V.null; c_4 = try m_cos(th_4)
+          return try div(try m_pow((try add(1.0, try div(try mul(try m_sin(th_4), try m_sin(th_4)), (try mul(c_4, c_4))))), try sub(try sub(0.0, try div(k_2, 2.0)), 1.0)), (try mul(c_4, c_4)))
+          return V.null
+        })))), h__2)
+        var across_v_2: V = V.null; across_v_2 = try div(try m_round((try mul(across_2, 100000.0))), 100000.0)
+        var alpha_2: V = V.null; alpha_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [try mul(across_v_2, slope_2)]), try call((try K("Expr")), "replace", [try get(rec_2, "to"), V.s(cat("r")), try call((try K("Expr")), "sym", [V.s(cat("b"))])]))])])
+        return list(try call((try K("Inferences")), "step", [V.s(cat("\\alpha")), alpha_2, V.s(cat("the integral of the index across the path")), list(try get(rec_2, "key")), V.s(cat("the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured")), list(V.s(cat("turns: 1 way straight on against what folds[d] holds along d")), V.s(cat("the index's slope in the record: ", try str(try call((try K("Fmt")), "fixed", [slope_2, 4.0])), "")), V.s(cat("the fold record along the path: ", try str(try call((try K("Expr")), "show", [try get(rec_2, "to")])), "")), V.s(cat("the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}")), V.s(cat("the record falls as r^{-k}, read off it: k = ", try str(try call((try K("Expr")), "show", [k_e_2])), " = ", try str(try call((try K("Fmt")), "fixed", [k_2, 6.0])), " at D = 3")), V.s(cat("the leans across the pass: \\left|\\int \\partial_{b}(r^{-k})\\,dl\\right| = k\\int\\paren{1 + s^{2}}^{-k/2 - 1}ds·b^{-k} = ", try str(try call((try K("Fmt")), "fixed", [across_2, 6.0])), "·b^{-k}, summed along s = \\tan\\theta")), V.s(cat("\\alpha = ", try str(try call((try K("Expr")), "show", [alpha_2])), "")))]))
         return V.null
       }))])
       return V.null
@@ -10087,7 +10714,11 @@ enum C_Inferences {
         }
         var T_2: V = V.null; T_2 = try get((try K("Inferences")), "Rb")
         var q_2: V = V.null; q_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "pown", [try get(lam_2, "to"), try neg(1.0)])])])
-        var got_2: V = V.null; got_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get(sig_2, "to"), try call((try K("Expr")), "field", [V.s(cat("A"))]), try get(lam_2, "to"), try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "to_power", [q_2, T_2])]))])])
+        var summed_2: V = V.null; summed_2 = try call((try K("Inferences")), "survived", [q_2, T_2])
+        if truthy(V.b(try eq(summed_2, V.null))) {
+          return list()
+        }
+        var got_2: V = V.null; got_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get(sig_2, "to"), try call((try K("Expr")), "field", [V.s(cat("A"))]), summed_2)])])
         return list(try call((try K("Inferences")), "step", [V.s(cat("what a body puts into the medium")), got_2, V.s(cat("a body's own cells thin one another")), list(try get(feels_2, "key"), try get(S_2, "key"), try get(lam_2, "key")), V.s(cat("a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^{-d/\\lambda}, and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says")), list(V.s(cat("each cell prevents ", try str(try call((try K("Expr")), "show", [try get(S_2, "to")])), "")), V.s(cat("a cell at depth d survives d steps: ", try str(try call((try K("Expr")), "show", [q_2])), "^{d}")), V.s(cat("the body is \\bar{R} = m/A deep, so the sum runs to there and not past it")), V.s(cat("\\sum_{d=0}^{T} q^{d} = \\lambda\\paren{1 - q^{T}}")), V.s(cat("deep: that is \\lambda, the skin.  shallow: it is T, the whole of it")), V.s(cat("what a body puts into the medium = ", try str(try call((try K("Expr")), "show", [got_2])), "")))]))
         return V.null
       }))])
@@ -10122,12 +10753,16 @@ enum C_Inferences {
         var puts_2: V = V.null; puts_2 = try call(s_2, "fact", [V.s(cat("is")), V.s(cat("what a body puts into the medium"))])
         var sends_2: V = V.null; sends_2 = try sel(truthy(V.b(try eq(puts_2, V.null))), try get(S_2, "to"), try get(puts_2, "to"))
         var skin_2: V = V.null; skin_2 = try call((try K("Expr")), "replace", [try get(law_2, "to"), V.s(cat("\\delta")), sends_2])
-        var vac_2: V = V.null; vac_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(open_2, try call((try K("Expr")), "replace", [skin_2, V.s(cat("r")), try get((try K("Inferences")), "rbar")]))])])
-        var meet_2: V = V.null; meet_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(sends_2, open_2, try get(met_2, "to"))])])
+        var how_2: V = V.null; how_2 = try call(s_2, "fact", [V.s(cat("is")), V.s(cat("how a body is moved"))])
+        if truthy(V.b(try eq(how_2, V.null))) {
+          return list()
+        }
+        var vac_2: V = V.null; vac_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "replace", [try get(how_2, "to"), V.s(cat("sinks")), try call((try K("Expr")), "replace", [skin_2, V.s(cat("r")), try get((try K("Inferences")), "rbar")])])])
+        var meet_2: V = V.null; meet_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "replace", [try get(how_2, "to"), V.s(cat("sinks")), try call((try K("Expr")), "mul", [list(sends_2, try get(met_2, "to"))])])])
         var F_2: V = V.null; F_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "add", [list(vac_2, meet_2)])])
         var thinned_2: V = V.null; thinned_2 = try call((try K("Expr")), "show", [try call((try K("Expr")), "replace", [try get(law_2, "to"), V.s(cat("r")), try get((try K("Inferences")), "rbar")])])
         var via_2: V = V.null; via_2 = V.s(cat("what one puts in, thinned, times what the other is open to"))
-        var upon_2: V = V.null; upon_2 = list(try get(law_2, "key"), try get(S_2, "key"), try get(opened_2, "key"), try get(met_2, "key"), try get(sig_2, "key"))
+        var upon_2: V = V.null; upon_2 = list(try get(law_2, "key"), try get(S_2, "key"), try get(opened_2, "key"), try get(met_2, "key"), try get(sig_2, "key"), try get(how_2, "key"))
         return list(try call((try K("Inferences")), "step", [V.s(cat("the vacuum's channel")), vac_2, via_2, upon_2, V.s(cat("the near body prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. NEITHER BODY HAS TO EMIT ANYTHING for this one - it is the making that did not happen, carried out to R and met by whatever is open to it")), list(V.s(cat("the vacuum's channel = ", try str(try call((try K("Expr")), "show", [vac_2])), "")))]), try call((try K("Inferences")), "step", [V.s(cat("the meetings' channel")), meet_2, via_2, upon_2, V.s(cat("the cross piece of the quadratic: one body's radiation meeting the other's. It needs BOTH to be shining, which is why it carries both masses and the motion factor twice")), list(V.s(cat("the meetings' channel = ", try str(try call((try K("Expr")), "show", [meet_2])), "")))]), try call((try K("Inferences")), "step", [V.s(cat("g_{N}")), F_2, via_2, upon_2, V.s(cat("TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice")), list(V.s(cat("the vacuum's channel - what the near body prevents, CARRIED as the \\delta that spreads rather than multiplied onto it afterwards, over what the far one is open to:")), V.s(cat("  S = ", try str(try call((try K("Expr")), "show", [try get(S_2, "to")])), ",  thinned ", try str(thinned_2), ",  open to ", try str(try call((try K("Expr")), "show", [open_2])), "")), V.s(cat("  = ", try str(try call((try K("Expr")), "show", [vac_2])), "")), V.s(cat("the meetings' channel - the two bodies' own radiation, meeting:")), V.s(cat("  = ", try str(try call((try K("Expr")), "show", [meet_2])), "")), V.s(cat("and the expansion is not a third - it is the same shortfall where nothing is in the way")), V.s(cat("g_{N} = ", try str(try call((try K("Expr")), "show", [F_2])), "")))]))
         return V.null
       }))])
@@ -10319,11 +10954,41 @@ enum C_Inferences {
           return list()
         }
         var rate_2: V = V.null; rate_2 = try sel(truthy(V.b(try eq(own_2, V.null))), hub_2, own_2)
-        var scale_2: V = V.null; scale_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get(spd_2, "to"), try get(rate_2, "to"))])])
+        var felt__2: V = V.null; felt__2 = try call((try K("Expr")), "field", [V.s(cat("g"))])
+        var turned__2: V = V.null; turned__2 = try call((try K("Expr")), "integrate", [felt__2, V.s(cat("\\tau"))])
+        if truthy(V.b(try eq(turned__2, V.null))) {
+          return list()
+        }
+        var life_p_2: V = V.null; life_p_2 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "replace", [turned__2, V.s(cat("\\tau")), try call((try K("Expr")), "field", [V.s(cat("\\tau"))])]), try get(spd_2, "to")])])]), V.s(cat("\\tau")))
+        if truthy(V.b(try eq(life_p_2, V.null))) {
+          return list()
+        }
+        var life_2: V = V.null; life_2 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(life_p_2, 1.0)]), try elem(life_p_2, 0.0)])])
+        var grown_2: V = V.null; grown_2 = try call((try K("Expr")), "integrate", [try get(rate_2, "to"), V.s(cat("\\tau"))])
+        if truthy(V.b(try eq(grown_2, V.null))) {
+          return list()
+        }
+        var room_2: V = V.null; room_2 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "replace", [grown_2, V.s(cat("\\tau")), life_2]), try call((try K("Expr")), "replace", [grown_2, V.s(cat("\\tau")), try call((try K("Expr")), "num", [0.0])])])])])
+        var scale_2: V = V.null; scale_2 = try call((try K("Prover")), "neat", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "mul", [list(room_2, felt__2)])])])])
         var g_2: V = V.null; g_2 = try call((try K("Expr")), "field", [V.s(cat("g_{N}"))])
         var a_2: V = V.null; a_2 = try call((try K("Expr")), "field", [V.s(cat("a_{0}"))])
         var one_2: V = V.null; one_2 = try call((try K("Expr")), "root", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "mul", [list(g_2, try call((try K("Expr")), "add", [list(try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "mul", [list(a_2, try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("g"))]), try neg(1.0)]))]))]))]), try call((try K("Expr")), "field", [V.s(cat("g"))])])]), V.s(cat("g"))])
-        var solved_2: V = V.null; solved_2 = try call((try K("Prover")), "closing_root", [g_2, a_2])
+        var ratio_e_2: V = V.null; ratio_e_2 = try call((try K("Expr")), "mul", [list(room_2, felt__2, try call((try K("Expr")), "pown", [scale_2, try neg(1.0)]))])
+        var probe_g_2: V = V.null; probe_g_2 = makeNode()
+        var names_r_2: V = V.null; names_r_2 = try call((try K("Prover")), "names_in", [ratio_e_2])
+        do {
+          var i3: Double = 0
+          while i3 < num(try len(names_r_2)) {
+            var i_3: V = V.num(i3)
+            try setAt(probe_g_2, try elem(names_r_2, i_3), try add(0.3, try mul(0.17, i_3)))
+            i3 += 1
+          }
+        }
+        var per_scale_2: V = V.null; per_scale_2 = try call((try K("Expr")), "numeric", [ratio_e_2, probe_g_2])
+        var at_cl_2: V = V.null; at_cl_2 = makeNode()
+        try set(at_cl_2, Name(try str(V.s(cat("g_{N}")))), 0.37)
+        try set(at_cl_2, Name(try str(V.s(cat("a_{0}")))), 0.11)
+        var solved_2: V = V.null; solved_2 = try call((try K("Prover")), "closing_root", [g_2, try call((try K("Expr")), "mul", [list(a_2, try call((try K("Expr")), "pown", [felt__2, try neg(1.0)]))]), at_cl_2])
         var c2_2: V = V.null; c2_2 = try elem(solved_2, 1.0)
         var c1_2: V = V.null; c1_2 = try elem(solved_2, 2.0)
         var c0_2: V = V.null; c0_2 = try elem(solved_2, 3.0)
@@ -10334,7 +10999,7 @@ enum C_Inferences {
         var g_v_2: V = V.null; g_v_2 = try call((try K("Expr")), "numeric", [got_2, check_2])
         var residual_2: V = V.null; residual_2 = try m_abs((try sub(g_v_2, try mul(0.37, (try add(1.0, try div(0.11, g_v_2)))))))
         var via_2: V = V.null; via_2 = V.s(cat("the phase between the two pulses, which the body's own acceleration keeps from cancelling"))
-        return list(try call((try K("Inferences")), "step", [V.s(cat("a_{0}")), scale_2, via_2, list(try get(rate_2, "key"), try get(spd_2, "key")), V.s(cat("THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else")), list(V.s(cat("the scale is set by what does not change: the empty vacuum's own growth")), V.s(cat("v = ", try str(try call((try K("Expr")), "show", [try get(spd_2, "to")])), "")), V.s(cat("H_{\\Lambda} = ", try str(try call((try K("Expr")), "show", [try get(rate_2, "to")])), "")), V.s(cat("a_{0} = v H_{\\Lambda} = ", try str(try call((try K("Expr")), "show", [scale_2])), "")))]), try call((try K("Inferences")), "step", [V.s(cat("F_{g} as one equation")), one_2, via_2, list(try get(gN_2, "key"), try get(lam_2, "key")), V.s(cat("what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold")), list(V.s(cat("the mismatch, measured against the vacuum's own rate: a_{0}/g")), V.s(cat("g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}")), V.s(cat("times g: ", try str(try call((try K("Expr")), "show", [c2_2])), "g^{2} + \\paren{", try str(try call((try K("Expr")), "show", [c1_2])), "}g + ", try str(try call((try K("Expr")), "show", [c0_2])), " = 0")), V.s(cat("the positive root: ", try str(try call((try K("Expr")), "show", [got_2])), "")), V.s(cat("put back at g_{N} = 0.37, a_{0} = 0.11: off by ", try str(try call((try K("Fmt")), "fixed", [residual_2, 12.0])), "")))]), try call((try K("Inferences")), "step", [V.s(cat("F_{g}")), got_2, via_2, list(try get(gN_2, "key"), try get(lam_2, "key")), V.s(cat("CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole")), list(V.s(cat("CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two")), V.s(cat("propel + EMISSION: a source moves or pulses, never both -> the second pulse")), V.s(cat("an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity")), V.s(cat("each move flips it, opposite ways fore and aft")), V.s(cat("constant speed: the flips cancel.  accelerating: they accumulate, at g")), V.s(cat("a flip counts only while the carrier lasts, which is one mean free path")), V.s(cat("\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v")), V.s(cat("an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips")), V.s(cat("g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over")), V.s(cat("g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda")), V.s(cat("g^{2} - g_{N}g - g_{N}a_{0} = 0")), V.s(cat("F_{g} = ", try str(try call((try K("Expr")), "show", [got_2])), "")))]))
+        return list(try call((try K("Inferences")), "step", [V.s(cat("a_{0}")), scale_2, via_2, list(try get(rate_2, "key"), try get(spd_2, "key")), V.s(cat("THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else")), list(V.s(cat("the scale is set by what does not change: the empty vacuum's own growth")), V.s(cat("v = ", try str(try call((try K("Expr")), "show", [try get(spd_2, "to")])), "")), V.s(cat("H_{\\Lambda} = ", try str(try call((try K("Expr")), "show", [try get(rate_2, "to")])), "")), V.s(cat("a heading lives v/g = ", try str(try call((try K("Expr")), "show", [life_2])), "")), V.s(cat("the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ", try str(try call((try K("Expr")), "show", [room_2])), "")), V.s(cat("per unit of 1/g: a_{0} = ", try str(try call((try K("Expr")), "show", [scale_2])), "")))]), try call((try K("Inferences")), "step", [V.s(cat("F_{g} as one equation")), one_2, via_2, list(try get(gN_2, "key"), try get(lam_2, "key")), V.s(cat("what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold")), list(V.s(cat("a heading lasts v/g, and the vacuum grows ", try str(try call((try K("Expr")), "show", [try get(rate_2, "to")])), " a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ", try str(try call((try K("Expr")), "show", [room_2])), "")), V.s(cat("that over a_{0}/g is ", try str(try call((try K("Fmt")), "fixed", [per_scale_2, 9.0])), " at any value of every name in it")), V.s(cat("g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}")), V.s(cat("times g: ", try str(try call((try K("Expr")), "show", [c2_2])), "g^{2} + \\paren{", try str(try call((try K("Expr")), "show", [c1_2])), "}g + ", try str(try call((try K("Expr")), "show", [c0_2])), " = 0")), V.s(cat("the positive root: ", try str(try call((try K("Expr")), "show", [got_2])), "")), V.s(cat("put back at g_{N} = 0.37, a_{0} = 0.11: off by ", try str(try call((try K("Fmt")), "fixed", [residual_2, 12.0])), "")))]), try call((try K("Inferences")), "step", [V.s(cat("F_{g}")), got_2, via_2, list(try get(gN_2, "key"), try get(lam_2, "key")), V.s(cat("CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole")), list(V.s(cat("CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two")), V.s(cat("propel + EMISSION: a source moves or pulses, never both -> the second pulse")), V.s(cat("an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity")), V.s(cat("each move flips it, opposite ways fore and aft")), V.s(cat("constant speed: the flips cancel.  accelerating: they accumulate, at g")), V.s(cat("a flip counts only while the carrier lasts, which is one mean free path")), V.s(cat("\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v")), V.s(cat("an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips")), V.s(cat("g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over")), V.s(cat("g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda")), V.s(cat("g^{2} - g_{N}g - g_{N}a_{0} = 0")), V.s(cat("F_{g} = ", try str(try call((try K("Expr")), "show", [got_2])), "")))]))
         return V.null
       }))])
       return V.null
@@ -10471,11 +11136,22 @@ enum C_Inferences {
           return list()
         }
         var via_2: V = V.null; via_2 = V.s(cat("what a circle needs to stay on"))
+        var turned_2: V = V.null; turned_2 = try m_map(list(20.0, 80.0, 320.0), V.fn({ (a5: [V]) throws -> V in
+          var R__4: V = arg(a5, 0);
+          var v__4: V = V.null; v__4 = 0.3
+          return try div((try mul(try mul(2.0, v__4), try m_sin((try div(v__4, (try mul(2.0, R__4))))))), (try div(try mul(v__4, v__4), R__4)))
+          return V.null
+        }))
+        var turned_s_2: V = V.null; turned_s_2 = try m_join(try m_map(turned_2, V.fn({ (a5: [V]) throws -> V in
+          var x_4: V = arg(a5, 0);
+          return try call((try K("Fmt")), "fixed", [x_4, 6.0])
+          return V.null
+        })), V.s(cat(", ")))
         var out_2: V = V.null; out_2 = list()
         if truthy(V.b(!(try eq(one_2, V.null)))) {
-          try m_push(out_2, try call((try K("Inferences")), "step", [V.s(cat("v^{2} as one equation")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get((try K("Inferences")), "rbar"), try get(one_2, "to"))])]), via_2, list(try get(one_2, "key")), V.s(cat("the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing")), list(V.s(cat("v^{2}/R = g")), V.s(cat("v^{2} = R·", try str(try call((try K("Expr")), "show", [try get(one_2, "to")])), "")))]))
+          try m_push(out_2, try call((try K("Inferences")), "step", [V.s(cat("v^{2} as one equation")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get((try K("Inferences")), "rbar"), try get(one_2, "to"))])]), via_2, list(try get(one_2, "key")), V.s(cat("the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing")), list(V.s(cat("over v^{2}/R, the turn a circle needs a tick, at R = 20, 80, 320: ", try str(turned_s_2), "")), V.s(cat("v^{2}/R = g")), V.s(cat("v^{2} = R·", try str(try call((try K("Expr")), "show", [try get(one_2, "to")])), "")))]))
         }
-        try m_push(out_2, try call((try K("Inferences")), "step", [V.s(cat("v^{2}")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get((try K("Inferences")), "rbar"), try get(F_2, "to"))])]), via_2, list(try get(F_2, "key")), V.s(cat("a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius")), list(V.s(cat("v^{2}/R = g")), V.s(cat("v^{2} = R·", try str(try call((try K("Expr")), "show", [try get(F_2, "to")])), "")))]))
+        try m_push(out_2, try call((try K("Inferences")), "step", [V.s(cat("v^{2}")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get((try K("Inferences")), "rbar"), try get(F_2, "to"))])]), via_2, list(try get(F_2, "key")), V.s(cat("a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius")), list(V.s(cat("a step a tick round a circle of R turns the heading by v/R a tick: the velocity changes by 2v\\sin\\paren{v/2R}")), V.s(cat("over v^{2}/R at R = 20, 80, 320: ", try str(turned_s_2), "")), V.s(cat("v^{2}/R = g")), V.s(cat("v^{2} = R·", try str(try call((try K("Expr")), "show", [try get(F_2, "to")])), "")))]))
         return out_2
         return V.null
       }))])
@@ -10490,10 +11166,22 @@ enum C_Inferences {
         if truthy(try or_(try or_(try or_(V.b(try eq(v2_2, V.null)), V.b(try eq(gN_2, V.null))), V.b(try eq(a0_2, V.null))), try call(s_2, "has", [V.s(cat("is")), V.s(cat("v^{2} where the arrival dominates"))]))) {
           return list()
         }
+        var solved_2: V = V.null; solved_2 = try call((try K("Prover")), "closing_root", [try call((try K("Expr")), "field", [V.s(cat("g_{N}"))]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("a_{0}"))]), try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("g"))]), try neg(1.0)]))]), try get((try K("Inferences")), "closing_probe")])
+        var root_2: V = V.null; root_2 = try elem(solved_2, 4.0)
+        var no_scale_2: V = V.null; no_scale_2 = makeNode()
+        try set(no_scale_2, Name(try str(V.s(cat("g_{N}")))), 0.37)
+        try set(no_scale_2, Name(try str(V.s(cat("a_{0}")))), 0.0)
+        var dense_r_2: V = V.null; dense_r_2 = try div(try call((try K("Expr")), "numeric", [root_2, no_scale_2]), 0.37)
+        var faint_2: V = V.null; faint_2 = makeNode()
+        try set(faint_2, Name(try str(V.s(cat("g_{N}")))), 0.00000001)
+        try set(faint_2, Name(try str(V.s(cat("a_{0}")))), 1.0)
+        var thin_r_2: V = V.null; thin_r_2 = try div(try call((try K("Expr")), "numeric", [root_2, faint_2]), try m_sqrt(0.00000001))
         var dense_2: V = V.null; dense_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "field", [V.s(cat("g_{N}"))]))])])
         var thin_2: V = V.null; thin_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "pown", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("g_{N}"))]), try call((try K("Expr")), "field", [V.s(cat("a_{0}"))]))]), 0.5]))])])
+        var dense_s_2: V = V.null; dense_s_2 = try call((try K("Fmt")), "fixed", [dense_r_2, 9.0])
+        var thin_s_2: V = V.null; thin_s_2 = try call((try K("Fmt")), "fixed", [thin_r_2, 6.0])
         var via_2: V = V.null; via_2 = V.s(cat("the two ends a rotation curve has"))
-        return list(try call((try K("Inferences")), "step", [V.s(cat("v^{2} where the arrival dominates")), dense_2, via_2, list(try get(v2_2, "key"), try get(gN_2, "key")), V.s(cat("where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added")), list(V.s(cat("g -> g_{N}")), V.s(cat("v^{2} = ", try str(try call((try K("Expr")), "show", [dense_2])), "")), V.s(cat("and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3")))]), try call((try K("Inferences")), "step", [V.s(cat("v^{2} where the scale dominates")), thin_2, via_2, list(try get(v2_2, "key"), try get(gN_2, "key"), try get(a0_2, "key")), V.s(cat("and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two")), list(V.s(cat("g -> \\sqrt{g_{N}a_{0}}")), V.s(cat("v^{2} = ", try str(try call((try K("Expr")), "show", [thin_2])), "")), V.s(cat("g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}")), V.s(cat("v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3")))]))
+        return list(try call((try K("Inferences")), "step", [V.s(cat("v^{2} where the arrival dominates")), dense_2, via_2, list(try get(v2_2, "key"), try get(gN_2, "key")), V.s(cat("where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added")), list(V.s(cat("the closing's root, g = ", try str(try call((try K("Expr")), "show", [root_2])), "")), V.s(cat("at a_{0} = 0: g/g_{N} = ", try str(dense_s_2), ", so g -> g_{N}")), V.s(cat("v^{2} = ", try str(try call((try K("Expr")), "show", [dense_2])), "")), V.s(cat("and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3")))]), try call((try K("Inferences")), "step", [V.s(cat("v^{2} where the scale dominates")), thin_2, via_2, list(try get(v2_2, "key"), try get(gN_2, "key"), try get(a0_2, "key")), V.s(cat("and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two")), list(V.s(cat("the closing's root at g_{N} = 10^{-8}a_{0}: g/\\sqrt{g_{N}a_{0}} = ", try str(thin_s_2), ", so g -> \\sqrt{g_{N}a_{0}}")), V.s(cat("v^{2} = ", try str(try call((try K("Expr")), "show", [thin_2])), "")), V.s(cat("g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}")), V.s(cat("v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3")))]))
         return V.null
       }))])
       return V.null
@@ -10572,12 +11260,13 @@ enum C_Inferences {
       return try makeNamed("Inference", [kw("name", V.s(cat("what motion does to what a body sends"))), kw("because", V.s(cat("a moving body's emissions arrive closer together ahead of it than behind - the half of its motion that depends on where you stand, counted off the rules. The half that does not, the gate that dims it evenly, is in its mass"))), kw("fire", V.fn({ (a3: [V]) throws -> V in
         var s_2: V = arg(a3, 0);
         var took_2: V = V.null; took_2 = try call(s_2, "fact", [V.s(cat("is")), V.s(cat("what is taken"))])
-        if truthy(try or_(V.b(try eq(took_2, V.null)), try call(s_2, "has", [V.s(cat("is")), V.s(cat("\\mathcal{D}"))]))) {
+        var c__2: V = V.null; c__2 = try call(s_2, "fact", [V.s(cat("is")), V.s(cat("\\bar{c}"))])
+        if truthy(try or_(try or_(V.b(try eq(took_2, V.null)), V.b(try eq(c__2, V.null))), try call(s_2, "has", [V.s(cat("is")), V.s(cat("\\mathcal{D}"))]))) {
           return list()
         }
         return try m_map(list(V.s(cat("")), V.s(cat("'"))), V.fn({ (a5: [V]) throws -> V in
           var b_4: V = arg(a5, 0);
-          return try call((try K("Inferences")), "step", [V.s(cat("\\mathcal{D}", try str(b_4), "")), try call((try K("Inferences")), "doppler_is", [b_4]), V.s(cat("what motion does to what a body sends")), list(try get(took_2, "key")), V.s(cat("ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else")), list(V.s(cat("EMISSION is gated on not(moving), so it shines on 1 - \\beta", try str(b_4), " of its ticks")), V.s(cat("that is the same every way, so it is in \\bar{m}", try str(b_4), " and not here")), V.s(cat("one cell a tick, so \\bar{r} cells is \\bar{r} ticks")), V.s(cat("two rays a tick apart land 1 - \\beta", try str(b_4), "\\cdot\\hat{d} ticks apart")), V.s(cat("\\mathcal{D}", try str(b_4), " = ", try str(try call((try K("Expr")), "show", [try call((try K("Inferences")), "doppler_is", [b_4])])), "")))])
+          return try call((try K("Inferences")), "step", [V.s(cat("\\mathcal{D}", try str(b_4), "")), try elem(try call((try K("Inferences")), "arrivals", [b_4, try get(c__2, "to")]), 2.0), V.s(cat("what motion does to what a body sends")), list(try get(took_2, "key"), try get(c__2, "key")), V.s(cat("ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else")), list(V.s(cat("EMISSION is gated on not(moving), so it shines on 1 - \\beta", try str(b_4), " of its ticks")), V.s(cat("that is the same every way, so it is in \\bar{m}", try str(b_4), " and not here")), V.s(cat("one cell a tick, so \\bar{r} cells is \\bar{r} ticks")), V.s(cat("sent at t, read L away: lands at ", try str(try call((try K("Expr")), "show", [try elem(try call((try K("Inferences")), "arrivals", [b_4, try get(c__2, "to")]), 0.0)])), "")), V.s(cat("two rays a tick apart land ", try str(try call((try K("Expr")), "show", [try elem(try call((try K("Inferences")), "arrivals", [b_4, try get(c__2, "to")]), 1.0)])), " ticks apart")), V.s(cat("\\mathcal{D}", try str(b_4), " = ", try str(try call((try K("Expr")), "show", [try elem(try call((try K("Inferences")), "arrivals", [b_4, try get(c__2, "to")]), 2.0)])), "")))])
           return V.null
         }))
         return V.null
@@ -10594,20 +11283,70 @@ enum C_Inferences {
           return list()
         }
         var rate_2: V = V.null; rate_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "field", [V.s(cat("\\sigma"))]), try call((try K("Expr")), "field", [V.s(cat("F"))]))])])
-        var met_2: V = V.null; met_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), rate_2, try call((try K("Expr")), "to_power", [try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "neg", [try call((try K("Expr")), "sub", [try get((try K("Inferences")), "D"), try call((try K("Expr")), "num", [1.0])])])]), try call((try K("Expr")), "to_power", [try call((try K("Expr")), "field", [V.s(cat("\\bar{c}"))]), try call((try K("Expr")), "neg", [try call((try K("Expr")), "sub", [try get((try K("Inferences")), "D"), try call((try K("Expr")), "num", [2.0])])])]), try call((try K("Inferences")), "doppler", [V.s(cat(""))]), try call((try K("Inferences")), "doppler", [V.s(cat("'"))]))])])
-        return list(try call((try K("Inferences")), "step", [V.s(cat("met(R)")), met_2, V.s(cat("two bodies make meetings neither makes alone")), list(try get(per_2, "key"), try get(took_2, "key"), try get(c_2, "key")), V.s(cat("the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there")), list(V.s(cat("n_{A}+n_{B} squared has a cross piece 2n_{A}n_{B}")), V.s(cat("each thins as ", try str(try call((try K("Expr")), "show", [try get(per_2, "to")])), "")), V.s(cat("\\sum_{l} n_{A}n_{B} is largest at either end, cut off at \\bar{c}")), V.s(cat("", try str(try call((try K("Expr")), "show", [try get(c_2, "to")])), " means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick")), V.s(cat("two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body")), V.s(cat("met(R) = ", try str(try call((try K("Expr")), "show", [met_2])), "")))]))
+        var both_2: V = V.null; both_2 = try call((try K("Expr")), "pown", [try call((try K("Expr")), "add", [list(try call((try K("Expr")), "field", [V.s(cat("n_{A}"))]), try call((try K("Expr")), "field", [V.s(cat("n_{B}"))]))]), 2.0])
+        var cross_2: V = V.null; cross_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "d", [try call((try K("Expr")), "d", [both_2, V.s(cat("n_{A}"))]), V.s(cat("n_{B}"))])])
+        var ends_off_2: V = V.null; ends_off_2 = try get((try K("Inferences")), "line_checked")
+        var at3_2: V = V.null; at3_2 = try call((try K("Inferences")), "line_end", [2.0])
+        var met_2: V = V.null; met_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(cross_2, rate_2, try call((try K("Inferences")), "line_lead", [try get((try K("Inferences")), "D")]), try call((try K("Inferences")), "doppler", [V.s(cat(""))]), try call((try K("Inferences")), "doppler", [V.s(cat("'"))]))])])
+        var lead_s_2: V = V.null; lead_s_2 = try call((try K("Expr")), "show", [try call((try K("Inferences")), "line_lead", [try get((try K("Inferences")), "D")])])
+        var at3_s_2: V = V.null; at3_s_2 = try call((try K("Expr")), "show", [try elem(at3_2, 0.0)])
+        var off_s_2: V = V.null; off_s_2 = try call((try K("Fmt")), "exponential", [try elem(ends_off_2, 0.0), 2.0])
+        return list(try call((try K("Inferences")), "step", [V.s(cat("met(R)")), met_2, V.s(cat("two bodies make meetings neither makes alone")), list(try get(per_2, "key"), try get(took_2, "key"), try get(c_2, "key")), V.s(cat("the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there")), list(V.s(cat("\\partial_{n_{A}}\\partial_{n_{B}}\\paren{n_{A} + n_{B}}^{2} = ", try str(try call((try K("Expr")), "show", [cross_2])), ": the cross piece")), V.s(cat("each thins as ", try str(try call((try K("Expr")), "show", [try get(per_2, "to")])), "")), V.s(cat("summed along the line from a step out of one end: \\int_{\\bar{c}} s^{1-D}\\paren{\\bar{r} - s}^{1-D}ds, (\\bar{r} - s)^{1-D} expanded by the engine - its lead term at D = 3: ", try str(at3_s_2), "")), V.s(cat("the general form ", try str(lead_s_2), ", against the computed lead at D = 3, 4, 5: off by ", try str(off_s_2), "")), V.s(cat("two ends, each the same")), V.s(cat("", try str(try call((try K("Expr")), "show", [try get(c_2, "to")])), " means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick")), V.s(cat("two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body")), V.s(cat("met(R) = ", try str(try call((try K("Expr")), "show", [met_2])), "")))]))
         return V.null
       }))])
       return V.null
     })
     c.statik("unbiased", { (this_: V, a1: [V]) throws -> V in
-      return try makeNamed("Inference", [kw("name", V.s(cat("isotropy leaves no mean heading"))), kw("because", V.s(cat("a medium that goes every way alike has no preferred direction, so the dot product of a heading with its mean averages to nothing"))), kw("fire", V.fn({ (a3: [V]) throws -> V in
+      return try makeNamed("Inference", [kw("name", V.s(cat("the share of the ray across that is coming back"))), kw("because", V.s(cat("an edge is active where both its ends are, and the end across is the ray coming the other way (`facing`). Where headings go every way alike, what of that ray is coming back across the edge is the share of the sphere of headings that points back - computed, in every dimension"))), kw("fire", V.fn({ (a3: [V]) throws -> V in
         var s_2: V = arg(a3, 0);
         var iso_2: V = V.null; iso_2 = try call(s_2, "all", [V.s(cat("isotropic"))])
         if truthy(try or_(try m_empty(iso_2), try call(s_2, "has", [V.s(cat("is")), V.s(cat("F"))]))) {
           return list()
         }
-        return list(try call((try K("Inferences")), "step", [V.s(cat("F")), try call((try K("Expr")), "div", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "num", [2.0])]), V.s(cat("isotropy leaves no mean heading")), list(try get(try m_first(iso_2), "key")), V.s(cat("the facing factor is (1 - d^·j^)/2 and j^ is what the opposing population is doing on average. Alike in every direction, that is nothing - so a meeting in an undisturbed vacuum carries exactly a half, and the two limits it interpolates are one head-on and nought co-moving")), list(V.s(cat("F = (1 - d^·j^)/2")), V.s(cat("j^ = 0 where nothing is biased")), V.s(cat("F = 1/2")))]))
+        var facing_2: V = V.null; facing_2 = try call((try K("Prover")), "source_of", [V.s(cat("Ray.facing"))])
+        var share_2: V = V.null; share_2 = V.fn({ (a4: [V]) throws -> V in
+          var d_3: V = arg(a4, 0);
+          var n_3: V = V.null; n_3 = 2000.0
+          var h_3: V = V.null; h_3 = try div(V.num(Double.pi), n_3)
+          var w_3: V = V.null; w_3 = try m_map(rng(n_3), V.fn({ (a6: [V]) throws -> V in
+            var i_5: V = arg(a6, 0);
+            return try m_pow(try m_sin((try mul(h_3, (try add(i_5, 0.5))))), try sub(d_3, 2.0))
+            return V.null
+          }))
+          var back_3: V = V.null; back_3 = try m_sum(try m_map(try filt(rng(n_3), V.fn({ (a7: [V]) throws -> V in
+            var i_6: V = arg(a7, 0);
+            return try ge(i_6, try div(n_3, 2.0))
+            return V.null
+          })), V.fn({ (a6: [V]) throws -> V in
+            var i_5: V = arg(a6, 0);
+            return try elem(w_3, i_5)
+            return V.null
+          })))
+          return try div(back_3, try m_sum(w_3))
+          return V.null
+        })
+        var dims_2: V = V.null; dims_2 = list(2.0, 3.0, 4.0, 5.0)
+        var got_2: V = V.null; got_2 = try m_map(dims_2, V.fn({ (a5: [V]) throws -> V in
+          var d_4: V = arg(a5, 0);
+          return try invoke(share_2, [d_4])
+          return V.null
+        }))
+        var spread_2: V = V.null; spread_2 = try m_reduce(try m_map(got_2, V.fn({ (a6: [V]) throws -> V in
+          var x_5: V = arg(a6, 0);
+          return try m_abs((try sub(x_5, try elem(got_2, 1.0))))
+          return V.null
+        })), 0.0, V.fn({ (a5: [V]) throws -> V in
+          var a_4: V = arg(a5, 0); var b_4: V = arg(a5, 1);
+          return try call((try K("Fmt")), "max", [a_4, b_4])
+          return V.null
+        }))
+        var F_2: V = V.null; F_2 = try div(try m_round((try mul(try elem(got_2, 1.0), 1000000.0))), 1000000.0)
+        var told_2: V = V.null; told_2 = try m_join(try m_map(rng(try len(dims_2)), V.fn({ (a5: [V]) throws -> V in
+          var i_4: V = arg(a5, 0);
+          return V.s(cat("D = ", try str(try elem(dims_2, i_4)), ": ", try str(try call((try K("Fmt")), "fixed", [try elem(got_2, i_4), 6.0])), ""))
+          return V.null
+        })), V.s(cat(", ")))
+        return list(try call((try K("Inferences")), "step", [V.s(cat("F")), try call((try K("Expr")), "num", [F_2]), V.s(cat("the share of the ray across that is coming back")), list(try get(try m_first(iso_2), "key")), V.s(cat("a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads - the one coming the other way. Its heading goes every way alike, so what of it is coming back across the edge is the part of the sphere of headings past a right angle to the edge. That is computed, by summing the sphere's own weight, and it is the same in every dimension")), list(V.s(cat("Ray.facing = ", try str(facing_2), ": the ray across the edge, coming the other way")), V.s(cat("the sphere of headings in D dimensions weighs \\theta at \\sin^{D-2}\\theta")), V.s(cat("back across: \\theta > \\frac{\\pi}{2} - ", try str(told_2), "")), V.s(cat("the most the dimensions differ by: ", try str(try call((try K("Fmt")), "exponential", [spread_2, 2.0])), "")), V.s(cat("F = ", try str(try call((try K("Fmt")), "fixed", [F_2, 6.0])), "")))]))
         return V.null
       }))])
       return V.null
@@ -10622,10 +11361,16 @@ enum C_Inferences {
           return list()
         }
         var a_2: V = V.null; a_2 = try sel(truthy((try and_(V.b(try eq(try get(try get(shell_2, "to"), "kind"), V.s(cat("pow")))), V.b(!(try eq(try get(try get(try get(shell_2, "to"), "power"), "kind"), V.s(cat("num")))))))), try get(try get(shell_2, "to"), "power"), try call((try K("Expr")), "sub", [try get((try K("Inferences")), "D"), try call((try K("Expr")), "num", [1.0])]))
-        var weight_2: V = V.null; weight_2 = try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), try call((try K("Expr")), "choose", [try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), try call((try K("Expr")), "sub", [a_2, try call((try K("Expr")), "num", [1.0])]))])]), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [a_2, try call((try K("Expr")), "num", [1.0])])])]))])
-        var near_2: V = V.null; near_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(weight_2, try call((try K("Expr")), "to_power", [try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "num", [2.0]), a_2)])])])]), try call((try K("Expr")), "log", [try call((try K("Expr")), "mul", [list(try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("\\bar{c}"))]), try neg(1.0)]))])]))])])
+        var ends_off_2: V = V.null; ends_off_2 = try get((try K("Inferences")), "line_checked")
+        var at3_2: V = V.null; at3_2 = try call((try K("Inferences")), "line_end", [2.0])
+        var weight_2: V = V.null; weight_2 = try call((try K("Expr")), "num", [2.0])
+        var near_2: V = V.null; near_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(weight_2, try call((try K("Inferences")), "line_log", [try call((try K("Expr")), "add", [list(a_2, try call((try K("Expr")), "num", [1.0]))])]), try call((try K("Expr")), "log", [try call((try K("Expr")), "mul", [list(try get((try K("Inferences")), "rbar"), try call((try K("Expr")), "pown", [try call((try K("Expr")), "field", [V.s(cat("\\bar{c}"))]), try neg(1.0)]))])]))])])
+        var log_s_2: V = V.null; log_s_2 = try call((try K("Expr")), "show", [try call((try K("Inferences")), "line_log", [try call((try K("Expr")), "add", [list(a_2, try call((try K("Expr")), "num", [1.0]))])])])
+        var step_s_2: V = V.null; step_s_2 = try call((try K("Expr")), "show", [try get((try K("Inferences")), "line_step")])
+        var at3_s_2: V = V.null; at3_s_2 = try call((try K("Expr")), "show", [try elem(at3_2, 1.0)])
+        var off_s_2: V = V.null; off_s_2 = try call((try K("Fmt")), "exponential", [try elem(ends_off_2, 1.0), 2.0])
         var full_2: V = V.null; full_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "add", [list(try get(met_2, "to"), try call((try K("Expr")), "mul", [list(near_2, try call((try K("Inferences")), "doppler", [V.s(cat(""))]), try call((try K("Inferences")), "doppler", [V.s(cat("'"))]))]))])])
-        return list(try call((try K("Inferences")), "step", [V.s(cat("met(R) in full")), full_2, V.s(cat("the rest of the integral, which is a logarithm")), list(try get(met_2, "key"), try get(c_2, "key"), try get(shell_2, "key")), V.s(cat("the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS")), list(V.s(cat("s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = ", try str(try call((try K("Expr")), "show", [try call((try K("Expr")), "simplify", [a_2])])), "")), V.s(cat("(1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}")), V.s(cat("so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}")), V.s(cat("\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R")), V.s(cat("two ends, so ", try str(try call((try K("Expr")), "show", [near_2])), "")), V.s(cat("met(R) = ", try str(try call((try K("Expr")), "show", [full_2])), "")))]))
+        return list(try call((try K("Inferences")), "step", [V.s(cat("met(R) in full")), full_2, V.s(cat("the rest of the integral, which is a logarithm")), list(try get(met_2, "key"), try get(c_2, "key"), try get(shell_2, "key")), V.s(cat("the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS")), list(V.s(cat("s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = ", try str(try call((try K("Expr")), "show", [try call((try K("Expr")), "simplify", [a_2])])), "")), V.s(cat("one derivative of (R - s)^{-(a+k)} in s is (R - s)^{-(a+k+1)} times ", try str(step_s_2), ", so the k-th term is a(a+1)\\cdots(a+k-1)/k! = \\binom{a+k-1}{k}: (1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}")), V.s(cat("so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}")), V.s(cat("\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R")), V.s(cat("the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: ", try str(at3_s_2), "")), V.s(cat("the general form ", try str(log_s_2), ", against the computed term at D = 3, 4, 5: off by ", try str(off_s_2), "")), V.s(cat("two ends, so ", try str(try call((try K("Expr")), "show", [near_2])), "")), V.s(cat("met(R) = ", try str(try call((try K("Expr")), "show", [full_2])), "")))]))
         return V.null
       }))])
       return V.null
@@ -10638,7 +11383,14 @@ enum C_Inferences {
         if truthy(try or_(try or_(try or_(V.b(try eq(F_2, V.null)), V.b(try eq(sig_2, V.null))), not(try call((try K("Expr")), "mentions", [try get(sig_2, "to"), V.s(cat("\\beta"))]))), try call(s_2, "has", [V.s(cat("is")), V.s(cat("how motion moves it"))]))) {
           return list()
         }
-        return list(try call((try K("Inferences")), "step", [V.s(cat("how motion moves it")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "pown", [try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "field", [V.s(cat("\\beta"))])]), 2.0])]), V.s(cat("what one action a tick does to a moving body")), list(try get(F_2, "key"), try get(sig_2, "key")), V.s(cat("the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for")), list(V.s(cat("what a body puts out: ", try str(try call((try K("Expr")), "show", [try get(sig_2, "to")])), "")), V.s(cat("the meetings channel needs both: (1-\\beta)^{2}")), V.s(cat("the vacuum's channel needs neither: 1")))]))
+        var spare_src_2: V = V.null; spare_src_2 = try call((try K("Prover")), "source_of", [V.s(cat("Source.spare"))])
+        var negated_2: V = V.null; negated_2 = try and_(try m_starts_with(try m_trim(spare_src_2), V.s(cat("!"))), try m_contains(spare_src_2, V.s(cat("stepped"))))
+        if truthy(not(negated_2)) {
+          return list()
+        }
+        var share_2: V = V.null; share_2 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "num", [1.0]), try call((try K("Expr")), "field", [V.s(cat("\\beta"))])])
+        var both__2: V = V.null; both__2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(share_2, share_2)])])
+        return list(try call((try K("Inferences")), "step", [V.s(cat("how motion moves it")), both__2, V.s(cat("what one action a tick does to a moving body")), list(try get(F_2, "key"), try get(sig_2, "key")), V.s(cat("the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for")), list(V.s(cat("what a body puts out: ", try str(try call((try K("Expr")), "show", [try get(sig_2, "to")])), "")), V.s(cat("Source.spare = ", try str(spare_src_2), ", and \\beta | stepped: it sends on ", try str(try call((try K("Expr")), "show", [share_2])), " of its ticks")), V.s(cat("the meetings channel needs both: ", try str(try call((try K("Expr")), "show", [both__2])), "")), V.s(cat("the vacuum's channel needs neither: 1")))]))
         return V.null
       }))])
       return V.null
@@ -10679,7 +11431,20 @@ enum C_Inferences {
         if truthy(try or_(try or_(V.b(try eq(F_2, V.null)), V.b(try eq(motion_2, V.null))), try call(s_2, "has", [V.s(cat("is")), V.s(cat("the sign of the force"))]))) {
           return list()
         }
-        return list(try call((try K("Inferences")), "step", [V.s(cat("the sign of the force")), try call((try K("Expr")), "num", [1.0]), V.s(cat("whether any of it can turn negative")), list(try get(F_2, "key"), try get(motion_2, "key")), V.s(cat("every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen")), list(V.s(cat("motion contributes ", try str(try call((try K("Expr")), "show", [try get(motion_2, "to")])), "")), V.s(cat("\\beta is a share of ticks, so 0 <= \\beta <= 1")), V.s(cat("(1-\\beta)^{2} >= 0, with no direction in it")), V.s(cat("and every other factor is a rate, a count or an exponential")), V.s(cat("so F_{g} > 0 always - it weakens with motion and never reverses")))]))
+        var lows_2: V = V.null; lows_2 = try m_map(rng(101.0), V.fn({ (a5: [V]) throws -> V in
+          var i_4: V = arg(a5, 0);
+          var e_4: V = V.null; e_4 = makeNode()
+          try set(e_4, Name(try str(V.s(cat("\\beta")))), try div(i_4, 100.0))
+          return try call((try K("Expr")), "numeric", [try get(motion_2, "to"), e_4])
+          return V.null
+        }))
+        var least_2: V = V.null; least_2 = try m_reduce(lows_2, try elem(lows_2, 0.0), V.fn({ (a5: [V]) throws -> V in
+          var p_4: V = arg(a5, 0); var q_4: V = arg(a5, 1);
+          return try sel(truthy(try lt(p_4, q_4)), p_4, q_4)
+          return V.null
+        }))
+        var least_s_2: V = V.null; least_s_2 = try call((try K("Fmt")), "fixed", [least_2, 6.0])
+        return list(try call((try K("Inferences")), "step", [V.s(cat("the sign of the force")), try call((try K("Expr")), "num", [try sel(truthy(try ge(least_2, 0.0)), 1.0, try neg(1.0))]), V.s(cat("whether any of it can turn negative")), list(try get(F_2, "key"), try get(motion_2, "key")), V.s(cat("every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen")), list(V.s(cat("motion contributes ", try str(try call((try K("Expr")), "show", [try get(motion_2, "to")])), "")), V.s(cat("\\beta is a share of ticks, so 0 <= \\beta <= 1")), V.s(cat("motion's factor at \\beta = 0, 0.01, .., 1: never below ", try str(least_s_2), "")), V.s(cat("and every other factor is a rate, a count or an exponential")), V.s(cat("so F_{g} > 0 always - it weakens with motion and never reverses")))]))
         return V.null
       }))])
       return V.null
@@ -10755,7 +11520,12 @@ enum C_Inferences {
         if truthy(try or_(try or_(try or_(V.b(try eq(shell_2, V.null)), V.b(try eq(v_2, V.null))), V.b(try eq(nf_2, V.null))), try call(s_2, "has", [V.s(cat("is")), V.s(cat("n"))]))) {
           return list()
         }
-        var got_2: V = V.null; got_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "mul", [list(try call((try K("Expr")), "sym", [V.s(cat("\\Phi"))]), try call((try K("Expr")), "pown", [try get(shell_2, "to"), try neg(1.0)]), try call((try K("Expr")), "pown", [try get(v_2, "to"), try neg(1.0)]))])])
+        var crossing_2: V = V.null; crossing_2 = try call((try K("Expr")), "sub", [try call((try K("Expr")), "mul", [list(try get(shell_2, "to"), try call((try K("Expr")), "field", [V.s(cat("n"))]), try get(v_2, "to"))]), try call((try K("Expr")), "sym", [V.s(cat("\\Phi"))])])
+        var parts__2: V = V.null; parts__2 = try m_split((try K("Expr")), try call((try K("Expr")), "simplify", [try call((try K("Expr")), "expand", [crossing_2])]), V.s(cat("n")))
+        if truthy(V.b(try eq(parts__2, V.null))) {
+          return list()
+        }
+        var got_2: V = V.null; got_2 = try call((try K("Expr")), "simplify", [try call((try K("Expr")), "reduced", [try call((try K("Expr")), "div", [try call((try K("Expr")), "neg", [try elem(parts__2, 1.0)]), try elem(parts__2, 0.0)])])])
         return list(try call((try K("Inferences")), "step", [V.s(cat("n")), got_2, V.s(cat("what crosses a shell is the room times what is at each site times how fast it goes")), list(try get(shell_2, "key"), try get(v_2, "key"), try get(nf_2, "key")), V.s(cat("count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not")), list(V.s(cat("\\Phi = shell·n·v")), V.s(cat("v = ", try str(try call((try K("Expr")), "show", [try get(v_2, "to")])), "")), V.s(cat("n = \\Phi/(shell·v) = ", try str(try call((try K("Expr")), "show", [got_2])), "")), V.s(cat("n_{f} = ", try str(try call((try K("Expr")), "show", [try get(nf_2, "to")])), ", which grows with how far a ray has come")))]))
         return V.null
       }))])
@@ -24866,7 +25636,7 @@ extension Physics {
     get throws {
       if let v = CONSTANTS["METHOD_SOURCES"] { return v }
       CONSTANTS["METHOD_SOURCES"] = V.null
-      let v: V = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
+      let v: V = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
       CONSTANTS["METHOD_SOURCES"] = v
       return v
     }

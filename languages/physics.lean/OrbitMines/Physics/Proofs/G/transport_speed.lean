@@ -18,7 +18,7 @@ Lean checked 3 of its 13 steps; 8 are premises read off the program and 2 are no
 - step 9 (a body's own cells thin one another), checked: the inference's relation (claim 17, read off its code) with the lines it stands on put in - \lambda = \frac{1}{\sigma·F·\rho}, with \omega = 1, \sigma = 1, F = \frac{1}{2} put in - is this line, by algebra
 - step 10 (what a place has swallowed, where the folding pays for the handing back), NOT checked: the inference 'what a place has swallowed, where the folding pays for the handing back' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it
 - step 13 (how fast a carrier goes, which is the share of its step that was straight), checked: the inference's relation (claim 19, read off its code) with the lines it stands on put in - \bar{c} = 1; what a heading keeps = \frac{1}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra
-- settled number 16 (isotropy leaves no mean heading), NOT checked: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- settled number 16 (the share of the ray across that is coming back), NOT checked: the inference 'the share of the ray across that is coming back' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
 - answer (the answer), checked: claim 13 with the settled numbers put in, with \omega = 1 put in
 -/
 
@@ -27,7 +27,7 @@ namespace OrbitMines.Physics.Proofs.G.«transport.speed»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v» : ℝ) : Prop where
+structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v» : ℝ) : Prop where
   /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
   «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
   /-- step 2 (read off the continuous model): the folds line nets = \sigma·F·\rho^{2} - \nu·n_{f}·\paren{1 - \rho} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
@@ -48,24 +48,24 @@ structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\r
   «the inference 'one over the rate it is removed at': \lambda» : «\lambda» = ((«what is taken»)⁻¹ * «\rho»)
   /-- a settled number (read off the continuous model): \sigma = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: \sigma» : «\sigma» = (1 : ℝ)
-  /-- the relation its inference applies (the inference 'a body's own cells thin one another'): what a body puts into the medium = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\lambda·\paren{1 - \paren{1 - \frac{1}{\lambda}}^{\bar{R}}} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 9 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'a body's own cells thin one another': what a body puts into the medium» : «what a body puts into the medium» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * «\lambda» * (((-1 : ℝ) * ((((-1 : ℝ) * («\lambda»)⁻¹) + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ)))
+  /-- the relation its inference applies (the inference 'a body's own cells thin one another'): what a body puts into the medium = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \frac{1}{\lambda}}^{\bar{R}}}·\lambda - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 9 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
+  «the inference 'a body's own cells thin one another': what a body puts into the medium» : «what a body puts into the medium» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * (((-1 : ℝ) * ((((-1 : ℝ) * («\lambda»)⁻¹) + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ)) * «\lambda»)
   /-- a settled number (read off the continuous model): \omega = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: \omega» : «\omega» = (1 : ℝ)
   /-- the relation its inference applies (the inference 'how fast a carrier goes, which is the share of its step that was straight'): v = \bar{c}·\omega·what a heading keeps - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 13 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
   «the inference 'how fast a carrier goes, which is the share of its step that was straight': v» : «v» = («\bar{c}» * «\omega» * «what a heading keeps»)
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v» : ℝ) : Prop where
+structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v» : ℝ) : Prop where
   /-- step 7 (where the making pays for the taking): \rho_{\infty} = \text{the } \rho \text{ where } \rho = 1 - F·\rho^{2} - NOT CHECKED: the inference 'where the making pays for the taking' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do; and with every line of the store standing as its name: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do. So there is no relation to check the line against, and it is stated as the prover wrote it -/
   unchecked_transport_speed_7 : «\rho_{\infty}» = (RootOf (fun («\rho» : ℝ) => (((-1 : ℝ) * «\rho») + ((-1 : ℝ) * «F» * («\rho» ^ 2)) + (1 : ℝ))))
-  /-- step 10 (what a place has swallowed, where the folding pays for the handing back): n_{f} = \frac{l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{\bar{R}}}·r^{-\paren{D - 2}}}{\sigma·F·\rho} - \frac{\sigma·F·\rho^{2}}{\nu·\rho - \nu} - NOT CHECKED: the inference 'what a place has swallowed, where the folding pays for the handing back' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
-  unchecked_transport_speed_10 : «n_{f}» = (((-1 : ℝ) * «\sigma» * «F» * («\rho» ^ 2) * (((«\nu» * «\rho») + ((-1 : ℝ) * «\nu»)))⁻¹) + ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹ * (((-1 : ℝ) * ((((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ)) * («r» ^ ((-1 : ℝ) * («D» + (-2 : ℝ))))))
-  /-- a settled number (isotropy leaves no mean heading): F = \frac{1}{2} - NOT CHECKED: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_transport_speed_16 : «F» = ((1 : ℝ) * ((2 : ℝ))⁻¹)
+  /-- step 10 (what a place has swallowed, where the folding pays for the handing back): n_{f} = \frac{l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^{2 - D}·\paren{\paren{1 - \sigma·F·\rho}^{\bar{R}} - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}} - \frac{\sigma·F·\rho^{2}}{\nu·\rho - \nu} - NOT CHECKED: the inference 'what a place has swallowed, where the folding pays for the handing back' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
+  unchecked_transport_speed_10 : «n_{f}» = (((-1 : ℝ) * «\sigma» * «F» * («\rho» ^ 2) * (((«\nu» * «\rho») + ((-1 : ℝ) * «\nu»)))⁻¹) + ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * «D» * («r» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (((((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ)) ^ «\bar{R}») + (-1 : ℝ)) * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹ * ((((«\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹) + ((-5 : ℝ) / 10)))⁻¹ * ((((-1 : ℝ) * «D») + (2 : ℝ)))⁻¹))
+  /-- a settled number (the share of the ray across that is coming back): F = \frac{1}{2} - NOT CHECKED: the inference 'the share of the ray across that is coming back' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_transport_speed_16 : «F» = ((5 : ℝ) / 10)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v» : ℝ) : Prop where
+structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v» : ℝ) : Prop where
   /-- \sigma is not nought -/
   ne_0 : «\sigma» ≠ 0
   /-- F is not nought -/
@@ -74,12 +74,16 @@ structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rh
   ne_2 : «\rho» ≠ 0
   /-- \nu·\rho - \nu is not nought -/
   ne_3 : ((«\nu» * «\rho») + ((-1 : ℝ) * «\nu»)) ≠ 0
+  /-- \frac{1}{\sigma·F·\rho} - \frac{1}{2} is not nought -/
+  ne_4 : (((«\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹) + ((-5 : ℝ) / 10)) ≠ 0
+  /-- 2 - D is not nought -/
+  ne_5 : (((-1 : ℝ) * «D») + (2 : ℝ)) ≠ 0
   /-- 2·n_{f} + 1 is not nought -/
-  ne_4 : (((2 : ℝ) * «n_{f}») + (1 : ℝ)) ≠ 0
+  ne_6 : (((2 : ℝ) * «n_{f}») + (1 : ℝ)) ≠ 0
   /-- what is taken is not nought -/
-  ne_5 : «what is taken» ≠ 0
+  ne_7 : «what is taken» ≠ 0
   /-- \lambda is not nought -/
-  ne_6 : «\lambda» ≠ 0
+  ne_8 : «\lambda» ≠ 0
   /-- 1 - \sigma·F·\rho is positive: it is raised to a real power -/
   pos_0 : 0 < (((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ))
   /-- r is positive: it is raised to a real power -/
@@ -88,8 +92,8 @@ structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rh
   pos_2 : 0 < (((-1 : ℝ) * («\lambda»)⁻¹) + (1 : ℝ))
 
 /-- step 8 (one over the rate it is removed at): \lambda = \frac{1}{\sigma·F·\rho} - CHECKED: the inference's relation (claim 14, read off its code) with the lines it stands on put in - what is taken = \sigma·F·\rho^{2}, with \sigma = 1, F = \frac{1}{2} put in - is this line, by algebra -/
-theorem check_8 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») :
+theorem check_8 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») :
     «\lambda» = ((«\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹) := by
   have h14 := p.«the inference 'one over the rate it is removed at': \lambda»
   have h5 := p.«read off the continuous model: what is taken»
@@ -102,6 +106,8 @@ theorem check_8 («the continuous model» «\sigma» «F» «n» «\nu» «\rho�
   have w4 := w.ne_4
   have w5 := w.ne_5
   have w6 := w.ne_6
+  have w7 := w.ne_7
+  have w8 := w.ne_8
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -116,11 +122,11 @@ theorem check_8 («the continuous model» «\sigma» «F» «n» «\nu» «\rho�
   check_algebra
 
 /-- step 9 (a body's own cells thin one another): what a body puts into the medium = \frac{l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{\bar{R}}}}{\sigma·F·\rho} - CHECKED: the inference's relation (claim 17, read off its code) with the lines it stands on put in - \lambda = \frac{1}{\sigma·F·\rho}, with \omega = 1, \sigma = 1, F = \frac{1}{2} put in - is this line, by algebra -/
-theorem check_9 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») :
-    «what a body puts into the medium» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹ * (((-1 : ℝ) * ((((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ))) := by
+theorem check_9 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») :
+    «what a body puts into the medium» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * (((-1 : ℝ) * ((((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ)) * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹) := by
   have h17 := p.«the inference 'a body's own cells thin one another': what a body puts into the medium»
-  have h8 := check_8 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v» p u w
+  have h8 := check_8 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v» p u w
   have h18 := p.«read off the continuous model: \omega»
   have h15 := p.«read off the continuous model: \sigma»
   have h16 := u.unchecked_transport_speed_16
@@ -131,6 +137,8 @@ theorem check_9 («the continuous model» «\sigma» «F» «n» «\nu» «\rho�
   have w4 := w.ne_4
   have w5 := w.ne_5
   have w6 := w.ne_6
+  have w7 := w.ne_7
+  have w8 := w.ne_8
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -145,8 +153,8 @@ theorem check_9 («the continuous model» «\sigma» «F» «n» «\nu» «\rho�
   check_algebra
 
 /-- step 13 (how fast a carrier goes, which is the share of its step that was straight): v = \frac{\omega}{2·n_{f} + 1} - CHECKED: the inference's relation (claim 19, read off its code) with the lines it stands on put in - \bar{c} = 1; what a heading keeps = \frac{1}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
-theorem check_13 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») :
+theorem check_13 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») :
     «v» = («\omega» * ((((2 : ℝ) * «n_{f}») + (1 : ℝ)))⁻¹) := by
   have h19 := p.«the inference 'how fast a carrier goes, which is the share of its step that was straight': v»
   have h11 := p.«read off the continuous model: \bar{c}»
@@ -159,6 +167,8 @@ theorem check_13 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
   have w4 := w.ne_4
   have w5 := w.ne_5
   have w6 := w.ne_6
+  have w7 := w.ne_7
+  have w8 := w.ne_8
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -173,10 +183,10 @@ theorem check_13 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
   check_algebra
 
 /-- the answer (the answer): v = \frac{1}{2·n_{f} + 1} - CHECKED: claim 13 with the settled numbers put in, with \omega = 1 put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v») :
+theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v») :
     «v» = ((((2 : ℝ) * «n_{f}») + (1 : ℝ)))⁻¹ := by
-  have h13 := check_13 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «r» «D» «\bar{c}» «what a heading keeps» «v» p u w
+  have h13 := check_13 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the folds line nets» «n_{f}» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «D» «r» «\bar{c}» «what a heading keeps» «v» p u w
   have h18 := p.«read off the continuous model: \omega»
   have w0 := w.ne_0
   have w1 := w.ne_1
@@ -185,6 +195,8 @@ theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho»
   have w4 := w.ne_4
   have w5 := w.ne_5
   have w6 := w.ne_6
+  have w7 := w.ne_7
+  have w8 := w.ne_8
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'

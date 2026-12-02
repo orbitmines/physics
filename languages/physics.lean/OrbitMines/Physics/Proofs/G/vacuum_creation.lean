@@ -11,9 +11,9 @@ open OrbitMines.Physics.Proofs
 
 creation, at a local: what share of l's ways does it light a tick?
 
-Lean checked 0 of its 2 steps; 2 are premises read off the program and 0 are not checked. And the answer is CHECKED (it names S^{+} again (claim 2), and its value is the earlier one's by algebra).
+Lean checked 0 of its 1 steps; 1 are premises read off the program and 0 are not checked. And the answer is CHECKED (it names S^{+} again (claim 1), and its value is the earlier one's by algebra).
 
-- answer (the answer), checked: it names S^{+} again (claim 2), and its value is the earlier one's by algebra
+- answer (the answer), checked: it names S^{+} again (claim 1), and its value is the earlier one's by algebra
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«vacuum.creation»
@@ -21,23 +21,21 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.creation»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S^{+}» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
-  /-- step 2 (CREATION): S^{+} = 1 - \rho - the rule CREATION, read off its own body -/
+structure Premises («S^{+}» «\rho» : ℝ) : Prop where
+  /-- step 1 (CREATION): S^{+} = 1 - \rho - the rule CREATION, read off its own body -/
   «CREATION: S^{+}» : «S^{+}» = (((-1 : ℝ) * «\rho») + (1 : ℝ))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S^{+}» : ℝ) : Prop
+structure Unchecked («S^{+}» «\rho» : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S^{+}» : ℝ) : Prop
+structure Defined («S^{+}» «\rho» : ℝ) : Prop
 
-/-- the answer (the answer): S^{+} = 1 - \rho - CHECKED: it names S^{+} again (claim 2), and its value is the earlier one's by algebra -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S^{+}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S^{+}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S^{+}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «S^{+}») :
+/-- the answer (the answer): S^{+} = 1 - \rho - CHECKED: it names S^{+} again (claim 1), and its value is the earlier one's by algebra -/
+theorem answer («S^{+}» «\rho» : ℝ)
+    (p : Premises «S^{+}» «\rho») (u : Unchecked «S^{+}» «\rho») (w : Defined «S^{+}» «\rho») :
     «S^{+}» = (((-1 : ℝ) * «\rho») + (1 : ℝ)) := by
-  have h2 := p.«CREATION: S^{+}»
+  have h1 := p.«CREATION: S^{+}»
   check_algebra
 
 

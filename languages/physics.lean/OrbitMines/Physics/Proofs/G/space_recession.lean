@@ -14,7 +14,7 @@ the vacuum makes space wherever it is idle. What does that do to two things sitt
 Lean checked 1 of its 3 steps; 2 are premises read off the program and 0 are not checked. And the answer is CHECKED (claim 3 with the settled numbers put in, with \sigma = 1, F = \frac{1}{2}, \nu = 1, \omega = 1, \bar{n} = 0 put in).
 
 - step 3 (space is made between them, and there is more of it the further apart they are), checked: the inference's relation (claim 4, read off its code) with the lines it stands on put in - the space line nets = \nu·n_{f}·\paren{1 - \rho} + \sigma·\paren{1 - \omega}·\rho - \sigma·F·\rho^{2}, with \sigma = 1, F = \frac{1}{2}, \nu = 1, \omega = 1, \bar{n} = 0 put in - is this line, by algebra
-- settled number 6 (isotropy leaves no mean heading), NOT checked: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- settled number 6 (the share of the ray across that is coming back), NOT checked: the inference 'the share of the ray across that is coming back' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
 - answer (the answer), checked: claim 3 with the settled numbers put in, with \sigma = 1, F = \frac{1}{2}, \nu = 1, \omega = 1, \bar{n} = 0 put in
 -/
 
@@ -41,8 +41,8 @@ structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\r
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
 structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}» : ℝ) : Prop where
-  /-- a settled number (isotropy leaves no mean heading): F = \frac{1}{2} - NOT CHECKED: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_space_recession_6 : «F» = ((1 : ℝ) * ((2 : ℝ))⁻¹)
+  /-- a settled number (the share of the ray across that is coming back): F = \frac{1}{2} - NOT CHECKED: the inference 'the share of the ray across that is coming back' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_space_recession_6 : «F» = ((5 : ℝ) / 10)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}» : ℝ) : Prop

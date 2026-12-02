@@ -11,10 +11,10 @@ open OrbitMines.Physics.Proofs
 
 a body has a size, so the same counting that says how far away something is has to say how big it is. What are the two counts?
 
-Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (claim 2 with the settled numbers put in).
+Lean checked 0 of its 3 steps; 2 are premises read off the program and 1 are not checked. And the answer is CHECKED (claim 3 with the settled numbers put in).
 
-- step 2 (the ball and the shell it is bounded by), NOT checked: the inference 'the ball and the shell it is bounded by' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it cites no line with a value; and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it
-- answer (the answer), checked: claim 2 with the settled numbers put in
+- step 3 (the ball and the shell it is bounded by), NOT checked: the inference 'the ball and the shell it is bounded by' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it cites no line with a value; and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it
+- answer (the answer), checked: claim 3 with the settled numbers put in
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«lattice.counting»
@@ -22,27 +22,29 @@ namespace OrbitMines.Physics.Proofs.G.«lattice.counting»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
-  /-- step 1 (how many places are r steps out): shell grows as r^{D - 1} - how many places are r steps out: it rests on nothing the prover derived - a reading or a count of the program itself -/
-  «how many places are r steps out: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
+structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
+  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
+  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+  /-- step 2 (read off the continuous model): shell grows as r^{D - 1} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
-  /-- step 2 (the ball and the shell it is bounded by): l.ball\paren{\bar{R}}.count = \bar{R}^{D} - NOT CHECKED: the inference 'the ball and the shell it is bounded by' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it cites no line with a value; and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
-  unchecked_lattice_counting_2 : «l.ball\paren{\bar{R}}.count» = («\bar{R}» ^ «D»)
+structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
+  /-- step 3 (the ball and the shell it is bounded by): l.ball\paren{\bar{R}}.count = \bar{R}^{D} - NOT CHECKED: the inference 'the ball and the shell it is bounded by' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it cites no line with a value; and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
+  unchecked_lattice_counting_3 : «l.ball\paren{\bar{R}}.count» = («\bar{R}» ^ «D»)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
+structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
   /-- r is positive: it is raised to a real power -/
   pos_0 : 0 < «r»
   /-- \bar{R} is positive: it is raised to a real power -/
   pos_1 : 0 < «\bar{R}»
 
-/-- the answer (the answer): l.ball\paren{\bar{R}}.count = \bar{R}^{D} - CHECKED: claim 2 with the settled numbers put in -/
-theorem answer («r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ)
-    (p : Premises «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») (u : Unchecked «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») (w : Defined «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») :
+/-- the answer (the answer): l.ball\paren{\bar{R}}.count = \bar{R}^{D} - CHECKED: claim 3 with the settled numbers put in -/
+theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») :
     «l.ball\paren{\bar{R}}.count» = («\bar{R}» ^ «D») := by
-  have h2 := u.unchecked_lattice_counting_2
+  have h3 := u.unchecked_lattice_counting_3
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'

@@ -11,12 +11,12 @@ open OrbitMines.Physics.Proofs
 
 the shortfall grows without limit as a body is approached, and a point has only so many exits to be missing. What happens where the two meet?
 
-Lean checked 2 of its 7 steps; 5 are premises read off the program and 0 are not checked. And the answer is CHECKED (claim 7 with the settled numbers put in).
+Lean checked 1 of its 7 steps; 5 are premises read off the program and 1 are not checked. And the answer is CHECKED (claim 7 with the settled numbers put in, with \omega = 1 put in).
 
 - step 5 (spreading), checked: the inference's relation (claim 8, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra
-- step 7 (where the falloff meets the ceiling), checked: the inference's relation (claim 11, read off its code) with the lines it stands on put in - the ways out of a point = DEG - is this line, by algebra
+- step 7 (where the falloff meets the ceiling), NOT checked: the inference 'where the falloff meets the ceiling' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it
 - line 9, read without being cited (how fast a carrier goes, which is the share of its step that was straight), NOT checked: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: claim 7 with the settled numbers put in
+- answer (the answer), checked: claim 7 with the settled numbers put in, with \omega = 1 put in
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«gravity.horizon»
@@ -31,19 +31,19 @@ structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\r
   «read off the continuous model: \delta» : Conserved "\\delta"
   /-- step 3 (the lattice): \delta goes every way alike - a fact of the lattice itself -/
   «the lattice: \delta» : Isotropic "\\delta"
-  /-- step 4 (how many places are r steps out): shell grows as r^{D - 1} - how many places are r steps out: it rests on nothing the prover derived - a reading or a count of the program itself -/
-  «how many places are r steps out: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
+  /-- step 4 (read off the continuous model): shell grows as r^{D - 1} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
   /-- step 6 (read off the continuous model): the ways out of a point = DEG - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: the ways out of a point» : «the ways out of a point» = «DEG»
   /-- the relation its inference applies (the inference 'spreading'): \delta per site = \frac{\delta·r^{-\paren{D - 1}}}{v} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 5 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
   «the inference 'spreading': \delta per site» : «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («v»)⁻¹)
   /-- a settled number (read off the continuous model): \omega = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: \omega» : «\omega» = (1 : ℝ)
-  /-- the relation its inference applies (the inference 'where the falloff meets the ceiling'): S at the horizon = the ways out of a point·r^{D - 1} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 7 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'where the falloff meets the ceiling': S at the horizon» : «S at the horizon» = («the ways out of a point» * («r» ^ («D» + (-1 : ℝ))))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
 structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ) : Prop where
+  /-- step 7 (where the falloff meets the ceiling): S at the horizon = \frac{DEG}{\frac{2·r^{-\paren{D - 1}}·n_{f}}{\omega} + \frac{r^{-\paren{D - 1}}}{\omega}} - NOT CHECKED: the inference 'where the falloff meets the ceiling' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
+  unchecked_gravity_horizon_7 : «S at the horizon» = («DEG» * ((((2 : ℝ) * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * «n_{f}» * («\omega»)⁻¹) + ((«r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹)))⁻¹)
   /-- a line an inference read without the step citing it (how fast a carrier goes, which is the share of its step that was straight): v = \frac{\omega}{2·n_{f} + 1} - NOT CHECKED: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
   unchecked_gravity_horizon_9 : «v» = («\omega» * ((((2 : ℝ) * «n_{f}») + (1 : ℝ)))⁻¹)
 
@@ -51,23 +51,29 @@ structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\
 structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ) : Prop where
   /-- \omega is not nought -/
   ne_0 : «\omega» ≠ 0
+  /-- \frac{2·r^{-\paren{D - 1}}·n_{f}}{\omega} + \frac{r^{-\paren{D - 1}}}{\omega} is not nought -/
+  ne_1 : (((2 : ℝ) * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * «n_{f}» * («\omega»)⁻¹) + ((«r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹)) ≠ 0
   /-- v is not nought -/
-  ne_1 : «v» ≠ 0
+  ne_2 : «v» ≠ 0
   /-- 2·n_{f} + 1 is not nought -/
-  ne_2 : (((2 : ℝ) * «n_{f}») + (1 : ℝ)) ≠ 0
+  ne_3 : (((2 : ℝ) * «n_{f}») + (1 : ℝ)) ≠ 0
+  /-- 2·r^{-\paren{D - 1}}·n_{f} + r^{-\paren{D - 1}} is not nought -/
+  ne_4 : (((2 : ℝ) * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * «n_{f}») + («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ))))) ≠ 0
   /-- r is positive: it is raised to a real power -/
   pos_0 : 0 < «r»
 
 /-- step 5 (spreading): \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 8, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
 theorem check_5 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») :
-    «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹ * (((2 : ℝ) * «n_{f}») + (1 : ℝ))) := by
+    «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * (((2 : ℝ) * «n_{f}») + (1 : ℝ)) * («\omega»)⁻¹) := by
   have h8 := p.«the inference 'spreading': \delta per site»
   have h9 := u.unchecked_gravity_horizon_9
   have h10 := p.«read off the continuous model: \omega»
   have w0 := w.ne_0
   have w1 := w.ne_1
   have w2 := w.ne_2
+  have w3 := w.ne_3
+  have w4 := w.ne_4
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -75,30 +81,17 @@ theorem check_5 («the continuous model» «\sigma» «F» «n» «\nu» «\rho�
   try simp only [neg_one_mul, r0] at *
   check_algebra
 
-/-- step 7 (where the falloff meets the ceiling): S at the horizon = DEG·r^{D - 1} - CHECKED: the inference's relation (claim 11, read off its code) with the lines it stands on put in - the ways out of a point = DEG - is this line, by algebra -/
-theorem check_7 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») :
-    «S at the horizon» = («DEG» * («r» ^ («D» + (-1 : ℝ)))) := by
-  have h11 := p.«the inference 'where the falloff meets the ceiling': S at the horizon»
-  have h6 := p.«read off the continuous model: the ways out of a point»
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0] at *
-  check_algebra
-
-/-- the answer (the answer): S at the horizon = DEG·r^{D - 1} - CHECKED: claim 7 with the settled numbers put in -/
+/-- the answer (the answer): S at the horizon = \frac{DEG}{2·r^{-\paren{D - 1}}·n_{f} + r^{-\paren{D - 1}}} - CHECKED: claim 7 with the settled numbers put in, with \omega = 1 put in -/
 theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v») :
-    «S at the horizon» = («DEG» * («r» ^ («D» + (-1 : ℝ)))) := by
-  have h7 := check_7 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the ways out of a point» «DEG» «S at the horizon» «v» p u w
+    «S at the horizon» = («DEG» * ((((2 : ℝ) * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * «n_{f}») + («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ))))))⁻¹) := by
+  have h7 := u.unchecked_gravity_horizon_7
+  have h10 := p.«read off the continuous model: \omega»
   have w0 := w.ne_0
   have w1 := w.ne_1
   have w2 := w.ne_2
+  have w3 := w.ne_3
+  have w4 := w.ne_4
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'

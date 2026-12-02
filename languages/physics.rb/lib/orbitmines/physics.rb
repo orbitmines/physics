@@ -4766,6 +4766,9 @@ class Expr < Node
   end
   def self.integrate(e, of)
     s = Expr.spread(e)
+    if !(Expr.has(s, of))
+      return Expr.simplify(Expr.mul([s, Expr.sym(of)]))
+    end
     if Ops.eq(s.kind, "grad")
       return s.base
     end
@@ -6170,6 +6173,13 @@ class Prover < Node
   def self.MARK=(v)
     @MARK = v
   end
+  def self.BODY
+    @BODY = (["this.momentum.norm", "p", "this.mass", "m", "this.clock_at(u)", "A"]) unless instance_variable_defined?(:@BODY)
+    @BODY
+  end
+  def self.BODY=(v)
+    @BODY = v
+  end
   def self.RAYS_SAY
     @RAYS_SAY = ("l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.") unless instance_variable_defined?(:@RAYS_SAY)
     @RAYS_SAY
@@ -6299,6 +6309,11 @@ class Prover < Node
     args_.empty? ? @record_line : @record_line.(*args_)
   end
   attr_writer :record_line
+  def mass_path(*args_)
+    @mass_path = ([]) unless instance_variable_defined?(:@mass_path)
+    args_.empty? ? @mass_path : @mass_path.(*args_)
+  end
+  attr_writer :mass_path
   def store(*args_)
     @store = (Store.new()) unless instance_variable_defined?(:@store)
     args_.empty? ? @store : @store.(*args_)
@@ -6532,13 +6547,26 @@ class Prover < Node
         line = Ops.m_trim(Ops.m_first(Ops.filt(Ops.m_split(carrier.source, "\n"), ->(x) {
           return Ops.m_contains(x, "sinks * ")
         })))
+        increment = Ops.m_last(Ops.m_split(line, "momentum + "))
+        how = Prover.read(increment, ["x.cells.first.sinks", "sinks", "x.mass", "m", "x.standing(u)", "standing"])
+        clock = Prover.read(Prover.source_of("Source.clock_at"), [])
+        standing_e = Prover.read(Prover.source_of("Source.standing"), Prover.BODY)
         at_rest = Node.new
+        Ops.setattr(at_rest, "u", 0)
         Ops.setattr(at_rest, "m", 1)
         Ops.setattr(at_rest, "p", 0)
-        Ops.setattr(at_rest, "A", 1)
-        st_ = Expr.mul([Expr.field("m"), Expr.pown(Expr.field("A"), 0.5), Expr.pown(Expr.add([Expr.pown(Expr.field("m"), 2), Expr.pown(Expr.field("p"), 2)]), (-0.5))])
-        stands_v = Expr.numeric(st_, at_rest)
-        moved_by = Prover.neat(Expr.mul([Expr.num(Ops.div(1, stands_v)), Expr.field("\\bar{m}'")]))
+        Ops.setattr(at_rest, "A", Expr.numeric(clock, at_rest))
+        Ops.setattr(at_rest, "standing", Expr.numeric(standing_e, at_rest))
+        Ops.setattr(at_rest, "sinks", 1)
+        per_unit = Expr.numeric(how, at_rest)
+        a_rest_s = Fmt.fixed(Expr.numeric(clock, at_rest), 6)
+        st_rest_s = Fmt.fixed(Expr.numeric(standing_e, at_rest), 6)
+        moved_by = Prover.neat(Expr.mul([Expr.num(per_unit), Expr.field("\\bar{m}'")]))
+        how_e = Prover.neat(Expr.mul([Expr.field("sinks"), moved_by]))
+        st_how = Step.of(Fact.stands("how a body is moved", how_e), Ops.m_upper(carrier.name), [], "the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said", ["#{Ops.m_upper(carrier.name)}: momentum + #{increment}", "read: #{Expr.show(how)}", "at rest far off: u = 0, p = 0, A = #{a_rest_s}, standing = #{st_rest_s}", "how a body is moved = #{Expr.show(how_e)}"])
+        st_how.rule = Ops.m_upper(carrier.name)
+        Ops.m_push(out, st_how)
+        stands_v = Ops.getattr(at_rest, "standing")
         st = Step.of(Fact.stands("what a body is moved by", moved_by), Ops.m_upper(carrier.name), [], "a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass", ["#{Ops.m_upper(carrier.name)}: #{line}", "at rest far off: u = 0, p = 0, it stands #{Fmt.fixed(stands_v, 6)} of a tick", "what a body is moved by = #{Expr.show(moved_by)}"])
         st.rule = Ops.m_upper(carrier.name)
         Ops.m_push(out, st)
@@ -6564,6 +6592,33 @@ class Prover < Node
       Ops.m_push(out, c)
     end
     Ops.m_push(out, Step.of(Fact.stands("\\omega", Expr.num(1)), "a way always leads somewhere", [], "`outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them", ["outward(d): the point across d; folded, the hub it is in; None only across the world's edge", "an infinite vacuum has no edge", "\\omega = 1"]))
+    geo = self.theory.lattice
+    dim_n = geo.D
+    seen_k = Node.new
+    frontier = [Vector.zero(dim_n)]
+    Ops.set_at(seen_k, Vector.zero(dim_n).key, true)
+    shells = []
+    10.times do |_|
+      next_ = []
+      Ops.list(frontier).each do |p|
+        Ops.list(geo.offsets).each do |o|
+          q = Ops.add(p, o)
+          unless Ops.eq(Ops.elem(seen_k, q.key), true)
+            Ops.set_at(seen_k, q.key, true)
+            Ops.m_push(next_, q)
+          end
+        end
+      end
+      Ops.m_push(shells, next_.length)
+      frontier = next_
+    end
+    power = Ops.div(Ops.m_ln((Ops.div(Ops.elem(shells, 9), Ops.elem(shells, 5)))), Ops.m_ln((Ops.div(10, 6))))
+    counts_s = Ops.m_join(Ops.m_map(shells, ->(x) {
+      return "#{x}"
+    }), ", ")
+    if Ops.lt(Ops.m_abs((Ops.sub(power, Ops.sub(dim_n, 1)))), 0.15)
+      Ops.m_push(out, Step.of(Fact.new(kind: "grows", of: "shell", to: Expr.to_power(Expr.sym("r"), Expr.sub(Expr.field("D"), Expr.num(1)))), "how many places are r steps out", [], "the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has", ["#{geo.name}: #{geo.DEG} exits in #{dim_n} components", "first reached at r = 1 .. 10: #{counts_s}", "the power, off r = 6 to 10: #{Fmt.fixed(power, 4)} - the dimension less one, #{Ops.sub(dim_n, 1)}", "shell(r) \\propto r^{D - 1}"]))
+    end
     Ops.m_push(out, Step.of(Fact.new(kind: "isotropic", of: "\\delta"), "the lattice", [], "the tiling has no preferred direction, so what spreads through it goes every way alike", []))
     return out
   end
@@ -6709,6 +6764,31 @@ class Prover < Node
     }))
       Ops.m_push(out, "nothing in the line swings a heading, so there is no index")
     end
+    return out
+  end
+  def self.path_of(st, steps, s)
+    by = Node.new
+    Ops.list(steps).each do |x|
+      Ops.set_at(by, x.fact.key, x)
+    end
+    out = []
+    seen = Node.new
+    walk = ->(x) {
+      unless Ops.eq(Ops.elem(seen, x.fact.key), true)
+        Ops.set_at(seen, x.fact.key, true)
+        Ops.list(x.derivation).each do |d|
+          walk.(d)
+        end
+        Ops.list(x.upon).each do |k|
+          y = Ops.or_else(Ops.elem(by, k)) { Ops.elem(s.steps, k) }
+          if !Ops.eq(y, nil)
+            walk.(y)
+          end
+        end
+        Ops.m_push(out, x)
+      end
+    }
+    walk.(st)
     return out
   end
   def self.behind(s, about)
@@ -6993,9 +7073,16 @@ class Prover < Node
     return Expr.field("l.reach\\paren{#{r}}")
   end
   def remembered(s, agg)
+    reach_f = s.fact("is", "l.reach\\paren{\\bar{R}}")
+    q = (((!Ops.eq(reach_f, nil) && Ops.eq(reach_f.to.kind, "pow"))) ? reach_f.to.base : Expr.field("q"))
+    unrolled = Expr.field("\\rho_{4}")
+    Ops.list([3, 2, 1, 0]).each do |i|
+      unrolled = Expr.add([Expr.mul([q, unrolled]), Expr.field("m_{#{i}}")])
+    end
+    unrolled = Prover.neat(Expr.expand(unrolled))
     each = Expr.mul([Prover.reach("R"), Expr.field("\\bar{m}_{l_{R}}\\paren{t - R}")])
     rhs = Expr.add([Expr.field("\\rho_{\\infty}"), Expr.call("\\sum_{R \\ge 0}", each)])
-    return Step.of(Fact.stands("\\rho_{l}\\paren{t}", rhs), "what a heading carries in from behind it", [agg.fact.key], "the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's", ["l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub", "l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field", "\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands", "\\rho_{l}\\paren{t} = #{Expr.show(rhs)}"])
+    return Step.of(Fact.stands("\\rho_{l}\\paren{t}", rhs), "what a heading carries in from behind it", [agg.fact.key], "the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's", ["one local back, a tick ago: \\rho_{0} = q\\rho_{1} + m_{0}, q = #{Expr.show(q)} what a step keeps", "unrolled four steps: \\rho_{0} = #{Expr.show(unrolled)}", "so every term is q^{R}m_{R}, and q^{R} is the reach", "l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub", "l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field", "\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands", "\\rho_{l}\\paren{t} = #{Expr.show(rhs)}"])
   end
   def from_each(s, back)
     each = Expr.mul([Prover.reach("x.\\bar{R}"), Expr.field("x.\\bar{m}")])
@@ -7036,7 +7123,11 @@ class Prover < Node
     k = self.fold_weight
     nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
     nf = Prover.tidy(nf)
-    per = Expr.mul([Expr.field("x.\\bar{m}"), Expr.sub(Expr.pown(Expr.field("l.shell\\paren{x.\\bar{R}}"), (-1)), Prover.reach("x.\\bar{R}"))])
+    both_sum = Prover.sum_in(pull.fact.to)
+    rays_sum = Prover.sum_in(known.fact.to)
+    c1 = Node.new
+    Ops.setattr(c1, "\\bar{c}", 1)
+    per = (((Ops.eq(both_sum, nil) || Ops.eq(rays_sum, nil))) ? Expr.field("?") : Prover.neat(Expr.collected(Expr.sub(Expr.evaluate(both_sum.base, c1), rays_sum.base))))
     rhs = Expr.add([nf, Expr.mul([Expr.pown(k, (-1)), Expr.call("\\sum_{x = x_{@t}}", per)])])
     return Step.of(Fact.stands("n_{f,l}\\paren{t}", rhs), "the record every body leaves at a local", [known.fact.key, pull.fact.key], "the far field is rays plus record, the near field the rays alone; what is left when the one is taken from the other is the record - the folds every body's rays wrote on their way through this local, over the settled record the vacuum keeps of its own. It is explicit in the bodies: each as it was when its rays left it, at its own distance then, the shell's spreading less what still arrives as rays. Within a free path of a body the two nearly cancel, which is the shadowing; beyond it only the spreading is left. This record is what bends every heading through the local, and its gradient is the pull", ["far less near: \\paren{\\rho + #{Expr.show(k)}·n_{f}}_{l} - \\rho_{l}, over #{Expr.show(k)}", "x = x_{@t}: every body at its own time, bound once in the sum - when its rays left, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "n_{f,l}\\paren{t} = #{Expr.show(rhs)}"])
   end
@@ -7044,7 +7135,8 @@ class Prover < Node
     k = self.fold_weight
     nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
     nf = Prover.tidy(nf)
-    per = Expr.mul([Expr.field("l'_{@t}.\\bar{m}"), Expr.sub(Expr.pown(Expr.field("l.shell\\paren{l.distance\\paren{l'}}"), (-1)), Prover.reach("l.distance\\paren{l'}"))])
+    each_ = Prover.sum_in(rec.fact.to)
+    per = (Ops.eq(each_, nil) ? Expr.field("?") : Expr.replace(Expr.replace(Expr.replace(Expr.replace(each_.base, "x.\\bar{m}", Expr.field("l'_{@t}.\\bar{m}")), "l.shell\\paren{x.\\bar{R}}", Expr.field("l.shell\\paren{l.distance\\paren{l'}}")), "l.reach\\paren{x.\\bar{R}}", Prover.reach("l.distance\\paren{l'}")), "x.\\bar{R}", Expr.field("l.distance\\paren{l'}")))
     rhs = Expr.add([nf, Expr.mul([Expr.pown(k, (-1)), Expr.call("\\sum_{l'}", per)])])
     return Step.of(Fact.stands("n_{f,l}", rhs), "summed over the locals", [rec.fact.key, settled.fact.key], "a body is the locals it stands on, and the mass at a local is nought where no body does - so the sum over the bodies is a sum over every local of the lattice, and it is the same sum: only the locals that carry mass contribute. Each local is read at its own time, the tick the rays that reach here left it, l.distance\\paren{l'} ticks ago - a local does not move, so that tick is fixed and nothing is solved for. A body that moves is then a trail of locals each read at a different tick, its mass at each what its choice was then, \\beta inside it: any variation of mass or speed from tick to tick is carried exactly. The bracket is what a unit of mass at that local leaves here - spread over the shell at this local's walk to it, less what still arrives as rays", ["l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - l.distance\\paren{l'} ticks ago; nought where no body stood", "n_{f,l} = #{Expr.show(rhs)}"])
   end
@@ -7052,9 +7144,45 @@ class Prover < Node
     return Step.of(Fact.stands("\\Delta_{v}f", Expr.field("f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}")), "following", [rec.fact.key], "the difference taken following something: the change per tick seen by whatever moves along v. On the lattice it is exact and it is one step - the value one local along v, a tick later, less the value here now. It is the material derivative, D/Dt, with the velocity marked, since two different velocities stand on the line. Three differences are on the line and they are not the same move: \\Delta_{v} follows v through the lattice, a step and a tick; \\nabla is the difference along a way at one tick, the neighbour less here; \\partial_{\\hat{d}} is the difference across the headings at one local, the next way's density less this one's - no move through space at all", ["\\Delta_{v}f = f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}: one step along v, one tick", "\\nabla f: along a way, at one tick", "\\partial_{\\hat{d}}\\rho: across the headings, at one local"])
   end
   def self.sources_read
-    return Ops.m_join(Ops.m_map([["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source], ["Source.clock_at", Source.method("clock_at").source], ["Source.standing", Source.method("standing").source], ["Source.velocity", Source.method("velocity").source]], ->(p) {
+    return Ops.m_join(Ops.m_map([["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source], ["Source.spare", Source.method("spare").source], ["Source.clock_at", Source.method("clock_at").source], ["Source.standing", Source.method("standing").source], ["Source.velocity", Source.method("velocity").source]], ->(p) {
       return "#{Prover.MARK}#{Ops.elem(p, 0)}\n#{Ops.elem(p, 1)}"
     }), "")
+  end
+  def self.read(text, renames)
+    t = text
+    Ops.div(renames.length, 2).times do |i|
+      t = Ops.m_join(Ops.m_split(t, Ops.elem(renames, Ops.mul(2, i))), Ops.elem(renames, Ops.add(Ops.mul(2, i), 1)))
+    end
+    return Prover.halves(Expr.of_source(t))
+  end
+  def self.halves(e)
+    k = e.kind
+    if Ops.eq(k, "call")
+      inner = Prover.halves(e.base)
+      return (Ops.eq(e.label, "sqrt") ? Expr.pown(inner, 0.5) : Expr.call(e.label, inner))
+    end
+    if (Ops.eq(k, "add") || Ops.eq(k, "mul"))
+      out = Expr.new(kind: k)
+      out.of = Ops.m_map(e.of, ->(x) {
+        return Prover.halves(x)
+      })
+      return out
+    end
+    if Ops.eq(k, "pow")
+      return Expr.to_power(Prover.halves(e.base), Prover.halves(e.power))
+    end
+    return e
+  end
+  def self.sum_in(e)
+    if (Ops.eq(e.kind, "call") && Ops.m_starts_with(e.label, "\\sum"))
+      return e
+    end
+    if !Ops.eq(e.kind, "add")
+      return nil
+    end
+    return Ops.m_first(Ops.filt(e.of, ->(x) {
+      return (Ops.eq(x.kind, "call") && Ops.m_starts_with(x.label, "\\sum"))
+    }))
   end
   def self.source_of(key)
     hit = Ops.m_first(Ops.filt(Ops.m_split(Physics.METHOD_SOURCES, Prover.MARK), ->(p) {
@@ -7231,7 +7359,7 @@ class Prover < Node
   def self.LOSS
     return "S^{-}"
   end
-  def rule_piece(t, fill)
+  def rule_piece(t, fill, s = nil)
     if t.outside
       return nil
     end
@@ -7249,9 +7377,61 @@ class Prover < Node
     name = (Ops.gt(w, 0) ? Prover.GAIN : Prover.LOSS)
     does = (Ops.gt(w, 0) ? Prover.LIGHTS : Prover.TAKES)
     members = Expr.show(Prover.members_of(t, true))
-    st = Step.of(Fact.stands(name, got), Ops.m_upper(r.name), [], "#{r.name} at l, per way: its pattern narrows l to #{r.over}\\{#{pattern}\\}, which holds #{Expr.show(share)} of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is #{members} of l's ways and one firing #{does} #{Expr.show(Expr.num(Ops.m_abs(w)))} ray on each. So it #{does} #{Expr.show(got)} of l's ways a tick: written #{name}: S for a rule, marked by what it does to the rays", ["pattern: #{r.over}\\{#{pattern}\\}", "share of l's ways: #{Expr.show(share)}", "one match: #{members} of l's ways, #{Expr.show(Expr.num(w))} a way", "#{name} = #{Expr.show(got)}"])
+    factors = []
+    behind = []
+    if !Ops.eq(t.rate, nil)
+      rv = Ops.elem(fill, t.rate)
+      rv_s = (Ops.eq(rv, nil) ? "" : " = #{Fmt.fixed(rv, 6)}")
+      Ops.m_push(factors, "the rule's rate: #{t.rate}#{rv_s}")
+    end
+    if !Ops.eq(t.asked, nil)
+      asked_v = Prover.neat(Expr.evaluate(t.asked, fill))
+      Ops.m_push(factors, "what the pattern asks beyond its ends: #{Expr.show(t.asked)} = #{Expr.show(asked_v)}")
+      if !Ops.eq(s, nil)
+        Ops.list(Prover.names_in(t.asked)).each do |nm|
+          at = s.fact("is", nm)
+          if (!Ops.eq(at, nil) && Ops.eq(at.to.kind, "num"))
+            st_ = Ops.elem(s.steps, at.key)
+            if !Ops.eq(st_, nil)
+              Ops.m_push(behind, st_)
+            end
+          end
+        end
+      end
+    end
+    if Ops.gt(t.degree, 0)
+      Ops.m_push(factors, "l's own end lit: #{Expr.show(Prover.HERE)}")
+    end
+    if Ops.gt(t.degree, 1)
+      Ops.m_push(factors, "#{Ops.sub(t.degree, 1)} end across the edge lit: #{Expr.show(Prover.ACROSS)}")
+    end
+    st = Step.of(Fact.stands(name, got), Ops.m_upper(r.name), Ops.m_map(behind, ->(x) {
+      return x.fact.key
+    }), "#{r.name} at l, per way: its pattern narrows l to #{r.over}\\{#{pattern}\\}, which holds #{Expr.show(share)} of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is #{members} of l's ways and one firing #{does} #{Expr.show(Expr.num(Ops.m_abs(w)))} ray on each. So it #{does} #{Expr.show(got)} of l's ways a tick: written #{name}: S for a rule, marked by what it does to the rays", Ops.m_concat(Ops.m_concat(["pattern: #{r.over}\\{#{pattern}\\}"], factors), ["share of l's ways: #{Expr.show(share)}", "one match: #{members} of l's ways, #{Expr.show(Expr.num(w))} a way", "#{name} = #{Expr.show(got)}"]))
     st.rule = Ops.m_upper(r.name)
+    st.derivation = behind
     return st
+  end
+  def self.names_in(e)
+    out = []
+    walk = ->(x) {
+      if (Ops.eq(x.kind, "field") || Ops.eq(x.kind, "sym"))
+        if !(Ops.m_contains(out, x.label))
+          Ops.m_push(out, x.label)
+        end
+      end
+      Ops.list(x.of).each do |y|
+        walk.(y)
+      end
+      if !Ops.eq(x.base, nil)
+        walk.(x.base)
+      end
+      if !Ops.eq(x.power, nil)
+        walk.(x.power)
+      end
+    }
+    walk.(e)
+    return out
   end
   def movement(ways)
     t = Ops.m_first(Ops.filt(self.infos, ->(t) {
@@ -7288,11 +7468,29 @@ class Prover < Node
       end
     end
     rhs = Expr.add(parts)
+    told = ["the narrowed line: #{line.fact.of} = #{Expr.show(line.fact.to)}", "every narrowing of l is l's ways times the share of them it holds, so the line is divided through by l's ways"]
+    Ops.m_push(told, "the left: #{line.fact.of} over l's ways is how the lit share moved, followed along its heading - \\Delta\\rho (#{moving_.via})")
+    Ops.list(Ops.filt(self.infos, ->(t) {
+      return (((!Ops.eq(t.term.rule, nil) && !(t.transport)) && !(t.settles)) && !Ops.eq(t.rays, "0"))
+    })).each do |t|
+      w = Prover.per_member(t.ray_count, Prover.members_of(t, true))
+      unless Ops.eq(w, nil)
+        unless Ops.eq(w, 0)
+          nm = Ops.m_upper(t.term.rule.name)
+          ends = Expr.show(Prover.members_of(t, true))
+          piece = Ops.m_first(Ops.filt(pieces, ->(x) {
+            return Ops.eq(x.rule, nm)
+          }))
+          term = (t.outside ? Expr.show(Prover.weighed(w, self.share_at(t, fill))) : ((Ops.gt(w, 0) ? Prover.GAIN : "-#{Prover.LOSS}")))
+          what = (t.outside ? "the share of l's ways a source lights" : ((Ops.eq(piece, nil) ? "" : "#{piece.fact.of} = #{Expr.show(piece.fact.to)}")))
+          Ops.m_push(told, "#{nm}: one match moves #{Expr.show(t.ray_count)} rays over #{ends} of l's ways - #{Expr.show(Expr.num(w))} a way, at its share: #{term}, #{what}")
+        end
+      end
+    end
+    Ops.m_push(told, "#{Prover.RAYS_PER_WAY}: \\Delta\\rho = #{Expr.show(rhs)}")
     st = Step.of(Fact.stands("\\Delta\\rho", rhs), Prover.RAYS_PER_WAY, Ops.m_concat([line.fact.key, moving_.fact.key], Ops.m_map(pieces, ->(x) {
       return x.fact.key
-    })), "the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place", Ops.m_concat(Ops.m_map(pieces, ->(x) {
-      return "#{x.fact.of} = #{Expr.show(x.fact.to)} (#{x.via})"
-    }), ["#{Prover.RAYS_PER_WAY}: \\Delta\\rho = #{Expr.show(rhs)}"]))
+    })), "the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place", told)
     st.derivation = Ops.m_concat([line, moving_], pieces)
     return st
   end
@@ -7369,13 +7567,14 @@ class Prover < Node
     relights = self.relights
     walks = self.walk_of(s)
     dim = Expr.field("D")
-    deeper = (Ops.eq(walks, nil) ? Expr.num(1) : Expr.add([Expr.num(1), Prover.neat(Expr.div(Expr.mul([dim, _R]), Expr.mul([Expr.sub(dim, Expr.num(2)), walks])))]))
+    spread_ = self.spread_of(s)
+    deeper = (Ops.eq(spread_, nil) ? Expr.num(1) : Expr.add([Expr.num(1), Prover.neat(Expr.div(_R, Expr.mul([Expr.sub(dim, Expr.num(2)), Ops.elem(spread_, 0)])))]))
     per = Expr.mul([Expr.field("x.\\bar{m}"), Expr.sub(Expr.num(1), Prover.reach("x.\\bar{R}")), Expr.pown(shell, (-1)), deeper])
-    walked = (Ops.eq(walks, nil) ? "-" : Expr.show(walks))
+    walked = (Ops.eq(spread_, nil) ? "-" : Expr.show(Ops.elem(spread_, 0)))
     afresh = (Ops.eq(relights, nil) ? "-" : Ops.m_upper(relights.term.rule.name))
     rhs = Expr.add([base, Expr.mul([Expr.pown(k, (-1)), Expr.call("\\sum_{x = x_{@t}}", per)])])
     lhs = "\\Delta\\paren{DEG·\\rho + #{Expr.show(k)}·n_{f}}"
-    return Step.of(Fact.stands("n_{f,l}\\paren{t}", rhs), "the record every body leaves at a local", [rays_c.fact.key, ways_c.fact.key, settles.fact.key], "a meeting turns #{Expr.show(k)} of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and #{Expr.show(k)} times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over #{Expr.show(k)}, on the settled record. Each body is read as it was when its rays left it, at its own distance then", ["#{lhs} = #{Expr.show(both)}", "the settled vacuum underneath: n_{f} at \\rho_{\\infty}, #{Expr.show(base)}", "x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "the walk: #{afresh} lights all DEG of a point's ways, so a heading is drawn afresh; \\lambda = #{walked}, outward at \\bar{c}·\\paren{D - 2}\\lambda / \\paren{D·x.\\bar{R}}", "n_{f,l}\\paren{t} = #{Expr.show(rhs)}"])
+    return Step.of(Fact.stands("n_{f,l}\\paren{t}", rhs), "the record every body leaves at a local", [rays_c.fact.key, ways_c.fact.key, settles.fact.key], "a meeting turns #{Expr.show(k)} of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and #{Expr.show(k)} times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over #{Expr.show(k)}, on the settled record. Each body is read as it was when its rays left it, at its own distance then", ["#{lhs} = #{Expr.show(both)}", "the settled vacuum underneath: n_{f} at \\rho_{\\infty}, #{Expr.show(base)}", "x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "the walk: #{afresh} lights all DEG of a point's ways, so a heading is drawn afresh; \\kappa = #{walked}, outward at \\bar{c}·\\paren{D - 2}\\kappa / x.\\bar{R}", "n_{f,l}\\paren{t} = #{Expr.show(rhs)}"])
   end
   def relights
     return Ops.m_first(Ops.filt(self.infos, ->(t) {
@@ -7392,6 +7591,61 @@ class Prover < Node
     end
     return Prover.neat(Expr.replace(Expr.pown(Prover.neat(Expr.sub(Expr.num(1), reach.to.base)), (-1)), "\\rho", Expr.field("\\rho_{\\infty}")))
   end
+  def self.fick(_L2, _X)
+    x_ = Expr.sym("x")
+    s_ = Expr.sym("s")
+    n0 = Expr.field("n_{0}")
+    n1 = Expr.field("n_{1}")
+    n_at = ->(y) {
+      return Expr.add([n0, Expr.mul([n1, y])])
+    }
+    across = Expr.simplify(Expr.expand(Expr.sub(n_at.(Expr.sub(x_, s_)), n_at.(Expr.add([x_, s_])))))
+    anti = Expr.integrate(across, "s")
+    if Ops.eq(anti, nil)
+      return nil
+    end
+    run = Expr.simplify(Expr.sub(Expr.replace(anti, "s", Expr.sym("l")), Expr.replace(anti, "s", Expr.num(0))))
+    per_sq = Expr.simplify(Expr.reduced(Expr.div(run, Expr.to_power(Expr.sym("l"), Expr.num(2)))))
+    if Expr.has(per_sq, "l")
+      return nil
+    end
+    _J = Expr.mul([per_sq, _L2, Expr.pown(Expr.mul([Expr.num(2), Expr.field("D"), _X]), (-1))])
+    kappa = Prover.neat(Expr.reduced(Expr.simplify(Expr.div(Expr.neg(_J), n1))))
+    if Expr.mentions(kappa, "n_{1}")
+      return nil
+    end
+    return [kappa, Prover.neat(run)]
+  end
+  def spread_of(s)
+    reach = s.fact("is", "l.reach\\paren{\\bar{R}}")
+    if (Ops.eq(self.relights, nil) || Ops.eq(reach, nil))
+      return nil
+    end
+    if !Ops.eq(reach.to.kind, "pow")
+      return nil
+    end
+    q = Prover.neat(Expr.replace(reach.to.base, "\\rho", Expr.field("\\rho_{\\infty}")))
+    _X_ = Expr.field("X")
+    _Y_ = Expr.field("Y")
+    shift_x = Expr.sub(Expr.add([Expr.num(1), Expr.mul([q, _X_])]), _X_)
+    px = Ops.m_split(Expr, Prover.neat(Expr.expand(shift_x)), "X")
+    if Ops.eq(px, nil)
+      return nil
+    end
+    _X = Prover.neat(Expr.div(Expr.neg(Ops.elem(px, 1)), Ops.elem(px, 0)))
+    shift_y = Expr.sub(Expr.mul([q, Expr.add([_Y_, _X])]), _Y_)
+    py = Ops.m_split(Expr, Prover.neat(Expr.expand(shift_y)), "Y")
+    if Ops.eq(py, nil)
+      return nil
+    end
+    _Y = Prover.neat(Expr.div(Expr.neg(Ops.elem(py, 1)), Ops.elem(py, 0)))
+    _L2 = Prover.neat(Expr.add([Expr.mul([Expr.num(2), _Y]), _X]))
+    counted = Prover.fick(_L2, _X)
+    if Ops.eq(counted, nil)
+      return nil
+    end
+    return [Ops.elem(counted, 0), q, _X, _Y, _L2, Ops.elem(counted, 1)]
+  end
   def relativity_of(s, left, mass)
     walks = self.walk_of(s)
     if Ops.eq(walks, nil)
@@ -7402,7 +7656,18 @@ class Prover < Node
     m = Expr.field("x.\\bar{m}")
     k = self.fold_weight
     r_ = Expr.sym("r")
-    grad_n = Prover.neat(Expr.mul([Expr.num((-1)), m, dim, Expr.pown(Expr.mul([k, walks]), (-1)), Expr.to_power(r_, Expr.sub(Expr.num(1), dim))]))
+    spread = self.spread_of(s)
+    if Ops.eq(spread, nil)
+      return []
+    end
+    kappa = Ops.elem(spread, 0)
+    dn_ = Expr.field("\\partial_{r}n")
+    crossing_eq = Expr.sub(Expr.mul([Expr.neg(kappa), dn_, Expr.to_power(r_, Expr.sub(dim, Expr.num(1)))]), Expr.mul([m, Expr.pown(k, (-1))]))
+    parts_n = Ops.m_split(Expr, Expr.simplify(Expr.expand(crossing_eq)), "\\partial_{r}n")
+    if Ops.eq(parts_n, nil)
+      return []
+    end
+    grad_n = Prover.neat(Expr.reduced(Expr.div(Expr.neg(Ops.elem(parts_n, 1)), Expr.factored(Ops.elem(parts_n, 0)))))
     anti = Expr.integrate(grad_n, "r")
     if Ops.eq(anti, nil)
       return []
@@ -7413,16 +7678,15 @@ class Prover < Node
     slope = Expr.simplify(Expr.reduced(Expr.mul([Expr.num((-1)), Expr.d(worth_far, _R.label)])))
     pull = Prover.neat(Expr.mul([Expr.num(0.5), slope]))
     strength = Prover.neat(Expr.div(pull, Expr.mul([m, Expr.to_power(_R, Expr.sub(Expr.num(1), dim))])))
-    g_ = Step.of(Fact.stands("g \\aside{far}", pull), "the pull far from a body", [left.fact.key], "what a body is carried along is the folds' slope, g = \\frac{#{Expr.show(k)}}{#{Vertex.WORTH}}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", ["J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = #{Expr.show(grad_n)}", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = #{Expr.show(far)}, past the free path", "g = \\frac{#{Expr.show(k)}}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = #{Expr.show(pull)}", "G = \\frac{D}{2\\lambda} = #{Expr.show(strength)}"])
+    g_ = Step.of(Fact.stands("g \\aside{far}", pull), "the pull far from a body", [left.fact.key], "what a body is carried along is the folds' slope, g = \\frac{#{Expr.show(k)}}{#{Vertex.WORTH}}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", ["a run of length l carries across a face \\int_{0}^{l}\\paren{n\\paren{x - s} - n\\paren{x + s}}ds = #{Expr.show(Ops.elem(spread, 5))}, a 2D-th each way: \\kappa = #{Expr.show(kappa)}", "across the shell: -\\kappa\\partial_{r}n·r^{D - 1} = m/k, so \\partial_{r}n = #{Expr.show(grad_n)}", "the reach: a run is R steps or longer at q^{R}, q = #{Expr.show(Ops.elem(spread, 1))}", "X = \\sum q^{R} = 1 + qX: X = #{Expr.show(Ops.elem(spread, 2))}", "Y = \\sum Rq^{R} = q\\paren{Y + X}: Y = #{Expr.show(Ops.elem(spread, 3))}", "\\langle l^{2}\\rangle = 2Y + X = #{Expr.show(Ops.elem(spread, 4))}", "\\kappa = \\frac{\\langle l^{2}\\rangle}{2D\\langle l\\rangle} = #{Expr.show(kappa)}", "J = -\\kappa\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = #{Expr.show(grad_n)}", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = #{Expr.show(far)}, past the free path", "g = \\frac{#{Expr.show(k)}}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = #{Expr.show(pull)}", "G = \\frac{D}{2\\lambda} = #{Expr.show(strength)}"])
     pot = Prover.neat(Expr.mul([half_k, far]))
     phi = Step.of(Fact.stands("\\Phi \\aside{far}", pot), "the potential is the record", [g_.fact.key], "the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record", ["\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = #{Expr.show(pot)}", "= \\frac{#{Expr.show(k)}}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out"])
     beta = Expr.field("\\beta")
     m_ = Expr.field("m")
     p_ = Expr.field("p")
     _A_ = Expr.field("A")
-    over = Expr.pown(Expr.add([Expr.pown(m_, 2), Expr.pown(p_, 2)]), (-0.5))
-    standing_e = Expr.mul([m_, Expr.pown(_A_, 0.5), over])
-    going_e = Expr.mul([p_, Expr.pown(_A_, 0.5), over])
+    standing_e = Prover.read(Prover.source_of("Source.standing"), Prover.BODY)
+    going_e = Prover.read(Prover.source_of("Source.velocity"), Ops.m_concat(Prover.BODY, ["this.momentum", "p"]))
     both = Expr.add([Expr.pown(standing_e, 2), Expr.pown(going_e, 2)])
     off = 0
     Ops.list([[1, 0, 1], [1, 2, 0.7], [3, 0.5, 0.4], [0.2, 5, 0.9]]).each do |v|
@@ -7432,10 +7696,17 @@ class Prover < Node
       Ops.setattr(at, "A", Ops.elem(v, 2))
       off = Ops.add(off, Ops.m_abs((Ops.sub(Expr.numeric(both, at), Ops.elem(v, 2)))))
     end
+    unclocked_A = ->(a) {
+      e = Node.new
+      Ops.setattr(e, "A", a)
+      return e
+    }
     unclocked = Node.new
     Ops.setattr(unclocked, "u", 0)
-    clock_far = Expr.numeric(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), Expr.field("u"), Expr.sub(Expr.num(1), Expr.field("u"))])), unclocked)
-    beat = Expr.pown(Expr.sub(Expr.num(clock_far), Expr.pown(beta, 2)), 0.5)
+    clock_far = Expr.numeric(Prover.read(Prover.source_of("Source.clock_at"), []), unclocked)
+    identity = Prover.neat(Expr.reduced(Expr.simplify(Expr.expand(both))))
+    plain = (!(Expr.mentions(identity, "m")) && !(Expr.mentions(identity, "p")))
+    beat = Expr.pown(Expr.sub((plain ? Expr.evaluate(identity, unclocked_A.(clock_far)) : Expr.num(clock_far)), Expr.pown(beta, 2)), 0.5)
     clock_src = Prover.source_of("Source.clock_at")
     standing_src = Prover.source_of("Source.standing")
     velocity_src = Prover.source_of("Source.velocity")
@@ -7445,14 +7716,49 @@ class Prover < Node
     }))
     moved = (Ops.eq(mover, nil) ? "MOVEMENT" : Ops.m_upper(mover.term.rule.name))
     tick = Step.of(Fact.stands("\\frac{d\\tau}{dt}", beat), "a body moves or it emits", [mass.fact.key], "#{moved} steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}", ["Source.standing = #{standing_src}", "Source.velocity = #{velocity_src}", "Source.clock_at = #{clock_src}", "standing^{2} + \\beta^{2} = #{Expr.show(both)} = A: off by #{off_s} on four bodies", "far off, u = 0: A = #{Fmt.fixed(clock_far, 6)}, so \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1", "fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = #{Expr.show(beat)}"])
+    pull_r = Expr.replace(pull, _R.label, r_)
+    work_anti = Expr.integrate(pull_r, "r")
+    if Ops.eq(work_anti, nil)
+      return []
+    end
+    gained = Prover.neat(Expr.reduced(Expr.mul([Expr.num((-2)), Expr.replace(work_anti, "r", _R)])))
+    probe_f = Node.new
+    names_f = Prover.names_in(Expr.add([gained, pot]))
+    names_f.length.times do |i|
+      Ops.set_at(probe_f, Ops.elem(names_f, i), Ops.add(0.4, Ops.mul(0.13, i)))
+    end
+    Ops.setattr(probe_f, "D", 3)
+    off_fall = Ops.m_abs((Ops.sub(Expr.numeric(gained, probe_f), Ops.mul(2, Expr.numeric(pot, probe_f)))))
+    off_fall_s = Fmt.fixed(off_fall, 12)
+    gained_s = Expr.show(gained)
     fall = Prover.neat(Expr.mul([Expr.num(2), Expr.field("\\Phi")]))
-    falls = Step.of(Fact.stands("\\beta^{2} \\aside{falling}", fall), "a body falling in from far", [phi.fact.key], "a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it", ["\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta = -\\frac{d\\Phi}{dt}", "from rest far off: \\beta^{2} = 2\\Phi"])
+    falls = Step.of(Fact.stands("\\beta^{2} \\aside{falling}", fall), "a body falling in from far", [phi.fact.key, g_.fact.key], "a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it", ["\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta", "from rest far off: \\beta^{2} = 2\\int_{x.\\bar{R}}^{\\infty}g\\,dr = #{gained_s}", "against 2\\Phi at D = 3: off by #{off_fall_s}", "\\beta^{2} = 2\\Phi"])
     rs = Prover.neat(Expr.mul([Expr.num(2), pot, Expr.to_power(_R, Expr.sub(dim, Expr.num(2)))]))
     r = Expr.sym("r")
-    _A = Prover.neat(Expr.sub(Expr.num(1), Expr.mul([Expr.field("r_{s}"), Expr.to_power(r, Expr.sub(Expr.num(2), dim))])))
-    held = Step.of(Fact.stands("A \\aside{held}", _A), "a clock held where a body falls", [tick.fact.key, falls.fact.key], "a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat", ["\\paren{d\\tau/dt}^{2} = 1 - \\beta^{2} = 1 - 2\\Phi", "r_{s} = #{Expr.show(rs)}", "A = #{Expr.show(_A)}"])
+    carrier_ = Ops.m_first(Ops.filt(self.theory.rules, ->(r) {
+      return Ops.m_contains(r.source, "momentum = ")
+    }))
+    carry_line = (Ops.eq(carrier_, nil) ? "" : Ops.or_else(Ops.m_first(Ops.filt(Ops.m_split(carrier_.source, "\n"), ->(x) {
+      return Ops.m_contains(x, "momentum = ")
+    }))) { "" })
+    beat_fall = Prover.neat(Expr.replace(Expr.pown(beat, 2), "\\beta", Expr.pown(fall, 0.5)))
+    _A_comp = Prover.neat(Expr.reduced(Expr.replace(beat_fall, "\\Phi", Expr.replace(pot, _R.label, r))))
+    _A_named = Prover.neat(Expr.sub(Expr.num(1), Expr.mul([Expr.field("r_{s}"), Expr.to_power(r, Expr.sub(Expr.num(2), dim))])))
+    _A_check = Expr.replace(_A_named, "r_{s}", rs)
+    probe_a = Node.new
+    names_a = Prover.names_in(Expr.add([_A_comp, _A_check]))
+    names_a.length.times do |i|
+      Ops.set_at(probe_a, Ops.elem(names_a, i), Ops.add(0.4, Ops.mul(0.11, i)))
+    end
+    Ops.setattr(probe_a, "D", 3)
+    Ops.setattr(probe_a, "r", 2.7)
+    off_a = Ops.m_abs((Ops.sub(Expr.numeric(_A_comp, probe_a), Expr.numeric(_A_check, probe_a))))
+    off_a_s = Fmt.fixed(off_a, 12)
+    _A = (Ops.lt(off_a, 0.000000001) ? _A_named : _A_comp)
+    held = Step.of(Fact.stands("A \\aside{held}", _A), "a clock held where a body falls", [tick.fact.key, falls.fact.key], "a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat", ["TRANSPORT: #{Ops.m_trim(carry_line)} - so the points at r flow in at the falling body's speed, and a held clock moves against them at \\beta^{2} = 2\\Phi", "its beat with that speed put in: \\paren{d\\tau/dt}^{2} = #{Expr.show(beat_fall)}", "the far potential at r put in: A = #{Expr.show(_A_comp)}", "r_{s} = #{Expr.show(rs)}: A = #{Expr.show(_A_named)}, off by #{off_a_s}"])
+    beat_sq = Prover.neat(Expr.replace(Expr.pown(beat, 2), "\\beta", Expr.pown(fall, 0.5)))
     _B = Prover.neat(Expr.pown(_A, (-1)))
-    ruler = Step.of(Fact.stands("B \\aside{held}", _B), "a ruler held where a body falls", [held.fact.key], "and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it", ["B = \\frac{1}{A} = #{Expr.show(_B)}", "A·B = 1"])
+    ruler = Step.of(Fact.stands("B \\aside{held}", _B), "a ruler held where a body falls", [held.fact.key], "and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it", ["the beat with the fall put in: \\paren{d\\tau/dt}^{2} = #{Expr.show(beat_sq)}", "B = \\paren{d\\tau/dt}^{-2} = \\frac{1}{A} = #{Expr.show(_B)}", "A·B = 1"])
     b = Expr.sym("b")
     index = Expr.pown(Expr.div(_B, _A), 0.5)
     turn_at = ->(rs_v) {
@@ -7555,22 +7861,52 @@ class Prover < Node
     eps = Prover.neat(Expr.mul([meets, ends, Expr.sub(Expr.num(1), vac)]))
     potential = Step.of(Fact.stands("\\varepsilon", eps), "what the vacuum would grow, had no mass been there", [settles.fact.key], "#{met} folds the two points of a meeting into one and, at each of its #{Expr.show(ends)} ends, leaves the point behind the ray where the way behind is dark. On the continuous line nothing ties the way behind to the ray that met, so it is dark at the share the density leaves dark, 1 - \\rho. So the vacuum makes room at every meeting - not on net, since the fold took a point first and creation hands back what a point holds, but as the growth the vacuum would have were nothing folding it: what keeps it from collapsing. Where a body is, its rays meet the vacuum's and do the same, at the edge of its influence", ["meetings a point a tick: #{Expr.show(meets)}", "behind each of #{Expr.show(ends)} ends, dark at 1 - \\rho_{\\infty}", "\\varepsilon = #{Expr.show(eps)}"])
     potential.derivation = [settles]
-    own = Prover.neat(Expr.mul([eps, Expr.pown(Expr.field("D"), (-1))]))
-    lam = Step.of(Fact.stands("H_{\\Lambda}", own), "the rate the vacuum would expand at", [potential.fact.key], "room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate", ["\\dot{V} = \\varepsilon V with V \\propto R^{D}", "H_{\\Lambda} = \\varepsilon/D = #{Expr.show(own)}"])
+    _Rv = Expr.field("R")
+    ball_v = Expr.to_power(_Rv, Expr.field("D"))
+    per_radius = Prover.neat(Expr.mul([_Rv, Expr.d(ball_v, "R"), Expr.pown(ball_v, (-1))]))
+    own = Prover.neat(Expr.div(eps, per_radius))
+    lam = Step.of(Fact.stands("H_{\\Lambda}", own), "the rate the vacuum would expand at", [potential.fact.key], "room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate", ["\\dot{V} = \\varepsilon V with V \\propto R^{D}", "\\frac{d\\ln V}{d\\ln R} = \\frac{R}{V}\\frac{dV}{dR} = #{Expr.show(per_radius)}", "H_{\\Lambda} = \\varepsilon/#{Expr.show(per_radius)} = #{Expr.show(own)}"])
     lam.derivation = [potential]
-    a0 = Prover.neat(Expr.mul([v, own]))
+    felt = Expr.field("g")
+    turned = Expr.integrate(felt, "\\tau")
+    if Ops.eq(turned, nil)
+      return [straight, potential, lam]
+    end
+    life_parts = Ops.m_split(Expr, Expr.simplify(Expr.expand(Expr.sub(Expr.replace(turned, "\\tau", Expr.field("\\tau")), v))), "\\tau")
+    if Ops.eq(life_parts, nil)
+      return [straight, potential, lam]
+    end
+    lasts = Prover.neat(Expr.div(Expr.neg(Ops.elem(life_parts, 1)), Ops.elem(life_parts, 0)))
+    grown = Expr.integrate(own, "\\tau")
+    if Ops.eq(grown, nil)
+      return [straight, potential, lam]
+    end
+    room = Prover.neat(Expr.simplify(Expr.sub(Expr.replace(grown, "\\tau", lasts), Expr.replace(grown, "\\tau", Expr.num(0)))))
+    a0 = Prover.neat(Expr.simplify(Expr.reduced(Expr.mul([room, felt]))))
     scale = Step.of(Fact.stands("a_{0}", a0), "the scale is the vacuum's own growth", [straight.fact.key, lam.fact.key], "#{lit} fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. #{sent} sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch", ["#{lit}: fires at a free point, lights every way - the vacuum pulses, every other tick", "#{sent}: a source moves or emits, so each move flips the parity, fore against aft", "steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off", "H_{\\Lambda} = #{Expr.show(own)}", "a_{0} = vH_{\\Lambda} = #{Expr.show(a0)}"])
     scale.derivation = [straight, lam]
     g = Expr.field("g_{N}")
     a = Expr.field("a_{0}")
-    felt = Expr.field("g")
-    lasts = Prover.neat(Expr.mul([v, Expr.pown(felt, (-1))]))
-    lasting = Step.of(Fact.stands("\\tau \\aside{a heading}", lasts), "how long a heading lasts", [straight.fact.key], "#{moved} keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips #{sent} sends with cancel fore and aft; accelerating, they pile up for that long", ["what a heading keeps: v = #{Expr.show(v)}", "\\tau = v/g = #{Expr.show(lasts)}"])
+    lasting = Step.of(Fact.stands("\\tau \\aside{a heading}", lasts), "how long a heading lasts", [straight.fact.key], "#{moved} keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips #{sent} sends with cancel fore and aft; accelerating, they pile up for that long", ["what a heading keeps: v = #{Expr.show(v)}", "turned by what is felt: \\int_{0}^{\\tau} g = #{Expr.show(turned)}", "#{Expr.show(turned)} = v: \\tau = #{Expr.show(lasts)}"])
     lasting.derivation = [straight]
-    room = Prover.neat(Expr.mul([own, lasts]))
-    roomed = Step.of(Fact.stands("the room made in a heading", room), "the room the vacuum makes meanwhile", [lasting.fact.key, lam.fact.key], "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (#{met} at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", ["H_{\\Lambda} = #{Expr.show(own)}", "H_{\\Lambda}\\tau = #{Expr.show(room)}", "= a_{0}/g, a_{0} = vH_{\\Lambda} = #{Expr.show(a0)}"])
+    roomed = Step.of(Fact.stands("the room made in a heading", room), "the room the vacuum makes meanwhile", [lasting.fact.key, lam.fact.key], "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (#{met} at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", ["H_{\\Lambda} = #{Expr.show(own)}", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = #{Expr.show(grown)} at \\tau = v/g: #{Expr.show(room)}", "per unit of 1/g, room times g: a_{0} = #{Expr.show(a0)}"])
     roomed.derivation = [lasting, lam]
-    solved = Prover.closing_root(g, a)
+    ratio_e = Expr.mul([room, felt, Expr.pown(a0, (-1))])
+    probe_g = Node.new
+    names_r = Prover.names_in(ratio_e)
+    names_r.length.times do |i|
+      Ops.set_at(probe_g, Ops.elem(names_r, i), Ops.add(0.3, Ops.mul(0.17, i)))
+    end
+    per_scale = Expr.numeric(ratio_e, probe_g)
+    room_a = Expr.mul([a, Expr.pown(felt, (-1))])
+    _R0 = Expr.field("R_{0}")
+    swept = Expr.integrate(Expr.mul([own, _R0]), "\\tau")
+    widened = (Ops.eq(swept, nil) ? nil : Prover.neat(Expr.reduced(Expr.simplify(Expr.div(Expr.add([_R0, Expr.sub(Expr.replace(swept, "\\tau", lasts), Expr.replace(swept, "\\tau", Expr.num(0)))]), _R0)))))
+    widened_s = (Ops.eq(widened, nil) ? "?" : Expr.show(widened))
+    at_cl = Node.new
+    Ops.setattr(at_cl, "g_{N}", 0.37)
+    Ops.setattr(at_cl, "a_{0}", 0.11)
+    solved = Prover.closing_root(g, room_a, at_cl)
     got = Ops.elem(solved, 4)
     check = Node.new
     Ops.setattr(check, "g_{N}", 0.37)
@@ -7585,7 +7921,7 @@ class Prover < Node
     Ops.setattr(strong_, "g_{N}", 100000000)
     Ops.setattr(strong_, "a_{0}", 1)
     strong = Ops.div(Expr.numeric(got, strong_), 100000000)
-    closing = Step.of(Fact.stands("F_{g} \\aside{closing}", got), "what is felt, with the mismatch closed", [roomed.fact.key, scale.fact.key], "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", ["g = g_{N}\\paren{1 + H_{\\Lambda}\\tau} = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "g^{2} - g_{N}g - g_{N}a_{0} = 0, so F_{g} = #{Expr.show(got)}", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is #{Fmt.fixed(residual, 12)}", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = #{Fmt.fixed(weak, 6)}; strong, 10^{8}a_{0}: F_{g}/g_{N} = #{Fmt.fixed(strong, 6)}", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law"])
+    closing = Step.of(Fact.stands("F_{g} \\aside{closing}", got), "what is felt, with the mismatch closed", [roomed.fact.key, scale.fact.key], "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", ["a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = #{widened_s}", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = #{Expr.show(room)}", "H_{\\Lambda}\\tau·g/a_{0} = #{Fmt.fixed(per_scale, 9)} at any value of every name in it: the room is a_{0}/g", "times g: #{Expr.show(Ops.elem(solved, 0))} = 0, so F_{g} = #{Expr.show(got)}", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is #{Fmt.fixed(residual, 12)}", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = #{Fmt.fixed(weak, 6)}; strong, 10^{8}a_{0}: F_{g}/g_{N} = #{Fmt.fixed(strong, 6)}", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law"])
     closing.derivation = [roomed, scale]
     psi = Expr.field("\\psi")
     w = Prover.neat(Expr.sub(got, g))
@@ -7635,7 +7971,9 @@ class Prover < Node
     }), Ops.filt(over, ->(x) {
       return !(Expr.mentions(x, rays_c.fact.of))
     })))
-    return Step.of(Fact.stands(m, got), "the mass is what the vacuum leaves over", [rays_c.fact.key], "the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source", ["#{rays_c.fact.of} = #{Expr.show(rays_c.fact.to)}", "#{m} = #{Expr.show(got)}"])
+    st = Step.of(Fact.stands(m, got), "the mass is what the vacuum leaves over", [rays_c.fact.key], "the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source", ["#{rays_c.fact.of} = #{Expr.show(rays_c.fact.to)}", "linear in #{m}: #{Expr.show(Ops.elem(parts, 0))}·#{m} + #{Expr.show(Ops.elem(parts, 1))} = 0", "#{m} = #{Expr.show(got)}"])
+    st.derivation = [rays_c]
+    return st
   end
   def model_chain(s, rays_l, space_l, spaced, folded, one)
     if (Ops.eq(rays_l, nil) || Ops.eq(space_l, nil))
@@ -7650,7 +7988,7 @@ class Prover < Node
     pieces = Ops.filt(Ops.m_map(Ops.filt(self.infos, ->(t) {
       return (((!Ops.eq(t.term.rule, nil) && !(t.transport)) && !(t.settles)) && !Ops.eq(t.rays, "0"))
     }), ->(t) {
-      return self.rule_piece(t, fill)
+      return self.rule_piece(t, fill, s)
     }), ->(x) {
       return !Ops.eq(x, nil)
     })
@@ -7673,6 +8011,7 @@ class Prover < Node
     if Ops.eq(mass, nil)
       return []
     end
+    self.mass_path = Ops.m_concat(Ops.m_concat([rays_l], pieces), [moving_, rays_c, mass])
     return Ops.m_concat(Ops.m_concat(Ops.m_concat(Ops.m_concat(Ops.m_concat([rays_l, space_l, ways, moved], pieces), [moving_, rays_c, ways_c, moves, settles, left]), self.relativity_of(s, left, mass)), self.expansion_of(s, settles)), [mass])
   end
   def lean(rec)
@@ -7748,8 +8087,11 @@ class Prover < Node
     return st
   end
   def bent_far(bent, known, quiet)
-    screened = Expr.call("\\sum_{x = x_{@t}}", Expr.mul([Expr.field("x.\\bar{m}"), Prover.reach("x.\\bar{R}")]))
-    got = Expr.div(Expr.field("g_{N}"), Expr.sub(Expr.num(1), screened))
+    screened = Ops.or_else(Prover.sum_in(known.fact.to)) { Expr.field("?") }
+    gl = Expr.field("g")
+    line_g = Expr.sub(Expr.add([Expr.field("g_{N}"), Expr.mul([screened, gl])]), gl)
+    parts_g = Ops.m_split(Expr, Expr.expand(line_g), "g")
+    got = (Ops.eq(parts_g, nil) ? Expr.div(Expr.field("g_{N}"), Expr.sub(Expr.num(1), screened)) : Prover.neat(Expr.div(Expr.neg(Ops.elem(parts_g, 1)), Ops.elem(parts_g, 0))))
     return Step.of(Fact.stands("g \\aside{bent}", got), "the far field, bent", [bent.fact.key, known.fact.key, quiet.fact.key], "the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out", ["#{Expr.show(quiet.fact.to)} = l.\\bar{m}", "\\partial_{\\hat{d}}\\rho_{l}: the rays alone - #{Expr.show(screened)}", "g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g", "g \\aside{bent} = #{Expr.show(got)}"])
   end
   def record_here(big_s, bal)
@@ -8002,15 +8344,12 @@ class Prover < Node
     }))
     return (Ops.eq(t, nil) ? nil : t.term.rule)
   end
-  def self.closing_root(gN, a0)
+  def self.closing_root(gN, room, at)
     gg = Expr.field("g")
-    law = Expr.expand(Expr.mul([gg, Expr.sub(Expr.mul([gN, Expr.add([Expr.num(1), Expr.mul([a0, Expr.pown(gg, (-1))])])]), gg)]))
+    law = Expr.expand(Expr.mul([gg, Expr.sub(Expr.mul([gN, Expr.add([Expr.num(1), room])]), gg)]))
     zero = ->(e) {
       return Expr.simplify(Expr.replace(e, "g", Expr.num(0)))
     }
-    at = Node.new
-    Ops.set_at(at, gN.label, 0.37)
-    Ops.set_at(at, a0.label, 0.11)
     lead = Expr.numeric(Expr.mul([Expr.num(0.5), zero.(Expr.d(Expr.d(law, "g"), "g"))]), at)
     law = (Ops.lt(lead, 0) ? Expr.expand(Expr.neg(law)) : law)
     c2 = Expr.simplify(Expr.mul([Expr.num(0.5), zero.(Expr.d(Expr.d(law, "g"), "g"))]))
@@ -8096,7 +8435,11 @@ class Prover < Node
       q = t.asked
       p = Proved.new(theorem: t.id, theory: self.theory.name, asks: q.asks, about: q.about)
       hit = (Ops.m_empty(q.about) ? nil : named.get(q.about))
-      steps = (Ops.m_empty(q.about) ? ((Ops.m_empty(model) ? chain : model)) : ((!Ops.eq(hit, nil) ? [hit] : Prover.behind(s, q.about))))
+      the_mass = Ops.m_first(Ops.filt(model, ->(x) {
+        return Ops.eq(x.via, "the mass is what the vacuum leaves over")
+      }))
+      every = Ops.m_concat(Ops.m_concat(chain, model), named.values)
+      steps = (Ops.m_empty(q.about) ? ((!Ops.eq(the_mass, nil) ? Prover.path_of(the_mass, Ops.m_concat(every, self.mass_path), s) : chain)) : ((!Ops.eq(hit, nil) ? Prover.path_of(hit, every, s) : Prover.behind(s, q.about))))
       _end = (Ops.m_empty(q.about) ? nil : Ops.m_last(steps))
       p.steps = Ops.m_map(Ops.filt(steps, ->(st) {
         return !(Prover.is_root(st))
@@ -8419,7 +8762,11 @@ class Prover < Node
     }), ", ")
     Ops.m_push(close_w, "the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: #{curls_t}; with A alone: #{alone_t}")
     Ops.m_push(close_w, "a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)")
-    _F_e = Ops.elem(Prover.closing_root(Expr.field("g_{N}"), Expr.field("a_{0}")), 4)
+    closed_st = agg.step("of:F_{g} \\aside{closing}")
+    if Ops.eq(closed_st, nil)
+      return []
+    end
+    _F_e = closed_st.fact.to
     closing = Step.of(Fact.stands("F_{g} \\aside{three stars, read at a place}", _F_e), "the closing, read at a place", [arrival.fact.key], "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have", close_w)
     closing.derivation = [arrival]
     hh = Prover.GRID_H
@@ -8549,6 +8896,134 @@ class Inferences < Node
   def self.doppler(b)
     return Expr.field("\\mathcal{D}#{b}")
   end
+  def self.power_of(e, name)
+    if (((Ops.eq(e.kind, "pow") && !Ops.eq(e.base, nil)) && ((Ops.eq(e.base.kind, "sym") || Ops.eq(e.base.kind, "field")))) && Ops.eq(e.base.label, name))
+      return e.power
+    end
+    if (((Ops.eq(e.kind, "sym") || Ops.eq(e.kind, "field"))) && Ops.eq(e.label, name))
+      return Expr.num(1)
+    end
+    found = nil
+    Ops.list(e.of).each do |x|
+      found = Ops.or_else(found) { Inferences.power_of(x, name) }
+    end
+    if !Ops.eq(e.kind, "pow")
+      found = Ops.or_else(found) { ((Ops.eq(e.base, nil) ? nil : Inferences.power_of(e.base, name))) }
+    end
+    return found
+  end
+  def self.spread(q)
+    _X_ = Expr.field("X")
+    _Y_ = Expr.field("Y")
+    px = Ops.m_split(Expr, Expr.simplify(Expr.expand(Expr.sub(Expr.add([Expr.num(1), Expr.mul([q, _X_])]), _X_))), "X")
+    if Ops.eq(px, nil)
+      return nil
+    end
+    _X = Expr.simplify(Expr.div(Expr.neg(Ops.elem(px, 1)), Ops.elem(px, 0)))
+    py = Ops.m_split(Expr, Expr.simplify(Expr.expand(Expr.sub(Expr.mul([q, Expr.add([_Y_, _X])]), _Y_))), "Y")
+    if Ops.eq(py, nil)
+      return nil
+    end
+    _Y = Expr.simplify(Expr.div(Expr.neg(Ops.elem(py, 1)), Ops.elem(py, 0)))
+    counted = Prover.fick(Expr.add([Expr.mul([Expr.num(2), _Y]), _X]), _X)
+    return (Ops.eq(counted, nil) ? nil : Ops.elem(counted, 0))
+  end
+  def self.closing_probe
+    at = Node.new
+    Ops.setattr(at, "g_{N}", 0.37)
+    Ops.setattr(at, "a_{0}", 0.11)
+    return at
+  end
+  def self.survived(q, _T)
+    _X_ = Expr.field("X")
+    shift = Expr.sub(Expr.sub(Expr.add([Expr.num(1), Expr.mul([q, _X_])]), Expr.to_power(q, _T)), _X_)
+    parts = Ops.m_split(Expr, Expr.simplify(Expr.expand(shift)), "X")
+    if Ops.eq(parts, nil)
+      return nil
+    end
+    return Expr.simplify(Expr.div(Expr.neg(Ops.elem(parts, 1)), Ops.elem(parts, 0)))
+  end
+  def self.line_end(a)
+    sv = Expr.sym("s")
+    other = Expr.to_power(Expr.sub(Inferences.rbar, sv), Expr.num(Ops.sub(0, a)))
+    coef = ->(k) {
+      e = other
+      k.times do |_|
+        e = Expr.d(e, "s")
+      end
+      kf = Ops.m_reduce(Ops.rng(k), 1, ->(p, i) {
+        return Ops.mul(p, (Ops.add(i, 1)))
+      })
+      return Expr.simplify(Expr.div(Expr.replace(e, "s", Expr.num(0)), Expr.num(kf)))
+    }
+    near = Expr.integrate(Expr.to_power(sv, Expr.num(Ops.sub(0, a))), "s")
+    from_step = Expr.simplify(Expr.neg(Expr.replace(Ops.or_else(near) { Expr.num(0) }, "s", Expr.field("\\bar{c}"))))
+    return [Expr.simplify(Expr.mul([coef.(0), from_step])), coef.(Ops.sub(a, 1))]
+  end
+  def self.line_lead(_D)
+    a = Expr.sub(_D, Expr.num(1))
+    sv = Expr.sym("s")
+    near = Ops.or_else(Expr.integrate(Expr.to_power(sv, Expr.neg(a)), "s")) { Expr.num(0) }
+    tail = Expr.neg(Expr.replace(near, "s", Expr.field("\\bar{c}")))
+    got = Expr.simplify(Expr.mul([Expr.to_power(Inferences.rbar, Expr.neg(a)), tail]))
+    k1 = Expr.simplify(Expr.sub(Expr.num(1), a))
+    said = Expr.mul([Expr.to_power(Inferences.rbar, Expr.neg(a)), Expr.to_power(Expr.field("\\bar{c}"), k1), Expr.pown(Expr.simplify(Expr.sub(a, Expr.num(1))), (-1))])
+    return (Inferences.agree(got, said) ? said : got)
+  end
+  def self.line_step
+    sv = Expr.sym("s")
+    a = Expr.field("a")
+    k = Expr.field("k")
+    f = Expr.to_power(Expr.sub(Inferences.rbar, sv), Expr.neg(Expr.add([a, k])))
+    return Expr.simplify(Expr.reduced(Expr.div(Expr.d(f, "s"), Expr.to_power(Expr.sub(Inferences.rbar, sv), Expr.neg(Expr.add([a, k, Expr.num(1)]))))))
+  end
+  def self.line_log(_D)
+    a = Expr.sub(_D, Expr.num(1))
+    k = Expr.sub(_D, Expr.num(2))
+    got = Expr.simplify(Expr.mul([Expr.choose(Expr.simplify(Expr.add([a, k, Expr.num((-1))])), k), Expr.to_power(Inferences.rbar, Expr.neg(Expr.simplify(Expr.add([a, k]))))]))
+    said = Expr.mul([Expr.choose(Expr.mul([Expr.num(2), k]), k), Expr.to_power(Inferences.rbar, Expr.sub(Expr.num(3), Expr.mul([Expr.num(2), _D])))])
+    return (Inferences.agree(got, said) ? said : got)
+  end
+  def self.agree(x, y)
+    names_ = Prover.names_in(Expr.add([x, y]))
+    return Ops.m_every([3, 4, 5], ->(d) {
+      at = Node.new
+      names_.length.times do |i|
+        Ops.set_at(at, Ops.elem(names_, i), Ops.add(1.3, Ops.mul(0.21, i)))
+      end
+      Ops.setattr(at, "D", d)
+      return Ops.lt(Ops.m_abs((Ops.sub(Expr.numeric(x, at), Expr.numeric(y, at)))), 0.000000001)
+    })
+  end
+  def self.line_checked
+    at = ->(d) {
+      e = Node.new
+      Ops.setattr(e, "D", d)
+      Ops.setattr(e, "\\bar{r}", 2.3)
+      Ops.setattr(e, "\\bar{c}", 1)
+      got = Inferences.line_end(Ops.sub(d, 1))
+      return [Ops.m_abs((Ops.sub(Expr.numeric(Ops.elem(got, 0), e), Expr.numeric(Inferences.line_lead(Inferences.D), e)))), Ops.m_abs((Ops.sub(Expr.numeric(Ops.elem(got, 1), e), Expr.numeric(Inferences.line_log(Inferences.D), e))))]
+    }
+    all = Ops.m_map([3, 4, 5], ->(d) {
+      return at.(d)
+    })
+    return [Ops.m_reduce(Ops.m_map(all, ->(x) {
+      return Ops.elem(x, 0)
+    }), 0, ->(p, q) {
+      return Fmt.max(p, q)
+    }), Ops.m_reduce(Ops.m_map(all, ->(x) {
+      return Ops.elem(x, 1)
+    }), 0, ->(p, q) {
+      return Fmt.max(p, q)
+    })]
+  end
+  def self.arrivals(b, c)
+    t = Expr.sym("t")
+    bd = Expr.field("\\beta#{b}\\cdot\\hat{d}")
+    lands = Expr.add([t, Expr.mul([Expr.sub(Expr.field("L"), Expr.mul([bd, t])), Expr.pown(c, (-1))])])
+    spacing = Expr.simplify(Expr.d(lands, "t"))
+    return [lands, spacing, Expr.simplify(Expr.pown(spacing, (-1)))]
+  end
   def self.doppler_is(b)
     return Expr.pown(Expr.sub(Expr.num(1), Expr.field("\\beta#{b}\\cdot\\hat{d}")), (-1))
   end
@@ -8640,8 +9115,10 @@ class Inferences < Node
         if s.has("isotropic", c.of)
           shell = s.fact("grows", "shell")
           if (!Ops.eq(shell, nil) && !(s.has("is", "#{c.of} per site")))
+            crossing = Expr.sub(Expr.mul([shell.to, Expr.field("x"), v]), Expr.sym(c.of))
+            parts_ = Ops.m_split(Expr, Expr.simplify(Expr.expand(crossing)), "x")
             flux = Expr.simplify(Expr.mul([Expr.sym(c.of), Expr.pown(shell.to, (-1))]))
-            per = Expr.simplify(Expr.mul([flux, Expr.pown(v, (-1))]))
+            per = (Ops.eq(parts_, nil) ? Expr.simplify(Expr.mul([flux, Expr.pown(v, (-1))])) : Expr.simplify(Expr.reduced(Expr.div(Expr.neg(Ops.elem(parts_, 1)), Ops.elem(parts_, 0)))))
             Ops.m_push(out, Inferences.step("#{c.of} per site", per, "spreading", [c.key, Fact.key_of("isotropic", c.of), shell.key], "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", ["what crosses one site: #{c.of}/shell = #{Expr.show(flux)}", "and it dwells 1/v there, with v = #{Expr.show(v)} off turns's own draw", "#{c.of} per site = #{Expr.show(per)}"]))
           end
         end
@@ -8836,7 +9313,20 @@ class Inferences < Node
       if (((((Ops.eq(line, nil) || Ops.eq(_S, nil)) || Ops.eq(made, nil)) || Ops.eq(took, nil)) || Ops.eq(puts, nil)) || s.has("is", "n_{f}"))
         return []
       end
-      sourced = Expr.simplify(Expr.mul([puts.to, Expr.to_power(Expr.sym("r"), Expr.neg(Expr.sub(Inferences.D, Expr.num(2))))]))
+      lam_ = s.fact("is", "\\lambda")
+      if Ops.eq(lam_, nil)
+        return []
+      end
+      kappa = Inferences.spread(Expr.simplify(Expr.sub(Expr.num(1), Expr.pown(lam_.to, (-1)))))
+      if Ops.eq(kappa, nil)
+        return []
+      end
+      grad_ = Expr.simplify(Expr.mul([Expr.num((-1)), puts.to, Expr.pown(kappa, (-1)), Expr.to_power(Expr.sym("r"), Expr.sub(Expr.num(1), Inferences.D))]))
+      anti_ = Expr.integrate(grad_, "r")
+      if Ops.eq(anti_, nil)
+        return []
+      end
+      sourced = Expr.simplify(Expr.reduced(anti_))
       parts = Ops.m_split(Expr, Expr.simplify(line.to), "n_{f}")
       if Ops.eq(parts, nil)
         return []
@@ -8844,7 +9334,7 @@ class Inferences < Node
       settled = Expr.simplify(Expr.div(Expr.neg(Ops.elem(parts, 1)), Ops.elem(parts, 0)))
       got = Expr.simplify(Expr.add([settled, sourced]))
       via = "what a place has swallowed, where the folding pays for the handing back"
-      return [Inferences.step("\\delta n_{f}", sourced, via, [line.key, puts.key], "what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is", ["\\delta n_{f} = #{Expr.show(sourced)}"]), Inferences.step("n_{f}", got, via, [line.key, puts.key], "a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong", ["the folds line: #{Expr.show(line.to)} = 0", "linear in the record: #{Expr.show(Ops.elem(parts, 0))}·n_{f} + #{Expr.show(Ops.elem(parts, 1))} = 0", "the vacuum's own record: n_{f} = #{Expr.show(settled)}", "at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2", "and a body's, one power weaker than what it prevents: #{Expr.show(sourced)}", "n_{f} = #{Expr.show(got)}"])]
+      return [Inferences.step("\\delta n_{f}", sourced, via, [line.key, puts.key], "what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is", ["the walk spreads at \\kappa = #{Expr.show(kappa)}, off its run lengths", "what a body puts in crosses every shell whole: \\partial_{r}n = #{Expr.show(grad_)}", "integrated in from far off: \\delta n_{f} = #{Expr.show(sourced)}"]), Inferences.step("n_{f}", got, via, [line.key, puts.key], "a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong", ["the folds line: #{Expr.show(line.to)} = 0", "linear in the record: #{Expr.show(Ops.elem(parts, 0))}·n_{f} + #{Expr.show(Ops.elem(parts, 1))} = 0", "the vacuum's own record: n_{f} = #{Expr.show(settled)}", "at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2", "and a body's, one power weaker than what it prevents: #{Expr.show(sourced)}", "n_{f} = #{Expr.show(got)}"])]
     })
   end
   def self.substituting
@@ -8925,9 +9415,14 @@ class Inferences < Node
       end
       dark = Expr.sub(Expr.num(1), Expr.field("\\rho"))
       deep = Inferences.Rb
-      skin = Expr.simplify(Expr.mul([shell.to, lam.to, Expr.sub(Expr.num(1), Expr.field("l.reach\\paren{\\bar{R}}"))]))
+      q = Expr.simplify(Expr.sub(Expr.num(1), Expr.pown(lam.to, (-1))))
+      summed = Inferences.survived(q, Inferences.Rb)
+      if Ops.eq(summed, nil)
+        return []
+      end
+      skin = Expr.simplify(Expr.mul([shell.to, Expr.swap(summed, reach.to, Expr.field("l.reach\\paren{\\bar{R}}"))]))
       got = Expr.simplify(Expr.div(Expr.mul([sig.to, dark, skin]), Expr.field("l.shell\\paren{\\bar{R}}")))
-      return [Inferences.step("\\bar{m}\\paren{\\bar{R}}", got, "what a body of that size sends", [shell.key, ball.key, lam.key, reach.key], "EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed", ["l.shell at one = #{Expr.show(ways.to)}, and only #{Expr.show(dark)} of the exits are dark", "the body is #{Expr.show(deep)} cells thick", "shadowing lets out #{Expr.show(skin)}", "and the mass is that over the face it went through, l.shell(R)", "\\bar{m}\\paren{\\bar{R}} = #{Expr.show(got)}"])]
+      return [Inferences.step("\\bar{m}\\paren{\\bar{R}}", got, "what a body of that size sends", [shell.key, ball.key, lam.key, reach.key], "EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed", ["l.shell at one = #{Expr.show(ways.to)}, and only #{Expr.show(dark)} of the exits are dark", "the body is #{Expr.show(deep)} cells thick", "a cell d deep gets out at #{Expr.show(q)}^{d}; summed over the depth, X = 1 + qX - q^{\\bar{R}}: #{Expr.show(summed)}", "shadowing lets out #{Expr.show(skin)}", "and the mass is that over the face it went through, l.shell(R)", "\\bar{m}\\paren{\\bar{R}} = #{Expr.show(got)}"])]
     })
   end
   def self.saturating
@@ -8940,7 +9435,7 @@ class Inferences < Node
       if (((((Ops.eq(m, nil) || Ops.eq(shell, nil)) || Ops.eq(lam, nil)) || Ops.eq(ways, nil)) || Ops.eq(sig, nil)) || s.has("is", "\\bar{m} solved"))
         return []
       end
-      got = Expr.simplify(Expr.mul([sig.to, Expr.sub(Expr.num(1), Expr.field("\\rho")), lam.to]))
+      got = Expr.simplify(Expr.replace(Expr.replace(m.to, "l.reach\\paren{\\bar{R}}", Expr.num(0)), "l.shell\\paren{\\bar{R}}", shell.to))
       as_limit = Expr.limit(Expr.field("\\bar{m}\\paren{\\bar{R}}"), "R")
       return [Inferences.step("\\bar{m}", as_limit, "the mass, which is that at infinity", [m.key], "the mass is what a body announces per unit of the face it announces through, at the size where its own depth has stopped mattering - which is a limit, and is written as one", ["\\bar{m} = \\lim_{R \\to \\infty} \\bar{m}\\paren{\\bar{R}}"]), Inferences.step("\\bar{m} solved", got, "what a body is worth per unit of its own face", [m.key, shell.key], "the body's thickness is its ball over its shell, and that grows with R - so past one mean free path the skin factor is one and every R cancels. What is left is a SURFACE DENSITY the vacuum fixes: one mean free path of announcement per unit of face, and no body of any size or make can exceed it. Since what is felt at a distance is this same quantity read at the far shell rather than the near one, the SURFACE GRAVITY of a large body saturates - which Newton's does not", ["\\bar{m}\\paren{\\bar{R}} = #{Expr.show(got)}·\\paren{1 - \\paren{1 - \\frac{1}{\\lambda}}^{\\frac{l.ball(R).count}{l.shell(R)}}}", "\\frac{l.ball(R).count}{l.shell(R)} \\to \\infty, so the bracket \\to 1", "\\bar{m} = \\lim_{R \\to \\infty} \\bar{m}\\paren{\\bar{R}} = #{Expr.show(got)}"])]
     })
@@ -9000,8 +9495,13 @@ class Inferences < Node
       if ((Ops.eq(per, nil) || Ops.eq(ways, nil)) || s.has("is", "S at the horizon"))
         return []
       end
-      _S = Expr.simplify(Expr.mul([ways.to, Expr.to_power(Expr.sym("r"), Expr.sub(Inferences.D, Expr.num(1)))]))
-      return [Inferences.step("S at the horizon", _S, "where the falloff meets the ceiling", [per.key, ways.key], "the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there", ["\\delta per site = #{Expr.show(per.to)}", "\\delta per site \\le #{Expr.show(ways.to)}, the ways out a point has", "S = #{Expr.show(_S)}", "so on three dimensions a mass goes as the AREA of its horizon, not as its radius"])]
+      at_ceiling = Expr.sub(Expr.replace(per.to, "\\delta", Expr.field("S")), ways.to)
+      parts = Ops.m_split(Expr, Expr.simplify(Expr.expand(at_ceiling)), "S")
+      if Ops.eq(parts, nil)
+        return []
+      end
+      _S = Expr.simplify(Expr.div(Expr.neg(Ops.elem(parts, 1)), Ops.elem(parts, 0)))
+      return [Inferences.step("S at the horizon", _S, "where the falloff meets the ceiling", [per.key, ways.key], "the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there", ["\\delta per site = #{Expr.show(per.to)}", "\\delta per site \\le #{Expr.show(ways.to)}, the ways out a point has", "at the ceiling, linear in the source: #{Expr.show(at_ceiling)} = 0", "S = #{Expr.show(_S)}", "so on three dimensions a mass goes as the AREA of its horizon, not as its radius"])]
     })
   end
   def self.bending
@@ -9014,8 +9514,20 @@ class Inferences < Node
       env = Node.new
       Ops.setattr(env, "\\delta n_{f}", 0)
       slope = Expr.numeric(Expr.simplify(Expr.d(n.to, "\\delta n_{f}")), env)
-      alpha = Expr.simplify(Expr.mul([Expr.num(Ops.mul(2, slope)), Expr.replace(rec.to, "r", Expr.sym("b"))]))
-      return [Inferences.step("\\alpha", alpha, "the integral of the index across the path", [rec.key], "the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured", ["turns: 1 way straight on against what folds[d] holds along d", "the index's slope in the record: #{Fmt.fixed(slope, 4)}", "the fold record along the path: #{Expr.show(rec.to)}", "the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}", "and \\int \\partial_{b}(r^{-k})\\,dl = 2·b^{-k} for the inverse power a potential has", "\\alpha = #{Expr.show(alpha)}"])]
+      k_e = Expr.simplify(Expr.neg(Ops.or_else(Inferences.power_of(rec.to, "r")) { Expr.num(0) }))
+      at3_ = Node.new
+      Ops.setattr(at3_, "D", 3)
+      k = Expr.numeric(k_e, at3_)
+      n_ = 4000
+      h_ = Ops.div(Math::PI, n_)
+      across = Ops.mul(Ops.mul(k, Ops.m_sum(Ops.m_map(Ops.rng(n_), ->(i) {
+        th = Ops.sub(Ops.mul(h_, (Ops.add(i, 0.5))), Ops.div(Math::PI, 2))
+        c = Ops.m_cos(th)
+        return Ops.div(Ops.m_pow((Ops.add(1, Ops.div(Ops.mul(Ops.m_sin(th), Ops.m_sin(th)), (Ops.mul(c, c))))), Ops.sub(Ops.sub(0, Ops.div(k, 2)), 1)), (Ops.mul(c, c)))
+      }))), h_)
+      across_v = Ops.div(Ops.m_round((Ops.mul(across, 100000))), 100000)
+      alpha = Expr.simplify(Expr.mul([Expr.num(Ops.mul(across_v, slope)), Expr.replace(rec.to, "r", Expr.sym("b"))]))
+      return [Inferences.step("\\alpha", alpha, "the integral of the index across the path", [rec.key], "the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured", ["turns: 1 way straight on against what folds[d] holds along d", "the index's slope in the record: #{Fmt.fixed(slope, 4)}", "the fold record along the path: #{Expr.show(rec.to)}", "the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}", "the record falls as r^{-k}, read off it: k = #{Expr.show(k_e)} = #{Fmt.fixed(k, 6)} at D = 3", "the leans across the pass: \\left|\\int \\partial_{b}(r^{-k})\\,dl\\right| = k\\int\\paren{1 + s^{2}}^{-k/2 - 1}ds·b^{-k} = #{Fmt.fixed(across, 6)}·b^{-k}, summed along s = \\tan\\theta", "\\alpha = #{Expr.show(alpha)}"])]
     })
   end
   def self.shadowing
@@ -9029,7 +9541,11 @@ class Inferences < Node
       end
       _T = Inferences.Rb
       q = Expr.simplify(Expr.sub(Expr.num(1), Expr.pown(lam.to, (-1))))
-      got = Expr.simplify(Expr.mul([sig.to, Expr.field("A"), lam.to, Expr.sub(Expr.num(1), Expr.to_power(q, _T))]))
+      summed = Inferences.survived(q, _T)
+      if Ops.eq(summed, nil)
+        return []
+      end
+      got = Expr.simplify(Expr.mul([sig.to, Expr.field("A"), summed]))
       return [Inferences.step("what a body puts into the medium", got, "a body's own cells thin one another", [feels.key, _S.key, lam.key], "a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^{-d/\\lambda}, and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says", ["each cell prevents #{Expr.show(_S.to)}", "a cell at depth d survives d steps: #{Expr.show(q)}^{d}", "the body is \\bar{R} = m/A deep, so the sum runs to there and not past it", "\\sum_{d=0}^{T} q^{d} = \\lambda\\paren{1 - q^{T}}", "deep: that is \\lambda, the skin.  shallow: it is T, the whole of it", "what a body puts into the medium = #{Expr.show(got)}"])]
     })
   end
@@ -9058,12 +9574,16 @@ class Inferences < Node
       puts = s.fact("is", "what a body puts into the medium")
       sends = (Ops.eq(puts, nil) ? _S.to : puts.to)
       skin = Expr.replace(law.to, "\\delta", sends)
-      vac = Expr.simplify(Expr.mul([open, Expr.replace(skin, "r", Inferences.rbar)]))
-      meet = Expr.simplify(Expr.mul([sends, open, met.to]))
+      how = s.fact("is", "how a body is moved")
+      if Ops.eq(how, nil)
+        return []
+      end
+      vac = Expr.simplify(Expr.replace(how.to, "sinks", Expr.replace(skin, "r", Inferences.rbar)))
+      meet = Expr.simplify(Expr.replace(how.to, "sinks", Expr.mul([sends, met.to])))
       _F = Expr.simplify(Expr.add([vac, meet]))
       thinned = Expr.show(Expr.replace(law.to, "r", Inferences.rbar))
       via = "what one puts in, thinned, times what the other is open to"
-      upon = [law.key, _S.key, opened.key, met.key, sig.key]
+      upon = [law.key, _S.key, opened.key, met.key, sig.key, how.key]
       return [Inferences.step("the vacuum's channel", vac, via, upon, "the near body prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. NEITHER BODY HAS TO EMIT ANYTHING for this one - it is the making that did not happen, carried out to R and met by whatever is open to it", ["the vacuum's channel = #{Expr.show(vac)}"]), Inferences.step("the meetings' channel", meet, via, upon, "the cross piece of the quadratic: one body's radiation meeting the other's. It needs BOTH to be shining, which is why it carries both masses and the motion factor twice", ["the meetings' channel = #{Expr.show(meet)}"]), Inferences.step("g_{N}", _F, via, upon, "TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice", ["the vacuum's channel - what the near body prevents, CARRIED as the \\delta that spreads rather than multiplied onto it afterwards, over what the far one is open to:", "  S = #{Expr.show(_S.to)},  thinned #{thinned},  open to #{Expr.show(open)}", "  = #{Expr.show(vac)}", "the meetings' channel - the two bodies' own radiation, meeting:", "  = #{Expr.show(meet)}", "and the expansion is not a third - it is the same shortfall where nothing is in the way", "g_{N} = #{Expr.show(_F)}"])]
     })
   end
@@ -9215,11 +9735,36 @@ class Inferences < Node
         return []
       end
       rate = (Ops.eq(own, nil) ? hub : own)
-      scale = Expr.simplify(Expr.mul([spd.to, rate.to]))
+      felt_ = Expr.field("g")
+      turned_ = Expr.integrate(felt_, "\\tau")
+      if Ops.eq(turned_, nil)
+        return []
+      end
+      life_p = Ops.m_split(Expr, Expr.simplify(Expr.expand(Expr.sub(Expr.replace(turned_, "\\tau", Expr.field("\\tau")), spd.to))), "\\tau")
+      if Ops.eq(life_p, nil)
+        return []
+      end
+      life = Prover.neat(Expr.div(Expr.neg(Ops.elem(life_p, 1)), Ops.elem(life_p, 0)))
+      grown = Expr.integrate(rate.to, "\\tau")
+      if Ops.eq(grown, nil)
+        return []
+      end
+      room = Prover.neat(Expr.simplify(Expr.sub(Expr.replace(grown, "\\tau", life), Expr.replace(grown, "\\tau", Expr.num(0)))))
+      scale = Prover.neat(Expr.simplify(Expr.reduced(Expr.mul([room, felt_]))))
       g = Expr.field("g_{N}")
       a = Expr.field("a_{0}")
       one = Expr.root(Expr.simplify(Expr.sub(Expr.mul([g, Expr.add([Expr.num(1), Expr.mul([a, Expr.pown(Expr.field("g"), (-1))])])]), Expr.field("g"))), "g")
-      solved = Prover.closing_root(g, a)
+      ratio_e = Expr.mul([room, felt_, Expr.pown(scale, (-1))])
+      probe_g = Node.new
+      names_r = Prover.names_in(ratio_e)
+      names_r.length.times do |i|
+        Ops.set_at(probe_g, Ops.elem(names_r, i), Ops.add(0.3, Ops.mul(0.17, i)))
+      end
+      per_scale = Expr.numeric(ratio_e, probe_g)
+      at_cl = Node.new
+      Ops.setattr(at_cl, "g_{N}", 0.37)
+      Ops.setattr(at_cl, "a_{0}", 0.11)
+      solved = Prover.closing_root(g, Expr.mul([a, Expr.pown(felt_, (-1))]), at_cl)
       c2 = Ops.elem(solved, 1)
       c1 = Ops.elem(solved, 2)
       c0 = Ops.elem(solved, 3)
@@ -9230,7 +9775,7 @@ class Inferences < Node
       g_v = Expr.numeric(got, check)
       residual = Ops.m_abs((Ops.sub(g_v, Ops.mul(0.37, (Ops.add(1, Ops.div(0.11, g_v)))))))
       via = "the phase between the two pulses, which the body's own acceleration keeps from cancelling"
-      return [Inferences.step("a_{0}", scale, via, [rate.key, spd.key], "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", ["the scale is set by what does not change: the empty vacuum's own growth", "v = #{Expr.show(spd.to)}", "H_{\\Lambda} = #{Expr.show(rate.to)}", "a_{0} = v H_{\\Lambda} = #{Expr.show(scale)}"]), Inferences.step("F_{g} as one equation", one, via, [gN.key, lam.key], "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", ["the mismatch, measured against the vacuum's own rate: a_{0}/g", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: #{Expr.show(c2)}g^{2} + \\paren{#{Expr.show(c1)}}g + #{Expr.show(c0)} = 0", "the positive root: #{Expr.show(got)}", "put back at g_{N} = 0.37, a_{0} = 0.11: off by #{Fmt.fixed(residual, 12)}"]), Inferences.step("F_{g}", got, via, [gN.key, lam.key], "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", ["CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = #{Expr.show(got)}"])]
+      return [Inferences.step("a_{0}", scale, via, [rate.key, spd.key], "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", ["the scale is set by what does not change: the empty vacuum's own growth", "v = #{Expr.show(spd.to)}", "H_{\\Lambda} = #{Expr.show(rate.to)}", "a heading lives v/g = #{Expr.show(life)}", "the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = #{Expr.show(room)}", "per unit of 1/g: a_{0} = #{Expr.show(scale)}"]), Inferences.step("F_{g} as one equation", one, via, [gN.key, lam.key], "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", ["a heading lasts v/g, and the vacuum grows #{Expr.show(rate.to)} a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = #{Expr.show(room)}", "that over a_{0}/g is #{Fmt.fixed(per_scale, 9)} at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: #{Expr.show(c2)}g^{2} + \\paren{#{Expr.show(c1)}}g + #{Expr.show(c0)} = 0", "the positive root: #{Expr.show(got)}", "put back at g_{N} = 0.37, a_{0} = 0.11: off by #{Fmt.fixed(residual, 12)}"]), Inferences.step("F_{g}", got, via, [gN.key, lam.key], "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", ["CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = #{Expr.show(got)}"])]
     })
   end
   def self.thick
@@ -9341,11 +9886,18 @@ class Inferences < Node
         return []
       end
       via = "what a circle needs to stay on"
+      turned = Ops.m_map([20, 80, 320], ->(_R_) {
+        v_ = 0.3
+        return Ops.div((Ops.mul(Ops.mul(2, v_), Ops.m_sin((Ops.div(v_, (Ops.mul(2, _R_))))))), (Ops.div(Ops.mul(v_, v_), _R_)))
+      })
+      turned_s = Ops.m_join(Ops.m_map(turned, ->(x) {
+        return Fmt.fixed(x, 6)
+      }), ", ")
       out = []
       if !Ops.eq(one, nil)
-        Ops.m_push(out, Inferences.step("v^{2} as one equation", Expr.simplify(Expr.mul([Inferences.rbar, one.to])), via, [one.key], "the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing", ["v^{2}/R = g", "v^{2} = R·#{Expr.show(one.to)}"]))
+        Ops.m_push(out, Inferences.step("v^{2} as one equation", Expr.simplify(Expr.mul([Inferences.rbar, one.to])), via, [one.key], "the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing", ["over v^{2}/R, the turn a circle needs a tick, at R = 20, 80, 320: #{turned_s}", "v^{2}/R = g", "v^{2} = R·#{Expr.show(one.to)}"]))
       end
-      Ops.m_push(out, Inferences.step("v^{2}", Expr.simplify(Expr.mul([Inferences.rbar, _F.to])), via, [_F.key], "a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius", ["v^{2}/R = g", "v^{2} = R·#{Expr.show(_F.to)}"]))
+      Ops.m_push(out, Inferences.step("v^{2}", Expr.simplify(Expr.mul([Inferences.rbar, _F.to])), via, [_F.key], "a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius", ["a step a tick round a circle of R turns the heading by v/R a tick: the velocity changes by 2v\\sin\\paren{v/2R}", "over v^{2}/R at R = 20, 80, 320: #{turned_s}", "v^{2}/R = g", "v^{2} = R·#{Expr.show(_F.to)}"]))
       return out
     })
   end
@@ -9357,10 +9909,22 @@ class Inferences < Node
       if (((Ops.eq(v2, nil) || Ops.eq(gN, nil)) || Ops.eq(a0, nil)) || s.has("is", "v^{2} where the arrival dominates"))
         return []
       end
+      solved = Prover.closing_root(Expr.field("g_{N}"), Expr.mul([Expr.field("a_{0}"), Expr.pown(Expr.field("g"), (-1))]), Inferences.closing_probe)
+      root = Ops.elem(solved, 4)
+      no_scale = Node.new
+      Ops.setattr(no_scale, "g_{N}", 0.37)
+      Ops.setattr(no_scale, "a_{0}", 0)
+      dense_r = Ops.div(Expr.numeric(root, no_scale), 0.37)
+      faint = Node.new
+      Ops.setattr(faint, "g_{N}", 0.00000001)
+      Ops.setattr(faint, "a_{0}", 1)
+      thin_r = Ops.div(Expr.numeric(root, faint), Ops.m_sqrt(0.00000001))
       dense = Expr.simplify(Expr.mul([Inferences.rbar, Expr.field("g_{N}")]))
       thin = Expr.simplify(Expr.mul([Inferences.rbar, Expr.pown(Expr.mul([Expr.field("g_{N}"), Expr.field("a_{0}")]), 0.5)]))
+      dense_s = Fmt.fixed(dense_r, 9)
+      thin_s = Fmt.fixed(thin_r, 6)
       via = "the two ends a rotation curve has"
-      return [Inferences.step("v^{2} where the arrival dominates", dense, via, [v2.key, gN.key], "where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added", ["g -> g_{N}", "v^{2} = #{Expr.show(dense)}", "and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3"]), Inferences.step("v^{2} where the scale dominates", thin, via, [v2.key, gN.key, a0.key], "and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two", ["g -> \\sqrt{g_{N}a_{0}}", "v^{2} = #{Expr.show(thin)}", "g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}", "v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3"])]
+      return [Inferences.step("v^{2} where the arrival dominates", dense, via, [v2.key, gN.key], "where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added", ["the closing's root, g = #{Expr.show(root)}", "at a_{0} = 0: g/g_{N} = #{dense_s}, so g -> g_{N}", "v^{2} = #{Expr.show(dense)}", "and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3"]), Inferences.step("v^{2} where the scale dominates", thin, via, [v2.key, gN.key, a0.key], "and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two", ["the closing's root at g_{N} = 10^{-8}a_{0}: g/\\sqrt{g_{N}a_{0}} = #{thin_s}, so g -> \\sqrt{g_{N}a_{0}}", "v^{2} = #{Expr.show(thin)}", "g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}", "v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3"])]
     })
   end
   def self.writing_out(of)
@@ -9424,11 +9988,12 @@ class Inferences < Node
   def self.moved
     return Inference.new(name: "what motion does to what a body sends", because: "a moving body's emissions arrive closer together ahead of it than behind - the half of its motion that depends on where you stand, counted off the rules. The half that does not, the gate that dims it evenly, is in its mass", fire: ->(s) {
       took = s.fact("is", "what is taken")
-      if (Ops.eq(took, nil) || s.has("is", "\\mathcal{D}"))
+      c_ = s.fact("is", "\\bar{c}")
+      if ((Ops.eq(took, nil) || Ops.eq(c_, nil)) || s.has("is", "\\mathcal{D}"))
         return []
       end
       return Ops.m_map(["", "'"], ->(b) {
-        return Inferences.step("\\mathcal{D}#{b}", Inferences.doppler_is(b), "what motion does to what a body sends", [took.key], "ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else", ["EMISSION is gated on not(moving), so it shines on 1 - \\beta#{b} of its ticks", "that is the same every way, so it is in \\bar{m}#{b} and not here", "one cell a tick, so \\bar{r} cells is \\bar{r} ticks", "two rays a tick apart land 1 - \\beta#{b}\\cdot\\hat{d} ticks apart", "\\mathcal{D}#{b} = #{Expr.show(Inferences.doppler_is(b))}"])
+        return Inferences.step("\\mathcal{D}#{b}", Ops.elem(Inferences.arrivals(b, c_.to), 2), "what motion does to what a body sends", [took.key, c_.key], "ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else", ["EMISSION is gated on not(moving), so it shines on 1 - \\beta#{b} of its ticks", "that is the same every way, so it is in \\bar{m}#{b} and not here", "one cell a tick, so \\bar{r} cells is \\bar{r} ticks", "sent at t, read L away: lands at #{Expr.show(Ops.elem(Inferences.arrivals(b, c_.to), 0))}", "two rays a tick apart land #{Expr.show(Ops.elem(Inferences.arrivals(b, c_.to), 1))} ticks apart", "\\mathcal{D}#{b} = #{Expr.show(Ops.elem(Inferences.arrivals(b, c_.to), 2))}"])
       })
     })
   end
@@ -9441,17 +10006,51 @@ class Inferences < Node
         return []
       end
       rate = Expr.simplify(Expr.mul([Expr.field("\\sigma"), Expr.field("F")]))
-      met = Expr.simplify(Expr.mul([Expr.num(2), rate, Expr.to_power(Inferences.rbar, Expr.neg(Expr.sub(Inferences.D, Expr.num(1)))), Expr.to_power(Expr.field("\\bar{c}"), Expr.neg(Expr.sub(Inferences.D, Expr.num(2)))), Inferences.doppler(""), Inferences.doppler("'")]))
-      return [Inferences.step("met(R)", met, "two bodies make meetings neither makes alone", [per.key, took.key, c.key], "the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there", ["n_{A}+n_{B} squared has a cross piece 2n_{A}n_{B}", "each thins as #{Expr.show(per.to)}", "\\sum_{l} n_{A}n_{B} is largest at either end, cut off at \\bar{c}", "#{Expr.show(c.to)} means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick", "two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body", "met(R) = #{Expr.show(met)}"])]
+      both = Expr.pown(Expr.add([Expr.field("n_{A}"), Expr.field("n_{B}")]), 2)
+      cross = Expr.simplify(Expr.d(Expr.d(both, "n_{A}"), "n_{B}"))
+      ends_off = Inferences.line_checked
+      at3 = Inferences.line_end(2)
+      met = Expr.simplify(Expr.mul([cross, rate, Inferences.line_lead(Inferences.D), Inferences.doppler(""), Inferences.doppler("'")]))
+      lead_s = Expr.show(Inferences.line_lead(Inferences.D))
+      at3_s = Expr.show(Ops.elem(at3, 0))
+      off_s = Fmt.exponential(Ops.elem(ends_off, 0), 2)
+      return [Inferences.step("met(R)", met, "two bodies make meetings neither makes alone", [per.key, took.key, c.key], "the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there", ["\\partial_{n_{A}}\\partial_{n_{B}}\\paren{n_{A} + n_{B}}^{2} = #{Expr.show(cross)}: the cross piece", "each thins as #{Expr.show(per.to)}", "summed along the line from a step out of one end: \\int_{\\bar{c}} s^{1-D}\\paren{\\bar{r} - s}^{1-D}ds, (\\bar{r} - s)^{1-D} expanded by the engine - its lead term at D = 3: #{at3_s}", "the general form #{lead_s}, against the computed lead at D = 3, 4, 5: off by #{off_s}", "two ends, each the same", "#{Expr.show(c.to)} means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick", "two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body", "met(R) = #{Expr.show(met)}"])]
     })
   end
   def self.unbiased
-    return Inference.new(name: "isotropy leaves no mean heading", because: "a medium that goes every way alike has no preferred direction, so the dot product of a heading with its mean averages to nothing", fire: ->(s) {
+    return Inference.new(name: "the share of the ray across that is coming back", because: "an edge is active where both its ends are, and the end across is the ray coming the other way (`facing`). Where headings go every way alike, what of that ray is coming back across the edge is the share of the sphere of headings that points back - computed, in every dimension", fire: ->(s) {
       iso = s.all("isotropic")
       if (Ops.m_empty(iso) || s.has("is", "F"))
         return []
       end
-      return [Inferences.step("F", Expr.div(Expr.num(1), Expr.num(2)), "isotropy leaves no mean heading", [Ops.m_first(iso).key], "the facing factor is (1 - d^·j^)/2 and j^ is what the opposing population is doing on average. Alike in every direction, that is nothing - so a meeting in an undisturbed vacuum carries exactly a half, and the two limits it interpolates are one head-on and nought co-moving", ["F = (1 - d^·j^)/2", "j^ = 0 where nothing is biased", "F = 1/2"])]
+      facing = Prover.source_of("Ray.facing")
+      share = ->(d) {
+        n = 2000
+        h = Ops.div(Math::PI, n)
+        w = Ops.m_map(Ops.rng(n), ->(i) {
+          return Ops.m_pow(Ops.m_sin((Ops.mul(h, (Ops.add(i, 0.5))))), Ops.sub(d, 2))
+        })
+        back = Ops.m_sum(Ops.m_map(Ops.filt(Ops.rng(n), ->(i) {
+          return Ops.ge(i, Ops.div(n, 2))
+        }), ->(i) {
+          return Ops.elem(w, i)
+        }))
+        return Ops.div(back, Ops.m_sum(w))
+      }
+      dims = [2, 3, 4, 5]
+      got = Ops.m_map(dims, ->(d) {
+        return share.(d)
+      })
+      spread = Ops.m_reduce(Ops.m_map(got, ->(x) {
+        return Ops.m_abs((Ops.sub(x, Ops.elem(got, 1))))
+      }), 0, ->(a, b) {
+        return Fmt.max(a, b)
+      })
+      _F = Ops.div(Ops.m_round((Ops.mul(Ops.elem(got, 1), 1000000))), 1000000)
+      told = Ops.m_join(Ops.m_map(Ops.rng(dims.length), ->(i) {
+        return "D = #{Ops.elem(dims, i)}: #{Fmt.fixed(Ops.elem(got, i), 6)}"
+      }), ", ")
+      return [Inferences.step("F", Expr.num(_F), "the share of the ray across that is coming back", [Ops.m_first(iso).key], "a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads - the one coming the other way. Its heading goes every way alike, so what of it is coming back across the edge is the part of the sphere of headings past a right angle to the edge. That is computed, by summing the sphere's own weight, and it is the same in every dimension", ["Ray.facing = #{facing}: the ray across the edge, coming the other way", "the sphere of headings in D dimensions weighs \\theta at \\sin^{D-2}\\theta", "back across: \\theta > \\frac{\\pi}{2} - #{told}", "the most the dimensions differ by: #{Fmt.exponential(spread, 2)}", "F = #{Fmt.fixed(_F, 6)}"])]
     })
   end
   def self.near_field
@@ -9463,10 +10062,16 @@ class Inferences < Node
         return []
       end
       a = (((Ops.eq(shell.to.kind, "pow") && !Ops.eq(shell.to.power.kind, "num"))) ? shell.to.power : Expr.sub(Inferences.D, Expr.num(1)))
-      weight = Expr.mul([Expr.num(2), Expr.choose(Expr.simplify(Expr.mul([Expr.num(2), Expr.sub(a, Expr.num(1))])), Expr.simplify(Expr.sub(a, Expr.num(1))))])
-      near = Expr.simplify(Expr.mul([weight, Expr.to_power(Inferences.rbar, Expr.simplify(Expr.sub(Expr.num(1), Expr.mul([Expr.num(2), a])))), Expr.log(Expr.mul([Inferences.rbar, Expr.pown(Expr.field("\\bar{c}"), (-1))]))]))
+      ends_off = Inferences.line_checked
+      at3 = Inferences.line_end(2)
+      weight = Expr.num(2)
+      near = Expr.simplify(Expr.mul([weight, Inferences.line_log(Expr.add([a, Expr.num(1)])), Expr.log(Expr.mul([Inferences.rbar, Expr.pown(Expr.field("\\bar{c}"), (-1))]))]))
+      log_s = Expr.show(Inferences.line_log(Expr.add([a, Expr.num(1)])))
+      step_s = Expr.show(Inferences.line_step)
+      at3_s = Expr.show(Ops.elem(at3, 1))
+      off_s = Fmt.exponential(Ops.elem(ends_off, 1), 2)
       full = Expr.simplify(Expr.add([met.to, Expr.mul([near, Inferences.doppler(""), Inferences.doppler("'")])]))
-      return [Inferences.step("met(R) in full", full, "the rest of the integral, which is a logarithm", [met.key, c.key, shell.key], "the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS", ["s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = #{Expr.show(Expr.simplify(a))}", "(1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}", "so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}", "\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R", "two ends, so #{Expr.show(near)}", "met(R) = #{Expr.show(full)}"])]
+      return [Inferences.step("met(R) in full", full, "the rest of the integral, which is a logarithm", [met.key, c.key, shell.key], "the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS", ["s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = #{Expr.show(Expr.simplify(a))}", "one derivative of (R - s)^{-(a+k)} in s is (R - s)^{-(a+k+1)} times #{step_s}, so the k-th term is a(a+1)\\cdots(a+k-1)/k! = \\binom{a+k-1}{k}: (1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}", "so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}", "\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R", "the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: #{at3_s}", "the general form #{log_s}, against the computed term at D = 3, 4, 5: off by #{off_s}", "two ends, so #{Expr.show(near)}", "met(R) = #{Expr.show(full)}"])]
     })
   end
   def self.in_motion
@@ -9476,7 +10081,14 @@ class Inferences < Node
       if (((Ops.eq(_F, nil) || Ops.eq(sig, nil)) || !(Expr.mentions(sig.to, "\\beta"))) || s.has("is", "how motion moves it"))
         return []
       end
-      return [Inferences.step("how motion moves it", Expr.simplify(Expr.pown(Expr.sub(Expr.num(1), Expr.field("\\beta")), 2)), "what one action a tick does to a moving body", [_F.key, sig.key], "the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for", ["what a body puts out: #{Expr.show(sig.to)}", "the meetings channel needs both: (1-\\beta)^{2}", "the vacuum's channel needs neither: 1"])]
+      spare_src = Prover.source_of("Source.spare")
+      negated = (Ops.m_starts_with(Ops.m_trim(spare_src), "!") && Ops.m_contains(spare_src, "stepped"))
+      if !(negated)
+        return []
+      end
+      share = Expr.sub(Expr.num(1), Expr.field("\\beta"))
+      both_ = Expr.simplify(Expr.mul([share, share]))
+      return [Inferences.step("how motion moves it", both_, "what one action a tick does to a moving body", [_F.key, sig.key], "the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for", ["what a body puts out: #{Expr.show(sig.to)}", "Source.spare = #{spare_src}, and \\beta | stepped: it sends on #{Expr.show(share)} of its ticks", "the meetings channel needs both: #{Expr.show(both_)}", "the vacuum's channel needs neither: 1"])]
     })
   end
   def self.in_three
@@ -9511,7 +10123,16 @@ class Inferences < Node
       if ((Ops.eq(_F, nil) || Ops.eq(motion, nil)) || s.has("is", "the sign of the force"))
         return []
       end
-      return [Inferences.step("the sign of the force", Expr.num(1), "whether any of it can turn negative", [_F.key, motion.key], "every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen", ["motion contributes #{Expr.show(motion.to)}", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "(1-\\beta)^{2} >= 0, with no direction in it", "and every other factor is a rate, a count or an exponential", "so F_{g} > 0 always - it weakens with motion and never reverses"])]
+      lows = Ops.m_map(Ops.rng(101), ->(i) {
+        e = Node.new
+        Ops.setattr(e, "\\beta", Ops.div(i, 100))
+        return Expr.numeric(motion.to, e)
+      })
+      least = Ops.m_reduce(lows, Ops.elem(lows, 0), ->(p, q) {
+        return (Ops.lt(p, q) ? p : q)
+      })
+      least_s = Fmt.fixed(least, 6)
+      return [Inferences.step("the sign of the force", Expr.num((Ops.ge(least, 0) ? 1 : (-1))), "whether any of it can turn negative", [_F.key, motion.key], "every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen", ["motion contributes #{Expr.show(motion.to)}", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "motion's factor at \\beta = 0, 0.01, .., 1: never below #{least_s}", "and every other factor is a rate, a count or an exponential", "so F_{g} > 0 always - it weakens with motion and never reverses"])]
     })
   end
   def self.receding
@@ -9575,7 +10196,12 @@ class Inferences < Node
       if (((Ops.eq(shell, nil) || Ops.eq(v, nil)) || Ops.eq(nf, nil)) || s.has("is", "n"))
         return []
       end
-      got = Expr.simplify(Expr.mul([Expr.sym("\\Phi"), Expr.pown(shell.to, (-1)), Expr.pown(v.to, (-1))]))
+      crossing = Expr.sub(Expr.mul([shell.to, Expr.field("n"), v.to]), Expr.sym("\\Phi"))
+      parts_ = Ops.m_split(Expr, Expr.simplify(Expr.expand(crossing)), "n")
+      if Ops.eq(parts_, nil)
+        return []
+      end
+      got = Expr.simplify(Expr.reduced(Expr.div(Expr.neg(Ops.elem(parts_, 1)), Ops.elem(parts_, 0))))
       return [Inferences.step("n", got, "what crosses a shell is the room times what is at each site times how fast it goes", [shell.key, v.key, nf.key], "count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not", ["\\Phi = shell·n·v", "v = #{Expr.show(v.to)}", "n = \\Phi/(shell·v) = #{Expr.show(got)}", "n_{f} = #{Expr.show(nf.to)}, which grows with how far a ray has come"])]
     })
   end
@@ -22388,7 +23014,7 @@ def self.nl0
   @nl0
 end
 def self.METHOD_SOURCES
-  @METHOD_SOURCES = ("\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)") unless instance_variable_defined?(:@METHOD_SOURCES)
+  @METHOD_SOURCES = ("\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)") unless instance_variable_defined?(:@METHOD_SOURCES)
   @METHOD_SOURCES
 end
 

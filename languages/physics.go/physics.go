@@ -7180,6 +7180,11 @@ func init() {
       var s_0 any
       s_0 = Call(K("Expr"), "spread", []any{ e_0 })
       _ = s_0
+      if Truthy(Not(Call(K("Expr"), "has", []any{ s_0, of_0 }))) {
+        if true {
+          return Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(s_0, Call(K("Expr"), "sym", []any{ of_0 })) }) })
+        }
+      }
       if Truthy(Eq(Get(s_0, "kind"), "grad")) {
         if true {
           return Get(s_0, "base")
@@ -9443,6 +9448,7 @@ func init() {
     c.Field("theory", nil)
     c.StaticField("PROOFS", func(self any) any { return Make(Node) })
     c.StaticField("MARK", func(self any) any { return "\n@@ " })
+    c.StaticField("BODY", func(self any) any { return Lst("this.momentum.norm", "p", "this.mass", "m", "this.clock_at(u)", "A") })
     c.StaticField("RAYS_SAY", func(self any) any { return "l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all." })
     c.StaticField("SPACE_SAY", func(self any) any { return "the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here." })
     c.StaticField("LIGHTS", func(self any) any { return "lights" })
@@ -9462,6 +9468,7 @@ func init() {
     c.StaticField("TAB_FAR", func(self any) any { return 80.0 })
     c.Field("population_line", func(self any) any { return nil })
     c.Field("record_line", func(self any) any { return nil })
+    c.Field("mass_path", func(self any) any { return Lst() })
     c.Field("store", func(self any) any { return Make("Store", []any{  }...) })
     c.Getter("equation", func(self any, a1 []any) any {
       if true {
@@ -9963,21 +9970,50 @@ func init() {
             return nil
           }))))
           _ = line_0
+          var increment_0 any
+          increment_0 = M_last(M_split(line_0, "momentum + "))
+          _ = increment_0
+          var how_0 any
+          how_0 = Call(K("Prover"), "read", []any{ increment_0, Lst("x.cells.first.sinks", "sinks", "x.mass", "m", "x.standing(u)", "standing") })
+          _ = how_0
+          var clock_0 any
+          clock_0 = Call(K("Prover"), "read", []any{ Call(K("Prover"), "source_of", []any{ "Source.clock_at" }), Lst() })
+          _ = clock_0
+          var standing_e_0 any
+          standing_e_0 = Call(K("Prover"), "read", []any{ Call(K("Prover"), "source_of", []any{ "Source.standing" }), Get(K("Prover"), "BODY") })
+          _ = standing_e_0
           var at_rest_0 any
           at_rest_0 = Make(Node)
           _ = at_rest_0
+          Set(at_rest_0, Str("u"), 0.0)
           Set(at_rest_0, Str("m"), 1.0)
           Set(at_rest_0, Str("p"), 0.0)
-          Set(at_rest_0, Str("A"), 1.0)
-          var st__0 any
-          st__0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "m" }), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "A" }), 0.5 }), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "m" }), 2.0 }), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "p" }), 2.0 })) }), Neg(0.5) })) })
-          _ = st__0
-          var stands_v_0 any
-          stands_v_0 = Call(K("Expr"), "numeric", []any{ st__0, at_rest_0 })
-          _ = stands_v_0
+          Set(at_rest_0, Str("A"), Call(K("Expr"), "numeric", []any{ clock_0, at_rest_0 }))
+          Set(at_rest_0, Str("standing"), Call(K("Expr"), "numeric", []any{ standing_e_0, at_rest_0 }))
+          Set(at_rest_0, Str("sinks"), 1.0)
+          var per_unit_0 any
+          per_unit_0 = Call(K("Expr"), "numeric", []any{ how_0, at_rest_0 })
+          _ = per_unit_0
+          var a_rest_s_0 any
+          a_rest_s_0 = Call(K("Fmt"), "fixed", []any{ Call(K("Expr"), "numeric", []any{ clock_0, at_rest_0 }), 6.0 })
+          _ = a_rest_s_0
+          var st_rest_s_0 any
+          st_rest_s_0 = Call(K("Fmt"), "fixed", []any{ Call(K("Expr"), "numeric", []any{ standing_e_0, at_rest_0 }), 6.0 })
+          _ = st_rest_s_0
           var moved_by_0 any
-          moved_by_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Div(1.0, stands_v_0) }), Call(K("Expr"), "field", []any{ "\\bar{m}'" })) }) })
+          moved_by_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ per_unit_0 }), Call(K("Expr"), "field", []any{ "\\bar{m}'" })) }) })
           _ = moved_by_0
+          var how_e_0 any
+          how_e_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "sinks" }), moved_by_0) }) })
+          _ = how_e_0
+          var st_how_0 any
+          st_how_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "how a body is moved", how_e_0 }), M_upper(Get(carrier_0, "name")), Lst(), "the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said", Lst("" + Str(M_upper(Get(carrier_0, "name"))) + ": momentum + " + Str(increment_0) + "", "read: " + Str(Call(K("Expr"), "show", []any{ how_0 })) + "", "at rest far off: u = 0, p = 0, A = " + Str(a_rest_s_0) + ", standing = " + Str(st_rest_s_0) + "", "how a body is moved = " + Str(Call(K("Expr"), "show", []any{ how_e_0 })) + "") })
+          _ = st_how_0
+          Set(st_how_0, "rule", M_upper(Get(carrier_0, "name")))
+          M_push(out_0, st_how_0)
+          var stands_v_0 any
+          stands_v_0 = Get(at_rest_0, Str("standing"))
+          _ = stands_v_0
           var st_0 any
           st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "what a body is moved by", moved_by_0 }), M_upper(Get(carrier_0, "name")), Lst(), "a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass", Lst("" + Str(M_upper(Get(carrier_0, "name"))) + ": " + Str(line_0) + "", "at rest far off: u = 0, p = 0, it stands " + Str(Call(K("Fmt"), "fixed", []any{ stands_v_0, 6.0 })) + " of a tick", "what a body is moved by = " + Str(Call(K("Expr"), "show", []any{ moved_by_0 })) + "") })
           _ = st_0
@@ -10027,6 +10063,61 @@ func init() {
         M_push(out_0, c__0)
       }
       M_push(out_0, Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\omega", Call(K("Expr"), "num", []any{ 1.0 }) }), "a way always leads somewhere", Lst(), "`outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them", Lst("outward(d): the point across d; folded, the hub it is in; None only across the world's edge", "an infinite vacuum has no edge", "\\omega = 1") }))
+      var geo_0 any
+      geo_0 = Get(Get(self, "theory"), "lattice")
+      _ = geo_0
+      var dim_n_0 any
+      dim_n_0 = Get(geo_0, "D")
+      _ = dim_n_0
+      var seen_k_0 any
+      seen_k_0 = Make(Node)
+      _ = seen_k_0
+      var frontier_0 any
+      frontier_0 = Lst(Call(K("Vector"), "zero", []any{ dim_n_0 }))
+      _ = frontier_0
+      SetAt(seen_k_0, Get(Call(K("Vector"), "zero", []any{ dim_n_0 }), "key"), true)
+      var shells_0 any
+      shells_0 = Lst()
+      _ = shells_0
+      for i1 := 0.0; i1 < Num(10.0); i1++ {
+        var __1 any = Box(i1)
+        _ = __1
+        var next__1 any
+        next__1 = Lst()
+        _ = next__1
+        for _, e2 := range Items(frontier_0) {
+          var p_2 any = e2
+          _ = p_2
+          for _, e3 := range Items(Get(geo_0, "offsets")) {
+            var o_3 any = e3
+            _ = o_3
+            var q_3 any
+            q_3 = Add(p_2, o_3)
+            _ = q_3
+            if !Truthy(Eq(Elem(seen_k_0, Get(q_3, "key")), true)) {
+              SetAt(seen_k_0, Get(q_3, "key"), true)
+              M_push(next__1, q_3)
+            }
+          }
+        }
+        M_push(shells_0, Len(next__1))
+        frontier_0 = next__1
+      }
+      var power_0 any
+      power_0 = Div(M_ln((Div(Elem(shells_0, 9.0), Elem(shells_0, 5.0)))), M_ln((Div(10.0, 6.0))))
+      _ = power_0
+      var counts_s_0 any
+      counts_s_0 = M_join(M_map(shells_0, Fn(func(a3 []any) any {
+        var x_2 any = Arg(a3, 0); _ = x_2;
+        if true {
+          return "" + Str(x_2) + ""
+        }
+        return nil
+      })), ", ")
+      _ = counts_s_0
+      if Truthy(Lt(M_abs((Sub(power_0, Sub(dim_n_0, 1.0)))), 0.15)) {
+        M_push(out_0, Call(K("Step"), "of", []any{ Make("Fact", []any{ Kw("kind", "grows"), Kw("of", "shell"), Kw("to", Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "sym", []any{ "r" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "field", []any{ "D" }), Call(K("Expr"), "num", []any{ 1.0 }) }) })) }...), "how many places are r steps out", Lst(), "the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has", Lst("" + Str(Get(geo_0, "name")) + ": " + Str(Get(geo_0, "DEG")) + " exits in " + Str(dim_n_0) + " components", "first reached at r = 1 .. 10: " + Str(counts_s_0) + "", "the power, off r = 6 to 10: " + Str(Call(K("Fmt"), "fixed", []any{ power_0, 4.0 })) + " - the dimension less one, " + Str(Sub(dim_n_0, 1.0)) + "", "shell(r) \\propto r^{D - 1}") }))
+      }
       M_push(out_0, Call(K("Step"), "of", []any{ Make("Fact", []any{ Kw("kind", "isotropic"), Kw("of", "\\delta") }...), "the lattice", Lst(), "the tiling has no preferred direction, so what spreads through it goes every way alike", Lst() }))
       if true {
         return out_0
@@ -10317,6 +10408,53 @@ func init() {
       })))) {
         M_push(out_0, "nothing in the line swings a heading, so there is no index")
       }
+      if true {
+        return out_0
+      }
+      return nil
+    })
+    c.Static("path_of", func(self any, a1 []any) any {
+      var st_0 any = Arg(a1, 0); _ = st_0; var steps_0 any = Arg(a1, 1); _ = steps_0; var s_0 any = Arg(a1, 2); _ = s_0;
+      var by_0 any
+      by_0 = Make(Node)
+      _ = by_0
+      for _, e1 := range Items(steps_0) {
+        var x_1 any = e1
+        _ = x_1
+        SetAt(by_0, Get(Get(x_1, "fact"), "key"), x_1)
+      }
+      var out_0 any
+      out_0 = Lst()
+      _ = out_0
+      var seen_0 any
+      seen_0 = Make(Node)
+      _ = seen_0
+      var walk_0 any
+      walk_0 = Fn(func(a2 []any) any {
+        var x_1 any = Arg(a2, 0); _ = x_1;
+        if !Truthy(Eq(Elem(seen_0, Get(Get(x_1, "fact"), "key")), true)) {
+          SetAt(seen_0, Get(Get(x_1, "fact"), "key"), true)
+          for _, e2 := range Items(Get(x_1, "derivation")) {
+            var d_2 any = e2
+            _ = d_2
+            Invoke(walk_0, []any{ d_2 })
+          }
+          for _, e2 := range Items(Get(x_1, "upon")) {
+            var k_2 any = e2
+            _ = k_2
+            var y_2 any
+            y_2 = OrElse(Elem(by_0, k_2), func() any { return Elem(Get(s_0, "steps"), k_2) })
+            _ = y_2
+            if Truthy(!Eq(y_2, nil)) {
+              Invoke(walk_0, []any{ y_2 })
+            }
+          }
+          M_push(out_0, x_1)
+        }
+        return nil
+      })
+      _ = walk_0
+      Invoke(walk_0, []any{ st_0 })
       if true {
         return out_0
       }
@@ -11013,6 +11151,21 @@ func init() {
     })
     c.Method("remembered", func(self any, a1 []any) any {
       var s_0 any = Arg(a1, 0); _ = s_0; var agg_0 any = Arg(a1, 1); _ = agg_0;
+      var reach_f_0 any
+      reach_f_0 = Call(s_0, "fact", []any{ "is", "l.reach\\paren{\\bar{R}}" })
+      _ = reach_f_0
+      var q_0 any
+      q_0 = Tern(Truthy(((Truthy(!Eq(reach_f_0, nil)) && Truthy(Eq(Get(Get(reach_f_0, "to"), "kind"), "pow"))))), func() any { return Get(Get(reach_f_0, "to"), "base") }, func() any { return Call(K("Expr"), "field", []any{ "q" }) })
+      _ = q_0
+      var unrolled_0 any
+      unrolled_0 = Call(K("Expr"), "field", []any{ "\\rho_{4}" })
+      _ = unrolled_0
+      for _, e1 := range Items(Lst(3.0, 2.0, 1.0, 0.0)) {
+        var i_1 any = e1
+        _ = i_1
+        unrolled_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "mul", []any{ Lst(q_0, unrolled_0) }), Call(K("Expr"), "field", []any{ "m_{" + Str(i_1) + "}" })) })
+      }
+      unrolled_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "expand", []any{ unrolled_0 }) })
       var each_0 any
       each_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Prover"), "reach", []any{ "R" }), Call(K("Expr"), "field", []any{ "\\bar{m}_{l_{R}}\\paren{t - R}" })) })
       _ = each_0
@@ -11020,7 +11173,7 @@ func init() {
       rhs_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }), Call(K("Expr"), "call", []any{ "\\sum_{R \\ge 0}", each_0 })) })
       _ = rhs_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\rho_{l}\\paren{t}", rhs_0 }), "what a heading carries in from behind it", Lst(Get(Get(agg_0, "fact"), "key")), "the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's", Lst("l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub", "l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field", "\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands", "\\rho_{l}\\paren{t} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\rho_{l}\\paren{t}", rhs_0 }), "what a heading carries in from behind it", Lst(Get(Get(agg_0, "fact"), "key")), "the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's", Lst("one local back, a tick ago: \\rho_{0} = q\\rho_{1} + m_{0}, q = " + Str(Call(K("Expr"), "show", []any{ q_0 })) + " what a step keeps", "unrolled four steps: \\rho_{0} = " + Str(Call(K("Expr"), "show", []any{ unrolled_0 })) + "", "so every term is q^{R}m_{R}, and q^{R} is the reach", "l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub", "l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field", "\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands", "\\rho_{l}\\paren{t} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
       }
       return nil
     })
@@ -11122,8 +11275,18 @@ func init() {
       nf_0 = Call(K("Expr"), "swap", []any{ Get(Get(settled_0, "fact"), "to"), Call(K("Expr"), "to_power", []any{ Get(K("Prover"), "POPULATION"), Call(K("Expr"), "num", []any{ 2.0 }) }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Get(K("Prover"), "POPULATION") })) }) })
       _ = nf_0
       nf_0 = Call(K("Prover"), "tidy", []any{ nf_0 })
+      var both_sum_0 any
+      both_sum_0 = Call(K("Prover"), "sum_in", []any{ Get(Get(pull_0, "fact"), "to") })
+      _ = both_sum_0
+      var rays_sum_0 any
+      rays_sum_0 = Call(K("Prover"), "sum_in", []any{ Get(Get(known_0, "fact"), "to") })
+      _ = rays_sum_0
+      var c1_0 any
+      c1_0 = Make(Node)
+      _ = c1_0
+      Set(c1_0, Str("\\bar{c}"), 1.0)
       var per_0 any
-      per_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "x.\\bar{m}" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "l.shell\\paren{x.\\bar{R}}" }), Neg(1.0) }), Call(K("Prover"), "reach", []any{ "x.\\bar{R}" }) })) })
+      per_0 = Tern(Truthy(((Truthy(Eq(both_sum_0, nil)) || Truthy(Eq(rays_sum_0, nil))))), func() any { return Call(K("Expr"), "field", []any{ "?" }) }, func() any { return Call(K("Prover"), "neat", []any{ Call(K("Expr"), "collected", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "evaluate", []any{ Get(both_sum_0, "base"), c1_0 }), Get(rays_sum_0, "base") }) }) }) })
       _ = per_0
       var rhs_0 any
       rhs_0 = Call(K("Expr"), "add", []any{ Lst(nf_0, Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "pown", []any{ k_0, Neg(1.0) }), Call(K("Expr"), "call", []any{ "\\sum_{x = x_{@t}}", per_0 })) })) })
@@ -11142,8 +11305,11 @@ func init() {
       nf_0 = Call(K("Expr"), "swap", []any{ Get(Get(settled_0, "fact"), "to"), Call(K("Expr"), "to_power", []any{ Get(K("Prover"), "POPULATION"), Call(K("Expr"), "num", []any{ 2.0 }) }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "DEG" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Get(K("Prover"), "POPULATION") })) }) })
       _ = nf_0
       nf_0 = Call(K("Prover"), "tidy", []any{ nf_0 })
+      var each__0 any
+      each__0 = Call(K("Prover"), "sum_in", []any{ Get(Get(rec_0, "fact"), "to") })
+      _ = each__0
       var per_0 any
-      per_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "l'_{@t}.\\bar{m}" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "l.shell\\paren{l.distance\\paren{l'}}" }), Neg(1.0) }), Call(K("Prover"), "reach", []any{ "l.distance\\paren{l'}" }) })) })
+      per_0 = Tern(Truthy(Eq(each__0, nil)), func() any { return Call(K("Expr"), "field", []any{ "?" }) }, func() any { return Call(K("Expr"), "replace", []any{ Call(K("Expr"), "replace", []any{ Call(K("Expr"), "replace", []any{ Call(K("Expr"), "replace", []any{ Get(each__0, "base"), "x.\\bar{m}", Call(K("Expr"), "field", []any{ "l'_{@t}.\\bar{m}" }) }), "l.shell\\paren{x.\\bar{R}}", Call(K("Expr"), "field", []any{ "l.shell\\paren{l.distance\\paren{l'}}" }) }), "l.reach\\paren{x.\\bar{R}}", Call(K("Prover"), "reach", []any{ "l.distance\\paren{l'}" }) }), "x.\\bar{R}", Call(K("Expr"), "field", []any{ "l.distance\\paren{l'}" }) }) })
       _ = per_0
       var rhs_0 any
       rhs_0 = Call(K("Expr"), "add", []any{ Lst(nf_0, Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "pown", []any{ k_0, Neg(1.0) }), Call(K("Expr"), "call", []any{ "\\sum_{l'}", per_0 })) })) })
@@ -11162,13 +11328,89 @@ func init() {
     })
     c.Static("sources_read", func(self any, a1 []any) any {
       if true {
-        return M_join(M_map(Lst(Lst("Edge.active", Get(Call(K("Edge"), "method", []any{ "active" }), "source")), Lst("Ray.facing", Get(Call(K("Ray"), "method", []any{ "facing" }), "source")), Lst("Ray.turns", Get(Call(K("Ray"), "method", []any{ "turns" }), "source")), Lst("Vertex.fold", Get(Call(K("Vertex"), "method", []any{ "fold" }), "source")), Lst("Vertex.alive", Get(Call(K("Vertex"), "method", []any{ "alive" }), "source")), Lst("Vertex.sinks", Get(Call(K("Vertex"), "method", []any{ "sinks" }), "source")), Lst("Source.clock_at", Get(Call(K("Source"), "method", []any{ "clock_at" }), "source")), Lst("Source.standing", Get(Call(K("Source"), "method", []any{ "standing" }), "source")), Lst("Source.velocity", Get(Call(K("Source"), "method", []any{ "velocity" }), "source"))), Fn(func(a3 []any) any {
+        return M_join(M_map(Lst(Lst("Edge.active", Get(Call(K("Edge"), "method", []any{ "active" }), "source")), Lst("Ray.facing", Get(Call(K("Ray"), "method", []any{ "facing" }), "source")), Lst("Ray.turns", Get(Call(K("Ray"), "method", []any{ "turns" }), "source")), Lst("Vertex.fold", Get(Call(K("Vertex"), "method", []any{ "fold" }), "source")), Lst("Vertex.alive", Get(Call(K("Vertex"), "method", []any{ "alive" }), "source")), Lst("Vertex.sinks", Get(Call(K("Vertex"), "method", []any{ "sinks" }), "source")), Lst("Source.spare", Get(Call(K("Source"), "method", []any{ "spare" }), "source")), Lst("Source.clock_at", Get(Call(K("Source"), "method", []any{ "clock_at" }), "source")), Lst("Source.standing", Get(Call(K("Source"), "method", []any{ "standing" }), "source")), Lst("Source.velocity", Get(Call(K("Source"), "method", []any{ "velocity" }), "source"))), Fn(func(a3 []any) any {
         var p_2 any = Arg(a3, 0); _ = p_2;
         if true {
           return "" + Str(Get(K("Prover"), "MARK")) + "" + Str(Elem(p_2, 0.0)) + "\n" + Str(Elem(p_2, 1.0)) + ""
         }
         return nil
       })), "")
+      }
+      return nil
+    })
+    c.Static("read", func(self any, a1 []any) any {
+      var text_0 any = Arg(a1, 0); _ = text_0; var renames_0 any = Arg(a1, 1); _ = renames_0;
+      var t_0 any
+      t_0 = text_0
+      _ = t_0
+      for i1 := 0.0; i1 < Num(Div(Len(renames_0), 2.0)); i1++ {
+        var i_1 any = Box(i1)
+        _ = i_1
+        t_0 = M_join(M_split(t_0, Elem(renames_0, Mul(2.0, i_1))), Elem(renames_0, Add(Mul(2.0, i_1), 1.0)))
+      }
+      if true {
+        return Call(K("Prover"), "halves", []any{ Call(K("Expr"), "of_source", []any{ t_0 }) })
+      }
+      return nil
+    })
+    c.Static("halves", func(self any, a1 []any) any {
+      var e_0 any = Arg(a1, 0); _ = e_0;
+      var k_0 any
+      k_0 = Get(e_0, "kind")
+      _ = k_0
+      if Truthy(Eq(k_0, "call")) {
+        var inner_0 any
+        inner_0 = Call(K("Prover"), "halves", []any{ Get(e_0, "base") })
+        _ = inner_0
+        if true {
+          return Tern(Truthy(Eq(Get(e_0, "label"), "sqrt")), func() any { return Call(K("Expr"), "pown", []any{ inner_0, 0.5 }) }, func() any { return Call(K("Expr"), "call", []any{ Get(e_0, "label"), inner_0 }) })
+        }
+      }
+      if Truthy((Truthy(Eq(k_0, "add")) || Truthy(Eq(k_0, "mul")))) {
+        var out_0 any
+        out_0 = Make("Expr", []any{ Kw("kind", k_0) }...)
+        _ = out_0
+        Set(out_0, "of", M_map(Get(e_0, "of"), Fn(func(a3 []any) any {
+          var x_2 any = Arg(a3, 0); _ = x_2;
+          if true {
+            return Call(K("Prover"), "halves", []any{ x_2 })
+          }
+          return nil
+        })))
+        if true {
+          return out_0
+        }
+      }
+      if Truthy(Eq(k_0, "pow")) {
+        if true {
+          return Call(K("Expr"), "to_power", []any{ Call(K("Prover"), "halves", []any{ Get(e_0, "base") }), Call(K("Prover"), "halves", []any{ Get(e_0, "power") }) })
+        }
+      }
+      if true {
+        return e_0
+      }
+      return nil
+    })
+    c.Static("sum_in", func(self any, a1 []any) any {
+      var e_0 any = Arg(a1, 0); _ = e_0;
+      if Truthy((Truthy(Eq(Get(e_0, "kind"), "call")) && Truthy(M_starts_with(Get(e_0, "label"), "\\sum")))) {
+        if true {
+          return e_0
+        }
+      }
+      if Truthy(!Eq(Get(e_0, "kind"), "add")) {
+        if true {
+          return nil
+        }
+      }
+      if true {
+        return M_first(Filt(Get(e_0, "of"), Fn(func(a3 []any) any {
+        var x_2 any = Arg(a3, 0); _ = x_2;
+        if true {
+          return (Truthy(Eq(Get(x_2, "kind"), "call")) && Truthy(M_starts_with(Get(x_2, "label"), "\\sum")))
+        }
+        return nil
+      })))
       }
       return nil
     })
@@ -11579,7 +11821,10 @@ func init() {
       return nil
     })
     c.Method("rule_piece", func(self any, a1 []any) any {
-      var t_0 any = Arg(a1, 0); _ = t_0; var fill_0 any = Arg(a1, 1); _ = fill_0;
+      var t_0 any = Arg(a1, 0); _ = t_0; var fill_0 any = Arg(a1, 1); _ = fill_0; var s_0 any = Arg(a1, 2); _ = s_0;
+      if Truthy(Eq(s_0, nil)) {
+        s_0 = nil
+      }
       if Truthy(Get(t_0, "outside")) {
         if true {
           return nil
@@ -11619,12 +11864,96 @@ func init() {
       var members_0 any
       members_0 = Call(K("Expr"), "show", []any{ Call(K("Prover"), "members_of", []any{ t_0, true }) })
       _ = members_0
+      var factors_0 any
+      factors_0 = Lst()
+      _ = factors_0
+      var behind_0 any
+      behind_0 = Lst()
+      _ = behind_0
+      if Truthy(!Eq(Get(t_0, "rate"), nil)) {
+        var rv_0 any
+        rv_0 = Elem(fill_0, Get(t_0, "rate"))
+        _ = rv_0
+        var rv_s_0 any
+        rv_s_0 = Tern(Truthy(Eq(rv_0, nil)), func() any { return "" }, func() any { return " = " + Str(Call(K("Fmt"), "fixed", []any{ rv_0, 6.0 })) + "" })
+        _ = rv_s_0
+        M_push(factors_0, "the rule's rate: " + Str(Get(t_0, "rate")) + "" + Str(rv_s_0) + "")
+      }
+      if Truthy(!Eq(Get(t_0, "asked"), nil)) {
+        var asked_v_0 any
+        asked_v_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "evaluate", []any{ Get(t_0, "asked"), fill_0 }) })
+        _ = asked_v_0
+        M_push(factors_0, "what the pattern asks beyond its ends: " + Str(Call(K("Expr"), "show", []any{ Get(t_0, "asked") })) + " = " + Str(Call(K("Expr"), "show", []any{ asked_v_0 })) + "")
+        if Truthy(!Eq(s_0, nil)) {
+          for _, e1 := range Items(Call(K("Prover"), "names_in", []any{ Get(t_0, "asked") })) {
+            var nm_1 any = e1
+            _ = nm_1
+            var at_1 any
+            at_1 = Call(s_0, "fact", []any{ "is", nm_1 })
+            _ = at_1
+            if Truthy((Truthy(!Eq(at_1, nil)) && Truthy(Eq(Get(Get(at_1, "to"), "kind"), "num")))) {
+              var st__1 any
+              st__1 = Elem(Get(s_0, "steps"), Get(at_1, "key"))
+              _ = st__1
+              if Truthy(!Eq(st__1, nil)) {
+                M_push(behind_0, st__1)
+              }
+            }
+          }
+        }
+      }
+      if Truthy(Gt(Get(t_0, "degree"), 0.0)) {
+        M_push(factors_0, "l's own end lit: " + Str(Call(K("Expr"), "show", []any{ Get(K("Prover"), "HERE") })) + "")
+      }
+      if Truthy(Gt(Get(t_0, "degree"), 1.0)) {
+        M_push(factors_0, "" + Str(Sub(Get(t_0, "degree"), 1.0)) + " end across the edge lit: " + Str(Call(K("Expr"), "show", []any{ Get(K("Prover"), "ACROSS") })) + "")
+      }
       var st_0 any
-      st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ name_0, got_0 }), M_upper(Get(r_0, "name")), Lst(), "" + Str(Get(r_0, "name")) + " at l, per way: its pattern narrows l to " + Str(Get(r_0, "over")) + "\\{" + Str(pattern_0) + "\\}, which holds " + Str(Call(K("Expr"), "show", []any{ share_0 })) + " of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is " + Str(members_0) + " of l's ways and one firing " + Str(does_0) + " " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "num", []any{ M_abs(w_0) }) })) + " ray on each. So it " + Str(does_0) + " " + Str(Call(K("Expr"), "show", []any{ got_0 })) + " of l's ways a tick: written " + Str(name_0) + ": S for a rule, marked by what it does to the rays", Lst("pattern: " + Str(Get(r_0, "over")) + "\\{" + Str(pattern_0) + "\\}", "share of l's ways: " + Str(Call(K("Expr"), "show", []any{ share_0 })) + "", "one match: " + Str(members_0) + " of l's ways, " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "num", []any{ w_0 }) })) + " a way", "" + Str(name_0) + " = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "") })
+      st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ name_0, got_0 }), M_upper(Get(r_0, "name")), M_map(behind_0, Fn(func(a3 []any) any {
+        var x_2 any = Arg(a3, 0); _ = x_2;
+        if true {
+          return Get(Get(x_2, "fact"), "key")
+        }
+        return nil
+      })), "" + Str(Get(r_0, "name")) + " at l, per way: its pattern narrows l to " + Str(Get(r_0, "over")) + "\\{" + Str(pattern_0) + "\\}, which holds " + Str(Call(K("Expr"), "show", []any{ share_0 })) + " of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is " + Str(members_0) + " of l's ways and one firing " + Str(does_0) + " " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "num", []any{ M_abs(w_0) }) })) + " ray on each. So it " + Str(does_0) + " " + Str(Call(K("Expr"), "show", []any{ got_0 })) + " of l's ways a tick: written " + Str(name_0) + ": S for a rule, marked by what it does to the rays", M_concat(M_concat(Lst("pattern: " + Str(Get(r_0, "over")) + "\\{" + Str(pattern_0) + "\\}"), factors_0), Lst("share of l's ways: " + Str(Call(K("Expr"), "show", []any{ share_0 })) + "", "one match: " + Str(members_0) + " of l's ways, " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "num", []any{ w_0 }) })) + " a way", "" + Str(name_0) + " = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "")) })
       _ = st_0
       Set(st_0, "rule", M_upper(Get(r_0, "name")))
+      Set(st_0, "derivation", behind_0)
       if true {
         return st_0
+      }
+      return nil
+    })
+    c.Static("names_in", func(self any, a1 []any) any {
+      var e_0 any = Arg(a1, 0); _ = e_0;
+      var out_0 any
+      out_0 = Lst()
+      _ = out_0
+      var walk_0 any
+      walk_0 = Fn(func(a2 []any) any {
+        var x_1 any = Arg(a2, 0); _ = x_1;
+        if Truthy((Truthy(Eq(Get(x_1, "kind"), "field")) || Truthy(Eq(Get(x_1, "kind"), "sym")))) {
+          if Truthy(Not(M_contains(out_0, Get(x_1, "label")))) {
+            M_push(out_0, Get(x_1, "label"))
+          }
+        }
+        for _, e2 := range Items(Get(x_1, "of")) {
+          var y_2 any = e2
+          _ = y_2
+          Invoke(walk_0, []any{ y_2 })
+        }
+        if Truthy(!Eq(Get(x_1, "base"), nil)) {
+          Invoke(walk_0, []any{ Get(x_1, "base") })
+        }
+        if Truthy(!Eq(Get(x_1, "power"), nil)) {
+          Invoke(walk_0, []any{ Get(x_1, "power") })
+        }
+        return nil
+      })
+      _ = walk_0
+      Invoke(walk_0, []any{ e_0 })
+      if true {
+        return out_0
       }
       return nil
     })
@@ -11700,6 +12029,50 @@ func init() {
       var rhs_0 any
       rhs_0 = Call(K("Expr"), "add", []any{ parts_0 })
       _ = rhs_0
+      var told_0 any
+      told_0 = Lst("the narrowed line: " + Str(Get(Get(line_0, "fact"), "of")) + " = " + Str(Call(K("Expr"), "show", []any{ Get(Get(line_0, "fact"), "to") })) + "", "every narrowing of l is l's ways times the share of them it holds, so the line is divided through by l's ways")
+      _ = told_0
+      M_push(told_0, "the left: " + Str(Get(Get(line_0, "fact"), "of")) + " over l's ways is how the lit share moved, followed along its heading - \\Delta\\rho (" + Str(Get(moving__0, "via")) + ")")
+      for _, e1 := range Items(Filt(Get(self, "infos"), Fn(func(a4 []any) any {
+        var t_3 any = Arg(a4, 0); _ = t_3;
+        if true {
+          return (Truthy((Truthy((Truthy(!Eq(Get(Get(t_3, "term"), "rule"), nil)) && Truthy(Not(Get(t_3, "transport"))))) && Truthy(Not(Get(t_3, "settles"))))) && Truthy(!Eq(Get(t_3, "rays"), "0")))
+        }
+        return nil
+      }))) {
+        var t_1 any = e1
+        _ = t_1
+        var w_1 any
+        w_1 = Call(K("Prover"), "per_member", []any{ Get(t_1, "ray_count"), Call(K("Prover"), "members_of", []any{ t_1, true }) })
+        _ = w_1
+        if !Truthy(Eq(w_1, nil)) {
+          if !Truthy(Eq(w_1, 0.0)) {
+            var nm_1 any
+            nm_1 = M_upper(Get(Get(Get(t_1, "term"), "rule"), "name"))
+            _ = nm_1
+            var ends_1 any
+            ends_1 = Call(K("Expr"), "show", []any{ Call(K("Prover"), "members_of", []any{ t_1, true }) })
+            _ = ends_1
+            var piece_1 any
+            piece_1 = M_first(Filt(pieces_0, Fn(func(a4 []any) any {
+              var x_3 any = Arg(a4, 0); _ = x_3;
+              if true {
+                return Eq(Get(x_3, "rule"), nm_1)
+              }
+              return nil
+            })))
+            _ = piece_1
+            var term_1 any
+            term_1 = Tern(Truthy(Get(t_1, "outside")), func() any { return Call(K("Expr"), "show", []any{ Call(K("Prover"), "weighed", []any{ w_1, Call(self, "share_at", []any{ t_1, fill_0 }) }) }) }, func() any { return (Tern(Truthy(Gt(w_1, 0.0)), func() any { return Get(K("Prover"), "GAIN") }, func() any { return "-" + Str(Get(K("Prover"), "LOSS")) + "" })) })
+            _ = term_1
+            var what_1 any
+            what_1 = Tern(Truthy(Get(t_1, "outside")), func() any { return "the share of l's ways a source lights" }, func() any { return (Tern(Truthy(Eq(piece_1, nil)), func() any { return "" }, func() any { return "" + Str(Get(Get(piece_1, "fact"), "of")) + " = " + Str(Call(K("Expr"), "show", []any{ Get(Get(piece_1, "fact"), "to") })) + "" })) })
+            _ = what_1
+            M_push(told_0, "" + Str(nm_1) + ": one match moves " + Str(Call(K("Expr"), "show", []any{ Get(t_1, "ray_count") })) + " rays over " + Str(ends_1) + " of l's ways - " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "num", []any{ w_1 }) })) + " a way, at its share: " + Str(term_1) + ", " + Str(what_1) + "")
+          }
+        }
+      }
+      M_push(told_0, "" + Str(Get(K("Prover"), "RAYS_PER_WAY")) + ": \\Delta\\rho = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "")
       var st_0 any
       st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\Delta\\rho", rhs_0 }), Get(K("Prover"), "RAYS_PER_WAY"), M_concat(Lst(Get(Get(line_0, "fact"), "key"), Get(Get(moving__0, "fact"), "key")), M_map(pieces_0, Fn(func(a3 []any) any {
         var x_2 any = Arg(a3, 0); _ = x_2;
@@ -11707,13 +12080,7 @@ func init() {
           return Get(Get(x_2, "fact"), "key")
         }
         return nil
-      }))), "the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place", M_concat(M_map(pieces_0, Fn(func(a3 []any) any {
-        var x_2 any = Arg(a3, 0); _ = x_2;
-        if true {
-          return "" + Str(Get(Get(x_2, "fact"), "of")) + " = " + Str(Call(K("Expr"), "show", []any{ Get(Get(x_2, "fact"), "to") })) + " (" + Str(Get(x_2, "via")) + ")"
-        }
-        return nil
-      })), Lst("" + Str(Get(K("Prover"), "RAYS_PER_WAY")) + ": \\Delta\\rho = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "")) })
+      }))), "the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place", told_0 })
       _ = st_0
       Set(st_0, "derivation", M_concat(Lst(line_0, moving__0), pieces_0))
       if true {
@@ -11891,14 +12258,17 @@ func init() {
       var dim_0 any
       dim_0 = Call(K("Expr"), "field", []any{ "D" })
       _ = dim_0
+      var spread__0 any
+      spread__0 = Call(self, "spread_of", []any{ s_0 })
+      _ = spread__0
       var deeper_0 any
-      deeper_0 = Tern(Truthy(Eq(walks_0, nil)), func() any { return Call(K("Expr"), "num", []any{ 1.0 }) }, func() any { return Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "mul", []any{ Lst(dim_0, R_0) }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ dim_0, Call(K("Expr"), "num", []any{ 2.0 }) }), walks_0) }) }) })) }) })
+      deeper_0 = Tern(Truthy(Eq(spread__0, nil)), func() any { return Call(K("Expr"), "num", []any{ 1.0 }) }, func() any { return Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ R_0, Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ dim_0, Call(K("Expr"), "num", []any{ 2.0 }) }), Elem(spread__0, 0.0)) }) }) })) }) })
       _ = deeper_0
       var per_0 any
       per_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "x.\\bar{m}" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Prover"), "reach", []any{ "x.\\bar{R}" }) }), Call(K("Expr"), "pown", []any{ shell_0, Neg(1.0) }), deeper_0) })
       _ = per_0
       var walked_0 any
-      walked_0 = Tern(Truthy(Eq(walks_0, nil)), func() any { return "-" }, func() any { return Call(K("Expr"), "show", []any{ walks_0 }) })
+      walked_0 = Tern(Truthy(Eq(spread__0, nil)), func() any { return "-" }, func() any { return Call(K("Expr"), "show", []any{ Elem(spread__0, 0.0) }) })
       _ = walked_0
       var afresh_0 any
       afresh_0 = Tern(Truthy(Eq(relights_0, nil)), func() any { return "-" }, func() any { return M_upper(Get(Get(Get(relights_0, "term"), "rule"), "name")) })
@@ -11910,7 +12280,7 @@ func init() {
       lhs_0 = "\\Delta\\paren{DEG·\\rho + " + Str(Call(K("Expr"), "show", []any{ k_0 })) + "·n_{f}}"
       _ = lhs_0
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "n_{f,l}\\paren{t}", rhs_0 }), "the record every body leaves at a local", Lst(Get(Get(rays_c_0, "fact"), "key"), Get(Get(ways_c_0, "fact"), "key"), Get(Get(settles_0, "fact"), "key")), "a meeting turns " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over " + Str(Call(K("Expr"), "show", []any{ k_0 })) + ", on the settled record. Each body is read as it was when its rays left it, at its own distance then", Lst("" + Str(lhs_0) + " = " + Str(Call(K("Expr"), "show", []any{ both_0 })) + "", "the settled vacuum underneath: n_{f} at \\rho_{\\infty}, " + Str(Call(K("Expr"), "show", []any{ base_0 })) + "", "x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "the walk: " + Str(afresh_0) + " lights all DEG of a point's ways, so a heading is drawn afresh; \\lambda = " + Str(walked_0) + ", outward at \\bar{c}·\\paren{D - 2}\\lambda / \\paren{D·x.\\bar{R}}", "n_{f,l}\\paren{t} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
+        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "n_{f,l}\\paren{t}", rhs_0 }), "the record every body leaves at a local", Lst(Get(Get(rays_c_0, "fact"), "key"), Get(Get(ways_c_0, "fact"), "key"), Get(Get(settles_0, "fact"), "key")), "a meeting turns " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and " + Str(Call(K("Expr"), "show", []any{ k_0 })) + " times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over " + Str(Call(K("Expr"), "show", []any{ k_0 })) + ", on the settled record. Each body is read as it was when its rays left it, at its own distance then", Lst("" + Str(lhs_0) + " = " + Str(Call(K("Expr"), "show", []any{ both_0 })) + "", "the settled vacuum underneath: n_{f} at \\rho_{\\infty}, " + Str(Call(K("Expr"), "show", []any{ base_0 })) + "", "x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "the walk: " + Str(afresh_0) + " lights all DEG of a point's ways, so a heading is drawn afresh; \\kappa = " + Str(walked_0) + ", outward at \\bar{c}·\\paren{D - 2}\\kappa / x.\\bar{R}", "n_{f,l}\\paren{t} = " + Str(Call(K("Expr"), "show", []any{ rhs_0 })) + "") })
       }
       return nil
     })
@@ -11946,6 +12316,135 @@ func init() {
       }
       return nil
     })
+    c.Static("fick", func(self any, a1 []any) any {
+      var L2_0 any = Arg(a1, 0); _ = L2_0; var X_0 any = Arg(a1, 1); _ = X_0;
+      var x__0 any
+      x__0 = Call(K("Expr"), "sym", []any{ "x" })
+      _ = x__0
+      var s__0 any
+      s__0 = Call(K("Expr"), "sym", []any{ "s" })
+      _ = s__0
+      var n0_0 any
+      n0_0 = Call(K("Expr"), "field", []any{ "n_{0}" })
+      _ = n0_0
+      var n1_0 any
+      n1_0 = Call(K("Expr"), "field", []any{ "n_{1}" })
+      _ = n1_0
+      var n_at_0 any
+      n_at_0 = Fn(func(a2 []any) any {
+        var y_1 any = Arg(a2, 0); _ = y_1;
+        if true {
+          return Call(K("Expr"), "add", []any{ Lst(n0_0, Call(K("Expr"), "mul", []any{ Lst(n1_0, y_1) })) })
+        }
+        return nil
+      })
+      _ = n_at_0
+      var across_0 any
+      across_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "sub", []any{ Invoke(n_at_0, []any{ Call(K("Expr"), "sub", []any{ x__0, s__0 }) }), Invoke(n_at_0, []any{ Call(K("Expr"), "add", []any{ Lst(x__0, s__0) }) }) }) }) })
+      _ = across_0
+      var anti_0 any
+      anti_0 = Call(K("Expr"), "integrate", []any{ across_0, "s" })
+      _ = anti_0
+      if Truthy(Eq(anti_0, nil)) {
+        if true {
+          return nil
+        }
+      }
+      var run_0 any
+      run_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "replace", []any{ anti_0, "s", Call(K("Expr"), "sym", []any{ "l" }) }), Call(K("Expr"), "replace", []any{ anti_0, "s", Call(K("Expr"), "num", []any{ 0.0 }) }) }) })
+      _ = run_0
+      var per_sq_0 any
+      per_sq_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "div", []any{ run_0, Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "sym", []any{ "l" }), Call(K("Expr"), "num", []any{ 2.0 }) }) }) }) })
+      _ = per_sq_0
+      if Truthy(Call(K("Expr"), "has", []any{ per_sq_0, "l" })) {
+        if true {
+          return nil
+        }
+      }
+      var J_0 any
+      J_0 = Call(K("Expr"), "mul", []any{ Lst(per_sq_0, L2_0, Call(K("Expr"), "pown", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), Call(K("Expr"), "field", []any{ "D" }), X_0) }), Neg(1.0) })) })
+      _ = J_0
+      var kappa_0 any
+      kappa_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ J_0 }), n1_0 }) }) }) })
+      _ = kappa_0
+      if Truthy(Call(K("Expr"), "mentions", []any{ kappa_0, "n_{1}" })) {
+        if true {
+          return nil
+        }
+      }
+      if true {
+        return Lst(kappa_0, Call(K("Prover"), "neat", []any{ run_0 }))
+      }
+      return nil
+    })
+    c.Method("spread_of", func(self any, a1 []any) any {
+      var s_0 any = Arg(a1, 0); _ = s_0;
+      var reach_0 any
+      reach_0 = Call(s_0, "fact", []any{ "is", "l.reach\\paren{\\bar{R}}" })
+      _ = reach_0
+      if Truthy((Truthy(Eq(Get(self, "relights"), nil)) || Truthy(Eq(reach_0, nil)))) {
+        if true {
+          return nil
+        }
+      }
+      if Truthy(!Eq(Get(Get(reach_0, "to"), "kind"), "pow")) {
+        if true {
+          return nil
+        }
+      }
+      var q_0 any
+      q_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "replace", []any{ Get(Get(reach_0, "to"), "base"), "\\rho", Call(K("Expr"), "field", []any{ "\\rho_{\\infty}" }) }) })
+      _ = q_0
+      var X__0 any
+      X__0 = Call(K("Expr"), "field", []any{ "X" })
+      _ = X__0
+      var Y__0 any
+      Y__0 = Call(K("Expr"), "field", []any{ "Y" })
+      _ = Y__0
+      var shift_x_0 any
+      shift_x_0 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "mul", []any{ Lst(q_0, X__0) })) }), X__0 })
+      _ = shift_x_0
+      var px_0 any
+      px_0 = M_split(K("Expr"), Call(K("Prover"), "neat", []any{ Call(K("Expr"), "expand", []any{ shift_x_0 }) }), "X")
+      _ = px_0
+      if Truthy(Eq(px_0, nil)) {
+        if true {
+          return nil
+        }
+      }
+      var X_0 any
+      X_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(px_0, 1.0) }), Elem(px_0, 0.0) }) })
+      _ = X_0
+      var shift_y_0 any
+      shift_y_0 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "mul", []any{ Lst(q_0, Call(K("Expr"), "add", []any{ Lst(Y__0, X_0) })) }), Y__0 })
+      _ = shift_y_0
+      var py_0 any
+      py_0 = M_split(K("Expr"), Call(K("Prover"), "neat", []any{ Call(K("Expr"), "expand", []any{ shift_y_0 }) }), "Y")
+      _ = py_0
+      if Truthy(Eq(py_0, nil)) {
+        if true {
+          return nil
+        }
+      }
+      var Y_0 any
+      Y_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(py_0, 1.0) }), Elem(py_0, 0.0) }) })
+      _ = Y_0
+      var L2_0 any
+      L2_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), Y_0) }), X_0) }) })
+      _ = L2_0
+      var counted_0 any
+      counted_0 = Call(K("Prover"), "fick", []any{ L2_0, X_0 })
+      _ = counted_0
+      if Truthy(Eq(counted_0, nil)) {
+        if true {
+          return nil
+        }
+      }
+      if true {
+        return Lst(Elem(counted_0, 0.0), q_0, X_0, Y_0, L2_0, Elem(counted_0, 1.0))
+      }
+      return nil
+    })
     c.Method("relativity_of", func(self any, a1 []any) any {
       var s_0 any = Arg(a1, 0); _ = s_0; var left_0 any = Arg(a1, 1); _ = left_0; var mass_0 any = Arg(a1, 2); _ = mass_0;
       var walks_0 any
@@ -11971,8 +12470,33 @@ func init() {
       var r__0 any
       r__0 = Call(K("Expr"), "sym", []any{ "r" })
       _ = r__0
+      var spread_0 any
+      spread_0 = Call(self, "spread_of", []any{ s_0 })
+      _ = spread_0
+      if Truthy(Eq(spread_0, nil)) {
+        if true {
+          return Lst()
+        }
+      }
+      var kappa_0 any
+      kappa_0 = Elem(spread_0, 0.0)
+      _ = kappa_0
+      var dn__0 any
+      dn__0 = Call(K("Expr"), "field", []any{ "\\partial_{r}n" })
+      _ = dn__0
+      var crossing_eq_0 any
+      crossing_eq_0 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "neg", []any{ kappa_0 }), dn__0, Call(K("Expr"), "to_power", []any{ r__0, Call(K("Expr"), "sub", []any{ dim_0, Call(K("Expr"), "num", []any{ 1.0 }) }) })) }), Call(K("Expr"), "mul", []any{ Lst(m_0, Call(K("Expr"), "pown", []any{ k_0, Neg(1.0) })) }) })
+      _ = crossing_eq_0
+      var parts_n_0 any
+      parts_n_0 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ crossing_eq_0 }) }), "\\partial_{r}n")
+      _ = parts_n_0
+      if Truthy(Eq(parts_n_0, nil)) {
+        if true {
+          return Lst()
+        }
+      }
       var grad_n_0 any
-      grad_n_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Neg(1.0) }), m_0, dim_0, Call(K("Expr"), "pown", []any{ Call(K("Expr"), "mul", []any{ Lst(k_0, walks_0) }), Neg(1.0) }), Call(K("Expr"), "to_power", []any{ r__0, Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), dim_0 }) })) }) })
+      grad_n_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(parts_n_0, 1.0) }), Call(K("Expr"), "factored", []any{ Elem(parts_n_0, 0.0) }) }) }) })
       _ = grad_n_0
       var anti_0 any
       anti_0 = Call(K("Expr"), "integrate", []any{ grad_n_0, "r" })
@@ -12001,7 +12525,7 @@ func init() {
       strength_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ pull_0, Call(K("Expr"), "mul", []any{ Lst(m_0, Call(K("Expr"), "to_power", []any{ R_0, Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), dim_0 }) })) }) }) })
       _ = strength_0
       var g__0 any
-      g__0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{far}", pull_0 }), "the pull far from a body", Lst(Get(Get(left_0, "fact"), "key")), "what a body is carried along is the folds' slope, g = \\frac{" + Str(Call(K("Expr"), "show", []any{ k_0 })) + "}{" + Str(Get(K("Vertex"), "WORTH")) + "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", Lst("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ grad_n_0 })) + "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ far_0 })) + ", past the free path", "g = \\frac{" + Str(Call(K("Expr"), "show", []any{ k_0 })) + "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " + Str(Call(K("Expr"), "show", []any{ pull_0 })) + "", "G = \\frac{D}{2\\lambda} = " + Str(Call(K("Expr"), "show", []any{ strength_0 })) + "") })
+      g__0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{far}", pull_0 }), "the pull far from a body", Lst(Get(Get(left_0, "fact"), "key")), "what a body is carried along is the folds' slope, g = \\frac{" + Str(Call(K("Expr"), "show", []any{ k_0 })) + "}{" + Str(Get(K("Vertex"), "WORTH")) + "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", Lst("a run of length l carries across a face \\int_{0}^{l}\\paren{n\\paren{x - s} - n\\paren{x + s}}ds = " + Str(Call(K("Expr"), "show", []any{ Elem(spread_0, 5.0) })) + ", a 2D-th each way: \\kappa = " + Str(Call(K("Expr"), "show", []any{ kappa_0 })) + "", "across the shell: -\\kappa\\partial_{r}n·r^{D - 1} = m/k, so \\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ grad_n_0 })) + "", "the reach: a run is R steps or longer at q^{R}, q = " + Str(Call(K("Expr"), "show", []any{ Elem(spread_0, 1.0) })) + "", "X = \\sum q^{R} = 1 + qX: X = " + Str(Call(K("Expr"), "show", []any{ Elem(spread_0, 2.0) })) + "", "Y = \\sum Rq^{R} = q\\paren{Y + X}: Y = " + Str(Call(K("Expr"), "show", []any{ Elem(spread_0, 3.0) })) + "", "\\langle l^{2}\\rangle = 2Y + X = " + Str(Call(K("Expr"), "show", []any{ Elem(spread_0, 4.0) })) + "", "\\kappa = \\frac{\\langle l^{2}\\rangle}{2D\\langle l\\rangle} = " + Str(Call(K("Expr"), "show", []any{ kappa_0 })) + "", "J = -\\kappa\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ grad_n_0 })) + "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ far_0 })) + ", past the free path", "g = \\frac{" + Str(Call(K("Expr"), "show", []any{ k_0 })) + "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " + Str(Call(K("Expr"), "show", []any{ pull_0 })) + "", "G = \\frac{D}{2\\lambda} = " + Str(Call(K("Expr"), "show", []any{ strength_0 })) + "") })
       _ = g__0
       var pot_0 any
       pot_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(half_k_0, far_0) }) })
@@ -12021,14 +12545,11 @@ func init() {
       var A__0 any
       A__0 = Call(K("Expr"), "field", []any{ "A" })
       _ = A__0
-      var over_0 any
-      over_0 = Call(K("Expr"), "pown", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "pown", []any{ m__0, 2.0 }), Call(K("Expr"), "pown", []any{ p__0, 2.0 })) }), Neg(0.5) })
-      _ = over_0
       var standing_e_0 any
-      standing_e_0 = Call(K("Expr"), "mul", []any{ Lst(m__0, Call(K("Expr"), "pown", []any{ A__0, 0.5 }), over_0) })
+      standing_e_0 = Call(K("Prover"), "read", []any{ Call(K("Prover"), "source_of", []any{ "Source.standing" }), Get(K("Prover"), "BODY") })
       _ = standing_e_0
       var going_e_0 any
-      going_e_0 = Call(K("Expr"), "mul", []any{ Lst(p__0, Call(K("Expr"), "pown", []any{ A__0, 0.5 }), over_0) })
+      going_e_0 = Call(K("Prover"), "read", []any{ Call(K("Prover"), "source_of", []any{ "Source.velocity" }), M_concat(Get(K("Prover"), "BODY"), Lst("this.momentum", "p")) })
       _ = going_e_0
       var both_0 any
       both_0 = Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "pown", []any{ standing_e_0, 2.0 }), Call(K("Expr"), "pown", []any{ going_e_0, 2.0 })) })
@@ -12047,15 +12568,34 @@ func init() {
         Set(at_1, Str("A"), Elem(v_1, 2.0))
         off_0 = Add(off_0, M_abs((Sub(Call(K("Expr"), "numeric", []any{ both_0, at_1 }), Elem(v_1, 2.0)))))
       }
+      var unclocked_A_0 any
+      unclocked_A_0 = Fn(func(a2 []any) any {
+        var a_1 any = Arg(a2, 0); _ = a_1;
+        var e_1 any
+        e_1 = Make(Node)
+        _ = e_1
+        Set(e_1, Str("A"), a_1)
+        if true {
+          return e_1
+        }
+        return nil
+      })
+      _ = unclocked_A_0
       var unclocked_0 any
       unclocked_0 = Make(Node)
       _ = unclocked_0
       Set(unclocked_0, Str("u"), 0.0)
       var clock_far_0 any
-      clock_far_0 = Call(K("Expr"), "numeric", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), Call(K("Expr"), "field", []any{ "u" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "u" }) })) }) }), unclocked_0 })
+      clock_far_0 = Call(K("Expr"), "numeric", []any{ Call(K("Prover"), "read", []any{ Call(K("Prover"), "source_of", []any{ "Source.clock_at" }), Lst() }), unclocked_0 })
       _ = clock_far_0
+      var identity_0 any
+      identity_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ both_0 }) }) }) })
+      _ = identity_0
+      var plain_0 any
+      plain_0 = (Truthy(Not(Call(K("Expr"), "mentions", []any{ identity_0, "m" }))) && Truthy(Not(Call(K("Expr"), "mentions", []any{ identity_0, "p" }))))
+      _ = plain_0
       var beat_0 any
-      beat_0 = Call(K("Expr"), "pown", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ clock_far_0 }), Call(K("Expr"), "pown", []any{ beta_0, 2.0 }) }), 0.5 })
+      beat_0 = Call(K("Expr"), "pown", []any{ Call(K("Expr"), "sub", []any{ Tern(Truthy(plain_0), func() any { return Call(K("Expr"), "evaluate", []any{ identity_0, Invoke(unclocked_A_0, []any{ clock_far_0 }) }) }, func() any { return Call(K("Expr"), "num", []any{ clock_far_0 }) }), Call(K("Expr"), "pown", []any{ beta_0, 2.0 }) }), 0.5 })
       _ = beat_0
       var clock_src_0 any
       clock_src_0 = Call(K("Prover"), "source_of", []any{ "Source.clock_at" })
@@ -12084,11 +12624,46 @@ func init() {
       var tick_0 any
       tick_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\frac{d\\tau}{dt}", beat_0 }), "a body moves or it emits", Lst(Get(Get(mass_0, "fact"), "key")), "" + Str(moved_0) + " steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}", Lst("Source.standing = " + Str(standing_src_0) + "", "Source.velocity = " + Str(velocity_src_0) + "", "Source.clock_at = " + Str(clock_src_0) + "", "standing^{2} + \\beta^{2} = " + Str(Call(K("Expr"), "show", []any{ both_0 })) + " = A: off by " + Str(off_s_0) + " on four bodies", "far off, u = 0: A = " + Str(Call(K("Fmt"), "fixed", []any{ clock_far_0, 6.0 })) + ", so \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1", "fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = " + Str(Call(K("Expr"), "show", []any{ beat_0 })) + "") })
       _ = tick_0
+      var pull_r_0 any
+      pull_r_0 = Call(K("Expr"), "replace", []any{ pull_0, Get(R_0, "label"), r__0 })
+      _ = pull_r_0
+      var work_anti_0 any
+      work_anti_0 = Call(K("Expr"), "integrate", []any{ pull_r_0, "r" })
+      _ = work_anti_0
+      if Truthy(Eq(work_anti_0, nil)) {
+        if true {
+          return Lst()
+        }
+      }
+      var gained_0 any
+      gained_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Neg(2.0) }), Call(K("Expr"), "replace", []any{ work_anti_0, "r", R_0 })) }) }) })
+      _ = gained_0
+      var probe_f_0 any
+      probe_f_0 = Make(Node)
+      _ = probe_f_0
+      var names_f_0 any
+      names_f_0 = Call(K("Prover"), "names_in", []any{ Call(K("Expr"), "add", []any{ Lst(gained_0, pot_0) }) })
+      _ = names_f_0
+      for i1 := 0.0; i1 < Num(Len(names_f_0)); i1++ {
+        var i_1 any = Box(i1)
+        _ = i_1
+        SetAt(probe_f_0, Elem(names_f_0, i_1), Add(0.4, Mul(0.13, i_1)))
+      }
+      Set(probe_f_0, Str("D"), 3.0)
+      var off_fall_0 any
+      off_fall_0 = M_abs((Sub(Call(K("Expr"), "numeric", []any{ gained_0, probe_f_0 }), Mul(2.0, Call(K("Expr"), "numeric", []any{ pot_0, probe_f_0 })))))
+      _ = off_fall_0
+      var off_fall_s_0 any
+      off_fall_s_0 = Call(K("Fmt"), "fixed", []any{ off_fall_0, 12.0 })
+      _ = off_fall_s_0
+      var gained_s_0 any
+      gained_s_0 = Call(K("Expr"), "show", []any{ gained_0 })
+      _ = gained_s_0
       var fall_0 any
       fall_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), Call(K("Expr"), "field", []any{ "\\Phi" })) }) })
       _ = fall_0
       var falls_0 any
-      falls_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\beta^{2} \\aside{falling}", fall_0 }), "a body falling in from far", Lst(Get(Get(phi_0, "fact"), "key")), "a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it", Lst("\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta = -\\frac{d\\Phi}{dt}", "from rest far off: \\beta^{2} = 2\\Phi") })
+      falls_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\beta^{2} \\aside{falling}", fall_0 }), "a body falling in from far", Lst(Get(Get(phi_0, "fact"), "key"), Get(Get(g__0, "fact"), "key")), "a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it", Lst("\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta", "from rest far off: \\beta^{2} = 2\\int_{x.\\bar{R}}^{\\infty}g\\,dr = " + Str(gained_s_0) + "", "against 2\\Phi at D = 3: off by " + Str(off_fall_s_0) + "", "\\beta^{2} = 2\\Phi") })
       _ = falls_0
       var rs_0 any
       rs_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), pot_0, Call(K("Expr"), "to_power", []any{ R_0, Call(K("Expr"), "sub", []any{ dim_0, Call(K("Expr"), "num", []any{ 2.0 }) }) })) }) })
@@ -12096,17 +12671,69 @@ func init() {
       var r_0 any
       r_0 = Call(K("Expr"), "sym", []any{ "r" })
       _ = r_0
+      var carrier__0 any
+      carrier__0 = M_first(Filt(Get(Get(self, "theory"), "rules"), Fn(func(a3 []any) any {
+        var r_2 any = Arg(a3, 0); _ = r_2;
+        if true {
+          return M_contains(Get(r_2, "source"), "momentum = ")
+        }
+        return nil
+      })))
+      _ = carrier__0
+      var carry_line_0 any
+      carry_line_0 = Tern(Truthy(Eq(carrier__0, nil)), func() any { return "" }, func() any { return OrElse(M_first(Filt(M_split(Get(carrier__0, "source"), "\n"), Fn(func(a3 []any) any {
+        var x_2 any = Arg(a3, 0); _ = x_2;
+        if true {
+          return M_contains(x_2, "momentum = ")
+        }
+        return nil
+      }))), func() any { return "" }) })
+      _ = carry_line_0
+      var beat_fall_0 any
+      beat_fall_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "replace", []any{ Call(K("Expr"), "pown", []any{ beat_0, 2.0 }), "\\beta", Call(K("Expr"), "pown", []any{ fall_0, 0.5 }) }) })
+      _ = beat_fall_0
+      var A_comp_0 any
+      A_comp_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "replace", []any{ beat_fall_0, "\\Phi", Call(K("Expr"), "replace", []any{ pot_0, Get(R_0, "label"), r_0 }) }) }) })
+      _ = A_comp_0
+      var A_named_0 any
+      A_named_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "r_{s}" }), Call(K("Expr"), "to_power", []any{ r_0, Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 2.0 }), dim_0 }) })) }) }) })
+      _ = A_named_0
+      var A_check_0 any
+      A_check_0 = Call(K("Expr"), "replace", []any{ A_named_0, "r_{s}", rs_0 })
+      _ = A_check_0
+      var probe_a_0 any
+      probe_a_0 = Make(Node)
+      _ = probe_a_0
+      var names_a_0 any
+      names_a_0 = Call(K("Prover"), "names_in", []any{ Call(K("Expr"), "add", []any{ Lst(A_comp_0, A_check_0) }) })
+      _ = names_a_0
+      for i1 := 0.0; i1 < Num(Len(names_a_0)); i1++ {
+        var i_1 any = Box(i1)
+        _ = i_1
+        SetAt(probe_a_0, Elem(names_a_0, i_1), Add(0.4, Mul(0.11, i_1)))
+      }
+      Set(probe_a_0, Str("D"), 3.0)
+      Set(probe_a_0, Str("r"), 2.7)
+      var off_a_0 any
+      off_a_0 = M_abs((Sub(Call(K("Expr"), "numeric", []any{ A_comp_0, probe_a_0 }), Call(K("Expr"), "numeric", []any{ A_check_0, probe_a_0 }))))
+      _ = off_a_0
+      var off_a_s_0 any
+      off_a_s_0 = Call(K("Fmt"), "fixed", []any{ off_a_0, 12.0 })
+      _ = off_a_s_0
       var A_0 any
-      A_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "r_{s}" }), Call(K("Expr"), "to_power", []any{ r_0, Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 2.0 }), dim_0 }) })) }) }) })
+      A_0 = Tern(Truthy(Lt(off_a_0, 0.000000001)), func() any { return A_named_0 }, func() any { return A_comp_0 })
       _ = A_0
       var held_0 any
-      held_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "A \\aside{held}", A_0 }), "a clock held where a body falls", Lst(Get(Get(tick_0, "fact"), "key"), Get(Get(falls_0, "fact"), "key")), "a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat", Lst("\\paren{d\\tau/dt}^{2} = 1 - \\beta^{2} = 1 - 2\\Phi", "r_{s} = " + Str(Call(K("Expr"), "show", []any{ rs_0 })) + "", "A = " + Str(Call(K("Expr"), "show", []any{ A_0 })) + "") })
+      held_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "A \\aside{held}", A_0 }), "a clock held where a body falls", Lst(Get(Get(tick_0, "fact"), "key"), Get(Get(falls_0, "fact"), "key")), "a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat", Lst("TRANSPORT: " + Str(M_trim(carry_line_0)) + " - so the points at r flow in at the falling body's speed, and a held clock moves against them at \\beta^{2} = 2\\Phi", "its beat with that speed put in: \\paren{d\\tau/dt}^{2} = " + Str(Call(K("Expr"), "show", []any{ beat_fall_0 })) + "", "the far potential at r put in: A = " + Str(Call(K("Expr"), "show", []any{ A_comp_0 })) + "", "r_{s} = " + Str(Call(K("Expr"), "show", []any{ rs_0 })) + ": A = " + Str(Call(K("Expr"), "show", []any{ A_named_0 })) + ", off by " + Str(off_a_s_0) + "") })
       _ = held_0
+      var beat_sq_0 any
+      beat_sq_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "replace", []any{ Call(K("Expr"), "pown", []any{ beat_0, 2.0 }), "\\beta", Call(K("Expr"), "pown", []any{ fall_0, 0.5 }) }) })
+      _ = beat_sq_0
       var B_0 any
       B_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "pown", []any{ A_0, Neg(1.0) }) })
       _ = B_0
       var ruler_0 any
-      ruler_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "B \\aside{held}", B_0 }), "a ruler held where a body falls", Lst(Get(Get(held_0, "fact"), "key")), "and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it", Lst("B = \\frac{1}{A} = " + Str(Call(K("Expr"), "show", []any{ B_0 })) + "", "A·B = 1") })
+      ruler_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "B \\aside{held}", B_0 }), "a ruler held where a body falls", Lst(Get(Get(held_0, "fact"), "key")), "and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it", Lst("the beat with the fall put in: \\paren{d\\tau/dt}^{2} = " + Str(Call(K("Expr"), "show", []any{ beat_sq_0 })) + "", "B = \\paren{d\\tau/dt}^{-2} = \\frac{1}{A} = " + Str(Call(K("Expr"), "show", []any{ B_0 })) + "", "A·B = 1") })
       _ = ruler_0
       var b_0 any
       b_0 = Call(K("Expr"), "sym", []any{ "b" })
@@ -12360,15 +12987,57 @@ func init() {
       potential_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\varepsilon", eps_0 }), "what the vacuum would grow, had no mass been there", Lst(Get(Get(settles_0, "fact"), "key")), "" + Str(met_0) + " folds the two points of a meeting into one and, at each of its " + Str(Call(K("Expr"), "show", []any{ ends_0 })) + " ends, leaves the point behind the ray where the way behind is dark. On the continuous line nothing ties the way behind to the ray that met, so it is dark at the share the density leaves dark, 1 - \\rho. So the vacuum makes room at every meeting - not on net, since the fold took a point first and creation hands back what a point holds, but as the growth the vacuum would have were nothing folding it: what keeps it from collapsing. Where a body is, its rays meet the vacuum's and do the same, at the edge of its influence", Lst("meetings a point a tick: " + Str(Call(K("Expr"), "show", []any{ meets_0 })) + "", "behind each of " + Str(Call(K("Expr"), "show", []any{ ends_0 })) + " ends, dark at 1 - \\rho_{\\infty}", "\\varepsilon = " + Str(Call(K("Expr"), "show", []any{ eps_0 })) + "") })
       _ = potential_0
       Set(potential_0, "derivation", Lst(settles_0))
+      var Rv_0 any
+      Rv_0 = Call(K("Expr"), "field", []any{ "R" })
+      _ = Rv_0
+      var ball_v_0 any
+      ball_v_0 = Call(K("Expr"), "to_power", []any{ Rv_0, Call(K("Expr"), "field", []any{ "D" }) })
+      _ = ball_v_0
+      var per_radius_0 any
+      per_radius_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(Rv_0, Call(K("Expr"), "d", []any{ ball_v_0, "R" }), Call(K("Expr"), "pown", []any{ ball_v_0, Neg(1.0) })) }) })
+      _ = per_radius_0
       var own_0 any
-      own_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(eps_0, Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "D" }), Neg(1.0) })) }) })
+      own_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ eps_0, per_radius_0 }) })
       _ = own_0
       var lam_0 any
-      lam_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "H_{\\Lambda}", own_0 }), "the rate the vacuum would expand at", Lst(Get(Get(potential_0, "fact"), "key")), "room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate", Lst("\\dot{V} = \\varepsilon V with V \\propto R^{D}", "H_{\\Lambda} = \\varepsilon/D = " + Str(Call(K("Expr"), "show", []any{ own_0 })) + "") })
+      lam_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "H_{\\Lambda}", own_0 }), "the rate the vacuum would expand at", Lst(Get(Get(potential_0, "fact"), "key")), "room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate", Lst("\\dot{V} = \\varepsilon V with V \\propto R^{D}", "\\frac{d\\ln V}{d\\ln R} = \\frac{R}{V}\\frac{dV}{dR} = " + Str(Call(K("Expr"), "show", []any{ per_radius_0 })) + "", "H_{\\Lambda} = \\varepsilon/" + Str(Call(K("Expr"), "show", []any{ per_radius_0 })) + " = " + Str(Call(K("Expr"), "show", []any{ own_0 })) + "") })
       _ = lam_0
       Set(lam_0, "derivation", Lst(potential_0))
+      var felt_0 any
+      felt_0 = Call(K("Expr"), "field", []any{ "g" })
+      _ = felt_0
+      var turned_0 any
+      turned_0 = Call(K("Expr"), "integrate", []any{ felt_0, "\\tau" })
+      _ = turned_0
+      if Truthy(Eq(turned_0, nil)) {
+        if true {
+          return Lst(straight_0, potential_0, lam_0)
+        }
+      }
+      var life_parts_0 any
+      life_parts_0 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "replace", []any{ turned_0, "\\tau", Call(K("Expr"), "field", []any{ "\\tau" }) }), v_0 }) }) }), "\\tau")
+      _ = life_parts_0
+      if Truthy(Eq(life_parts_0, nil)) {
+        if true {
+          return Lst(straight_0, potential_0, lam_0)
+        }
+      }
+      var lasts_0 any
+      lasts_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(life_parts_0, 1.0) }), Elem(life_parts_0, 0.0) }) })
+      _ = lasts_0
+      var grown_0 any
+      grown_0 = Call(K("Expr"), "integrate", []any{ own_0, "\\tau" })
+      _ = grown_0
+      if Truthy(Eq(grown_0, nil)) {
+        if true {
+          return Lst(straight_0, potential_0, lam_0)
+        }
+      }
+      var room_0 any
+      room_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "replace", []any{ grown_0, "\\tau", lasts_0 }), Call(K("Expr"), "replace", []any{ grown_0, "\\tau", Call(K("Expr"), "num", []any{ 0.0 }) }) }) }) })
+      _ = room_0
       var a0_0 any
-      a0_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(v_0, own_0) }) })
+      a0_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "mul", []any{ Lst(room_0, felt_0) }) }) }) })
       _ = a0_0
       var scale_0 any
       scale_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "a_{0}", a0_0 }), "the scale is the vacuum's own growth", Lst(Get(Get(straight_0, "fact"), "key"), Get(Get(lam_0, "fact"), "key")), "" + Str(lit_0) + " fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. " + Str(sent_0) + " sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch", Lst("" + Str(lit_0) + ": fires at a free point, lights every way - the vacuum pulses, every other tick", "" + Str(sent_0) + ": a source moves or emits, so each move flips the parity, fore against aft", "steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off", "H_{\\Lambda} = " + Str(Call(K("Expr"), "show", []any{ own_0 })) + "", "a_{0} = vH_{\\Lambda} = " + Str(Call(K("Expr"), "show", []any{ a0_0 })) + "") })
@@ -12380,25 +13049,53 @@ func init() {
       var a_0 any
       a_0 = Call(K("Expr"), "field", []any{ "a_{0}" })
       _ = a_0
-      var felt_0 any
-      felt_0 = Call(K("Expr"), "field", []any{ "g" })
-      _ = felt_0
-      var lasts_0 any
-      lasts_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(v_0, Call(K("Expr"), "pown", []any{ felt_0, Neg(1.0) })) }) })
-      _ = lasts_0
       var lasting_0 any
-      lasting_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\tau \\aside{a heading}", lasts_0 }), "how long a heading lasts", Lst(Get(Get(straight_0, "fact"), "key")), "" + Str(moved_0) + " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips " + Str(sent_0) + " sends with cancel fore and aft; accelerating, they pile up for that long", Lst("what a heading keeps: v = " + Str(Call(K("Expr"), "show", []any{ v_0 })) + "", "\\tau = v/g = " + Str(Call(K("Expr"), "show", []any{ lasts_0 })) + "") })
+      lasting_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "\\tau \\aside{a heading}", lasts_0 }), "how long a heading lasts", Lst(Get(Get(straight_0, "fact"), "key")), "" + Str(moved_0) + " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips " + Str(sent_0) + " sends with cancel fore and aft; accelerating, they pile up for that long", Lst("what a heading keeps: v = " + Str(Call(K("Expr"), "show", []any{ v_0 })) + "", "turned by what is felt: \\int_{0}^{\\tau} g = " + Str(Call(K("Expr"), "show", []any{ turned_0 })) + "", "" + Str(Call(K("Expr"), "show", []any{ turned_0 })) + " = v: \\tau = " + Str(Call(K("Expr"), "show", []any{ lasts_0 })) + "") })
       _ = lasting_0
       Set(lasting_0, "derivation", Lst(straight_0))
-      var room_0 any
-      room_0 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "mul", []any{ Lst(own_0, lasts_0) }) })
-      _ = room_0
       var roomed_0 any
-      roomed_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "the room made in a heading", room_0 }), "the room the vacuum makes meanwhile", Lst(Get(Get(lasting_0, "fact"), "key"), Get(Get(lam_0, "fact"), "key")), "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" + Str(met_0) + " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", Lst("H_{\\Lambda} = " + Str(Call(K("Expr"), "show", []any{ own_0 })) + "", "H_{\\Lambda}\\tau = " + Str(Call(K("Expr"), "show", []any{ room_0 })) + "", "= a_{0}/g, a_{0} = vH_{\\Lambda} = " + Str(Call(K("Expr"), "show", []any{ a0_0 })) + "") })
+      roomed_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "the room made in a heading", room_0 }), "the room the vacuum makes meanwhile", Lst(Get(Get(lasting_0, "fact"), "key"), Get(Get(lam_0, "fact"), "key")), "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" + Str(met_0) + " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", Lst("H_{\\Lambda} = " + Str(Call(K("Expr"), "show", []any{ own_0 })) + "", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = " + Str(Call(K("Expr"), "show", []any{ grown_0 })) + " at \\tau = v/g: " + Str(Call(K("Expr"), "show", []any{ room_0 })) + "", "per unit of 1/g, room times g: a_{0} = " + Str(Call(K("Expr"), "show", []any{ a0_0 })) + "") })
       _ = roomed_0
       Set(roomed_0, "derivation", Lst(lasting_0, lam_0))
+      var ratio_e_0 any
+      ratio_e_0 = Call(K("Expr"), "mul", []any{ Lst(room_0, felt_0, Call(K("Expr"), "pown", []any{ a0_0, Neg(1.0) })) })
+      _ = ratio_e_0
+      var probe_g_0 any
+      probe_g_0 = Make(Node)
+      _ = probe_g_0
+      var names_r_0 any
+      names_r_0 = Call(K("Prover"), "names_in", []any{ ratio_e_0 })
+      _ = names_r_0
+      for i1 := 0.0; i1 < Num(Len(names_r_0)); i1++ {
+        var i_1 any = Box(i1)
+        _ = i_1
+        SetAt(probe_g_0, Elem(names_r_0, i_1), Add(0.3, Mul(0.17, i_1)))
+      }
+      var per_scale_0 any
+      per_scale_0 = Call(K("Expr"), "numeric", []any{ ratio_e_0, probe_g_0 })
+      _ = per_scale_0
+      var room_a_0 any
+      room_a_0 = Call(K("Expr"), "mul", []any{ Lst(a_0, Call(K("Expr"), "pown", []any{ felt_0, Neg(1.0) })) })
+      _ = room_a_0
+      var R0_0 any
+      R0_0 = Call(K("Expr"), "field", []any{ "R_{0}" })
+      _ = R0_0
+      var swept_0 any
+      swept_0 = Call(K("Expr"), "integrate", []any{ Call(K("Expr"), "mul", []any{ Lst(own_0, R0_0) }), "\\tau" })
+      _ = swept_0
+      var widened_0 any
+      widened_0 = Tern(Truthy(Eq(swept_0, nil)), func() any { return nil }, func() any { return Call(K("Prover"), "neat", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "add", []any{ Lst(R0_0, Call(K("Expr"), "sub", []any{ Call(K("Expr"), "replace", []any{ swept_0, "\\tau", lasts_0 }), Call(K("Expr"), "replace", []any{ swept_0, "\\tau", Call(K("Expr"), "num", []any{ 0.0 }) }) })) }), R0_0 }) }) }) }) })
+      _ = widened_0
+      var widened_s_0 any
+      widened_s_0 = Tern(Truthy(Eq(widened_0, nil)), func() any { return "?" }, func() any { return Call(K("Expr"), "show", []any{ widened_0 }) })
+      _ = widened_s_0
+      var at_cl_0 any
+      at_cl_0 = Make(Node)
+      _ = at_cl_0
+      Set(at_cl_0, Str("g_{N}"), 0.37)
+      Set(at_cl_0, Str("a_{0}"), 0.11)
       var solved_0 any
-      solved_0 = Call(K("Prover"), "closing_root", []any{ g_0, a_0 })
+      solved_0 = Call(K("Prover"), "closing_root", []any{ g_0, room_a_0, at_cl_0 })
       _ = solved_0
       var got_0 any
       got_0 = Elem(solved_0, 4.0)
@@ -12431,7 +13128,7 @@ func init() {
       strong_0 = Div(Call(K("Expr"), "numeric", []any{ got_0, strong__0 }), 100000000.0)
       _ = strong_0
       var closing_0 any
-      closing_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "F_{g} \\aside{closing}", got_0 }), "what is felt, with the mismatch closed", Lst(Get(Get(roomed_0, "fact"), "key"), Get(Get(scale_0, "fact"), "key")), "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", Lst("g = g_{N}\\paren{1 + H_{\\Lambda}\\tau} = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "g^{2} - g_{N}g - g_{N}a_{0} = 0, so F_{g} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " + Str(Call(K("Fmt"), "fixed", []any{ residual_0, 12.0 })) + "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " + Str(Call(K("Fmt"), "fixed", []any{ weak_0, 6.0 })) + "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " + Str(Call(K("Fmt"), "fixed", []any{ strong_0, 6.0 })) + "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law") })
+      closing_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "F_{g} \\aside{closing}", got_0 }), "what is felt, with the mismatch closed", Lst(Get(Get(roomed_0, "fact"), "key"), Get(Get(scale_0, "fact"), "key")), "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", Lst("a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = " + Str(widened_s_0) + "", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = " + Str(Call(K("Expr"), "show", []any{ room_0 })) + "", "H_{\\Lambda}\\tau·g/a_{0} = " + Str(Call(K("Fmt"), "fixed", []any{ per_scale_0, 9.0 })) + " at any value of every name in it: the room is a_{0}/g", "times g: " + Str(Call(K("Expr"), "show", []any{ Elem(solved_0, 0.0) })) + " = 0, so F_{g} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " + Str(Call(K("Fmt"), "fixed", []any{ residual_0, 12.0 })) + "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " + Str(Call(K("Fmt"), "fixed", []any{ weak_0, 6.0 })) + "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " + Str(Call(K("Fmt"), "fixed", []any{ strong_0, 6.0 })) + "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law") })
       _ = closing_0
       Set(closing_0, "derivation", Lst(roomed_0, scale_0))
       var psi_0 any
@@ -12556,8 +13253,12 @@ func init() {
         return nil
       }))) })
       _ = got_0
+      var st_0 any
+      st_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ m_0, got_0 }), "the mass is what the vacuum leaves over", Lst(Get(Get(rays_c_0, "fact"), "key")), "the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source", Lst("" + Str(Get(Get(rays_c_0, "fact"), "of")) + " = " + Str(Call(K("Expr"), "show", []any{ Get(Get(rays_c_0, "fact"), "to") })) + "", "linear in " + Str(m_0) + ": " + Str(Call(K("Expr"), "show", []any{ Elem(parts_0, 0.0) })) + "·" + Str(m_0) + " + " + Str(Call(K("Expr"), "show", []any{ Elem(parts_0, 1.0) })) + " = 0", "" + Str(m_0) + " = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "") })
+      _ = st_0
+      Set(st_0, "derivation", Lst(rays_c_0))
       if true {
-        return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ m_0, got_0 }), "the mass is what the vacuum leaves over", Lst(Get(Get(rays_c_0, "fact"), "key")), "the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source", Lst("" + Str(Get(Get(rays_c_0, "fact"), "of")) + " = " + Str(Call(K("Expr"), "show", []any{ Get(Get(rays_c_0, "fact"), "to") })) + "", "" + Str(m_0) + " = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "") })
+        return st_0
       }
       return nil
     })
@@ -12592,7 +13293,7 @@ func init() {
       })), Fn(func(a4 []any) any {
         var t_3 any = Arg(a4, 0); _ = t_3;
         if true {
-          return Call(self, "rule_piece", []any{ t_3, fill_0 })
+          return Call(self, "rule_piece", []any{ t_3, fill_0, s_0 })
         }
         return nil
       })), Fn(func(a3 []any) any {
@@ -12644,6 +13345,7 @@ func init() {
           return Lst()
         }
       }
+      Set(self, "mass_path", M_concat(M_concat(Lst(rays_l_0), pieces_0), Lst(moving__0, rays_c_0, mass_0)))
       if true {
         return M_concat(M_concat(M_concat(M_concat(M_concat(Lst(rays_l_0, space_l_0, ways_0, moved_0), pieces_0), Lst(moving__0, rays_c_0, ways_c_0, moves_0, settles_0, left_0)), Call(self, "relativity_of", []any{ s_0, left_0, mass_0 })), Call(self, "expansion_of", []any{ s_0, settles_0 })), Lst(mass_0))
       }
@@ -12833,10 +13535,19 @@ func init() {
     c.Method("bent_far", func(self any, a1 []any) any {
       var bent_0 any = Arg(a1, 0); _ = bent_0; var known_0 any = Arg(a1, 1); _ = known_0; var quiet_0 any = Arg(a1, 2); _ = quiet_0;
       var screened_0 any
-      screened_0 = Call(K("Expr"), "call", []any{ "\\sum_{x = x_{@t}}", Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "x.\\bar{m}" }), Call(K("Prover"), "reach", []any{ "x.\\bar{R}" })) }) })
+      screened_0 = OrElse(Call(K("Prover"), "sum_in", []any{ Get(Get(known_0, "fact"), "to") }), func() any { return Call(K("Expr"), "field", []any{ "?" }) })
       _ = screened_0
+      var gl_0 any
+      gl_0 = Call(K("Expr"), "field", []any{ "g" })
+      _ = gl_0
+      var line_g_0 any
+      line_g_0 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "field", []any{ "g_{N}" }), Call(K("Expr"), "mul", []any{ Lst(screened_0, gl_0) })) }), gl_0 })
+      _ = line_g_0
+      var parts_g_0 any
+      parts_g_0 = M_split(K("Expr"), Call(K("Expr"), "expand", []any{ line_g_0 }), "g")
+      _ = parts_g_0
       var got_0 any
-      got_0 = Call(K("Expr"), "div", []any{ Call(K("Expr"), "field", []any{ "g_{N}" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), screened_0 }) })
+      got_0 = Tern(Truthy(Eq(parts_g_0, nil)), func() any { return Call(K("Expr"), "div", []any{ Call(K("Expr"), "field", []any{ "g_{N}" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), screened_0 }) }) }, func() any { return Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(parts_g_0, 1.0) }), Elem(parts_g_0, 0.0) }) }) })
       _ = got_0
       if true {
         return Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "g \\aside{bent}", got_0 }), "the far field, bent", Lst(Get(Get(bent_0, "fact"), "key"), Get(Get(known_0, "fact"), "key"), Get(Get(quiet_0, "fact"), "key")), "the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out", Lst("" + Str(Call(K("Expr"), "show", []any{ Get(Get(quiet_0, "fact"), "to") })) + " = l.\\bar{m}", "\\partial_{\\hat{d}}\\rho_{l}: the rays alone - " + Str(Call(K("Expr"), "show", []any{ screened_0 })) + "", "g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g", "g \\aside{bent} = " + Str(Call(K("Expr"), "show", []any{ got_0 })) + "") })
@@ -13349,12 +14060,12 @@ func init() {
       return nil
     })
     c.Static("closing_root", func(self any, a1 []any) any {
-      var gN_0 any = Arg(a1, 0); _ = gN_0; var a0_0 any = Arg(a1, 1); _ = a0_0;
+      var gN_0 any = Arg(a1, 0); _ = gN_0; var room_0 any = Arg(a1, 1); _ = room_0; var at_0 any = Arg(a1, 2); _ = at_0;
       var gg_0 any
       gg_0 = Call(K("Expr"), "field", []any{ "g" })
       _ = gg_0
       var law_0 any
-      law_0 = Call(K("Expr"), "expand", []any{ Call(K("Expr"), "mul", []any{ Lst(gg_0, Call(K("Expr"), "sub", []any{ Call(K("Expr"), "mul", []any{ Lst(gN_0, Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "mul", []any{ Lst(a0_0, Call(K("Expr"), "pown", []any{ gg_0, Neg(1.0) })) })) })) }), gg_0 })) }) })
+      law_0 = Call(K("Expr"), "expand", []any{ Call(K("Expr"), "mul", []any{ Lst(gg_0, Call(K("Expr"), "sub", []any{ Call(K("Expr"), "mul", []any{ Lst(gN_0, Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), room_0) })) }), gg_0 })) }) })
       _ = law_0
       var zero_0 any
       zero_0 = Fn(func(a2 []any) any {
@@ -13365,11 +14076,6 @@ func init() {
         return nil
       })
       _ = zero_0
-      var at_0 any
-      at_0 = Make(Node)
-      _ = at_0
-      SetAt(at_0, Get(gN_0, "label"), 0.37)
-      SetAt(at_0, Get(a0_0, "label"), 0.11)
       var lead_0 any
       lead_0 = Call(K("Expr"), "numeric", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 0.5 }), Invoke(zero_0, []any{ Call(K("Expr"), "d", []any{ Call(K("Expr"), "d", []any{ law_0, "g" }), "g" }) })) }), at_0 })
       _ = lead_0
@@ -13596,8 +14302,20 @@ func init() {
         var hit_2 any
         hit_2 = Tern(Truthy(M_empty(Get(q_2, "about"))), func() any { return nil }, func() any { return Call(named_0, "get", []any{ Get(q_2, "about") }) })
         _ = hit_2
+        var the_mass_2 any
+        the_mass_2 = M_first(Filt(model_0, Fn(func(a5 []any) any {
+          var x_4 any = Arg(a5, 0); _ = x_4;
+          if true {
+            return Eq(Get(x_4, "via"), "the mass is what the vacuum leaves over")
+          }
+          return nil
+        })))
+        _ = the_mass_2
+        var every_2 any
+        every_2 = M_concat(M_concat(chain_0, model_0), Get(named_0, "values"))
+        _ = every_2
         var steps_2 any
-        steps_2 = Tern(Truthy(M_empty(Get(q_2, "about"))), func() any { return (Tern(Truthy(M_empty(model_0)), func() any { return chain_0 }, func() any { return model_0 })) }, func() any { return (Tern(Truthy(!Eq(hit_2, nil)), func() any { return Lst(hit_2) }, func() any { return Call(K("Prover"), "behind", []any{ s_0, Get(q_2, "about") }) })) })
+        steps_2 = Tern(Truthy(M_empty(Get(q_2, "about"))), func() any { return (Tern(Truthy(!Eq(the_mass_2, nil)), func() any { return Call(K("Prover"), "path_of", []any{ the_mass_2, M_concat(every_2, Get(self, "mass_path")), s_0 }) }, func() any { return chain_0 })) }, func() any { return (Tern(Truthy(!Eq(hit_2, nil)), func() any { return Call(K("Prover"), "path_of", []any{ hit_2, every_2, s_0 }) }, func() any { return Call(K("Prover"), "behind", []any{ s_0, Get(q_2, "about") }) })) })
         _ = steps_2
         var end_2 any
         end_2 = Tern(Truthy(M_empty(Get(q_2, "about"))), func() any { return nil }, func() any { return M_last(steps_2) })
@@ -14368,8 +15086,16 @@ func init() {
       _ = alone_t_0
       M_push(close_w_0, "the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: " + Str(curls_t_0) + "; with A alone: " + Str(alone_t_0) + "")
       M_push(close_w_0, "a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)")
+      var closed_st_0 any
+      closed_st_0 = Call(agg_0, "step", []any{ "of:F_{g} \\aside{closing}" })
+      _ = closed_st_0
+      if Truthy(Eq(closed_st_0, nil)) {
+        if true {
+          return Lst()
+        }
+      }
       var F_e_0 any
-      F_e_0 = Elem(Call(K("Prover"), "closing_root", []any{ Call(K("Expr"), "field", []any{ "g_{N}" }), Call(K("Expr"), "field", []any{ "a_{0}" }) }), 4.0)
+      F_e_0 = Get(Get(closed_st_0, "fact"), "to")
       _ = F_e_0
       var closing_0 any
       closing_0 = Call(K("Step"), "of", []any{ Call(K("Fact"), "stands", []any{ "F_{g} \\aside{three stars, read at a place}", F_e_0 }), "the closing, read at a place", Lst(Get(Get(arrival_0, "fact"), "key")), "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have", close_w_0 })
@@ -14663,6 +15389,315 @@ func init() {
       }
       return nil
     })
+    c.Static("power_of", func(self any, a1 []any) any {
+      var e_0 any = Arg(a1, 0); _ = e_0; var name_0 any = Arg(a1, 1); _ = name_0;
+      if Truthy((Truthy((Truthy((Truthy(Eq(Get(e_0, "kind"), "pow")) && Truthy(!Eq(Get(e_0, "base"), nil)))) && Truthy(((Truthy(Eq(Get(Get(e_0, "base"), "kind"), "sym")) || Truthy(Eq(Get(Get(e_0, "base"), "kind"), "field"))))))) && Truthy(Eq(Get(Get(e_0, "base"), "label"), name_0)))) {
+        if true {
+          return Get(e_0, "power")
+        }
+      }
+      if Truthy((Truthy(((Truthy(Eq(Get(e_0, "kind"), "sym")) || Truthy(Eq(Get(e_0, "kind"), "field"))))) && Truthy(Eq(Get(e_0, "label"), name_0)))) {
+        if true {
+          return Call(K("Expr"), "num", []any{ 1.0 })
+        }
+      }
+      var found_0 any
+      found_0 = nil
+      _ = found_0
+      for _, e1 := range Items(Get(e_0, "of")) {
+        var x_1 any = e1
+        _ = x_1
+        found_0 = OrElse(found_0, func() any { return Call(K("Inferences"), "power_of", []any{ x_1, name_0 }) })
+      }
+      if Truthy(!Eq(Get(e_0, "kind"), "pow")) {
+        found_0 = OrElse(found_0, func() any { return (Tern(Truthy(Eq(Get(e_0, "base"), nil)), func() any { return nil }, func() any { return Call(K("Inferences"), "power_of", []any{ Get(e_0, "base"), name_0 }) })) })
+      }
+      if true {
+        return found_0
+      }
+      return nil
+    })
+    c.Static("spread", func(self any, a1 []any) any {
+      var q_0 any = Arg(a1, 0); _ = q_0;
+      var X__0 any
+      X__0 = Call(K("Expr"), "field", []any{ "X" })
+      _ = X__0
+      var Y__0 any
+      Y__0 = Call(K("Expr"), "field", []any{ "Y" })
+      _ = Y__0
+      var px_0 any
+      px_0 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "mul", []any{ Lst(q_0, X__0) })) }), X__0 }) }) }), "X")
+      _ = px_0
+      if Truthy(Eq(px_0, nil)) {
+        if true {
+          return nil
+        }
+      }
+      var X_0 any
+      X_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(px_0, 1.0) }), Elem(px_0, 0.0) }) })
+      _ = X_0
+      var py_0 any
+      py_0 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "mul", []any{ Lst(q_0, Call(K("Expr"), "add", []any{ Lst(Y__0, X_0) })) }), Y__0 }) }) }), "Y")
+      _ = py_0
+      if Truthy(Eq(py_0, nil)) {
+        if true {
+          return nil
+        }
+      }
+      var Y_0 any
+      Y_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(py_0, 1.0) }), Elem(py_0, 0.0) }) })
+      _ = Y_0
+      var counted_0 any
+      counted_0 = Call(K("Prover"), "fick", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), Y_0) }), X_0) }), X_0 })
+      _ = counted_0
+      if true {
+        return Tern(Truthy(Eq(counted_0, nil)), func() any { return nil }, func() any { return Elem(counted_0, 0.0) })
+      }
+      return nil
+    })
+    c.Static("closing_probe", func(self any, a1 []any) any {
+      var at_0 any
+      at_0 = Make(Node)
+      _ = at_0
+      Set(at_0, Str("g_{N}"), 0.37)
+      Set(at_0, Str("a_{0}"), 0.11)
+      if true {
+        return at_0
+      }
+      return nil
+    })
+    c.Static("survived", func(self any, a1 []any) any {
+      var q_0 any = Arg(a1, 0); _ = q_0; var T_0 any = Arg(a1, 1); _ = T_0;
+      var X__0 any
+      X__0 = Call(K("Expr"), "field", []any{ "X" })
+      _ = X__0
+      var shift_0 any
+      shift_0 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "mul", []any{ Lst(q_0, X__0) })) }), Call(K("Expr"), "to_power", []any{ q_0, T_0 }) }), X__0 })
+      _ = shift_0
+      var parts_0 any
+      parts_0 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ shift_0 }) }), "X")
+      _ = parts_0
+      if Truthy(Eq(parts_0, nil)) {
+        if true {
+          return nil
+        }
+      }
+      if true {
+        return Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(parts_0, 1.0) }), Elem(parts_0, 0.0) }) })
+      }
+      return nil
+    })
+    c.Static("line_end", func(self any, a1 []any) any {
+      var a_0 any = Arg(a1, 0); _ = a_0;
+      var sv_0 any
+      sv_0 = Call(K("Expr"), "sym", []any{ "s" })
+      _ = sv_0
+      var other_0 any
+      other_0 = Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "sub", []any{ Get(K("Inferences"), "rbar"), sv_0 }), Call(K("Expr"), "num", []any{ Sub(0.0, a_0) }) })
+      _ = other_0
+      var coef_0 any
+      coef_0 = Fn(func(a2 []any) any {
+        var k_1 any = Arg(a2, 0); _ = k_1;
+        var e_1 any
+        e_1 = other_0
+        _ = e_1
+        for i2 := 0.0; i2 < Num(k_1); i2++ {
+          var __2 any = Box(i2)
+          _ = __2
+          e_1 = Call(K("Expr"), "d", []any{ e_1, "s" })
+        }
+        var kf_1 any
+        kf_1 = M_reduce(Rng(k_1), 1.0, Fn(func(a4 []any) any {
+          var p_3 any = Arg(a4, 0); _ = p_3; var i_3 any = Arg(a4, 1); _ = i_3;
+          if true {
+            return Mul(p_3, (Add(i_3, 1.0)))
+          }
+          return nil
+        }))
+        _ = kf_1
+        if true {
+          return Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "replace", []any{ e_1, "s", Call(K("Expr"), "num", []any{ 0.0 }) }), Call(K("Expr"), "num", []any{ kf_1 }) }) })
+        }
+        return nil
+      })
+      _ = coef_0
+      var near_0 any
+      near_0 = Call(K("Expr"), "integrate", []any{ Call(K("Expr"), "to_power", []any{ sv_0, Call(K("Expr"), "num", []any{ Sub(0.0, a_0) }) }), "s" })
+      _ = near_0
+      var from_step_0 any
+      from_step_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "neg", []any{ Call(K("Expr"), "replace", []any{ OrElse(near_0, func() any { return Call(K("Expr"), "num", []any{ 0.0 }) }), "s", Call(K("Expr"), "field", []any{ "\\bar{c}" }) }) }) })
+      _ = from_step_0
+      if true {
+        return Lst(Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Invoke(coef_0, []any{ 0.0 }), from_step_0) }) }), Invoke(coef_0, []any{ Sub(a_0, 1.0) }))
+      }
+      return nil
+    })
+    c.Static("line_lead", func(self any, a1 []any) any {
+      var D_0 any = Arg(a1, 0); _ = D_0;
+      var a_0 any
+      a_0 = Call(K("Expr"), "sub", []any{ D_0, Call(K("Expr"), "num", []any{ 1.0 }) })
+      _ = a_0
+      var sv_0 any
+      sv_0 = Call(K("Expr"), "sym", []any{ "s" })
+      _ = sv_0
+      var near_0 any
+      near_0 = OrElse(Call(K("Expr"), "integrate", []any{ Call(K("Expr"), "to_power", []any{ sv_0, Call(K("Expr"), "neg", []any{ a_0 }) }), "s" }), func() any { return Call(K("Expr"), "num", []any{ 0.0 }) })
+      _ = near_0
+      var tail_0 any
+      tail_0 = Call(K("Expr"), "neg", []any{ Call(K("Expr"), "replace", []any{ near_0, "s", Call(K("Expr"), "field", []any{ "\\bar{c}" }) }) })
+      _ = tail_0
+      var got_0 any
+      got_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "to_power", []any{ Get(K("Inferences"), "rbar"), Call(K("Expr"), "neg", []any{ a_0 }) }), tail_0) }) })
+      _ = got_0
+      var k1_0 any
+      k1_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), a_0 }) })
+      _ = k1_0
+      var said_0 any
+      said_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "to_power", []any{ Get(K("Inferences"), "rbar"), Call(K("Expr"), "neg", []any{ a_0 }) }), Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "field", []any{ "\\bar{c}" }), k1_0 }), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ a_0, Call(K("Expr"), "num", []any{ 1.0 }) }) }), Neg(1.0) })) })
+      _ = said_0
+      if true {
+        return Tern(Truthy(Call(K("Inferences"), "agree", []any{ got_0, said_0 })), func() any { return said_0 }, func() any { return got_0 })
+      }
+      return nil
+    })
+    c.Static("line_step", func(self any, a1 []any) any {
+      var sv_0 any
+      sv_0 = Call(K("Expr"), "sym", []any{ "s" })
+      _ = sv_0
+      var a_0 any
+      a_0 = Call(K("Expr"), "field", []any{ "a" })
+      _ = a_0
+      var k_0 any
+      k_0 = Call(K("Expr"), "field", []any{ "k" })
+      _ = k_0
+      var f_0 any
+      f_0 = Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "sub", []any{ Get(K("Inferences"), "rbar"), sv_0 }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "add", []any{ Lst(a_0, k_0) }) }) })
+      _ = f_0
+      if true {
+        return Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "d", []any{ f_0, "s" }), Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "sub", []any{ Get(K("Inferences"), "rbar"), sv_0 }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "add", []any{ Lst(a_0, k_0, Call(K("Expr"), "num", []any{ 1.0 })) }) }) }) }) }) })
+      }
+      return nil
+    })
+    c.Static("line_log", func(self any, a1 []any) any {
+      var D_0 any = Arg(a1, 0); _ = D_0;
+      var a_0 any
+      a_0 = Call(K("Expr"), "sub", []any{ D_0, Call(K("Expr"), "num", []any{ 1.0 }) })
+      _ = a_0
+      var k_0 any
+      k_0 = Call(K("Expr"), "sub", []any{ D_0, Call(K("Expr"), "num", []any{ 2.0 }) })
+      _ = k_0
+      var got_0 any
+      got_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "choose", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "add", []any{ Lst(a_0, k_0, Call(K("Expr"), "num", []any{ Neg(1.0) })) }) }), k_0 }), Call(K("Expr"), "to_power", []any{ Get(K("Inferences"), "rbar"), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "add", []any{ Lst(a_0, k_0) }) }) }) })) }) })
+      _ = got_0
+      var said_0 any
+      said_0 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "choose", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), k_0) }), k_0 }), Call(K("Expr"), "to_power", []any{ Get(K("Inferences"), "rbar"), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 3.0 }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), D_0) }) }) })) })
+      _ = said_0
+      if true {
+        return Tern(Truthy(Call(K("Inferences"), "agree", []any{ got_0, said_0 })), func() any { return said_0 }, func() any { return got_0 })
+      }
+      return nil
+    })
+    c.Static("agree", func(self any, a1 []any) any {
+      var x_0 any = Arg(a1, 0); _ = x_0; var y_0 any = Arg(a1, 1); _ = y_0;
+      var names__0 any
+      names__0 = Call(K("Prover"), "names_in", []any{ Call(K("Expr"), "add", []any{ Lst(x_0, y_0) }) })
+      _ = names__0
+      if true {
+        return M_every(Lst(3.0, 4.0, 5.0), Fn(func(a3 []any) any {
+        var d_2 any = Arg(a3, 0); _ = d_2;
+        var at_2 any
+        at_2 = Make(Node)
+        _ = at_2
+        for i3 := 0.0; i3 < Num(Len(names__0)); i3++ {
+          var i_3 any = Box(i3)
+          _ = i_3
+          SetAt(at_2, Elem(names__0, i_3), Add(1.3, Mul(0.21, i_3)))
+        }
+        Set(at_2, Str("D"), d_2)
+        if true {
+          return Lt(M_abs((Sub(Call(K("Expr"), "numeric", []any{ x_0, at_2 }), Call(K("Expr"), "numeric", []any{ y_0, at_2 })))), 0.000000001)
+        }
+        return nil
+      }))
+      }
+      return nil
+    })
+    c.Static("line_checked", func(self any, a1 []any) any {
+      var at_0 any
+      at_0 = Fn(func(a2 []any) any {
+        var d_1 any = Arg(a2, 0); _ = d_1;
+        var e_1 any
+        e_1 = Make(Node)
+        _ = e_1
+        Set(e_1, Str("D"), d_1)
+        Set(e_1, Str("\\bar{r}"), 2.3)
+        Set(e_1, Str("\\bar{c}"), 1.0)
+        var got_1 any
+        got_1 = Call(K("Inferences"), "line_end", []any{ Sub(d_1, 1.0) })
+        _ = got_1
+        if true {
+          return Lst(M_abs((Sub(Call(K("Expr"), "numeric", []any{ Elem(got_1, 0.0), e_1 }), Call(K("Expr"), "numeric", []any{ Call(K("Inferences"), "line_lead", []any{ Get(K("Inferences"), "D") }), e_1 })))), M_abs((Sub(Call(K("Expr"), "numeric", []any{ Elem(got_1, 1.0), e_1 }), Call(K("Expr"), "numeric", []any{ Call(K("Inferences"), "line_log", []any{ Get(K("Inferences"), "D") }), e_1 })))))
+        }
+        return nil
+      })
+      _ = at_0
+      var all_0 any
+      all_0 = M_map(Lst(3.0, 4.0, 5.0), Fn(func(a3 []any) any {
+        var d_2 any = Arg(a3, 0); _ = d_2;
+        if true {
+          return Invoke(at_0, []any{ d_2 })
+        }
+        return nil
+      }))
+      _ = all_0
+      if true {
+        return Lst(M_reduce(M_map(all_0, Fn(func(a4 []any) any {
+        var x_3 any = Arg(a4, 0); _ = x_3;
+        if true {
+          return Elem(x_3, 0.0)
+        }
+        return nil
+      })), 0.0, Fn(func(a3 []any) any {
+        var p_2 any = Arg(a3, 0); _ = p_2; var q_2 any = Arg(a3, 1); _ = q_2;
+        if true {
+          return Call(K("Fmt"), "max", []any{ p_2, q_2 })
+        }
+        return nil
+      })), M_reduce(M_map(all_0, Fn(func(a4 []any) any {
+        var x_3 any = Arg(a4, 0); _ = x_3;
+        if true {
+          return Elem(x_3, 1.0)
+        }
+        return nil
+      })), 0.0, Fn(func(a3 []any) any {
+        var p_2 any = Arg(a3, 0); _ = p_2; var q_2 any = Arg(a3, 1); _ = q_2;
+        if true {
+          return Call(K("Fmt"), "max", []any{ p_2, q_2 })
+        }
+        return nil
+      })))
+      }
+      return nil
+    })
+    c.Static("arrivals", func(self any, a1 []any) any {
+      var b_0 any = Arg(a1, 0); _ = b_0; var c__0 any = Arg(a1, 1); _ = c__0;
+      var t_0 any
+      t_0 = Call(K("Expr"), "sym", []any{ "t" })
+      _ = t_0
+      var bd_0 any
+      bd_0 = Call(K("Expr"), "field", []any{ "\\beta" + Str(b_0) + "\\cdot\\hat{d}" })
+      _ = bd_0
+      var lands_0 any
+      lands_0 = Call(K("Expr"), "add", []any{ Lst(t_0, Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sub", []any{ Call(K("Expr"), "field", []any{ "L" }), Call(K("Expr"), "mul", []any{ Lst(bd_0, t_0) }) }), Call(K("Expr"), "pown", []any{ c__0, Neg(1.0) })) })) })
+      _ = lands_0
+      var spacing_0 any
+      spacing_0 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "d", []any{ lands_0, "t" }) })
+      _ = spacing_0
+      if true {
+        return Lst(lands_0, spacing_0, Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "pown", []any{ spacing_0, Neg(1.0) }) }))
+      }
+      return nil
+    })
     c.Static("doppler_is", func(self any, a1 []any) any {
       var b_0 any = Arg(a1, 0); _ = b_0;
       if true {
@@ -14867,11 +15902,17 @@ func init() {
             shell_3 = Call(s_2, "fact", []any{ "grows", "shell" })
             _ = shell_3
             if Truthy((Truthy(!Eq(shell_3, nil)) && Truthy(Not(Call(s_2, "has", []any{ "is", "" + Str(Get(c__3, "of")) + " per site" }))))) {
+              var crossing_3 any
+              crossing_3 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(shell_3, "to"), Call(K("Expr"), "field", []any{ "x" }), v_2) }), Call(K("Expr"), "sym", []any{ Get(c__3, "of") }) })
+              _ = crossing_3
+              var parts__3 any
+              parts__3 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ crossing_3 }) }), "x")
+              _ = parts__3
               var flux_3 any
               flux_3 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sym", []any{ Get(c__3, "of") }), Call(K("Expr"), "pown", []any{ Get(shell_3, "to"), Neg(1.0) })) }) })
               _ = flux_3
               var per_3 any
-              per_3 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(flux_3, Call(K("Expr"), "pown", []any{ v_2, Neg(1.0) })) }) })
+              per_3 = Tern(Truthy(Eq(parts__3, nil)), func() any { return Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(flux_3, Call(K("Expr"), "pown", []any{ v_2, Neg(1.0) })) }) }) }, func() any { return Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(parts__3, 1.0) }), Elem(parts__3, 0.0) }) }) }) })
               _ = per_3
               M_push(out_2, Call(K("Inferences"), "step", []any{ "" + Str(Get(c__3, "of")) + " per site", per_3, "spreading", Lst(Get(c__3, "key"), Call(K("Fact"), "key_of", []any{ "isotropic", Get(c__3, "of") }), Get(shell_3, "key")), "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", Lst("what crosses one site: " + Str(Get(c__3, "of")) + "/shell = " + Str(Call(K("Expr"), "show", []any{ flux_3 })) + "", "and it dwells 1/v there, with v = " + Str(Call(K("Expr"), "show", []any{ v_2 })) + " off turns's own draw", "" + Str(Get(c__3, "of")) + " per site = " + Str(Call(K("Expr"), "show", []any{ per_3 })) + "") }))
             }
@@ -15339,8 +16380,35 @@ func init() {
             return Lst()
           }
         }
+        var lam__2 any
+        lam__2 = Call(s_2, "fact", []any{ "is", "\\lambda" })
+        _ = lam__2
+        if Truthy(Eq(lam__2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
+        var kappa_2 any
+        kappa_2 = Call(K("Inferences"), "spread", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "pown", []any{ Get(lam__2, "to"), Neg(1.0) }) }) }) })
+        _ = kappa_2
+        if Truthy(Eq(kappa_2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
+        var grad__2 any
+        grad__2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Neg(1.0) }), Get(puts_2, "to"), Call(K("Expr"), "pown", []any{ kappa_2, Neg(1.0) }), Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "sym", []any{ "r" }), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Get(K("Inferences"), "D") }) })) }) })
+        _ = grad__2
+        var anti__2 any
+        anti__2 = Call(K("Expr"), "integrate", []any{ grad__2, "r" })
+        _ = anti__2
+        if Truthy(Eq(anti__2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
         var sourced_2 any
-        sourced_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(puts_2, "to"), Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "sym", []any{ "r" }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "sub", []any{ Get(K("Inferences"), "D"), Call(K("Expr"), "num", []any{ 2.0 }) }) }) })) }) })
+        sourced_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "reduced", []any{ anti__2 }) })
         _ = sourced_2
         var parts_2 any
         parts_2 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Get(line_2, "to") }), "n_{f}")
@@ -15360,7 +16428,7 @@ func init() {
         via_2 = "what a place has swallowed, where the folding pays for the handing back"
         _ = via_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "\\delta n_{f}", sourced_2, via_2, Lst(Get(line_2, "key"), Get(puts_2, "key")), "what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is", Lst("\\delta n_{f} = " + Str(Call(K("Expr"), "show", []any{ sourced_2 })) + "") }), Call(K("Inferences"), "step", []any{ "n_{f}", got_2, via_2, Lst(Get(line_2, "key"), Get(puts_2, "key")), "a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong", Lst("the folds line: " + Str(Call(K("Expr"), "show", []any{ Get(line_2, "to") })) + " = 0", "linear in the record: " + Str(Call(K("Expr"), "show", []any{ Elem(parts_2, 0.0) })) + "·n_{f} + " + Str(Call(K("Expr"), "show", []any{ Elem(parts_2, 1.0) })) + " = 0", "the vacuum's own record: n_{f} = " + Str(Call(K("Expr"), "show", []any{ settled_2 })) + "", "at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2", "and a body's, one power weaker than what it prevents: " + Str(Call(K("Expr"), "show", []any{ sourced_2 })) + "", "n_{f} = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "\\delta n_{f}", sourced_2, via_2, Lst(Get(line_2, "key"), Get(puts_2, "key")), "what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is", Lst("the walk spreads at \\kappa = " + Str(Call(K("Expr"), "show", []any{ kappa_2 })) + ", off its run lengths", "what a body puts in crosses every shell whole: \\partial_{r}n = " + Str(Call(K("Expr"), "show", []any{ grad__2 })) + "", "integrated in from far off: \\delta n_{f} = " + Str(Call(K("Expr"), "show", []any{ sourced_2 })) + "") }), Call(K("Inferences"), "step", []any{ "n_{f}", got_2, via_2, Lst(Get(line_2, "key"), Get(puts_2, "key")), "a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong", Lst("the folds line: " + Str(Call(K("Expr"), "show", []any{ Get(line_2, "to") })) + " = 0", "linear in the record: " + Str(Call(K("Expr"), "show", []any{ Elem(parts_2, 0.0) })) + "·n_{f} + " + Str(Call(K("Expr"), "show", []any{ Elem(parts_2, 1.0) })) + " = 0", "the vacuum's own record: n_{f} = " + Str(Call(K("Expr"), "show", []any{ settled_2 })) + "", "at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2", "and a body's, one power weaker than what it prevents: " + Str(Call(K("Expr"), "show", []any{ sourced_2 })) + "", "n_{f} = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "") }))
         }
         return nil
       })) }...)
@@ -15543,14 +16611,25 @@ func init() {
         var deep_2 any
         deep_2 = Get(K("Inferences"), "Rb")
         _ = deep_2
+        var q_2 any
+        q_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "pown", []any{ Get(lam_2, "to"), Neg(1.0) }) }) })
+        _ = q_2
+        var summed_2 any
+        summed_2 = Call(K("Inferences"), "survived", []any{ q_2, Get(K("Inferences"), "Rb") })
+        _ = summed_2
+        if Truthy(Eq(summed_2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
         var skin_2 any
-        skin_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(shell_2, "to"), Get(lam_2, "to"), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "l.reach\\paren{\\bar{R}}" }) })) }) })
+        skin_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(shell_2, "to"), Call(K("Expr"), "swap", []any{ summed_2, Get(reach_2, "to"), Call(K("Expr"), "field", []any{ "l.reach\\paren{\\bar{R}}" }) })) }) })
         _ = skin_2
         var got_2 any
         got_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(sig_2, "to"), dark_2, skin_2) }), Call(K("Expr"), "field", []any{ "l.shell\\paren{\\bar{R}}" }) }) })
         _ = got_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "\\bar{m}\\paren{\\bar{R}}", got_2, "what a body of that size sends", Lst(Get(shell_2, "key"), Get(ball_2, "key"), Get(lam_2, "key"), Get(reach_2, "key")), "EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed", Lst("l.shell at one = " + Str(Call(K("Expr"), "show", []any{ Get(ways_2, "to") })) + ", and only " + Str(Call(K("Expr"), "show", []any{ dark_2 })) + " of the exits are dark", "the body is " + Str(Call(K("Expr"), "show", []any{ deep_2 })) + " cells thick", "shadowing lets out " + Str(Call(K("Expr"), "show", []any{ skin_2 })) + "", "and the mass is that over the face it went through, l.shell(R)", "\\bar{m}\\paren{\\bar{R}} = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "\\bar{m}\\paren{\\bar{R}}", got_2, "what a body of that size sends", Lst(Get(shell_2, "key"), Get(ball_2, "key"), Get(lam_2, "key"), Get(reach_2, "key")), "EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed", Lst("l.shell at one = " + Str(Call(K("Expr"), "show", []any{ Get(ways_2, "to") })) + ", and only " + Str(Call(K("Expr"), "show", []any{ dark_2 })) + " of the exits are dark", "the body is " + Str(Call(K("Expr"), "show", []any{ deep_2 })) + " cells thick", "a cell d deep gets out at " + Str(Call(K("Expr"), "show", []any{ q_2 })) + "^{d}; summed over the depth, X = 1 + qX - q^{\\bar{R}}: " + Str(Call(K("Expr"), "show", []any{ summed_2 })) + "", "shadowing lets out " + Str(Call(K("Expr"), "show", []any{ skin_2 })) + "", "and the mass is that over the face it went through, l.shell(R)", "\\bar{m}\\paren{\\bar{R}} = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "") }))
         }
         return nil
       })) }...)
@@ -15582,7 +16661,7 @@ func init() {
           }
         }
         var got_2 any
-        got_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(sig_2, "to"), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "\\rho" }) }), Get(lam_2, "to")) }) })
+        got_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "replace", []any{ Call(K("Expr"), "replace", []any{ Get(m_2, "to"), "l.reach\\paren{\\bar{R}}", Call(K("Expr"), "num", []any{ 0.0 }) }), "l.shell\\paren{\\bar{R}}", Get(shell_2, "to") }) })
         _ = got_2
         var as_limit_2 any
         as_limit_2 = Call(K("Expr"), "limit", []any{ Call(K("Expr"), "field", []any{ "\\bar{m}\\paren{\\bar{R}}" }), "R" })
@@ -15725,11 +16804,22 @@ func init() {
             return Lst()
           }
         }
+        var at_ceiling_2 any
+        at_ceiling_2 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "replace", []any{ Get(per_2, "to"), "\\delta", Call(K("Expr"), "field", []any{ "S" }) }), Get(ways_2, "to") })
+        _ = at_ceiling_2
+        var parts_2 any
+        parts_2 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ at_ceiling_2 }) }), "S")
+        _ = parts_2
+        if Truthy(Eq(parts_2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
         var S_2 any
-        S_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(ways_2, "to"), Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "sym", []any{ "r" }), Call(K("Expr"), "sub", []any{ Get(K("Inferences"), "D"), Call(K("Expr"), "num", []any{ 1.0 }) }) })) }) })
+        S_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(parts_2, 1.0) }), Elem(parts_2, 0.0) }) })
         _ = S_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "S at the horizon", S_2, "where the falloff meets the ceiling", Lst(Get(per_2, "key"), Get(ways_2, "key")), "the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there", Lst("\\delta per site = " + Str(Call(K("Expr"), "show", []any{ Get(per_2, "to") })) + "", "\\delta per site \\le " + Str(Call(K("Expr"), "show", []any{ Get(ways_2, "to") })) + ", the ways out a point has", "S = " + Str(Call(K("Expr"), "show", []any{ S_2 })) + "", "so on three dimensions a mass goes as the AREA of its horizon, not as its radius") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "S at the horizon", S_2, "where the falloff meets the ceiling", Lst(Get(per_2, "key"), Get(ways_2, "key")), "the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there", Lst("\\delta per site = " + Str(Call(K("Expr"), "show", []any{ Get(per_2, "to") })) + "", "\\delta per site \\le " + Str(Call(K("Expr"), "show", []any{ Get(ways_2, "to") })) + ", the ways out a point has", "at the ceiling, linear in the source: " + Str(Call(K("Expr"), "show", []any{ at_ceiling_2 })) + " = 0", "S = " + Str(Call(K("Expr"), "show", []any{ S_2 })) + "", "so on three dimensions a mass goes as the AREA of its horizon, not as its radius") }))
         }
         return nil
       })) }...)
@@ -15758,11 +16848,45 @@ func init() {
         var slope_2 any
         slope_2 = Call(K("Expr"), "numeric", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "d", []any{ Get(n_2, "to"), "\\delta n_{f}" }) }), env_2 })
         _ = slope_2
+        var k_e_2 any
+        k_e_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "neg", []any{ OrElse(Call(K("Inferences"), "power_of", []any{ Get(rec_2, "to"), "r" }), func() any { return Call(K("Expr"), "num", []any{ 0.0 }) }) }) })
+        _ = k_e_2
+        var at3__2 any
+        at3__2 = Make(Node)
+        _ = at3__2
+        Set(at3__2, Str("D"), 3.0)
+        var k_2 any
+        k_2 = Call(K("Expr"), "numeric", []any{ k_e_2, at3__2 })
+        _ = k_2
+        var n__2 any
+        n__2 = 4000.0
+        _ = n__2
+        var h__2 any
+        h__2 = Div(math.Pi, n__2)
+        _ = h__2
+        var across_2 any
+        across_2 = Mul(Mul(k_2, M_sum(M_map(Rng(n__2), Fn(func(a5 []any) any {
+          var i_4 any = Arg(a5, 0); _ = i_4;
+          var th_4 any
+          th_4 = Sub(Mul(h__2, (Add(i_4, 0.5))), Div(math.Pi, 2.0))
+          _ = th_4
+          var c__4 any
+          c__4 = M_cos(th_4)
+          _ = c__4
+          if true {
+            return Div(M_pow((Add(1.0, Div(Mul(M_sin(th_4), M_sin(th_4)), (Mul(c__4, c__4))))), Sub(Sub(0.0, Div(k_2, 2.0)), 1.0)), (Mul(c__4, c__4)))
+          }
+          return nil
+        })))), h__2)
+        _ = across_2
+        var across_v_2 any
+        across_v_2 = Div(M_round((Mul(across_2, 100000.0))), 100000.0)
+        _ = across_v_2
         var alpha_2 any
-        alpha_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Mul(2.0, slope_2) }), Call(K("Expr"), "replace", []any{ Get(rec_2, "to"), "r", Call(K("Expr"), "sym", []any{ "b" }) })) }) })
+        alpha_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ Mul(across_v_2, slope_2) }), Call(K("Expr"), "replace", []any{ Get(rec_2, "to"), "r", Call(K("Expr"), "sym", []any{ "b" }) })) }) })
         _ = alpha_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "\\alpha", alpha_2, "the integral of the index across the path", Lst(Get(rec_2, "key")), "the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured", Lst("turns: 1 way straight on against what folds[d] holds along d", "the index's slope in the record: " + Str(Call(K("Fmt"), "fixed", []any{ slope_2, 4.0 })) + "", "the fold record along the path: " + Str(Call(K("Expr"), "show", []any{ Get(rec_2, "to") })) + "", "the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}", "and \\int \\partial_{b}(r^{-k})\\,dl = 2·b^{-k} for the inverse power a potential has", "\\alpha = " + Str(Call(K("Expr"), "show", []any{ alpha_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "\\alpha", alpha_2, "the integral of the index across the path", Lst(Get(rec_2, "key")), "the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured", Lst("turns: 1 way straight on against what folds[d] holds along d", "the index's slope in the record: " + Str(Call(K("Fmt"), "fixed", []any{ slope_2, 4.0 })) + "", "the fold record along the path: " + Str(Call(K("Expr"), "show", []any{ Get(rec_2, "to") })) + "", "the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}", "the record falls as r^{-k}, read off it: k = " + Str(Call(K("Expr"), "show", []any{ k_e_2 })) + " = " + Str(Call(K("Fmt"), "fixed", []any{ k_2, 6.0 })) + " at D = 3", "the leans across the pass: \\left|\\int \\partial_{b}(r^{-k})\\,dl\\right| = k\\int\\paren{1 + s^{2}}^{-k/2 - 1}ds·b^{-k} = " + Str(Call(K("Fmt"), "fixed", []any{ across_2, 6.0 })) + "·b^{-k}, summed along s = \\tan\\theta", "\\alpha = " + Str(Call(K("Expr"), "show", []any{ alpha_2 })) + "") }))
         }
         return nil
       })) }...)
@@ -15796,8 +16920,16 @@ func init() {
         var q_2 any
         q_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "pown", []any{ Get(lam_2, "to"), Neg(1.0) }) }) })
         _ = q_2
+        var summed_2 any
+        summed_2 = Call(K("Inferences"), "survived", []any{ q_2, T_2 })
+        _ = summed_2
+        if Truthy(Eq(summed_2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
         var got_2 any
-        got_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(sig_2, "to"), Call(K("Expr"), "field", []any{ "A" }), Get(lam_2, "to"), Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "to_power", []any{ q_2, T_2 }) })) }) })
+        got_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(sig_2, "to"), Call(K("Expr"), "field", []any{ "A" }), summed_2) }) })
         _ = got_2
         if true {
           return Lst(Call(K("Inferences"), "step", []any{ "what a body puts into the medium", got_2, "a body's own cells thin one another", Lst(Get(feels_2, "key"), Get(S_2, "key"), Get(lam_2, "key")), "a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^{-d/\\lambda}, and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says", Lst("each cell prevents " + Str(Call(K("Expr"), "show", []any{ Get(S_2, "to") })) + "", "a cell at depth d survives d steps: " + Str(Call(K("Expr"), "show", []any{ q_2 })) + "^{d}", "the body is \\bar{R} = m/A deep, so the sum runs to there and not past it", "\\sum_{d=0}^{T} q^{d} = \\lambda\\paren{1 - q^{T}}", "deep: that is \\lambda, the skin.  shallow: it is T, the whole of it", "what a body puts into the medium = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "") }))
@@ -15869,11 +17001,19 @@ func init() {
         var skin_2 any
         skin_2 = Call(K("Expr"), "replace", []any{ Get(law_2, "to"), "\\delta", sends_2 })
         _ = skin_2
+        var how_2 any
+        how_2 = Call(s_2, "fact", []any{ "is", "how a body is moved" })
+        _ = how_2
+        if Truthy(Eq(how_2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
         var vac_2 any
-        vac_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(open_2, Call(K("Expr"), "replace", []any{ skin_2, "r", Get(K("Inferences"), "rbar") })) }) })
+        vac_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "replace", []any{ Get(how_2, "to"), "sinks", Call(K("Expr"), "replace", []any{ skin_2, "r", Get(K("Inferences"), "rbar") }) }) })
         _ = vac_2
         var meet_2 any
-        meet_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(sends_2, open_2, Get(met_2, "to")) }) })
+        meet_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "replace", []any{ Get(how_2, "to"), "sinks", Call(K("Expr"), "mul", []any{ Lst(sends_2, Get(met_2, "to")) }) }) })
         _ = meet_2
         var F_2 any
         F_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "add", []any{ Lst(vac_2, meet_2) }) })
@@ -15885,7 +17025,7 @@ func init() {
         via_2 = "what one puts in, thinned, times what the other is open to"
         _ = via_2
         var upon_2 any
-        upon_2 = Lst(Get(law_2, "key"), Get(S_2, "key"), Get(opened_2, "key"), Get(met_2, "key"), Get(sig_2, "key"))
+        upon_2 = Lst(Get(law_2, "key"), Get(S_2, "key"), Get(opened_2, "key"), Get(met_2, "key"), Get(sig_2, "key"), Get(how_2, "key"))
         _ = upon_2
         if true {
           return Lst(Call(K("Inferences"), "step", []any{ "the vacuum's channel", vac_2, via_2, upon_2, "the near body prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. NEITHER BODY HAS TO EMIT ANYTHING for this one - it is the making that did not happen, carried out to R and met by whatever is open to it", Lst("the vacuum's channel = " + Str(Call(K("Expr"), "show", []any{ vac_2 })) + "") }), Call(K("Inferences"), "step", []any{ "the meetings' channel", meet_2, via_2, upon_2, "the cross piece of the quadratic: one body's radiation meeting the other's. It needs BOTH to be shining, which is why it carries both masses and the motion factor twice", Lst("the meetings' channel = " + Str(Call(K("Expr"), "show", []any{ meet_2 })) + "") }), Call(K("Inferences"), "step", []any{ "g_{N}", F_2, via_2, upon_2, "TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice", Lst("the vacuum's channel - what the near body prevents, CARRIED as the \\delta that spreads rather than multiplied onto it afterwards, over what the far one is open to:", "  S = " + Str(Call(K("Expr"), "show", []any{ Get(S_2, "to") })) + ",  thinned " + Str(thinned_2) + ",  open to " + Str(Call(K("Expr"), "show", []any{ open_2 })) + "", "  = " + Str(Call(K("Expr"), "show", []any{ vac_2 })) + "", "the meetings' channel - the two bodies' own radiation, meeting:", "  = " + Str(Call(K("Expr"), "show", []any{ meet_2 })) + "", "and the expansion is not a third - it is the same shortfall where nothing is in the way", "g_{N} = " + Str(Call(K("Expr"), "show", []any{ F_2 })) + "") }))
@@ -16270,8 +17410,41 @@ func init() {
         var rate_2 any
         rate_2 = Tern(Truthy(Eq(own_2, nil)), func() any { return hub_2 }, func() any { return own_2 })
         _ = rate_2
+        var felt__2 any
+        felt__2 = Call(K("Expr"), "field", []any{ "g" })
+        _ = felt__2
+        var turned__2 any
+        turned__2 = Call(K("Expr"), "integrate", []any{ felt__2, "\\tau" })
+        _ = turned__2
+        if Truthy(Eq(turned__2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
+        var life_p_2 any
+        life_p_2 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "replace", []any{ turned__2, "\\tau", Call(K("Expr"), "field", []any{ "\\tau" }) }), Get(spd_2, "to") }) }) }), "\\tau")
+        _ = life_p_2
+        if Truthy(Eq(life_p_2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
+        var life_2 any
+        life_2 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(life_p_2, 1.0) }), Elem(life_p_2, 0.0) }) })
+        _ = life_2
+        var grown_2 any
+        grown_2 = Call(K("Expr"), "integrate", []any{ Get(rate_2, "to"), "\\tau" })
+        _ = grown_2
+        if Truthy(Eq(grown_2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
+        var room_2 any
+        room_2 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "replace", []any{ grown_2, "\\tau", life_2 }), Call(K("Expr"), "replace", []any{ grown_2, "\\tau", Call(K("Expr"), "num", []any{ 0.0 }) }) }) }) })
+        _ = room_2
         var scale_2 any
-        scale_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(spd_2, "to"), Get(rate_2, "to")) }) })
+        scale_2 = Call(K("Prover"), "neat", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "mul", []any{ Lst(room_2, felt__2) }) }) }) })
         _ = scale_2
         var g_2 any
         g_2 = Call(K("Expr"), "field", []any{ "g_{N}" })
@@ -16282,8 +17455,30 @@ func init() {
         var one_2 any
         one_2 = Call(K("Expr"), "root", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "mul", []any{ Lst(g_2, Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "mul", []any{ Lst(a_2, Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "g" }), Neg(1.0) })) })) })) }), Call(K("Expr"), "field", []any{ "g" }) }) }), "g" })
         _ = one_2
+        var ratio_e_2 any
+        ratio_e_2 = Call(K("Expr"), "mul", []any{ Lst(room_2, felt__2, Call(K("Expr"), "pown", []any{ scale_2, Neg(1.0) })) })
+        _ = ratio_e_2
+        var probe_g_2 any
+        probe_g_2 = Make(Node)
+        _ = probe_g_2
+        var names_r_2 any
+        names_r_2 = Call(K("Prover"), "names_in", []any{ ratio_e_2 })
+        _ = names_r_2
+        for i3 := 0.0; i3 < Num(Len(names_r_2)); i3++ {
+          var i_3 any = Box(i3)
+          _ = i_3
+          SetAt(probe_g_2, Elem(names_r_2, i_3), Add(0.3, Mul(0.17, i_3)))
+        }
+        var per_scale_2 any
+        per_scale_2 = Call(K("Expr"), "numeric", []any{ ratio_e_2, probe_g_2 })
+        _ = per_scale_2
+        var at_cl_2 any
+        at_cl_2 = Make(Node)
+        _ = at_cl_2
+        Set(at_cl_2, Str("g_{N}"), 0.37)
+        Set(at_cl_2, Str("a_{0}"), 0.11)
         var solved_2 any
-        solved_2 = Call(K("Prover"), "closing_root", []any{ g_2, a_2 })
+        solved_2 = Call(K("Prover"), "closing_root", []any{ g_2, Call(K("Expr"), "mul", []any{ Lst(a_2, Call(K("Expr"), "pown", []any{ felt__2, Neg(1.0) })) }), at_cl_2 })
         _ = solved_2
         var c2_2 any
         c2_2 = Elem(solved_2, 1.0)
@@ -16312,7 +17507,7 @@ func init() {
         via_2 = "the phase between the two pulses, which the body's own acceleration keeps from cancelling"
         _ = via_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "a_{0}", scale_2, via_2, Lst(Get(rate_2, "key"), Get(spd_2, "key")), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", Lst("the scale is set by what does not change: the empty vacuum's own growth", "v = " + Str(Call(K("Expr"), "show", []any{ Get(spd_2, "to") })) + "", "H_{\\Lambda} = " + Str(Call(K("Expr"), "show", []any{ Get(rate_2, "to") })) + "", "a_{0} = v H_{\\Lambda} = " + Str(Call(K("Expr"), "show", []any{ scale_2 })) + "") }), Call(K("Inferences"), "step", []any{ "F_{g} as one equation", one_2, via_2, Lst(Get(gN_2, "key"), Get(lam_2, "key")), "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", Lst("the mismatch, measured against the vacuum's own rate: a_{0}/g", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " + Str(Call(K("Expr"), "show", []any{ c2_2 })) + "g^{2} + \\paren{" + Str(Call(K("Expr"), "show", []any{ c1_2 })) + "}g + " + Str(Call(K("Expr"), "show", []any{ c0_2 })) + " = 0", "the positive root: " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " + Str(Call(K("Fmt"), "fixed", []any{ residual_2, 12.0 })) + "") }), Call(K("Inferences"), "step", []any{ "F_{g}", got_2, via_2, Lst(Get(gN_2, "key"), Get(lam_2, "key")), "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", Lst("CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "a_{0}", scale_2, via_2, Lst(Get(rate_2, "key"), Get(spd_2, "key")), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", Lst("the scale is set by what does not change: the empty vacuum's own growth", "v = " + Str(Call(K("Expr"), "show", []any{ Get(spd_2, "to") })) + "", "H_{\\Lambda} = " + Str(Call(K("Expr"), "show", []any{ Get(rate_2, "to") })) + "", "a heading lives v/g = " + Str(Call(K("Expr"), "show", []any{ life_2 })) + "", "the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " + Str(Call(K("Expr"), "show", []any{ room_2 })) + "", "per unit of 1/g: a_{0} = " + Str(Call(K("Expr"), "show", []any{ scale_2 })) + "") }), Call(K("Inferences"), "step", []any{ "F_{g} as one equation", one_2, via_2, Lst(Get(gN_2, "key"), Get(lam_2, "key")), "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", Lst("a heading lasts v/g, and the vacuum grows " + Str(Call(K("Expr"), "show", []any{ Get(rate_2, "to") })) + " a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " + Str(Call(K("Expr"), "show", []any{ room_2 })) + "", "that over a_{0}/g is " + Str(Call(K("Fmt"), "fixed", []any{ per_scale_2, 9.0 })) + " at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " + Str(Call(K("Expr"), "show", []any{ c2_2 })) + "g^{2} + \\paren{" + Str(Call(K("Expr"), "show", []any{ c1_2 })) + "}g + " + Str(Call(K("Expr"), "show", []any{ c0_2 })) + " = 0", "the positive root: " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " + Str(Call(K("Fmt"), "fixed", []any{ residual_2, 12.0 })) + "") }), Call(K("Inferences"), "step", []any{ "F_{g}", got_2, via_2, Lst(Get(gN_2, "key"), Get(lam_2, "key")), "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", Lst("CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "") }))
         }
         return nil
       })) }...)
@@ -16567,13 +17762,34 @@ func init() {
         var via_2 any
         via_2 = "what a circle needs to stay on"
         _ = via_2
+        var turned_2 any
+        turned_2 = M_map(Lst(20.0, 80.0, 320.0), Fn(func(a5 []any) any {
+          var R__4 any = Arg(a5, 0); _ = R__4;
+          var v__4 any
+          v__4 = 0.3
+          _ = v__4
+          if true {
+            return Div((Mul(Mul(2.0, v__4), M_sin((Div(v__4, (Mul(2.0, R__4))))))), (Div(Mul(v__4, v__4), R__4)))
+          }
+          return nil
+        }))
+        _ = turned_2
+        var turned_s_2 any
+        turned_s_2 = M_join(M_map(turned_2, Fn(func(a5 []any) any {
+          var x_4 any = Arg(a5, 0); _ = x_4;
+          if true {
+            return Call(K("Fmt"), "fixed", []any{ x_4, 6.0 })
+          }
+          return nil
+        })), ", ")
+        _ = turned_s_2
         var out_2 any
         out_2 = Lst()
         _ = out_2
         if Truthy(!Eq(one_2, nil)) {
-          M_push(out_2, Call(K("Inferences"), "step", []any{ "v^{2} as one equation", Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(K("Inferences"), "rbar"), Get(one_2, "to")) }) }), via_2, Lst(Get(one_2, "key")), "the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing", Lst("v^{2}/R = g", "v^{2} = R·" + Str(Call(K("Expr"), "show", []any{ Get(one_2, "to") })) + "") }))
+          M_push(out_2, Call(K("Inferences"), "step", []any{ "v^{2} as one equation", Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(K("Inferences"), "rbar"), Get(one_2, "to")) }) }), via_2, Lst(Get(one_2, "key")), "the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing", Lst("over v^{2}/R, the turn a circle needs a tick, at R = 20, 80, 320: " + Str(turned_s_2) + "", "v^{2}/R = g", "v^{2} = R·" + Str(Call(K("Expr"), "show", []any{ Get(one_2, "to") })) + "") }))
         }
-        M_push(out_2, Call(K("Inferences"), "step", []any{ "v^{2}", Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(K("Inferences"), "rbar"), Get(F_2, "to")) }) }), via_2, Lst(Get(F_2, "key")), "a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius", Lst("v^{2}/R = g", "v^{2} = R·" + Str(Call(K("Expr"), "show", []any{ Get(F_2, "to") })) + "") }))
+        M_push(out_2, Call(K("Inferences"), "step", []any{ "v^{2}", Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(K("Inferences"), "rbar"), Get(F_2, "to")) }) }), via_2, Lst(Get(F_2, "key")), "a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius", Lst("a step a tick round a circle of R turns the heading by v/R a tick: the velocity changes by 2v\\sin\\paren{v/2R}", "over v^{2}/R at R = 20, 80, 320: " + Str(turned_s_2) + "", "v^{2}/R = g", "v^{2} = R·" + Str(Call(K("Expr"), "show", []any{ Get(F_2, "to") })) + "") }))
         if true {
           return out_2
         }
@@ -16600,17 +17816,45 @@ func init() {
             return Lst()
           }
         }
+        var solved_2 any
+        solved_2 = Call(K("Prover"), "closing_root", []any{ Call(K("Expr"), "field", []any{ "g_{N}" }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "a_{0}" }), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "g" }), Neg(1.0) })) }), Get(K("Inferences"), "closing_probe") })
+        _ = solved_2
+        var root_2 any
+        root_2 = Elem(solved_2, 4.0)
+        _ = root_2
+        var no_scale_2 any
+        no_scale_2 = Make(Node)
+        _ = no_scale_2
+        Set(no_scale_2, Str("g_{N}"), 0.37)
+        Set(no_scale_2, Str("a_{0}"), 0.0)
+        var dense_r_2 any
+        dense_r_2 = Div(Call(K("Expr"), "numeric", []any{ root_2, no_scale_2 }), 0.37)
+        _ = dense_r_2
+        var faint_2 any
+        faint_2 = Make(Node)
+        _ = faint_2
+        Set(faint_2, Str("g_{N}"), 0.00000001)
+        Set(faint_2, Str("a_{0}"), 1.0)
+        var thin_r_2 any
+        thin_r_2 = Div(Call(K("Expr"), "numeric", []any{ root_2, faint_2 }), M_sqrt(0.00000001))
+        _ = thin_r_2
         var dense_2 any
         dense_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(K("Inferences"), "rbar"), Call(K("Expr"), "field", []any{ "g_{N}" })) }) })
         _ = dense_2
         var thin_2 any
         thin_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(K("Inferences"), "rbar"), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "g_{N}" }), Call(K("Expr"), "field", []any{ "a_{0}" })) }), 0.5 })) }) })
         _ = thin_2
+        var dense_s_2 any
+        dense_s_2 = Call(K("Fmt"), "fixed", []any{ dense_r_2, 9.0 })
+        _ = dense_s_2
+        var thin_s_2 any
+        thin_s_2 = Call(K("Fmt"), "fixed", []any{ thin_r_2, 6.0 })
+        _ = thin_s_2
         var via_2 any
         via_2 = "the two ends a rotation curve has"
         _ = via_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "v^{2} where the arrival dominates", dense_2, via_2, Lst(Get(v2_2, "key"), Get(gN_2, "key")), "where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added", Lst("g -> g_{N}", "v^{2} = " + Str(Call(K("Expr"), "show", []any{ dense_2 })) + "", "and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3") }), Call(K("Inferences"), "step", []any{ "v^{2} where the scale dominates", thin_2, via_2, Lst(Get(v2_2, "key"), Get(gN_2, "key"), Get(a0_2, "key")), "and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two", Lst("g -> \\sqrt{g_{N}a_{0}}", "v^{2} = " + Str(Call(K("Expr"), "show", []any{ thin_2 })) + "", "g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}", "v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "v^{2} where the arrival dominates", dense_2, via_2, Lst(Get(v2_2, "key"), Get(gN_2, "key")), "where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added", Lst("the closing's root, g = " + Str(Call(K("Expr"), "show", []any{ root_2 })) + "", "at a_{0} = 0: g/g_{N} = " + Str(dense_s_2) + ", so g -> g_{N}", "v^{2} = " + Str(Call(K("Expr"), "show", []any{ dense_2 })) + "", "and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3") }), Call(K("Inferences"), "step", []any{ "v^{2} where the scale dominates", thin_2, via_2, Lst(Get(v2_2, "key"), Get(gN_2, "key"), Get(a0_2, "key")), "and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two", Lst("the closing's root at g_{N} = 10^{-8}a_{0}: g/\\sqrt{g_{N}a_{0}} = " + Str(thin_s_2) + ", so g -> \\sqrt{g_{N}a_{0}}", "v^{2} = " + Str(Call(K("Expr"), "show", []any{ thin_2 })) + "", "g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}", "v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3") }))
         }
         return nil
       })) }...)
@@ -16742,7 +17986,10 @@ func init() {
         var took_2 any
         took_2 = Call(s_2, "fact", []any{ "is", "what is taken" })
         _ = took_2
-        if Truthy((Truthy(Eq(took_2, nil)) || Truthy(Call(s_2, "has", []any{ "is", "\\mathcal{D}" })))) {
+        var c__2 any
+        c__2 = Call(s_2, "fact", []any{ "is", "\\bar{c}" })
+        _ = c__2
+        if Truthy((Truthy((Truthy(Eq(took_2, nil)) || Truthy(Eq(c__2, nil)))) || Truthy(Call(s_2, "has", []any{ "is", "\\mathcal{D}" })))) {
           if true {
             return Lst()
           }
@@ -16751,7 +17998,7 @@ func init() {
           return M_map(Lst("", "'"), Fn(func(a5 []any) any {
           var b_4 any = Arg(a5, 0); _ = b_4;
           if true {
-            return Call(K("Inferences"), "step", []any{ "\\mathcal{D}" + Str(b_4) + "", Call(K("Inferences"), "doppler_is", []any{ b_4 }), "what motion does to what a body sends", Lst(Get(took_2, "key")), "ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else", Lst("EMISSION is gated on not(moving), so it shines on 1 - \\beta" + Str(b_4) + " of its ticks", "that is the same every way, so it is in \\bar{m}" + Str(b_4) + " and not here", "one cell a tick, so \\bar{r} cells is \\bar{r} ticks", "two rays a tick apart land 1 - \\beta" + Str(b_4) + "\\cdot\\hat{d} ticks apart", "\\mathcal{D}" + Str(b_4) + " = " + Str(Call(K("Expr"), "show", []any{ Call(K("Inferences"), "doppler_is", []any{ b_4 }) })) + "") })
+            return Call(K("Inferences"), "step", []any{ "\\mathcal{D}" + Str(b_4) + "", Elem(Call(K("Inferences"), "arrivals", []any{ b_4, Get(c__2, "to") }), 2.0), "what motion does to what a body sends", Lst(Get(took_2, "key"), Get(c__2, "key")), "ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else", Lst("EMISSION is gated on not(moving), so it shines on 1 - \\beta" + Str(b_4) + " of its ticks", "that is the same every way, so it is in \\bar{m}" + Str(b_4) + " and not here", "one cell a tick, so \\bar{r} cells is \\bar{r} ticks", "sent at t, read L away: lands at " + Str(Call(K("Expr"), "show", []any{ Elem(Call(K("Inferences"), "arrivals", []any{ b_4, Get(c__2, "to") }), 0.0) })) + "", "two rays a tick apart land " + Str(Call(K("Expr"), "show", []any{ Elem(Call(K("Inferences"), "arrivals", []any{ b_4, Get(c__2, "to") }), 1.0) })) + " ticks apart", "\\mathcal{D}" + Str(b_4) + " = " + Str(Call(K("Expr"), "show", []any{ Elem(Call(K("Inferences"), "arrivals", []any{ b_4, Get(c__2, "to") }), 2.0) })) + "") })
           }
           return nil
         }))
@@ -16782,11 +18029,32 @@ func init() {
         var rate_2 any
         rate_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "field", []any{ "\\sigma" }), Call(K("Expr"), "field", []any{ "F" })) }) })
         _ = rate_2
+        var both_2 any
+        both_2 = Call(K("Expr"), "pown", []any{ Call(K("Expr"), "add", []any{ Lst(Call(K("Expr"), "field", []any{ "n_{A}" }), Call(K("Expr"), "field", []any{ "n_{B}" })) }), 2.0 })
+        _ = both_2
+        var cross_2 any
+        cross_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "d", []any{ Call(K("Expr"), "d", []any{ both_2, "n_{A}" }), "n_{B}" }) })
+        _ = cross_2
+        var ends_off_2 any
+        ends_off_2 = Get(K("Inferences"), "line_checked")
+        _ = ends_off_2
+        var at3_2 any
+        at3_2 = Call(K("Inferences"), "line_end", []any{ 2.0 })
+        _ = at3_2
         var met_2 any
-        met_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), rate_2, Call(K("Expr"), "to_power", []any{ Get(K("Inferences"), "rbar"), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "sub", []any{ Get(K("Inferences"), "D"), Call(K("Expr"), "num", []any{ 1.0 }) }) }) }), Call(K("Expr"), "to_power", []any{ Call(K("Expr"), "field", []any{ "\\bar{c}" }), Call(K("Expr"), "neg", []any{ Call(K("Expr"), "sub", []any{ Get(K("Inferences"), "D"), Call(K("Expr"), "num", []any{ 2.0 }) }) }) }), Call(K("Inferences"), "doppler", []any{ "" }), Call(K("Inferences"), "doppler", []any{ "'" })) }) })
+        met_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(cross_2, rate_2, Call(K("Inferences"), "line_lead", []any{ Get(K("Inferences"), "D") }), Call(K("Inferences"), "doppler", []any{ "" }), Call(K("Inferences"), "doppler", []any{ "'" })) }) })
         _ = met_2
+        var lead_s_2 any
+        lead_s_2 = Call(K("Expr"), "show", []any{ Call(K("Inferences"), "line_lead", []any{ Get(K("Inferences"), "D") }) })
+        _ = lead_s_2
+        var at3_s_2 any
+        at3_s_2 = Call(K("Expr"), "show", []any{ Elem(at3_2, 0.0) })
+        _ = at3_s_2
+        var off_s_2 any
+        off_s_2 = Call(K("Fmt"), "exponential", []any{ Elem(ends_off_2, 0.0), 2.0 })
+        _ = off_s_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "met(R)", met_2, "two bodies make meetings neither makes alone", Lst(Get(per_2, "key"), Get(took_2, "key"), Get(c__2, "key")), "the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there", Lst("n_{A}+n_{B} squared has a cross piece 2n_{A}n_{B}", "each thins as " + Str(Call(K("Expr"), "show", []any{ Get(per_2, "to") })) + "", "\\sum_{l} n_{A}n_{B} is largest at either end, cut off at \\bar{c}", "" + Str(Call(K("Expr"), "show", []any{ Get(c__2, "to") })) + " means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick", "two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body", "met(R) = " + Str(Call(K("Expr"), "show", []any{ met_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "met(R)", met_2, "two bodies make meetings neither makes alone", Lst(Get(per_2, "key"), Get(took_2, "key"), Get(c__2, "key")), "the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there", Lst("\\partial_{n_{A}}\\partial_{n_{B}}\\paren{n_{A} + n_{B}}^{2} = " + Str(Call(K("Expr"), "show", []any{ cross_2 })) + ": the cross piece", "each thins as " + Str(Call(K("Expr"), "show", []any{ Get(per_2, "to") })) + "", "summed along the line from a step out of one end: \\int_{\\bar{c}} s^{1-D}\\paren{\\bar{r} - s}^{1-D}ds, (\\bar{r} - s)^{1-D} expanded by the engine - its lead term at D = 3: " + Str(at3_s_2) + "", "the general form " + Str(lead_s_2) + ", against the computed lead at D = 3, 4, 5: off by " + Str(off_s_2) + "", "two ends, each the same", "" + Str(Call(K("Expr"), "show", []any{ Get(c__2, "to") })) + " means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick", "two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body", "met(R) = " + Str(Call(K("Expr"), "show", []any{ met_2 })) + "") }))
         }
         return nil
       })) }...)
@@ -16795,7 +18063,7 @@ func init() {
     })
     c.Static("unbiased", func(self any, a1 []any) any {
       if true {
-        return Make("Inference", []any{ Kw("name", "isotropy leaves no mean heading"), Kw("because", "a medium that goes every way alike has no preferred direction, so the dot product of a heading with its mean averages to nothing"), Kw("fire", Fn(func(a3 []any) any {
+        return Make("Inference", []any{ Kw("name", "the share of the ray across that is coming back"), Kw("because", "an edge is active where both its ends are, and the end across is the ray coming the other way (`facing`). Where headings go every way alike, what of that ray is coming back across the edge is the share of the sphere of headings that points back - computed, in every dimension"), Kw("fire", Fn(func(a3 []any) any {
         var s_2 any = Arg(a3, 0); _ = s_2;
         var iso_2 any
         iso_2 = Call(s_2, "all", []any{ "isotropic" })
@@ -16805,8 +18073,89 @@ func init() {
             return Lst()
           }
         }
+        var facing_2 any
+        facing_2 = Call(K("Prover"), "source_of", []any{ "Ray.facing" })
+        _ = facing_2
+        var share_2 any
+        share_2 = Fn(func(a4 []any) any {
+          var d_3 any = Arg(a4, 0); _ = d_3;
+          var n_3 any
+          n_3 = 2000.0
+          _ = n_3
+          var h_3 any
+          h_3 = Div(math.Pi, n_3)
+          _ = h_3
+          var w_3 any
+          w_3 = M_map(Rng(n_3), Fn(func(a6 []any) any {
+            var i_5 any = Arg(a6, 0); _ = i_5;
+            if true {
+              return M_pow(M_sin((Mul(h_3, (Add(i_5, 0.5))))), Sub(d_3, 2.0))
+            }
+            return nil
+          }))
+          _ = w_3
+          var back_3 any
+          back_3 = M_sum(M_map(Filt(Rng(n_3), Fn(func(a7 []any) any {
+            var i_6 any = Arg(a7, 0); _ = i_6;
+            if true {
+              return Ge(i_6, Div(n_3, 2.0))
+            }
+            return nil
+          })), Fn(func(a6 []any) any {
+            var i_5 any = Arg(a6, 0); _ = i_5;
+            if true {
+              return Elem(w_3, i_5)
+            }
+            return nil
+          })))
+          _ = back_3
+          if true {
+            return Div(back_3, M_sum(w_3))
+          }
+          return nil
+        })
+        _ = share_2
+        var dims_2 any
+        dims_2 = Lst(2.0, 3.0, 4.0, 5.0)
+        _ = dims_2
+        var got_2 any
+        got_2 = M_map(dims_2, Fn(func(a5 []any) any {
+          var d_4 any = Arg(a5, 0); _ = d_4;
+          if true {
+            return Invoke(share_2, []any{ d_4 })
+          }
+          return nil
+        }))
+        _ = got_2
+        var spread_2 any
+        spread_2 = M_reduce(M_map(got_2, Fn(func(a6 []any) any {
+          var x_5 any = Arg(a6, 0); _ = x_5;
+          if true {
+            return M_abs((Sub(x_5, Elem(got_2, 1.0))))
+          }
+          return nil
+        })), 0.0, Fn(func(a5 []any) any {
+          var a_4 any = Arg(a5, 0); _ = a_4; var b_4 any = Arg(a5, 1); _ = b_4;
+          if true {
+            return Call(K("Fmt"), "max", []any{ a_4, b_4 })
+          }
+          return nil
+        }))
+        _ = spread_2
+        var F_2 any
+        F_2 = Div(M_round((Mul(Elem(got_2, 1.0), 1000000.0))), 1000000.0)
+        _ = F_2
+        var told_2 any
+        told_2 = M_join(M_map(Rng(Len(dims_2)), Fn(func(a5 []any) any {
+          var i_4 any = Arg(a5, 0); _ = i_4;
+          if true {
+            return "D = " + Str(Elem(dims_2, i_4)) + ": " + Str(Call(K("Fmt"), "fixed", []any{ Elem(got_2, i_4), 6.0 })) + ""
+          }
+          return nil
+        })), ", ")
+        _ = told_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "F", Call(K("Expr"), "div", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "num", []any{ 2.0 }) }), "isotropy leaves no mean heading", Lst(Get(M_first(iso_2), "key")), "the facing factor is (1 - d^·j^)/2 and j^ is what the opposing population is doing on average. Alike in every direction, that is nothing - so a meeting in an undisturbed vacuum carries exactly a half, and the two limits it interpolates are one head-on and nought co-moving", Lst("F = (1 - d^·j^)/2", "j^ = 0 where nothing is biased", "F = 1/2") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "F", Call(K("Expr"), "num", []any{ F_2 }), "the share of the ray across that is coming back", Lst(Get(M_first(iso_2), "key")), "a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads - the one coming the other way. Its heading goes every way alike, so what of it is coming back across the edge is the part of the sphere of headings past a right angle to the edge. That is computed, by summing the sphere's own weight, and it is the same in every dimension", Lst("Ray.facing = " + Str(facing_2) + ": the ray across the edge, coming the other way", "the sphere of headings in D dimensions weighs \\theta at \\sin^{D-2}\\theta", "back across: \\theta > \\frac{\\pi}{2} - " + Str(told_2) + "", "the most the dimensions differ by: " + Str(Call(K("Fmt"), "exponential", []any{ spread_2, 2.0 })) + "", "F = " + Str(Call(K("Fmt"), "fixed", []any{ F_2, 6.0 })) + "") }))
         }
         return nil
       })) }...)
@@ -16834,17 +18183,35 @@ func init() {
         var a_2 any
         a_2 = Tern(Truthy(((Truthy(Eq(Get(Get(shell_2, "to"), "kind"), "pow")) && Truthy(!Eq(Get(Get(Get(shell_2, "to"), "power"), "kind"), "num"))))), func() any { return Get(Get(shell_2, "to"), "power") }, func() any { return Call(K("Expr"), "sub", []any{ Get(K("Inferences"), "D"), Call(K("Expr"), "num", []any{ 1.0 }) }) })
         _ = a_2
+        var ends_off_2 any
+        ends_off_2 = Get(K("Inferences"), "line_checked")
+        _ = ends_off_2
+        var at3_2 any
+        at3_2 = Call(K("Inferences"), "line_end", []any{ 2.0 })
+        _ = at3_2
         var weight_2 any
-        weight_2 = Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), Call(K("Expr"), "choose", []any{ Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), Call(K("Expr"), "sub", []any{ a_2, Call(K("Expr"), "num", []any{ 1.0 }) })) }) }), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ a_2, Call(K("Expr"), "num", []any{ 1.0 }) }) }) })) })
+        weight_2 = Call(K("Expr"), "num", []any{ 2.0 })
         _ = weight_2
         var near_2 any
-        near_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(weight_2, Call(K("Expr"), "to_power", []any{ Get(K("Inferences"), "rbar"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "num", []any{ 2.0 }), a_2) }) }) }) }), Call(K("Expr"), "log", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(K("Inferences"), "rbar"), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "\\bar{c}" }), Neg(1.0) })) }) })) }) })
+        near_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(weight_2, Call(K("Inferences"), "line_log", []any{ Call(K("Expr"), "add", []any{ Lst(a_2, Call(K("Expr"), "num", []any{ 1.0 })) }) }), Call(K("Expr"), "log", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(K("Inferences"), "rbar"), Call(K("Expr"), "pown", []any{ Call(K("Expr"), "field", []any{ "\\bar{c}" }), Neg(1.0) })) }) })) }) })
         _ = near_2
+        var log_s_2 any
+        log_s_2 = Call(K("Expr"), "show", []any{ Call(K("Inferences"), "line_log", []any{ Call(K("Expr"), "add", []any{ Lst(a_2, Call(K("Expr"), "num", []any{ 1.0 })) }) }) })
+        _ = log_s_2
+        var step_s_2 any
+        step_s_2 = Call(K("Expr"), "show", []any{ Get(K("Inferences"), "line_step") })
+        _ = step_s_2
+        var at3_s_2 any
+        at3_s_2 = Call(K("Expr"), "show", []any{ Elem(at3_2, 1.0) })
+        _ = at3_s_2
+        var off_s_2 any
+        off_s_2 = Call(K("Fmt"), "exponential", []any{ Elem(ends_off_2, 1.0), 2.0 })
+        _ = off_s_2
         var full_2 any
         full_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "add", []any{ Lst(Get(met_2, "to"), Call(K("Expr"), "mul", []any{ Lst(near_2, Call(K("Inferences"), "doppler", []any{ "" }), Call(K("Inferences"), "doppler", []any{ "'" })) })) }) })
         _ = full_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "met(R) in full", full_2, "the rest of the integral, which is a logarithm", Lst(Get(met_2, "key"), Get(c__2, "key"), Get(shell_2, "key")), "the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS", Lst("s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "simplify", []any{ a_2 }) })) + "", "(1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}", "so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}", "\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R", "two ends, so " + Str(Call(K("Expr"), "show", []any{ near_2 })) + "", "met(R) = " + Str(Call(K("Expr"), "show", []any{ full_2 })) + "") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "met(R) in full", full_2, "the rest of the integral, which is a logarithm", Lst(Get(met_2, "key"), Get(c__2, "key"), Get(shell_2, "key")), "the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS", Lst("s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = " + Str(Call(K("Expr"), "show", []any{ Call(K("Expr"), "simplify", []any{ a_2 }) })) + "", "one derivative of (R - s)^{-(a+k)} in s is (R - s)^{-(a+k+1)} times " + Str(step_s_2) + ", so the k-th term is a(a+1)\\cdots(a+k-1)/k! = \\binom{a+k-1}{k}: (1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}", "so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}", "\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R", "the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: " + Str(at3_s_2) + "", "the general form " + Str(log_s_2) + ", against the computed term at D = 3, 4, 5: off by " + Str(off_s_2) + "", "two ends, so " + Str(Call(K("Expr"), "show", []any{ near_2 })) + "", "met(R) = " + Str(Call(K("Expr"), "show", []any{ full_2 })) + "") }))
         }
         return nil
       })) }...)
@@ -16866,8 +18233,25 @@ func init() {
             return Lst()
           }
         }
+        var spare_src_2 any
+        spare_src_2 = Call(K("Prover"), "source_of", []any{ "Source.spare" })
+        _ = spare_src_2
+        var negated_2 any
+        negated_2 = (Truthy(M_starts_with(M_trim(spare_src_2), "!")) && Truthy(M_contains(spare_src_2, "stepped")))
+        _ = negated_2
+        if Truthy(Not(negated_2)) {
+          if true {
+            return Lst()
+          }
+        }
+        var share_2 any
+        share_2 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "\\beta" }) })
+        _ = share_2
+        var both__2 any
+        both__2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(share_2, share_2) }) })
+        _ = both__2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "how motion moves it", Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "pown", []any{ Call(K("Expr"), "sub", []any{ Call(K("Expr"), "num", []any{ 1.0 }), Call(K("Expr"), "field", []any{ "\\beta" }) }), 2.0 }) }), "what one action a tick does to a moving body", Lst(Get(F_2, "key"), Get(sig_2, "key")), "the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for", Lst("what a body puts out: " + Str(Call(K("Expr"), "show", []any{ Get(sig_2, "to") })) + "", "the meetings channel needs both: (1-\\beta)^{2}", "the vacuum's channel needs neither: 1") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "how motion moves it", both__2, "what one action a tick does to a moving body", Lst(Get(F_2, "key"), Get(sig_2, "key")), "the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for", Lst("what a body puts out: " + Str(Call(K("Expr"), "show", []any{ Get(sig_2, "to") })) + "", "Source.spare = " + Str(spare_src_2) + ", and \\beta | stepped: it sends on " + Str(Call(K("Expr"), "show", []any{ share_2 })) + " of its ticks", "the meetings channel needs both: " + Str(Call(K("Expr"), "show", []any{ both__2 })) + "", "the vacuum's channel needs neither: 1") }))
         }
         return nil
       })) }...)
@@ -16941,8 +18325,33 @@ func init() {
             return Lst()
           }
         }
+        var lows_2 any
+        lows_2 = M_map(Rng(101.0), Fn(func(a5 []any) any {
+          var i_4 any = Arg(a5, 0); _ = i_4;
+          var e_4 any
+          e_4 = Make(Node)
+          _ = e_4
+          Set(e_4, Str("\\beta"), Div(i_4, 100.0))
+          if true {
+            return Call(K("Expr"), "numeric", []any{ Get(motion_2, "to"), e_4 })
+          }
+          return nil
+        }))
+        _ = lows_2
+        var least_2 any
+        least_2 = M_reduce(lows_2, Elem(lows_2, 0.0), Fn(func(a5 []any) any {
+          var p_4 any = Arg(a5, 0); _ = p_4; var q_4 any = Arg(a5, 1); _ = q_4;
+          if true {
+            return Tern(Truthy(Lt(p_4, q_4)), func() any { return p_4 }, func() any { return q_4 })
+          }
+          return nil
+        }))
+        _ = least_2
+        var least_s_2 any
+        least_s_2 = Call(K("Fmt"), "fixed", []any{ least_2, 6.0 })
+        _ = least_s_2
         if true {
-          return Lst(Call(K("Inferences"), "step", []any{ "the sign of the force", Call(K("Expr"), "num", []any{ 1.0 }), "whether any of it can turn negative", Lst(Get(F_2, "key"), Get(motion_2, "key")), "every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen", Lst("motion contributes " + Str(Call(K("Expr"), "show", []any{ Get(motion_2, "to") })) + "", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "(1-\\beta)^{2} >= 0, with no direction in it", "and every other factor is a rate, a count or an exponential", "so F_{g} > 0 always - it weakens with motion and never reverses") }))
+          return Lst(Call(K("Inferences"), "step", []any{ "the sign of the force", Call(K("Expr"), "num", []any{ Tern(Truthy(Ge(least_2, 0.0)), func() any { return 1.0 }, func() any { return Neg(1.0) }) }), "whether any of it can turn negative", Lst(Get(F_2, "key"), Get(motion_2, "key")), "every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen", Lst("motion contributes " + Str(Call(K("Expr"), "show", []any{ Get(motion_2, "to") })) + "", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "motion's factor at \\beta = 0, 0.01, .., 1: never below " + Str(least_s_2) + "", "and every other factor is a rate, a count or an exponential", "so F_{g} > 0 always - it weakens with motion and never reverses") }))
         }
         return nil
       })) }...)
@@ -17089,8 +18498,19 @@ func init() {
             return Lst()
           }
         }
+        var crossing_2 any
+        crossing_2 = Call(K("Expr"), "sub", []any{ Call(K("Expr"), "mul", []any{ Lst(Get(shell_2, "to"), Call(K("Expr"), "field", []any{ "n" }), Get(v_2, "to")) }), Call(K("Expr"), "sym", []any{ "\\Phi" }) })
+        _ = crossing_2
+        var parts__2 any
+        parts__2 = M_split(K("Expr"), Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "expand", []any{ crossing_2 }) }), "n")
+        _ = parts__2
+        if Truthy(Eq(parts__2, nil)) {
+          if true {
+            return Lst()
+          }
+        }
         var got_2 any
-        got_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "mul", []any{ Lst(Call(K("Expr"), "sym", []any{ "\\Phi" }), Call(K("Expr"), "pown", []any{ Get(shell_2, "to"), Neg(1.0) }), Call(K("Expr"), "pown", []any{ Get(v_2, "to"), Neg(1.0) })) }) })
+        got_2 = Call(K("Expr"), "simplify", []any{ Call(K("Expr"), "reduced", []any{ Call(K("Expr"), "div", []any{ Call(K("Expr"), "neg", []any{ Elem(parts__2, 1.0) }), Elem(parts__2, 0.0) }) }) })
         _ = got_2
         if true {
           return Lst(Call(K("Inferences"), "step", []any{ "n", got_2, "what crosses a shell is the room times what is at each site times how fast it goes", Lst(Get(shell_2, "key"), Get(v_2, "key"), Get(nf_2, "key")), "count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not", Lst("\\Phi = shell·n·v", "v = " + Str(Call(K("Expr"), "show", []any{ Get(v_2, "to") })) + "", "n = \\Phi/(shell·v) = " + Str(Call(K("Expr"), "show", []any{ got_2 })) + "", "n_{f} = " + Str(Call(K("Expr"), "show", []any{ Get(nf_2, "to") })) + ", which grows with how far a ray has come") }))
@@ -37977,7 +39397,7 @@ var def_METHOD_SOURCES_made bool
 func Def_METHOD_SOURCES() any {
   if !def_METHOD_SOURCES_made {
     def_METHOD_SOURCES_made = true
-    def_METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
+    def_METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
   }
   return def_METHOD_SOURCES
 }

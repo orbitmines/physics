@@ -962,6 +962,7 @@ namespace Prover
 ray_field "theory" : Theory
 ray_sfield "PROOFS" : Value
 ray_sfield "MARK" : Value
+ray_sfield "BODY" : Value
 ray_sfield "RAYS_SAY" : Value
 ray_sfield "SPACE_SAY" : Value
 ray_sfield "LIGHTS" : Value
@@ -981,6 +982,7 @@ ray_sfield "TAB_STEP" : Value
 ray_sfield "TAB_FAR" : Value
 ray_field "population_line" : Step
 ray_field "record_line" : Step
+ray_field "mass_path" : (RList Step)
 ray_field "store" : Store
 ray_getter "equation" : Equation
 ray_getter "infos" : (RList TermInfo)
@@ -996,6 +998,7 @@ ray_getter "model_step" : Step
 ray_static "not_the_lines" (st_0 : Step) : Bool
 ray_getter "closure" : Store
 ray_method "missing" (s_0 : Store) : (RList String)
+ray_static "path_of" (st_0 : Step) (steps_0 : (RList Step)) (s_0 : Store) : (RList Step)
 ray_static "behind" (s_0 : Store) (about_0 : String) : (RList Step)
 ray_getter "line_steps" : (RList Step)
 ray_getter "left_operators" : (RList String)
@@ -1026,6 +1029,9 @@ ray_method "record_of_all" (known_0 : Step) (pull_0 : Step) (settled_0 : Step) :
 ray_method "every_local" (rec_0 : Step) (settled_0 : Step) : Step
 ray_method "following" (rec_0 : Step) : Step
 ray_static "sources_read" : String
+ray_static "read" (text_0 : String) (renames_0 : (RList String)) : Expr
+ray_static "halves" (e_0 : Expr) : Expr
+ray_static "sum_in" (e_0 : Expr) : Expr
 ray_static "source_of" (key_0 : String) : String
 ray_static "edge_ends" : (RList String)
 ray_getter "edge_from_an_end" : Step
@@ -1048,7 +1054,8 @@ ray_method "ways_at" (one_0 : Step) (behind_0 : (RList Step)) : Step
 ray_method "ways_moved" (ways_0 : Step) : Step
 ray_static "GAIN" : String
 ray_static "LOSS" : String
-ray_method "rule_piece" (t_0 : TermInfo) (fill_0 : object) : Step
+ray_method "rule_piece" (t_0 : TermInfo) (fill_0 : object) (s_0 : Store := ωnull) : Step
+ray_static "names_in" (e_0 : Expr) : (RList String)
 ray_method "movement" (ways_0 : Step) : Step
 ray_method "per_way" (line_0 : Step) (pieces_0 : (RList Step)) (moving__0 : Step) (fill_0 : object) : Step
 ray_method "ways_line" (line_0 : Step) (moved_0 : Step) (ways_0 : Step) (pieces_0 : (RList Step)) (fill_0 : object) : Step
@@ -1058,6 +1065,8 @@ ray_method "record_settles" (moves_0 : Step) : Step
 ray_method "record_left" (s_0 : Store) (rays_c_0 : Step) (ways_c_0 : Step) (settles_0 : Step) : Step
 ray_getter "relights" : TermInfo
 ray_method "walk_of" (s_0 : Store) : Expr
+ray_static "fick" (L2_0 : Expr) (X_0 : Expr) : (RList Expr)
+ray_method "spread_of" (s_0 : Store) : (RList Expr)
 ray_method "relativity_of" (s_0 : Store) (left_0 : Step) (mass_0 : Step) : (RList Step)
 ray_method "expansion_of" (s_0 : Store) (settles_0 : Step) : (RList Step)
 ray_method "scale_of" (hub_0 : Step) (settles_0 : Step) : (RList Step)
@@ -1087,7 +1096,7 @@ ray_static "headline" (f_0 : Fact) (fill_0 : object) : String
 ray_static "aside" (of_0 : String) : String
 ray_method "line_of" (st_0 : Step) : Line
 ray_method "rule_named" (name_0 : String) : Value
-ray_static "closing_root" (gN_0 : Expr) (a0_0 : Expr) : (RList Expr)
+ray_static "closing_root" (gN_0 : Expr) (room_0 : Expr) (at__0 : object) : (RList Expr)
 ray_static "is_root" (st_0 : Step) : Bool
 ray_static "is_rule_name" (via_0 : String) : Bool
 ray_getter "proof" : Proof
@@ -1116,6 +1125,17 @@ ray_static "Rb" : Expr
 ray_static "shell_at" (r_0 : Expr) : Expr
 ray_static "step" (of_0 : String) (to_0 : Expr) (via_0 : String) (upon_0 : (RList String)) (because_0 : String) (working_0 : (RList String)) : Step
 ray_static "doppler" (b_0 : String) : Expr
+ray_static "power_of" (e_0 : Expr) (name_0 : String) : Expr
+ray_static "spread" (q_0 : Expr) : Expr
+ray_static "closing_probe" : object
+ray_static "survived" (q_0 : Expr) (T_0 : Expr) : Expr
+ray_static "line_end" (a_0 : Float) : (RList Expr)
+ray_static "line_lead" (D_0 : Expr) : Expr
+ray_static "line_step" : Expr
+ray_static "line_log" (D_0 : Expr) : Expr
+ray_static "agree" (x_0 : Expr) (y_0 : Expr) : Bool
+ray_static "line_checked" : (RList Float)
+ray_static "arrivals" (b_0 : String) (c_0 : Expr) : (RList Expr)
 ray_static "doppler_is" (b_0 : String) : Expr
 ray_static "fold_root" (e_0 : Expr) : Expr
 ray_static "clear_root" (e_0 : Expr) : Expr

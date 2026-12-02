@@ -11,11 +11,22 @@ open OrbitMines.Physics.Proofs
 
 past a body's free path the record it leaves is what the walk carries. What pull does that give - how strong, and how does it fall?
 
-Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names g \aside{far} again (claim 2), and its value is the earlier one's by algebra, with \sigma = 1, F = \frac{1}{2} put in).
+Lean checked 4 of its 40 steps; 27 are premises read off the program and 9 are not checked. And the answer is CHECKED (it names g \aside{far} again (claim 40), and its value is the earlier one's by algebra, with \sigma = 1, F = \frac{1}{2} put in).
 
-- step 2 (the pull far from a body), NOT checked: the inference 'the pull far from a body' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- settled number 4 (isotropy leaves no mean heading), NOT checked: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: it names g \aside{far} again (claim 2), and its value is the earlier one's by algebra, with \sigma = 1, F = \frac{1}{2} put in
+- step 18 (and the terms add), NOT checked: the inference 'and the terms add' reached it from \sigma Fn\tilde{n} = --2; \sigma 0n\tilde{n} = carried; \sigma 0n\tilde{n} = carried; \nu \paren{1 - \rho} = DEG; \nu \frac{n_{f}·\paren{1 - \rho}}{DEG} = carried; \nu n_{f}·\paren{1 - \rho} = carried; \sigma \paren{1 - \omega}n = carried; \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n = carried; \sigma \omegan = carried; \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n = carried; \partial_{t}n = carried; \omega l.\bar{m} = 1 in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- step 23 (the share of the ray across that is coming back), checked: the inference's relation (claim 41, read off its code) with the lines it stands on put in -  - is this line, by algebra
+- step 25 (with every factor written in), NOT checked: the inference 'with every factor written in' reached it from \sigma = 1; \nu = 1; F = \frac{1}{2} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- step 28 (the ways at a local, a tick on), NOT checked: the inference 'the ways at a local, a tick on' reached it from \partial_{t}n_{f} = \frac{\rho^{2}}{2} - n_{f}·\paren{1 - \rho}; S^{-} = \frac{\rho·\tilde{\rho}}{2}; S^{+} = 1 - \rho in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- step 29 (the record's own line), NOT checked: the inference 'the record's own line' reached it from \Delta DEG = \frac{DEG_{0}·S^{-}}{2} - \paren{DEG - DEG_{0}}·S^{+}; S^{-} = \frac{\rho·\tilde{\rho}}{2}; S^{+} = 1 - \rho in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- step 30 (the record settled against the density), NOT checked: the inference 'the record settled against the density' reached it from \Delta n_{f} = \frac{DEG_{0}·\rho^{2}}{4} + n_{f}·\rho - n_{f} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- step 33 (how fast a carrier goes, which is the share of its step that was straight), checked: the inference's relation (claim 42, read off its code) with the lines it stands on put in - \bar{c} = 1; what a heading keeps = \frac{1}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra
+- step 34 (what crosses a shell is the room times what is at each site times how fast it goes), checked: the inference's relation (claim 44, read off its code) with the lines it stands on put in - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra
+- step 35 (with every factor written in), NOT checked: the inference 'with every factor written in' reached it from \sigma = 1; \nu = 1; F = \frac{1}{2}; n = \frac{\Phi·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- step 36 (the record is the space held), checked: the inference's relation (claim 45, read off its code) with the lines it stands on put in - \partial_{t}n_{f} = \frac{\rho^{2}}{2} - n_{f}·\paren{1 - \rho}; \partial_{t}s = \frac{\rho^{2}}{2} - n_{f}·\paren{1 - \rho} - is this line, by algebra
+- step 37 (the ways at a local), NOT checked: the inference 'the ways at a local' reached it from \partial_{t}s - \partial_{t}n_{f} = 0 in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- step 39 (the record every body leaves at a local), NOT checked: the inference 'the record every body leaves at a local' reached it from \Delta\rho = \rho_{+v}\paren{t + 1} - \rho\paren{t}; \Delta DEG = \frac{DEG_{0}·S^{-}}{2} - \paren{DEG - DEG_{0}}·S^{+}; n_{f} = \frac{DEG_{0}·\rho^{2}}{4·\paren{1 - \rho}} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- step 40 (the pull far from a body), NOT checked: the inference 'the pull far from a body' reached it from n_{f,l}\paren{t} = \frac{DEG_{0}·\rho_{\infty}^{2}}{4·\paren{1 - \rho_{\infty}}} + \frac{\sum_{x = x_{@t}}\paren{\frac{x.\bar{m}·\paren{1 - l.reach\paren{x.\bar{R}}}·\paren{1 + \frac{x.\bar{R}·D}{\paren{D - 2}·\paren{\frac{1}{\sigma·F·\rho_{\infty}} - \frac{1}{2}}}}}{l.shell\paren{x.\bar{R}}}}}{2} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- answer (the answer), checked: it names g \aside{far} again (claim 40), and its value is the earlier one's by algebra, with \sigma = 1, F = \frac{1}{2} put in
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«gravity.far»
@@ -23,36 +34,266 @@ namespace OrbitMines.Physics.Proofs.G.«gravity.far»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{far}» «x.\bar{R}» «D» «x.\bar{m}» «\rho_{\infty}» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
+structure Premises («what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}» : ℝ) : Prop where
+  /-- step 1 (the body): what the body does = -2 - the body: it rests on nothing the prover derived - a reading or a count of the program itself -/
+  «the body: what the body does» : «what the body does» = ((-1 : ℝ) * (2 : ℝ))
+  /-- step 2 (the quantifier): what ANNIHILATION is about = 2 - the quantifier: it rests on nothing the prover derived - a reading or a count of the program itself -/
+  «the quantifier: what ANNIHILATION is about» : «what ANNIHILATION is about» = (2 : ℝ)
+  /-- step 3 (a gate): what active lets through = F - a gate: it rests on nothing the prover derived - a reading or a count of the program itself -/
+  «a gate: what active lets through» : «what active lets through» = «F»
+  /-- step 4 (ANNIHILATION): \sigma Fn\tilde{n} = --2 - the rule ANNIHILATION, read off its own body -/
+  «ANNIHILATION: \sigma Fn\tilde{n}» : «\sigma Fn\tilde{n}» = ((-1 : ℝ) * «-2»)
+  /-- step 5 (ANNIHILATION): \sigma 0n\tilde{n} = carried - the rule ANNIHILATION, read off its own body -/
+  «ANNIHILATION: \sigma 0n\tilde{n}» : «\sigma 0n\tilde{n}» = «carried»
+  /-- step 6 (the quantifier): what CREATION is about = 0 - the quantifier: it rests on nothing the prover derived - a reading or a count of the program itself -/
+  «the quantifier: what CREATION is about» : «what CREATION is about» = (0 : ℝ)
+  /-- step 7 (a gate): what neutral lets through = 1 - \rho - a gate: it rests on nothing the prover derived - a reading or a count of the program itself -/
+  «a gate: what neutral lets through» : «what neutral lets through» = ((1 : ℝ) + ((-1 : ℝ) * «\rho»))
+  /-- step 8 (CREATION): \nu \paren{1 - \rho} = DEG - the rule CREATION, read off its own body -/
+  «CREATION: \nu \paren{1 - \rho}» : «\nu \paren{1 - \rho}» = «DEG»
+  /-- step 9 (CREATION): \nu \frac{n_{f}·\paren{1 - \rho}}{DEG} = carried - the rule CREATION, read off its own body -/
+  «CREATION: \nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» : «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» = «carried»
+  /-- step 10 (CREATION): \nu n_{f}·\paren{1 - \rho} = carried - the rule CREATION, read off its own body -/
+  «CREATION: \nu n_{f}·\paren{1 - \rho}» : «\nu n_{f}·\paren{1 - \rho}» = «carried»
+  /-- step 11 (the quantifier): what MOVEMENT is about = 1 - the quantifier: it rests on nothing the prover derived - a reading or a count of the program itself -/
+  «the quantifier: what MOVEMENT is about» : «what MOVEMENT is about» = (1 : ℝ)
+  /-- step 12 (MOVEMENT): \sigma \paren{1 - \omega}n = carried - the rule MOVEMENT, read off its own body -/
+  «MOVEMENT: \sigma \paren{1 - \omega}n» : «\sigma \paren{1 - \omega}n» = «carried»
+  /-- step 13 (MOVEMENT): \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n = carried - the rule MOVEMENT, read off its own body -/
+  «MOVEMENT: \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» : «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» = «carried»
+  /-- step 14 (MOVEMENT): \sigma \omegan = carried - the rule MOVEMENT, read off its own body -/
+  «MOVEMENT: \sigma \omegan» : «\sigma \omegan» = «carried»
+  /-- step 15 (the quantifier): what ARRIVAL is about = 0 - the quantifier: it rests on nothing the prover derived - a reading or a count of the program itself -/
+  «the quantifier: what ARRIVAL is about» : «what ARRIVAL is about» = (0 : ℝ)
+  /-- step 16 (ARRIVAL): \partial_{t}n = carried - the rule ARRIVAL, read off its own body -/
+  «ARRIVAL: \partial_{t}n» : «\partial_{t}n» = «carried»
+  /-- step 17 (put in from outside): \omega l.\bar{m} = 1 - put in from outside: it rests on nothing the prover derived - a reading or a count of the program itself -/
+  «put in from outside: \omega l.\bar{m}» : «\omega l.\bar{m}» = «1»
+  /-- step 19 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
   «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
-  /-- a settled number (read off the continuous model): \sigma = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  /-- step 20 (read off the continuous model): \sigma = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: \sigma» : «\sigma» = (1 : ℝ)
+  /-- step 21 (read off the continuous model): \nu = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: \nu» : «\nu» = (1 : ℝ)
+  /-- step 22 (read off the continuous model): what a body puts out goes every way alike - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: what a body puts out» : Isotropic "what a body puts out"
+  /-- step 24 (read off the continuous model): shell grows as r^{D - 1} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
+  /-- step 26 (ANNIHILATION): S^{-} = \frac{\rho·\tilde{\rho}}{2} - the rule ANNIHILATION, read off its own body -/
+  «ANNIHILATION: S^{-}» : «S^{-}» = (((5 : ℝ) / 10) * «\rho» * «\tilde{\rho}»)
+  /-- step 27 (CREATION): S^{+} = 1 - \rho - the rule CREATION, read off its own body -/
+  «CREATION: S^{+}» : «S^{+}» = (((-1 : ℝ) * «\rho») + (1 : ℝ))
+  /-- step 31 (read off the continuous model): \bar{c} = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: \bar{c}» : «\bar{c}» = (1 : ℝ)
+  /-- step 32 (read off the continuous model): what a heading keeps = \frac{1}{2·n_{f} + 1} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: what a heading keeps» : «what a heading keeps» = ((((2 : ℝ) * «n_{f}») + (1 : ℝ)))⁻¹
+  /-- step 38 (MOVEMENT): \Delta\rho = \rho_{+v}\paren{t + 1} - \rho\paren{t} - the rule MOVEMENT, read off its own body -/
+  «MOVEMENT: \Delta\rho» : «\Delta\rho» = («\rho_{+v}\paren{t + 1}» + ((-1 : ℝ) * «\rho\paren{t}»))
+  /-- the relation its inference applies (the inference 'the share of the ray across that is coming back'): F = \frac{1}{2} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 23 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
+  «the inference 'the share of the ray across that is coming back': F» : «F» = ((5 : ℝ) / 10)
+  /-- the relation its inference applies (the inference 'how fast a carrier goes, which is the share of its step that was straight'): v = \bar{c}·\omega·what a heading keeps - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 33 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
+  «the inference 'how fast a carrier goes, which is the share of its step that was straight': v» : «v» = («\bar{c}» * «\omega» * «what a heading keeps»)
+  /-- a settled number (read off the continuous model): \omega = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: \omega» : «\omega» = (1 : ℝ)
+  /-- the relation its inference applies (the inference 'what crosses a shell is the room times what is at each site times how fast it goes'): n = \frac{\Phi·r^{-\paren{D - 1}}}{v} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 34 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
+  «the inference 'what crosses a shell is the room times what is at each site times how fast it goes': n» : «n» = («\Phi» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («v»)⁻¹)
+  /-- the relation its inference applies (the inference 'the record is the space held'): \partial_{t}s - \partial_{t}n_{f} = \partial_{t}s - \partial_{t}n_{f} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 36 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
+  «the inference 'the record is the space held': \partial_{t}s - \partial_{t}n_{f}» : «\partial_{t}s - \partial_{t}n_{f}» = («\partial_{t}s» + ((-1 : ℝ) * «\partial_{t}n_{f}»))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{far}» «x.\bar{R}» «D» «x.\bar{m}» «\rho_{\infty}» : ℝ) : Prop where
-  /-- step 2 (the pull far from a body): g \aside{far} = \frac{x.\bar{R}^{1 - D}·x.\bar{m}·D·\sigma·F·\rho_{\infty}}{2} - NOT CHECKED: the inference 'the pull far from a body' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_gravity_far_2 : «g \aside{far}» = (((5 : ℝ) / 10) * («x.\bar{R}» ^ (((-1 : ℝ) * «D») + (1 : ℝ))) * «x.\bar{m}» * «D» * «\sigma» * «F» * «\rho_{\infty}»)
-  /-- a settled number (isotropy leaves no mean heading): F = \frac{1}{2} - NOT CHECKED: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_gravity_far_4 : «F» = ((1 : ℝ) * ((2 : ℝ))⁻¹)
+structure Unchecked («what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}» : ℝ) : Prop where
+  /-- step 18 (and the terms add): \partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n = 2·\sigma 0n\tilde{n} + \nu \paren{1 - \rho} + \nu \frac{n_{f}·\paren{1 - \rho}}{DEG} + \nu n_{f}·\paren{1 - \rho} + \sigma \paren{1 - \omega}n + \sigma \omegan + \omega l.\bar{m} - \sigma Fn\tilde{n} - NOT CHECKED: the inference 'and the terms add' reached it from \sigma Fn\tilde{n} = --2; \sigma 0n\tilde{n} = carried; \sigma 0n\tilde{n} = carried; \nu \paren{1 - \rho} = DEG; \nu \frac{n_{f}·\paren{1 - \rho}}{DEG} = carried; \nu n_{f}·\paren{1 - \rho} = carried; \sigma \paren{1 - \omega}n = carried; \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n = carried; \sigma \omegan = carried; \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n = carried; \partial_{t}n = carried; \omega l.\bar{m} = 1 in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_far_18 : «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» = (((-1 : ℝ) * «\sigma Fn\tilde{n}») + ((2 : ℝ) * «\sigma 0n\tilde{n}») + «\nu \paren{1 - \rho}» + «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» + «\nu n_{f}·\paren{1 - \rho}» + «\sigma \paren{1 - \omega}n» + «\sigma \omegan» + «\omega l.\bar{m}»)
+  /-- step 25 (with every factor written in): \partial_{t}n_{f} = \frac{\rho^{2}}{2} - n_{f}·\paren{1 - \rho} - NOT CHECKED: the inference 'with every factor written in' reached it from \sigma = 1; \nu = 1; F = \frac{1}{2} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_far_25 : «\partial_{t}n_{f}» = ((((5 : ℝ) / 10) * («\rho» ^ 2)) + ((-1 : ℝ) * «n_{f}» * (((-1 : ℝ) * «\rho») + (1 : ℝ))))
+  /-- step 28 (the ways at a local, a tick on): \Delta DEG = \frac{DEG_{0}·S^{-}}{2} - \paren{DEG - DEG_{0}}·S^{+} - NOT CHECKED: the inference 'the ways at a local, a tick on' reached it from \partial_{t}n_{f} = \frac{\rho^{2}}{2} - n_{f}·\paren{1 - \rho}; S^{-} = \frac{\rho·\tilde{\rho}}{2}; S^{+} = 1 - \rho in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_far_28 : «\Delta DEG» = ((((5 : ℝ) / 10) * «DEG_{0}» * «S^{-}») + ((-1 : ℝ) * («DEG» + ((-1 : ℝ) * «DEG_{0}»)) * «S^{+}»))
+  /-- step 29 (the record's own line): \Delta n_{f} = \frac{DEG_{0}·\rho^{2}}{4} + n_{f}·\rho - n_{f} - NOT CHECKED: the inference 'the record's own line' reached it from \Delta DEG = \frac{DEG_{0}·S^{-}}{2} - \paren{DEG - DEG_{0}}·S^{+}; S^{-} = \frac{\rho·\tilde{\rho}}{2}; S^{+} = 1 - \rho in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_far_29 : «\Delta n_{f}» = ((((25 : ℝ) / 100) * «DEG_{0}» * («\rho» ^ 2)) + («n_{f}» * «\rho») + ((-1 : ℝ) * «n_{f}»))
+  /-- step 30 (the record settled against the density): n_{f} = \frac{DEG_{0}·\rho^{2}}{4·\paren{1 - \rho}} - NOT CHECKED: the inference 'the record settled against the density' reached it from \Delta n_{f} = \frac{DEG_{0}·\rho^{2}}{4} + n_{f}·\rho - n_{f} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_far_30 : «n_{f}» = (((25 : ℝ) / 100) * «DEG_{0}» * («\rho» ^ 2) * ((((-1 : ℝ) * «\rho») + (1 : ℝ)))⁻¹)
+  /-- step 35 (with every factor written in): \partial_{t}s = \frac{\rho^{2}}{2} - n_{f}·\paren{1 - \rho} - NOT CHECKED: the inference 'with every factor written in' reached it from \sigma = 1; \nu = 1; F = \frac{1}{2}; n = \frac{\Phi·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_far_35 : «\partial_{t}s» = ((((5 : ℝ) / 10) * («\rho» ^ 2)) + ((-1 : ℝ) * «n_{f}» * (((-1 : ℝ) * «\rho») + (1 : ℝ))))
+  /-- step 37 (the ways at a local): DEG = DEG_{0} + n_{f,l} - NOT CHECKED: the inference 'the ways at a local' reached it from \partial_{t}s - \partial_{t}n_{f} = 0 in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_far_37 : «DEG» = («DEG_{0}» + «n_{f,l}»)
+  /-- step 39 (the record every body leaves at a local): n_{f,l}\paren{t} = \frac{DEG_{0}·\rho_{\infty}^{2}}{4·\paren{1 - \rho_{\infty}}} + \frac{\sum_{x = x_{@t}}\paren{\frac{x.\bar{m}·\paren{1 - l.reach\paren{x.\bar{R}}}·\paren{1 + \frac{x.\bar{R}·D}{\paren{D - 2}·\paren{\frac{1}{\sigma·F·\rho_{\infty}} - \frac{1}{2}}}}}{l.shell\paren{x.\bar{R}}}}}{2} - NOT CHECKED: the inference 'the record every body leaves at a local' reached it from \Delta\rho = \rho_{+v}\paren{t + 1} - \rho\paren{t}; \Delta DEG = \frac{DEG_{0}·S^{-}}{2} - \paren{DEG - DEG_{0}}·S^{+}; n_{f} = \frac{DEG_{0}·\rho^{2}}{4·\paren{1 - \rho}} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_far_39 : «n_{f,l}\paren{t}» = ((((25 : ℝ) / 100) * «DEG_{0}» * («\rho_{\infty}» ^ 2) * ((((-1 : ℝ) * «\rho_{\infty}») + (1 : ℝ)))⁻¹) + (((2 : ℝ))⁻¹ * (Fn "\\sum_{x = x_{@t}}" («x.\bar{m}» * ((1 : ℝ) + ((-1 : ℝ) * «l.reach\paren{x.\bar{R}}»)) * («l.shell\paren{x.\bar{R}}»)⁻¹ * ((1 : ℝ) + («x.\bar{R}» * ((«D» + (-2 : ℝ)))⁻¹ * ((((«\sigma»)⁻¹ * («F»)⁻¹ * («\rho_{\infty}»)⁻¹) + ((-5 : ℝ) / 10)))⁻¹ * «D»))))))
+  /-- step 40 (the pull far from a body): g \aside{far} = -\frac{x.\bar{R}^{1 - D}·x.\bar{m}·D}{2·\paren{\frac{1}{2} - \frac{1}{\sigma·F·\rho_{\infty}}}} - NOT CHECKED: the inference 'the pull far from a body' reached it from n_{f,l}\paren{t} = \frac{DEG_{0}·\rho_{\infty}^{2}}{4·\paren{1 - \rho_{\infty}}} + \frac{\sum_{x = x_{@t}}\paren{\frac{x.\bar{m}·\paren{1 - l.reach\paren{x.\bar{R}}}·\paren{1 + \frac{x.\bar{R}·D}{\paren{D - 2}·\paren{\frac{1}{\sigma·F·\rho_{\infty}} - \frac{1}{2}}}}}{l.shell\paren{x.\bar{R}}}}}{2} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_far_40 : «g \aside{far}» = (((-5 : ℝ) / 10) * («x.\bar{R}» ^ (((-1 : ℝ) * «D») + (1 : ℝ))) * «x.\bar{m}» * «D» * ((((-1 : ℝ) * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho_{\infty}»)⁻¹) + ((5 : ℝ) / 10)))⁻¹)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{far}» «x.\bar{R}» «D» «x.\bar{m}» «\rho_{\infty}» : ℝ) : Prop where
+structure Defined («what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}» : ℝ) : Prop where
+  /-- 1 - \rho is not nought -/
+  ne_0 : (((-1 : ℝ) * «\rho») + (1 : ℝ)) ≠ 0
+  /-- 2·n_{f} + 1 is not nought -/
+  ne_1 : (((2 : ℝ) * «n_{f}») + (1 : ℝ)) ≠ 0
+  /-- \omega is not nought -/
+  ne_2 : «\omega» ≠ 0
+  /-- 1 - \rho_{\infty} is not nought -/
+  ne_3 : (((-1 : ℝ) * «\rho_{\infty}») + (1 : ℝ)) ≠ 0
+  /-- l.shell\paren{x.\bar{R}} is not nought -/
+  ne_4 : «l.shell\paren{x.\bar{R}}» ≠ 0
+  /-- D - 2 is not nought -/
+  ne_5 : («D» + (-2 : ℝ)) ≠ 0
+  /-- \frac{1}{\sigma·F·\rho_{\infty}} - \frac{1}{2} is not nought -/
+  ne_6 : (((«\sigma»)⁻¹ * («F»)⁻¹ * («\rho_{\infty}»)⁻¹) + ((-5 : ℝ) / 10)) ≠ 0
+  /-- \sigma is not nought -/
+  ne_7 : «\sigma» ≠ 0
+  /-- F is not nought -/
+  ne_8 : «F» ≠ 0
+  /-- \rho_{\infty} is not nought -/
+  ne_9 : «\rho_{\infty}» ≠ 0
+  /-- \frac{1}{2} - \frac{1}{\sigma·F·\rho_{\infty}} is not nought -/
+  ne_10 : (((-1 : ℝ) * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho_{\infty}»)⁻¹) + ((5 : ℝ) / 10)) ≠ 0
+  /-- v is not nought -/
+  ne_11 : «v» ≠ 0
+  /-- r is positive: it is raised to a real power -/
+  pos_0 : 0 < «r»
   /-- x.\bar{R} is positive: it is raised to a real power -/
-  pos_0 : 0 < «x.\bar{R}»
+  pos_1 : 0 < «x.\bar{R}»
 
-/-- the answer (the answer): g \aside{far} = \frac{x.\bar{R}^{1 - D}·x.\bar{m}·D·\sigma·F·\rho_{\infty}}{2} - CHECKED: it names g \aside{far} again (claim 2), and its value is the earlier one's by algebra, with \sigma = 1, F = \frac{1}{2} put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{far}» «x.\bar{R}» «D» «x.\bar{m}» «\rho_{\infty}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{far}» «x.\bar{R}» «D» «x.\bar{m}» «\rho_{\infty}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{far}» «x.\bar{R}» «D» «x.\bar{m}» «\rho_{\infty}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «g \aside{far}» «x.\bar{R}» «D» «x.\bar{m}» «\rho_{\infty}») :
-    «g \aside{far}» = (((5 : ℝ) / 10) * («x.\bar{R}» ^ (((-1 : ℝ) * «D») + (1 : ℝ))) * «x.\bar{m}» * «D» * «\sigma» * «F» * «\rho_{\infty}») := by
-  have h2 := u.unchecked_gravity_far_2
-  have h3 := p.«read off the continuous model: \sigma»
-  have h4 := u.unchecked_gravity_far_4
+/-- step 23 (the share of the ray across that is coming back): F = \frac{1}{2} - CHECKED: the inference's relation (claim 41, read off its code) with the lines it stands on put in -  - is this line, by algebra -/
+theorem check_23 («what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}» : ℝ)
+    (p : Premises «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (u : Unchecked «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (w : Defined «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») :
+    «F» = ((5 : ℝ) / 10) := by
+  have h41 := p.«the inference 'the share of the ray across that is coming back': F»
+  have w0 := w.ne_0
+  have w1 := w.ne_1
+  have w2 := w.ne_2
+  have w3 := w.ne_3
+  have w4 := w.ne_4
+  have w5 := w.ne_5
+  have w6 := w.ne_6
+  have w7 := w.ne_7
+  have w8 := w.ne_8
+  have w9 := w.ne_9
+  have w10 := w.ne_10
+  have w11 := w.ne_11
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
+  have p1 := w.pos_1
+  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
+  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
   subst_vars
-  try simp only [neg_one_mul, r0] at *
+  try simp only [neg_one_mul, r0, r1] at *
+  check_algebra
+
+/-- step 33 (how fast a carrier goes, which is the share of its step that was straight): v = \frac{\omega}{2·n_{f} + 1} - CHECKED: the inference's relation (claim 42, read off its code) with the lines it stands on put in - \bar{c} = 1; what a heading keeps = \frac{1}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
+theorem check_33 («what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}» : ℝ)
+    (p : Premises «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (u : Unchecked «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (w : Defined «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») :
+    «v» = («\omega» * ((((2 : ℝ) * «n_{f}») + (1 : ℝ)))⁻¹) := by
+  have h42 := p.«the inference 'how fast a carrier goes, which is the share of its step that was straight': v»
+  have h31 := p.«read off the continuous model: \bar{c}»
+  have h32 := p.«read off the continuous model: what a heading keeps»
+  have h43 := p.«read off the continuous model: \omega»
+  have w0 := w.ne_0
+  have w1 := w.ne_1
+  have w2 := w.ne_2
+  have w3 := w.ne_3
+  have w4 := w.ne_4
+  have w5 := w.ne_5
+  have w6 := w.ne_6
+  have w7 := w.ne_7
+  have w8 := w.ne_8
+  have w9 := w.ne_9
+  have w10 := w.ne_10
+  have w11 := w.ne_11
+  have p0 := w.pos_0
+  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
+  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
+  have p1 := w.pos_1
+  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
+  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
+  subst_vars
+  try simp only [neg_one_mul, r0, r1] at *
+  check_algebra
+
+/-- step 34 (what crosses a shell is the room times what is at each site times how fast it goes): n = \frac{\Phi·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 44, read off its code) with the lines it stands on put in - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
+theorem check_34 («what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}» : ℝ)
+    (p : Premises «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (u : Unchecked «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (w : Defined «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») :
+    «n» = («\Phi» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * (((2 : ℝ) * «n_{f}») + (1 : ℝ)) * («\omega»)⁻¹) := by
+  have h44 := p.«the inference 'what crosses a shell is the room times what is at each site times how fast it goes': n»
+  have h33 := check_33 «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}» p u w
+  have h43 := p.«read off the continuous model: \omega»
+  have w0 := w.ne_0
+  have w1 := w.ne_1
+  have w2 := w.ne_2
+  have w3 := w.ne_3
+  have w4 := w.ne_4
+  have w5 := w.ne_5
+  have w6 := w.ne_6
+  have w7 := w.ne_7
+  have w8 := w.ne_8
+  have w9 := w.ne_9
+  have w10 := w.ne_10
+  have w11 := w.ne_11
+  have p0 := w.pos_0
+  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
+  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
+  have p1 := w.pos_1
+  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
+  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
+  subst_vars
+  try simp only [neg_one_mul, r0, r1] at *
+  check_algebra
+
+/-- step 36 (the record is the space held): \partial_{t}s - \partial_{t}n_{f} = 0 - CHECKED: the inference's relation (claim 45, read off its code) with the lines it stands on put in - \partial_{t}n_{f} = \frac{\rho^{2}}{2} - n_{f}·\paren{1 - \rho}; \partial_{t}s = \frac{\rho^{2}}{2} - n_{f}·\paren{1 - \rho} - is this line, by algebra -/
+theorem check_36 («what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}» : ℝ)
+    (p : Premises «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (u : Unchecked «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (w : Defined «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») :
+    «\partial_{t}s - \partial_{t}n_{f}» = (0 : ℝ) := by
+  have h45 := p.«the inference 'the record is the space held': \partial_{t}s - \partial_{t}n_{f}»
+  have h25 := u.unchecked_gravity_far_25
+  have h35 := u.unchecked_gravity_far_35
+  have w0 := w.ne_0
+  have w1 := w.ne_1
+  have w2 := w.ne_2
+  have w3 := w.ne_3
+  have w4 := w.ne_4
+  have w5 := w.ne_5
+  have w6 := w.ne_6
+  have w7 := w.ne_7
+  have w8 := w.ne_8
+  have w9 := w.ne_9
+  have w10 := w.ne_10
+  have w11 := w.ne_11
+  have p0 := w.pos_0
+  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
+  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
+  have p1 := w.pos_1
+  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
+  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
+  subst_vars
+  try simp only [neg_one_mul, r0, r1] at *
+  check_algebra
+
+/-- the answer (the answer): g \aside{far} = -\frac{x.\bar{R}^{1 - D}·x.\bar{m}·D}{2·\paren{\frac{1}{2} - \frac{1}{\sigma·F·\rho_{\infty}}}} - CHECKED: it names g \aside{far} again (claim 40), and its value is the earlier one's by algebra, with \sigma = 1, F = \frac{1}{2} put in -/
+theorem answer («what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}» : ℝ)
+    (p : Premises «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (u : Unchecked «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») (w : Defined «what the body does» «what ANNIHILATION is about» «what active lets through» «F» «\sigma Fn\tilde{n}» «-2» «\sigma 0n\tilde{n}» «carried» «what CREATION is about» «what neutral lets through» «\rho» «\nu \paren{1 - \rho}» «DEG» «\nu \frac{n_{f}·\paren{1 - \rho}}{DEG}» «\nu n_{f}·\paren{1 - \rho}» «what MOVEMENT is about» «\sigma \paren{1 - \omega}n» «\hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «\sigma \omegan» «what ARRIVAL is about» «\partial_{t}n» «\omega l.\bar{m}» «1» «\partial_{t} + \hat{d}·\nabla_{l} + \paren{2·\nabla n_{f}}·\nabla_{\hat{d}}n» «the continuous model» «\sigma» «n» «\nu» «l.\bar{m}» «\omega» «r» «D» «\partial_{t}n_{f}» «n_{f}» «S^{-}» «\tilde{\rho}» «S^{+}» «\Delta DEG» «DEG_{0}» «\Delta n_{f}» «\bar{c}» «what a heading keeps» «v» «\Phi» «\partial_{t}s» «\partial_{t}s - \partial_{t}n_{f}» «n_{f,l}» «\Delta\rho» «\rho_{+v}\paren{t + 1}» «\rho\paren{t}» «n_{f,l}\paren{t}» «\rho_{\infty}» «x.\bar{m}» «l.reach\paren{x.\bar{R}}» «l.shell\paren{x.\bar{R}}» «x.\bar{R}» «g \aside{far}») :
+    «g \aside{far}» = (((-5 : ℝ) / 10) * («x.\bar{R}» ^ (((-1 : ℝ) * «D») + (1 : ℝ))) * «x.\bar{m}» * «D» * ((((-1 : ℝ) * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho_{\infty}»)⁻¹) + ((5 : ℝ) / 10)))⁻¹) := by
+  have h40 := u.unchecked_gravity_far_40
+  have h20 := p.«read off the continuous model: \sigma»
+  have h41 := p.«the inference 'the share of the ray across that is coming back': F»
+  have w0 := w.ne_0
+  have w1 := w.ne_1
+  have w2 := w.ne_2
+  have w3 := w.ne_3
+  have w4 := w.ne_4
+  have w5 := w.ne_5
+  have w6 := w.ne_6
+  have w7 := w.ne_7
+  have w8 := w.ne_8
+  have w9 := w.ne_9
+  have w10 := w.ne_10
+  have w11 := w.ne_11
+  have p0 := w.pos_0
+  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
+  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
+  have p1 := w.pos_1
+  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
+  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
+  subst_vars
+  try simp only [neg_one_mul, r0, r1] at *
   check_algebra
 
 

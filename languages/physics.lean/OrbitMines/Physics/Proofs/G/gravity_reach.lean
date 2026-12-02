@@ -32,8 +32,8 @@ structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\r
   «read off the continuous model: \delta» : Conserved "\\delta"
   /-- step 3 (the lattice): \delta goes every way alike - a fact of the lattice itself -/
   «the lattice: \delta» : Isotropic "\\delta"
-  /-- step 4 (how many places are r steps out): shell grows as r^{D - 1} - how many places are r steps out: it rests on nothing the prover derived - a reading or a count of the program itself -/
-  «how many places are r steps out: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
+  /-- step 4 (read off the continuous model): shell grows as r^{D - 1} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
   /-- the relation its inference applies (the inference 'spreading'): \delta per site = \frac{\delta·r^{-\paren{D - 1}}}{v} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 5 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
   «the inference 'spreading': \delta per site» : «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («v»)⁻¹)
   /-- a settled number (read off the continuous model): \omega = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
@@ -62,7 +62,7 @@ structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rh
 /-- step 5 (spreading): \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 8, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
 theorem check_5 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») :
-    «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹ * (((2 : ℝ) * «n_{f}») + (1 : ℝ))) := by
+    «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * (((2 : ℝ) * «n_{f}») + (1 : ℝ)) * («\omega»)⁻¹) := by
   have h8 := p.«the inference 'spreading': \delta per site»
   have h9 := u.unchecked_gravity_reach_9
   have h10 := p.«read off the continuous model: \omega»
@@ -79,7 +79,7 @@ theorem check_5 («the continuous model» «\sigma» «F» «n» «\nu» «\rho�
 /-- step 6 (what is pushed back is screened): \delta screened = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 11, read off its code) with the lines it stands on put in - \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega}, with \omega = 1 put in - is this line, by algebra -/
 theorem check_6 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») :
-    «\delta screened» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹ * (((2 : ℝ) * «n_{f}») + (1 : ℝ))) := by
+    «\delta screened» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * (((2 : ℝ) * «n_{f}») + (1 : ℝ)) * («\omega»)⁻¹) := by
   have h11 := p.«the inference 'what is pushed back is screened': \delta screened»
   have h5 := check_5 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» p u w
   have h10 := p.«read off the continuous model: \omega»

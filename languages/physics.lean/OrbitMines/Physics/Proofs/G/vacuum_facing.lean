@@ -13,7 +13,7 @@ a meeting is with what is coming the OTHER way. What does that come to in a vacu
 
 Lean checked 1 of its 3 steps; 2 are premises read off the program and 0 are not checked. And the answer is CHECKED (claim 3 with the settled numbers put in).
 
-- step 3 (isotropy leaves no mean heading), checked: the inference's relation (claim 4, read off its code) with the lines it stands on put in -  - is this line, by algebra
+- step 3 (the share of the ray across that is coming back), checked: the inference's relation (claim 4, read off its code) with the lines it stands on put in -  - is this line, by algebra
 - answer (the answer), checked: claim 3 with the settled numbers put in
 -/
 
@@ -27,8 +27,8 @@ structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\r
   «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
   /-- step 2 (read off the continuous model): what a body puts out goes every way alike - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: what a body puts out» : Isotropic "what a body puts out"
-  /-- the relation its inference applies (the inference 'isotropy leaves no mean heading'): F = \frac{1}{2} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 3 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'isotropy leaves no mean heading': F» : «F» = ((1 : ℝ) * ((2 : ℝ))⁻¹)
+  /-- the relation its inference applies (the inference 'the share of the ray across that is coming back'): F = \frac{1}{2} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 3 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
+  «the inference 'the share of the ray across that is coming back': F» : «F» = ((5 : ℝ) / 10)
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
 structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» : ℝ) : Prop
@@ -36,11 +36,11 @@ structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» : ℝ) : Prop
 
-/-- step 3 (isotropy leaves no mean heading): F = \frac{1}{2} - CHECKED: the inference's relation (claim 4, read off its code) with the lines it stands on put in -  - is this line, by algebra -/
+/-- step 3 (the share of the ray across that is coming back): F = \frac{1}{2} - CHECKED: the inference's relation (claim 4, read off its code) with the lines it stands on put in -  - is this line, by algebra -/
 theorem check_3 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega») :
-    «F» = ((1 : ℝ) * ((2 : ℝ))⁻¹) := by
-  have h4 := p.«the inference 'isotropy leaves no mean heading': F»
+    «F» = ((5 : ℝ) / 10) := by
+  have h4 := p.«the inference 'the share of the ray across that is coming back': F»
   check_algebra
 
 /-- the answer (the answer): F = \frac{1}{2} - CHECKED: claim 3 with the settled numbers put in -/

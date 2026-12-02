@@ -11,10 +11,10 @@ open OrbitMines.Physics.Proofs
 
 the record bends a heading. Along what, and how fast?
 
-Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names a again (claim 2), and its value is the earlier one's by algebra).
+Lean checked 0 of its 1 steps; 0 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names a again (claim 1), and its value is the earlier one's by algebra).
 
-- step 2 (the lean), NOT checked: the inference 'the lean' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: it names a again (claim 2), and its value is the earlier one's by algebra
+- step 1 (the lean), NOT checked: the inference 'the lean' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- answer (the answer), checked: it names a again (claim 1), and its value is the earlier one's by algebra
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«vacuum.lean»
@@ -22,23 +22,21 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.lean»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+structure Premises («a» «\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop where
-  /-- step 2 (the lean): a = \frac{\partial_{\hat{d}}\rho_{l}}{2} - NOT CHECKED: the inference 'the lean' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_vacuum_lean_2 : «a» = (((5 : ℝ) / 10) * «\partial_{\hat{d}}\rho_{l}»)
+structure Unchecked («a» «\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop where
+  /-- step 1 (the lean): a = \frac{\partial_{\hat{d}}\rho_{l}}{2} - NOT CHECKED: the inference 'the lean' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_vacuum_lean_1 : «a» = (((5 : ℝ) / 10) * «\partial_{\hat{d}}\rho_{l}»)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop
+structure Defined («a» «\partial_{\hat{d}}\rho_{l}» : ℝ) : Prop
 
-/-- the answer (the answer): a = \frac{\partial_{\hat{d}}\rho_{l}}{2} - CHECKED: it names a again (claim 2), and its value is the earlier one's by algebra -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\partial_{\hat{d}}\rho_{l}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\partial_{\hat{d}}\rho_{l}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\partial_{\hat{d}}\rho_{l}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «a» «\partial_{\hat{d}}\rho_{l}») :
+/-- the answer (the answer): a = \frac{\partial_{\hat{d}}\rho_{l}}{2} - CHECKED: it names a again (claim 1), and its value is the earlier one's by algebra -/
+theorem answer («a» «\partial_{\hat{d}}\rho_{l}» : ℝ)
+    (p : Premises «a» «\partial_{\hat{d}}\rho_{l}») (u : Unchecked «a» «\partial_{\hat{d}}\rho_{l}») (w : Defined «a» «\partial_{\hat{d}}\rho_{l}») :
     «a» = (((5 : ℝ) / 10) * «\partial_{\hat{d}}\rho_{l}») := by
-  have h2 := u.unchecked_vacuum_lean_2
+  have h1 := u.unchecked_vacuum_lean_1
   check_algebra
 
 

@@ -11,10 +11,10 @@ open OrbitMines.Physics.Proofs
 
 a local is a point and its rays at once, and every rule's pattern narrows it to what the rule fires on. Counted that way, in l's own rays, what do the rules do to the rays standing at a local?
 
-Lean checked 0 of its 2 steps; 1 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names \Delta \narrow{l}{active} again (claim 2), and its value is the earlier one's by algebra).
+Lean checked 0 of its 5 steps; 4 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names \Delta \narrow{l}{active} again (claim 5), and its value is the earlier one's by algebra).
 
-- step 2 (the rays at a local, as the rules narrow it), NOT checked: the inference 'the rays at a local, as the rules narrow it' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: it names \Delta \narrow{l}{active} again (claim 2), and its value is the earlier one's by algebra
+- step 5 (the rays at a local, as the rules narrow it), NOT checked: the inference 'the rays at a local, as the rules narrow it' reached it from \narrow{Edge}{active} = \narrow{l}{active & next.active}; \text{Annihilation} \aside{on the rays} = -\narrow{l}{active & next.active}; \text{Creation} \aside{on the rays} = \narrow{l}{neutral}; \text{Emission} \aside{on the rays} = \narrow{l}{emits & vertex.source.spare} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- answer (the answer), checked: it names \Delta \narrow{l}{active} again (claim 5), and its value is the earlier one's by algebra
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«vacuum.rays»
@@ -22,23 +22,29 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.rays»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta \narrow{l}{active}» «\narrow{l}{active & next.active}» «\narrow{l}{neutral}» «\narrow{l}{emits & vertex.source.spare}» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+structure Premises («\narrow{Edge}{active}» «\narrow{l}{active & next.active}» «\text{Annihilation} \aside{on the rays}» «\text{Creation} \aside{on the rays}» «\narrow{l}{neutral}» «\text{Emission} \aside{on the rays}» «\narrow{l}{emits & vertex.source.spare}» «\Delta \narrow{l}{active}» : ℝ) : Prop where
+  /-- step 1 (an edge, seen from one of its ends): \narrow{Edge}{active} = \narrow{l}{active & next.active} - an edge, seen from one of its ends: it rests on nothing the prover derived - a reading or a count of the program itself -/
+  «an edge, seen from one of its ends: \narrow{Edge}{active}» : «\narrow{Edge}{active}» = «\narrow{l}{active & next.active}»
+  /-- step 2 (ANNIHILATION): \text{Annihilation} \aside{on the rays} = -\narrow{l}{active & next.active} - the rule ANNIHILATION, read off its own body -/
+  «ANNIHILATION: \text{Annihilation} \aside{on the rays}» : «\text{Annihilation} \aside{on the rays}» = ((-1 : ℝ) * «\narrow{l}{active & next.active}»)
+  /-- step 3 (CREATION): \text{Creation} \aside{on the rays} = \narrow{l}{neutral} - the rule CREATION, read off its own body -/
+  «CREATION: \text{Creation} \aside{on the rays}» : «\text{Creation} \aside{on the rays}» = «\narrow{l}{neutral}»
+  /-- step 4 (EMISSION): \text{Emission} \aside{on the rays} = \narrow{l}{emits & vertex.source.spare} - the rule EMISSION, read off its own body -/
+  «EMISSION: \text{Emission} \aside{on the rays}» : «\text{Emission} \aside{on the rays}» = «\narrow{l}{emits & vertex.source.spare}»
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta \narrow{l}{active}» «\narrow{l}{active & next.active}» «\narrow{l}{neutral}» «\narrow{l}{emits & vertex.source.spare}» : ℝ) : Prop where
-  /-- step 2 (the rays at a local, as the rules narrow it): \Delta \narrow{l}{active} = \narrow{l}{neutral} + \narrow{l}{emits & vertex.source.spare} - \narrow{l}{active & next.active} - NOT CHECKED: the inference 'the rays at a local, as the rules narrow it' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_vacuum_rays_2 : «\Delta \narrow{l}{active}» = (((-1 : ℝ) * «\narrow{l}{active & next.active}») + «\narrow{l}{neutral}» + «\narrow{l}{emits & vertex.source.spare}»)
+structure Unchecked («\narrow{Edge}{active}» «\narrow{l}{active & next.active}» «\text{Annihilation} \aside{on the rays}» «\text{Creation} \aside{on the rays}» «\narrow{l}{neutral}» «\text{Emission} \aside{on the rays}» «\narrow{l}{emits & vertex.source.spare}» «\Delta \narrow{l}{active}» : ℝ) : Prop where
+  /-- step 5 (the rays at a local, as the rules narrow it): \Delta \narrow{l}{active} = \narrow{l}{neutral} + \narrow{l}{emits & vertex.source.spare} - \narrow{l}{active & next.active} - NOT CHECKED: the inference 'the rays at a local, as the rules narrow it' reached it from \narrow{Edge}{active} = \narrow{l}{active & next.active}; \text{Annihilation} \aside{on the rays} = -\narrow{l}{active & next.active}; \text{Creation} \aside{on the rays} = \narrow{l}{neutral}; \text{Emission} \aside{on the rays} = \narrow{l}{emits & vertex.source.spare} in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_vacuum_rays_5 : «\Delta \narrow{l}{active}» = (((-1 : ℝ) * «\narrow{l}{active & next.active}») + «\narrow{l}{neutral}» + «\narrow{l}{emits & vertex.source.spare}»)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta \narrow{l}{active}» «\narrow{l}{active & next.active}» «\narrow{l}{neutral}» «\narrow{l}{emits & vertex.source.spare}» : ℝ) : Prop
+structure Defined («\narrow{Edge}{active}» «\narrow{l}{active & next.active}» «\text{Annihilation} \aside{on the rays}» «\text{Creation} \aside{on the rays}» «\narrow{l}{neutral}» «\text{Emission} \aside{on the rays}» «\narrow{l}{emits & vertex.source.spare}» «\Delta \narrow{l}{active}» : ℝ) : Prop
 
-/-- the answer (the answer): \Delta \narrow{l}{active} = \narrow{l}{neutral} + \narrow{l}{emits & vertex.source.spare} - \narrow{l}{active & next.active} - CHECKED: it names \Delta \narrow{l}{active} again (claim 2), and its value is the earlier one's by algebra -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta \narrow{l}{active}» «\narrow{l}{active & next.active}» «\narrow{l}{neutral}» «\narrow{l}{emits & vertex.source.spare}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta \narrow{l}{active}» «\narrow{l}{active & next.active}» «\narrow{l}{neutral}» «\narrow{l}{emits & vertex.source.spare}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta \narrow{l}{active}» «\narrow{l}{active & next.active}» «\narrow{l}{neutral}» «\narrow{l}{emits & vertex.source.spare}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «\Delta \narrow{l}{active}» «\narrow{l}{active & next.active}» «\narrow{l}{neutral}» «\narrow{l}{emits & vertex.source.spare}») :
+/-- the answer (the answer): \Delta \narrow{l}{active} = \narrow{l}{neutral} + \narrow{l}{emits & vertex.source.spare} - \narrow{l}{active & next.active} - CHECKED: it names \Delta \narrow{l}{active} again (claim 5), and its value is the earlier one's by algebra -/
+theorem answer («\narrow{Edge}{active}» «\narrow{l}{active & next.active}» «\text{Annihilation} \aside{on the rays}» «\text{Creation} \aside{on the rays}» «\narrow{l}{neutral}» «\text{Emission} \aside{on the rays}» «\narrow{l}{emits & vertex.source.spare}» «\Delta \narrow{l}{active}» : ℝ)
+    (p : Premises «\narrow{Edge}{active}» «\narrow{l}{active & next.active}» «\text{Annihilation} \aside{on the rays}» «\text{Creation} \aside{on the rays}» «\narrow{l}{neutral}» «\text{Emission} \aside{on the rays}» «\narrow{l}{emits & vertex.source.spare}» «\Delta \narrow{l}{active}») (u : Unchecked «\narrow{Edge}{active}» «\narrow{l}{active & next.active}» «\text{Annihilation} \aside{on the rays}» «\text{Creation} \aside{on the rays}» «\narrow{l}{neutral}» «\text{Emission} \aside{on the rays}» «\narrow{l}{emits & vertex.source.spare}» «\Delta \narrow{l}{active}») (w : Defined «\narrow{Edge}{active}» «\narrow{l}{active & next.active}» «\text{Annihilation} \aside{on the rays}» «\text{Creation} \aside{on the rays}» «\narrow{l}{neutral}» «\text{Emission} \aside{on the rays}» «\narrow{l}{emits & vertex.source.spare}» «\Delta \narrow{l}{active}») :
     «\Delta \narrow{l}{active}» = (((-1 : ℝ) * «\narrow{l}{active & next.active}») + «\narrow{l}{neutral}» + «\narrow{l}{emits & vertex.source.spare}») := by
-  have h2 := u.unchecked_vacuum_rays_2
+  have h5 := u.unchecked_vacuum_rays_5
   check_algebra
 
 

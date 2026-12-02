@@ -23,7 +23,7 @@ Lean checked 6 of its 20 steps; 11 are premises read off the program and 3 are n
 - step 19 (general relativity's equations, off these rules), checked: the inference's relation (claim 30, read off its code) with the lines it stands on put in - , with \sigma = 1, F = \frac{1}{2}, \bar{c} = 1 put in - is this line, by algebra
 - step 20 (general relativity's equations, off these rules), NOT checked: the inference 'general relativity's equations, off these rules' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it
 - line 22, read without being cited (how fast a carrier goes, which is the share of its step that was straight), NOT checked: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- settled number 26 (isotropy leaves no mean heading), NOT checked: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
+- settled number 26 (the share of the ray across that is coming back), NOT checked: the inference 'the share of the ray across that is coming back' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
 - answer (the answer), checked: claim 20 with the settled numbers put in, with \sigma = 1, F = \frac{1}{2}, \bar{c} = 1 put in
 -/
 
@@ -39,8 +39,8 @@ structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\r
   «read off the continuous model: \delta» : Conserved "\\delta"
   /-- step 3 (the lattice): \delta goes every way alike - a fact of the lattice itself -/
   «the lattice: \delta» : Isotropic "\\delta"
-  /-- step 4 (how many places are r steps out): shell grows as r^{D - 1} - how many places are r steps out: it rests on nothing the prover derived - a reading or a count of the program itself -/
-  «how many places are r steps out: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
+  /-- step 4 (read off the continuous model): shell grows as r^{D - 1} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
   /-- step 6 (read off the continuous model): the folds line nets = \sigma·F·\rho^{2} - \nu·n_{f}·\paren{1 - \rho} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: the folds line nets» : «the folds line nets» = ((«\sigma» * «F» * («\rho» ^ 2)) + ((-1 : ℝ) * «\nu» * «n_{f}» * (((-1 : ℝ) * «\rho») + (1 : ℝ))))
   /-- step 7 (TRANSPORT): what a body feels = \dot{p} - the rule TRANSPORT, read off its own body -/
@@ -63,27 +63,27 @@ structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\r
   «the inference 'one over the rate it is removed at': \lambda» : «\lambda» = ((«what is taken»)⁻¹ * «\rho»)
   /-- a settled number (read off the continuous model): \sigma = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: \sigma» : «\sigma» = (1 : ℝ)
-  /-- the relation its inference applies (the inference 'a body's own cells thin one another'): what a body puts into the medium = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\lambda·\paren{1 - \paren{1 - \frac{1}{\lambda}}^{\bar{R}}} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 13 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'a body's own cells thin one another': what a body puts into the medium» : «what a body puts into the medium» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * «\lambda» * (((-1 : ℝ) * ((((-1 : ℝ) * («\lambda»)⁻¹) + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ)))
+  /-- the relation its inference applies (the inference 'a body's own cells thin one another'): what a body puts into the medium = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \frac{1}{\lambda}}^{\bar{R}}}·\lambda - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 13 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
+  «the inference 'a body's own cells thin one another': what a body puts into the medium» : «what a body puts into the medium» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * (((-1 : ℝ) * ((((-1 : ℝ) * («\lambda»)⁻¹) + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ)) * «\lambda»)
   /-- the relation its inference applies (the inference 'how fast a carrier goes, which is the share of its step that was straight'): v = \bar{c}·\omega·what a heading keeps - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 17 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
   «the inference 'how fast a carrier goes, which is the share of its step that was straight': v» : «v» = («\bar{c}» * «\omega» * «what a heading keeps»)
   /-- the relation its inference applies (the inference 'general relativity's equations, off these rules'): the flux through any shell = r^{D - 1}·\delta per site·v - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 18 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
   «the inference 'general relativity's equations, off these rules': the flux through any shell» : «the flux through any shell» = ((«r» ^ («D» + (-1 : ℝ))) * «\delta per site» * «v»)
-  /-- the relation its inference applies (the inference 'general relativity's equations, off these rules'): \Phi = \bar{m}·\bar{r}^{2 - D}·\paren{T_{vac} + \mathcal{D}·\mathcal{D}'·\paren{2·\sigma·F·\bar{c}^{-\paren{D - 2}} + 2·\bar{r}^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{\bar{r}}{\bar{c}}}}}·\paren{\frac{a_{0}}{recur} + 1} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 19 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'general relativity's equations, off these rules': \Phi» : «\Phi» = («\bar{m}» * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * («T_{vac}» + («\mathcal{D}» * «\mathcal{D}'» * (((2 : ℝ) * «\sigma» * «F» * («\bar{c}» ^ ((-1 : ℝ) * («D» + (-2 : ℝ))))) + ((2 : ℝ) * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (Choose ((2 : ℝ) * («D» + (-2 : ℝ))) («D» + (-2 : ℝ))) * (Real.log («\bar{r}» * («\bar{c}»)⁻¹)))))) * ((«a_{0}» * («recur»)⁻¹) + (1 : ℝ)))
+  /-- the relation its inference applies (the inference 'general relativity's equations, off these rules'): \Phi = \bar{m}·\bar{r}^{2 - D}·\paren{T_{vac} + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·\bar{c}^{2 - D}}{D - 2} + 2·\bar{r}^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{\bar{r}}{\bar{c}}}}}·\paren{\frac{a_{0}}{recur} + 1} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 19 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
+  «the inference 'general relativity's equations, off these rules': \Phi» : «\Phi» = («\bar{m}» * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * («T_{vac}» + («\mathcal{D}» * «\mathcal{D}'» * (((2 : ℝ) * «\sigma» * «F» * («\bar{c}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * ((«D» + (-2 : ℝ)))⁻¹) + ((2 : ℝ) * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (Choose ((2 : ℝ) * («D» + (-2 : ℝ))) («D» + (-2 : ℝ))) * (Real.log («\bar{r}» * («\bar{c}»)⁻¹)))))) * ((«a_{0}» * («recur»)⁻¹) + (1 : ℝ)))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
 structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion» : ℝ) : Prop where
   /-- step 11 (where the making pays for the taking): \rho_{\infty} = \text{the } \rho \text{ where } \rho = 1 - F·\rho^{2} - NOT CHECKED: the inference 'where the making pays for the taking' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do; and with every line of the store standing as its name: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do. So there is no relation to check the line against, and it is stated as the prover wrote it -/
   unchecked_gravity_geodesic_11 : «\rho_{\infty}» = (RootOf (fun («\rho» : ℝ) => (((-1 : ℝ) * «\rho») + ((-1 : ℝ) * «F» * («\rho» ^ 2)) + (1 : ℝ))))
-  /-- step 14 (what a place has swallowed, where the folding pays for the handing back): n_{f} = \frac{l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{\bar{R}}}·r^{-\paren{D - 2}}}{\sigma·F·\rho} - \frac{\sigma·F·\rho^{2}}{\nu·\rho - \nu} - NOT CHECKED: the inference 'what a place has swallowed, where the folding pays for the handing back' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
-  unchecked_gravity_geodesic_14 : «n_{f}» = (((-1 : ℝ) * «\sigma» * «F» * («\rho» ^ 2) * (((«\nu» * «\rho») + ((-1 : ℝ) * «\nu»)))⁻¹) + ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹ * (((-1 : ℝ) * ((((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ)) * («r» ^ ((-1 : ℝ) * («D» + (-2 : ℝ))))))
-  /-- step 20 (general relativity's equations, off these rules): the equation of motion = \bar{m}·\bar{r}^{-\paren{D - 1}}·\paren{T_{vac} + \mathcal{D}·\mathcal{D}'·\paren{2·\sigma·F·\bar{c}^{-\paren{D - 2}} + 2·\bar{r}^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{\bar{r}}{\bar{c}}}}}·\paren{\frac{a_{0}}{recur} + 1} - NOT CHECKED: the inference 'general relativity's equations, off these rules' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
-  unchecked_gravity_geodesic_20 : «the equation of motion» = («\bar{m}» * («\bar{r}» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («T_{vac}» + («\mathcal{D}» * «\mathcal{D}'» * (((2 : ℝ) * «\sigma» * «F» * («\bar{c}» ^ ((-1 : ℝ) * («D» + (-2 : ℝ))))) + ((2 : ℝ) * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (Choose ((2 : ℝ) * («D» + (-2 : ℝ))) («D» + (-2 : ℝ))) * (Real.log («\bar{r}» * («\bar{c}»)⁻¹)))))) * ((«a_{0}» * («recur»)⁻¹) + (1 : ℝ)))
+  /-- step 14 (what a place has swallowed, where the folding pays for the handing back): n_{f} = \frac{l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^{2 - D}·\paren{\paren{1 - \sigma·F·\rho}^{\bar{R}} - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}} - \frac{\sigma·F·\rho^{2}}{\nu·\rho - \nu} - NOT CHECKED: the inference 'what a place has swallowed, where the folding pays for the handing back' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
+  unchecked_gravity_geodesic_14 : «n_{f}» = (((-1 : ℝ) * «\sigma» * «F» * («\rho» ^ 2) * (((«\nu» * «\rho») + ((-1 : ℝ) * «\nu»)))⁻¹) + ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * «D» * («r» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (((((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ)) ^ «\bar{R}») + (-1 : ℝ)) * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹ * ((((«\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹) + ((-5 : ℝ) / 10)))⁻¹ * ((((-1 : ℝ) * «D») + (2 : ℝ)))⁻¹))
+  /-- step 20 (general relativity's equations, off these rules): the equation of motion = \bar{m}·\bar{r}^{-\paren{D - 1}}·\paren{T_{vac} + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·\bar{c}^{2 - D}}{D - 2} + 2·\bar{r}^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{\bar{r}}{\bar{c}}}}}·\paren{\frac{a_{0}}{recur} + 1} - NOT CHECKED: the inference 'general relativity's equations, off these rules' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it concluded nothing for this line (it looks inside a value, or a guard went the other way); and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
+  unchecked_gravity_geodesic_20 : «the equation of motion» = («\bar{m}» * («\bar{r}» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («T_{vac}» + («\mathcal{D}» * «\mathcal{D}'» * (((2 : ℝ) * «\sigma» * «F» * («\bar{c}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * ((«D» + (-2 : ℝ)))⁻¹) + ((2 : ℝ) * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (Choose ((2 : ℝ) * («D» + (-2 : ℝ))) («D» + (-2 : ℝ))) * (Real.log («\bar{r}» * («\bar{c}»)⁻¹)))))) * ((«a_{0}» * («recur»)⁻¹) + (1 : ℝ)))
   /-- a line an inference read without the step citing it (how fast a carrier goes, which is the share of its step that was straight): v = \frac{\omega}{2·n_{f} + 1} - NOT CHECKED: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
   unchecked_gravity_geodesic_22 : «v» = («\omega» * ((((2 : ℝ) * «n_{f}») + (1 : ℝ)))⁻¹)
-  /-- a settled number (isotropy leaves no mean heading): F = \frac{1}{2} - NOT CHECKED: the inference 'isotropy leaves no mean heading' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_gravity_geodesic_26 : «F» = ((1 : ℝ) * ((2 : ℝ))⁻¹)
+  /-- a settled number (the share of the ray across that is coming back): F = \frac{1}{2} - NOT CHECKED: the inference 'the share of the ray across that is coming back' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_gravity_geodesic_26 : «F» = ((5 : ℝ) / 10)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion» : ℝ) : Prop where
@@ -97,18 +97,24 @@ structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rh
   ne_3 : «\rho» ≠ 0
   /-- \nu·\rho - \nu is not nought -/
   ne_4 : ((«\nu» * «\rho») + ((-1 : ℝ) * «\nu»)) ≠ 0
+  /-- \frac{1}{\sigma·F·\rho} - \frac{1}{2} is not nought -/
+  ne_5 : (((«\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹) + ((-5 : ℝ) / 10)) ≠ 0
+  /-- 2 - D is not nought -/
+  ne_6 : (((-1 : ℝ) * «D») + (2 : ℝ)) ≠ 0
   /-- 2·n_{f} + 1 is not nought -/
-  ne_5 : (((2 : ℝ) * «n_{f}») + (1 : ℝ)) ≠ 0
+  ne_7 : (((2 : ℝ) * «n_{f}») + (1 : ℝ)) ≠ 0
+  /-- D - 2 is not nought -/
+  ne_8 : («D» + (-2 : ℝ)) ≠ 0
   /-- \bar{c} is not nought -/
-  ne_6 : «\bar{c}» ≠ 0
+  ne_9 : «\bar{c}» ≠ 0
   /-- recur is not nought -/
-  ne_7 : «recur» ≠ 0
+  ne_10 : «recur» ≠ 0
   /-- v is not nought -/
-  ne_8 : «v» ≠ 0
+  ne_11 : «v» ≠ 0
   /-- what is taken is not nought -/
-  ne_9 : «what is taken» ≠ 0
+  ne_12 : «what is taken» ≠ 0
   /-- \lambda is not nought -/
-  ne_10 : «\lambda» ≠ 0
+  ne_13 : «\lambda» ≠ 0
   /-- r is positive: it is raised to a real power -/
   pos_0 : 0 < «r»
   /-- 1 - \sigma·F·\rho is positive: it is raised to a real power -/
@@ -123,7 +129,7 @@ structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rh
 /-- step 5 (spreading): \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 21, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
 theorem check_5 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») :
-    «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («\omega»)⁻¹ * (((2 : ℝ) * «n_{f}») + (1 : ℝ))) := by
+    «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * (((2 : ℝ) * «n_{f}») + (1 : ℝ)) * («\omega»)⁻¹) := by
   have h21 := p.«the inference 'spreading': \delta per site»
   have h22 := u.unchecked_gravity_geodesic_22
   have h23 := p.«read off the continuous model: \omega»
@@ -138,6 +144,9 @@ theorem check_5 («the continuous model» «\sigma» «F» «n» «\nu» «\rho�
   have w8 := w.ne_8
   have w9 := w.ne_9
   have w10 := w.ne_10
+  have w11 := w.ne_11
+  have w12 := w.ne_12
+  have w13 := w.ne_13
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -176,6 +185,9 @@ theorem check_12 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
   have w8 := w.ne_8
   have w9 := w.ne_9
   have w10 := w.ne_10
+  have w11 := w.ne_11
+  have w12 := w.ne_12
+  have w13 := w.ne_13
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -198,7 +210,7 @@ theorem check_12 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
 /-- step 13 (a body's own cells thin one another): what a body puts into the medium = \frac{l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^{\bar{R}}}}{\sigma·F·\rho} - CHECKED: the inference's relation (claim 27, read off its code) with the lines it stands on put in - \lambda = \frac{1}{\sigma·F·\rho}, with \omega = 1, \sigma = 1, F = \frac{1}{2} put in - is this line, by algebra -/
 theorem check_13 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») :
-    «what a body puts into the medium» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹ * (((-1 : ℝ) * ((((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ))) := by
+    «what a body puts into the medium» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * «A» * (((-1 : ℝ) * ((((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ)) ^ «\bar{R}»)) + (1 : ℝ)) * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹) := by
   have h27 := p.«the inference 'a body's own cells thin one another': what a body puts into the medium»
   have h12 := check_12 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion» p u w
   have h23 := p.«read off the continuous model: \omega»
@@ -215,6 +227,9 @@ theorem check_13 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
   have w8 := w.ne_8
   have w9 := w.ne_9
   have w10 := w.ne_10
+  have w11 := w.ne_11
+  have w12 := w.ne_12
+  have w13 := w.ne_13
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -253,6 +268,9 @@ theorem check_17 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
   have w8 := w.ne_8
   have w9 := w.ne_9
   have w10 := w.ne_10
+  have w11 := w.ne_11
+  have w12 := w.ne_12
+  have w13 := w.ne_13
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -291,6 +309,9 @@ theorem check_18 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
   have w8 := w.ne_8
   have w9 := w.ne_9
   have w10 := w.ne_10
+  have w11 := w.ne_11
+  have w12 := w.ne_12
+  have w13 := w.ne_13
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -310,10 +331,10 @@ theorem check_18 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
   try simp only [neg_one_mul, r0, r1, r2, r3, r4] at *
   check_algebra
 
-/-- step 19 (general relativity's equations, off these rules): \Phi = \bar{m}·\bar{r}^{2 - D}·\paren{T_{vac} + \mathcal{D}·\mathcal{D}'·\paren{2·\sigma·F·\bar{c}^{-\paren{D - 2}} + 2·\bar{r}^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{\bar{r}}{\bar{c}}}}}·\paren{\frac{a_{0}}{recur} + 1} - CHECKED: the inference's relation (claim 30, read off its code) with the lines it stands on put in - , with \sigma = 1, F = \frac{1}{2}, \bar{c} = 1 put in - is this line, by algebra -/
+/-- step 19 (general relativity's equations, off these rules): \Phi = \bar{m}·\bar{r}^{2 - D}·\paren{T_{vac} + \mathcal{D}·\mathcal{D}'·\paren{\frac{2·\sigma·F·\bar{c}^{2 - D}}{D - 2} + 2·\bar{r}^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\frac{\bar{r}}{\bar{c}}}}}·\paren{\frac{a_{0}}{recur} + 1} - CHECKED: the inference's relation (claim 30, read off its code) with the lines it stands on put in - , with \sigma = 1, F = \frac{1}{2}, \bar{c} = 1 put in - is this line, by algebra -/
 theorem check_19 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») :
-    «\Phi» = («\bar{m}» * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * («T_{vac}» + («\mathcal{D}» * «\mathcal{D}'» * (((2 : ℝ) * «\sigma» * «F» * («\bar{c}» ^ ((-1 : ℝ) * («D» + (-2 : ℝ))))) + ((2 : ℝ) * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (Choose ((2 : ℝ) * («D» + (-2 : ℝ))) («D» + (-2 : ℝ))) * (Real.log («\bar{r}» * («\bar{c}»)⁻¹)))))) * ((«a_{0}» * («recur»)⁻¹) + (1 : ℝ))) := by
+    «\Phi» = («\bar{m}» * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * («T_{vac}» + («\mathcal{D}» * «\mathcal{D}'» * (((2 : ℝ) * «\sigma» * «F» * («\bar{c}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * ((«D» + (-2 : ℝ)))⁻¹) + ((2 : ℝ) * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (Choose ((2 : ℝ) * («D» + (-2 : ℝ))) («D» + (-2 : ℝ))) * (Real.log («\bar{r}» * («\bar{c}»)⁻¹)))))) * ((«a_{0}» * («recur»)⁻¹) + (1 : ℝ))) := by
   have h30 := p.«the inference 'general relativity's equations, off these rules': \Phi»
   have h25 := p.«read off the continuous model: \sigma»
   have h26 := u.unchecked_gravity_geodesic_26
@@ -329,6 +350,9 @@ theorem check_19 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
   have w8 := w.ne_8
   have w9 := w.ne_9
   have w10 := w.ne_10
+  have w11 := w.ne_11
+  have w12 := w.ne_12
+  have w13 := w.ne_13
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
@@ -348,10 +372,10 @@ theorem check_19 («the continuous model» «\sigma» «F» «n» «\nu» «\rho
   try simp only [neg_one_mul, r0, r1, r2, r3, r4] at *
   check_algebra
 
-/-- the answer (the answer): the equation of motion = \bar{m}·\bar{r}^{-\paren{D - 1}}·\paren{T_{vac} + \mathcal{D}·\mathcal{D}'·\paren{2·\bar{r}^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\bar{r}} + 1}}·\paren{\frac{a_{0}}{recur} + 1} - CHECKED: claim 20 with the settled numbers put in, with \sigma = 1, F = \frac{1}{2}, \bar{c} = 1 put in -/
+/-- the answer (the answer): the equation of motion = \bar{m}·\bar{r}^{-\paren{D - 1}}·\paren{T_{vac} + \mathcal{D}·\mathcal{D}'·\paren{\frac{1}{D - 2} + 2·\bar{r}^{2 - D}·\binom{2·\paren{D - 2}}{D - 2}·\ln\paren{\bar{r}}}}·\paren{\frac{a_{0}}{recur} + 1} - CHECKED: claim 20 with the settled numbers put in, with \sigma = 1, F = \frac{1}{2}, \bar{c} = 1 put in -/
 theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion» : ℝ)
     (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «r» «D» «\delta per site» «\delta» «n_{f}» «the folds line nets» «what a body feels» «\dot{p}» «S» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «what a body puts into the medium» «\bar{m}_{x}» «l.DEG» «\beta» «A» «\bar{R}» «\bar{c}» «what a heading keeps» «v» «the flux through any shell» «\Phi» «\bar{m}» «\bar{r}» «T_{vac}» «\mathcal{D}» «\mathcal{D}'» «a_{0}» «recur» «the equation of motion») :
-    «the equation of motion» = («\bar{m}» * («\bar{r}» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («T_{vac}» + («\mathcal{D}» * «\mathcal{D}'» * (((2 : ℝ) * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (Choose ((2 : ℝ) * («D» + (-2 : ℝ))) («D» + (-2 : ℝ))) * (Real.log «\bar{r}»)) + (1 : ℝ)))) * ((«a_{0}» * («recur»)⁻¹) + (1 : ℝ))) := by
+    «the equation of motion» = («\bar{m}» * («\bar{r}» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («T_{vac}» + («\mathcal{D}» * «\mathcal{D}'» * (((«D» + (-2 : ℝ)))⁻¹ + ((2 : ℝ) * («\bar{r}» ^ (((-1 : ℝ) * «D») + (2 : ℝ))) * (Choose ((2 : ℝ) * («D» + (-2 : ℝ))) («D» + (-2 : ℝ))) * (Real.log «\bar{r}»))))) * ((«a_{0}» * («recur»)⁻¹) + (1 : ℝ))) := by
   have h20 := u.unchecked_gravity_geodesic_20
   have h25 := p.«read off the continuous model: \sigma»
   have h26 := u.unchecked_gravity_geodesic_26
@@ -367,6 +391,9 @@ theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho»
   have w8 := w.ne_8
   have w9 := w.ne_9
   have w10 := w.ne_10
+  have w11 := w.ne_11
+  have w12 := w.ne_12
+  have w13 := w.ne_13
   have p0 := w.pos_0
   have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
   have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'

@@ -1286,6 +1286,9 @@ ray_impl_static "sorted" (xs_0 : (RList Float)) : (RList Float) := do
   return ωnull
 ray_impl_static "integrate" (e_0 : Expr) (of_0 : String) : Expr := do
   let s_0 ← IO.mkRef (← call! (← cls% Expr) "spread" ((← e_0.get)))
+  if ωtruthy (ωnotV (← call! (← cls% Expr) "has" ((← s_0.get), (← of_0.get)))) then
+    if true then return (← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← s_0.get), (← call! (← cls% Expr) "sym" ((← of_0.get)))])))))
+    pure ()
   if ωtruthy (← ωeqv (← ωget (← s_0.get) "kind") ("grad" : String)) then
     if true then return (← ωget (← s_0.get) "base")
     pure ()

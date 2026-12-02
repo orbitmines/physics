@@ -53,6 +53,174 @@ static void C_Inferences(Cls& c) {
     return call(K(S<"Expr">()), S<"field">(), { "\\mathcal{D}" + str(b_0->v) + "" });
     return null;
   });
+  c.statik("power_of", [](Value self, const Args& a1) -> Value {
+    auto e_0 = cell(arg(a1, 0)); auto name_0 = cell(arg(a1, 1));
+    if (truthy((truthy((truthy((truthy(eq(get(e_0->v, S<"kind">()), "pow")) && truthy((!eq(get(e_0->v, S<"base">()), null))))) && truthy(((truthy(eq(get(get(e_0->v, S<"base">()), S<"kind">()), "sym")) || truthy(eq(get(get(e_0->v, S<"base">()), S<"kind">()), "field"))))))) && truthy(eq(get(get(e_0->v, S<"base">()), S<"label">()), name_0->v))))) {
+      return get(e_0->v, S<"power">());
+    }
+    if (truthy((truthy(((truthy(eq(get(e_0->v, S<"kind">()), "sym")) || truthy(eq(get(e_0->v, S<"kind">()), "field"))))) && truthy(eq(get(e_0->v, S<"label">()), name_0->v))))) {
+      return call(K(S<"Expr">()), S<"num">(), { 1.0 });
+    }
+    auto found_0 = cell(); found_0->v = null;
+    for (const Value& e1 : Each(get(e_0->v, S<"of">()))) {
+      auto x_1 = cell(e1);
+      found_0->v = orElse(found_0->v, [&]() -> Value { return call(K(S<"Inferences">()), S<"power_of">(), { x_1->v, name_0->v }); });
+    };
+    if (truthy((!eq(get(e_0->v, S<"kind">()), "pow")))) {
+      found_0->v = orElse(found_0->v, [&]() -> Value { return ((truthy(eq(get(e_0->v, S<"base">()), null)) ? Value(null) : Value(call(K(S<"Inferences">()), S<"power_of">(), { get(e_0->v, S<"base">()), name_0->v })))); });
+    }
+    return found_0->v;
+    return null;
+  });
+  c.statik("spread", [](Value self, const Args& a1) -> Value {
+    auto q_0 = cell(arg(a1, 0));
+    auto X__0 = cell(); X__0->v = call(K(S<"Expr">()), S<"field">(), { "X" });
+    auto Y__0 = cell(); Y__0->v = call(K(S<"Expr">()), S<"field">(), { "Y" });
+    auto px_0 = cell(); px_0->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ q_0->v, X__0->v }) }) }) }), X__0->v }) }) }), "X");
+    if (truthy(eq(px_0->v, null))) {
+      return null;
+    }
+    auto X_0 = cell(); X_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(px_0->v, 1.0) }), elem(px_0->v, 0.0) }) });
+    auto py_0 = cell(); py_0->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"mul">(), { list({ q_0->v, call(K(S<"Expr">()), S<"add">(), { list({ Y__0->v, X_0->v }) }) }) }), Y__0->v }) }) }), "Y");
+    if (truthy(eq(py_0->v, null))) {
+      return null;
+    }
+    auto Y_0 = cell(); Y_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(py_0->v, 1.0) }), elem(py_0->v, 0.0) }) });
+    auto counted_0 = cell(); counted_0->v = call(K(S<"Prover">()), S<"fick">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), Y_0->v }) }), X_0->v }) }), X_0->v });
+    return (truthy(eq(counted_0->v, null)) ? Value(null) : Value(elem(counted_0->v, 0.0)));
+    return null;
+  });
+  c.statik("closing_probe", [](Value self, const Args& a1) -> Value {
+    auto at_0 = cell(); at_0->v = make(S<"Node">(), { });
+    set(at_0->v, Sym(str("g_{N}")), 0.37);
+    set(at_0->v, Sym(str("a_{0}")), 0.11);
+    return at_0->v;
+    return null;
+  });
+  c.statik("survived", [](Value self, const Args& a1) -> Value {
+    auto q_0 = cell(arg(a1, 0)); auto T_0 = cell(arg(a1, 1));
+    auto X__0 = cell(); X__0->v = call(K(S<"Expr">()), S<"field">(), { "X" });
+    auto shift_0 = cell(); shift_0->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ q_0->v, X__0->v }) }) }) }), call(K(S<"Expr">()), S<"to_power">(), { q_0->v, T_0->v }) }), X__0->v });
+    auto parts_0 = cell(); parts_0->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { shift_0->v }) }), "X");
+    if (truthy(eq(parts_0->v, null))) {
+      return null;
+    }
+    return call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(parts_0->v, 1.0) }), elem(parts_0->v, 0.0) }) });
+    return null;
+  });
+  c.statik("line_end", [](Value self, const Args& a1) -> Value {
+    auto a_0 = cell(arg(a1, 0));
+    auto sv_0 = cell(); sv_0->v = call(K(S<"Expr">()), S<"sym">(), { "s" });
+    auto other_0 = cell(); other_0->v = call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"sub">(), { get(K(S<"Inferences">()), S<"rbar">()), sv_0->v }), call(K(S<"Expr">()), S<"num">(), { sub(0.0, a_0->v) }) });
+    auto coef_0 = cell(); coef_0->v = fn([=](const Args& a2) -> Value {
+      auto k_1 = cell(arg(a2, 0));
+      auto e_1 = cell(); e_1->v = other_0->v;
+      for (double i2 = 0, n2 = num(k_1->v); i2 < n2; i2++) {
+        auto __2 = cell(i2);
+        e_1->v = call(K(S<"Expr">()), S<"d">(), { e_1->v, "s" });
+      };
+      auto kf_1 = cell(); kf_1->v = m_reduce(rng(k_1->v), 1.0, fn([=](const Args& a4) -> Value {
+        auto p_3 = cell(arg(a4, 0)); auto i_3 = cell(arg(a4, 1));
+        return mul(p_3->v, (add(i_3->v, 1.0)));
+        return null;
+      }));
+      return call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"replace">(), { e_1->v, "s", call(K(S<"Expr">()), S<"num">(), { 0.0 }) }), call(K(S<"Expr">()), S<"num">(), { kf_1->v }) }) });
+      return null;
+    });
+    auto near_0 = cell(); near_0->v = call(K(S<"Expr">()), S<"integrate">(), { call(K(S<"Expr">()), S<"to_power">(), { sv_0->v, call(K(S<"Expr">()), S<"num">(), { sub(0.0, a_0->v) }) }), "s" });
+    auto from_step_0 = cell(); from_step_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"neg">(), { call(K(S<"Expr">()), S<"replace">(), { orElse(near_0->v, [&]() -> Value { return call(K(S<"Expr">()), S<"num">(), { 0.0 }); }), "s", call(K(S<"Expr">()), S<"field">(), { "\\bar{c}" }) }) }) });
+    return list({ call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ invoke(coef_0->v, { 0.0 }), from_step_0->v }) }) }), invoke(coef_0->v, { sub(a_0->v, 1.0) }) });
+    return null;
+  });
+  c.statik("line_lead", [](Value self, const Args& a1) -> Value {
+    auto D_0 = cell(arg(a1, 0));
+    auto a_0 = cell(); a_0->v = call(K(S<"Expr">()), S<"sub">(), { D_0->v, call(K(S<"Expr">()), S<"num">(), { 1.0 }) });
+    auto sv_0 = cell(); sv_0->v = call(K(S<"Expr">()), S<"sym">(), { "s" });
+    auto near_0 = cell(); near_0->v = orElse(call(K(S<"Expr">()), S<"integrate">(), { call(K(S<"Expr">()), S<"to_power">(), { sv_0->v, call(K(S<"Expr">()), S<"neg">(), { a_0->v }) }), "s" }), [&]() -> Value { return call(K(S<"Expr">()), S<"num">(), { 0.0 }); });
+    auto tail_0 = cell(); tail_0->v = call(K(S<"Expr">()), S<"neg">(), { call(K(S<"Expr">()), S<"replace">(), { near_0->v, "s", call(K(S<"Expr">()), S<"field">(), { "\\bar{c}" }) }) });
+    auto got_0 = cell(); got_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"to_power">(), { get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"neg">(), { a_0->v }) }), tail_0->v }) }) });
+    auto k1_0 = cell(); k1_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), a_0->v }) });
+    auto said_0 = cell(); said_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"to_power">(), { get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"neg">(), { a_0->v }) }), call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"field">(), { "\\bar{c}" }), k1_0->v }), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { a_0->v, call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) }), neg(1.0) }) }) });
+    return (truthy(call(K(S<"Inferences">()), S<"agree">(), { got_0->v, said_0->v })) ? Value(said_0->v) : Value(got_0->v));
+    return null;
+  });
+  c.statik("line_step", [](Value self, const Args& a1) -> Value {
+    auto sv_0 = cell(); sv_0->v = call(K(S<"Expr">()), S<"sym">(), { "s" });
+    auto a_0 = cell(); a_0->v = call(K(S<"Expr">()), S<"field">(), { "a" });
+    auto k_0 = cell(); k_0->v = call(K(S<"Expr">()), S<"field">(), { "k" });
+    auto f_0 = cell(); f_0->v = call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"sub">(), { get(K(S<"Inferences">()), S<"rbar">()), sv_0->v }), call(K(S<"Expr">()), S<"neg">(), { call(K(S<"Expr">()), S<"add">(), { list({ a_0->v, k_0->v }) }) }) });
+    return call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"d">(), { f_0->v, "s" }), call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"sub">(), { get(K(S<"Inferences">()), S<"rbar">()), sv_0->v }), call(K(S<"Expr">()), S<"neg">(), { call(K(S<"Expr">()), S<"add">(), { list({ a_0->v, k_0->v, call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) }) }) }) }) }) });
+    return null;
+  });
+  c.statik("line_log", [](Value self, const Args& a1) -> Value {
+    auto D_0 = cell(arg(a1, 0));
+    auto a_0 = cell(); a_0->v = call(K(S<"Expr">()), S<"sub">(), { D_0->v, call(K(S<"Expr">()), S<"num">(), { 1.0 }) });
+    auto k_0 = cell(); k_0->v = call(K(S<"Expr">()), S<"sub">(), { D_0->v, call(K(S<"Expr">()), S<"num">(), { 2.0 }) });
+    auto got_0 = cell(); got_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"choose">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { list({ a_0->v, k_0->v, call(K(S<"Expr">()), S<"num">(), { neg(1.0) }) }) }) }), k_0->v }), call(K(S<"Expr">()), S<"to_power">(), { get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"neg">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { list({ a_0->v, k_0->v }) }) }) }) }) }) }) });
+    auto said_0 = cell(); said_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"choose">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), k_0->v }) }), k_0->v }), call(K(S<"Expr">()), S<"to_power">(), { get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 3.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), D_0->v }) }) }) }) }) });
+    return (truthy(call(K(S<"Inferences">()), S<"agree">(), { got_0->v, said_0->v })) ? Value(said_0->v) : Value(got_0->v));
+    return null;
+  });
+  c.statik("agree", [](Value self, const Args& a1) -> Value {
+    auto x_0 = cell(arg(a1, 0)); auto y_0 = cell(arg(a1, 1));
+    auto names__0 = cell(); names__0->v = call(K(S<"Prover">()), S<"names_in">(), { call(K(S<"Expr">()), S<"add">(), { list({ x_0->v, y_0->v }) }) });
+    return m_every(list({ 3.0, 4.0, 5.0 }), fn([=](const Args& a3) -> Value {
+      auto d_2 = cell(arg(a3, 0));
+      auto at_2 = cell(); at_2->v = make(S<"Node">(), { });
+      for (double i3 = 0, n3 = num(len(names__0->v)); i3 < n3; i3++) {
+        auto i_3 = cell(i3);
+        setAt(at_2->v, elem(names__0->v, i_3->v), add(1.3, mul(0.21, i_3->v)));
+      };
+      set(at_2->v, Sym(str("D")), d_2->v);
+      return lt(m_abs((sub(call(K(S<"Expr">()), S<"numeric">(), { x_0->v, at_2->v }), call(K(S<"Expr">()), S<"numeric">(), { y_0->v, at_2->v })))), 0.000000001);
+      return null;
+    }));
+    return null;
+  });
+  c.statik("line_checked", [](Value self, const Args& a1) -> Value {
+    auto at_0 = cell(); at_0->v = fn([=](const Args& a2) -> Value {
+      auto d_1 = cell(arg(a2, 0));
+      auto e_1 = cell(); e_1->v = make(S<"Node">(), { });
+      set(e_1->v, Sym(str("D")), d_1->v);
+      set(e_1->v, Sym(str("\\bar{r}")), 2.3);
+      set(e_1->v, Sym(str("\\bar{c}")), 1.0);
+      auto got_1 = cell(); got_1->v = call(K(S<"Inferences">()), S<"line_end">(), { sub(d_1->v, 1.0) });
+      return list({ m_abs((sub(call(K(S<"Expr">()), S<"numeric">(), { elem(got_1->v, 0.0), e_1->v }), call(K(S<"Expr">()), S<"numeric">(), { call(K(S<"Inferences">()), S<"line_lead">(), { get(K(S<"Inferences">()), S<"D">()) }), e_1->v })))), m_abs((sub(call(K(S<"Expr">()), S<"numeric">(), { elem(got_1->v, 1.0), e_1->v }), call(K(S<"Expr">()), S<"numeric">(), { call(K(S<"Inferences">()), S<"line_log">(), { get(K(S<"Inferences">()), S<"D">()) }), e_1->v })))) });
+      return null;
+    });
+    auto all_0 = cell(); all_0->v = m_map(list({ 3.0, 4.0, 5.0 }), fn([=](const Args& a3) -> Value {
+      auto d_2 = cell(arg(a3, 0));
+      return invoke(at_0->v, { d_2->v });
+      return null;
+    }));
+    return list({ m_reduce(m_map(all_0->v, fn([=](const Args& a4) -> Value {
+      auto x_3 = cell(arg(a4, 0));
+      return elem(x_3->v, 0.0);
+      return null;
+    })), 0.0, fn([=](const Args& a3) -> Value {
+      auto p_2 = cell(arg(a3, 0)); auto q_2 = cell(arg(a3, 1));
+      return call(K(S<"Fmt">()), S<"max">(), { p_2->v, q_2->v });
+      return null;
+    })), m_reduce(m_map(all_0->v, fn([=](const Args& a4) -> Value {
+      auto x_3 = cell(arg(a4, 0));
+      return elem(x_3->v, 1.0);
+      return null;
+    })), 0.0, fn([=](const Args& a3) -> Value {
+      auto p_2 = cell(arg(a3, 0)); auto q_2 = cell(arg(a3, 1));
+      return call(K(S<"Fmt">()), S<"max">(), { p_2->v, q_2->v });
+      return null;
+    })) });
+    return null;
+  });
+  c.statik("arrivals", [](Value self, const Args& a1) -> Value {
+    auto b_0 = cell(arg(a1, 0)); auto c__0 = cell(arg(a1, 1));
+    auto t_0 = cell(); t_0->v = call(K(S<"Expr">()), S<"sym">(), { "t" });
+    auto bd_0 = cell(); bd_0->v = call(K(S<"Expr">()), S<"field">(), { "\\beta" + str(b_0->v) + "\\cdot\\hat{d}" });
+    auto lands_0 = cell(); lands_0->v = call(K(S<"Expr">()), S<"add">(), { list({ t_0->v, call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"field">(), { "L" }), call(K(S<"Expr">()), S<"mul">(), { list({ bd_0->v, t_0->v }) }) }), call(K(S<"Expr">()), S<"pown">(), { c__0->v, neg(1.0) }) }) }) }) });
+    auto spacing_0 = cell(); spacing_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"d">(), { lands_0->v, "t" }) });
+    return list({ lands_0->v, spacing_0->v, call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"pown">(), { spacing_0->v, neg(1.0) }) }) });
+    return null;
+  });
   c.statik("doppler_is", [](Value self, const Args& a1) -> Value {
     auto b_0 = cell(arg(a1, 0));
     return call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"field">(), { "\\beta" + str(b_0->v) + "\\cdot\\hat{d}" }) }), neg(1.0) });
@@ -173,8 +341,10 @@ static void C_Inferences(Cls& c) {
         if (truthy(call(s_2->v, S<"has">(), { "isotropic", get(c__3->v, S<"of">()) }))) {
           auto shell_3 = cell(); shell_3->v = call(s_2->v, S<"fact">(), { "grows", "shell" });
           if (truthy((truthy((!eq(shell_3->v, null))) && truthy((!truthy(call(s_2->v, S<"has">(), { "is", "" + str(get(c__3->v, S<"of">())) + " per site" }))))))) {
+            auto crossing_3 = cell(); crossing_3->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(shell_3->v, S<"to">()), call(K(S<"Expr">()), S<"field">(), { "x" }), v_2->v }) }), call(K(S<"Expr">()), S<"sym">(), { get(c__3->v, S<"of">()) }) });
+            auto parts__3 = cell(); parts__3->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { crossing_3->v }) }), "x");
             auto flux_3 = cell(); flux_3->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"sym">(), { get(c__3->v, S<"of">()) }), call(K(S<"Expr">()), S<"pown">(), { get(shell_3->v, S<"to">()), neg(1.0) }) }) }) });
-            auto per_3 = cell(); per_3->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ flux_3->v, call(K(S<"Expr">()), S<"pown">(), { v_2->v, neg(1.0) }) }) }) });
+            auto per_3 = cell(); per_3->v = (truthy(eq(parts__3->v, null)) ? Value(call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ flux_3->v, call(K(S<"Expr">()), S<"pown">(), { v_2->v, neg(1.0) }) }) }) })) : Value(call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(parts__3->v, 1.0) }), elem(parts__3->v, 0.0) }) }) })));
             m_push(out_2->v, call(K(S<"Inferences">()), S<"step">(), { "" + str(get(c__3->v, S<"of">())) + " per site", per_3->v, "spreading", list({ get(c__3->v, S<"key">()), call(K(S<"Fact">()), S<"key_of">(), { "isotropic", get(c__3->v, S<"of">()) }), get(shell_3->v, S<"key">()) }), "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", list({ "what crosses one site: " + str(get(c__3->v, S<"of">())) + "/shell = " + str(call(K(S<"Expr">()), S<"show">(), { flux_3->v })) + "", "and it dwells 1/v there, with v = " + str(call(K(S<"Expr">()), S<"show">(), { v_2->v })) + " off turns's own draw", "" + str(get(c__3->v, S<"of">())) + " per site = " + str(call(K(S<"Expr">()), S<"show">(), { per_3->v })) + "" }) }));
           }
         }
@@ -406,7 +576,20 @@ static void C_Inferences(Cls& c) {
       if (truthy((truthy((truthy((truthy((truthy((truthy(eq(line_2->v, null)) || truthy(eq(S_2->v, null)))) || truthy(eq(made_2->v, null)))) || truthy(eq(took_2->v, null)))) || truthy(eq(puts_2->v, null)))) || truthy(call(s_2->v, S<"has">(), { "is", "n_{f}" }))))) {
         return list({  });
       }
-      auto sourced_2 = cell(); sourced_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(puts_2->v, S<"to">()), call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"sym">(), { "r" }), call(K(S<"Expr">()), S<"neg">(), { call(K(S<"Expr">()), S<"sub">(), { get(K(S<"Inferences">()), S<"D">()), call(K(S<"Expr">()), S<"num">(), { 2.0 }) }) }) }) }) }) });
+      auto lam__2 = cell(); lam__2->v = call(s_2->v, S<"fact">(), { "is", "\\lambda" });
+      if (truthy(eq(lam__2->v, null))) {
+        return list({  });
+      }
+      auto kappa_2 = cell(); kappa_2->v = call(K(S<"Inferences">()), S<"spread">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"pown">(), { get(lam__2->v, S<"to">()), neg(1.0) }) }) }) });
+      if (truthy(eq(kappa_2->v, null))) {
+        return list({  });
+      }
+      auto grad__2 = cell(); grad__2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { neg(1.0) }), get(puts_2->v, S<"to">()), call(K(S<"Expr">()), S<"pown">(), { kappa_2->v, neg(1.0) }), call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"sym">(), { "r" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), get(K(S<"Inferences">()), S<"D">()) }) }) }) }) });
+      auto anti__2 = cell(); anti__2->v = call(K(S<"Expr">()), S<"integrate">(), { grad__2->v, "r" });
+      if (truthy(eq(anti__2->v, null))) {
+        return list({  });
+      }
+      auto sourced_2 = cell(); sourced_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"reduced">(), { anti__2->v }) });
       auto parts_2 = cell(); parts_2->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { get(line_2->v, S<"to">()) }), "n_{f}");
       if (truthy(eq(parts_2->v, null))) {
         return list({  });
@@ -414,7 +597,7 @@ static void C_Inferences(Cls& c) {
       auto settled_2 = cell(); settled_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(parts_2->v, 1.0) }), elem(parts_2->v, 0.0) }) });
       auto got_2 = cell(); got_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { list({ settled_2->v, sourced_2->v }) }) });
       auto via_2 = cell(); via_2->v = "what a place has swallowed, where the folding pays for the handing back";
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "\\delta n_{f}", sourced_2->v, via_2->v, list({ get(line_2->v, S<"key">()), get(puts_2->v, S<"key">()) }), "what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is", list({ "\\delta n_{f} = " + str(call(K(S<"Expr">()), S<"show">(), { sourced_2->v })) + "" }) }), call(K(S<"Inferences">()), S<"step">(), { "n_{f}", got_2->v, via_2->v, list({ get(line_2->v, S<"key">()), get(puts_2->v, S<"key">()) }), "a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong", list({ "the folds line: " + str(call(K(S<"Expr">()), S<"show">(), { get(line_2->v, S<"to">()) })) + " = 0", "linear in the record: " + str(call(K(S<"Expr">()), S<"show">(), { elem(parts_2->v, 0.0) })) + "·n_{f} + " + str(call(K(S<"Expr">()), S<"show">(), { elem(parts_2->v, 1.0) })) + " = 0", "the vacuum's own record: n_{f} = " + str(call(K(S<"Expr">()), S<"show">(), { settled_2->v })) + "", "at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2", "and a body's, one power weaker than what it prevents: " + str(call(K(S<"Expr">()), S<"show">(), { sourced_2->v })) + "", "n_{f} = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "" }) }) });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "\\delta n_{f}", sourced_2->v, via_2->v, list({ get(line_2->v, S<"key">()), get(puts_2->v, S<"key">()) }), "what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is", list({ "the walk spreads at \\kappa = " + str(call(K(S<"Expr">()), S<"show">(), { kappa_2->v })) + ", off its run lengths", "what a body puts in crosses every shell whole: \\partial_{r}n = " + str(call(K(S<"Expr">()), S<"show">(), { grad__2->v })) + "", "integrated in from far off: \\delta n_{f} = " + str(call(K(S<"Expr">()), S<"show">(), { sourced_2->v })) + "" }) }), call(K(S<"Inferences">()), S<"step">(), { "n_{f}", got_2->v, via_2->v, list({ get(line_2->v, S<"key">()), get(puts_2->v, S<"key">()) }), "a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong", list({ "the folds line: " + str(call(K(S<"Expr">()), S<"show">(), { get(line_2->v, S<"to">()) })) + " = 0", "linear in the record: " + str(call(K(S<"Expr">()), S<"show">(), { elem(parts_2->v, 0.0) })) + "·n_{f} + " + str(call(K(S<"Expr">()), S<"show">(), { elem(parts_2->v, 1.0) })) + " = 0", "the vacuum's own record: n_{f} = " + str(call(K(S<"Expr">()), S<"show">(), { settled_2->v })) + "", "at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2", "and a body's, one power weaker than what it prevents: " + str(call(K(S<"Expr">()), S<"show">(), { sourced_2->v })) + "", "n_{f} = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "" }) }) });
       return null;
     })) });
     return null;
@@ -513,9 +696,14 @@ static void C_Inferences(Cls& c) {
       }
       auto dark_2 = cell(); dark_2->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"field">(), { "\\rho" }) });
       auto deep_2 = cell(); deep_2->v = get(K(S<"Inferences">()), S<"Rb">());
-      auto skin_2 = cell(); skin_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(shell_2->v, S<"to">()), get(lam_2->v, S<"to">()), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"field">(), { "l.reach\\paren{\\bar{R}}" }) }) }) }) });
+      auto q_2 = cell(); q_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"pown">(), { get(lam_2->v, S<"to">()), neg(1.0) }) }) });
+      auto summed_2 = cell(); summed_2->v = call(K(S<"Inferences">()), S<"survived">(), { q_2->v, get(K(S<"Inferences">()), S<"Rb">()) });
+      if (truthy(eq(summed_2->v, null))) {
+        return list({  });
+      }
+      auto skin_2 = cell(); skin_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(shell_2->v, S<"to">()), call(K(S<"Expr">()), S<"swap">(), { summed_2->v, get(reach_2->v, S<"to">()), call(K(S<"Expr">()), S<"field">(), { "l.reach\\paren{\\bar{R}}" }) }) }) }) });
       auto got_2 = cell(); got_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(sig_2->v, S<"to">()), dark_2->v, skin_2->v }) }), call(K(S<"Expr">()), S<"field">(), { "l.shell\\paren{\\bar{R}}" }) }) });
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "\\bar{m}\\paren{\\bar{R}}", got_2->v, "what a body of that size sends", list({ get(shell_2->v, S<"key">()), get(ball_2->v, S<"key">()), get(lam_2->v, S<"key">()), get(reach_2->v, S<"key">()) }), "EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed", list({ "l.shell at one = " + str(call(K(S<"Expr">()), S<"show">(), { get(ways_2->v, S<"to">()) })) + ", and only " + str(call(K(S<"Expr">()), S<"show">(), { dark_2->v })) + " of the exits are dark", "the body is " + str(call(K(S<"Expr">()), S<"show">(), { deep_2->v })) + " cells thick", "shadowing lets out " + str(call(K(S<"Expr">()), S<"show">(), { skin_2->v })) + "", "and the mass is that over the face it went through, l.shell(R)", "\\bar{m}\\paren{\\bar{R}} = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "" }) }) });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "\\bar{m}\\paren{\\bar{R}}", got_2->v, "what a body of that size sends", list({ get(shell_2->v, S<"key">()), get(ball_2->v, S<"key">()), get(lam_2->v, S<"key">()), get(reach_2->v, S<"key">()) }), "EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed", list({ "l.shell at one = " + str(call(K(S<"Expr">()), S<"show">(), { get(ways_2->v, S<"to">()) })) + ", and only " + str(call(K(S<"Expr">()), S<"show">(), { dark_2->v })) + " of the exits are dark", "the body is " + str(call(K(S<"Expr">()), S<"show">(), { deep_2->v })) + " cells thick", "a cell d deep gets out at " + str(call(K(S<"Expr">()), S<"show">(), { q_2->v })) + "^{d}; summed over the depth, X = 1 + qX - q^{\\bar{R}}: " + str(call(K(S<"Expr">()), S<"show">(), { summed_2->v })) + "", "shadowing lets out " + str(call(K(S<"Expr">()), S<"show">(), { skin_2->v })) + "", "and the mass is that over the face it went through, l.shell(R)", "\\bar{m}\\paren{\\bar{R}} = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "" }) }) });
       return null;
     })) });
     return null;
@@ -531,7 +719,7 @@ static void C_Inferences(Cls& c) {
       if (truthy((truthy((truthy((truthy((truthy((truthy(eq(m_2->v, null)) || truthy(eq(shell_2->v, null)))) || truthy(eq(lam_2->v, null)))) || truthy(eq(ways_2->v, null)))) || truthy(eq(sig_2->v, null)))) || truthy(call(s_2->v, S<"has">(), { "is", "\\bar{m} solved" }))))) {
         return list({  });
       }
-      auto got_2 = cell(); got_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(sig_2->v, S<"to">()), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"field">(), { "\\rho" }) }), get(lam_2->v, S<"to">()) }) }) });
+      auto got_2 = cell(); got_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"replace">(), { get(m_2->v, S<"to">()), "l.reach\\paren{\\bar{R}}", call(K(S<"Expr">()), S<"num">(), { 0.0 }) }), "l.shell\\paren{\\bar{R}}", get(shell_2->v, S<"to">()) }) });
       auto as_limit_2 = cell(); as_limit_2->v = call(K(S<"Expr">()), S<"limit">(), { call(K(S<"Expr">()), S<"field">(), { "\\bar{m}\\paren{\\bar{R}}" }), "R" });
       return list({ call(K(S<"Inferences">()), S<"step">(), { "\\bar{m}", as_limit_2->v, "the mass, which is that at infinity", list({ get(m_2->v, S<"key">()) }), "the mass is what a body announces per unit of the face it announces through, at the size where its own depth has stopped mattering - which is a limit, and is written as one", list({ "\\bar{m} = \\lim_{R \\to \\infty} \\bar{m}\\paren{\\bar{R}}" }) }), call(K(S<"Inferences">()), S<"step">(), { "\\bar{m} solved", got_2->v, "what a body is worth per unit of its own face", list({ get(m_2->v, S<"key">()), get(shell_2->v, S<"key">()) }), "the body's thickness is its ball over its shell, and that grows with R - so past one mean free path the skin factor is one and every R cancels. What is left is a SURFACE DENSITY the vacuum fixes: one mean free path of announcement per unit of face, and no body of any size or make can exceed it. Since what is felt at a distance is this same quantity read at the far shell rather than the near one, the SURFACE GRAVITY of a large body saturates - which Newton's does not", list({ "\\bar{m}\\paren{\\bar{R}} = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "·\\paren{1 - \\paren{1 - \\frac{1}{\\lambda}}^{\\frac{l.ball(R).count}{l.shell(R)}}}", "\\frac{l.ball(R).count}{l.shell(R)} \\to \\infty, so the bracket \\to 1", "\\bar{m} = \\lim_{R \\to \\infty} \\bar{m}\\paren{\\bar{R}} = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "" }) }) });
       return null;
@@ -605,8 +793,13 @@ static void C_Inferences(Cls& c) {
       if (truthy((truthy((truthy(eq(per_2->v, null)) || truthy(eq(ways_2->v, null)))) || truthy(call(s_2->v, S<"has">(), { "is", "S at the horizon" }))))) {
         return list({  });
       }
-      auto S_2 = cell(); S_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(ways_2->v, S<"to">()), call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"sym">(), { "r" }), call(K(S<"Expr">()), S<"sub">(), { get(K(S<"Inferences">()), S<"D">()), call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) }) }) }) });
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "S at the horizon", S_2->v, "where the falloff meets the ceiling", list({ get(per_2->v, S<"key">()), get(ways_2->v, S<"key">()) }), "the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there", list({ "\\delta per site = " + str(call(K(S<"Expr">()), S<"show">(), { get(per_2->v, S<"to">()) })) + "", "\\delta per site \\le " + str(call(K(S<"Expr">()), S<"show">(), { get(ways_2->v, S<"to">()) })) + ", the ways out a point has", "S = " + str(call(K(S<"Expr">()), S<"show">(), { S_2->v })) + "", "so on three dimensions a mass goes as the AREA of its horizon, not as its radius" }) }) });
+      auto at_ceiling_2 = cell(); at_ceiling_2->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"replace">(), { get(per_2->v, S<"to">()), "\\delta", call(K(S<"Expr">()), S<"field">(), { "S" }) }), get(ways_2->v, S<"to">()) });
+      auto parts_2 = cell(); parts_2->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { at_ceiling_2->v }) }), "S");
+      if (truthy(eq(parts_2->v, null))) {
+        return list({  });
+      }
+      auto S_2 = cell(); S_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(parts_2->v, 1.0) }), elem(parts_2->v, 0.0) }) });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "S at the horizon", S_2->v, "where the falloff meets the ceiling", list({ get(per_2->v, S<"key">()), get(ways_2->v, S<"key">()) }), "the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there", list({ "\\delta per site = " + str(call(K(S<"Expr">()), S<"show">(), { get(per_2->v, S<"to">()) })) + "", "\\delta per site \\le " + str(call(K(S<"Expr">()), S<"show">(), { get(ways_2->v, S<"to">()) })) + ", the ways out a point has", "at the ceiling, linear in the source: " + str(call(K(S<"Expr">()), S<"show">(), { at_ceiling_2->v })) + " = 0", "S = " + str(call(K(S<"Expr">()), S<"show">(), { S_2->v })) + "", "so on three dimensions a mass goes as the AREA of its horizon, not as its radius" }) }) });
       return null;
     })) });
     return null;
@@ -622,8 +815,22 @@ static void C_Inferences(Cls& c) {
       auto env_2 = cell(); env_2->v = make(S<"Node">(), { });
       set(env_2->v, Sym(str("\\delta n_{f}")), 0.0);
       auto slope_2 = cell(); slope_2->v = call(K(S<"Expr">()), S<"numeric">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"d">(), { get(n_2->v, S<"to">()), "\\delta n_{f}" }) }), env_2->v });
-      auto alpha_2 = cell(); alpha_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { mul(2.0, slope_2->v) }), call(K(S<"Expr">()), S<"replace">(), { get(rec_2->v, S<"to">()), "r", call(K(S<"Expr">()), S<"sym">(), { "b" }) }) }) }) });
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "\\alpha", alpha_2->v, "the integral of the index across the path", list({ get(rec_2->v, S<"key">()) }), "the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured", list({ "turns: 1 way straight on against what folds[d] holds along d", "the index's slope in the record: " + str(call(K(S<"Fmt">()), S<"fixed">(), { slope_2->v, 4.0 })) + "", "the fold record along the path: " + str(call(K(S<"Expr">()), S<"show">(), { get(rec_2->v, S<"to">()) })) + "", "the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}", "and \\int \\partial_{b}(r^{-k})\\,dl = 2·b^{-k} for the inverse power a potential has", "\\alpha = " + str(call(K(S<"Expr">()), S<"show">(), { alpha_2->v })) + "" }) }) });
+      auto k_e_2 = cell(); k_e_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"neg">(), { orElse(call(K(S<"Inferences">()), S<"power_of">(), { get(rec_2->v, S<"to">()), "r" }), [&]() -> Value { return call(K(S<"Expr">()), S<"num">(), { 0.0 }); }) }) });
+      auto at3__2 = cell(); at3__2->v = make(S<"Node">(), { });
+      set(at3__2->v, Sym(str("D")), 3.0);
+      auto k_2 = cell(); k_2->v = call(K(S<"Expr">()), S<"numeric">(), { k_e_2->v, at3__2->v });
+      auto n__2 = cell(); n__2->v = 4000.0;
+      auto h__2 = cell(); h__2->v = div(RAY_PI, n__2->v);
+      auto across_2 = cell(); across_2->v = mul(mul(k_2->v, m_sum(m_map(rng(n__2->v), fn([=](const Args& a5) -> Value {
+        auto i_4 = cell(arg(a5, 0));
+        auto th_4 = cell(); th_4->v = sub(mul(h__2->v, (add(i_4->v, 0.5))), div(RAY_PI, 2.0));
+        auto c__4 = cell(); c__4->v = m_cos(th_4->v);
+        return div(m_pow((add(1.0, div(mul(m_sin(th_4->v), m_sin(th_4->v)), (mul(c__4->v, c__4->v))))), sub(sub(0.0, div(k_2->v, 2.0)), 1.0)), (mul(c__4->v, c__4->v)));
+        return null;
+      })))), h__2->v);
+      auto across_v_2 = cell(); across_v_2->v = div(m_round((mul(across_2->v, 100000.0))), 100000.0);
+      auto alpha_2 = cell(); alpha_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { mul(across_v_2->v, slope_2->v) }), call(K(S<"Expr">()), S<"replace">(), { get(rec_2->v, S<"to">()), "r", call(K(S<"Expr">()), S<"sym">(), { "b" }) }) }) }) });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "\\alpha", alpha_2->v, "the integral of the index across the path", list({ get(rec_2->v, S<"key">()) }), "the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured", list({ "turns: 1 way straight on against what folds[d] holds along d", "the index's slope in the record: " + str(call(K(S<"Fmt">()), S<"fixed">(), { slope_2->v, 4.0 })) + "", "the fold record along the path: " + str(call(K(S<"Expr">()), S<"show">(), { get(rec_2->v, S<"to">()) })) + "", "the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}", "the record falls as r^{-k}, read off it: k = " + str(call(K(S<"Expr">()), S<"show">(), { k_e_2->v })) + " = " + str(call(K(S<"Fmt">()), S<"fixed">(), { k_2->v, 6.0 })) + " at D = 3", "the leans across the pass: \\left|\\int \\partial_{b}(r^{-k})\\,dl\\right| = k\\int\\paren{1 + s^{2}}^{-k/2 - 1}ds·b^{-k} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { across_2->v, 6.0 })) + "·b^{-k}, summed along s = \\tan\\theta", "\\alpha = " + str(call(K(S<"Expr">()), S<"show">(), { alpha_2->v })) + "" }) }) });
       return null;
     })) });
     return null;
@@ -640,7 +847,11 @@ static void C_Inferences(Cls& c) {
       }
       auto T_2 = cell(); T_2->v = get(K(S<"Inferences">()), S<"Rb">());
       auto q_2 = cell(); q_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"pown">(), { get(lam_2->v, S<"to">()), neg(1.0) }) }) });
-      auto got_2 = cell(); got_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(sig_2->v, S<"to">()), call(K(S<"Expr">()), S<"field">(), { "A" }), get(lam_2->v, S<"to">()), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"to_power">(), { q_2->v, T_2->v }) }) }) }) });
+      auto summed_2 = cell(); summed_2->v = call(K(S<"Inferences">()), S<"survived">(), { q_2->v, T_2->v });
+      if (truthy(eq(summed_2->v, null))) {
+        return list({  });
+      }
+      auto got_2 = cell(); got_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(sig_2->v, S<"to">()), call(K(S<"Expr">()), S<"field">(), { "A" }), summed_2->v }) }) });
       return list({ call(K(S<"Inferences">()), S<"step">(), { "what a body puts into the medium", got_2->v, "a body's own cells thin one another", list({ get(feels_2->v, S<"key">()), get(S_2->v, S<"key">()), get(lam_2->v, S<"key">()) }), "a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^{-d/\\lambda}, and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says", list({ "each cell prevents " + str(call(K(S<"Expr">()), S<"show">(), { get(S_2->v, S<"to">()) })) + "", "a cell at depth d survives d steps: " + str(call(K(S<"Expr">()), S<"show">(), { q_2->v })) + "^{d}", "the body is \\bar{R} = m/A deep, so the sum runs to there and not past it", "\\sum_{d=0}^{T} q^{d} = \\lambda\\paren{1 - q^{T}}", "deep: that is \\lambda, the skin.  shallow: it is T, the whole of it", "what a body puts into the medium = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "" }) }) });
       return null;
     })) });
@@ -675,12 +886,16 @@ static void C_Inferences(Cls& c) {
       auto puts_2 = cell(); puts_2->v = call(s_2->v, S<"fact">(), { "is", "what a body puts into the medium" });
       auto sends_2 = cell(); sends_2->v = (truthy(eq(puts_2->v, null)) ? Value(get(S_2->v, S<"to">())) : Value(get(puts_2->v, S<"to">())));
       auto skin_2 = cell(); skin_2->v = call(K(S<"Expr">()), S<"replace">(), { get(law_2->v, S<"to">()), "\\delta", sends_2->v });
-      auto vac_2 = cell(); vac_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ open_2->v, call(K(S<"Expr">()), S<"replace">(), { skin_2->v, "r", get(K(S<"Inferences">()), S<"rbar">()) }) }) }) });
-      auto meet_2 = cell(); meet_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ sends_2->v, open_2->v, get(met_2->v, S<"to">()) }) }) });
+      auto how_2 = cell(); how_2->v = call(s_2->v, S<"fact">(), { "is", "how a body is moved" });
+      if (truthy(eq(how_2->v, null))) {
+        return list({  });
+      }
+      auto vac_2 = cell(); vac_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"replace">(), { get(how_2->v, S<"to">()), "sinks", call(K(S<"Expr">()), S<"replace">(), { skin_2->v, "r", get(K(S<"Inferences">()), S<"rbar">()) }) }) });
+      auto meet_2 = cell(); meet_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"replace">(), { get(how_2->v, S<"to">()), "sinks", call(K(S<"Expr">()), S<"mul">(), { list({ sends_2->v, get(met_2->v, S<"to">()) }) }) }) });
       auto F_2 = cell(); F_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { list({ vac_2->v, meet_2->v }) }) });
       auto thinned_2 = cell(); thinned_2->v = call(K(S<"Expr">()), S<"show">(), { call(K(S<"Expr">()), S<"replace">(), { get(law_2->v, S<"to">()), "r", get(K(S<"Inferences">()), S<"rbar">()) }) });
       auto via_2 = cell(); via_2->v = "what one puts in, thinned, times what the other is open to";
-      auto upon_2 = cell(); upon_2->v = list({ get(law_2->v, S<"key">()), get(S_2->v, S<"key">()), get(opened_2->v, S<"key">()), get(met_2->v, S<"key">()), get(sig_2->v, S<"key">()) });
+      auto upon_2 = cell(); upon_2->v = list({ get(law_2->v, S<"key">()), get(S_2->v, S<"key">()), get(opened_2->v, S<"key">()), get(met_2->v, S<"key">()), get(sig_2->v, S<"key">()), get(how_2->v, S<"key">()) });
       return list({ call(K(S<"Inferences">()), S<"step">(), { "the vacuum's channel", vac_2->v, via_2->v, upon_2->v, "the near body prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. NEITHER BODY HAS TO EMIT ANYTHING for this one - it is the making that did not happen, carried out to R and met by whatever is open to it", list({ "the vacuum's channel = " + str(call(K(S<"Expr">()), S<"show">(), { vac_2->v })) + "" }) }), call(K(S<"Inferences">()), S<"step">(), { "the meetings' channel", meet_2->v, via_2->v, upon_2->v, "the cross piece of the quadratic: one body's radiation meeting the other's. It needs BOTH to be shining, which is why it carries both masses and the motion factor twice", list({ "the meetings' channel = " + str(call(K(S<"Expr">()), S<"show">(), { meet_2->v })) + "" }) }), call(K(S<"Inferences">()), S<"step">(), { "g_{N}", F_2->v, via_2->v, upon_2->v, "TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice", list({ "the vacuum's channel - what the near body prevents, CARRIED as the \\delta that spreads rather than multiplied onto it afterwards, over what the far one is open to:", "  S = " + str(call(K(S<"Expr">()), S<"show">(), { get(S_2->v, S<"to">()) })) + ",  thinned " + str(thinned_2->v) + ",  open to " + str(call(K(S<"Expr">()), S<"show">(), { open_2->v })) + "", "  = " + str(call(K(S<"Expr">()), S<"show">(), { vac_2->v })) + "", "the meetings' channel - the two bodies' own radiation, meeting:", "  = " + str(call(K(S<"Expr">()), S<"show">(), { meet_2->v })) + "", "and the expansion is not a third - it is the same shortfall where nothing is in the way", "g_{N} = " + str(call(K(S<"Expr">()), S<"show">(), { F_2->v })) + "" }) }) });
       return null;
     })) });
@@ -872,11 +1087,37 @@ static void C_Inferences(Cls& c) {
         return list({  });
       }
       auto rate_2 = cell(); rate_2->v = (truthy(eq(own_2->v, null)) ? Value(hub_2->v) : Value(own_2->v));
-      auto scale_2 = cell(); scale_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(spd_2->v, S<"to">()), get(rate_2->v, S<"to">()) }) }) });
+      auto felt__2 = cell(); felt__2->v = call(K(S<"Expr">()), S<"field">(), { "g" });
+      auto turned__2 = cell(); turned__2->v = call(K(S<"Expr">()), S<"integrate">(), { felt__2->v, "\\tau" });
+      if (truthy(eq(turned__2->v, null))) {
+        return list({  });
+      }
+      auto life_p_2 = cell(); life_p_2->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"replace">(), { turned__2->v, "\\tau", call(K(S<"Expr">()), S<"field">(), { "\\tau" }) }), get(spd_2->v, S<"to">()) }) }) }), "\\tau");
+      if (truthy(eq(life_p_2->v, null))) {
+        return list({  });
+      }
+      auto life_2 = cell(); life_2->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(life_p_2->v, 1.0) }), elem(life_p_2->v, 0.0) }) });
+      auto grown_2 = cell(); grown_2->v = call(K(S<"Expr">()), S<"integrate">(), { get(rate_2->v, S<"to">()), "\\tau" });
+      if (truthy(eq(grown_2->v, null))) {
+        return list({  });
+      }
+      auto room_2 = cell(); room_2->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"replace">(), { grown_2->v, "\\tau", life_2->v }), call(K(S<"Expr">()), S<"replace">(), { grown_2->v, "\\tau", call(K(S<"Expr">()), S<"num">(), { 0.0 }) }) }) }) });
+      auto scale_2 = cell(); scale_2->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"mul">(), { list({ room_2->v, felt__2->v }) }) }) }) });
       auto g_2 = cell(); g_2->v = call(K(S<"Expr">()), S<"field">(), { "g_{N}" });
       auto a_2 = cell(); a_2->v = call(K(S<"Expr">()), S<"field">(), { "a_{0}" });
       auto one_2 = cell(); one_2->v = call(K(S<"Expr">()), S<"root">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"mul">(), { list({ g_2->v, call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ a_2->v, call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "g" }), neg(1.0) }) }) }) }) }) }) }), call(K(S<"Expr">()), S<"field">(), { "g" }) }) }), "g" });
-      auto solved_2 = cell(); solved_2->v = call(K(S<"Prover">()), S<"closing_root">(), { g_2->v, a_2->v });
+      auto ratio_e_2 = cell(); ratio_e_2->v = call(K(S<"Expr">()), S<"mul">(), { list({ room_2->v, felt__2->v, call(K(S<"Expr">()), S<"pown">(), { scale_2->v, neg(1.0) }) }) });
+      auto probe_g_2 = cell(); probe_g_2->v = make(S<"Node">(), { });
+      auto names_r_2 = cell(); names_r_2->v = call(K(S<"Prover">()), S<"names_in">(), { ratio_e_2->v });
+      for (double i3 = 0, n3 = num(len(names_r_2->v)); i3 < n3; i3++) {
+        auto i_3 = cell(i3);
+        setAt(probe_g_2->v, elem(names_r_2->v, i_3->v), add(0.3, mul(0.17, i_3->v)));
+      };
+      auto per_scale_2 = cell(); per_scale_2->v = call(K(S<"Expr">()), S<"numeric">(), { ratio_e_2->v, probe_g_2->v });
+      auto at_cl_2 = cell(); at_cl_2->v = make(S<"Node">(), { });
+      set(at_cl_2->v, Sym(str("g_{N}")), 0.37);
+      set(at_cl_2->v, Sym(str("a_{0}")), 0.11);
+      auto solved_2 = cell(); solved_2->v = call(K(S<"Prover">()), S<"closing_root">(), { g_2->v, call(K(S<"Expr">()), S<"mul">(), { list({ a_2->v, call(K(S<"Expr">()), S<"pown">(), { felt__2->v, neg(1.0) }) }) }), at_cl_2->v });
       auto c2_2 = cell(); c2_2->v = elem(solved_2->v, 1.0);
       auto c1_2 = cell(); c1_2->v = elem(solved_2->v, 2.0);
       auto c0_2 = cell(); c0_2->v = elem(solved_2->v, 3.0);
@@ -887,7 +1128,7 @@ static void C_Inferences(Cls& c) {
       auto g_v_2 = cell(); g_v_2->v = call(K(S<"Expr">()), S<"numeric">(), { got_2->v, check_2->v });
       auto residual_2 = cell(); residual_2->v = m_abs((sub(g_v_2->v, mul(0.37, (add(1.0, div(0.11, g_v_2->v)))))));
       auto via_2 = cell(); via_2->v = "the phase between the two pulses, which the body's own acceleration keeps from cancelling";
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "a_{0}", scale_2->v, via_2->v, list({ get(rate_2->v, S<"key">()), get(spd_2->v, S<"key">()) }), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", list({ "the scale is set by what does not change: the empty vacuum's own growth", "v = " + str(call(K(S<"Expr">()), S<"show">(), { get(spd_2->v, S<"to">()) })) + "", "H_{\\Lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { get(rate_2->v, S<"to">()) })) + "", "a_{0} = v H_{\\Lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { scale_2->v })) + "" }) }), call(K(S<"Inferences">()), S<"step">(), { "F_{g} as one equation", one_2->v, via_2->v, list({ get(gN_2->v, S<"key">()), get(lam_2->v, S<"key">()) }), "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", list({ "the mismatch, measured against the vacuum's own rate: a_{0}/g", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " + str(call(K(S<"Expr">()), S<"show">(), { c2_2->v })) + "g^{2} + \\paren{" + str(call(K(S<"Expr">()), S<"show">(), { c1_2->v })) + "}g + " + str(call(K(S<"Expr">()), S<"show">(), { c0_2->v })) + " = 0", "the positive root: " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " + str(call(K(S<"Fmt">()), S<"fixed">(), { residual_2->v, 12.0 })) + "" }) }), call(K(S<"Inferences">()), S<"step">(), { "F_{g}", got_2->v, via_2->v, list({ get(gN_2->v, S<"key">()), get(lam_2->v, S<"key">()) }), "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", list({ "CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "" }) }) });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "a_{0}", scale_2->v, via_2->v, list({ get(rate_2->v, S<"key">()), get(spd_2->v, S<"key">()) }), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", list({ "the scale is set by what does not change: the empty vacuum's own growth", "v = " + str(call(K(S<"Expr">()), S<"show">(), { get(spd_2->v, S<"to">()) })) + "", "H_{\\Lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { get(rate_2->v, S<"to">()) })) + "", "a heading lives v/g = " + str(call(K(S<"Expr">()), S<"show">(), { life_2->v })) + "", "the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " + str(call(K(S<"Expr">()), S<"show">(), { room_2->v })) + "", "per unit of 1/g: a_{0} = " + str(call(K(S<"Expr">()), S<"show">(), { scale_2->v })) + "" }) }), call(K(S<"Inferences">()), S<"step">(), { "F_{g} as one equation", one_2->v, via_2->v, list({ get(gN_2->v, S<"key">()), get(lam_2->v, S<"key">()) }), "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", list({ "a heading lasts v/g, and the vacuum grows " + str(call(K(S<"Expr">()), S<"show">(), { get(rate_2->v, S<"to">()) })) + " a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " + str(call(K(S<"Expr">()), S<"show">(), { room_2->v })) + "", "that over a_{0}/g is " + str(call(K(S<"Fmt">()), S<"fixed">(), { per_scale_2->v, 9.0 })) + " at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " + str(call(K(S<"Expr">()), S<"show">(), { c2_2->v })) + "g^{2} + \\paren{" + str(call(K(S<"Expr">()), S<"show">(), { c1_2->v })) + "}g + " + str(call(K(S<"Expr">()), S<"show">(), { c0_2->v })) + " = 0", "the positive root: " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " + str(call(K(S<"Fmt">()), S<"fixed">(), { residual_2->v, 12.0 })) + "" }) }), call(K(S<"Inferences">()), S<"step">(), { "F_{g}", got_2->v, via_2->v, list({ get(gN_2->v, S<"key">()), get(lam_2->v, S<"key">()) }), "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", list({ "CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "" }) }) });
       return null;
     })) });
     return null;
@@ -1024,11 +1265,22 @@ static void C_Inferences(Cls& c) {
         return list({  });
       }
       auto via_2 = cell(); via_2->v = "what a circle needs to stay on";
+      auto turned_2 = cell(); turned_2->v = m_map(list({ 20.0, 80.0, 320.0 }), fn([=](const Args& a5) -> Value {
+        auto R__4 = cell(arg(a5, 0));
+        auto v__4 = cell(); v__4->v = 0.3;
+        return div((mul(mul(2.0, v__4->v), m_sin((div(v__4->v, (mul(2.0, R__4->v))))))), (div(mul(v__4->v, v__4->v), R__4->v)));
+        return null;
+      }));
+      auto turned_s_2 = cell(); turned_s_2->v = m_join(m_map(turned_2->v, fn([=](const Args& a5) -> Value {
+        auto x_4 = cell(arg(a5, 0));
+        return call(K(S<"Fmt">()), S<"fixed">(), { x_4->v, 6.0 });
+        return null;
+      })), ", ");
       auto out_2 = cell(); out_2->v = list({  });
       if (truthy((!eq(one_2->v, null)))) {
-        m_push(out_2->v, call(K(S<"Inferences">()), S<"step">(), { "v^{2} as one equation", call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(K(S<"Inferences">()), S<"rbar">()), get(one_2->v, S<"to">()) }) }) }), via_2->v, list({ get(one_2->v, S<"key">()) }), "the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing", list({ "v^{2}/R = g", "v^{2} = R·" + str(call(K(S<"Expr">()), S<"show">(), { get(one_2->v, S<"to">()) })) + "" }) }));
+        m_push(out_2->v, call(K(S<"Inferences">()), S<"step">(), { "v^{2} as one equation", call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(K(S<"Inferences">()), S<"rbar">()), get(one_2->v, S<"to">()) }) }) }), via_2->v, list({ get(one_2->v, S<"key">()) }), "the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing", list({ "over v^{2}/R, the turn a circle needs a tick, at R = 20, 80, 320: " + str(turned_s_2->v) + "", "v^{2}/R = g", "v^{2} = R·" + str(call(K(S<"Expr">()), S<"show">(), { get(one_2->v, S<"to">()) })) + "" }) }));
       }
-      m_push(out_2->v, call(K(S<"Inferences">()), S<"step">(), { "v^{2}", call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(K(S<"Inferences">()), S<"rbar">()), get(F_2->v, S<"to">()) }) }) }), via_2->v, list({ get(F_2->v, S<"key">()) }), "a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius", list({ "v^{2}/R = g", "v^{2} = R·" + str(call(K(S<"Expr">()), S<"show">(), { get(F_2->v, S<"to">()) })) + "" }) }));
+      m_push(out_2->v, call(K(S<"Inferences">()), S<"step">(), { "v^{2}", call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(K(S<"Inferences">()), S<"rbar">()), get(F_2->v, S<"to">()) }) }) }), via_2->v, list({ get(F_2->v, S<"key">()) }), "a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius", list({ "a step a tick round a circle of R turns the heading by v/R a tick: the velocity changes by 2v\\sin\\paren{v/2R}", "over v^{2}/R at R = 20, 80, 320: " + str(turned_s_2->v) + "", "v^{2}/R = g", "v^{2} = R·" + str(call(K(S<"Expr">()), S<"show">(), { get(F_2->v, S<"to">()) })) + "" }) }));
       return out_2->v;
       return null;
     })) });
@@ -1043,10 +1295,22 @@ static void C_Inferences(Cls& c) {
       if (truthy((truthy((truthy((truthy(eq(v2_2->v, null)) || truthy(eq(gN_2->v, null)))) || truthy(eq(a0_2->v, null)))) || truthy(call(s_2->v, S<"has">(), { "is", "v^{2} where the arrival dominates" }))))) {
         return list({  });
       }
+      auto solved_2 = cell(); solved_2->v = call(K(S<"Prover">()), S<"closing_root">(), { call(K(S<"Expr">()), S<"field">(), { "g_{N}" }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "a_{0}" }), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "g" }), neg(1.0) }) }) }), get(K(S<"Inferences">()), S<"closing_probe">()) });
+      auto root_2 = cell(); root_2->v = elem(solved_2->v, 4.0);
+      auto no_scale_2 = cell(); no_scale_2->v = make(S<"Node">(), { });
+      set(no_scale_2->v, Sym(str("g_{N}")), 0.37);
+      set(no_scale_2->v, Sym(str("a_{0}")), 0.0);
+      auto dense_r_2 = cell(); dense_r_2->v = div(call(K(S<"Expr">()), S<"numeric">(), { root_2->v, no_scale_2->v }), 0.37);
+      auto faint_2 = cell(); faint_2->v = make(S<"Node">(), { });
+      set(faint_2->v, Sym(str("g_{N}")), 0.00000001);
+      set(faint_2->v, Sym(str("a_{0}")), 1.0);
+      auto thin_r_2 = cell(); thin_r_2->v = div(call(K(S<"Expr">()), S<"numeric">(), { root_2->v, faint_2->v }), m_sqrt(0.00000001));
       auto dense_2 = cell(); dense_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"field">(), { "g_{N}" }) }) }) });
       auto thin_2 = cell(); thin_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "g_{N}" }), call(K(S<"Expr">()), S<"field">(), { "a_{0}" }) }) }), 0.5 }) }) }) });
+      auto dense_s_2 = cell(); dense_s_2->v = call(K(S<"Fmt">()), S<"fixed">(), { dense_r_2->v, 9.0 });
+      auto thin_s_2 = cell(); thin_s_2->v = call(K(S<"Fmt">()), S<"fixed">(), { thin_r_2->v, 6.0 });
       auto via_2 = cell(); via_2->v = "the two ends a rotation curve has";
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "v^{2} where the arrival dominates", dense_2->v, via_2->v, list({ get(v2_2->v, S<"key">()), get(gN_2->v, S<"key">()) }), "where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added", list({ "g -> g_{N}", "v^{2} = " + str(call(K(S<"Expr">()), S<"show">(), { dense_2->v })) + "", "and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3" }) }), call(K(S<"Inferences">()), S<"step">(), { "v^{2} where the scale dominates", thin_2->v, via_2->v, list({ get(v2_2->v, S<"key">()), get(gN_2->v, S<"key">()), get(a0_2->v, S<"key">()) }), "and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two", list({ "g -> \\sqrt{g_{N}a_{0}}", "v^{2} = " + str(call(K(S<"Expr">()), S<"show">(), { thin_2->v })) + "", "g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}", "v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3" }) }) });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "v^{2} where the arrival dominates", dense_2->v, via_2->v, list({ get(v2_2->v, S<"key">()), get(gN_2->v, S<"key">()) }), "where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added", list({ "the closing's root, g = " + str(call(K(S<"Expr">()), S<"show">(), { root_2->v })) + "", "at a_{0} = 0: g/g_{N} = " + str(dense_s_2->v) + ", so g -> g_{N}", "v^{2} = " + str(call(K(S<"Expr">()), S<"show">(), { dense_2->v })) + "", "and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3" }) }), call(K(S<"Inferences">()), S<"step">(), { "v^{2} where the scale dominates", thin_2->v, via_2->v, list({ get(v2_2->v, S<"key">()), get(gN_2->v, S<"key">()), get(a0_2->v, S<"key">()) }), "and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two", list({ "the closing's root at g_{N} = 10^{-8}a_{0}: g/\\sqrt{g_{N}a_{0}} = " + str(thin_s_2->v) + ", so g -> \\sqrt{g_{N}a_{0}}", "v^{2} = " + str(call(K(S<"Expr">()), S<"show">(), { thin_2->v })) + "", "g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}", "v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3" }) }) });
       return null;
     })) });
     return null;
@@ -1125,12 +1389,13 @@ static void C_Inferences(Cls& c) {
     return make(S<"Inference">(), { kw(S<"name">(), "what motion does to what a body sends"), kw(S<"because">(), "a moving body's emissions arrive closer together ahead of it than behind - the half of its motion that depends on where you stand, counted off the rules. The half that does not, the gate that dims it evenly, is in its mass"), kw(S<"fire">(), fn([=](const Args& a3) -> Value {
       auto s_2 = cell(arg(a3, 0));
       auto took_2 = cell(); took_2->v = call(s_2->v, S<"fact">(), { "is", "what is taken" });
-      if (truthy((truthy(eq(took_2->v, null)) || truthy(call(s_2->v, S<"has">(), { "is", "\\mathcal{D}" }))))) {
+      auto c__2 = cell(); c__2->v = call(s_2->v, S<"fact">(), { "is", "\\bar{c}" });
+      if (truthy((truthy((truthy(eq(took_2->v, null)) || truthy(eq(c__2->v, null)))) || truthy(call(s_2->v, S<"has">(), { "is", "\\mathcal{D}" }))))) {
         return list({  });
       }
       return m_map(list({ "", "'" }), fn([=](const Args& a5) -> Value {
         auto b_4 = cell(arg(a5, 0));
-        return call(K(S<"Inferences">()), S<"step">(), { "\\mathcal{D}" + str(b_4->v) + "", call(K(S<"Inferences">()), S<"doppler_is">(), { b_4->v }), "what motion does to what a body sends", list({ get(took_2->v, S<"key">()) }), "ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else", list({ "EMISSION is gated on not(moving), so it shines on 1 - \\beta" + str(b_4->v) + " of its ticks", "that is the same every way, so it is in \\bar{m}" + str(b_4->v) + " and not here", "one cell a tick, so \\bar{r} cells is \\bar{r} ticks", "two rays a tick apart land 1 - \\beta" + str(b_4->v) + "\\cdot\\hat{d} ticks apart", "\\mathcal{D}" + str(b_4->v) + " = " + str(call(K(S<"Expr">()), S<"show">(), { call(K(S<"Inferences">()), S<"doppler_is">(), { b_4->v }) })) + "" }) });
+        return call(K(S<"Inferences">()), S<"step">(), { "\\mathcal{D}" + str(b_4->v) + "", elem(call(K(S<"Inferences">()), S<"arrivals">(), { b_4->v, get(c__2->v, S<"to">()) }), 2.0), "what motion does to what a body sends", list({ get(took_2->v, S<"key">()), get(c__2->v, S<"key">()) }), "ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else", list({ "EMISSION is gated on not(moving), so it shines on 1 - \\beta" + str(b_4->v) + " of its ticks", "that is the same every way, so it is in \\bar{m}" + str(b_4->v) + " and not here", "one cell a tick, so \\bar{r} cells is \\bar{r} ticks", "sent at t, read L away: lands at " + str(call(K(S<"Expr">()), S<"show">(), { elem(call(K(S<"Inferences">()), S<"arrivals">(), { b_4->v, get(c__2->v, S<"to">()) }), 0.0) })) + "", "two rays a tick apart land " + str(call(K(S<"Expr">()), S<"show">(), { elem(call(K(S<"Inferences">()), S<"arrivals">(), { b_4->v, get(c__2->v, S<"to">()) }), 1.0) })) + " ticks apart", "\\mathcal{D}" + str(b_4->v) + " = " + str(call(K(S<"Expr">()), S<"show">(), { elem(call(K(S<"Inferences">()), S<"arrivals">(), { b_4->v, get(c__2->v, S<"to">()) }), 2.0) })) + "" }) });
         return null;
       }));
       return null;
@@ -1147,20 +1412,70 @@ static void C_Inferences(Cls& c) {
         return list({  });
       }
       auto rate_2 = cell(); rate_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "\\sigma" }), call(K(S<"Expr">()), S<"field">(), { "F" }) }) }) });
-      auto met_2 = cell(); met_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), rate_2->v, call(K(S<"Expr">()), S<"to_power">(), { get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"neg">(), { call(K(S<"Expr">()), S<"sub">(), { get(K(S<"Inferences">()), S<"D">()), call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) }) }), call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"field">(), { "\\bar{c}" }), call(K(S<"Expr">()), S<"neg">(), { call(K(S<"Expr">()), S<"sub">(), { get(K(S<"Inferences">()), S<"D">()), call(K(S<"Expr">()), S<"num">(), { 2.0 }) }) }) }), call(K(S<"Inferences">()), S<"doppler">(), { "" }), call(K(S<"Inferences">()), S<"doppler">(), { "'" }) }) }) });
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "met(R)", met_2->v, "two bodies make meetings neither makes alone", list({ get(per_2->v, S<"key">()), get(took_2->v, S<"key">()), get(c__2->v, S<"key">()) }), "the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there", list({ "n_{A}+n_{B} squared has a cross piece 2n_{A}n_{B}", "each thins as " + str(call(K(S<"Expr">()), S<"show">(), { get(per_2->v, S<"to">()) })) + "", "\\sum_{l} n_{A}n_{B} is largest at either end, cut off at \\bar{c}", "" + str(call(K(S<"Expr">()), S<"show">(), { get(c__2->v, S<"to">()) })) + " means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick", "two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body", "met(R) = " + str(call(K(S<"Expr">()), S<"show">(), { met_2->v })) + "" }) }) });
+      auto both_2 = cell(); both_2->v = call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"field">(), { "n_{A}" }), call(K(S<"Expr">()), S<"field">(), { "n_{B}" }) }) }), 2.0 });
+      auto cross_2 = cell(); cross_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"d">(), { call(K(S<"Expr">()), S<"d">(), { both_2->v, "n_{A}" }), "n_{B}" }) });
+      auto ends_off_2 = cell(); ends_off_2->v = get(K(S<"Inferences">()), S<"line_checked">());
+      auto at3_2 = cell(); at3_2->v = call(K(S<"Inferences">()), S<"line_end">(), { 2.0 });
+      auto met_2 = cell(); met_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ cross_2->v, rate_2->v, call(K(S<"Inferences">()), S<"line_lead">(), { get(K(S<"Inferences">()), S<"D">()) }), call(K(S<"Inferences">()), S<"doppler">(), { "" }), call(K(S<"Inferences">()), S<"doppler">(), { "'" }) }) }) });
+      auto lead_s_2 = cell(); lead_s_2->v = call(K(S<"Expr">()), S<"show">(), { call(K(S<"Inferences">()), S<"line_lead">(), { get(K(S<"Inferences">()), S<"D">()) }) });
+      auto at3_s_2 = cell(); at3_s_2->v = call(K(S<"Expr">()), S<"show">(), { elem(at3_2->v, 0.0) });
+      auto off_s_2 = cell(); off_s_2->v = call(K(S<"Fmt">()), S<"exponential">(), { elem(ends_off_2->v, 0.0), 2.0 });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "met(R)", met_2->v, "two bodies make meetings neither makes alone", list({ get(per_2->v, S<"key">()), get(took_2->v, S<"key">()), get(c__2->v, S<"key">()) }), "the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there", list({ "\\partial_{n_{A}}\\partial_{n_{B}}\\paren{n_{A} + n_{B}}^{2} = " + str(call(K(S<"Expr">()), S<"show">(), { cross_2->v })) + ": the cross piece", "each thins as " + str(call(K(S<"Expr">()), S<"show">(), { get(per_2->v, S<"to">()) })) + "", "summed along the line from a step out of one end: \\int_{\\bar{c}} s^{1-D}\\paren{\\bar{r} - s}^{1-D}ds, (\\bar{r} - s)^{1-D} expanded by the engine - its lead term at D = 3: " + str(at3_s_2->v) + "", "the general form " + str(lead_s_2->v) + ", against the computed lead at D = 3, 4, 5: off by " + str(off_s_2->v) + "", "two ends, each the same", "" + str(call(K(S<"Expr">()), S<"show">(), { get(c__2->v, S<"to">()) })) + " means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick", "two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body", "met(R) = " + str(call(K(S<"Expr">()), S<"show">(), { met_2->v })) + "" }) }) });
       return null;
     })) });
     return null;
   });
   c.statik("unbiased", [](Value self, const Args& a1) -> Value {
-    return make(S<"Inference">(), { kw(S<"name">(), "isotropy leaves no mean heading"), kw(S<"because">(), "a medium that goes every way alike has no preferred direction, so the dot product of a heading with its mean averages to nothing"), kw(S<"fire">(), fn([=](const Args& a3) -> Value {
+    return make(S<"Inference">(), { kw(S<"name">(), "the share of the ray across that is coming back"), kw(S<"because">(), "an edge is active where both its ends are, and the end across is the ray coming the other way (`facing`). Where headings go every way alike, what of that ray is coming back across the edge is the share of the sphere of headings that points back - computed, in every dimension"), kw(S<"fire">(), fn([=](const Args& a3) -> Value {
       auto s_2 = cell(arg(a3, 0));
       auto iso_2 = cell(); iso_2->v = call(s_2->v, S<"all">(), { "isotropic" });
       if (truthy((truthy(m_empty(iso_2->v)) || truthy(call(s_2->v, S<"has">(), { "is", "F" }))))) {
         return list({  });
       }
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "F", call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"num">(), { 2.0 }) }), "isotropy leaves no mean heading", list({ get(m_first(iso_2->v), S<"key">()) }), "the facing factor is (1 - d^·j^)/2 and j^ is what the opposing population is doing on average. Alike in every direction, that is nothing - so a meeting in an undisturbed vacuum carries exactly a half, and the two limits it interpolates are one head-on and nought co-moving", list({ "F = (1 - d^·j^)/2", "j^ = 0 where nothing is biased", "F = 1/2" }) }) });
+      auto facing_2 = cell(); facing_2->v = call(K(S<"Prover">()), S<"source_of">(), { "Ray.facing" });
+      auto share_2 = cell(); share_2->v = fn([=](const Args& a4) -> Value {
+        auto d_3 = cell(arg(a4, 0));
+        auto n_3 = cell(); n_3->v = 2000.0;
+        auto h_3 = cell(); h_3->v = div(RAY_PI, n_3->v);
+        auto w_3 = cell(); w_3->v = m_map(rng(n_3->v), fn([=](const Args& a6) -> Value {
+          auto i_5 = cell(arg(a6, 0));
+          return m_pow(m_sin((mul(h_3->v, (add(i_5->v, 0.5))))), sub(d_3->v, 2.0));
+          return null;
+        }));
+        auto back_3 = cell(); back_3->v = m_sum(m_map(filt(rng(n_3->v), fn([=](const Args& a7) -> Value {
+          auto i_6 = cell(arg(a7, 0));
+          return ge(i_6->v, div(n_3->v, 2.0));
+          return null;
+        })), fn([=](const Args& a6) -> Value {
+          auto i_5 = cell(arg(a6, 0));
+          return elem(w_3->v, i_5->v);
+          return null;
+        })));
+        return div(back_3->v, m_sum(w_3->v));
+        return null;
+      });
+      auto dims_2 = cell(); dims_2->v = list({ 2.0, 3.0, 4.0, 5.0 });
+      auto got_2 = cell(); got_2->v = m_map(dims_2->v, fn([=](const Args& a5) -> Value {
+        auto d_4 = cell(arg(a5, 0));
+        return invoke(share_2->v, { d_4->v });
+        return null;
+      }));
+      auto spread_2 = cell(); spread_2->v = m_reduce(m_map(got_2->v, fn([=](const Args& a6) -> Value {
+        auto x_5 = cell(arg(a6, 0));
+        return m_abs((sub(x_5->v, elem(got_2->v, 1.0))));
+        return null;
+      })), 0.0, fn([=](const Args& a5) -> Value {
+        auto a_4 = cell(arg(a5, 0)); auto b_4 = cell(arg(a5, 1));
+        return call(K(S<"Fmt">()), S<"max">(), { a_4->v, b_4->v });
+        return null;
+      }));
+      auto F_2 = cell(); F_2->v = div(m_round((mul(elem(got_2->v, 1.0), 1000000.0))), 1000000.0);
+      auto told_2 = cell(); told_2->v = m_join(m_map(rng(len(dims_2->v)), fn([=](const Args& a5) -> Value {
+        auto i_4 = cell(arg(a5, 0));
+        return "D = " + str(elem(dims_2->v, i_4->v)) + ": " + str(call(K(S<"Fmt">()), S<"fixed">(), { elem(got_2->v, i_4->v), 6.0 })) + "";
+        return null;
+      })), ", ");
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "F", call(K(S<"Expr">()), S<"num">(), { F_2->v }), "the share of the ray across that is coming back", list({ get(m_first(iso_2->v), S<"key">()) }), "a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads - the one coming the other way. Its heading goes every way alike, so what of it is coming back across the edge is the part of the sphere of headings past a right angle to the edge. That is computed, by summing the sphere's own weight, and it is the same in every dimension", list({ "Ray.facing = " + str(facing_2->v) + ": the ray across the edge, coming the other way", "the sphere of headings in D dimensions weighs \\theta at \\sin^{D-2}\\theta", "back across: \\theta > \\frac{\\pi}{2} - " + str(told_2->v) + "", "the most the dimensions differ by: " + str(call(K(S<"Fmt">()), S<"exponential">(), { spread_2->v, 2.0 })) + "", "F = " + str(call(K(S<"Fmt">()), S<"fixed">(), { F_2->v, 6.0 })) + "" }) }) });
       return null;
     })) });
     return null;
@@ -1175,10 +1490,16 @@ static void C_Inferences(Cls& c) {
         return list({  });
       }
       auto a_2 = cell(); a_2->v = (truthy(((truthy(eq(get(get(shell_2->v, S<"to">()), S<"kind">()), "pow")) && truthy((!eq(get(get(get(shell_2->v, S<"to">()), S<"power">()), S<"kind">()), "num")))))) ? Value(get(get(shell_2->v, S<"to">()), S<"power">())) : Value(call(K(S<"Expr">()), S<"sub">(), { get(K(S<"Inferences">()), S<"D">()), call(K(S<"Expr">()), S<"num">(), { 1.0 }) })));
-      auto weight_2 = cell(); weight_2->v = call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), call(K(S<"Expr">()), S<"choose">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), call(K(S<"Expr">()), S<"sub">(), { a_2->v, call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) }) }) }), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { a_2->v, call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) }) }) }) });
-      auto near_2 = cell(); near_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ weight_2->v, call(K(S<"Expr">()), S<"to_power">(), { get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), a_2->v }) }) }) }) }), call(K(S<"Expr">()), S<"log">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "\\bar{c}" }), neg(1.0) }) }) }) }) }) }) });
+      auto ends_off_2 = cell(); ends_off_2->v = get(K(S<"Inferences">()), S<"line_checked">());
+      auto at3_2 = cell(); at3_2->v = call(K(S<"Inferences">()), S<"line_end">(), { 2.0 });
+      auto weight_2 = cell(); weight_2->v = call(K(S<"Expr">()), S<"num">(), { 2.0 });
+      auto near_2 = cell(); near_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ weight_2->v, call(K(S<"Inferences">()), S<"line_log">(), { call(K(S<"Expr">()), S<"add">(), { list({ a_2->v, call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) }) }), call(K(S<"Expr">()), S<"log">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(K(S<"Inferences">()), S<"rbar">()), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "\\bar{c}" }), neg(1.0) }) }) }) }) }) }) });
+      auto log_s_2 = cell(); log_s_2->v = call(K(S<"Expr">()), S<"show">(), { call(K(S<"Inferences">()), S<"line_log">(), { call(K(S<"Expr">()), S<"add">(), { list({ a_2->v, call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) }) }) });
+      auto step_s_2 = cell(); step_s_2->v = call(K(S<"Expr">()), S<"show">(), { get(K(S<"Inferences">()), S<"line_step">()) });
+      auto at3_s_2 = cell(); at3_s_2->v = call(K(S<"Expr">()), S<"show">(), { elem(at3_2->v, 1.0) });
+      auto off_s_2 = cell(); off_s_2->v = call(K(S<"Fmt">()), S<"exponential">(), { elem(ends_off_2->v, 1.0), 2.0 });
       auto full_2 = cell(); full_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { list({ get(met_2->v, S<"to">()), call(K(S<"Expr">()), S<"mul">(), { list({ near_2->v, call(K(S<"Inferences">()), S<"doppler">(), { "" }), call(K(S<"Inferences">()), S<"doppler">(), { "'" }) }) }) }) }) });
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "met(R) in full", full_2->v, "the rest of the integral, which is a logarithm", list({ get(met_2->v, S<"key">()), get(c__2->v, S<"key">()), get(shell_2->v, S<"key">()) }), "the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS", list({ "s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = " + str(call(K(S<"Expr">()), S<"show">(), { call(K(S<"Expr">()), S<"simplify">(), { a_2->v }) })) + "", "(1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}", "so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}", "\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R", "two ends, so " + str(call(K(S<"Expr">()), S<"show">(), { near_2->v })) + "", "met(R) = " + str(call(K(S<"Expr">()), S<"show">(), { full_2->v })) + "" }) }) });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "met(R) in full", full_2->v, "the rest of the integral, which is a logarithm", list({ get(met_2->v, S<"key">()), get(c__2->v, S<"key">()), get(shell_2->v, S<"key">()) }), "the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS", list({ "s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = " + str(call(K(S<"Expr">()), S<"show">(), { call(K(S<"Expr">()), S<"simplify">(), { a_2->v }) })) + "", "one derivative of (R - s)^{-(a+k)} in s is (R - s)^{-(a+k+1)} times " + str(step_s_2->v) + ", so the k-th term is a(a+1)\\cdots(a+k-1)/k! = \\binom{a+k-1}{k}: (1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}", "so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}", "\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R", "the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: " + str(at3_s_2->v) + "", "the general form " + str(log_s_2->v) + ", against the computed term at D = 3, 4, 5: off by " + str(off_s_2->v) + "", "two ends, so " + str(call(K(S<"Expr">()), S<"show">(), { near_2->v })) + "", "met(R) = " + str(call(K(S<"Expr">()), S<"show">(), { full_2->v })) + "" }) }) });
       return null;
     })) });
     return null;
@@ -1191,7 +1512,14 @@ static void C_Inferences(Cls& c) {
       if (truthy((truthy((truthy((truthy(eq(F_2->v, null)) || truthy(eq(sig_2->v, null)))) || truthy((!truthy(call(K(S<"Expr">()), S<"mentions">(), { get(sig_2->v, S<"to">()), "\\beta" })))))) || truthy(call(s_2->v, S<"has">(), { "is", "how motion moves it" }))))) {
         return list({  });
       }
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "how motion moves it", call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"field">(), { "\\beta" }) }), 2.0 }) }), "what one action a tick does to a moving body", list({ get(F_2->v, S<"key">()), get(sig_2->v, S<"key">()) }), "the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for", list({ "what a body puts out: " + str(call(K(S<"Expr">()), S<"show">(), { get(sig_2->v, S<"to">()) })) + "", "the meetings channel needs both: (1-\\beta)^{2}", "the vacuum's channel needs neither: 1" }) }) });
+      auto spare_src_2 = cell(); spare_src_2->v = call(K(S<"Prover">()), S<"source_of">(), { "Source.spare" });
+      auto negated_2 = cell(); negated_2->v = (truthy(m_starts_with(m_trim(spare_src_2->v), "!")) && truthy(m_contains(spare_src_2->v, "stepped")));
+      if (truthy((!truthy(negated_2->v)))) {
+        return list({  });
+      }
+      auto share_2 = cell(); share_2->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"field">(), { "\\beta" }) });
+      auto both__2 = cell(); both__2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ share_2->v, share_2->v }) }) });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "how motion moves it", both__2->v, "what one action a tick does to a moving body", list({ get(F_2->v, S<"key">()), get(sig_2->v, S<"key">()) }), "the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for", list({ "what a body puts out: " + str(call(K(S<"Expr">()), S<"show">(), { get(sig_2->v, S<"to">()) })) + "", "Source.spare = " + str(spare_src_2->v) + ", and \\beta | stepped: it sends on " + str(call(K(S<"Expr">()), S<"show">(), { share_2->v })) + " of its ticks", "the meetings channel needs both: " + str(call(K(S<"Expr">()), S<"show">(), { both__2->v })) + "", "the vacuum's channel needs neither: 1" }) }) });
       return null;
     })) });
     return null;
@@ -1232,7 +1560,20 @@ static void C_Inferences(Cls& c) {
       if (truthy((truthy((truthy(eq(F_2->v, null)) || truthy(eq(motion_2->v, null)))) || truthy(call(s_2->v, S<"has">(), { "is", "the sign of the force" }))))) {
         return list({  });
       }
-      return list({ call(K(S<"Inferences">()), S<"step">(), { "the sign of the force", call(K(S<"Expr">()), S<"num">(), { 1.0 }), "whether any of it can turn negative", list({ get(F_2->v, S<"key">()), get(motion_2->v, S<"key">()) }), "every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen", list({ "motion contributes " + str(call(K(S<"Expr">()), S<"show">(), { get(motion_2->v, S<"to">()) })) + "", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "(1-\\beta)^{2} >= 0, with no direction in it", "and every other factor is a rate, a count or an exponential", "so F_{g} > 0 always - it weakens with motion and never reverses" }) }) });
+      auto lows_2 = cell(); lows_2->v = m_map(rng(101.0), fn([=](const Args& a5) -> Value {
+        auto i_4 = cell(arg(a5, 0));
+        auto e_4 = cell(); e_4->v = make(S<"Node">(), { });
+        set(e_4->v, Sym(str("\\beta")), div(i_4->v, 100.0));
+        return call(K(S<"Expr">()), S<"numeric">(), { get(motion_2->v, S<"to">()), e_4->v });
+        return null;
+      }));
+      auto least_2 = cell(); least_2->v = m_reduce(lows_2->v, elem(lows_2->v, 0.0), fn([=](const Args& a5) -> Value {
+        auto p_4 = cell(arg(a5, 0)); auto q_4 = cell(arg(a5, 1));
+        return (truthy(lt(p_4->v, q_4->v)) ? Value(p_4->v) : Value(q_4->v));
+        return null;
+      }));
+      auto least_s_2 = cell(); least_s_2->v = call(K(S<"Fmt">()), S<"fixed">(), { least_2->v, 6.0 });
+      return list({ call(K(S<"Inferences">()), S<"step">(), { "the sign of the force", call(K(S<"Expr">()), S<"num">(), { (truthy(ge(least_2->v, 0.0)) ? Value(1.0) : Value(neg(1.0))) }), "whether any of it can turn negative", list({ get(F_2->v, S<"key">()), get(motion_2->v, S<"key">()) }), "every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen", list({ "motion contributes " + str(call(K(S<"Expr">()), S<"show">(), { get(motion_2->v, S<"to">()) })) + "", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "motion's factor at \\beta = 0, 0.01, .., 1: never below " + str(least_s_2->v) + "", "and every other factor is a rate, a count or an exponential", "so F_{g} > 0 always - it weakens with motion and never reverses" }) }) });
       return null;
     })) });
     return null;
@@ -1308,7 +1649,12 @@ static void C_Inferences(Cls& c) {
       if (truthy((truthy((truthy((truthy(eq(shell_2->v, null)) || truthy(eq(v_2->v, null)))) || truthy(eq(nf_2->v, null)))) || truthy(call(s_2->v, S<"has">(), { "is", "n" }))))) {
         return list({  });
       }
-      auto got_2 = cell(); got_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"sym">(), { "\\Phi" }), call(K(S<"Expr">()), S<"pown">(), { get(shell_2->v, S<"to">()), neg(1.0) }), call(K(S<"Expr">()), S<"pown">(), { get(v_2->v, S<"to">()), neg(1.0) }) }) }) });
+      auto crossing_2 = cell(); crossing_2->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(shell_2->v, S<"to">()), call(K(S<"Expr">()), S<"field">(), { "n" }), get(v_2->v, S<"to">()) }) }), call(K(S<"Expr">()), S<"sym">(), { "\\Phi" }) });
+      auto parts__2 = cell(); parts__2->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { crossing_2->v }) }), "n");
+      if (truthy(eq(parts__2->v, null))) {
+        return list({  });
+      }
+      auto got_2 = cell(); got_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(parts__2->v, 1.0) }), elem(parts__2->v, 0.0) }) }) });
       return list({ call(K(S<"Inferences">()), S<"step">(), { "n", got_2->v, "what crosses a shell is the room times what is at each site times how fast it goes", list({ get(shell_2->v, S<"key">()), get(v_2->v, S<"key">()), get(nf_2->v, S<"key">()) }), "count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not", list({ "\\Phi = shell·n·v", "v = " + str(call(K(S<"Expr">()), S<"show">(), { get(v_2->v, S<"to">()) })) + "", "n = \\Phi/(shell·v) = " + str(call(K(S<"Expr">()), S<"show">(), { got_2->v })) + "", "n_{f} = " + str(call(K(S<"Expr">()), S<"show">(), { get(nf_2->v, S<"to">()) })) + ", which grows with how far a ray has come" }) }) });
       return null;
     })) });

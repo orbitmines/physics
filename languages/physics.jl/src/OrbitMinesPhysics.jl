@@ -3736,6 +3736,9 @@ end
   end
   function integrate(self::Type{<:__class__}, e_0 = nothing, of_0 = nothing, _...)
     s_0 = spread(Expr, e_0)
+    if truthy(!(has(Expr, s_0, of_0)))
+      return simplify(Expr, mul(Expr, Any[s_0, sym(Expr, of_0)]))
+    end
     if truthy((kind(s_0) == Base.string(j"grad")))
       return base(s_0)
     end
@@ -4839,6 +4842,7 @@ end
   @field theory::Theory
   @static_field PROOFS = Node()
   @static_field MARK = Base.string(j"\n@@ ")
+  @static_field BODY = Any[Base.string(j"this.momentum.norm"), Base.string(j"p"), Base.string(j"this.mass"), Base.string(j"m"), Base.string(j"this.clock_at(u)"), Base.string(j"A")]
   @static_field RAYS_SAY = Base.string(j"l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.")
   @static_field SPACE_SAY = Base.string(j"the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here.")
   @static_field LIGHTS = Base.string(j"lights")
@@ -4858,6 +4862,7 @@ end
   @static_field TAB_FAR = 80.0
   @field population_line::Step = nothing
   @field record_line::Step = nothing
+  @field mass_path::List = Any[]
   @field store::Store = Store()
   function equation(self::__class__)
     return equation(theory(self))
@@ -5087,13 +5092,26 @@ end
         line_0 = trim(first(filter(split(source(carrier_0), Base.string(j"\n")), (function (x_2 = nothing, _...)
           return contains(x_2, Base.string(j"sinks * "))
         end))))
+        increment_0 = last(split(line_0, Base.string(j"momentum + ")))
+        how_0 = read(Prover, increment_0, Any[Base.string(j"x.cells.first.sinks"), Base.string(j"sinks"), Base.string(j"x.mass"), Base.string(j"m"), Base.string(j"x.standing(u)"), Base.string(j"standing")])
+        clock_0 = read(Prover, source_of(Prover, Base.string(j"Source.clock_at")), Any[])
+        standing_e_0 = read(Prover, source_of(Prover, Base.string(j"Source.standing")), BODY(Prover))
         at_rest_0 = Node()
+        setat!(at_rest_0, Base.string(j"u"), 0.0)
         setat!(at_rest_0, Base.string(j"m"), 1.0)
         setat!(at_rest_0, Base.string(j"p"), 0.0)
-        setat!(at_rest_0, Base.string(j"A"), 1.0)
-        st__0 = mul(Expr, Any[field(Expr, Base.string(j"m")), pown(Expr, field(Expr, Base.string(j"A")), 0.5), pown(Expr, add(Expr, Any[pown(Expr, field(Expr, Base.string(j"m")), 2.0), pown(Expr, field(Expr, Base.string(j"p")), 2.0)]), (-0.5))])
-        stands_v_0 = numeric(Expr, st__0, at_rest_0)
-        moved_by_0 = neat(Prover, mul(Expr, Any[num(Expr, (1.0 / stands_v_0)), field(Expr, Base.string(j"\\bar{m}'"))]))
+        setat!(at_rest_0, Base.string(j"A"), numeric(Expr, clock_0, at_rest_0))
+        setat!(at_rest_0, Base.string(j"standing"), numeric(Expr, standing_e_0, at_rest_0))
+        setat!(at_rest_0, Base.string(j"sinks"), 1.0)
+        per_unit_0 = numeric(Expr, how_0, at_rest_0)
+        a_rest_s_0 = fixed(Fmt, numeric(Expr, clock_0, at_rest_0), 6.0)
+        st_rest_s_0 = fixed(Fmt, numeric(Expr, standing_e_0, at_rest_0), 6.0)
+        moved_by_0 = neat(Prover, mul(Expr, Any[num(Expr, per_unit_0), field(Expr, Base.string(j"\\bar{m}'"))]))
+        how_e_0 = neat(Prover, mul(Expr, Any[field(Expr, Base.string(j"sinks")), moved_by_0]))
+        st_how_0 = of(Step, stands(Fact, Base.string(j"how a body is moved"), how_e_0), upper(name(carrier_0)), Any[], Base.string(j"the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said"), Any[Base.string(j"", str(upper(name(carrier_0))), j": momentum + ", str(increment_0), j""), Base.string(j"read: ", str(show(Expr, how_0)), j""), Base.string(j"at rest far off: u = 0, p = 0, A = ", str(a_rest_s_0), j", standing = ", str(st_rest_s_0), j""), Base.string(j"how a body is moved = ", str(show(Expr, how_e_0)), j"")])
+        st_how_0.rule = upper(name(carrier_0))
+        push(out_0, st_how_0)
+        stands_v_0 = getat(at_rest_0, Base.string(j"standing"))
         st_0 = of(Step, stands(Fact, Base.string(j"what a body is moved by"), moved_by_0), upper(name(carrier_0)), Any[], Base.string(j"a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass"), Any[Base.string(j"", str(upper(name(carrier_0))), j": ", str(line_0), j""), Base.string(j"at rest far off: u = 0, p = 0, it stands ", str(fixed(Fmt, stands_v_0, 6.0)), j" of a tick"), Base.string(j"what a body is moved by = ", str(show(Expr, moved_by_0)), j"")])
         st_0.rule = upper(name(carrier_0))
         push(out_0, st_0)
@@ -5119,6 +5137,34 @@ end
       push(out_0, c_0)
     end
     push(out_0, of(Step, stands(Fact, Base.string(j"\\omega"), num(Expr, 1.0)), Base.string(j"a way always leads somewhere"), Any[], Base.string(j"`outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them"), Any[Base.string(j"outward(d): the point across d; folded, the hub it is in; None only across the world's edge"), Base.string(j"an infinite vacuum has no edge"), Base.string(j"\\omega = 1")]))
+    geo_0 = lattice(theory(self))
+    dim_n_0 = D(geo_0)
+    seen_k_0 = Node()
+    frontier_0 = Any[zero(Vector, dim_n_0)]
+    setat!(seen_k_0, key(zero(Vector, dim_n_0)), true)
+    shells_0 = Any[]
+    for i1 in 0:(ceil(Int, Rt.num(10.0)) - 1)
+      __1 = Float64(i1)
+      next__1 = Any[]
+      for p_2 in items(frontier_0)
+        for o_3 in items(offsets(geo_0))
+          q_3 = (p_2 + o_3)
+          if !truthy((getat(seen_k_0, key(q_3)) == true))
+            setat!(seen_k_0, key(q_3), true)
+            push(next__1, q_3)
+          end
+        end
+      end
+      push(shells_0, length(next__1))
+      frontier_0 = next__1
+    end
+    power_0 = (ln(((getat(shells_0, 9.0) / getat(shells_0, 5.0)))) / ln(((10.0 / 6.0))))
+    counts_s_0 = join(map(shells_0, (function (x_2 = nothing, _...)
+      return Base.string(j"", str(x_2), j"")
+    end)), Base.string(j", "))
+    if truthy((abs(((power_0 - (dim_n_0 - 1.0)))) < 0.15))
+      push(out_0, of(Step, Fact(kind = Base.string(j"grows"), of = Base.string(j"shell"), to = to_power(Expr, sym(Expr, Base.string(j"r")), sub(Expr, field(Expr, Base.string(j"D")), num(Expr, 1.0)))), Base.string(j"how many places are r steps out"), Any[], Base.string(j"the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has"), Any[Base.string(j"", str(name(geo_0)), j": ", str(DEG(geo_0)), j" exits in ", str(dim_n_0), j" components"), Base.string(j"first reached at r = 1 .. 10: ", str(counts_s_0), j""), Base.string(j"the power, off r = 6 to 10: ", str(fixed(Fmt, power_0, 4.0)), j" - the dimension less one, ", str((dim_n_0 - 1.0)), j""), Base.string(j"shell(r) \\propto r^{D - 1}")]))
+    end
     push(out_0, of(Step, Fact(kind = Base.string(j"isotropic"), of = Base.string(j"\\delta")), Base.string(j"the lattice"), Any[], Base.string(j"the tiling has no preferred direction, so what spreads through it goes every way alike"), Any[]))
     return out_0
   end
@@ -5265,6 +5311,31 @@ end
     end))))
       push(out_0, Base.string(j"nothing in the line swings a heading, so there is no index"))
     end
+    return out_0
+  end
+  function path_of(self::Type{<:__class__}, st_0 = nothing, steps_0 = nothing, s_0 = nothing, _...)
+    by_0 = Node()
+    for x_1 in items(steps_0)
+      setat!(by_0, key(fact(x_1)), x_1)
+    end
+    out_0 = Any[]
+    seen_0 = Node()
+    walk_0 = (function (x_1 = nothing, _...)
+      if !truthy((getat(seen_0, key(fact(x_1))) == true))
+        setat!(seen_0, key(fact(x_1)), true)
+        for d_2 in items(derivation(x_1))
+          walk_0(d_2)
+        end
+        for k_2 in items(upon(x_1))
+          y_2 = (let q_ = getat(by_0, k_2); q_ === nothing ? (getat(steps(s_0), k_2)) : q_ end)
+          if truthy((y_2 != nothing))
+            walk_0(y_2)
+          end
+        end
+        push(out_0, x_1)
+      end
+    end)
+    walk_0(st_0)
     return out_0
   end
   function behind(self::Type{<:__class__}, s_0 = nothing, about_0 = nothing, _...)
@@ -5550,9 +5621,16 @@ end
     return field(Expr, Base.string(j"l.reach\\paren{", str(r_0), j"}"))
   end
   function remembered(self::__class__, s_0 = nothing, agg_0 = nothing, _...)
+    reach_f_0 = fact(s_0, Base.string(j"is"), Base.string(j"l.reach\\paren{\\bar{R}}"))
+    q_0 = (truthy(((truthy((reach_f_0 != nothing)) && truthy((kind(to(reach_f_0)) == Base.string(j"pow")))))) ? (base(to(reach_f_0))) : (field(Expr, Base.string(j"q"))))
+    unrolled_0 = field(Expr, Base.string(j"\\rho_{4}"))
+    for i_1 in items(Any[3.0, 2.0, 1.0, 0.0])
+      unrolled_0 = add(Expr, Any[mul(Expr, Any[q_0, unrolled_0]), field(Expr, Base.string(j"m_{", str(i_1), j"}"))])
+    end
+    unrolled_0 = neat(Prover, expand(Expr, unrolled_0))
     each_0 = mul(Expr, Any[reach(Prover, Base.string(j"R")), field(Expr, Base.string(j"\\bar{m}_{l_{R}}\\paren{t - R}"))])
     rhs_0 = add(Expr, Any[field(Expr, Base.string(j"\\rho_{\\infty}")), call(Expr, Base.string(j"\\sum_{R \\ge 0}"), each_0)])
-    return of(Step, stands(Fact, Base.string(j"\\rho_{l}\\paren{t}"), rhs_0), Base.string(j"what a heading carries in from behind it"), Any[key(fact(agg_0))], Base.string(j"the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's"), Any[Base.string(j"l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub"), Base.string(j"l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field"), Base.string(j"\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands"), Base.string(j"\\rho_{l}\\paren{t} = ", str(show(Expr, rhs_0)), j"")])
+    return of(Step, stands(Fact, Base.string(j"\\rho_{l}\\paren{t}"), rhs_0), Base.string(j"what a heading carries in from behind it"), Any[key(fact(agg_0))], Base.string(j"the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's"), Any[Base.string(j"one local back, a tick ago: \\rho_{0} = q\\rho_{1} + m_{0}, q = ", str(show(Expr, q_0)), j" what a step keeps"), Base.string(j"unrolled four steps: \\rho_{0} = ", str(show(Expr, unrolled_0)), j""), Base.string(j"so every term is q^{R}m_{R}, and q^{R} is the reach"), Base.string(j"l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub"), Base.string(j"l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field"), Base.string(j"\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands"), Base.string(j"\\rho_{l}\\paren{t} = ", str(show(Expr, rhs_0)), j"")])
   end
   function from_each(self::__class__, s_0 = nothing, back_0 = nothing, _...)
     each_0 = mul(Expr, Any[reach(Prover, Base.string(j"x.\\bar{R}")), field(Expr, Base.string(j"x.\\bar{m}"))])
@@ -5593,7 +5671,11 @@ end
     k_0 = fold_weight(self)
     nf_0 = swap(Expr, to(fact(settled_0)), to_power(Expr, POPULATION(Prover), num(Expr, 2.0)), mul(Expr, Any[field(Expr, Base.string(j"DEG")), sub(Expr, num(Expr, 1.0), POPULATION(Prover))]))
     nf_0 = tidy(Prover, nf_0)
-    per_0 = mul(Expr, Any[field(Expr, Base.string(j"x.\\bar{m}")), sub(Expr, pown(Expr, field(Expr, Base.string(j"l.shell\\paren{x.\\bar{R}}")), (-1.0)), reach(Prover, Base.string(j"x.\\bar{R}")))])
+    both_sum_0 = sum_in(Prover, to(fact(pull_0)))
+    rays_sum_0 = sum_in(Prover, to(fact(known_0)))
+    c1_0 = Node()
+    setat!(c1_0, Base.string(j"\\bar{c}"), 1.0)
+    per_0 = (truthy(((truthy((both_sum_0 == nothing)) || truthy((rays_sum_0 == nothing))))) ? (field(Expr, Base.string(j"?"))) : (neat(Prover, collected(Expr, sub(Expr, evaluate(Expr, base(both_sum_0), c1_0), base(rays_sum_0))))))
     rhs_0 = add(Expr, Any[nf_0, mul(Expr, Any[pown(Expr, k_0, (-1.0)), call(Expr, Base.string(j"\\sum_{x = x_{@t}}"), per_0)])])
     return of(Step, stands(Fact, Base.string(j"n_{f,l}\\paren{t}"), rhs_0), Base.string(j"the record every body leaves at a local"), Any[key(fact(known_0)), key(fact(pull_0))], Base.string(j"the far field is rays plus record, the near field the rays alone; what is left when the one is taken from the other is the record - the folds every body's rays wrote on their way through this local, over the settled record the vacuum keeps of its own. It is explicit in the bodies: each as it was when its rays left it, at its own distance then, the shell's spreading less what still arrives as rays. Within a free path of a body the two nearly cancel, which is the shadowing; beyond it only the spreading is left. This record is what bends every heading through the local, and its gradient is the pull"), Any[Base.string(j"far less near: \\paren{\\rho + ", str(show(Expr, k_0)), j"·n_{f}}_{l} - \\rho_{l}, over ", str(show(Expr, k_0)), j""), Base.string(j"x = x_{@t}: every body at its own time, bound once in the sum - when its rays left, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then"), Base.string(j"n_{f,l}\\paren{t} = ", str(show(Expr, rhs_0)), j"")])
   end
@@ -5601,7 +5683,8 @@ end
     k_0 = fold_weight(self)
     nf_0 = swap(Expr, to(fact(settled_0)), to_power(Expr, POPULATION(Prover), num(Expr, 2.0)), mul(Expr, Any[field(Expr, Base.string(j"DEG")), sub(Expr, num(Expr, 1.0), POPULATION(Prover))]))
     nf_0 = tidy(Prover, nf_0)
-    per_0 = mul(Expr, Any[field(Expr, Base.string(j"l'_{@t}.\\bar{m}")), sub(Expr, pown(Expr, field(Expr, Base.string(j"l.shell\\paren{l.distance\\paren{l'}}")), (-1.0)), reach(Prover, Base.string(j"l.distance\\paren{l'}")))])
+    each__0 = sum_in(Prover, to(fact(rec_0)))
+    per_0 = (truthy((each__0 == nothing)) ? (field(Expr, Base.string(j"?"))) : (replace(Expr, replace(Expr, replace(Expr, replace(Expr, base(each__0), Base.string(j"x.\\bar{m}"), field(Expr, Base.string(j"l'_{@t}.\\bar{m}"))), Base.string(j"l.shell\\paren{x.\\bar{R}}"), field(Expr, Base.string(j"l.shell\\paren{l.distance\\paren{l'}}"))), Base.string(j"l.reach\\paren{x.\\bar{R}}"), reach(Prover, Base.string(j"l.distance\\paren{l'}"))), Base.string(j"x.\\bar{R}"), field(Expr, Base.string(j"l.distance\\paren{l'}")))))
     rhs_0 = add(Expr, Any[nf_0, mul(Expr, Any[pown(Expr, k_0, (-1.0)), call(Expr, Base.string(j"\\sum_{l'}"), per_0)])])
     return of(Step, stands(Fact, Base.string(j"n_{f,l}"), rhs_0), Base.string(j"summed over the locals"), Any[key(fact(rec_0)), key(fact(settled_0))], Base.string(j"a body is the locals it stands on, and the mass at a local is nought where no body does - so the sum over the bodies is a sum over every local of the lattice, and it is the same sum: only the locals that carry mass contribute. Each local is read at its own time, the tick the rays that reach here left it, l.distance\\paren{l'} ticks ago - a local does not move, so that tick is fixed and nothing is solved for. A body that moves is then a trail of locals each read at a different tick, its mass at each what its choice was then, \\beta inside it: any variation of mass or speed from tick to tick is carried exactly. The bracket is what a unit of mass at that local leaves here - spread over the shell at this local's walk to it, less what still arrives as rays"), Any[Base.string(j"l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - l.distance\\paren{l'} ticks ago; nought where no body stood"), Base.string(j"n_{f,l} = ", str(show(Expr, rhs_0)), j"")])
   end
@@ -5609,9 +5692,46 @@ end
     return of(Step, stands(Fact, Base.string(j"\\Delta_{v}f"), field(Expr, Base.string(j"f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}"))), Base.string(j"following"), Any[key(fact(rec_0))], Base.string(j"the difference taken following something: the change per tick seen by whatever moves along v. On the lattice it is exact and it is one step - the value one local along v, a tick later, less the value here now. It is the material derivative, D/Dt, with the velocity marked, since two different velocities stand on the line. Three differences are on the line and they are not the same move: \\Delta_{v} follows v through the lattice, a step and a tick; \\nabla is the difference along a way at one tick, the neighbour less here; \\partial_{\\hat{d}} is the difference across the headings at one local, the next way's density less this one's - no move through space at all"), Any[Base.string(j"\\Delta_{v}f = f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}: one step along v, one tick"), Base.string(j"\\nabla f: along a way, at one tick"), Base.string(j"\\partial_{\\hat{d}}\\rho: across the headings, at one local")])
   end
   function sources_read(self::Type{<:__class__})
-    return join(map(Any[Any[Base.string(j"Edge.active"), source(method(Edge, Base.string(j"active")))], Any[Base.string(j"Ray.facing"), source(method(Ray, Base.string(j"facing")))], Any[Base.string(j"Ray.turns"), source(method(Ray, Base.string(j"turns")))], Any[Base.string(j"Vertex.fold"), source(method(Vertex, Base.string(j"fold")))], Any[Base.string(j"Vertex.alive"), source(method(Vertex, Base.string(j"alive")))], Any[Base.string(j"Vertex.sinks"), source(method(Vertex, Base.string(j"sinks")))], Any[Base.string(j"Source.clock_at"), source(method(Source, Base.string(j"clock_at")))], Any[Base.string(j"Source.standing"), source(method(Source, Base.string(j"standing")))], Any[Base.string(j"Source.velocity"), source(method(Source, Base.string(j"velocity")))]], (function (p_2 = nothing, _...)
+    return join(map(Any[Any[Base.string(j"Edge.active"), source(method(Edge, Base.string(j"active")))], Any[Base.string(j"Ray.facing"), source(method(Ray, Base.string(j"facing")))], Any[Base.string(j"Ray.turns"), source(method(Ray, Base.string(j"turns")))], Any[Base.string(j"Vertex.fold"), source(method(Vertex, Base.string(j"fold")))], Any[Base.string(j"Vertex.alive"), source(method(Vertex, Base.string(j"alive")))], Any[Base.string(j"Vertex.sinks"), source(method(Vertex, Base.string(j"sinks")))], Any[Base.string(j"Source.spare"), source(method(Source, Base.string(j"spare")))], Any[Base.string(j"Source.clock_at"), source(method(Source, Base.string(j"clock_at")))], Any[Base.string(j"Source.standing"), source(method(Source, Base.string(j"standing")))], Any[Base.string(j"Source.velocity"), source(method(Source, Base.string(j"velocity")))]], (function (p_2 = nothing, _...)
       return Base.string(j"", str(MARK(Prover)), j"", str(getat(p_2, 0.0)), j"\n", str(getat(p_2, 1.0)), j"")
     end)), Base.string(j""))
+  end
+  function read(self::Type{<:__class__}, text_0 = nothing, renames_0 = nothing, _...)
+    t_0 = text_0
+    for i1 in 0:(ceil(Int, Rt.num((length(renames_0) / 2.0))) - 1)
+      i_1 = Float64(i1)
+      t_0 = join(split(t_0, getat(renames_0, (2.0 * i_1))), getat(renames_0, ((2.0 * i_1) + 1.0)))
+    end
+    return halves(Prover, of_source(Expr, t_0))
+  end
+  function halves(self::Type{<:__class__}, e_0 = nothing, _...)
+    k_0 = kind(e_0)
+    if truthy((k_0 == Base.string(j"call")))
+      inner_0 = halves(Prover, base(e_0))
+      return (truthy((label(e_0) == Base.string(j"sqrt"))) ? (pown(Expr, inner_0, 0.5)) : (call(Expr, label(e_0), inner_0)))
+    end
+    if truthy((truthy((k_0 == Base.string(j"add"))) || truthy((k_0 == Base.string(j"mul")))))
+      out_0 = Expr(kind = k_0)
+      out_0.of = map(of(e_0), (function (x_2 = nothing, _...)
+        return halves(Prover, x_2)
+      end))
+      return out_0
+    end
+    if truthy((k_0 == Base.string(j"pow")))
+      return to_power(Expr, halves(Prover, base(e_0)), halves(Prover, power(e_0)))
+    end
+    return e_0
+  end
+  function sum_in(self::Type{<:__class__}, e_0 = nothing, _...)
+    if truthy((truthy((kind(e_0) == Base.string(j"call"))) && truthy(starts_with(label(e_0), Base.string(j"\\sum")))))
+      return e_0
+    end
+    if truthy((kind(e_0) != Base.string(j"add")))
+      return nothing
+    end
+    return first(filter(of(e_0), (function (x_2 = nothing, _...)
+      return (truthy((kind(x_2) == Base.string(j"call"))) && truthy(starts_with(label(x_2), Base.string(j"\\sum"))))
+    end)))
   end
   function source_of(self::Type{<:__class__}, key_0 = nothing, _...)
     hit_0 = first(filter(split(g_METHOD_SOURCES(), MARK(Prover)), (function (p_2 = nothing, _...)
@@ -5788,7 +5908,7 @@ end
   function LOSS(self::Type{<:__class__})
     return Base.string(j"S^{-}")
   end
-  function rule_piece(self::__class__, t_0 = nothing, fill_0 = nothing, _...)
+  function rule_piece(self::__class__, t_0 = nothing, fill_0 = nothing, s_0 = nothing, _...)
     if truthy(outside(t_0))
       return nothing
     end
@@ -5806,9 +5926,61 @@ end
     name_0 = (truthy((w_0 > 0.0)) ? (GAIN(Prover)) : (LOSS(Prover)))
     does_0 = (truthy((w_0 > 0.0)) ? (LIGHTS(Prover)) : (TAKES(Prover)))
     members_0 = show(Expr, members_of(Prover, t_0, true))
-    st_0 = of(Step, stands(Fact, name_0, got_0), upper(name(r_0)), Any[], Base.string(j"", str(name(r_0)), j" at l, per way: its pattern narrows l to ", str(over(r_0)), j"\\{", str(pattern_0), j"\\}, which holds ", str(show(Expr, share_0)), j" of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is ", str(members_0), j" of l's ways and one firing ", str(does_0), j" ", str(show(Expr, num(Expr, abs(w_0)))), j" ray on each. So it ", str(does_0), j" ", str(show(Expr, got_0)), j" of l's ways a tick: written ", str(name_0), j": S for a rule, marked by what it does to the rays"), Any[Base.string(j"pattern: ", str(over(r_0)), j"\\{", str(pattern_0), j"\\}"), Base.string(j"share of l's ways: ", str(show(Expr, share_0)), j""), Base.string(j"one match: ", str(members_0), j" of l's ways, ", str(show(Expr, num(Expr, w_0))), j" a way"), Base.string(j"", str(name_0), j" = ", str(show(Expr, got_0)), j"")])
+    factors_0 = Any[]
+    behind_0 = Any[]
+    if truthy((rate(t_0) != nothing))
+      rv_0 = getat(fill_0, rate(t_0))
+      rv_s_0 = (truthy((rv_0 == nothing)) ? (Base.string(j"")) : (Base.string(j" = ", str(fixed(Fmt, rv_0, 6.0)), j"")))
+      push(factors_0, Base.string(j"the rule's rate: ", str(rate(t_0)), j"", str(rv_s_0), j""))
+    end
+    if truthy((asked(t_0) != nothing))
+      asked_v_0 = neat(Prover, evaluate(Expr, asked(t_0), fill_0))
+      push(factors_0, Base.string(j"what the pattern asks beyond its ends: ", str(show(Expr, asked(t_0))), j" = ", str(show(Expr, asked_v_0)), j""))
+      if truthy((s_0 != nothing))
+        for nm_1 in items(names_in(Prover, asked(t_0)))
+          at_1 = fact(s_0, Base.string(j"is"), nm_1)
+          if truthy((truthy((at_1 != nothing)) && truthy((kind(to(at_1)) == Base.string(j"num")))))
+            st__1 = getat(steps(s_0), key(at_1))
+            if truthy((st__1 != nothing))
+              push(behind_0, st__1)
+            end
+          end
+        end
+      end
+    end
+    if truthy((degree(t_0) > 0.0))
+      push(factors_0, Base.string(j"l's own end lit: ", str(show(Expr, HERE(Prover))), j""))
+    end
+    if truthy((degree(t_0) > 1.0))
+      push(factors_0, Base.string(j"", str((degree(t_0) - 1.0)), j" end across the edge lit: ", str(show(Expr, ACROSS(Prover))), j""))
+    end
+    st_0 = of(Step, stands(Fact, name_0, got_0), upper(name(r_0)), map(behind_0, (function (x_2 = nothing, _...)
+      return key(fact(x_2))
+    end)), Base.string(j"", str(name(r_0)), j" at l, per way: its pattern narrows l to ", str(over(r_0)), j"\\{", str(pattern_0), j"\\}, which holds ", str(show(Expr, share_0)), j" of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is ", str(members_0), j" of l's ways and one firing ", str(does_0), j" ", str(show(Expr, num(Expr, abs(w_0)))), j" ray on each. So it ", str(does_0), j" ", str(show(Expr, got_0)), j" of l's ways a tick: written ", str(name_0), j": S for a rule, marked by what it does to the rays"), concat(concat(Any[Base.string(j"pattern: ", str(over(r_0)), j"\\{", str(pattern_0), j"\\}")], factors_0), Any[Base.string(j"share of l's ways: ", str(show(Expr, share_0)), j""), Base.string(j"one match: ", str(members_0), j" of l's ways, ", str(show(Expr, num(Expr, w_0))), j" a way"), Base.string(j"", str(name_0), j" = ", str(show(Expr, got_0)), j"")]))
     st_0.rule = upper(name(r_0))
+    st_0.derivation = behind_0
     return st_0
+  end
+  function names_in(self::Type{<:__class__}, e_0 = nothing, _...)
+    out_0 = Any[]
+    walk_0 = (function (x_1 = nothing, _...)
+      if truthy((truthy((kind(x_1) == Base.string(j"field"))) || truthy((kind(x_1) == Base.string(j"sym")))))
+        if truthy(!(contains(out_0, label(x_1))))
+          push(out_0, label(x_1))
+        end
+      end
+      for y_2 in items(of(x_1))
+        walk_0(y_2)
+      end
+      if truthy((base(x_1) != nothing))
+        walk_0(base(x_1))
+      end
+      if truthy((power(x_1) != nothing))
+        walk_0(power(x_1))
+      end
+    end)
+    walk_0(e_0)
+    return out_0
   end
   function movement(self::__class__, ways_0 = nothing, _...)
     t_0 = first(filter(infos(self), (function (t_2 = nothing, _...)
@@ -5845,11 +6017,29 @@ end
       end
     end
     rhs_0 = add(Expr, parts_0)
+    told_0 = Any[Base.string(j"the narrowed line: ", str(of(fact(line_0))), j" = ", str(show(Expr, to(fact(line_0)))), j""), Base.string(j"every narrowing of l is l's ways times the share of them it holds, so the line is divided through by l's ways")]
+    push(told_0, Base.string(j"the left: ", str(of(fact(line_0))), j" over l's ways is how the lit share moved, followed along its heading - \\Delta\\rho (", str(via(moving__0)), j")"))
+    for t_1 in items(filter(infos(self), (function (t_3 = nothing, _...)
+      return (truthy((truthy((truthy((rule(term(t_3)) != nothing)) && truthy(!(transport(t_3))))) && truthy(!(settles(t_3))))) && truthy((rays(t_3) != Base.string(j"0"))))
+    end)))
+      w_1 = per_member(Prover, ray_count(t_1), members_of(Prover, t_1, true))
+      if !truthy((w_1 == nothing))
+        if !truthy((w_1 == 0.0))
+          nm_1 = upper(name(rule(term(t_1))))
+          ends_1 = show(Expr, members_of(Prover, t_1, true))
+          piece_1 = first(filter(pieces_0, (function (x_3 = nothing, _...)
+            return (rule(x_3) == nm_1)
+          end)))
+          term_1 = (truthy(outside(t_1)) ? (show(Expr, weighed(Prover, w_1, share_at(self, t_1, fill_0)))) : (((truthy((w_1 > 0.0)) ? (GAIN(Prover)) : (Base.string(j"-", str(LOSS(Prover)), j""))))))
+          what_1 = (truthy(outside(t_1)) ? (Base.string(j"the share of l's ways a source lights")) : (((truthy((piece_1 == nothing)) ? (Base.string(j"")) : (Base.string(j"", str(of(fact(piece_1))), j" = ", str(show(Expr, to(fact(piece_1)))), j""))))))
+          push(told_0, Base.string(j"", str(nm_1), j": one match moves ", str(show(Expr, ray_count(t_1))), j" rays over ", str(ends_1), j" of l's ways - ", str(show(Expr, num(Expr, w_1))), j" a way, at its share: ", str(term_1), j", ", str(what_1), j""))
+        end
+      end
+    end
+    push(told_0, Base.string(j"", str(RAYS_PER_WAY(Prover)), j": \\Delta\\rho = ", str(show(Expr, rhs_0)), j""))
     st_0 = of(Step, stands(Fact, Base.string(j"\\Delta\\rho"), rhs_0), RAYS_PER_WAY(Prover), concat(Any[key(fact(line_0)), key(fact(moving__0))], map(pieces_0, (function (x_2 = nothing, _...)
       return key(fact(x_2))
-    end))), Base.string(j"the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place"), concat(map(pieces_0, (function (x_2 = nothing, _...)
-      return Base.string(j"", str(of(fact(x_2))), j" = ", str(show(Expr, to(fact(x_2)))), j" (", str(via(x_2)), j")")
-    end)), Any[Base.string(j"", str(RAYS_PER_WAY(Prover)), j": \\Delta\\rho = ", str(show(Expr, rhs_0)), j"")]))
+    end))), Base.string(j"the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place"), told_0)
     st_0.derivation = concat(Any[line_0, moving__0], pieces_0)
     return st_0
   end
@@ -5926,13 +6116,14 @@ end
     relights_0 = relights(self)
     walks_0 = walk_of(self, s_0)
     dim_0 = field(Expr, Base.string(j"D"))
-    deeper_0 = (truthy((walks_0 == nothing)) ? (num(Expr, 1.0)) : (add(Expr, Any[num(Expr, 1.0), neat(Prover, div(Expr, mul(Expr, Any[dim_0, R_0]), mul(Expr, Any[sub(Expr, dim_0, num(Expr, 2.0)), walks_0])))])))
+    spread__0 = spread_of(self, s_0)
+    deeper_0 = (truthy((spread__0 == nothing)) ? (num(Expr, 1.0)) : (add(Expr, Any[num(Expr, 1.0), neat(Prover, div(Expr, R_0, mul(Expr, Any[sub(Expr, dim_0, num(Expr, 2.0)), getat(spread__0, 0.0)])))])))
     per_0 = mul(Expr, Any[field(Expr, Base.string(j"x.\\bar{m}")), sub(Expr, num(Expr, 1.0), reach(Prover, Base.string(j"x.\\bar{R}"))), pown(Expr, shell_0, (-1.0)), deeper_0])
-    walked_0 = (truthy((walks_0 == nothing)) ? (Base.string(j"-")) : (show(Expr, walks_0)))
+    walked_0 = (truthy((spread__0 == nothing)) ? (Base.string(j"-")) : (show(Expr, getat(spread__0, 0.0))))
     afresh_0 = (truthy((relights_0 == nothing)) ? (Base.string(j"-")) : (upper(name(rule(term(relights_0))))))
     rhs_0 = add(Expr, Any[base_0, mul(Expr, Any[pown(Expr, k_0, (-1.0)), call(Expr, Base.string(j"\\sum_{x = x_{@t}}"), per_0)])])
     lhs_0 = Base.string(j"\\Delta\\paren{DEG·\\rho + ", str(show(Expr, k_0)), j"·n_{f}}")
-    return of(Step, stands(Fact, Base.string(j"n_{f,l}\\paren{t}"), rhs_0), Base.string(j"the record every body leaves at a local"), Any[key(fact(rays_c_0)), key(fact(ways_c_0)), key(fact(settles_0))], Base.string(j"a meeting turns ", str(show(Expr, k_0)), j" of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and ", str(show(Expr, k_0)), j" times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over ", str(show(Expr, k_0)), j", on the settled record. Each body is read as it was when its rays left it, at its own distance then"), Any[Base.string(j"", str(lhs_0), j" = ", str(show(Expr, both_0)), j""), Base.string(j"the settled vacuum underneath: n_{f} at \\rho_{\\infty}, ", str(show(Expr, base_0)), j""), Base.string(j"x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then"), Base.string(j"the walk: ", str(afresh_0), j" lights all DEG of a point's ways, so a heading is drawn afresh; \\lambda = ", str(walked_0), j", outward at \\bar{c}·\\paren{D - 2}\\lambda / \\paren{D·x.\\bar{R}}"), Base.string(j"n_{f,l}\\paren{t} = ", str(show(Expr, rhs_0)), j"")])
+    return of(Step, stands(Fact, Base.string(j"n_{f,l}\\paren{t}"), rhs_0), Base.string(j"the record every body leaves at a local"), Any[key(fact(rays_c_0)), key(fact(ways_c_0)), key(fact(settles_0))], Base.string(j"a meeting turns ", str(show(Expr, k_0)), j" of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and ", str(show(Expr, k_0)), j" times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over ", str(show(Expr, k_0)), j", on the settled record. Each body is read as it was when its rays left it, at its own distance then"), Any[Base.string(j"", str(lhs_0), j" = ", str(show(Expr, both_0)), j""), Base.string(j"the settled vacuum underneath: n_{f} at \\rho_{\\infty}, ", str(show(Expr, base_0)), j""), Base.string(j"x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then"), Base.string(j"the walk: ", str(afresh_0), j" lights all DEG of a point's ways, so a heading is drawn afresh; \\kappa = ", str(walked_0), j", outward at \\bar{c}·\\paren{D - 2}\\kappa / x.\\bar{R}"), Base.string(j"n_{f,l}\\paren{t} = ", str(show(Expr, rhs_0)), j"")])
   end
   function relights(self::__class__)
     return first(filter(infos(self), (function (t_2 = nothing, _...)
@@ -5949,6 +6140,61 @@ end
     end
     return neat(Prover, replace(Expr, pown(Expr, neat(Prover, sub(Expr, num(Expr, 1.0), base(to(reach_0)))), (-1.0)), Base.string(j"\\rho"), field(Expr, Base.string(j"\\rho_{\\infty}"))))
   end
+  function fick(self::Type{<:__class__}, L2_0 = nothing, X_0 = nothing, _...)
+    x__0 = sym(Expr, Base.string(j"x"))
+    s__0 = sym(Expr, Base.string(j"s"))
+    n0_0 = field(Expr, Base.string(j"n_{0}"))
+    n1_0 = field(Expr, Base.string(j"n_{1}"))
+    n_at_0 = (function (y_1 = nothing, _...)
+      return add(Expr, Any[n0_0, mul(Expr, Any[n1_0, y_1])])
+    end)
+    across_0 = simplify(Expr, expand(Expr, sub(Expr, n_at_0(sub(Expr, x__0, s__0)), n_at_0(add(Expr, Any[x__0, s__0])))))
+    anti_0 = integrate(Expr, across_0, Base.string(j"s"))
+    if truthy((anti_0 == nothing))
+      return nothing
+    end
+    run_0 = simplify(Expr, sub(Expr, replace(Expr, anti_0, Base.string(j"s"), sym(Expr, Base.string(j"l"))), replace(Expr, anti_0, Base.string(j"s"), num(Expr, 0.0))))
+    per_sq_0 = simplify(Expr, reduced(Expr, div(Expr, run_0, to_power(Expr, sym(Expr, Base.string(j"l")), num(Expr, 2.0)))))
+    if truthy(has(Expr, per_sq_0, Base.string(j"l")))
+      return nothing
+    end
+    J_0 = mul(Expr, Any[per_sq_0, L2_0, pown(Expr, mul(Expr, Any[num(Expr, 2.0), field(Expr, Base.string(j"D")), X_0]), (-1.0))])
+    kappa_0 = neat(Prover, reduced(Expr, simplify(Expr, div(Expr, neg(Expr, J_0), n1_0))))
+    if truthy(mentions(Expr, kappa_0, Base.string(j"n_{1}")))
+      return nothing
+    end
+    return Any[kappa_0, neat(Prover, run_0)]
+  end
+  function spread_of(self::__class__, s_0 = nothing, _...)
+    reach_0 = fact(s_0, Base.string(j"is"), Base.string(j"l.reach\\paren{\\bar{R}}"))
+    if truthy((truthy((relights(self) == nothing)) || truthy((reach_0 == nothing))))
+      return nothing
+    end
+    if truthy((kind(to(reach_0)) != Base.string(j"pow")))
+      return nothing
+    end
+    q_0 = neat(Prover, replace(Expr, base(to(reach_0)), Base.string(j"\\rho"), field(Expr, Base.string(j"\\rho_{\\infty}"))))
+    X__0 = field(Expr, Base.string(j"X"))
+    Y__0 = field(Expr, Base.string(j"Y"))
+    shift_x_0 = sub(Expr, add(Expr, Any[num(Expr, 1.0), mul(Expr, Any[q_0, X__0])]), X__0)
+    px_0 = split(Expr, neat(Prover, expand(Expr, shift_x_0)), Base.string(j"X"))
+    if truthy((px_0 == nothing))
+      return nothing
+    end
+    X_0 = neat(Prover, div(Expr, neg(Expr, getat(px_0, 1.0)), getat(px_0, 0.0)))
+    shift_y_0 = sub(Expr, mul(Expr, Any[q_0, add(Expr, Any[Y__0, X_0])]), Y__0)
+    py_0 = split(Expr, neat(Prover, expand(Expr, shift_y_0)), Base.string(j"Y"))
+    if truthy((py_0 == nothing))
+      return nothing
+    end
+    Y_0 = neat(Prover, div(Expr, neg(Expr, getat(py_0, 1.0)), getat(py_0, 0.0)))
+    L2_0 = neat(Prover, add(Expr, Any[mul(Expr, Any[num(Expr, 2.0), Y_0]), X_0]))
+    counted_0 = fick(Prover, L2_0, X_0)
+    if truthy((counted_0 == nothing))
+      return nothing
+    end
+    return Any[getat(counted_0, 0.0), q_0, X_0, Y_0, L2_0, getat(counted_0, 1.0)]
+  end
   function relativity_of(self::__class__, s_0 = nothing, left_0 = nothing, mass_0 = nothing, _...)
     walks_0 = walk_of(self, s_0)
     if truthy((walks_0 == nothing))
@@ -5959,7 +6205,18 @@ end
     m_0 = field(Expr, Base.string(j"x.\\bar{m}"))
     k_0 = fold_weight(self)
     r__0 = sym(Expr, Base.string(j"r"))
-    grad_n_0 = neat(Prover, mul(Expr, Any[num(Expr, (-1.0)), m_0, dim_0, pown(Expr, mul(Expr, Any[k_0, walks_0]), (-1.0)), to_power(Expr, r__0, sub(Expr, num(Expr, 1.0), dim_0))]))
+    spread_0 = spread_of(self, s_0)
+    if truthy((spread_0 == nothing))
+      return Any[]
+    end
+    kappa_0 = getat(spread_0, 0.0)
+    dn__0 = field(Expr, Base.string(j"\\partial_{r}n"))
+    crossing_eq_0 = sub(Expr, mul(Expr, Any[neg(Expr, kappa_0), dn__0, to_power(Expr, r__0, sub(Expr, dim_0, num(Expr, 1.0)))]), mul(Expr, Any[m_0, pown(Expr, k_0, (-1.0))]))
+    parts_n_0 = split(Expr, simplify(Expr, expand(Expr, crossing_eq_0)), Base.string(j"\\partial_{r}n"))
+    if truthy((parts_n_0 == nothing))
+      return Any[]
+    end
+    grad_n_0 = neat(Prover, reduced(Expr, div(Expr, neg(Expr, getat(parts_n_0, 1.0)), factored(Expr, getat(parts_n_0, 0.0)))))
     anti_0 = integrate(Expr, grad_n_0, Base.string(j"r"))
     if truthy((anti_0 == nothing))
       return Any[]
@@ -5970,16 +6227,15 @@ end
     slope_0 = simplify(Expr, reduced(Expr, mul(Expr, Any[num(Expr, (-1.0)), d(Expr, worth_far_0, label(R_0))])))
     pull_0 = neat(Prover, mul(Expr, Any[num(Expr, 0.5), slope_0]))
     strength_0 = neat(Prover, div(Expr, pull_0, mul(Expr, Any[m_0, to_power(Expr, R_0, sub(Expr, num(Expr, 1.0), dim_0))])))
-    g__0 = of(Step, stands(Fact, Base.string(j"g \\aside{far}"), pull_0), Base.string(j"the pull far from a body"), Any[key(fact(left_0))], Base.string(j"what a body is carried along is the folds' slope, g = \\frac{", str(show(Expr, k_0)), j"}{", str(WORTH(Vertex)), j"}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path"), Any[Base.string(j"J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = ", str(show(Expr, grad_n_0)), j""), Base.string(j"n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = ", str(show(Expr, far_0)), j", past the free path"), Base.string(j"g = \\frac{", str(show(Expr, k_0)), j"}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ", str(show(Expr, pull_0)), j""), Base.string(j"G = \\frac{D}{2\\lambda} = ", str(show(Expr, strength_0)), j"")])
+    g__0 = of(Step, stands(Fact, Base.string(j"g \\aside{far}"), pull_0), Base.string(j"the pull far from a body"), Any[key(fact(left_0))], Base.string(j"what a body is carried along is the folds' slope, g = \\frac{", str(show(Expr, k_0)), j"}{", str(WORTH(Vertex)), j"}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path"), Any[Base.string(j"a run of length l carries across a face \\int_{0}^{l}\\paren{n\\paren{x - s} - n\\paren{x + s}}ds = ", str(show(Expr, getat(spread_0, 5.0))), j", a 2D-th each way: \\kappa = ", str(show(Expr, kappa_0)), j""), Base.string(j"across the shell: -\\kappa\\partial_{r}n·r^{D - 1} = m/k, so \\partial_{r}n = ", str(show(Expr, grad_n_0)), j""), Base.string(j"the reach: a run is R steps or longer at q^{R}, q = ", str(show(Expr, getat(spread_0, 1.0))), j""), Base.string(j"X = \\sum q^{R} = 1 + qX: X = ", str(show(Expr, getat(spread_0, 2.0))), j""), Base.string(j"Y = \\sum Rq^{R} = q\\paren{Y + X}: Y = ", str(show(Expr, getat(spread_0, 3.0))), j""), Base.string(j"\\langle l^{2}\\rangle = 2Y + X = ", str(show(Expr, getat(spread_0, 4.0))), j""), Base.string(j"\\kappa = \\frac{\\langle l^{2}\\rangle}{2D\\langle l\\rangle} = ", str(show(Expr, kappa_0)), j""), Base.string(j"J = -\\kappa\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = ", str(show(Expr, grad_n_0)), j""), Base.string(j"n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = ", str(show(Expr, far_0)), j", past the free path"), Base.string(j"g = \\frac{", str(show(Expr, k_0)), j"}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = ", str(show(Expr, pull_0)), j""), Base.string(j"G = \\frac{D}{2\\lambda} = ", str(show(Expr, strength_0)), j"")])
     pot_0 = neat(Prover, mul(Expr, Any[half_k_0, far_0]))
     phi_0 = of(Step, stands(Fact, Base.string(j"\\Phi \\aside{far}"), pot_0), Base.string(j"the potential is the record"), Any[key(fact(g__0))], Base.string(j"the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record"), Any[Base.string(j"\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = ", str(show(Expr, pot_0)), j""), Base.string(j"= \\frac{", str(show(Expr, k_0)), j"}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out")])
     beta_0 = field(Expr, Base.string(j"\\beta"))
     m__0 = field(Expr, Base.string(j"m"))
     p__0 = field(Expr, Base.string(j"p"))
     A__0 = field(Expr, Base.string(j"A"))
-    over_0 = pown(Expr, add(Expr, Any[pown(Expr, m__0, 2.0), pown(Expr, p__0, 2.0)]), (-0.5))
-    standing_e_0 = mul(Expr, Any[m__0, pown(Expr, A__0, 0.5), over_0])
-    going_e_0 = mul(Expr, Any[p__0, pown(Expr, A__0, 0.5), over_0])
+    standing_e_0 = read(Prover, source_of(Prover, Base.string(j"Source.standing")), BODY(Prover))
+    going_e_0 = read(Prover, source_of(Prover, Base.string(j"Source.velocity")), concat(BODY(Prover), Any[Base.string(j"this.momentum"), Base.string(j"p")]))
     both_0 = add(Expr, Any[pown(Expr, standing_e_0, 2.0), pown(Expr, going_e_0, 2.0)])
     off_0 = 0.0
     for v_1 in items(Any[Any[1.0, 0.0, 1.0], Any[1.0, 2.0, 0.7], Any[3.0, 0.5, 0.4], Any[0.2, 5.0, 0.9]])
@@ -5989,10 +6245,17 @@ end
       setat!(at_1, Base.string(j"A"), getat(v_1, 2.0))
       off_0 = (off_0 + abs(((numeric(Expr, both_0, at_1) - getat(v_1, 2.0)))))
     end
+    unclocked_A_0 = (function (a_1 = nothing, _...)
+      e_1 = Node()
+      setat!(e_1, Base.string(j"A"), a_1)
+      return e_1
+    end)
     unclocked_0 = Node()
     setat!(unclocked_0, Base.string(j"u"), 0.0)
-    clock_far_0 = numeric(Expr, sub(Expr, num(Expr, 1.0), mul(Expr, Any[num(Expr, 2.0), field(Expr, Base.string(j"u")), sub(Expr, num(Expr, 1.0), field(Expr, Base.string(j"u")))])), unclocked_0)
-    beat_0 = pown(Expr, sub(Expr, num(Expr, clock_far_0), pown(Expr, beta_0, 2.0)), 0.5)
+    clock_far_0 = numeric(Expr, read(Prover, source_of(Prover, Base.string(j"Source.clock_at")), Any[]), unclocked_0)
+    identity_0 = neat(Prover, reduced(Expr, simplify(Expr, expand(Expr, both_0))))
+    plain_0 = (truthy(!(mentions(Expr, identity_0, Base.string(j"m")))) && truthy(!(mentions(Expr, identity_0, Base.string(j"p")))))
+    beat_0 = pown(Expr, sub(Expr, (truthy(plain_0) ? (evaluate(Expr, identity_0, unclocked_A_0(clock_far_0))) : (num(Expr, clock_far_0))), pown(Expr, beta_0, 2.0)), 0.5)
     clock_src_0 = source_of(Prover, Base.string(j"Source.clock_at"))
     standing_src_0 = source_of(Prover, Base.string(j"Source.standing"))
     velocity_src_0 = source_of(Prover, Base.string(j"Source.velocity"))
@@ -6002,14 +6265,51 @@ end
     end)))
     moved_0 = (truthy((mover_0 == nothing)) ? (Base.string(j"MOVEMENT")) : (upper(name(rule(term(mover_0))))))
     tick_0 = of(Step, stands(Fact, Base.string(j"\\frac{d\\tau}{dt}"), beat_0), Base.string(j"a body moves or it emits"), Any[key(fact(mass_0))], Base.string(j"", str(moved_0), j" steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}"), Any[Base.string(j"Source.standing = ", str(standing_src_0), j""), Base.string(j"Source.velocity = ", str(velocity_src_0), j""), Base.string(j"Source.clock_at = ", str(clock_src_0), j""), Base.string(j"standing^{2} + \\beta^{2} = ", str(show(Expr, both_0)), j" = A: off by ", str(off_s_0), j" on four bodies"), Base.string(j"far off, u = 0: A = ", str(fixed(Fmt, clock_far_0, 6.0)), j", so \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1"), Base.string(j"fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = ", str(show(Expr, beat_0)), j"")])
+    pull_r_0 = replace(Expr, pull_0, label(R_0), r__0)
+    work_anti_0 = integrate(Expr, pull_r_0, Base.string(j"r"))
+    if truthy((work_anti_0 == nothing))
+      return Any[]
+    end
+    gained_0 = neat(Prover, reduced(Expr, mul(Expr, Any[num(Expr, (-2.0)), replace(Expr, work_anti_0, Base.string(j"r"), R_0)])))
+    probe_f_0 = Node()
+    names_f_0 = names_in(Prover, add(Expr, Any[gained_0, pot_0]))
+    for i1 in 0:(ceil(Int, Rt.num(length(names_f_0))) - 1)
+      i_1 = Float64(i1)
+      setat!(probe_f_0, getat(names_f_0, i_1), (0.4 + (0.13 * i_1)))
+    end
+    setat!(probe_f_0, Base.string(j"D"), 3.0)
+    off_fall_0 = abs(((numeric(Expr, gained_0, probe_f_0) - (2.0 * numeric(Expr, pot_0, probe_f_0)))))
+    off_fall_s_0 = fixed(Fmt, off_fall_0, 12.0)
+    gained_s_0 = show(Expr, gained_0)
     fall_0 = neat(Prover, mul(Expr, Any[num(Expr, 2.0), field(Expr, Base.string(j"\\Phi"))]))
-    falls_0 = of(Step, stands(Fact, Base.string(j"\\beta^{2} \\aside{falling}"), fall_0), Base.string(j"a body falling in from far"), Any[key(fact(phi_0))], Base.string(j"a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it"), Any[Base.string(j"\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta = -\\frac{d\\Phi}{dt}"), Base.string(j"from rest far off: \\beta^{2} = 2\\Phi")])
+    falls_0 = of(Step, stands(Fact, Base.string(j"\\beta^{2} \\aside{falling}"), fall_0), Base.string(j"a body falling in from far"), Any[key(fact(phi_0)), key(fact(g__0))], Base.string(j"a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it"), Any[Base.string(j"\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta"), Base.string(j"from rest far off: \\beta^{2} = 2\\int_{x.\\bar{R}}^{\\infty}g\\,dr = ", str(gained_s_0), j""), Base.string(j"against 2\\Phi at D = 3: off by ", str(off_fall_s_0), j""), Base.string(j"\\beta^{2} = 2\\Phi")])
     rs_0 = neat(Prover, mul(Expr, Any[num(Expr, 2.0), pot_0, to_power(Expr, R_0, sub(Expr, dim_0, num(Expr, 2.0)))]))
     r_0 = sym(Expr, Base.string(j"r"))
-    A_0 = neat(Prover, sub(Expr, num(Expr, 1.0), mul(Expr, Any[field(Expr, Base.string(j"r_{s}")), to_power(Expr, r_0, sub(Expr, num(Expr, 2.0), dim_0))])))
-    held_0 = of(Step, stands(Fact, Base.string(j"A \\aside{held}"), A_0), Base.string(j"a clock held where a body falls"), Any[key(fact(tick_0)), key(fact(falls_0))], Base.string(j"a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat"), Any[Base.string(j"\\paren{d\\tau/dt}^{2} = 1 - \\beta^{2} = 1 - 2\\Phi"), Base.string(j"r_{s} = ", str(show(Expr, rs_0)), j""), Base.string(j"A = ", str(show(Expr, A_0)), j"")])
+    carrier__0 = first(filter(rules(theory(self)), (function (r_2 = nothing, _...)
+      return contains(source(r_2), Base.string(j"momentum = "))
+    end)))
+    carry_line_0 = (truthy((carrier__0 == nothing)) ? (Base.string(j"")) : ((let q_ = first(filter(split(source(carrier__0), Base.string(j"\n")), (function (x_2 = nothing, _...)
+      return contains(x_2, Base.string(j"momentum = "))
+    end))); q_ === nothing ? (Base.string(j"")) : q_ end)))
+    beat_fall_0 = neat(Prover, replace(Expr, pown(Expr, beat_0, 2.0), Base.string(j"\\beta"), pown(Expr, fall_0, 0.5)))
+    A_comp_0 = neat(Prover, reduced(Expr, replace(Expr, beat_fall_0, Base.string(j"\\Phi"), replace(Expr, pot_0, label(R_0), r_0))))
+    A_named_0 = neat(Prover, sub(Expr, num(Expr, 1.0), mul(Expr, Any[field(Expr, Base.string(j"r_{s}")), to_power(Expr, r_0, sub(Expr, num(Expr, 2.0), dim_0))])))
+    A_check_0 = replace(Expr, A_named_0, Base.string(j"r_{s}"), rs_0)
+    probe_a_0 = Node()
+    names_a_0 = names_in(Prover, add(Expr, Any[A_comp_0, A_check_0]))
+    for i1 in 0:(ceil(Int, Rt.num(length(names_a_0))) - 1)
+      i_1 = Float64(i1)
+      setat!(probe_a_0, getat(names_a_0, i_1), (0.4 + (0.11 * i_1)))
+    end
+    setat!(probe_a_0, Base.string(j"D"), 3.0)
+    setat!(probe_a_0, Base.string(j"r"), 2.7)
+    off_a_0 = abs(((numeric(Expr, A_comp_0, probe_a_0) - numeric(Expr, A_check_0, probe_a_0))))
+    off_a_s_0 = fixed(Fmt, off_a_0, 12.0)
+    A_0 = (truthy((off_a_0 < 0.000000001)) ? (A_named_0) : (A_comp_0))
+    held_0 = of(Step, stands(Fact, Base.string(j"A \\aside{held}"), A_0), Base.string(j"a clock held where a body falls"), Any[key(fact(tick_0)), key(fact(falls_0))], Base.string(j"a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat"), Any[Base.string(j"TRANSPORT: ", str(trim(carry_line_0)), j" - so the points at r flow in at the falling body's speed, and a held clock moves against them at \\beta^{2} = 2\\Phi"), Base.string(j"its beat with that speed put in: \\paren{d\\tau/dt}^{2} = ", str(show(Expr, beat_fall_0)), j""), Base.string(j"the far potential at r put in: A = ", str(show(Expr, A_comp_0)), j""), Base.string(j"r_{s} = ", str(show(Expr, rs_0)), j": A = ", str(show(Expr, A_named_0)), j", off by ", str(off_a_s_0), j"")])
+    beat_sq_0 = neat(Prover, replace(Expr, pown(Expr, beat_0, 2.0), Base.string(j"\\beta"), pown(Expr, fall_0, 0.5)))
     B_0 = neat(Prover, pown(Expr, A_0, (-1.0)))
-    ruler_0 = of(Step, stands(Fact, Base.string(j"B \\aside{held}"), B_0), Base.string(j"a ruler held where a body falls"), Any[key(fact(held_0))], Base.string(j"and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it"), Any[Base.string(j"B = \\frac{1}{A} = ", str(show(Expr, B_0)), j""), Base.string(j"A·B = 1")])
+    ruler_0 = of(Step, stands(Fact, Base.string(j"B \\aside{held}"), B_0), Base.string(j"a ruler held where a body falls"), Any[key(fact(held_0))], Base.string(j"and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it"), Any[Base.string(j"the beat with the fall put in: \\paren{d\\tau/dt}^{2} = ", str(show(Expr, beat_sq_0)), j""), Base.string(j"B = \\paren{d\\tau/dt}^{-2} = \\frac{1}{A} = ", str(show(Expr, B_0)), j""), Base.string(j"A·B = 1")])
     b_0 = sym(Expr, Base.string(j"b"))
     index_0 = pown(Expr, div(Expr, B_0, A_0), 0.5)
     turn_at_0 = (function (rs_v_1 = nothing, _...)
@@ -6113,22 +6413,53 @@ end
     eps_0 = neat(Prover, mul(Expr, Any[meets_0, ends_0, sub(Expr, num(Expr, 1.0), vac_0)]))
     potential_0 = of(Step, stands(Fact, Base.string(j"\\varepsilon"), eps_0), Base.string(j"what the vacuum would grow, had no mass been there"), Any[key(fact(settles_0))], Base.string(j"", str(met_0), j" folds the two points of a meeting into one and, at each of its ", str(show(Expr, ends_0)), j" ends, leaves the point behind the ray where the way behind is dark. On the continuous line nothing ties the way behind to the ray that met, so it is dark at the share the density leaves dark, 1 - \\rho. So the vacuum makes room at every meeting - not on net, since the fold took a point first and creation hands back what a point holds, but as the growth the vacuum would have were nothing folding it: what keeps it from collapsing. Where a body is, its rays meet the vacuum's and do the same, at the edge of its influence"), Any[Base.string(j"meetings a point a tick: ", str(show(Expr, meets_0)), j""), Base.string(j"behind each of ", str(show(Expr, ends_0)), j" ends, dark at 1 - \\rho_{\\infty}"), Base.string(j"\\varepsilon = ", str(show(Expr, eps_0)), j"")])
     potential_0.derivation = Any[settles_0]
-    own_0 = neat(Prover, mul(Expr, Any[eps_0, pown(Expr, field(Expr, Base.string(j"D")), (-1.0))]))
-    lam_0 = of(Step, stands(Fact, Base.string(j"H_{\\Lambda}"), own_0), Base.string(j"the rate the vacuum would expand at"), Any[key(fact(potential_0))], Base.string(j"room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate"), Any[Base.string(j"\\dot{V} = \\varepsilon V with V \\propto R^{D}"), Base.string(j"H_{\\Lambda} = \\varepsilon/D = ", str(show(Expr, own_0)), j"")])
+    Rv_0 = field(Expr, Base.string(j"R"))
+    ball_v_0 = to_power(Expr, Rv_0, field(Expr, Base.string(j"D")))
+    per_radius_0 = neat(Prover, mul(Expr, Any[Rv_0, d(Expr, ball_v_0, Base.string(j"R")), pown(Expr, ball_v_0, (-1.0))]))
+    own_0 = neat(Prover, div(Expr, eps_0, per_radius_0))
+    lam_0 = of(Step, stands(Fact, Base.string(j"H_{\\Lambda}"), own_0), Base.string(j"the rate the vacuum would expand at"), Any[key(fact(potential_0))], Base.string(j"room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate"), Any[Base.string(j"\\dot{V} = \\varepsilon V with V \\propto R^{D}"), Base.string(j"\\frac{d\\ln V}{d\\ln R} = \\frac{R}{V}\\frac{dV}{dR} = ", str(show(Expr, per_radius_0)), j""), Base.string(j"H_{\\Lambda} = \\varepsilon/", str(show(Expr, per_radius_0)), j" = ", str(show(Expr, own_0)), j"")])
     lam_0.derivation = Any[potential_0]
-    a0_0 = neat(Prover, mul(Expr, Any[v_0, own_0]))
+    felt_0 = field(Expr, Base.string(j"g"))
+    turned_0 = integrate(Expr, felt_0, Base.string(j"\\tau"))
+    if truthy((turned_0 == nothing))
+      return Any[straight_0, potential_0, lam_0]
+    end
+    life_parts_0 = split(Expr, simplify(Expr, expand(Expr, sub(Expr, replace(Expr, turned_0, Base.string(j"\\tau"), field(Expr, Base.string(j"\\tau"))), v_0))), Base.string(j"\\tau"))
+    if truthy((life_parts_0 == nothing))
+      return Any[straight_0, potential_0, lam_0]
+    end
+    lasts_0 = neat(Prover, div(Expr, neg(Expr, getat(life_parts_0, 1.0)), getat(life_parts_0, 0.0)))
+    grown_0 = integrate(Expr, own_0, Base.string(j"\\tau"))
+    if truthy((grown_0 == nothing))
+      return Any[straight_0, potential_0, lam_0]
+    end
+    room_0 = neat(Prover, simplify(Expr, sub(Expr, replace(Expr, grown_0, Base.string(j"\\tau"), lasts_0), replace(Expr, grown_0, Base.string(j"\\tau"), num(Expr, 0.0)))))
+    a0_0 = neat(Prover, simplify(Expr, reduced(Expr, mul(Expr, Any[room_0, felt_0]))))
     scale_0 = of(Step, stands(Fact, Base.string(j"a_{0}"), a0_0), Base.string(j"the scale is the vacuum's own growth"), Any[key(fact(straight_0)), key(fact(lam_0))], Base.string(j"", str(lit_0), j" fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. ", str(sent_0), j" sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch"), Any[Base.string(j"", str(lit_0), j": fires at a free point, lights every way - the vacuum pulses, every other tick"), Base.string(j"", str(sent_0), j": a source moves or emits, so each move flips the parity, fore against aft"), Base.string(j"steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off"), Base.string(j"H_{\\Lambda} = ", str(show(Expr, own_0)), j""), Base.string(j"a_{0} = vH_{\\Lambda} = ", str(show(Expr, a0_0)), j"")])
     scale_0.derivation = Any[straight_0, lam_0]
     g_0 = field(Expr, Base.string(j"g_{N}"))
     a_0 = field(Expr, Base.string(j"a_{0}"))
-    felt_0 = field(Expr, Base.string(j"g"))
-    lasts_0 = neat(Prover, mul(Expr, Any[v_0, pown(Expr, felt_0, (-1.0))]))
-    lasting_0 = of(Step, stands(Fact, Base.string(j"\\tau \\aside{a heading}"), lasts_0), Base.string(j"how long a heading lasts"), Any[key(fact(straight_0))], Base.string(j"", str(moved_0), j" keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips ", str(sent_0), j" sends with cancel fore and aft; accelerating, they pile up for that long"), Any[Base.string(j"what a heading keeps: v = ", str(show(Expr, v_0)), j""), Base.string(j"\\tau = v/g = ", str(show(Expr, lasts_0)), j"")])
+    lasting_0 = of(Step, stands(Fact, Base.string(j"\\tau \\aside{a heading}"), lasts_0), Base.string(j"how long a heading lasts"), Any[key(fact(straight_0))], Base.string(j"", str(moved_0), j" keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips ", str(sent_0), j" sends with cancel fore and aft; accelerating, they pile up for that long"), Any[Base.string(j"what a heading keeps: v = ", str(show(Expr, v_0)), j""), Base.string(j"turned by what is felt: \\int_{0}^{\\tau} g = ", str(show(Expr, turned_0)), j""), Base.string(j"", str(show(Expr, turned_0)), j" = v: \\tau = ", str(show(Expr, lasts_0)), j"")])
     lasting_0.derivation = Any[straight_0]
-    room_0 = neat(Prover, mul(Expr, Any[own_0, lasts_0]))
-    roomed_0 = of(Step, stands(Fact, Base.string(j"the room made in a heading"), room_0), Base.string(j"the room the vacuum makes meanwhile"), Any[key(fact(lasting_0)), key(fact(lam_0))], Base.string(j"what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (", str(met_0), j" at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt"), Any[Base.string(j"H_{\\Lambda} = ", str(show(Expr, own_0)), j""), Base.string(j"H_{\\Lambda}\\tau = ", str(show(Expr, room_0)), j""), Base.string(j"= a_{0}/g, a_{0} = vH_{\\Lambda} = ", str(show(Expr, a0_0)), j"")])
+    roomed_0 = of(Step, stands(Fact, Base.string(j"the room made in a heading"), room_0), Base.string(j"the room the vacuum makes meanwhile"), Any[key(fact(lasting_0)), key(fact(lam_0))], Base.string(j"what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (", str(met_0), j" at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt"), Any[Base.string(j"H_{\\Lambda} = ", str(show(Expr, own_0)), j""), Base.string(j"\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = ", str(show(Expr, grown_0)), j" at \\tau = v/g: ", str(show(Expr, room_0)), j""), Base.string(j"per unit of 1/g, room times g: a_{0} = ", str(show(Expr, a0_0)), j"")])
     roomed_0.derivation = Any[lasting_0, lam_0]
-    solved_0 = closing_root(Prover, g_0, a_0)
+    ratio_e_0 = mul(Expr, Any[room_0, felt_0, pown(Expr, a0_0, (-1.0))])
+    probe_g_0 = Node()
+    names_r_0 = names_in(Prover, ratio_e_0)
+    for i1 in 0:(ceil(Int, Rt.num(length(names_r_0))) - 1)
+      i_1 = Float64(i1)
+      setat!(probe_g_0, getat(names_r_0, i_1), (0.3 + (0.17 * i_1)))
+    end
+    per_scale_0 = numeric(Expr, ratio_e_0, probe_g_0)
+    room_a_0 = mul(Expr, Any[a_0, pown(Expr, felt_0, (-1.0))])
+    R0_0 = field(Expr, Base.string(j"R_{0}"))
+    swept_0 = integrate(Expr, mul(Expr, Any[own_0, R0_0]), Base.string(j"\\tau"))
+    widened_0 = (truthy((swept_0 == nothing)) ? (nothing) : (neat(Prover, reduced(Expr, simplify(Expr, div(Expr, add(Expr, Any[R0_0, sub(Expr, replace(Expr, swept_0, Base.string(j"\\tau"), lasts_0), replace(Expr, swept_0, Base.string(j"\\tau"), num(Expr, 0.0)))]), R0_0))))))
+    widened_s_0 = (truthy((widened_0 == nothing)) ? (Base.string(j"?")) : (show(Expr, widened_0)))
+    at_cl_0 = Node()
+    setat!(at_cl_0, Base.string(j"g_{N}"), 0.37)
+    setat!(at_cl_0, Base.string(j"a_{0}"), 0.11)
+    solved_0 = closing_root(Prover, g_0, room_a_0, at_cl_0)
     got_0 = getat(solved_0, 4.0)
     check_0 = Node()
     setat!(check_0, Base.string(j"g_{N}"), 0.37)
@@ -6143,7 +6474,7 @@ end
     setat!(strong__0, Base.string(j"g_{N}"), 100000000.0)
     setat!(strong__0, Base.string(j"a_{0}"), 1.0)
     strong_0 = (numeric(Expr, got_0, strong__0) / 100000000.0)
-    closing_0 = of(Step, stands(Fact, Base.string(j"F_{g} \\aside{closing}"), got_0), Base.string(j"what is felt, with the mismatch closed"), Any[key(fact(roomed_0)), key(fact(scale_0))], Base.string(j"what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling"), Any[Base.string(j"g = g_{N}\\paren{1 + H_{\\Lambda}\\tau} = g_{N}\\paren{1 + \\frac{a_{0}}{g}}"), Base.string(j"g^{2} - g_{N}g - g_{N}a_{0} = 0, so F_{g} = ", str(show(Expr, got_0)), j""), Base.string(j"checked at g_{N} = 0.37, a_{0} = 0.91: the residual is ", str(fixed(Fmt, residual_0, 12.0)), j""), Base.string(j"weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = ", str(fixed(Fmt, weak_0, 6.0)), j"; strong, 10^{8}a_{0}: F_{g}/g_{N} = ", str(fixed(Fmt, strong_0, 6.0)), j""), Base.string(j"on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law")])
+    closing_0 = of(Step, stands(Fact, Base.string(j"F_{g} \\aside{closing}"), got_0), Base.string(j"what is felt, with the mismatch closed"), Any[key(fact(roomed_0)), key(fact(scale_0))], Base.string(j"what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling"), Any[Base.string(j"a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = ", str(widened_s_0), j""), Base.string(j"g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = ", str(show(Expr, room_0)), j""), Base.string(j"H_{\\Lambda}\\tau·g/a_{0} = ", str(fixed(Fmt, per_scale_0, 9.0)), j" at any value of every name in it: the room is a_{0}/g"), Base.string(j"times g: ", str(show(Expr, getat(solved_0, 0.0))), j" = 0, so F_{g} = ", str(show(Expr, got_0)), j""), Base.string(j"checked at g_{N} = 0.37, a_{0} = 0.91: the residual is ", str(fixed(Fmt, residual_0, 12.0)), j""), Base.string(j"weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = ", str(fixed(Fmt, weak_0, 6.0)), j"; strong, 10^{8}a_{0}: F_{g}/g_{N} = ", str(fixed(Fmt, strong_0, 6.0)), j""), Base.string(j"on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law")])
     closing_0.derivation = Any[roomed_0, scale_0]
     psi_0 = field(Expr, Base.string(j"\\psi"))
     w_0 = neat(Prover, sub(Expr, got_0, g_0))
@@ -6194,7 +6525,9 @@ end
     end)), filter(over_0, (function (x_2 = nothing, _...)
       return !(mentions(Expr, x_2, of(fact(rays_c_0))))
     end))))
-    return of(Step, stands(Fact, m_0, got_0), Base.string(j"the mass is what the vacuum leaves over"), Any[key(fact(rays_c_0))], Base.string(j"the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source"), Any[Base.string(j"", str(of(fact(rays_c_0))), j" = ", str(show(Expr, to(fact(rays_c_0)))), j""), Base.string(j"", str(m_0), j" = ", str(show(Expr, got_0)), j"")])
+    st_0 = of(Step, stands(Fact, m_0, got_0), Base.string(j"the mass is what the vacuum leaves over"), Any[key(fact(rays_c_0))], Base.string(j"the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source"), Any[Base.string(j"", str(of(fact(rays_c_0))), j" = ", str(show(Expr, to(fact(rays_c_0)))), j""), Base.string(j"linear in ", str(m_0), j": ", str(show(Expr, getat(parts_0, 0.0))), j"·", str(m_0), j" + ", str(show(Expr, getat(parts_0, 1.0))), j" = 0"), Base.string(j"", str(m_0), j" = ", str(show(Expr, got_0)), j"")])
+    st_0.derivation = Any[rays_c_0]
+    return st_0
   end
   function model_chain(self::__class__, s_0 = nothing, rays_l_0 = nothing, space_l_0 = nothing, spaced_0 = nothing, folded_0 = nothing, one_0 = nothing, _...)
     if truthy((truthy((rays_l_0 == nothing)) || truthy((space_l_0 == nothing))))
@@ -6209,7 +6542,7 @@ end
     pieces_0 = filter(map(filter(infos(self), (function (t_4 = nothing, _...)
       return (truthy((truthy((truthy((rule(term(t_4)) != nothing)) && truthy(!(transport(t_4))))) && truthy(!(settles(t_4))))) && truthy((rays(t_4) != Base.string(j"0"))))
     end)), (function (t_3 = nothing, _...)
-      return rule_piece(self, t_3, fill_0)
+      return rule_piece(self, t_3, fill_0, s_0)
     end)), (function (x_2 = nothing, _...)
       return (x_2 != nothing)
     end))
@@ -6232,6 +6565,7 @@ end
     if truthy((mass_0 == nothing))
       return Any[]
     end
+    self.mass_path = concat(concat(Any[rays_l_0], pieces_0), Any[moving__0, rays_c_0, mass_0])
     return concat(concat(concat(concat(concat(Any[rays_l_0, space_l_0, ways_0, moved_0], pieces_0), Any[moving__0, rays_c_0, ways_c_0, moves_0, settles_0, left_0]), relativity_of(self, s_0, left_0, mass_0)), expansion_of(self, s_0, settles_0)), Any[mass_0])
   end
   function lean(self::__class__, rec_0 = nothing, _...)
@@ -6307,8 +6641,11 @@ end
     return st_0
   end
   function bent_far(self::__class__, bent_0 = nothing, known_0 = nothing, quiet_0 = nothing, _...)
-    screened_0 = call(Expr, Base.string(j"\\sum_{x = x_{@t}}"), mul(Expr, Any[field(Expr, Base.string(j"x.\\bar{m}")), reach(Prover, Base.string(j"x.\\bar{R}"))]))
-    got_0 = div(Expr, field(Expr, Base.string(j"g_{N}")), sub(Expr, num(Expr, 1.0), screened_0))
+    screened_0 = (let q_ = sum_in(Prover, to(fact(known_0))); q_ === nothing ? (field(Expr, Base.string(j"?"))) : q_ end)
+    gl_0 = field(Expr, Base.string(j"g"))
+    line_g_0 = sub(Expr, add(Expr, Any[field(Expr, Base.string(j"g_{N}")), mul(Expr, Any[screened_0, gl_0])]), gl_0)
+    parts_g_0 = split(Expr, expand(Expr, line_g_0), Base.string(j"g"))
+    got_0 = (truthy((parts_g_0 == nothing)) ? (div(Expr, field(Expr, Base.string(j"g_{N}")), sub(Expr, num(Expr, 1.0), screened_0))) : (neat(Prover, div(Expr, neg(Expr, getat(parts_g_0, 1.0)), getat(parts_g_0, 0.0)))))
     return of(Step, stands(Fact, Base.string(j"g \\aside{bent}"), got_0), Base.string(j"the far field, bent"), Any[key(fact(bent_0)), key(fact(known_0)), key(fact(quiet_0))], Base.string(j"the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out"), Any[Base.string(j"", str(show(Expr, to(fact(quiet_0)))), j" = l.\\bar{m}"), Base.string(j"\\partial_{\\hat{d}}\\rho_{l}: the rays alone - ", str(show(Expr, screened_0)), j""), Base.string(j"g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g"), Base.string(j"g \\aside{bent} = ", str(show(Expr, got_0)), j"")])
   end
   function record_here(self::__class__, big_s_0 = nothing, bal_0 = nothing, _...)
@@ -6562,15 +6899,12 @@ end
     end)))
     return (truthy((t_0 == nothing)) ? (nothing) : (rule(term(t_0))))
   end
-  function closing_root(self::Type{<:__class__}, gN_0 = nothing, a0_0 = nothing, _...)
+  function closing_root(self::Type{<:__class__}, gN_0 = nothing, room_0 = nothing, at_0 = nothing, _...)
     gg_0 = field(Expr, Base.string(j"g"))
-    law_0 = expand(Expr, mul(Expr, Any[gg_0, sub(Expr, mul(Expr, Any[gN_0, add(Expr, Any[num(Expr, 1.0), mul(Expr, Any[a0_0, pown(Expr, gg_0, (-1.0))])])]), gg_0)]))
+    law_0 = expand(Expr, mul(Expr, Any[gg_0, sub(Expr, mul(Expr, Any[gN_0, add(Expr, Any[num(Expr, 1.0), room_0])]), gg_0)]))
     zero_0 = (function (e_1 = nothing, _...)
       return simplify(Expr, replace(Expr, e_1, Base.string(j"g"), num(Expr, 0.0)))
     end)
-    at_0 = Node()
-    setat!(at_0, label(gN_0), 0.37)
-    setat!(at_0, label(a0_0), 0.11)
     lead_0 = numeric(Expr, mul(Expr, Any[num(Expr, 0.5), zero_0(d(Expr, d(Expr, law_0, Base.string(j"g")), Base.string(j"g")))]), at_0)
     law_0 = (truthy((lead_0 < 0.0)) ? (expand(Expr, neg(Expr, law_0))) : (law_0))
     c2_0 = simplify(Expr, mul(Expr, Any[num(Expr, 0.5), zero_0(d(Expr, d(Expr, law_0, Base.string(j"g")), Base.string(j"g")))]))
@@ -6656,7 +6990,11 @@ end
       q_2 = asked(t_2)
       p_2 = Proved(theorem = id(t_2), theory = name(theory(self)), asks = asks(q_2), about = about(q_2))
       hit_2 = (truthy(empty(about(q_2))) ? (nothing) : (get(named_0, about(q_2))))
-      steps_2 = (truthy(empty(about(q_2))) ? (((truthy(empty(model_0)) ? (chain_0) : (model_0)))) : (((truthy((hit_2 != nothing)) ? (Any[hit_2]) : (behind(Prover, s_0, about(q_2)))))))
+      the_mass_2 = first(filter(model_0, (function (x_4 = nothing, _...)
+        return (via(x_4) == Base.string(j"the mass is what the vacuum leaves over"))
+      end)))
+      every_2 = concat(concat(chain_0, model_0), values(named_0))
+      steps_2 = (truthy(empty(about(q_2))) ? (((truthy((the_mass_2 != nothing)) ? (path_of(Prover, the_mass_2, concat(every_2, mass_path(self)), s_0)) : (chain_0)))) : (((truthy((hit_2 != nothing)) ? (path_of(Prover, hit_2, every_2, s_0)) : (behind(Prover, s_0, about(q_2)))))))
       end__2 = (truthy(empty(about(q_2))) ? (nothing) : (last(steps_2)))
       p_2.steps = map(filter(steps_2, (function (st_5 = nothing, _...)
         return !(is_root(Prover, st_5))
@@ -6986,7 +7324,11 @@ end
     end)), Base.string(j", "))
     push(close_w_0, Base.string(j"the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: ", str(curls_t_0), j"; with A alone: ", str(alone_t_0), j""))
     push(close_w_0, Base.string(j"a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)"))
-    F_e_0 = getat(closing_root(Prover, field(Expr, Base.string(j"g_{N}")), field(Expr, Base.string(j"a_{0}"))), 4.0)
+    closed_st_0 = step(agg_0, Base.string(j"of:F_{g} \\aside{closing}"))
+    if truthy((closed_st_0 == nothing))
+      return Any[]
+    end
+    F_e_0 = to(fact(closed_st_0))
     closing_0 = of(Step, stands(Fact, Base.string(j"F_{g} \\aside{three stars, read at a place}"), F_e_0), Base.string(j"the closing, read at a place"), Any[key(fact(arrival_0))], Base.string(j"the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have"), close_w_0)
     closing_0.derivation = Any[arrival_0]
     hh_0 = GRID_H(Prover)
@@ -7119,6 +7461,136 @@ end
   function doppler(self::Type{<:__class__}, b_0 = nothing, _...)
     return field(Expr, Base.string(j"\\mathcal{D}", str(b_0), j""))
   end
+  function power_of(self::Type{<:__class__}, e_0 = nothing, name_0 = nothing, _...)
+    if truthy((truthy((truthy((truthy((kind(e_0) == Base.string(j"pow"))) && truthy((base(e_0) != nothing)))) && truthy(((truthy((kind(base(e_0)) == Base.string(j"sym"))) || truthy((kind(base(e_0)) == Base.string(j"field")))))))) && truthy((label(base(e_0)) == name_0))))
+      return power(e_0)
+    end
+    if truthy((truthy(((truthy((kind(e_0) == Base.string(j"sym"))) || truthy((kind(e_0) == Base.string(j"field")))))) && truthy((label(e_0) == name_0))))
+      return num(Expr, 1.0)
+    end
+    found_0 = nothing
+    for x_1 in items(of(e_0))
+      found_0 = (let q_ = found_0; q_ === nothing ? (power_of(Inferences, x_1, name_0)) : q_ end)
+    end
+    if truthy((kind(e_0) != Base.string(j"pow")))
+      found_0 = (let q_ = found_0; q_ === nothing ? (((truthy((base(e_0) == nothing)) ? (nothing) : (power_of(Inferences, base(e_0), name_0))))) : q_ end)
+    end
+    return found_0
+  end
+  function spread(self::Type{<:__class__}, q_0 = nothing, _...)
+    X__0 = field(Expr, Base.string(j"X"))
+    Y__0 = field(Expr, Base.string(j"Y"))
+    px_0 = split(Expr, simplify(Expr, expand(Expr, sub(Expr, add(Expr, Any[num(Expr, 1.0), mul(Expr, Any[q_0, X__0])]), X__0))), Base.string(j"X"))
+    if truthy((px_0 == nothing))
+      return nothing
+    end
+    X_0 = simplify(Expr, div(Expr, neg(Expr, getat(px_0, 1.0)), getat(px_0, 0.0)))
+    py_0 = split(Expr, simplify(Expr, expand(Expr, sub(Expr, mul(Expr, Any[q_0, add(Expr, Any[Y__0, X_0])]), Y__0))), Base.string(j"Y"))
+    if truthy((py_0 == nothing))
+      return nothing
+    end
+    Y_0 = simplify(Expr, div(Expr, neg(Expr, getat(py_0, 1.0)), getat(py_0, 0.0)))
+    counted_0 = fick(Prover, add(Expr, Any[mul(Expr, Any[num(Expr, 2.0), Y_0]), X_0]), X_0)
+    return (truthy((counted_0 == nothing)) ? (nothing) : (getat(counted_0, 0.0)))
+  end
+  function closing_probe(self::Type{<:__class__})
+    at_0 = Node()
+    setat!(at_0, Base.string(j"g_{N}"), 0.37)
+    setat!(at_0, Base.string(j"a_{0}"), 0.11)
+    return at_0
+  end
+  function survived(self::Type{<:__class__}, q_0 = nothing, T_0 = nothing, _...)
+    X__0 = field(Expr, Base.string(j"X"))
+    shift_0 = sub(Expr, sub(Expr, add(Expr, Any[num(Expr, 1.0), mul(Expr, Any[q_0, X__0])]), to_power(Expr, q_0, T_0)), X__0)
+    parts_0 = split(Expr, simplify(Expr, expand(Expr, shift_0)), Base.string(j"X"))
+    if truthy((parts_0 == nothing))
+      return nothing
+    end
+    return simplify(Expr, div(Expr, neg(Expr, getat(parts_0, 1.0)), getat(parts_0, 0.0)))
+  end
+  function line_end(self::Type{<:__class__}, a_0 = nothing, _...)
+    sv_0 = sym(Expr, Base.string(j"s"))
+    other_0 = to_power(Expr, sub(Expr, rbar(Inferences), sv_0), num(Expr, (0.0 - a_0)))
+    coef_0 = (function (k_1 = nothing, _...)
+      e_1 = other_0
+      for i2 in 0:(ceil(Int, Rt.num(k_1)) - 1)
+        __2 = Float64(i2)
+        e_1 = d(Expr, e_1, Base.string(j"s"))
+      end
+      kf_1 = reduce(rng(k_1), 1.0, (function (p_3 = nothing, i_3 = nothing, _...)
+        return (p_3 * ((i_3 + 1.0)))
+      end))
+      return simplify(Expr, div(Expr, replace(Expr, e_1, Base.string(j"s"), num(Expr, 0.0)), num(Expr, kf_1)))
+    end)
+    near_0 = integrate(Expr, to_power(Expr, sv_0, num(Expr, (0.0 - a_0))), Base.string(j"s"))
+    from_step_0 = simplify(Expr, neg(Expr, replace(Expr, (let q_ = near_0; q_ === nothing ? (num(Expr, 0.0)) : q_ end), Base.string(j"s"), field(Expr, Base.string(j"\\bar{c}")))))
+    return Any[simplify(Expr, mul(Expr, Any[coef_0(0.0), from_step_0])), coef_0((a_0 - 1.0))]
+  end
+  function line_lead(self::Type{<:__class__}, D_0 = nothing, _...)
+    a_0 = sub(Expr, D_0, num(Expr, 1.0))
+    sv_0 = sym(Expr, Base.string(j"s"))
+    near_0 = (let q_ = integrate(Expr, to_power(Expr, sv_0, neg(Expr, a_0)), Base.string(j"s")); q_ === nothing ? (num(Expr, 0.0)) : q_ end)
+    tail_0 = neg(Expr, replace(Expr, near_0, Base.string(j"s"), field(Expr, Base.string(j"\\bar{c}"))))
+    got_0 = simplify(Expr, mul(Expr, Any[to_power(Expr, rbar(Inferences), neg(Expr, a_0)), tail_0]))
+    k1_0 = simplify(Expr, sub(Expr, num(Expr, 1.0), a_0))
+    said_0 = mul(Expr, Any[to_power(Expr, rbar(Inferences), neg(Expr, a_0)), to_power(Expr, field(Expr, Base.string(j"\\bar{c}")), k1_0), pown(Expr, simplify(Expr, sub(Expr, a_0, num(Expr, 1.0))), (-1.0))])
+    return (truthy(agree(Inferences, got_0, said_0)) ? (said_0) : (got_0))
+  end
+  function line_step(self::Type{<:__class__})
+    sv_0 = sym(Expr, Base.string(j"s"))
+    a_0 = field(Expr, Base.string(j"a"))
+    k_0 = field(Expr, Base.string(j"k"))
+    f_0 = to_power(Expr, sub(Expr, rbar(Inferences), sv_0), neg(Expr, add(Expr, Any[a_0, k_0])))
+    return simplify(Expr, reduced(Expr, div(Expr, d(Expr, f_0, Base.string(j"s")), to_power(Expr, sub(Expr, rbar(Inferences), sv_0), neg(Expr, add(Expr, Any[a_0, k_0, num(Expr, 1.0)]))))))
+  end
+  function line_log(self::Type{<:__class__}, D_0 = nothing, _...)
+    a_0 = sub(Expr, D_0, num(Expr, 1.0))
+    k_0 = sub(Expr, D_0, num(Expr, 2.0))
+    got_0 = simplify(Expr, mul(Expr, Any[choose(Expr, simplify(Expr, add(Expr, Any[a_0, k_0, num(Expr, (-1.0))])), k_0), to_power(Expr, rbar(Inferences), neg(Expr, simplify(Expr, add(Expr, Any[a_0, k_0]))))]))
+    said_0 = mul(Expr, Any[choose(Expr, mul(Expr, Any[num(Expr, 2.0), k_0]), k_0), to_power(Expr, rbar(Inferences), sub(Expr, num(Expr, 3.0), mul(Expr, Any[num(Expr, 2.0), D_0])))])
+    return (truthy(agree(Inferences, got_0, said_0)) ? (said_0) : (got_0))
+  end
+  function agree(self::Type{<:__class__}, x_0 = nothing, y_0 = nothing, _...)
+    names__0 = names_in(Prover, add(Expr, Any[x_0, y_0]))
+    return every(Any[3.0, 4.0, 5.0], (function (d_2 = nothing, _...)
+      at_2 = Node()
+      for i3 in 0:(ceil(Int, Rt.num(length(names__0))) - 1)
+        i_3 = Float64(i3)
+        setat!(at_2, getat(names__0, i_3), (1.3 + (0.21 * i_3)))
+      end
+      setat!(at_2, Base.string(j"D"), d_2)
+      return (abs(((numeric(Expr, x_0, at_2) - numeric(Expr, y_0, at_2)))) < 0.000000001)
+    end))
+  end
+  function line_checked(self::Type{<:__class__})
+    at_0 = (function (d_1 = nothing, _...)
+      e_1 = Node()
+      setat!(e_1, Base.string(j"D"), d_1)
+      setat!(e_1, Base.string(j"\\bar{r}"), 2.3)
+      setat!(e_1, Base.string(j"\\bar{c}"), 1.0)
+      got_1 = line_end(Inferences, (d_1 - 1.0))
+      return Any[abs(((numeric(Expr, getat(got_1, 0.0), e_1) - numeric(Expr, line_lead(Inferences, D(Inferences)), e_1)))), abs(((numeric(Expr, getat(got_1, 1.0), e_1) - numeric(Expr, line_log(Inferences, D(Inferences)), e_1))))]
+    end)
+    all_0 = map(Any[3.0, 4.0, 5.0], (function (d_2 = nothing, _...)
+      return at_0(d_2)
+    end))
+    return Any[reduce(map(all_0, (function (x_3 = nothing, _...)
+      return getat(x_3, 0.0)
+    end)), 0.0, (function (p_2 = nothing, q_2 = nothing, _...)
+      return max(Fmt, p_2, q_2)
+    end)), reduce(map(all_0, (function (x_3 = nothing, _...)
+      return getat(x_3, 1.0)
+    end)), 0.0, (function (p_2 = nothing, q_2 = nothing, _...)
+      return max(Fmt, p_2, q_2)
+    end))]
+  end
+  function arrivals(self::Type{<:__class__}, b_0 = nothing, c_0 = nothing, _...)
+    t_0 = sym(Expr, Base.string(j"t"))
+    bd_0 = field(Expr, Base.string(j"\\beta", str(b_0), j"\\cdot\\hat{d}"))
+    lands_0 = add(Expr, Any[t_0, mul(Expr, Any[sub(Expr, field(Expr, Base.string(j"L")), mul(Expr, Any[bd_0, t_0])), pown(Expr, c_0, (-1.0))])])
+    spacing_0 = simplify(Expr, d(Expr, lands_0, Base.string(j"t")))
+    return Any[lands_0, spacing_0, simplify(Expr, pown(Expr, spacing_0, (-1.0)))]
+  end
   function doppler_is(self::Type{<:__class__}, b_0 = nothing, _...)
     return pown(Expr, sub(Expr, num(Expr, 1.0), field(Expr, Base.string(j"\\beta", str(b_0), j"\\cdot\\hat{d}"))), (-1.0))
   end
@@ -7212,8 +7684,10 @@ end
         if truthy(has(s_2, Base.string(j"isotropic"), of(c_3)))
           shell_3 = fact(s_2, Base.string(j"grows"), Base.string(j"shell"))
           if truthy((truthy((shell_3 != nothing)) && truthy(!(has(s_2, Base.string(j"is"), Base.string(j"", str(of(c_3)), j" per site"))))))
+            crossing_3 = sub(Expr, mul(Expr, Any[to(shell_3), field(Expr, Base.string(j"x")), v_2]), sym(Expr, of(c_3)))
+            parts__3 = split(Expr, simplify(Expr, expand(Expr, crossing_3)), Base.string(j"x"))
             flux_3 = simplify(Expr, mul(Expr, Any[sym(Expr, of(c_3)), pown(Expr, to(shell_3), (-1.0))]))
-            per_3 = simplify(Expr, mul(Expr, Any[flux_3, pown(Expr, v_2, (-1.0))]))
+            per_3 = (truthy((parts__3 == nothing)) ? (simplify(Expr, mul(Expr, Any[flux_3, pown(Expr, v_2, (-1.0))]))) : (simplify(Expr, reduced(Expr, div(Expr, neg(Expr, getat(parts__3, 1.0)), getat(parts__3, 0.0))))))
             push(out_2, step(Inferences, Base.string(j"", str(of(c_3)), j" per site"), per_3, Base.string(j"spreading"), Any[key(c_3), key_of(Fact, Base.string(j"isotropic"), of(c_3)), key(shell_3)], Base.string(j"count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not"), Any[Base.string(j"what crosses one site: ", str(of(c_3)), j"/shell = ", str(show(Expr, flux_3)), j""), Base.string(j"and it dwells 1/v there, with v = ", str(show(Expr, v_2)), j" off turns's own draw"), Base.string(j"", str(of(c_3)), j" per site = ", str(show(Expr, per_3)), j"")]))
           end
         end
@@ -7409,7 +7883,20 @@ end
       if truthy((truthy((truthy((truthy((truthy((truthy((line_2 == nothing)) || truthy((S_2 == nothing)))) || truthy((made_2 == nothing)))) || truthy((took_2 == nothing)))) || truthy((puts_2 == nothing)))) || truthy(has(s_2, Base.string(j"is"), Base.string(j"n_{f}")))))
         return Any[]
       end
-      sourced_2 = simplify(Expr, mul(Expr, Any[to(puts_2), to_power(Expr, sym(Expr, Base.string(j"r")), neg(Expr, sub(Expr, D(Inferences), num(Expr, 2.0))))]))
+      lam__2 = fact(s_2, Base.string(j"is"), Base.string(j"\\lambda"))
+      if truthy((lam__2 == nothing))
+        return Any[]
+      end
+      kappa_2 = spread(Inferences, simplify(Expr, sub(Expr, num(Expr, 1.0), pown(Expr, to(lam__2), (-1.0)))))
+      if truthy((kappa_2 == nothing))
+        return Any[]
+      end
+      grad__2 = simplify(Expr, mul(Expr, Any[num(Expr, (-1.0)), to(puts_2), pown(Expr, kappa_2, (-1.0)), to_power(Expr, sym(Expr, Base.string(j"r")), sub(Expr, num(Expr, 1.0), D(Inferences)))]))
+      anti__2 = integrate(Expr, grad__2, Base.string(j"r"))
+      if truthy((anti__2 == nothing))
+        return Any[]
+      end
+      sourced_2 = simplify(Expr, reduced(Expr, anti__2))
       parts_2 = split(Expr, simplify(Expr, to(line_2)), Base.string(j"n_{f}"))
       if truthy((parts_2 == nothing))
         return Any[]
@@ -7417,7 +7904,7 @@ end
       settled_2 = simplify(Expr, div(Expr, neg(Expr, getat(parts_2, 1.0)), getat(parts_2, 0.0)))
       got_2 = simplify(Expr, add(Expr, Any[settled_2, sourced_2]))
       via_2 = Base.string(j"what a place has swallowed, where the folding pays for the handing back")
-      return Any[step(Inferences, Base.string(j"\\delta n_{f}"), sourced_2, via_2, Any[key(line_2), key(puts_2)], Base.string(j"what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is"), Any[Base.string(j"\\delta n_{f} = ", str(show(Expr, sourced_2)), j"")]), step(Inferences, Base.string(j"n_{f}"), got_2, via_2, Any[key(line_2), key(puts_2)], Base.string(j"a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong"), Any[Base.string(j"the folds line: ", str(show(Expr, to(line_2))), j" = 0"), Base.string(j"linear in the record: ", str(show(Expr, getat(parts_2, 0.0))), j"·n_{f} + ", str(show(Expr, getat(parts_2, 1.0))), j" = 0"), Base.string(j"the vacuum's own record: n_{f} = ", str(show(Expr, settled_2)), j""), Base.string(j"at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2"), Base.string(j"and a body's, one power weaker than what it prevents: ", str(show(Expr, sourced_2)), j""), Base.string(j"n_{f} = ", str(show(Expr, got_2)), j"")])]
+      return Any[step(Inferences, Base.string(j"\\delta n_{f}"), sourced_2, via_2, Any[key(line_2), key(puts_2)], Base.string(j"what a body ADDS to the fold record, over what the vacuum settles to on its own. The settled part is everywhere alike and is the vacuum's own index; this is the part that depends on where you are relative to a body, and it is what a metric is"), Any[Base.string(j"the walk spreads at \\kappa = ", str(show(Expr, kappa_2)), j", off its run lengths"), Base.string(j"what a body puts in crosses every shell whole: \\partial_{r}n = ", str(show(Expr, grad__2)), j""), Base.string(j"integrated in from far off: \\delta n_{f} = ", str(show(Expr, sourced_2)), j"")]), step(Inferences, Base.string(j"n_{f}"), got_2, via_2, Any[key(line_2), key(puts_2)], Base.string(j"a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong"), Any[Base.string(j"the folds line: ", str(show(Expr, to(line_2))), j" = 0"), Base.string(j"linear in the record: ", str(show(Expr, getat(parts_2, 0.0))), j"·n_{f} + ", str(show(Expr, getat(parts_2, 1.0))), j" = 0"), Base.string(j"the vacuum's own record: n_{f} = ", str(show(Expr, settled_2)), j""), Base.string(j"at \\rho_{\\infty}, where 1 - \\rho = F\\rho^{2} on a way, that is DEG/2"), Base.string(j"and a body's, one power weaker than what it prevents: ", str(show(Expr, sourced_2)), j""), Base.string(j"n_{f} = ", str(show(Expr, got_2)), j"")])]
     end))
   end
   function substituting(self::Type{<:__class__})
@@ -7498,9 +7985,14 @@ end
       end
       dark_2 = sub(Expr, num(Expr, 1.0), field(Expr, Base.string(j"\\rho")))
       deep_2 = Rb(Inferences)
-      skin_2 = simplify(Expr, mul(Expr, Any[to(shell_2), to(lam_2), sub(Expr, num(Expr, 1.0), field(Expr, Base.string(j"l.reach\\paren{\\bar{R}}")))]))
+      q_2 = simplify(Expr, sub(Expr, num(Expr, 1.0), pown(Expr, to(lam_2), (-1.0))))
+      summed_2 = survived(Inferences, q_2, Rb(Inferences))
+      if truthy((summed_2 == nothing))
+        return Any[]
+      end
+      skin_2 = simplify(Expr, mul(Expr, Any[to(shell_2), swap(Expr, summed_2, to(reach_2), field(Expr, Base.string(j"l.reach\\paren{\\bar{R}}")))]))
       got_2 = simplify(Expr, div(Expr, mul(Expr, Any[to(sig_2), dark_2, skin_2]), field(Expr, Base.string(j"l.shell\\paren{\\bar{R}}"))))
-      return Any[step(Inferences, Base.string(j"\\bar{m}\\paren{\\bar{R}}"), got_2, Base.string(j"what a body of that size sends"), Any[key(shell_2), key(ball_2), key(lam_2), key(reach_2)], Base.string(j"EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed"), Any[Base.string(j"l.shell at one = ", str(show(Expr, to(ways_2))), j", and only ", str(show(Expr, dark_2)), j" of the exits are dark"), Base.string(j"the body is ", str(show(Expr, deep_2)), j" cells thick"), Base.string(j"shadowing lets out ", str(show(Expr, skin_2)), j""), Base.string(j"and the mass is that over the face it went through, l.shell(R)"), Base.string(j"\\bar{m}\\paren{\\bar{R}} = ", str(show(Expr, got_2)), j"")])]
+      return Any[step(Inferences, Base.string(j"\\bar{m}\\paren{\\bar{R}}"), got_2, Base.string(j"what a body of that size sends"), Any[key(shell_2), key(ball_2), key(lam_2), key(reach_2)], Base.string(j"EMISSION is the one rule a body owns, and all it says is how often. So a body's mass is that share, times the ways one cell has to announce itself, times the share of those that are dark enough to take it, times how many of its cells can get their rays out at all - which is `shadowing`, and which saturates at the skin because an inner cell's output is annihilated crossing its neighbours. IT IS PER UNIT OF THE BODY'S OWN FACE: the total goes as the shell and grows for ever, which is a fact about how much stuff there is rather than about what the stuff is. TWO THINGS ARE THE SOURCE'S, \\bar{m}_{x} and R; everything else here is a count of the tiling or a rate the rules already fixed"), Any[Base.string(j"l.shell at one = ", str(show(Expr, to(ways_2))), j", and only ", str(show(Expr, dark_2)), j" of the exits are dark"), Base.string(j"the body is ", str(show(Expr, deep_2)), j" cells thick"), Base.string(j"a cell d deep gets out at ", str(show(Expr, q_2)), j"^{d}; summed over the depth, X = 1 + qX - q^{\\bar{R}}: ", str(show(Expr, summed_2)), j""), Base.string(j"shadowing lets out ", str(show(Expr, skin_2)), j""), Base.string(j"and the mass is that over the face it went through, l.shell(R)"), Base.string(j"\\bar{m}\\paren{\\bar{R}} = ", str(show(Expr, got_2)), j"")])]
     end))
   end
   function saturating(self::Type{<:__class__})
@@ -7513,7 +8005,7 @@ end
       if truthy((truthy((truthy((truthy((truthy((truthy((m_2 == nothing)) || truthy((shell_2 == nothing)))) || truthy((lam_2 == nothing)))) || truthy((ways_2 == nothing)))) || truthy((sig_2 == nothing)))) || truthy(has(s_2, Base.string(j"is"), Base.string(j"\\bar{m} solved")))))
         return Any[]
       end
-      got_2 = simplify(Expr, mul(Expr, Any[to(sig_2), sub(Expr, num(Expr, 1.0), field(Expr, Base.string(j"\\rho"))), to(lam_2)]))
+      got_2 = simplify(Expr, replace(Expr, replace(Expr, to(m_2), Base.string(j"l.reach\\paren{\\bar{R}}"), num(Expr, 0.0)), Base.string(j"l.shell\\paren{\\bar{R}}"), to(shell_2)))
       as_limit_2 = limit(Expr, field(Expr, Base.string(j"\\bar{m}\\paren{\\bar{R}}")), Base.string(j"R"))
       return Any[step(Inferences, Base.string(j"\\bar{m}"), as_limit_2, Base.string(j"the mass, which is that at infinity"), Any[key(m_2)], Base.string(j"the mass is what a body announces per unit of the face it announces through, at the size where its own depth has stopped mattering - which is a limit, and is written as one"), Any[Base.string(j"\\bar{m} = \\lim_{R \\to \\infty} \\bar{m}\\paren{\\bar{R}}")]), step(Inferences, Base.string(j"\\bar{m} solved"), got_2, Base.string(j"what a body is worth per unit of its own face"), Any[key(m_2), key(shell_2)], Base.string(j"the body's thickness is its ball over its shell, and that grows with R - so past one mean free path the skin factor is one and every R cancels. What is left is a SURFACE DENSITY the vacuum fixes: one mean free path of announcement per unit of face, and no body of any size or make can exceed it. Since what is felt at a distance is this same quantity read at the far shell rather than the near one, the SURFACE GRAVITY of a large body saturates - which Newton's does not"), Any[Base.string(j"\\bar{m}\\paren{\\bar{R}} = ", str(show(Expr, got_2)), j"·\\paren{1 - \\paren{1 - \\frac{1}{\\lambda}}^{\\frac{l.ball(R).count}{l.shell(R)}}}"), Base.string(j"\\frac{l.ball(R).count}{l.shell(R)} \\to \\infty, so the bracket \\to 1"), Base.string(j"\\bar{m} = \\lim_{R \\to \\infty} \\bar{m}\\paren{\\bar{R}} = ", str(show(Expr, got_2)), j"")])]
     end))
@@ -7573,8 +8065,13 @@ end
       if truthy((truthy((truthy((per_2 == nothing)) || truthy((ways_2 == nothing)))) || truthy(has(s_2, Base.string(j"is"), Base.string(j"S at the horizon")))))
         return Any[]
       end
-      S_2 = simplify(Expr, mul(Expr, Any[to(ways_2), to_power(Expr, sym(Expr, Base.string(j"r")), sub(Expr, D(Inferences), num(Expr, 1.0)))]))
-      return Any[step(Inferences, Base.string(j"S at the horizon"), S_2, Base.string(j"where the falloff meets the ceiling"), Any[key(per_2), key(ways_2)], Base.string(j"the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there"), Any[Base.string(j"\\delta per site = ", str(show(Expr, to(per_2))), j""), Base.string(j"\\delta per site \\le ", str(show(Expr, to(ways_2))), j", the ways out a point has"), Base.string(j"S = ", str(show(Expr, S_2)), j""), Base.string(j"so on three dimensions a mass goes as the AREA of its horizon, not as its radius")])]
+      at_ceiling_2 = sub(Expr, replace(Expr, to(per_2), Base.string(j"\\delta"), field(Expr, Base.string(j"S"))), to(ways_2))
+      parts_2 = split(Expr, simplify(Expr, expand(Expr, at_ceiling_2)), Base.string(j"S"))
+      if truthy((parts_2 == nothing))
+        return Any[]
+      end
+      S_2 = simplify(Expr, div(Expr, neg(Expr, getat(parts_2, 1.0)), getat(parts_2, 0.0)))
+      return Any[step(Inferences, Base.string(j"S at the horizon"), S_2, Base.string(j"where the falloff meets the ceiling"), Any[key(per_2), key(ways_2)], Base.string(j"the shortfall per site goes as S/r^{D-1} and cannot exceed DEG, the ways out a point has. Setting the two equal and solving for the SOURCE rather than for the radius - because one over a linear form in D is not a linear form in D, and these exponents stay linear so a law survives changing the lattice - gives the strength needed to put a horizon at r as the ceiling times the room out there"), Any[Base.string(j"\\delta per site = ", str(show(Expr, to(per_2))), j""), Base.string(j"\\delta per site \\le ", str(show(Expr, to(ways_2))), j", the ways out a point has"), Base.string(j"at the ceiling, linear in the source: ", str(show(Expr, at_ceiling_2)), j" = 0"), Base.string(j"S = ", str(show(Expr, S_2)), j""), Base.string(j"so on three dimensions a mass goes as the AREA of its horizon, not as its radius")])]
     end))
   end
   function bending(self::Type{<:__class__})
@@ -7587,8 +8084,20 @@ end
       env_2 = Node()
       setat!(env_2, Base.string(j"\\delta n_{f}"), 0.0)
       slope_2 = numeric(Expr, simplify(Expr, d(Expr, to(n_2), Base.string(j"\\delta n_{f}"))), env_2)
-      alpha_2 = simplify(Expr, mul(Expr, Any[num(Expr, (2.0 * slope_2)), replace(Expr, to(rec_2), Base.string(j"r"), sym(Expr, Base.string(j"b")))]))
-      return Any[step(Inferences, Base.string(j"\\alpha"), alpha_2, Base.string(j"the integral of the index across the path"), Any[key(rec_2)], Base.string(j"the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured"), Any[Base.string(j"turns: 1 way straight on against what folds[d] holds along d"), Base.string(j"the index's slope in the record: ", str(fixed(Fmt, slope_2, 4.0)), j""), Base.string(j"the fold record along the path: ", str(show(Expr, to(rec_2))), j""), Base.string(j"the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}"), Base.string(j"and \\int \\partial_{b}(r^{-k})\\,dl = 2·b^{-k} for the inverse power a potential has"), Base.string(j"\\alpha = ", str(show(Expr, alpha_2)), j"")])]
+      k_e_2 = simplify(Expr, neg(Expr, (let q_ = power_of(Inferences, to(rec_2), Base.string(j"r")); q_ === nothing ? (num(Expr, 0.0)) : q_ end)))
+      at3__2 = Node()
+      setat!(at3__2, Base.string(j"D"), 3.0)
+      k_2 = numeric(Expr, k_e_2, at3__2)
+      n__2 = 4000.0
+      h__2 = (3.141592653589793 / n__2)
+      across_2 = ((k_2 * sum(map(rng(n__2), (function (i_4 = nothing, _...)
+        th_4 = ((h__2 * ((i_4 + 0.5))) - (3.141592653589793 / 2.0))
+        c_4 = cos(th_4)
+        return (pow(((1.0 + ((sin(th_4) * sin(th_4)) / ((c_4 * c_4))))), ((0.0 - (k_2 / 2.0)) - 1.0)) / ((c_4 * c_4)))
+      end)))) * h__2)
+      across_v_2 = (round(((across_2 * 100000.0))) / 100000.0)
+      alpha_2 = simplify(Expr, mul(Expr, Any[num(Expr, (across_v_2 * slope_2)), replace(Expr, to(rec_2), Base.string(j"r"), sym(Expr, Base.string(j"b")))]))
+      return Any[step(Inferences, Base.string(j"\\alpha"), alpha_2, Base.string(j"the integral of the index across the path"), Any[key(rec_2)], Base.string(j"the index is what the draw makes of the fold record, and a ray passing at b feels its gradient across the whole path - light always goes at c-bar, so the bend is refraction and nothing else. A fold is offered at what it holds, two rays (a meeting folds two into one), so the index rises twice as fast as the record: once for the points a place stands for, once for its held clock. Integrated across the pass that is four times the record at closest approach - the record being the potential, 4GM/b, general relativity's and what was measured"), Any[Base.string(j"turns: 1 way straight on against what folds[d] holds along d"), Base.string(j"the index's slope in the record: ", str(fixed(Fmt, slope_2, 4.0)), j""), Base.string(j"the fold record along the path: ", str(show(Expr, to(rec_2))), j""), Base.string(j"the leans added up over the pass, r = \\sqrt{b^{2}+s^{2}}"), Base.string(j"the record falls as r^{-k}, read off it: k = ", str(show(Expr, k_e_2)), j" = ", str(fixed(Fmt, k_2, 6.0)), j" at D = 3"), Base.string(j"the leans across the pass: \\left|\\int \\partial_{b}(r^{-k})\\,dl\\right| = k\\int\\paren{1 + s^{2}}^{-k/2 - 1}ds·b^{-k} = ", str(fixed(Fmt, across_2, 6.0)), j"·b^{-k}, summed along s = \\tan\\theta"), Base.string(j"\\alpha = ", str(show(Expr, alpha_2)), j"")])]
     end))
   end
   function shadowing(self::Type{<:__class__})
@@ -7602,7 +8111,11 @@ end
       end
       T_2 = Rb(Inferences)
       q_2 = simplify(Expr, sub(Expr, num(Expr, 1.0), pown(Expr, to(lam_2), (-1.0))))
-      got_2 = simplify(Expr, mul(Expr, Any[to(sig_2), field(Expr, Base.string(j"A")), to(lam_2), sub(Expr, num(Expr, 1.0), to_power(Expr, q_2, T_2))]))
+      summed_2 = survived(Inferences, q_2, T_2)
+      if truthy((summed_2 == nothing))
+        return Any[]
+      end
+      got_2 = simplify(Expr, mul(Expr, Any[to(sig_2), field(Expr, Base.string(j"A")), summed_2]))
       return Any[step(Inferences, Base.string(j"what a body puts into the medium"), got_2, Base.string(j"a body's own cells thin one another"), Any[key(feels_2), key(S_2), key(lam_2)], Base.string(j"a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^{-d/\\lambda}, and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says"), Any[Base.string(j"each cell prevents ", str(show(Expr, to(S_2))), j""), Base.string(j"a cell at depth d survives d steps: ", str(show(Expr, q_2)), j"^{d}"), Base.string(j"the body is \\bar{R} = m/A deep, so the sum runs to there and not past it"), Base.string(j"\\sum_{d=0}^{T} q^{d} = \\lambda\\paren{1 - q^{T}}"), Base.string(j"deep: that is \\lambda, the skin.  shallow: it is T, the whole of it"), Base.string(j"what a body puts into the medium = ", str(show(Expr, got_2)), j"")])]
     end))
   end
@@ -7631,12 +8144,16 @@ end
       puts_2 = fact(s_2, Base.string(j"is"), Base.string(j"what a body puts into the medium"))
       sends_2 = (truthy((puts_2 == nothing)) ? (to(S_2)) : (to(puts_2)))
       skin_2 = replace(Expr, to(law_2), Base.string(j"\\delta"), sends_2)
-      vac_2 = simplify(Expr, mul(Expr, Any[open_2, replace(Expr, skin_2, Base.string(j"r"), rbar(Inferences))]))
-      meet_2 = simplify(Expr, mul(Expr, Any[sends_2, open_2, to(met_2)]))
+      how_2 = fact(s_2, Base.string(j"is"), Base.string(j"how a body is moved"))
+      if truthy((how_2 == nothing))
+        return Any[]
+      end
+      vac_2 = simplify(Expr, replace(Expr, to(how_2), Base.string(j"sinks"), replace(Expr, skin_2, Base.string(j"r"), rbar(Inferences))))
+      meet_2 = simplify(Expr, replace(Expr, to(how_2), Base.string(j"sinks"), mul(Expr, Any[sends_2, to(met_2)])))
       F_2 = simplify(Expr, add(Expr, Any[vac_2, meet_2]))
       thinned_2 = show(Expr, replace(Expr, to(law_2), Base.string(j"r"), rbar(Inferences)))
       via_2 = Base.string(j"what one puts in, thinned, times what the other is open to")
-      upon_2 = Any[key(law_2), key(S_2), key(opened_2), key(met_2), key(sig_2)]
+      upon_2 = Any[key(law_2), key(S_2), key(opened_2), key(met_2), key(sig_2), key(how_2)]
       return Any[step(Inferences, Base.string(j"the vacuum's channel"), vac_2, via_2, upon_2, Base.string(j"the near body prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. NEITHER BODY HAS TO EMIT ANYTHING for this one - it is the making that did not happen, carried out to R and met by whatever is open to it"), Any[Base.string(j"the vacuum's channel = ", str(show(Expr, vac_2)), j"")]), step(Inferences, Base.string(j"the meetings' channel"), meet_2, via_2, upon_2, Base.string(j"the cross piece of the quadratic: one body's radiation meeting the other's. It needs BOTH to be shining, which is why it carries both masses and the motion factor twice"), Any[Base.string(j"the meetings' channel = ", str(show(Expr, meet_2)), j"")]), step(Inferences, Base.string(j"g_{N}"), F_2, via_2, upon_2, Base.string(j"TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice"), Any[Base.string(j"the vacuum's channel - what the near body prevents, CARRIED as the \\delta that spreads rather than multiplied onto it afterwards, over what the far one is open to:"), Base.string(j"  S = ", str(show(Expr, to(S_2))), j",  thinned ", str(thinned_2), j",  open to ", str(show(Expr, open_2)), j""), Base.string(j"  = ", str(show(Expr, vac_2)), j""), Base.string(j"the meetings' channel - the two bodies' own radiation, meeting:"), Base.string(j"  = ", str(show(Expr, meet_2)), j""), Base.string(j"and the expansion is not a third - it is the same shortfall where nothing is in the way"), Base.string(j"g_{N} = ", str(show(Expr, F_2)), j"")])]
     end))
   end
@@ -7788,11 +8305,37 @@ end
         return Any[]
       end
       rate_2 = (truthy((own_2 == nothing)) ? (hub_2) : (own_2))
-      scale_2 = simplify(Expr, mul(Expr, Any[to(spd_2), to(rate_2)]))
+      felt__2 = field(Expr, Base.string(j"g"))
+      turned__2 = integrate(Expr, felt__2, Base.string(j"\\tau"))
+      if truthy((turned__2 == nothing))
+        return Any[]
+      end
+      life_p_2 = split(Expr, simplify(Expr, expand(Expr, sub(Expr, replace(Expr, turned__2, Base.string(j"\\tau"), field(Expr, Base.string(j"\\tau"))), to(spd_2)))), Base.string(j"\\tau"))
+      if truthy((life_p_2 == nothing))
+        return Any[]
+      end
+      life_2 = neat(Prover, div(Expr, neg(Expr, getat(life_p_2, 1.0)), getat(life_p_2, 0.0)))
+      grown_2 = integrate(Expr, to(rate_2), Base.string(j"\\tau"))
+      if truthy((grown_2 == nothing))
+        return Any[]
+      end
+      room_2 = neat(Prover, simplify(Expr, sub(Expr, replace(Expr, grown_2, Base.string(j"\\tau"), life_2), replace(Expr, grown_2, Base.string(j"\\tau"), num(Expr, 0.0)))))
+      scale_2 = neat(Prover, simplify(Expr, reduced(Expr, mul(Expr, Any[room_2, felt__2]))))
       g_2 = field(Expr, Base.string(j"g_{N}"))
       a_2 = field(Expr, Base.string(j"a_{0}"))
       one_2 = root(Expr, simplify(Expr, sub(Expr, mul(Expr, Any[g_2, add(Expr, Any[num(Expr, 1.0), mul(Expr, Any[a_2, pown(Expr, field(Expr, Base.string(j"g")), (-1.0))])])]), field(Expr, Base.string(j"g")))), Base.string(j"g"))
-      solved_2 = closing_root(Prover, g_2, a_2)
+      ratio_e_2 = mul(Expr, Any[room_2, felt__2, pown(Expr, scale_2, (-1.0))])
+      probe_g_2 = Node()
+      names_r_2 = names_in(Prover, ratio_e_2)
+      for i3 in 0:(ceil(Int, Rt.num(length(names_r_2))) - 1)
+        i_3 = Float64(i3)
+        setat!(probe_g_2, getat(names_r_2, i_3), (0.3 + (0.17 * i_3)))
+      end
+      per_scale_2 = numeric(Expr, ratio_e_2, probe_g_2)
+      at_cl_2 = Node()
+      setat!(at_cl_2, Base.string(j"g_{N}"), 0.37)
+      setat!(at_cl_2, Base.string(j"a_{0}"), 0.11)
+      solved_2 = closing_root(Prover, g_2, mul(Expr, Any[a_2, pown(Expr, felt__2, (-1.0))]), at_cl_2)
       c2_2 = getat(solved_2, 1.0)
       c1_2 = getat(solved_2, 2.0)
       c0_2 = getat(solved_2, 3.0)
@@ -7803,7 +8346,7 @@ end
       g_v_2 = numeric(Expr, got_2, check_2)
       residual_2 = abs(((g_v_2 - (0.37 * ((1.0 + (0.11 / g_v_2)))))))
       via_2 = Base.string(j"the phase between the two pulses, which the body's own acceleration keeps from cancelling")
-      return Any[step(Inferences, Base.string(j"a_{0}"), scale_2, via_2, Any[key(rate_2), key(spd_2)], Base.string(j"THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else"), Any[Base.string(j"the scale is set by what does not change: the empty vacuum's own growth"), Base.string(j"v = ", str(show(Expr, to(spd_2))), j""), Base.string(j"H_{\\Lambda} = ", str(show(Expr, to(rate_2))), j""), Base.string(j"a_{0} = v H_{\\Lambda} = ", str(show(Expr, scale_2)), j"")]), step(Inferences, Base.string(j"F_{g} as one equation"), one_2, via_2, Any[key(gN_2), key(lam_2)], Base.string(j"what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold"), Any[Base.string(j"the mismatch, measured against the vacuum's own rate: a_{0}/g"), Base.string(j"g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}"), Base.string(j"times g: ", str(show(Expr, c2_2)), j"g^{2} + \\paren{", str(show(Expr, c1_2)), j"}g + ", str(show(Expr, c0_2)), j" = 0"), Base.string(j"the positive root: ", str(show(Expr, got_2)), j""), Base.string(j"put back at g_{N} = 0.37, a_{0} = 0.11: off by ", str(fixed(Fmt, residual_2, 12.0)), j"")]), step(Inferences, Base.string(j"F_{g}"), got_2, via_2, Any[key(gN_2), key(lam_2)], Base.string(j"CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole"), Any[Base.string(j"CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two"), Base.string(j"propel + EMISSION: a source moves or pulses, never both -> the second pulse"), Base.string(j"an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity"), Base.string(j"each move flips it, opposite ways fore and aft"), Base.string(j"constant speed: the flips cancel.  accelerating: they accumulate, at g"), Base.string(j"a flip counts only while the carrier lasts, which is one mean free path"), Base.string(j"\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v"), Base.string(j"an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips"), Base.string(j"g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over"), Base.string(j"g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda"), Base.string(j"g^{2} - g_{N}g - g_{N}a_{0} = 0"), Base.string(j"F_{g} = ", str(show(Expr, got_2)), j"")])]
+      return Any[step(Inferences, Base.string(j"a_{0}"), scale_2, via_2, Any[key(rate_2), key(spd_2)], Base.string(j"THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else"), Any[Base.string(j"the scale is set by what does not change: the empty vacuum's own growth"), Base.string(j"v = ", str(show(Expr, to(spd_2))), j""), Base.string(j"H_{\\Lambda} = ", str(show(Expr, to(rate_2))), j""), Base.string(j"a heading lives v/g = ", str(show(Expr, life_2)), j""), Base.string(j"the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ", str(show(Expr, room_2)), j""), Base.string(j"per unit of 1/g: a_{0} = ", str(show(Expr, scale_2)), j"")]), step(Inferences, Base.string(j"F_{g} as one equation"), one_2, via_2, Any[key(gN_2), key(lam_2)], Base.string(j"what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold"), Any[Base.string(j"a heading lasts v/g, and the vacuum grows ", str(show(Expr, to(rate_2))), j" a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ", str(show(Expr, room_2)), j""), Base.string(j"that over a_{0}/g is ", str(fixed(Fmt, per_scale_2, 9.0)), j" at any value of every name in it"), Base.string(j"g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}"), Base.string(j"times g: ", str(show(Expr, c2_2)), j"g^{2} + \\paren{", str(show(Expr, c1_2)), j"}g + ", str(show(Expr, c0_2)), j" = 0"), Base.string(j"the positive root: ", str(show(Expr, got_2)), j""), Base.string(j"put back at g_{N} = 0.37, a_{0} = 0.11: off by ", str(fixed(Fmt, residual_2, 12.0)), j"")]), step(Inferences, Base.string(j"F_{g}"), got_2, via_2, Any[key(gN_2), key(lam_2)], Base.string(j"CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole"), Any[Base.string(j"CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two"), Base.string(j"propel + EMISSION: a source moves or pulses, never both -> the second pulse"), Base.string(j"an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity"), Base.string(j"each move flips it, opposite ways fore and aft"), Base.string(j"constant speed: the flips cancel.  accelerating: they accumulate, at g"), Base.string(j"a flip counts only while the carrier lasts, which is one mean free path"), Base.string(j"\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v"), Base.string(j"an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips"), Base.string(j"g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over"), Base.string(j"g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda"), Base.string(j"g^{2} - g_{N}g - g_{N}a_{0} = 0"), Base.string(j"F_{g} = ", str(show(Expr, got_2)), j"")])]
     end))
   end
   function thick(self::Type{<:__class__})
@@ -7914,11 +8457,18 @@ end
         return Any[]
       end
       via_2 = Base.string(j"what a circle needs to stay on")
+      turned_2 = map(Any[20.0, 80.0, 320.0], (function (R__4 = nothing, _...)
+        v__4 = 0.3
+        return ((((2.0 * v__4) * sin(((v__4 / ((2.0 * R__4))))))) / (((v__4 * v__4) / R__4)))
+      end))
+      turned_s_2 = join(map(turned_2, (function (x_4 = nothing, _...)
+        return fixed(Fmt, x_4, 6.0)
+      end)), Base.string(j", "))
       out_2 = Any[]
       if truthy((one_2 != nothing))
-        push(out_2, step(Inferences, Base.string(j"v^{2} as one equation"), simplify(Expr, mul(Expr, Any[rbar(Inferences), to(one_2)])), via_2, Any[key(one_2)], Base.string(j"the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing"), Any[Base.string(j"v^{2}/R = g"), Base.string(j"v^{2} = R·", str(show(Expr, to(one_2))), j"")]))
+        push(out_2, step(Inferences, Base.string(j"v^{2} as one equation"), simplify(Expr, mul(Expr, Any[rbar(Inferences), to(one_2)])), via_2, Any[key(one_2)], Base.string(j"the same circle read against the equation the rules give rather than against its solution - so the arrival appears once here and twice there, and the two say the same thing"), Any[Base.string(j"over v^{2}/R, the turn a circle needs a tick, at R = 20, 80, 320: ", str(turned_s_2), j""), Base.string(j"v^{2}/R = g"), Base.string(j"v^{2} = R·", str(show(Expr, to(one_2))), j"")]))
       end
-      push(out_2, step(Inferences, Base.string(j"v^{2}"), simplify(Expr, mul(Expr, Any[rbar(Inferences), to(F_2)])), via_2, Any[key(F_2)], Base.string(j"a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius"), Any[Base.string(j"v^{2}/R = g"), Base.string(j"v^{2} = R·", str(show(Expr, to(F_2))), j"")]))
+      push(out_2, step(Inferences, Base.string(j"v^{2}"), simplify(Expr, mul(Expr, Any[rbar(Inferences), to(F_2)])), via_2, Any[key(F_2)], Base.string(j"a circular orbit is an acceleration of v^{2}/R toward the centre and the medium is what supplies it, so the speed a circle needs is the square root of the radius times what is felt there. Nothing about galaxies is in this - it is what any orbit is, and the galaxy comes in through what `g` is at that radius"), Any[Base.string(j"a step a tick round a circle of R turns the heading by v/R a tick: the velocity changes by 2v\\sin\\paren{v/2R}"), Base.string(j"over v^{2}/R at R = 20, 80, 320: ", str(turned_s_2), j""), Base.string(j"v^{2}/R = g"), Base.string(j"v^{2} = R·", str(show(Expr, to(F_2))), j"")]))
       return out_2
     end))
   end
@@ -7930,10 +8480,22 @@ end
       if truthy((truthy((truthy((truthy((v2_2 == nothing)) || truthy((gN_2 == nothing)))) || truthy((a0_2 == nothing)))) || truthy(has(s_2, Base.string(j"is"), Base.string(j"v^{2} where the arrival dominates")))))
         return Any[]
       end
+      solved_2 = closing_root(Prover, field(Expr, Base.string(j"g_{N}")), mul(Expr, Any[field(Expr, Base.string(j"a_{0}")), pown(Expr, field(Expr, Base.string(j"g")), (-1.0))]), closing_probe(Inferences))
+      root_2 = getat(solved_2, 4.0)
+      no_scale_2 = Node()
+      setat!(no_scale_2, Base.string(j"g_{N}"), 0.37)
+      setat!(no_scale_2, Base.string(j"a_{0}"), 0.0)
+      dense_r_2 = (numeric(Expr, root_2, no_scale_2) / 0.37)
+      faint_2 = Node()
+      setat!(faint_2, Base.string(j"g_{N}"), 0.00000001)
+      setat!(faint_2, Base.string(j"a_{0}"), 1.0)
+      thin_r_2 = (numeric(Expr, root_2, faint_2) / sqrt(0.00000001))
       dense_2 = simplify(Expr, mul(Expr, Any[rbar(Inferences), field(Expr, Base.string(j"g_{N}"))]))
       thin_2 = simplify(Expr, mul(Expr, Any[rbar(Inferences), pown(Expr, mul(Expr, Any[field(Expr, Base.string(j"g_{N}")), field(Expr, Base.string(j"a_{0}"))]), 0.5)]))
+      dense_s_2 = fixed(Fmt, dense_r_2, 9.0)
+      thin_s_2 = fixed(Fmt, thin_r_2, 6.0)
       via_2 = Base.string(j"the two ends a rotation curve has")
-      return Any[step(Inferences, Base.string(j"v^{2} where the arrival dominates"), dense_2, via_2, Any[key(v2_2), key(gN_2)], Base.string(j"where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added"), Any[Base.string(j"g -> g_{N}"), Base.string(j"v^{2} = ", str(show(Expr, dense_2)), j""), Base.string(j"and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3")]), step(Inferences, Base.string(j"v^{2} where the scale dominates"), thin_2, via_2, Any[key(v2_2), key(gN_2), key(a0_2)], Base.string(j"and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two"), Any[Base.string(j"g -> \\sqrt{g_{N}a_{0}}"), Base.string(j"v^{2} = ", str(show(Expr, thin_2)), j""), Base.string(j"g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}"), Base.string(j"v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3")])]
+      return Any[step(Inferences, Base.string(j"v^{2} where the arrival dominates"), dense_2, via_2, Any[key(v2_2), key(gN_2)], Base.string(j"where what arrives is far above the scale the law gives back the arrival itself, so the curve is R times it. What arrives is diluted over the room a shell has, which in three dimensions is an inverse square, so this falls as one over the radius and the speed as its root - Kepler, with nothing added"), Any[Base.string(j"the closing's root, g = ", str(show(Expr, root_2)), j""), Base.string(j"at a_{0} = 0: g/g_{N} = ", str(dense_s_2), j", so g -> g_{N}"), Base.string(j"v^{2} = ", str(show(Expr, dense_2)), j""), Base.string(j"and g_{N} goes as R^{-(D-1)}, so v^{2} goes as R^{2-D} - inverse R at D = 3")]), step(Inferences, Base.string(j"v^{2} where the scale dominates"), thin_2, via_2, Any[key(v2_2), key(gN_2), key(a0_2)], Base.string(j"and where the scale is far above what arrives the law gives their geometric mean. THE POWERS OF THE RADIUS THEN CANCEL EXACTLY: what arrives falls as an inverse square, its root falls as one over the radius, and the R in front of it undoes that - so the speed does not depend on the radius at all. A FLAT CURVE IS NOT PUT IN ANYWHERE; it is one power of R against the root of two"), Any[Base.string(j"the closing's root at g_{N} = 10^{-8}a_{0}: g/\\sqrt{g_{N}a_{0}} = ", str(thin_s_2), j", so g -> \\sqrt{g_{N}a_{0}}"), Base.string(j"v^{2} = ", str(show(Expr, thin_2)), j""), Base.string(j"g_{N} \\propto R^{-(D-1)}, so \\sqrt{g_{N}} \\propto R^{-(D-1)/2}"), Base.string(j"v^{2} \\propto R^{1-(D-1)/2} = R^{0} at D = 3 - flat, and only at D = 3")])]
     end))
   end
   function writing_out(self::Type{<:__class__}, of_0 = nothing, _...)
@@ -7997,11 +8559,12 @@ end
   function moved(self::Type{<:__class__})
     return Inference(name = Base.string(j"what motion does to what a body sends"), because = Base.string(j"a moving body's emissions arrive closer together ahead of it than behind - the half of its motion that depends on where you stand, counted off the rules. The half that does not, the gate that dims it evenly, is in its mass"), fire = (function (s_2 = nothing, _...)
       took_2 = fact(s_2, Base.string(j"is"), Base.string(j"what is taken"))
-      if truthy((truthy((took_2 == nothing)) || truthy(has(s_2, Base.string(j"is"), Base.string(j"\\mathcal{D}")))))
+      c__2 = fact(s_2, Base.string(j"is"), Base.string(j"\\bar{c}"))
+      if truthy((truthy((truthy((took_2 == nothing)) || truthy((c__2 == nothing)))) || truthy(has(s_2, Base.string(j"is"), Base.string(j"\\mathcal{D}")))))
         return Any[]
       end
       return map(Any[Base.string(j""), Base.string(j"'")], (function (b_4 = nothing, _...)
-        return step(Inferences, Base.string(j"\\mathcal{D}", str(b_4), j""), doppler_is(Inferences, b_4), Base.string(j"what motion does to what a body sends"), Any[key(took_2)], Base.string(j"ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else"), Any[Base.string(j"EMISSION is gated on not(moving), so it shines on 1 - \\beta", str(b_4), j" of its ticks"), Base.string(j"that is the same every way, so it is in \\bar{m}", str(b_4), j" and not here"), Base.string(j"one cell a tick, so \\bar{r} cells is \\bar{r} ticks"), Base.string(j"two rays a tick apart land 1 - \\beta", str(b_4), j"\\cdot\\hat{d} ticks apart"), Base.string(j"\\mathcal{D}", str(b_4), j" = ", str(show(Expr, doppler_is(Inferences, b_4))), j"")])
+        return step(Inferences, Base.string(j"\\mathcal{D}", str(b_4), j""), getat(arrivals(Inferences, b_4, to(c__2)), 2.0), Base.string(j"what motion does to what a body sends"), Any[key(took_2), key(c__2)], Base.string(j"ONE MOTION, TWO EFFECTS, AND ONLY ONE OF THEM IS HERE. `EMISSION` is gated on `spare = not(moving)`, so a tick spent crossing a cell is a tick not spent shining and a body emits on 1 - \\beta of its ticks - THE SAME IN EVERY DIRECTION, so that is how much the body sends and it is already in the mass, inside the source's own choice, `l.choose\\paren{\\bar{m}_{x·l.DEG·\\paren{1 - \\beta}}}`. WHAT IS DIRECTIONAL IS THE OTHER HALF: `MOVEMENT` gives one cell a tick, so a distance IS a time, and between two emissions a tick apart the body has closed \\beta\\cdot\\hat{d} of the way to wherever the ray is going - they land that much closer together and what arrives per tick is the reciprocal. IT IS THE CLASSICAL DOPPLER FACTOR and nothing about waves or observers went into it. A body blocks the vacuum's making whether it moves or not, so this is on the meeting term and nowhere else"), Any[Base.string(j"EMISSION is gated on not(moving), so it shines on 1 - \\beta", str(b_4), j" of its ticks"), Base.string(j"that is the same every way, so it is in \\bar{m}", str(b_4), j" and not here"), Base.string(j"one cell a tick, so \\bar{r} cells is \\bar{r} ticks"), Base.string(j"sent at t, read L away: lands at ", str(show(Expr, getat(arrivals(Inferences, b_4, to(c__2)), 0.0))), j""), Base.string(j"two rays a tick apart land ", str(show(Expr, getat(arrivals(Inferences, b_4, to(c__2)), 1.0))), j" ticks apart"), Base.string(j"\\mathcal{D}", str(b_4), j" = ", str(show(Expr, getat(arrivals(Inferences, b_4, to(c__2)), 2.0))), j"")])
       end))
     end))
   end
@@ -8014,17 +8577,51 @@ end
         return Any[]
       end
       rate_2 = simplify(Expr, mul(Expr, Any[field(Expr, Base.string(j"\\sigma")), field(Expr, Base.string(j"F"))]))
-      met_2 = simplify(Expr, mul(Expr, Any[num(Expr, 2.0), rate_2, to_power(Expr, rbar(Inferences), neg(Expr, sub(Expr, D(Inferences), num(Expr, 1.0)))), to_power(Expr, field(Expr, Base.string(j"\\bar{c}")), neg(Expr, sub(Expr, D(Inferences), num(Expr, 2.0)))), doppler(Inferences, Base.string(j"")), doppler(Inferences, Base.string(j"'"))]))
-      return Any[step(Inferences, Base.string(j"met(R)"), met_2, Base.string(j"two bodies make meetings neither makes alone"), Any[key(per_2), key(took_2), key(c_2)], Base.string(j"the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there"), Any[Base.string(j"n_{A}+n_{B} squared has a cross piece 2n_{A}n_{B}"), Base.string(j"each thins as ", str(show(Expr, to(per_2))), j""), Base.string(j"\\sum_{l} n_{A}n_{B} is largest at either end, cut off at \\bar{c}"), Base.string(j"", str(show(Expr, to(c_2))), j" means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick"), Base.string(j"two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body"), Base.string(j"met(R) = ", str(show(Expr, met_2)), j"")])]
+      both_2 = pown(Expr, add(Expr, Any[field(Expr, Base.string(j"n_{A}")), field(Expr, Base.string(j"n_{B}"))]), 2.0)
+      cross_2 = simplify(Expr, d(Expr, d(Expr, both_2, Base.string(j"n_{A}")), Base.string(j"n_{B}")))
+      ends_off_2 = line_checked(Inferences)
+      at3_2 = line_end(Inferences, 2.0)
+      met_2 = simplify(Expr, mul(Expr, Any[cross_2, rate_2, line_lead(Inferences, D(Inferences)), doppler(Inferences, Base.string(j"")), doppler(Inferences, Base.string(j"'"))]))
+      lead_s_2 = show(Expr, line_lead(Inferences, D(Inferences)))
+      at3_s_2 = show(Expr, getat(at3_2, 0.0))
+      off_s_2 = exponential(Fmt, getat(ends_off_2, 0.0), 2.0)
+      return Any[step(Inferences, Base.string(j"met(R)"), met_2, Base.string(j"two bodies make meetings neither makes alone"), Any[key(per_2), key(took_2), key(c_2)], Base.string(j"the cross piece of the quadratic is one body's radiation meeting the other's, summed along the line between them. Each body's thins as the shell grows, so the product is large only near one of them - and how near is bounded by a step, which is the only length the lattice has. Two ends, each contributing the far density times the near sum cut off at one step. AND EACH END CARRIES A DOPPLER FACTOR, which is not put in: one cell a tick makes a distance a time, a body crosses \\beta of a cell a tick, so two rays sent a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart and what arrives per tick is the reciprocal. That is the classical factor, derived from the two rules and directional because only the motion ALONG the line changes when a ray gets there"), Any[Base.string(j"\\partial_{n_{A}}\\partial_{n_{B}}\\paren{n_{A} + n_{B}}^{2} = ", str(show(Expr, cross_2)), j": the cross piece"), Base.string(j"each thins as ", str(show(Expr, to(per_2))), j""), Base.string(j"summed along the line from a step out of one end: \\int_{\\bar{c}} s^{1-D}\\paren{\\bar{r} - s}^{1-D}ds, (\\bar{r} - s)^{1-D} expanded by the engine - its lead term at D = 3: ", str(at3_s_2), j""), Base.string(j"the general form ", str(lead_s_2), j", against the computed lead at D = 3, 4, 5: off by ", str(off_s_2), j""), Base.string(j"two ends, each the same"), Base.string(j"", str(show(Expr, to(c_2))), j" means \\bar{r} cells is \\bar{r} ticks, and a body crosses \\beta of a cell a tick"), Base.string(j"two rays a tick apart land 1 - \\beta\\cdot\\hat{d} ticks apart, so what arrives per tick goes as the reciprocal - one factor per body"), Base.string(j"met(R) = ", str(show(Expr, met_2)), j"")])]
     end))
   end
   function unbiased(self::Type{<:__class__})
-    return Inference(name = Base.string(j"isotropy leaves no mean heading"), because = Base.string(j"a medium that goes every way alike has no preferred direction, so the dot product of a heading with its mean averages to nothing"), fire = (function (s_2 = nothing, _...)
+    return Inference(name = Base.string(j"the share of the ray across that is coming back"), because = Base.string(j"an edge is active where both its ends are, and the end across is the ray coming the other way (`facing`). Where headings go every way alike, what of that ray is coming back across the edge is the share of the sphere of headings that points back - computed, in every dimension"), fire = (function (s_2 = nothing, _...)
       iso_2 = all(s_2, Base.string(j"isotropic"))
       if truthy((truthy(empty(iso_2)) || truthy(has(s_2, Base.string(j"is"), Base.string(j"F")))))
         return Any[]
       end
-      return Any[step(Inferences, Base.string(j"F"), div(Expr, num(Expr, 1.0), num(Expr, 2.0)), Base.string(j"isotropy leaves no mean heading"), Any[key(first(iso_2))], Base.string(j"the facing factor is (1 - d^·j^)/2 and j^ is what the opposing population is doing on average. Alike in every direction, that is nothing - so a meeting in an undisturbed vacuum carries exactly a half, and the two limits it interpolates are one head-on and nought co-moving"), Any[Base.string(j"F = (1 - d^·j^)/2"), Base.string(j"j^ = 0 where nothing is biased"), Base.string(j"F = 1/2")])]
+      facing_2 = source_of(Prover, Base.string(j"Ray.facing"))
+      share_2 = (function (d_3 = nothing, _...)
+        n_3 = 2000.0
+        h_3 = (3.141592653589793 / n_3)
+        w_3 = map(rng(n_3), (function (i_5 = nothing, _...)
+          return pow(sin(((h_3 * ((i_5 + 0.5))))), (d_3 - 2.0))
+        end))
+        back_3 = sum(map(filter(rng(n_3), (function (i_6 = nothing, _...)
+          return (i_6 >= (n_3 / 2.0))
+        end)), (function (i_5 = nothing, _...)
+          return getat(w_3, i_5)
+        end)))
+        return (back_3 / sum(w_3))
+      end)
+      dims_2 = Any[2.0, 3.0, 4.0, 5.0]
+      got_2 = map(dims_2, (function (d_4 = nothing, _...)
+        return share_2(d_4)
+      end))
+      spread_2 = reduce(map(got_2, (function (x_5 = nothing, _...)
+        return abs(((x_5 - getat(got_2, 1.0))))
+      end)), 0.0, (function (a_4 = nothing, b_4 = nothing, _...)
+        return max(Fmt, a_4, b_4)
+      end))
+      F_2 = (round(((getat(got_2, 1.0) * 1000000.0))) / 1000000.0)
+      told_2 = join(map(rng(length(dims_2)), (function (i_4 = nothing, _...)
+        return Base.string(j"D = ", str(getat(dims_2, i_4)), j": ", str(fixed(Fmt, getat(got_2, i_4), 6.0)), j"")
+      end)), Base.string(j", "))
+      return Any[step(Inferences, Base.string(j"F"), num(Expr, F_2), Base.string(j"the share of the ray across that is coming back"), Any[key(first(iso_2))], Base.string(j"a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads - the one coming the other way. Its heading goes every way alike, so what of it is coming back across the edge is the part of the sphere of headings past a right angle to the edge. That is computed, by summing the sphere's own weight, and it is the same in every dimension"), Any[Base.string(j"Ray.facing = ", str(facing_2), j": the ray across the edge, coming the other way"), Base.string(j"the sphere of headings in D dimensions weighs \\theta at \\sin^{D-2}\\theta"), Base.string(j"back across: \\theta > \\frac{\\pi}{2} - ", str(told_2), j""), Base.string(j"the most the dimensions differ by: ", str(exponential(Fmt, spread_2, 2.0)), j""), Base.string(j"F = ", str(fixed(Fmt, F_2, 6.0)), j"")])]
     end))
   end
   function near_field(self::Type{<:__class__})
@@ -8036,10 +8633,16 @@ end
         return Any[]
       end
       a_2 = (truthy(((truthy((kind(to(shell_2)) == Base.string(j"pow"))) && truthy((kind(power(to(shell_2))) != Base.string(j"num")))))) ? (power(to(shell_2))) : (sub(Expr, D(Inferences), num(Expr, 1.0))))
-      weight_2 = mul(Expr, Any[num(Expr, 2.0), choose(Expr, simplify(Expr, mul(Expr, Any[num(Expr, 2.0), sub(Expr, a_2, num(Expr, 1.0))])), simplify(Expr, sub(Expr, a_2, num(Expr, 1.0))))])
-      near_2 = simplify(Expr, mul(Expr, Any[weight_2, to_power(Expr, rbar(Inferences), simplify(Expr, sub(Expr, num(Expr, 1.0), mul(Expr, Any[num(Expr, 2.0), a_2])))), log(Expr, mul(Expr, Any[rbar(Inferences), pown(Expr, field(Expr, Base.string(j"\\bar{c}")), (-1.0))]))]))
+      ends_off_2 = line_checked(Inferences)
+      at3_2 = line_end(Inferences, 2.0)
+      weight_2 = num(Expr, 2.0)
+      near_2 = simplify(Expr, mul(Expr, Any[weight_2, line_log(Inferences, add(Expr, Any[a_2, num(Expr, 1.0)])), log(Expr, mul(Expr, Any[rbar(Inferences), pown(Expr, field(Expr, Base.string(j"\\bar{c}")), (-1.0))]))]))
+      log_s_2 = show(Expr, line_log(Inferences, add(Expr, Any[a_2, num(Expr, 1.0)])))
+      step_s_2 = show(Expr, line_step(Inferences))
+      at3_s_2 = show(Expr, getat(at3_2, 1.0))
+      off_s_2 = exponential(Fmt, getat(ends_off_2, 1.0), 2.0)
       full_2 = simplify(Expr, add(Expr, Any[to(met_2), mul(Expr, Any[near_2, doppler(Inferences, Base.string(j"")), doppler(Inferences, Base.string(j"'"))])]))
-      return Any[step(Inferences, Base.string(j"met(R) in full"), full_2, Base.string(j"the rest of the integral, which is a logarithm"), Any[key(met_2), key(c_2), key(shell_2)], Base.string(j"the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS"), Any[Base.string(j"s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = ", str(show(Expr, simplify(Expr, a_2))), j""), Base.string(j"(1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}"), Base.string(j"so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}"), Base.string(j"\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R"), Base.string(j"two ends, so ", str(show(Expr, near_2)), j""), Base.string(j"met(R) = ", str(show(Expr, full_2)), j"")])]
+      return Any[step(Inferences, Base.string(j"met(R) in full"), full_2, Base.string(j"the rest of the integral, which is a logarithm"), Any[key(met_2), key(c_2), key(shell_2)], Base.string(j"the leading term is the two ends of the line, where the product of the two thinning populations is largest. The rest of the line contributes as well, and one term of the series about either end is a simple pole - which integrates to a logarithm of the separation against a step rather than to a power. It falls off one power faster than the leading term, so it is a correction that matters close in and vanishes far out, which is what a near field IS"), Any[Base.string(j"s = Ru turns \\int \\frac{ds}{s^{a}(R-s)^{a}} into R^{1-2a}\\int \\frac{du}{u^{a}(1-u)^{a}},\\quad a = ", str(show(Expr, simplify(Expr, a_2))), j""), Base.string(j"one derivative of (R - s)^{-(a+k)} in s is (R - s)^{-(a+k+1)} times ", str(step_s_2), j", so the k-th term is a(a+1)\\cdots(a+k-1)/k! = \\binom{a+k-1}{k}: (1-u)^{-a} = \\sum_{k}\\binom{a+k-1}{k}u^{k}"), Base.string(j"so the integrand is \\sum_{k}\\binom{a+k-1}{k}u^{k-a} - a power at every k except k = a-1, which is u^{-1}"), Base.string(j"\\int u^{-1}du = \\ln u, taken between \\bar{c}/R and 1 - \\bar{c}/R"), Base.string(j"the engine's series at D = 3, its (a-1)-th derivative over (a-1)!: ", str(at3_s_2), j""), Base.string(j"the general form ", str(log_s_2), j", against the computed term at D = 3, 4, 5: off by ", str(off_s_2), j""), Base.string(j"two ends, so ", str(show(Expr, near_2)), j""), Base.string(j"met(R) = ", str(show(Expr, full_2)), j"")])]
     end))
   end
   function in_motion(self::Type{<:__class__})
@@ -8049,7 +8652,14 @@ end
       if truthy((truthy((truthy((truthy((F_2 == nothing)) || truthy((sig_2 == nothing)))) || truthy(!(mentions(Expr, to(sig_2), Base.string(j"\\beta")))))) || truthy(has(s_2, Base.string(j"is"), Base.string(j"how motion moves it")))))
         return Any[]
       end
-      return Any[step(Inferences, Base.string(j"how motion moves it"), simplify(Expr, pown(Expr, sub(Expr, num(Expr, 1.0), field(Expr, Base.string(j"\\beta"))), 2.0)), Base.string(j"what one action a tick does to a moving body"), Any[key(F_2), key(sig_2)], Base.string(j"the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for"), Any[Base.string(j"what a body puts out: ", str(show(Expr, to(sig_2))), j""), Base.string(j"the meetings channel needs both: (1-\\beta)^{2}"), Base.string(j"the vacuum's channel needs neither: 1")])]
+      spare_src_2 = source_of(Prover, Base.string(j"Source.spare"))
+      negated_2 = (truthy(starts_with(trim(spare_src_2), Base.string(j"!"))) && truthy(contains(spare_src_2, Base.string(j"stepped"))))
+      if truthy(!(negated_2))
+        return Any[]
+      end
+      share_2 = sub(Expr, num(Expr, 1.0), field(Expr, Base.string(j"\\beta")))
+      both__2 = simplify(Expr, mul(Expr, Any[share_2, share_2]))
+      return Any[step(Inferences, Base.string(j"how motion moves it"), both__2, Base.string(j"what one action a tick does to a moving body"), Any[key(F_2), key(sig_2)], Base.string(j"the meetings channel is one body's radiation meeting the other's, so it needs both to be shining and carries the share twice. The vacuum's channel needs neither to emit anything - an inert body suppresses the expansion just by sitting there - so it carries none of it. Gravity between things in motion is therefore weaker, and weaker in ONE of its two channels, which is a thing that could be looked for"), Any[Base.string(j"what a body puts out: ", str(show(Expr, to(sig_2))), j""), Base.string(j"Source.spare = ", str(spare_src_2), j", and \\beta | stepped: it sends on ", str(show(Expr, share_2)), j" of its ticks"), Base.string(j"the meetings channel needs both: ", str(show(Expr, both__2)), j""), Base.string(j"the vacuum's channel needs neither: 1")])]
     end))
   end
   function in_three(self::Type{<:__class__})
@@ -8084,7 +8694,16 @@ end
       if truthy((truthy((truthy((F_2 == nothing)) || truthy((motion_2 == nothing)))) || truthy(has(s_2, Base.string(j"is"), Base.string(j"the sign of the force")))))
         return Any[]
       end
-      return Any[step(Inferences, Base.string(j"the sign of the force"), num(Expr, 1.0), Base.string(j"whether any of it can turn negative"), Any[key(F_2), key(motion_2)], Base.string(j"every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen"), Any[Base.string(j"motion contributes ", str(show(Expr, to(motion_2))), j""), Base.string(j"\\beta is a share of ticks, so 0 <= \\beta <= 1"), Base.string(j"(1-\\beta)^{2} >= 0, with no direction in it"), Base.string(j"and every other factor is a rate, a count or an exponential"), Base.string(j"so F_{g} > 0 always - it weakens with motion and never reverses")])]
+      lows_2 = map(rng(101.0), (function (i_4 = nothing, _...)
+        e_4 = Node()
+        setat!(e_4, Base.string(j"\\beta"), (i_4 / 100.0))
+        return numeric(Expr, to(motion_2), e_4)
+      end))
+      least_2 = reduce(lows_2, getat(lows_2, 0.0), (function (p_4 = nothing, q_4 = nothing, _...)
+        return (truthy((p_4 < q_4)) ? (p_4) : (q_4))
+      end))
+      least_s_2 = fixed(Fmt, least_2, 6.0)
+      return Any[step(Inferences, Base.string(j"the sign of the force"), num(Expr, (truthy((least_2 >= 0.0)) ? (1.0) : ((-1.0)))), Base.string(j"whether any of it can turn negative"), Any[key(F_2), key(motion_2)], Base.string(j"every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen"), Any[Base.string(j"motion contributes ", str(show(Expr, to(motion_2))), j""), Base.string(j"\\beta is a share of ticks, so 0 <= \\beta <= 1"), Base.string(j"motion's factor at \\beta = 0, 0.01, .., 1: never below ", str(least_s_2), j""), Base.string(j"and every other factor is a rate, a count or an exponential"), Base.string(j"so F_{g} > 0 always - it weakens with motion and never reverses")])]
     end))
   end
   function receding(self::Type{<:__class__})
@@ -8148,7 +8767,12 @@ end
       if truthy((truthy((truthy((truthy((shell_2 == nothing)) || truthy((v_2 == nothing)))) || truthy((nf_2 == nothing)))) || truthy(has(s_2, Base.string(j"is"), Base.string(j"n")))))
         return Any[]
       end
-      got_2 = simplify(Expr, mul(Expr, Any[sym(Expr, Base.string(j"\\Phi")), pown(Expr, to(shell_2), (-1.0)), pown(Expr, to(v_2), (-1.0))]))
+      crossing_2 = sub(Expr, mul(Expr, Any[to(shell_2), field(Expr, Base.string(j"n")), to(v_2)]), sym(Expr, Base.string(j"\\Phi")))
+      parts__2 = split(Expr, simplify(Expr, expand(Expr, crossing_2)), Base.string(j"n"))
+      if truthy((parts__2 == nothing))
+        return Any[]
+      end
+      got_2 = simplify(Expr, reduced(Expr, div(Expr, neg(Expr, getat(parts__2, 1.0)), getat(parts__2, 0.0))))
       return Any[step(Inferences, Base.string(j"n"), got_2, Base.string(j"what crosses a shell is the room times what is at each site times how fast it goes"), Any[key(shell_2), key(v_2), key(nf_2)], Base.string(j"count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not"), Any[Base.string(j"\\Phi = shell·n·v"), Base.string(j"v = ", str(show(Expr, to(v_2))), j""), Base.string(j"n = \\Phi/(shell·v) = ", str(show(Expr, got_2)), j""), Base.string(j"n_{f} = ", str(show(Expr, to(nf_2))), j", which grows with how far a ray has come")])]
     end))
   end
@@ -18711,7 +19335,7 @@ const _METHOD_SOURCES_made = Ref(false)
 function g_METHOD_SOURCES()
   if !_METHOD_SOURCES_made[]
     _METHOD_SOURCES_made[] = true
-    _METHOD_SOURCES_cell[] = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
+    _METHOD_SOURCES_cell[] = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
   end
   _METHOD_SOURCES_cell[]
 end

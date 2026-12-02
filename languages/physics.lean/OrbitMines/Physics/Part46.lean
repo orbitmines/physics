@@ -14,6 +14,8 @@ ray_impl_sfield "PROOFS" : Value := do
   return (← RMap.new)
 ray_impl_sfield "MARK" : Value := do
   return ("\n@@ " : String)
+ray_impl_sfield "BODY" : Value := do
+  return (← ωlst #[("this.momentum.norm" : String), ("p" : String), ("this.mass" : String), ("m" : String), ("this.clock_at(u)" : String), ("A" : String)])
 ray_impl_sfield "RAYS_SAY" : Value := do
   return ("l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all." : String)
 ray_impl_sfield "SPACE_SAY" : Value := do
@@ -52,6 +54,8 @@ ray_impl_field "population_line" : Step := do
   return ωnull
 ray_impl_field "record_line" : Step := do
   return ωnull
+ray_impl_field "mass_path" : (RList Step) := do
+  return (← ωlst #[])
 ray_impl_field "store" : Store := do
   return (← new! Store ())
 ray_impl_getter "equation" : Equation := do
@@ -294,13 +298,26 @@ ray_impl_getter "premises" : (RList Step) := do
       let line_0 ← IO.mkRef (← dot! (← dot! (← dot! (← dot! (← ωget (← carrier_0.get) "source") rsplit (("\n" : String))) rfilter ((fn! [x_2] do
         if true then return (← dot! (← x_2.get) rcontains (("sinks * " : String)))
         return ωnull))) rfirst ()) rtrim ())
+      let increment_0 ← IO.mkRef (← dot! (← dot! (← line_0.get) rsplit (("momentum + " : String))) rlast ())
+      let how_0 ← IO.mkRef (← call! (← cls% Prover) "read" ((← increment_0.get), (← ωlst #[("x.cells.first.sinks" : String), ("sinks" : String), ("x.mass" : String), ("m" : String), ("x.standing(u)" : String), ("standing" : String)])))
+      let clock_0 ← IO.mkRef (← call! (← cls% Prover) "read" ((← call! (← cls% Prover) "source_of" (("Source.clock_at" : String))), (← ωlst #[])))
+      let standing_e_0 ← IO.mkRef (← call! (← cls% Prover) "read" ((← call! (← cls% Prover) "source_of" (("Source.standing" : String))), (← ωget (← cls% Prover) "BODY")))
       let at_rest_0 ← IO.mkRef (← RMap.new)
+      (← (ωatSetter (← at_rest_0.get) ("u" : String)) (0 : Float)) |> ωsink
       (← (ωatSetter (← at_rest_0.get) ("m" : String)) (1 : Float)) |> ωsink
       (← (ωatSetter (← at_rest_0.get) ("p" : String)) (0 : Float)) |> ωsink
-      (← (ωatSetter (← at_rest_0.get) ("A" : String)) (1 : Float)) |> ωsink
-      let st__0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("m" : String))), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "field" (("A" : String))), 0.5)), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "field" (("m" : String))), (2 : Float))), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "field" (("p" : String))), (2 : Float)))]))), (← ωneg 0.5)))])))
-      let stands_v_0 ← IO.mkRef (← call! (← cls% Expr) "numeric" ((← st__0.get), (← at_rest_0.get)))
-      let moved_by_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((← ωdiv (1 : Float) (← stands_v_0.get)))), (← call! (← cls% Expr) "field" (("\\bar{m}'" : String)))])))))
+      (← (ωatSetter (← at_rest_0.get) ("A" : String)) (← call! (← cls% Expr) "numeric" ((← clock_0.get), (← at_rest_0.get)))) |> ωsink
+      (← (ωatSetter (← at_rest_0.get) ("standing" : String)) (← call! (← cls% Expr) "numeric" ((← standing_e_0.get), (← at_rest_0.get)))) |> ωsink
+      (← (ωatSetter (← at_rest_0.get) ("sinks" : String)) (1 : Float)) |> ωsink
+      let per_unit_0 ← IO.mkRef (← call! (← cls% Expr) "numeric" ((← how_0.get), (← at_rest_0.get)))
+      let a_rest_s_0 ← IO.mkRef (← call! (← cls% Fmt) "fixed" ((← call! (← cls% Expr) "numeric" ((← clock_0.get), (← at_rest_0.get))), (6 : Float)))
+      let st_rest_s_0 ← IO.mkRef (← call! (← cls% Fmt) "fixed" ((← call! (← cls% Expr) "numeric" ((← standing_e_0.get), (← at_rest_0.get))), (6 : Float)))
+      let moved_by_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((← per_unit_0.get))), (← call! (← cls% Expr) "field" (("\\bar{m}'" : String)))])))))
+      let how_e_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("sinks" : String))), (← moved_by_0.get)])))))
+      let st_how_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("how a body is moved" : String), (← how_e_0.get))), (← dot! (← ωget (← carrier_0.get) "name") rupper ()), (← ωlst #[]), ("the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said" : String), (← ωlst #[("" ++ (← ωtoStr (← dot! (← ωget (← carrier_0.get) "name") rupper ())) ++ ": momentum + " ++ (← ωtoStr (← increment_0.get)) ++ "" : String), ("read: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← how_0.get)))) ++ "" : String), ("at rest far off: u = 0, p = 0, A = " ++ (← ωtoStr (← a_rest_s_0.get)) ++ ", standing = " ++ (← ωtoStr (← st_rest_s_0.get)) ++ "" : String), ("how a body is moved = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← how_e_0.get)))) ++ "" : String)])))
+      (ωsetter (← st_how_0.get) "rule") (← dot! (← ωget (← carrier_0.get) "name") rupper ())
+      (← dot! (← out_0.get) rpush ((← st_how_0.get))) |> ωsink
+      let stands_v_0 ← IO.mkRef (← ωelem (← at_rest_0.get) ("standing" : String))
       let st_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("what a body is moved by" : String), (← moved_by_0.get))), (← dot! (← ωget (← carrier_0.get) "name") rupper ()), (← ωlst #[]), ("a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass" : String), (← ωlst #[("" ++ (← ωtoStr (← dot! (← ωget (← carrier_0.get) "name") rupper ())) ++ ": " ++ (← ωtoStr (← line_0.get)) ++ "" : String), ("at rest far off: u = 0, p = 0, it stands " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← stands_v_0.get), (6 : Float)))) ++ " of a tick" : String), ("what a body is moved by = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← moved_by_0.get)))) ++ "" : String)])))
       (ωsetter (← st_0.get) "rule") (← dot! (← ωget (← carrier_0.get) "name") rupper ())
       (← dot! (← out_0.get) rpush ((← st_0.get))) |> ωsink
@@ -326,6 +343,39 @@ ray_impl_getter "premises" : (RList Step) := do
     (← dot! (← out_0.get) rpush ((← c_0.get))) |> ωsink
     pure ()
   (← dot! (← out_0.get) rpush ((← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\omega" : String), (← call! (← cls% Expr) "num" ((1 : Float))))), ("a way always leads somewhere" : String), (← ωlst #[]), ("`outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them" : String), (← ωlst #[("outward(d): the point across d; folded, the hub it is in; None only across the world's edge" : String), ("an infinite vacuum has no edge" : String), ("\\omega = 1" : String)]))))) |> ωsink
+  let geo_0 ← IO.mkRef (← ωget (← ωget self "theory") "lattice")
+  let dim_n_0 ← IO.mkRef (← ωget (← geo_0.get) "D")
+  let seen_k_0 ← IO.mkRef (← RMap.new)
+  let frontier_0 ← IO.mkRef (← ωlst #[(← call! (← cls% Vector) "zero" ((← dim_n_0.get)))])
+  (ωatSetter (← seen_k_0.get) (← ωget (← call! (← cls% Vector) "zero" ((← dim_n_0.get))) "key")) true
+  let shells_0 ← IO.mkRef (← ωlst #[])
+  for i1 in [0:ωrangeN (10 : Float)] do
+    let __1 ← IO.mkRef (ωnatF i1)
+    let next__1 ← IO.mkRef (← ωlst #[])
+    for e2 in (← ωitems (← frontier_0.get)) do
+      let p_2 ← IO.mkRef e2
+      for e3 in (← ωitems (← ωget (← geo_0.get) "offsets")) do
+        let o_3 ← IO.mkRef e3
+        let q_3 ← IO.mkRef (← ωadd (← p_2.get) (← o_3.get))
+        if !ωtruthy (← ωeqv (← ωelem (← seen_k_0.get) (← ωget (← q_3.get) "key")) true) then
+          (ωatSetter (← seen_k_0.get) (← ωget (← q_3.get) "key")) true
+          (← dot! (← next__1.get) rpush ((← q_3.get))) |> ωsink
+          pure ()
+        pure ()
+      Value.null |> ωsink
+      pure ()
+    Value.null |> ωsink
+    (← dot! (← shells_0.get) rpush ((← dot! (← next__1.get) rlength ()))) |> ωsink
+    (← ωwr frontier_0 (← next__1.get)) |> ωsink
+    pure ()
+  Value.null |> ωsink
+  let power_0 ← IO.mkRef (← ωdiv (← dot! ((← ωdiv (← ωelem (← shells_0.get) (9 : Float)) (← ωelem (← shells_0.get) (5 : Float)))) rln ()) (← dot! ((← ωdiv (10 : Float) (6 : Float))) rln ()))
+  let counts_s_0 ← IO.mkRef (← dot! (← dot! (← shells_0.get) rmap ((fn! [x_2] do
+    if true then return ("" ++ (← ωtoStr (← x_2.get)) ++ "" : String)
+    return ωnull))) rjoin ((", " : String)))
+  if ωtruthy (← ωlt (← dot! ((← ωsub (← power_0.get) (← ωsub (← dim_n_0.get) (1 : Float)))) rabs ()) 0.15) then
+    (← dot! (← out_0.get) rpush ((← call! (← cls% Step) "of" ((← new! Fact («kind» := ("grows" : String), «of» := ("shell" : String), «to» := (← call! (← cls% Expr) "to_power" ((← call! (← cls% Expr) "sym" (("r" : String))), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "field" (("D" : String))), (← call! (← cls% Expr) "num" ((1 : Float))))))))), ("how many places are r steps out" : String), (← ωlst #[]), ("the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has" : String), (← ωlst #[("" ++ (← ωtoStr (← ωget (← geo_0.get) "name")) ++ ": " ++ (← ωtoStr (← ωget (← geo_0.get) "DEG")) ++ " exits in " ++ (← ωtoStr (← dim_n_0.get)) ++ " components" : String), ("first reached at r = 1 .. 10: " ++ (← ωtoStr (← counts_s_0.get)) ++ "" : String), ("the power, off r = 6 to 10: " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← power_0.get), (4 : Float)))) ++ " - the dimension less one, " ++ (← ωtoStr (← ωsub (← dim_n_0.get) (1 : Float))) ++ "" : String), ("shell(r) \\propto r^{D - 1}" : String)]))))) |> ωsink
+    pure ()
   (← dot! (← out_0.get) rpush ((← call! (← cls% Step) "of" ((← new! Fact («kind» := ("isotropic" : String), «of» := ("\\delta" : String))), ("the lattice" : String), (← ωlst #[]), ("the tiling has no preferred direction, so what spreads through it goes every way alike" : String), (← ωlst #[]))))) |> ωsink
   if true then return (← out_0.get)
   return ωnull
@@ -483,6 +533,38 @@ ray_impl_method "missing" (s_0 : Store) : (RList String) := do
     return ωnull)))) then
     (← dot! (← out_0.get) rpush (("nothing in the line swings a heading, so there is no index" : String))) |> ωsink
     pure ()
+  if true then return (← out_0.get)
+  return ωnull
+ray_impl_static "path_of" (st_0 : Step) (steps_0 : (RList Step)) (s_0 : Store) : (RList Step) := do
+  let by__0 ← IO.mkRef (← RMap.new)
+  for e1 in (← ωitems (← steps_0.get)) do
+    let x_1 ← IO.mkRef e1
+    (ωatSetter (← by__0.get) (← ωget (← ωget (← x_1.get) "fact") "key")) (← x_1.get)
+    pure ()
+  Value.null |> ωsink
+  let out_0 ← IO.mkRef (← ωlst #[])
+  let seen_0 ← IO.mkRef (← RMap.new)
+  let walk_0 ← IO.mkRef ωnull
+  walk_0.set (fn! [(x : Step)] do
+      if !ωtruthy (← ωeqv (← ωelem (← seen_0.get) (← ωget (← ωget x "fact") "key")) true) then
+        (ωatSetter (← seen_0.get) (← ωget (← ωget x "fact") "key")) true
+        for e1 in (← ωitems (← ωget x "derivation")) do
+          let d_1 ← IO.mkRef e1
+          (← app! (← walk_0.get) ((← d_1.get))) |> ωsink
+          pure ()
+        Value.null |> ωsink
+        for e1 in (← ωitems (← ωget x "upon")) do
+          let k_1 ← IO.mkRef e1
+          let y_1 ← IO.mkRef (← ωorElse (← ωelem (← by__0.get) (← k_1.get)) (do pure (← ωelem (← ωget (← s_0.get) "steps") (← k_1.get))))
+          if ωtruthy (!ωisNull (← y_1.get)) then
+            (← app! (← walk_0.get) ((← y_1.get))) |> ωsink
+            pure ()
+          pure ()
+        Value.null |> ωsink
+        (← dot! (← out_0.get) rpush (x)) |> ωsink
+        pure ()
+      return ωnull)
+  (← app! (← walk_0.get) ((← st_0.get))) |> ωsink
   if true then return (← out_0.get)
   return ωnull
 ray_impl_static "behind" (s_0 : Store) (about_0 : String) : (RList Step) := do
@@ -780,9 +862,18 @@ ray_impl_static "reach" (r_0 : String) : Expr := do
   if true then return (← call! (← cls% Expr) "field" (("l.reach\\paren{" ++ (← ωtoStr (← r_0.get)) ++ "}" : String)))
   return ωnull
 ray_impl_method "remembered" (s_0 : Store) (agg_0 : Step) : Step := do
+  let reach_f_0 ← IO.mkRef (← call! (← s_0.get) "fact" (("is" : String), ("l.reach\\paren{\\bar{R}}" : String)))
+  let q_0 ← IO.mkRef (← ωtern (ωtruthy ((← ωandV (!ωisNull (← reach_f_0.get)) (do pure (← ωeqv (← ωget (← ωget (← reach_f_0.get) "to") "kind") ("pow" : String)))))) (do pure (← ωget (← ωget (← reach_f_0.get) "to") "base")) (do pure (← call! (← cls% Expr) "field" (("q" : String)))))
+  let unrolled_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("\\rho_{4}" : String)))
+  for e1 in (← ωitems (← ωlst #[(3 : Float), (2 : Float), (1 : Float), (0 : Float)])) do
+    let i_1 ← IO.mkRef e1
+    (← ωwr unrolled_0 (← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "mul" ((← ωlst #[(← q_0.get), (← unrolled_0.get)]))), (← call! (← cls% Expr) "field" (("m_{" ++ (← ωtoStr (← i_1.get)) ++ "}" : String)))])))) |> ωsink
+    pure ()
+  Value.null |> ωsink
+  (← ωwr unrolled_0 (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "expand" ((← unrolled_0.get)))))) |> ωsink
   let each_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Prover) "reach" (("R" : String))), (← call! (← cls% Expr) "field" (("\\bar{m}_{l_{R}}\\paren{t - R}" : String)))])))
   let rhs_0 ← IO.mkRef (← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "field" (("\\rho_{\\infty}" : String))), (← call! (← cls% Expr) "call" (("\\sum_{R \\ge 0}" : String), (← each_0.get)))])))
-  if true then return (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\rho_{l}\\paren{t}" : String), (← rhs_0.get))), ("what a heading carries in from behind it" : String), (← ωlst #[(← ωget (← ωget (← agg_0.get) "fact") "key")]), ("the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's" : String), (← ωlst #[("l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub" : String), ("l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field" : String), ("\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands" : String), ("\\rho_{l}\\paren{t} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rhs_0.get)))) ++ "" : String)])))
+  if true then return (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\rho_{l}\\paren{t}" : String), (← rhs_0.get))), ("what a heading carries in from behind it" : String), (← ωlst #[(← ωget (← ωget (← agg_0.get) "fact") "key")]), ("the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's" : String), (← ωlst #[("one local back, a tick ago: \\rho_{0} = q\\rho_{1} + m_{0}, q = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← q_0.get)))) ++ " what a step keeps" : String), ("unrolled four steps: \\rho_{0} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← unrolled_0.get)))) ++ "" : String), ("so every term is q^{R}m_{R}, and q^{R} is the reach" : String), ("l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub" : String), ("l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field" : String), ("\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands" : String), ("\\rho_{l}\\paren{t} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rhs_0.get)))) ++ "" : String)])))
   return ωnull
 ray_impl_method "from_each" (s_0 : Store) (back_0 : Step) : Step := do
   let each_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Prover) "reach" (("x.\\bar{R}" : String))), (← call! (← cls% Expr) "field" (("x.\\bar{m}" : String)))])))
@@ -823,7 +914,11 @@ ray_impl_method "record_of_all" (known_0 : Step) (pull_0 : Step) (settled_0 : St
   let k_0 ← IO.mkRef (← ωget self "fold_weight")
   let nf_0 ← IO.mkRef (← call! (← cls% Expr) "swap" ((← ωget (← ωget (← settled_0.get) "fact") "to"), (← call! (← cls% Expr) "to_power" ((← ωget (← cls% Prover) "POPULATION"), (← call! (← cls% Expr) "num" ((2 : Float))))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("DEG" : String))), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← ωget (← cls% Prover) "POPULATION")))])))))
   (← ωwr nf_0 (← call! (← cls% Prover) "tidy" ((← nf_0.get)))) |> ωsink
-  let per_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("x.\\bar{m}" : String))), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "field" (("l.shell\\paren{x.\\bar{R}}" : String))), (← ωneg (1 : Float)))), (← call! (← cls% Prover) "reach" (("x.\\bar{R}" : String)))))])))
+  let both_sum_0 ← IO.mkRef (← call! (← cls% Prover) "sum_in" ((← ωget (← ωget (← pull_0.get) "fact") "to")))
+  let rays_sum_0 ← IO.mkRef (← call! (← cls% Prover) "sum_in" ((← ωget (← ωget (← known_0.get) "fact") "to")))
+  let c1_0 ← IO.mkRef (← RMap.new)
+  (← (ωatSetter (← c1_0.get) ("\\bar{c}" : String)) (1 : Float)) |> ωsink
+  let per_0 ← IO.mkRef (← ωtern (ωtruthy ((← ωorV (ωisNull (← both_sum_0.get)) (do pure (ωisNull (← rays_sum_0.get)))))) (do pure (← call! (← cls% Expr) "field" (("?" : String)))) (do pure (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "collected" ((← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "evaluate" ((← ωget (← both_sum_0.get) "base"), (← c1_0.get))), (← ωget (← rays_sum_0.get) "base")))))))))
   let rhs_0 ← IO.mkRef (← call! (← cls% Expr) "add" ((← ωlst #[(← nf_0.get), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "pown" ((← k_0.get), (← ωneg (1 : Float)))), (← call! (← cls% Expr) "call" (("\\sum_{x = x_{@t}}" : String), (← per_0.get)))])))])))
   if true then return (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("n_{f,l}\\paren{t}" : String), (← rhs_0.get))), ("the record every body leaves at a local" : String), (← ωlst #[(← ωget (← ωget (← known_0.get) "fact") "key"), (← ωget (← ωget (← pull_0.get) "fact") "key")]), ("the far field is rays plus record, the near field the rays alone; what is left when the one is taken from the other is the record - the folds every body's rays wrote on their way through this local, over the settled record the vacuum keeps of its own. It is explicit in the bodies: each as it was when its rays left it, at its own distance then, the shell's spreading less what still arrives as rays. Within a free path of a body the two nearly cancel, which is the shadowing; beyond it only the spreading is left. This record is what bends every heading through the local, and its gradient is the pull" : String), (← ωlst #[("far less near: \\paren{\\rho + " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ "·n_{f}}_{l} - \\rho_{l}, over " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ "" : String), ("x = x_{@t}: every body at its own time, bound once in the sum - when its rays left, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then" : String), ("n_{f,l}\\paren{t} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rhs_0.get)))) ++ "" : String)])))
   return ωnull
@@ -831,7 +926,8 @@ ray_impl_method "every_local" (rec_0 : Step) (settled_0 : Step) : Step := do
   let k_0 ← IO.mkRef (← ωget self "fold_weight")
   let nf_0 ← IO.mkRef (← call! (← cls% Expr) "swap" ((← ωget (← ωget (← settled_0.get) "fact") "to"), (← call! (← cls% Expr) "to_power" ((← ωget (← cls% Prover) "POPULATION"), (← call! (← cls% Expr) "num" ((2 : Float))))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("DEG" : String))), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← ωget (← cls% Prover) "POPULATION")))])))))
   (← ωwr nf_0 (← call! (← cls% Prover) "tidy" ((← nf_0.get)))) |> ωsink
-  let per_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("l'_{@t}.\\bar{m}" : String))), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "field" (("l.shell\\paren{l.distance\\paren{l'}}" : String))), (← ωneg (1 : Float)))), (← call! (← cls% Prover) "reach" (("l.distance\\paren{l'}" : String)))))])))
+  let each__0 ← IO.mkRef (← call! (← cls% Prover) "sum_in" ((← ωget (← ωget (← rec_0.get) "fact") "to")))
+  let per_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← each__0.get))) (do pure (← call! (← cls% Expr) "field" (("?" : String)))) (do pure (← call! (← cls% Expr) "replace" ((← call! (← cls% Expr) "replace" ((← call! (← cls% Expr) "replace" ((← call! (← cls% Expr) "replace" ((← ωget (← each__0.get) "base"), ("x.\\bar{m}" : String), (← call! (← cls% Expr) "field" (("l'_{@t}.\\bar{m}" : String))))), ("l.shell\\paren{x.\\bar{R}}" : String), (← call! (← cls% Expr) "field" (("l.shell\\paren{l.distance\\paren{l'}}" : String))))), ("l.reach\\paren{x.\\bar{R}}" : String), (← call! (← cls% Prover) "reach" (("l.distance\\paren{l'}" : String))))), ("x.\\bar{R}" : String), (← call! (← cls% Expr) "field" (("l.distance\\paren{l'}" : String)))))))
   let rhs_0 ← IO.mkRef (← call! (← cls% Expr) "add" ((← ωlst #[(← nf_0.get), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "pown" ((← k_0.get), (← ωneg (1 : Float)))), (← call! (← cls% Expr) "call" (("\\sum_{l'}" : String), (← per_0.get)))])))])))
   if true then return (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("n_{f,l}" : String), (← rhs_0.get))), ("summed over the locals" : String), (← ωlst #[(← ωget (← ωget (← rec_0.get) "fact") "key"), (← ωget (← ωget (← settled_0.get) "fact") "key")]), ("a body is the locals it stands on, and the mass at a local is nought where no body does - so the sum over the bodies is a sum over every local of the lattice, and it is the same sum: only the locals that carry mass contribute. Each local is read at its own time, the tick the rays that reach here left it, l.distance\\paren{l'} ticks ago - a local does not move, so that tick is fixed and nothing is solved for. A body that moves is then a trail of locals each read at a different tick, its mass at each what its choice was then, \\beta inside it: any variation of mass or speed from tick to tick is carried exactly. The bracket is what a unit of mass at that local leaves here - spread over the shell at this local's walk to it, less what still arrives as rays" : String), (← ωlst #[("l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - l.distance\\paren{l'} ticks ago; nought where no body stood" : String), ("n_{f,l} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rhs_0.get)))) ++ "" : String)])))
   return ωnull
@@ -839,9 +935,47 @@ ray_impl_method "following" (rec_0 : Step) : Step := do
   if true then return (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\Delta_{v}f" : String), (← call! (← cls% Expr) "field" (("f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}" : String))))), ("following" : String), (← ωlst #[(← ωget (← ωget (← rec_0.get) "fact") "key")]), ("the difference taken following something: the change per tick seen by whatever moves along v. On the lattice it is exact and it is one step - the value one local along v, a tick later, less the value here now. It is the material derivative, D/Dt, with the velocity marked, since two different velocities stand on the line. Three differences are on the line and they are not the same move: \\Delta_{v} follows v through the lattice, a step and a tick; \\nabla is the difference along a way at one tick, the neighbour less here; \\partial_{\\hat{d}} is the difference across the headings at one local, the next way's density less this one's - no move through space at all" : String), (← ωlst #[("\\Delta_{v}f = f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}: one step along v, one tick" : String), ("\\nabla f: along a way, at one tick" : String), ("\\partial_{\\hat{d}}\\rho: across the headings, at one local" : String)])))
   return ωnull
 ray_impl_static "sources_read" : String := do
-  if true then return (← dot! (← dot! (← ωlst #[(← ωlst #[("Edge.active" : String), (← ωget (← call! (← cls% Edge) "method" (("active" : String))) "source")]), (← ωlst #[("Ray.facing" : String), (← ωget (← call! (← cls% Ray) "method" (("facing" : String))) "source")]), (← ωlst #[("Ray.turns" : String), (← ωget (← call! (← cls% Ray) "method" (("turns" : String))) "source")]), (← ωlst #[("Vertex.fold" : String), (← ωget (← call! (← cls% Vertex) "method" (("fold" : String))) "source")]), (← ωlst #[("Vertex.alive" : String), (← ωget (← call! (← cls% Vertex) "method" (("alive" : String))) "source")]), (← ωlst #[("Vertex.sinks" : String), (← ωget (← call! (← cls% Vertex) "method" (("sinks" : String))) "source")]), (← ωlst #[("Source.clock_at" : String), (← ωget (← call! (← cls% Source) "method" (("clock_at" : String))) "source")]), (← ωlst #[("Source.standing" : String), (← ωget (← call! (← cls% Source) "method" (("standing" : String))) "source")]), (← ωlst #[("Source.velocity" : String), (← ωget (← call! (← cls% Source) "method" (("velocity" : String))) "source")])]) rmap ((fn! [p_2] do
+  if true then return (← dot! (← dot! (← ωlst #[(← ωlst #[("Edge.active" : String), (← ωget (← call! (← cls% Edge) "method" (("active" : String))) "source")]), (← ωlst #[("Ray.facing" : String), (← ωget (← call! (← cls% Ray) "method" (("facing" : String))) "source")]), (← ωlst #[("Ray.turns" : String), (← ωget (← call! (← cls% Ray) "method" (("turns" : String))) "source")]), (← ωlst #[("Vertex.fold" : String), (← ωget (← call! (← cls% Vertex) "method" (("fold" : String))) "source")]), (← ωlst #[("Vertex.alive" : String), (← ωget (← call! (← cls% Vertex) "method" (("alive" : String))) "source")]), (← ωlst #[("Vertex.sinks" : String), (← ωget (← call! (← cls% Vertex) "method" (("sinks" : String))) "source")]), (← ωlst #[("Source.spare" : String), (← ωget (← call! (← cls% Source) "method" (("spare" : String))) "source")]), (← ωlst #[("Source.clock_at" : String), (← ωget (← call! (← cls% Source) "method" (("clock_at" : String))) "source")]), (← ωlst #[("Source.standing" : String), (← ωget (← call! (← cls% Source) "method" (("standing" : String))) "source")]), (← ωlst #[("Source.velocity" : String), (← ωget (← call! (← cls% Source) "method" (("velocity" : String))) "source")])]) rmap ((fn! [p_2] do
     if true then return ("" ++ (← ωtoStr (← ωget (← cls% Prover) "MARK")) ++ "" ++ (← ωtoStr (← ωelem (← p_2.get) (0 : Float))) ++ "\n" ++ (← ωtoStr (← ωelem (← p_2.get) (1 : Float))) ++ "" : String)
     return ωnull))) rjoin (("" : String)))
+  return ωnull
+ray_impl_static "read" (text_0 : String) (renames_0 : (RList String)) : Expr := do
+  let t_0 ← IO.mkRef (← text_0.get)
+  for i1 in [0:ωrangeN (← ωdiv (← dot! (← renames_0.get) rlength ()) (2 : Float))] do
+    let i_1 ← IO.mkRef (ωnatF i1)
+    (← ωwr t_0 (← dot! (← dot! (← t_0.get) rsplit ((← ωelem (← renames_0.get) (← ωmul (2 : Float) (← i_1.get))))) rjoin ((← ωelem (← renames_0.get) (← ωadd (← ωmul (2 : Float) (← i_1.get)) (1 : Float)))))) |> ωsink
+    pure ()
+  Value.null |> ωsink
+  if true then return (← call! (← cls% Prover) "halves" ((← call! (← cls% Expr) "of_source" ((← t_0.get)))))
+  return ωnull
+ray_impl_static "halves" (e_0 : Expr) : Expr := do
+  let k_0 ← IO.mkRef (← ωget (← e_0.get) "kind")
+  if ωtruthy (← ωeqv (← k_0.get) ("call" : String)) then
+    let inner_0 ← IO.mkRef (← call! (← cls% Prover) "halves" ((← ωget (← e_0.get) "base")))
+    if true then return (← ωtern (ωtruthy (← ωeqv (← ωget (← e_0.get) "label") ("sqrt" : String))) (do pure (← call! (← cls% Expr) "pown" ((← inner_0.get), 0.5))) (do pure (← call! (← cls% Expr) "call" ((← ωget (← e_0.get) "label"), (← inner_0.get)))))
+    pure ()
+  if ωtruthy (← ωorV (← ωeqv (← k_0.get) ("add" : String)) (do pure (← ωeqv (← k_0.get) ("mul" : String)))) then
+    let out_0 ← IO.mkRef (← new! Expr («kind» := (← k_0.get)))
+    (ωsetter (← out_0.get) "of") (← dot! (← ωget (← e_0.get) "of") rmap ((fn! [x_2] do
+      if true then return (← call! (← cls% Prover) "halves" ((← x_2.get)))
+      return ωnull)))
+    if true then return (← out_0.get)
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("pow" : String)) then
+    if true then return (← call! (← cls% Expr) "to_power" ((← call! (← cls% Prover) "halves" ((← ωget (← e_0.get) "base"))), (← call! (← cls% Prover) "halves" ((← ωget (← e_0.get) "power")))))
+    pure ()
+  if true then return (← e_0.get)
+  return ωnull
+ray_impl_static "sum_in" (e_0 : Expr) : Expr := do
+  if ωtruthy (← ωandV (← ωeqv (← ωget (← e_0.get) "kind") ("call" : String)) (do pure (← dot! (← ωget (← e_0.get) "label") rstarts_with (("\\sum" : String))))) then
+    if true then return (← e_0.get)
+    pure ()
+  if ωtruthy (← ωnev (← ωget (← e_0.get) "kind") ("add" : String)) then
+    if true then return ωnull
+    pure ()
+  if true then return (← dot! (← dot! (← ωget (← e_0.get) "of") rfilter ((fn! [x_2] do
+    if true then return (← ωandV (← ωeqv (← ωget (← x_2.get) "kind") ("call" : String)) (do pure (← dot! (← ωget (← x_2.get) "label") rstarts_with (("\\sum" : String)))))
+    return ωnull))) rfirst ())
   return ωnull
 ray_impl_static "source_of" (key_0 : String) : String := do
   let hit_0 ← IO.mkRef (← dot! (← dot! (← dot! (← ωglobal_METHOD_SOURCES) rsplit ((← ωget (← cls% Prover) "MARK"))) rfilter ((fn! [p_2] do
@@ -1020,7 +1154,10 @@ ray_impl_static "GAIN" : String := do
 ray_impl_static "LOSS" : String := do
   if true then return ("S^{-}" : String)
   return ωnull
-ray_impl_method "rule_piece" (t_0 : TermInfo) (fill_0 : object) : Step := do
+ray_impl_method "rule_piece" (t_0 : TermInfo) (fill_0 : object) (s_0 : Store := ωnull) : Step := do
+  if ωtruthy (ωisNull (← s_0.get)) then
+    (← ωwr s_0 ωnull) |> ωsink
+    pure ()
   if ωtruthy (← ωget (← t_0.get) "outside") then
     if true then return ωnull
     pure ()
@@ -1038,9 +1175,66 @@ ray_impl_method "rule_piece" (t_0 : TermInfo) (fill_0 : object) : Step := do
   let name_0 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← w_0.get) (0 : Float))) (do pure (← ωget (← cls% Prover) "GAIN")) (do pure (← ωget (← cls% Prover) "LOSS")))
   let does_0 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← w_0.get) (0 : Float))) (do pure (← ωget (← cls% Prover) "LIGHTS")) (do pure (← ωget (← cls% Prover) "TAKES")))
   let members_0 ← IO.mkRef (← call! (← cls% Expr) "show" ((← call! (← cls% Prover) "members_of" ((← t_0.get), true))))
-  let st_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" ((← name_0.get), (← got_0.get))), (← dot! (← ωget (← r_0.get) "name") rupper ()), (← ωlst #[]), ("" ++ (← ωtoStr (← ωget (← r_0.get) "name")) ++ " at l, per way: its pattern narrows l to " ++ (← ωtoStr (← ωget (← r_0.get) "over")) ++ "\\{" ++ (← ωtoStr (← pattern_0.get)) ++ "\\}, which holds " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← share_0.get)))) ++ " of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is " ++ (← ωtoStr (← members_0.get)) ++ " of l's ways and one firing " ++ (← ωtoStr (← does_0.get)) ++ " " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "num" ((← dot! (← w_0.get) rabs ())))))) ++ " ray on each. So it " ++ (← ωtoStr (← does_0.get)) ++ " " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← got_0.get)))) ++ " of l's ways a tick: written " ++ (← ωtoStr (← name_0.get)) ++ ": S for a rule, marked by what it does to the rays" : String), (← ωlst #[("pattern: " ++ (← ωtoStr (← ωget (← r_0.get) "over")) ++ "\\{" ++ (← ωtoStr (← pattern_0.get)) ++ "\\}" : String), ("share of l's ways: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← share_0.get)))) ++ "" : String), ("one match: " ++ (← ωtoStr (← members_0.get)) ++ " of l's ways, " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "num" ((← w_0.get)))))) ++ " a way" : String), ("" ++ (← ωtoStr (← name_0.get)) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← got_0.get)))) ++ "" : String)])))
+  let factors_0 ← IO.mkRef (← ωlst #[])
+  let behind_0 ← IO.mkRef (← ωlst #[])
+  if ωtruthy (!ωisNull (← ωget (← t_0.get) "rate")) then
+    let rv_0 ← IO.mkRef (← ωelem (← fill_0.get) (← ωget (← t_0.get) "rate"))
+    let rv_s_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← rv_0.get))) (do pure ("" : String)) (do pure (" = " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← rv_0.get), (6 : Float)))) ++ "" : String)))
+    (← dot! (← factors_0.get) rpush (("the rule's rate: " ++ (← ωtoStr (← ωget (← t_0.get) "rate")) ++ "" ++ (← ωtoStr (← rv_s_0.get)) ++ "" : String))) |> ωsink
+    pure ()
+  if ωtruthy (!ωisNull (← ωget (← t_0.get) "asked")) then
+    let asked_v_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "evaluate" ((← ωget (← t_0.get) "asked"), (← fill_0.get)))))
+    (← dot! (← factors_0.get) rpush (("what the pattern asks beyond its ends: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← t_0.get) "asked")))) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← asked_v_0.get)))) ++ "" : String))) |> ωsink
+    if ωtruthy (!ωisNull (← s_0.get)) then
+      for e1 in (← ωitems (← call! (← cls% Prover) "names_in" ((← ωget (← t_0.get) "asked")))) do
+        let nm_1 ← IO.mkRef e1
+        let at__1 ← IO.mkRef (← call! (← s_0.get) "fact" (("is" : String), (← nm_1.get)))
+        if ωtruthy (← ωandV (!ωisNull (← at__1.get)) (do pure (← ωeqv (← ωget (← ωget (← at__1.get) "to") "kind") ("num" : String)))) then
+          let st__1 ← IO.mkRef (← ωelem (← ωget (← s_0.get) "steps") (← ωget (← at__1.get) "key"))
+          if ωtruthy (!ωisNull (← st__1.get)) then
+            (← dot! (← behind_0.get) rpush ((← st__1.get))) |> ωsink
+            pure ()
+          pure ()
+        pure ()
+      Value.null |> ωsink
+      pure ()
+    pure ()
+  if ωtruthy (← ωgt (← ωget (← t_0.get) "degree") (0 : Float)) then
+    (← dot! (← factors_0.get) rpush (("l's own end lit: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← cls% Prover) "HERE")))) ++ "" : String))) |> ωsink
+    pure ()
+  if ωtruthy (← ωgt (← ωget (← t_0.get) "degree") (1 : Float)) then
+    (← dot! (← factors_0.get) rpush (("" ++ (← ωtoStr (← ωsub (← ωget (← t_0.get) "degree") (1 : Float))) ++ " end across the edge lit: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← cls% Prover) "ACROSS")))) ++ "" : String))) |> ωsink
+    pure ()
+  let st_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" ((← name_0.get), (← got_0.get))), (← dot! (← ωget (← r_0.get) "name") rupper ()), (← dot! (← behind_0.get) rmap ((fn! [x_2] do
+    if true then return (← ωget (← ωget (← x_2.get) "fact") "key")
+    return ωnull))), ("" ++ (← ωtoStr (← ωget (← r_0.get) "name")) ++ " at l, per way: its pattern narrows l to " ++ (← ωtoStr (← ωget (← r_0.get) "over")) ++ "\\{" ++ (← ωtoStr (← pattern_0.get)) ++ "\\}, which holds " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← share_0.get)))) ++ " of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is " ++ (← ωtoStr (← members_0.get)) ++ " of l's ways and one firing " ++ (← ωtoStr (← does_0.get)) ++ " " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "num" ((← dot! (← w_0.get) rabs ())))))) ++ " ray on each. So it " ++ (← ωtoStr (← does_0.get)) ++ " " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← got_0.get)))) ++ " of l's ways a tick: written " ++ (← ωtoStr (← name_0.get)) ++ ": S for a rule, marked by what it does to the rays" : String), (← dot! (← dot! (← ωlst #[("pattern: " ++ (← ωtoStr (← ωget (← r_0.get) "over")) ++ "\\{" ++ (← ωtoStr (← pattern_0.get)) ++ "\\}" : String)]) rconcat ((← factors_0.get))) rconcat ((← ωlst #[("share of l's ways: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← share_0.get)))) ++ "" : String), ("one match: " ++ (← ωtoStr (← members_0.get)) ++ " of l's ways, " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "num" ((← w_0.get)))))) ++ " a way" : String), ("" ++ (← ωtoStr (← name_0.get)) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← got_0.get)))) ++ "" : String)])))))
   (ωsetter (← st_0.get) "rule") (← dot! (← ωget (← r_0.get) "name") rupper ())
+  (ωsetter (← st_0.get) "derivation") (← behind_0.get)
   if true then return (← st_0.get)
+  return ωnull
+ray_impl_static "names_in" (e_0 : Expr) : (RList String) := do
+  let out_0 ← IO.mkRef (← ωlst #[])
+  let walk_0 ← IO.mkRef ωnull
+  walk_0.set (fn! [(x : Expr)] do
+      if ωtruthy (← ωorV (← ωeqv (← ωget x "kind") ("field" : String)) (do pure (← ωeqv (← ωget x "kind") ("sym" : String)))) then
+        if ωtruthy (ωnotV (← dot! (← out_0.get) rcontains ((← ωget x "label")))) then
+          (← dot! (← out_0.get) rpush ((← ωget x "label"))) |> ωsink
+          pure ()
+        pure ()
+      for e1 in (← ωitems (← ωget x "of")) do
+        let y_1 ← IO.mkRef e1
+        (← app! (← walk_0.get) ((← y_1.get))) |> ωsink
+        pure ()
+      Value.null |> ωsink
+      if ωtruthy (!ωisNull (← ωget x "base")) then
+        (← app! (← walk_0.get) ((← ωget x "base"))) |> ωsink
+        pure ()
+      if ωtruthy (!ωisNull (← ωget x "power")) then
+        (← app! (← walk_0.get) ((← ωget x "power"))) |> ωsink
+        pure ()
+      return ωnull)
+  (← app! (← walk_0.get) ((← e_0.get))) |> ωsink
+  if true then return (← out_0.get)
   return ωnull
 ray_impl_method "movement" (ways_0 : Step) : Step := do
   let t_0 ← IO.mkRef (← dot! (← dot! (← ωget self "infos") rfilter ((fn! [t_2] do
@@ -1080,11 +1274,31 @@ ray_impl_method "per_way" (line_0 : Step) (pieces_0 : (RList Step)) (moving__0 :
     pure ()
   Value.null |> ωsink
   let rhs_0 ← IO.mkRef (← call! (← cls% Expr) "add" ((← parts_0.get)))
+  let told_0 ← IO.mkRef (← ωlst #[("the narrowed line: " ++ (← ωtoStr (← ωget (← ωget (← line_0.get) "fact") "of")) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← ωget (← line_0.get) "fact") "to")))) ++ "" : String), ("every narrowing of l is l's ways times the share of them it holds, so the line is divided through by l's ways" : String)])
+  (← dot! (← told_0.get) rpush (("the left: " ++ (← ωtoStr (← ωget (← ωget (← line_0.get) "fact") "of")) ++ " over l's ways is how the lit share moved, followed along its heading - \\Delta\\rho (" ++ (← ωtoStr (← ωget (← moving__0.get) "via")) ++ ")" : String))) |> ωsink
+  for e1 in (← ωitems (← dot! (← ωget self "infos") rfilter ((fn! [t_3] do
+    if true then return (← ωandV (← ωandV (← ωandV (!ωisNull (← ωget (← ωget (← t_3.get) "term") "rule")) (do pure (ωnotV (← ωget (← t_3.get) "transport")))) (do pure (ωnotV (← ωget (← t_3.get) "settles")))) (do pure (← ωnev (← ωget (← t_3.get) "rays") ("0" : String))))
+    return ωnull)))) do
+    let t_1 ← IO.mkRef e1
+    let w_1 ← IO.mkRef (← call! (← cls% Prover) "per_member" ((← ωget (← t_1.get) "ray_count"), (← call! (← cls% Prover) "members_of" ((← t_1.get), true))))
+    if !ωtruthy (ωisNull (← w_1.get)) then
+      if !ωtruthy (← ωeqv (← w_1.get) (0 : Float)) then
+        let nm_1 ← IO.mkRef (← dot! (← ωget (← ωget (← ωget (← t_1.get) "term") "rule") "name") rupper ())
+        let ends_1 ← IO.mkRef (← call! (← cls% Expr) "show" ((← call! (← cls% Prover) "members_of" ((← t_1.get), true))))
+        let piece_1 ← IO.mkRef (← dot! (← dot! (← pieces_0.get) rfilter ((fn! [x_3] do
+          if true then return (← ωeqv (← ωget (← x_3.get) "rule") (← nm_1.get))
+          return ωnull))) rfirst ())
+        let term_1 ← IO.mkRef (← ωtern (ωtruthy (← ωget (← t_1.get) "outside")) (do pure (← call! (← cls% Expr) "show" ((← call! (← cls% Prover) "weighed" ((← w_1.get), (← call! self "share_at" ((← t_1.get), (← fill_0.get)))))))) (do pure ((← ωtern (ωtruthy (← ωgt (← w_1.get) (0 : Float))) (do pure (← ωget (← cls% Prover) "GAIN")) (do pure ("-" ++ (← ωtoStr (← ωget (← cls% Prover) "LOSS")) ++ "" : String))))))
+        let what_1 ← IO.mkRef (← ωtern (ωtruthy (← ωget (← t_1.get) "outside")) (do pure ("the share of l's ways a source lights" : String)) (do pure ((← ωtern (ωtruthy (ωisNull (← piece_1.get))) (do pure ("" : String)) (do pure ("" ++ (← ωtoStr (← ωget (← ωget (← piece_1.get) "fact") "of")) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← ωget (← piece_1.get) "fact") "to")))) ++ "" : String))))))
+        (← dot! (← told_0.get) rpush (("" ++ (← ωtoStr (← nm_1.get)) ++ ": one match moves " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← t_1.get) "ray_count")))) ++ " rays over " ++ (← ωtoStr (← ends_1.get)) ++ " of l's ways - " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "num" ((← w_1.get)))))) ++ " a way, at its share: " ++ (← ωtoStr (← term_1.get)) ++ ", " ++ (← ωtoStr (← what_1.get)) ++ "" : String))) |> ωsink
+        pure ()
+      pure ()
+    pure ()
+  Value.null |> ωsink
+  (← dot! (← told_0.get) rpush (("" ++ (← ωtoStr (← ωget (← cls% Prover) "RAYS_PER_WAY")) ++ ": \\Delta\\rho = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rhs_0.get)))) ++ "" : String))) |> ωsink
   let st_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\Delta\\rho" : String), (← rhs_0.get))), (← ωget (← cls% Prover) "RAYS_PER_WAY"), (← dot! (← ωlst #[(← ωget (← ωget (← line_0.get) "fact") "key"), (← ωget (← ωget (← moving__0.get) "fact") "key")]) rconcat ((← dot! (← pieces_0.get) rmap ((fn! [x_2] do
     if true then return (← ωget (← ωget (← x_2.get) "fact") "key")
-    return ωnull))))), ("the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place" : String), (← dot! (← dot! (← pieces_0.get) rmap ((fn! [x_2] do
-    if true then return ("" ++ (← ωtoStr (← ωget (← ωget (← x_2.get) "fact") "of")) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← ωget (← x_2.get) "fact") "to")))) ++ " (" ++ (← ωtoStr (← ωget (← x_2.get) "via")) ++ ")" : String)
-    return ωnull))) rconcat ((← ωlst #[("" ++ (← ωtoStr (← ωget (← cls% Prover) "RAYS_PER_WAY")) ++ ": \\Delta\\rho = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rhs_0.get)))) ++ "" : String)])))))
+    return ωnull))))), ("the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place" : String), (← told_0.get)))
   (ωsetter (← st_0.get) "derivation") (← dot! (← ωlst #[(← line_0.get), (← moving__0.get)]) rconcat ((← pieces_0.get)))
   if true then return (← st_0.get)
   return ωnull
@@ -1165,13 +1379,14 @@ ray_impl_method "record_left" (s_0 : Store) (rays_c_0 : Step) (ways_c_0 : Step) 
   let relights_0 ← IO.mkRef (← ωget self "relights")
   let walks_0 ← IO.mkRef (← call! self "walk_of" ((← s_0.get)))
   let dim_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("D" : String)))
-  let deeper_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← walks_0.get))) (do pure (← call! (← cls% Expr) "num" ((1 : Float)))) (do pure (← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← dim_0.get), (← R_0.get)]))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "sub" ((← dim_0.get), (← call! (← cls% Expr) "num" ((2 : Float))))), (← walks_0.get)])))))))])))))
+  let spread__0 ← IO.mkRef (← call! self "spread_of" ((← s_0.get)))
+  let deeper_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← spread__0.get))) (do pure (← call! (← cls% Expr) "num" ((1 : Float)))) (do pure (← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "div" ((← R_0.get), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "sub" ((← dim_0.get), (← call! (← cls% Expr) "num" ((2 : Float))))), (← ωelem (← spread__0.get) (0 : Float))])))))))])))))
   let per_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("x.\\bar{m}" : String))), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Prover) "reach" (("x.\\bar{R}" : String))))), (← call! (← cls% Expr) "pown" ((← shell_0.get), (← ωneg (1 : Float)))), (← deeper_0.get)])))
-  let walked_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← walks_0.get))) (do pure ("-" : String)) (do pure (← call! (← cls% Expr) "show" ((← walks_0.get)))))
+  let walked_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← spread__0.get))) (do pure ("-" : String)) (do pure (← call! (← cls% Expr) "show" ((← ωelem (← spread__0.get) (0 : Float))))))
   let afresh_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← relights_0.get))) (do pure ("-" : String)) (do pure (← dot! (← ωget (← ωget (← ωget (← relights_0.get) "term") "rule") "name") rupper ())))
   let rhs_0 ← IO.mkRef (← call! (← cls% Expr) "add" ((← ωlst #[(← base_0.get), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "pown" ((← k_0.get), (← ωneg (1 : Float)))), (← call! (← cls% Expr) "call" (("\\sum_{x = x_{@t}}" : String), (← per_0.get)))])))])))
   let lhs_0 ← IO.mkRef ("\\Delta\\paren{DEG·\\rho + " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ "·n_{f}}" : String)
-  if true then return (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("n_{f,l}\\paren{t}" : String), (← rhs_0.get))), ("the record every body leaves at a local" : String), (← ωlst #[(← ωget (← ωget (← rays_c_0.get) "fact") "key"), (← ωget (← ωget (← ways_c_0.get) "fact") "key"), (← ωget (← ωget (← settles_0.get) "fact") "key")]), ("a meeting turns " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ " of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ " times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ ", on the settled record. Each body is read as it was when its rays left it, at its own distance then" : String), (← ωlst #[("" ++ (← ωtoStr (← lhs_0.get)) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← both_0.get)))) ++ "" : String), ("the settled vacuum underneath: n_{f} at \\rho_{\\infty}, " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← base_0.get)))) ++ "" : String), ("x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then" : String), ("the walk: " ++ (← ωtoStr (← afresh_0.get)) ++ " lights all DEG of a point's ways, so a heading is drawn afresh; \\lambda = " ++ (← ωtoStr (← walked_0.get)) ++ ", outward at \\bar{c}·\\paren{D - 2}\\lambda / \\paren{D·x.\\bar{R}}" : String), ("n_{f,l}\\paren{t} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rhs_0.get)))) ++ "" : String)])))
+  if true then return (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("n_{f,l}\\paren{t}" : String), (← rhs_0.get))), ("the record every body leaves at a local" : String), (← ωlst #[(← ωget (← ωget (← rays_c_0.get) "fact") "key"), (← ωget (← ωget (← ways_c_0.get) "fact") "key"), (← ωget (← ωget (← settles_0.get) "fact") "key")]), ("a meeting turns " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ " of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ " times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ ", on the settled record. Each body is read as it was when its rays left it, at its own distance then" : String), (← ωlst #[("" ++ (← ωtoStr (← lhs_0.get)) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← both_0.get)))) ++ "" : String), ("the settled vacuum underneath: n_{f} at \\rho_{\\infty}, " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← base_0.get)))) ++ "" : String), ("x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then" : String), ("the walk: " ++ (← ωtoStr (← afresh_0.get)) ++ " lights all DEG of a point's ways, so a heading is drawn afresh; \\kappa = " ++ (← ωtoStr (← walked_0.get)) ++ ", outward at \\bar{c}·\\paren{D - 2}\\kappa / x.\\bar{R}" : String), ("n_{f,l}\\paren{t} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rhs_0.get)))) ++ "" : String)])))
   return ωnull
 ray_impl_getter "relights" : TermInfo := do
   if true then return (← dot! (← dot! (← ωget self "infos") rfilter ((fn! [t_2] do
@@ -1188,6 +1403,62 @@ ray_impl_method "walk_of" (s_0 : Store) : Expr := do
     pure ()
   if true then return (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "replace" ((← call! (← cls% Expr) "pown" ((← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← ωget (← ωget (← reach_0.get) "to") "base"))))), (← ωneg (1 : Float)))), ("\\rho" : String), (← call! (← cls% Expr) "field" (("\\rho_{\\infty}" : String)))))))
   return ωnull
+ray_impl_static "fick" (L2_0 : Expr) (X_0 : Expr) : (RList Expr) := do
+  let x__0 ← IO.mkRef (← call! (← cls% Expr) "sym" (("x" : String)))
+  let s__0 ← IO.mkRef (← call! (← cls% Expr) "sym" (("s" : String)))
+  let n0_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("n_{0}" : String)))
+  let n1_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("n_{1}" : String)))
+  let n_at_0 ← IO.mkRef ωnull
+  n_at_0.set (fn! [(y : Expr)] do
+      if true then return (← call! (← cls% Expr) "add" ((← ωlst #[(← n0_0.get), (← call! (← cls% Expr) "mul" ((← ωlst #[(← n1_0.get), y])))])))
+      return ωnull)
+  let across_0 ← IO.mkRef (← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "expand" ((← call! (← cls% Expr) "sub" ((← app! (← n_at_0.get) ((← call! (← cls% Expr) "sub" ((← x__0.get), (← s__0.get))))), (← app! (← n_at_0.get) ((← call! (← cls% Expr) "add" ((← ωlst #[(← x__0.get), (← s__0.get)])))))))))))
+  let anti_0 ← IO.mkRef (← call! (← cls% Expr) "integrate" ((← across_0.get), ("s" : String)))
+  if ωtruthy (ωisNull (← anti_0.get)) then
+    if true then return ωnull
+    pure ()
+  let run_0 ← IO.mkRef (← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "replace" ((← anti_0.get), ("s" : String), (← call! (← cls% Expr) "sym" (("l" : String))))), (← call! (← cls% Expr) "replace" ((← anti_0.get), ("s" : String), (← call! (← cls% Expr) "num" ((0 : Float)))))))))
+  let per_sq_0 ← IO.mkRef (← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "reduced" ((← call! (← cls% Expr) "div" ((← run_0.get), (← call! (← cls% Expr) "to_power" ((← call! (← cls% Expr) "sym" (("l" : String))), (← call! (← cls% Expr) "num" ((2 : Float)))))))))))
+  if ωtruthy (← call! (← cls% Expr) "has" ((← per_sq_0.get), ("l" : String))) then
+    if true then return ωnull
+    pure ()
+  let J_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← per_sq_0.get), (← L2_0.get), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((2 : Float))), (← call! (← cls% Expr) "field" (("D" : String))), (← X_0.get)]))), (← ωneg (1 : Float))))])))
+  let kappa_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "reduced" ((← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "neg" ((← J_0.get))), (← n1_0.get)))))))))
+  if ωtruthy (← call! (← cls% Expr) "mentions" ((← kappa_0.get), ("n_{1}" : String))) then
+    if true then return ωnull
+    pure ()
+  if true then return (← ωlst #[(← kappa_0.get), (← call! (← cls% Prover) "neat" ((← run_0.get)))])
+  return ωnull
+ray_impl_method "spread_of" (s_0 : Store) : (RList Expr) := do
+  let reach_0 ← IO.mkRef (← call! (← s_0.get) "fact" (("is" : String), ("l.reach\\paren{\\bar{R}}" : String)))
+  if ωtruthy (← ωorV (ωisNull (← ωget self "relights")) (do pure (ωisNull (← reach_0.get)))) then
+    if true then return ωnull
+    pure ()
+  if ωtruthy (← ωnev (← ωget (← ωget (← reach_0.get) "to") "kind") ("pow" : String)) then
+    if true then return ωnull
+    pure ()
+  let q_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "replace" ((← ωget (← ωget (← reach_0.get) "to") "base"), ("\\rho" : String), (← call! (← cls% Expr) "field" (("\\rho_{\\infty}" : String)))))))
+  let X__0 ← IO.mkRef (← call! (← cls% Expr) "field" (("X" : String)))
+  let Y__0 ← IO.mkRef (← call! (← cls% Expr) "field" (("Y" : String)))
+  let shift_x_0 ← IO.mkRef (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← q_0.get), (← X__0.get)])))]))), (← X__0.get)))
+  let px_0 ← IO.mkRef (← dot! (← cls% Expr) rsplit ((← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "expand" ((← shift_x_0.get))))), ("X" : String)))
+  if ωtruthy (ωisNull (← px_0.get)) then
+    if true then return ωnull
+    pure ()
+  let X_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "neg" ((← ωelem (← px_0.get) (1 : Float)))), (← ωelem (← px_0.get) (0 : Float))))))
+  let shift_y_0 ← IO.mkRef (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← q_0.get), (← call! (← cls% Expr) "add" ((← ωlst #[(← Y__0.get), (← X_0.get)])))]))), (← Y__0.get)))
+  let py_0 ← IO.mkRef (← dot! (← cls% Expr) rsplit ((← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "expand" ((← shift_y_0.get))))), ("Y" : String)))
+  if ωtruthy (ωisNull (← py_0.get)) then
+    if true then return ωnull
+    pure ()
+  let Y_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "neg" ((← ωelem (← py_0.get) (1 : Float)))), (← ωelem (← py_0.get) (0 : Float))))))
+  let L2_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((2 : Float))), (← Y_0.get)]))), (← X_0.get)])))))
+  let counted_0 ← IO.mkRef (← call! (← cls% Prover) "fick" ((← L2_0.get), (← X_0.get)))
+  if ωtruthy (ωisNull (← counted_0.get)) then
+    if true then return ωnull
+    pure ()
+  if true then return (← ωlst #[(← ωelem (← counted_0.get) (0 : Float)), (← q_0.get), (← X_0.get), (← Y_0.get), (← L2_0.get), (← ωelem (← counted_0.get) (1 : Float))])
+  return ωnull
 ray_impl_method "relativity_of" (s_0 : Store) (left_0 : Step) (mass_0 : Step) : (RList Step) := do
   let walks_0 ← IO.mkRef (← call! self "walk_of" ((← s_0.get)))
   if ωtruthy (ωisNull (← walks_0.get)) then
@@ -1198,7 +1469,18 @@ ray_impl_method "relativity_of" (s_0 : Store) (left_0 : Step) (mass_0 : Step) : 
   let m_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("x.\\bar{m}" : String)))
   let k_0 ← IO.mkRef (← ωget self "fold_weight")
   let r__0 ← IO.mkRef (← call! (← cls% Expr) "sym" (("r" : String)))
-  let grad_n_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((← ωneg (1 : Float)))), (← m_0.get), (← dim_0.get), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← k_0.get), (← walks_0.get)]))), (← ωneg (1 : Float)))), (← call! (← cls% Expr) "to_power" ((← r__0.get), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← dim_0.get)))))])))))
+  let spread_0 ← IO.mkRef (← call! self "spread_of" ((← s_0.get)))
+  if ωtruthy (ωisNull (← spread_0.get)) then
+    if true then return (← ωlst #[])
+    pure ()
+  let kappa_0 ← IO.mkRef (← ωelem (← spread_0.get) (0 : Float))
+  let dn__0 ← IO.mkRef (← call! (← cls% Expr) "field" (("\\partial_{r}n" : String)))
+  let crossing_eq_0 ← IO.mkRef (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "neg" ((← kappa_0.get))), (← dn__0.get), (← call! (← cls% Expr) "to_power" ((← r__0.get), (← call! (← cls% Expr) "sub" ((← dim_0.get), (← call! (← cls% Expr) "num" ((1 : Float)))))))]))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← m_0.get), (← call! (← cls% Expr) "pown" ((← k_0.get), (← ωneg (1 : Float))))])))))
+  let parts_n_0 ← IO.mkRef (← dot! (← cls% Expr) rsplit ((← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "expand" ((← crossing_eq_0.get))))), ("\\partial_{r}n" : String)))
+  if ωtruthy (ωisNull (← parts_n_0.get)) then
+    if true then return (← ωlst #[])
+    pure ()
+  let grad_n_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "reduced" ((← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "neg" ((← ωelem (← parts_n_0.get) (1 : Float)))), (← call! (← cls% Expr) "factored" ((← ωelem (← parts_n_0.get) (0 : Float))))))))))
   let anti_0 ← IO.mkRef (← call! (← cls% Expr) "integrate" ((← grad_n_0.get), ("r" : String)))
   if ωtruthy (ωisNull (← anti_0.get)) then
     if true then return (← ωlst #[])
@@ -1209,16 +1491,15 @@ ray_impl_method "relativity_of" (s_0 : Store) (left_0 : Step) (mass_0 : Step) : 
   let slope_0 ← IO.mkRef (← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "reduced" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((← ωneg (1 : Float)))), (← call! (← cls% Expr) "d" ((← worth_far_0.get), (← ωget (← R_0.get) "label")))])))))))
   let pull_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" (0.5)), (← slope_0.get)])))))
   let strength_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "div" ((← pull_0.get), (← call! (← cls% Expr) "mul" ((← ωlst #[(← m_0.get), (← call! (← cls% Expr) "to_power" ((← R_0.get), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← dim_0.get)))))])))))))
-  let g__0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("g \\aside{far}" : String), (← pull_0.get))), ("the pull far from a body" : String), (← ωlst #[(← ωget (← ωget (← left_0.get) "fact") "key")]), ("what a body is carried along is the folds' slope, g = \\frac{" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ "}{" ++ (← ωtoStr (← ωget (← cls% Vertex) "WORTH")) ++ "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path" : String), (← ωlst #[("J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← grad_n_0.get)))) ++ "" : String), ("n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← far_0.get)))) ++ ", past the free path" : String), ("g = \\frac{" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← pull_0.get)))) ++ "" : String), ("G = \\frac{D}{2\\lambda} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← strength_0.get)))) ++ "" : String)])))
+  let g__0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("g \\aside{far}" : String), (← pull_0.get))), ("the pull far from a body" : String), (← ωlst #[(← ωget (← ωget (← left_0.get) "fact") "key")]), ("what a body is carried along is the folds' slope, g = \\frac{" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ "}{" ++ (← ωtoStr (← ωget (← cls% Vertex) "WORTH")) ++ "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path" : String), (← ωlst #[("a run of length l carries across a face \\int_{0}^{l}\\paren{n\\paren{x - s} - n\\paren{x + s}}ds = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωelem (← spread_0.get) (5 : Float))))) ++ ", a 2D-th each way: \\kappa = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← kappa_0.get)))) ++ "" : String), ("across the shell: -\\kappa\\partial_{r}n·r^{D - 1} = m/k, so \\partial_{r}n = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← grad_n_0.get)))) ++ "" : String), ("the reach: a run is R steps or longer at q^{R}, q = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωelem (← spread_0.get) (1 : Float))))) ++ "" : String), ("X = \\sum q^{R} = 1 + qX: X = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωelem (← spread_0.get) (2 : Float))))) ++ "" : String), ("Y = \\sum Rq^{R} = q\\paren{Y + X}: Y = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωelem (← spread_0.get) (3 : Float))))) ++ "" : String), ("\\langle l^{2}\\rangle = 2Y + X = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωelem (← spread_0.get) (4 : Float))))) ++ "" : String), ("\\kappa = \\frac{\\langle l^{2}\\rangle}{2D\\langle l\\rangle} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← kappa_0.get)))) ++ "" : String), ("J = -\\kappa\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← grad_n_0.get)))) ++ "" : String), ("n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← far_0.get)))) ++ ", past the free path" : String), ("g = \\frac{" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← pull_0.get)))) ++ "" : String), ("G = \\frac{D}{2\\lambda} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← strength_0.get)))) ++ "" : String)])))
   let pot_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← half_k_0.get), (← far_0.get)])))))
   let phi_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\Phi \\aside{far}" : String), (← pot_0.get))), ("the potential is the record" : String), (← ωlst #[(← ωget (← ωget (← g__0.get) "fact") "key")]), ("the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record" : String), (← ωlst #[("\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← pot_0.get)))) ++ "" : String), ("= \\frac{" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← k_0.get)))) ++ "}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out" : String)])))
   let beta_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("\\beta" : String)))
   let m__0 ← IO.mkRef (← call! (← cls% Expr) "field" (("m" : String)))
   let p__0 ← IO.mkRef (← call! (← cls% Expr) "field" (("p" : String)))
   let A__0 ← IO.mkRef (← call! (← cls% Expr) "field" (("A" : String)))
-  let over_0 ← IO.mkRef (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "pown" ((← m__0.get), (2 : Float))), (← call! (← cls% Expr) "pown" ((← p__0.get), (2 : Float)))]))), (← ωneg 0.5)))
-  let standing_e_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← m__0.get), (← call! (← cls% Expr) "pown" ((← A__0.get), 0.5)), (← over_0.get)])))
-  let going_e_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← p__0.get), (← call! (← cls% Expr) "pown" ((← A__0.get), 0.5)), (← over_0.get)])))
+  let standing_e_0 ← IO.mkRef (← call! (← cls% Prover) "read" ((← call! (← cls% Prover) "source_of" (("Source.standing" : String))), (← ωget (← cls% Prover) "BODY")))
+  let going_e_0 ← IO.mkRef (← call! (← cls% Prover) "read" ((← call! (← cls% Prover) "source_of" (("Source.velocity" : String))), (← dot! (← ωget (← cls% Prover) "BODY") rconcat ((← ωlst #[("this.momentum" : String), ("p" : String)])))))
   let both_0 ← IO.mkRef (← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "pown" ((← standing_e_0.get), (2 : Float))), (← call! (← cls% Expr) "pown" ((← going_e_0.get), (2 : Float)))])))
   let off_0 ← IO.mkRef (0 : Float)
   for e1 in (← ωitems (← ωlst #[(← ωlst #[(1 : Float), (0 : Float), (1 : Float)]), (← ωlst #[(1 : Float), (2 : Float), 0.7]), (← ωlst #[(3 : Float), 0.5, 0.4]), (← ωlst #[0.2, (5 : Float), 0.9])])) do
@@ -1230,10 +1511,18 @@ ray_impl_method "relativity_of" (s_0 : Store) (left_0 : Step) (mass_0 : Step) : 
     (← ωwr off_0 (← ωadd (← off_0.get) (← dot! ((← ωsub (← call! (← cls% Expr) "numeric" ((← both_0.get), (← at__1.get))) (← ωelem (← v_1.get) (2 : Float)))) rabs ()))) |> ωsink
     pure ()
   Value.null |> ωsink
+  let unclocked_A_0 ← IO.mkRef ωnull
+  unclocked_A_0.set (fn! [(a : Float)] do
+      let e ← IO.mkRef (← RMap.new)
+      (← (ωatSetter e ("A" : String)) a) |> ωsink
+      if true then return e
+      return ωnull)
   let unclocked_0 ← IO.mkRef (← RMap.new)
   (← (ωatSetter (← unclocked_0.get) ("u" : String)) (0 : Float)) |> ωsink
-  let clock_far_0 ← IO.mkRef (← call! (← cls% Expr) "numeric" ((← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((2 : Float))), (← call! (← cls% Expr) "field" (("u" : String))), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Expr) "field" (("u" : String)))))]))))), (← unclocked_0.get)))
-  let beat_0 ← IO.mkRef (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((← clock_far_0.get))), (← call! (← cls% Expr) "pown" ((← beta_0.get), (2 : Float))))), 0.5))
+  let clock_far_0 ← IO.mkRef (← call! (← cls% Expr) "numeric" ((← call! (← cls% Prover) "read" ((← call! (← cls% Prover) "source_of" (("Source.clock_at" : String))), (← ωlst #[]))), (← unclocked_0.get)))
+  let identity_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "reduced" ((← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "expand" ((← both_0.get)))))))))
+  let plain_0 ← IO.mkRef (← ωandV (ωnotV (← call! (← cls% Expr) "mentions" ((← identity_0.get), ("m" : String)))) (do pure (ωnotV (← call! (← cls% Expr) "mentions" ((← identity_0.get), ("p" : String))))))
+  let beat_0 ← IO.mkRef (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "sub" ((← ωtern (ωtruthy (← plain_0.get)) (do pure (← call! (← cls% Expr) "evaluate" ((← identity_0.get), (← app! (← unclocked_A_0.get) ((← clock_far_0.get)))))) (do pure (← call! (← cls% Expr) "num" ((← clock_far_0.get))))), (← call! (← cls% Expr) "pown" ((← beta_0.get), (2 : Float))))), 0.5))
   let clock_src_0 ← IO.mkRef (← call! (← cls% Prover) "source_of" (("Source.clock_at" : String)))
   let standing_src_0 ← IO.mkRef (← call! (← cls% Prover) "source_of" (("Source.standing" : String)))
   let velocity_src_0 ← IO.mkRef (← call! (← cls% Prover) "source_of" (("Source.velocity" : String)))
@@ -1243,14 +1532,53 @@ ray_impl_method "relativity_of" (s_0 : Store) (left_0 : Step) (mass_0 : Step) : 
     return ωnull))) rfirst ())
   let moved_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← mover_0.get))) (do pure ("MOVEMENT" : String)) (do pure (← dot! (← ωget (← ωget (← ωget (← mover_0.get) "term") "rule") "name") rupper ())))
   let tick_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\frac{d\\tau}{dt}" : String), (← beat_0.get))), ("a body moves or it emits" : String), (← ωlst #[(← ωget (← ωget (← mass_0.get) "fact") "key")]), ("" ++ (← ωtoStr (← moved_0.get)) ++ " steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}" : String), (← ωlst #[("Source.standing = " ++ (← ωtoStr (← standing_src_0.get)) ++ "" : String), ("Source.velocity = " ++ (← ωtoStr (← velocity_src_0.get)) ++ "" : String), ("Source.clock_at = " ++ (← ωtoStr (← clock_src_0.get)) ++ "" : String), ("standing^{2} + \\beta^{2} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← both_0.get)))) ++ " = A: off by " ++ (← ωtoStr (← off_s_0.get)) ++ " on four bodies" : String), ("far off, u = 0: A = " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← clock_far_0.get), (6 : Float)))) ++ ", so \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1" : String), ("fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← beat_0.get)))) ++ "" : String)])))
+  let pull_r_0 ← IO.mkRef (← call! (← cls% Expr) "replace" ((← pull_0.get), (← ωget (← R_0.get) "label"), (← r__0.get)))
+  let work_anti_0 ← IO.mkRef (← call! (← cls% Expr) "integrate" ((← pull_r_0.get), ("r" : String)))
+  if ωtruthy (ωisNull (← work_anti_0.get)) then
+    if true then return (← ωlst #[])
+    pure ()
+  let gained_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "reduced" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((← ωneg (2 : Float)))), (← call! (← cls% Expr) "replace" ((← work_anti_0.get), ("r" : String), (← R_0.get)))])))))))
+  let probe_f_0 ← IO.mkRef (← RMap.new)
+  let names_f_0 ← IO.mkRef (← call! (← cls% Prover) "names_in" ((← call! (← cls% Expr) "add" ((← ωlst #[(← gained_0.get), (← pot_0.get)])))))
+  for i1 in [0:ωrangeN (← dot! (← names_f_0.get) rlength ())] do
+    let i_1 ← IO.mkRef (ωnatF i1)
+    (ωatSetter (← probe_f_0.get) (← ωelem (← names_f_0.get) (← i_1.get))) (← ωadd 0.4 (← ωmul 0.13 (← i_1.get)))
+    pure ()
+  Value.null |> ωsink
+  (← (ωatSetter (← probe_f_0.get) ("D" : String)) (3 : Float)) |> ωsink
+  let off_fall_0 ← IO.mkRef (← dot! ((← ωsub (← call! (← cls% Expr) "numeric" ((← gained_0.get), (← probe_f_0.get))) (← ωmul (2 : Float) (← call! (← cls% Expr) "numeric" ((← pot_0.get), (← probe_f_0.get)))))) rabs ())
+  let off_fall_s_0 ← IO.mkRef (← call! (← cls% Fmt) "fixed" ((← off_fall_0.get), (12 : Float)))
+  let gained_s_0 ← IO.mkRef (← call! (← cls% Expr) "show" ((← gained_0.get)))
   let fall_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((2 : Float))), (← call! (← cls% Expr) "field" (("\\Phi" : String)))])))))
-  let falls_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\beta^{2} \\aside{falling}" : String), (← fall_0.get))), ("a body falling in from far" : String), (← ωlst #[(← ωget (← ωget (← phi_0.get) "fact") "key")]), ("a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it" : String), (← ωlst #[("\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta = -\\frac{d\\Phi}{dt}" : String), ("from rest far off: \\beta^{2} = 2\\Phi" : String)])))
+  let falls_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\beta^{2} \\aside{falling}" : String), (← fall_0.get))), ("a body falling in from far" : String), (← ωlst #[(← ωget (← ωget (← phi_0.get) "fact") "key"), (← ωget (← ωget (← g__0.get) "fact") "key")]), ("a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it" : String), (← ωlst #[("\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta" : String), ("from rest far off: \\beta^{2} = 2\\int_{x.\\bar{R}}^{\\infty}g\\,dr = " ++ (← ωtoStr (← gained_s_0.get)) ++ "" : String), ("against 2\\Phi at D = 3: off by " ++ (← ωtoStr (← off_fall_s_0.get)) ++ "" : String), ("\\beta^{2} = 2\\Phi" : String)])))
   let rs_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" ((2 : Float))), (← pot_0.get), (← call! (← cls% Expr) "to_power" ((← R_0.get), (← call! (← cls% Expr) "sub" ((← dim_0.get), (← call! (← cls% Expr) "num" ((2 : Float)))))))])))))
   let r_0 ← IO.mkRef (← call! (← cls% Expr) "sym" (("r" : String)))
-  let A_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("r_{s}" : String))), (← call! (← cls% Expr) "to_power" ((← r_0.get), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((2 : Float))), (← dim_0.get)))))])))))))
-  let held_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("A \\aside{held}" : String), (← A_0.get))), ("a clock held where a body falls" : String), (← ωlst #[(← ωget (← ωget (← tick_0.get) "fact") "key"), (← ωget (← ωget (← falls_0.get) "fact") "key")]), ("a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat" : String), (← ωlst #[("\\paren{d\\tau/dt}^{2} = 1 - \\beta^{2} = 1 - 2\\Phi" : String), ("r_{s} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rs_0.get)))) ++ "" : String), ("A = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← A_0.get)))) ++ "" : String)])))
+  let carrier__0 ← IO.mkRef (← dot! (← dot! (← ωget (← ωget self "theory") "rules") rfilter ((fn! [r_2] do
+    if true then return (← dot! (← ωget (← r_2.get) "source") rcontains (("momentum = " : String)))
+    return ωnull))) rfirst ())
+  let carry_line_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← carrier__0.get))) (do pure ("" : String)) (do pure (← ωorElse (← dot! (← dot! (← dot! (← ωget (← carrier__0.get) "source") rsplit (("\n" : String))) rfilter ((fn! [x_2] do
+    if true then return (← dot! (← x_2.get) rcontains (("momentum = " : String)))
+    return ωnull))) rfirst ()) (do pure ("" : String)))))
+  let beat_fall_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "replace" ((← call! (← cls% Expr) "pown" ((← beat_0.get), (2 : Float))), ("\\beta" : String), (← call! (← cls% Expr) "pown" ((← fall_0.get), 0.5))))))
+  let A_comp_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "reduced" ((← call! (← cls% Expr) "replace" ((← beat_fall_0.get), ("\\Phi" : String), (← call! (← cls% Expr) "replace" ((← pot_0.get), (← ωget (← R_0.get) "label"), (← r_0.get)))))))))
+  let A_named_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("r_{s}" : String))), (← call! (← cls% Expr) "to_power" ((← r_0.get), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((2 : Float))), (← dim_0.get)))))])))))))
+  let A_check_0 ← IO.mkRef (← call! (← cls% Expr) "replace" ((← A_named_0.get), ("r_{s}" : String), (← rs_0.get)))
+  let probe_a_0 ← IO.mkRef (← RMap.new)
+  let names_a_0 ← IO.mkRef (← call! (← cls% Prover) "names_in" ((← call! (← cls% Expr) "add" ((← ωlst #[(← A_comp_0.get), (← A_check_0.get)])))))
+  for i1 in [0:ωrangeN (← dot! (← names_a_0.get) rlength ())] do
+    let i_1 ← IO.mkRef (ωnatF i1)
+    (ωatSetter (← probe_a_0.get) (← ωelem (← names_a_0.get) (← i_1.get))) (← ωadd 0.4 (← ωmul 0.11 (← i_1.get)))
+    pure ()
+  Value.null |> ωsink
+  (← (ωatSetter (← probe_a_0.get) ("D" : String)) (3 : Float)) |> ωsink
+  (← (ωatSetter (← probe_a_0.get) ("r" : String)) 2.7) |> ωsink
+  let off_a_0 ← IO.mkRef (← dot! ((← ωsub (← call! (← cls% Expr) "numeric" ((← A_comp_0.get), (← probe_a_0.get))) (← call! (← cls% Expr) "numeric" ((← A_check_0.get), (← probe_a_0.get))))) rabs ())
+  let off_a_s_0 ← IO.mkRef (← call! (← cls% Fmt) "fixed" ((← off_a_0.get), (12 : Float)))
+  let A_0 ← IO.mkRef (← ωtern (ωtruthy (← ωlt (← off_a_0.get) 0.000000001)) (do pure (← A_named_0.get)) (do pure (← A_comp_0.get)))
+  let held_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("A \\aside{held}" : String), (← A_0.get))), ("a clock held where a body falls" : String), (← ωlst #[(← ωget (← ωget (← tick_0.get) "fact") "key"), (← ωget (← ωget (← falls_0.get) "fact") "key")]), ("a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat" : String), (← ωlst #[("TRANSPORT: " ++ (← ωtoStr (← dot! (← carry_line_0.get) rtrim ())) ++ " - so the points at r flow in at the falling body's speed, and a held clock moves against them at \\beta^{2} = 2\\Phi" : String), ("its beat with that speed put in: \\paren{d\\tau/dt}^{2} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← beat_fall_0.get)))) ++ "" : String), ("the far potential at r put in: A = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← A_comp_0.get)))) ++ "" : String), ("r_{s} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← rs_0.get)))) ++ ": A = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← A_named_0.get)))) ++ ", off by " ++ (← ωtoStr (← off_a_s_0.get)) ++ "" : String)])))
+  let beat_sq_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "replace" ((← call! (← cls% Expr) "pown" ((← beat_0.get), (2 : Float))), ("\\beta" : String), (← call! (← cls% Expr) "pown" ((← fall_0.get), 0.5))))))
   let B_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "pown" ((← A_0.get), (← ωneg (1 : Float))))))
-  let ruler_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("B \\aside{held}" : String), (← B_0.get))), ("a ruler held where a body falls" : String), (← ωlst #[(← ωget (← ωget (← held_0.get) "fact") "key")]), ("and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it" : String), (← ωlst #[("B = \\frac{1}{A} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← B_0.get)))) ++ "" : String), ("A·B = 1" : String)])))
+  let ruler_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("B \\aside{held}" : String), (← B_0.get))), ("a ruler held where a body falls" : String), (← ωlst #[(← ωget (← ωget (← held_0.get) "fact") "key")]), ("and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it" : String), (← ωlst #[("the beat with the fall put in: \\paren{d\\tau/dt}^{2} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← beat_sq_0.get)))) ++ "" : String), ("B = \\paren{d\\tau/dt}^{-2} = \\frac{1}{A} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← B_0.get)))) ++ "" : String), ("A·B = 1" : String)])))
   let b_0 ← IO.mkRef (← call! (← cls% Expr) "sym" (("b" : String)))
   let index_0 ← IO.mkRef (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "div" ((← B_0.get), (← A_0.get))), 0.5))
   let turn_at_0 ← IO.mkRef ωnull
@@ -1359,22 +1687,54 @@ ray_impl_method "scale_of" (hub_0 : Step) (settles_0 : Step) : (RList Step) := d
   let eps_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← meets_0.get), (← ends_0.get), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← vac_0.get)))])))))
   let potential_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\varepsilon" : String), (← eps_0.get))), ("what the vacuum would grow, had no mass been there" : String), (← ωlst #[(← ωget (← ωget (← settles_0.get) "fact") "key")]), ("" ++ (← ωtoStr (← met_0.get)) ++ " folds the two points of a meeting into one and, at each of its " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ends_0.get)))) ++ " ends, leaves the point behind the ray where the way behind is dark. On the continuous line nothing ties the way behind to the ray that met, so it is dark at the share the density leaves dark, 1 - \\rho. So the vacuum makes room at every meeting - not on net, since the fold took a point first and creation hands back what a point holds, but as the growth the vacuum would have were nothing folding it: what keeps it from collapsing. Where a body is, its rays meet the vacuum's and do the same, at the edge of its influence" : String), (← ωlst #[("meetings a point a tick: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← meets_0.get)))) ++ "" : String), ("behind each of " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ends_0.get)))) ++ " ends, dark at 1 - \\rho_{\\infty}" : String), ("\\varepsilon = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← eps_0.get)))) ++ "" : String)])))
   (ωsetter (← potential_0.get) "derivation") (← ωlst #[(← settles_0.get)])
-  let own_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← eps_0.get), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "field" (("D" : String))), (← ωneg (1 : Float))))])))))
-  let lam_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("H_{\\Lambda}" : String), (← own_0.get))), ("the rate the vacuum would expand at" : String), (← ωlst #[(← ωget (← ωget (← potential_0.get) "fact") "key")]), ("room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate" : String), (← ωlst #[("\\dot{V} = \\varepsilon V with V \\propto R^{D}" : String), ("H_{\\Lambda} = \\varepsilon/D = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← own_0.get)))) ++ "" : String)])))
+  let Rv_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("R" : String)))
+  let ball_v_0 ← IO.mkRef (← call! (← cls% Expr) "to_power" ((← Rv_0.get), (← call! (← cls% Expr) "field" (("D" : String)))))
+  let per_radius_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← Rv_0.get), (← call! (← cls% Expr) "d" ((← ball_v_0.get), ("R" : String))), (← call! (← cls% Expr) "pown" ((← ball_v_0.get), (← ωneg (1 : Float))))])))))
+  let own_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "div" ((← eps_0.get), (← per_radius_0.get)))))
+  let lam_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("H_{\\Lambda}" : String), (← own_0.get))), ("the rate the vacuum would expand at" : String), (← ωlst #[(← ωget (← ωget (← potential_0.get) "fact") "key")]), ("room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate" : String), (← ωlst #[("\\dot{V} = \\varepsilon V with V \\propto R^{D}" : String), ("\\frac{d\\ln V}{d\\ln R} = \\frac{R}{V}\\frac{dV}{dR} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← per_radius_0.get)))) ++ "" : String), ("H_{\\Lambda} = \\varepsilon/" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← per_radius_0.get)))) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← own_0.get)))) ++ "" : String)])))
   (ωsetter (← lam_0.get) "derivation") (← ωlst #[(← potential_0.get)])
-  let a0_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← v_0.get), (← own_0.get)])))))
+  let felt_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("g" : String)))
+  let turned_0 ← IO.mkRef (← call! (← cls% Expr) "integrate" ((← felt_0.get), ("\\tau" : String)))
+  if ωtruthy (ωisNull (← turned_0.get)) then
+    if true then return (← ωlst #[(← straight_0.get), (← potential_0.get), (← lam_0.get)])
+    pure ()
+  let life_parts_0 ← IO.mkRef (← dot! (← cls% Expr) rsplit ((← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "expand" ((← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "replace" ((← turned_0.get), ("\\tau" : String), (← call! (← cls% Expr) "field" (("\\tau" : String))))), (← v_0.get))))))), ("\\tau" : String)))
+  if ωtruthy (ωisNull (← life_parts_0.get)) then
+    if true then return (← ωlst #[(← straight_0.get), (← potential_0.get), (← lam_0.get)])
+    pure ()
+  let lasts_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "neg" ((← ωelem (← life_parts_0.get) (1 : Float)))), (← ωelem (← life_parts_0.get) (0 : Float))))))
+  let grown_0 ← IO.mkRef (← call! (← cls% Expr) "integrate" ((← own_0.get), ("\\tau" : String)))
+  if ωtruthy (ωisNull (← grown_0.get)) then
+    if true then return (← ωlst #[(← straight_0.get), (← potential_0.get), (← lam_0.get)])
+    pure ()
+  let room_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "replace" ((← grown_0.get), ("\\tau" : String), (← lasts_0.get))), (← call! (← cls% Expr) "replace" ((← grown_0.get), ("\\tau" : String), (← call! (← cls% Expr) "num" ((0 : Float)))))))))))
+  let a0_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "reduced" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← room_0.get), (← felt_0.get)])))))))))
   let scale_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("a_{0}" : String), (← a0_0.get))), ("the scale is the vacuum's own growth" : String), (← ωlst #[(← ωget (← ωget (← straight_0.get) "fact") "key"), (← ωget (← ωget (← lam_0.get) "fact") "key")]), ("" ++ (← ωtoStr (← lit_0.get)) ++ " fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. " ++ (← ωtoStr (← sent_0.get)) ++ " sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch" : String), (← ωlst #[("" ++ (← ωtoStr (← lit_0.get)) ++ ": fires at a free point, lights every way - the vacuum pulses, every other tick" : String), ("" ++ (← ωtoStr (← sent_0.get)) ++ ": a source moves or emits, so each move flips the parity, fore against aft" : String), ("steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off" : String), ("H_{\\Lambda} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← own_0.get)))) ++ "" : String), ("a_{0} = vH_{\\Lambda} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← a0_0.get)))) ++ "" : String)])))
   (ωsetter (← scale_0.get) "derivation") (← ωlst #[(← straight_0.get), (← lam_0.get)])
   let g_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("g_{N}" : String)))
   let a_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("a_{0}" : String)))
-  let felt_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("g" : String)))
-  let lasts_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← v_0.get), (← call! (← cls% Expr) "pown" ((← felt_0.get), (← ωneg (1 : Float))))])))))
-  let lasting_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\tau \\aside{a heading}" : String), (← lasts_0.get))), ("how long a heading lasts" : String), (← ωlst #[(← ωget (← ωget (← straight_0.get) "fact") "key")]), ("" ++ (← ωtoStr (← moved_0.get)) ++ " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips " ++ (← ωtoStr (← sent_0.get)) ++ " sends with cancel fore and aft; accelerating, they pile up for that long" : String), (← ωlst #[("what a heading keeps: v = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← v_0.get)))) ++ "" : String), ("\\tau = v/g = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← lasts_0.get)))) ++ "" : String)])))
+  let lasting_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("\\tau \\aside{a heading}" : String), (← lasts_0.get))), ("how long a heading lasts" : String), (← ωlst #[(← ωget (← ωget (← straight_0.get) "fact") "key")]), ("" ++ (← ωtoStr (← moved_0.get)) ++ " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips " ++ (← ωtoStr (← sent_0.get)) ++ " sends with cancel fore and aft; accelerating, they pile up for that long" : String), (← ωlst #[("what a heading keeps: v = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← v_0.get)))) ++ "" : String), ("turned by what is felt: \\int_{0}^{\\tau} g = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← turned_0.get)))) ++ "" : String), ("" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← turned_0.get)))) ++ " = v: \\tau = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← lasts_0.get)))) ++ "" : String)])))
   (ωsetter (← lasting_0.get) "derivation") (← ωlst #[(← straight_0.get)])
-  let room_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← own_0.get), (← lasts_0.get)])))))
-  let roomed_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("the room made in a heading" : String), (← room_0.get))), ("the room the vacuum makes meanwhile" : String), (← ωlst #[(← ωget (← ωget (← lasting_0.get) "fact") "key"), (← ωget (← ωget (← lam_0.get) "fact") "key")]), ("what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" ++ (← ωtoStr (← met_0.get)) ++ " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt" : String), (← ωlst #[("H_{\\Lambda} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← own_0.get)))) ++ "" : String), ("H_{\\Lambda}\\tau = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← room_0.get)))) ++ "" : String), ("= a_{0}/g, a_{0} = vH_{\\Lambda} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← a0_0.get)))) ++ "" : String)])))
+  let roomed_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("the room made in a heading" : String), (← room_0.get))), ("the room the vacuum makes meanwhile" : String), (← ωlst #[(← ωget (← ωget (← lasting_0.get) "fact") "key"), (← ωget (← ωget (← lam_0.get) "fact") "key")]), ("what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" ++ (← ωtoStr (← met_0.get)) ++ " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt" : String), (← ωlst #[("H_{\\Lambda} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← own_0.get)))) ++ "" : String), ("\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← grown_0.get)))) ++ " at \\tau = v/g: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← room_0.get)))) ++ "" : String), ("per unit of 1/g, room times g: a_{0} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← a0_0.get)))) ++ "" : String)])))
   (ωsetter (← roomed_0.get) "derivation") (← ωlst #[(← lasting_0.get), (← lam_0.get)])
-  let solved_0 ← IO.mkRef (← call! (← cls% Prover) "closing_root" ((← g_0.get), (← a_0.get)))
+  let ratio_e_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← room_0.get), (← felt_0.get), (← call! (← cls% Expr) "pown" ((← a0_0.get), (← ωneg (1 : Float))))])))
+  let probe_g_0 ← IO.mkRef (← RMap.new)
+  let names_r_0 ← IO.mkRef (← call! (← cls% Prover) "names_in" ((← ratio_e_0.get)))
+  for i1 in [0:ωrangeN (← dot! (← names_r_0.get) rlength ())] do
+    let i_1 ← IO.mkRef (ωnatF i1)
+    (ωatSetter (← probe_g_0.get) (← ωelem (← names_r_0.get) (← i_1.get))) (← ωadd 0.3 (← ωmul 0.17 (← i_1.get)))
+    pure ()
+  Value.null |> ωsink
+  let per_scale_0 ← IO.mkRef (← call! (← cls% Expr) "numeric" ((← ratio_e_0.get), (← probe_g_0.get)))
+  let room_a_0 ← IO.mkRef (← call! (← cls% Expr) "mul" ((← ωlst #[(← a_0.get), (← call! (← cls% Expr) "pown" ((← felt_0.get), (← ωneg (1 : Float))))])))
+  let R0_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("R_{0}" : String)))
+  let swept_0 ← IO.mkRef (← call! (← cls% Expr) "integrate" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← own_0.get), (← R0_0.get)]))), ("\\tau" : String)))
+  let widened_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← swept_0.get))) (do pure ωnull) (do pure (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "reduced" ((← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "add" ((← ωlst #[(← R0_0.get), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "replace" ((← swept_0.get), ("\\tau" : String), (← lasts_0.get))), (← call! (← cls% Expr) "replace" ((← swept_0.get), ("\\tau" : String), (← call! (← cls% Expr) "num" ((0 : Float)))))))]))), (← R0_0.get)))))))))))
+  let widened_s_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← widened_0.get))) (do pure ("?" : String)) (do pure (← call! (← cls% Expr) "show" ((← widened_0.get)))))
+  let at_cl_0 ← IO.mkRef (← RMap.new)
+  (← (ωatSetter (← at_cl_0.get) ("g_{N}" : String)) 0.37) |> ωsink
+  (← (ωatSetter (← at_cl_0.get) ("a_{0}" : String)) 0.11) |> ωsink
+  let solved_0 ← IO.mkRef (← call! (← cls% Prover) "closing_root" ((← g_0.get), (← room_a_0.get), (← at_cl_0.get)))
   let got_0 ← IO.mkRef (← ωelem (← solved_0.get) (4 : Float))
   let check_0 ← IO.mkRef (← RMap.new)
   (← (ωatSetter (← check_0.get) ("g_{N}" : String)) 0.37) |> ωsink
@@ -1389,7 +1749,7 @@ ray_impl_method "scale_of" (hub_0 : Step) (settles_0 : Step) : (RList Step) := d
   (← (ωatSetter (← strong__0.get) ("g_{N}" : String)) (100000000 : Float)) |> ωsink
   (← (ωatSetter (← strong__0.get) ("a_{0}" : String)) (1 : Float)) |> ωsink
   let strong_0 ← IO.mkRef (← ωdiv (← call! (← cls% Expr) "numeric" ((← got_0.get), (← strong__0.get))) (100000000 : Float))
-  let closing_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("F_{g} \\aside{closing}" : String), (← got_0.get))), ("what is felt, with the mismatch closed" : String), (← ωlst #[(← ωget (← ωget (← roomed_0.get) "fact") "key"), (← ωget (← ωget (← scale_0.get) "fact") "key")]), ("what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling" : String), (← ωlst #[("g = g_{N}\\paren{1 + H_{\\Lambda}\\tau} = g_{N}\\paren{1 + \\frac{a_{0}}{g}}" : String), ("g^{2} - g_{N}g - g_{N}a_{0} = 0, so F_{g} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← got_0.get)))) ++ "" : String), ("checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← residual_0.get), (12 : Float)))) ++ "" : String), ("weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← weak_0.get), (6 : Float)))) ++ "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← strong_0.get), (6 : Float)))) ++ "" : String), ("on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law" : String)])))
+  let closing_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("F_{g} \\aside{closing}" : String), (← got_0.get))), ("what is felt, with the mismatch closed" : String), (← ωlst #[(← ωget (← ωget (← roomed_0.get) "fact") "key"), (← ωget (← ωget (← scale_0.get) "fact") "key")]), ("what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling" : String), (← ωlst #[("a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = " ++ (← ωtoStr (← widened_s_0.get)) ++ "" : String), ("g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← room_0.get)))) ++ "" : String), ("H_{\\Lambda}\\tau·g/a_{0} = " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← per_scale_0.get), (9 : Float)))) ++ " at any value of every name in it: the room is a_{0}/g" : String), ("times g: " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωelem (← solved_0.get) (0 : Float))))) ++ " = 0, so F_{g} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← got_0.get)))) ++ "" : String), ("checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← residual_0.get), (12 : Float)))) ++ "" : String), ("weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← weak_0.get), (6 : Float)))) ++ "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " ++ (← ωtoStr (← call! (← cls% Fmt) "fixed" ((← strong_0.get), (6 : Float)))) ++ "" : String), ("on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law" : String)])))
   (ωsetter (← closing_0.get) "derivation") (← ωlst #[(← roomed_0.get), (← scale_0.get)])
   let psi_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("\\psi" : String)))
   let w_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "sub" ((← got_0.get), (← g_0.get)))))
@@ -1441,7 +1801,9 @@ ray_impl_method "leftover" (rays_c_0 : Step) : Step := do
     return ωnull))) rconcat ((← dot! (← over_0.get) rfilter ((fn! [x_2] do
     if true then return (ωnotV (← call! (← cls% Expr) "mentions" ((← x_2.get), (← ωget (← ωget (← rays_c_0.get) "fact") "of"))))
     return ωnull)))))))
-  if true then return (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" ((← m_0.get), (← got_0.get))), ("the mass is what the vacuum leaves over" : String), (← ωlst #[(← ωget (← ωget (← rays_c_0.get) "fact") "key")]), ("the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source" : String), (← ωlst #[("" ++ (← ωtoStr (← ωget (← ωget (← rays_c_0.get) "fact") "of")) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← ωget (← rays_c_0.get) "fact") "to")))) ++ "" : String), ("" ++ (← ωtoStr (← m_0.get)) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← got_0.get)))) ++ "" : String)])))
+  let st_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" ((← m_0.get), (← got_0.get))), ("the mass is what the vacuum leaves over" : String), (← ωlst #[(← ωget (← ωget (← rays_c_0.get) "fact") "key")]), ("the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source" : String), (← ωlst #[("" ++ (← ωtoStr (← ωget (← ωget (← rays_c_0.get) "fact") "of")) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← ωget (← rays_c_0.get) "fact") "to")))) ++ "" : String), ("linear in " ++ (← ωtoStr (← m_0.get)) ++ ": " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωelem (← parts_0.get) (0 : Float))))) ++ "·" ++ (← ωtoStr (← m_0.get)) ++ " + " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωelem (← parts_0.get) (1 : Float))))) ++ " = 0" : String), ("" ++ (← ωtoStr (← m_0.get)) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← got_0.get)))) ++ "" : String)])))
+  (ωsetter (← st_0.get) "derivation") (← ωlst #[(← rays_c_0.get)])
+  if true then return (← st_0.get)
   return ωnull
 ray_impl_method "model_chain" (s_0 : Store) (rays_l_0 : Step) (space_l_0 : Step) (spaced_0 : Step) (folded_0 : Step) (one_0 : Step) : (RList Step) := do
   if ωtruthy (← ωorV (ωisNull (← rays_l_0.get)) (do pure (ωisNull (← space_l_0.get)))) then
@@ -1456,7 +1818,7 @@ ray_impl_method "model_chain" (s_0 : Store) (rays_l_0 : Step) (space_l_0 : Step)
   let pieces_0 ← IO.mkRef (← dot! (← dot! (← dot! (← ωget self "infos") rfilter ((fn! [t_4] do
     if true then return (← ωandV (← ωandV (← ωandV (!ωisNull (← ωget (← ωget (← t_4.get) "term") "rule")) (do pure (ωnotV (← ωget (← t_4.get) "transport")))) (do pure (ωnotV (← ωget (← t_4.get) "settles")))) (do pure (← ωnev (← ωget (← t_4.get) "rays") ("0" : String))))
     return ωnull))) rmap ((fn! [t_3] do
-    if true then return (← call! self "rule_piece" ((← t_3.get), (← fill_0.get)))
+    if true then return (← call! self "rule_piece" ((← t_3.get), (← fill_0.get), (← s_0.get)))
     return ωnull))) rfilter ((fn! [x_2] do
     if true then return (!ωisNull (← x_2.get))
     return ωnull)))
@@ -1479,6 +1841,7 @@ ray_impl_method "model_chain" (s_0 : Store) (rays_l_0 : Step) (space_l_0 : Step)
   if ωtruthy (ωisNull (← mass_0.get)) then
     if true then return (← ωlst #[])
     pure ()
+  (ωsetter self "mass_path") (← dot! (← dot! (← ωlst #[(← rays_l_0.get)]) rconcat ((← pieces_0.get))) rconcat ((← ωlst #[(← moving__0.get), (← rays_c_0.get), (← mass_0.get)])))
   if true then return (← dot! (← dot! (← dot! (← dot! (← dot! (← ωlst #[(← rays_l_0.get), (← space_l_0.get), (← ways_0.get), (← moved_0.get)]) rconcat ((← pieces_0.get))) rconcat ((← ωlst #[(← moving__0.get), (← rays_c_0.get), (← ways_c_0.get), (← moves_0.get), (← settles_0.get), (← left_0.get)]))) rconcat ((← call! self "relativity_of" ((← s_0.get), (← left_0.get), (← mass_0.get))))) rconcat ((← call! self "expansion_of" ((← s_0.get), (← settles_0.get))))) rconcat ((← ωlst #[(← mass_0.get)])))
   return ωnull
 ray_impl_method "lean" (rec_0 : Step) : Step := do
@@ -1557,8 +1920,11 @@ ray_impl_method "mass_as_gravity" (quiet_0 : Step) (s_0 : Store) : Step := do
   if true then return (← st_0.get)
   return ωnull
 ray_impl_method "bent_far" (bent_0 : Step) (known_0 : Step) (quiet_0 : Step) : Step := do
-  let screened_0 ← IO.mkRef (← call! (← cls% Expr) "call" (("\\sum_{x = x_{@t}}" : String), (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "field" (("x.\\bar{m}" : String))), (← call! (← cls% Prover) "reach" (("x.\\bar{R}" : String)))])))))
-  let got_0 ← IO.mkRef (← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "field" (("g_{N}" : String))), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← screened_0.get)))))
+  let screened_0 ← IO.mkRef (← ωorElse (← call! (← cls% Prover) "sum_in" ((← ωget (← ωget (← known_0.get) "fact") "to"))) (do pure (← call! (← cls% Expr) "field" (("?" : String)))))
+  let gl_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("g" : String)))
+  let line_g_0 ← IO.mkRef (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "field" (("g_{N}" : String))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← screened_0.get), (← gl_0.get)])))]))), (← gl_0.get)))
+  let parts_g_0 ← IO.mkRef (← dot! (← cls% Expr) rsplit ((← call! (← cls% Expr) "expand" ((← line_g_0.get))), ("g" : String)))
+  let got_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← parts_g_0.get))) (do pure (← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "field" (("g_{N}" : String))), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "num" ((1 : Float))), (← screened_0.get)))))) (do pure (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "div" ((← call! (← cls% Expr) "neg" ((← ωelem (← parts_g_0.get) (1 : Float)))), (← ωelem (← parts_g_0.get) (0 : Float))))))))
   if true then return (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("g \\aside{bent}" : String), (← got_0.get))), ("the far field, bent" : String), (← ωlst #[(← ωget (← ωget (← bent_0.get) "fact") "key"), (← ωget (← ωget (← known_0.get) "fact") "key"), (← ωget (← ωget (← quiet_0.get) "fact") "key")]), ("the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out" : String), (← ωlst #[("" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget (← ωget (← quiet_0.get) "fact") "to")))) ++ " = l.\\bar{m}" : String), ("\\partial_{\\hat{d}}\\rho_{l}: the rays alone - " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← screened_0.get)))) ++ "" : String), ("g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g" : String), ("g \\aside{bent} = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← got_0.get)))) ++ "" : String)])))
   return ωnull
 ray_impl_method "record_here" (big_s_0 : Step) (bal_0 : Step) : Step := do
@@ -1838,16 +2204,13 @@ ray_impl_method "rule_named" (name_0 : String) : Value := do
     return ωnull))) rfirst ())
   if true then return (← ωtern (ωtruthy (ωisNull (← t_0.get))) (do pure ωnull) (do pure (← ωget (← ωget (← t_0.get) "term") "rule")))
   return ωnull
-ray_impl_static "closing_root" (gN_0 : Expr) (a0_0 : Expr) : (RList Expr) := do
+ray_impl_static "closing_root" (gN_0 : Expr) (room_0 : Expr) (at__0 : object) : (RList Expr) := do
   let gg_0 ← IO.mkRef (← call! (← cls% Expr) "field" (("g" : String)))
-  let law_0 ← IO.mkRef (← call! (← cls% Expr) "expand" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← gg_0.get), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← gN_0.get), (← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Expr) "mul" ((← ωlst #[(← a0_0.get), (← call! (← cls% Expr) "pown" ((← gg_0.get), (← ωneg (1 : Float))))])))])))]))), (← gg_0.get)))])))))
+  let law_0 ← IO.mkRef (← call! (← cls% Expr) "expand" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← gg_0.get), (← call! (← cls% Expr) "sub" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← gN_0.get), (← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← room_0.get)])))]))), (← gg_0.get)))])))))
   let zero_0 ← IO.mkRef ωnull
   zero_0.set (fn! [(e : Expr)] do
       if true then return (← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "replace" (e, ("g" : String), (← call! (← cls% Expr) "num" ((0 : Float)))))))
       return ωnull)
-  let at__0 ← IO.mkRef (← RMap.new)
-  (ωatSetter (← at__0.get) (← ωget (← gN_0.get) "label")) 0.37
-  (ωatSetter (← at__0.get) (← ωget (← a0_0.get) "label")) 0.11
   let lead_0 ← IO.mkRef (← call! (← cls% Expr) "numeric" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" (0.5)), (← app! (← zero_0.get) ((← call! (← cls% Expr) "d" ((← call! (← cls% Expr) "d" ((← law_0.get), ("g" : String))), ("g" : String)))))]))), (← at__0.get)))
   (← ωwr law_0 (← ωtern (ωtruthy (← ωlt (← lead_0.get) (0 : Float))) (do pure (← call! (← cls% Expr) "expand" ((← call! (← cls% Expr) "neg" ((← law_0.get)))))) (do pure (← law_0.get)))) |> ωsink
   let c2_0 ← IO.mkRef (← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "num" (0.5)), (← app! (← zero_0.get) ((← call! (← cls% Expr) "d" ((← call! (← cls% Expr) "d" ((← law_0.get), ("g" : String))), ("g" : String)))))])))))
@@ -1939,7 +2302,11 @@ ray_impl_getter "proof" : Proof := do
     let q_2 ← IO.mkRef (← ωget (← t_2.get) "asked")
     let p_2 ← IO.mkRef (← new! Proved («theorem» := (← ωget (← t_2.get) "id"), «theory» := (← ωget (← ωget self "theory") "name"), «asks» := (← ωget (← q_2.get) "asks"), «about» := (← ωget (← q_2.get) "about")))
     let hit_2 ← IO.mkRef (← ωtern (ωtruthy (← dot! (← ωget (← q_2.get) "about") rempty ())) (do pure ωnull) (do pure (← call! (← named_0.get) "get" ((← ωget (← q_2.get) "about")))))
-    let steps_2 ← IO.mkRef (← ωtern (ωtruthy (← dot! (← ωget (← q_2.get) "about") rempty ())) (do pure ((← ωtern (ωtruthy (← dot! (← model_0.get) rempty ())) (do pure (← chain_0.get)) (do pure (← model_0.get))))) (do pure ((← ωtern (ωtruthy (!ωisNull (← hit_2.get))) (do pure (← ωlst #[(← hit_2.get)])) (do pure (← call! (← cls% Prover) "behind" ((← s_0.get), (← ωget (← q_2.get) "about"))))))))
+    let the_mass_2 ← IO.mkRef (← dot! (← dot! (← model_0.get) rfilter ((fn! [x_4] do
+      if true then return (← ωeqv (← ωget (← x_4.get) "via") ("the mass is what the vacuum leaves over" : String))
+      return ωnull))) rfirst ())
+    let every_2 ← IO.mkRef (← dot! (← dot! (← chain_0.get) rconcat ((← model_0.get))) rconcat ((← ωget (← named_0.get) "values")))
+    let steps_2 ← IO.mkRef (← ωtern (ωtruthy (← dot! (← ωget (← q_2.get) "about") rempty ())) (do pure ((← ωtern (ωtruthy (!ωisNull (← the_mass_2.get))) (do pure (← call! (← cls% Prover) "path_of" ((← the_mass_2.get), (← dot! (← every_2.get) rconcat ((← ωget self "mass_path"))), (← s_0.get)))) (do pure (← chain_0.get))))) (do pure ((← ωtern (ωtruthy (!ωisNull (← hit_2.get))) (do pure (← call! (← cls% Prover) "path_of" ((← hit_2.get), (← every_2.get), (← s_0.get)))) (do pure (← call! (← cls% Prover) "behind" ((← s_0.get), (← ωget (← q_2.get) "about"))))))))
     let end__2 ← IO.mkRef (← ωtern (ωtruthy (← dot! (← ωget (← q_2.get) "about") rempty ())) (do pure ωnull) (do pure (← dot! (← steps_2.get) rlast ())))
     (ωsetter (← p_2.get) "steps") (← dot! (← dot! (← steps_2.get) rfilter ((fn! [st_5] do
       if true then return (ωnotV (← call! (← cls% Prover) "is_root" ((← st_5.get))))
@@ -2285,7 +2652,11 @@ ray_impl_getter "stars" : (RList Step) := do
     return ωnull))) rjoin ((", " : String)))
   (← dot! (← close_w_0.get) rpush (("the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: " ++ (← ωtoStr (← curls_t_0.get)) ++ "; with A alone: " ++ (← ωtoStr (← alone_t_0.get)) ++ "" : String))) |> ωsink
   (← dot! (← close_w_0.get) rpush (("a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)" : String))) |> ωsink
-  let F_e_0 ← IO.mkRef (← ωelem (← call! (← cls% Prover) "closing_root" ((← call! (← cls% Expr) "field" (("g_{N}" : String))), (← call! (← cls% Expr) "field" (("a_{0}" : String))))) (4 : Float))
+  let closed_st_0 ← IO.mkRef (← call! (← agg_0.get) "step" (("of:F_{g} \\aside{closing}" : String)))
+  if ωtruthy (ωisNull (← closed_st_0.get)) then
+    if true then return (← ωlst #[])
+    pure ()
+  let F_e_0 ← IO.mkRef (← ωget (← ωget (← closed_st_0.get) "fact") "to")
   let closing_0 ← IO.mkRef (← call! (← cls% Step) "of" ((← call! (← cls% Fact) "stands" (("F_{g} \\aside{three stars, read at a place}" : String), (← F_e_0.get))), ("the closing, read at a place" : String), (← ωlst #[(← ωget (← ωget (← arrival_0.get) "fact") "key")]), ("the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have" : String), (← close_w_0.get)))
   (ωsetter (← closing_0.get) "derivation") (← ωlst #[(← arrival_0.get)])
   let hh_0 ← IO.mkRef (← ωget (← cls% Prover) "GRID_H")

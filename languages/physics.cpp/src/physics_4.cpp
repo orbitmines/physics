@@ -13,6 +13,7 @@ static void C_Prover(Cls& c) {
   c.field("theory", nullptr);
   c.staticField("PROOFS", [](const Value& self) -> Value { return make(S<"Node">(), { }); });
   c.staticField("MARK", [](const Value& self) -> Value { return "\n@@ "; });
+  c.staticField("BODY", [](const Value& self) -> Value { return list({ "this.momentum.norm", "p", "this.mass", "m", "this.clock_at(u)", "A" }); });
   c.staticField("RAYS_SAY", [](const Value& self) -> Value { return "l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all."; });
   c.staticField("SPACE_SAY", [](const Value& self) -> Value { return "the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here."; });
   c.staticField("LIGHTS", [](const Value& self) -> Value { return "lights"; });
@@ -32,6 +33,7 @@ static void C_Prover(Cls& c) {
   c.staticField("TAB_FAR", [](const Value& self) -> Value { return 80.0; });
   c.field("population_line", [](const Value& self) -> Value { return null; });
   c.field("record_line", [](const Value& self) -> Value { return null; });
+  c.field("mass_path", [](const Value& self) -> Value { return list({  }); });
   c.field("store", [](const Value& self) -> Value { return make(S<"Store">(), {  }); });
   c.getter("equation", [](Value self, const Args& a1) -> Value {
     return get(get(self, S<"theory">()), S<"equation">());
@@ -325,13 +327,26 @@ static void C_Prover(Cls& c) {
           return m_contains(x_2->v, "sinks * ");
           return null;
         }))));
+        auto increment_0 = cell(); increment_0->v = m_last(m_split(line_0->v, "momentum + "));
+        auto how_0 = cell(); how_0->v = call(K(S<"Prover">()), S<"read">(), { increment_0->v, list({ "x.cells.first.sinks", "sinks", "x.mass", "m", "x.standing(u)", "standing" }) });
+        auto clock_0 = cell(); clock_0->v = call(K(S<"Prover">()), S<"read">(), { call(K(S<"Prover">()), S<"source_of">(), { "Source.clock_at" }), list({  }) });
+        auto standing_e_0 = cell(); standing_e_0->v = call(K(S<"Prover">()), S<"read">(), { call(K(S<"Prover">()), S<"source_of">(), { "Source.standing" }), get(K(S<"Prover">()), S<"BODY">()) });
         auto at_rest_0 = cell(); at_rest_0->v = make(S<"Node">(), { });
+        set(at_rest_0->v, Sym(str("u")), 0.0);
         set(at_rest_0->v, Sym(str("m")), 1.0);
         set(at_rest_0->v, Sym(str("p")), 0.0);
-        set(at_rest_0->v, Sym(str("A")), 1.0);
-        auto st__0 = cell(); st__0->v = call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "m" }), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "A" }), 0.5 }), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "m" }), 2.0 }), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "p" }), 2.0 }) }) }), neg(0.5) }) }) });
-        auto stands_v_0 = cell(); stands_v_0->v = call(K(S<"Expr">()), S<"numeric">(), { st__0->v, at_rest_0->v });
-        auto moved_by_0 = cell(); moved_by_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { div(1.0, stands_v_0->v) }), call(K(S<"Expr">()), S<"field">(), { "\\bar{m}'" }) }) }) });
+        set(at_rest_0->v, Sym(str("A")), call(K(S<"Expr">()), S<"numeric">(), { clock_0->v, at_rest_0->v }));
+        set(at_rest_0->v, Sym(str("standing")), call(K(S<"Expr">()), S<"numeric">(), { standing_e_0->v, at_rest_0->v }));
+        set(at_rest_0->v, Sym(str("sinks")), 1.0);
+        auto per_unit_0 = cell(); per_unit_0->v = call(K(S<"Expr">()), S<"numeric">(), { how_0->v, at_rest_0->v });
+        auto a_rest_s_0 = cell(); a_rest_s_0->v = call(K(S<"Fmt">()), S<"fixed">(), { call(K(S<"Expr">()), S<"numeric">(), { clock_0->v, at_rest_0->v }), 6.0 });
+        auto st_rest_s_0 = cell(); st_rest_s_0->v = call(K(S<"Fmt">()), S<"fixed">(), { call(K(S<"Expr">()), S<"numeric">(), { standing_e_0->v, at_rest_0->v }), 6.0 });
+        auto moved_by_0 = cell(); moved_by_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { per_unit_0->v }), call(K(S<"Expr">()), S<"field">(), { "\\bar{m}'" }) }) }) });
+        auto how_e_0 = cell(); how_e_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "sinks" }), moved_by_0->v }) }) });
+        auto st_how_0 = cell(); st_how_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "how a body is moved", how_e_0->v }), m_upper(get(carrier_0->v, S<"name">())), list({  }), "the rule's own increment: what the medium sinks at the body's point, times what the body makes of it - read off the line, so the force is that product because the rule multiplies, not because it is said", list({ "" + str(m_upper(get(carrier_0->v, S<"name">()))) + ": momentum + " + str(increment_0->v) + "", "read: " + str(call(K(S<"Expr">()), S<"show">(), { how_0->v })) + "", "at rest far off: u = 0, p = 0, A = " + str(a_rest_s_0->v) + ", standing = " + str(st_rest_s_0->v) + "", "how a body is moved = " + str(call(K(S<"Expr">()), S<"show">(), { how_e_0->v })) + "" }) });
+        set(st_how_0->v, S<"rule">(), m_upper(get(carrier_0->v, S<"name">())));
+        m_push(out_0->v, st_how_0->v);
+        auto stands_v_0 = cell(); stands_v_0->v = get(at_rest_0->v, Sym(str("standing")));
         auto st_0 = cell(); st_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "what a body is moved by", moved_by_0->v }), m_upper(get(carrier_0->v, S<"name">())), list({  }), "a body is not hit by what arrives - a source is transparent - it is carried where its point sinks, and the rule hands it that sink times its own mass over the share of a tick it stands. Far off and at rest it stands all of it, so what the far body responds with is its own mass", list({ "" + str(m_upper(get(carrier_0->v, S<"name">()))) + ": " + str(line_0->v) + "", "at rest far off: u = 0, p = 0, it stands " + str(call(K(S<"Fmt">()), S<"fixed">(), { stands_v_0->v, 6.0 })) + " of a tick", "what a body is moved by = " + str(call(K(S<"Expr">()), S<"show">(), { moved_by_0->v })) + "" }) });
         set(st_0->v, S<"rule">(), m_upper(get(carrier_0->v, S<"name">())));
         m_push(out_0->v, st_0->v);
@@ -363,6 +378,38 @@ static void C_Prover(Cls& c) {
       m_push(out_0->v, c__0->v);
     }
     m_push(out_0->v, call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\omega", call(K(S<"Expr">()), S<"num">(), { 1.0 }) }), "a way always leads somewhere", list({  }), "`outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them", list({ "outward(d): the point across d; folded, the hub it is in; None only across the world's edge", "an infinite vacuum has no edge", "\\omega = 1" }) }));
+    auto geo_0 = cell(); geo_0->v = get(get(self, S<"theory">()), S<"lattice">());
+    auto dim_n_0 = cell(); dim_n_0->v = get(geo_0->v, S<"D">());
+    auto seen_k_0 = cell(); seen_k_0->v = make(S<"Node">(), { });
+    auto frontier_0 = cell(); frontier_0->v = list({ call(K(S<"Vector">()), S<"zero">(), { dim_n_0->v }) });
+    setAt(seen_k_0->v, get(call(K(S<"Vector">()), S<"zero">(), { dim_n_0->v }), S<"key">()), true);
+    auto shells_0 = cell(); shells_0->v = list({  });
+    for (double i1 = 0, n1 = num(10.0); i1 < n1; i1++) {
+      auto __1 = cell(i1);
+      auto next__1 = cell(); next__1->v = list({  });
+      for (const Value& e2 : Each(frontier_0->v)) {
+        auto p_2 = cell(e2);
+        for (const Value& e3 : Each(get(geo_0->v, S<"offsets">()))) {
+          auto o_3 = cell(e3);
+          auto q_3 = cell(); q_3->v = add(p_2->v, o_3->v);
+          if (!truthy(eq(elem(seen_k_0->v, get(q_3->v, S<"key">())), true))) {
+            setAt(seen_k_0->v, get(q_3->v, S<"key">()), true);
+            m_push(next__1->v, q_3->v);
+          }
+        };
+      };
+      m_push(shells_0->v, len(next__1->v));
+      frontier_0->v = next__1->v;
+    };
+    auto power_0 = cell(); power_0->v = div(m_ln((div(elem(shells_0->v, 9.0), elem(shells_0->v, 5.0)))), m_ln((div(10.0, 6.0))));
+    auto counts_s_0 = cell(); counts_s_0->v = m_join(m_map(shells_0->v, fn([=](const Args& a3) -> Value {
+      auto x_2 = cell(arg(a3, 0));
+      return "" + str(x_2->v) + "";
+      return null;
+    })), ", ");
+    if (truthy(lt(m_abs((sub(power_0->v, sub(dim_n_0->v, 1.0)))), 0.15))) {
+      m_push(out_0->v, call(K(S<"Step">()), S<"of">(), { make(S<"Fact">(), { kw(S<"kind">(), "grows"), kw(S<"of">(), "shell"), kw(S<"to">(), call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"sym">(), { "r" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"field">(), { "D" }), call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) })) }), "how many places are r steps out", list({  }), "the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has", list({ "" + str(get(geo_0->v, S<"name">())) + ": " + str(get(geo_0->v, S<"DEG">())) + " exits in " + str(dim_n_0->v) + " components", "first reached at r = 1 .. 10: " + str(counts_s_0->v) + "", "the power, off r = 6 to 10: " + str(call(K(S<"Fmt">()), S<"fixed">(), { power_0->v, 4.0 })) + " - the dimension less one, " + str(sub(dim_n_0->v, 1.0)) + "", "shell(r) \\propto r^{D - 1}" }) }));
+    }
     m_push(out_0->v, call(K(S<"Step">()), S<"of">(), { make(S<"Fact">(), { kw(S<"kind">(), "isotropic"), kw(S<"of">(), "\\delta") }), "the lattice", list({  }), "the tiling has no preferred direction, so what spreads through it goes every way alike", list({  }) }));
     return out_0->v;
     return null;
@@ -545,6 +592,38 @@ static void C_Prover(Cls& c) {
     })))))) {
       m_push(out_0->v, "nothing in the line swings a heading, so there is no index");
     }
+    return out_0->v;
+    return null;
+  });
+  c.statik("path_of", [](Value self, const Args& a1) -> Value {
+    auto st_0 = cell(arg(a1, 0)); auto steps_0 = cell(arg(a1, 1)); auto s_0 = cell(arg(a1, 2));
+    auto by_0 = cell(); by_0->v = make(S<"Node">(), { });
+    for (const Value& e1 : Each(steps_0->v)) {
+      auto x_1 = cell(e1);
+      setAt(by_0->v, get(get(x_1->v, S<"fact">()), S<"key">()), x_1->v);
+    };
+    auto out_0 = cell(); out_0->v = list({  });
+    auto seen_0 = cell(); seen_0->v = make(S<"Node">(), { });
+    auto walk_0 = cell(); walk_0->v = fn([=](const Args& a2) -> Value {
+      auto x_1 = cell(arg(a2, 0));
+      if (!truthy(eq(elem(seen_0->v, get(get(x_1->v, S<"fact">()), S<"key">())), true))) {
+        setAt(seen_0->v, get(get(x_1->v, S<"fact">()), S<"key">()), true);
+        for (const Value& e2 : Each(get(x_1->v, S<"derivation">()))) {
+          auto d_2 = cell(e2);
+          invoke(walk_0->v, { d_2->v });
+        };
+        for (const Value& e2 : Each(get(x_1->v, S<"upon">()))) {
+          auto k_2 = cell(e2);
+          auto y_2 = cell(); y_2->v = orElse(elem(by_0->v, k_2->v), [&]() -> Value { return elem(get(s_0->v, S<"steps">()), k_2->v); });
+          if (truthy((!eq(y_2->v, null)))) {
+            invoke(walk_0->v, { y_2->v });
+          }
+        };
+        m_push(out_0->v, x_1->v);
+      }
+      return null;
+    });
+    invoke(walk_0->v, { st_0->v });
     return out_0->v;
     return null;
   });
@@ -942,9 +1021,17 @@ static void C_Prover(Cls& c) {
   });
   c.method("remembered", [](Value self, const Args& a1) -> Value {
     auto s_0 = cell(arg(a1, 0)); auto agg_0 = cell(arg(a1, 1));
+    auto reach_f_0 = cell(); reach_f_0->v = call(s_0->v, S<"fact">(), { "is", "l.reach\\paren{\\bar{R}}" });
+    auto q_0 = cell(); q_0->v = (truthy(((truthy((!eq(reach_f_0->v, null))) && truthy(eq(get(get(reach_f_0->v, S<"to">()), S<"kind">()), "pow"))))) ? Value(get(get(reach_f_0->v, S<"to">()), S<"base">())) : Value(call(K(S<"Expr">()), S<"field">(), { "q" })));
+    auto unrolled_0 = cell(); unrolled_0->v = call(K(S<"Expr">()), S<"field">(), { "\\rho_{4}" });
+    for (const Value& e1 : Each(list({ 3.0, 2.0, 1.0, 0.0 }))) {
+      auto i_1 = cell(e1);
+      unrolled_0->v = call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"mul">(), { list({ q_0->v, unrolled_0->v }) }), call(K(S<"Expr">()), S<"field">(), { "m_{" + str(i_1->v) + "}" }) }) });
+    };
+    unrolled_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"expand">(), { unrolled_0->v }) });
     auto each_0 = cell(); each_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Prover">()), S<"reach">(), { "R" }), call(K(S<"Expr">()), S<"field">(), { "\\bar{m}_{l_{R}}\\paren{t - R}" }) }) });
     auto rhs_0 = cell(); rhs_0->v = call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"field">(), { "\\rho_{\\infty}" }), call(K(S<"Expr">()), S<"call">(), { "\\sum_{R \\ge 0}", each_0->v }) }) });
-    return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\rho_{l}\\paren{t}", rhs_0->v }), "what a heading carries in from behind it", list({ get(get(agg_0->v, S<"fact">()), S<"key">()) }), "the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's", list({ "l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub", "l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field", "\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands", "\\rho_{l}\\paren{t} = " + str(call(K(S<"Expr">()), S<"show">(), { rhs_0->v })) + "" }) });
+    return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\rho_{l}\\paren{t}", rhs_0->v }), "what a heading carries in from behind it", list({ get(get(agg_0->v, S<"fact">()), S<"key">()) }), "the left of the line is a streaming operator: a ray goes one local a tick along its heading, and a heading is turned by the record it crosses. So the line is solved by following a heading BACK along its own path - the walk the lattice gives it, through folded points into their hubs, bent by the turns - and what stands at l on that heading at tick t is what was put in R steps back along the path, R ticks ago, for every R: thinned at each step by the meeting it may have had there, \\sigma F \\rho of the time, and by the share of the heading the turn there did not keep. A step is a tick, so R steps is R ticks. Nothing was added to the line to say this; it is the line read from the ray's side rather than the local's", list({ "one local back, a tick ago: \\rho_{0} = q\\rho_{1} + m_{0}, q = " + str(call(K(S<"Expr">()), S<"show">(), { q_0->v })) + " what a step keeps", "unrolled four steps: \\rho_{0} = " + str(call(K(S<"Expr">()), S<"show">(), { unrolled_0->v })) + "", "so every term is q^{R}m_{R}, and q^{R} is the reach", "l_{R}: the local R steps back along -\\hat{d}, as the lattice walks it - through a folded point into its hub", "l.reach\\paren{R}: what is still on the heading R steps later - the rays alone, the near field", "\\bar{m}_{l_{R}}\\paren{t - R}: the mass at the path's end, when the ray left it - nought where no body stands", "\\rho_{l}\\paren{t} = " + str(call(K(S<"Expr">()), S<"show">(), { rhs_0->v })) + "" }) });
     return null;
   });
   c.method("from_each", [](Value self, const Args& a1) -> Value {
@@ -995,7 +1082,11 @@ static void C_Prover(Cls& c) {
     auto k_0 = cell(); k_0->v = get(self, S<"fold_weight">());
     auto nf_0 = cell(); nf_0->v = call(K(S<"Expr">()), S<"swap">(), { get(get(settled_0->v, S<"fact">()), S<"to">()), call(K(S<"Expr">()), S<"to_power">(), { get(K(S<"Prover">()), S<"POPULATION">()), call(K(S<"Expr">()), S<"num">(), { 2.0 }) }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "DEG" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), get(K(S<"Prover">()), S<"POPULATION">()) }) }) }) });
     nf_0->v = call(K(S<"Prover">()), S<"tidy">(), { nf_0->v });
-    auto per_0 = cell(); per_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "x.\\bar{m}" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "l.shell\\paren{x.\\bar{R}}" }), neg(1.0) }), call(K(S<"Prover">()), S<"reach">(), { "x.\\bar{R}" }) }) }) });
+    auto both_sum_0 = cell(); both_sum_0->v = call(K(S<"Prover">()), S<"sum_in">(), { get(get(pull_0->v, S<"fact">()), S<"to">()) });
+    auto rays_sum_0 = cell(); rays_sum_0->v = call(K(S<"Prover">()), S<"sum_in">(), { get(get(known_0->v, S<"fact">()), S<"to">()) });
+    auto c1_0 = cell(); c1_0->v = make(S<"Node">(), { });
+    set(c1_0->v, Sym(str("\\bar{c}")), 1.0);
+    auto per_0 = cell(); per_0->v = (truthy(((truthy(eq(both_sum_0->v, null)) || truthy(eq(rays_sum_0->v, null))))) ? Value(call(K(S<"Expr">()), S<"field">(), { "?" })) : Value(call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"collected">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"evaluate">(), { get(both_sum_0->v, S<"base">()), c1_0->v }), get(rays_sum_0->v, S<"base">()) }) }) })));
     auto rhs_0 = cell(); rhs_0->v = call(K(S<"Expr">()), S<"add">(), { list({ nf_0->v, call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"pown">(), { k_0->v, neg(1.0) }), call(K(S<"Expr">()), S<"call">(), { "\\sum_{x = x_{@t}}", per_0->v }) }) }) }) });
     return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "n_{f,l}\\paren{t}", rhs_0->v }), "the record every body leaves at a local", list({ get(get(known_0->v, S<"fact">()), S<"key">()), get(get(pull_0->v, S<"fact">()), S<"key">()) }), "the far field is rays plus record, the near field the rays alone; what is left when the one is taken from the other is the record - the folds every body's rays wrote on their way through this local, over the settled record the vacuum keeps of its own. It is explicit in the bodies: each as it was when its rays left it, at its own distance then, the shell's spreading less what still arrives as rays. Within a free path of a body the two nearly cancel, which is the shadowing; beyond it only the spreading is left. This record is what bends every heading through the local, and its gradient is the pull", list({ "far less near: \\paren{\\rho + " + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + "·n_{f}}_{l} - \\rho_{l}, over " + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + "", "x = x_{@t}: every body at its own time, bound once in the sum - when its rays left, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "n_{f,l}\\paren{t} = " + str(call(K(S<"Expr">()), S<"show">(), { rhs_0->v })) + "" }) });
     return null;
@@ -1005,7 +1096,8 @@ static void C_Prover(Cls& c) {
     auto k_0 = cell(); k_0->v = get(self, S<"fold_weight">());
     auto nf_0 = cell(); nf_0->v = call(K(S<"Expr">()), S<"swap">(), { get(get(settled_0->v, S<"fact">()), S<"to">()), call(K(S<"Expr">()), S<"to_power">(), { get(K(S<"Prover">()), S<"POPULATION">()), call(K(S<"Expr">()), S<"num">(), { 2.0 }) }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "DEG" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), get(K(S<"Prover">()), S<"POPULATION">()) }) }) }) });
     nf_0->v = call(K(S<"Prover">()), S<"tidy">(), { nf_0->v });
-    auto per_0 = cell(); per_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "l'_{@t}.\\bar{m}" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "l.shell\\paren{l.distance\\paren{l'}}" }), neg(1.0) }), call(K(S<"Prover">()), S<"reach">(), { "l.distance\\paren{l'}" }) }) }) });
+    auto each__0 = cell(); each__0->v = call(K(S<"Prover">()), S<"sum_in">(), { get(get(rec_0->v, S<"fact">()), S<"to">()) });
+    auto per_0 = cell(); per_0->v = (truthy(eq(each__0->v, null)) ? Value(call(K(S<"Expr">()), S<"field">(), { "?" })) : Value(call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"replace">(), { get(each__0->v, S<"base">()), "x.\\bar{m}", call(K(S<"Expr">()), S<"field">(), { "l'_{@t}.\\bar{m}" }) }), "l.shell\\paren{x.\\bar{R}}", call(K(S<"Expr">()), S<"field">(), { "l.shell\\paren{l.distance\\paren{l'}}" }) }), "l.reach\\paren{x.\\bar{R}}", call(K(S<"Prover">()), S<"reach">(), { "l.distance\\paren{l'}" }) }), "x.\\bar{R}", call(K(S<"Expr">()), S<"field">(), { "l.distance\\paren{l'}" }) })));
     auto rhs_0 = cell(); rhs_0->v = call(K(S<"Expr">()), S<"add">(), { list({ nf_0->v, call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"pown">(), { k_0->v, neg(1.0) }), call(K(S<"Expr">()), S<"call">(), { "\\sum_{l'}", per_0->v }) }) }) }) });
     return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "n_{f,l}", rhs_0->v }), "summed over the locals", list({ get(get(rec_0->v, S<"fact">()), S<"key">()), get(get(settled_0->v, S<"fact">()), S<"key">()) }), "a body is the locals it stands on, and the mass at a local is nought where no body does - so the sum over the bodies is a sum over every local of the lattice, and it is the same sum: only the locals that carry mass contribute. Each local is read at its own time, the tick the rays that reach here left it, l.distance\\paren{l'} ticks ago - a local does not move, so that tick is fixed and nothing is solved for. A body that moves is then a trail of locals each read at a different tick, its mass at each what its choice was then, \\beta inside it: any variation of mass or speed from tick to tick is carried exactly. The bracket is what a unit of mass at that local leaves here - spread over the shell at this local's walk to it, less what still arrives as rays", list({ "l'_{@t}.\\bar{m}: the mass at local l' when the rays that reach l left it - l.distance\\paren{l'} ticks ago; nought where no body stood", "n_{f,l} = " + str(call(K(S<"Expr">()), S<"show">(), { rhs_0->v })) + "" }) });
     return null;
@@ -1016,11 +1108,58 @@ static void C_Prover(Cls& c) {
     return null;
   });
   c.statik("sources_read", [](Value self, const Args& a1) -> Value {
-    return m_join(m_map(list({ list({ "Edge.active", get(call(K(S<"Edge">()), S<"method">(), { "active" }), S<"source">()) }), list({ "Ray.facing", get(call(K(S<"Ray">()), S<"method">(), { "facing" }), S<"source">()) }), list({ "Ray.turns", get(call(K(S<"Ray">()), S<"method">(), { "turns" }), S<"source">()) }), list({ "Vertex.fold", get(call(K(S<"Vertex">()), S<"method">(), { "fold" }), S<"source">()) }), list({ "Vertex.alive", get(call(K(S<"Vertex">()), S<"method">(), { "alive" }), S<"source">()) }), list({ "Vertex.sinks", get(call(K(S<"Vertex">()), S<"method">(), { "sinks" }), S<"source">()) }), list({ "Source.clock_at", get(call(K(S<"Source">()), S<"method">(), { "clock_at" }), S<"source">()) }), list({ "Source.standing", get(call(K(S<"Source">()), S<"method">(), { "standing" }), S<"source">()) }), list({ "Source.velocity", get(call(K(S<"Source">()), S<"method">(), { "velocity" }), S<"source">()) }) }), fn([=](const Args& a3) -> Value {
+    return m_join(m_map(list({ list({ "Edge.active", get(call(K(S<"Edge">()), S<"method">(), { "active" }), S<"source">()) }), list({ "Ray.facing", get(call(K(S<"Ray">()), S<"method">(), { "facing" }), S<"source">()) }), list({ "Ray.turns", get(call(K(S<"Ray">()), S<"method">(), { "turns" }), S<"source">()) }), list({ "Vertex.fold", get(call(K(S<"Vertex">()), S<"method">(), { "fold" }), S<"source">()) }), list({ "Vertex.alive", get(call(K(S<"Vertex">()), S<"method">(), { "alive" }), S<"source">()) }), list({ "Vertex.sinks", get(call(K(S<"Vertex">()), S<"method">(), { "sinks" }), S<"source">()) }), list({ "Source.spare", get(call(K(S<"Source">()), S<"method">(), { "spare" }), S<"source">()) }), list({ "Source.clock_at", get(call(K(S<"Source">()), S<"method">(), { "clock_at" }), S<"source">()) }), list({ "Source.standing", get(call(K(S<"Source">()), S<"method">(), { "standing" }), S<"source">()) }), list({ "Source.velocity", get(call(K(S<"Source">()), S<"method">(), { "velocity" }), S<"source">()) }) }), fn([=](const Args& a3) -> Value {
       auto p_2 = cell(arg(a3, 0));
       return "" + str(get(K(S<"Prover">()), S<"MARK">())) + "" + str(elem(p_2->v, 0.0)) + "\n" + str(elem(p_2->v, 1.0)) + "";
       return null;
     })), "");
+    return null;
+  });
+  c.statik("read", [](Value self, const Args& a1) -> Value {
+    auto text_0 = cell(arg(a1, 0)); auto renames_0 = cell(arg(a1, 1));
+    auto t_0 = cell(); t_0->v = text_0->v;
+    for (double i1 = 0, n1 = num(div(len(renames_0->v), 2.0)); i1 < n1; i1++) {
+      auto i_1 = cell(i1);
+      t_0->v = m_join(m_split(t_0->v, elem(renames_0->v, mul(2.0, i_1->v))), elem(renames_0->v, add(mul(2.0, i_1->v), 1.0)));
+    };
+    return call(K(S<"Prover">()), S<"halves">(), { call(K(S<"Expr">()), S<"of_source">(), { t_0->v }) });
+    return null;
+  });
+  c.statik("halves", [](Value self, const Args& a1) -> Value {
+    auto e_0 = cell(arg(a1, 0));
+    auto k_0 = cell(); k_0->v = get(e_0->v, S<"kind">());
+    if (truthy(eq(k_0->v, "call"))) {
+      auto inner_0 = cell(); inner_0->v = call(K(S<"Prover">()), S<"halves">(), { get(e_0->v, S<"base">()) });
+      return (truthy(eq(get(e_0->v, S<"label">()), "sqrt")) ? Value(call(K(S<"Expr">()), S<"pown">(), { inner_0->v, 0.5 })) : Value(call(K(S<"Expr">()), S<"call">(), { get(e_0->v, S<"label">()), inner_0->v })));
+    }
+    if (truthy((truthy(eq(k_0->v, "add")) || truthy(eq(k_0->v, "mul"))))) {
+      auto out_0 = cell(); out_0->v = make(S<"Expr">(), { kw(S<"kind">(), k_0->v) });
+      set(out_0->v, S<"of">(), m_map(get(e_0->v, S<"of">()), fn([=](const Args& a3) -> Value {
+        auto x_2 = cell(arg(a3, 0));
+        return call(K(S<"Prover">()), S<"halves">(), { x_2->v });
+        return null;
+      })));
+      return out_0->v;
+    }
+    if (truthy(eq(k_0->v, "pow"))) {
+      return call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Prover">()), S<"halves">(), { get(e_0->v, S<"base">()) }), call(K(S<"Prover">()), S<"halves">(), { get(e_0->v, S<"power">()) }) });
+    }
+    return e_0->v;
+    return null;
+  });
+  c.statik("sum_in", [](Value self, const Args& a1) -> Value {
+    auto e_0 = cell(arg(a1, 0));
+    if (truthy((truthy(eq(get(e_0->v, S<"kind">()), "call")) && truthy(m_starts_with(get(e_0->v, S<"label">()), "\\sum"))))) {
+      return e_0->v;
+    }
+    if (truthy((!eq(get(e_0->v, S<"kind">()), "add")))) {
+      return null;
+    }
+    return m_first(filt(get(e_0->v, S<"of">()), fn([=](const Args& a3) -> Value {
+      auto x_2 = cell(arg(a3, 0));
+      return (truthy(eq(get(x_2->v, S<"kind">()), "call")) && truthy(m_starts_with(get(x_2->v, S<"label">()), "\\sum")));
+      return null;
+    })));
     return null;
   });
   c.statik("source_of", [](Value self, const Args& a1) -> Value {
@@ -1256,7 +1395,10 @@ static void C_Prover(Cls& c) {
     return null;
   });
   c.method("rule_piece", [](Value self, const Args& a1) -> Value {
-    auto t_0 = cell(arg(a1, 0)); auto fill_0 = cell(arg(a1, 1));
+    auto t_0 = cell(arg(a1, 0)); auto fill_0 = cell(arg(a1, 1)); auto s_0 = cell(arg(a1, 2));
+    if (truthy(eq(s_0->v, null))) {
+      s_0->v = null;
+    }
     if (truthy(get(t_0->v, S<"outside">()))) {
       return null;
     }
@@ -1274,9 +1416,69 @@ static void C_Prover(Cls& c) {
     auto name_0 = cell(); name_0->v = (truthy(gt(w_0->v, 0.0)) ? Value(get(K(S<"Prover">()), S<"GAIN">())) : Value(get(K(S<"Prover">()), S<"LOSS">())));
     auto does_0 = cell(); does_0->v = (truthy(gt(w_0->v, 0.0)) ? Value(get(K(S<"Prover">()), S<"LIGHTS">())) : Value(get(K(S<"Prover">()), S<"TAKES">())));
     auto members_0 = cell(); members_0->v = call(K(S<"Expr">()), S<"show">(), { call(K(S<"Prover">()), S<"members_of">(), { t_0->v, true }) });
-    auto st_0 = cell(); st_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { name_0->v, got_0->v }), m_upper(get(r_0->v, S<"name">())), list({  }), "" + str(get(r_0->v, S<"name">())) + " at l, per way: its pattern narrows l to " + str(get(r_0->v, S<"over">())) + "\\{" + str(pattern_0->v) + "\\}, which holds " + str(call(K(S<"Expr">()), S<"show">(), { share_0->v })) + " of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is " + str(members_0->v) + " of l's ways and one firing " + str(does_0->v) + " " + str(call(K(S<"Expr">()), S<"show">(), { call(K(S<"Expr">()), S<"num">(), { m_abs(w_0->v) }) })) + " ray on each. So it " + str(does_0->v) + " " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + " of l's ways a tick: written " + str(name_0->v) + ": S for a rule, marked by what it does to the rays", list({ "pattern: " + str(get(r_0->v, S<"over">())) + "\\{" + str(pattern_0->v) + "\\}", "share of l's ways: " + str(call(K(S<"Expr">()), S<"show">(), { share_0->v })) + "", "one match: " + str(members_0->v) + " of l's ways, " + str(call(K(S<"Expr">()), S<"show">(), { call(K(S<"Expr">()), S<"num">(), { w_0->v }) })) + " a way", "" + str(name_0->v) + " = " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + "" }) });
+    auto factors_0 = cell(); factors_0->v = list({  });
+    auto behind_0 = cell(); behind_0->v = list({  });
+    if (truthy((!eq(get(t_0->v, S<"rate">()), null)))) {
+      auto rv_0 = cell(); rv_0->v = elem(fill_0->v, get(t_0->v, S<"rate">()));
+      auto rv_s_0 = cell(); rv_s_0->v = (truthy(eq(rv_0->v, null)) ? Value("") : Value(" = " + str(call(K(S<"Fmt">()), S<"fixed">(), { rv_0->v, 6.0 })) + ""));
+      m_push(factors_0->v, "the rule's rate: " + str(get(t_0->v, S<"rate">())) + "" + str(rv_s_0->v) + "");
+    }
+    if (truthy((!eq(get(t_0->v, S<"asked">()), null)))) {
+      auto asked_v_0 = cell(); asked_v_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"evaluate">(), { get(t_0->v, S<"asked">()), fill_0->v }) });
+      m_push(factors_0->v, "what the pattern asks beyond its ends: " + str(call(K(S<"Expr">()), S<"show">(), { get(t_0->v, S<"asked">()) })) + " = " + str(call(K(S<"Expr">()), S<"show">(), { asked_v_0->v })) + "");
+      if (truthy((!eq(s_0->v, null)))) {
+        for (const Value& e1 : Each(call(K(S<"Prover">()), S<"names_in">(), { get(t_0->v, S<"asked">()) }))) {
+          auto nm_1 = cell(e1);
+          auto at_1 = cell(); at_1->v = call(s_0->v, S<"fact">(), { "is", nm_1->v });
+          if (truthy((truthy((!eq(at_1->v, null))) && truthy(eq(get(get(at_1->v, S<"to">()), S<"kind">()), "num"))))) {
+            auto st__1 = cell(); st__1->v = elem(get(s_0->v, S<"steps">()), get(at_1->v, S<"key">()));
+            if (truthy((!eq(st__1->v, null)))) {
+              m_push(behind_0->v, st__1->v);
+            }
+          }
+        };
+      }
+    }
+    if (truthy(gt(get(t_0->v, S<"degree">()), 0.0))) {
+      m_push(factors_0->v, "l's own end lit: " + str(call(K(S<"Expr">()), S<"show">(), { get(K(S<"Prover">()), S<"HERE">()) })) + "");
+    }
+    if (truthy(gt(get(t_0->v, S<"degree">()), 1.0))) {
+      m_push(factors_0->v, "" + str(sub(get(t_0->v, S<"degree">()), 1.0)) + " end across the edge lit: " + str(call(K(S<"Expr">()), S<"show">(), { get(K(S<"Prover">()), S<"ACROSS">()) })) + "");
+    }
+    auto st_0 = cell(); st_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { name_0->v, got_0->v }), m_upper(get(r_0->v, S<"name">())), m_map(behind_0->v, fn([=](const Args& a3) -> Value {
+      auto x_2 = cell(arg(a3, 0));
+      return get(get(x_2->v, S<"fact">()), S<"key">());
+      return null;
+    })), "" + str(get(r_0->v, S<"name">())) + " at l, per way: its pattern narrows l to " + str(get(r_0->v, S<"over">())) + "\\{" + str(pattern_0->v) + "\\}, which holds " + str(call(K(S<"Expr">()), S<"show">(), { share_0->v })) + " of l's ways - its rate, what the pattern asked, and the ends it needs lit, l's own and the one across its edge. One match is " + str(members_0->v) + " of l's ways and one firing " + str(does_0->v) + " " + str(call(K(S<"Expr">()), S<"show">(), { call(K(S<"Expr">()), S<"num">(), { m_abs(w_0->v) }) })) + " ray on each. So it " + str(does_0->v) + " " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + " of l's ways a tick: written " + str(name_0->v) + ": S for a rule, marked by what it does to the rays", m_concat(m_concat(list({ "pattern: " + str(get(r_0->v, S<"over">())) + "\\{" + str(pattern_0->v) + "\\}" }), factors_0->v), list({ "share of l's ways: " + str(call(K(S<"Expr">()), S<"show">(), { share_0->v })) + "", "one match: " + str(members_0->v) + " of l's ways, " + str(call(K(S<"Expr">()), S<"show">(), { call(K(S<"Expr">()), S<"num">(), { w_0->v }) })) + " a way", "" + str(name_0->v) + " = " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + "" })) });
     set(st_0->v, S<"rule">(), m_upper(get(r_0->v, S<"name">())));
+    set(st_0->v, S<"derivation">(), behind_0->v);
     return st_0->v;
+    return null;
+  });
+  c.statik("names_in", [](Value self, const Args& a1) -> Value {
+    auto e_0 = cell(arg(a1, 0));
+    auto out_0 = cell(); out_0->v = list({  });
+    auto walk_0 = cell(); walk_0->v = fn([=](const Args& a2) -> Value {
+      auto x_1 = cell(arg(a2, 0));
+      if (truthy((truthy(eq(get(x_1->v, S<"kind">()), "field")) || truthy(eq(get(x_1->v, S<"kind">()), "sym"))))) {
+        if (truthy((!truthy(m_contains(out_0->v, get(x_1->v, S<"label">())))))) {
+          m_push(out_0->v, get(x_1->v, S<"label">()));
+        }
+      }
+      for (const Value& e2 : Each(get(x_1->v, S<"of">()))) {
+        auto y_2 = cell(e2);
+        invoke(walk_0->v, { y_2->v });
+      };
+      if (truthy((!eq(get(x_1->v, S<"base">()), null)))) {
+        invoke(walk_0->v, { get(x_1->v, S<"base">()) });
+      }
+      if (truthy((!eq(get(x_1->v, S<"power">()), null)))) {
+        invoke(walk_0->v, { get(x_1->v, S<"power">()) });
+      }
+      return null;
+    });
+    invoke(walk_0->v, { e_0->v });
+    return out_0->v;
     return null;
   });
   c.method("movement", [](Value self, const Args& a1) -> Value {
@@ -1322,15 +1524,36 @@ static void C_Prover(Cls& c) {
       }
     };
     auto rhs_0 = cell(); rhs_0->v = call(K(S<"Expr">()), S<"add">(), { parts_0->v });
+    auto told_0 = cell(); told_0->v = list({ "the narrowed line: " + str(get(get(line_0->v, S<"fact">()), S<"of">())) + " = " + str(call(K(S<"Expr">()), S<"show">(), { get(get(line_0->v, S<"fact">()), S<"to">()) })) + "", "every narrowing of l is l's ways times the share of them it holds, so the line is divided through by l's ways" });
+    m_push(told_0->v, "the left: " + str(get(get(line_0->v, S<"fact">()), S<"of">())) + " over l's ways is how the lit share moved, followed along its heading - \\Delta\\rho (" + str(get(moving__0->v, S<"via">())) + ")");
+    for (const Value& e1 : Each(filt(get(self, S<"infos">()), fn([=](const Args& a4) -> Value {
+      auto t_3 = cell(arg(a4, 0));
+      return (truthy((truthy((truthy((!eq(get(get(t_3->v, S<"term">()), S<"rule">()), null))) && truthy((!truthy(get(t_3->v, S<"transport">())))))) && truthy((!truthy(get(t_3->v, S<"settles">())))))) && truthy((!eq(get(t_3->v, S<"rays">()), "0"))));
+      return null;
+    })))) {
+      auto t_1 = cell(e1);
+      auto w_1 = cell(); w_1->v = call(K(S<"Prover">()), S<"per_member">(), { get(t_1->v, S<"ray_count">()), call(K(S<"Prover">()), S<"members_of">(), { t_1->v, true }) });
+      if (!truthy(eq(w_1->v, null))) {
+        if (!truthy(eq(w_1->v, 0.0))) {
+          auto nm_1 = cell(); nm_1->v = m_upper(get(get(get(t_1->v, S<"term">()), S<"rule">()), S<"name">()));
+          auto ends_1 = cell(); ends_1->v = call(K(S<"Expr">()), S<"show">(), { call(K(S<"Prover">()), S<"members_of">(), { t_1->v, true }) });
+          auto piece_1 = cell(); piece_1->v = m_first(filt(pieces_0->v, fn([=](const Args& a4) -> Value {
+            auto x_3 = cell(arg(a4, 0));
+            return eq(get(x_3->v, S<"rule">()), nm_1->v);
+            return null;
+          })));
+          auto term_1 = cell(); term_1->v = (truthy(get(t_1->v, S<"outside">())) ? Value(call(K(S<"Expr">()), S<"show">(), { call(K(S<"Prover">()), S<"weighed">(), { w_1->v, call(self, S<"share_at">(), { t_1->v, fill_0->v }) }) })) : Value(((truthy(gt(w_1->v, 0.0)) ? Value(get(K(S<"Prover">()), S<"GAIN">())) : Value("-" + str(get(K(S<"Prover">()), S<"LOSS">())) + "")))));
+          auto what_1 = cell(); what_1->v = (truthy(get(t_1->v, S<"outside">())) ? Value("the share of l's ways a source lights") : Value(((truthy(eq(piece_1->v, null)) ? Value("") : Value("" + str(get(get(piece_1->v, S<"fact">()), S<"of">())) + " = " + str(call(K(S<"Expr">()), S<"show">(), { get(get(piece_1->v, S<"fact">()), S<"to">()) })) + "")))));
+          m_push(told_0->v, "" + str(nm_1->v) + ": one match moves " + str(call(K(S<"Expr">()), S<"show">(), { get(t_1->v, S<"ray_count">()) })) + " rays over " + str(ends_1->v) + " of l's ways - " + str(call(K(S<"Expr">()), S<"show">(), { call(K(S<"Expr">()), S<"num">(), { w_1->v }) })) + " a way, at its share: " + str(term_1->v) + ", " + str(what_1->v) + "");
+        }
+      }
+    };
+    m_push(told_0->v, "" + str(get(K(S<"Prover">()), S<"RAYS_PER_WAY">())) + ": \\Delta\\rho = " + str(call(K(S<"Expr">()), S<"show">(), { rhs_0->v })) + "");
     auto st_0 = cell(); st_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\Delta\\rho", rhs_0->v }), get(K(S<"Prover">()), S<"RAYS_PER_WAY">()), m_concat(list({ get(get(line_0->v, S<"fact">()), S<"key">()), get(get(moving__0->v, S<"fact">()), S<"key">()) }), m_map(pieces_0->v, fn([=](const Args& a3) -> Value {
       auto x_2 = cell(arg(a3, 0));
       return get(get(x_2->v, S<"fact">()), S<"key">());
       return null;
-    }))), "the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place", m_concat(m_map(pieces_0->v, fn([=](const Args& a3) -> Value {
-      auto x_2 = cell(arg(a3, 0));
-      return "" + str(get(get(x_2->v, S<"fact">()), S<"of">())) + " = " + str(call(K(S<"Expr">()), S<"show">(), { get(get(x_2->v, S<"fact">()), S<"to">()) })) + " (" + str(get(x_2->v, S<"via">())) + ")";
-      return null;
-    })), list({ "" + str(get(K(S<"Prover">()), S<"RAYS_PER_WAY">())) + ": \\Delta\\rho = " + str(call(K(S<"Expr">()), S<"show">(), { rhs_0->v })) + "" })) });
+    }))), "the rays' line over l's ways: each narrowing is l's ways times the share it holds, so over the ways every rule is its own share a tick - creation's, the meetings', and a source's - and the movement on the left. Nothing in it counts l's ways: they are in how the rays move, at every place", told_0->v });
     set(st_0->v, S<"derivation">(), m_concat(list({ line_0->v, moving__0->v }), pieces_0->v));
     return st_0->v;
     return null;
@@ -1427,13 +1650,14 @@ static void C_Prover(Cls& c) {
     auto relights_0 = cell(); relights_0->v = get(self, S<"relights">());
     auto walks_0 = cell(); walks_0->v = call(self, S<"walk_of">(), { s_0->v });
     auto dim_0 = cell(); dim_0->v = call(K(S<"Expr">()), S<"field">(), { "D" });
-    auto deeper_0 = cell(); deeper_0->v = (truthy(eq(walks_0->v, null)) ? Value(call(K(S<"Expr">()), S<"num">(), { 1.0 })) : Value(call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"mul">(), { list({ dim_0->v, R_0->v }) }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"sub">(), { dim_0->v, call(K(S<"Expr">()), S<"num">(), { 2.0 }) }), walks_0->v }) }) }) }) }) })));
+    auto spread__0 = cell(); spread__0->v = call(self, S<"spread_of">(), { s_0->v });
+    auto deeper_0 = cell(); deeper_0->v = (truthy(eq(spread__0->v, null)) ? Value(call(K(S<"Expr">()), S<"num">(), { 1.0 })) : Value(call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"div">(), { R_0->v, call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"sub">(), { dim_0->v, call(K(S<"Expr">()), S<"num">(), { 2.0 }) }), elem(spread__0->v, 0.0) }) }) }) }) }) })));
     auto per_0 = cell(); per_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "x.\\bar{m}" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Prover">()), S<"reach">(), { "x.\\bar{R}" }) }), call(K(S<"Expr">()), S<"pown">(), { shell_0->v, neg(1.0) }), deeper_0->v }) });
-    auto walked_0 = cell(); walked_0->v = (truthy(eq(walks_0->v, null)) ? Value("-") : Value(call(K(S<"Expr">()), S<"show">(), { walks_0->v })));
+    auto walked_0 = cell(); walked_0->v = (truthy(eq(spread__0->v, null)) ? Value("-") : Value(call(K(S<"Expr">()), S<"show">(), { elem(spread__0->v, 0.0) })));
     auto afresh_0 = cell(); afresh_0->v = (truthy(eq(relights_0->v, null)) ? Value("-") : Value(m_upper(get(get(get(relights_0->v, S<"term">()), S<"rule">()), S<"name">()))));
     auto rhs_0 = cell(); rhs_0->v = call(K(S<"Expr">()), S<"add">(), { list({ base_0->v, call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"pown">(), { k_0->v, neg(1.0) }), call(K(S<"Expr">()), S<"call">(), { "\\sum_{x = x_{@t}}", per_0->v }) }) }) }) });
     auto lhs_0 = cell(); lhs_0->v = "\\Delta\\paren{DEG·\\rho + " + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + "·n_{f}}";
-    return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "n_{f,l}\\paren{t}", rhs_0->v }), "the record every body leaves at a local", list({ get(get(rays_c_0->v, S<"fact">()), S<"key">()), get(get(ways_c_0->v, S<"fact">()), S<"key">()), get(get(settles_0->v, S<"fact">()), S<"key">()) }), "a meeting turns " + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + " of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and " + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + " times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over " + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + ", on the settled record. Each body is read as it was when its rays left it, at its own distance then", list({ "" + str(lhs_0->v) + " = " + str(call(K(S<"Expr">()), S<"show">(), { both_0->v })) + "", "the settled vacuum underneath: n_{f} at \\rho_{\\infty}, " + str(call(K(S<"Expr">()), S<"show">(), { base_0->v })) + "", "x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "the walk: " + str(afresh_0->v) + " lights all DEG of a point's ways, so a heading is drawn afresh; \\lambda = " + str(walked_0->v) + ", outward at \\bar{c}·\\paren{D - 2}\\lambda / \\paren{D·x.\\bar{R}}", "n_{f,l}\\paren{t} = " + str(call(K(S<"Expr">()), S<"show">(), { rhs_0->v })) + "" }) });
+    return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "n_{f,l}\\paren{t}", rhs_0->v }), "the record every body leaves at a local", list({ get(get(rays_c_0->v, S<"fact">()), S<"key">()), get(get(ways_c_0->v, S<"fact">()), S<"key">()), get(get(settles_0->v, S<"fact">()), S<"key">()) }), "a meeting turns " + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + " of l's rays into a fold and a creation reads it back out, so l's rays, DEG of them a way, and " + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + " times its record move together: the meetings cancel out of their sum, and what is left is what the bodies put in and creation's share against the record l holds over its own ways - nought where the ways have settled, at \\rho_{\\infty}. So what a body puts in is never lost to the vacuum, only spread: what crosses the shell at a distance in a tick is what the body put out then, and the rays alone are the near field, what still arrives as rays, spread over the same shell - the record is the one less the other, so it is what the meetings took on the way, never less than nought. And what they took walks rather than streams - a creation reads it back out on every way at once - so it crosses each shell at c-bar (D - 2) lambda / (D R), lambda the free path, and beyond the free path stands 1/R^{D-2} deep: in three dimensions it falls as one over the distance, and its slope, the pull, as one over its square, over " + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + ", on the settled record. Each body is read as it was when its rays left it, at its own distance then", list({ "" + str(lhs_0->v) + " = " + str(call(K(S<"Expr">()), S<"show">(), { both_0->v })) + "", "the settled vacuum underneath: n_{f} at \\rho_{\\infty}, " + str(call(K(S<"Expr">()), S<"show">(), { base_0->v })) + "", "x = x_{@t}: every body at its own time, bound once in the sum; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "the walk: " + str(afresh_0->v) + " lights all DEG of a point's ways, so a heading is drawn afresh; \\kappa = " + str(walked_0->v) + ", outward at \\bar{c}·\\paren{D - 2}\\kappa / x.\\bar{R}", "n_{f,l}\\paren{t} = " + str(call(K(S<"Expr">()), S<"show">(), { rhs_0->v })) + "" }) });
     return null;
   });
   c.getter("relights", [](Value self, const Args& a1) -> Value {
@@ -1456,6 +1680,67 @@ static void C_Prover(Cls& c) {
     return call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), get(get(reach_0->v, S<"to">()), S<"base">()) }) }), neg(1.0) }), "\\rho", call(K(S<"Expr">()), S<"field">(), { "\\rho_{\\infty}" }) }) });
     return null;
   });
+  c.statik("fick", [](Value self, const Args& a1) -> Value {
+    auto L2_0 = cell(arg(a1, 0)); auto X_0 = cell(arg(a1, 1));
+    auto x__0 = cell(); x__0->v = call(K(S<"Expr">()), S<"sym">(), { "x" });
+    auto s__0 = cell(); s__0->v = call(K(S<"Expr">()), S<"sym">(), { "s" });
+    auto n0_0 = cell(); n0_0->v = call(K(S<"Expr">()), S<"field">(), { "n_{0}" });
+    auto n1_0 = cell(); n1_0->v = call(K(S<"Expr">()), S<"field">(), { "n_{1}" });
+    auto n_at_0 = cell(); n_at_0->v = fn([=](const Args& a2) -> Value {
+      auto y_1 = cell(arg(a2, 0));
+      return call(K(S<"Expr">()), S<"add">(), { list({ n0_0->v, call(K(S<"Expr">()), S<"mul">(), { list({ n1_0->v, y_1->v }) }) }) });
+      return null;
+    });
+    auto across_0 = cell(); across_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { call(K(S<"Expr">()), S<"sub">(), { invoke(n_at_0->v, { call(K(S<"Expr">()), S<"sub">(), { x__0->v, s__0->v }) }), invoke(n_at_0->v, { call(K(S<"Expr">()), S<"add">(), { list({ x__0->v, s__0->v }) }) }) }) }) });
+    auto anti_0 = cell(); anti_0->v = call(K(S<"Expr">()), S<"integrate">(), { across_0->v, "s" });
+    if (truthy(eq(anti_0->v, null))) {
+      return null;
+    }
+    auto run_0 = cell(); run_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"replace">(), { anti_0->v, "s", call(K(S<"Expr">()), S<"sym">(), { "l" }) }), call(K(S<"Expr">()), S<"replace">(), { anti_0->v, "s", call(K(S<"Expr">()), S<"num">(), { 0.0 }) }) }) });
+    auto per_sq_0 = cell(); per_sq_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"div">(), { run_0->v, call(K(S<"Expr">()), S<"to_power">(), { call(K(S<"Expr">()), S<"sym">(), { "l" }), call(K(S<"Expr">()), S<"num">(), { 2.0 }) }) }) }) });
+    if (truthy(call(K(S<"Expr">()), S<"has">(), { per_sq_0->v, "l" }))) {
+      return null;
+    }
+    auto J_0 = cell(); J_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ per_sq_0->v, L2_0->v, call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), call(K(S<"Expr">()), S<"field">(), { "D" }), X_0->v }) }), neg(1.0) }) }) });
+    auto kappa_0 = cell(); kappa_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { J_0->v }), n1_0->v }) }) }) });
+    if (truthy(call(K(S<"Expr">()), S<"mentions">(), { kappa_0->v, "n_{1}" }))) {
+      return null;
+    }
+    return list({ kappa_0->v, call(K(S<"Prover">()), S<"neat">(), { run_0->v }) });
+    return null;
+  });
+  c.method("spread_of", [](Value self, const Args& a1) -> Value {
+    auto s_0 = cell(arg(a1, 0));
+    auto reach_0 = cell(); reach_0->v = call(s_0->v, S<"fact">(), { "is", "l.reach\\paren{\\bar{R}}" });
+    if (truthy((truthy(eq(get(self, S<"relights">()), null)) || truthy(eq(reach_0->v, null))))) {
+      return null;
+    }
+    if (truthy((!eq(get(get(reach_0->v, S<"to">()), S<"kind">()), "pow")))) {
+      return null;
+    }
+    auto q_0 = cell(); q_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"replace">(), { get(get(reach_0->v, S<"to">()), S<"base">()), "\\rho", call(K(S<"Expr">()), S<"field">(), { "\\rho_{\\infty}" }) }) });
+    auto X__0 = cell(); X__0->v = call(K(S<"Expr">()), S<"field">(), { "X" });
+    auto Y__0 = cell(); Y__0->v = call(K(S<"Expr">()), S<"field">(), { "Y" });
+    auto shift_x_0 = cell(); shift_x_0->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ q_0->v, X__0->v }) }) }) }), X__0->v });
+    auto px_0 = cell(); px_0->v = m_split(K(S<"Expr">()), call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"expand">(), { shift_x_0->v }) }), "X");
+    if (truthy(eq(px_0->v, null))) {
+      return null;
+    }
+    auto X_0 = cell(); X_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(px_0->v, 1.0) }), elem(px_0->v, 0.0) }) });
+    auto shift_y_0 = cell(); shift_y_0->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"mul">(), { list({ q_0->v, call(K(S<"Expr">()), S<"add">(), { list({ Y__0->v, X_0->v }) }) }) }), Y__0->v });
+    auto py_0 = cell(); py_0->v = m_split(K(S<"Expr">()), call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"expand">(), { shift_y_0->v }) }), "Y");
+    if (truthy(eq(py_0->v, null))) {
+      return null;
+    }
+    auto Y_0 = cell(); Y_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(py_0->v, 1.0) }), elem(py_0->v, 0.0) }) });
+    auto L2_0 = cell(); L2_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), Y_0->v }) }), X_0->v }) }) });
+    auto counted_0 = cell(); counted_0->v = call(K(S<"Prover">()), S<"fick">(), { L2_0->v, X_0->v });
+    if (truthy(eq(counted_0->v, null))) {
+      return null;
+    }
+    return list({ elem(counted_0->v, 0.0), q_0->v, X_0->v, Y_0->v, L2_0->v, elem(counted_0->v, 1.0) });
+    return null;
+  });
   c.method("relativity_of", [](Value self, const Args& a1) -> Value {
     auto s_0 = cell(arg(a1, 0)); auto left_0 = cell(arg(a1, 1)); auto mass_0 = cell(arg(a1, 2));
     auto walks_0 = cell(); walks_0->v = call(self, S<"walk_of">(), { s_0->v });
@@ -1467,7 +1752,18 @@ static void C_Prover(Cls& c) {
     auto m_0 = cell(); m_0->v = call(K(S<"Expr">()), S<"field">(), { "x.\\bar{m}" });
     auto k_0 = cell(); k_0->v = get(self, S<"fold_weight">());
     auto r__0 = cell(); r__0->v = call(K(S<"Expr">()), S<"sym">(), { "r" });
-    auto grad_n_0 = cell(); grad_n_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { neg(1.0) }), m_0->v, dim_0->v, call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"mul">(), { list({ k_0->v, walks_0->v }) }), neg(1.0) }), call(K(S<"Expr">()), S<"to_power">(), { r__0->v, call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), dim_0->v }) }) }) }) });
+    auto spread_0 = cell(); spread_0->v = call(self, S<"spread_of">(), { s_0->v });
+    if (truthy(eq(spread_0->v, null))) {
+      return list({  });
+    }
+    auto kappa_0 = cell(); kappa_0->v = elem(spread_0->v, 0.0);
+    auto dn__0 = cell(); dn__0->v = call(K(S<"Expr">()), S<"field">(), { "\\partial_{r}n" });
+    auto crossing_eq_0 = cell(); crossing_eq_0->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"neg">(), { kappa_0->v }), dn__0->v, call(K(S<"Expr">()), S<"to_power">(), { r__0->v, call(K(S<"Expr">()), S<"sub">(), { dim_0->v, call(K(S<"Expr">()), S<"num">(), { 1.0 }) }) }) }) }), call(K(S<"Expr">()), S<"mul">(), { list({ m_0->v, call(K(S<"Expr">()), S<"pown">(), { k_0->v, neg(1.0) }) }) }) });
+    auto parts_n_0 = cell(); parts_n_0->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { crossing_eq_0->v }) }), "\\partial_{r}n");
+    if (truthy(eq(parts_n_0->v, null))) {
+      return list({  });
+    }
+    auto grad_n_0 = cell(); grad_n_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(parts_n_0->v, 1.0) }), call(K(S<"Expr">()), S<"factored">(), { elem(parts_n_0->v, 0.0) }) }) }) });
     auto anti_0 = cell(); anti_0->v = call(K(S<"Expr">()), S<"integrate">(), { grad_n_0->v, "r" });
     if (truthy(eq(anti_0->v, null))) {
       return list({  });
@@ -1478,16 +1774,15 @@ static void C_Prover(Cls& c) {
     auto slope_0 = cell(); slope_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { neg(1.0) }), call(K(S<"Expr">()), S<"d">(), { worth_far_0->v, get(R_0->v, S<"label">()) }) }) }) }) });
     auto pull_0 = cell(); pull_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 0.5 }), slope_0->v }) }) });
     auto strength_0 = cell(); strength_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"div">(), { pull_0->v, call(K(S<"Expr">()), S<"mul">(), { list({ m_0->v, call(K(S<"Expr">()), S<"to_power">(), { R_0->v, call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), dim_0->v }) }) }) }) }) });
-    auto g__0 = cell(); g__0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "g \\aside{far}", pull_0->v }), "the pull far from a body", list({ get(get(left_0->v, S<"fact">()), S<"key">()) }), "what a body is carried along is the folds' slope, g = \\frac{" + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + "}{" + str(get(K(S<"Vertex">()), S<"WORTH">())) + "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", list({ "J = -\\frac{\\lambda}{D}\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " + str(call(K(S<"Expr">()), S<"show">(), { grad_n_0->v })) + "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " + str(call(K(S<"Expr">()), S<"show">(), { far_0->v })) + ", past the free path", "g = \\frac{" + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " + str(call(K(S<"Expr">()), S<"show">(), { pull_0->v })) + "", "G = \\frac{D}{2\\lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { strength_0->v })) + "" }) });
+    auto g__0 = cell(); g__0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "g \\aside{far}", pull_0->v }), "the pull far from a body", list({ get(get(left_0->v, S<"fact">()), S<"key">()) }), "what a body is carried along is the folds' slope, g = \\frac{" + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + "}{" + str(get(K(S<"Vertex">()), S<"WORTH">())) + "}\\nabla n_{f}. Far from a body - past its free path, where the reach has died - the record it leaves is what the walk carries, one power of the distance weaker than the shell, so its slope falls as the shell does: the inverse square at three dimensions, at a strength that is the lattice's own and nothing chosen. G is the dimension over twice the free path", list({ "a run of length l carries across a face \\int_{0}^{l}\\paren{n\\paren{x - s} - n\\paren{x + s}}ds = " + str(call(K(S<"Expr">()), S<"show">(), { elem(spread_0->v, 5.0) })) + ", a 2D-th each way: \\kappa = " + str(call(K(S<"Expr">()), S<"show">(), { kappa_0->v })) + "", "across the shell: -\\kappa\\partial_{r}n·r^{D - 1} = m/k, so \\partial_{r}n = " + str(call(K(S<"Expr">()), S<"show">(), { grad_n_0->v })) + "", "the reach: a run is R steps or longer at q^{R}, q = " + str(call(K(S<"Expr">()), S<"show">(), { elem(spread_0->v, 1.0) })) + "", "X = \\sum q^{R} = 1 + qX: X = " + str(call(K(S<"Expr">()), S<"show">(), { elem(spread_0->v, 2.0) })) + "", "Y = \\sum Rq^{R} = q\\paren{Y + X}: Y = " + str(call(K(S<"Expr">()), S<"show">(), { elem(spread_0->v, 3.0) })) + "", "\\langle l^{2}\\rangle = 2Y + X = " + str(call(K(S<"Expr">()), S<"show">(), { elem(spread_0->v, 4.0) })) + "", "\\kappa = \\frac{\\langle l^{2}\\rangle}{2D\\langle l\\rangle} = " + str(call(K(S<"Expr">()), S<"show">(), { kappa_0->v })) + "", "J = -\\kappa\\nabla n, m/k through every shell r^{D - 1}: \\partial_{r}n = " + str(call(K(S<"Expr">()), S<"show">(), { grad_n_0->v })) + "", "n_{f,l} - n_{f}\\paren{\\rho_{\\infty}} = -\\int_{x.\\bar{R}}^{\\infty}\\partial_{r}n = " + str(call(K(S<"Expr">()), S<"show">(), { far_0->v })) + ", past the free path", "g = \\frac{" + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + "}{2}·\\frac{-\\partial n_{f,l}}{\\partial x.\\bar{R}} = " + str(call(K(S<"Expr">()), S<"show">(), { pull_0->v })) + "", "G = \\frac{D}{2\\lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { strength_0->v })) + "" }) });
     auto pot_0 = cell(); pot_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ half_k_0->v, far_0->v }) }) });
     auto phi_0 = cell(); phi_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\Phi \\aside{far}", pot_0->v }), "the potential is the record", list({ get(get(g__0->v, S<"fact">()), S<"key">()) }), "the pull integrated in from far off, where it is nought: one power of the distance weaker than the pull. It is the record the body left, in rays' worth and halved - so the potential is not a second field beside the record, it IS the record", list({ "\\Phi = \\int_{x.\\bar{R}}^{\\infty} g = " + str(call(K(S<"Expr">()), S<"show">(), { pot_0->v })) + "", "= \\frac{" + str(call(K(S<"Expr">()), S<"show">(), { k_0->v })) + "}{2}\\paren{n_{f,l} - n_{f}\\paren{\\rho_{\\infty}}}, far out" }) });
     auto beta_0 = cell(); beta_0->v = call(K(S<"Expr">()), S<"field">(), { "\\beta" });
     auto m__0 = cell(); m__0->v = call(K(S<"Expr">()), S<"field">(), { "m" });
     auto p__0 = cell(); p__0->v = call(K(S<"Expr">()), S<"field">(), { "p" });
     auto A__0 = cell(); A__0->v = call(K(S<"Expr">()), S<"field">(), { "A" });
-    auto over_0 = cell(); over_0->v = call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"pown">(), { m__0->v, 2.0 }), call(K(S<"Expr">()), S<"pown">(), { p__0->v, 2.0 }) }) }), neg(0.5) });
-    auto standing_e_0 = cell(); standing_e_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ m__0->v, call(K(S<"Expr">()), S<"pown">(), { A__0->v, 0.5 }), over_0->v }) });
-    auto going_e_0 = cell(); going_e_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ p__0->v, call(K(S<"Expr">()), S<"pown">(), { A__0->v, 0.5 }), over_0->v }) });
+    auto standing_e_0 = cell(); standing_e_0->v = call(K(S<"Prover">()), S<"read">(), { call(K(S<"Prover">()), S<"source_of">(), { "Source.standing" }), get(K(S<"Prover">()), S<"BODY">()) });
+    auto going_e_0 = cell(); going_e_0->v = call(K(S<"Prover">()), S<"read">(), { call(K(S<"Prover">()), S<"source_of">(), { "Source.velocity" }), m_concat(get(K(S<"Prover">()), S<"BODY">()), list({ "this.momentum", "p" })) });
     auto both_0 = cell(); both_0->v = call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"pown">(), { standing_e_0->v, 2.0 }), call(K(S<"Expr">()), S<"pown">(), { going_e_0->v, 2.0 }) }) });
     auto off_0 = cell(); off_0->v = 0.0;
     for (const Value& e1 : Each(list({ list({ 1.0, 0.0, 1.0 }), list({ 1.0, 2.0, 0.7 }), list({ 3.0, 0.5, 0.4 }), list({ 0.2, 5.0, 0.9 }) }))) {
@@ -1498,10 +1793,19 @@ static void C_Prover(Cls& c) {
       set(at_1->v, Sym(str("A")), elem(v_1->v, 2.0));
       off_0->v = add(off_0->v, m_abs((sub(call(K(S<"Expr">()), S<"numeric">(), { both_0->v, at_1->v }), elem(v_1->v, 2.0)))));
     };
+    auto unclocked_A_0 = cell(); unclocked_A_0->v = fn([=](const Args& a2) -> Value {
+      auto a_1 = cell(arg(a2, 0));
+      auto e_1 = cell(); e_1->v = make(S<"Node">(), { });
+      set(e_1->v, Sym(str("A")), a_1->v);
+      return e_1->v;
+      return null;
+    });
     auto unclocked_0 = cell(); unclocked_0->v = make(S<"Node">(), { });
     set(unclocked_0->v, Sym(str("u")), 0.0);
-    auto clock_far_0 = cell(); clock_far_0->v = call(K(S<"Expr">()), S<"numeric">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), call(K(S<"Expr">()), S<"field">(), { "u" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"field">(), { "u" }) }) }) }) }), unclocked_0->v });
-    auto beat_0 = cell(); beat_0->v = call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { clock_far_0->v }), call(K(S<"Expr">()), S<"pown">(), { beta_0->v, 2.0 }) }), 0.5 });
+    auto clock_far_0 = cell(); clock_far_0->v = call(K(S<"Expr">()), S<"numeric">(), { call(K(S<"Prover">()), S<"read">(), { call(K(S<"Prover">()), S<"source_of">(), { "Source.clock_at" }), list({  }) }), unclocked_0->v });
+    auto identity_0 = cell(); identity_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { both_0->v }) }) }) });
+    auto plain_0 = cell(); plain_0->v = (truthy((!truthy(call(K(S<"Expr">()), S<"mentions">(), { identity_0->v, "m" })))) && truthy((!truthy(call(K(S<"Expr">()), S<"mentions">(), { identity_0->v, "p" })))));
+    auto beat_0 = cell(); beat_0->v = call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"sub">(), { (truthy(plain_0->v) ? Value(call(K(S<"Expr">()), S<"evaluate">(), { identity_0->v, invoke(unclocked_A_0->v, { clock_far_0->v }) })) : Value(call(K(S<"Expr">()), S<"num">(), { clock_far_0->v }))), call(K(S<"Expr">()), S<"pown">(), { beta_0->v, 2.0 }) }), 0.5 });
     auto clock_src_0 = cell(); clock_src_0->v = call(K(S<"Prover">()), S<"source_of">(), { "Source.clock_at" });
     auto standing_src_0 = cell(); standing_src_0->v = call(K(S<"Prover">()), S<"source_of">(), { "Source.standing" });
     auto velocity_src_0 = cell(); velocity_src_0->v = call(K(S<"Prover">()), S<"source_of">(), { "Source.velocity" });
@@ -1513,14 +1817,55 @@ static void C_Prover(Cls& c) {
     })));
     auto moved_0 = cell(); moved_0->v = (truthy(eq(mover_0->v, null)) ? Value("MOVEMENT") : Value(m_upper(get(get(get(mover_0->v, S<"term">()), S<"rule">()), S<"name">()))));
     auto tick_0 = cell(); tick_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\frac{d\\tau}{dt}", beat_0->v }), "a body moves or it emits", list({ get(get(mass_0->v, S<"fact">()), S<"key">()) }), "" + str(moved_0->v) + " steps every ray a cell every tick and never holds one back, and a body is rays turning - so a body's step is always the whole of c-bar, and what it spends going somewhere it does not spend standing where it is. What it sends it sends standing: a source moves or it emits, and on a tick it moves it does not shine the way it went. So its going and its standing share one step, at right angles - the going along its heading, the standing across it, where its rays turn - and the standing is its beat: \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1. Fore and aft it comes to the same: what it sends ahead is thinned by 1 - \\beta and what it leaves behind by 1 + \\beta, and the beat is the mean of the two, \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}}", list({ "Source.standing = " + str(standing_src_0->v) + "", "Source.velocity = " + str(velocity_src_0->v) + "", "Source.clock_at = " + str(clock_src_0->v) + "", "standing^{2} + \\beta^{2} = " + str(call(K(S<"Expr">()), S<"show">(), { both_0->v })) + " = A: off by " + str(off_s_0->v) + " on four bodies", "far off, u = 0: A = " + str(call(K(S<"Fmt">()), S<"fixed">(), { clock_far_0->v, 6.0 })) + ", so \\beta^{2} + \\paren{d\\tau/dt}^{2} = 1", "fore 1 - \\beta, aft 1 + \\beta: \\sqrt{\\paren{1 - \\beta}\\paren{1 + \\beta}} = " + str(call(K(S<"Expr">()), S<"show">(), { beat_0->v })) + "" }) });
+    auto pull_r_0 = cell(); pull_r_0->v = call(K(S<"Expr">()), S<"replace">(), { pull_0->v, get(R_0->v, S<"label">()), r__0->v });
+    auto work_anti_0 = cell(); work_anti_0->v = call(K(S<"Expr">()), S<"integrate">(), { pull_r_0->v, "r" });
+    if (truthy(eq(work_anti_0->v, null))) {
+      return list({  });
+    }
+    auto gained_0 = cell(); gained_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { neg(2.0) }), call(K(S<"Expr">()), S<"replace">(), { work_anti_0->v, "r", R_0->v }) }) }) }) });
+    auto probe_f_0 = cell(); probe_f_0->v = make(S<"Node">(), { });
+    auto names_f_0 = cell(); names_f_0->v = call(K(S<"Prover">()), S<"names_in">(), { call(K(S<"Expr">()), S<"add">(), { list({ gained_0->v, pot_0->v }) }) });
+    for (double i1 = 0, n1 = num(len(names_f_0->v)); i1 < n1; i1++) {
+      auto i_1 = cell(i1);
+      setAt(probe_f_0->v, elem(names_f_0->v, i_1->v), add(0.4, mul(0.13, i_1->v)));
+    };
+    set(probe_f_0->v, Sym(str("D")), 3.0);
+    auto off_fall_0 = cell(); off_fall_0->v = m_abs((sub(call(K(S<"Expr">()), S<"numeric">(), { gained_0->v, probe_f_0->v }), mul(2.0, call(K(S<"Expr">()), S<"numeric">(), { pot_0->v, probe_f_0->v })))));
+    auto off_fall_s_0 = cell(); off_fall_s_0->v = call(K(S<"Fmt">()), S<"fixed">(), { off_fall_0->v, 12.0 });
+    auto gained_s_0 = cell(); gained_s_0->v = call(K(S<"Expr">()), S<"show">(), { gained_0->v });
     auto fall_0 = cell(); fall_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), call(K(S<"Expr">()), S<"field">(), { "\\Phi" }) }) }) });
-    auto falls_0 = cell(); falls_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\beta^{2} \\aside{falling}", fall_0->v }), "a body falling in from far", list({ get(get(phi_0->v, S<"fact">()), S<"key">()) }), "a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it", list({ "\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta = -\\frac{d\\Phi}{dt}", "from rest far off: \\beta^{2} = 2\\Phi" }) });
+    auto falls_0 = cell(); falls_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\beta^{2} \\aside{falling}", fall_0->v }), "a body falling in from far", list({ get(get(phi_0->v, S<"fact">()), S<"key">()), get(get(g__0->v, S<"fact">()), S<"key">()) }), "a body let go at rest far off gains speed as the pull does work on it: \\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta, and the pull is the potential's slope - so at R its speed squared is twice the potential there. Every body falls so, whatever it is made of: the pull is the record's slope, and the record does not ask what crosses it", list({ "\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g·\\beta", "from rest far off: \\beta^{2} = 2\\int_{x.\\bar{R}}^{\\infty}g\\,dr = " + str(gained_s_0->v) + "", "against 2\\Phi at D = 3: off by " + str(off_fall_s_0->v) + "", "\\beta^{2} = 2\\Phi" }) });
     auto rs_0 = cell(); rs_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 2.0 }), pot_0->v, call(K(S<"Expr">()), S<"to_power">(), { R_0->v, call(K(S<"Expr">()), S<"sub">(), { dim_0->v, call(K(S<"Expr">()), S<"num">(), { 2.0 }) }) }) }) }) });
     auto r_0 = cell(); r_0->v = call(K(S<"Expr">()), S<"sym">(), { "r" });
-    auto A_0 = cell(); A_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "r_{s}" }), call(K(S<"Expr">()), S<"to_power">(), { r_0->v, call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 2.0 }), dim_0->v }) }) }) }) }) });
-    auto held_0 = cell(); held_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "A \\aside{held}", A_0->v }), "a clock held where a body falls", list({ get(get(tick_0->v, S<"fact">()), S<"key">()), get(get(falls_0->v, S<"fact">()), S<"key">()) }), "a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat", list({ "\\paren{d\\tau/dt}^{2} = 1 - \\beta^{2} = 1 - 2\\Phi", "r_{s} = " + str(call(K(S<"Expr">()), S<"show">(), { rs_0->v })) + "", "A = " + str(call(K(S<"Expr">()), S<"show">(), { A_0->v })) + "" }) });
+    auto carrier__0 = cell(); carrier__0->v = m_first(filt(get(get(self, S<"theory">()), S<"rules">()), fn([=](const Args& a3) -> Value {
+      auto r_2 = cell(arg(a3, 0));
+      return m_contains(get(r_2->v, S<"source">()), "momentum = ");
+      return null;
+    })));
+    auto carry_line_0 = cell(); carry_line_0->v = (truthy(eq(carrier__0->v, null)) ? Value("") : Value(orElse(m_first(filt(m_split(get(carrier__0->v, S<"source">()), "\n"), fn([=](const Args& a3) -> Value {
+      auto x_2 = cell(arg(a3, 0));
+      return m_contains(x_2->v, "momentum = ");
+      return null;
+    }))), [&]() -> Value { return ""; })));
+    auto beat_fall_0 = cell(); beat_fall_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"pown">(), { beat_0->v, 2.0 }), "\\beta", call(K(S<"Expr">()), S<"pown">(), { fall_0->v, 0.5 }) }) });
+    auto A_comp_0 = cell(); A_comp_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"replace">(), { beat_fall_0->v, "\\Phi", call(K(S<"Expr">()), S<"replace">(), { pot_0->v, get(R_0->v, S<"label">()), r_0->v }) }) }) });
+    auto A_named_0 = cell(); A_named_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "r_{s}" }), call(K(S<"Expr">()), S<"to_power">(), { r_0->v, call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 2.0 }), dim_0->v }) }) }) }) }) });
+    auto A_check_0 = cell(); A_check_0->v = call(K(S<"Expr">()), S<"replace">(), { A_named_0->v, "r_{s}", rs_0->v });
+    auto probe_a_0 = cell(); probe_a_0->v = make(S<"Node">(), { });
+    auto names_a_0 = cell(); names_a_0->v = call(K(S<"Prover">()), S<"names_in">(), { call(K(S<"Expr">()), S<"add">(), { list({ A_comp_0->v, A_check_0->v }) }) });
+    for (double i1 = 0, n1 = num(len(names_a_0->v)); i1 < n1; i1++) {
+      auto i_1 = cell(i1);
+      setAt(probe_a_0->v, elem(names_a_0->v, i_1->v), add(0.4, mul(0.11, i_1->v)));
+    };
+    set(probe_a_0->v, Sym(str("D")), 3.0);
+    set(probe_a_0->v, Sym(str("r")), 2.7);
+    auto off_a_0 = cell(); off_a_0->v = m_abs((sub(call(K(S<"Expr">()), S<"numeric">(), { A_comp_0->v, probe_a_0->v }), call(K(S<"Expr">()), S<"numeric">(), { A_check_0->v, probe_a_0->v }))));
+    auto off_a_s_0 = cell(); off_a_s_0->v = call(K(S<"Fmt">()), S<"fixed">(), { off_a_0->v, 12.0 });
+    auto A_0 = cell(); A_0->v = (truthy(lt(off_a_0->v, 0.000000001)) ? Value(A_named_0->v) : Value(A_comp_0->v));
+    auto held_0 = cell(); held_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "A \\aside{held}", A_0->v }), "a clock held where a body falls", list({ get(get(tick_0->v, S<"fact">()), S<"key">()), get(get(falls_0->v, S<"fact">()), S<"key">()) }), "a clock held at r is passed by a body falling in from far at \\beta^{2} = 2\\Phi, and nothing tells the two apart but that speed: the falling one is what every body does there, the held one is moving against it. So the held clock beats at the falling body's beat, and the time part of the metric is that beat squared - 1 - \\beta^{2} = 1 - 2\\Phi. In the mass the pull fixes this is 1 - r_{s}/r, with r_{s} twice G m over D - 2: Schwarzschild's, the two not put in but the square of a beat", list({ "TRANSPORT: " + str(m_trim(carry_line_0->v)) + " - so the points at r flow in at the falling body's speed, and a held clock moves against them at \\beta^{2} = 2\\Phi", "its beat with that speed put in: \\paren{d\\tau/dt}^{2} = " + str(call(K(S<"Expr">()), S<"show">(), { beat_fall_0->v })) + "", "the far potential at r put in: A = " + str(call(K(S<"Expr">()), S<"show">(), { A_comp_0->v })) + "", "r_{s} = " + str(call(K(S<"Expr">()), S<"show">(), { rs_0->v })) + ": A = " + str(call(K(S<"Expr">()), S<"show">(), { A_named_0->v })) + ", off by " + str(off_a_s_0->v) + "" }) });
+    auto beat_sq_0 = cell(); beat_sq_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"pown">(), { beat_0->v, 2.0 }), "\\beta", call(K(S<"Expr">()), S<"pown">(), { fall_0->v, 0.5 }) }) });
     auto B_0 = cell(); B_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"pown">(), { A_0->v, neg(1.0) }) });
-    auto ruler_0 = cell(); ruler_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "B \\aside{held}", B_0->v }), "a ruler held where a body falls", list({ get(get(held_0->v, S<"fact">()), S<"key">()) }), "and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it", list({ "B = \\frac{1}{A} = " + str(call(K(S<"Expr">()), S<"show">(), { B_0->v })) + "", "A·B = 1" }) });
+    auto ruler_0 = cell(); ruler_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "B \\aside{held}", B_0->v }), "a ruler held where a body falls", list({ get(get(held_0->v, S<"fact">()), S<"key">()) }), "and the ruler: laid along the fall it is moving against the falling body at the same speed, so a step it spans holds one over the beat as much as it would far off - a body's rays cover a cell a tick, and the held ruler's cells pass at the beat. So the space part is one over the time part, A·B = 1, as Schwarzschild has it", list({ "the beat with the fall put in: \\paren{d\\tau/dt}^{2} = " + str(call(K(S<"Expr">()), S<"show">(), { beat_sq_0->v })) + "", "B = \\paren{d\\tau/dt}^{-2} = \\frac{1}{A} = " + str(call(K(S<"Expr">()), S<"show">(), { B_0->v })) + "", "A·B = 1" }) });
     auto b_0 = cell(); b_0->v = call(K(S<"Expr">()), S<"sym">(), { "b" });
     auto index_0 = cell(); index_0->v = call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"div">(), { B_0->v, A_0->v }), 0.5 });
     auto turn_at_0 = cell(); turn_at_0->v = fn([=](const Args& a2) -> Value {
@@ -1643,22 +1988,53 @@ static void C_Prover(Cls& c) {
     auto eps_0 = cell(); eps_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ meets_0->v, ends_0->v, call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), vac_0->v }) }) }) });
     auto potential_0 = cell(); potential_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\varepsilon", eps_0->v }), "what the vacuum would grow, had no mass been there", list({ get(get(settles_0->v, S<"fact">()), S<"key">()) }), "" + str(met_0->v) + " folds the two points of a meeting into one and, at each of its " + str(call(K(S<"Expr">()), S<"show">(), { ends_0->v })) + " ends, leaves the point behind the ray where the way behind is dark. On the continuous line nothing ties the way behind to the ray that met, so it is dark at the share the density leaves dark, 1 - \\rho. So the vacuum makes room at every meeting - not on net, since the fold took a point first and creation hands back what a point holds, but as the growth the vacuum would have were nothing folding it: what keeps it from collapsing. Where a body is, its rays meet the vacuum's and do the same, at the edge of its influence", list({ "meetings a point a tick: " + str(call(K(S<"Expr">()), S<"show">(), { meets_0->v })) + "", "behind each of " + str(call(K(S<"Expr">()), S<"show">(), { ends_0->v })) + " ends, dark at 1 - \\rho_{\\infty}", "\\varepsilon = " + str(call(K(S<"Expr">()), S<"show">(), { eps_0->v })) + "" }) });
     set(potential_0->v, S<"derivation">(), list({ settles_0->v }));
-    auto own_0 = cell(); own_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ eps_0->v, call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "D" }), neg(1.0) }) }) }) });
-    auto lam_0 = cell(); lam_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "H_{\\Lambda}", own_0->v }), "the rate the vacuum would expand at", list({ get(get(potential_0->v, S<"fact">()), S<"key">()) }), "room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate", list({ "\\dot{V} = \\varepsilon V with V \\propto R^{D}", "H_{\\Lambda} = \\varepsilon/D = " + str(call(K(S<"Expr">()), S<"show">(), { own_0->v })) + "" }) });
+    auto Rv_0 = cell(); Rv_0->v = call(K(S<"Expr">()), S<"field">(), { "R" });
+    auto ball_v_0 = cell(); ball_v_0->v = call(K(S<"Expr">()), S<"to_power">(), { Rv_0->v, call(K(S<"Expr">()), S<"field">(), { "D" }) });
+    auto per_radius_0 = cell(); per_radius_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ Rv_0->v, call(K(S<"Expr">()), S<"d">(), { ball_v_0->v, "R" }), call(K(S<"Expr">()), S<"pown">(), { ball_v_0->v, neg(1.0) }) }) }) });
+    auto own_0 = cell(); own_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"div">(), { eps_0->v, per_radius_0->v }) });
+    auto lam_0 = cell(); lam_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "H_{\\Lambda}", own_0->v }), "the rate the vacuum would expand at", list({ get(get(potential_0->v, S<"fact">()), S<"key">()) }), "room made at every point grows what is inside a radius at that times how many points there are, R^{D}, so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate", list({ "\\dot{V} = \\varepsilon V with V \\propto R^{D}", "\\frac{d\\ln V}{d\\ln R} = \\frac{R}{V}\\frac{dV}{dR} = " + str(call(K(S<"Expr">()), S<"show">(), { per_radius_0->v })) + "", "H_{\\Lambda} = \\varepsilon/" + str(call(K(S<"Expr">()), S<"show">(), { per_radius_0->v })) + " = " + str(call(K(S<"Expr">()), S<"show">(), { own_0->v })) + "" }) });
     set(lam_0->v, S<"derivation">(), list({ potential_0->v }));
-    auto a0_0 = cell(); a0_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ v_0->v, own_0->v }) }) });
+    auto felt_0 = cell(); felt_0->v = call(K(S<"Expr">()), S<"field">(), { "g" });
+    auto turned_0 = cell(); turned_0->v = call(K(S<"Expr">()), S<"integrate">(), { felt_0->v, "\\tau" });
+    if (truthy(eq(turned_0->v, null))) {
+      return list({ straight_0->v, potential_0->v, lam_0->v });
+    }
+    auto life_parts_0 = cell(); life_parts_0->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"replace">(), { turned_0->v, "\\tau", call(K(S<"Expr">()), S<"field">(), { "\\tau" }) }), v_0->v }) }) }), "\\tau");
+    if (truthy(eq(life_parts_0->v, null))) {
+      return list({ straight_0->v, potential_0->v, lam_0->v });
+    }
+    auto lasts_0 = cell(); lasts_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(life_parts_0->v, 1.0) }), elem(life_parts_0->v, 0.0) }) });
+    auto grown_0 = cell(); grown_0->v = call(K(S<"Expr">()), S<"integrate">(), { own_0->v, "\\tau" });
+    if (truthy(eq(grown_0->v, null))) {
+      return list({ straight_0->v, potential_0->v, lam_0->v });
+    }
+    auto room_0 = cell(); room_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"replace">(), { grown_0->v, "\\tau", lasts_0->v }), call(K(S<"Expr">()), S<"replace">(), { grown_0->v, "\\tau", call(K(S<"Expr">()), S<"num">(), { 0.0 }) }) }) }) });
+    auto a0_0 = cell(); a0_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"mul">(), { list({ room_0->v, felt_0->v }) }) }) }) });
     auto scale_0 = cell(); scale_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "a_{0}", a0_0->v }), "the scale is the vacuum's own growth", list({ get(get(straight_0->v, S<"fact">()), S<"key">()), get(get(lam_0->v, S<"fact">()), S<"key">()) }), "" + str(lit_0->v) + " fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. " + str(sent_0->v) + " sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch", list({ "" + str(lit_0->v) + ": fires at a free point, lights every way - the vacuum pulses, every other tick", "" + str(sent_0->v) + ": a source moves or emits, so each move flips the parity, fore against aft", "steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off", "H_{\\Lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { own_0->v })) + "", "a_{0} = vH_{\\Lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { a0_0->v })) + "" }) });
     set(scale_0->v, S<"derivation">(), list({ straight_0->v, lam_0->v }));
     auto g_0 = cell(); g_0->v = call(K(S<"Expr">()), S<"field">(), { "g_{N}" });
     auto a_0 = cell(); a_0->v = call(K(S<"Expr">()), S<"field">(), { "a_{0}" });
-    auto felt_0 = cell(); felt_0->v = call(K(S<"Expr">()), S<"field">(), { "g" });
-    auto lasts_0 = cell(); lasts_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ v_0->v, call(K(S<"Expr">()), S<"pown">(), { felt_0->v, neg(1.0) }) }) }) });
-    auto lasting_0 = cell(); lasting_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\tau \\aside{a heading}", lasts_0->v }), "how long a heading lasts", list({ get(get(straight_0->v, S<"fact">()), S<"key">()) }), "" + str(moved_0->v) + " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips " + str(sent_0->v) + " sends with cancel fore and aft; accelerating, they pile up for that long", list({ "what a heading keeps: v = " + str(call(K(S<"Expr">()), S<"show">(), { v_0->v })) + "", "\\tau = v/g = " + str(call(K(S<"Expr">()), S<"show">(), { lasts_0->v })) + "" }) });
+    auto lasting_0 = cell(); lasting_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\tau \\aside{a heading}", lasts_0->v }), "how long a heading lasts", list({ get(get(straight_0->v, S<"fact">()), S<"key">()) }), "" + str(moved_0->v) + " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips " + str(sent_0->v) + " sends with cancel fore and aft; accelerating, they pile up for that long", list({ "what a heading keeps: v = " + str(call(K(S<"Expr">()), S<"show">(), { v_0->v })) + "", "turned by what is felt: \\int_{0}^{\\tau} g = " + str(call(K(S<"Expr">()), S<"show">(), { turned_0->v })) + "", "" + str(call(K(S<"Expr">()), S<"show">(), { turned_0->v })) + " = v: \\tau = " + str(call(K(S<"Expr">()), S<"show">(), { lasts_0->v })) + "" }) });
     set(lasting_0->v, S<"derivation">(), list({ straight_0->v }));
-    auto room_0 = cell(); room_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"mul">(), { list({ own_0->v, lasts_0->v }) }) });
-    auto roomed_0 = cell(); roomed_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "the room made in a heading", room_0->v }), "the room the vacuum makes meanwhile", list({ get(get(lasting_0->v, S<"fact">()), S<"key">()), get(get(lam_0->v, S<"fact">()), S<"key">()) }), "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" + str(met_0->v) + " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", list({ "H_{\\Lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { own_0->v })) + "", "H_{\\Lambda}\\tau = " + str(call(K(S<"Expr">()), S<"show">(), { room_0->v })) + "", "= a_{0}/g, a_{0} = vH_{\\Lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { a0_0->v })) + "" }) });
+    auto roomed_0 = cell(); roomed_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "the room made in a heading", room_0->v }), "the room the vacuum makes meanwhile", list({ get(get(lasting_0->v, S<"fact">()), S<"key">()), get(get(lam_0->v, S<"fact">()), S<"key">()) }), "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" + str(met_0->v) + " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", list({ "H_{\\Lambda} = " + str(call(K(S<"Expr">()), S<"show">(), { own_0->v })) + "", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = " + str(call(K(S<"Expr">()), S<"show">(), { grown_0->v })) + " at \\tau = v/g: " + str(call(K(S<"Expr">()), S<"show">(), { room_0->v })) + "", "per unit of 1/g, room times g: a_{0} = " + str(call(K(S<"Expr">()), S<"show">(), { a0_0->v })) + "" }) });
     set(roomed_0->v, S<"derivation">(), list({ lasting_0->v, lam_0->v }));
-    auto solved_0 = cell(); solved_0->v = call(K(S<"Prover">()), S<"closing_root">(), { g_0->v, a_0->v });
+    auto ratio_e_0 = cell(); ratio_e_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ room_0->v, felt_0->v, call(K(S<"Expr">()), S<"pown">(), { a0_0->v, neg(1.0) }) }) });
+    auto probe_g_0 = cell(); probe_g_0->v = make(S<"Node">(), { });
+    auto names_r_0 = cell(); names_r_0->v = call(K(S<"Prover">()), S<"names_in">(), { ratio_e_0->v });
+    for (double i1 = 0, n1 = num(len(names_r_0->v)); i1 < n1; i1++) {
+      auto i_1 = cell(i1);
+      setAt(probe_g_0->v, elem(names_r_0->v, i_1->v), add(0.3, mul(0.17, i_1->v)));
+    };
+    auto per_scale_0 = cell(); per_scale_0->v = call(K(S<"Expr">()), S<"numeric">(), { ratio_e_0->v, probe_g_0->v });
+    auto room_a_0 = cell(); room_a_0->v = call(K(S<"Expr">()), S<"mul">(), { list({ a_0->v, call(K(S<"Expr">()), S<"pown">(), { felt_0->v, neg(1.0) }) }) });
+    auto R0_0 = cell(); R0_0->v = call(K(S<"Expr">()), S<"field">(), { "R_{0}" });
+    auto swept_0 = cell(); swept_0->v = call(K(S<"Expr">()), S<"integrate">(), { call(K(S<"Expr">()), S<"mul">(), { list({ own_0->v, R0_0->v }) }), "\\tau" });
+    auto widened_0 = cell(); widened_0->v = (truthy(eq(swept_0->v, null)) ? Value(null) : Value(call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"reduced">(), { call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"add">(), { list({ R0_0->v, call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"replace">(), { swept_0->v, "\\tau", lasts_0->v }), call(K(S<"Expr">()), S<"replace">(), { swept_0->v, "\\tau", call(K(S<"Expr">()), S<"num">(), { 0.0 }) }) }) }) }), R0_0->v }) }) }) })));
+    auto widened_s_0 = cell(); widened_s_0->v = (truthy(eq(widened_0->v, null)) ? Value("?") : Value(call(K(S<"Expr">()), S<"show">(), { widened_0->v })));
+    auto at_cl_0 = cell(); at_cl_0->v = make(S<"Node">(), { });
+    set(at_cl_0->v, Sym(str("g_{N}")), 0.37);
+    set(at_cl_0->v, Sym(str("a_{0}")), 0.11);
+    auto solved_0 = cell(); solved_0->v = call(K(S<"Prover">()), S<"closing_root">(), { g_0->v, room_a_0->v, at_cl_0->v });
     auto got_0 = cell(); got_0->v = elem(solved_0->v, 4.0);
     auto check_0 = cell(); check_0->v = make(S<"Node">(), { });
     set(check_0->v, Sym(str("g_{N}")), 0.37);
@@ -1673,7 +2049,7 @@ static void C_Prover(Cls& c) {
     set(strong__0->v, Sym(str("g_{N}")), 100000000.0);
     set(strong__0->v, Sym(str("a_{0}")), 1.0);
     auto strong_0 = cell(); strong_0->v = div(call(K(S<"Expr">()), S<"numeric">(), { got_0->v, strong__0->v }), 100000000.0);
-    auto closing_0 = cell(); closing_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "F_{g} \\aside{closing}", got_0->v }), "what is felt, with the mismatch closed", list({ get(get(roomed_0->v, S<"fact">()), S<"key">()), get(get(scale_0->v, S<"fact">()), S<"key">()) }), "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", list({ "g = g_{N}\\paren{1 + H_{\\Lambda}\\tau} = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "g^{2} - g_{N}g - g_{N}a_{0} = 0, so F_{g} = " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " + str(call(K(S<"Fmt">()), S<"fixed">(), { residual_0->v, 12.0 })) + "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { weak_0->v, 6.0 })) + "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { strong_0->v, 6.0 })) + "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law" }) });
+    auto closing_0 = cell(); closing_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "F_{g} \\aside{closing}", got_0->v }), "what is felt, with the mismatch closed", list({ get(get(roomed_0->v, S<"fact">()), S<"key">()), get(get(scale_0->v, S<"fact">()), S<"key">()) }), "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", list({ "a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = " + str(widened_s_0->v) + "", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = " + str(call(K(S<"Expr">()), S<"show">(), { room_0->v })) + "", "H_{\\Lambda}\\tau·g/a_{0} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { per_scale_0->v, 9.0 })) + " at any value of every name in it: the room is a_{0}/g", "times g: " + str(call(K(S<"Expr">()), S<"show">(), { elem(solved_0->v, 0.0) })) + " = 0, so F_{g} = " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " + str(call(K(S<"Fmt">()), S<"fixed">(), { residual_0->v, 12.0 })) + "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { weak_0->v, 6.0 })) + "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " + str(call(K(S<"Fmt">()), S<"fixed">(), { strong_0->v, 6.0 })) + "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law" }) });
     set(closing_0->v, S<"derivation">(), list({ roomed_0->v, scale_0->v }));
     auto psi_0 = cell(); psi_0->v = call(K(S<"Expr">()), S<"field">(), { "\\psi" });
     auto w_0 = cell(); w_0->v = call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"sub">(), { got_0->v, g_0->v }) });
@@ -1736,7 +2112,9 @@ static void C_Prover(Cls& c) {
       return (!truthy(call(K(S<"Expr">()), S<"mentions">(), { x_2->v, get(get(rays_c_0->v, S<"fact">()), S<"of">()) })));
       return null;
     }))) });
-    return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { m_0->v, got_0->v }), "the mass is what the vacuum leaves over", list({ get(get(rays_c_0->v, S<"fact">()), S<"key">()) }), "the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source", list({ "" + str(get(get(rays_c_0->v, S<"fact">()), S<"of">())) + " = " + str(call(K(S<"Expr">()), S<"show">(), { get(get(rays_c_0->v, S<"fact">()), S<"to">()) })) + "", "" + str(m_0->v) + " = " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + "" }) });
+    auto st_0 = cell(); st_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { m_0->v, got_0->v }), "the mass is what the vacuum leaves over", list({ get(get(rays_c_0->v, S<"fact">()), S<"key">()) }), "the rays' line is linear in what a source puts in, so it solves for it: the share of l's ways a source lights is how the lit share at l moved, less what the vacuum's own rules did to it - put in by creation, taken by the meetings. Where the rays do only what the vacuum does, it is nought; anything else is a source", list({ "" + str(get(get(rays_c_0->v, S<"fact">()), S<"of">())) + " = " + str(call(K(S<"Expr">()), S<"show">(), { get(get(rays_c_0->v, S<"fact">()), S<"to">()) })) + "", "linear in " + str(m_0->v) + ": " + str(call(K(S<"Expr">()), S<"show">(), { elem(parts_0->v, 0.0) })) + "·" + str(m_0->v) + " + " + str(call(K(S<"Expr">()), S<"show">(), { elem(parts_0->v, 1.0) })) + " = 0", "" + str(m_0->v) + " = " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + "" }) });
+    set(st_0->v, S<"derivation">(), list({ rays_c_0->v }));
+    return st_0->v;
     return null;
   });
   c.method("model_chain", [](Value self, const Args& a1) -> Value {
@@ -1756,7 +2134,7 @@ static void C_Prover(Cls& c) {
       return null;
     })), fn([=](const Args& a4) -> Value {
       auto t_3 = cell(arg(a4, 0));
-      return call(self, S<"rule_piece">(), { t_3->v, fill_0->v });
+      return call(self, S<"rule_piece">(), { t_3->v, fill_0->v, s_0->v });
       return null;
     })), fn([=](const Args& a3) -> Value {
       auto x_2 = cell(arg(a3, 0));
@@ -1782,6 +2160,7 @@ static void C_Prover(Cls& c) {
     if (truthy(eq(mass_0->v, null))) {
       return list({  });
     }
+    set(self, S<"mass_path">(), m_concat(m_concat(list({ rays_l_0->v }), pieces_0->v), list({ moving__0->v, rays_c_0->v, mass_0->v })));
     return m_concat(m_concat(m_concat(m_concat(m_concat(list({ rays_l_0->v, space_l_0->v, ways_0->v, moved_0->v }), pieces_0->v), list({ moving__0->v, rays_c_0->v, ways_c_0->v, moves_0->v, settles_0->v, left_0->v })), call(self, S<"relativity_of">(), { s_0->v, left_0->v, mass_0->v })), call(self, S<"expansion_of">(), { s_0->v, settles_0->v })), list({ mass_0->v }));
     return null;
   });
@@ -1878,8 +2257,11 @@ static void C_Prover(Cls& c) {
   });
   c.method("bent_far", [](Value self, const Args& a1) -> Value {
     auto bent_0 = cell(arg(a1, 0)); auto known_0 = cell(arg(a1, 1)); auto quiet_0 = cell(arg(a1, 2));
-    auto screened_0 = cell(); screened_0->v = call(K(S<"Expr">()), S<"call">(), { "\\sum_{x = x_{@t}}", call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "x.\\bar{m}" }), call(K(S<"Prover">()), S<"reach">(), { "x.\\bar{R}" }) }) }) });
-    auto got_0 = cell(); got_0->v = call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"field">(), { "g_{N}" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), screened_0->v }) });
+    auto screened_0 = cell(); screened_0->v = orElse(call(K(S<"Prover">()), S<"sum_in">(), { get(get(known_0->v, S<"fact">()), S<"to">()) }), [&]() -> Value { return call(K(S<"Expr">()), S<"field">(), { "?" }); });
+    auto gl_0 = cell(); gl_0->v = call(K(S<"Expr">()), S<"field">(), { "g" });
+    auto line_g_0 = cell(); line_g_0->v = call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"field">(), { "g_{N}" }), call(K(S<"Expr">()), S<"mul">(), { list({ screened_0->v, gl_0->v }) }) }) }), gl_0->v });
+    auto parts_g_0 = cell(); parts_g_0->v = m_split(K(S<"Expr">()), call(K(S<"Expr">()), S<"expand">(), { line_g_0->v }), "g");
+    auto got_0 = cell(); got_0->v = (truthy(eq(parts_g_0->v, null)) ? Value(call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"field">(), { "g_{N}" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), screened_0->v }) })) : Value(call(K(S<"Prover">()), S<"neat">(), { call(K(S<"Expr">()), S<"div">(), { call(K(S<"Expr">()), S<"neg">(), { elem(parts_g_0->v, 1.0) }), elem(parts_g_0->v, 0.0) }) })));
     return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "g \\aside{bent}", got_0->v }), "the far field, bent", list({ get(get(bent_0->v, S<"fact">()), S<"key">()), get(get(known_0->v, S<"fact">()), S<"key">()), get(get(quiet_0->v, S<"fact">()), S<"key">()) }), "the settled mass equation, read along a heading: what streams out of a local is the mass there less what the pull bends, \\Delta_{\\hat{d}}\\rho_{l} = l.\\bar{m} - \\partial_{\\hat{d}}\\rho_{l}·g. The difference across the headings is the rays alone - the vacuum's own are alike on every heading - so g stands on both sides, and the rays are gone a free path out", list({ "" + str(call(K(S<"Expr">()), S<"show">(), { get(get(quiet_0->v, S<"fact">()), S<"to">()) })) + " = l.\\bar{m}", "\\partial_{\\hat{d}}\\rho_{l}: the rays alone - " + str(call(K(S<"Expr">()), S<"show">(), { screened_0->v })) + "", "g = g_{N} + \\partial_{\\hat{d}}\\rho_{l}·g", "g \\aside{bent} = " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + "" }) });
     return null;
   });
@@ -2190,17 +2572,14 @@ static void C_Prover(Cls& c) {
     return null;
   });
   c.statik("closing_root", [](Value self, const Args& a1) -> Value {
-    auto gN_0 = cell(arg(a1, 0)); auto a0_0 = cell(arg(a1, 1));
+    auto gN_0 = cell(arg(a1, 0)); auto room_0 = cell(arg(a1, 1)); auto at_0 = cell(arg(a1, 2));
     auto gg_0 = cell(); gg_0->v = call(K(S<"Expr">()), S<"field">(), { "g" });
-    auto law_0 = cell(); law_0->v = call(K(S<"Expr">()), S<"expand">(), { call(K(S<"Expr">()), S<"mul">(), { list({ gg_0->v, call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"mul">(), { list({ gN_0->v, call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), call(K(S<"Expr">()), S<"mul">(), { list({ a0_0->v, call(K(S<"Expr">()), S<"pown">(), { gg_0->v, neg(1.0) }) }) }) }) }) }) }), gg_0->v }) }) }) });
+    auto law_0 = cell(); law_0->v = call(K(S<"Expr">()), S<"expand">(), { call(K(S<"Expr">()), S<"mul">(), { list({ gg_0->v, call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"mul">(), { list({ gN_0->v, call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }), room_0->v }) }) }) }), gg_0->v }) }) }) });
     auto zero_0 = cell(); zero_0->v = fn([=](const Args& a2) -> Value {
       auto e_1 = cell(arg(a2, 0));
       return call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"replace">(), { e_1->v, "g", call(K(S<"Expr">()), S<"num">(), { 0.0 }) }) });
       return null;
     });
-    auto at_0 = cell(); at_0->v = make(S<"Node">(), { });
-    setAt(at_0->v, get(gN_0->v, S<"label">()), 0.37);
-    setAt(at_0->v, get(a0_0->v, S<"label">()), 0.11);
     auto lead_0 = cell(); lead_0->v = call(K(S<"Expr">()), S<"numeric">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 0.5 }), invoke(zero_0->v, { call(K(S<"Expr">()), S<"d">(), { call(K(S<"Expr">()), S<"d">(), { law_0->v, "g" }), "g" }) }) }) }), at_0->v });
     law_0->v = (truthy(lt(lead_0->v, 0.0)) ? Value(call(K(S<"Expr">()), S<"expand">(), { call(K(S<"Expr">()), S<"neg">(), { law_0->v }) })) : Value(law_0->v));
     auto c2_0 = cell(); c2_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { 0.5 }), invoke(zero_0->v, { call(K(S<"Expr">()), S<"d">(), { call(K(S<"Expr">()), S<"d">(), { law_0->v, "g" }), "g" }) }) }) }) });
@@ -2307,7 +2686,13 @@ static void C_Prover(Cls& c) {
       auto q_2 = cell(); q_2->v = get(t_2->v, S<"asked">());
       auto p_2 = cell(); p_2->v = make(S<"Proved">(), { kw(S<"theorem">(), get(t_2->v, S<"id">())), kw(S<"theory">(), get(get(self, S<"theory">()), S<"name">())), kw(S<"asks">(), get(q_2->v, S<"asks">())), kw(S<"about">(), get(q_2->v, S<"about">())) });
       auto hit_2 = cell(); hit_2->v = (truthy(m_empty(get(q_2->v, S<"about">()))) ? Value(null) : Value(call(named_0->v, S<"get">(), { get(q_2->v, S<"about">()) })));
-      auto steps_2 = cell(); steps_2->v = (truthy(m_empty(get(q_2->v, S<"about">()))) ? Value(((truthy(m_empty(model_0->v)) ? Value(chain_0->v) : Value(model_0->v)))) : Value(((truthy((!eq(hit_2->v, null))) ? Value(list({ hit_2->v })) : Value(call(K(S<"Prover">()), S<"behind">(), { s_0->v, get(q_2->v, S<"about">()) }))))));
+      auto the_mass_2 = cell(); the_mass_2->v = m_first(filt(model_0->v, fn([=](const Args& a5) -> Value {
+        auto x_4 = cell(arg(a5, 0));
+        return eq(get(x_4->v, S<"via">()), "the mass is what the vacuum leaves over");
+        return null;
+      })));
+      auto every_2 = cell(); every_2->v = m_concat(m_concat(chain_0->v, model_0->v), get(named_0->v, S<"values">()));
+      auto steps_2 = cell(); steps_2->v = (truthy(m_empty(get(q_2->v, S<"about">()))) ? Value(((truthy((!eq(the_mass_2->v, null))) ? Value(call(K(S<"Prover">()), S<"path_of">(), { the_mass_2->v, m_concat(every_2->v, get(self, S<"mass_path">())), s_0->v })) : Value(chain_0->v)))) : Value(((truthy((!eq(hit_2->v, null))) ? Value(call(K(S<"Prover">()), S<"path_of">(), { hit_2->v, every_2->v, s_0->v })) : Value(call(K(S<"Prover">()), S<"behind">(), { s_0->v, get(q_2->v, S<"about">()) }))))));
       auto end_2 = cell(); end_2->v = (truthy(m_empty(get(q_2->v, S<"about">()))) ? Value(null) : Value(m_last(steps_2->v)));
       set(p_2->v, S<"steps">(), m_map(filt(steps_2->v, fn([=](const Args& a6) -> Value {
         auto st_5 = cell(arg(a6, 0));
@@ -2731,7 +3116,11 @@ static void C_Prover(Cls& c) {
     })), ", ");
     m_push(close_w_0->v, "the excess w = F_{g} - g_{N} has curl across the plane at P, Q, O: " + str(curls_t_0->v) + "; with A alone: " + str(alone_t_0->v) + "");
     m_push(close_w_0->v, "a pull is a record's slope and has no curl - so read at a place the closing cannot be what three stars make felt: it has to be solved over the field (stars.made)");
-    auto F_e_0 = cell(); F_e_0->v = elem(call(K(S<"Prover">()), S<"closing_root">(), { call(K(S<"Expr">()), S<"field">(), { "g_{N}" }), call(K(S<"Expr">()), S<"field">(), { "a_{0}" }) }), 4.0);
+    auto closed_st_0 = cell(); closed_st_0->v = call(agg_0->v, S<"step">(), { "of:F_{g} \\aside{closing}" });
+    if (truthy(eq(closed_st_0->v, null))) {
+      return list({  });
+    }
+    auto F_e_0 = cell(); F_e_0->v = get(get(closed_st_0->v, S<"fact">()), S<"to">());
     auto closing_0 = cell(); closing_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "F_{g} \\aside{three stars, read at a place}", F_e_0->v }), "the closing, read at a place", list({ get(get(arrival_0->v, S<"fact">()), S<"key">()) }), "the closing (gravity.closing) lands what arrives on the room the vacuum makes in a heading's time, g = g_{N}\\paren{1 + a_{0}/g}. Read at each place on the three's arrival it is not three closings added - it is nonlinear, so where the field is weak the three together are felt more than each alone - and the excess it hands every place has curl wherever the field is not round, which no record's slope can have", close_w_0->v });
     set(closing_0->v, S<"derivation">(), list({ arrival_0->v }));
     auto hh_0 = cell(); hh_0->v = get(K(S<"Prover">()), S<"GRID_H">());
