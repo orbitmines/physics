@@ -26,6 +26,7 @@ Fact := class < kind: String, of: String {
     return "{this.of} = {Expr.show(this.to)}" if this.kind == "is"
     return "{this.of} is conserved on its way out" if this.kind == "conserved"
     return "{this.of} goes every way alike" if this.kind == "isotropic"
+    return "{this.of} is read on the shell's average" if this.kind == "averaged"
     return "{this.of} grows as {Expr.show(this.to)}" if this.kind == "grows"
     return "{this.of} is pushed back at {Expr.show(this.to)}" if this.kind == "restored"
     "{this.of} > 0"
@@ -317,7 +318,9 @@ Prover := class < theory: Theory {
     reaching := infos.filter(t => !t.rules.empty & t.outside)
     if reaching.empty {
       count := infos.filter(t => !t.rules.empty).length
-      out.push(Step.of(Fact(kind: "conserved", of: "\\delta"), "every rule is a function of its own match", [],
+      moved := this.carried_by(infos)
+      out.push(moved) if moved != None
+      out.push(Step.of(Fact(kind: "conserved", of: "\\delta"), "every rule is a function of its own match", moved == None ? [] : [moved.fact.key],
         "a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants",
         ["every one of the {count} terms the line carries is a rule acting on the match it was handed", "none of them consults anything outside it, so agreement is carried and disagreement is only moved", "the DENSITY is pushed back at a = {Expr.show(a)}, which is a different quantity"]))
     }
@@ -476,22 +479,29 @@ Prover := class < theory: Theory {
        * (the room ahead) is the medium's and stays outside. `l.choose` is carried by name and read as its
        * argument where a number is wanted.
        */
-      chosen := [Expr.field("\\bar{{m}}_{{x}}"), Expr.field("l.DEG")]
+      /* what EMISSION is quantified over: a way of the source's point, so its choice is over that point's ways - l.DEG of them */
+      over := source.term.rule == None ? "" : source.term.rule.over
+      over_s := over == "Boundary" ? "EMISSION is over a Boundary: one way of a point, so the choice is over l.DEG of them" : "EMISSION is over a {over}"
+      where_s := (source.term.rule == None | source.term.rule.where == None) ? "it is matched" : source.term.rule.where.source
+      chosen := over == "Boundary" ? [Expr.field("\\bar{{m}}_{{x}}"), Expr.field("l.DEG")] : [Expr.field("\\bar{{m}}_{{x}}")]
       chosen.push(source.asked) if source.asked != None
       mass := Expr.call("l.choose", Expr.simplify(Expr.mul(chosen)))
       out.push(Step.of(Fact.stands("l.\\bar{{m}}", mass), "put in from outside", [],
         "the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{{m}}_{{x}} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this",
-        ["the term is {source.symbol}", "l.\\bar{{m}} = {Expr.show(mass)}"]))
+        ["the term is {source.symbol}", over_s, "it fires where {where_s} - which ways emit is the source's own to decide", "l.\\bar{{m}} = {Expr.show(mass)}"]))
       parts := [mass]
       parts.push(source.around) if source.around != None
       sigma := Expr.simplify(Expr.mul(parts))
       out.push(Step.of(Fact.stands("what a body puts out", sigma), "put in from outside", [],
         "what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED \\bar{{m}}_{{x}} BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of \\bar{{c}} whose period is 1/\\bar{{m}}_{{x}}. Calling the same number \\Sigma_{{0}} here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them",
         ["the term is {source.symbol}"]))
-      out.push(Step.of(Fact(kind: "conserved", of: "what a body puts out"), "the kernel", [],
-        "what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it", []))
-      out.push(Step.of(Fact(kind: "isotropic", of: "what a body puts out"), "put in from outside", [],
-        "a body lights its exits alike, so what leaves it goes every way alike", []))
+      carried := this.carried_by(infos)
+      if carried != None {
+        out.push(carried) if !out.some(x => x.fact.key == carried.fact.key)
+        out.push(Step.of(Fact(kind: "conserved", of: "what a body puts out"), "carried, never made or taken", [carried.fact.key],
+          "what a source puts out leaves it as lit rays, and the rule that carries a lit ray moves it without making or taking one - its body moves nothing on the ray ledger. So what was put out is all still there however far it has gone, only further out",
+          ["{carried.via}: {Expr.show(carried.fact.to)} rays", "so what a body puts out is conserved on its way out"]))
+      }
       /* WHAT A BODY FEELS, read off every rule that writes a body's momentum - not typed: each line `momentum = momentum + ...` is one term of it */
       movers := this.theory.rules.filter(r => r.source.contains("momentum = "))
       terms := movers.map(r => r.source.split("\n").filter(x => x.contains("momentum = ")).map(x => x.split("momentum = ")[1].trim).join("; "))
@@ -594,9 +604,37 @@ Prover := class < theory: Theory {
         "the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has",
         ["{geo.name}: {geo.DEG} exits in {dim_n} components", "first reached at r = 1 .. 10: {counts_s}", "the power, off r = 6 to 10: {Fmt.fixed(power, 4)} - the dimension less one, {dim_n - 1}", "shell(r) \\propto r^{{D - 1}}"]))
     }
-    out.push(Step.of(Fact(kind: "isotropic", of: "\\delta"), "the lattice", [],
-      "the tiling has no preferred direction, so what spreads through it goes every way alike", []))
+    /*
+     * WHETHER THE TILING PREFERS A DIRECTION, counted on its own offsets: what spreads through it is moved by them, so it
+     * drifts by their sum and spreads by their second moment. Where they cancel and the moment is the same along every
+     * axis and nothing across two, a spreading has no direction to favour. A tiling that fails it gets no such fact
+     */
+    offs := geo.offsets
+    drift := offs.reduce(Vector.zero(dim_n), (a, o) => a + o)
+    moment := (i: N, j: N): Real => offs.reduce(Real.ZERO, (a, o) => a + o.components[i] * o.components[j])
+    diag := Array.range(dim_n).map(i => moment(i, i))
+    across := Array.range(dim_n).reduce(Real.ZERO, (a, i) => Array.range(dim_n).filter(j => j != i).reduce(a, (b, j) => Fmt.max(b, moment(i, j).abs)))
+    even := diag.every(x => (x - diag[0]).abs < 0.000001)
+    diag_s := diag.map(x => Fmt.fixed(x, 4)).join(", ")
+    if drift.norm < 0.000001 & even & across < 0.000001 {
+      out.push(Step.of(Fact(kind: "isotropic", of: "\\delta"), "the lattice", [],
+        "what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike",
+        ["{geo.name}: {geo.DEG} offsets in {dim_n} components", "their sum: ({drift.key}) - no drift", "second moment along each axis: {diag_s}", "largest across two axes: {Fmt.fixed(across, 4)}", "so \\delta goes every way alike"]))
+    }
     out
+  }
+
+  /*
+   * WHAT CARRIES A RAY, AND WHAT IT DOES TO THE RAYS: the term that transports, with its body's ray ledger read off it -
+   * a rule-read premise. Nought means it moves rays and never makes or takes one
+   */
+  carried_by (infos: TermInfo[]): Step? => {
+    mover := infos.filter(t => t.transport & !t.rules.empty).first
+    return None if mover == None | mover.rays != "0"
+    st := Step.of(Fact.stands("what {mover.rules[0]} does to the rays", Expr.num(0)), mover.rules[0], [],
+      "{mover.says} - the body moves a lit ray on and switches none on or off, so its ledger on the rays is nought", ["rays: {mover.rays}"])
+    st.rule = mover.rules[0]
+    st
   }
 
   /* HOW A TERM CAME TO BE: the rule's body counted line by line, ending at the term itself */
@@ -825,7 +863,20 @@ Prover := class < theory: Theory {
    * count on one heading, so the two are one name under two conditions, both said here: every heading alike (isotropic), and at most one ray
    * a way (dilute). Above one a way's count keeps growing while its activity saturates, and the two part company. */
   static POPULATION (): Expr => Expr.field("\\rho")
-  isotropic_population (): Step => Step.of(Fact.stands("n", Prover.POPULATION), "the density is the share of ways lit", [],
+  isotropic_population (s: Store): Step => {
+    medium := s.get("isotropic", "\\delta")
+    create := Prover.source_of("Vertex.CREATE")
+    lit := Prover.source_of("Boundary.activate")
+    every_way := create.contains("rays.each.activate") | create.contains("rays.for(")
+    one_a_way := lit.contains("= true") & !lit.contains("+")
+    fail("the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: {create}) and a way holds one ray (Boundary.activate: {lit})") if !(every_way & one_a_way & medium != None)
+    st := this.population_said
+    st.upon = [medium.fact.key]
+    create_s := create.split("\n").join("; ")
+    st.working = ["Vertex.CREATE: {create_s} - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: {lit} - a way is lit or not, it holds no count"].concat(st.working)
+    st
+  }
+  population_said (): Step => Step.of(Fact.stands("n", Prover.POPULATION), "the density is the share of ways lit", [],
     "\\rho is not a second population: it is the lit ways of a point over all DEG of them, each way's count clamped to one before it is counted and the whole averaged over the headings - which is what the field computes at every cell. The line's n is the count on one heading. So the two are one name on two conditions. ISOTROPIC: the rules light every exit of a point alike and turn a heading by a record that is the same from every side, so nothing picks a heading out and the average over the headings is the count on any one. DILUTE: a way holds at most one ray, so clamping it to one changes nothing. Both hold in the vacuum the line is about; where a way carries more than one ray, \\rho saturates at one while n keeps counting, and the meeting term the reading writes as n^{{2}} is the field's \\rho^{{2}} - one pair per edge per tick. Read per point rather than per heading, n would be the rays over all the ways and the same statement is \\rho = n/DEG, the lattice's count of ways being exactly the factor that stands in l.choose and in front of the creation term",
     ["\\rho = \\langle \\min(1, n_{{d}}) \\rangle_{{d}} - the lit ways over all DEG of them", "isotropic: every heading alike, so \\langle n_{{d}} \\rangle_{{d}} = n", "dilute: at most one ray a way, so \\min(1, n) = n", "so \\rho = n on a heading, and \\rho = n/DEG per point"])
   /* multiplied out, folded, and factored again: what cancels is gone and what is shared is written once */
@@ -1042,6 +1093,22 @@ Prover := class < theory: Theory {
       ["the past is infinite and unknown: every field has arrived, no transient - but t stays, in the retardation", "x = x_{{@t}}: every body at its own time, bound once in the sum - when the rays left it, t less x.\\bar{{R}}; x.\\bar{{R}} = l.distance\\paren{{x.l}}, from the local now to the body then", "along the path the vacuum is settled: \\rho = \\rho_{{\\infty}}, n_{{f}} = {Expr.show(nf)}", "so l.reach\\paren{{\\bar{{R}}}} = {Expr.show(at)} along every path", "x.\\bar{{m}}: each body's mass as it was when the rays left - its own line, never put in here", "\\rho_{{l}}\\paren{{t}} = {Expr.show(rhs)}"])
   }
   /*
+   * FROM A START, NOT AN INFINITE PAST: the same line with the time put in. Each body began to send at its own tick
+   * x.t_0, and what it sends goes one step a tick (MOVEMENT), so at t what left it has got x.R-bar out only if
+   * x.R-bar <= c-bar (t - x.t_0); until then that body's term is not at the local at all. The vacuum along the path is
+   * still the settled one - that is the vacuum's own past, and it is the one thing left assumed
+   */
+  started (s: Store, each: Step, known: Step): Step? => {
+    c := s.get("is", "\\bar{{c}}")
+    return None if c == None
+    arrived := Expr.field("\\left[x.\\bar{{R}} \\le \\bar{{c}}·\\paren{{t - x.t_{{0}}}}\\right]")
+    term := Expr.mul([Prover.reach("x.\\bar{{R}}"), Expr.field("x.\\bar{{m}}"), arrived])
+    rhs := Expr.add([Expr.field("\\rho_{{\\infty}}"), Expr.call("\\sum_{{x = x_{{@t}}}}", term)])
+    Step.of(Fact.stands("\\rho_{{l}}\\paren{{t}} \\aside{{from a start}}", rhs), "the time put in", [each.fact.key, known.fact.key, c.fact.key],
+      "the line read with an infinite past has every body's field already arrived. Put the time in instead: each body began to send at its own tick, x.t_{{0}}, and what it sends goes {Expr.show(c.fact.to)} step a tick - so at t it has got as far as \\bar{{c}}·\\paren{{t - x.t_{{0}}}} and no further. A body further from the local than that is not in the sum yet; one nearer is there in full, at the reach and the mass it had when its rays left. The bracket is one or nought, and with every start pushed back to the infinite past it is one for every body, which is the line before. What is still taken as settled is the vacuum along the path - its own past",
+      ["\\bar{{c}} = {Expr.show(c.fact.to)}: a step a tick ({c.via})", "x.t_{{0}}: the tick body x began to send - put in, like the mass", "what left x has got \\bar{{c}}·\\paren{{t - x.t_{{0}}}} out by t, so its term stands only where x.\\bar{{R}} \\le \\bar{{c}}·\\paren{{t - x.t_{{0}}}}", "x.t_{{0}} \\to -\\infty: every bracket is one, and this is \\rho_{{l}}\\paren{{t}} as read with an infinite past", "\\rho_{{l}}\\paren{{t}} \\aside{{from a start}} = {Expr.show(rhs)}"])
+  }
+  /*
    * THE FORCE FELT AT A LOCAL FROM EVERY BODY - the far field, on rays PLUS record. The vacuum's making and taking move rho + 2 n_f not at
    * all, so what a body puts out is never lost to the vacuum: a ray a meeting takes is a fold written, and creation reads it back out. From a
    * steady body that quantity only SPREADS - what crosses a shell in a tick is what the body put out - so at a local it is the body's mass
@@ -1122,7 +1189,7 @@ Prover := class < theory: Theory {
    * same definitions everywhere
    */
   static MARK = "\n@@ "
-  static sources_read (): String => [["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source], ["Source.spare", Source.method("spare").source], ["Source.clock_at", Source.method("clock_at").source], ["Source.standing", Source.method("standing").source], ["Source.velocity", Source.method("velocity").source]].map(p => "{Prover.MARK}{p[0]}\n{p[1]}").join("")
+  static sources_read (): String => [["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source], ["Vertex.hold", Vertex.method("hold").source], ["Vertex.CREATE", Vertex.method("CREATE").source], ["Boundary.activate", Boundary.method("activate").source], ["Source.spare", Source.method("spare").source], ["Source.clock_at", Source.method("clock_at").source], ["Source.standing", Source.method("standing").source], ["Source.velocity", Source.method("velocity").source]].map(p => "{Prover.MARK}{p[0]}\n{p[1]}").join("")
   /*
    * A METHOD'S ARITHMETIC, READ OFF ITS SOURCE: its member paths named (renames, in pairs: the path, the name), and the rest -
    * every operation, every number, every bracket - read by the engine's own reader. `.sqrt` is a half power
@@ -1176,7 +1243,11 @@ Prover := class < theory: Theory {
   standing_at (): Step => {
     alive := Prover.source_of("Vertex.alive")
     sinks := Prover.source_of("Vertex.sinks")
-    Step.of(Fact.stands("\\narrow{{\\forall}}{{@ == l}}", Expr.add([Expr.num(1), Expr.field("\\narrow{{\\forall}}{{folded_into == l}}")])), "what stands at a local", [],
+    /* the link a folded point keeps to what holds it: the field alive asks about, and hold sets it to the holder */
+    link := alive.split("this.").last.split(" ").first
+    held := Prover.source_of("Vertex.hold")
+    fail("what stands at a local: Vertex.alive ({alive}) asks about {link}, but Vertex.hold ({held}) does not set it to the holder") if !held.contains("{link} = this")
+    Step.of(Fact.stands("\\narrow{{\\forall}}{{@ == l}}", Expr.add([Expr.num(1), Expr.field("\\narrow{{\\forall}}{{{link} == l}}")])), "what stands at a local", [],
       "the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.",
       ["Vertex.alive = {alive}", "Vertex.sinks = {sinks}", "\\narrow{{\\forall}}{{@ == l}} = 1 + \\narrow{{\\forall}}{{folded_into == l}}"])
   }
@@ -2424,6 +2495,7 @@ Prover := class < theory: Theory {
     back := agg == None ? None : this.remembered(s, agg)
     each := back == None ? None : this.from_each(s, back)
     known := each == None ? None : this.forgotten(s, each, settled)
+    since := known == None ? None : this.started(s, each, known)
     pull := known == None ? None : this.felt(s, known, settled)
     one_ := pull == None ? None : this.one_body(s, pull)
     rec := pull == None ? None : this.record_of_all(known, pull, settled)
@@ -2443,10 +2515,10 @@ Prover := class < theory: Theory {
     bent_far := (bent == None | known == None) ? None : this.bent_far(bent, known, quiet)
     here := (big_s == None | bal == None) ? None : this.record_here(big_s, bal)
     slope := here == None ? None : this.record_slope(here, s)
-    solved := [back, each, known, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None)
-    chain := line.concat([this.isotropic_population, filled, spaced, folded, one, whole]).concat(settled == None ? [] : [settled, short]).concat(agg == None ? [] : [agg]).concat(solved)
+    solved := [back, each, known, since, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None)
+    chain := line.concat([this.isotropic_population(s), filled, spaced, folded, one, whole]).concat(settled == None ? [] : [settled, short]).concat(agg == None ? [] : [agg]).concat(solved)
     named := Keyed()
-    [rays_l, space_l, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None).for(st => { named.set(st.fact.of, st) })
+    [rays_l, space_l, since, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None).for(st => { named.set(st.fact.of, st) })
     /* the model's own pieces - each rule at a local, the movement, the ways - answer by name too */
     model.filter(x => x.via != Prover.RAYS_PER_WAY & x.via != "the ways move with the record" & x.via != "the mass is what the vacuum leaves over").for(st => { named.set(st.fact.of, st) })
     /* the worked example, three stars through the whole model (Stars.ray) - only where a theorem asks for it */

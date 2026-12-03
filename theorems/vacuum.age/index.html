@@ -711,9 +711,22 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
     <p>READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. `outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them</p>
   </div>
   <div class="step">
+    <div class="because">the lattice<span class="kind">theorem</span></div>
+    <div class="step-eq"><i>δ</i>goes every way alike</div>
+    <div class="work"><div>shells-3-3: 8 offsets in 3 components</div>
+<div>their sum: (0,0,0) - no drift</div>
+<div>second moment along each axis: 8.0000, 8.0000, 8.0000</div>
+<div>largest across two axes: 0.0000</div>
+<div>so <i>δ</i>goes every way alike</div></div>
+    <p>what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike</p>
+  </div>
+  <div class="step">
     <div class="because">the density is the share of ways lit<span class="kind">theorem</span></div>
     <div class="step-eq"><i>n</i> = <i>ρ</i></div>
-    <div class="work"><div><i>ρ</i> = ⟨<b class="d">min</b>(1, <i>n</i><sub><i>d</i></sub>) ⟩<sub><i>d</i></sub> - the lit ways over all <span class="bar"><b class="k">DEG</b></span> of them</div>
+    <div class="work"><div>Vertex.CREATE: this.unfold; this.rays.each.activate; this.world.created = this.world.created + 1 - every way of a point lit alike</div>
+<div><i>δ</i>goes every way alike: counted on the lattice's offsets</div>
+<div>Boundary.activate: this.active = true - a way is lit or not, it holds no count</div>
+<div><i>ρ</i> = ⟨<b class="d">min</b>(1, <i>n</i><sub><i>d</i></sub>) ⟩<sub><i>d</i></sub> - the lit ways over all <span class="bar"><b class="k">DEG</b></span> of them</div>
 <div>isotropic: every heading alike, so ⟨<i>n</i><sub><i>d</i></sub> ⟩<sub><i>d</i></sub> = <i>n</i></div>
 <div>dilute: at most one ray a way, so <b class="d">min</b>(1, <i>n</i>) = <i>n</i></div>
 <div>so <i>ρ</i> = n on a heading, and <i>ρ</i> = <i>n</i>/<span class="bar"><b class="k">DEG</b></span> per point</div></div>
@@ -729,7 +742,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   </div>
   <div class="step">
     <div class="because">what the settled vacuum grows<span class="kind">theorem</span></div>
-    <button class="claim step-claim" data-derive="svacuum_age_22">
+    <button class="claim step-claim" data-derive="svacuum_age_23">
            <div class="eq">∂<sub><i>t</i></sub><i>V</i> <span class="mu">inside</span> = 0</div>
            <span class="tag">read off &rsaquo;</span>
          </button>
@@ -739,7 +752,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   </div>
   <div class="step">
     <div class="because">the world grows at its frontier<span class="kind">theorem</span></div>
-    <button class="claim step-claim" data-derive="svacuum_age_23">
+    <button class="claim step-claim" data-derive="svacuum_age_24">
            <div class="eq"><i>H</i> <span class="mu">frontier</span> = <span class="frac"><span class="o">1</span><span class="u"><i>t</i></span></span></div>
            <span class="tag">read off &rsaquo;</span>
          </button>
@@ -1678,7 +1691,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   <pre class="src">rule /4 "Arrival" (x: Ray) =&gt; x.SETTLE</pre>
   
   
-</div><div class="panel" id="svacuum_age_22" tabindex="-1">
+</div><div class="panel" id="svacuum_age_23" tabindex="-1">
   <div class="panel-head">
     <div class="t">what the settled vacuum grows<div class="n">G</div></div>
     <button data-close="1">esc</button>
@@ -1696,7 +1709,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
 <div>∂<sub><i>t</i></sub><i>V</i> = 0</div></div>
     <p>a firing that makes a point no local held - behind a ray at a meeting, ahead of a ray with nowhere to step - grows the world by it, at its own rate, through its own gates, the count written on it. This is the room the world gains per local per tick: what it expands by</p>
   </div>
-</div><div class="panel" id="svacuum_age_23" tabindex="-1">
+</div><div class="panel" id="svacuum_age_24" tabindex="-1">
   <div class="panel-head">
     <div class="t">the world grows at its frontier<div class="n">G</div></div>
     <button data-close="1">esc</button>
@@ -1708,7 +1721,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
   
   <div class="step">
     <div class="because">what the settled vacuum grows<span class="kind">theorem</span></div>
-    <button class="claim step-claim" data-derive="svacuum_age_23-0">
+    <button class="claim step-claim" data-derive="svacuum_age_24-0">
            <div class="eq">∂<sub><i>t</i></sub><i>V</i> <span class="mu">inside</span> = 0</div>
            <span class="tag">read off &rsaquo;</span>
          </button>
@@ -1716,7 +1729,7 @@ vertical-align:middle;line-height:1.1;margin:0 .22em}
 <div>MOVEMENT grows at 1 - <i>ω</i>: nought where every ray has room ahead</div></div>
     <p>the growth ledger read where the vacuum has settled: every ray there has room ahead, so MOVEMENT grows nothing and no meeting leaves a point behind a vacuum ray. The empty vacuum grows no space of its own - there is no constant in these rules that thins nothing</p>
   </div>
-</div><div class="panel" id="svacuum_age_23-0" tabindex="-1">
+</div><div class="panel" id="svacuum_age_24-0" tabindex="-1">
   <div class="panel-head">
     <div class="t">what the settled vacuum grows<div class="n">G</div></div>
     <button data-close="1">esc</button>

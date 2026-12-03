@@ -223,14 +223,18 @@ read off the continuous model: \nu, which stands on every term of it alike
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. a rewrite fires on every match it has, once a tick - that is what a rule of this model is. So its rate is ONE per match per tick, and the name on it says which rewrite rather than how often: there is nothing here to choose or to fit
 
-**what a body puts out goes every way alike**  
-<sub>theorem · read off the continuous model</sub>  
+**\delta goes every way alike**  
+<sub>theorem · the lattice</sub>  
 
 ```
-read off the continuous model: what a body puts out, which stands on every term of it alike
+shells-3-3: 8 offsets in 3 components
+their sum: (0,0,0) - no drift
+second moment along each axis: 8.0000, 8.0000, 8.0000
+largest across two axes: 0.0000
+so \delta goes every way alike
 ```
 
-READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. a body lights its exits alike, so what leaves it goes every way alike
+what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike
 
 **F = \frac{1}{2}**  
 <sub>theorem · the share of the ray across that is coming back</sub>  
@@ -249,6 +253,9 @@ a meeting needs both ends of an edge lit, and the end across is the ray `facing`
 <sub>theorem · the density is the share of ways lit</sub>  
 
 ```
+Vertex.CREATE: this.unfold; this.rays.each.activate; this.world.created = this.world.created + 1 - every way of a point lit alike
+\delta goes every way alike: counted on the lattice's offsets
+Boundary.activate: this.active = true - a way is lit or not, it holds no count
 \rho = \langle \min(1, n_d) \rangle_d - the lit ways over all DEG of them
 isotropic: every heading alike, so \langle n_d \rangle_d = n
 dilute: at most one ray a way, so \min(1, n) = n

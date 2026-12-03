@@ -48,22 +48,39 @@ recession = \paren{\nu·n_f·\paren{1 - \rho} + \sigma·\paren{1 - \omega}·\rho
 
 the space line says every neutral point makes space at the net of what the splitting makes and the meetings take. Between two bodies there are as many such points as there is distance, so the room between them grows at that rate times that distance - nothing is pushing them and they are carried apart anyway, faster the further apart they already are
 
-**\delta is conserved on its way out**  
+**what MOVEMENT does to the rays = 0**  
 <sub>theorem · read off the continuous model</sub>  
 
 ```
-read off the continuous model: \delta, which stands on every term of it alike
+read off the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density
+rays: 0
+```
+
+READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density; what this fact takes from it is below. rule /c "Movement" | σ (x: Ray{active}) => x.MOVE - the body moves a lit ray on and switches none on or off, so its ledger on the rays is nought
+
+**\delta is conserved on its way out**  
+<sub>theorem · every rule is a function of its own match</sub>  
+
+```
 every one of the 11 terms the line carries is a rule acting on the match it was handed
 none of them consults anything outside it, so agreement is carried and disagreement is only moved
 the DENSITY is pushed back at a = 2·\rho·\sigma·F + \nu + \frac{\nu·n_f}{DEG} + \nu·n_f - \sigma·\paren{1 - \omega} - \sigma·\omega, which is a different quantity
 ```
 
-READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants
+a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants
 
 **\delta goes every way alike**  
 <sub>theorem · the lattice</sub>  
 
-the tiling has no preferred direction, so what spreads through it goes every way alike
+```
+shells-3-3: 8 offsets in 3 components
+their sum: (0,0,0) - no drift
+second moment along each axis: 8.0000, 8.0000, 8.0000
+largest across two axes: 0.0000
+so \delta goes every way alike
+```
+
+what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike
 
 **shell grows as r^(D - 1)**  
 <sub>theorem · read off the continuous model</sub>  

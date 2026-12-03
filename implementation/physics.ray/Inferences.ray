@@ -178,7 +178,7 @@ Inferences := class {
   static cleared (e: Expr): Expr => Inferences.everywhere((x: Expr) => Inferences.clear_root(x), e)
 
   static RULES (): Inference[] => [
-    Inferences.room_balance, Inferences.ehrhart, Inferences.counting, Inferences.reaching, Inferences.mass_of, Inferences.saturating, Inferences.spreading, Inferences.screening,
+    Inferences.room_balance, Inferences.ehrhart, Inferences.counting, Inferences.reaching, Inferences.mass_of, Inferences.saturating, Inferences.forgetting, Inferences.spreading, Inferences.screening,
     Inferences.refracting, Inferences.accumulating, Inferences.substituting, Inferences.metric_of, Inferences.relativity,
     Inferences.balancing, Inferences.unbiased, Inferences.free_path, Inferences.summing, Inferences.horizon, Inferences.bending, Inferences.crossing, Inferences.near_field,
     Inferences.shadowing, Inferences.receiving, Inferences.moved, Inferences.receding, Inferences.shortfall, Inferences.keeping, Inferences.transporting,
@@ -187,6 +187,28 @@ Inferences := class {
     Inferences.at_that_density, Inferences.in_motion
   ].concat(Inferences.IN_FULL.map(of => Inferences.writing_out(of))).concat([Inferences.can_it_push, Inferences.in_three])
 
+  /*
+   * A SOURCE IS FREE TO CHOOSE ITS WAYS, so what it puts out need not go every way alike, and the line does not say it
+   * does. What it says is exact whatever the choice: what is conserved crosses every shell whole, so what is at a site
+   * AVERAGED OVER THE SHELL is the whole over the shell's sites. The medium it crosses goes every way alike (counted on
+   * the lattice's offsets), so the shell is the same however it is turned; the choice stays inside l.choose
+   */
+  static forgetting (): Inference => Inference(name: "a choice, read on the shell's average",
+    because: "a source decides which of its ways to light; what it put out is conserved, so all of it crosses every shell whatever it chose, and the line reads what is at a site on the shell's average",
+    fire: (s: Store) => {
+      out := []
+      medium := s.get("isotropic", "\\delta")
+      return [] if medium == None
+      s.all("conserved").for(c => {
+        if !s.has("isotropic", c.of) & !s.has("averaged", c.of) {
+          out.push(Step.of(Fact(kind: "averaged", of: c.of), "a choice, read on the shell's average", [c.key, medium.fact.key],
+            "a source is free to choose which of its ways it lights, so {c.of} can favour any of them, and nothing here says it does not. But it is conserved on its way out, so all of it crosses every shell whatever was chosen - and the shell, in a medium that goes every way alike, is the same however it is turned. So what is at a site averaged over the shell is the whole over the shell's sites, exactly; where on the shell it is, is the choice, and the choice stays inside l.choose",
+            ["the choice is the source's: l.choose over its ways", "{c.of} is conserved: all of it crosses every shell", "\\delta goes every way alike, so a shell has no side the medium favours", "so {c.of} per site is read on the shell's average"]))
+        }
+      })
+      out
+    })
+
   static spreading (): Inference => Inference(name: "spreading",
     because: "count what crosses a shell in a tick: the sites on it, times what is at each, times how many of those step outward - and MOVEMENT neither makes nor destroys, so that count is the same at every distance",
     fire: (s: Store) => {
@@ -194,7 +216,8 @@ Inferences := class {
       v := s.stands("v")
       return [] if v == None
       s.all("conserved").for(c => {
-        if s.has("isotropic", c.of) {
+        if s.has("isotropic", c.of) | s.has("averaged", c.of) {
+          spread_by := s.has("isotropic", c.of) ? Fact.key_of("isotropic", c.of) : Fact.key_of("averaged", c.of)
           shell := s.fact("grows", "shell")
           if shell != None & !s.has("is", "{c.of} per site") {
             /* what crosses a shell a tick is its sites times what is at each times the share that steps on, and that is what is carried out: solved for what is at each */
@@ -202,7 +225,7 @@ Inferences := class {
             parts_ := Expr.split(Expr.simplify(Expr.expand(crossing)), "x")
             flux := Expr.simplify(Expr.mul([Expr.sym(c.of), Expr.pown(shell.to, -1)]))
             per := parts_ == None ? Expr.simplify(Expr.mul([flux, Expr.pown(v, -1)])) : Expr.simplify(Expr.reduced(Expr.div(Expr.neg(parts_[1]), parts_[0])))
-            out.push(Inferences.step("{c.of} per site", per, "spreading", [c.key, Fact.key_of("isotropic", c.of), shell.key],
+            out.push(Inferences.step("{c.of} per site", per, "spreading", [c.key, spread_by, shell.key],
               "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not",
               ["what crosses one site: {c.of}/shell = {Expr.show(flux)}", "and it dwells 1/v there, with v = {Expr.show(v)} off turns's own draw", "{c.of} per site = {Expr.show(per)}"]))
           }

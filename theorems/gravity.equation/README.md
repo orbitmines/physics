@@ -282,14 +282,18 @@ an infinite vacuum has no edge
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. `outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them
 
-**what a body puts out goes every way alike**  
-<sub>theorem · read off the continuous model</sub>  
+**\delta goes every way alike**  
+<sub>theorem · the lattice</sub>  
 
 ```
-read off the continuous model: what a body puts out, which stands on every term of it alike
+shells-3-3: 8 offsets in 3 components
+their sum: (0,0,0) - no drift
+second moment along each axis: 8.0000, 8.0000, 8.0000
+largest across two axes: 0.0000
+so \delta goes every way alike
 ```
 
-READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. a body lights its exits alike, so what leaves it goes every way alike
+what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike
 
 **F = \frac{1}{2}**  
 <sub>theorem · the share of the ray across that is coming back</sub>  
@@ -308,6 +312,9 @@ a meeting needs both ends of an edge lit, and the end across is the ray `facing`
 <sub>theorem · the density is the share of ways lit</sub>  
 
 ```
+Vertex.CREATE: this.unfold; this.rays.each.activate; this.world.created = this.world.created + 1 - every way of a point lit alike
+\delta goes every way alike: counted on the lattice's offsets
+Boundary.activate: this.active = true - a way is lit or not, it holds no count
 \rho = \langle \min(1, n_d) \rangle_d - the lit ways over all DEG of them
 isotropic: every heading alike, so \langle n_d \rangle_d = n
 dilute: at most one ray a way, so \min(1, n) = n
@@ -592,22 +599,26 @@ l.m̄ = \Delta_{\hat{d}}\rho_{l} + \partial_{\hat{d}}\rho_{l}·g
 
 where the vacuum has settled the making pays for the taking exactly, S^(-) = S^(+), and what is left of the mass equation is the far field: streaming and the pull's bending, beyond a free path of every body
 
-**\delta is conserved on its way out**  
+**what MOVEMENT does to the rays = 0**  
 <sub>theorem · read off the continuous model</sub>  
 
 ```
-read off the continuous model: \delta, which stands on every term of it alike
+read off the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density
+rays: 0
+```
+
+READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the continuous model: 0 rays a firing, at rate \sigma, on the share 1 - \omega of the matches, of degree 1 in the density; what this fact takes from it is below. rule /c "Movement" | σ (x: Ray{active}) => x.MOVE - the body moves a lit ray on and switches none on or off, so its ledger on the rays is nought
+
+**\delta is conserved on its way out**  
+<sub>theorem · every rule is a function of its own match</sub>  
+
+```
 every one of the 11 terms the line carries is a rule acting on the match it was handed
 none of them consults anything outside it, so agreement is carried and disagreement is only moved
 the DENSITY is pushed back at a = 2·\rho·\sigma·F + \nu + \frac{\nu·n_f}{DEG} + \nu·n_f - \sigma·\paren{1 - \omega} - \sigma·\omega, which is a different quantity
 ```
 
-READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants
-
-**\delta goes every way alike**  
-<sub>theorem · the lattice</sub>  
-
-the tiling has no preferred direction, so what spreads through it goes every way alike
+a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants
 
 **shell grows as r^(D - 1)**  
 <sub>theorem · read off the continuous model</sub>  
@@ -674,13 +685,26 @@ what it is open to = m̄'
 a body takes nothing in - what arrives passes through it - and is carried where its point sinks, by its own mass. So what the far body is open to, in every channel, is that
 
 **what a body puts out is conserved on its way out**  
-<sub>theorem · read off the continuous model</sub>  
+<sub>theorem · carried, never made or taken</sub>  
 
 ```
-read off the continuous model: what a body puts out, which stands on every term of it alike
+MOVEMENT: 0 rays
+so what a body puts out is conserved on its way out
 ```
 
-READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it
+what a source puts out leaves it as lit rays, and the rule that carries a lit ray moves it without making or taking one - its body moves nothing on the ray ledger. So what was put out is all still there however far it has gone, only further out
+
+**what a body puts out is read on the shell's average**  
+<sub>theorem · a choice, read on the shell's average</sub>  
+
+```
+the choice is the source's: l.choose over its ways
+what a body puts out is conserved: all of it crosses every shell
+\delta goes every way alike, so a shell has no side the medium favours
+so what a body puts out per site is read on the shell's average
+```
+
+a source is free to choose which of its ways it lights, so what a body puts out can favour any of them, and nothing here says it does not. But it is conserved on its way out, so all of it crosses every shell whatever was chosen - and the shell, in a medium that goes every way alike, is the same however it is turned. So what is at a site averaged over the shell is the whole over the shell's sites, exactly; where on the shell it is, is the choice, and the choice stays inside l.choose
 
 **what a body puts out per site = \frac{what a body puts out·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}**  
 <sub>theorem · spreading</sub>  

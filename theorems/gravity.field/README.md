@@ -282,14 +282,18 @@ an infinite vacuum has no edge
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. `outward` finds the point across the way, and where that point has been folded it follows it through to the hub it was folded into - so a way that led somewhere still does, hub or point. It comes back with nothing only where there is no point across the way at all, which is the edge of a finite world. The vacuum the line is written in is infinite: every way has a point across it, and the share of ways with room ahead is all of them
 
-**what a body puts out goes every way alike**  
-<sub>theorem · read off the continuous model</sub>  
+**\delta goes every way alike**  
+<sub>theorem · the lattice</sub>  
 
 ```
-read off the continuous model: what a body puts out, which stands on every term of it alike
+shells-3-3: 8 offsets in 3 components
+their sum: (0,0,0) - no drift
+second moment along each axis: 8.0000, 8.0000, 8.0000
+largest across two axes: 0.0000
+so \delta goes every way alike
 ```
 
-READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. a body lights its exits alike, so what leaves it goes every way alike
+what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike
 
 **F = \frac{1}{2}**  
 <sub>theorem · the share of the ray across that is coming back</sub>  
@@ -308,6 +312,9 @@ a meeting needs both ends of an edge lit, and the end across is the ray `facing`
 <sub>theorem · the density is the share of ways lit</sub>  
 
 ```
+Vertex.CREATE: this.unfold; this.rays.each.activate; this.world.created = this.world.created + 1 - every way of a point lit alike
+\delta goes every way alike: counted on the lattice's offsets
+Boundary.activate: this.active = true - a way is lit or not, it holds no count
 \rho = \langle \min(1, n_d) \rangle_d - the lit ways over all DEG of them
 isotropic: every heading alike, so \langle n_d \rangle_d = n
 dilute: at most one ray a way, so \min(1, n) = n
