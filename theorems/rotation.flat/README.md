@@ -250,24 +250,20 @@ removed at \sigma·F·\rho^(2) per \rho
 what removes a ray is the meeting term, and a rate per unit of what is there is a rate per unit length once the density is settled. One over it is how far one carrier gets, which is the length everything else in this model is screened in
 
 **F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}**  
-<sub>theorem · the phase between the two pulses, which the body's own acceleration keeps from cancelling</sub>  
+<sub>theorem · the outside a body meets, which its own acceleration makes stale</sub>  
 
 ```
-CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two
-propel + EMISSION: a source moves or pulses, never both -> the second pulse
-an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity
-each move flips it, opposite ways fore and aft
-constant speed: the flips cancel.  accelerating: they accumulate, at g
-a flip counts only while the carrier lasts, which is one mean free path
-\lambda = 1/(\sigma\omega\rho), and the time to cross it is \lambda/v
-an accelerating source displaces \frac{1}{2}g\lambda^(2) over it - that many flips
-g\lambda is the only dimensionless combination; g\lambda diverges, 1/(g\lambda) turns over
-g = g_N(1 + 1/(g\lambda)),  and a_0 = 1/\lambda
+closing speed: \sqrt{1 + \beta^(2) - 2·\beta·c}
+over the D axes, first order: 0 - fore against aft
+second order: \frac{\paren{D - 1}}{2·D} - the rays from the side
+steady: beyond what was met, 0
+accelerating: more than nought all through v/g - stale
+the room: a_0/g, a_0 = \frac{\sigma·F·\rho^(2)·\omega·\paren{2 - 2·\rho}}{D·\paren{2·n_f + 1}}
 g^(2) - g_Ng - g_Na_0 = 0
 F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
 ```
 
-CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_0/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_N exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_N carries whole
+a vacuum ray goes at one; a body going at \beta closes on it at |u - \beta e|, and over every way the fore and the aft cancel and the rays from the side are left, which it meets faster whichever way it goes. So a faster body meets more of the outside. AT A CONSTANT SPEED NOTHING IS NEW against what it met when its heading began; under an acceleration it meets more than that all through the heading's life, v/g, so the heading is stale, and the vacuum makes room meanwhile at its own growth - the mismatch says when, the growth how much. That is what puts g on the right-hand side: the room is a_0/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_N exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_N carries whole
 
 **v^(2) = \frac{r̄·\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}**  
 <sub>theorem · what a circle needs to stay on</sub>  
@@ -381,18 +377,21 @@ n_f large: v falls as one over the record, and it does not
 MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one way straight on against the ways each direction was folded, each offered as the rule offers it (what a heading keeps). A place that has swallowed n_f folds sends it straight with what the turn keeps and turns it otherwise, so what advances it OUTWARD is that share. It is statistical and it is local, and it applies wherever the vacuum has met itself - which is everywhere, unlike the making of room, which happens only where there is no cell at all and so only at the frontier
 
 **a_0 = \frac{\sigma·F·\rho^(2)·\omega·\paren{2 - 2·\rho}}{D·\paren{2·n_f + 1}}**  
-<sub>theorem · the phase between the two pulses, which the body's own acceleration keeps from cancelling</sub>  
+<sub>theorem · the outside a body meets, which its own acceleration makes stale</sub>  
 
 ```
 the scale is set by what does not change: the empty vacuum's own growth
 v = \frac{\omega}{2·n_f + 1}
 H_\Lambda = \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)}{D}
 a heading lives v/g = \frac{\omega}{\paren{2·n_f + 1}·g}
-the room grown through it: \int_0^(v/g) H_\Lambda d\tau = \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)·\omega}{D·\paren{2·n_f + 1}·g}
+met at \beta: \frac{\paren{D - 1}·\beta^(2)}{2·D} + 1
+beyond what it met, a tick, from rest: \frac{g^(2)·\tau^(2)}{2} - \frac{g^(2)·\tau^(2)}{2·D}
+steady: 0 - never stale
+the room through a stale heading: \int_0^(v/g) H_\Lambda d\tau = \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)·\omega}{D·\paren{2·n_f + 1}·g}
 per unit of 1/g: a_0 = \frac{\sigma·F·\rho^(2)·\omega·\paren{2 - 2·\rho}}{D·\paren{2·n_f + 1}}
 ```
 
-THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_\Lambda, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_0 was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_\Lambda, and a_0 = v H_\Lambda. Measured, a_0/cH_0 = v \sqrt{\Omega_\Lambda}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_0 = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_0/cH comes out as v itself, a count of the tiling and nothing else
+THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH THROUGH A STALE HEADING, v H_\Lambda, and it is the same at every place and every epoch. A body meets more of the outside the faster it goes: the rays crossing its path from the side close on it faster whichever way it goes. Steady, it meets what its heading began with all along; accelerating, it meets more all through the heading's life v/g, so the heading is stale, and what is added is the room the vacuum makes meanwhile. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows; read as the age, a_0 was three to four times larger at z = 2 - so neither. What does not change with the matter or the age is the vacuum's own growth, H_\Lambda
 
 **v^(2) where the scale dominates = r̄·\sqrt{g_N·a_0}**  
 <sub>theorem · the two ends a rotation curve has</sub>  

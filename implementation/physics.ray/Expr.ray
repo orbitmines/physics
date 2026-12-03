@@ -914,9 +914,12 @@ Expr := class < kind: String {
   static expand (e: Expr): Expr => {
     t := Expr.simplify(e)
     return Expr.simplify(Expr.add(t.of.map(x => Expr.expand(x)))) if t.kind == "add"
-    if t.kind == "mul" {
+    /* a sum to a whole power is that many brackets */
+    whole := (x: Expr): boolean => x.kind == "pow" & x.base.kind == "add" & x.power.kind == "num" & x.power.value > 1 & Expr.is_integer(x.power.value)
+    brackets := (x: Expr): Expr[] => whole(x) ? Array.range(x.power.value).map(i => Expr.expand(x.base)) : [Expr.expand(x)]
+    if t.kind == "mul" | whole(t) {
       /* every term of the first bracket times every term of the next, and so on */
-      out := t.of.map(x => Expr.expand(x)).reduce([Expr.num(1)], (out, p) => out.reduce([], (next, a) => (p.kind == "add" ? p.of : [p]).reduce(next, (n, b) => n.push(Expr.mul([a, b])))))
+      out := (t.kind == "mul" ? t.of : [t]).reduce([], (acc, x) => acc.concat(brackets(x))).reduce([Expr.num(1)], (out, p) => out.reduce([], (next, a) => (p.kind == "add" ? p.of : [p]).reduce(next, (n, b) => n.push(Expr.mul([a, b])))))
       return Expr.simplify(Expr.add(out))
     }
     t

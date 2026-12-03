@@ -383,7 +383,7 @@ n_f at \rho_\infty = \frac{DEG·\rho_\infty^(2)}{4·\paren{1 - \rho_\infty}}
 v = \frac{\paren{\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}
 ```
 
-MOVEMENT draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_f/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by
+MOVEMENT draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_f/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is how long what a body meets is counted against what it met when the heading began
 
 **\tau \aside{a heading} = -\frac{\paren{-\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} - 1}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}**  
 <sub>theorem · how long a heading lasts</sub>  
@@ -394,7 +394,20 @@ turned by what is felt: \int_0^(\tau) g = g·\tau
 g·\tau = v: \tau = -\frac{\paren{-\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} - 1}}{\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}
 ```
 
-MOVEMENT keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips EMISSION sends with cancel fore and aft; accelerating, they pile up for that long
+MOVEMENT keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. That is how long what it meets is counted against what it met when its heading began
+
+**\text{met at }\beta = \frac{\paren{D - 1}·\beta^(2)}{2·D} + 1**  
+<sub>theorem · a moving body meets more of the outside</sub>  
+
+```
+closing speed: \sqrt{1 + \beta^(2) - 2·\beta·c}
+at rest: 1
+first order, over the axes: 0 - fore against aft
+second order, over the axes: \frac{\paren{D - 1}}{2·D} - the rays from the side
+met at \beta, as a share of at rest: \frac{\paren{D - 1}·\beta^(2)}{2·D} + 1
+```
+
+MOVEMENT carries a ray at one along its way; a body going at \beta closes on a ray along u at |u - \beta e| = \sqrt{1 - 2\beta c + \beta^(2)}, c the cosine between them. Over the ways both along every one of the D axes, to second order in \beta: the first order is the fore against the aft and cancels, and what is left is the rays that cross its path from the side, which a body meets faster whichever way it goes. So the faster it goes, the more of the outside it meets
 
 **\varepsilon = 2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}**  
 <sub>theorem · what the vacuum would grow, had no mass been there</sub>  
@@ -419,36 +432,37 @@ H_\Lambda = \varepsilon/D = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho
 room made at every point grows what is inside a radius at that times how many points there are, R^(D), so as a rate of the radius it is a D-th of it: the rate the vacuum would expand at had no mass been there. It does not thin as the world ages - it is the vacuum's own, at every epoch - and the world's actual growth, the frontier's one over its age, is a different rate
 
 **the room made in a heading = \frac{-2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\paren{-\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} - 1}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}**  
-<sub>theorem · the room the vacuum makes meanwhile</sub>  
+<sub>theorem · the room the vacuum makes through a stale heading</sub>  
 
 ```
-H_\Lambda = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{D}
-\int_0^(\tau) H_\Lambda d\tau' = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\tau}{D} at \tau = v/g: \frac{-2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\paren{-\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} - 1}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}
+stale from \tau = 0 to v/g: beyond what was met, \frac{g^(2)·\tau^(2)}{2} - \frac{g^(2)·\tau^(2)}{2·D}, more than nought all through
+\int_0^(\tau) H_\Lambda d\tau' = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\tau}{D}, at \tau = v/g: \frac{-2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\paren{-\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} - 1}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}
 per unit of 1/g, room times g: a_0 = \frac{\sigma·F·\rho_\infty^(2)·\paren{\frac{\rho_\infty^(2)}{1 - \rho_\infty} + 2 - \frac{\rho_\infty^(3)}{1 - \rho_\infty} - 2·\rho_\infty}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}
 ```
 
-what settles the mismatch is the room the vacuum makes while it piles up: H_\Lambda a tick, the growth it would have had no mass been there (ANNIHILATION at every meeting). Over a heading's time that is H_\Lambdav/g - which is a_0/g, the scale over what is felt
+through the whole of an accelerating heading's life what the body meets is not what its heading began with, and the vacuum makes room meanwhile at its own growth, H_\Lambda a tick (ANNIHILATION at every meeting). Over the life v/g that is H_\Lambdav/g - a_0/g, the scale over what is felt. How much more it meets does not enter: it says that the heading is stale, not how much room is made
 
 **a_0 = \frac{\sigma·F·\rho_\infty^(2)·\paren{\frac{\rho_\infty^(2)}{1 - \rho_\infty} + 2 - \frac{\rho_\infty^(3)}{1 - \rho_\infty} - 2·\rho_\infty}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}**  
-<sub>theorem · the scale is the vacuum's own growth</sub>  
+<sub>theorem · the scale is the vacuum's own growth, through a stale heading</sub>  
 
 ```
-CREATION: fires at a free point, lights every way - the vacuum pulses, every other tick
-EMISSION: a source moves or emits, so each move flips the parity, fore against aft
-steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off
+met at \beta: \frac{\paren{D - 1}·\beta^(2)}{2·D} + 1
+beyond what was met, a tick, \beta = \beta_0 + g\tau: \frac{\beta_0·g·\tau}{2} + \frac{g·\tau·\beta_0}{2} + \frac{g^(2)·\tau^(2)}{2} - \frac{\beta_0·g·\tau}{2·D} - \frac{g·\tau·\beta_0}{2·D} - \frac{g^(2)·\tau^(2)}{2·D}
+steady, g = 0: 0 - never stale
+accelerating, from rest, at a quarter, a half and the whole of a heading's life: 0.026947, 0.107786, 0.431146 - stale all through
 H_\Lambda = \frac{2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}}{D}
 a_0 = vH_\Lambda = \frac{\sigma·F·\rho_\infty^(2)·\paren{\frac{\rho_\infty^(2)}{1 - \rho_\infty} + 2 - \frac{\rho_\infty^(3)}{1 - \rho_\infty} - 2·\rho_\infty}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}}
 ```
 
-CREATION fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. EMISSION sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch
+a body meets more of the outside the faster it goes. Steady, it meets what it met when its heading began, all along: nothing about its heading is stale, and nothing is added. Accelerating, it meets more at every moment of the heading's life, so the heading is stale through all of it, and what is added is the room the vacuum makes meanwhile: H_\Lambda a tick, its own growth (ANNIHILATION at every meeting). The mismatch says when; the vacuum's growth says how much. Times what is felt, that room holds no g: it is the scale an acceleration is measured against, the same at every place and every epoch
 
 **F_g \aside{closing} = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}**  
 <sub>theorem · what is felt, with the mismatch closed</sub>  
 
 ```
-a radius grows at H_\Lambda: R = R_0 + \int_0^(\tau) H_\LambdaR_0, so R/R_0 = \frac{-2·\sigma·F·\rho_\infty^(3)}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g} + \frac{\sigma·F·\rho_\infty^(4)}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·\paren{1 - \rho_\infty}·g} + \frac{2·\sigma·F·\rho_\infty^(2)}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g} + 1 - \frac{\sigma·F·\rho_\infty^(5)}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·\paren{1 - \rho_\infty}·g}
-g = g_N·R/R_0 = g_N\paren{1 + H_\Lambda\tau}, H_\Lambda\tau = \frac{-2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\paren{-\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} - 1}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}
-H_\Lambda\tau·g/a_0 = 1.000000000 at any value of every name in it: the room is a_0/g
+a radius grows at H_\Lambda through the stale heading: R = R_0 + \int_0^(\tau) H_\LambdaR_0, so R/R_0 = \frac{-2·\sigma·F·\rho_\infty^(3)}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g} + \frac{\sigma·F·\rho_\infty^(4)}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·\paren{1 - \rho_\infty}·g} + \frac{2·\sigma·F·\rho_\infty^(2)}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g} + 1 - \frac{\sigma·F·\rho_\infty^(5)}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·\paren{1 - \rho_\infty}·g}
+g = g_N·R/R_0 = g_N\paren{1 + room}, room = \frac{-2·\sigma·F·\rho_\infty^(2)·\paren{1 - \rho_\infty}·\paren{-\frac{\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} - 1}}{D·\paren{\frac{DEG·\rho_\infty^(2)}{2·\paren{1 - \rho_\infty}} + 1}·g}
+room·g/a_0 = 1.000000000 at any value of every name in it: the room is a_0/g
 times g: g^(2) - g_N·a_0 - g·g_N = 0, so F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
 checked at g_N = 0.37, a_0 = 0.91: the residual is 0.000000000000
 weak, g_N = 10^(-8)a_0: F_g/\sqrt{g_Na_0} = 1.000050; strong, 10^(8)a_0: F_g/g_N = 1.000000

@@ -250,10 +250,10 @@ removed at \sigma·F·\rho^(2) per \rho
 what removes a ray is the meeting term, and a rate per unit of what is there is a rate per unit length once the density is settled. One over it is how far one carrier gets, which is the length everything else in this model is screened in
 
 **F_g = \text{the } g \text{ where } g = g_N·\paren{\frac{a_0}{g} + 1}**  
-<sub>theorem · the phase between the two pulses, which the body's own acceleration keeps from cancelling</sub>  
+<sub>theorem · the outside a body meets, which its own acceleration makes stale</sub>  
 
 ```
-a heading lasts v/g, and the vacuum grows \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)}{D} a tick through it: \int_0^(v/g) H_\Lambda d\tau = \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)·\omega}{D·\paren{2·n_f + 1}·g}
+a heading lasts v/g and is stale all through it; the vacuum grows \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)}{D} a tick: \frac{2·\sigma·F·\paren{1 - \rho}·\rho^(2)·\omega}{D·\paren{2·n_f + 1}·g}
 that over a_0/g is 1.000000000 at any value of every name in it
 g = g_N\paren{1 + \frac{a_0}{g}}
 times g: 1g^(2) + \paren{-g_N}g + -g_N·a_0 = 0
@@ -261,7 +261,7 @@ the positive root: \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
 put back at g_N = 0.37, a_0 = 0.11: off by 0.000000000000
 ```
 
-what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_0/g. So g = g_N(1 + a_0/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold
+what is felt is what arrives, on the room the vacuum makes while an accelerating body's heading is stale - which is a_0/g. So g = g_N(1 + a_0/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold
 
 **v^(2) = r̄·\paren{\text{the } g \text{ where } g = g_N·\paren{\frac{a_0}{g} + 1}}**  
 <sub>theorem · what a circle needs to stay on</sub>  

@@ -250,24 +250,20 @@ removed at \sigma·F·\rho^(2) per \rho
 what removes a ray is the meeting term, and a rate per unit of what is there is a rate per unit length once the density is settled. One over it is how far one carrier gets, which is the length everything else in this model is screened in
 
 **F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}**  
-<sub>theorem · the phase between the two pulses, which the body's own acceleration keeps from cancelling</sub>  
+<sub>theorem · the outside a body meets, which its own acceleration makes stale</sub>  
 
 ```
-CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two
-propel + EMISSION: a source moves or pulses, never both -> the second pulse
-an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity
-each move flips it, opposite ways fore and aft
-constant speed: the flips cancel.  accelerating: they accumulate, at g
-a flip counts only while the carrier lasts, which is one mean free path
-\lambda = 1/(\sigma\omega\rho), and the time to cross it is \lambda/v
-an accelerating source displaces \frac{1}{2}g\lambda^(2) over it - that many flips
-g\lambda is the only dimensionless combination; g\lambda diverges, 1/(g\lambda) turns over
-g = g_N(1 + 1/(g\lambda)),  and a_0 = 1/\lambda
+closing speed: \sqrt{1 + \beta^(2) - 2·\beta·c}
+over the D axes, first order: 0 - fore against aft
+second order: \frac{\paren{D - 1}}{2·D} - the rays from the side
+steady: beyond what was met, 0
+accelerating: more than nought all through v/g - stale
+the room: a_0/g, a_0 = \frac{\sigma·F·\rho^(2)·\omega·\paren{2 - 2·\rho}}{D·\paren{2·n_f + 1}}
 g^(2) - g_Ng - g_Na_0 = 0
 F_g = \frac{\paren{\sqrt{g_N^(2) + 4·g_N·a_0} + g_N}}{2}
 ```
 
-CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_0/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_N exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_N carries whole
+a vacuum ray goes at one; a body going at \beta closes on it at |u - \beta e|, and over every way the fore and the aft cancel and the rays from the side are left, which it meets faster whichever way it goes. So a faster body meets more of the outside. AT A CONSTANT SPEED NOTHING IS NEW against what it met when its heading began; under an acceleration it meets more than that all through the heading's life, v/g, so the heading is stale, and the vacuum makes room meanwhile at its own growth - the mismatch says when, the growth how much. That is what puts g on the right-hand side: the room is a_0/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_N exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_N carries whole
 
 **how motion moves it = \paren{1 - \beta}^(2)**  
 <sub>theorem · what one action a tick does to a moving body</sub>  

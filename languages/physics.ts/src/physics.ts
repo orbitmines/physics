@@ -4289,10 +4289,18 @@ export class Expr extends Node {
         return Expr.expand(x);
       }))));
     }
-    if (eq(t.kind, `mul`)) {
-      let out = t.of.map(((x: any) => {
-        return Expr.expand(x);
-      })).reduce(((out: any, p: any) => {
+    let whole = ((x: Expr) => {
+      return ((((eq(x.kind, `pow`) && eq(x.base.kind, `add`)) && eq(x.power.kind, `num`)) && gt(x.power.value, 1)) && Expr.is_integer(x.power.value));
+    });
+    let brackets = ((x: Expr) => {
+      return (whole(x) ? range(x.power.value).map(((i: any) => {
+        return Expr.expand(x.base);
+      })) : [Expr.expand(x)]);
+    });
+    if ((eq(t.kind, `mul`) || whole(t))) {
+      let out = ((eq(t.kind, `mul`) ? t.of : [t])).reduce(((acc: any, x: any) => {
+        return acc.concat(brackets(x));
+      }), []).reduce(((out: any, p: any) => {
         return out.reduce(((next: any, a: any) => {
           return ((eq(p.kind, `add`) ? p.of : [p])).reduce(((n: any, b: any) => {
             return push(n, Expr.mul([a, b]));
@@ -6685,7 +6693,7 @@ export class Prover extends Node {
       return (!eq(t.term.rule, null) && t.carries);
     })));
     let moved = (eq(mover, null) ? `MOVEMENT` : mover.term.rule.name.toUpperCase());
-    let straight = Step.of(Fact.stands(`v \\aside{straight}`, v), `what a heading keeps straight`, [settles.fact.key], `${moved} draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by`, [`the draw: 1 straight on against the folded ways, each at what it holds`, `kept on its heading: straight on, and the folded way along its own exit - ${Expr.show((eq(drawn, null) ? Expr.num(0) : drawn.stays))}`, `n_{f} at \\rho_{\\infty} = ${Expr.show(nf)}`, `v = ${Expr.show(v)}`]);
+    let straight = Step.of(Fact.stands(`v \\aside{straight}`, v), `what a heading keeps straight`, [settles.fact.key], `${moved} draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is how long what a body meets is counted against what it met when the heading began`, [`the draw: 1 straight on against the folded ways, each at what it holds`, `kept on its heading: straight on, and the folded way along its own exit - ${Expr.show((eq(drawn, null) ? Expr.num(0) : drawn.stays))}`, `n_{f} at \\rho_{\\infty} = ${Expr.show(nf)}`, `v = ${Expr.show(v)}`]);
     straight.derivation = [settles];
     let lights = this.relights;
     let lit = (eq(lights, null) ? `CREATION` : lights.term.rule.name.toUpperCase());
@@ -6722,20 +6730,58 @@ export class Prover extends Node {
       return [straight, potential, lam];
     }
     let lasts = Prover.neat(Expr.div(Expr.neg(elem(life_parts, 1)), elem(life_parts, 0)));
+    let out_ = Prover.outside(felt, lasts);
+    if (eq(out_, null)) {
+      return [straight, potential, lam];
+    }
+    let closes = elem(out_, 0);
+    let s0 = elem(out_, 1);
+    let s1 = elem(out_, 2);
+    let s2 = elem(out_, 3);
+    let met_share = elem(out_, 4);
+    let more_b = elem(out_, 5);
+    let excess_b = elem(out_, 6);
+    let excess = elem(out_, 7);
+    let drift = elem(out_, 8);
+    let steady = elem(out_, 9);
+    let more = elem(out_, 10);
+    let meeting = Step.of(Fact.stands(`\\text{met at }\\beta`, met_share), `a moving body meets more of the outside`, [straight.fact.key], `${moved} carries a ray at one along its way; a body going at \\beta closes on a ray along u at |u - \\beta e| = \\sqrt{1 - 2\\beta c + \\beta^{2}}, c the cosine between them. Over the ways both along every one of the D axes, to second order in \\beta: the first order is the fore against the aft and cancels, and what is left is the rays that cross its path from the side, which a body meets faster whichever way it goes. So the faster it goes, the more of the outside it meets`, [`closing speed: ${Expr.show(closes)}`, `at rest: ${Expr.show(s0)}`, `first order, over the axes: ${Expr.show(s1)} - fore against aft`, `second order, over the axes: ${Expr.show(s2)} - the rays from the side`, `met at \\beta, as a share of at rest: ${Expr.show(met_share)}`]);
+    meeting.derivation = [straight];
+    let steady_more = Prover.neat(Expr.simplify(Expr.replace(more, `g`, Expr.num(0))));
+    let at_m = ({});
+    let names_l = Prover.names_in(lasts);
+    for (let i = 0; i < names_l.length; i++) {
+      at_m[elem(names_l, i)] = add(0.3, mul(0.17, i));
+    };
+    at_m[`g`] = 0.3;
+    at_m[`D`] = 3;
+    let life_n = Expr.numeric(lasts, at_m);
+    let probes = [0.25, 0.5, 1].map(((k: any) => {
+      return Expr.numeric(Expr.replace(more, `\\tau`, Expr.num(mul(k, life_n))), at_m);
+    }));
+    let stale = ((eq(steady_more.kind, `num`) && eq(steady_more.value, 0)) && probes.every(((x: any) => {
+      return gt(x, 0);
+    })));
+    if (!(stale)) {
+      return [straight, potential, lam, meeting];
+    }
     let grown = Expr.integrate(own, `\\tau`);
     if (eq(grown, null)) {
-      return [straight, potential, lam];
+      return [straight, potential, lam, meeting];
     }
     let room = Prover.neat(Expr.simplify(Expr.sub(Expr.replace(grown, `\\tau`, lasts), Expr.replace(grown, `\\tau`, Expr.num(0)))));
     let a0 = Prover.neat(Expr.simplify(Expr.reduced(Expr.mul([room, felt]))));
-    let scale = Step.of(Fact.stands(`a_{0}`, a0), `the scale is the vacuum's own growth`, [straight.fact.key, lam.fact.key], `${lit} fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. ${sent} sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch`, [`${lit}: fires at a free point, lights every way - the vacuum pulses, every other tick`, `${sent}: a source moves or emits, so each move flips the parity, fore against aft`, `steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off`, `H_{\\Lambda} = ${Expr.show(own)}`, `a_{0} = vH_{\\Lambda} = ${Expr.show(a0)}`]);
-    scale.derivation = [straight, lam];
+    let probes_t = probes.map(((x: any) => {
+      return Fmt.fixed(x, 6);
+    })).join(`, `);
+    let scale = Step.of(Fact.stands(`a_{0}`, a0), `the scale is the vacuum's own growth, through a stale heading`, [meeting.fact.key, lam.fact.key], `a body meets more of the outside the faster it goes. Steady, it meets what it met when its heading began, all along: nothing about its heading is stale, and nothing is added. Accelerating, it meets more at every moment of the heading's life, so the heading is stale through all of it, and what is added is the room the vacuum makes meanwhile: H_{\\Lambda} a tick, its own growth (${met} at every meeting). The mismatch says when; the vacuum's growth says how much. Times what is felt, that room holds no g: it is the scale an acceleration is measured against, the same at every place and every epoch`, [`met at \\beta: ${Expr.show(met_share)}`, `beyond what was met, a tick, \\beta = \\beta_{0} + g\\tau: ${Expr.show(more_b)}`, `steady, g = 0: ${Expr.show(steady_more)} - never stale`, `accelerating, from rest, at a quarter, a half and the whole of a heading's life: ${probes_t} - stale all through`, `H_{\\Lambda} = ${Expr.show(own)}`, `a_{0} = vH_{\\Lambda} = ${Expr.show(a0)}`]);
+    scale.derivation = [meeting, lam];
     let g = Expr.field(`g_{N}`);
     let a = Expr.field(`a_{0}`);
-    let lasting = Step.of(Fact.stands(`\\tau \\aside{a heading}`, lasts), `how long a heading lasts`, [straight.fact.key], `${moved} keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips ${sent} sends with cancel fore and aft; accelerating, they pile up for that long`, [`what a heading keeps: v = ${Expr.show(v)}`, `turned by what is felt: \\int_{0}^{\\tau} g = ${Expr.show(turned)}`, `${Expr.show(turned)} = v: \\tau = ${Expr.show(lasts)}`]);
+    let lasting = Step.of(Fact.stands(`\\tau \\aside{a heading}`, lasts), `how long a heading lasts`, [straight.fact.key], `${moved} keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. That is how long what it meets is counted against what it met when its heading began`, [`what a heading keeps: v = ${Expr.show(v)}`, `turned by what is felt: \\int_{0}^{\\tau} g = ${Expr.show(turned)}`, `${Expr.show(turned)} = v: \\tau = ${Expr.show(lasts)}`]);
     lasting.derivation = [straight];
-    let roomed = Step.of(Fact.stands(`the room made in a heading`, room), `the room the vacuum makes meanwhile`, [lasting.fact.key, lam.fact.key], `what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (${met} at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt`, [`H_{\\Lambda} = ${Expr.show(own)}`, `\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = ${Expr.show(grown)} at \\tau = v/g: ${Expr.show(room)}`, `per unit of 1/g, room times g: a_{0} = ${Expr.show(a0)}`]);
-    roomed.derivation = [lasting, lam];
+    let roomed = Step.of(Fact.stands(`the room made in a heading`, room), `the room the vacuum makes through a stale heading`, [lasting.fact.key, meeting.fact.key, lam.fact.key], `through the whole of an accelerating heading's life what the body meets is not what its heading began with, and the vacuum makes room meanwhile at its own growth, H_{\\Lambda} a tick (${met} at every meeting). Over the life v/g that is H_{\\Lambda}v/g - a_{0}/g, the scale over what is felt. How much more it meets does not enter: it says that the heading is stale, not how much room is made`, [`stale from \\tau = 0 to v/g: beyond what was met, ${Expr.show(more)}, more than nought all through`, `\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = ${Expr.show(grown)}, at \\tau = v/g: ${Expr.show(room)}`, `per unit of 1/g, room times g: a_{0} = ${Expr.show(a0)}`]);
+    roomed.derivation = [lasting, meeting, lam];
     let ratio_e = Expr.mul([room, felt, Expr.pown(a0, (-1))]);
     let probe_g = ({});
     let names_r = Prover.names_in(ratio_e);
@@ -6766,7 +6812,7 @@ export class Prover extends Node {
     strong_[`g_{N}`] = 100000000;
     strong_[`a_{0}`] = 1;
     let strong = div(Expr.numeric(got, strong_), 100000000);
-    let closing = Step.of(Fact.stands(`F_{g} \\aside{closing}`, got), `what is felt, with the mismatch closed`, [roomed.fact.key, scale.fact.key], `what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling`, [`a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = ${widened_s}`, `g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = ${Expr.show(room)}`, `H_{\\Lambda}\\tau·g/a_{0} = ${Fmt.fixed(per_scale, 9)} at any value of every name in it: the room is a_{0}/g`, `times g: ${Expr.show(elem(solved, 0))} = 0, so F_{g} = ${Expr.show(got)}`, `checked at g_{N} = 0.37, a_{0} = 0.91: the residual is ${Fmt.fixed(residual, 12)}`, `weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = ${Fmt.fixed(weak, 6)}; strong, 10^{8}a_{0}: F_{g}/g_{N} = ${Fmt.fixed(strong, 6)}`, `on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law`]);
+    let closing = Step.of(Fact.stands(`F_{g} \\aside{closing}`, got), `what is felt, with the mismatch closed`, [roomed.fact.key, scale.fact.key], `what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling`, [`a radius grows at H_{\\Lambda} through the stale heading: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = ${widened_s}`, `g = g_{N}·R/R_{0} = g_{N}\\paren{1 + room}, room = ${Expr.show(room)}`, `room·g/a_{0} = ${Fmt.fixed(per_scale, 9)} at any value of every name in it: the room is a_{0}/g`, `times g: ${Expr.show(elem(solved, 0))} = 0, so F_{g} = ${Expr.show(got)}`, `checked at g_{N} = 0.37, a_{0} = 0.91: the residual is ${Fmt.fixed(residual, 12)}`, `weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = ${Fmt.fixed(weak, 6)}; strong, 10^{8}a_{0}: F_{g}/g_{N} = ${Fmt.fixed(strong, 6)}`, `on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law`]);
     closing.derivation = [roomed, scale];
     let psi = Expr.field(`\\psi`);
     let w = Prover.neat(Expr.sub(got, g));
@@ -6791,9 +6837,42 @@ export class Prover extends Node {
     let field = Step.of(Fact.stands(`g \\aside{field}`, Prover.neat(Expr.sub(g, Expr.field(`\\nabla\\psi`)))), `what is felt, solved over the whole field`, [made.fact.key, closing.fact.key], `what is felt is a record's slope, so it is what arrives and the slope of the record of the space made - not the closing read at a place, which would have curl wherever the field is not round. Round a single body the made space is a shell, its record is w itself, and the closing comes back exactly; round a disc it does not, and two places that receive the same arrival can feel differently. That is a galaxy's own curve`, [`g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w`, `no curl: \\nabla\\times g = 0, as a record's slope`, `a sphere: \\nabla\\psi = -w, so g = F_{g}`, `a disc: \\nabla\\psi \\neq -w - solved over the field (Felt)`]);
     field.derivation = [made];
     let ratio = Prover.neat(Expr.div(a0, own));
-    let against = Step.of(Fact.stands(`\\frac{a_{0}}{cH}`, ratio), `the scale against the vacuum's growth`, [scale.fact.key, lam.fact.key], `a_{0} is v times the rate the vacuum would grow at, so against c-bar times that rate it is v alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183`, [`a_{0} = vH_{vac}, cH_{vac} = \\bar{c}H_{vac}`, `\\frac{a_{0}}{cH_{vac}} = ${Expr.show(Prover.neat(ratio))}`, `against what is measured: a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}`]);
+    let against = Step.of(Fact.stands(`\\frac{a_{0}}{cH}`, ratio), `the scale against the vacuum's growth`, [scale.fact.key, lam.fact.key], `a_{0} is the rate the vacuum would grow at through a heading's life, v/g times g, so against c-bar times that rate it is ${Expr.show(ratio)} alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = ${Expr.show(ratio)}\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183`, [`a_{0} = ${Expr.show(ratio)}·H_{vac}, cH_{vac} = \\bar{c}H_{vac}`, `\\frac{a_{0}}{cH_{vac}} = ${Expr.show(Prover.neat(ratio))}`, `against what is measured: a_{0}/cH_{0} = ${Expr.show(ratio)}\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}`]);
     against.derivation = [scale];
-    return [straight, potential, lam, scale, lasting, roomed, closing, made, field, against];
+    return [straight, potential, lam, meeting, scale, lasting, roomed, closing, made, field, against];
+  }
+  static outside(felt: Expr, lasts: Expr): Expr[] | null {
+    let bv = Expr.field(`\\beta`);
+    let closes = Expr.pown(Expr.add([Expr.num(1), Expr.mul([Expr.num((-2)), bv, Expr.field(`c`)]), Expr.pown(bv, 2)]), 0.5);
+    let dims = Expr.field(`D`);
+    let over_axes = ((e: Expr) => {
+      return Prover.neat(Expr.simplify(Expr.div(Expr.add([Expr.replace(e, `c`, Expr.num(1)), Expr.replace(e, `c`, Expr.num((-1))), Expr.mul([Expr.num(2), Expr.sub(dims, Expr.num(1)), Expr.replace(e, `c`, Expr.num(0))])]), Expr.mul([Expr.num(2), dims]))));
+    });
+    let at_rest = ((e: Expr) => {
+      return Expr.simplify(Expr.replace(e, `\\beta`, Expr.num(0)));
+    });
+    let d1 = Expr.d(closes, `\\beta`);
+    let d2 = Expr.d(d1, `\\beta`);
+    let s0 = over_axes(at_rest(closes));
+    let s1 = over_axes(at_rest(d1));
+    let s2 = over_axes(Expr.mul([Expr.num(0.5), at_rest(d2)]));
+    let share = ((b: Expr) => {
+      return Expr.add([s0, Expr.mul([s1, b]), Expr.mul([s2, Expr.pown(b, 2)])]);
+    });
+    let met_share = Prover.neat(Expr.simplify(share(bv)));
+    let b0 = Expr.field(`\\beta_{0}`);
+    let tau_s = Expr.sym(`\\tau`);
+    let more_b = Expr.simplify(Expr.expand(Expr.sub(share(Expr.add([b0, Expr.mul([felt, tau_s])])), share(b0))));
+    let piled_b = Expr.integrate(more_b, `\\tau`);
+    if (eq(piled_b, null)) {
+      return null;
+    }
+    let excess_b = Prover.neat(Expr.simplify(Expr.sub(Expr.replace(piled_b, `\\tau`, lasts), Expr.replace(piled_b, `\\tau`, Expr.num(0)))));
+    let excess = Prover.neat(Expr.simplify(Expr.replace(excess_b, `\\beta_{0}`, Expr.num(0))));
+    let drift = Prover.neat(Expr.reduced(Expr.simplify(Expr.expand(Expr.div(excess_b, excess)))));
+    let steady = Prover.neat(Expr.simplify(Expr.sub(share(b0), share(b0))));
+    let more = Expr.simplify(Expr.replace(more_b, `\\beta_{0}`, Expr.num(0)));
+    return [closes, s0, s1, s2, met_share, more_b, excess_b, excess, drift, steady, more];
   }
   static at_rm(x: number): object {
     let e = ({});
@@ -8563,7 +8642,7 @@ export class Inferences extends Node {
     }) });
   }
   static get closing(): Inference {
-    return new Inference({ name: `the phase between the two pulses, which the body's own acceleration keeps from cancelling`, because: `the vacuum pulses every other tick and a source moves or pulses and never both, so moving shifts the phase between them - and an accelerating body keeps changing that shift, so it accumulates instead of averaging away`, fire: ((s: Store) => {
+    return new Inference({ name: `the outside a body meets, which its own acceleration makes stale`, because: `a body meets the vacuum's rays at the speed it closes on them, and the ones crossing its path from the side faster whichever way it goes - so the faster it goes the more of the outside it meets. Steady, that never changes; accelerating, it meets more than its heading began with all through the heading's life, and the room the vacuum makes meanwhile is what is added`, fire: ((s: Store) => {
       let gN = s.fact(`is`, `g_{N}`);
       let lam = s.fact(`is`, `\\lambda`);
       let spd = s.fact(`is`, `v`);
@@ -8583,6 +8662,14 @@ export class Inferences extends Node {
         return [];
       }
       let life = Prover.neat(Expr.div(Expr.neg(elem(life_p, 1)), elem(life_p, 0)));
+      let out_ = Prover.outside(felt_, life);
+      if (eq(out_, null)) {
+        return [];
+      }
+      let steady_ = Expr.simplify(Expr.replace(elem(out_, 10), `g`, Expr.num(0)));
+      if ((!eq(steady_.kind, `num`) || !eq(steady_.value, 0))) {
+        return [];
+      }
       let grown = Expr.integrate(rate.to, `\\tau`);
       if (eq(grown, null)) {
         return [];
@@ -8612,8 +8699,8 @@ export class Inferences extends Node {
       check[`a_{0}`] = 0.11;
       let g_v = Expr.numeric(got, check);
       let residual = Math.abs((sub(g_v, mul(0.37, (add(1, div(0.11, g_v)))))));
-      let via = `the phase between the two pulses, which the body's own acceleration keeps from cancelling`;
-      return [Inferences.step(`a_{0}`, scale, via, [rate.key, spd.key], `THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (\`Medium\` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else`, [`the scale is set by what does not change: the empty vacuum's own growth`, `v = ${Expr.show(spd.to)}`, `H_{\\Lambda} = ${Expr.show(rate.to)}`, `a heading lives v/g = ${Expr.show(life)}`, `the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ${Expr.show(room)}`, `per unit of 1/g: a_{0} = ${Expr.show(scale)}`]), Inferences.step(`F_{g} as one equation`, one, via, [gN.key, lam.key], `what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold`, [`a heading lasts v/g, and the vacuum grows ${Expr.show(rate.to)} a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ${Expr.show(room)}`, `that over a_{0}/g is ${Fmt.fixed(per_scale, 9)} at any value of every name in it`, `g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}`, `times g: ${Expr.show(c2)}g^{2} + \\paren{${Expr.show(c1)}}g + ${Expr.show(c0)} = 0`, `the positive root: ${Expr.show(got)}`, `put back at g_{N} = 0.37, a_{0} = 0.11: off by ${Fmt.fixed(residual, 12)}`]), Inferences.step(`F_{g}`, got, via, [gN.key, lam.key], `CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole`, [`CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two`, `propel + EMISSION: a source moves or pulses, never both -> the second pulse`, `an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity`, `each move flips it, opposite ways fore and aft`, `constant speed: the flips cancel.  accelerating: they accumulate, at g`, `a flip counts only while the carrier lasts, which is one mean free path`, `\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v`, `an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips`, `g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over`, `g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda`, `g^{2} - g_{N}g - g_{N}a_{0} = 0`, `F_{g} = ${Expr.show(got)}`])];
+      let via = `the outside a body meets, which its own acceleration makes stale`;
+      return [Inferences.step(`a_{0}`, scale, via, [rate.key, spd.key], `THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH THROUGH A STALE HEADING, v H_{\\Lambda}, and it is the same at every place and every epoch. A body meets more of the outside the faster it goes: the rays crossing its path from the side close on it faster whichever way it goes. Steady, it meets what its heading began with all along; accelerating, it meets more all through the heading's life v/g, so the heading is stale, and what is added is the room the vacuum makes meanwhile. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows; read as the age, a_{0} was three to four times larger at z = 2 - so neither. What does not change with the matter or the age is the vacuum's own growth, H_{\\Lambda}`, [`the scale is set by what does not change: the empty vacuum's own growth`, `v = ${Expr.show(spd.to)}`, `H_{\\Lambda} = ${Expr.show(rate.to)}`, `a heading lives v/g = ${Expr.show(life)}`, `met at \\beta: ${Expr.show(elem(out_, 4))}`, `beyond what it met, a tick, from rest: ${Expr.show(elem(out_, 10))}`, `steady: ${Expr.show(steady_)} - never stale`, `the room through a stale heading: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ${Expr.show(room)}`, `per unit of 1/g: a_{0} = ${Expr.show(scale)}`]), Inferences.step(`F_{g} as one equation`, one, via, [gN.key, lam.key], `what is felt is what arrives, on the room the vacuum makes while an accelerating body's heading is stale - which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold`, [`a heading lasts v/g and is stale all through it; the vacuum grows ${Expr.show(rate.to)} a tick: ${Expr.show(room)}`, `that over a_{0}/g is ${Fmt.fixed(per_scale, 9)} at any value of every name in it`, `g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}`, `times g: ${Expr.show(c2)}g^{2} + \\paren{${Expr.show(c1)}}g + ${Expr.show(c0)} = 0`, `the positive root: ${Expr.show(got)}`, `put back at g_{N} = 0.37, a_{0} = 0.11: off by ${Fmt.fixed(residual, 12)}`]), Inferences.step(`F_{g}`, got, via, [gN.key, lam.key], `a vacuum ray goes at one; a body going at \\beta closes on it at |u - \\beta e|, and over every way the fore and the aft cancel and the rays from the side are left, which it meets faster whichever way it goes. So a faster body meets more of the outside. AT A CONSTANT SPEED NOTHING IS NEW against what it met when its heading began; under an acceleration it meets more than that all through the heading's life, v/g, so the heading is stale, and the vacuum makes room meanwhile at its own growth - the mismatch says when, the growth how much. That is what puts g on the right-hand side: the room is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole`, [`closing speed: ${Expr.show(elem(out_, 0))}`, `over the D axes, first order: ${Expr.show(elem(out_, 2))} - fore against aft`, `second order: ${Expr.show(elem(out_, 3))} - the rays from the side`, `steady: beyond what was met, ${Expr.show(elem(out_, 9))}`, `accelerating: more than nought all through v/g - stale`, `the room: a_{0}/g, a_{0} = ${Expr.show(scale)}`, `g^{2} - g_{N}g - g_{N}a_{0} = 0`, `F_{g} = ${Expr.show(got)}`])];
     }) });
   }
   static get thick(): Expr {
