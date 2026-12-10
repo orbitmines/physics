@@ -376,20 +376,19 @@ Prover := class < theory: Theory {
       }
     })
     /*
-     * WHAT THE WORLD GROWS BY. The vacuum's own meetings grow nothing: behind a vacuum ray stands the ray CREATE lit with
-     * it, so the rule's `unless ... .active { grow }` is shut (Reading `lit_with`), and the space line nets nought once
-     * the record has settled. What grows the world is two BODIES' rays meeting: lit by a source, not by CREATE, and out
-     * of the vacuum's phase, so they meet in its dark half with nothing behind them - the meeting rule read so
-     * (Reading `emitted`) says how many points that grows. How often it happens is the world's own matter - how much of
-     * a way carries some body's ray, \bar{n}, on the world's mean - which the rules cannot say: it is an input
+     * WHAT THE WORLD GROWS BY. A meeting leaves the point behind each end where the way behind is dark (the rule's
+     * `unless ... .active { grow }`). Nothing on a local ties that way to the ray that met - creation lit both, but a tick
+     * later each has gone its own way - so in the vacuum it is dark at 1 - rho, which is \varepsilon below. Two BODIES'
+     * rays meeting grow the same way; how often that happens is the world's own matter - how much of a way carries some
+     * body's ray, \bar{n}, on the world's mean - which the rules cannot say: it is an input
      */
     meetings := infos.filter(t => !t.outside & t.term.rule != None & t.term.rule.over == "Edge")
     unless meetings.empty {
       named := meetings.first.rules.first
       grown := Expr.simplify(Expr.add(meetings.map(t => t.grew_apart_count)))
       out.push(Step.of(Fact.stands("what bodies' rays grow where they meet", grown), named, [],
-        "{named} read on two bodies' rays: each still leaves the point behind it where the way behind is dark, and behind a body's ray - lit by a source, not by CREATE, and met in the vacuum's dark half - nothing stands, so both gates are open",
-        ["behind a vacuum ray: the ray CREATE lit with it, so nothing is grown", "behind a body's ray in the dark half: nothing, so a point is grown", "grown a meeting = {Expr.show(grown)}"]))
+        "{named} read on two bodies' rays: each leaves the point behind it where the way behind is dark - and behind a body's ray, met where no vacuum stands, nothing does, so both gates are open",
+        ["behind a ray: dark at 1 - \\rho in the vacuum, nothing at all behind a body's", "grown a meeting = {Expr.show(grown)}"]))
       rho_ := Prover.rho
       out.push(Step.of(Fact.stands("\\bar{{n}}", Expr.num(0)), "the world", [],
         "how much of a way carries some body's ray, on the world's mean - a fact about what the world holds, not about its rules, so it is put in; in the settled vacuum, with no body in it, it is nought",
@@ -451,6 +450,36 @@ Prover := class < theory: Theory {
         out.push(c)
       }
     })
+    /*
+     * WHAT THE MAKING READS. A tick is the rules in the order the theory lists them, each a pass over the world as the
+     * passes before it left it. So the making does not read the density the tick began with: it reads that, moved by
+     * every rule that ran before it and moves rays - each at its own rays a way, at the density the tick began with.
+     * A rule that carries rays and makes or takes none moves nothing here
+     */
+    order := this.theory.rules.map(r => r.id)
+    maker_ := acting.filter(t => t.sign > 0 & t.rays != "0" & !t.outside).first
+    if maker_ != None & maker_.rule_id != None {
+      at := order.index_of(maker_.rule_id)
+      ahead := acting.filter(t => t != maker_ & t.rays != "0" & !t.outside & t.rule_id != None).filter(t => order.index_of(t.rule_id) < at)
+      moved := []
+      ahead.for(t => {
+        w := Prover.per_member(t.ray_count, Prover.members_of(t, true))
+        moved.push(Expr.mul([Expr.num(w), Prover.body_of(t)])) if w != None
+      })
+      reads := Expr.simplify(Expr.add([Expr.field("\\rho")].concat(moved)))
+      names := ahead.map(t => t.rules.join(sep2)).join(sep2)
+      after := names.empty ? "nothing that moves rays" : names
+      listed := names.empty ? "none" : names
+      r := Step.of(Fact.stands("the density the making reads", reads), maker_.rules[0], [],
+        "a tick runs the rules in the theory's order, each over what the ones before it left. {maker_.rules.join(sep2)} runs after {after}, so the density it reads is the one the tick began with, moved by what those took and made on a way",
+        ["the order: {order.join(sep2)}", "before {maker_.rules[0]}, moving rays: {listed}", "the making reads {Expr.show(reads)}"])
+      r.rule = maker_.rules[0]
+      out.push(r)
+      /* and by the rule's own id, for every term of that pass */
+      own := Step.of(Fact.stands("the density {maker_.rule_id} reads", reads), maker_.rules[0], [], "the same density, named by the rule that reads it", [])
+      own.rule = maker_.rules[0]
+      out.push(own)
+    }
     /* S: what a body puts into the medium is the making that did not happen where it sits */
     maker := acting.filter(t => t.sign > 0).first
     if maker != None {
@@ -609,6 +638,17 @@ Prover := class < theory: Theory {
      * drifts by their sum and spreads by their second moment. Where they cancel and the moment is the same along every
      * axis and nothing across two, a spreading has no direction to favour. A tiling that fails it gets no such fact
      */
+    /*
+     * WHAT OF THE RAY ACROSS IS COMING BACK, counted on the lattice: a meeting is an edge with both ends lit, and the end
+     * across is the ray `facing` reads - the ray on the far point's opposite way. Its heading is that way's offset; it
+     * comes back across the edge where that heading points against the edge. Counted over every way of the lattice
+     */
+    facing_s := Prover.source_of("Ray.facing")
+    back_n := Array.range(geo.DEG).filter(d => (geo.offsets[geo.opposite(d)].dot(geo.offsets[d])) < 0).length
+    F_ := Real.of(back_n) / Real.of(geo.DEG)
+    out.push(Step.of(Fact.stands("F", Expr.num(F_)), "the share of the ray across that is coming back", [],
+      "a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads: the ray on the far point's OPPOSITE way. A ray's heading is its own way's offset, so the ray across heads along the opposite offset - straight back across the edge. Counted on the lattice's own ways: every one of them has its opposite pointing back, so all of the ray across that is lit is coming back",
+      ["Ray.facing = {facing_s}: the ray on the far point's opposite way", "{geo.name}: of {geo.DEG} ways, the opposite offset points back across the edge on {back_n}", "F = {Fmt.fixed(F_, 6)}"]))
     offs := geo.offsets
     drift := offs.reduce(Vector.zero(dim_n), (a, o) => a + o)
     moment := (i: N, j: N): Real => offs.reduce(Real.ZERO, (a, o) => a + o.components[i] * o.components[j])
@@ -884,7 +924,12 @@ Prover := class < theory: Theory {
   /* folded and factored, but not multiplied out: a bracket the rules wrote stays a bracket */
   static neat (e: Expr): Expr => Expr.deep_factored(Expr.simplify(e))
   /* a term filled in, and written in the population's one name */
-  filled_term (t: TermInfo, fill: {}): Expr => Prover.neat(Expr.replace(Expr.evaluate(t.expr, fill), "n", Prover.POPULATION))
+  filled_term (t: TermInfo, fill: {}): Expr => {
+    got := Prover.neat(Expr.replace(Expr.evaluate(t.expr, fill), "n", Prover.POPULATION))
+    /* a term of a pass that reads a density other than the tick's start reads that one - the tick's order (`the density ... reads`) */
+    reads := t.rule_id == None ? None : this.store.fact("is", "the density {t.rule_id} reads")
+    reads == None ? got : Prover.neat(Expr.replace(got, Prover.POPULATION.label, Expr.replace(reads.to, "\\rho", Prover.POPULATION)))
+  }
   /* the left of the line: the time derivative first, then transport, applied to a name */
   operators_on (name: String): String => {
     left := this.left_operators
@@ -922,7 +967,16 @@ Prover := class < theory: Theory {
     moving := this.infos.filter(t => (ledger == "space" ? t.held != "0" : t.folds != "0"))
     used := Prover.constants_in(s, fill, moving)
     counted := (t: TermInfo): Expr => ledger == "space" ? Expr.neg(t.held_count) : t.fold_count
-    rhs := moving.empty ? Expr.num(0) : Expr.add(moving.map(t => Prover.neat(Expr.mul([counted(t), this.filled_term(t, fill)]))))
+    /* the folds a guarded fold writes are the points it swallows, and with the share standing settled those are the hand-backs (`ways_line`, WHAT A FOLD NEEDS STANDING) */
+    fold_src := Prover.source_of("Vertex.fold")
+    guarded := ledger == "folds" & fold_src.contains("!b.alive") & fold_src.contains("hold") & fold_src.index_of("return if") < fold_src.index_of("folds[")
+    sign_of := (e: Expr): N => Expr.numeric(Expr.evaluate(e, fill), fill)
+    backs := this.infos.filter(t => t.term.rule != None & !t.transport & !t.settles & t.held != "0" & sign_of(t.held_count) > 0)
+    term_of := (t: TermInfo): Expr => {
+      swallows := guarded & t.held != "0" & sign_of(t.held_count) < 0 & sign_of(t.fold_count) > 0 & !backs.empty
+      swallows ? Prover.neat(Expr.add(backs.map(b => Prover.neat(Expr.mul([b.held_count, this.filled_term(b, fill)]))))) : Prover.neat(Expr.mul([counted(t), this.filled_term(t, fill)]))
+    }
+    rhs := moving.empty ? Expr.num(0) : Expr.add(moving.map(t => term_of(t)))
     lhs := ledger == "space" ? "\\partial_{{t}}s" : "\\partial_{{t}}n_{{f}}"
     what := ledger == "space" ? "a point held at the local - the world's count read from the hub's side, so a swallow is one more here and a hand-back one fewer, and a point the world grows is a new local rather than one held here" : "a fold of the record"
     Step.of(Fact.stands(lhs, rhs), "with every factor written in", used.map(n => Fact.key_of("is", n)).concat([Fact.key_of("is", "n")]),
@@ -945,9 +999,9 @@ Prover := class < theory: Theory {
       used.map(n => "{n} = {Expr.show(Expr.num(fill[n]))}").concat(["{lhs} = {Expr.show(rhs)}"]))
   }
   /*
-   * WHERE THE POPULATION'S LINE STANDS ON THE SPACE - derived off the two ledgers, not assumed.
-   * The record and the space are moved by the same firings, so adding the two lines says how far they are one
-   * ledger read twice; what they add to is whatever the counts say, and it is printed rather than asserted.
+   * WHERE THE POPULATION'S LINE STANDS - derived off the two ledgers, not assumed.
+   * The record and the space are moved by the same firings, so taking one line from the other says how far they are one
+   * ledger read twice; what they differ by is whatever the counts say, and it is printed rather than asserted.
    * The population's line never names s, but it is steered by n_f - its transport leans on \nabla n_f and keeps
    * 1/(1+n_f) of a heading - and gated by \omega, the room ahead; both are the space, read through the record.
    */
@@ -955,9 +1009,9 @@ Prover := class < theory: Theory {
     /* the one line taken from the other and COLLECTED, so a factor both carry is written once: what cancels is seen to cancel */
     together := Expr.collected(Expr.gather(Expr.expand(Expr.sub(space.fact.to, folds.fact.to))))
     lhs := "\\partial_{{t}}s - \\partial_{{t}}n_{{f}}"
-    Step.of(Fact.stands(lhs, together), "the record is the space held", [folds.fact.key, space.fact.key],
-      "the same firings move both ledgers, and nothing is handed back by decree. ANNIHILATION folds a point into the hub and writes one fold on the way it came by: one held, one written. CREATION lights every exit and unfolds - and unfolding is gated twice on the same record: a fold comes off a way only `if folds[d] > 0`, and a point comes back only `if held.last != None`, and a hub holds one point per fold it wrote. Read as the shares they are, the ways that lose a fold number n_{{f}} in expectation and so do the points that come back: the hand-back is what the gates come to on aggregate, not a line in the rule. So the space a local holds and the record it keeps move together, tick for tick, and their difference does not move at all. Integrated, s - n_{{f}} is a constant, and it is one: a local holds itself and one point per fold. THAT IS WHERE THE POPULATION'S LINE STANDS ON THE SPACE: it never names s, but its transport leans on \\nabla n_{{f}} and keeps 1/(1 + n_{{f}}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there - both are the space, read through the record",
-      ["\\partial_{{t}}n_{{f}} = {Expr.show(folds.fact.to)}", "\\partial_{{t}}s = {Expr.show(space.fact.to)}", "{lhs} = {Expr.show(together)}", "a meeting: one point held, one fold written", "a creation: `if folds[d] > 0` on each of DEG ways is n_{{f}} folds off; `if held.last != None` is n_{{f}} points back - the same record, twice", "so s - n_{{f}} does not move: s = 1 + n_{{f}}, a local holds itself and one point per fold", "the population's transport, \\paren{{\\nabla n_{{f}}}}·\\nabla_{{\\hat{{d}}}} with 1/(1+n_{{f}}) kept, is steered by that record"])
+    Step.of(Fact.stands(lhs, together), "the record is not the space held", [folds.fact.key, space.fact.key],
+      "the same firings move both ledgers, but not by the same counts, and nothing is handed back by decree. ANNIHILATION writes a fold on every meeting, but folds a point only where both of its points stand and the settle takes the swallow - \\xi^{{2}}\\mu of the meetings. CREATION takes the folds off the ways it clears, but hands back a point only where there is one to hand back - the point itself where it was folded away, its last held point where it stands and holds any: 1 - \\eta + \\eta h of the creations (vacuum.standing). So the space a local holds is not its record, and what the two lines differ by is printed here rather than asserted. THE POPULATION'S LINE STANDS ON THE RECORD, NOT ON THE SPACE: it never names s - its transport leans on \\nabla n_{{f}} and keeps 1/(1 + n_{{f}}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there",
+      ["\\partial_{{t}}n_{{f}} = {Expr.show(folds.fact.to)}", "\\partial_{{t}}s = {Expr.show(space.fact.to)}", "{lhs} = {Expr.show(together)}", "a meeting: one fold written always, one point held at \\xi^{{2}}\\mu", "a creation: the folds off every way it clears, one point back at 1 - \\eta + \\eta h", "so s - n_{{f}} moves: the record is what steers a heading, the space is what stands", "the population's transport, \\paren{{\\nabla n_{{f}}}}·\\nabla_{{\\hat{{d}}}} with 1/(1+n_{{f}}) kept, is steered by the record"])
   }
   /*
    * THE LINE, REDUCED. The vacuum's own making and taking stand on the population's line and on the space's alike, because they are
@@ -1002,8 +1056,10 @@ Prover := class < theory: Theory {
     flat := (x: Expr): String => Expr.show(Expr.gather(Expr.expand(Expr.evaluate(x, fill))))
     same := inf.to.kind == "root" & (flat(balance) == flat(inf.to.base) | flat(balance) == flat(Expr.neg(inf.to.base)))
     unless same {
+      geo := this.theory.lattice
+      return None if geo == None
       env := Model.copy(fill)
-      env["DEG"] = 8
+      env["DEG"] = geo.DEG
       at := Expr.numeric(Expr.evaluate(inf.to, env), env)
       env["\\rho"] = at
       v := Expr.numeric(Expr.evaluate(balance, env), env)
@@ -1051,6 +1107,30 @@ Prover := class < theory: Theory {
    * every meeting on the way and by what the turns took off. Every piece is one of the line's own terms - the transport is the path, the
    * meeting term and the turn's keep are the survival, the source term is what is read at the path's end.
    */
+  /*
+   * AN EXPRESSION AT THE SETTLED DENSITY: the vacuum has settled where what the rules make equals what they take, and the
+   * taking is the density squared - so there the density squared stands for the making. Read off the settled density's
+   * own equation, not written in: whatever the making is, it is what is left of that equation once the taking is moved over
+   */
+  static at_settled (s: Store, e: Expr): Expr => {
+    sq := Expr.to_power(Prover.POPULATION, Expr.num(2))
+    inf := s.fact("is", "\\rho_{{\\infty}}")
+    return e if inf == None | inf.to.kind != "root" | inf.to.base == None
+    base := inf.to.base
+    terms := base.kind == "add" ? base.of : [base]
+    taking := terms.filter(t => Expr.show(t) == Expr.show(Expr.neg(sq)) | Expr.show(t) == "-{Expr.show(sq)}").first
+    return e if taking == None
+    making := Expr.add(terms.filter(t => t != taking))
+    /*
+     * only the density squared that stands as a factor is the taking - one inside the making's own base is the density
+     * the making reads, not a meeting the settle pays for. The settled constants are written in first, so the making
+     * here and the making the root was read off are the same expression
+     */
+    at := Expr.evaluate(e, Prover.settled(s))
+    same := (x: Expr): boolean => Expr.show(x) == Expr.show(sq)
+    top := (x: Expr): Expr => same(x) ? making : (x.kind == "mul" ? Expr.mul(x.of.map(f => same(f) ? making : f)) : (x.kind == "add" ? Expr.add(x.of.map(f => top(f))) : x))
+    Prover.neat(top(at))
+  }
   /* what reaches R steps out, by name: the near field's own count, the one the mass law sums over a body's depth */
   static reach (r: String): Expr => Expr.field("l.reach\\paren{{{r}}}")
   remembered (s: Store, agg: Step): Step => {
@@ -1082,7 +1162,7 @@ Prover := class < theory: Theory {
   forgotten (s: Store, each: Step, settled: Step): Step => {
     rho_inf := Expr.field("\\rho_{{\\infty}}")
     /* the settled record at the settled density: DEG(1 - rho) stands in for rho squared there */
-    nf := Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
+    nf := Prover.at_settled(this.store, settled.fact.to)
     nf = Prover.tidy(nf)
     reach := s.fact("is", "l.reach\\paren{{\\bar{{R}}}}")
     at := reach == None ? Prover.reach("\\bar{{R}}") : Prover.neat(Expr.evaluate(reach.to, Prover.settled(s)))
@@ -1115,7 +1195,7 @@ Prover := class < theory: Theory {
    * over the shell at that distance, and from every body xt is the sum. No reach in it: l.reach is the rays alone, and is the near field's.
    */
   felt (s: Store, known: Step, settled: Step): Step => {
-    nf := Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
+    nf := Prover.at_settled(this.store, settled.fact.to)
     nf = Prover.tidy(nf)
     k := this.fold_weight
     base := Prover.neat(Expr.add([Expr.field("\\rho_{{\\infty}}"), Expr.mul([k, nf])]))
@@ -1141,7 +1221,7 @@ Prover := class < theory: Theory {
   /* THE RECORD EVERY BODY LEAVES AT A LOCAL: the far field is rays plus record and the near field the rays alone, so their difference is the record - explicit in the bodies, each as it was when its rays left it */
   record_of_all (known: Step, pull: Step, settled: Step): Step => {
     k := this.fold_weight
-    nf := Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
+    nf := Prover.at_settled(this.store, settled.fact.to)
     nf = Prover.tidy(nf)
     /* what each body leaves as record: what it puts here as rays and record together (the far field), less what is still rays (the near field) - the two lines' own summands, subtracted */
     both_sum := Prover.sum_in(pull.fact.to)
@@ -1159,7 +1239,7 @@ Prover := class < theory: Theory {
    * the local is the thing summed over, and a body that moves is a trail of locals each at a different time */
   every_local (rec: Step, settled: Step): Step => {
     k := this.fold_weight
-    nf := Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
+    nf := Prover.at_settled(this.store, settled.fact.to)
     nf = Prover.tidy(nf)
     /* the body's summand, read at a local: the body is the locals it stands on, so its mass is the local's and its distance the local's */
     each_ := Prover.sum_in(rec.fact.to)
@@ -1286,12 +1366,14 @@ Prover := class < theory: Theory {
     w := Prover.per_member(count, members)
     return None if w == None
     return None if w == 0
-    got := Prover.weighed(w, at)
+    /* and only as often as the rule's own body gets that far: the share its gates let through (`around`) - a swallow where both points stand and the settle takes it, a point handed back where there is one */
+    through := t.around == None ? Expr.num(1) : Prover.neat(t.around)
+    got := Prover.neat(Expr.mul([Prover.weighed(w, at), through]))
     moved := Expr.show(Expr.simplify(count))
     ledger := rays ? "on the rays" : "on the space"
     fires := r.over == "Vertex" ? "a point" : (r.over == "Edge" ? "an edge" : (r.over == "Boundary" ? "a way" : r.over))
     st := Step.of(Fact.stands("\\text{{{r.name}}} \\aside{{{ledger}}}", got), r.name.upper, r.over == "Edge" ? [edge.fact.key] : [],
-      "the rule fires on {fires}: its pattern, as a narrowing of l, is {Expr.show(at)}. One firing moves {moved} {ledger}, and one match is {Expr.show(members)} of l's members, so each member of the narrowing moves {Expr.show(Expr.num(w))}.",
+      "the rule fires on {fires}: its pattern, as a narrowing of l, is {Expr.show(at)}. One firing moves {moved} {ledger}, and one match is {Expr.show(members)} of l's members, so each member of the narrowing moves {Expr.show(Expr.num(w))}, as often as the body's own gates let it through: {Expr.show(through)}.",
       ["pattern: {r.over}\\{{{p}\\}} - of l: {Expr.show(at)}", "one firing moves {moved}", "one match is {Expr.show(members)} of l", "so: {Expr.show(got)}"])
     st.rule = r.name.upper
     st
@@ -1316,7 +1398,7 @@ Prover := class < theory: Theory {
     st
   }
   static RAYS_SAY = "l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all."
-  static SPACE_SAY = "the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here."
+  static SPACE_SAY = "the same narrowings, counted in the points that stand at l. A meeting offers a swallow of one of its two ends into the other, taken where both stand and the settle takes it - \\xi^{{2}}\\mu of the meetings (vacuum.standing) - so l, seen from one end, gains half a point a swallow; and a creation hands one point back where there is one to hand back, 1 - \\eta + \\eta h of them - a firing is one event on one point. What the world grows behind a meeting, ahead of a ray, or where a creation has nothing to hand back is a new point, not one standing here."
   /*
    * THE CONTINUOUS MODEL, OFF THE NARROWINGS. Each narrowing of l stands for a count of l's members, and a count is how
    * many members l has times the share of them the narrowing holds - the share the Reading already reads off the rule's
@@ -1341,7 +1423,10 @@ Prover := class < theory: Theory {
     parts.push(t.asked) if t.asked != None
     parts.push(Prover.HERE) if t.degree > 0
     parts.push(Expr.pown(Prover.ACROSS, t.degree - 1)) if t.degree > 1
-    at_l(parts.empty ? Expr.num(1) : Expr.mul(parts))
+    got := at_l(parts.empty ? Expr.num(1) : Expr.mul(parts))
+    /* the making reads the density its own pass sees - the tick's order (`the density the making reads`) */
+    reads := t.rule_id == None ? None : this.store.fact("is", "the density {t.rule_id} reads")
+    reads == None ? got : Prover.neat(Expr.replace(got, Prover.HERE.label, at_l(reads.to)))
   }
   /* how many of that kind of member l has: a point is one point, and every other member - a ray, a way, an end - is one of l's ways; what comes from outside is already the source's choice over l's ways */
   static members_at (t: TermInfo, rays: boolean): Expr => (t.outside | (t.term.rule.over == "Vertex" & !rays)) ? Expr.num(1) : Prover.WAYS
@@ -1497,6 +1582,23 @@ Prover := class < theory: Theory {
     parts := []
     said := []
     folds_of := Expr.sub(ways.fact.to, Prover.LATTICE)
+    named_at := (t: TermInfo): Expr => {
+      share := this.share_at(t, fill)
+      named := pieces.filter(x => x.via == t.term.rule.name.upper & Expr.show(Prover.neat(Expr.div(x.fact.to, share))) == "1").first
+      named == None ? share : Expr.field(named.fact.of)
+    }
+    /*
+     * WHAT A FOLD NEEDS STANDING. `fold` folds nothing onto a point already folded away - its guard asks the far point
+     * is alive - and every fold that does go through also holds that point: the fold and the swallow are one act. So
+     * the folds written are the points swallowed, and the points standing are what the hand-backs leave: a point is
+     * swallowed only while it stands, and stands again only when it is handed back. Where the share standing has
+     * settled, what is swallowed is what is handed back - so the folds written a tick are the hand-backs a tick, at
+     * their own rate, whatever the meetings would have written had every far point stood
+     */
+    fold_src := Prover.source_of("Vertex.fold")
+    guarded := fold_src.contains("!b.alive") & fold_src.contains("hold") & fold_src.index_of("return if") < fold_src.index_of("folds[")
+    backs := this.infos.filter(t => t.term.rule != None & !t.transport & !t.settles & t.held != "0" & Expr.numeric(Expr.evaluate(t.held_count, fill), fill) > 0)
+    handed := backs.empty ? None : Prover.neat(Expr.add(backs.map(t => Prover.neat(Expr.mul([t.held_count, named_at(t)])))))
     this.infos.filter(t => t.term.rule != None & !t.transport & !t.settles & t.folds != "0").for(t => {
       w := Prover.per_member(t.fold_count, Prover.members_of(t, true))
       unless w == None {
@@ -1509,6 +1611,11 @@ Prover := class < theory: Theory {
           /* a meeting fires on an edge, and l's edges are its lattice's: a fold weighs a way, it is no new edge. What reads the folds l holds counts over all its ways */
           over := t.around == None ? Prover.LATTICE : Prover.WAYS
           got := Prover.neat(Expr.mul([Expr.num(w), over, gate, at]))
+          swallows := t.held != "0" & Expr.numeric(Expr.evaluate(t.held_count, fill), fill) < 0
+          if guarded & swallows & w > 0 & handed != None {
+            said.push("{t.term.rule.name.upper} would write {Expr.show(got)}, but `fold` writes only onto a far point still standing, and holds it as it writes: the folds written are the points swallowed, and with the share standing settled those are the hand-backs, {Expr.show(handed)}")
+            got = handed
+          }
           parts.push(got)
           said.push("{t.term.rule.name.upper}: {Expr.show(Expr.num(w))} a fold on each of {Expr.show(over)} of l's ways, {Expr.show(gate)} of them, at {Expr.show(at)} - {Expr.show(got)}")
         }
@@ -1525,8 +1632,10 @@ Prover := class < theory: Theory {
   /* the ways' line in the record alone: each rule's share put back for its name, the ray across l's edge the same vacuum as l's own, and l's ways its lattice's and its folds */
   in_record (ways_c: Step, ways: Step, pieces: Step[]): Expr => {
     e := ways_c.fact.to
-    pieces.for(x => { e = Expr.replace(e, x.fact.of, x.fact.to) })
-    e = Expr.replace(Expr.replace(e, Prover.ACROSS.label, Prover.HERE), "DEG", ways.fact.to)
+    /* l's ways are its lattice's and its folds, but a rule's share counts the point's own rays - Vertex.neutral asks them all, and a fold is a count on an exit, no ray - so in a share DEG is the lattice's */
+    e = Expr.replace(e, "DEG", ways.fact.to)
+    pieces.for(x => { e = Expr.replace(e, x.fact.of, Expr.replace(x.fact.to, "DEG", Prover.LATTICE)) })
+    e = Expr.replace(e, Prover.ACROSS.label, Prover.HERE)
     Prover.tidy(Expr.replace(e, "n_{{f,l}}", Expr.field("n_{{f}}")))
   }
   /* THE RECORD'S OWN LINE, which the medium grows a cell's record by: the ways' line with the shares in, since a way is a fold */
@@ -2153,25 +2262,48 @@ Prover := class < theory: Theory {
       "the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{{l'}} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it",
       ["l'_{{@t}}: the source at l', as it was at the tick @t", "l'_{{@t}}.\\bar{{m}}: its mass then - its choice at that tick, \\beta inside it", "in the sum over the locals, @t is the tick the rays that reach l left l'"])
   }
-  /* THE VACUUM'S BALANCE AT A LOCAL, named: the making less the taking on one way, (1 - rho) - F rho^2 - and since rho_infty is its root (vacuum.occupancy), it factors: how far the density is from settled, times the rate the vacuum pulls it back at. It stands in the population's line and, times the ways a point has and with the opposite sign, in the record's: one quantity, and its cancelling between them is the conservation of rays plus record */
+  /* THE VACUUM'S BALANCE AT A LOCAL, named: the making less the taking on one way, each the line's own share read at the local's density - nought where rho_infty is (vacuum.occupancy). It stands in the population's line and, times the ways a point has and with the opposite sign, in the record's: one quantity, and its cancelling between them is the conservation of rays plus record */
+  /* what one of the line's rules does to a way, read at the local's density: its share with l's own density put for every density in it, the rates at their values */
+  rule_at (name: String, rho: Expr): Expr? => {
+    fill := Prover.settled(this.store)
+    /* the rule pieces' own count, as rule_piece makes it - one firing's rays on a way, times the share the narrowing holds - without stating them again */
+    lights := name == Prover.GAIN
+    got := []
+    this.infos.filter(t => t.term.rule != None & !t.transport & !t.settles & t.rays != "0" & !t.outside).for(t => {
+      w := Prover.per_member(t.ray_count, Prover.members_of(t, true))
+      if w != None & w != 0 & (w > 0) == lights {
+        got.push(Prover.neat(Expr.mul([Expr.num(w.abs), this.share_at(t, fill)])))
+      }
+    })
+    return None if got.empty
+    f := Fact.stands(name, Expr.add(got))
+    rates := { }
+    ["\\nu", "\\sigma", "F"].for(r => { rates[r] = fill[r] if fill[r] != None })
+    e := Expr.replace(Expr.replace(f.to, "\\tilde{{\\rho}}", rho), "\\rho", rho)
+    Prover.neat(Expr.evaluate(e, rates))
+  }
   balance (rec: Step, s: Store): Step? => {
     inf := s.fact("is", "\\rho_{{\\infty}}")
     return None if inf == None
-    F := Expr.simplify(Expr.evaluate(Expr.field("F"), Prover.settled(s)))
-    return None if F.kind != "num"
     rho := Expr.field("\\rho_{{l}}")
-    inf_ := Expr.field("\\rho_{{\\infty}}")
-    got := Expr.mul([F, Expr.sub(inf_, rho), Expr.add([rho, inf_, Expr.num(1 / F.value)])])
-    /* checked: multiplied out and F rho_infty squared put as 1 - rho_infty, it is the balance */
-    raw := Expr.sub(Expr.sub(Expr.num(1), rho), Expr.mul([F, Expr.to_power(rho, Expr.num(2))]))
-    diff := Expr.simplify(Expr.expand(Expr.sub(got, raw)))
-    diff = Expr.gather(Expr.expand(Expr.swap(diff, Expr.to_power(inf_, Expr.num(2)), Expr.mul([Expr.num(1 / F.value), Expr.sub(Expr.num(1), inf_)]))))
-    exact := diff.kind == "num" & diff.value == 0
-    check := exact ? " - checked exact" : ""
+    making := this.rule_at(Prover.GAIN, rho)
+    taking := this.rule_at(Prover.LOSS, rho)
+    return None if making == None | taking == None
+    got := Prover.neat(Expr.sub(making, taking))
+    /* checked: at the settled density, on the theory's own lattice, it is nought */
+    fill := Prover.settled(s)
+    at := { }
+    at["\\rho_{{l}}"] = fill["\\rho_{{\\infty}}"]
+    at["DEG"] = fill["DEG"]
+    inf_v := fill["\\rho_{{\\infty}}"]
+    left := inf_v == None ? None : Expr.simplify(Expr.evaluate(got, at))
+    inf_s := inf_v == None ? "" : Fmt.fixed(inf_v, 6)
+    check := (left != None & left.kind == "num" & left.value.abs < 0.000001) ? " - checked: nought at \\rho_{{\\infty}} = {inf_s}" : ""
     Step.of(Fact.stands("l.balance", got), "where the making pays for the taking", [rec.fact.key, inf.key],
-      "the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record",
-      ["\\paren{{1 - \\rho_{{l}}}} - {Expr.show(F)}\\rho_{{l}}^{{2}} = {Expr.show(got)}, since {Expr.show(F)}\\rho_{{\\infty}}^{{2}} = 1 - \\rho_{{\\infty}}{check}", "l.balance = {Expr.show(got)}", "nought where the vacuum has settled; a pull back toward \\rho_{{\\infty}} elsewhere"])
+      "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, {Prover.GAIN} - less the taking - a meeting on this way's edge, {Prover.LOSS} - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record",
+      ["{Prover.GAIN} at \\rho_{{l}}: {Expr.show(making)}", "{Prover.LOSS} at \\rho_{{l}}: {Expr.show(taking)}", "l.balance = {Expr.show(got)}{check}", "nought where the vacuum has settled; a pull back toward \\rho_{{\\infty}} elsewhere"])
   }
+
   /*
    * THE FOLDS' OWN LINE. A meeting folds two points into one and creation unfolds them: the folded ways at a local, n_f,
    * are written by the meetings and cleared by creation at its rate times how many stand above the lattice's own. This
@@ -2181,7 +2313,20 @@ Prover := class < theory: Theory {
     rho := Expr.field("\\rho_{{l}}")
     k := this.fold_weight
     /* in rays' worth the meetings write DEG F rho^2 and creation clears what stands, times 1 - rho; in folds, over k */
-    worth := Expr.add([Expr.mul([Expr.sub(Expr.field("DEG"), Expr.field("S")), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.mul([Expr.field("DEG"), Expr.field("l.balance")]))])
+    /* creation clears at the share of a point's ways it fires on - the line's own making, at the local's density */
+    clears := this.rule_at(Prover.GAIN, rho) ?? Expr.sub(Expr.num(1), rho)
+    /*
+     * what the meetings write: a fold for every meeting, DEG (clears - balance) in rays' worth - unless `fold` asks the far
+     * point to stand. Then a fold is written only with a point swallowed, and with the share standing settled the points
+     * swallowed are the points handed back: each creation hands back what its own count of held says, at its own rate
+     */
+    fold_src := Prover.source_of("Vertex.fold")
+    guarded := fold_src.contains("!b.alive") & fold_src.contains("hold") & fold_src.index_of("return if") < fold_src.index_of("folds[")
+    fill := Prover.settled(this.store)
+    backs := this.infos.filter(t => t.term.rule != None & !t.transport & !t.settles & t.held != "0" & t.rays != "0" & Expr.numeric(Expr.evaluate(t.held_count, fill), fill) > 0)
+    handed := Prover.neat(Expr.add(backs.map(t => t.held_count)))
+    writes := (guarded & !backs.empty) ? Expr.mul([k, handed, clears]) : Expr.sub(Expr.mul([Expr.field("DEG"), clears]), Expr.mul([Expr.field("DEG"), Expr.field("l.balance")]))
+    worth := Expr.add([writes, Expr.neg(Expr.mul([Expr.field("S"), clears]))])
     rhs := Prover.neat(Expr.expand(Expr.div(Expr.replace(worth, "S", Expr.mul([k, Expr.field("n_{{f}}")])), k)))
     Step.of(Fact.stands("\\Delta_{{t}}n_{{f}}", rhs), "the folds, written and cleared", [rec.fact.key],
       "the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds {Expr.show(k)} rays, so in folds the meetings' share is the balance's taking over {Expr.show(k)}",
@@ -2466,6 +2611,25 @@ Prover := class < theory: Theory {
     root := Expr.numeric(plus, at) > 0 ? plus : minus
     [law, c2, c1, c0, root]
   }
+  /*
+   * WHAT STANDS IN THE SETTLED VACUUM (Standing), on the theory's own lattice: the chain of swallows and hand-backs at
+   * the settled density, creating at the share that pays for the meetings there. Its four shares are what the reading
+   * reads the rules' gates at, so the space line is written in them - and here they come to numbers
+   */
+  standing_step (s: Store): Step? => {
+    inf := s.fact("is", "\\rho_{{\\infty}}")
+    return None if inf == None
+    deg := this.theory.lattice.DEG
+    at := { }
+    at["DEG"] = deg
+    rho := Expr.numeric(Expr.evaluate(inf.to, at), at)
+    return None if !Fmt.finite(rho)
+    nu := rho * rho
+    st := Standing.of(rho, nu, deg)
+    Step.of(Fact.stands("\\eta", Expr.num(st.eta)), "what stands in the settled vacuum", [inf.key],
+      "a meeting OFFERS a swallow of two standing points (Vertex.fold) and the pass takes it where each of the two went with the other, by the coin on their edge - one in 1 + K, K the other swallows either was offered (World.settle). A creation hands back the point itself where it was folded away, and its last held point where it stands, each point once a pass (Vertex.unfold). So which points stand, and what they hold, is a chain the rules run: here it is run tick by tick in their own order, ANNIHILATION before CREATION, at the settled density and at \\nu = \\rho_{{\\infty}}^{{2}}, the share that creates where the making pays for the meetings. The rays at a meeting stand where the tick before left them: a point created then has every way lit and stands; any other is lit on a way at what a way keeps past creation, (\\rho - \\nu)/(1 - \\nu). What it settles to is the four shares the gates are read at: \\xi, a meeting's end standing; \\eta, a creating point standing; h, a standing point holding any; \\mu, an offered swallow taken. A creation hands a point back at 1 - \\eta + \\eta h, and grows one where it has none, at \\eta(1 - h)",
+      ["on the theory's lattice: DEG = {deg}, \\rho_{{\\infty}} = {Fmt.fixed(rho, 4)}, \\nu = {Fmt.fixed(nu, 4)}", "standing as a tick opens: {Fmt.fixed(st.opened, 4)}", "\\xi = {Fmt.fixed(st.xi, 4)}", "\\mu = {Fmt.fixed(st.mu, 4)}", "h = {Fmt.fixed(st.h, 4)}", "a point handed back a creation: 1 - \\eta + \\eta h = {Fmt.fixed(1 - st.eta + st.eta * st.h, 4)}", "\\eta = {Fmt.fixed(st.eta, 4)}"])
+  }
   /* the reading's own line is where every chain starts, not a step of any one derivation */
   static is_root (st: Step): boolean => st.via == "the reading"
   static is_rule_name (via: String): boolean => !via.empty & via.chars[0] >= 65 & via.chars[0] <= 90 & via.chars.every(c => (c >= 65 & c <= 90) | c == 95 | c == 46 | c == 47 | c == 32 | c == 43)
@@ -2517,7 +2681,9 @@ Prover := class < theory: Theory {
     slope := here == None ? None : this.record_slope(here, s)
     solved := [back, each, known, since, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None)
     chain := line.concat([this.isotropic_population(s), filled, spaced, folded, one, whole]).concat(settled == None ? [] : [settled, short]).concat(agg == None ? [] : [agg]).concat(solved)
+    stood := this.standing_step(s)
     named := Keyed()
+    named.set(stood.fact.of, stood) if stood != None
     [rays_l, space_l, since, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None).for(st => { named.set(st.fact.of, st) })
     /* the model's own pieces - each rule at a local, the movement, the ways - answer by name too */
     model.filter(x => x.via != Prover.RAYS_PER_WAY & x.via != "the ways move with the record" & x.via != "the mass is what the vacuum leaves over").for(st => { named.set(st.fact.of, st) })

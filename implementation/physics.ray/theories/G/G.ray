@@ -23,8 +23,8 @@ Edge += {
     g := here.world.geometry
     a := this.initial.ray
     b := this.terminal.ray
-    unless here.rays[g.opposite(a.exit)].active { here.world.grow(here.at - g.offsets[a.exit]) }
-    unless there.rays[g.opposite(b.exit)].active { there.world.grow(there.at - g.offsets[b.exit]) }
+    unless here.rays[g.opposite(a.exit)].active { here.world.grow(here.rays[g.opposite(a.exit)].terminal) }
+    unless there.rays[g.opposite(b.exit)].active { there.world.grow(there.rays[g.opposite(b.exit)].terminal) }
     here.fold(there)
   }
 }
@@ -40,11 +40,8 @@ Vertex += {
 
 Ray += {
   /*
-   * every active ray moves one step along its own exit, turned by what is folded here - AS RELATIVE MOVEMENT: the
-   * ray's own point takes the place of the point ahead, carrying its record with it, and that point is put where it
-   * stood - folded ahead, unfolded behind. Nothing is made or taken by a step; that happens only when a ray cannot
-   * go on, at a meeting (ANNIHILATE). A body's cell is not moved: a source is transparent, and a ray steps through
-   * it as it always did
+   * every active ray moves one step, onto the ray across its edge - straight on, or turned onto a folded way by exchange
+   * (Ray.hand), so every way is arrived at by exactly one ray - arriving when the tick settles (SETTLE)
    */
   MOVE () => {
     to := this.turns
@@ -56,14 +53,7 @@ Ray += {
       this.hand(made) if made != None
       return
     }
-    here := this.vertex
-    there := to.vertex
-    if !there.vacuum | !here.vacuum {
-      this.hand(to)
-      return
-    }
-    here.swap(there)
-    this.hand(here.rays[to.exit])
+    this.hand(to)
   }
 
   /* what was arriving is now what is here */
@@ -81,9 +71,9 @@ G: Theory = class {
 
   rule /1 "Annihilation" | σ (x: 1 Edge{active}) => x.ANNIHILATE
   /* a POINT that nothing stands on unfolds: a point any ray stands on stays folded, and the space around matter warps */
-  rule /2 "Creation" | ν (x: Vertex{neutral}) => x.CREATE
   rule /c "Movement" | σ (x: Ray{active}) => x.MOVE
   rule /4 "Arrival" (x: Ray) => x.SETTLE
+  rule /2 "Creation" | ν (x: Vertex{neutral}) => x.CREATE
 
   /*
    * a source lights what it chooses to. What it lights is the NEIGHBOUR's ray on the same heading, so a
@@ -185,6 +175,23 @@ G: Theory = class {
 
   /* THE SHADOW, general relativity against this model across one seam, each half off its own critical impact parameter (`gravity.shadow`) */
   visual "gravity.shadow" () => G.shadow
+
+  /* THE EQUATION'S PIECES, RUN (Explain.ray): each by the rules themselves on the smallest line that holds it */
+  visual "explain.meeting.a" () => Explain.meeting_a(G)
+  visual "explain.meeting.b" () => Explain.meeting_b(G)
+  visual "explain.meeting.c" () => Explain.meeting_c(G)
+  visual "explain.room.a" () => Explain.room_a(G)
+  visual "explain.room.b" () => Explain.room_b(G)
+  visual "explain.room.c" () => Explain.room_c(G)
+  visual "explain.creation.a" () => Explain.creation_a(G)
+  visual "explain.creation.b" () => Explain.creation_b(G)
+  visual "explain.creation.c" () => Explain.creation_c(G)
+  visual "explain.pair.a" () => Explain.pair_a(G)
+  visual "explain.pair.b" () => Explain.pair_b(G)
+  visual "explain.pair.c" () => Explain.pair_c(G)
+  visual "explain.vacuum.a" () => Explain.vacuum_a(G)
+  visual "explain.vacuum.b" () => Explain.vacuum_b(G)
+  visual "explain.vacuum.c" () => Explain.vacuum_c(G)
 
   /* one rule, run on its seeds: /1 on a meeting, /2 on what /1 left of it */
   strip (id: String): Picture => {
@@ -623,7 +630,8 @@ G: Theory = class {
 
   theorem "vacuum.equation" () => Asked(asks: "every rule of the theory is a term, and every rule touches two things - the population and the space. What ARE the continuous equations, counted off the rules?", about: "")
   theorem "vacuum.rays" () => Asked(asks: "a local is a point and its rays at once, and every rule's pattern narrows it to what the rule fires on. Counted that way, in l's own rays, what do the rules do to the rays standing at a local?", about: "\\Delta \\narrow{{l}}{{active}}", leads: "THE RAYS AT A LOCAL, followed a step and a tick: lit by creation on every way of a point nothing stands on, taken one apiece where a lit ray's next ray is lit, and lit by a source on the ways it emits.")
-  theorem "vacuum.space" () => Asked(asks: "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?", about: "\\Delta \\narrow{{\\forall}}{{@ == l}}", leads: "THE SPACE AT A LOCAL: half a point for every meeting seen from l's end, since a meeting folds one of its two points into the other, and one point handed back by every creation.")
+  theorem "vacuum.space" () => Asked(asks: "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?", about: "\\Delta \\narrow{{\\forall}}{{@ == l}}", leads: "THE SPACE AT A LOCAL: a point for every swallow the settle takes - a meeting of two standing points, taken by both - and a point handed back by every creation that has one to hand back.")
+  theorem "vacuum.standing" () => Asked(asks: "a meeting swallows only two points that still stand, and a creation hands back only what is there to hand back. How many points stand in the settled vacuum, and what do they hold?", about: "\\eta", leads: "WHAT STANDS: the chain of swallows and hand-backs the rules run, settled.")
   theorem "vacuum.creation" () => Asked(asks: "creation, at a local: what share of l's ways does it light a tick?", about: "S^{{+}}", leads: "CREATION AT A LOCAL (G/2), per way: a rule, written S, marked + for putting rays in - every way of a point nothing stands on, lit at once.")
   theorem "vacuum.annihilation" () => Asked(asks: "annihilation, at a local: what share of l's ways does it take a tick?", about: "S^{{-}}", leads: "ANNIHILATION AT A LOCAL (G/1), per way: a rule, written S, marked - for taking rays out - one from each lit way whose next ray is lit, at the share a meeting is of its two ends.")
   theorem "vacuum.movement" () => Asked(asks: "the rays move. Followed a step and a tick, what does a ray's way on depend on?", about: "\\Delta\\rho", leads: "MOVEMENT (G/c), place by place: each place a ray passes turns it by its own ways, keeping one straight against all its folds.")

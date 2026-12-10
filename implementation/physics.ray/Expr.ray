@@ -970,8 +970,8 @@ Term += {
 }
 
 Expr += {
-  static SYMBOLS = ["ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty"]
-  static NAMES = ["\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{{m}}", "n_{{f}}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{{c}}", "\\bar{{R}}", "\\sigma_{{tr}}", "\\rho_{{\\infty}}", "\\infty"]
+  static SYMBOLS = ["ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty", "ξ", "η", "h", "μ"]
+  static NAMES = ["\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{{m}}", "n_{{f}}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{{c}}", "\\bar{{R}}", "\\sigma_{{tr}}", "\\rho_{{\\infty}}", "\\infty", "\\xi", "\\eta", "h", "\\mu"]
   static name_of (symbol: String): String => {
     i := Expr.SYMBOLS.index_of(symbol)
     i == None ? symbol : Expr.NAMES[i]

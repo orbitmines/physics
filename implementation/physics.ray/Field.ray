@@ -271,6 +271,12 @@ Field := class < theory: Theory, N: N, A: N, K: N {
    * standing there - none where there is none. A point a source stands on is busy, so the vacuum's
    * point terms do not fire there (the reading of `neutral`'s `source == None`).
    */
+  /* the settled vacuum's standing shares, read off the derivation once (Aggregate.standing) */
+  standing: Standing? = None
+  standing_shares (): Standing => {
+    this.standing = Aggregate.of(this.theory, this.DEG).standing if this.standing == None
+    this.standing
+  }
   /* a boolean of a way, read continuously: is a ray there */
   activity (x: Real): Real => x < 0 ? 0 : (x > 1 ? 1 : x)
   symbols (c: N): {} => {
@@ -280,6 +286,8 @@ Field := class < theory: Theory, N: N, A: N, K: N {
     s["DEG"] = this.DEG
     s["F"] = 1
     s["ω"] = 1
+    /* whether a point stands and holds any: the settled vacuum's (Standing), as the device reads it (Kernels.medium_fns) */
+    this.standing_shares.put_in(s)
     src := this.source_at(c)
     /* the mass at the local: what stands there, on the ticks it is not moving - its own gate is inside it */
     s["m_l"] = src == None ? 0 : (src.stepped ? 0 : src.mass)

@@ -27,6 +27,8 @@ Boundary += {
 Edge += {
   /* both ends there and active: two rays facing each other across this edge - a meeting, whose share is F times the ends' */
   F | active (): boolean => this.initial != None & this.terminal != None & this.initial.active & this.terminal.active
+  /* this edge's own coin, drawn afresh each time the world hands its edges out (World.all): what decides between swallows that want one point, and nothing else does */
+  coin: Real = 0
 }
 
 Ray += {
@@ -47,10 +49,17 @@ Ray += {
   along (): Vector => this.vertex.world.geometry.V(this.exit)
   /* the point across this ray's exit, if there is one: the room ahead, omega */
   ω | ahead (): Vertex? => this.vertex.outward(this.exit)
+  /* the rays handed onto this one in the pass under way, and where this one was handed - for the pass to make consistent (World.untangle) */
+  incoming: Ray[] = []
+  going: Ray? = None
   /* the ray coming the other way across the same edge */
   facing (): Ray? => this.terminal.across?.ray
   /* the boundary reached by stepping straight on: the same exit of the point ahead - one step, c̄ */
-  steps (): Ray? => this.ahead?.rays[this.exit]
+  steps (): Ray? => {
+    /* onto the way the edge leads to - a point folded away included, since its ways are its hub's (Vertex.fold) */
+    there := this.terminal.across?.vertex
+    there == None ? None : there.rays[this.exit]
+  }
 
   /*
    * WHERE A RAY GOES ONCE THE FOLDS HERE HAVE HAD THEIR SAY.
@@ -61,13 +70,68 @@ Ray += {
    * heading survives it is how far the field reaches, which way it leans is how much a path bends.
    * A ray that takes a folded way goes on ALONG that way - it refracts - rather than keeping its heading.
    */
-  turns (): Ray? => draw([1, this.vertex.worth], [this.steps, d => this.vertex.outward(d)?.rays[d]])
+  turns (): Ray? => draw([1, this.vertex.worth], [this.steps, d => this.vertex.rays[d].terminal.across?.vertex.rays[d]])
+
+  /* the way another ray's turn handed this one, this pass: it goes there instead of straight on */
+  bound: Ray? = None
+  /*
+   * WHERE THIS RAY GOES, ONE TO ONE. A ray comes in across one edge and goes on onto one ray: straight on, or - where the
+   * turn drew a folded way - onto that way, by EXCHANGE. The way's own ray at this point is the one that would have
+   * stepped onto it; it takes this ray's way instead. So every way is arrived at by exactly one ray, nothing waits, and
+   * the turn's weights are what they were
+   */
+  exchange (to: Ray): Ray => {
+    if this.bound != None {
+      given := this.bound
+      this.bound = None
+      return given
+    }
+    straight := this.steps
+    return to if to == this | straight == None | to == straight
+    /* nothing else at this point already given that way, and its own ray there to trade with */
+    return straight if this.vertex.rays.some(r => r.bound == to)
+    partner := this.vertex.rays.filter(r => r != this & r.steps == to).first
+    return straight if partner == None
+    if to.incoming.empty {
+      /* it has not gone yet: it will go where this one would have */
+      moved := partner.going != None & partner.going.incoming.some(x => x == partner)
+      partner.bound = straight if partner.active & !moved
+      return to
+    }
+    if to.incoming.length == 1 & to.incoming[0] == partner {
+      /* it went straight on already: it is moved onto this one's way */
+      to.incoming = []
+      to.initial.arriving = false
+      to.terminal.arriving = false
+      partner.land(straight)
+      return to
+    }
+    straight
+  }
 
   /* this ray steps onto `to`, arriving there; what it carries goes with it */
-  hand (to: Ray) => {
+  hand (to: Ray) => { this.land(this.exchange(to)) }
+  /* arriving on `to`, exactly */
+  land (to: Ray) => {
+    to.incoming.push(this)
+    this.going = to
     to.initial.arriving = true
     to.terminal.arriving = true
     this.vertex.world.theory.carried.for(name => { to[name] = this[name] })
+  }
+
+  /* this ray keeps its own place after all: taken back from where it was handed, and handed to itself */
+  stay () => {
+    return if this.going == this
+    if this.going != None {
+      left := this.going
+      left.incoming = left.incoming.filter(x => x != this)
+      if left.incoming.empty {
+        left.initial.arriving = false
+        left.terminal.arriving = false
+      }
+    }
+    this.land(this)
   }
 
   /* what was arriving is now what is here, and nothing is arriving any more */
@@ -106,7 +170,7 @@ Vertex += {
    * as the log of the distance and vanishes nowhere, so a box reads the vacuum's own clock: nought
    */
   potential (): Real => 0
-  S_f | worth (): N[] => this.folds.map(f => Vertex.WORTH * f)
+  S_f | worth (): N[] => this.world.spreads_record ? this.folds.map(_ => Vertex.WORTH * this.folds.reduce(0, (a, f) => a + f) / Real.of(this.folds.length)) : this.folds.map(f => Vertex.WORTH * f)
   /* points folded into this one, most recent last */
   held: Vertex[] = []
   /* the point this one was folded into, if it was */
@@ -127,31 +191,45 @@ Vertex += {
    * did the swallowing, the way on across a swallowed point is that point's own way on: through it.
    */
   outward (d: N): Vertex? => {
+    /* one step, never more: the point across, or - folded - the point it was folded into; a way into this very hub, the fold's own way, goes on through the swallowed point along that point's own way */
     there := this.rays[d].terminal.across?.vertex
-    return None if there == None
-    return there if there.alive
-    there.folded_into == this ? there.outward(d) : there.folded_into
+    return None if there == None | there == this
+    there = there.folded_into if !there.alive
+    there = there.rays[d].terminal.across?.vertex if there == this
+    (there == None | there == this) ? None : there
   }
   /* where a landing here along d has gone, against where it was made: nought while the point stands - `outward` already led through or into a hub */
   drift (d: N): Vector => this.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at
   /* where this point itself is going: into the hub it was folded into, every tick it is folded - what stands on it goes with it */
   sinks (): Vector => this.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at
 
-  /* two points become one: `b` folded into this one, and which way it was is kept. A point already inside one hub can be folded into another too - folds add, they do not crowd each other out - and a way's count says how many points lie along it */
+  /* two points become one: `b` folded into this one, and which way it was is kept. The hub takes b's edges over: every way into b now leads into the hub (`outward`), and the edge they met on is the fold's own way, one more way through the hub. A point already inside one hub can be folded into another too - folds add, they do not crowd each other out - and a way's count says how many points lie along it */
   fold (b: Vertex) => {
-    return if b == this
-    d := this.rays.index_of(this.rays.filter(r => this.outward(r.exit) == b).first)
+    /* every meeting is recorded: a fold on this point's way to the other, whatever either has become */
+    d := this.rays.index_of(this.rays.filter(r => r.terminal.across?.vertex == b).first)
     this.folds[d] = this.folds[d] + 1 if d != None
-    this.hold(b)
-    this.world.folded = this.world.folded + 1
+    /* the swallow is of the two points as they stand, read off them alone: a point folded away neither swallows nor is swallowed again. It is offered, not taken - taken when the pass is over, so no meeting sees what another of the same pass did (World.settle) */
+    return if !this.alive | !b.alive
+    this.offers.push(b)
+    b.offered.push(this)
   }
-
+  /* the swallows this pass offered: the points this one would take in, the points that would take this one in */
+  offers: Vertex[] = []
+  offered: Vertex[] = []
+  /* the swallow this point goes with, of all it was offered either way: the one on the edge with the highest coin. A point is one point, so it goes with one */
+  choice (): Vertex? => {
+    best := this.offers.concat(this.offered).most(c => this.rays.filter(r => r.terminal.across?.vertex == c).first.terminal.edge.coin)
+    best == None ? None : best[0]
+  }
+  chose: Vertex? = None
   /* a point taken into this one, whichever way it came: this point now stands for it too */
   hold (b: Vertex) => {
     this.density = this.density + b.density
     b.folded_into = this
     this.held.push(b)
   }
+
+
 
   /*
    * THIS POINT TAKES ANOTHER POSITION - relative movement: what stands on it, and the record it carries, go with it.
@@ -192,27 +270,41 @@ Vertex += {
     })
   }
 
-  /* the inverse: a point of space handed back, one fold off every way that holds one - where its place is free; where another point stands there it stays held, as that point's density */
+  /* the inverse: a point of space handed back, and its record cleared - every fold off every way - ALWAYS one point: to its place where a held point has one, at the world's edge where a way leads nowhere, else beside it on one of its ways */
   unfold (): Vertex? => {
-    this.rays.for(r => { this.folds[r.exit] = this.folds[r.exit] - 1 if this.folds[r.exit] > 0 })
-    back := this.held.last
-    return None if back != None & this.world.at(back.at) != None
+    this.rays.for(r => { this.folds[r.exit] = 0 })
+    /* the point handed back: a point folded away that nothing stands on is handed back itself, its hub standing for it no longer; a live one hands back the last point it holds - which stands again where it stood, its edges never let go */
+    back := this.alive ? this.held.last : this
+    /* handed back, not yet standing: it stands when the pass is over (World.settle), so no creation sees what another of the same pass did - a point two creations hand back, its own and its keeper's, is one point and comes back once */
     if back != None {
-      this.held = this.held.take(this.held.length - 1)
-      back.folded_into = None
-      this.density = this.density - 1 if this.density > 1
+      back.returning = true
       return back
     }
-    return None if !this.world.expands
-    /* nothing held: the world makes room on a way out that leads nowhere */
-    this.rays.for(r => {
-      if this.outward(r.exit) == None {
-        made := this.world.make(this, r.exit)
-        return made if made != None
-      }
-    })
-    None
+    /* nothing with a place: the world makes room on a way out that leads nowhere, where there is one */
+    if this.world.expands {
+      this.rays.for(r => {
+        if this.outward(r.exit) == None {
+          made := this.world.make(this, r.exit)
+          return made if made != None
+        }
+      })
+    }
+    /* and where there is none, the point of space is handed back beside it, in the graph - its rays, lit by CREATE, make the room around it */
+    this.grow
   }
+  /* handed back this pass, to stand when it is over */
+  returning: boolean = false
+  /* this point stands again: the point that held it holds it no longer */
+  stand_again () => {
+    back := this
+    keeper := back.folded_into
+    keeper.held = keeper.held.filter(h => h != back)
+    back.folded_into = None
+    keeper.density = keeper.density - back.density
+  }
+  /* one more point of space, made beside this one on one of its ways */
+  grow (): Vertex? => this.world.split(this)
+
 
 }
 
@@ -221,6 +313,6 @@ Boundary += {
   grow (): Vertex? => {
     return None if this.ray.ahead != None
     return None if !this.vertex.world.expands
-    this.vertex.world.make(this.vertex, this.ray.exit)
+    this.vertex.world.grow(this)
   }
 }

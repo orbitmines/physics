@@ -180,7 +180,7 @@ Inferences := class {
   static RULES (): Inference[] => [
     Inferences.room_balance, Inferences.ehrhart, Inferences.counting, Inferences.reaching, Inferences.mass_of, Inferences.saturating, Inferences.forgetting, Inferences.spreading, Inferences.screening,
     Inferences.refracting, Inferences.accumulating, Inferences.substituting, Inferences.metric_of, Inferences.relativity,
-    Inferences.balancing, Inferences.unbiased, Inferences.free_path, Inferences.summing, Inferences.horizon, Inferences.bending, Inferences.crossing, Inferences.near_field,
+    Inferences.balancing, Inferences.free_path, Inferences.summing, Inferences.horizon, Inferences.bending, Inferences.crossing, Inferences.near_field,
     Inferences.shadowing, Inferences.receiving, Inferences.moved, Inferences.receding, Inferences.shortfall, Inferences.keeping, Inferences.transporting,
     Inferences.assembling, Inferences.channelling, Inferences.closing, Inferences.arrangement, Inferences.scale_crossed, Inferences.orbiting, Inferences.curve_ends,
     Inferences.curves_of_each, Inferences.crowding_of_arrivals, Inferences.making_rate, Inferences.hubble_rate, Inferences.expansion_scale, Inferences.coincidence, Inferences.crowding,
@@ -538,7 +538,10 @@ Inferences := class {
       mkC := s.fact("is", "the rays a way of what is made")
       tkC := s.fact("is", "the rays a way of what is taken")
       return [] if mkC == None | tkC == None | made == None | took == None | s.has("is", "\\rho_{{\\infty}}")
-      body := Expr.simplify(Expr.add([Expr.mul([mkC.to, made.to]), Expr.mul([tkC.to, took.to])]))
+      /* the making read at the density its own pass sees - the tick's order, off the rules */
+      reads := s.fact("is", "the density the making reads")
+      made_at := reads == None ? made.to : Expr.replace(made.to, "\\rho", reads.to)
+      body := Expr.simplify(Expr.add([Expr.mul([mkC.to, made_at]), Expr.mul([tkC.to, took.to])]))
       s.all("is").for(f => {
         body = Expr.simplify(Expr.replace(body, f.of, f.to)) if f.of != "\\rho" & !Expr.mentions(f.to, f.of) & Expr.mentions(body, f.of)
       })

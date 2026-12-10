@@ -10,13 +10,18 @@
  *
  *   a boolean `a & b`             the product of the shares
  *   `!a`                          1 - the share
- *   `xs.some(r => p)` over exits  p: the exits of a point are lit as ONE event (CREATE activates every exit
- *                                 together), so one of them satisfying p is the share they have in common - not
- *                                 1 - (1 - p)^DEG, which would make DEG independent events of one point's rays
+ *   `xs.some(r => p)` over exits  1 - (1 - p)^DEG: CREATE lights a point's exits together, but every ray steps on
+ *                                 along its own way, so after a step a point's DEG ways hold rays that came from DEG
+ *                                 different neighbours - DEG chances, not one
  *   `if c { ... }`                the branch, weighted by c's share
  *   `xs.for(r => ...)` over exits DEG times the body
  *   `x.active = true / false`     a ray more / fewer
  *   `folded_into = x / None`      a point of space fewer / more
+ *   `offers.push(b)`              a swallow offered: a point of space fewer where the settle takes it, at mu
+ *   `returning = true`            a point handed back: a point of space more
+ *   `alive`, `held`               whether a point stands (xi at a meeting, eta at a creation) and holds any (h) -
+ *                                 what the chain of swallows and hand-backs settles to (Standing), not assumed
+ *   `p ? x : y`                   x at p's share and y at the rest, each there at its own share
  *   `folds[d] + 1 / - 1`          a fold more / fewer
  *   `hand`, `settle`              carries; settles
  *   `swap`                        trades: the point goes on with the ray, its record with it
@@ -209,6 +214,8 @@ Reading := class < theory: Theory {
   leans: String? = None
   /* and where a turned ray goes: across the way with its heading "kept" (`rays[this.exit]`), or onto that "way"'s own heading (`rays[d]`) */
   turned: String = "kept"
+  /* reading a meeting: a point is read through a lit way of it, so whether it stands is xi, not eta (Standing) */
+  meeting: boolean = false
 
   /* every branch of every rule, as terms: what the equation is made of */
   read (): Doing[] => {
@@ -225,6 +232,7 @@ Reading := class < theory: Theory {
     needs := 0
     /* a meeting: both ends carrying - F itself is what `F | active` on the edge says */
     needs = 2 if kind == "Edge"
+    this.meeting = kind == "Edge"
     outside := kind == "Source"
     /* a point is many rays: `Ray{P}` fires once per point that has one, when the body acts on the point */
     per_point := kind == "Ray" & !rule.single & this.collapses(rule.body)
@@ -276,6 +284,11 @@ Reading := class < theory: Theory {
         d = d.under(remaining, 0) if !remaining.one
         if d.needs > 0 | d.outside | !d.share.one { branches.push(d) } else { branches[0] = branches[0].plus(d) }
       })
+      /* `return if p`: what follows is read only where p does not hold */
+      if st.construct == "return" & st.predicate != None {
+        cond := this.evaluate_predicate(st.predicate, this.lookup(scope, "this") ?? Symbolic(kind: "element", share: Term.number(1), needs: 0, of: self), scope)
+        remaining = remaining * Term.complement(cond.share)
+      }
       if st.construct == "expression" & st.expression.construct == "if" & this.returns(st.expression.yes) {
         cond := this.evaluate_predicate(st.expression.predicate, this.lookup(scope, "this") ?? Symbolic(kind: "element", share: Term.number(1), needs: 0, of: self), scope)
         remaining = remaining * Term.complement(cond.share)
@@ -321,6 +334,12 @@ Reading := class < theory: Theory {
     }
     return this.body(e.yes, scope, self, multiplicity).map(d => d.under(Term.complement(this.evaluate_predicate(e.predicate, Symbolic(kind: "element", share: Term.number(1), needs: 0, of: self), scope).share), 0)) if c == "unless"
     return this.body(e.body, scope, self, multiplicity) if c == "while"
+    /* `x.offers.push(b)`: a swallow offered - a point of space fewer, where the settle takes it, at mu (Standing) */
+    if c == "method" & e.method == "push" & e.receiver.construct == "member" & e.receiver.name == "offers" {
+      d := Doing()
+      d.space = Term.number(-1)
+      return [d.under(Term.symbol("μ"), 0)]
+    }
     return this.method(this.value(e.receiver, scope, self), e.method, e.arguments.map(a => a.value), scope, self, multiplicity) if c == "method"
     /* `x.vertex.CREATE`: a parameterless method, called without parentheses */
     return this.method(this.value(e.target, scope, self), e.name, [], scope, self, multiplicity) if c == "member"
@@ -392,6 +411,11 @@ Reading := class < theory: Theory {
         return [d] if on | off
         return []
       }
+      /* `back.returning = true`: a point handed back, standing when the pass is over - a point of space more */
+      if field == "returning" & value.construct == "name" & value.name == "true" {
+        d.space = Term.number(1)
+        return [d]
+      }
       if field == "folded_into" {
         gone := value.construct == "this" | (value.construct == "name" & value.name != "None")
         d.space = Term(source: gone ? "-1" : "1")
@@ -406,6 +430,11 @@ Reading := class < theory: Theory {
         if rhs.construct == "binary" {
           d.folds = Term(source: rhs.operator == "+" ? "1" : "-1")
           return [d]
+        }
+        /* `this.folds[d] = 0`: the way's whole count taken off - one fold at the share a way holds of the point's record, which is its count on average exactly */
+        if rhs.construct == "number" & rhs.source == "0" {
+          d.folds = Term(source: "-1")
+          return [d.under(Term(source: "s.n_f / s.DEG"), 0)]
         }
       }
     }
@@ -446,7 +475,8 @@ Reading := class < theory: Theory {
         inner["__parent"] = scope
         inner[f.parameters[0].name] = Symbolic(kind: "element", share: Term.number(1), needs: 0, of: receiver.of)
         p := this.evaluate_predicate(f.body, Symbolic(kind: "element", share: Term.number(1), needs: 0, of: receiver.of), inner)
-        return Symbolic(kind: "boolean", share: p.share, needs: 0, of: "some")
+        /* DEG ways, each from its own neighbour after a step: one of them holding is everything but none of them */
+        return Symbolic(kind: "boolean", share: Term.complement(Term.complement(p.share) ^ Term.symbol("DEG")), needs: 0, of: "some")
       }
       if e.method == "filter" & receiver.kind == "list" {
         return Symbolic(kind: "list", share: Term.number(1), needs: 0, of: receiver.of)
@@ -463,6 +493,14 @@ Reading := class < theory: Theory {
         return one
       }
       return Symbolic(kind: "unknown", share: Term.number(1), needs: 0, of: "?")
+    }
+    /* `p ? x : y`: x at p's share, y at the rest - and what is there is there at the share of each that is */
+    if c == "ternary" {
+      p := this.evaluate_predicate(e.predicate, Symbolic(kind: "element", share: Term.number(1), needs: 0, of: self), scope)
+      yes := this.value(e.yes, scope, self)
+      no := this.value(e.no, scope, self)
+      there := (x: Symbolic?): Term => x == None ? Term.number(0) : (x.kind == "none" ? Term.number(0) : (x.room ? x.share : Term.number(1)))
+      return Symbolic(kind: "element", share: p.share * there(yes) + Term.complement(p.share) * there(no), needs: 0, of: yes == None ? "?" : yes.of, room: true)
     }
     return this.value(e.expression, scope, self) if c == "expression"
     return Symbolic(kind: "boolean", share: this.evaluate_predicate(e, Symbolic(kind: "element", share: Term.number(1), needs: 0, of: self), scope).share, needs: 0, of: "predicate") if c == "binary" | c == "unary"
@@ -484,7 +522,8 @@ Reading := class < theory: Theory {
     /* the point under the rule's own lit ray: its other ways were lit in the same CREATE (Symbolic.lit_with) */
     if name == "vertex" {
       under := Symbolic(kind: "element", share: Term.number(1), needs: 0, of: "Vertex")
-      under.lit_with = !this.emitted & receiver.matched & (receiver.of == "Ray" | receiver.of == "Boundary")
+      /* the point's other ways are not lit with the rule's own: each came from its own neighbour, so each is the density */
+      under.lit_with = false
       return under
     }
     return Symbolic(kind: "element", share: Term.number(1), needs: 0, of: "Ray", matched: receiver.matched) if name == "ray"
@@ -501,8 +540,10 @@ Reading := class < theory: Theory {
     }
     /* `xs.each.method`: the method on every element */
     return Symbolic(kind: "each", share: Term.number(1), needs: 0, of: receiver.of) if name == "each" & receiver.kind == "list"
-    /* the points a hub holds: one per fold it wrote, so whether it holds any is the record's own activity, n_f */
-    return Symbolic(kind: "list", share: Term.symbol("n_f"), needs: 0, of: "Vertex", room: true) if name == "held"
+    /* the points a standing point holds: whether it holds any is h, what the chain of swallows and hand-backs settles to (Standing) - not the record, since a meeting folds a point only where the settle takes the swallow */
+    return Symbolic(kind: "list", share: Term.symbol("h"), needs: 0, of: "Vertex", room: true) if name == "held"
+    /* whether a point stands: read through a lit way at a meeting, xi; read as a point that creates, eta (Standing) */
+    return Symbolic(kind: "boolean", share: Term.symbol(this.meeting ? "ξ" : "η"), needs: 0, of: "standing") if name == "alive" & kind == "Vertex"
     /* one of a list - there when the list has any: the list's own share */
     return Symbolic(kind: "element", share: receiver.share, needs: 0, of: receiver.of, room: receiver.room) if (name == "last" | name == "first") & receiver.kind == "list"
     return Symbolic(kind: "element", share: Term.number(1), needs: 0, of: "Source") if name == "source"
@@ -645,3 +686,102 @@ Doing += {
   rule: Rule? = None
 }
 
+
+/*
+ * WHAT STANDS IN THE SETTLED VACUUM - read off the rules, not assumed. A meeting OFFERS a swallow of two standing points
+ * (Vertex.fold), and the pass takes it where each of the two went with the other, by the coin on their edge (World.settle);
+ * a creation hands back the point itself where it was folded away and its last held point where it stands (Vertex.unfold),
+ * each point once a pass. So which points stand is a chain over one point at a time - standing or folded away, and how
+ * many points it holds - run tick by tick in the rules' own order, ANNIHILATION before CREATION, at the settled density
+ * and the share that creates. The rays at the meeting stand where the tick before left them: a point created then has
+ * every way lit (CREATE) and stands, any other is lit on a way at what a way keeps through a tick past creation.
+ * What it settles to is the four shares the reading reads the rules' gates at: xi, a meeting's end standing; eta, a
+ * creating point standing; h, a standing point holding any; mu, an offered swallow taken.
+ */
+Standing := class < rho: Real, nu: Real, DEG: N {
+  /* the most points one point is followed holding */
+  CAP: N = 40
+  /* a way of a point not created last tick, lit: what a way keeps through a tick, over the points that did not create */
+  kept (): Real => (this.rho - this.nu) / (1 - this.nu)
+  /* a way lit AND its point standing, at the standing share s: every created point, and the rest standing at what a way keeps */
+  lit_standing (s: Real): Real => this.nu + (s - this.nu) * this.kept
+  /* how many of n chances come up, each at p */
+  static binomial (n: N, p: Real): Real[] => Array.range(n).reduce([1], (out, i) => Array.range(out.length + 1).map(j => (j < out.length ? out[j] * (1 - p) : 0) + (j > 0 ? out[j - 1] * p : 0)))
+  /* a count's chance, nought past its ends */
+  static at (xs: Real[], i: N): Real => (i >= 0) & (i < xs.length) ? xs[i] : 0
+  /* two counts added: the chances of their sum */
+  static added (x: Real[], y: Real[]): Real[] => Array.range(x.length + y.length - 1).map(m => Array.range(x.length).reduce(0, (acc, i) => acc + ((m - i >= 0) & (m - i < y.length) ? x[i] * y[m - i] : 0)))
+  /* the other swallows offered at one end of an offered swallow: a created end has every other way lit, any other end each at what a way keeps; across each lit way, an offer where the point there is lit on it and stands */
+  others (s: Real): Real[] => {
+    across := this.lit_standing(s)
+    created := this.nu / across
+    full := Standing.binomial(this.DEG - 1, across)
+    part := Standing.binomial(this.DEG - 1, this.kept * across)
+    Array.range(this.DEG).map(m => created * full[m] + (1 - created) * part[m])
+  }
+  /* an offered swallow is taken when its edge's coin is the highest of every swallow either of its ends was offered: one in 1 + K, K the others at both ends */
+  taken_at (s: Real): Real => {
+    ends := this.others(s)
+    both := Standing.added(ends, ends)
+    Array.range(both.length).reduce(0, (acc, m) => acc + both[m] / (1 + m))
+  }
+  /* the swallows a point a tick: DEG/2 edges a point, both ends lit and standing, taken */
+  swallows (s: Real): Real => {
+    across := this.lit_standing(s)
+    Real.of(this.DEG) / 2 * across * across * this.taken_at(s)
+  }
+
+  /* what the chain settles to: the standing share as a tick opens, and the four shares the gates are read at */
+  opened: Real = 1
+  xi: Real = 1
+  eta: Real = 1
+  h: Real = 0
+  mu: Real = 1
+  settle (): Standing => {
+    cap := this.CAP
+    nu := this.nu
+    /* a held point creates and leaves what held it: how many of j leave */
+    leave := Array.range(cap).map(j => Standing.binomial(j, nu))
+    /* a standing point that creates hands back its last held point - one more leaves, unless that one left by creating already */
+    also := nu * (2 - nu)
+    up := Array.filled(cap, 0)
+    down := Array.filled(cap, 0)
+    up[0] = 1
+    Array.range(400).for(t => {
+      s := up.sum
+      g := this.swallows(s) / s
+      /* ANNIHILATION: a standing point takes one in at g and is taken in at g, carrying what it holds */
+      mid := Array.range(cap).map(j => up[j] * (1 - 2 * g) + (j > 0 ? up[j - 1] * g : 0))
+      gone := Array.range(cap).map(j => down[j] + up[j] * g)
+      /* CREATION, every point at nu: a folded-away point keeps what did not leave it, and stands if it created */
+      kept_down := Array.range(cap).map(m => Array.range(cap).reduce(0, (acc, j) => acc + gone[j] * Standing.at(leave[j], j - m)))
+      kept_up := Array.range(cap).map(m => mid[m] * (m == 0 ? 1 : 0) + Array.range(cap).reduce(0, (acc, j) => acc + (j >= 1 ? mid[j] * ((1 - also) * Standing.at(leave[j - 1], j - m) + also * Standing.at(leave[j - 1], j - 1 - m)) : 0)))
+      /* the last held points handed back that did not create themselves: folded away, not creating, taken at the share that makes them as many */
+      handed := nu * (1 - nu) * (mid.sum - mid[0])
+      idle := (1 - nu) * kept_down.sum
+      e := idle > 0 ? (handed / idle > 1 ? 1 : handed / idle) : 0
+      up = Array.range(cap).map(m => kept_up[m] + (nu + (1 - nu) * e) * kept_down[m])
+      down = Array.range(cap).map(m => (1 - nu) * (1 - e) * kept_down[m])
+      this.opened = s
+      this.xi = this.lit_standing(s) / this.rho
+      this.mu = this.taken_at(s)
+      this.eta = mid.sum
+      this.h = 1 - mid[0] / mid.sum
+    })
+    this
+  }
+  /* the settled shares, by the symbols the reading reads the gates at */
+  static CACHE = { }
+  static of (rho: Real, nu: Real, DEG: N): Standing => {
+    key := "{rho}/{nu}/{DEG}"
+    Standing.CACHE[key] = Standing(rho: rho, nu: nu, DEG: DEG).settle if Standing.CACHE[key] == None
+    Standing.CACHE[key]
+  }
+  put_in (symbols: {}): {} => {
+    symbols["ξ"] = this.xi
+    symbols["η"] = this.eta
+    symbols["h"] = this.h
+    symbols["μ"] = this.mu
+    symbols
+  }
+}

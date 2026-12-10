@@ -167,8 +167,8 @@ Graph words (methods on Vertex / Ray / Boundary in `Theory.ray`), meanings fixed
 
 | word | meaning |
 |---|---|
-| `a.fold(b)` | merge point `b` into `a`, recording on `a` which exit `b` was behind (space −1, folds +1) |
-| `x.unfold` | hand a point of space back at `x`, taking one fold off each way that holds one (space +1) |
+| `a.fold(b)` | a meeting: record on `a` which exit `b` was behind (folds +1), and OFFER the swallow of `b` into `a` where both stand; `World.settle` takes it at the pass's end where each of the two went with the other, by the coin on their edge (space −1) |
+| `x.unfold` | clear `x`'s record, and hand back the point itself where `x` was folded away, its last held point where it stands — marked, standing again at the pass's end, once however many creations handed it back (space +1); with nothing to hand back, `grow` |
 | `r.hand(to)` | ray `r` steps onto boundary `to` as *arriving* (settled by the Arrival rule) |
 | `x.grow` | make a new point past boundary `x` at the frontier |
 | `this.leaving` | the boundary a ray exits by (its terminal) |
@@ -186,7 +186,14 @@ Graph words (methods on Vertex / Ray / Boundary in `Theory.ray`), meanings fixed
 - Everything a Source does is **definable**: named choices are declared bodyless on Source
   (`choose "emit?" (exit: N): boolean`, `choose "mass" (): Real`), used as `s.choose("emit?")(exit)`,
   and filled by extending Source in the owning project: `Source += { choose "emit?" (exit) => ... }`.
-- Rewrites are immediate; each rule iterates a snapshot of its matches taken before it runs.
+- Rewrites are immediate; each rule iterates a snapshot of its matches taken before it runs. A pass is ONE
+  moment: no match reads what another match of the same pass did - what a meeting takes out goes dark at the
+  pass's end, and the swallows and hand-backs a pass offers are settled there (`World.settle`), each point
+  reading only itself and its own edges. Reversing or shuffling a pass's matches gives the same world.
+- The Reading reads the gates that settle depends on as shares, not as certainties: `alive` is ξ at a meeting
+  and η at a creation, `held` is h, an offered swallow is taken at μ - the four shares the chain of swallows
+  and hand-backs settles to (`Standing`, Reading.ray), solved on a lattice where one is named (`vacuum.standing`,
+  `Aggregate.standing`) and left as symbols in the lattice-free closure.
 - `World` holds `theory, geometry, N, seed, bound, ticks`; `tick ()` in `Theory.ray` is the
   reference semantics: every rule in order over all its matches, rewrites flushed after each rule. A
   Backend may replace it with its own pass schedule; tests check backends against this.
@@ -199,7 +206,7 @@ Graph words (methods on Vertex / Ray / Boundary in `Theory.ray`), meanings fixed
 - Array (`implementation/ray/Iterable.ray`): `length count empty nonempty first last every some reduce map filter/~ each contains join push concat reverse rest take(n) drop(n) == index_of(x) most(key) sum filled(n, x) range(n)`; `sorted_by(key)` (Geometry.ray).
 - String (`implementation/ray/String.ray`): `== != < length empty starts_with ends_with contains index_of split replace lines indent(prefix) trim upper lower snake kebab camel capitalised quoted repeat(n)`.
 - Vector: `+ - * dot norm unit along(dir) negated == key Vector.zero(D)`. Geometry: `D DEG V(d) steps(d) opposite(d) Geometry.shells(D, [squared]) Geometry.nearest(D, DEG) Geometry.box(D, radius)`; named: `LINE2 SQUARE4 SQUARE8 CUBIC6 FCC12 CUBIC18 CUBIC26`.
-- World: `theory geometry N seed bound ticks vertices live index random expands folded annihilations created laid positions place(at) make(here, d) at(position) all(kind) tick draw(weights, outcomes) rays points sources add(source) within box` — `live` is the list of points not folded away, `index` maps `Vector.key` to the point ever made there; edges are enumerated from the end whose point has the lower `Vertex.ordinal`.
+- World: `theory geometry N seed bound ticks vertices live index random expands folded annihilations created laid positions place(at) make(here, d) at(position) all(kind) tick draw(weights, outcomes) rays points sources add(source) within box` — `live` is the list of points not folded away, `index` maps `Vector.key` to the point ever made there; edges are enumerated once each (from the lower-`Vertex.ordinal` end's ray) and handed to a rule seen from an end drawn even off the World's stream - `Edge(initial: e.terminal, terminal: e.initial)` is the same edge seen from its other end.
 - Vertex: `world at ordinal rays exits source density destroyed folds held folded_into alive busy neutral vacuum emits(d) outward(d) fold(b) unfold`.
 - Ray: `vertex exit initial terminal active arriving activate deactivate emits neutral leaving along ahead facing steps turns hand(to) settle`. Boundary: `active arriving activate deactivate ray vertex emits across grow`. Edge: `initial terminal active link(a, b)`.
 - Source: `world cells at half radius moves momentum advance stepped moved_along spare mass absorbs emits(exit) ahead(d)`; choices `choose "emit?" (exit: N): boolean`, `choose "mass" (): Real`.

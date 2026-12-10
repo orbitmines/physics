@@ -98,13 +98,10 @@ Strip := class {
     w
   }
 
-  /* the rules named, each run on its own matches in the world - the reference semantics of one pass */
+  /* the rules named, each run on its own matches in the world, in the order the theory runs them - the reference semantics of one pass */
   static run (w: World, ids: String[]) => {
-    ids.for(rid => {
-      rule := w.theory.rules.filter(r => r.id == rid).first
-      fail("{w.theory.name} has no rule {rid}") if rule == None
-      rule.matches(w).for(x => { rule.apply(x) })
-    })
+    ids.for(rid => { fail("{w.theory.name} has no rule {rid}") if !w.theory.rules.some(r => r.id == rid) })
+    w.theory.rules.filter(r => ids.some(rid => rid == r.id)).for(rule => { w.pass(rule) })
   }
 
   /* what `World.tick` does before its rules: the tick counted, every source's one action a tick handed back - so a film can run some of the rules as a tick would */

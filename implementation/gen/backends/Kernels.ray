@@ -49,6 +49,11 @@ Kernels := class {
   /* the whole text for a backend: its head, the language's preamble, its declarations, the helpers, the kernels */
   static build (b: Backend, theory: Theory): String => {
     d := b.kernel
+    st := Aggregate.of(theory).standing
+    Kernels.STANDING["xi"] = st.xi
+    Kernels.STANDING["eta"] = st.eta
+    Kernels.STANDING["hold"] = st.h
+    Kernels.STANDING["mu"] = st.mu
     eq := theory.equation
     acting := eq.terms.filter(t => !t.settles & !t.transport)
     point := acting.filter(t => t.degree != 2 & !t.outside)
@@ -100,7 +105,7 @@ Kernels := class {
    * far the growth carried it), `dir` as the headings, the bodies (x, y, mass, plane), the constants (nf_inf, rho_inf,
    * DEG, NEAR, -, -, D, -, omega, where the bodies' numbers begin) and the entries a body's shining makes
    */
-  static MEDIUM_EXTRAS = 24
+  static MEDIUM_EXTRAS = 28
   /*
    * THE MEDIUM'S OWN BODIES: as many as the medium carries (MAXM), every one apart where the medium says so; the track
    * of where each stood is kept for the first TRACKB of them, which is what an orbit is read off
@@ -118,7 +123,7 @@ Kernels := class {
   /* what a source announces, as a function of the body's own beta: the same terms the CPU's `per_way` reads (Medium.per_way) */
   static medium_source_fns (d: Language, name: String, t: *): String => {
     b_ := d.arg("b_", "f32")
-    sym := "let rho: f32 = 0.0;\nlet nf: f32 = 0.0;\nlet F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);\nlet omega: f32 = xc(8u);\nlet beta: f32 = b_;\nlet DEG: f32 = P.DEG;"
+    sym := "let rho: f32 = 0.0;\nlet nf: f32 = 0.0;\nlet F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);\nlet omega: f32 = xc(8u);\nlet beta: f32 = b_;\nlet DEG: f32 = P.DEG;\nlet xi: f32 = xc(24u);\nlet eta: f32 = xc(25u);\nlet hold: f32 = xc(26u);\nlet mu: f32 = xc(27u);"
     share := t.doing.share.as(d)
     rays := t.doing.rays.as(d)
     [
@@ -131,7 +136,7 @@ Kernels := class {
     rho_ := d.arg("rho", "f32")
     nf_ := d.arg("nf", "f32")
     params := "{rho_}, {nf_}"
-    sym := "let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);\nlet omega: f32 = xc(8u);\nlet beta: f32 = 0.0;\nlet DEG: f32 = P.DEG;"
+    sym := "let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);\nlet omega: f32 = xc(8u);\nlet beta: f32 = 0.0;\nlet DEG: f32 = P.DEG;\nlet xi: f32 = xc(24u);\nlet eta: f32 = xc(25u);\nlet hold: f32 = xc(26u);\nlet mu: f32 = xc(27u);"
     share := t.doing.share.as(d)
     rays := t.doing.rays.as(d)
     folds := t.doing.folds.as(d)
@@ -628,7 +633,13 @@ Kernels := class {
   }
 
   /* the symbols a term is read against, at a cell whose density and folds are given */
-  static symbols (d: Language): String => [d.fix("F", "f32", "1.0"), d.fix("omega", "f32", "1.0"), d.fix("beta", "f32", "0.0"), d.fix("DEG", "f32", "P.DEG")].join("\n")
+  static symbols (d: Language): String => [d.fix("F", "f32", "1.0"), d.fix("omega", "f32", "1.0"), d.fix("beta", "f32", "0.0"), d.fix("DEG", "f32", "P.DEG")].concat(["xi", "eta", "hold", "mu"].map(n => d.fix(n, "f32", Kernels.real(Kernels.STANDING[n] ?? 1)))).join("\n")
+  /* whether a point stands and holds any, as the theory's own settled vacuum has it (Standing) - set when a backend is built */
+  static STANDING = { }
+  static real (x: Real): String => {
+    t := "{x}"
+    t.contains(".") | t.contains("e") ? t : "{t}.0"
+  }
 
   /* one meeting term as four functions of (rho, nf): its gate, and what it does to rays, space, folds */
   static meet_fns (d: Language, k: N, t: *): String => {

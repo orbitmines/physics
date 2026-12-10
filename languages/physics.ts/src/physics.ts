@@ -174,23 +174,90 @@ export class Ray extends Iterable {
   get ahead(): (Vertex | null) {
     return this.vertex.outward(this.exit);
   }
+  get incoming(): Ray[] { return this.read("incoming", () => []); }
+  set incoming(v: Ray[]) { this.write("incoming", v); }
+  get going(): (Ray | null) { return this.read("going", () => null); }
+  set going(v: (Ray | null)) { this.write("going", v); }
   get facing(): (Ray | null) {
     return this.terminal.across?.ray;
   }
   get steps(): (Ray | null) {
-    return elem(this.ahead?.rays, this.exit);
+    let there = this.terminal.across?.vertex;
+    return (eq(there, null) ? null : elem(there.rays, this.exit));
   }
   get turns(): (Ray | null) {
     return this.vertex.world.draw([1, this.vertex.worth], [this.steps, ((d: any) => {
-      return elem(this.vertex.outward(d)?.rays, d);
+      return elem(elem(this.vertex.rays, d).terminal.across?.vertex.rays, d);
     })]);
   }
+  get bound(): (Ray | null) { return this.read("bound", () => null); }
+  set bound(v: (Ray | null)) { this.write("bound", v); }
+  exchange(to: Ray): Ray {
+    if (!eq(this.bound, null)) {
+      let given = this.bound;
+      this.bound = null;
+      return given;
+    }
+    let straight = this.steps;
+    if (((eq(to, this) || eq(straight, null)) || eq(to, straight))) {
+      return to;
+    }
+    if (this.vertex.rays.some(((r: any) => {
+      return eq(r.bound, to);
+    }))) {
+      return straight;
+    }
+    let partner = first(this.vertex.rays.filter(((r: any) => {
+      return (!eq(r, this) && eq(r.steps, to));
+    })));
+    if (eq(partner, null)) {
+      return straight;
+    }
+    if ((to.incoming.length === 0)) {
+      let moved = (!eq(partner.going, null) && partner.going.incoming.some(((x: any) => {
+        return eq(x, partner);
+      })));
+      if ((partner.active && !(moved))) {
+        partner.bound = straight;
+      }
+      return to;
+    }
+    if ((eq(to.incoming.length, 1) && eq(elem(to.incoming, 0), partner))) {
+      to.incoming = [];
+      to.initial.arriving = false;
+      to.terminal.arriving = false;
+      partner.land(straight);
+      return to;
+    }
+    return straight;
+  }
   hand(to: Ray) {
+    return this.land(this.exchange(to));
+  }
+  land(to: Ray) {
+    push(to.incoming, this);
+    this.going = to;
     to.initial.arriving = true;
     to.terminal.arriving = true;
     for (const name of [...this.vertex.world.theory.carried]) {
       to[name] = elem(this, name);
     };
+  }
+  get stay() {
+    if (eq(this.going, this)) {
+      return;
+    }
+    if (!eq(this.going, null)) {
+      let left = this.going;
+      left.incoming = left.incoming.filter(((x: any) => {
+        return !eq(x, this);
+      }));
+      if ((left.incoming.length === 0)) {
+        left.initial.arriving = false;
+        left.terminal.arriving = false;
+      }
+    }
+    return this.land(this);
   }
   get settle() {
     this.initial.active = this.initial.arriving;
@@ -208,14 +275,7 @@ export class Ray extends Iterable {
       }
       return;
     }
-    let here = this.vertex;
-    let there = to.vertex;
-    if ((!(there.vacuum) || !(here.vacuum))) {
-      this.hand(to);
-      return;
-    }
-    here.swap(there);
-    return this.hand(elem(here.rays, to.exit));
+    return this.hand(to);
   }
   get SETTLE() {
     return this.settle;
@@ -254,7 +314,7 @@ export class Boundary extends Ray {
     if (!(this.vertex.world.expands)) {
       return null;
     }
-    return this.vertex.world.make(this.vertex, this.ray.exit);
+    return this.vertex.world.grow(this);
   }
 }
 
@@ -302,6 +362,8 @@ export class Edge extends Ray {
   get active(): boolean {
     return (((!eq(this.initial, null) && !eq(this.terminal, null)) && this.initial.active) && this.terminal.active);
   }
+  get coin(): number { return this.read("coin", () => 0); }
+  set coin(v: number) { this.write("coin", v); }
   get ANNIHILATE() {
     this.initial.ray.deactivate;
     this.terminal.ray.deactivate;
@@ -314,10 +376,10 @@ export class Edge extends Ray {
     let a = this.initial.ray;
     let b = this.terminal.ray;
     if (!(elem(here.rays, g.opposite(a.exit)).active)) {
-      here.world.grow(sub(here.at, elem(g.offsets, a.exit)));
+      here.world.grow(elem(here.rays, g.opposite(a.exit)).terminal);
     }
     if (!(elem(there.rays, g.opposite(b.exit)).active)) {
-      there.world.grow(sub(there.at, elem(g.offsets, b.exit)));
+      there.world.grow(elem(there.rays, g.opposite(b.exit)).terminal);
     }
     return here.fold(there);
   }
@@ -352,9 +414,13 @@ export class Vertex extends Ray {
     return 0;
   }
   get worth(): number[] {
-    return this.folds.map(((f: any) => {
+    return (this.world.spreads_record ? this.folds.map(((_: any) => {
+      return div(mul(Vertex.WORTH, this.folds.reduce(((a: any, f: any) => {
+        return add(a, f);
+      }), 0)), this.folds.length);
+    })) : this.folds.map(((f: any) => {
       return mul(Vertex.WORTH, f);
-    }));
+    })));
   }
   get held(): Vertex[] { return this.read("held", () => []); }
   set held(v: Vertex[]) { this.write("held", v); }
@@ -379,13 +445,16 @@ export class Vertex extends Ray {
   }
   outward(d: number): (Vertex | null) {
     let there = elem(this.rays, d).terminal.across?.vertex;
-    if (eq(there, null)) {
+    if ((eq(there, null) || eq(there, this))) {
       return null;
     }
-    if (there.alive) {
-      return there;
+    if (!(there.alive)) {
+      there = there.folded_into;
     }
-    return (eq(there.folded_into, this) ? there.outward(d) : there.folded_into);
+    if (eq(there, this)) {
+      there = elem(there.rays, d).terminal.across?.vertex;
+    }
+    return (((eq(there, null) || eq(there, this))) ? null : there);
   }
   drift(d: number): Vector {
     return (eq(this.folded_into, null) ? Vector.zero(this.at.components.length) : sub(this.folded_into.at, this.at));
@@ -394,18 +463,32 @@ export class Vertex extends Ray {
     return (eq(this.folded_into, null) ? Vector.zero(this.at.components.length) : sub(this.folded_into.at, this.at));
   }
   fold(b: Vertex) {
-    if (eq(b, this)) {
-      return;
-    }
     let d = index_of(this.rays, first(this.rays.filter(((r: any) => {
-      return eq(this.outward(r.exit), b);
+      return eq(r.terminal.across?.vertex, b);
     }))));
     if (!eq(d, null)) {
       this.folds[d] = add(elem(this.folds, d), 1);
     }
-    this.hold(b);
-    this.world.folded = add(this.world.folded, 1);
+    if ((!(this.alive) || !(b.alive))) {
+      return;
+    }
+    push(this.offers, b);
+    return push(b.offered, this);
   }
+  get offers(): Vertex[] { return this.read("offers", () => []); }
+  set offers(v: Vertex[]) { this.write("offers", v); }
+  get offered(): Vertex[] { return this.read("offered", () => []); }
+  set offered(v: Vertex[]) { this.write("offered", v); }
+  get choice(): (Vertex | null) {
+    let best = most(this.offers.concat(this.offered), ((c: any) => {
+      return first(this.rays.filter(((r: any) => {
+        return eq(r.terminal.across?.vertex, c);
+      }))).terminal.edge.coin;
+    }));
+    return (eq(best, null) ? null : elem(best, 0));
+  }
+  get chose(): (Vertex | null) { return this.read("chose", () => null); }
+  set chose(v: (Vertex | null)) { this.write("chose", v); }
   hold(b: Vertex) {
     this.density = add(this.density, b.density);
     b.folded_into = this;
@@ -454,35 +537,39 @@ export class Vertex extends Ray {
   }
   get unfold(): (Vertex | null) {
     for (const r of [...this.rays]) {
-      if (gt(elem(this.folds, r.exit), 0)) {
-        this.folds[r.exit] = sub(elem(this.folds, r.exit), 1);
-      }
+      this.folds[r.exit] = 0;
     };
-    let back = last(this.held);
-    if ((!eq(back, null) && !eq(this.world.at(back.at), null))) {
-      return null;
-    }
+    let back = (this.alive ? last(this.held) : this);
     if (!eq(back, null)) {
-      this.held = this.held.slice(0, sub(this.held.length, 1));
-      back.folded_into = null;
-      push(this.world.living, back);
-      if (gt(this.density, 1)) {
-        this.density = sub(this.density, 1);
-      }
+      back.returning = true;
       return back;
     }
-    if (!(this.world.expands)) {
-      return null;
-    }
-    for (const r of [...this.rays]) {
-      if (eq(this.outward(r.exit), null)) {
-        let made = this.world.make(this, r.exit);
-        if (!eq(made, null)) {
-          return made;
+    if (this.world.expands) {
+      for (const r of [...this.rays]) {
+        if (eq(this.outward(r.exit), null)) {
+          let made = this.world.make(this, r.exit);
+          if (!eq(made, null)) {
+            return made;
+          }
         }
-      }
-    };
-    return null;
+      };
+    }
+    return this.grow;
+  }
+  get returning(): boolean { return this.read("returning", () => false); }
+  set returning(v: boolean) { this.write("returning", v); }
+  get stand_again() {
+    let back = this;
+    let keeper = back.folded_into;
+    keeper.held = keeper.held.filter(((h: any) => {
+      return !eq(h, back);
+    }));
+    back.folded_into = null;
+    push(this.world.living, back);
+    keeper.density = sub(keeper.density, back.density);
+  }
+  get grow(): (Vertex | null) {
+    return this.world.split(this);
   }
   get CREATE() {
     this.unfold;
@@ -756,6 +843,23 @@ export class World extends Node {
       return null;
     }
     let standing = this.at(at);
+    let v = this.fresh(at);
+    if (!eq(standing, null)) {
+      standing.hold(v);
+    }
+    if (!eq(standing, null)) {
+      return v;
+    }
+    let g = this.geometry;
+    for (let d = 0; d < g.DEG; d++) {
+      let q = this.at(add(at, elem(g.offsets, d)));
+      if (((!eq(q, null) && !eq(q, v)) && eq(elem(q.rays, g.opposite(d)).terminal.across, null))) {
+        new Edge({  }).link(elem(v.rays, d).terminal, elem(q.rays, g.opposite(d)).terminal);
+      }
+    };
+    return v;
+  }
+  fresh(at: Vector): Vertex {
     let v = new Vertex({ world: this, at: at, ordinal: this.vertices.length });
     for (let d = 0; d < this.geometry.DEG; d++) {
       let r = new Ray({ vertex: v, exit: d });
@@ -768,9 +872,6 @@ export class World extends Node {
     v.folds = v.rays.map(((_: any) => {
       return 0;
     }));
-    if (!eq(standing, null)) {
-      standing.hold(v);
-    }
     push(this.vertices, v);
     if (v.alive) {
       push(this.living, v);
@@ -778,16 +879,58 @@ export class World extends Node {
     if (v.alive) {
       this.positions_index[v.at.key] = v;
     }
-    if (!eq(standing, null)) {
-      return v;
+    return v;
+  }
+  grow(from: Boundary): (Vertex | null) {
+    let beyond = from.across;
+    if (!eq(beyond, null)) {
+      let hub = (beyond.vertex.alive ? beyond.vertex : beyond.vertex.folded_into);
+      hub.density = add(hub.density, 1);
+      return hub;
     }
-    for (let d = 0; d < this.geometry.DEG; d++) {
-      let there = this.at(add(at, elem(this.geometry.offsets, d)));
-      if (!eq(there, null)) {
-        new Edge({  }).link(elem(v.rays, d).terminal, elem(there.rays, this.geometry.opposite(d)).terminal);
+    return this.put_on(from);
+  }
+  put_on(from: Boundary): (Vertex | null) {
+    let g = this.geometry;
+    let d = from.ray.exit;
+    let at = add(from.vertex.at, elem(g.offsets, d));
+    if (ge(this.vertices.length, this.bound)) {
+      return null;
+    }
+    if (!(this.within_margin(at))) {
+      return null;
+    }
+    let beyond = from.across;
+    let v = this.fresh(at);
+    new Edge({  }).link(elem(v.rays, g.opposite(d)).terminal, from);
+    if ((!eq(beyond, null) && beyond.vertex.alive)) {
+      new Edge({  }).link(elem(v.rays, d).terminal, beyond);
+    }
+    let here = from.vertex;
+    for (const e of [...range(g.DEG).filter(((e: any) => {
+      return (!eq(e, d) && !eq(e, g.opposite(d)));
+    }))]) {
+      let side = here.outward(e);
+      let t = (eq(side, null) ? null : side.outward(d));
+      let back = (eq(t, null) ? null : elem(t.rays, g.opposite(e)).terminal);
+      if (((!eq(back, null) && !eq(t, v)) && eq(back.across, null))) {
+        new Edge({  }).link(elem(v.rays, e).terminal, back);
       }
     };
     return v;
+  }
+  split(v: Vertex): (Vertex | null) {
+    v.density = add(v.density, 1);
+    return v;
+  }
+  join(a: Boundary, b: Boundary) {
+    for (const x of [...[a, b]]) {
+      let old = x.across;
+      if (((!eq(old, null) && eq(old.across, x)) && old.vertex.alive)) {
+        old.edge = new Edge({ initial: old });
+      }
+    };
+    return new Edge({  }).link(a, b);
   }
   within_margin(at: Vector): boolean {
     return at.components.every(((c: any) => {
@@ -795,10 +938,7 @@ export class World extends Node {
     }));
   }
   make(here: Vertex, d: number): (Vertex | null) {
-    return this.place(add(here.at, elem(this.geometry.offsets, d)));
-  }
-  grow(at: Vector): (Vertex | null) {
-    return this.place(at);
+    return this.grow(elem(here.rays, d).terminal);
   }
   relocate(v: Vertex, position: Vector) {
     v.at = position;
@@ -818,17 +958,17 @@ export class World extends Node {
       return [this];
     }
     if (eq(kind, `Vertex`)) {
-      return this.live;
+      return this.vertices;
     }
     if (eq(kind, `Source`)) {
       return this.sources;
     }
     if (eq(kind, `Ray`)) {
-      return this.live.map(((v: any) => {
+      return this.vertices.map(((v: any) => {
         return many(v.rays);
       }));
     }
-    let rays = this.live.reduce(((out: any, v: any) => {
+    let rays = this.vertices.reduce(((out: any, v: any) => {
       return v.rays.reduce(((o: any, r: any) => {
         return push(o, r);
       }), out);
@@ -840,9 +980,11 @@ export class World extends Node {
     }
     if (eq(kind, `Edge`)) {
       return rays.filter(((r: any) => {
-        return (!eq(r.ahead, null) && lt(r.vertex.ordinal, r.ahead.ordinal));
+        return (!eq(r.terminal.across, null) && lt(r.vertex.ordinal, r.terminal.across.vertex.ordinal));
       })).map(((r: any) => {
-        return r.terminal.edge;
+        let e = r.terminal.edge;
+        e.coin = this.random.next;
+        return this.draw([1, 1], [e, new Edge({ initial: e.terminal, terminal: e.initial })]);
       }));
     }
     return [];
@@ -854,9 +996,135 @@ export class World extends Node {
       s.moved_along = null;
     };
     for (const rule of [...this.theory.rules]) {
-      for (const x of [...rule.matches(this)]) {
-        rule.apply(x);
+      this.pass(rule);
+    };
+  }
+  pass(rule: Rule) {
+    let dark = [];
+    for (const x of [...rule.matches(this)]) {
+      let ends = World.ends_of(x);
+      let was = ends.map(((b: any) => {
+        return b.active;
+      }));
+      let pts = World.points_of(x);
+      rule.apply(x);
+      for (let i = 0; i < ends.length; i++) {
+        if ((elem(was, i) && !(elem(ends, i).active))) {
+          push(dark, elem(ends, i));
+          elem(ends, i).active = true;
+        }
       };
+    };
+    this.untangle;
+    this.settle;
+    if ((this.meets_at_points && eq(rule.id, `/c`))) {
+      this.meet_at_points;
+    }
+    return this.commit(dark);
+  }
+  get meets_at_points(): boolean { return this.read("meets_at_points", () => false); }
+  set meets_at_points(v: boolean) { this.write("meets_at_points", v); }
+  get spreads_record(): boolean { return this.read("spreads_record", () => true); }
+  set spreads_record(v: boolean) { this.write("spreads_record", v); }
+  get meet_at_points() {
+    let g = this.geometry;
+    for (const v of [...this.vertices]) {
+      for (const d of [...range(g.DEG).filter(((d: any) => {
+        return lt(d, g.opposite(d));
+      }))]) {
+        let a = elem(v.rays, d);
+        let b = elem(v.rays, g.opposite(d));
+        if ((((a.arriving && b.arriving) && a.incoming.some(((x: any) => {
+          return !eq(x.vertex, v);
+        }))) && b.incoming.some(((x: any) => {
+          return !eq(x.vertex, v);
+        })))) {
+          for (const r of [...[a, b]]) {
+            r.initial.arriving = false;
+            r.terminal.arriving = false;
+            r.incoming = [];
+          };
+          this.annihilations = add(this.annihilations, 1);
+        }
+      };
+    };
+  }
+  get untangle() {
+    let again = true;
+    while (again) {
+      again = false;
+      for (const v of [...this.vertices]) {
+        for (const r of [...v.rays]) {
+          let others = r.incoming.filter(((x: any) => {
+            return !eq(x, r);
+          }));
+          if ((gt(r.incoming.length, 1) && !((others.length === 0)))) {
+            for (const x of [...others]) {
+              x.stay;
+            };
+            again = true;
+          }
+        };
+      };
+    }
+    for (const v of [...this.vertices]) {
+      for (const r of [...v.rays]) {
+        if (!(r.arriving)) {
+          r.incoming = [];
+        }
+      };
+    };
+  }
+  get settle() {
+    for (const v of [...this.vertices]) {
+      if (v.returning) {
+        v.stand_again;
+        v.returning = false;
+      }
+    };
+    for (const v of [...this.vertices]) {
+      v.chose = v.choice;
+    };
+    for (const v of [...this.vertices]) {
+      for (const b of [...v.offers]) {
+        if ((eq(v.chose, b) && eq(b.chose, v))) {
+          v.hold(b);
+          this.folded = add(this.folded, 1);
+        }
+      };
+    };
+    for (const v of [...this.vertices]) {
+      v.offers = [];
+      v.offered = [];
+      v.chose = null;
+    };
+  }
+  static points_of(x: any): Vertex[] {
+    return (instance_of(x, Edge) ? [x.initial.vertex, x.terminal.vertex] : ((instance_of(x, Vertex) ? [x] : ((instance_of(x, Boundary) ? [x.vertex] : ((Array.isArray(x) ? x.map(((r: any) => {
+      return r.vertex;
+    })) : [])))))));
+  }
+  static ends_of(x: any): Boundary[] {
+    return World.points_of(x).reduce(((out: any, v: any) => {
+      return v.rays.reduce(((o: any, r: any) => {
+        return push(push(o, r.initial), r.terminal);
+      }), out);
+    }), []);
+  }
+  commit(dark: Boundary[]) {
+    for (const b of [...dark]) {
+      b.active = false;
+    };
+    for (const v of [...this.vertices.filter(((v: any) => {
+      return (!(v.alive) && !eq(v.source, null));
+    }))]) {
+      let hub = v.folded_into;
+      let src = v.source;
+      src.cells = src.cells.map(((c: any) => {
+        return (eq(c, v) ? hub : c);
+      }));
+      hub.source = src;
+      v.source = null;
     };
   }
   draw(weights: any[], outcomes: any[]): any {
@@ -1347,6 +1615,14 @@ export class Field extends Node {
       return t.transport;
     })));
   }
+  get standing(): (Standing | null) { return this.read("standing", () => null); }
+  set standing(v: (Standing | null)) { this.write("standing", v); }
+  get standing_shares(): Standing {
+    if (eq(this.standing, null)) {
+      this.standing = Aggregate.of(this.theory, this.DEG).standing;
+    }
+    return this.standing;
+  }
   activity(x: number): number {
     return (lt(x, 0) ? 0 : ((gt(x, 1) ? 1 : x)));
   }
@@ -1357,6 +1633,7 @@ export class Field extends Node {
     s[`DEG`] = this.DEG;
     s[`F`] = 1;
     s[`ω`] = 1;
+    this.standing_shares.put_in(s);
     let src = this.source_at(c);
     s[`m_l`] = (eq(src, null) ? 0 : ((src.stepped ? 0 : src.mass)));
     s[`β`] = (eq(src, null) ? 0 : ((src.stepped ? 1 : 0)));
@@ -2753,8 +3030,8 @@ export class Keyed extends Node {
 export class Expr extends Node {
   get kind(): string { return this.read("kind"); }
   set kind(v: string) { this.write("kind", v); }
-  static SYMBOLS = [`ρ`, `β`, `ω`, `ν`, `σ`, `m_l`, `n_f`, `DEG`, `F`, `n`, `δ`, `λ`, `Φ`, `D`, `L`, `r`, `S`, `v`, `c`, `Rb`, `sigma_tr`, `rho_inf`, `infty`];
-  static NAMES = [`\\rho`, `\\beta`, `\\omega`, `\\nu`, `\\sigma`, `l.\\bar{m}`, `n_{f}`, `DEG`, `F`, `\\rho`, `\\delta`, `\\lambda`, `\\Phi`, `D`, `L`, `r`, `S`, `v`, `\\bar{c}`, `\\bar{R}`, `\\sigma_{tr}`, `\\rho_{\\infty}`, `\\infty`];
+  static SYMBOLS = [`ρ`, `β`, `ω`, `ν`, `σ`, `m_l`, `n_f`, `DEG`, `F`, `n`, `δ`, `λ`, `Φ`, `D`, `L`, `r`, `S`, `v`, `c`, `Rb`, `sigma_tr`, `rho_inf`, `infty`, `ξ`, `η`, `h`, `μ`];
+  static NAMES = [`\\rho`, `\\beta`, `\\omega`, `\\nu`, `\\sigma`, `l.\\bar{m}`, `n_{f}`, `DEG`, `F`, `\\rho`, `\\delta`, `\\lambda`, `\\Phi`, `D`, `L`, `r`, `S`, `v`, `\\bar{c}`, `\\bar{R}`, `\\sigma_{tr}`, `\\rho_{\\infty}`, `\\infty`, `\\xi`, `\\eta`, `h`, `\\mu`];
   get value(): number { return this.read("value", () => 0); }
   set value(v: number) { this.write("value", v); }
   get label(): string { return this.read("label", () => ``); }
@@ -4619,6 +4896,9 @@ export class Fact extends Node {
     if (eq(this.kind, `isotropic`)) {
       return `${this.of} goes every way alike`;
     }
+    if (eq(this.kind, `averaged`)) {
+      return `${this.of} is read on the shell's average`;
+    }
     if (eq(this.kind, `grows`)) {
       return `${this.of} grows as ${Expr.show(this.to)}`;
     }
@@ -4788,12 +5068,128 @@ export class Line extends Node {
 }
 
 export class Standing extends Node {
-  get name(): string { return this.read("name"); }
-  set name(v: string) { this.write("name", v); }
-  get stands(): string { return this.read("stands"); }
-  set stands(v: string) { this.write("stands", v); }
-  get because(): string { return this.read("because"); }
-  set because(v: string) { this.write("because", v); }
+  get rho(): number { return this.read("rho"); }
+  set rho(v: number) { this.write("rho", v); }
+  get nu(): number { return this.read("nu"); }
+  set nu(v: number) { this.write("nu", v); }
+  get DEG(): number { return this.read("DEG"); }
+  set DEG(v: number) { this.write("DEG", v); }
+  static CACHE = ({});
+  get CAP(): number { return this.read("CAP", () => 40); }
+  set CAP(v: number) { this.write("CAP", v); }
+  get kept(): number {
+    return div((sub(this.rho, this.nu)), (sub(1, this.nu)));
+  }
+  lit_standing(s: number): number {
+    return add(this.nu, mul((sub(s, this.nu)), this.kept));
+  }
+  static binomial(n: number, p: number): number[] {
+    return range(n).reduce(((out: any, i: any) => {
+      return range(add(out.length, 1)).map(((j: any) => {
+        return add(((lt(j, out.length) ? mul(elem(out, j), (sub(1, p))) : 0)), ((gt(j, 0) ? mul(elem(out, sub(j, 1)), p) : 0)));
+      }));
+    }), [1]);
+  }
+  static at(xs: number[], i: number): number {
+    return (((ge(i, 0)) && (lt(i, xs.length))) ? elem(xs, i) : 0);
+  }
+  static added(x: number[], y: number[]): number[] {
+    return range(sub(add(x.length, y.length), 1)).map(((m: any) => {
+      return range(x.length).reduce(((acc: any, i: any) => {
+        return add(acc, ((((ge(sub(m, i), 0)) && (lt(sub(m, i), y.length))) ? mul(elem(x, i), elem(y, sub(m, i))) : 0)));
+      }), 0);
+    }));
+  }
+  others(s: number): number[] {
+    let across = this.lit_standing(s);
+    let created = div(this.nu, across);
+    let full = Standing.binomial(sub(this.DEG, 1), across);
+    let part = Standing.binomial(sub(this.DEG, 1), mul(this.kept, across));
+    return range(this.DEG).map(((m: any) => {
+      return add(mul(created, elem(full, m)), mul((sub(1, created)), elem(part, m)));
+    }));
+  }
+  taken_at(s: number): number {
+    let ends = this.others(s);
+    let both = Standing.added(ends, ends);
+    return range(both.length).reduce(((acc: any, m: any) => {
+      return add(acc, div(elem(both, m), (add(1, m))));
+    }), 0);
+  }
+  swallows(s: number): number {
+    let across = this.lit_standing(s);
+    return mul(mul(mul(div(this.DEG, 2), across), across), this.taken_at(s));
+  }
+  get opened(): number { return this.read("opened", () => 1); }
+  set opened(v: number) { this.write("opened", v); }
+  get xi(): number { return this.read("xi", () => 1); }
+  set xi(v: number) { this.write("xi", v); }
+  get eta(): number { return this.read("eta", () => 1); }
+  set eta(v: number) { this.write("eta", v); }
+  get h(): number { return this.read("h", () => 0); }
+  set h(v: number) { this.write("h", v); }
+  get mu(): number { return this.read("mu", () => 1); }
+  set mu(v: number) { this.write("mu", v); }
+  get settle(): Standing {
+    let cap = this.CAP;
+    let nu = this.nu;
+    let leave = range(cap).map(((j: any) => {
+      return Standing.binomial(j, nu);
+    }));
+    let also = mul(nu, (sub(2, nu)));
+    let up = filled(cap, 0);
+    let down = filled(cap, 0);
+    up[0] = 1;
+    for (let t = 0; t < 400; t++) {
+      let s = sum(up);
+      let g = div(this.swallows(s), s);
+      let mid = range(cap).map(((j: any) => {
+        return add(mul(elem(up, j), (sub(1, mul(2, g)))), ((gt(j, 0) ? mul(elem(up, sub(j, 1)), g) : 0)));
+      }));
+      let gone = range(cap).map(((j: any) => {
+        return add(elem(down, j), mul(elem(up, j), g));
+      }));
+      let kept_down = range(cap).map(((m: any) => {
+        return range(cap).reduce(((acc: any, j: any) => {
+          return add(acc, mul(elem(gone, j), Standing.at(elem(leave, j), sub(j, m))));
+        }), 0);
+      }));
+      let kept_up = range(cap).map(((m: any) => {
+        return add(mul(elem(mid, m), ((eq(m, 0) ? 1 : 0))), range(cap).reduce(((acc: any, j: any) => {
+          return add(acc, ((ge(j, 1) ? mul(elem(mid, j), (add(mul((sub(1, also)), Standing.at(elem(leave, sub(j, 1)), sub(j, m))), mul(also, Standing.at(elem(leave, sub(j, 1)), sub(sub(j, 1), m)))))) : 0)));
+        }), 0));
+      }));
+      let handed = mul(mul(nu, (sub(1, nu))), (sub(sum(mid), elem(mid, 0))));
+      let idle = mul((sub(1, nu)), sum(kept_down));
+      let e = (gt(idle, 0) ? ((gt(div(handed, idle), 1) ? 1 : div(handed, idle))) : 0);
+      up = range(cap).map(((m: any) => {
+        return add(elem(kept_up, m), mul((add(nu, mul((sub(1, nu)), e))), elem(kept_down, m)));
+      }));
+      down = range(cap).map(((m: any) => {
+        return mul(mul((sub(1, nu)), (sub(1, e))), elem(kept_down, m));
+      }));
+      this.opened = s;
+      this.xi = div(this.lit_standing(s), this.rho);
+      this.mu = this.taken_at(s);
+      this.eta = sum(mid);
+      this.h = sub(1, div(elem(mid, 0), sum(mid)));
+    };
+    return this;
+  }
+  static of(rho: number, nu: number, DEG: number): Standing {
+    let key = `${rho}/${nu}/${DEG}`;
+    if (eq(elem(Standing.CACHE, key), null)) {
+      Standing.CACHE[key] = new Standing({ rho: rho, nu: nu, DEG: DEG }).settle;
+    }
+    return elem(Standing.CACHE, key);
+  }
+  put_in(symbols: object): object {
+    symbols[`ξ`] = this.xi;
+    symbols[`η`] = this.eta;
+    symbols[`h`] = this.h;
+    symbols[`μ`] = this.mu;
+    return symbols;
+  }
 }
 
 export class Part extends Node {
@@ -5148,7 +5544,7 @@ export class Prover extends Node {
   static MARK = `\n@@ `;
   static BODY = [`this.momentum.norm`, `p`, `this.mass`, `m`, `this.clock_at(u)`, `A`];
   static RAYS_SAY = `l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why \`neutral\` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.`;
-  static SPACE_SAY = `the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here.`;
+  static SPACE_SAY = `the same narrowings, counted in the points that stand at l. A meeting offers a swallow of one of its two ends into the other, taken where both stand and the settle takes it - \\xi^{2}\\mu of the meetings (vacuum.standing) - so l, seen from one end, gains half a point a swallow; and a creation hands one point back where there is one to hand back, 1 - \\eta + \\eta h of them - a firing is one event on one point. What the world grows behind a meeting, ahead of a ray, or where a creation has nothing to hand back is a new point, not one standing here.`;
   static LIGHTS = `lights`;
   static TAKES = `takes`;
   static RAYS_PER_WAY = `the rays at a local, per way`;
@@ -5245,7 +5641,11 @@ export class Prover extends Node {
       let count = infos.filter(((t: any) => {
         return !((t.rules.length === 0));
       })).length;
-      push(out, Step.of(new Fact({ kind: `conserved`, of: `\\delta` }), `every rule is a function of its own match`, [], `a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants`, [`every one of the ${count} terms the line carries is a rule acting on the match it was handed`, `none of them consults anything outside it, so agreement is carried and disagreement is only moved`, `the DENSITY is pushed back at a = ${Expr.show(a)}, which is a different quantity`]));
+      let moved = this.carried_by(infos);
+      if (!eq(moved, null)) {
+        push(out, moved);
+      }
+      push(out, Step.of(new Fact({ kind: `conserved`, of: `\\delta` }), `every rule is a function of its own match`, (eq(moved, null) ? [] : [moved.fact.key]), `a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants`, [`every one of the ${count} terms the line carries is a rule acting on the match it was handed`, `none of them consults anything outside it, so agreement is carried and disagreement is only moved`, `the DENSITY is pushed back at a = ${Expr.show(a)}, which is a different quantity`]));
     }
     let turning = first(infos.filter(((t: any) => {
       return t.kernel;
@@ -5296,7 +5696,7 @@ export class Prover extends Node {
       let grown = Expr.simplify(Expr.add(meetings.map(((t: any) => {
         return t.grew_apart_count;
       }))));
-      push(out, Step.of(Fact.stands(`what bodies' rays grow where they meet`, grown), named, [], `${named} read on two bodies' rays: each still leaves the point behind it where the way behind is dark, and behind a body's ray - lit by a source, not by CREATE, and met in the vacuum's dark half - nothing stands, so both gates are open`, [`behind a vacuum ray: the ray CREATE lit with it, so nothing is grown`, `behind a body's ray in the dark half: nothing, so a point is grown`, `grown a meeting = ${Expr.show(grown)}`]));
+      push(out, Step.of(Fact.stands(`what bodies' rays grow where they meet`, grown), named, [], `${named} read on two bodies' rays: each leaves the point behind it where the way behind is dark - and behind a body's ray, met where no vacuum stands, nothing does, so both gates are open`, [`behind a ray: dark at 1 - \\rho in the vacuum, nothing at all behind a body's`, `grown a meeting = ${Expr.show(grown)}`]));
       let rho_ = Prover.rho;
       push(out, Step.of(Fact.stands(`\\bar{n}`, Expr.num(0)), `the world`, [], `how much of a way carries some body's ray, on the world's mean - a fact about what the world holds, not about its rules, so it is put in; in the settled vacuum, with no body in it, it is nought`, [`\\bar{n} = 0 in the empty vacuum, an input where a world is asked about`]));
       let ends_n = Prover.edge_ends.length;
@@ -5338,6 +5738,39 @@ export class Prover extends Node {
         push(out, c);
       }
     };
+    let order = this.theory.rules.map(((r: any) => {
+      return r.id;
+    }));
+    let maker_ = first(acting.filter(((t: any) => {
+      return ((gt(t.sign, 0) && !eq(t.rays, `0`)) && !(t.outside));
+    })));
+    if ((!eq(maker_, null) && !eq(maker_.rule_id, null))) {
+      let at = index_of(order, maker_.rule_id);
+      let ahead = acting.filter(((t: any) => {
+        return (((!eq(t, maker_) && !eq(t.rays, `0`)) && !(t.outside)) && !eq(t.rule_id, null));
+      })).filter(((t: any) => {
+        return lt(index_of(order, t.rule_id), at);
+      }));
+      let moved = [];
+      for (const t of [...ahead]) {
+        let w = Prover.per_member(t.ray_count, Prover.members_of(t, true));
+        if (!eq(w, null)) {
+          push(moved, Expr.mul([Expr.num(w), Prover.body_of(t)]));
+        }
+      };
+      let reads = Expr.simplify(Expr.add([Expr.field(`\\rho`)].concat(moved)));
+      let names = ahead.map(((t: any) => {
+        return t.rules.join(sep2);
+      })).join(sep2);
+      let after = ((names.length === 0) ? `nothing that moves rays` : names);
+      let listed = ((names.length === 0) ? `none` : names);
+      let r = Step.of(Fact.stands(`the density the making reads`, reads), elem(maker_.rules, 0), [], `a tick runs the rules in the theory's order, each over what the ones before it left. ${maker_.rules.join(sep2)} runs after ${after}, so the density it reads is the one the tick began with, moved by what those took and made on a way`, [`the order: ${order.join(sep2)}`, `before ${elem(maker_.rules, 0)}, moving rays: ${listed}`, `the making reads ${Expr.show(reads)}`]);
+      r.rule = elem(maker_.rules, 0);
+      push(out, r);
+      let own = Step.of(Fact.stands(`the density ${maker_.rule_id} reads`, reads), elem(maker_.rules, 0), [], `the same density, named by the rule that reads it`, []);
+      own.rule = elem(maker_.rules, 0);
+      push(out, own);
+    }
     let maker = first(acting.filter(((t: any) => {
       return gt(t.sign, 0);
     })));
@@ -5362,20 +5795,30 @@ export class Prover extends Node {
       return t.outside;
     })));
     if (!eq(source, null)) {
-      let chosen = [Expr.field(`\\bar{m}_{x}`), Expr.field(`l.DEG`)];
+      let over = (eq(source.term.rule, null) ? `` : source.term.rule.over);
+      let over_s = (eq(over, `Boundary`) ? `EMISSION is over a Boundary: one way of a point, so the choice is over l.DEG of them` : `EMISSION is over a ${over}`);
+      let where_s = (((eq(source.term.rule, null) || eq(source.term.rule.where, null))) ? `it is matched` : source.term.rule.where.source);
+      let chosen = (eq(over, `Boundary`) ? [Expr.field(`\\bar{m}_{x}`), Expr.field(`l.DEG`)] : [Expr.field(`\\bar{m}_{x}`)]);
       if (!eq(source.asked, null)) {
         push(chosen, source.asked);
       }
       let mass = Expr.call(`l.choose`, Expr.simplify(Expr.mul(chosen)));
-      push(out, Step.of(Fact.stands(`l.\\bar{m}`, mass), `put in from outside`, [], `the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this`, [`the term is ${source.symbol}`, `l.\\bar{m} = ${Expr.show(mass)}`]));
+      push(out, Step.of(Fact.stands(`l.\\bar{m}`, mass), `put in from outside`, [], `the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this`, [`the term is ${source.symbol}`, over_s, `it fires where ${where_s} - which ways emit is the source's own to decide`, `l.\\bar{m} = ${Expr.show(mass)}`]));
       let parts = [mass];
       if (!eq(source.around, null)) {
         push(parts, source.around);
       }
       let sigma = Expr.simplify(Expr.mul(parts));
       push(out, Step.of(Fact.stands(`what a body puts out`, sigma), `put in from outside`, [], `what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED \\bar{m}_{x} BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of \\bar{c} whose period is 1/\\bar{m}_{x}. Calling the same number \\Sigma_{0} here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them`, [`the term is ${source.symbol}`]));
-      push(out, Step.of(new Fact({ kind: `conserved`, of: `what a body puts out` }), `the kernel`, [], `what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it`, []));
-      push(out, Step.of(new Fact({ kind: `isotropic`, of: `what a body puts out` }), `put in from outside`, [], `a body lights its exits alike, so what leaves it goes every way alike`, []));
+      let carried = this.carried_by(infos);
+      if (!eq(carried, null)) {
+        if (!(out.some(((x: any) => {
+          return eq(x.fact.key, carried.fact.key);
+        })))) {
+          push(out, carried);
+        }
+        push(out, Step.of(new Fact({ kind: `conserved`, of: `what a body puts out` }), `carried, never made or taken`, [carried.fact.key], `what a source puts out leaves it as lit rays, and the rule that carries a lit ray moves it without making or taking one - its body moves nothing on the ray ledger. So what was put out is all still there however far it has gone, only further out`, [`${carried.via}: ${Expr.show(carried.fact.to)} rays`, `so what a body puts out is conserved on its way out`]));
+      }
       let movers = this.theory.rules.filter(((r: any) => {
         return contains(r.source, `momentum = `);
       }));
@@ -5472,8 +5915,52 @@ export class Prover extends Node {
     if (lt(Math.abs((sub(power, sub(dim_n, 1)))), 0.15)) {
       push(out, Step.of(new Fact({ kind: `grows`, of: `shell`, to: Expr.to_power(Expr.sym(`r`), Expr.sub(Expr.field(`D`), Expr.num(1))) }), `how many places are r steps out`, [], `the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has`, [`${geo.name}: ${geo.DEG} exits in ${dim_n} components`, `first reached at r = 1 .. 10: ${counts_s}`, `the power, off r = 6 to 10: ${Fmt.fixed(power, 4)} - the dimension less one, ${sub(dim_n, 1)}`, `shell(r) \\propto r^{D - 1}`]));
     }
-    push(out, Step.of(new Fact({ kind: `isotropic`, of: `\\delta` }), `the lattice`, [], `the tiling has no preferred direction, so what spreads through it goes every way alike`, []));
+    let facing_s = Prover.source_of(`Ray.facing`);
+    let back_n = range(geo.DEG).filter(((d: any) => {
+      return lt((elem(geo.offsets, geo.opposite(d)).dot(elem(geo.offsets, d))), 0);
+    })).length;
+    let F_ = div(back_n, geo.DEG);
+    push(out, Step.of(Fact.stands(`F`, Expr.num(F_)), `the share of the ray across that is coming back`, [], `a meeting needs both ends of an edge lit, and the end across is the ray \`facing\` reads: the ray on the far point's OPPOSITE way. A ray's heading is its own way's offset, so the ray across heads along the opposite offset - straight back across the edge. Counted on the lattice's own ways: every one of them has its opposite pointing back, so all of the ray across that is lit is coming back`, [`Ray.facing = ${facing_s}: the ray on the far point's opposite way`, `${geo.name}: of ${geo.DEG} ways, the opposite offset points back across the edge on ${back_n}`, `F = ${Fmt.fixed(F_, 6)}`]));
+    let offs = geo.offsets;
+    let drift = offs.reduce(((a: any, o: any) => {
+      return add(a, o);
+    }), Vector.zero(dim_n));
+    let moment = ((i: number, j: number) => {
+      return offs.reduce(((a: any, o: any) => {
+        return add(a, mul(elem(o.components, i), elem(o.components, j)));
+      }), 0);
+    });
+    let diag = range(dim_n).map(((i: any) => {
+      return moment(i, i);
+    }));
+    let across = range(dim_n).reduce(((a: any, i: any) => {
+      return range(dim_n).filter(((j: any) => {
+        return !eq(j, i);
+      })).reduce(((b: any, j: any) => {
+        return Fmt.max(b, Math.abs(moment(i, j)));
+      }), a);
+    }), 0);
+    let even = diag.every(((x: any) => {
+      return lt(Math.abs((sub(x, elem(diag, 0)))), 0.000001);
+    }));
+    let diag_s = diag.map(((x: any) => {
+      return Fmt.fixed(x, 4);
+    })).join(`, `);
+    if (((lt(drift.norm, 0.000001) && even) && lt(across, 0.000001))) {
+      push(out, Step.of(new Fact({ kind: `isotropic`, of: `\\delta` }), `the lattice`, [], `what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike`, [`${geo.name}: ${geo.DEG} offsets in ${dim_n} components`, `their sum: (${drift.key}) - no drift`, `second moment along each axis: ${diag_s}`, `largest across two axes: ${Fmt.fixed(across, 4)}`, `so \\delta goes every way alike`]));
+    }
     return out;
+  }
+  carried_by(infos: TermInfo[]): (Step | null) {
+    let mover = first(infos.filter(((t: any) => {
+      return (t.transport && !((t.rules.length === 0)));
+    })));
+    if ((eq(mover, null) || !eq(mover.rays, `0`))) {
+      return null;
+    }
+    let st = Step.of(Fact.stands(`what ${elem(mover.rules, 0)} does to the rays`, Expr.num(0)), elem(mover.rules, 0), [], `${mover.says} - the body moves a lit ray on and switches none on or off, so its ledger on the rays is nought`, [`rays: ${mover.rays}`]);
+    st.rule = elem(mover.rules, 0);
+    return st;
   }
   from_rule(t: TermInfo): Store {
     let s = new Store({  });
@@ -5746,7 +6233,22 @@ export class Prover extends Node {
   static get POPULATION(): Expr {
     return Expr.field(`\\rho`);
   }
-  get isotropic_population(): Step {
+  isotropic_population(s: Store): Step {
+    let medium = s.get(`isotropic`, `\\delta`);
+    let create = Prover.source_of(`Vertex.CREATE`);
+    let lit = Prover.source_of(`Boundary.activate`);
+    let every_way = (contains(create, `rays.each.activate`) || contains(create, `rays.for(`));
+    let one_a_way = (contains(lit, `= true`) && !(contains(lit, `+`)));
+    if (!((((every_way && one_a_way) && !eq(medium, null))))) {
+      fail(`the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: ${create}) and a way holds one ray (Boundary.activate: ${lit})`);
+    }
+    let st = this.population_said;
+    st.upon = [medium.fact.key];
+    let create_s = create.split(`\n`).join(`; `);
+    st.working = [`Vertex.CREATE: ${create_s} - every way of a point lit alike`, `\\delta goes every way alike: counted on the lattice's offsets`, `Boundary.activate: ${lit} - a way is lit or not, it holds no count`].concat(st.working);
+    return st;
+  }
+  get population_said(): Step {
     return Step.of(Fact.stands(`n`, Prover.POPULATION), `the density is the share of ways lit`, [], `\\rho is not a second population: it is the lit ways of a point over all DEG of them, each way's count clamped to one before it is counted and the whole averaged over the headings - which is what the field computes at every cell. The line's n is the count on one heading. So the two are one name on two conditions. ISOTROPIC: the rules light every exit of a point alike and turn a heading by a record that is the same from every side, so nothing picks a heading out and the average over the headings is the count on any one. DILUTE: a way holds at most one ray, so clamping it to one changes nothing. Both hold in the vacuum the line is about; where a way carries more than one ray, \\rho saturates at one while n keeps counting, and the meeting term the reading writes as n^{2} is the field's \\rho^{2} - one pair per edge per tick. Read per point rather than per heading, n would be the rays over all the ways and the same statement is \\rho = n/DEG, the lattice's count of ways being exactly the factor that stands in l.choose and in front of the creation term`, [`\\rho = \\langle \\min(1, n_{d}) \\rangle_{d} - the lit ways over all DEG of them`, `isotropic: every heading alike, so \\langle n_{d} \\rangle_{d} = n`, `dilute: at most one ray a way, so \\min(1, n) = n`, `so \\rho = n on a heading, and \\rho = n/DEG per point`]);
   }
   static tidy(e: Expr): Expr {
@@ -5756,7 +6258,9 @@ export class Prover extends Node {
     return Expr.deep_factored(Expr.simplify(e));
   }
   filled_term(t: TermInfo, fill: object): Expr {
-    return Prover.neat(Expr.replace(Expr.evaluate(t.expr, fill), `n`, Prover.POPULATION));
+    let got = Prover.neat(Expr.replace(Expr.evaluate(t.expr, fill), `n`, Prover.POPULATION));
+    let reads = (eq(t.rule_id, null) ? null : this.store.fact(`is`, `the density ${t.rule_id} reads`));
+    return (eq(reads, null) ? got : Prover.neat(Expr.replace(got, Prover.POPULATION.label, Expr.replace(reads.to, `\\rho`, Prover.POPULATION))));
   }
   operators_on(name: string): string {
     let left = this.left_operators;
@@ -5806,8 +6310,22 @@ export class Prover extends Node {
     let counted = ((t: TermInfo) => {
       return (eq(ledger, `space`) ? Expr.neg(t.held_count) : t.fold_count);
     });
+    let fold_src = Prover.source_of(`Vertex.fold`);
+    let guarded = (((eq(ledger, `folds`) && contains(fold_src, `!b.alive`)) && contains(fold_src, `hold`)) && lt(index_of(fold_src, `return if`), index_of(fold_src, `folds[`)));
+    let sign_of = ((e: Expr) => {
+      return Expr.numeric(Expr.evaluate(e, fill), fill);
+    });
+    let backs = this.infos.filter(((t: any) => {
+      return ((((!eq(t.term.rule, null) && !(t.transport)) && !(t.settles)) && !eq(t.held, `0`)) && gt(sign_of(t.held_count), 0));
+    }));
+    let term_of = ((t: TermInfo) => {
+      let swallows = ((((guarded && !eq(t.held, `0`)) && lt(sign_of(t.held_count), 0)) && gt(sign_of(t.fold_count), 0)) && !((backs.length === 0)));
+      return (swallows ? Prover.neat(Expr.add(backs.map(((b: any) => {
+        return Prover.neat(Expr.mul([b.held_count, this.filled_term(b, fill)]));
+      })))) : Prover.neat(Expr.mul([counted(t), this.filled_term(t, fill)])));
+    });
     let rhs = ((moving.length === 0) ? Expr.num(0) : Expr.add(moving.map(((t: any) => {
-      return Prover.neat(Expr.mul([counted(t), this.filled_term(t, fill)]));
+      return term_of(t);
     }))));
     let lhs = (eq(ledger, `space`) ? `\\partial_{t}s` : `\\partial_{t}n_{f}`);
     let what = (eq(ledger, `space`) ? `a point held at the local - the world's count read from the hub's side, so a swallow is one more here and a hand-back one fewer, and a point the world grows is a new local rather than one held here` : `a fold of the record`);
@@ -5836,7 +6354,7 @@ export class Prover extends Node {
   ledgers_are_one(s: Store, folds: Step, space: Step): Step {
     let together = Expr.collected(Expr.gather(Expr.expand(Expr.sub(space.fact.to, folds.fact.to))));
     let lhs = `\\partial_{t}s - \\partial_{t}n_{f}`;
-    return Step.of(Fact.stands(lhs, together), `the record is the space held`, [folds.fact.key, space.fact.key], `the same firings move both ledgers, and nothing is handed back by decree. ANNIHILATION folds a point into the hub and writes one fold on the way it came by: one held, one written. CREATION lights every exit and unfolds - and unfolding is gated twice on the same record: a fold comes off a way only \`if folds[d] > 0\`, and a point comes back only \`if held.last != None\`, and a hub holds one point per fold it wrote. Read as the shares they are, the ways that lose a fold number n_{f} in expectation and so do the points that come back: the hand-back is what the gates come to on aggregate, not a line in the rule. So the space a local holds and the record it keeps move together, tick for tick, and their difference does not move at all. Integrated, s - n_{f} is a constant, and it is one: a local holds itself and one point per fold. THAT IS WHERE THE POPULATION'S LINE STANDS ON THE SPACE: it never names s, but its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there - both are the space, read through the record`, [`\\partial_{t}n_{f} = ${Expr.show(folds.fact.to)}`, `\\partial_{t}s = ${Expr.show(space.fact.to)}`, `${lhs} = ${Expr.show(together)}`, `a meeting: one point held, one fold written`, `a creation: \`if folds[d] > 0\` on each of DEG ways is n_{f} folds off; \`if held.last != None\` is n_{f} points back - the same record, twice`, `so s - n_{f} does not move: s = 1 + n_{f}, a local holds itself and one point per fold`, `the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by that record`]);
+    return Step.of(Fact.stands(lhs, together), `the record is not the space held`, [folds.fact.key, space.fact.key], `the same firings move both ledgers, but not by the same counts, and nothing is handed back by decree. ANNIHILATION writes a fold on every meeting, but folds a point only where both of its points stand and the settle takes the swallow - \\xi^{2}\\mu of the meetings. CREATION takes the folds off the ways it clears, but hands back a point only where there is one to hand back - the point itself where it was folded away, its last held point where it stands and holds any: 1 - \\eta + \\eta h of the creations (vacuum.standing). So the space a local holds is not its record, and what the two lines differ by is printed here rather than asserted. THE POPULATION'S LINE STANDS ON THE RECORD, NOT ON THE SPACE: it never names s - its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there`, [`\\partial_{t}n_{f} = ${Expr.show(folds.fact.to)}`, `\\partial_{t}s = ${Expr.show(space.fact.to)}`, `${lhs} = ${Expr.show(together)}`, `a meeting: one fold written always, one point held at \\xi^{2}\\mu`, `a creation: the folds off every way it clears, one point back at 1 - \\eta + \\eta h`, `so s - n_{f} moves: the record is what steers a heading, the space is what stands`, `the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by the record`]);
   }
   get fold_weight(): Expr {
     let meet = first(this.infos.filter(((t: any) => {
@@ -5880,8 +6398,12 @@ export class Prover extends Node {
     });
     let same = (eq(inf.to.kind, `root`) && ((eq(flat(balance), flat(inf.to.base)) || eq(flat(balance), flat(Expr.neg(inf.to.base))))));
     if (!(same)) {
+      let geo = this.theory.lattice;
+      if (eq(geo, null)) {
+        return null;
+      }
       let env = Model.copy(fill);
-      env[`DEG`] = 8;
+      env[`DEG`] = geo.DEG;
       let at = Expr.numeric(Expr.evaluate(inf.to, env), env);
       env[`\\rho`] = at;
       let v = Expr.numeric(Expr.evaluate(balance, env), env);
@@ -5922,6 +6444,36 @@ export class Prover extends Node {
     }
     return Step.of(Fact.stands(lhs, rhs), `the record written as the density`, upon, `with the record settled it is a function of the density, so \\partial_{t}n_{f} is nought and \\nabla n_{f} is the record's slope times \\nabla\\rho - the chain rule, on the line above. Every n_{f} on the right is the same function. What is left is one equation in the density alone, and the term the growth left behind is the vacuum's own restoring term: the making against the taking, which is nought exactly where the vacuum has settled, \\rho = \\rho_{\\infty}, and pushes back everywhere else. Near a body the record is steep and that slope is what bends a heading; far from everything it is flat and the line is a ray carried at \\bar{c}, sourced by the masses`, [`n_{f} = ${Expr.show(nf)}`, `\\nabla n_{f} = ${Expr.show(slope)}·\\nabla\\rho`, `${lhs} = ${Expr.show(rhs)}`].concat((eq(inf, null) ? [] : [`the making against the taking is nought at \\rho_{\\infty} = ${Expr.show(inf.to)}`])));
   }
+  static at_settled(s: Store, e: Expr): Expr {
+    let sq = Expr.to_power(Prover.POPULATION, Expr.num(2));
+    let inf = s.fact(`is`, `\\rho_{\\infty}`);
+    if (((eq(inf, null) || !eq(inf.to.kind, `root`)) || eq(inf.to.base, null))) {
+      return e;
+    }
+    let base = inf.to.base;
+    let terms = (eq(base.kind, `add`) ? base.of : [base]);
+    let taking = first(terms.filter(((t: any) => {
+      return (eq(Expr.show(t), Expr.show(Expr.neg(sq))) || eq(Expr.show(t), `-${Expr.show(sq)}`));
+    })));
+    if (eq(taking, null)) {
+      return e;
+    }
+    let making = Expr.add(terms.filter(((t: any) => {
+      return !eq(t, taking);
+    })));
+    let at = Expr.evaluate(e, Prover.settled(s));
+    let same = ((x: Expr) => {
+      return eq(Expr.show(x), Expr.show(sq));
+    });
+    let top = ((x: Expr) => {
+      return (same(x) ? making : ((eq(x.kind, `mul`) ? Expr.mul(x.of.map(((f: any) => {
+        return (same(f) ? making : f);
+      }))) : ((eq(x.kind, `add`) ? Expr.add(x.of.map(((f: any) => {
+        return top(f);
+      }))) : x)))));
+    });
+    return Prover.neat(top(at));
+  }
   static reach(r: string): Expr {
     return Expr.field(`l.reach\\paren{${r}}`);
   }
@@ -5944,7 +6496,7 @@ export class Prover extends Node {
   }
   forgotten(s: Store, each: Step, settled: Step): Step {
     let rho_inf = Expr.field(`\\rho_{\\infty}`);
-    let nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field(`DEG`), Expr.sub(Expr.num(1), Prover.POPULATION)]));
+    let nf = Prover.at_settled(this.store, settled.fact.to);
     nf = Prover.tidy(nf);
     let reach = s.fact(`is`, `l.reach\\paren{\\bar{R}}`);
     let at = (eq(reach, null) ? Prover.reach(`\\bar{R}`) : Prover.neat(Expr.evaluate(reach.to, Prover.settled(s))));
@@ -5952,8 +6504,18 @@ export class Prover extends Node {
     let rhs = Expr.add([rho_inf, Expr.call(`\\sum_{x = x_{@t}}`, term)]);
     return Step.of(Fact.stands(`\\rho_{l}\\paren{t}`, rhs), `ignorant of what came before`, [each.fact.key, settled.fact.key], `nothing is known of the dynamics before the tick the line is read at, and an infinite past is assumed: every body's field has propagated as far as it ever will, so no transient is left in the sum and along every path the vacuum is the settled one - what survives a step is the same at every step: the settled density, and the settled record, which at that density is DEG/2, one fold for every two ways, the record at which a creation takes off exactly what the meetings write. WHAT IS NOT FORGOTTEN IS THE LIGHT'S OWN TRAVEL: a step is a tick, so what reaches the local from body x left it x.\\bar{R} ticks ago, and the body xs read where it WAS then and at the mass it HAD then - its \\beta inside its choice included. The distance is to that place, and is implicit in itself, as a retarded distance is. That is the field of any number of bodies at a local, each from its own distance through whatever space lies between - the distance is the lattice's own walk`, [`the past is infinite and unknown: every field has arrived, no transient - but t stays, in the retardation`, `x = x_{@t}: every body at its own time, bound once in the sum - when the rays left it, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then`, `along the path the vacuum is settled: \\rho = \\rho_{\\infty}, n_{f} = ${Expr.show(nf)}`, `so l.reach\\paren{\\bar{R}} = ${Expr.show(at)} along every path`, `x.\\bar{m}: each body's mass as it was when the rays left - its own line, never put in here`, `\\rho_{l}\\paren{t} = ${Expr.show(rhs)}`]);
   }
+  started(s: Store, each: Step, known: Step): (Step | null) {
+    let c = s.get(`is`, `\\bar{c}`);
+    if (eq(c, null)) {
+      return null;
+    }
+    let arrived = Expr.field(`\\left[x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}\\right]`);
+    let term = Expr.mul([Prover.reach(`x.\\bar{R}`), Expr.field(`x.\\bar{m}`), arrived]);
+    let rhs = Expr.add([Expr.field(`\\rho_{\\infty}`), Expr.call(`\\sum_{x = x_{@t}}`, term)]);
+    return Step.of(Fact.stands(`\\rho_{l}\\paren{t} \\aside{from a start}`, rhs), `the time put in`, [each.fact.key, known.fact.key, c.fact.key], `the line read with an infinite past has every body's field already arrived. Put the time in instead: each body began to send at its own tick, x.t_{0}, and what it sends goes ${Expr.show(c.fact.to)} step a tick - so at t it has got as far as \\bar{c}·\\paren{t - x.t_{0}} and no further. A body further from the local than that is not in the sum yet; one nearer is there in full, at the reach and the mass it had when its rays left. The bracket is one or nought, and with every start pushed back to the infinite past it is one for every body, which is the line before. What is still taken as settled is the vacuum along the path - its own past`, [`\\bar{c} = ${Expr.show(c.fact.to)}: a step a tick (${c.via})`, `x.t_{0}: the tick body x began to send - put in, like the mass`, `what left x has got \\bar{c}·\\paren{t - x.t_{0}} out by t, so its term stands only where x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}`, `x.t_{0} \\to -\\infty: every bracket is one, and this is \\rho_{l}\\paren{t} as read with an infinite past`, `\\rho_{l}\\paren{t} \\aside{from a start} = ${Expr.show(rhs)}`]);
+  }
   felt(s: Store, known: Step, settled: Step): Step {
-    let nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field(`DEG`), Expr.sub(Expr.num(1), Prover.POPULATION)]));
+    let nf = Prover.at_settled(this.store, settled.fact.to);
     nf = Prover.tidy(nf);
     let k = this.fold_weight;
     let base = Prover.neat(Expr.add([Expr.field(`\\rho_{\\infty}`), Expr.mul([k, nf])]));
@@ -5974,7 +6536,7 @@ export class Prover extends Node {
   }
   record_of_all(known: Step, pull: Step, settled: Step): Step {
     let k = this.fold_weight;
-    let nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field(`DEG`), Expr.sub(Expr.num(1), Prover.POPULATION)]));
+    let nf = Prover.at_settled(this.store, settled.fact.to);
     nf = Prover.tidy(nf);
     let both_sum = Prover.sum_in(pull.fact.to);
     let rays_sum = Prover.sum_in(known.fact.to);
@@ -5986,7 +6548,7 @@ export class Prover extends Node {
   }
   every_local(rec: Step, settled: Step): Step {
     let k = this.fold_weight;
-    let nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field(`DEG`), Expr.sub(Expr.num(1), Prover.POPULATION)]));
+    let nf = Prover.at_settled(this.store, settled.fact.to);
     nf = Prover.tidy(nf);
     let each_ = Prover.sum_in(rec.fact.to);
     let per = (eq(each_, null) ? Expr.field(`?`) : Expr.replace(Expr.replace(Expr.replace(Expr.replace(each_.base, `x.\\bar{m}`, Expr.field(`l'_{@t}.\\bar{m}`)), `l.shell\\paren{x.\\bar{R}}`, Expr.field(`l.shell\\paren{l.distance\\paren{l'}}`)), `l.reach\\paren{x.\\bar{R}}`, Prover.reach(`l.distance\\paren{l'}`)), `x.\\bar{R}`, Expr.field(`l.distance\\paren{l'}`)));
@@ -5997,7 +6559,7 @@ export class Prover extends Node {
     return Step.of(Fact.stands(`\\Delta_{v}f`, Expr.field(`f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}`)), `following`, [rec.fact.key], `the difference taken following something: the change per tick seen by whatever moves along v. On the lattice it is exact and it is one step - the value one local along v, a tick later, less the value here now. It is the material derivative, D/Dt, with the velocity marked, since two different velocities stand on the line. Three differences are on the line and they are not the same move: \\Delta_{v} follows v through the lattice, a step and a tick; \\nabla is the difference along a way at one tick, the neighbour less here; \\partial_{\\hat{d}} is the difference across the headings at one local, the next way's density less this one's - no move through space at all`, [`\\Delta_{v}f = f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}: one step along v, one tick`, `\\nabla f: along a way, at one tick`, `\\partial_{\\hat{d}}\\rho: across the headings, at one local`]);
   }
   static get sources_read(): string {
-    return [[`Edge.active`, Edge.method(`active`).source], [`Ray.facing`, Ray.method(`facing`).source], [`Ray.turns`, Ray.method(`turns`).source], [`Vertex.fold`, Vertex.method(`fold`).source], [`Vertex.alive`, Vertex.method(`alive`).source], [`Vertex.sinks`, Vertex.method(`sinks`).source], [`Source.spare`, Source.method(`spare`).source], [`Source.clock_at`, Source.method(`clock_at`).source], [`Source.standing`, Source.method(`standing`).source], [`Source.velocity`, Source.method(`velocity`).source]].map(((p: any) => {
+    return [[`Edge.active`, Edge.method(`active`).source], [`Ray.facing`, Ray.method(`facing`).source], [`Ray.turns`, Ray.method(`turns`).source], [`Vertex.fold`, Vertex.method(`fold`).source], [`Vertex.alive`, Vertex.method(`alive`).source], [`Vertex.sinks`, Vertex.method(`sinks`).source], [`Vertex.hold`, Vertex.method(`hold`).source], [`Vertex.CREATE`, Vertex.method(`CREATE`).source], [`Boundary.activate`, Boundary.method(`activate`).source], [`Source.spare`, Source.method(`spare`).source], [`Source.clock_at`, Source.method(`clock_at`).source], [`Source.standing`, Source.method(`standing`).source], [`Source.velocity`, Source.method(`velocity`).source]].map(((p: any) => {
       return `${Prover.MARK}${elem(p, 0)}\n${elem(p, 1)}`;
     })).join(``);
   }
@@ -6061,7 +6623,12 @@ export class Prover extends Node {
   get standing_at(): Step {
     let alive = Prover.source_of(`Vertex.alive`);
     let sinks = Prover.source_of(`Vertex.sinks`);
-    return Step.of(Fact.stands(`\\narrow{\\forall}{@ == l}`, Expr.add([Expr.num(1), Expr.field(`\\narrow{\\forall}{folded_into == l}`)])), `what stands at a local`, [], `the points that stand at l: l itself, and every point folded into it - \`held\`, each with \`folded_into\` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.`, [`Vertex.alive = ${alive}`, `Vertex.sinks = ${sinks}`, `\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}`]);
+    let link = first(last(alive.split(`this.`)).split(` `));
+    let held = Prover.source_of(`Vertex.hold`);
+    if (!(contains(held, `${link} = this`))) {
+      fail(`what stands at a local: Vertex.alive (${alive}) asks about ${link}, but Vertex.hold (${held}) does not set it to the holder`);
+    }
+    return Step.of(Fact.stands(`\\narrow{\\forall}{@ == l}`, Expr.add([Expr.num(1), Expr.field(`\\narrow{\\forall}{${link} == l}`)])), `what stands at a local`, [], `the points that stand at l: l itself, and every point folded into it - \`held\`, each with \`folded_into\` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.`, [`Vertex.alive = ${alive}`, `Vertex.sinks = ${sinks}`, `\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}`]);
   }
   static members_of(t: TermInfo, rays: boolean): Expr {
     let over = t.term.rule.over;
@@ -6105,11 +6672,12 @@ export class Prover extends Node {
     if (eq(w, 0)) {
       return null;
     }
-    let got = Prover.weighed(w, at);
+    let through = (eq(t.around, null) ? Expr.num(1) : Prover.neat(t.around));
+    let got = Prover.neat(Expr.mul([Prover.weighed(w, at), through]));
     let moved = Expr.show(Expr.simplify(count));
     let ledger = (rays ? `on the rays` : `on the space`);
     let fires = (eq(r.over, `Vertex`) ? `a point` : ((eq(r.over, `Edge`) ? `an edge` : ((eq(r.over, `Boundary`) ? `a way` : r.over)))));
-    let st = Step.of(Fact.stands(`\\text{${r.name}} \\aside{${ledger}}`, got), r.name.toUpperCase(), (eq(r.over, `Edge`) ? [edge.fact.key] : []), `the rule fires on ${fires}: its pattern, as a narrowing of l, is ${Expr.show(at)}. One firing moves ${moved} ${ledger}, and one match is ${Expr.show(members)} of l's members, so each member of the narrowing moves ${Expr.show(Expr.num(w))}.`, [`pattern: ${r.over}\\{${p}\\} - of l: ${Expr.show(at)}`, `one firing moves ${moved}`, `one match is ${Expr.show(members)} of l`, `so: ${Expr.show(got)}`]);
+    let st = Step.of(Fact.stands(`\\text{${r.name}} \\aside{${ledger}}`, got), r.name.toUpperCase(), (eq(r.over, `Edge`) ? [edge.fact.key] : []), `the rule fires on ${fires}: its pattern, as a narrowing of l, is ${Expr.show(at)}. One firing moves ${moved} ${ledger}, and one match is ${Expr.show(members)} of l's members, so each member of the narrowing moves ${Expr.show(Expr.num(w))}, as often as the body's own gates let it through: ${Expr.show(through)}.`, [`pattern: ${r.over}\\{${p}\\} - of l: ${Expr.show(at)}`, `one firing moves ${moved}`, `one match is ${Expr.show(members)} of l`, `so: ${Expr.show(got)}`]);
     st.rule = r.name.toUpperCase();
     return st;
   }
@@ -6185,7 +6753,9 @@ export class Prover extends Node {
     if (gt(t.degree, 1)) {
       push(parts, Expr.pown(Prover.ACROSS, sub(t.degree, 1)));
     }
-    return at_l(((parts.length === 0) ? Expr.num(1) : Expr.mul(parts)));
+    let got = at_l(((parts.length === 0) ? Expr.num(1) : Expr.mul(parts)));
+    let reads = (eq(t.rule_id, null) ? null : this.store.fact(`is`, `the density ${t.rule_id} reads`));
+    return (eq(reads, null) ? got : Prover.neat(Expr.replace(got, Prover.HERE.label, at_l(reads.to))));
   }
   static members_at(t: TermInfo, rays: boolean): Expr {
     return (((t.outside || ((eq(t.term.rule.over, `Vertex`) && !(rays))))) ? Expr.num(1) : Prover.WAYS);
@@ -6351,6 +6921,21 @@ export class Prover extends Node {
     let parts = [];
     let said = [];
     let folds_of = Expr.sub(ways.fact.to, Prover.LATTICE);
+    let named_at = ((t: TermInfo) => {
+      let share = this.share_at(t, fill);
+      let named = first(pieces.filter(((x: any) => {
+        return (eq(x.via, t.term.rule.name.toUpperCase()) && eq(Expr.show(Prover.neat(Expr.div(x.fact.to, share))), `1`));
+      })));
+      return (eq(named, null) ? share : Expr.field(named.fact.of));
+    });
+    let fold_src = Prover.source_of(`Vertex.fold`);
+    let guarded = ((contains(fold_src, `!b.alive`) && contains(fold_src, `hold`)) && lt(index_of(fold_src, `return if`), index_of(fold_src, `folds[`)));
+    let backs = this.infos.filter(((t: any) => {
+      return ((((!eq(t.term.rule, null) && !(t.transport)) && !(t.settles)) && !eq(t.held, `0`)) && gt(Expr.numeric(Expr.evaluate(t.held_count, fill), fill), 0));
+    }));
+    let handed = ((backs.length === 0) ? null : Prover.neat(Expr.add(backs.map(((t: any) => {
+      return Prover.neat(Expr.mul([t.held_count, named_at(t)]));
+    })))));
     for (const t of [...this.infos.filter(((t: any) => {
       return (((!eq(t.term.rule, null) && !(t.transport)) && !(t.settles)) && !eq(t.folds, `0`));
     }))]) {
@@ -6365,6 +6950,11 @@ export class Prover extends Node {
           let gate = (eq(t.around, null) ? Expr.num(1) : Prover.neat(Expr.replace(Expr.replace(t.around, `n_{f}`, Prover.neat(Expr.sub(Prover.WAYS, Prover.LATTICE))), `DEG`, Prover.WAYS)));
           let over = (eq(t.around, null) ? Prover.LATTICE : Prover.WAYS);
           let got = Prover.neat(Expr.mul([Expr.num(w), over, gate, at]));
+          let swallows = (!eq(t.held, `0`) && lt(Expr.numeric(Expr.evaluate(t.held_count, fill), fill), 0));
+          if ((((guarded && swallows) && gt(w, 0)) && !eq(handed, null))) {
+            push(said, `${t.term.rule.name.toUpperCase()} would write ${Expr.show(got)}, but \`fold\` writes only onto a far point still standing, and holds it as it writes: the folds written are the points swallowed, and with the share standing settled those are the hand-backs, ${Expr.show(handed)}`);
+            got = handed;
+          }
           push(parts, got);
           push(said, `${t.term.rule.name.toUpperCase()}: ${Expr.show(Expr.num(w))} a fold on each of ${Expr.show(over)} of l's ways, ${Expr.show(gate)} of them, at ${Expr.show(at)} - ${Expr.show(got)}`);
         }
@@ -6382,10 +6972,11 @@ export class Prover extends Node {
   }
   in_record(ways_c: Step, ways: Step, pieces: Step[]): Expr {
     let e = ways_c.fact.to;
+    e = Expr.replace(e, `DEG`, ways.fact.to);
     for (const x of [...pieces]) {
-      e = Expr.replace(e, x.fact.of, x.fact.to);
+      e = Expr.replace(e, x.fact.of, Expr.replace(x.fact.to, `DEG`, Prover.LATTICE));
     };
-    e = Expr.replace(Expr.replace(e, Prover.ACROSS.label, Prover.HERE), `DEG`, ways.fact.to);
+    e = Expr.replace(e, Prover.ACROSS.label, Prover.HERE);
     return Prover.tidy(Expr.replace(e, `n_{f,l}`, Expr.field(`n_{f}`)));
   }
   record_moves(ways_c: Step, ways: Step, pieces: Step[]): Step {
@@ -6947,29 +7538,68 @@ export class Prover extends Node {
   at_time(rec: Step): Step {
     return Step.of(Fact.stands(`l'_{@t}`, Expr.field(`l' \\aside{at} @t`)), `at a particular time`, [rec.fact.key], `the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{l'} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it`, [`l'_{@t}: the source at l', as it was at the tick @t`, `l'_{@t}.\\bar{m}: its mass then - its choice at that tick, \\beta inside it`, `in the sum over the locals, @t is the tick the rays that reach l left l'`]);
   }
+  rule_at(name: string, rho: Expr): (Expr | null) {
+    let fill = Prover.settled(this.store);
+    let lights = eq(name, Prover.GAIN);
+    let got = [];
+    for (const t of [...this.infos.filter(((t: any) => {
+      return ((((!eq(t.term.rule, null) && !(t.transport)) && !(t.settles)) && !eq(t.rays, `0`)) && !(t.outside));
+    }))]) {
+      let w = Prover.per_member(t.ray_count, Prover.members_of(t, true));
+      if (((!eq(w, null) && !eq(w, 0)) && eq((gt(w, 0)), lights))) {
+        push(got, Prover.neat(Expr.mul([Expr.num(Math.abs(w)), this.share_at(t, fill)])));
+      }
+    };
+    if ((got.length === 0)) {
+      return null;
+    }
+    let f = Fact.stands(name, Expr.add(got));
+    let rates = ({});
+    for (const r of [...[`\\nu`, `\\sigma`, `F`]]) {
+      if (!eq(elem(fill, r), null)) {
+        rates[r] = elem(fill, r);
+      }
+    };
+    let e = Expr.replace(Expr.replace(f.to, `\\tilde{\\rho}`, rho), `\\rho`, rho);
+    return Prover.neat(Expr.evaluate(e, rates));
+  }
   balance(rec: Step, s: Store): (Step | null) {
     let inf = s.fact(`is`, `\\rho_{\\infty}`);
     if (eq(inf, null)) {
       return null;
     }
-    let F = Expr.simplify(Expr.evaluate(Expr.field(`F`), Prover.settled(s)));
-    if (!eq(F.kind, `num`)) {
+    let rho = Expr.field(`\\rho_{l}`);
+    let making = this.rule_at(Prover.GAIN, rho);
+    let taking = this.rule_at(Prover.LOSS, rho);
+    if ((eq(making, null) || eq(taking, null))) {
       return null;
     }
-    let rho = Expr.field(`\\rho_{l}`);
-    let inf_ = Expr.field(`\\rho_{\\infty}`);
-    let got = Expr.mul([F, Expr.sub(inf_, rho), Expr.add([rho, inf_, Expr.num(div(1, F.value))])]);
-    let raw = Expr.sub(Expr.sub(Expr.num(1), rho), Expr.mul([F, Expr.to_power(rho, Expr.num(2))]));
-    let diff = Expr.simplify(Expr.expand(Expr.sub(got, raw)));
-    diff = Expr.gather(Expr.expand(Expr.swap(diff, Expr.to_power(inf_, Expr.num(2)), Expr.mul([Expr.num(div(1, F.value)), Expr.sub(Expr.num(1), inf_)]))));
-    let exact = (eq(diff.kind, `num`) && eq(diff.value, 0));
-    let check = (exact ? ` - checked exact` : ``);
-    return Step.of(Fact.stands(`l.balance`, got), `where the making pays for the taking`, [rec.fact.key, inf.key], `the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record`, [`\\paren{1 - \\rho_{l}} - ${Expr.show(F)}\\rho_{l}^{2} = ${Expr.show(got)}, since ${Expr.show(F)}\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}${check}`, `l.balance = ${Expr.show(got)}`, `nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere`]);
+    let got = Prover.neat(Expr.sub(making, taking));
+    let fill = Prover.settled(s);
+    let at = ({});
+    at[`\\rho_{l}`] = fill[`\\rho_{\\infty}`];
+    at[`DEG`] = fill[`DEG`];
+    let inf_v = fill[`\\rho_{\\infty}`];
+    let left = (eq(inf_v, null) ? null : Expr.simplify(Expr.evaluate(got, at)));
+    let inf_s = (eq(inf_v, null) ? `` : Fmt.fixed(inf_v, 6));
+    let check = ((((!eq(left, null) && eq(left.kind, `num`)) && lt(Math.abs(left.value), 0.000001))) ? ` - checked: nought at \\rho_{\\infty} = ${inf_s}` : ``);
+    return Step.of(Fact.stands(`l.balance`, got), `where the making pays for the taking`, [rec.fact.key, inf.key], `the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, ${Prover.GAIN} - less the taking - a meeting on this way's edge, ${Prover.LOSS} - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record`, [`${Prover.GAIN} at \\rho_{l}: ${Expr.show(making)}`, `${Prover.LOSS} at \\rho_{l}: ${Expr.show(taking)}`, `l.balance = ${Expr.show(got)}${check}`, `nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere`]);
   }
   record_S(rec: Step, folded: (Step | null) = null): Step {
     let rho = Expr.field(`\\rho_{l}`);
     let k = this.fold_weight;
-    let worth = Expr.add([Expr.mul([Expr.sub(Expr.field(`DEG`), Expr.field(`S`)), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.mul([Expr.field(`DEG`), Expr.field(`l.balance`)]))]);
+    let clears = (this.rule_at(Prover.GAIN, rho) ?? Expr.sub(Expr.num(1), rho));
+    let fold_src = Prover.source_of(`Vertex.fold`);
+    let guarded = ((contains(fold_src, `!b.alive`) && contains(fold_src, `hold`)) && lt(index_of(fold_src, `return if`), index_of(fold_src, `folds[`)));
+    let fill = Prover.settled(this.store);
+    let backs = this.infos.filter(((t: any) => {
+      return (((((!eq(t.term.rule, null) && !(t.transport)) && !(t.settles)) && !eq(t.held, `0`)) && !eq(t.rays, `0`)) && gt(Expr.numeric(Expr.evaluate(t.held_count, fill), fill), 0));
+    }));
+    let handed = Prover.neat(Expr.add(backs.map(((t: any) => {
+      return t.held_count;
+    }))));
+    let writes = (((guarded && !((backs.length === 0)))) ? Expr.mul([k, handed, clears]) : Expr.sub(Expr.mul([Expr.field(`DEG`), clears]), Expr.mul([Expr.field(`DEG`), Expr.field(`l.balance`)])));
+    let worth = Expr.add([writes, Expr.neg(Expr.mul([Expr.field(`S`), clears]))]);
     let rhs = Prover.neat(Expr.expand(Expr.div(Expr.replace(worth, `S`, Expr.mul([k, Expr.field(`n_{f}`)])), k)));
     return Step.of(Fact.stands(`\\Delta_{t}n_{f}`, rhs), `the folds, written and cleared`, [rec.fact.key], `the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds ${Expr.show(k)} rays, so in folds the meetings' share is the balance's taking over ${Expr.show(k)}`, [`a meeting: ${Expr.show(k)} rays in, one fold out`, `\\Delta_{t}n_{f} = ${Expr.show(rhs)}`]);
   }
@@ -7285,6 +7915,22 @@ export class Prover extends Node {
     let root = (gt(Expr.numeric(plus, at), 0) ? plus : minus);
     return [law, c2, c1, c0, root];
   }
+  standing_step(s: Store): (Step | null) {
+    let inf = s.fact(`is`, `\\rho_{\\infty}`);
+    if (eq(inf, null)) {
+      return null;
+    }
+    let deg = this.theory.lattice.DEG;
+    let at = ({});
+    at[`DEG`] = deg;
+    let rho = Expr.numeric(Expr.evaluate(inf.to, at), at);
+    if (!(Fmt.finite(rho))) {
+      return null;
+    }
+    let nu = mul(rho, rho);
+    let st = Standing.of(rho, nu, deg);
+    return Step.of(Fact.stands(`\\eta`, Expr.num(st.eta)), `what stands in the settled vacuum`, [inf.key], `a meeting OFFERS a swallow of two standing points (Vertex.fold) and the pass takes it where each of the two went with the other, by the coin on their edge - one in 1 + K, K the other swallows either was offered (World.settle). A creation hands back the point itself where it was folded away, and its last held point where it stands, each point once a pass (Vertex.unfold). So which points stand, and what they hold, is a chain the rules run: here it is run tick by tick in their own order, ANNIHILATION before CREATION, at the settled density and at \\nu = \\rho_{\\infty}^{2}, the share that creates where the making pays for the meetings. The rays at a meeting stand where the tick before left them: a point created then has every way lit and stands; any other is lit on a way at what a way keeps past creation, (\\rho - \\nu)/(1 - \\nu). What it settles to is the four shares the gates are read at: \\xi, a meeting's end standing; \\eta, a creating point standing; h, a standing point holding any; \\mu, an offered swallow taken. A creation hands a point back at 1 - \\eta + \\eta h, and grows one where it has none, at \\eta(1 - h)`, [`on the theory's lattice: DEG = ${deg}, \\rho_{\\infty} = ${Fmt.fixed(rho, 4)}, \\nu = ${Fmt.fixed(nu, 4)}`, `standing as a tick opens: ${Fmt.fixed(st.opened, 4)}`, `\\xi = ${Fmt.fixed(st.xi, 4)}`, `\\mu = ${Fmt.fixed(st.mu, 4)}`, `h = ${Fmt.fixed(st.h, 4)}`, `a point handed back a creation: 1 - \\eta + \\eta h = ${Fmt.fixed(add(sub(1, st.eta), mul(st.eta, st.h)), 4)}`, `\\eta = ${Fmt.fixed(st.eta, 4)}`]);
+  }
   static is_root(st: Step): boolean {
     return eq(st.via, `the reading`);
   }
@@ -7314,6 +7960,7 @@ export class Prover extends Node {
     let back = (eq(agg, null) ? null : this.remembered(s, agg));
     let each = (eq(back, null) ? null : this.from_each(s, back));
     let known = (eq(each, null) ? null : this.forgotten(s, each, settled));
+    let since = (eq(known, null) ? null : this.started(s, each, known));
     let pull = (eq(known, null) ? null : this.felt(s, known, settled));
     let one_ = (eq(pull, null) ? null : this.one_body(s, pull));
     let rec = (eq(pull, null) ? null : this.record_of_all(known, pull, settled));
@@ -7333,12 +7980,16 @@ export class Prover extends Node {
     let bent_far = (((eq(bent, null) || eq(known, null))) ? null : this.bent_far(bent, known, quiet));
     let here = (((eq(big_s, null) || eq(bal, null))) ? null : this.record_here(big_s, bal));
     let slope = (eq(here, null) ? null : this.record_slope(here, s));
-    let solved = [back, each, known, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(((x: any) => {
+    let solved = [back, each, known, since, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(((x: any) => {
       return !eq(x, null);
     }));
-    let chain = line.concat([this.isotropic_population, filled, spaced, folded, one, whole]).concat((eq(settled, null) ? [] : [settled, short])).concat((eq(agg, null) ? [] : [agg])).concat(solved);
+    let chain = line.concat([this.isotropic_population(s), filled, spaced, folded, one, whole]).concat((eq(settled, null) ? [] : [settled, short])).concat((eq(agg, null) ? [] : [agg])).concat(solved);
+    let stood = this.standing_step(s);
     let named = new Keyed({  });
-    for (const st of [...[rays_l, space_l, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(((x: any) => {
+    if (!eq(stood, null)) {
+      named.set(stood.fact.of, stood);
+    }
+    for (const st of [...[rays_l, space_l, since, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(((x: any) => {
       return !eq(x, null);
     }))]) {
       named.set(st.fact.of, st);
@@ -8017,9 +8668,24 @@ export class Inferences extends Node {
     }), e);
   }
   static get RULES(): Inference[] {
-    return [Inferences.room_balance, Inferences.ehrhart, Inferences.counting, Inferences.reaching, Inferences.mass_of, Inferences.saturating, Inferences.spreading, Inferences.screening, Inferences.refracting, Inferences.accumulating, Inferences.substituting, Inferences.metric_of, Inferences.relativity, Inferences.balancing, Inferences.unbiased, Inferences.free_path, Inferences.summing, Inferences.horizon, Inferences.bending, Inferences.crossing, Inferences.near_field, Inferences.shadowing, Inferences.receiving, Inferences.moved, Inferences.receding, Inferences.shortfall, Inferences.keeping, Inferences.transporting, Inferences.assembling, Inferences.channelling, Inferences.closing, Inferences.arrangement, Inferences.scale_crossed, Inferences.orbiting, Inferences.curve_ends, Inferences.curves_of_each, Inferences.crowding_of_arrivals, Inferences.making_rate, Inferences.hubble_rate, Inferences.expansion_scale, Inferences.coincidence, Inferences.crowding, Inferences.at_that_density, Inferences.in_motion].concat(Inferences.IN_FULL.map(((of: any) => {
+    return [Inferences.room_balance, Inferences.ehrhart, Inferences.counting, Inferences.reaching, Inferences.mass_of, Inferences.saturating, Inferences.forgetting, Inferences.spreading, Inferences.screening, Inferences.refracting, Inferences.accumulating, Inferences.substituting, Inferences.metric_of, Inferences.relativity, Inferences.balancing, Inferences.free_path, Inferences.summing, Inferences.horizon, Inferences.bending, Inferences.crossing, Inferences.near_field, Inferences.shadowing, Inferences.receiving, Inferences.moved, Inferences.receding, Inferences.shortfall, Inferences.keeping, Inferences.transporting, Inferences.assembling, Inferences.channelling, Inferences.closing, Inferences.arrangement, Inferences.scale_crossed, Inferences.orbiting, Inferences.curve_ends, Inferences.curves_of_each, Inferences.crowding_of_arrivals, Inferences.making_rate, Inferences.hubble_rate, Inferences.expansion_scale, Inferences.coincidence, Inferences.crowding, Inferences.at_that_density, Inferences.in_motion].concat(Inferences.IN_FULL.map(((of: any) => {
       return Inferences.writing_out(of);
     }))).concat([Inferences.can_it_push, Inferences.in_three]);
+  }
+  static get forgetting(): Inference {
+    return new Inference({ name: `a choice, read on the shell's average`, because: `a source decides which of its ways to light; what it put out is conserved, so all of it crosses every shell whatever it chose, and the line reads what is at a site on the shell's average`, fire: ((s: Store) => {
+      let out = [];
+      let medium = s.get(`isotropic`, `\\delta`);
+      if (eq(medium, null)) {
+        return [];
+      }
+      for (const c of [...s.all(`conserved`)]) {
+        if ((!(s.has(`isotropic`, c.of)) && !(s.has(`averaged`, c.of)))) {
+          push(out, Step.of(new Fact({ kind: `averaged`, of: c.of }), `a choice, read on the shell's average`, [c.key, medium.fact.key], `a source is free to choose which of its ways it lights, so ${c.of} can favour any of them, and nothing here says it does not. But it is conserved on its way out, so all of it crosses every shell whatever was chosen - and the shell, in a medium that goes every way alike, is the same however it is turned. So what is at a site averaged over the shell is the whole over the shell's sites, exactly; where on the shell it is, is the choice, and the choice stays inside l.choose`, [`the choice is the source's: l.choose over its ways`, `${c.of} is conserved: all of it crosses every shell`, `\\delta goes every way alike, so a shell has no side the medium favours`, `so ${c.of} per site is read on the shell's average`]));
+        }
+      };
+      return out;
+    }) });
   }
   static get spreading(): Inference {
     return new Inference({ name: `spreading`, because: `count what crosses a shell in a tick: the sites on it, times what is at each, times how many of those step outward - and MOVEMENT neither makes nor destroys, so that count is the same at every distance`, fire: ((s: Store) => {
@@ -8029,14 +8695,15 @@ export class Inferences extends Node {
         return [];
       }
       for (const c of [...s.all(`conserved`)]) {
-        if (s.has(`isotropic`, c.of)) {
+        if ((s.has(`isotropic`, c.of) || s.has(`averaged`, c.of))) {
+          let spread_by = (s.has(`isotropic`, c.of) ? Fact.key_of(`isotropic`, c.of) : Fact.key_of(`averaged`, c.of));
           let shell = s.fact(`grows`, `shell`);
           if ((!eq(shell, null) && !(s.has(`is`, `${c.of} per site`)))) {
             let crossing = Expr.sub(Expr.mul([shell.to, Expr.field(`x`), v]), Expr.sym(c.of));
             let parts_ = Expr.split(Expr.simplify(Expr.expand(crossing)), `x`);
             let flux = Expr.simplify(Expr.mul([Expr.sym(c.of), Expr.pown(shell.to, (-1))]));
             let per = (eq(parts_, null) ? Expr.simplify(Expr.mul([flux, Expr.pown(v, (-1))])) : Expr.simplify(Expr.reduced(Expr.div(Expr.neg(elem(parts_, 1)), elem(parts_, 0)))));
-            push(out, Inferences.step(`${c.of} per site`, per, `spreading`, [c.key, Fact.key_of(`isotropic`, c.of), shell.key], `count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not`, [`what crosses one site: ${c.of}/shell = ${Expr.show(flux)}`, `and it dwells 1/v there, with v = ${Expr.show(v)} off turns's own draw`, `${c.of} per site = ${Expr.show(per)}`]));
+            push(out, Inferences.step(`${c.of} per site`, per, `spreading`, [c.key, spread_by, shell.key], `count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not`, [`what crosses one site: ${c.of}/shell = ${Expr.show(flux)}`, `and it dwells 1/v there, with v = ${Expr.show(v)} off turns's own draw`, `${c.of} per site = ${Expr.show(per)}`]));
           }
         }
       };
@@ -8285,7 +8952,9 @@ export class Inferences extends Node {
       if (((((eq(mkC, null) || eq(tkC, null)) || eq(made, null)) || eq(took, null)) || s.has(`is`, `\\rho_{\\infty}`))) {
         return [];
       }
-      let body = Expr.simplify(Expr.add([Expr.mul([mkC.to, made.to]), Expr.mul([tkC.to, took.to])]));
+      let reads = s.fact(`is`, `the density the making reads`);
+      let made_at = (eq(reads, null) ? made.to : Expr.replace(made.to, `\\rho`, reads.to));
+      let body = Expr.simplify(Expr.add([Expr.mul([mkC.to, made_at]), Expr.mul([tkC.to, took.to])]));
       for (const f of [...s.all(`is`)]) {
         if (((!eq(f.of, `\\rho`) && !(Expr.mentions(f.to, f.of))) && Expr.mentions(body, f.of))) {
           body = Expr.simplify(Expr.replace(body, f.of, f.to));
@@ -9234,7 +9903,15 @@ export class Aggregate extends Node {
     let e = this.env;
     e[`\\rho`] = this.rho_inf;
     e[`\\rho_{\\infty}`] = this.rho_inf;
+    let st = this.standing;
+    e[`\\xi`] = st.xi;
+    e[`\\eta`] = st.eta;
+    e[`h`] = st.h;
+    e[`\\mu`] = st.mu;
     return e;
+  }
+  get standing(): Standing {
+    return Standing.of(this.rho_inf, mul(this.rho_inf, this.rho_inf), this.DEG);
   }
   get nf_inf(): number {
     let st = this.step(`settled`);
@@ -10028,6 +10705,7 @@ export class Medium extends Node {
     s[`ω`] = (eq(om, null) ? 1 : om);
     s[`β`] = 0;
     s[`m_l`] = 0;
+    this.aggregate.standing.put_in(s);
     for (const t of [...this.terms]) {
       if ((!eq(t.rate, null) && eq(elem(s, t.rate), null))) {
         s[t.rate] = 1;
@@ -12401,15 +13079,18 @@ export class Strip extends Node {
   }
   static run(w: World, ids: string[]) {
     for (const rid of [...ids]) {
-      let rule = first(w.theory.rules.filter(((r: any) => {
+      if (!(w.theory.rules.some(((r: any) => {
         return eq(r.id, rid);
-      })));
-      if (eq(rule, null)) {
+      })))) {
         fail(`${w.theory.name} has no rule ${rid}`);
       }
-      for (const x of [...rule.matches(w)]) {
-        rule.apply(x);
-      };
+    };
+    for (const rule of [...w.theory.rules.filter(((r: any) => {
+      return ids.some(((rid: any) => {
+        return eq(rid, r.id);
+      }));
+    }))]) {
+      w.pass(rule);
     };
   }
   static begin(w: World) {
@@ -16567,7 +17248,8 @@ export class Model extends Node {
     base[`l.DEG`] = deg;
     base[`\\nu`] = 1;
     base[`\\sigma`] = 1;
-    base[`F`] = 0.5;
+    let fF = this.fact(`F`);
+    base[`F`] = (eq(fF, null) ? NaN : this.at(fF.to, base));
     base[`\\bar{c}`] = 1;
     base[`m'`] = 1;
     base[`A'`] = 1;
@@ -18774,6 +19456,381 @@ export class Shot extends Node {
   }
 }
 
+export class Explain extends Node {
+  static ALL = [`/1`, `/2`, `/c`, `/4`];
+  static MOVING = [`/1`, `/c`, `/4`];
+  static PULSE = [`+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``];
+  static on(theory: Theory, N: number): World {
+    return theory.seed(LINE2, N, 0, 250000, 16);
+  }
+  static heading(theory: Theory): World {
+    let w = Explain.on(theory, 3);
+    Strip.light(w, 1, 1);
+    return w;
+  }
+  static read(w: World, known: Vertex[], sent: object): number[][] {
+    let R = Strip.exit_toward(w, 1);
+    let L = Strip.exit_toward(w, sub(0, 1));
+    return sorted_by(w.live, ((v: any) => {
+      return elem(v.at.components, 0);
+    })).map(((v: any) => {
+      if (!(contains(known, v))) {
+        push(known, v);
+      }
+      let who = index_of(known, v);
+      let right = elem(v.rays, R).active;
+      let left = elem(v.rays, L).active;
+      if (!(right)) {
+        sent[`${who}.r`] = false;
+      }
+      if (!(left)) {
+        sent[`${who}.l`] = false;
+      }
+      let body = w.sources.some(((s: any) => {
+        return contains(s.cells, v);
+      }));
+      return [who, (right ? 1 : 0), (left ? 1 : 0), (body ? 1 : 0), (eq(sent[`${who}.r`], true) ? 1 : 0), (eq(sent[`${who}.l`], true) ? 1 : 0)];
+    }));
+  }
+  static record(w: World, ids: string[], ticks: number): any[] {
+    let known = [];
+    let sent = ({});
+    let out = [Explain.read(w, known, sent)];
+    for (let t = 0; t < ticks; t++) {
+      Strip.begin(w);
+      Strip.run(w, ids);
+      if (!((w.sources.length === 0))) {
+        let was = Explain.read(w, known, sent);
+        Strip.run(w, [`/S.1`]);
+        let now = Explain.read(w, known, sent);
+        for (const e of [...now]) {
+          let before = first(was.filter(((o: any) => {
+            return eq(elem(o, 0), elem(e, 0));
+          })));
+          if ((eq(elem(e, 1), 1) && ((eq(before, null) || eq(elem(before, 1), 0))))) {
+            sent[`${elem(e, 0)}.r`] = true;
+          }
+          if ((eq(elem(e, 2), 1) && ((eq(before, null) || eq(elem(before, 2), 0))))) {
+            sent[`${elem(e, 0)}.l`] = true;
+          }
+        };
+      }
+      push(out, Explain.read(w, known, sent));
+    };
+    return out;
+  }
+  static rows(theory: Theory, seeds: Program[], ids: string[], ticks: number): any[] {
+    return seeds.map(((laying: any) => {
+      return Explain.record(laying(theory), ids, ticks);
+    }));
+  }
+  static film(id: string, what: string, theory: Theory, seeds: Program[], ids: string[], ticks: number): Picture {
+    let rows = Explain.rows(theory, seeds, ids, ticks);
+    let PER = 40;
+    let HOLD = 2;
+    return new Picture({ id: id, what: what, width: 900, height: add(40, mul(70, rows.length)), frames: mul((add(ticks, HOLD)), PER), paint: ((played: (Played | null)) => {
+      return new Joined({ rows: rows, per: PER });
+    }) });
+  }
+  static pair_of(t: Theory, a: number, b: number): World {
+    let w = Explain.on(t, 2);
+    Strip.light(w, 0, a);
+    Strip.light(w, 1, b);
+    return w;
+  }
+  static get meeting_a_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.pair_of(t, 1, sub(0, 1));
+    }), ((t: Theory) => {
+      return Explain.pair_of(t, 1, 1);
+    }), ((t: Theory) => {
+      return Explain.pair_of(t, sub(0, 1), 1);
+    })];
+  }
+  static meeting_a(theory: Theory): Picture {
+    return Explain.film(`explain.meeting.a`, `annihilation on three pairs of rays on two points: facing across the edge (top) they meet and the two points fold into one; side by side on one heading, or back to back, nothing happens (G/1)`, theory, Explain.meeting_a_seeds, [`/1`], 1);
+  }
+  static get meeting_b_seeds(): Program[] {
+    return [((t: Theory) => {
+      let w = Explain.on(t, 8);
+      Strip.light(w, 0, 1);
+      Strip.light(w, 7, sub(0, 1));
+      return w;
+    })];
+  }
+  static meeting_b(theory: Theory): Picture {
+    return Explain.film(`explain.meeting.b`, `two rays seven steps apart heading at each other: each carries its own point along the line, they come face to face across an edge and meet, and their two points fold into one - the line is a point shorter (G/c, G/1)`, theory, Explain.meeting_b_seeds, Explain.MOVING, 5);
+  }
+  static get meeting_c_seeds(): Program[] {
+    return [((t: Theory) => {
+      let w = Explain.on(t, 10);
+      Strip.light(w, 0, 1);
+      Strip.light(w, 5, sub(0, 1));
+      Strip.light(w, 7, sub(0, 1));
+      Strip.light(w, 9, sub(0, 1));
+      return w;
+    })];
+  }
+  static meeting_c(theory: Theory): Picture {
+    return Explain.film(`explain.meeting.c`, `one ray heading into a train of three coming the other way: it meets the first face to face and both are gone, and the two behind go on (G/c, G/1)`, theory, Explain.meeting_c_seeds, Explain.MOVING, 6);
+  }
+  static facing(t: Theory, N: number, at: number, lit_left: boolean, lit_right: boolean): World {
+    let w = Explain.on(t, N);
+    Strip.light(w, at, 1);
+    Strip.light(w, add(at, 1), sub(0, 1));
+    if (lit_left) {
+      Strip.light(w, at, sub(0, 1));
+    }
+    if (lit_right) {
+      Strip.light(w, add(at, 1), 1);
+    }
+    return w;
+  }
+  static get room_a_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.facing(t, 2, 0, false, false);
+    }), ((t: Theory) => {
+      return Explain.facing(t, 2, 0, true, false);
+    }), ((t: Theory) => {
+      return Explain.facing(t, 2, 0, true, true);
+    })];
+  }
+  static room_a(theory: Theory): Picture {
+    return Explain.film(`explain.room.a`, `a meeting with nothing beyond it, three times: dark behind both rays, a point is made at each end; dark behind one, one point; lit behind both, none - and the two that met fold into one each time (G/1)`, theory, Explain.room_a_seeds, [`/1`], 1);
+  }
+  static get room_b_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.facing(t, 8, 3, false, false);
+    }), ((t: Theory) => {
+      return Explain.facing(t, 2, 0, false, false);
+    })];
+  }
+  static room_b(theory: Theory): Picture {
+    return Explain.film(`explain.room.b`, `the same meeting inside a line (top) and with nothing beyond it (bottom): inside, the points behind are already there, nothing is made, and the line is a point shorter; at the end two points are made and it is a point longer (G/1)`, theory, Explain.room_b_seeds, [`/1`], 1);
+  }
+  static get room_c_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.facing(t, 2, 0, false, false);
+    })];
+  }
+  static room_c(theory: Theory): Picture {
+    return Explain.film(`explain.room.c`, `a meeting with nothing beyond it and every rule run: the ends, where nothing stands behind, make new points every time, while inside the meetings fold points away (G/1, G/2, G/c)`, theory, Explain.room_c_seeds, Explain.ALL, 6);
+  }
+  static get creation_a_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.on(t, 1);
+    }), ((t: Theory) => {
+      return Explain.heading(t);
+    }), ((t: Theory) => {
+      return Strip.left(t, ((u: Theory) => {
+        return Explain.facing(u, 2, 0, false, false);
+      }), [`/1`]);
+    })];
+  }
+  static creation_a(theory: Theory): Picture {
+    return Explain.film(`explain.creation.a`, `creation on three: a bare point lights both its ways; a point a ray stands on is left as it is; the point two rays folded into is handed back the one it held and both are lit (G/2)`, theory, Explain.creation_a_seeds, [`/2`], 1);
+  }
+  static get creation_b_seeds(): Program[] {
+    return [((t: Theory) => {
+      let w = Explain.on(t, 5);
+      Strip.light(w, 2, 1);
+      return w;
+    })];
+  }
+  static creation_b(theory: Theory): Picture {
+    return Explain.film(`explain.creation.b`, `five points, a ray standing on the middle one: every bare point lights at once; the ray's own point is carried along under it and is never bare, so it is never lit (G/2, G/c)`, theory, Explain.creation_b_seeds, Explain.ALL, 3);
+  }
+  static get creation_c_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.facing(t, 2, 0, false, false);
+    })];
+  }
+  static creation_c(theory: Theory): Picture {
+    return Explain.film(`explain.creation.c`, `a meeting and every rule run on it: the two points fold into one, creation hands it back lit, the rays carry their points out, and meet again (G/1, G/2, G/c)`, theory, Explain.creation_c_seeds, Explain.ALL, 6);
+  }
+  static sources(theory: Theory, N: number, at: number[]): World {
+    let w = Explain.on(theory, N);
+    for (const p of [...at]) {
+      w.add(new Scripted({ at: new Vector({ components: [p] }), plan: Explain.PULSE, weight: 1 }));
+    };
+    return w;
+  }
+  static get pair_a_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.sources(t, 13, [6]);
+    })];
+  }
+  static pair_a(theory: Theory): Picture {
+    return Explain.film(`explain.pair.a`, `one body in the vacuum, every rule run: what it lights (blue) goes out into the vacuum's own rays and meets them`, theory, Explain.pair_a_seeds, Explain.ALL, 10);
+  }
+  static get pair_b_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.sources(t, 14, [3, 10]);
+    })];
+  }
+  static pair_b(theory: Theory): Picture {
+    return Explain.film(`explain.pair.b`, `two bodies in the vacuum, every rule run: what each lights (blue) goes out into the vacuum's own rays, and between them into what the other lit`, theory, Explain.pair_b_seeds, Explain.ALL, 10);
+  }
+  static get pair_c_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.sources(t, 14, [3]);
+    }), ((t: Theory) => {
+      return Explain.sources(t, 14, [3, 10]);
+    })];
+  }
+  static pair_c(theory: Theory): Picture {
+    return Explain.film(`explain.pair.c`, `one body (top) and two (bottom) in the same vacuum, every rule run, side by side: what the second adds between them`, theory, Explain.pair_c_seeds, Explain.ALL, 10);
+  }
+  static get vacuum_a_seeds(): Program[] {
+    return [Strip.point];
+  }
+  static vacuum_a(theory: Theory): Picture {
+    return Explain.film(`explain.vacuum.a`, `one point and every rule of the vacuum: it splits, its rays carry their points out, the ends make new points, and inside rays meet and points are lit again (G/1, G/2, G/c)`, theory, Explain.vacuum_a_seeds, Explain.ALL, 12);
+  }
+  static get vacuum_b_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.on(t, 7);
+    })];
+  }
+  static vacuum_b(theory: Theory): Picture {
+    return Explain.film(`explain.vacuum.b`, `a line of bare points and every rule of the vacuum: every point lights at once, the ends make new points, and inside meetings and creation take turns (G/1, G/2, G/c)`, theory, Explain.vacuum_b_seeds, Explain.ALL, 10);
+  }
+  static get vacuum_c_seeds(): Program[] {
+    return [((t: Theory) => {
+      return Explain.on(t, 7);
+    }), ((t: Theory) => {
+      let w = Explain.on(t, 7);
+      Strip.light(w, 3, 1);
+      return w;
+    })];
+  }
+  static vacuum_c(theory: Theory): Picture {
+    return Explain.film(`explain.vacuum.c`, `a bare line (top) and the same line with one ray put in (bottom), every rule run: the point the ray stands on is not lit with the rest, and that place runs out of step (G/1, G/2, G/c)`, theory, Explain.vacuum_c_seeds, Explain.ALL, 10);
+  }
+}
+
+export class Joined extends Painter {
+  get rows(): any[] { return this.read("rows"); }
+  set rows(v: any[]) { this.write("rows", v); }
+  get per(): number { return this.read("per"); }
+  set per(v: number) { this.write("per", v); }
+  get at(): number { return this.read("at", () => 0); }
+  set at(v: number) { this.write("at", v); }
+  frame(s: Surface, dt: number) {
+    s.clear_rect(0, 0, s.width, s.height);
+    s.fill_style(Ink.BACK);
+    s.fill_rect(0, 0, s.width, s.height);
+    let last = sub(first(this.rows).length, 1);
+    let k = Fmt.min(last, Math.floor((div(this.at, this.per))));
+    let MOVE = 0.6;
+    let raw = Fmt.min(1, div((div(mod(this.at, this.per), this.per)), MOVE));
+    let u = (ge(k, last) ? 1 : mul(mul(raw, raw), (sub(3, mul(2, raw)))));
+    let a_ = (ge(k, last) ? last : k);
+    let b_ = (ge(k, last) ? last : add(k, 1));
+    for (let ri = 0; ri < this.rows.length; ri++) {
+      let row = elem(this.rows, ri);
+      let most = row.reduce(((m: any, l: any) => {
+        return Fmt.max(m, l.length);
+      }), 1);
+      let CELL = Fmt.min(56, div(840, most));
+      let cy = add(add(40, mul(70, ri)), 30);
+      let A = elem(row, a_);
+      let B = elem(row, b_);
+      let place = ((l: any[], i: number) => {
+        return add(450, mul((sub(i, div((sub(l.length, 1)), 2))), CELL));
+      });
+      let in_b = ((who: number) => {
+        return (index_of(B.map(((e: any) => {
+          return elem(e, 0);
+        })), who) ?? (sub(0, 1)));
+      });
+      let in_a = ((who: number) => {
+        return (index_of(A.map(((e: any) => {
+          return elem(e, 0);
+        })), who) ?? (sub(0, 1)));
+      });
+      s.stroke_style(`rgba(${Ink.NEUTRAL},0.16)`);
+      s.line_width(1);
+      s.begin_path;
+      s.move_to(sub(add(mul(place(A, 0), (sub(1, u))), mul(place(B, 0), u)), div(CELL, 2)), cy);
+      s.line_to(add(add(mul(place(A, sub(A.length, 1)), (sub(1, u))), mul(place(B, sub(B.length, 1)), u)), div(CELL, 2)), cy);
+      s.stroke;
+      let drawn = [];
+      for (let i = 0; i < A.length; i++) {
+        let e = elem(A, i);
+        let j = in_b(elem(e, 0));
+        if (ge(j, 0)) {
+          push(drawn, [e, add(mul(place(A, i), (sub(1, u))), mul(place(B, j), u)), 1, true]);
+        } else {
+          let ends = [sub(i, 1), add(i, 1)].filter(((n: any) => {
+            return (ge(n, 0) && lt(n, A.length));
+          })).map(((n: any) => {
+            return in_b(elem(elem(A, n), 0));
+          })).filter(((n: any) => {
+            return ge(n, 0);
+          }));
+          let to = ((ends.length === 0) ? place(A, i) : div(sum(ends.map(((n: any) => {
+            return place(B, n);
+          }))), ends.length));
+          push(drawn, [e, add(mul(place(A, i), (sub(1, u))), mul(to, u)), sub(1, u), true]);
+        }
+      };
+      for (let j = 0; j < B.length; j++) {
+        let e = elem(B, j);
+        if (lt(in_a(elem(e, 0)), 0)) {
+          let ends = [sub(j, 1), add(j, 1)].filter(((n: any) => {
+            return ((ge(n, 0) && lt(n, B.length)) && ge(in_a(elem(elem(B, n), 0)), 0));
+          }));
+          let from = ((ends.length === 0) ? place(B, j) : place(B, first(ends)));
+          push(drawn, [e, add(mul(from, (sub(1, u))), mul(place(B, j), u)), u, false]);
+        }
+      };
+      for (const d of [...drawn]) {
+        let x = elem(d, 1);
+        let alpha = elem(d, 2);
+        let now = (lt(u, 0.5) ? ((elem(d, 3) ? elem(d, 0) : null)) : first(B.filter(((e: any) => {
+          return eq(elem(e, 0), elem(elem(d, 0), 0));
+        }))));
+        if ((!eq(now, null) && eq(elem(now, 3), 1))) {
+          s.fill_style(`rgba(${Ink.SOURCE},0.14)`);
+          s.fill_rect(sub(x, mul(CELL, 0.32)), sub(cy, mul(CELL, 0.32)), mul(CELL, 0.64), mul(CELL, 0.64));
+          s.stroke_style(`rgba(${Ink.SOURCE},0.9)`);
+          s.line_width(1.5);
+          s.stroke_rect(sub(x, mul(CELL, 0.32)), sub(cy, mul(CELL, 0.32)), mul(CELL, 0.64), mul(CELL, 0.64));
+        }
+        s.fill_style(`rgba(${Ink.NEUTRAL},${mul(0.7, alpha)})`);
+        s.begin_path;
+        s.arc(x, cy, Fmt.min(3, mul(CELL, 0.08)), 0, mul(2, Math.PI));
+        s.fill;
+        if (!eq(now, null)) {
+          for (const sg of [...[1, sub(0, 1)]]) {
+            let on = (gt(sg, 0) ? eq(elem(now, 1), 1) : eq(elem(now, 2), 1));
+            if (on) {
+              let mine = (gt(sg, 0) ? eq(elem(now, 4), 1) : eq(elem(now, 5), 1));
+              let ink = (mine ? Ink.BLUE : Ink.NEUTRAL);
+              let size = Fmt.min(9, mul(CELL, 0.22));
+              let hx = add(x, mul(mul(sg, CELL), 0.3));
+              s.stroke_style(`rgba(${ink},${mul(0.35, alpha)})`);
+              s.line_width(mul(size, 0.45));
+              s.begin_path;
+              s.move_to(sub(x, mul(mul(sg, CELL), 0.1)), cy);
+              s.line_to(sub(hx, mul(mul(sg, size), 0.4)), cy);
+              s.stroke;
+              s.fill_style(`rgba(${ink},${mul(0.95, alpha)})`);
+              s.begin_path;
+              s.move_to(add(hx, mul(mul(sg, size), 0.6)), cy);
+              s.line_to(sub(hx, mul(mul(sg, size), 0.4)), sub(cy, mul(size, 0.5)));
+              s.line_to(sub(hx, mul(mul(sg, size), 0.4)), add(cy, mul(size, 0.5)));
+              s.fill;
+            }
+          };
+        }
+      };
+    };
+    this.at = add(this.at, 1);
+  }
+}
+
 export class Sky extends Painter {
   get shot(): Shot { return this.read("shot"); }
   set shot(v: Shot) { this.write("shot", v); }
@@ -18988,11 +20045,6 @@ export const G = new (class G extends Theory {
   }), source: "`rule /1 \\\"Annihilation\\\" | σ (x: 1 Edge{active}) => x.ANNIHILATE`", body: ((x: Edge) => {
     return x.ANNIHILATE;
   }) });
-  static "rule 2" = new Rule({ id: "/2", name: "Creation", rate: "ν", over: "Vertex", single: true, where: ((it: any) => {
-    return it.neutral;
-  }), source: "`rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE`", body: ((x: Vertex) => {
-    return x.CREATE;
-  }) });
   static "rule c" = new Rule({ id: "/c", name: "Movement", rate: "σ", over: "Ray", single: false, where: ((it: any) => {
     return it.active;
   }), source: "`rule /c \\\"Movement\\\" | σ (x: Ray{active}) => x.MOVE`", body: ((x: Ray) => {
@@ -19000,6 +20052,11 @@ export const G = new (class G extends Theory {
   }) });
   static "rule 4" = new Rule({ id: "/4", name: "Arrival", rate: null, over: "Ray", single: false, where: null, source: "`rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE`", body: ((x: Ray) => {
     return x.SETTLE;
+  }) });
+  static "rule 2" = new Rule({ id: "/2", name: "Creation", rate: "ν", over: "Vertex", single: true, where: ((it: any) => {
+    return it.neutral;
+  }), source: "`rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE`", body: ((x: Vertex) => {
+    return x.CREATE;
   }) });
   static "rule S.1" = new Rule({ id: "/S.1", name: "Emission", rate: null, over: "Boundary", single: true, where: ((it: any) => {
     return (it.emits && it.vertex.source.spare);
@@ -19340,7 +20397,10 @@ export const G = new (class G extends Theory {
     return new Asked({ asks: `a local is a point and its rays at once, and every rule's pattern narrows it to what the rule fires on. Counted that way, in l's own rays, what do the rules do to the rays standing at a local?`, about: `\\Delta \\narrow{l}{active}`, leads: `THE RAYS AT A LOCAL, followed a step and a tick: lit by creation on every way of a point nothing stands on, taken one apiece where a lit ray's next ray is lit, and lit by a source on the ways it emits.` });
   } });
   static "theorem vacuum.space" = new Theorem({ id: "vacuum.space", body: () => {
-    return new Asked({ asks: `and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?`, about: `\\Delta \\narrow{\\forall}{@ == l}`, leads: `THE SPACE AT A LOCAL: half a point for every meeting seen from l's end, since a meeting folds one of its two points into the other, and one point handed back by every creation.` });
+    return new Asked({ asks: `and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?`, about: `\\Delta \\narrow{\\forall}{@ == l}`, leads: `THE SPACE AT A LOCAL: a point for every swallow the settle takes - a meeting of two standing points, taken by both - and a point handed back by every creation that has one to hand back.` });
+  } });
+  static "theorem vacuum.standing" = new Theorem({ id: "vacuum.standing", body: () => {
+    return new Asked({ asks: `a meeting swallows only two points that still stand, and a creation hands back only what is there to hand back. How many points stand in the settled vacuum, and what do they hold?`, about: `\\eta`, leads: `WHAT STANDS: the chain of swallows and hand-backs the rules run, settled.` });
   } });
   static "theorem vacuum.creation" = new Theorem({ id: "vacuum.creation", body: () => {
     return new Asked({ asks: `creation, at a local: what share of l's ways does it light a tick?`, about: `S^{+}`, leads: `CREATION AT A LOCAL (G/2), per way: a rule, written S, marked + for putting rays in - every way of a point nothing stands on, lit at once.` });
@@ -19483,6 +20543,9 @@ export const G = new (class G extends Theory {
   static "theorem lattice.counting" = new Theorem({ id: "lattice.counting", body: () => {
     return new Asked({ asks: `a body has a size, so the same counting that says how far away something is has to say how big it is. What are the two counts?`, about: `l.ball\\paren{\\bar{R}}.count` });
   } });
+  static "theorem vacuum.since" = new Theorem({ id: "vacuum.since", body: () => {
+    return new Asked({ asks: `the line at a local reads every body as if it had always been sending - an infinite past. Put the time in instead: t ticks on, each body having begun to send at its own tick, what is at a local?`, about: `\\rho_{l}\\paren{t} \\aside{from a start}`, leads: `THE LOCAL LINE WITH THE TIME IN IT: a body is in the sum only once what it sent has had the ticks to get there - one step a tick - and in full from then on; every start pushed back to the infinite past, it is the line as read before.` });
+  } });
   static "theorem gravity.mass" = new Theorem({ id: "gravity.mass", body: () => {
     return new Asked({ asks: `a source says how often it announces itself and how big it is, and nothing else. What is it worth, per unit of the face it announces through, to everything around it?`, about: `\\bar{m}\\paren{\\bar{R}}` });
   } });
@@ -19597,18 +20660,19 @@ export const G = new (class G extends Theory {
   constructor() { super(); this.rules = collect_rules(this); this.theorems = collect_theorems(this); }
 })()
 
-Object.defineProperty(G, "equation", { value: { latex: "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega", terms: [
-  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "2", at: (s: any) => 2 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "s.F", at: (s: any) => s.F }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "-2", at: (s: any) => (-2) }, space: { source: "-1", at: (s: any) => (-1) }, folds: { source: "1", at: (s: any) => 1 } } },
-  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "0", at: (s: any) => 0 }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "0", at: (s: any) => 0 }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "0", at: (s: any) => 0 }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "0", at: (s: any) => 0 }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: true, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, asked: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "s.DEG", at: (s: any) => s.DEG }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "1 - s.ω", at: (s: any) => sub(1, s.ω) }, draws: null, needs: 0, outside: false, settles: false, share: { source: "s.n_f / s.DEG * (1 - s.ρ)", at: (s: any) => mul(div(s.n_f, s.DEG), (sub(1, s.ρ))) }, asked: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, around: { source: "s.n_f / s.DEG", at: (s: any) => div(s.n_f, s.DEG) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "-s.DEG", at: (s: any) => (-s.DEG) } } },
-  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "s.n_f * (1 - s.ρ)", at: (s: any) => mul(s.n_f, (sub(1, s.ρ))) }, asked: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, around: { source: "s.n_f", at: (s: any) => s.n_f }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
+Object.defineProperty(G, "equation", { value: { latex: "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", terms: [
+  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "2", at: (s: any) => 2 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "s.F", at: (s: any) => s.F }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "-2", at: (s: any) => (-2) }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "1", at: (s: any) => 1 } } },
+  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "(1 - s.ρ) * s.F", at: (s: any) => mul((sub(1, s.ρ)), s.F) }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "1 - s.ω", at: (s: any) => sub(1, s.ω) }, draws: null, needs: 2, outside: false, settles: false, share: { source: "(1 - s.ρ) * s.F", at: (s: any) => mul((sub(1, s.ρ)), s.F) }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", at: (s: any) => mul((mul(s.μ, (sub(1, (sub(1, mul(s.ξ, s.ξ))))))), s.F) }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "s.μ * (1 - (1 - s.ξ * s.ξ))", at: (s: any) => mul(s.μ, (sub(1, (sub(1, mul(s.ξ, s.ξ)))))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "-1", at: (s: any) => (-1) }, folds: { source: "0", at: (s: any) => 0 } } },
   { rule: { id: "/c", rate: "σ", name: "Movement", over: "Ray", where: { source: "active" }, source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }, rate: "σ", degree: 1, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: true, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 1, outside: false, settles: false, share: { source: "1 - s.ω", at: (s: any) => sub(1, s.ω) }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "1 - s.ω", at: (s: any) => sub(1, s.ω) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/c", rate: "σ", name: "Movement", over: "Ray", where: { source: "active" }, source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }, rate: "σ", degree: 1, outside: false, settles: false, transport: true, leans: "S_f", turned: "way", doing: { carries: true, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 1, outside: false, settles: false, share: { source: "0", at: (s: any) => 0 }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "0", at: (s: any) => 0 }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/c", rate: "σ", name: "Movement", over: "Ray", where: { source: "active" }, source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }, rate: "σ", degree: 1, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: true, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 1, outside: false, settles: false, share: { source: "s.ω", at: (s: any) => s.ω }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "s.ω", at: (s: any) => s.ω }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
   { rule: { id: "/c", rate: "σ", name: "Movement", over: "Ray", where: { source: "active" }, source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }, rate: "σ", degree: 1, outside: false, settles: false, transport: true, leans: "S_f", turned: "way", doing: { carries: true, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 1, outside: false, settles: false, share: { source: "s.ω", at: (s: any) => s.ω }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "s.ω", at: (s: any) => s.ω }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
   { rule: { id: "/4", rate: null, name: "Arrival", over: "Ray", where: null, source: "rule /4 \"Arrival\" (x: Ray) => x.SETTLE" }, rate: null, degree: 0, outside: false, settles: true, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: true, share: { source: "1", at: (s: any) => 1 }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: true, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "s.DEG", at: (s: any) => s.DEG }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", at: (s: any) => mul(s.DEG, (mul((sub(1, s.ω)), (sub(1, (sub(add(mul(s.η, s.h), 1), s.η))))))) }, draws: null, needs: 0, outside: false, settles: false, share: { source: "s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", at: (s: any) => mul(div(s.n_f, s.DEG), (Math.pow((sub(1, s.ρ)), s.DEG))) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "s.n_f / s.DEG", at: (s: any) => div(s.n_f, s.DEG) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "-s.DEG", at: (s: any) => (-s.DEG) } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "1 - (s.η * s.h + 1 - s.η)", at: (s: any) => sub(1, (sub(add(mul(s.η, s.h), 1), s.η))) }, draws: null, needs: 0, outside: false, settles: false, share: { source: "(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", at: (s: any) => mul((sub(add(mul(s.η, s.h), 1), s.η)), (Math.pow((sub(1, s.ρ)), s.DEG))) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "s.η * s.h + 1 - s.η", at: (s: any) => sub(add(mul(s.η, s.h), 1), s.η) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "s.DEG", at: (s: any) => s.DEG }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", at: (s: any) => mul((mul((sub(1, s.ω)), (sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))))), (Math.pow((sub(1, s.ρ)), s.DEG))) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", at: (s: any) => mul((sub(1, s.ω)), (sub(1, (sub(add(mul(s.η, s.h), 1), s.η))))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "s.DEG", at: (s: any) => s.DEG }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", at: (s: any) => mul((sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))), (Math.pow((sub(1, s.ρ)), s.DEG))) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "1 - (s.η * s.h + 1 - s.η)", at: (s: any) => sub(1, (sub(add(mul(s.η, s.h), 1), s.η))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
   { rule: { id: "/S.1", rate: null, name: "Emission", over: "Boundary", where: { source: "emits & vertex.source.spare" }, source: "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}" }, rate: null, degree: 0, outside: true, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: true, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: true, settles: false, share: { source: "s.ω * (1 - s.β)", at: (s: any) => mul(s.ω, (sub(1, s.β))) }, asked: { source: "1 - s.β", at: (s: any) => sub(1, s.β) }, around: { source: "s.ω", at: (s: any) => s.ω }, rays: { source: "1", at: (s: any) => 1 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } }
 ] } });
 
@@ -19624,4 +20688,4 @@ export const sep2 = `, `;
 export const plus = ` + `;
 export const ind2 = `  `;
 export const nl0 = `\n`;
-export const METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)";
+export const METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)";

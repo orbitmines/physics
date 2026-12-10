@@ -109,7 +109,9 @@ Model := class < theory: Theory {
     base["l.DEG"] = deg
     base["\\nu"] = 1
     base["\\sigma"] = 1
-    base["F"] = 0.5
+    /* the share of the ray across that comes back, as the closure counts it on the lattice's offsets */
+    fF := this.fact("F")
+    base["F"] = fF == None ? Real.NAN : this.at(fF.to, base)
     base["\\bar{{c}}"] = 1
     base["m'"] = 1
     base["A'"] = 1

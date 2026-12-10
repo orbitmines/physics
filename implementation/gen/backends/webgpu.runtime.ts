@@ -87,14 +87,16 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
    * the rules' kernels read the same term functions the medium's do, and those take the closure's own constants off
    * `xc` - so this world writes them too, at the one place both agree on (Kernels.medium_helpers)
    */
-  const EXTRAS = 22, CN = Math.floor((EXTRAS + 3) / 4);
+  const EXTRAS = 28, CN = Math.floor((EXTRAS + 3) / 4);
   const DIR = new Float32Array((A + 2 * MAXH + CN) * 4);
   {
     const kind: any = theory ?? physics.G;
     const deep = kind?.lattice?.D ?? 3;
     const law: any = physics.Aggregate.of(kind, DEG, deep);
     const base: any = law.base ?? {};
-    const extras = [law.nf_inf, law.rho_inf, DEG, law.NEAR, 0, 1, deep, 1, base["\\omega"] ?? 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, base["\\sigma"] ?? 1, 0, 1, 0];
+    /* and whether a point stands and holds any, the settled vacuum's (Standing): xi, eta, h, mu */
+    const standing: any = law.standing;
+    const extras = [law.nf_inf, law.rho_inf, DEG, law.NEAR, 0, 1, deep, 1, base["\\omega"] ?? 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, base["\\sigma"] ?? 1, 0, 1, 0, 0, 0, standing.xi, standing.eta, standing.h, standing.mu];
     for (let k = 0; k < EXTRAS; k++) DIR[(A + 2 * MAXH) * 4 + k] = extras[k];
   }
   const holes: any[] = [];
@@ -373,7 +375,7 @@ export async function medium(N: number, A = 96, K = 3, tags = 1, theory?: any, D
   const ledger = apart ? 2 : planes;
   /* the ledgers: rho, the record read out, its gradient, the record, blocks, the pair's destroyed space, what arrived per plane, the growth */
   const slots = 9 + ledger;
-  const EXTRAS = 24, CN = Math.floor((EXTRAS + 3) / 4);
+  const EXTRAS = 28, CN = Math.floor((EXTRAS + 3) / 4);
   /* where the host asks what a point is going by: a room of its own, not one a body (a million bodies are not asked about at once) */
   const ENTRIES = Math.min(CAP * K * K * 4, 1 << 16);
   /* what a body has sent, a number a c-bar out from it: it is a body's own, not a cell's, and it moves with the body (Medium.rungs, Medium.beam) */
@@ -512,7 +514,7 @@ export async function medium(N: number, A = 96, K = 3, tags = 1, theory?: any, D
   const chain_a0 = a0_fact ? model.at(a0_fact.to, model.settled(DEG)) : 0;
   if (!(chain_a0 > 0)) throw new Error("the chain gives no a_0 to run the medium on");
   const a0_vacuum = chain_a0 * a0_share;
-  const extras = [law.nf_inf, law.rho_inf, DEG, law.NEAR, vacuum, facing, D, 1, omega, OUT, rungs, BOD, BEAMC, BEAM, WHOM, TRACK, enhance, a0_vacuum, sigma * a0_share, own, crowd, a0_from, apart ? 1 : 0, local ? HSLOTS : 0];
+  const extras = [law.nf_inf, law.rho_inf, DEG, law.NEAR, vacuum, facing, D, 1, omega, OUT, rungs, BOD, BEAMC, BEAM, WHOM, TRACK, enhance, a0_vacuum, sigma * a0_share, own, crowd, a0_from, apart ? 1 : 0, local ? HSLOTS : 0, law.standing.xi, law.standing.eta, law.standing.h, law.standing.mu];
   for (let k = 0; k < EXTRAS; k++) DIR[(A + 2 * MAXH) * 4 + k] = extras[k];
   /* the ways and the constants stand for the whole run; what is asked of the medium is written where it is asked */
   device.queue.writeBuffer(dirb, 0, DIR);

@@ -130,8 +130,15 @@ Aggregate := class < theory: Theory {
     e := this.env
     e["\\rho"] = this.rho_inf
     e["\\rho_{{\\infty}}"] = this.rho_inf
+    st := this.standing
+    e["\\xi"] = st.xi
+    e["\\eta"] = st.eta
+    e["h"] = st.h
+    e["\\mu"] = st.mu
     e
   }
+  /* WHAT STANDS IN THE SETTLED VACUUM (Standing): the chain of swallows and hand-backs at the settled density, creating where the making pays for the meetings - rho_infty squared */
+  standing (): Standing => Standing.of(this.rho_inf, this.rho_inf * this.rho_inf, this.DEG)
   nf_inf (): Real => {
     st := this.step("settled")
     return Real.NAN if st == None

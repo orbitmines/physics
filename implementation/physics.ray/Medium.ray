@@ -319,6 +319,8 @@ Medium := class < theory: Theory, N: N, A: N, K: N {
     s["ω"] = om == None ? 1 : om
     s["β"] = 0
     s["m_l"] = 0
+    /* whether a point stands and holds any: the settled vacuum's, which the medium runs on (Standing) */
+    this.aggregate.standing.put_in(s)
     this.terms.for(t => { s[t.rate] = 1 if t.rate != None & s[t.rate] == None })
     s
   }
