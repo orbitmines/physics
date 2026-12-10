@@ -68,6 +68,8 @@ G: Theory = class {
    * ways (D + 1) would meet. Kept at eight for now; DEG is dynamic, the settled vacuum holding half as many again
    */
   lattice (): Geometry => BCC8
+  /* what a page draws beside a step of a derivation, by the step's id: the ball, counted, beside `l.ball` */
+  beside (step: String): String[] => step == "is(l.ball\\paren{{\\bar{{R}}}}.count)" ? ["lattice.ball.2d", "lattice.ball.3d"] : []
 
   rule /1 "Annihilation" | σ (x: 1 Edge{active}) => x.ANNIHILATE
   /* a POINT that nothing stands on unfolds: a point any ray stands on stays folded, and the space around matter warps */
@@ -176,6 +178,10 @@ G: Theory = class {
   /* THE SHADOW, general relativity against this model across one seam, each half off its own critical impact parameter (`gravity.shadow`) */
   visual "gravity.shadow" () => G.shadow
 
+  /* THE BALL A BODY IS, COUNTED (Ball.ray): one point and the lattice's exits walked out of it a step a tick - every place first reached at r a shell, everything within R the ball - in three dimensions, and the same exits seen in two. Drawn beside `l.ball` wherever a derivation sets it (`beside`) */
+  visual "lattice.ball.2d" () => Ball.film("lattice.ball.2d", "one point and its exits walked a step a tick, seen in two dimensions: every place first reached at r is a shell, l.shell(r), and everything within R steps is the ball, l.ball(R) - the lattice's own exits, the last component dropped", G, 2, 5)
+  visual "lattice.ball.3d" () => Ball.film("lattice.ball.3d", "one point and the lattice's eight exits walked a step a tick: every place first reached at r is a shell, l.shell(r), and everything within R steps is the ball, l.ball(R), turning once round", G, 3, 4)
+
   /* one rule, run on its seeds: /1 on a meeting, /2 on what /1 left of it */
   strip (id: String): Picture => {
     ink := Ink()
@@ -204,11 +210,13 @@ G: Theory = class {
   /*
    * ANNIHILATION, A TICK AT A TIME: two rays seven points apart on a line, heading at each other, and only /1 and /c
    * (settled by /4) run. They step in a point a tick until they face each other across one edge; then they meet, both go
-   * dark, and their two points fold into one neutral point - drawn halfway between where the two were. Behind each ray the way was dark, so the point there comes to stand for one more (a dot over it)
+   * dark, and their two points fold into one neutral point - the line closes up, every point still a cell from the next
+   * (`Ink.even`), centred
    */
   annihilation_film (): Picture => {
     ink := Ink()
     ink.every = true
+    ink.even = true
     w := Strip.line(this, 10)
     Strip.light(w, 1, 1)
     Strip.light(w, 8, 0 - 1)
@@ -217,29 +225,40 @@ G: Theory = class {
       Strip.run(w, ["/1", "/c", "/4"])
       Strip.lane(w, ink)
     }))
-    ink.centre = 4.5
+    ink.centre = 0
     ink.span = 5.2
-    Strip.tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points collapse into one neutral point between them, and the point behind each, its way dark, comes to stand for one more (G/1, with G/c and G/4)", lanes, ink)
+    Strip.tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes, ink)
   }
 
   /*
-   * CREATION, A TICK AT A TIME: one neutral point on a line and nothing else, and only /2 and /c (settled by /4) run. It
-   * expands: a point is made beside it and its every exit is lit, two rays pointing opposite ways. They step out a point a
-   * tick, making the room ahead of them at the ends; the point they left is neutral again and expands again, every tick -
-   * now inside the line, so the point it is handed comes to stand at it (a dot over it), and another pair goes out
+   * CREATION, A RULE AT A TIME: a line of neutral points and every rule of the vacuum, read after /1, after /c and /4,
+   * and after /2 - so the line is seen to alternate. Every point is neutral and creates: each way of it lit, both ways.
+   * Then every two rays facing across an edge annihilate - the points they stood on fold together and the line is
+   * neutral again - and the outermost rays, with nothing to meet, step out and make new points at the ends; creation
+   * lights every neutral point again, handing back what was folded. A reading that changed nothing is not a frame
    */
   creation_film (): Picture => {
     ink := Ink()
     ink.every = true
-    w := Strip.point(this)
-    lanes := [Strip.lane(w, ink)].concat(Array.range(6).map(t => {
+    ink.even = true
+    w := this.seed(LINE2, 6, 0, 250000, 16)
+    sig := (l: Lane): String => {
+      pts := l.points.join(" ")
+      rays := l.sides.map(sd => "{sd.at}:{sd.sign}").join(" ")
+      "{pts}|{rays}"
+    }
+    lanes := [Strip.lane(w, ink)]
+    Array.range(4).for(t => {
       Strip.begin(w)
-      Strip.run(w, ["/c", "/4", "/2"])
-      Strip.lane(w, ink)
-    }))
+      [["/1"], ["/c", "/4"], ["/2"]].for(ids => {
+        Strip.run(w, ids)
+        now := Strip.lane(w, ink)
+        lanes.push(now) if sig(now) != sig(lanes.last)
+      })
+    })
     ink.centre = 0
-    ink.span = 7.4
-    Strip.tell("rule.creation", "one neutral point and nothing else: it expands - a point is made beside it and both its ways are lit, two rays pointing opposite ways; they step out a point a tick and make the room ahead of them, and the point they left, neutral again, expands again every tick - inside the line now, so the point it is handed stands at it (a dot over it) and another pair goes out (G/2, with G/c and G/4)", lanes, ink)
+    ink.span = 8.6
+    Strip.tell("rule.creation", "a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)", lanes, ink)
   }
 
   /*

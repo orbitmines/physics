@@ -41,6 +41,8 @@ Ink := class {
   centre: Real? = None
   /* how far either side of `centre` a film shows, the whole film long: None fits it to the rays and points of each frame */
   span: Real? = None
+  /* a film about the points: each drawn at its place in the order the line is joined, a cell apart, centred - not at its place on the line - so two points folded into one are one point and the line closes up */
+  even: boolean = false
   /* a source's cell: the panels' body colour (Panel.ONE), a square round the node it owns, and what it is doing written over it in the same */
   static SOURCE = "74,168,235"
 }
@@ -48,17 +50,10 @@ Ink := class {
 /* a ray as drawn: the node it is on, which way it points (+1 / -1 along the line), and its ink */
 Side := class < at: Real, sign: Real, ink: String { }
 
-/*
- * one lane of a strip: the live points and the active rays of a world, read off it - and the nodes its sources own, and
- * what they are doing; how many points of space beyond itself each live point stands for (`stands`, one to a point, those
- * it holds not counted); and every point folded away, with where the point that holds it is (`folded`, [at, held at]) -
- * a point holding another is drawn halfway between the two, one point where two were
- */
+/* one lane of a strip: the live points and the active rays of a world, read off it - and the nodes its sources own, and what they are doing */
 Lane := class < points: Real[], sides: Side[] {
   sources: Real[] = []
   says: String = ""
-  stands: Real[] = []
-  folded: Array = []
 }
 
 /*
@@ -136,15 +131,15 @@ Strip := class {
   /* the world as a lane: every live point, every active ray, every node a source owns */
   static lane (w: World, ink: Ink): Lane => {
     pts := w.live.map(v => v.at.components[0])
-    sides := w.live.reduce([], (out, v) => v.rays.filter(r => r.active).reduce(out, (o, r) => o.push(Side(at: v.at.components[0], sign: r.along.components[0], ink: ink.ink_of(r)))))
-    l := Lane(points: pts, sides: sides)
-    w.sources.for(s => { s.cells.for(c => { l.sources.push(c.at.components[0]) }) })
-    l.stands = w.live.map(v => v.density - v.held.reduce(0, (n, h) => n + h.density) - 1)
-    l.folded = w.vertices.filter(v => !v.alive).map(v => {
+    /* a ray on a point folded away stands on the point that holds it: the two are one point */
+    on := (v: Vertex): Real => {
       root := v
       while !root.alive { root = root.folded_into }
-      [v.at.components[0], root.at.components[0]]
-    })
+      root.at.components[0]
+    }
+    sides := w.vertices.reduce([], (out, v) => v.rays.filter(r => r.active).reduce(out, (o, r) => o.push(Side(at: on(v), sign: r.along.components[0], ink: ink.ink_of(r)))))
+    l := Lane(points: pts, sides: sides)
+    w.sources.for(s => { s.cells.for(c => { l.sources.push(c.at.components[0]) }) })
     l
   }
 
@@ -192,7 +187,7 @@ Strip := class {
 
   /* A FILM OF WHAT A SOURCE DOES, A TICK AT A TIME: lanes that each say it (`Lane.says`), each held long enough to read */
   static tell (id: String, what: String, lanes: Lane[], ink: Ink): Picture => {
-    ink.centre = Strip.centre_of(lanes)
+    ink.centre = Strip.centre_of(lanes) if ink.centre == None
     PER := 40
     HOLD := 1
     Picture(id: id, what: what, width: 900, height: 110, frames: (lanes.length + HOLD) * PER, paint: (played: Played?) => Unrolling(lanes: lanes, ink: ink, per: PER))
@@ -311,18 +306,19 @@ Strip := class {
           l.points.for(p => { xs.push(p) if ink.every | rel["{p}"] != None })
           MID_AT = xs.empty ? (lo + hi) / 2 : (xs.reduce(xs.first, (a_, b_) => Fmt.min(a_, b_)) + xs.reduce(xs.first, (a_, b_) => Fmt.max(a_, b_))) / 2
         }
-        /* TWO POINTS FOLDED INTO ONE ARE ONE POINT: drawn halfway between where the two were, and what stands on it with it */
-        at := (p: Real): Real => {
-          into := l.folded.filter(f => f[1] == p).map(f => f[0])
-          X(k_, into.reduce(p, (a_, b_) => a_ + b_) / (into.length + 1))
-        }
+        /*
+         * WHERE A POINT IS DRAWN: at its place on the line - or, for a film that is about its points (`ink.even`), at its
+         * place in the order the line is joined, every point a cell from the next, so two points folded into one leave no
+         * gap: the line closes up
+         */
+        order := l.points.sorted_by(p => p)
+        at := (p: Real): Real => ink.even ? X(k_, (order.index_of(p) ?? 0) - (order.length - 1) / 2) : X(k_, p)
         s.stroke_style("rgba({Ink.NEUTRAL},{ink.line})")
         s.line_width(1)
         s.begin_path
         s.move_to(ox, y)
         s.line_to(ox + lanew, y)
         s.stroke
-
         /* points first, then the rays over them, then the heads: a point is a point, made this tick or not */
         l.points.for(p => {
           if ink.every | rel["{p}"] != None {
@@ -330,19 +326,6 @@ Strip := class {
             s.begin_path
             s.arc(at(p), y, 2.6, 0, 2 * Real.PI)
             s.fill
-          }
-        })
-
-        /* a point standing for more than itself: a dot over it for every further point of space */
-        Array.range(l.points.length).for(i => {
-          p := l.points[i]
-          if ink.every | rel["{p}"] != None {
-            Array.range(l.stands[i] ?? 0).for(j => {
-              s.fill_style("rgba({Ink.NEUTRAL},{ink.dot})")
-              s.begin_path
-              s.arc(at(p), y - 10 - j * 5.5, 1.9, 0, 2 * Real.PI)
-              s.fill
-            })
           }
         })
         /* a source: a square round the node it owns, under the rays - a ray it lights stands on the node beside it */
@@ -383,10 +366,12 @@ Strip := class {
         TIP := HEADW * 0.55
         LEN := REACH - BASE
         SEEN := TIP - BAR / 0.84
+        /* a point lit both ways points both ways: each head set off its node the way it points, so the two never overlap */
+        apart := (sd: Side): Real => l.sides.some(o => o.at == sd.at & o.sign != sd.sign) ? sd.sign * HEADW * 1.05 : 0
         l.sides.for(sd => {
-          px := at(sd.at)
-          /* behind: where it came from - faint, because it is already spent */
-          s.stroke_style("rgba({sd.ink},{ink.behind})")
+          px := at(sd.at) + apart(sd)
+          /* behind: where it came from - faint, because it is already spent; a point lit both ways has no behind, each ray's is the other's front */
+          s.stroke_style("rgba({sd.ink},{apart(sd) == 0 ? ink.behind : 0})")
           s.line_width(BAR)
           s.begin_path
           s.move_to(px - sd.sign * (BASE + LEN), y)
@@ -400,7 +385,7 @@ Strip := class {
           s.stroke
         })
         l.sides.for(sd => {
-          px := at(sd.at)
+          px := at(sd.at) + apart(sd)
           s.fill_style("rgba({sd.ink},{ink.head})")
           s.begin_path
           s.move_to(px + sd.sign * TIP, y)
