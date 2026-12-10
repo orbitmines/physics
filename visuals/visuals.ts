@@ -7,7 +7,7 @@
  * `globalThis.__measured_save`, which only node installs.
  */
 import * as physics from "../languages/physics.ts/index.ts";
-const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Rates, Grid, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, Explain, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
+const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Rates, Grid, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
 
 /** bytes and a header, read back as named columns */
 export const read = (bytes: Uint8Array, header: any): any => {
@@ -111,10 +111,10 @@ export const VISUALS: Record<string, () => any> = {
   return Video.shot(`video.collision.measured`, `the Milky Way and Andromeda as measured today, from where the medium brings them 100 kpc apart, at their own speed`, new Shot({ film_id: `collision.measured`, seconds: 18, from_zoom: 110, to_zoom: 110, from_sun: 0, to_sun: 0, from_at: 0.03, to_at: 1, tilt: 0, turn: 0, title: `The Milky Way and Andromeda`, fade_in: 0, fade_out: 0 }));
   },
   "rule.annihilation": () => {
-  return G.strip(`rule.annihilation`);
+  return G.annihilation_film;
   },
   "rule.creation": () => {
-  return G.strip(`rule.creation`);
+  return G.creation_film;
   },
   "rule.movement": () => {
   return G.movement_film;
@@ -130,50 +130,5 @@ export const VISUALS: Record<string, () => any> = {
   },
   "gravity.shadow": () => {
   return G.shadow;
-  },
-  "explain.meeting.a": () => {
-  return Explain.meeting_a(G);
-  },
-  "explain.meeting.b": () => {
-  return Explain.meeting_b(G);
-  },
-  "explain.meeting.c": () => {
-  return Explain.meeting_c(G);
-  },
-  "explain.room.a": () => {
-  return Explain.room_a(G);
-  },
-  "explain.room.b": () => {
-  return Explain.room_b(G);
-  },
-  "explain.room.c": () => {
-  return Explain.room_c(G);
-  },
-  "explain.creation.a": () => {
-  return Explain.creation_a(G);
-  },
-  "explain.creation.b": () => {
-  return Explain.creation_b(G);
-  },
-  "explain.creation.c": () => {
-  return Explain.creation_c(G);
-  },
-  "explain.pair.a": () => {
-  return Explain.pair_a(G);
-  },
-  "explain.pair.b": () => {
-  return Explain.pair_b(G);
-  },
-  "explain.pair.c": () => {
-  return Explain.pair_c(G);
-  },
-  "explain.vacuum.a": () => {
-  return Explain.vacuum_a(G);
-  },
-  "explain.vacuum.b": () => {
-  return Explain.vacuum_b(G);
-  },
-  "explain.vacuum.c": () => {
-  return Explain.vacuum_c(G);
   },
 };

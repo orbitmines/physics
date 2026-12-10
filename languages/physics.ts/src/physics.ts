@@ -13018,6 +13018,8 @@ export class Ink extends Node {
   set top(v: number) { this.write("top", v); }
   get centre(): (number | null) { return this.read("centre", () => null); }
   set centre(v: (number | null)) { this.write("centre", v); }
+  get span(): (number | null) { return this.read("span", () => null); }
+  set span(v: (number | null)) { this.write("span", v); }
 }
 
 export class Side extends Node {
@@ -13038,6 +13040,10 @@ export class Lane extends Node {
   set sources(v: number[]) { this.write("sources", v); }
   get says(): string { return this.read("says", () => ``); }
   set says(v: string) { this.write("says", v); }
+  get stands(): number[] { return this.read("stands", () => []); }
+  set stands(v: number[]) { this.write("stands", v); }
+  get folded(): any[] { return this.read("folded", () => []); }
+  set folded(v: any[]) { this.write("folded", v); }
 }
 
 export class Strip extends Node {
@@ -13143,6 +13149,20 @@ export class Strip extends Node {
         push(l.sources, elem(c.at.components, 0));
       };
     };
+    l.stands = w.live.map(((v: any) => {
+      return sub(sub(v.density, v.held.reduce(((n: any, h: any) => {
+        return add(n, h.density);
+      }), 0)), 1);
+    }));
+    l.folded = w.vertices.filter(((v: any) => {
+      return !(v.alive);
+    })).map(((v: any) => {
+      let root = v;
+      while (!(root.alive)) {
+        root = root.folded_into;
+      }
+      return [elem(v.at.components, 0), elem(root.at.components, 0)];
+    }));
     return l;
   }
   static of(id: string, what: string, theory: Theory, ids: string[], seeds: Program[], ink: Ink): Picture {
@@ -13303,6 +13323,9 @@ export class Strip extends Node {
     if (!eq(ink.centre, null)) {
       EXT = add(Fmt.max(sub(ink.centre, lo), sub(hi, ink.centre)), 0.4);
     }
+    if (!eq(ink.span, null)) {
+      EXT = ink.span;
+    }
     let HEAD = ink.top;
     let PAD = Strip.PAD;
     let MID = Strip.MID;
@@ -13347,6 +13370,16 @@ export class Strip extends Node {
             return Fmt.max(a_, b_);
           }), first(xs)))), 2));
         }
+        let at = ((p: number) => {
+          let into = l.folded.filter(((f: any) => {
+            return eq(elem(f, 1), p);
+          })).map(((f: any) => {
+            return elem(f, 0);
+          }));
+          return X(k_, div(into.reduce(((a_: any, b_: any) => {
+            return add(a_, b_);
+          }), p), (add(into.length, 1))));
+        });
         s.stroke_style(`rgba(${Ink.NEUTRAL},${ink.line})`);
         s.line_width(1);
         s.begin_path;
@@ -13357,8 +13390,19 @@ export class Strip extends Node {
           if ((ink.every || !eq(rel[`${p}`], null))) {
             s.fill_style(`rgba(${Ink.NEUTRAL},${ink.dot})`);
             s.begin_path;
-            s.arc(X(k_, p), y, 2.6, 0, mul(2, Math.PI));
+            s.arc(at(p), y, 2.6, 0, mul(2, Math.PI));
             s.fill;
+          }
+        };
+        for (let i = 0; i < l.points.length; i++) {
+          let p = elem(l.points, i);
+          if ((ink.every || !eq(rel[`${p}`], null))) {
+            for (let j = 0; j < (elem(l.stands, i) ?? 0); j++) {
+              s.fill_style(`rgba(${Ink.NEUTRAL},${ink.dot})`);
+              s.begin_path;
+              s.arc(at(p), sub(sub(y, 10), mul(j, 5.5)), 1.9, 0, mul(2, Math.PI));
+              s.fill;
+            };
           }
         };
         for (const p of [...l.sources]) {
@@ -13391,7 +13435,7 @@ export class Strip extends Node {
         let LEN = sub(REACH, BASE);
         let SEEN = sub(TIP, div(BAR, 0.84));
         for (const sd of [...l.sides]) {
-          let px = X(k_, sd.at);
+          let px = at(sd.at);
           s.stroke_style(`rgba(${sd.ink},${ink.behind})`);
           s.line_width(BAR);
           s.begin_path;
@@ -13405,7 +13449,7 @@ export class Strip extends Node {
           s.stroke;
         };
         for (const sd of [...l.sides]) {
-          let px = X(k_, sd.at);
+          let px = at(sd.at);
           s.fill_style(`rgba(${sd.ink},${ink.head})`);
           s.begin_path;
           s.move_to(add(px, mul(sd.sign, TIP)), y);
@@ -19456,573 +19500,6 @@ export class Shot extends Node {
   }
 }
 
-export class Explain extends Node {
-  static ALL = [`/1`, `/c`, `/4`, `/2`];
-  static MOVING = [`/1`, `/c`, `/4`];
-  static ROW = 150;
-  static PULSE = [`+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``];
-  static on(theory: Theory, N: number): World {
-    return theory.seed(LINE2, N, 0, 250000, 16);
-  }
-  static heading(theory: Theory): World {
-    let w = Explain.on(theory, 3);
-    Strip.light(w, 1, 1);
-    return w;
-  }
-  static read(w: World, known: Vertex[], sent: object, moves: object, met: object): number[][] {
-    let R = Strip.exit_toward(w, 1);
-    let L = Strip.exit_toward(w, sub(0, 1));
-    return sorted_by(w.live, ((v: any) => {
-      return elem(v.at.components, 0);
-    })).concat(w.vertices.filter(((v: any) => {
-      return !(v.alive);
-    }))).map(((v: any) => {
-      if (!(contains(known, v))) {
-        push(known, v);
-      }
-      let who = index_of(known, v);
-      let right = elem(v.rays, R).active;
-      let left = elem(v.rays, L).active;
-      if (!(right)) {
-        sent[`${who}.r`] = false;
-      }
-      if (!(left)) {
-        sent[`${who}.l`] = false;
-      }
-      let body = w.sources.some(((s: any) => {
-        return contains(s.cells, v);
-      }));
-      let own = sub(v.density, v.held.reduce(((n: any, h: any) => {
-        return add(n, h.density);
-      }), 0));
-      let root = v;
-      while (!(root.alive)) {
-        root = root.folded_into;
-      }
-      let hub = (v.alive ? (sub(0, 1)) : index_of(known, root));
-      let r_to = (moves[`${who}.1`] ?? [sub(0, 1), 0]);
-      let l_to = (moves[`${who}.-1`] ?? [sub(0, 1), 0]);
-      return [who, (right ? 1 : 0), (left ? 1 : 0), (body ? 1 : 0), (eq(sent[`${who}.r`], true) ? 1 : 0), (eq(sent[`${who}.l`], true) ? 1 : 0), own, hub, elem(r_to, 0), elem(r_to, 1), elem(l_to, 0), elem(l_to, 1), (met[`${who}`] ?? (sub(0, 1)))];
-    }));
-  }
-  static sign(w: World, d: number): number {
-    return (gt(elem(w.geometry.V(d).components, 0), 0) ? 1 : sub(0, 1));
-  }
-  static record(w: World, ids: string[], ticks: number): any[] {
-    let known = [];
-    let sent = ({});
-    let R = Strip.exit_toward(w, 1);
-    let out = [Explain.read(w, known, sent, ({}), ({}))];
-    let order = w.theory.rules.filter(((r: any) => {
-      return ids.some(((i: any) => {
-        return eq(i, r.id);
-      }));
-    })).map(((r: any) => {
-      return r.id;
-    }));
-    for (let t = 0; t < ticks; t++) {
-      Strip.begin(w);
-      let moves = ({});
-      for (const id of [...order]) {
-        let met = ({});
-        let facing = w.vertices.filter(((v: any) => {
-          return ((elem(v.rays, R).active && !eq(elem(v.rays, R).facing, null)) && elem(v.rays, R).facing.active);
-        }));
-        Strip.run(w, [id]);
-        if (eq(id, `/1`)) {
-          for (const v of [...facing]) {
-            if (!(contains(known, v))) {
-              push(known, v);
-            }
-            if (!(contains(known, elem(v.rays, R).facing.vertex))) {
-              push(known, elem(v.rays, R).facing.vertex);
-            }
-            if (!(elem(v.rays, R).active)) {
-              met[`${index_of(known, v)}`] = index_of(known, elem(v.rays, R).facing.vertex);
-            }
-          };
-        }
-        if (eq(id, `/c`)) {
-          for (const v of [...w.vertices]) {
-            for (const x of [...v.rays]) {
-              if (x.terminal.arriving) {
-                if (!(contains(known, v))) {
-                  push(known, v);
-                }
-                for (const o of [...x.incoming]) {
-                  if (!(contains(known, o.vertex))) {
-                    push(known, o.vertex);
-                  }
-                  moves[`${index_of(known, o.vertex)}.${Explain.sign(w, o.exit)}`] = [index_of(known, v), Explain.sign(w, x.exit)];
-                };
-              }
-            };
-          };
-        }
-        if (!(eq(id, `/c`))) {
-          push(out, Explain.read(w, known, sent, moves, met));
-          moves = ({});
-        }
-      };
-      if (!((w.sources.length === 0))) {
-        let was = Explain.read(w, known, sent, ({}), ({}));
-        Strip.run(w, [`/S.1`]);
-        let now = Explain.read(w, known, sent, ({}), ({}));
-        for (const e of [...now]) {
-          let before = first(was.filter(((o: any) => {
-            return eq(elem(o, 0), elem(e, 0));
-          })));
-          if ((eq(elem(e, 1), 1) && ((eq(before, null) || eq(elem(before, 1), 0))))) {
-            sent[`${elem(e, 0)}.r`] = true;
-          }
-          if ((eq(elem(e, 2), 1) && ((eq(before, null) || eq(elem(before, 2), 0))))) {
-            sent[`${elem(e, 0)}.l`] = true;
-          }
-        };
-        push(out, Explain.read(w, known, sent, ({}), ({})));
-      }
-    };
-    return out;
-  }
-  static rows(theory: Theory, seeds: Program[], ids: string[], ticks: number): any[] {
-    let all = seeds.map(((laying: any) => {
-      return Explain.record(laying(theory), ids, ticks);
-    }));
-    let state = ((l: any[]) => {
-      return l.map(((e: any) => {
-        return e.slice(0, 8);
-      }));
-    });
-    let kept = range(first(all).length).filter(((f: any) => {
-      return (eq(f, 0) || all.some(((r: any) => {
-        return !((eq(state(elem(r, f)), state(elem(r, sub(f, 1))))));
-      })));
-    }));
-    return all.map(((r: any) => {
-      return kept.map(((f: any) => {
-        return elem(r, f);
-      }));
-    }));
-  }
-  static film(id: string, what: string, theory: Theory, seeds: Program[], ids: string[], ticks: number): Picture {
-    let rows = Explain.rows(theory, seeds, ids, ticks);
-    let PER = 30;
-    let HOLD = 2;
-    return new Picture({ id: id, what: what, width: 900, height: add(40, mul(Explain.ROW, rows.length)), frames: mul((add(sub(first(rows).length, 1), HOLD)), PER), paint: ((played: (Played | null)) => {
-      return new Joined({ rows: rows, per: PER });
-    }) });
-  }
-  static pair_of(t: Theory, a: number, b: number): World {
-    let w = Explain.on(t, 2);
-    Strip.light(w, 0, a);
-    Strip.light(w, 1, b);
-    return w;
-  }
-  static get meeting_a_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.pair_of(t, 1, sub(0, 1));
-    }), ((t: Theory) => {
-      return Explain.pair_of(t, 1, 1);
-    }), ((t: Theory) => {
-      return Explain.pair_of(t, sub(0, 1), 1);
-    })];
-  }
-  static meeting_a(theory: Theory): Picture {
-    return Explain.film(`explain.meeting.a`, `annihilation on three pairs of rays on two points: facing across the edge (top) they meet, a point is made behind each where the way behind leads nowhere, and the two points fold into one that stands for both; side by side on one heading, or back to back, nothing happens (G/1)`, theory, Explain.meeting_a_seeds, [`/1`], 1);
-  }
-  static get meeting_b_seeds(): Program[] {
-    return [((t: Theory) => {
-      let w = Explain.on(t, 8);
-      Strip.light(w, 0, 1);
-      Strip.light(w, 7, sub(0, 1));
-      return w;
-    })];
-  }
-  static meeting_b(theory: Theory): Picture {
-    return Explain.film(`explain.meeting.b`, `two rays seven steps apart heading at each other: each steps from point to point along the line, they come face to face across an edge and meet, their two points fold into one, and the point behind each, its way dark, stands for one more - one point taken, two given (G/c, G/1)`, theory, Explain.meeting_b_seeds, Explain.MOVING, 5);
-  }
-  static get meeting_c_seeds(): Program[] {
-    return [((t: Theory) => {
-      let w = Explain.on(t, 10);
-      Strip.light(w, 0, 1);
-      Strip.light(w, 5, sub(0, 1));
-      Strip.light(w, 7, sub(0, 1));
-      Strip.light(w, 9, sub(0, 1));
-      return w;
-    })];
-  }
-  static meeting_c(theory: Theory): Picture {
-    return Explain.film(`explain.meeting.c`, `one ray heading into a train of three coming the other way: it meets the first face to face and both are gone, and the two behind go on - through the point folded away, a step on it, then on into the point that holds it (G/c, G/1)`, theory, Explain.meeting_c_seeds, Explain.MOVING, 6);
-  }
-  static facing(t: Theory, N: number, at: number, lit_left: boolean, lit_right: boolean): World {
-    let w = Explain.on(t, N);
-    Strip.light(w, at, 1);
-    Strip.light(w, add(at, 1), sub(0, 1));
-    if (lit_left) {
-      Strip.light(w, at, sub(0, 1));
-    }
-    if (lit_right) {
-      Strip.light(w, add(at, 1), 1);
-    }
-    return w;
-  }
-  static get room_a_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.facing(t, 2, 0, false, false);
-    }), ((t: Theory) => {
-      return Explain.facing(t, 2, 0, true, false);
-    }), ((t: Theory) => {
-      return Explain.facing(t, 2, 0, true, true);
-    })];
-  }
-  static room_a(theory: Theory): Picture {
-    return Explain.film(`explain.room.a`, `a meeting with nothing beyond it, three times: dark behind both rays, a point is made at each end; dark behind one, one point; lit behind both, none - and the two that met fold into one each time, a ray behind going with the point folded away (G/1)`, theory, Explain.room_a_seeds, [`/1`], 1);
-  }
-  static get room_b_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.facing(t, 8, 3, false, false);
-    }), ((t: Theory) => {
-      return Explain.facing(t, 2, 0, false, false);
-    })];
-  }
-  static room_b(theory: Theory): Picture {
-    return Explain.film(`explain.room.b`, `the same meeting inside a line (top) and with nothing beyond it (bottom): inside, the points behind are there, so each comes to stand for one more; at the end two points are made - two given either way, and one folded away (G/1)`, theory, Explain.room_b_seeds, [`/1`], 1);
-  }
-  static get room_c_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.facing(t, 2, 0, false, false);
-    })];
-  }
-  static room_c(theory: Theory): Picture {
-    return Explain.film(`explain.room.c`, `a meeting with nothing beyond it and every rule run, a rule at a time: the two points fold, creation hands the folded one back and lights every bare point, the rays step out and make the ends, and inside the meetings fold points that creation hands back again (G/1, G/c, G/4, G/2)`, theory, Explain.room_c_seeds, Explain.ALL, 6);
-  }
-  static get creation_a_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.on(t, 1);
-    }), ((t: Theory) => {
-      return Explain.heading(t);
-    }), ((t: Theory) => {
-      return Strip.left(t, ((u: Theory) => {
-        return Explain.facing(u, 2, 0, false, false);
-      }), [`/1`]);
-    })];
-  }
-  static creation_a(theory: Theory): Picture {
-    return Explain.film(`explain.creation.a`, `creation on three: a bare point lights both its ways and makes a point where a way leads nowhere; a point a ray stands on is left as it is; the point two rays folded into hands back the one it held and both are lit (G/2)`, theory, Explain.creation_a_seeds, [`/2`], 1);
-  }
-  static get creation_b_seeds(): Program[] {
-    return [((t: Theory) => {
-      let w = Explain.on(t, 5);
-      Strip.light(w, 2, 1);
-      return w;
-    })];
-  }
-  static creation_b(theory: Theory): Picture {
-    return Explain.film(`explain.creation.b`, `five points, a ray standing on the middle one, every rule run a rule at a time: the ray steps on, every bare point lights at once - the one it left among them - and the point it stands on is not lit; inside, a bare point with nothing to hand back comes to stand for one more (G/c, G/4, G/2)`, theory, Explain.creation_b_seeds, Explain.ALL, 3);
-  }
-  static merged(t: Theory, on_hub: boolean, on_held: boolean): World {
-    let w = Strip.left(t, ((u: Theory) => {
-      return Explain.facing(u, 6, 2, false, false);
-    }), [`/1`]);
-    let hub = first(w.vertices.filter(((v: any) => {
-      return !((v.held.length === 0));
-    })));
-    if (on_hub) {
-      elem(hub.rays, Strip.exit_toward(w, 1)).activate;
-    }
-    if (on_held) {
-      elem(first(hub.held).rays, Strip.exit_toward(w, sub(0, 1))).activate;
-    }
-    return w;
-  }
-  static get creation_c_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.merged(t, false, false);
-    }), ((t: Theory) => {
-      return Explain.merged(t, true, false);
-    }), ((t: Theory) => {
-      return Explain.merged(t, false, true);
-    }), ((t: Theory) => {
-      return Explain.merged(t, true, true);
-    })];
-  }
-  static creation_c(theory: Theory): Picture {
-    return Explain.film(`explain.creation.c`, `creation on two points folded into one inside a line, four times: nothing on either, the point held is handed back once though both hand it back; a ray on the one that holds, the point held hands itself back; a ray on the point held, the one that holds hands it back; a ray on each, neither is bare and it stays folded. Every other bare point is lit, and one with nothing to hand back comes to stand for one more (G/2)`, theory, Explain.creation_c_seeds, [`/2`], 1);
-  }
-  static sources(theory: Theory, N: number, at: number[]): World {
-    let w = Explain.on(theory, N);
-    for (const p of [...at]) {
-      w.add(new Scripted({ at: new Vector({ components: [p] }), plan: Explain.PULSE, weight: 1 }));
-    };
-    return w;
-  }
-  static get pair_a_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.on(t, 13);
-    }), ((t: Theory) => {
-      return Explain.sources(t, 13, [6]);
-    })];
-  }
-  static pair_a(theory: Theory): Picture {
-    return Explain.film(`explain.pair.a`, `a bare line (top) and the same line with a body on it (bottom), every rule run a rule at a time: the body's point is never bare, so it never creates and no space comes to stand there while the line around it gathers more every tick - a hole in the space; what it lights the vacuum has already lit, so it adds no ray (G/1, G/c, G/4, G/2, G/S.1)`, theory, Explain.pair_a_seeds, Explain.ALL, 8);
-  }
-  static get pair_b_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.sources(t, 14, [3, 10]);
-    })];
-  }
-  static pair_b(theory: Theory): Picture {
-    return Explain.film(`explain.pair.b`, `two bodies in the vacuum, every rule run a rule at a time: each is a hole in the space, its point never creating; what each lights lands mostly on rays the vacuum already lit, and only where a meeting has left a way dark does a ray of its own go out (blue); a body whose point is folded goes with it (G/1, G/c, G/4, G/2, G/S.1)`, theory, Explain.pair_b_seeds, Explain.ALL, 8);
-  }
-  static get pair_c_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.sources(t, 14, [3]);
-    }), ((t: Theory) => {
-      return Explain.sources(t, 14, [3, 10]);
-    })];
-  }
-  static pair_c(theory: Theory): Picture {
-    return Explain.film(`explain.pair.c`, `one body (top) and two (bottom) in the same vacuum, every rule run a rule at a time, side by side: the second body is a second hole in the space (G/1, G/c, G/4, G/2, G/S.1)`, theory, Explain.pair_c_seeds, Explain.ALL, 8);
-  }
-  static get vacuum_a_seeds(): Program[] {
-    return [Strip.point];
-  }
-  static vacuum_a(theory: Theory): Picture {
-    return Explain.film(`explain.vacuum.a`, `one point and every rule of the vacuum, a rule at a time: it lights both ways, the rays step out and make the room ahead of them, and the point, bare again, lights again and comes to stand for one more every tick - no ray ever meets another (G/c, G/4, G/2)`, theory, Explain.vacuum_a_seeds, Explain.ALL, 8);
-  }
-  static get vacuum_b_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.on(t, 7);
-    })];
-  }
-  static vacuum_b(theory: Theory): Picture {
-    return Explain.film(`explain.vacuum.b`, `a line of bare points and every rule of the vacuum, a rule at a time: every point lights at once; then every edge inside is a meeting, points fold in pairs, the outermost rays step out and make the ends, and creation hands every folded point back and lights it again - while what each point stands for climbs (G/1, G/c, G/4, G/2)`, theory, Explain.vacuum_b_seeds, Explain.ALL, 6);
-  }
-  static get vacuum_c_seeds(): Program[] {
-    return [((t: Theory) => {
-      return Explain.on(t, 7);
-    }), ((t: Theory) => {
-      let w = Explain.on(t, 7);
-      Strip.light(w, 3, 1);
-      return w;
-    })];
-  }
-  static vacuum_c(theory: Theory): Picture {
-    return Explain.film(`explain.vacuum.c`, `a bare line (top) and the same line with one ray put in (bottom), every rule run a rule at a time: the point the ray stands on is not lit with the rest, and that place folds and is handed back out of step with the line around it (G/1, G/c, G/4, G/2)`, theory, Explain.vacuum_c_seeds, Explain.ALL, 6);
-  }
-}
-
-export class Joined extends Painter {
-  get rows(): any[] { return this.read("rows"); }
-  set rows(v: any[]) { this.write("rows", v); }
-  get per(): number { return this.read("per"); }
-  set per(v: number) { this.write("per", v); }
-  get at(): number { return this.read("at", () => 0); }
-  set at(v: number) { this.write("at", v); }
-  frame(s: Surface, dt: number) {
-    s.clear_rect(0, 0, s.width, s.height);
-    s.fill_style(Ink.BACK);
-    s.fill_rect(0, 0, s.width, s.height);
-    let last = sub(first(this.rows).length, 1);
-    let k = Fmt.min(last, Math.floor((div(this.at, this.per))));
-    let MOVE = 0.7;
-    let raw = Fmt.min(1, div((div(mod(this.at, this.per), this.per)), MOVE));
-    let u = (ge(k, last) ? 1 : mul(mul(raw, raw), (sub(3, mul(2, raw)))));
-    let a_ = (ge(k, last) ? last : k);
-    let b_ = (ge(k, last) ? last : add(k, 1));
-    for (let ri = 0; ri < this.rows.length; ri++) {
-      let row = elem(this.rows, ri);
-      let most = row.reduce(((m: any, l: any) => {
-        return Fmt.max(m, l.filter(((e: any) => {
-          return lt(elem(e, 7), 0);
-        })).length);
-      }), 1);
-      let CELL = Fmt.min(84, div(840, most));
-      let TUCK = Fmt.max(14, mul(CELL, 0.34));
-      let SIZE = Fmt.min(13, mul(CELL, 0.24));
-      let cy = add(add(40, mul(Explain.ROW, ri)), 70);
-      let A = elem(row, a_);
-      let B = elem(row, b_);
-      let standing = ((l: any[]) => {
-        return l.filter(((e: any) => {
-          return lt(elem(e, 7), 0);
-        }));
-      });
-      let SA = standing(A);
-      let SB = standing(B);
-      let place = ((l: any[], i: number) => {
-        return add(450, mul((sub(i, div((sub(l.length, 1)), 2))), CELL));
-      });
-      let where = ((F: any[], S: any[], who: number) => {
-        let e = first(F.filter(((o: any) => {
-          return eq(elem(o, 0), who);
-        })));
-        if (eq(e, null)) {
-          return null;
-        }
-        if (lt(elem(e, 7), 0)) {
-          return [place(S, index_of(S.map(((o: any) => {
-            return elem(o, 0);
-          })), who)), cy];
-        }
-        let under = index_of(F.filter(((o: any) => {
-          return eq(elem(o, 7), elem(e, 7));
-        })).map(((o: any) => {
-          return elem(o, 0);
-        })), who);
-        return [place(S, index_of(S.map(((o: any) => {
-          return elem(o, 0);
-        })), elem(e, 7))), add(cy, mul((add(under, 1)), TUCK))];
-      });
-      let at_now = ((who: number) => {
-        let p = where(A, SA, who);
-        let q = where(B, SB, who);
-        if (eq(p, null)) {
-          return q;
-        }
-        if (eq(q, null)) {
-          return p;
-        }
-        return [add(mul(elem(p, 0), (sub(1, u))), mul(elem(q, 0), u)), add(mul(elem(p, 1), (sub(1, u))), mul(elem(q, 1), u))];
-      });
-      let arrow = ((x: number, y: number, sg: number, ink: string, alpha: number, size: number) => {
-        let hx = add(x, mul(mul(sg, CELL), 0.3));
-        s.stroke_style(`rgba(${ink},${mul(0.4, alpha)})`);
-        s.line_width(mul(size, 0.45));
-        s.begin_path;
-        s.move_to(sub(x, mul(mul(sg, CELL), 0.1)), y);
-        s.line_to(sub(hx, mul(mul(sg, size), 0.4)), y);
-        s.stroke;
-        s.fill_style(`rgba(${ink},${alpha})`);
-        s.begin_path;
-        s.move_to(add(hx, mul(mul(sg, size), 0.6)), y);
-        s.line_to(sub(hx, mul(mul(sg, size), 0.4)), sub(y, mul(size, 0.5)));
-        s.line_to(sub(hx, mul(mul(sg, size), 0.4)), add(y, mul(size, 0.5)));
-        return s.fill;
-      });
-      let moving = B.some(((e: any) => {
-        return (ge(elem(e, 8), 0) || ge(elem(e, 10), 0));
-      }));
-      let meeting = B.filter(((e: any) => {
-        return ge(elem(e, 12), 0);
-      }));
-      s.stroke_style(`rgba(${Ink.NEUTRAL},0.22)`);
-      s.line_width(1);
-      s.begin_path;
-      s.move_to(sub(add(mul(place(SA, 0), (sub(1, u))), mul(place(SB, 0), u)), div(CELL, 2)), cy);
-      s.line_to(add(add(mul(place(SA, sub(SA.length, 1)), (sub(1, u))), mul(place(SB, sub(SB.length, 1)), u)), div(CELL, 2)), cy);
-      s.stroke;
-      let drawn = [];
-      for (const e of [...A]) {
-        let q = where(B, SB, elem(e, 0));
-        let p = at_now(elem(e, 0));
-        if (!eq(q, null)) {
-          push(drawn, [e, first(B.filter(((o: any) => {
-            return eq(elem(o, 0), elem(e, 0));
-          }))), elem(p, 0), elem(p, 1), 1]);
-        }
-        if (eq(q, null)) {
-          push(drawn, [e, null, elem(p, 0), elem(p, 1), sub(1, u)]);
-        }
-      };
-      for (const e of [...B]) {
-        if (eq(where(A, SA, elem(e, 0)), null)) {
-          let j = (index_of(SB.map(((o: any) => {
-            return elem(o, 0);
-          })), elem(e, 0)) ?? 0);
-          let ends = [sub(j, 1), add(j, 1)].filter(((n: any) => {
-            return ((ge(n, 0) && lt(n, SB.length)) && !eq(where(A, SA, elem(elem(SB, n), 0)), null));
-          }));
-          let q = where(B, SB, elem(e, 0));
-          let from = ((ends.length === 0) ? elem(q, 0) : elem(at_now(elem(elem(SB, first(ends)), 0)), 0));
-          push(drawn, [null, e, add(mul(from, (sub(1, u))), mul(elem(q, 0), u)), elem(q, 1), u]);
-        }
-      };
-      for (const d of [...drawn]) {
-        let x = elem(d, 2);
-        let y = elem(d, 3);
-        let alpha = elem(d, 4);
-        let now = (lt(u, 0.5) ? elem(d, 0) : elem(d, 1));
-        let folded = (!eq(now, null) && ge(elem(now, 7), 0));
-        if ((!eq(now, null) && eq(elem(now, 3), 1))) {
-          s.fill_style(`rgba(${Ink.SOURCE},0.14)`);
-          s.fill_rect(sub(x, mul(CELL, 0.32)), sub(y, mul(CELL, 0.32)), mul(CELL, 0.64), mul(CELL, 0.64));
-          s.stroke_style(`rgba(${Ink.SOURCE},0.9)`);
-          s.line_width(1.5);
-          s.stroke_rect(sub(x, mul(CELL, 0.32)), sub(y, mul(CELL, 0.32)), mul(CELL, 0.64), mul(CELL, 0.64));
-        }
-        if (gt(y, add(cy, 1))) {
-          s.stroke_style(`rgba(${Ink.NEUTRAL},${mul(0.45, alpha)})`);
-          s.line_width(1.2);
-          s.begin_path;
-          s.move_to(x, cy);
-          s.line_to(x, y);
-          s.stroke;
-        }
-        s.fill_style(`rgba(${Ink.NEUTRAL},${mul(((folded ? 0.7 : 0.9)), alpha)})`);
-        s.begin_path;
-        s.arc(x, y, mul(Fmt.min(4.5, mul(CELL, 0.09)), ((folded ? 0.8 : 1))), 0, mul(2, Math.PI));
-        s.fill;
-        if (!eq(now, null)) {
-          for (let n = 0; n < Fmt.max(0, sub(elem(now, 6), 1)); n++) {
-            s.fill_style(`rgba(${Ink.NEUTRAL},${mul(0.85, alpha)})`);
-            s.begin_path;
-            s.arc((folded ? add(add(x, 8), mul(n, 6)) : x), (folded ? y : sub(sub(y, 12), mul(n, 6))), 2.3, 0, mul(2, Math.PI));
-            s.fill;
-          };
-          if (!(moving)) {
-            for (const sg of [...[1, sub(0, 1)]]) {
-              let on = (gt(sg, 0) ? eq(elem(now, 1), 1) : eq(elem(now, 2), 1));
-              let gone = (lt(u, 0.5) && meeting.some(((m: any) => {
-                return (((gt(sg, 0) && eq(elem(m, 0), elem(now, 0)))) || ((lt(sg, 0) && eq(elem(m, 12), elem(now, 0)))));
-              })));
-              if ((on && !(gone))) {
-                let mine = (gt(sg, 0) ? eq(elem(now, 4), 1) : eq(elem(now, 5), 1));
-                arrow(x, y, sg, (mine ? Ink.BLUE : Ink.NEUTRAL), mul(mul(0.95, alpha), ((folded ? 0.8 : 1))), mul(SIZE, ((folded ? 0.8 : 1))));
-              }
-            };
-          }
-        }
-      };
-      if (moving) {
-        for (const e of [...B]) {
-          for (const f of [...[[8, 9, 1, 4], [10, 11, sub(0, 1), 5]]]) {
-            let to = elem(e, elem(f, 0));
-            if (ge(to, 0)) {
-              let p = at_now(elem(e, 0));
-              let q = at_now(to);
-              let was = first(A.filter(((o: any) => {
-                return eq(elem(o, 0), elem(e, 0));
-              })));
-              let mine = (!eq(was, null) && eq(elem(was, elem(f, 3)), 1));
-              arrow(add(mul(elem(p, 0), (sub(1, u))), mul(elem(q, 0), u)), add(mul(elem(p, 1), (sub(1, u))), mul(elem(q, 1), u)), (lt(u, 0.5) ? elem(f, 2) : elem(e, elem(f, 1))), (mine ? Ink.BLUE : Ink.NEUTRAL), 0.95, SIZE);
-            }
-          };
-        };
-      }
-      for (const m of [...meeting]) {
-        let p = at_now(elem(m, 0));
-        let q = at_now(elem(m, 12));
-        let mid = div((add(elem(p, 0), elem(q, 0))), 2);
-        let go = Fmt.min(1, mul(u, 2));
-        if (lt(u, 0.5)) {
-          arrow(add(mul(elem(p, 0), (sub(1, go))), mul((sub(mid, mul(CELL, 0.3))), go)), cy, 1, Ink.NEUTRAL, 0.95, SIZE);
-          arrow(add(mul(elem(q, 0), (sub(1, go))), mul((add(mid, mul(CELL, 0.3))), go)), cy, sub(0, 1), Ink.NEUTRAL, 0.95, SIZE);
-        }
-        if ((gt(u, 0.35) && lt(k, last))) {
-          let flash = div((sub(u, 0.35)), 0.65);
-          s.stroke_style(`rgba(255,255,255,${mul(0.9, (sub(1, flash)))})`);
-          s.line_width(2.5);
-          s.begin_path;
-          s.arc(mid, cy, add(4, mul(mul(flash, CELL), 0.6)), 0, mul(2, Math.PI));
-          s.stroke;
-        }
-      };
-    };
-    this.at = add(this.at, 1);
-  }
-}
-
 export class Sky extends Painter {
   get shot(): Shot { return this.read("shot"); }
   set shot(v: Shot) { this.write("shot", v); }
@@ -20280,6 +19757,34 @@ export const G = new (class G extends Theory {
       return Strip.lane(w, ink);
     })));
     return Strip.tell(`rule.movement`, `every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)`, lanes, ink);
+  }
+  get annihilation_film(): Picture {
+    let ink = new Ink({  });
+    ink.every = true;
+    let w = Strip.line(this, 10);
+    Strip.light(w, 1, 1);
+    Strip.light(w, 8, sub(0, 1));
+    let lanes = [Strip.lane(w, ink)].concat(range(6).map(((t: any) => {
+      Strip.begin(w);
+      Strip.run(w, [`/1`, `/c`, `/4`]);
+      return Strip.lane(w, ink);
+    })));
+    ink.centre = 4.5;
+    ink.span = 5.2;
+    return Strip.tell(`rule.annihilation`, `two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points collapse into one neutral point between them, and the point behind each, its way dark, comes to stand for one more (G/1, with G/c and G/4)`, lanes, ink);
+  }
+  get creation_film(): Picture {
+    let ink = new Ink({  });
+    ink.every = true;
+    let w = Strip.point(this);
+    let lanes = [Strip.lane(w, ink)].concat(range(6).map(((t: any) => {
+      Strip.begin(w);
+      Strip.run(w, [`/c`, `/4`, `/2`]);
+      return Strip.lane(w, ink);
+    })));
+    ink.centre = 0;
+    ink.span = 7.4;
+    return Strip.tell(`rule.creation`, `one neutral point and nothing else: it expands - a point is made beside it and both its ways are lit, two rays pointing opposite ways; they step out a point a tick and make the room ahead of them, and the point they left, neutral again, expands again every tick - inside the line now, so the point it is handed stands at it (a dot over it) and another pair goes out (G/2, with G/c and G/4)`, lanes, ink);
   }
   get emission_film(): Picture {
     let ink = new Ink({  });

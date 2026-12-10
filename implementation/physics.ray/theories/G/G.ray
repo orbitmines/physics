@@ -158,12 +158,12 @@ G: Theory = class {
   visual "video.collision.measured" () => Video.shot("video.collision.measured", "the Milky Way and Andromeda as measured today, from where the medium brings them 100 kpc apart, at their own speed", Shot(film_id: "collision.measured", seconds: 18, from_zoom: 110, to_zoom: 110, from_sun: 0, to_sun: 0, from_at: 0.03, to_at: 1, tilt: 0, turn: 0, title: "The Milky Way and Andromeda", fade_in: 0, fade_out: 0))
 
   /*
-   * THE RULES OF THE VACUUM ON A LINE (Strip.ray): each on the smallest world it acts on, before and
-   * after, with the rule's own `matches` and `apply` deciding what the after lane shows. Gravity has no
-   * polarity, so every ray is drawn neutral: the ink is a choice a later theory makes differently.
+   * THE RULES OF THE VACUUM ON A LINE (Strip.ray), A TICK AT A TIME, each with only its own rule and movement run - as
+   * `rule.movement` runs only /c - so what is seen is that rule. Gravity has no polarity, so every ray is drawn neutral:
+   * the ink is a choice a later theory makes differently.
    */
-  visual "rule.annihilation" () => G.strip("rule.annihilation")
-  visual "rule.creation" () => G.strip("rule.creation")
+  visual "rule.annihilation" () => G.annihilation_film
+  visual "rule.creation" () => G.creation_film
   /* A RAY MOVING, A TICK AT A TIME (Strip.tell): /c on a lone ray, from one end of a line to the other */
   visual "rule.movement" () => G.movement_film
   /* WHAT A SOURCE CHOOSES, A TICK AT A TIME (Strip.tell): /S.1 on a held source, and /S.v on one that carries a quarter of a step a tick */
@@ -175,23 +175,6 @@ G: Theory = class {
 
   /* THE SHADOW, general relativity against this model across one seam, each half off its own critical impact parameter (`gravity.shadow`) */
   visual "gravity.shadow" () => G.shadow
-
-  /* THE EQUATION'S PIECES, RUN (Explain.ray): each by the rules themselves on the smallest line that holds it */
-  visual "explain.meeting.a" () => Explain.meeting_a(G)
-  visual "explain.meeting.b" () => Explain.meeting_b(G)
-  visual "explain.meeting.c" () => Explain.meeting_c(G)
-  visual "explain.room.a" () => Explain.room_a(G)
-  visual "explain.room.b" () => Explain.room_b(G)
-  visual "explain.room.c" () => Explain.room_c(G)
-  visual "explain.creation.a" () => Explain.creation_a(G)
-  visual "explain.creation.b" () => Explain.creation_b(G)
-  visual "explain.creation.c" () => Explain.creation_c(G)
-  visual "explain.pair.a" () => Explain.pair_a(G)
-  visual "explain.pair.b" () => Explain.pair_b(G)
-  visual "explain.pair.c" () => Explain.pair_c(G)
-  visual "explain.vacuum.a" () => Explain.vacuum_a(G)
-  visual "explain.vacuum.b" () => Explain.vacuum_b(G)
-  visual "explain.vacuum.c" () => Explain.vacuum_c(G)
 
   /* one rule, run on its seeds: /1 on a meeting, /2 on what /1 left of it */
   strip (id: String): Picture => {
@@ -216,6 +199,47 @@ G: Theory = class {
       Strip.lane(w, ink)
     }))
     Strip.tell("rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes, ink)
+  }
+
+  /*
+   * ANNIHILATION, A TICK AT A TIME: two rays seven points apart on a line, heading at each other, and only /1 and /c
+   * (settled by /4) run. They step in a point a tick until they face each other across one edge; then they meet, both go
+   * dark, and their two points fold into one neutral point - drawn halfway between where the two were. Behind each ray the way was dark, so the point there comes to stand for one more (a dot over it)
+   */
+  annihilation_film (): Picture => {
+    ink := Ink()
+    ink.every = true
+    w := Strip.line(this, 10)
+    Strip.light(w, 1, 1)
+    Strip.light(w, 8, 0 - 1)
+    lanes := [Strip.lane(w, ink)].concat(Array.range(6).map(t => {
+      Strip.begin(w)
+      Strip.run(w, ["/1", "/c", "/4"])
+      Strip.lane(w, ink)
+    }))
+    ink.centre = 4.5
+    ink.span = 5.2
+    Strip.tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points collapse into one neutral point between them, and the point behind each, its way dark, comes to stand for one more (G/1, with G/c and G/4)", lanes, ink)
+  }
+
+  /*
+   * CREATION, A TICK AT A TIME: one neutral point on a line and nothing else, and only /2 and /c (settled by /4) run. It
+   * expands: a point is made beside it and its every exit is lit, two rays pointing opposite ways. They step out a point a
+   * tick, making the room ahead of them at the ends; the point they left is neutral again and expands again, every tick -
+   * now inside the line, so the point it is handed comes to stand at it (a dot over it), and another pair goes out
+   */
+  creation_film (): Picture => {
+    ink := Ink()
+    ink.every = true
+    w := Strip.point(this)
+    lanes := [Strip.lane(w, ink)].concat(Array.range(6).map(t => {
+      Strip.begin(w)
+      Strip.run(w, ["/c", "/4", "/2"])
+      Strip.lane(w, ink)
+    }))
+    ink.centre = 0
+    ink.span = 7.4
+    Strip.tell("rule.creation", "one neutral point and nothing else: it expands - a point is made beside it and both its ways are lit, two rays pointing opposite ways; they step out a point a tick and make the room ahead of them, and the point they left, neutral again, expands again every tick - inside the line now, so the point it is handed stands at it (a dot over it) and another pair goes out (G/2, with G/c and G/4)", lanes, ink)
   }
 
   /*
