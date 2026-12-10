@@ -19459,7 +19459,7 @@ export class Shot extends Node {
 export class Explain extends Node {
   static ALL = [`/1`, `/c`, `/4`, `/2`];
   static MOVING = [`/1`, `/c`, `/4`];
-  static ROW = 130;
+  static ROW = 150;
   static PULSE = [`+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``, `+-`, ``];
   static on(theory: Theory, N: number): World {
     return theory.seed(LINE2, N, 0, 250000, 16);
@@ -19469,7 +19469,7 @@ export class Explain extends Node {
     Strip.light(w, 1, 1);
     return w;
   }
-  static read(w: World, known: Vertex[], sent: object): number[][] {
+  static read(w: World, known: Vertex[], sent: object, moves: object, met: object): number[][] {
     let R = Strip.exit_toward(w, 1);
     let L = Strip.exit_toward(w, sub(0, 1));
     return sorted_by(w.live, ((v: any) => {
@@ -19500,13 +19500,19 @@ export class Explain extends Node {
         root = root.folded_into;
       }
       let hub = (v.alive ? (sub(0, 1)) : index_of(known, root));
-      return [who, (right ? 1 : 0), (left ? 1 : 0), (body ? 1 : 0), (eq(sent[`${who}.r`], true) ? 1 : 0), (eq(sent[`${who}.l`], true) ? 1 : 0), own, hub];
+      let r_to = (moves[`${who}.1`] ?? [sub(0, 1), 0]);
+      let l_to = (moves[`${who}.-1`] ?? [sub(0, 1), 0]);
+      return [who, (right ? 1 : 0), (left ? 1 : 0), (body ? 1 : 0), (eq(sent[`${who}.r`], true) ? 1 : 0), (eq(sent[`${who}.l`], true) ? 1 : 0), own, hub, elem(r_to, 0), elem(r_to, 1), elem(l_to, 0), elem(l_to, 1), (met[`${who}`] ?? (sub(0, 1)))];
     }));
+  }
+  static sign(w: World, d: number): number {
+    return (gt(elem(w.geometry.V(d).components, 0), 0) ? 1 : sub(0, 1));
   }
   static record(w: World, ids: string[], ticks: number): any[] {
     let known = [];
     let sent = ({});
-    let out = [Explain.read(w, known, sent)];
+    let R = Strip.exit_toward(w, 1);
+    let out = [Explain.read(w, known, sent, ({}), ({}))];
     let order = w.theory.rules.filter(((r: any) => {
       return ids.some(((i: any) => {
         return eq(i, r.id);
@@ -19516,14 +19522,52 @@ export class Explain extends Node {
     }));
     for (let t = 0; t < ticks; t++) {
       Strip.begin(w);
+      let moves = ({});
       for (const id of [...order]) {
+        let met = ({});
+        let facing = w.vertices.filter(((v: any) => {
+          return ((elem(v.rays, R).active && !eq(elem(v.rays, R).facing, null)) && elem(v.rays, R).facing.active);
+        }));
         Strip.run(w, [id]);
-        push(out, Explain.read(w, known, sent));
+        if (eq(id, `/1`)) {
+          for (const v of [...facing]) {
+            if (!(contains(known, v))) {
+              push(known, v);
+            }
+            if (!(contains(known, elem(v.rays, R).facing.vertex))) {
+              push(known, elem(v.rays, R).facing.vertex);
+            }
+            if (!(elem(v.rays, R).active)) {
+              met[`${index_of(known, v)}`] = index_of(known, elem(v.rays, R).facing.vertex);
+            }
+          };
+        }
+        if (eq(id, `/c`)) {
+          for (const v of [...w.vertices]) {
+            for (const x of [...v.rays]) {
+              if (x.terminal.arriving) {
+                if (!(contains(known, v))) {
+                  push(known, v);
+                }
+                for (const o of [...x.incoming]) {
+                  if (!(contains(known, o.vertex))) {
+                    push(known, o.vertex);
+                  }
+                  moves[`${index_of(known, o.vertex)}.${Explain.sign(w, o.exit)}`] = [index_of(known, v), Explain.sign(w, x.exit)];
+                };
+              }
+            };
+          };
+        }
+        if (!(eq(id, `/c`))) {
+          push(out, Explain.read(w, known, sent, moves, met));
+          moves = ({});
+        }
       };
       if (!((w.sources.length === 0))) {
-        let was = Explain.read(w, known, sent);
+        let was = Explain.read(w, known, sent, ({}), ({}));
         Strip.run(w, [`/S.1`]);
-        let now = Explain.read(w, known, sent);
+        let now = Explain.read(w, known, sent, ({}), ({}));
         for (const e of [...now]) {
           let before = first(was.filter(((o: any) => {
             return eq(elem(o, 0), elem(e, 0));
@@ -19535,14 +19579,29 @@ export class Explain extends Node {
             sent[`${elem(e, 0)}.l`] = true;
           }
         };
-        push(out, Explain.read(w, known, sent));
+        push(out, Explain.read(w, known, sent, ({}), ({})));
       }
     };
     return out;
   }
   static rows(theory: Theory, seeds: Program[], ids: string[], ticks: number): any[] {
-    return seeds.map(((laying: any) => {
+    let all = seeds.map(((laying: any) => {
       return Explain.record(laying(theory), ids, ticks);
+    }));
+    let state = ((l: any[]) => {
+      return l.map(((e: any) => {
+        return e.slice(0, 8);
+      }));
+    });
+    let kept = range(first(all).length).filter(((f: any) => {
+      return (eq(f, 0) || all.some(((r: any) => {
+        return !((eq(state(elem(r, f)), state(elem(r, sub(f, 1))))));
+      })));
+    }));
+    return all.map(((r: any) => {
+      return kept.map(((f: any) => {
+        return elem(r, f);
+      }));
     }));
   }
   static film(id: string, what: string, theory: Theory, seeds: Program[], ids: string[], ticks: number): Picture {
@@ -19699,11 +19758,13 @@ export class Explain extends Node {
   }
   static get pair_a_seeds(): Program[] {
     return [((t: Theory) => {
+      return Explain.on(t, 13);
+    }), ((t: Theory) => {
       return Explain.sources(t, 13, [6]);
     })];
   }
   static pair_a(theory: Theory): Picture {
-    return Explain.film(`explain.pair.a`, `one body in the vacuum, every rule run a rule at a time: what it lights (blue) goes out into the vacuum's own rays and meets them, and the points around it come to stand for more and more`, theory, Explain.pair_a_seeds, Explain.ALL, 8);
+    return Explain.film(`explain.pair.a`, `a bare line (top) and the same line with a body on it (bottom), every rule run a rule at a time: the body's point is never bare, so it never creates and no space comes to stand there while the line around it gathers more every tick - a hole in the space; what it lights the vacuum has already lit, so it adds no ray (G/1, G/c, G/4, G/2, G/S.1)`, theory, Explain.pair_a_seeds, Explain.ALL, 8);
   }
   static get pair_b_seeds(): Program[] {
     return [((t: Theory) => {
@@ -19711,7 +19772,7 @@ export class Explain extends Node {
     })];
   }
   static pair_b(theory: Theory): Picture {
-    return Explain.film(`explain.pair.b`, `two bodies in the vacuum, every rule run: what each lights (blue) goes out into the vacuum's own rays, and between them into what the other lit`, theory, Explain.pair_b_seeds, Explain.ALL, 8);
+    return Explain.film(`explain.pair.b`, `two bodies in the vacuum, every rule run a rule at a time: each is a hole in the space, its point never creating; what each lights lands mostly on rays the vacuum already lit, and only where a meeting has left a way dark does a ray of its own go out (blue); a body whose point is folded goes with it (G/1, G/c, G/4, G/2, G/S.1)`, theory, Explain.pair_b_seeds, Explain.ALL, 8);
   }
   static get pair_c_seeds(): Program[] {
     return [((t: Theory) => {
@@ -19721,7 +19782,7 @@ export class Explain extends Node {
     })];
   }
   static pair_c(theory: Theory): Picture {
-    return Explain.film(`explain.pair.c`, `one body (top) and two (bottom) in the same vacuum, every rule run, side by side: what the second adds between them`, theory, Explain.pair_c_seeds, Explain.ALL, 8);
+    return Explain.film(`explain.pair.c`, `one body (top) and two (bottom) in the same vacuum, every rule run a rule at a time, side by side: the second body is a second hole in the space (G/1, G/c, G/4, G/2, G/S.1)`, theory, Explain.pair_c_seeds, Explain.ALL, 8);
   }
   static get vacuum_a_seeds(): Program[] {
     return [Strip.point];
@@ -19764,7 +19825,7 @@ export class Joined extends Painter {
     s.fill_rect(0, 0, s.width, s.height);
     let last = sub(first(this.rows).length, 1);
     let k = Fmt.min(last, Math.floor((div(this.at, this.per))));
-    let MOVE = 0.6;
+    let MOVE = 0.7;
     let raw = Fmt.min(1, div((div(mod(this.at, this.per), this.per)), MOVE));
     let u = (ge(k, last) ? 1 : mul(mul(raw, raw), (sub(3, mul(2, raw)))));
     let a_ = (ge(k, last) ? last : k);
@@ -19776,9 +19837,10 @@ export class Joined extends Painter {
           return lt(elem(e, 7), 0);
         })).length);
       }), 1);
-      let CELL = Fmt.min(56, div(840, most));
-      let TUCK = 17;
-      let cy = add(add(40, mul(Explain.ROW, ri)), 62);
+      let CELL = Fmt.min(84, div(840, most));
+      let TUCK = Fmt.max(14, mul(CELL, 0.34));
+      let SIZE = Fmt.min(13, mul(CELL, 0.24));
+      let cy = add(add(40, mul(Explain.ROW, ri)), 70);
       let A = elem(row, a_);
       let B = elem(row, b_);
       let standing = ((l: any[]) => {
@@ -19812,7 +19874,39 @@ export class Joined extends Painter {
           return elem(o, 0);
         })), elem(e, 7))), add(cy, mul((add(under, 1)), TUCK))];
       });
-      s.stroke_style(`rgba(${Ink.NEUTRAL},0.16)`);
+      let at_now = ((who: number) => {
+        let p = where(A, SA, who);
+        let q = where(B, SB, who);
+        if (eq(p, null)) {
+          return q;
+        }
+        if (eq(q, null)) {
+          return p;
+        }
+        return [add(mul(elem(p, 0), (sub(1, u))), mul(elem(q, 0), u)), add(mul(elem(p, 1), (sub(1, u))), mul(elem(q, 1), u))];
+      });
+      let arrow = ((x: number, y: number, sg: number, ink: string, alpha: number, size: number) => {
+        let hx = add(x, mul(mul(sg, CELL), 0.3));
+        s.stroke_style(`rgba(${ink},${mul(0.4, alpha)})`);
+        s.line_width(mul(size, 0.45));
+        s.begin_path;
+        s.move_to(sub(x, mul(mul(sg, CELL), 0.1)), y);
+        s.line_to(sub(hx, mul(mul(sg, size), 0.4)), y);
+        s.stroke;
+        s.fill_style(`rgba(${ink},${alpha})`);
+        s.begin_path;
+        s.move_to(add(hx, mul(mul(sg, size), 0.6)), y);
+        s.line_to(sub(hx, mul(mul(sg, size), 0.4)), sub(y, mul(size, 0.5)));
+        s.line_to(sub(hx, mul(mul(sg, size), 0.4)), add(y, mul(size, 0.5)));
+        return s.fill;
+      });
+      let moving = B.some(((e: any) => {
+        return (ge(elem(e, 8), 0) || ge(elem(e, 10), 0));
+      }));
+      let meeting = B.filter(((e: any) => {
+        return ge(elem(e, 12), 0);
+      }));
+      s.stroke_style(`rgba(${Ink.NEUTRAL},0.22)`);
       s.line_width(1);
       s.begin_path;
       s.move_to(sub(add(mul(place(SA, 0), (sub(1, u))), mul(place(SB, 0), u)), div(CELL, 2)), cy);
@@ -19820,12 +19914,12 @@ export class Joined extends Painter {
       s.stroke;
       let drawn = [];
       for (const e of [...A]) {
-        let p = where(A, SA, elem(e, 0));
         let q = where(B, SB, elem(e, 0));
+        let p = at_now(elem(e, 0));
         if (!eq(q, null)) {
           push(drawn, [e, first(B.filter(((o: any) => {
             return eq(elem(o, 0), elem(e, 0));
-          }))), add(mul(elem(p, 0), (sub(1, u))), mul(elem(q, 0), u)), add(mul(elem(p, 1), (sub(1, u))), mul(elem(q, 1), u)), 1]);
+          }))), elem(p, 0), elem(p, 1), 1]);
         }
         if (eq(q, null)) {
           push(drawn, [e, null, elem(p, 0), elem(p, 1), sub(1, u)]);
@@ -19840,7 +19934,7 @@ export class Joined extends Painter {
             return ((ge(n, 0) && lt(n, SB.length)) && !eq(where(A, SA, elem(elem(SB, n), 0)), null));
           }));
           let q = where(B, SB, elem(e, 0));
-          let from = ((ends.length === 0) ? elem(q, 0) : place(SB, first(ends)));
+          let from = ((ends.length === 0) ? elem(q, 0) : elem(at_now(elem(elem(SB, first(ends)), 0)), 0));
           push(drawn, [null, e, add(mul(from, (sub(1, u))), mul(elem(q, 0), u)), elem(q, 1), u]);
         }
       };
@@ -19858,45 +19952,70 @@ export class Joined extends Painter {
           s.stroke_rect(sub(x, mul(CELL, 0.32)), sub(y, mul(CELL, 0.32)), mul(CELL, 0.64), mul(CELL, 0.64));
         }
         if (gt(y, add(cy, 1))) {
-          s.stroke_style(`rgba(${Ink.NEUTRAL},${mul(0.22, alpha)})`);
-          s.line_width(1);
+          s.stroke_style(`rgba(${Ink.NEUTRAL},${mul(0.45, alpha)})`);
+          s.line_width(1.2);
           s.begin_path;
           s.move_to(x, cy);
           s.line_to(x, y);
           s.stroke;
         }
-        s.fill_style(`rgba(${Ink.NEUTRAL},${mul(((folded ? 0.45 : 0.7)), alpha)})`);
+        s.fill_style(`rgba(${Ink.NEUTRAL},${mul(((folded ? 0.7 : 0.9)), alpha)})`);
         s.begin_path;
-        s.arc(x, y, mul(Fmt.min(3, mul(CELL, 0.08)), ((folded ? 0.75 : 1))), 0, mul(2, Math.PI));
+        s.arc(x, y, mul(Fmt.min(4.5, mul(CELL, 0.09)), ((folded ? 0.8 : 1))), 0, mul(2, Math.PI));
         s.fill;
         if (!eq(now, null)) {
           for (let n = 0; n < Fmt.max(0, sub(elem(now, 6), 1)); n++) {
-            s.fill_style(`rgba(${Ink.NEUTRAL},${mul(0.8, alpha)})`);
+            s.fill_style(`rgba(${Ink.NEUTRAL},${mul(0.85, alpha)})`);
             s.begin_path;
-            s.arc((folded ? add(add(x, 6), mul(n, 5)) : x), (folded ? y : sub(sub(y, 10), mul(n, 5))), 1.9, 0, mul(2, Math.PI));
+            s.arc((folded ? add(add(x, 8), mul(n, 6)) : x), (folded ? y : sub(sub(y, 12), mul(n, 6))), 2.3, 0, mul(2, Math.PI));
             s.fill;
           };
-          for (const sg of [...[1, sub(0, 1)]]) {
-            let on = (gt(sg, 0) ? eq(elem(now, 1), 1) : eq(elem(now, 2), 1));
-            if (on) {
-              let mine = (gt(sg, 0) ? eq(elem(now, 4), 1) : eq(elem(now, 5), 1));
-              let ink = (mine ? Ink.BLUE : Ink.NEUTRAL);
-              let size = mul(Fmt.min(9, mul(CELL, 0.22)), ((folded ? 0.7 : 1)));
-              let hx = add(x, mul(mul(sg, CELL), 0.3));
-              s.stroke_style(`rgba(${ink},${mul(0.35, alpha)})`);
-              s.line_width(mul(size, 0.45));
-              s.begin_path;
-              s.move_to(sub(x, mul(mul(sg, CELL), 0.1)), y);
-              s.line_to(sub(hx, mul(mul(sg, size), 0.4)), y);
-              s.stroke;
-              s.fill_style(`rgba(${ink},${mul(0.95, alpha)})`);
-              s.begin_path;
-              s.move_to(add(hx, mul(mul(sg, size), 0.6)), y);
-              s.line_to(sub(hx, mul(mul(sg, size), 0.4)), sub(y, mul(size, 0.5)));
-              s.line_to(sub(hx, mul(mul(sg, size), 0.4)), add(y, mul(size, 0.5)));
-              s.fill;
+          if (!(moving)) {
+            for (const sg of [...[1, sub(0, 1)]]) {
+              let on = (gt(sg, 0) ? eq(elem(now, 1), 1) : eq(elem(now, 2), 1));
+              let gone = (lt(u, 0.5) && meeting.some(((m: any) => {
+                return (((gt(sg, 0) && eq(elem(m, 0), elem(now, 0)))) || ((lt(sg, 0) && eq(elem(m, 12), elem(now, 0)))));
+              })));
+              if ((on && !(gone))) {
+                let mine = (gt(sg, 0) ? eq(elem(now, 4), 1) : eq(elem(now, 5), 1));
+                arrow(x, y, sg, (mine ? Ink.BLUE : Ink.NEUTRAL), mul(mul(0.95, alpha), ((folded ? 0.8 : 1))), mul(SIZE, ((folded ? 0.8 : 1))));
+              }
+            };
+          }
+        }
+      };
+      if (moving) {
+        for (const e of [...B]) {
+          for (const f of [...[[8, 9, 1, 4], [10, 11, sub(0, 1), 5]]]) {
+            let to = elem(e, elem(f, 0));
+            if (ge(to, 0)) {
+              let p = at_now(elem(e, 0));
+              let q = at_now(to);
+              let was = first(A.filter(((o: any) => {
+                return eq(elem(o, 0), elem(e, 0));
+              })));
+              let mine = (!eq(was, null) && eq(elem(was, elem(f, 3)), 1));
+              arrow(add(mul(elem(p, 0), (sub(1, u))), mul(elem(q, 0), u)), add(mul(elem(p, 1), (sub(1, u))), mul(elem(q, 1), u)), (lt(u, 0.5) ? elem(f, 2) : elem(e, elem(f, 1))), (mine ? Ink.BLUE : Ink.NEUTRAL), 0.95, SIZE);
             }
           };
+        };
+      }
+      for (const m of [...meeting]) {
+        let p = at_now(elem(m, 0));
+        let q = at_now(elem(m, 12));
+        let mid = div((add(elem(p, 0), elem(q, 0))), 2);
+        let go = Fmt.min(1, mul(u, 2));
+        if (lt(u, 0.5)) {
+          arrow(add(mul(elem(p, 0), (sub(1, go))), mul((sub(mid, mul(CELL, 0.3))), go)), cy, 1, Ink.NEUTRAL, 0.95, SIZE);
+          arrow(add(mul(elem(q, 0), (sub(1, go))), mul((add(mid, mul(CELL, 0.3))), go)), cy, sub(0, 1), Ink.NEUTRAL, 0.95, SIZE);
+        }
+        if ((gt(u, 0.35) && lt(k, last))) {
+          let flash = div((sub(u, 0.35)), 0.65);
+          s.stroke_style(`rgba(255,255,255,${mul(0.9, (sub(1, flash)))})`);
+          s.line_width(2.5);
+          s.begin_path;
+          s.arc(mid, cy, add(4, mul(mul(flash, CELL), 0.6)), 0, mul(2, Math.PI));
+          s.stroke;
         }
       };
     };
