@@ -1,14 +1,16 @@
 /*
  * THE EQUATION'S PIECES, RUN: each piece of the derivation shown by the theory's own rules acting on the smallest
- * line that holds it, a tick at a time - nothing drawn by hand, nothing said. Three setups of each piece to choose from.
+ * line that holds it, a rule's pass at a time - nothing drawn by hand, nothing said. Three setups of each piece to choose from.
  *
  * THE LINE AS ITS POINTS ARE JOINED, NOT WHERE THEIR LABELS SAY: a point is drawn by its place in the line - the how-
- * many-th it is from the end - and followed as itself from tick to tick. So a ray is seen to step from point to point
- * (MOVE hands it onto the next point's way), a fold closes the line up (two standing points become one where the
- * settle takes the swallow, no hole is left), and new space comes in only where it is made.
+ * many-th it is from the end - and followed as itself from pass to pass. A tick is seen a rule at a time, because a
+ * tick can undo what it did: a meeting folds two points and creation, later the same tick, hands the folded one back.
+ * So a ray is seen to step from point to point (MOVE hands it onto the next point's way), a fold closes the line up
+ * and the point folded away hangs under the one that took it - with any ray still standing on it - until it is handed
+ * back, and space given where a point already stands is seen as one more dot above it: every point of space is drawn.
  *
  *   explain.meeting.*   the meeting term, \narrow{l}{active & next.active}: a lit ray whose next ray, across the edge, is lit
- *   explain.room.*      what a meeting costs and leaves: one point folded away; a point made only where none stood behind
+ *   explain.room.*      what a meeting costs and leaves: one point folded away; a point of space given behind each ray whose way behind is dark
  *   explain.creation.*  the creation term's gate, neutral (1 - \rho): only a point nothing stands on is lit
  *   explain.pair.*      bodies in the vacuum: what each sends, followed, into the vacuum's rays and the other's
  *   explain.vacuum.*    the vacuum: every rule run on a bare line
@@ -27,14 +29,16 @@ Explain := class {
   static MOVING = ["/1", "/c", "/4"]
 
   /*
-   * THE LINE READ: its live points in the order they are joined, each as [who, lit right, lit left, a body's, sent right,
-   * sent left] - `who` the same number for the same point every tick (its place in `known`), `sent` a ray a body lit,
-   * followed for as long as it stays lit on the point that carries it
+   * THE LINE READ: every point, each as [who, lit right, lit left, a body's, sent right, sent left, own, hub] - `who` the
+   * same number for the same point every frame (its place in `known`), `sent` a ray a body lit, followed for as long as it
+   * stays lit on the point that carries it, `own` how many points of space it stands for less those it holds (they are
+   * drawn themselves), `hub` the standing point it was folded into, or -1 where it stands. The points that stand come
+   * first, in the order they are joined; the points folded away after them, tucked under the point they were folded into
    */
   static read (w: World, known: Vertex[], sent: {}): Real[][] => {
     R := Strip.exit_toward(w, 1)
     L := Strip.exit_toward(w, 0 - 1)
-    w.live.sorted_by(v => v.at.components[0]).map(v => {
+    w.live.sorted_by(v => v.at.components[0]).concat(w.vertices.filter(v => !v.alive)).map(v => {
       known.push(v) if !known.contains(v)
       who := known.index_of(v)
       right := v.rays[R].active
@@ -42,17 +46,25 @@ Explain := class {
       sent["{who}.r"] = false if !right
       sent["{who}.l"] = false if !left
       body := w.sources.some(s => s.cells.contains(v))
-      [who, right ? 1 : 0, left ? 1 : 0, body ? 1 : 0, sent["{who}.r"] == true ? 1 : 0, sent["{who}.l"] == true ? 1 : 0]
+      own := v.density - v.held.reduce(0, (n, h) => n + h.density)
+      root := v
+      while !root.alive { root = root.folded_into }
+      hub := v.alive ? (0 - 1) : known.index_of(root)
+      [who, right ? 1 : 0, left ? 1 : 0, body ? 1 : 0, sent["{who}.r"] == true ? 1 : 0, sent["{who}.l"] == true ? 1 : 0, own, hub]
     })
   }
-  /* a seed and the named rules run on it, tick by tick - and, where it holds bodies, what they light marked as theirs */
+  /* a seed and the named rules run on it, read after every rule's pass - one frame a pass, so what a tick does is seen a rule at a time - and, where it holds bodies, what they light marked as theirs */
   static record (w: World, ids: String[], ticks: N): Array => {
     known := []
     sent := { }
     out := [Explain.read(w, known, sent)]
+    order := w.theory.rules.filter(r => ids.some(i => i == r.id)).map(r => r.id)
     Array.range(ticks).for(t => {
       Strip.begin(w)
-      Strip.run(w, ids)
+      order.for(id => {
+        Strip.run(w, [id])
+        out.push(Explain.read(w, known, sent))
+      })
       unless w.sources.empty {
         was := Explain.read(w, known, sent)
         Strip.run(w, ["/S.1"])
@@ -62,18 +74,19 @@ Explain := class {
           sent["{e[0]}.r"] = true if e[1] == 1 & (before == None | before[1] == 0)
           sent["{e[0]}.l"] = true if e[2] == 1 & (before == None | before[2] == 0)
         })
+        out.push(Explain.read(w, known, sent))
       }
-      out.push(Explain.read(w, known, sent))
     })
     out
   }
   /* the rows a film is made of: each seed run by the named rules for so many ticks */
   static rows (theory: Theory, seeds: Program[], ids: String[], ticks: N): Array => seeds.map(laying => Explain.record(laying(theory), ids, ticks))
+  static ROW = 130
   static film (id: String, what: String, theory: Theory, seeds: Program[], ids: String[], ticks: N): Picture => {
     rows := Explain.rows(theory, seeds, ids, ticks)
-    PER := 40
+    PER := 30
     HOLD := 2
-    Picture(id: id, what: what, width: 900, height: 40 + 70 * rows.length, frames: (ticks + HOLD) * PER, paint: (played: Played?) => Joined(rows: rows, per: PER))
+    Picture(id: id, what: what, width: 900, height: 40 + Explain.ROW * rows.length, frames: (rows.first.length - 1 + HOLD) * PER, paint: (played: Played?) => Joined(rows: rows, per: PER))
   }
 
   /* ========== THE MEETING TERM: \narrow{l}{active & next.active}, a lit ray whose next ray, across the edge, is lit ========== */
@@ -85,7 +98,7 @@ Explain := class {
   }
   /* A: one pass of /1 on three pairs - facing across an edge, side by side on one heading, back to back */
   static meeting_a_seeds (): Program[] => [(t: Theory): World => Explain.pair_of(t, 1, 0 - 1), (t: Theory): World => Explain.pair_of(t, 1, 1), (t: Theory): World => Explain.pair_of(t, 0 - 1, 1)]
-  static meeting_a (theory: Theory): Picture => Explain.film("explain.meeting.a", "annihilation on three pairs of rays on two points: facing across the edge (top) they meet and the two points fold into one; side by side on one heading, or back to back, nothing happens (G/1)", theory, Explain.meeting_a_seeds, ["/1"], 1)
+  static meeting_a (theory: Theory): Picture => Explain.film("explain.meeting.a", "annihilation on three pairs of rays on two points: facing across the edge (top) they meet, a point is made behind each where the way behind leads nowhere, and the two points fold into one that stands for both; side by side on one heading, or back to back, nothing happens (G/1)", theory, Explain.meeting_a_seeds, ["/1"], 1)
   /* B: two rays seven apart heading at each other: each steps from point to point, they come face to face, meet, and the line is one point shorter */
   static meeting_b_seeds (): Program[] => [(t: Theory): World => {
     w := Explain.on(t, 8)
@@ -93,7 +106,7 @@ Explain := class {
     Strip.light(w, 7, 0 - 1)
     w
   }]
-  static meeting_b (theory: Theory): Picture => Explain.film("explain.meeting.b", "two rays seven steps apart heading at each other: each steps from point to point along the line, they come face to face across an edge and meet, and their two points fold into one - the line is a point shorter (G/c, G/1)", theory, Explain.meeting_b_seeds, Explain.MOVING, 5)
+  static meeting_b (theory: Theory): Picture => Explain.film("explain.meeting.b", "two rays seven steps apart heading at each other: each steps from point to point along the line, they come face to face across an edge and meet, their two points fold into one, and the point behind each, its way dark, stands for one more - one point taken, two given (G/c, G/1)", theory, Explain.meeting_b_seeds, Explain.MOVING, 5)
   /* C: one ray into a train of three coming the other way: it meets the first, and the two behind go on */
   static meeting_c_seeds (): Program[] => [(t: Theory): World => {
     w := Explain.on(t, 10)
@@ -103,7 +116,7 @@ Explain := class {
     Strip.light(w, 9, 0 - 1)
     w
   }]
-  static meeting_c (theory: Theory): Picture => Explain.film("explain.meeting.c", "one ray heading into a train of three coming the other way: it meets the first face to face and both are gone, and the two behind go on (G/c, G/1)", theory, Explain.meeting_c_seeds, Explain.MOVING, 6)
+  static meeting_c (theory: Theory): Picture => Explain.film("explain.meeting.c", "one ray heading into a train of three coming the other way: it meets the first face to face and both are gone, and the two behind go on - through the point folded away, a step on it, then on into the point that holds it (G/c, G/1)", theory, Explain.meeting_c_seeds, Explain.MOVING, 6)
 
   /* ========== WHAT A MEETING COSTS AND LEAVES: one point folded away, a point made only where none stood behind ========== */
   /* a meeting on points `at` and `at + 1` of a line of N, the way behind each lit or dark as asked */
@@ -116,23 +129,31 @@ Explain := class {
     w
   }
   static room_a_seeds (): Program[] => [(t: Theory): World => Explain.facing(t, 2, 0, false, false), (t: Theory): World => Explain.facing(t, 2, 0, true, false), (t: Theory): World => Explain.facing(t, 2, 0, true, true)]
-  static room_a (theory: Theory): Picture => Explain.film("explain.room.a", "a meeting with nothing beyond it, three times: dark behind both rays, a point is made at each end; dark behind one, one point; lit behind both, none - and the two that met fold into one each time (G/1)", theory, Explain.room_a_seeds, ["/1"], 1)
+  static room_a (theory: Theory): Picture => Explain.film("explain.room.a", "a meeting with nothing beyond it, three times: dark behind both rays, a point is made at each end; dark behind one, one point; lit behind both, none - and the two that met fold into one each time, a ray behind going with the point folded away (G/1)", theory, Explain.room_a_seeds, ["/1"], 1)
   static room_b_seeds (): Program[] => [(t: Theory): World => Explain.facing(t, 8, 3, false, false), (t: Theory): World => Explain.facing(t, 2, 0, false, false)]
-  static room_b (theory: Theory): Picture => Explain.film("explain.room.b", "the same meeting inside a line (top) and with nothing beyond it (bottom): inside, the points behind are already there, nothing is made, and the line is a point shorter; at the end two points are made and it is a point longer (G/1)", theory, Explain.room_b_seeds, ["/1"], 1)
+  static room_b (theory: Theory): Picture => Explain.film("explain.room.b", "the same meeting inside a line (top) and with nothing beyond it (bottom): inside, the points behind are there, so each comes to stand for one more; at the end two points are made - two given either way, and one folded away (G/1)", theory, Explain.room_b_seeds, ["/1"], 1)
   static room_c_seeds (): Program[] => [(t: Theory): World => Explain.facing(t, 2, 0, false, false)]
-  static room_c (theory: Theory): Picture => Explain.film("explain.room.c", "a meeting with nothing beyond it and every rule run: the ends, where nothing stands behind, make new points every time, while inside the meetings fold points away (G/1, G/2, G/c)", theory, Explain.room_c_seeds, Explain.ALL, 6)
+  static room_c (theory: Theory): Picture => Explain.film("explain.room.c", "a meeting with nothing beyond it and every rule run, a rule at a time: the two points fold, creation hands the folded one back and lights every bare point, the rays step out and make the ends, and inside the meetings fold points that creation hands back again (G/1, G/c, G/4, G/2)", theory, Explain.room_c_seeds, Explain.ALL, 6)
 
   /* ========== THE CREATION TERM'S GATE: neutral, 1 - \rho - only a point nothing stands on is lit ========== */
   static creation_a_seeds (): Program[] => [(t: Theory): World => Explain.on(t, 1), (t: Theory): World => Explain.heading(t), (t: Theory): World => Strip.left(t, (u: Theory): World => Explain.facing(u, 2, 0, false, false), ["/1"])]
-  static creation_a (theory: Theory): Picture => Explain.film("explain.creation.a", "creation on three: a bare point lights both its ways; a point a ray stands on is left as it is; the point two rays folded into is handed back the one it held and both are lit (G/2)", theory, Explain.creation_a_seeds, ["/2"], 1)
+  static creation_a (theory: Theory): Picture => Explain.film("explain.creation.a", "creation on three: a bare point lights both its ways and makes a point where a way leads nowhere; a point a ray stands on is left as it is; the point two rays folded into hands back the one it held and both are lit (G/2)", theory, Explain.creation_a_seeds, ["/2"], 1)
   static creation_b_seeds (): Program[] => [(t: Theory): World => {
     w := Explain.on(t, 5)
     Strip.light(w, 2, 1)
     w
   }]
-  static creation_b (theory: Theory): Picture => Explain.film("explain.creation.b", "five points, a ray standing on the middle one: every bare point lights at once; the ray's own point is carried along under it and is never bare, so it is never lit (G/2, G/c)", theory, Explain.creation_b_seeds, Explain.ALL, 3)
-  static creation_c_seeds (): Program[] => [(t: Theory): World => Explain.facing(t, 2, 0, false, false)]
-  static creation_c (theory: Theory): Picture => Explain.film("explain.creation.c", "a meeting and every rule run on it: the two points fold into one, creation hands it back lit, the rays carry their points out, and meet again (G/1, G/2, G/c)", theory, Explain.creation_c_seeds, Explain.ALL, 6)
+  static creation_b (theory: Theory): Picture => Explain.film("explain.creation.b", "five points, a ray standing on the middle one, every rule run a rule at a time: the ray steps on, every bare point lights at once - the one it left among them - and the point it stands on is not lit; inside, a bare point with nothing to hand back comes to stand for one more (G/c, G/4, G/2)", theory, Explain.creation_b_seeds, Explain.ALL, 3)
+  /* two points folded into one inside a line of six - and, where asked, a ray put on the point that holds, on the point held */
+  static merged (t: Theory, on_hub: boolean, on_held: boolean): World => {
+    w := Strip.left(t, (u: Theory): World => Explain.facing(u, 6, 2, false, false), ["/1"])
+    hub := w.vertices.filter(v => !v.held.empty).first
+    hub.rays[Strip.exit_toward(w, 1)].activate if on_hub
+    hub.held.first.rays[Strip.exit_toward(w, 0 - 1)].activate if on_held
+    w
+  }
+  static creation_c_seeds (): Program[] => [(t: Theory): World => Explain.merged(t, false, false), (t: Theory): World => Explain.merged(t, true, false), (t: Theory): World => Explain.merged(t, false, true), (t: Theory): World => Explain.merged(t, true, true)]
+  static creation_c (theory: Theory): Picture => Explain.film("explain.creation.c", "creation on two points folded into one inside a line, four times: nothing on either, the point held is handed back once though both hand it back; a ray on the one that holds, the point held hands itself back; a ray on the point held, the one that holds hands it back; a ray on each, neither is bare and it stays folded. Every other bare point is lit, and one with nothing to hand back comes to stand for one more (G/2)", theory, Explain.creation_c_seeds, ["/2"], 1)
 
   /* ========== BODIES IN THE VACUUM ========== */
   /* a source held at each of `at` on a line of N, lighting both ways every other tick */
@@ -143,29 +164,31 @@ Explain := class {
     w
   }
   static pair_a_seeds (): Program[] => [(t: Theory): World => Explain.sources(t, 13, [6])]
-  static pair_a (theory: Theory): Picture => Explain.film("explain.pair.a", "one body in the vacuum, every rule run: what it lights (blue) goes out into the vacuum's own rays and meets them", theory, Explain.pair_a_seeds, Explain.ALL, 10)
+  static pair_a (theory: Theory): Picture => Explain.film("explain.pair.a", "one body in the vacuum, every rule run a rule at a time: what it lights (blue) goes out into the vacuum's own rays and meets them, and the points around it come to stand for more and more", theory, Explain.pair_a_seeds, Explain.ALL, 8)
   static pair_b_seeds (): Program[] => [(t: Theory): World => Explain.sources(t, 14, [3, 10])]
-  static pair_b (theory: Theory): Picture => Explain.film("explain.pair.b", "two bodies in the vacuum, every rule run: what each lights (blue) goes out into the vacuum's own rays, and between them into what the other lit", theory, Explain.pair_b_seeds, Explain.ALL, 10)
+  static pair_b (theory: Theory): Picture => Explain.film("explain.pair.b", "two bodies in the vacuum, every rule run: what each lights (blue) goes out into the vacuum's own rays, and between them into what the other lit", theory, Explain.pair_b_seeds, Explain.ALL, 8)
   static pair_c_seeds (): Program[] => [(t: Theory): World => Explain.sources(t, 14, [3]), (t: Theory): World => Explain.sources(t, 14, [3, 10])]
-  static pair_c (theory: Theory): Picture => Explain.film("explain.pair.c", "one body (top) and two (bottom) in the same vacuum, every rule run, side by side: what the second adds between them", theory, Explain.pair_c_seeds, Explain.ALL, 10)
+  static pair_c (theory: Theory): Picture => Explain.film("explain.pair.c", "one body (top) and two (bottom) in the same vacuum, every rule run, side by side: what the second adds between them", theory, Explain.pair_c_seeds, Explain.ALL, 8)
 
   /* ========== THE VACUUM: every rule run on a bare line ========== */
   static vacuum_a_seeds (): Program[] => [Strip.point]
-  static vacuum_a (theory: Theory): Picture => Explain.film("explain.vacuum.a", "one point and every rule of the vacuum: it splits, its rays carry their points out, the ends make new points, and inside rays meet and points are lit again (G/1, G/2, G/c)", theory, Explain.vacuum_a_seeds, Explain.ALL, 12)
+  static vacuum_a (theory: Theory): Picture => Explain.film("explain.vacuum.a", "one point and every rule of the vacuum, a rule at a time: it lights both ways, the rays step out and make the room ahead of them, and the point, bare again, lights again and comes to stand for one more every tick - no ray ever meets another (G/c, G/4, G/2)", theory, Explain.vacuum_a_seeds, Explain.ALL, 8)
   static vacuum_b_seeds (): Program[] => [(t: Theory): World => Explain.on(t, 7)]
-  static vacuum_b (theory: Theory): Picture => Explain.film("explain.vacuum.b", "a line of bare points and every rule of the vacuum: every point lights at once, the ends make new points, and inside meetings and creation take turns (G/1, G/2, G/c)", theory, Explain.vacuum_b_seeds, Explain.ALL, 10)
+  static vacuum_b (theory: Theory): Picture => Explain.film("explain.vacuum.b", "a line of bare points and every rule of the vacuum, a rule at a time: every point lights at once; then every edge inside is a meeting, points fold in pairs, the outermost rays step out and make the ends, and creation hands every folded point back and lights it again - while what each point stands for climbs (G/1, G/c, G/4, G/2)", theory, Explain.vacuum_b_seeds, Explain.ALL, 6)
   static vacuum_c_seeds (): Program[] => [(t: Theory): World => Explain.on(t, 7), (t: Theory): World => {
     w := Explain.on(t, 7)
     Strip.light(w, 3, 1)
     w
   }]
-  static vacuum_c (theory: Theory): Picture => Explain.film("explain.vacuum.c", "a bare line (top) and the same line with one ray put in (bottom), every rule run: the point the ray stands on is not lit with the rest, and that place runs out of step (G/1, G/2, G/c)", theory, Explain.vacuum_c_seeds, Explain.ALL, 10)
+  static vacuum_c (theory: Theory): Picture => Explain.film("explain.vacuum.c", "a bare line (top) and the same line with one ray put in (bottom), every rule run a rule at a time: the point the ray stands on is not lit with the rest, and that place folds and is handed back out of step with the line around it (G/1, G/c, G/4, G/2)", theory, Explain.vacuum_c_seeds, Explain.ALL, 6)
 }
 
 /*
- * THE FILM OF `Explain`: each row's line, a tick at a time, every point followed as itself. Within a tick a point slides
- * from its place to its next; a point folded away slides into the gap's middle and fades as the line closes; a point
- * made slides out from its neighbour. The rays ride their points the first half of a tick and are the next tick's after
+ * THE FILM OF `Explain`: each row's line, a rule's pass at a time, every point followed as itself. The points that stand
+ * sit on the line in the order they are joined; a point folded away slides under the point it was folded into and hangs
+ * there with whatever stands on it, and slides back out when it is handed back; a point made slides out from its
+ * neighbour. Above each point, one dot for every further point of space it stands for. Rays and dots are what the point
+ * had the first half of a pass and what it has after it the second
  */
 Joined := class < Painter, rows: Array, per: N {
   at: N = 0
@@ -182,78 +205,100 @@ Joined := class < Painter, rows: Array, per: N {
     b_ := k >= last ? last : k + 1
     Array.range(this.rows.length).for(ri => {
       row := this.rows[ri]
-      most := row.reduce(1, (m, l) => Fmt.max(m, l.length))
+      most := row.reduce(1, (m, l) => Fmt.max(m, l.filter(e => e[7] < 0).length))
       CELL := Fmt.min(56, 840 / most)
-      cy := 40 + 70 * ri + 30
+      TUCK := 17
+      cy := 40 + Explain.ROW * ri + 62
       A := row[a_]
       B := row[b_]
+      standing := (l: Array): Array => l.filter(e => e[7] < 0)
+      SA := standing(A)
+      SB := standing(B)
       place := (l: Array, i: N): Real => 450 + (Real.of(i) - (l.length - 1) / 2) * CELL
-      in_b := (who: Real): N => B.map(e => e[0]).index_of(who) ?? (0 - 1)
-      in_a := (who: Real): N => A.map(e => e[0]).index_of(who) ?? (0 - 1)
+      /* where a point is in a frame: on the line where it stands, under its hub where it is folded - [x, y], or None where it is not yet */
+      where := (F: Array, S: Array, who: Real): Array? => {
+        e := F.filter(o => o[0] == who).first
+        return None if e == None
+        return [place(S, S.map(o => o[0]).index_of(who)), cy] if e[7] < 0
+        under := F.filter(o => o[7] == e[7]).map(o => o[0]).index_of(who)
+        [place(S, S.map(o => o[0]).index_of(e[7])), cy + (under + 1) * TUCK]
+      }
       s.stroke_style("rgba({Ink.NEUTRAL},0.16)")
       s.line_width(1)
       s.begin_path
-      s.move_to(place(A, 0) * (1 - u) + place(B, 0) * u - CELL / 2, cy)
-      s.line_to(place(A, A.length - 1) * (1 - u) + place(B, B.length - 1) * u + CELL / 2, cy)
+      s.move_to(place(SA, 0) * (1 - u) + place(SB, 0) * u - CELL / 2, cy)
+      s.line_to(place(SA, SA.length - 1) * (1 - u) + place(SB, SB.length - 1) * u + CELL / 2, cy)
       s.stroke
-      /* where each point is drawn this frame, and how strongly */
+      /* every point drawn this frame: [entry before, entry after, x, y, how strongly] */
       drawn := []
-      Array.range(A.length).for(i => {
-        e := A[i]
-        j := in_b(e[0])
-        if j >= 0 {
-          drawn.push([e, place(A, i) * (1 - u) + place(B, j) * u, 1, true])
-        } else {
-          /* folded away: into the middle of where its neighbours go */
-          ends := [i - 1, i + 1].filter(n => n >= 0 & n < A.length).map(n => in_b(A[n][0])).filter(n => n >= 0)
-          to := ends.empty ? place(A, i) : ends.map(n => place(B, n)).sum / ends.length
-          drawn.push([e, place(A, i) * (1 - u) + to * u, 1 - u, true])
-        }
+      A.for(e => {
+        p := where(A, SA, e[0])
+        q := where(B, SB, e[0])
+        drawn.push([e, B.filter(o => o[0] == e[0]).first, p[0] * (1 - u) + q[0] * u, p[1] * (1 - u) + q[1] * u, 1]) if q != None
+        drawn.push([e, None, p[0], p[1], 1 - u]) if q == None
       })
-      Array.range(B.length).for(j => {
-        e := B[j]
-        if in_a(e[0]) < 0 {
+      B.for(e => {
+        if where(A, SA, e[0]) == None {
           /* made: out from the neighbour it was made beside */
-          ends := [j - 1, j + 1].filter(n => n >= 0 & n < B.length & in_a(B[n][0]) >= 0)
-          from := ends.empty ? place(B, j) : place(B, ends.first)
-          drawn.push([e, from * (1 - u) + place(B, j) * u, u, false])
+          j := SB.map(o => o[0]).index_of(e[0]) ?? 0
+          ends := [j - 1, j + 1].filter(n => n >= 0 & n < SB.length & where(A, SA, SB[n][0]) != None)
+          q := where(B, SB, e[0])
+          from := ends.empty ? q[0] : place(SB, ends.first)
+          drawn.push([None, e, from * (1 - u) + q[0] * u, q[1], u])
         }
       })
       drawn.for(d => {
-        x := d[1]
-        alpha := d[2]
-        /* the rays: what the point carried, the first half; what it carries next, the second */
-        now := u < 0.5 ? (d[3] ? d[0] : None) : B.filter(e => e[0] == d[0][0]).first
+        x := d[2]
+        y := d[3]
+        alpha := d[4]
+        now := u < 0.5 ? d[0] : d[1]
+        folded := now != None & now[7] >= 0
         if now != None & now[3] == 1 {
           s.fill_style("rgba({Ink.SOURCE},0.14)")
-          s.fill_rect(x - CELL * 0.32, cy - CELL * 0.32, CELL * 0.64, CELL * 0.64)
+          s.fill_rect(x - CELL * 0.32, y - CELL * 0.32, CELL * 0.64, CELL * 0.64)
           s.stroke_style("rgba({Ink.SOURCE},0.9)")
           s.line_width(1.5)
-          s.stroke_rect(x - CELL * 0.32, cy - CELL * 0.32, CELL * 0.64, CELL * 0.64)
+          s.stroke_rect(x - CELL * 0.32, y - CELL * 0.32, CELL * 0.64, CELL * 0.64)
         }
-        s.fill_style("rgba({Ink.NEUTRAL},{0.7 * alpha})")
+        /* a point folded away hangs from the point that holds it */
+        if y > cy + 1 {
+          s.stroke_style("rgba({Ink.NEUTRAL},{0.22 * alpha})")
+          s.line_width(1)
+          s.begin_path
+          s.move_to(x, cy)
+          s.line_to(x, y)
+          s.stroke
+        }
+        s.fill_style("rgba({Ink.NEUTRAL},{(folded ? 0.45 : 0.7) * alpha})")
         s.begin_path
-        s.arc(x, cy, Fmt.min(3, CELL * 0.08), 0, 2 * Real.PI)
+        s.arc(x, y, Fmt.min(3, CELL * 0.08) * (folded ? 0.75 : 1), 0, 2 * Real.PI)
         s.fill
         if now != None {
+          /* the further points of space it stands for: a dot each, stacked above it - beside it where it hangs folded */
+          Array.range(Fmt.max(0, now[6] - 1)).for(n => {
+            s.fill_style("rgba({Ink.NEUTRAL},{0.8 * alpha})")
+            s.begin_path
+            s.arc(folded ? x + 6 + n * 5 : x, folded ? y : y - 10 - n * 5, 1.9, 0, 2 * Real.PI)
+            s.fill
+          })
           [1, 0 - 1].for(sg => {
             on := sg > 0 ? now[1] == 1 : now[2] == 1
             if on {
               mine := sg > 0 ? now[4] == 1 : now[5] == 1
               ink := mine ? Ink.BLUE : Ink.NEUTRAL
-              size := Fmt.min(9, CELL * 0.22)
+              size := Fmt.min(9, CELL * 0.22) * (folded ? 0.7 : 1)
               hx := x + sg * CELL * 0.3
               s.stroke_style("rgba({ink},{0.35 * alpha})")
               s.line_width(size * 0.45)
               s.begin_path
-              s.move_to(x - sg * CELL * 0.1, cy)
-              s.line_to(hx - sg * size * 0.4, cy)
+              s.move_to(x - sg * CELL * 0.1, y)
+              s.line_to(hx - sg * size * 0.4, y)
               s.stroke
               s.fill_style("rgba({ink},{0.95 * alpha})")
               s.begin_path
-              s.move_to(hx + sg * size * 0.6, cy)
-              s.line_to(hx - sg * size * 0.4, cy - size * 0.5)
-              s.line_to(hx - sg * size * 0.4, cy + size * 0.5)
+              s.move_to(hx + sg * size * 0.6, y)
+              s.line_to(hx - sg * size * 0.4, y - size * 0.5)
+              s.line_to(hx - sg * size * 0.4, y + size * 0.5)
               s.fill
             }
           })
