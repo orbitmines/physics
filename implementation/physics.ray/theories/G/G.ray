@@ -231,8 +231,8 @@ G: Theory = class {
   }
 
   /*
-   * CREATION, A RULE AT A TIME: a line of neutral points and every rule of the vacuum, read after /1, after /c and /4,
-   * and after /2 - so the line is seen to alternate. Every point is neutral and creates: each way of it lit, both ways.
+   * CREATION, HALF A TICK AT A TIME: a line of neutral points and every rule of the vacuum, read after /1 with /c and /4
+   * - the line neutral, its outermost rays gone on to the ends - and after /2, the line lit: so it is seen to alternate. Every point is neutral and creates: each way of it lit, both ways.
    * Then every two rays facing across an edge annihilate - the points they stood on fold together and the line is
    * neutral again - and the outermost rays, with nothing to meet, step out and make new points at the ends; creation
    * lights every neutral point again, handing back what was folded. A reading that changed nothing is not a frame
@@ -250,7 +250,7 @@ G: Theory = class {
     lanes := [Strip.lane(w, ink)]
     Array.range(4).for(t => {
       Strip.begin(w)
-      [["/1"], ["/c", "/4"], ["/2"]].for(ids => {
+      [["/1", "/c", "/4"], ["/2"]].for(ids => {
         Strip.run(w, ids)
         now := Strip.lane(w, ink)
         lanes.push(now) if sig(now) != sig(lanes.last)
@@ -258,7 +258,7 @@ G: Theory = class {
     })
     ink.centre = 0
     ink.span = 8.6
-    Strip.tell("rule.creation", "a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)", lanes, ink)
+    Strip.tell("rule.creation", "a line of neutral points, the vacuum's rules half a tick at a time, neutral and lit in turn: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)", lanes, ink)
   }
 
   /*
