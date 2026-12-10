@@ -94,8 +94,11 @@ ray_impl_getter "group" : String := do
   return ωnull
 ray_impl_getter "registry" : String := do
   let sep_0 ← IO.mkRef (", " : String)
+  let theory_0 ← IO.mkRef (← dot! (← dot! (← ωget (← cls% Gen) "theories") rfilter ((fn! [t_2] do
+    if true then return (← ωeqv (← ωget (← t_2.get) "name") (← ωget self "theory"))
+    return ωnull))) rfirst ())
   let steps_0 ← IO.mkRef (← dot! (← dot! (← ωget self "steps") rmap ((fn! [l_2] do
-    if true then return (← ωget (← l_2.get) "registry")
+    if true then return (← call! (← l_2.get) "registry" ((← theory_0.get)))
     return ωnull))) rjoin ((← sep_0.get)))
   let parts_0 ← IO.mkRef (← dot! (← dot! (← ωget self "parts") rmap ((fn! [p_2] do
     if true then return ("{\"part\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "part") rquoted ())) ++ ", \"is\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "stands") rquoted ())) ++ ", \"because\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "because") rquoted ())) ++ "}" : String)

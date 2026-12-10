@@ -50,17 +50,20 @@ ray_impl_static "heading" (theory_0 : Theory) (sign_0 : Float) : World := do
 ray_impl_static "run" (w_0 : World) (ids_0 : (RList String)) : Value := do
   for e1 in (← ωitems (← ids_0.get)) do
     let rid_1 ← IO.mkRef e1
-    let rule_1 ← IO.mkRef (← dot! (← dot! (← ωget (← ωget (← w_0.get) "theory") "rules") rfilter ((fn! [r_3] do
+    if ωtruthy (ωnotV (← dot! (← ωget (← ωget (← w_0.get) "theory") "rules") rsome ((fn! [r_3] do
       if true then return (← ωeqv (← ωget (← r_3.get) "id") (← rid_1.get))
-      return ωnull))) rfirst ())
-    if ωtruthy (ωisNull (← rule_1.get)) then
+      return ωnull)))) then
       (← app! fail (("" ++ (← ωtoStr (← ωget (← ωget (← w_0.get) "theory") "name")) ++ " has no rule " ++ (← ωtoStr (← rid_1.get)) ++ "" : String))) |> ωsink
       pure ()
-    for e2 in (← ωitems (← call! (← rule_1.get) "matches" ((← w_0.get)))) do
-      let x_2 ← IO.mkRef e2
-      (← call! (← rule_1.get) "apply" ((← x_2.get))) |> ωsink
-      pure ()
-    Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  for e1 in (← ωitems (← dot! (← ωget (← ωget (← w_0.get) "theory") "rules") rfilter ((fn! [r_3] do
+    if true then return (← dot! (← ids_0.get) rsome ((fn! [rid_5] do
+      if true then return (← ωeqv (← rid_5.get) (← ωget (← r_3.get) "id"))
+      return ωnull)))
+    return ωnull)))) do
+    let rule_1 ← IO.mkRef e1
+    (← call! (← w_0.get) "pass" ((← rule_1.get))) |> ωsink
     pure ()
   Value.null |> ωsink
   return ωnull
@@ -120,6 +123,11 @@ ray_impl_static "lane" (w_0 : World) (ink_0 : Ink) : Lane := do
     Value.null |> ωsink
     pure ()
   Value.null |> ωsink
+  let up_0 ← IO.mkRef (← call! (← cls% Strip) "exit_toward" ((← w_0.get), (1 : Float)))
+  let down_0 ← IO.mkRef (← call! (← cls% Strip) "exit_toward" ((← w_0.get), (← ωsub (0 : Float) (1 : Float))))
+  (ωsetter (← l_0.get) "ways") (← dot! (← ωget (← w_0.get) "live") rmap ((fn! [v_2] do
+    if true then return (← ωlst #[(← ωelem (← ωget (← v_2.get) "folds") (← up_0.get)), (← ωelem (← ωget (← v_2.get) "folds") (← down_0.get))])
+    return ωnull)))
   if true then return (← l_0.get)
   return ωnull
 ray_impl_static "of" (id_0 : String) (what_0 : String) (theory_0 : Theory) (ids_0 : (RList String)) (seeds_0 : (RList Value)) (ink_0 : Ink) : Picture := do
@@ -316,6 +324,9 @@ ray_impl_static "paint" (s_0 : Surface) (rows_0 : (RList (RList Lane))) (ink_0 :
   if ωtruthy (!ωisNull (← ωget (← ink_0.get) "centre")) then
     (← ωwr EXT_0 (← ωadd (← call! (← cls% Fmt) "max" ((← ωsub (← ωget (← ink_0.get) "centre") (← lo_0.get)), (← ωsub (← hi_0.get) (← ωget (← ink_0.get) "centre")))) 0.4)) |> ωsink
     pure ()
+  if ωtruthy (!ωisNull (← ωget (← ink_0.get) "span")) then
+    (← ωwr EXT_0 (← ωget (← ink_0.get) "span")) |> ωsink
+    pure ()
   let HEAD_0 ← IO.mkRef (← ωget (← ink_0.get) "top")
   let PAD_0 ← IO.mkRef (← ωget (← cls% Strip) "PAD")
   let MID_0 ← IO.mkRef (← ωget (← cls% Strip) "MID")
@@ -371,18 +382,57 @@ ray_impl_static "paint" (s_0 : Surface) (rows_0 : (RList (RList Lane))) (ink_0 :
           if true then return (← call! (← cls% Fmt) "max" ((← a__4.get), (← b__4.get)))
           return ωnull))))) (2 : Float))))) |> ωsink
         pure ()
+      let order_2 ← IO.mkRef (← dot! (← ωget (← l_2.get) "points") rsorted_by ((fn! [p_4] do
+        if true then return (← p_4.get)
+        return ωnull)))
+      let at__2 ← IO.mkRef ωnull
+      at__2.set (fn! [(p : Float)] do
+          if true then return (← ωtern (ωtruthy (← ωget (← ink_0.get) "even")) (do pure (← app! (← X_0.get) ((← k__2.get), (← ωsub ((← ωorElse (← dot! (← order_2.get) rindex_of (p)) (do pure (0 : Float)))) (← ωdiv ((← ωsub (← dot! (← order_2.get) rlength ()) (1 : Float))) (2 : Float)))))) (do pure (← app! (← X_0.get) ((← k__2.get), p))))
+          return ωnull)
       (← call! (← s_0.get) "stroke_style" (("rgba(" ++ (← ωtoStr (← ωget (← cls% Ink) "NEUTRAL")) ++ "," ++ (← ωtoStr (← ωget (← ink_0.get) "line")) ++ ")" : String))) |> ωsink
       (← call! (← s_0.get) "line_width" ((1 : Float))) |> ωsink
       (← ωget (← s_0.get) "begin_path") |> ωsink
       (← call! (← s_0.get) "move_to" ((← ox_2.get), (← y_1.get))) |> ωsink
       (← call! (← s_0.get) "line_to" ((← ωadd (← ox_2.get) (← lanew_0.get)), (← y_1.get))) |> ωsink
       (← ωget (← s_0.get) "stroke") |> ωsink
+      let folded_2 ← IO.mkRef ωnull
+      folded_2.set (fn! [(p : Float) (i : Float)] do
+          if true then return (← ωelem ((← ωorElse (← ωelem (← ωget (← l_2.get) "ways") (← dot! (← ωget (← l_2.get) "points") rindex_of (p))) (do pure (← ωlst #[(0 : Float), (0 : Float)])))) i)
+          return ωnull)
+      for i3 in [0:ωrangeN (← call! (← cls% Fmt) "max" ((0 : Float), (← ωsub (← dot! (← order_2.get) rlength ()) (1 : Float))))] do
+        let i_3 ← IO.mkRef (ωnatF i3)
+        let a__3 ← IO.mkRef (← ωelem (← order_2.get) (← i_3.get))
+        let b__3 ← IO.mkRef (← ωelem (← order_2.get) (← ωadd (← i_3.get) (1 : Float)))
+        let n_3 ← IO.mkRef (← ωadd (1 : Float) (← call! (← cls% Fmt) "max" ((← app! (← folded_2.get) ((← a__3.get), (0 : Float))), (← app! (← folded_2.get) ((← b__3.get), (1 : Float))))))
+        if ωtruthy (← ωgt (← n_3.get) (1 : Float)) then
+          let xa_3 ← IO.mkRef (← app! (← at__2.get) ((← a__3.get)))
+          let xb_3 ← IO.mkRef (← app! (← at__2.get) ((← b__3.get)))
+          let SPREAD_3 ← IO.mkRef (← call! (← cls% Fmt) "min" ((14 : Float), (← ωmul ((← ωsub (← xb_3.get) (← xa_3.get))) 0.32)))
+          (← call! (← s_0.get) "stroke_style" (("rgba(" ++ (← ωtoStr (← ωget (← cls% Ink) "NEUTRAL")) ++ "," ++ (← ωtoStr (← ωget (← ink_0.get) "dot")) ++ ")" : String))) |> ωsink
+          (← call! (← s_0.get) "line_width" (1.3)) |> ωsink
+          for i4 in [0:ωrangeN (← n_3.get)] do
+            let j_4 ← IO.mkRef (ωnatF i4)
+            let h_4 ← IO.mkRef (← ωdiv (← ωmul (← ωmul ((← ωsub (← j_4.get) (← ωdiv ((← ωsub (← n_3.get) (1 : Float))) (2 : Float)))) (2 : Float)) (← SPREAD_3.get)) ((← ωsub (← n_3.get) (1 : Float))))
+            (← ωget (← s_0.get) "begin_path") |> ωsink
+            (← call! (← s_0.get) "move_to" ((← xa_3.get), (← y_1.get))) |> ωsink
+            for i5 in [0:ωrangeN (24 : Float)] do
+              let q_5 ← IO.mkRef (ωnatF i5)
+              let t_5 ← IO.mkRef (← ωdiv ((← ωadd (← q_5.get) (1 : Float))) (24 : Float))
+              (← call! (← s_0.get) "line_to" ((← ωadd (← xa_3.get) (← ωmul ((← ωsub (← xb_3.get) (← xa_3.get))) (← t_5.get))), (← ωadd (← y_1.get) (← ωmul (← ωmul (← ωmul (4 : Float) (← h_4.get)) (← t_5.get)) ((← ωsub (1 : Float) (← t_5.get))))))) |> ωsink
+              pure ()
+            Value.null |> ωsink
+            (← ωget (← s_0.get) "stroke") |> ωsink
+            pure ()
+          Value.null |> ωsink
+          pure ()
+        pure ()
+      Value.null |> ωsink
       for e3 in (← ωitems (← ωget (← l_2.get) "points")) do
         let p_3 ← IO.mkRef e3
         if ωtruthy (← ωorV (← ωget (← ink_0.get) "every") (do pure (!ωisNull (← ωelem (← rel_1.get) ("" ++ (← ωtoStr (← p_3.get)) ++ "" : String))))) then
           (← call! (← s_0.get) "fill_style" (("rgba(" ++ (← ωtoStr (← ωget (← cls% Ink) "NEUTRAL")) ++ "," ++ (← ωtoStr (← ωget (← ink_0.get) "dot")) ++ ")" : String))) |> ωsink
           (← ωget (← s_0.get) "begin_path") |> ωsink
-          (← call! (← s_0.get) "arc" ((← app! (← X_0.get) ((← k__2.get), (← p_3.get))), (← y_1.get), 2.6, (0 : Float), (← ωmul (2 : Float) (3.141592653589793 : Float)))) |> ωsink
+          (← call! (← s_0.get) "arc" ((← app! (← at__2.get) ((← p_3.get))), (← y_1.get), 2.6, (0 : Float), (← ωmul (2 : Float) (3.141592653589793 : Float)))) |> ωsink
           (← ωget (← s_0.get) "fill") |> ωsink
           pure ()
         pure ()
@@ -418,10 +468,16 @@ ray_impl_static "paint" (s_0 : Surface) (rows_0 : (RList (RList Lane))) (ink_0 :
       let TIP_2 ← IO.mkRef (← ωmul (← HEADW_2.get) 0.55)
       let LEN_2 ← IO.mkRef (← ωsub (← REACH_2.get) (← BASE_2.get))
       let SEEN_2 ← IO.mkRef (← ωsub (← TIP_2.get) (← ωdiv (← BAR_2.get) 0.84))
+      let apart_2 ← IO.mkRef ωnull
+      apart_2.set (fn! [(sd : Side)] do
+          if true then return (← ωtern (ωtruthy (← dot! (← ωget (← l_2.get) "sides") rsome ((fn! [o_4] do
+            if true then return (← ωandV (← ωeqv (← ωget (← o_4.get) "at") (← ωget sd "at")) (do pure (← ωnev (← ωget (← o_4.get) "sign") (← ωget sd "sign"))))
+            return ωnull)))) (do pure (← ωmul (← ωmul (← ωget sd "sign") (← HEADW_2.get)) 0.7)) (do pure (0 : Float)))
+          return ωnull)
       for e3 in (← ωitems (← ωget (← l_2.get) "sides")) do
         let sd_3 ← IO.mkRef e3
-        let px_3 ← IO.mkRef (← app! (← X_0.get) ((← k__2.get), (← ωget (← sd_3.get) "at")))
-        (← call! (← s_0.get) "stroke_style" (("rgba(" ++ (← ωtoStr (← ωget (← sd_3.get) "ink")) ++ "," ++ (← ωtoStr (← ωget (← ink_0.get) "behind")) ++ ")" : String))) |> ωsink
+        let px_3 ← IO.mkRef (← ωadd (← app! (← at__2.get) ((← ωget (← sd_3.get) "at"))) (← app! (← apart_2.get) ((← sd_3.get))))
+        (← call! (← s_0.get) "stroke_style" (("rgba(" ++ (← ωtoStr (← ωget (← sd_3.get) "ink")) ++ "," ++ (← ωtoStr (← ωtern (ωtruthy (← ωeqv (← app! (← apart_2.get) ((← sd_3.get))) (0 : Float))) (do pure (← ωget (← ink_0.get) "behind")) (do pure (0 : Float)))) ++ ")" : String))) |> ωsink
         (← call! (← s_0.get) "line_width" ((← BAR_2.get))) |> ωsink
         (← ωget (← s_0.get) "begin_path") |> ωsink
         (← call! (← s_0.get) "move_to" ((← ωsub (← px_3.get) (← ωmul (← ωget (← sd_3.get) "sign") ((← ωadd (← BASE_2.get) (← LEN_2.get))))), (← y_1.get))) |> ωsink
@@ -436,7 +492,7 @@ ray_impl_static "paint" (s_0 : Surface) (rows_0 : (RList (RList Lane))) (ink_0 :
       Value.null |> ωsink
       for e3 in (← ωitems (← ωget (← l_2.get) "sides")) do
         let sd_3 ← IO.mkRef e3
-        let px_3 ← IO.mkRef (← app! (← X_0.get) ((← k__2.get), (← ωget (← sd_3.get) "at")))
+        let px_3 ← IO.mkRef (← ωadd (← app! (← at__2.get) ((← ωget (← sd_3.get) "at"))) (← app! (← apart_2.get) ((← sd_3.get))))
         (← call! (← s_0.get) "fill_style" (("rgba(" ++ (← ωtoStr (← ωget (← sd_3.get) "ink")) ++ "," ++ (← ωtoStr (← ωget (← ink_0.get) "head")) ++ ")" : String))) |> ωsink
         (← ωget (← s_0.get) "begin_path") |> ωsink
         (← call! (← s_0.get) "move_to" ((← ωadd (← px_3.get) (← ωmul (← ωget (← sd_3.get) "sign") (← TIP_2.get))), (← y_1.get))) |> ωsink

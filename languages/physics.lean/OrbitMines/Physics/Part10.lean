@@ -18,6 +18,9 @@ ray_impl_field "visuals" : (RList Visual) := do
   return (← ωlst #[])
 ray_impl_field "theorems" : (RList Theorem) := do
   return (← ωlst #[])
+ray_impl_method "beside" (step_0 : String) : (RList String) := do
+  if true then return (← ωlst #[])
+  return ωnull
 ray_impl_field "carried" : (RList String) := do
   return (← ωlst #[])
 ray_impl_getter "lattice" : Geometry := do

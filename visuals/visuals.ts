@@ -7,7 +7,7 @@
  * `globalThis.__measured_save`, which only node installs.
  */
 import * as physics from "../languages/physics.ts/index.ts";
-const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Rates, Grid, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
+const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Rates, Grid, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Ball, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
 
 /** bytes and a header, read back as named columns */
 export const read = (bytes: Uint8Array, header: any): any => {
@@ -130,5 +130,11 @@ export const VISUALS: Record<string, () => any> = {
   },
   "gravity.shadow": () => {
   return G.shadow;
+  },
+  "lattice.ball.2d": () => {
+  return Ball.film(`lattice.ball.2d`, `one point and its exits walked a step a tick, seen in two dimensions: every place first reached at r is a shell, l.shell(r), and everything within R steps is the ball, l.ball(R) - the lattice's own exits, the last component dropped`, G, 2, 5);
+  },
+  "lattice.ball.3d": () => {
+  return Ball.film(`lattice.ball.3d`, `one point and the lattice's eight exits walked a step a tick: every place first reached at r is a shell, l.shell(r), and everything within R steps is the ball, l.ball(R), turning once round`, G, 3, 4);
   },
 };

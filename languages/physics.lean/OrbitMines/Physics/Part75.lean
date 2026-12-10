@@ -7,18 +7,12 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace RarPoint
-ray_impl_field "gbar" : Float := do
+namespace Reached
+ray_impl_field "at" : Vector := do
   return ωnull
-ray_impl_field "gobs" : Float := do
+ray_impl_field "from" : Vector := do
   return ωnull
-ray_impl_field "galaxy" : Float := do
-  return ωnull
-ray_impl_field "R" : Float := do
-  return ωnull
-ray_impl_field "name" : String := do
-  return ("" : String)
-end RarPoint
+end Reached
 
 
 

@@ -125,7 +125,15 @@ ray_impl_getter "settled_env" : object := do
   let e_0 ← IO.mkRef (← ωget self "env")
   (← (ωatSetter (← e_0.get) ("\\rho" : String)) (← ωget self "rho_inf")) |> ωsink
   (← (ωatSetter (← e_0.get) ("\\rho_{\\infty}" : String)) (← ωget self "rho_inf")) |> ωsink
+  let st_0 ← IO.mkRef (← ωget self "standing")
+  (← (ωatSetter (← e_0.get) ("\\xi" : String)) (← ωget (← st_0.get) "xi")) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\eta" : String)) (← ωget (← st_0.get) "eta")) |> ωsink
+  (← (ωatSetter (← e_0.get) ("h" : String)) (← ωget (← st_0.get) "h")) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\mu" : String)) (← ωget (← st_0.get) "mu")) |> ωsink
   if true then return (← e_0.get)
+  return ωnull
+ray_impl_getter "standing" : Standing := do
+  if true then return (← call! (← cls% Standing) "of" ((← ωget self "rho_inf"), (← ωmul (← ωget self "rho_inf") (← ωget self "rho_inf")), (← ωget self "DEG")))
   return ωnull
 ray_impl_getter "nf_inf" : Float := do
   let st_0 ← IO.mkRef (← call! self "step" (("settled" : String)))

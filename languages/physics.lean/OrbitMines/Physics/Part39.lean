@@ -46,12 +46,15 @@ ray_impl_getter "json" : String := do
     return ωnull))) rjoin ((← sep_0.get)))) ++ "]" : String)))
   if true then return ("{\"id\": " ++ (← ωtoStr (← dot! (← ωget self "id") rquoted ())) ++ ", \"kind\": " ++ (← ωtoStr (← dot! (← ωget self "kind") rquoted ())) ++ ", \"via\": " ++ (← ωtoStr (← dot! (← ωget self "via") rquoted ())) ++ ", \"line\": " ++ (← ωtoStr (← dot! (← ωget self "line") rquoted ())) ++ ", \"working\": [" ++ (← ωtoStr (← working_0.get)) ++ "], \"because\": " ++ (← ωtoStr (← dot! (← ωget self "because") rquoted ())) ++ ", \"from\": [" ++ (← ωtoStr (← upon_0.get)) ++ "], \"measured\": []" ++ (← ωtoStr (← rule_0.get)) ++ "" ++ (← ωtoStr (← deriv_0.get)) ++ "}" : String)
   return ωnull
-ray_impl_getter "registry" : String := do
+ray_impl_method "registry" (theory_0 : Theory) : String := do
   let sep_0 ← IO.mkRef (", " : String)
   let working_0 ← IO.mkRef (← dot! (← dot! (← ωget self "working") rmap ((fn! [w_2] do
     if true then return (← dot! (← w_2.get) rquoted ())
     return ωnull))) rjoin ((← sep_0.get)))
-  if true then return ("{\"kind\": " ++ (← ωtoStr (← dot! (← ωget self "kind") rquoted ())) ++ ", \"via\": " ++ (← ωtoStr (← dot! (← ωget self "via") rquoted ())) ++ ", \"line\": " ++ (← ωtoStr (← dot! (← ωget self "line") rquoted ())) ++ ", \"working\": [" ++ (← ωtoStr (← working_0.get)) ++ "], \"because\": " ++ (← ωtoStr (← dot! (← ωget self "because") rquoted ())) ++ "}" : String)
+  let films_0 ← IO.mkRef (← dot! (← dot! (← call! (← theory_0.get) "beside" ((← ωget self "id"))) rmap ((fn! [f_2] do
+    if true then return (← dot! (← f_2.get) rquoted ())
+    return ωnull))) rjoin ((← sep_0.get)))
+  if true then return ("{\"kind\": " ++ (← ωtoStr (← dot! (← ωget self "kind") rquoted ())) ++ ", \"via\": " ++ (← ωtoStr (← dot! (← ωget self "via") rquoted ())) ++ ", \"line\": " ++ (← ωtoStr (← dot! (← ωget self "line") rquoted ())) ++ ", \"working\": [" ++ (← ωtoStr (← working_0.get)) ++ "], \"because\": " ++ (← ωtoStr (← dot! (← ωget self "because") rquoted ())) ++ ", \"films\": [" ++ (← ωtoStr (← films_0.get)) ++ "]}" : String)
   return ωnull
 ray_impl_getter "opens" : Bool := do
   if true then return (← ωorV (ωnotV (← dot! (← ωget self "derivation") rempty ())) (do pure (!ωisNull (← ωget self "rule"))))

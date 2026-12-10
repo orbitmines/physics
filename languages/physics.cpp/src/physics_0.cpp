@@ -68,30 +68,107 @@ static void C_Ray(Cls& c) {
     return call(get(self, S<"vertex">()), S<"outward">(), { get(self, S<"exit">()) });
     return null;
   });
+  c.field("incoming", [](const Value& self) -> Value { return list({  }); });
+  c.field("going", [](const Value& self) -> Value { return null; });
   c.getter("facing", [](Value self, const Args& a1) -> Value {
     return getOpt(get(get(self, S<"terminal">()), S<"across">()), S<"ray">());
     return null;
   });
   c.getter("steps", [](Value self, const Args& a1) -> Value {
-    return elem(getOpt(get(self, S<"ahead">()), S<"rays">()), get(self, S<"exit">()));
+    auto there_0 = cell(); there_0->v = getOpt(get(get(self, S<"terminal">()), S<"across">()), S<"vertex">());
+    return (truthy(eq(there_0->v, null)) ? Value(null) : Value(elem(get(there_0->v, S<"rays">()), get(self, S<"exit">()))));
     return null;
   });
   c.getter("turns", [](Value self, const Args& a1) -> Value {
     return call(get(get(self, S<"vertex">()), S<"world">()), S<"draw">(), { list({ 1.0, get(get(self, S<"vertex">()), S<"worth">()) }), list({ get(self, S<"steps">()), fn([=](const Args& a2) -> Value {
       auto d_1 = cell(arg(a2, 0));
-      return elem(getOpt(call(get(self, S<"vertex">()), S<"outward">(), { d_1->v }), S<"rays">()), d_1->v);
+      return elem(get(getOpt(get(get(elem(get(get(self, S<"vertex">()), S<"rays">()), d_1->v), S<"terminal">()), S<"across">()), S<"vertex">()), S<"rays">()), d_1->v);
       return null;
     }) }) });
     return null;
   });
+  c.field("bound", [](const Value& self) -> Value { return null; });
+  c.method("exchange", [](Value self, const Args& a1) -> Value {
+    auto to_0 = cell(arg(a1, 0));
+    if (truthy((!eq(get(self, S<"bound">()), null)))) {
+      auto given_0 = cell(); given_0->v = get(self, S<"bound">());
+      set(self, S<"bound">(), null);
+      return given_0->v;
+    }
+    auto straight_0 = cell(); straight_0->v = get(self, S<"steps">());
+    if (truthy((truthy((truthy(eq(to_0->v, self)) || truthy(eq(straight_0->v, null)))) || truthy(eq(to_0->v, straight_0->v))))) {
+      return to_0->v;
+    }
+    if (truthy(m_some(get(get(self, S<"vertex">()), S<"rays">()), fn([=](const Args& a3) -> Value {
+      auto r_2 = cell(arg(a3, 0));
+      return eq(get(r_2->v, S<"bound">()), to_0->v);
+      return null;
+    })))) {
+      return straight_0->v;
+    }
+    auto partner_0 = cell(); partner_0->v = m_first(filt(get(get(self, S<"vertex">()), S<"rays">()), fn([=](const Args& a3) -> Value {
+      auto r_2 = cell(arg(a3, 0));
+      return (truthy((!eq(r_2->v, self))) && truthy(eq(get(r_2->v, S<"steps">()), to_0->v)));
+      return null;
+    })));
+    if (truthy(eq(partner_0->v, null))) {
+      return straight_0->v;
+    }
+    if (truthy(m_empty(get(to_0->v, S<"incoming">())))) {
+      auto moved_0 = cell(); moved_0->v = (truthy((!eq(get(partner_0->v, S<"going">()), null))) && truthy(m_some(get(get(partner_0->v, S<"going">()), S<"incoming">()), fn([=](const Args& a3) -> Value {
+        auto x_2 = cell(arg(a3, 0));
+        return eq(x_2->v, partner_0->v);
+        return null;
+      }))));
+      if (truthy((truthy(get(partner_0->v, S<"active">())) && truthy((!truthy(moved_0->v)))))) {
+        set(partner_0->v, S<"bound">(), straight_0->v);
+      }
+      return to_0->v;
+    }
+    if (truthy((truthy(eq(len(get(to_0->v, S<"incoming">())), 1.0)) && truthy(eq(elem(get(to_0->v, S<"incoming">()), 0.0), partner_0->v))))) {
+      set(to_0->v, S<"incoming">(), list({  }));
+      set(get(to_0->v, S<"initial">()), S<"arriving">(), false);
+      set(get(to_0->v, S<"terminal">()), S<"arriving">(), false);
+      call(partner_0->v, S<"land">(), { straight_0->v });
+      return to_0->v;
+    }
+    return straight_0->v;
+    return null;
+  });
   c.method("hand", [](Value self, const Args& a1) -> Value {
     auto to_0 = cell(arg(a1, 0));
+    return call(self, S<"land">(), { call(self, S<"exchange">(), { to_0->v }) });
+    return null;
+  });
+  c.method("land", [](Value self, const Args& a1) -> Value {
+    auto to_0 = cell(arg(a1, 0));
+    m_push(get(to_0->v, S<"incoming">()), self);
+    set(self, S<"going">(), to_0->v);
     set(get(to_0->v, S<"initial">()), S<"arriving">(), true);
     set(get(to_0->v, S<"terminal">()), S<"arriving">(), true);
     for (const Value& e1 : Each(get(get(get(get(self, S<"vertex">()), S<"world">()), S<"theory">()), S<"carried">()))) {
       auto name_1 = cell(e1);
       setAt(to_0->v, name_1->v, elem(self, name_1->v));
     };
+    return null;
+  });
+  c.getter("stay", [](Value self, const Args& a1) -> Value {
+    if (truthy(eq(get(self, S<"going">()), self))) {
+      return null;
+    }
+    if (truthy((!eq(get(self, S<"going">()), null)))) {
+      auto left_0 = cell(); left_0->v = get(self, S<"going">());
+      set(left_0->v, S<"incoming">(), filt(get(left_0->v, S<"incoming">()), fn([=](const Args& a3) -> Value {
+        auto x_2 = cell(arg(a3, 0));
+        return (!eq(x_2->v, self));
+        return null;
+      })));
+      if (truthy(m_empty(get(left_0->v, S<"incoming">())))) {
+        set(get(left_0->v, S<"initial">()), S<"arriving">(), false);
+        set(get(left_0->v, S<"terminal">()), S<"arriving">(), false);
+      }
+    }
+    return call(self, S<"land">(), { self });
     return null;
   });
   c.getter("settle", [](Value self, const Args& a1) -> Value {
@@ -111,14 +188,7 @@ static void C_Ray(Cls& c) {
       }
       return null;
     }
-    auto here_0 = cell(); here_0->v = get(self, S<"vertex">());
-    auto there_0 = cell(); there_0->v = get(to_0->v, S<"vertex">());
-    if (truthy((truthy((!truthy(get(there_0->v, S<"vacuum">())))) || truthy((!truthy(get(here_0->v, S<"vacuum">()))))))) {
-      call(self, S<"hand">(), { to_0->v });
-      return null;
-    }
-    call(here_0->v, S<"swap">(), { there_0->v });
-    return call(self, S<"hand">(), { elem(get(here_0->v, S<"rays">()), get(to_0->v, S<"exit">())) });
+    return call(self, S<"hand">(), { to_0->v });
     return null;
   });
   c.getter("SETTLE", [](Value self, const Args& a1) -> Value {
@@ -158,7 +228,7 @@ static void C_Boundary(Cls& c) {
     if (truthy((!truthy(get(get(get(self, S<"vertex">()), S<"world">()), S<"expands">()))))) {
       return null;
     }
-    return call(get(get(self, S<"vertex">()), S<"world">()), S<"make">(), { get(self, S<"vertex">()), get(get(self, S<"ray">()), S<"exit">()) });
+    return call(get(get(self, S<"vertex">()), S<"world">()), S<"grow">(), { self });
     return null;
   });
 }
@@ -212,6 +282,7 @@ static void C_Edge(Cls& c) {
     return (truthy((truthy((truthy((!eq(get(self, S<"initial">()), null))) && truthy((!eq(get(self, S<"terminal">()), null))))) && truthy(get(get(self, S<"initial">()), S<"active">())))) && truthy(get(get(self, S<"terminal">()), S<"active">())));
     return null;
   });
+  c.field("coin", [](const Value& self) -> Value { return 0.0; });
   c.getter("ANNIHILATE", [](Value self, const Args& a1) -> Value {
     get(get(get(self, S<"initial">()), S<"ray">()), S<"deactivate">());
     get(get(get(self, S<"terminal">()), S<"ray">()), S<"deactivate">());
@@ -224,10 +295,10 @@ static void C_Edge(Cls& c) {
     auto a_0 = cell(); a_0->v = get(get(self, S<"initial">()), S<"ray">());
     auto b_0 = cell(); b_0->v = get(get(self, S<"terminal">()), S<"ray">());
     if (!truthy(get(elem(get(here_0->v, S<"rays">()), call(g_0->v, S<"opposite">(), { get(a_0->v, S<"exit">()) })), S<"active">()))) {
-      call(get(here_0->v, S<"world">()), S<"grow">(), { sub(get(here_0->v, S<"at">()), elem(get(g_0->v, S<"offsets">()), get(a_0->v, S<"exit">()))) });
+      call(get(here_0->v, S<"world">()), S<"grow">(), { get(elem(get(here_0->v, S<"rays">()), call(g_0->v, S<"opposite">(), { get(a_0->v, S<"exit">()) })), S<"terminal">()) });
     }
     if (!truthy(get(elem(get(there_0->v, S<"rays">()), call(g_0->v, S<"opposite">(), { get(b_0->v, S<"exit">()) })), S<"active">()))) {
-      call(get(there_0->v, S<"world">()), S<"grow">(), { sub(get(there_0->v, S<"at">()), elem(get(g_0->v, S<"offsets">()), get(b_0->v, S<"exit">()))) });
+      call(get(there_0->v, S<"world">()), S<"grow">(), { get(elem(get(there_0->v, S<"rays">()), call(g_0->v, S<"opposite">(), { get(b_0->v, S<"exit">()) })), S<"terminal">()) });
     }
     return call(here_0->v, S<"fold">(), { there_0->v });
     return null;
@@ -262,11 +333,19 @@ static void C_Vertex(Cls& c) {
     return null;
   });
   c.getter("worth", [](Value self, const Args& a1) -> Value {
-    return m_map(get(self, S<"folds">()), fn([=](const Args& a3) -> Value {
+    return (truthy(get(get(self, S<"world">()), S<"spreads_record">())) ? Value(m_map(get(self, S<"folds">()), fn([=](const Args& a3) -> Value {
+      auto __2 = cell(arg(a3, 0));
+      return div(mul(get(K(S<"Vertex">()), S<"WORTH">()), m_reduce(get(self, S<"folds">()), 0.0, fn([=](const Args& a5) -> Value {
+        auto a_4 = cell(arg(a5, 0)); auto f_4 = cell(arg(a5, 1));
+        return add(a_4->v, f_4->v);
+        return null;
+      }))), len(get(self, S<"folds">())));
+      return null;
+    }))) : Value(m_map(get(self, S<"folds">()), fn([=](const Args& a3) -> Value {
       auto f_2 = cell(arg(a3, 0));
       return mul(get(K(S<"Vertex">()), S<"WORTH">()), f_2->v);
       return null;
-    }));
+    }))));
     return null;
   });
   c.field("held", [](const Value& self) -> Value { return list({  }); });
@@ -299,13 +378,16 @@ static void C_Vertex(Cls& c) {
   c.method("outward", [](Value self, const Args& a1) -> Value {
     auto d_0 = cell(arg(a1, 0));
     auto there_0 = cell(); there_0->v = getOpt(get(get(elem(get(self, S<"rays">()), d_0->v), S<"terminal">()), S<"across">()), S<"vertex">());
-    if (truthy(eq(there_0->v, null))) {
+    if (truthy((truthy(eq(there_0->v, null)) || truthy(eq(there_0->v, self))))) {
       return null;
     }
-    if (truthy(get(there_0->v, S<"alive">()))) {
-      return there_0->v;
+    if (truthy((!truthy(get(there_0->v, S<"alive">()))))) {
+      there_0->v = get(there_0->v, S<"folded_into">());
     }
-    return (truthy(eq(get(there_0->v, S<"folded_into">()), self)) ? Value(call(there_0->v, S<"outward">(), { d_0->v })) : Value(get(there_0->v, S<"folded_into">())));
+    if (truthy(eq(there_0->v, self))) {
+      there_0->v = getOpt(get(get(elem(get(there_0->v, S<"rays">()), d_0->v), S<"terminal">()), S<"across">()), S<"vertex">());
+    }
+    return (truthy(((truthy(eq(there_0->v, null)) || truthy(eq(there_0->v, self))))) ? Value(null) : Value(there_0->v));
     return null;
   });
   c.method("drift", [](Value self, const Args& a1) -> Value {
@@ -319,21 +401,37 @@ static void C_Vertex(Cls& c) {
   });
   c.method("fold", [](Value self, const Args& a1) -> Value {
     auto b_0 = cell(arg(a1, 0));
-    if (truthy(eq(b_0->v, self))) {
-      return null;
-    }
     auto d_0 = cell(); d_0->v = m_index_of(get(self, S<"rays">()), m_first(filt(get(self, S<"rays">()), fn([=](const Args& a3) -> Value {
       auto r_2 = cell(arg(a3, 0));
-      return eq(call(self, S<"outward">(), { get(r_2->v, S<"exit">()) }), b_0->v);
+      return eq(getOpt(get(get(r_2->v, S<"terminal">()), S<"across">()), S<"vertex">()), b_0->v);
       return null;
     }))));
     if (truthy((!eq(d_0->v, null)))) {
       setAt(get(self, S<"folds">()), d_0->v, add(elem(get(self, S<"folds">()), d_0->v), 1.0));
     }
-    call(self, S<"hold">(), { b_0->v });
-    set(get(self, S<"world">()), S<"folded">(), add(get(get(self, S<"world">()), S<"folded">()), 1.0));
+    if (truthy((truthy((!truthy(get(self, S<"alive">())))) || truthy((!truthy(get(b_0->v, S<"alive">()))))))) {
+      return null;
+    }
+    m_push(get(self, S<"offers">()), b_0->v);
+    return m_push(get(b_0->v, S<"offered">()), self);
     return null;
   });
+  c.field("offers", [](const Value& self) -> Value { return list({  }); });
+  c.field("offered", [](const Value& self) -> Value { return list({  }); });
+  c.getter("choice", [](Value self, const Args& a1) -> Value {
+    auto best_0 = cell(); best_0->v = m_most(m_concat(get(self, S<"offers">()), get(self, S<"offered">())), fn([=](const Args& a3) -> Value {
+      auto c__2 = cell(arg(a3, 0));
+      return get(get(get(m_first(filt(get(self, S<"rays">()), fn([=](const Args& a5) -> Value {
+        auto r_4 = cell(arg(a5, 0));
+        return eq(getOpt(get(get(r_4->v, S<"terminal">()), S<"across">()), S<"vertex">()), c__2->v);
+        return null;
+      }))), S<"terminal">()), S<"edge">()), S<"coin">());
+      return null;
+    }));
+    return (truthy(eq(best_0->v, null)) ? Value(null) : Value(elem(best_0->v, 0.0)));
+    return null;
+  });
+  c.field("chose", [](const Value& self) -> Value { return null; });
   c.method("hold", [](Value self, const Args& a1) -> Value {
     auto b_0 = cell(arg(a1, 0));
     set(self, S<"density">(), add(get(self, S<"density">()), get(b_0->v, S<"density">())));
@@ -397,36 +495,43 @@ static void C_Vertex(Cls& c) {
   c.getter("unfold", [](Value self, const Args& a1) -> Value {
     for (const Value& e1 : Each(get(self, S<"rays">()))) {
       auto r_1 = cell(e1);
-      if (truthy(gt(elem(get(self, S<"folds">()), get(r_1->v, S<"exit">())), 0.0))) {
-        setAt(get(self, S<"folds">()), get(r_1->v, S<"exit">()), sub(elem(get(self, S<"folds">()), get(r_1->v, S<"exit">())), 1.0));
-      }
+      setAt(get(self, S<"folds">()), get(r_1->v, S<"exit">()), 0.0);
     };
-    auto back_0 = cell(); back_0->v = m_last(get(self, S<"held">()));
-    if (truthy((truthy((!eq(back_0->v, null))) && truthy((!eq(call(get(self, S<"world">()), S<"at">(), { get(back_0->v, S<"at">()) }), null)))))) {
-      return null;
-    }
+    auto back_0 = cell(); back_0->v = (truthy(get(self, S<"alive">())) ? Value(m_last(get(self, S<"held">()))) : Value(self));
     if (truthy((!eq(back_0->v, null)))) {
-      set(self, S<"held">(), m_take(get(self, S<"held">()), sub(len(get(self, S<"held">())), 1.0)));
-      set(back_0->v, S<"folded_into">(), null);
-      m_push(get(get(self, S<"world">()), S<"living">()), back_0->v);
-      if (truthy(gt(get(self, S<"density">()), 1.0))) {
-        set(self, S<"density">(), sub(get(self, S<"density">()), 1.0));
-      }
+      set(back_0->v, S<"returning">(), true);
       return back_0->v;
     }
-    if (truthy((!truthy(get(get(self, S<"world">()), S<"expands">()))))) {
-      return null;
-    }
-    for (const Value& e1 : Each(get(self, S<"rays">()))) {
-      auto r_1 = cell(e1);
-      if (truthy(eq(call(self, S<"outward">(), { get(r_1->v, S<"exit">()) }), null))) {
-        auto made_1 = cell(); made_1->v = call(get(self, S<"world">()), S<"make">(), { self, get(r_1->v, S<"exit">()) });
-        if (truthy((!eq(made_1->v, null)))) {
-          return made_1->v;
+    if (truthy(get(get(self, S<"world">()), S<"expands">()))) {
+      for (const Value& e1 : Each(get(self, S<"rays">()))) {
+        auto r_1 = cell(e1);
+        if (truthy(eq(call(self, S<"outward">(), { get(r_1->v, S<"exit">()) }), null))) {
+          auto made_1 = cell(); made_1->v = call(get(self, S<"world">()), S<"make">(), { self, get(r_1->v, S<"exit">()) });
+          if (truthy((!eq(made_1->v, null)))) {
+            return made_1->v;
+          }
         }
-      }
-    };
+      };
+    }
+    return get(self, S<"grow">());
     return null;
+  });
+  c.field("returning", [](const Value& self) -> Value { return false; });
+  c.getter("stand_again", [](Value self, const Args& a1) -> Value {
+    auto back_0 = cell(); back_0->v = self;
+    auto keeper_0 = cell(); keeper_0->v = get(back_0->v, S<"folded_into">());
+    set(keeper_0->v, S<"held">(), filt(get(keeper_0->v, S<"held">()), fn([=](const Args& a3) -> Value {
+      auto h_2 = cell(arg(a3, 0));
+      return (!eq(h_2->v, back_0->v));
+      return null;
+    })));
+    set(back_0->v, S<"folded_into">(), null);
+    m_push(get(get(self, S<"world">()), S<"living">()), back_0->v);
+    set(keeper_0->v, S<"density">(), sub(get(keeper_0->v, S<"density">()), get(back_0->v, S<"density">())));
+    return null;
+  });
+  c.getter("grow", [](Value self, const Args& a1) -> Value {
+    return m_split(get(self, S<"world">()), self);
     return null;
   });
   c.getter("CREATE", [](Value self, const Args& a1) -> Value {
@@ -700,6 +805,11 @@ static void C_Theory(Cls& c) {
   c.field("rules", [](const Value& self) -> Value { return list({  }); });
   c.field("visuals", [](const Value& self) -> Value { return list({  }); });
   c.field("theorems", [](const Value& self) -> Value { return list({  }); });
+  c.method("beside", [](Value self, const Args& a1) -> Value {
+    auto step_0 = cell(arg(a1, 0));
+    return list({  });
+    return null;
+  });
   c.field("carried", [](const Value& self) -> Value { return list({  }); });
   c.getter("lattice", [](Value self, const Args& a1) -> Value {
     return null;
@@ -816,6 +926,26 @@ static void C_World(Cls& c) {
       return null;
     }
     auto standing_0 = cell(); standing_0->v = call(self, S<"at">(), { at_0->v });
+    auto v_0 = cell(); v_0->v = call(self, S<"fresh">(), { at_0->v });
+    if (truthy((!eq(standing_0->v, null)))) {
+      call(standing_0->v, S<"hold">(), { v_0->v });
+    }
+    if (truthy((!eq(standing_0->v, null)))) {
+      return v_0->v;
+    }
+    auto g_0 = cell(); g_0->v = get(self, S<"geometry">());
+    for (double i1 = 0, n1 = num(get(g_0->v, S<"DEG">())); i1 < n1; i1++) {
+      auto d_1 = cell(i1);
+      auto q_1 = cell(); q_1->v = call(self, S<"at">(), { add(at_0->v, elem(get(g_0->v, S<"offsets">()), d_1->v)) });
+      if (truthy((truthy((truthy((!eq(q_1->v, null))) && truthy((!eq(q_1->v, v_0->v))))) && truthy(eq(get(get(elem(get(q_1->v, S<"rays">()), call(g_0->v, S<"opposite">(), { d_1->v })), S<"terminal">()), S<"across">()), null))))) {
+        call(make(S<"Edge">(), {  }), S<"link">(), { get(elem(get(v_0->v, S<"rays">()), d_1->v), S<"terminal">()), get(elem(get(q_1->v, S<"rays">()), call(g_0->v, S<"opposite">(), { d_1->v })), S<"terminal">()) });
+      }
+    };
+    return v_0->v;
+    return null;
+  });
+  c.method("fresh", [](Value self, const Args& a1) -> Value {
+    auto at_0 = cell(arg(a1, 0));
     auto v_0 = cell(); v_0->v = make(S<"Vertex">(), { kw(S<"world">(), self), kw(S<"at">(), at_0->v), kw(S<"ordinal">(), len(get(self, S<"vertices">()))) });
     for (double i1 = 0, n1 = num(get(get(self, S<"geometry">()), S<"DEG">())); i1 < n1; i1++) {
       auto d_1 = cell(i1);
@@ -831,9 +961,6 @@ static void C_World(Cls& c) {
       return 0.0;
       return null;
     })));
-    if (truthy((!eq(standing_0->v, null)))) {
-      call(standing_0->v, S<"hold">(), { v_0->v });
-    }
     m_push(get(self, S<"vertices">()), v_0->v);
     if (truthy(get(v_0->v, S<"alive">()))) {
       m_push(get(self, S<"living">()), v_0->v);
@@ -841,17 +968,70 @@ static void C_World(Cls& c) {
     if (truthy(get(v_0->v, S<"alive">()))) {
       setAt(get(self, S<"positions_index">()), get(get(v_0->v, S<"at">()), S<"key">()), v_0->v);
     }
-    if (truthy((!eq(standing_0->v, null)))) {
-      return v_0->v;
+    return v_0->v;
+    return null;
+  });
+  c.method("grow", [](Value self, const Args& a1) -> Value {
+    auto from_0 = cell(arg(a1, 0));
+    auto beyond_0 = cell(); beyond_0->v = get(from_0->v, S<"across">());
+    if (truthy((!eq(beyond_0->v, null)))) {
+      auto hub_0 = cell(); hub_0->v = (truthy(get(get(beyond_0->v, S<"vertex">()), S<"alive">())) ? Value(get(beyond_0->v, S<"vertex">())) : Value(get(get(beyond_0->v, S<"vertex">()), S<"folded_into">())));
+      set(hub_0->v, S<"density">(), add(get(hub_0->v, S<"density">()), 1.0));
+      return hub_0->v;
     }
-    for (double i1 = 0, n1 = num(get(get(self, S<"geometry">()), S<"DEG">())); i1 < n1; i1++) {
-      auto d_1 = cell(i1);
-      auto there_1 = cell(); there_1->v = call(self, S<"at">(), { add(at_0->v, elem(get(get(self, S<"geometry">()), S<"offsets">()), d_1->v)) });
-      if (truthy((!eq(there_1->v, null)))) {
-        call(make(S<"Edge">(), {  }), S<"link">(), { get(elem(get(v_0->v, S<"rays">()), d_1->v), S<"terminal">()), get(elem(get(there_1->v, S<"rays">()), call(get(self, S<"geometry">()), S<"opposite">(), { d_1->v })), S<"terminal">()) });
+    return call(self, S<"put_on">(), { from_0->v });
+    return null;
+  });
+  c.method("put_on", [](Value self, const Args& a1) -> Value {
+    auto from_0 = cell(arg(a1, 0));
+    auto g_0 = cell(); g_0->v = get(self, S<"geometry">());
+    auto d_0 = cell(); d_0->v = get(get(from_0->v, S<"ray">()), S<"exit">());
+    auto at_0 = cell(); at_0->v = add(get(get(from_0->v, S<"vertex">()), S<"at">()), elem(get(g_0->v, S<"offsets">()), d_0->v));
+    if (truthy(ge(len(get(self, S<"vertices">())), get(self, S<"bound">())))) {
+      return null;
+    }
+    if (truthy((!truthy(call(self, S<"within_margin">(), { at_0->v }))))) {
+      return null;
+    }
+    auto beyond_0 = cell(); beyond_0->v = get(from_0->v, S<"across">());
+    auto v_0 = cell(); v_0->v = call(self, S<"fresh">(), { at_0->v });
+    call(make(S<"Edge">(), {  }), S<"link">(), { get(elem(get(v_0->v, S<"rays">()), call(g_0->v, S<"opposite">(), { d_0->v })), S<"terminal">()), from_0->v });
+    if (truthy((truthy((!eq(beyond_0->v, null))) && truthy(get(get(beyond_0->v, S<"vertex">()), S<"alive">()))))) {
+      call(make(S<"Edge">(), {  }), S<"link">(), { get(elem(get(v_0->v, S<"rays">()), d_0->v), S<"terminal">()), beyond_0->v });
+    }
+    auto here_0 = cell(); here_0->v = get(from_0->v, S<"vertex">());
+    for (const Value& e1 : Each(filt(rng(get(g_0->v, S<"DEG">())), fn([=](const Args& a4) -> Value {
+      auto e_3 = cell(arg(a4, 0));
+      return (truthy((!eq(e_3->v, d_0->v))) && truthy((!eq(e_3->v, call(g_0->v, S<"opposite">(), { d_0->v })))));
+      return null;
+    })))) {
+      auto e_1 = cell(e1);
+      auto side_1 = cell(); side_1->v = call(here_0->v, S<"outward">(), { e_1->v });
+      auto t_1 = cell(); t_1->v = (truthy(eq(side_1->v, null)) ? Value(null) : Value(call(side_1->v, S<"outward">(), { d_0->v })));
+      auto back_1 = cell(); back_1->v = (truthy(eq(t_1->v, null)) ? Value(null) : Value(get(elem(get(t_1->v, S<"rays">()), call(g_0->v, S<"opposite">(), { e_1->v })), S<"terminal">())));
+      if (truthy((truthy((truthy((!eq(back_1->v, null))) && truthy((!eq(t_1->v, v_0->v))))) && truthy(eq(get(back_1->v, S<"across">()), null))))) {
+        call(make(S<"Edge">(), {  }), S<"link">(), { get(elem(get(v_0->v, S<"rays">()), e_1->v), S<"terminal">()), back_1->v });
       }
     };
     return v_0->v;
+    return null;
+  });
+  c.method("split", [](Value self, const Args& a1) -> Value {
+    auto v_0 = cell(arg(a1, 0));
+    set(v_0->v, S<"density">(), add(get(v_0->v, S<"density">()), 1.0));
+    return v_0->v;
+    return null;
+  });
+  c.method("join", [](Value self, const Args& a1) -> Value {
+    auto a_0 = cell(arg(a1, 0)); auto b_0 = cell(arg(a1, 1));
+    for (const Value& e1 : Each(list({ a_0->v, b_0->v }))) {
+      auto x_1 = cell(e1);
+      auto old_1 = cell(); old_1->v = get(x_1->v, S<"across">());
+      if (truthy((truthy((truthy((!eq(old_1->v, null))) && truthy(eq(get(old_1->v, S<"across">()), x_1->v)))) && truthy(get(get(old_1->v, S<"vertex">()), S<"alive">()))))) {
+        set(old_1->v, S<"edge">(), make(S<"Edge">(), { kw(S<"initial">(), old_1->v) }));
+      }
+    };
+    return call(make(S<"Edge">(), {  }), S<"link">(), { a_0->v, b_0->v });
     return null;
   });
   c.method("within_margin", [](Value self, const Args& a1) -> Value {
@@ -865,12 +1045,7 @@ static void C_World(Cls& c) {
   });
   c.method("make", [](Value self, const Args& a1) -> Value {
     auto here_0 = cell(arg(a1, 0)); auto d_0 = cell(arg(a1, 1));
-    return call(self, S<"place">(), { add(get(here_0->v, S<"at">()), elem(get(get(self, S<"geometry">()), S<"offsets">()), d_0->v)) });
-    return null;
-  });
-  c.method("grow", [](Value self, const Args& a1) -> Value {
-    auto at_0 = cell(arg(a1, 0));
-    return call(self, S<"place">(), { at_0->v });
+    return call(self, S<"grow">(), { get(elem(get(here_0->v, S<"rays">()), d_0->v), S<"terminal">()) });
     return null;
   });
   c.method("relocate", [](Value self, const Args& a1) -> Value {
@@ -901,19 +1076,19 @@ static void C_World(Cls& c) {
       return list({ self });
     }
     if (truthy(eq(kind_0->v, "Vertex"))) {
-      return get(self, S<"live">());
+      return get(self, S<"vertices">());
     }
     if (truthy(eq(kind_0->v, "Source"))) {
       return get(self, S<"sources">());
     }
     if (truthy(eq(kind_0->v, "Ray"))) {
-      return m_map(get(self, S<"live">()), fn([=](const Args& a3) -> Value {
+      return m_map(get(self, S<"vertices">()), fn([=](const Args& a3) -> Value {
         auto v_2 = cell(arg(a3, 0));
         return many(get(v_2->v, S<"rays">()));
         return null;
       }));
     }
-    auto rays_0 = cell(); rays_0->v = m_reduce(get(self, S<"live">()), list({  }), fn([=](const Args& a3) -> Value {
+    auto rays_0 = cell(); rays_0->v = m_reduce(get(self, S<"vertices">()), list({  }), fn([=](const Args& a3) -> Value {
       auto out_2 = cell(arg(a3, 0)); auto v_2 = cell(arg(a3, 1));
       return m_reduce(get(v_2->v, S<"rays">()), out_2->v, fn([=](const Args& a5) -> Value {
         auto o_4 = cell(arg(a5, 0)); auto r_4 = cell(arg(a5, 1));
@@ -932,11 +1107,13 @@ static void C_World(Cls& c) {
     if (truthy(eq(kind_0->v, "Edge"))) {
       return m_map(filt(rays_0->v, fn([=](const Args& a4) -> Value {
         auto r_3 = cell(arg(a4, 0));
-        return (truthy((!eq(get(r_3->v, S<"ahead">()), null))) && truthy(lt(get(get(r_3->v, S<"vertex">()), S<"ordinal">()), get(get(r_3->v, S<"ahead">()), S<"ordinal">()))));
+        return (truthy((!eq(get(get(r_3->v, S<"terminal">()), S<"across">()), null))) && truthy(lt(get(get(r_3->v, S<"vertex">()), S<"ordinal">()), get(get(get(get(r_3->v, S<"terminal">()), S<"across">()), S<"vertex">()), S<"ordinal">()))));
         return null;
       })), fn([=](const Args& a3) -> Value {
         auto r_2 = cell(arg(a3, 0));
-        return get(get(r_2->v, S<"terminal">()), S<"edge">());
+        auto e_2 = cell(); e_2->v = get(get(r_2->v, S<"terminal">()), S<"edge">());
+        set(e_2->v, S<"coin">(), get(get(self, S<"random">()), S<"next">()));
+        return call(self, S<"draw">(), { list({ 1.0, 1.0 }), list({ e_2->v, make(S<"Edge">(), { kw(S<"initial">(), get(e_2->v, S<"terminal">())), kw(S<"terminal">(), get(e_2->v, S<"initial">())) }) }) });
         return null;
       }));
     }
@@ -952,10 +1129,181 @@ static void C_World(Cls& c) {
     };
     for (const Value& e1 : Each(get(get(self, S<"theory">()), S<"rules">()))) {
       auto rule_1 = cell(e1);
-      for (const Value& e2 : Each(call(rule_1->v, S<"matches">(), { self }))) {
-        auto x_2 = cell(e2);
-        call(rule_1->v, S<"apply">(), { x_2->v });
+      call(self, S<"pass">(), { rule_1->v });
+    };
+    return null;
+  });
+  c.method("pass", [](Value self, const Args& a1) -> Value {
+    auto rule_0 = cell(arg(a1, 0));
+    auto dark_0 = cell(); dark_0->v = list({  });
+    for (const Value& e1 : Each(call(rule_0->v, S<"matches">(), { self }))) {
+      auto x_1 = cell(e1);
+      auto ends_1 = cell(); ends_1->v = call(K(S<"World">()), S<"ends_of">(), { x_1->v });
+      auto was_1 = cell(); was_1->v = m_map(ends_1->v, fn([=](const Args& a4) -> Value {
+        auto b_3 = cell(arg(a4, 0));
+        return get(b_3->v, S<"active">());
+        return null;
+      }));
+      auto pts_1 = cell(); pts_1->v = call(K(S<"World">()), S<"points_of">(), { x_1->v });
+      call(rule_0->v, S<"apply">(), { x_1->v });
+      for (double i2 = 0, n2 = num(len(ends_1->v)); i2 < n2; i2++) {
+        auto i_2 = cell(i2);
+        if (truthy((truthy(elem(was_1->v, i_2->v)) && truthy((!truthy(get(elem(ends_1->v, i_2->v), S<"active">()))))))) {
+          m_push(dark_0->v, elem(ends_1->v, i_2->v));
+          set(elem(ends_1->v, i_2->v), S<"active">(), true);
+        }
       };
+    };
+    get(self, S<"untangle">());
+    get(self, S<"settle">());
+    if (truthy((truthy(get(self, S<"meets_at_points">())) && truthy(eq(get(rule_0->v, S<"id">()), "/c"))))) {
+      get(self, S<"meet_at_points">());
+    }
+    return call(self, S<"commit">(), { dark_0->v });
+    return null;
+  });
+  c.field("meets_at_points", [](const Value& self) -> Value { return false; });
+  c.field("spreads_record", [](const Value& self) -> Value { return true; });
+  c.getter("meet_at_points", [](Value self, const Args& a1) -> Value {
+    auto g_0 = cell(); g_0->v = get(self, S<"geometry">());
+    for (const Value& e1 : Each(get(self, S<"vertices">()))) {
+      auto v_1 = cell(e1);
+      for (const Value& e2 : Each(filt(rng(get(g_0->v, S<"DEG">())), fn([=](const Args& a5) -> Value {
+        auto d_4 = cell(arg(a5, 0));
+        return lt(d_4->v, call(g_0->v, S<"opposite">(), { d_4->v }));
+        return null;
+      })))) {
+        auto d_2 = cell(e2);
+        auto a_2 = cell(); a_2->v = elem(get(v_1->v, S<"rays">()), d_2->v);
+        auto b_2 = cell(); b_2->v = elem(get(v_1->v, S<"rays">()), call(g_0->v, S<"opposite">(), { d_2->v }));
+        if (truthy((truthy((truthy((truthy(get(a_2->v, S<"arriving">())) && truthy(get(b_2->v, S<"arriving">())))) && truthy(m_some(get(a_2->v, S<"incoming">()), fn([=](const Args& a5) -> Value {
+          auto x_4 = cell(arg(a5, 0));
+          return (!eq(get(x_4->v, S<"vertex">()), v_1->v));
+          return null;
+        }))))) && truthy(m_some(get(b_2->v, S<"incoming">()), fn([=](const Args& a5) -> Value {
+          auto x_4 = cell(arg(a5, 0));
+          return (!eq(get(x_4->v, S<"vertex">()), v_1->v));
+          return null;
+        })))))) {
+          for (const Value& e3 : Each(list({ a_2->v, b_2->v }))) {
+            auto r_3 = cell(e3);
+            set(get(r_3->v, S<"initial">()), S<"arriving">(), false);
+            set(get(r_3->v, S<"terminal">()), S<"arriving">(), false);
+            set(r_3->v, S<"incoming">(), list({  }));
+          };
+          set(self, S<"annihilations">(), add(get(self, S<"annihilations">()), 1.0));
+        }
+      };
+    };
+    return null;
+  });
+  c.getter("untangle", [](Value self, const Args& a1) -> Value {
+    auto again_0 = cell(); again_0->v = true;
+    while (truthy(again_0->v)) {
+      again_0->v = false;
+      for (const Value& e1 : Each(get(self, S<"vertices">()))) {
+        auto v_1 = cell(e1);
+        for (const Value& e2 : Each(get(v_1->v, S<"rays">()))) {
+          auto r_2 = cell(e2);
+          auto others_2 = cell(); others_2->v = filt(get(r_2->v, S<"incoming">()), fn([=](const Args& a5) -> Value {
+            auto x_4 = cell(arg(a5, 0));
+            return (!eq(x_4->v, r_2->v));
+            return null;
+          }));
+          if (truthy((truthy(gt(len(get(r_2->v, S<"incoming">())), 1.0)) && truthy((!truthy(m_empty(others_2->v))))))) {
+            for (const Value& e3 : Each(others_2->v)) {
+              auto x_3 = cell(e3);
+              get(x_3->v, S<"stay">());
+            };
+            again_0->v = true;
+          }
+        };
+      };
+    }
+    for (const Value& e1 : Each(get(self, S<"vertices">()))) {
+      auto v_1 = cell(e1);
+      for (const Value& e2 : Each(get(v_1->v, S<"rays">()))) {
+        auto r_2 = cell(e2);
+        if (truthy((!truthy(get(r_2->v, S<"arriving">()))))) {
+          set(r_2->v, S<"incoming">(), list({  }));
+        }
+      };
+    };
+    return null;
+  });
+  c.getter("settle", [](Value self, const Args& a1) -> Value {
+    for (const Value& e1 : Each(get(self, S<"vertices">()))) {
+      auto v_1 = cell(e1);
+      if (truthy(get(v_1->v, S<"returning">()))) {
+        get(v_1->v, S<"stand_again">());
+        set(v_1->v, S<"returning">(), false);
+      }
+    };
+    for (const Value& e1 : Each(get(self, S<"vertices">()))) {
+      auto v_1 = cell(e1);
+      set(v_1->v, S<"chose">(), get(v_1->v, S<"choice">()));
+    };
+    for (const Value& e1 : Each(get(self, S<"vertices">()))) {
+      auto v_1 = cell(e1);
+      for (const Value& e2 : Each(get(v_1->v, S<"offers">()))) {
+        auto b_2 = cell(e2);
+        if (truthy((truthy(eq(get(v_1->v, S<"chose">()), b_2->v)) && truthy(eq(get(b_2->v, S<"chose">()), v_1->v))))) {
+          call(v_1->v, S<"hold">(), { b_2->v });
+          set(self, S<"folded">(), add(get(self, S<"folded">()), 1.0));
+        }
+      };
+    };
+    for (const Value& e1 : Each(get(self, S<"vertices">()))) {
+      auto v_1 = cell(e1);
+      set(v_1->v, S<"offers">(), list({  }));
+      set(v_1->v, S<"offered">(), list({  }));
+      set(v_1->v, S<"chose">(), null);
+    };
+    return null;
+  });
+  c.statik("points_of", [](Value self, const Args& a1) -> Value {
+    auto x_0 = cell(arg(a1, 0));
+    return (truthy(instanceOf(x_0->v, "K(S<"Edge">())")) ? Value(list({ get(get(x_0->v, S<"initial">()), S<"vertex">()), get(get(x_0->v, S<"terminal">()), S<"vertex">()) })) : Value(((truthy(instanceOf(x_0->v, "K(S<"Vertex">())")) ? Value(list({ x_0->v })) : Value(((truthy(instanceOf(x_0->v, "K(S<"Boundary">())")) ? Value(list({ get(x_0->v, S<"vertex">()) })) : Value(((truthy(is_list(x_0->v)) ? Value(m_map(x_0->v, fn([=](const Args& a3) -> Value {
+      auto r_2 = cell(arg(a3, 0));
+      return get(r_2->v, S<"vertex">());
+      return null;
+    }))) : Value(list({  }))))))))))));
+    return null;
+  });
+  c.statik("ends_of", [](Value self, const Args& a1) -> Value {
+    auto x_0 = cell(arg(a1, 0));
+    return m_reduce(call(K(S<"World">()), S<"points_of">(), { x_0->v }), list({  }), fn([=](const Args& a3) -> Value {
+      auto out_2 = cell(arg(a3, 0)); auto v_2 = cell(arg(a3, 1));
+      return m_reduce(get(v_2->v, S<"rays">()), out_2->v, fn([=](const Args& a5) -> Value {
+        auto o_4 = cell(arg(a5, 0)); auto r_4 = cell(arg(a5, 1));
+        return m_push(m_push(o_4->v, get(r_4->v, S<"initial">())), get(r_4->v, S<"terminal">()));
+        return null;
+      }));
+      return null;
+    }));
+    return null;
+  });
+  c.method("commit", [](Value self, const Args& a1) -> Value {
+    auto dark_0 = cell(arg(a1, 0));
+    for (const Value& e1 : Each(dark_0->v)) {
+      auto b_1 = cell(e1);
+      set(b_1->v, S<"active">(), false);
+    };
+    for (const Value& e1 : Each(filt(get(self, S<"vertices">()), fn([=](const Args& a4) -> Value {
+      auto v_3 = cell(arg(a4, 0));
+      return (truthy((!truthy(get(v_3->v, S<"alive">())))) && truthy((!eq(get(v_3->v, S<"source">()), null))));
+      return null;
+    })))) {
+      auto v_1 = cell(e1);
+      auto hub_1 = cell(); hub_1->v = get(v_1->v, S<"folded_into">());
+      auto src_1 = cell(); src_1->v = get(v_1->v, S<"source">());
+      set(src_1->v, S<"cells">(), m_map(get(src_1->v, S<"cells">()), fn([=](const Args& a4) -> Value {
+        auto c__3 = cell(arg(a4, 0));
+        return (truthy(eq(c__3->v, v_1->v)) ? Value(hub_1->v) : Value(c__3->v));
+        return null;
+      })));
+      set(hub_1->v, S<"source">(), src_1->v);
+      set(v_1->v, S<"source">(), null);
     };
     return null;
   });
@@ -1520,6 +1868,14 @@ static void C_Field(Cls& c) {
     })));
     return null;
   });
+  c.field("standing", [](const Value& self) -> Value { return null; });
+  c.getter("standing_shares", [](Value self, const Args& a1) -> Value {
+    if (truthy(eq(get(self, S<"standing">()), null))) {
+      set(self, S<"standing">(), get(call(K(S<"Aggregate">()), S<"of">(), { get(self, S<"theory">()), get(self, S<"DEG">()) }), S<"standing">()));
+    }
+    return get(self, S<"standing">());
+    return null;
+  });
   c.method("activity", [](Value self, const Args& a1) -> Value {
     auto x_0 = cell(arg(a1, 0));
     return (truthy(lt(x_0->v, 0.0)) ? Value(0.0) : Value(((truthy(gt(x_0->v, 1.0)) ? Value(1.0) : Value(x_0->v)))));
@@ -1533,6 +1889,7 @@ static void C_Field(Cls& c) {
     set(s_0->v, Sym(str("DEG")), get(self, S<"DEG">()));
     set(s_0->v, Sym(str("F")), 1.0);
     set(s_0->v, Sym(str("ω")), 1.0);
+    call(get(self, S<"standing_shares">()), S<"put_in">(), { s_0->v });
     auto src_0 = cell(); src_0->v = call(self, S<"source_at">(), { c__0->v });
     set(s_0->v, Sym(str("m_l")), (truthy(eq(src_0->v, null)) ? Value(0.0) : Value(((truthy(get(src_0->v, S<"stepped">())) ? Value(0.0) : Value(get(src_0->v, S<"mass">())))))));
     set(s_0->v, Sym(str("β")), (truthy(eq(src_0->v, null)) ? Value(0.0) : Value(((truthy(get(src_0->v, S<"stepped">())) ? Value(1.0) : Value(0.0))))));

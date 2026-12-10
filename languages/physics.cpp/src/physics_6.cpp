@@ -127,7 +127,16 @@ static void C_Aggregate(Cls& c) {
     auto e_0 = cell(); e_0->v = get(self, S<"env">());
     set(e_0->v, Sym(str("\\rho")), get(self, S<"rho_inf">()));
     set(e_0->v, Sym(str("\\rho_{\\infty}")), get(self, S<"rho_inf">()));
+    auto st_0 = cell(); st_0->v = get(self, S<"standing">());
+    set(e_0->v, Sym(str("\\xi")), get(st_0->v, S<"xi">()));
+    set(e_0->v, Sym(str("\\eta")), get(st_0->v, S<"eta">()));
+    set(e_0->v, Sym(str("h")), get(st_0->v, S<"h">()));
+    set(e_0->v, Sym(str("\\mu")), get(st_0->v, S<"mu">()));
     return e_0->v;
+    return null;
+  });
+  c.getter("standing", [](Value self, const Args& a1) -> Value {
+    return call(K(S<"Standing">()), S<"of">(), { get(self, S<"rho_inf">()), mul(get(self, S<"rho_inf">()), get(self, S<"rho_inf">())), get(self, S<"DEG">()) });
     return null;
   });
   c.getter("nf_inf", [](Value self, const Args& a1) -> Value {

@@ -7,22 +7,37 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Banded
-ray_impl_field "inner" : Painter := do
+namespace Shot
+ray_impl_field "film_id" : String := do
   return ωnull
-ray_impl_field "top" : Float := do
+ray_impl_field "seconds" : Float := do
   return ωnull
-ray_impl_field "tall" : Float := do
+ray_impl_field "from_zoom" : Float := do
   return ωnull
-ray_impl_method "frame" (s_0 : Surface) (dt_0 : Float) : Value := do
-  (← call! (← s_0.get) "fill_style" ((← ωget (← cls% Galaxies) "BACK"))) |> ωsink
-  (← call! (← s_0.get) "fill_rect" ((0 : Float), (0 : Float), (← ωget (← s_0.get) "width"), (← ωget (← s_0.get) "height"))) |> ωsink
-  (← ωget (← s_0.get) "save") |> ωsink
-  (← call! (← s_0.get) "translate" ((0 : Float), (← ωget self "top"))) |> ωsink
-  (← call! (← ωget self "inner") "frame" ((← new! Band («width» := (← ωget (← s_0.get) "width"), «height» := (← ωget self "tall"), «inner» := (← s_0.get))), (← dt_0.get))) |> ωsink
-  if true then return (← ωget (← s_0.get) "restore")
+ray_impl_field "to_zoom" : Float := do
   return ωnull
-end Banded
+ray_impl_field "from_sun" : Float := do
+  return ωnull
+ray_impl_field "to_sun" : Float := do
+  return ωnull
+ray_impl_field "from_at" : Float := do
+  return ωnull
+ray_impl_field "to_at" : Float := do
+  return ωnull
+ray_impl_field "tilt" : Float := do
+  return ωnull
+ray_impl_field "turn" : Float := do
+  return ωnull
+ray_impl_field "title" : String := do
+  return ωnull
+ray_impl_field "fade_in" : Float := do
+  return ωnull
+ray_impl_field "fade_out" : Float := do
+  return ωnull
+ray_impl_getter "frames" : Float := do
+  if true then return (← dot! ((← ωmul (← ωget self "seconds") (← ωget (← cls% Video) "FPS"))) rround ())
+  return ωnull
+end Shot
 
 
 

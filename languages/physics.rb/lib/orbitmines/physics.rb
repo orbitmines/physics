@@ -311,23 +311,99 @@ class Ray < Iterable
   def ahead
     return self.vertex.outward(self.exit)
   end
+  def incoming(*args_)
+    @incoming = ([]) unless instance_variable_defined?(:@incoming)
+    args_.empty? ? @incoming : @incoming.(*args_)
+  end
+  attr_writer :incoming
+  def going(*args_)
+    @going = (nil) unless instance_variable_defined?(:@going)
+    args_.empty? ? @going : @going.(*args_)
+  end
+  attr_writer :going
   def facing
     return self.terminal.across&.ray
   end
   def steps
-    return Ops.elem(self.ahead&.rays, self.exit)
+    there = self.terminal.across&.vertex
+    return (Ops.eq(there, nil) ? nil : Ops.elem(there.rays, self.exit))
   end
   def turns
     return self.vertex.world.draw([1, self.vertex.worth], [self.steps, ->(d) {
-      return Ops.elem(self.vertex.outward(d)&.rays, d)
+      return Ops.elem(Ops.elem(self.vertex.rays, d).terminal.across&.vertex.rays, d)
     }])
   end
+  def bound(*args_)
+    @bound = (nil) unless instance_variable_defined?(:@bound)
+    args_.empty? ? @bound : @bound.(*args_)
+  end
+  attr_writer :bound
+  def exchange(to)
+    if !Ops.eq(self.bound, nil)
+      given = self.bound
+      self.bound = nil
+      return given
+    end
+    straight = self.steps
+    if ((Ops.eq(to, self) || Ops.eq(straight, nil)) || Ops.eq(to, straight))
+      return to
+    end
+    if Ops.m_some(self.vertex.rays, ->(r) {
+      return Ops.eq(r.bound, to)
+    })
+      return straight
+    end
+    partner = Ops.m_first(Ops.filt(self.vertex.rays, ->(r) {
+      return (!Ops.eq(r, self) && Ops.eq(r.steps, to))
+    }))
+    if Ops.eq(partner, nil)
+      return straight
+    end
+    if Ops.m_empty(to.incoming)
+      moved = (!Ops.eq(partner.going, nil) && Ops.m_some(partner.going.incoming, ->(x) {
+        return Ops.eq(x, partner)
+      }))
+      if (partner.active && !(moved))
+        partner.bound = straight
+      end
+      return to
+    end
+    if (Ops.eq(to.incoming.length, 1) && Ops.eq(Ops.elem(to.incoming, 0), partner))
+      to.incoming = []
+      to.initial.arriving = false
+      to.terminal.arriving = false
+      partner.land(straight)
+      return to
+    end
+    return straight
+  end
   def hand(to)
+    return self.land(self.exchange(to))
+  end
+  def land(to)
+    Ops.m_push(to.incoming, self)
+    self.going = to
     to.initial.arriving = true
     to.terminal.arriving = true
     Ops.list(self.vertex.world.theory.carried).each do |name|
       Ops.set_at(to, name, Ops.elem(self, name))
     end
+  end
+  def stay
+    if Ops.eq(self.going, self)
+      return
+    end
+    if !Ops.eq(self.going, nil)
+      left = self.going
+      left.incoming = Ops.filt(left.incoming, ->(x) {
+        return !Ops.eq(x, self)
+      })
+      if Ops.m_empty(left.incoming)
+        left.initial.arriving = false
+        left.terminal.arriving = false
+      end
+    end
+    return self.land(self)
   end
   def settle
     self.initial.active = self.initial.arriving
@@ -345,14 +421,7 @@ class Ray < Iterable
       end
       return
     end
-    here = self.vertex
-    there = to.vertex
-    if (!(there.vacuum) || !(here.vacuum))
-      self.hand(to)
-      return
-    end
-    here.swap(there)
-    return self.hand(Ops.elem(here.rays, to.exit))
+    return self.hand(to)
   end
   def SETTLE
     return self.settle
@@ -406,7 +475,7 @@ class Boundary < Ray
     if !(self.vertex.world.expands)
       return nil
     end
-    return self.vertex.world.make(self.vertex, self.ray.exit)
+    return self.vertex.world.grow(self)
   end
   __exposed
 end
@@ -469,6 +538,11 @@ class Edge < Ray
   def active
     return (((!Ops.eq(self.initial, nil) && !Ops.eq(self.terminal, nil)) && self.initial.active) && self.terminal.active)
   end
+  def coin(*args_)
+    @coin = (0) unless instance_variable_defined?(:@coin)
+    args_.empty? ? @coin : @coin.(*args_)
+  end
+  attr_writer :coin
   def ANNIHILATE
     self.initial.ray.deactivate
     self.terminal.ray.deactivate
@@ -481,10 +555,10 @@ class Edge < Ray
     a = self.initial.ray
     b = self.terminal.ray
     unless Ops.elem(here.rays, g.opposite(a.exit)).active
-      here.world.grow(Ops.sub(here.at, Ops.elem(g.offsets, a.exit)))
+      here.world.grow(Ops.elem(here.rays, g.opposite(a.exit)).terminal)
     end
     unless Ops.elem(there.rays, g.opposite(b.exit)).active
-      there.world.grow(Ops.sub(there.at, Ops.elem(g.offsets, b.exit)))
+      there.world.grow(Ops.elem(there.rays, g.opposite(b.exit)).terminal)
     end
     return here.fold(there)
   end
@@ -548,9 +622,13 @@ class Vertex < Ray
     return 0
   end
   def worth
-    return Ops.m_map(self.folds, ->(f) {
+    return (self.world.spreads_record ? Ops.m_map(self.folds, ->(_) {
+      return Ops.div(Ops.mul(Vertex.WORTH, Ops.m_reduce(self.folds, 0, ->(a, f) {
+        return Ops.add(a, f)
+      })), self.folds.length)
+    }) : Ops.m_map(self.folds, ->(f) {
       return Ops.mul(Vertex.WORTH, f)
-    })
+    }))
   end
   def held(*args_)
     @held = ([]) unless instance_variable_defined?(:@held)
@@ -581,13 +659,16 @@ class Vertex < Ray
   end
   def outward(d)
     there = Ops.elem(self.rays, d).terminal.across&.vertex
-    if Ops.eq(there, nil)
+    if (Ops.eq(there, nil) || Ops.eq(there, self))
       return nil
     end
-    if there.alive
-      return there
+    if !(there.alive)
+      there = there.folded_into
     end
-    return (Ops.eq(there.folded_into, self) ? there.outward(d) : there.folded_into)
+    if Ops.eq(there, self)
+      there = Ops.elem(there.rays, d).terminal.across&.vertex
+    end
+    return (((Ops.eq(there, nil) || Ops.eq(there, self))) ? nil : there)
   end
   def drift(d)
     return (Ops.eq(self.folded_into, nil) ? Vector.zero(self.at.components.length) : Ops.sub(self.folded_into.at, self.at))
@@ -596,18 +677,41 @@ class Vertex < Ray
     return (Ops.eq(self.folded_into, nil) ? Vector.zero(self.at.components.length) : Ops.sub(self.folded_into.at, self.at))
   end
   def fold(b)
-    if Ops.eq(b, self)
-      return
-    end
     d = Ops.m_index_of(self.rays, Ops.m_first(Ops.filt(self.rays, ->(r) {
-      return Ops.eq(self.outward(r.exit), b)
+      return Ops.eq(r.terminal.across&.vertex, b)
     })))
     if !Ops.eq(d, nil)
       Ops.set_at(self.folds, d, Ops.add(Ops.elem(self.folds, d), 1))
     end
-    self.hold(b)
-    self.world.folded = Ops.add(self.world.folded, 1)
+    if (!(self.alive) || !(b.alive))
+      return
+    end
+    Ops.m_push(self.offers, b)
+    return Ops.m_push(b.offered, self)
   end
+  def offers(*args_)
+    @offers = ([]) unless instance_variable_defined?(:@offers)
+    args_.empty? ? @offers : @offers.(*args_)
+  end
+  attr_writer :offers
+  def offered(*args_)
+    @offered = ([]) unless instance_variable_defined?(:@offered)
+    args_.empty? ? @offered : @offered.(*args_)
+  end
+  attr_writer :offered
+  def choice
+    best = Ops.m_most(Ops.m_concat(self.offers, self.offered), ->(c) {
+      return Ops.m_first(Ops.filt(self.rays, ->(r) {
+        return Ops.eq(r.terminal.across&.vertex, c)
+      })).terminal.edge.coin
+    })
+    return (Ops.eq(best, nil) ? nil : Ops.elem(best, 0))
+  end
+  def chose(*args_)
+    @chose = (nil) unless instance_variable_defined?(:@chose)
+    args_.empty? ? @chose : @chose.(*args_)
+  end
+  attr_writer :chose
   def hold(b)
     self.density = Ops.add(self.density, b.density)
     b.folded_into = self
@@ -656,35 +760,42 @@ class Vertex < Ray
   end
   def unfold
     Ops.list(self.rays).each do |r|
-      if Ops.gt(Ops.elem(self.folds, r.exit), 0)
-        Ops.set_at(self.folds, r.exit, Ops.sub(Ops.elem(self.folds, r.exit), 1))
-      end
+      Ops.set_at(self.folds, r.exit, 0)
     end
-    back = Ops.m_last(self.held)
-    if (!Ops.eq(back, nil) && !Ops.eq(self.world.at(back.at), nil))
-      return nil
-    end
+    back = (self.alive ? Ops.m_last(self.held) : self)
     if !Ops.eq(back, nil)
-      self.held = Ops.m_take(self.held, Ops.sub(self.held.length, 1))
-      back.folded_into = nil
-      Ops.m_push(self.world.living, back)
-      if Ops.gt(self.density, 1)
-        self.density = Ops.sub(self.density, 1)
-      end
+      back.returning = true
       return back
     end
-    if !(self.world.expands)
-      return nil
-    end
-    Ops.list(self.rays).each do |r|
-      if Ops.eq(self.outward(r.exit), nil)
-        made = self.world.make(self, r.exit)
-        if !Ops.eq(made, nil)
-          return made
+    if self.world.expands
+      Ops.list(self.rays).each do |r|
+        if Ops.eq(self.outward(r.exit), nil)
+          made = self.world.make(self, r.exit)
+          if !Ops.eq(made, nil)
+            return made
+          end
         end
       end
     end
-    return nil
+    return self.grow
+  end
+  def returning(*args_)
+    @returning = (false) unless instance_variable_defined?(:@returning)
+    args_.empty? ? @returning : @returning.(*args_)
+  end
+  attr_writer :returning
+  def stand_again
+    back = self
+    keeper = back.folded_into
+    keeper.held = Ops.filt(keeper.held, ->(h) {
+      return !Ops.eq(h, back)
+    })
+    back.folded_into = nil
+    Ops.m_push(self.world.living, back)
+    keeper.density = Ops.sub(keeper.density, back.density)
+  end
+  def grow
+    return Ops.m_split(self.world, self)
   end
   def CREATE
     self.unfold
@@ -951,6 +1062,9 @@ class Theory < Node
     args_.empty? ? @theorems : @theorems.(*args_)
   end
   attr_writer :theorems
+  def beside(step)
+    return []
+  end
   def carried(*args_)
     @carried = ([]) unless instance_variable_defined?(:@carried)
     args_.empty? ? @carried : @carried.(*args_)
@@ -1064,6 +1178,23 @@ class World < Node
       return nil
     end
     standing = self.at(at)
+    v = self.fresh(at)
+    if !Ops.eq(standing, nil)
+      standing.hold(v)
+    end
+    if !Ops.eq(standing, nil)
+      return v
+    end
+    g = self.geometry
+    g.DEG.times do |d|
+      q = self.at(Ops.add(at, Ops.elem(g.offsets, d)))
+      if ((!Ops.eq(q, nil) && !Ops.eq(q, v)) && Ops.eq(Ops.elem(q.rays, g.opposite(d)).terminal.across, nil))
+        Edge.new().link(Ops.elem(v.rays, d).terminal, Ops.elem(q.rays, g.opposite(d)).terminal)
+      end
+    end
+    return v
+  end
+  def fresh(at)
     v = Vertex.new(world: self, at: at, ordinal: self.vertices.length)
     self.geometry.DEG.times do |d|
       r = Ray.new(vertex: v, exit: d)
@@ -1076,9 +1207,6 @@ class World < Node
     v.folds = Ops.m_map(v.rays, ->(_) {
       return 0
     })
-    if !Ops.eq(standing, nil)
-      standing.hold(v)
-    end
     Ops.m_push(self.vertices, v)
     if v.alive
       Ops.m_push(self.living, v)
@@ -1086,16 +1214,58 @@ class World < Node
     if v.alive
       Ops.set_at(self.positions_index, v.at.key, v)
     end
-    if !Ops.eq(standing, nil)
-      return v
+    return v
+  end
+  def grow(from)
+    beyond = from.across
+    if !Ops.eq(beyond, nil)
+      hub = (beyond.vertex.alive ? beyond.vertex : beyond.vertex.folded_into)
+      hub.density = Ops.add(hub.density, 1)
+      return hub
     end
-    self.geometry.DEG.times do |d|
-      there = self.at(Ops.add(at, Ops.elem(self.geometry.offsets, d)))
-      if !Ops.eq(there, nil)
-        Edge.new().link(Ops.elem(v.rays, d).terminal, Ops.elem(there.rays, self.geometry.opposite(d)).terminal)
+    return self.put_on(from)
+  end
+  def put_on(from)
+    g = self.geometry
+    d = from.ray.exit
+    at = Ops.add(from.vertex.at, Ops.elem(g.offsets, d))
+    if Ops.ge(self.vertices.length, self.bound)
+      return nil
+    end
+    if !(self.within_margin(at))
+      return nil
+    end
+    beyond = from.across
+    v = self.fresh(at)
+    Edge.new().link(Ops.elem(v.rays, g.opposite(d)).terminal, from)
+    if (!Ops.eq(beyond, nil) && beyond.vertex.alive)
+      Edge.new().link(Ops.elem(v.rays, d).terminal, beyond)
+    end
+    here = from.vertex
+    Ops.list(Ops.filt(Ops.rng(g.DEG), ->(e) {
+      return (!Ops.eq(e, d) && !Ops.eq(e, g.opposite(d)))
+    })).each do |e|
+      side = here.outward(e)
+      t = (Ops.eq(side, nil) ? nil : side.outward(d))
+      back = (Ops.eq(t, nil) ? nil : Ops.elem(t.rays, g.opposite(e)).terminal)
+      if ((!Ops.eq(back, nil) && !Ops.eq(t, v)) && Ops.eq(back.across, nil))
+        Edge.new().link(Ops.elem(v.rays, e).terminal, back)
       end
     end
     return v
+  end
+  def split(v)
+    v.density = Ops.add(v.density, 1)
+    return v
+  end
+  def join(a, b)
+    Ops.list([a, b]).each do |x|
+      old = x.across
+      if ((!Ops.eq(old, nil) && Ops.eq(old.across, x)) && old.vertex.alive)
+        old.edge = Edge.new(initial: old)
+      end
+    end
+    return Edge.new().link(a, b)
   end
   def within_margin(at)
     return Ops.m_every(at.components, ->(c) {
@@ -1103,10 +1273,7 @@ class World < Node
     })
   end
   def make(here, d)
-    return self.place(Ops.add(here.at, Ops.elem(self.geometry.offsets, d)))
-  end
-  def grow(at)
-    return self.place(at)
+    return self.grow(Ops.elem(here.rays, d).terminal)
   end
   def relocate(v, position)
     v.at = position
@@ -1126,17 +1293,17 @@ class World < Node
       return [self]
     end
     if Ops.eq(kind, "Vertex")
-      return self.live
+      return self.vertices
     end
     if Ops.eq(kind, "Source")
       return self.sources
     end
     if Ops.eq(kind, "Ray")
-      return Ops.m_map(self.live, ->(v) {
+      return Ops.m_map(self.vertices, ->(v) {
         return Ops.many(v.rays)
       })
     end
-    rays = Ops.m_reduce(self.live, [], ->(out, v) {
+    rays = Ops.m_reduce(self.vertices, [], ->(out, v) {
       return Ops.m_reduce(v.rays, out, ->(o, r) {
         return Ops.m_push(o, r)
       })
@@ -1148,9 +1315,11 @@ class World < Node
     end
     if Ops.eq(kind, "Edge")
       return Ops.m_map(Ops.filt(rays, ->(r) {
-        return (!Ops.eq(r.ahead, nil) && Ops.lt(r.vertex.ordinal, r.ahead.ordinal))
+        return (!Ops.eq(r.terminal.across, nil) && Ops.lt(r.vertex.ordinal, r.terminal.across.vertex.ordinal))
       }), ->(r) {
-        return r.terminal.edge
+        e = r.terminal.edge
+        e.coin = self.random.next
+        return self.draw([1, 1], [e, Edge.new(initial: e.terminal, terminal: e.initial)])
       })
     end
     return []
@@ -1162,9 +1331,141 @@ class World < Node
       s.moved_along = nil
     end
     Ops.list(self.theory.rules).each do |rule|
-      Ops.list(rule.matches(self)).each do |x|
-        rule.apply(x)
+      self.pass(rule)
+    end
+  end
+  def pass(rule)
+    dark = []
+    Ops.list(rule.matches(self)).each do |x|
+      ends = World.ends_of(x)
+      was = Ops.m_map(ends, ->(b) {
+        return b.active
+      })
+      pts = World.points_of(x)
+      rule.apply(x)
+      ends.length.times do |i|
+        if (Ops.elem(was, i) && !(Ops.elem(ends, i).active))
+          Ops.m_push(dark, Ops.elem(ends, i))
+          Ops.elem(ends, i).active = true
+        end
       end
+    end
+    self.untangle
+    self.settle
+    if (self.meets_at_points && Ops.eq(rule.id, "/c"))
+      self.meet_at_points
+    end
+    return self.commit(dark)
+  end
+  def meets_at_points(*args_)
+    @meets_at_points = (false) unless instance_variable_defined?(:@meets_at_points)
+    args_.empty? ? @meets_at_points : @meets_at_points.(*args_)
+  end
+  attr_writer :meets_at_points
+  def spreads_record(*args_)
+    @spreads_record = (true) unless instance_variable_defined?(:@spreads_record)
+    args_.empty? ? @spreads_record : @spreads_record.(*args_)
+  end
+  attr_writer :spreads_record
+  def meet_at_points
+    g = self.geometry
+    Ops.list(self.vertices).each do |v|
+      Ops.list(Ops.filt(Ops.rng(g.DEG), ->(d) {
+        return Ops.lt(d, g.opposite(d))
+      })).each do |d|
+        a = Ops.elem(v.rays, d)
+        b = Ops.elem(v.rays, g.opposite(d))
+        if (((a.arriving && b.arriving) && Ops.m_some(a.incoming, ->(x) {
+          return !Ops.eq(x.vertex, v)
+        })) && Ops.m_some(b.incoming, ->(x) {
+          return !Ops.eq(x.vertex, v)
+        }))
+          Ops.list([a, b]).each do |r|
+            r.initial.arriving = false
+            r.terminal.arriving = false
+            r.incoming = []
+          end
+          self.annihilations = Ops.add(self.annihilations, 1)
+        end
+      end
+    end
+  end
+  def untangle
+    again = true
+    while again
+      again = false
+      Ops.list(self.vertices).each do |v|
+        Ops.list(v.rays).each do |r|
+          others = Ops.filt(r.incoming, ->(x) {
+            return !Ops.eq(x, r)
+          })
+          if (Ops.gt(r.incoming.length, 1) && !(Ops.m_empty(others)))
+            Ops.list(others).each do |x|
+              x.stay
+            end
+            again = true
+          end
+        end
+      end
+    end
+    Ops.list(self.vertices).each do |v|
+      Ops.list(v.rays).each do |r|
+        if !(r.arriving)
+          r.incoming = []
+        end
+      end
+    end
+  end
+  def settle
+    Ops.list(self.vertices).each do |v|
+      if v.returning
+        v.stand_again
+        v.returning = false
+      end
+    end
+    Ops.list(self.vertices).each do |v|
+      v.chose = v.choice
+    end
+    Ops.list(self.vertices).each do |v|
+      Ops.list(v.offers).each do |b|
+        if (Ops.eq(v.chose, b) && Ops.eq(b.chose, v))
+          v.hold(b)
+          self.folded = Ops.add(self.folded, 1)
+        end
+      end
+    end
+    Ops.list(self.vertices).each do |v|
+      v.offers = []
+      v.offered = []
+      v.chose = nil
+    end
+  end
+  def self.points_of(x)
+    return (Ops.instance_of(x, Edge) ? [x.initial.vertex, x.terminal.vertex] : ((Ops.instance_of(x, Vertex) ? [x] : ((Ops.instance_of(x, Boundary) ? [x.vertex] : ((x.is_a?(Array) ? Ops.m_map(x, ->(r) {
+      return r.vertex
+    }) : [])))))))
+  end
+  def self.ends_of(x)
+    return Ops.m_reduce(World.points_of(x), [], ->(out, v) {
+      return Ops.m_reduce(v.rays, out, ->(o, r) {
+        return Ops.m_push(Ops.m_push(o, r.initial), r.terminal)
+      })
+    })
+  end
+  def commit(dark)
+    Ops.list(dark).each do |b|
+      b.active = false
+    end
+    Ops.list(Ops.filt(self.vertices, ->(v) {
+      return (!(v.alive) && !Ops.eq(v.source, nil))
+    })).each do |v|
+      hub = v.folded_into
+      src = v.source
+      src.cells = Ops.m_map(src.cells, ->(c) {
+        return (Ops.eq(c, v) ? hub : c)
+      })
+      hub.source = src
+      v.source = nil
     end
   end
   def draw(weights, outcomes)
@@ -1866,6 +2167,17 @@ class Field < Node
       return t.transport
     }))
   end
+  def standing(*args_)
+    @standing = (nil) unless instance_variable_defined?(:@standing)
+    args_.empty? ? @standing : @standing.(*args_)
+  end
+  attr_writer :standing
+  def standing_shares
+    if Ops.eq(self.standing, nil)
+      self.standing = Aggregate.of(self.theory, self.DEG).standing
+    end
+    return self.standing
+  end
   def activity(x)
     return (Ops.lt(x, 0) ? 0 : ((Ops.gt(x, 1) ? 1 : x)))
   end
@@ -1876,6 +2188,7 @@ class Field < Node
     Ops.setattr(s, "DEG", self.DEG)
     Ops.setattr(s, "F", 1)
     Ops.setattr(s, "ω", 1)
+    self.standing_shares.put_in(s)
     src = self.source_at(c)
     Ops.setattr(s, "m_l", (Ops.eq(src, nil) ? 0 : ((src.stepped ? 0 : src.mass))))
     Ops.setattr(s, "β", (Ops.eq(src, nil) ? 0 : ((src.stepped ? 1 : 0))))
@@ -3524,14 +3837,14 @@ class Expr < Node
   end
   attr_writer :kind
   def self.SYMBOLS
-    @SYMBOLS = (["ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty"]) unless instance_variable_defined?(:@SYMBOLS)
+    @SYMBOLS = (["ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty", "ξ", "η", "h", "μ"]) unless instance_variable_defined?(:@SYMBOLS)
     @SYMBOLS
   end
   def self.SYMBOLS=(v)
     @SYMBOLS = v
   end
   def self.NAMES
-    @NAMES = (["\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty"]) unless instance_variable_defined?(:@NAMES)
+    @NAMES = (["\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty", "\\xi", "\\eta", "h", "\\mu"]) unless instance_variable_defined?(:@NAMES)
     @NAMES
   end
   def self.NAMES=(v)
@@ -5101,9 +5414,17 @@ class Expr < Node
         return Expr.expand(x)
       })))
     end
-    if Ops.eq(t.kind, "mul")
-      out = Ops.m_reduce(Ops.m_map(t.of, ->(x) {
-        return Expr.expand(x)
+    whole = ->(x) {
+      return ((((Ops.eq(x.kind, "pow") && Ops.eq(x.base.kind, "add")) && Ops.eq(x.power.kind, "num")) && Ops.gt(x.power.value, 1)) && Expr.is_integer(x.power.value))
+    }
+    brackets = ->(x) {
+      return (whole.(x) ? Ops.m_map(Ops.rng(x.power.value), ->(i) {
+        return Expr.expand(x.base)
+      }) : [Expr.expand(x)])
+    }
+    if (Ops.eq(t.kind, "mul") || whole.(t))
+      out = Ops.m_reduce(Ops.m_reduce(((Ops.eq(t.kind, "mul") ? t.of : [t])), [], ->(acc, x) {
+        return Ops.m_concat(acc, brackets.(x))
       }), [Expr.num(1)], ->(out, p) {
         return Ops.m_reduce(out, [], ->(_next, a) {
           return Ops.m_reduce(((Ops.eq(p.kind, "add") ? p.of : [p])), _next, ->(n, b) {
@@ -5437,6 +5758,9 @@ class Fact < Node
     if Ops.eq(self.kind, "isotropic")
       return "#{self.of} goes every way alike"
     end
+    if Ops.eq(self.kind, "averaged")
+      return "#{self.of} is read on the shell's average"
+    end
     if Ops.eq(self.kind, "grows")
       return "#{self.of} grows as #{Expr.show(self.to)}"
     end
@@ -5688,12 +6012,15 @@ class Line < Node
     }), sep)}]")
     return "{\"id\": #{Ops.quoted(self.id)}, \"kind\": #{Ops.quoted(self.kind)}, \"via\": #{Ops.quoted(self.via)}, \"line\": #{Ops.quoted(self.line)}, \"working\": [#{working}], \"because\": #{Ops.quoted(self.because)}, \"from\": [#{upon}], \"measured\": []#{rule}#{deriv}}"
   end
-  def registry
+  def registry(theory)
     sep = ", "
     working = Ops.m_join(Ops.m_map(self.working, ->(w) {
       return Ops.quoted(w)
     }), sep)
-    return "{\"kind\": #{Ops.quoted(self.kind)}, \"via\": #{Ops.quoted(self.via)}, \"line\": #{Ops.quoted(self.line)}, \"working\": [#{working}], \"because\": #{Ops.quoted(self.because)}}"
+    films = Ops.m_join(Ops.m_map(theory.beside(self.id), ->(f) {
+      return Ops.quoted(f)
+    }), sep)
+    return "{\"kind\": #{Ops.quoted(self.kind)}, \"via\": #{Ops.quoted(self.via)}, \"line\": #{Ops.quoted(self.line)}, \"working\": [#{working}], \"because\": #{Ops.quoted(self.because)}, \"films\": [#{films}]}"
   end
   def opens
     return (!(Ops.m_empty(self.derivation)) || !Ops.eq(self.rule, nil))
@@ -5702,18 +6029,158 @@ class Line < Node
 end
 
 class Standing < Node
-  def name(*args_)
-    args_.empty? ? @name : @name.(*args_)
+  def rho(*args_)
+    args_.empty? ? @rho : @rho.(*args_)
   end
-  attr_writer :name
-  def stands(*args_)
-    args_.empty? ? @stands : @stands.(*args_)
+  attr_writer :rho
+  def nu(*args_)
+    args_.empty? ? @nu : @nu.(*args_)
   end
-  attr_writer :stands
-  def because(*args_)
-    args_.empty? ? @because : @because.(*args_)
+  attr_writer :nu
+  def DEG(*args_)
+    args_.empty? ? @DEG : @DEG.(*args_)
   end
-  attr_writer :because
+  attr_writer :DEG
+  def self.CACHE
+    @CACHE = (Node.new) unless instance_variable_defined?(:@CACHE)
+    @CACHE
+  end
+  def self.CACHE=(v)
+    @CACHE = v
+  end
+  def CAP(*args_)
+    @CAP = (40) unless instance_variable_defined?(:@CAP)
+    args_.empty? ? @CAP : @CAP.(*args_)
+  end
+  attr_writer :CAP
+  def kept
+    return Ops.div((Ops.sub(self.rho, self.nu)), (Ops.sub(1, self.nu)))
+  end
+  def lit_standing(s)
+    return Ops.add(self.nu, Ops.mul((Ops.sub(s, self.nu)), self.kept))
+  end
+  def self.binomial(n, p)
+    return Ops.m_reduce(Ops.rng(n), [1], ->(out, i) {
+      return Ops.m_map(Ops.rng(Ops.add(out.length, 1)), ->(j) {
+        return Ops.add(((Ops.lt(j, out.length) ? Ops.mul(Ops.elem(out, j), (Ops.sub(1, p))) : 0)), ((Ops.gt(j, 0) ? Ops.mul(Ops.elem(out, Ops.sub(j, 1)), p) : 0)))
+      })
+    })
+  end
+  def self.at(xs, i)
+    return (((Ops.ge(i, 0)) && (Ops.lt(i, xs.length))) ? Ops.elem(xs, i) : 0)
+  end
+  def self.added(x, y)
+    return Ops.m_map(Ops.rng(Ops.sub(Ops.add(x.length, y.length), 1)), ->(m) {
+      return Ops.m_reduce(Ops.rng(x.length), 0, ->(acc, i) {
+        return Ops.add(acc, ((((Ops.ge(Ops.sub(m, i), 0)) && (Ops.lt(Ops.sub(m, i), y.length))) ? Ops.mul(Ops.elem(x, i), Ops.elem(y, Ops.sub(m, i))) : 0)))
+      })
+    })
+  end
+  def others(s)
+    across = self.lit_standing(s)
+    created = Ops.div(self.nu, across)
+    full = Standing.binomial(Ops.sub(self.DEG, 1), across)
+    part = Standing.binomial(Ops.sub(self.DEG, 1), Ops.mul(self.kept, across))
+    return Ops.m_map(Ops.rng(self.DEG), ->(m) {
+      return Ops.add(Ops.mul(created, Ops.elem(full, m)), Ops.mul((Ops.sub(1, created)), Ops.elem(part, m)))
+    })
+  end
+  def taken_at(s)
+    ends = self.others(s)
+    both = Standing.added(ends, ends)
+    return Ops.m_reduce(Ops.rng(both.length), 0, ->(acc, m) {
+      return Ops.add(acc, Ops.div(Ops.elem(both, m), (Ops.add(1, m))))
+    })
+  end
+  def swallows(s)
+    across = self.lit_standing(s)
+    return Ops.mul(Ops.mul(Ops.mul(Ops.div(self.DEG, 2), across), across), self.taken_at(s))
+  end
+  def opened(*args_)
+    @opened = (1) unless instance_variable_defined?(:@opened)
+    args_.empty? ? @opened : @opened.(*args_)
+  end
+  attr_writer :opened
+  def xi(*args_)
+    @xi = (1) unless instance_variable_defined?(:@xi)
+    args_.empty? ? @xi : @xi.(*args_)
+  end
+  attr_writer :xi
+  def eta(*args_)
+    @eta = (1) unless instance_variable_defined?(:@eta)
+    args_.empty? ? @eta : @eta.(*args_)
+  end
+  attr_writer :eta
+  def h(*args_)
+    @h = (0) unless instance_variable_defined?(:@h)
+    args_.empty? ? @h : @h.(*args_)
+  end
+  attr_writer :h
+  def mu(*args_)
+    @mu = (1) unless instance_variable_defined?(:@mu)
+    args_.empty? ? @mu : @mu.(*args_)
+  end
+  attr_writer :mu
+  def settle
+    cap = self.CAP
+    nu = self.nu
+    leave = Ops.m_map(Ops.rng(cap), ->(j) {
+      return Standing.binomial(j, nu)
+    })
+    also = Ops.mul(nu, (Ops.sub(2, nu)))
+    up = Ops.filled(cap, 0)
+    down = Ops.filled(cap, 0)
+    Ops.set_at(up, 0, 1)
+    400.times do |t|
+      s = Ops.m_sum(up)
+      g = Ops.div(self.swallows(s), s)
+      mid = Ops.m_map(Ops.rng(cap), ->(j) {
+        return Ops.add(Ops.mul(Ops.elem(up, j), (Ops.sub(1, Ops.mul(2, g)))), ((Ops.gt(j, 0) ? Ops.mul(Ops.elem(up, Ops.sub(j, 1)), g) : 0)))
+      })
+      gone = Ops.m_map(Ops.rng(cap), ->(j) {
+        return Ops.add(Ops.elem(down, j), Ops.mul(Ops.elem(up, j), g))
+      })
+      kept_down = Ops.m_map(Ops.rng(cap), ->(m) {
+        return Ops.m_reduce(Ops.rng(cap), 0, ->(acc, j) {
+          return Ops.add(acc, Ops.mul(Ops.elem(gone, j), Standing.at(Ops.elem(leave, j), Ops.sub(j, m))))
+        })
+      })
+      kept_up = Ops.m_map(Ops.rng(cap), ->(m) {
+        return Ops.add(Ops.mul(Ops.elem(mid, m), ((Ops.eq(m, 0) ? 1 : 0))), Ops.m_reduce(Ops.rng(cap), 0, ->(acc, j) {
+          return Ops.add(acc, ((Ops.ge(j, 1) ? Ops.mul(Ops.elem(mid, j), (Ops.add(Ops.mul((Ops.sub(1, also)), Standing.at(Ops.elem(leave, Ops.sub(j, 1)), Ops.sub(j, m))), Ops.mul(also, Standing.at(Ops.elem(leave, Ops.sub(j, 1)), Ops.sub(Ops.sub(j, 1), m)))))) : 0)))
+        }))
+      })
+      handed = Ops.mul(Ops.mul(nu, (Ops.sub(1, nu))), (Ops.sub(Ops.m_sum(mid), Ops.elem(mid, 0))))
+      idle = Ops.mul((Ops.sub(1, nu)), Ops.m_sum(kept_down))
+      e = (Ops.gt(idle, 0) ? ((Ops.gt(Ops.div(handed, idle), 1) ? 1 : Ops.div(handed, idle))) : 0)
+      up = Ops.m_map(Ops.rng(cap), ->(m) {
+        return Ops.add(Ops.elem(kept_up, m), Ops.mul((Ops.add(nu, Ops.mul((Ops.sub(1, nu)), e))), Ops.elem(kept_down, m)))
+      })
+      down = Ops.m_map(Ops.rng(cap), ->(m) {
+        return Ops.mul(Ops.mul((Ops.sub(1, nu)), (Ops.sub(1, e))), Ops.elem(kept_down, m))
+      })
+      self.opened = s
+      self.xi = Ops.div(self.lit_standing(s), self.rho)
+      self.mu = self.taken_at(s)
+      self.eta = Ops.m_sum(mid)
+      self.h = Ops.sub(1, Ops.div(Ops.elem(mid, 0), Ops.m_sum(mid)))
+    end
+    return self
+  end
+  def self.of(rho, nu, _DEG)
+    key = "#{rho}/#{nu}/#{_DEG}"
+    if Ops.eq(Ops.elem(Standing.CACHE, key), nil)
+      Ops.set_at(Standing.CACHE, key, Standing.new(rho: rho, nu: nu, DEG: _DEG).settle)
+    end
+    return Ops.elem(Standing.CACHE, key)
+  end
+  def put_in(symbols)
+    Ops.setattr(symbols, "ξ", self.xi)
+    Ops.setattr(symbols, "η", self.eta)
+    Ops.setattr(symbols, "h", self.h)
+    Ops.setattr(symbols, "μ", self.mu)
+    return symbols
+  end
   __exposed
 end
 
@@ -5912,8 +6379,11 @@ class Proved < Node
   end
   def registry
     sep = ", "
+    theory = Ops.m_first(Ops.filt(Gen.theories, ->(t) {
+      return Ops.eq(t.name, self.theory)
+    }))
     steps = Ops.m_join(Ops.m_map(self.steps, ->(l) {
-      return l.registry
+      return l.registry(theory)
     }), sep)
     parts = Ops.m_join(Ops.m_map(self.parts, ->(p) {
       return "{\"part\": #{Ops.quoted(p.part)}, \"is\": #{Ops.quoted(p.stands)}, \"because\": #{Ops.quoted(p.because)}}"
@@ -6188,7 +6658,7 @@ class Prover < Node
     @RAYS_SAY = v
   end
   def self.SPACE_SAY
-    @SPACE_SAY = ("the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here.") unless instance_variable_defined?(:@SPACE_SAY)
+    @SPACE_SAY = ("the same narrowings, counted in the points that stand at l. A meeting offers a swallow of one of its two ends into the other, taken where both stand and the settle takes it - \\xi^{2}\\mu of the meetings (vacuum.standing) - so l, seen from one end, gains half a point a swallow; and a creation hands one point back where there is one to hand back, 1 - \\eta + \\eta h of them - a firing is one event on one point. What the world grows behind a meeting, ahead of a ray, or where a creation has nothing to hand back is a new point, not one standing here.") unless instance_variable_defined?(:@SPACE_SAY)
     @SPACE_SAY
   end
   def self.SPACE_SAY=(v)
@@ -6392,7 +6862,11 @@ class Prover < Node
       count = Ops.filt(infos, ->(t) {
         return !(Ops.m_empty(t.rules))
       }).length
-      Ops.m_push(out, Step.of(Fact.new(kind: "conserved", of: "\\delta"), "every rule is a function of its own match", [], "a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants", ["every one of the #{count} terms the line carries is a rule acting on the match it was handed", "none of them consults anything outside it, so agreement is carried and disagreement is only moved", "the DENSITY is pushed back at a = #{Expr.show(a)}, which is a different quantity"]))
+      moved = self.carried_by(infos)
+      if !Ops.eq(moved, nil)
+        Ops.m_push(out, moved)
+      end
+      Ops.m_push(out, Step.of(Fact.new(kind: "conserved", of: "\\delta"), "every rule is a function of its own match", (Ops.eq(moved, nil) ? [] : [moved.fact.key]), "a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants", ["every one of the #{count} terms the line carries is a rule acting on the match it was handed", "none of them consults anything outside it, so agreement is carried and disagreement is only moved", "the DENSITY is pushed back at a = #{Expr.show(a)}, which is a different quantity"]))
     end
     turning = Ops.m_first(Ops.filt(infos, ->(t) {
       return t.kernel
@@ -6443,7 +6917,7 @@ class Prover < Node
       grown = Expr.simplify(Expr.add(Ops.m_map(meetings, ->(t) {
         return t.grew_apart_count
       })))
-      Ops.m_push(out, Step.of(Fact.stands("what bodies' rays grow where they meet", grown), named, [], "#{named} read on two bodies' rays: each still leaves the point behind it where the way behind is dark, and behind a body's ray - lit by a source, not by CREATE, and met in the vacuum's dark half - nothing stands, so both gates are open", ["behind a vacuum ray: the ray CREATE lit with it, so nothing is grown", "behind a body's ray in the dark half: nothing, so a point is grown", "grown a meeting = #{Expr.show(grown)}"]))
+      Ops.m_push(out, Step.of(Fact.stands("what bodies' rays grow where they meet", grown), named, [], "#{named} read on two bodies' rays: each leaves the point behind it where the way behind is dark - and behind a body's ray, met where no vacuum stands, nothing does, so both gates are open", ["behind a ray: dark at 1 - \\rho in the vacuum, nothing at all behind a body's", "grown a meeting = #{Expr.show(grown)}"]))
       rho_ = Prover.rho
       Ops.m_push(out, Step.of(Fact.stands("\\bar{n}", Expr.num(0)), "the world", [], "how much of a way carries some body's ray, on the world's mean - a fact about what the world holds, not about its rules, so it is put in; in the settled vacuum, with no body in it, it is nought", ["\\bar{n} = 0 in the empty vacuum, an input where a world is asked about"]))
       ends_n = Prover.edge_ends.length
@@ -6485,6 +6959,39 @@ class Prover < Node
         Ops.m_push(out, c)
       end
     end
+    order = Ops.m_map(self.theory.rules, ->(r) {
+      return r.id
+    })
+    maker_ = Ops.m_first(Ops.filt(acting, ->(t) {
+      return ((Ops.gt(t.sign, 0) && !Ops.eq(t.rays, "0")) && !(t.outside))
+    }))
+    if (!Ops.eq(maker_, nil) && !Ops.eq(maker_.rule_id, nil))
+      at = Ops.m_index_of(order, maker_.rule_id)
+      ahead = Ops.filt(Ops.filt(acting, ->(t) {
+        return (((!Ops.eq(t, maker_) && !Ops.eq(t.rays, "0")) && !(t.outside)) && !Ops.eq(t.rule_id, nil))
+      }), ->(t) {
+        return Ops.lt(Ops.m_index_of(order, t.rule_id), at)
+      })
+      moved = []
+      Ops.list(ahead).each do |t|
+        w = Prover.per_member(t.ray_count, Prover.members_of(t, true))
+        if !Ops.eq(w, nil)
+          Ops.m_push(moved, Expr.mul([Expr.num(w), Prover.body_of(t)]))
+        end
+      end
+      reads = Expr.simplify(Expr.add(Ops.m_concat([Expr.field("\\rho")], moved)))
+      names = Ops.m_join(Ops.m_map(ahead, ->(t) {
+        return Ops.m_join(t.rules, Physics.sep2)
+      }), Physics.sep2)
+      after = (Ops.m_empty(names) ? "nothing that moves rays" : names)
+      listed = (Ops.m_empty(names) ? "none" : names)
+      r = Step.of(Fact.stands("the density the making reads", reads), Ops.elem(maker_.rules, 0), [], "a tick runs the rules in the theory's order, each over what the ones before it left. #{Ops.m_join(maker_.rules, Physics.sep2)} runs after #{after}, so the density it reads is the one the tick began with, moved by what those took and made on a way", ["the order: #{Ops.m_join(order, Physics.sep2)}", "before #{Ops.elem(maker_.rules, 0)}, moving rays: #{listed}", "the making reads #{Expr.show(reads)}"])
+      r.rule = Ops.elem(maker_.rules, 0)
+      Ops.m_push(out, r)
+      own = Step.of(Fact.stands("the density #{maker_.rule_id} reads", reads), Ops.elem(maker_.rules, 0), [], "the same density, named by the rule that reads it", [])
+      own.rule = Ops.elem(maker_.rules, 0)
+      Ops.m_push(out, own)
+    end
     maker = Ops.m_first(Ops.filt(acting, ->(t) {
       return Ops.gt(t.sign, 0)
     }))
@@ -6509,20 +7016,30 @@ class Prover < Node
       return t.outside
     }))
     if !Ops.eq(source, nil)
-      chosen = [Expr.field("\\bar{m}_{x}"), Expr.field("l.DEG")]
+      over = (Ops.eq(source.term.rule, nil) ? "" : source.term.rule.over)
+      over_s = (Ops.eq(over, "Boundary") ? "EMISSION is over a Boundary: one way of a point, so the choice is over l.DEG of them" : "EMISSION is over a #{over}")
+      where_s = (((Ops.eq(source.term.rule, nil) || Ops.eq(source.term.rule.where, nil))) ? "it is matched" : source.term.rule.where.source)
+      chosen = (Ops.eq(over, "Boundary") ? [Expr.field("\\bar{m}_{x}"), Expr.field("l.DEG")] : [Expr.field("\\bar{m}_{x}")])
       if !Ops.eq(source.asked, nil)
         Ops.m_push(chosen, source.asked)
       end
       mass = Expr.call("l.choose", Expr.simplify(Expr.mul(chosen)))
-      Ops.m_push(out, Step.of(Fact.stands("l.\\bar{m}", mass), "put in from outside", [], "the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this", ["the term is #{source.symbol}", "l.\\bar{m} = #{Expr.show(mass)}"]))
+      Ops.m_push(out, Step.of(Fact.stands("l.\\bar{m}", mass), "put in from outside", [], "the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this", ["the term is #{source.symbol}", over_s, "it fires where #{where_s} - which ways emit is the source's own to decide", "l.\\bar{m} = #{Expr.show(mass)}"]))
       parts = [mass]
       if !Ops.eq(source.around, nil)
         Ops.m_push(parts, source.around)
       end
       sigma = Expr.simplify(Expr.mul(parts))
       Ops.m_push(out, Step.of(Fact.stands("what a body puts out", sigma), "put in from outside", [], "what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED \\bar{m}_{x} BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of \\bar{c} whose period is 1/\\bar{m}_{x}. Calling the same number \\Sigma_{0} here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them", ["the term is #{source.symbol}"]))
-      Ops.m_push(out, Step.of(Fact.new(kind: "conserved", of: "what a body puts out"), "the kernel", [], "what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it", []))
-      Ops.m_push(out, Step.of(Fact.new(kind: "isotropic", of: "what a body puts out"), "put in from outside", [], "a body lights its exits alike, so what leaves it goes every way alike", []))
+      carried = self.carried_by(infos)
+      if !Ops.eq(carried, nil)
+        if !(Ops.m_some(out, ->(x) {
+          return Ops.eq(x.fact.key, carried.fact.key)
+        }))
+          Ops.m_push(out, carried)
+        end
+        Ops.m_push(out, Step.of(Fact.new(kind: "conserved", of: "what a body puts out"), "carried, never made or taken", [carried.fact.key], "what a source puts out leaves it as lit rays, and the rule that carries a lit ray moves it without making or taking one - its body moves nothing on the ray ledger. So what was put out is all still there however far it has gone, only further out", ["#{carried.via}: #{Expr.show(carried.fact.to)} rays", "so what a body puts out is conserved on its way out"]))
+      end
       movers = Ops.filt(self.theory.rules, ->(r) {
         return Ops.m_contains(r.source, "momentum = ")
       })
@@ -6619,8 +7136,52 @@ class Prover < Node
     if Ops.lt(Ops.m_abs((Ops.sub(power, Ops.sub(dim_n, 1)))), 0.15)
       Ops.m_push(out, Step.of(Fact.new(kind: "grows", of: "shell", to: Expr.to_power(Expr.sym("r"), Expr.sub(Expr.field("D"), Expr.num(1)))), "how many places are r steps out", [], "the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has", ["#{geo.name}: #{geo.DEG} exits in #{dim_n} components", "first reached at r = 1 .. 10: #{counts_s}", "the power, off r = 6 to 10: #{Fmt.fixed(power, 4)} - the dimension less one, #{Ops.sub(dim_n, 1)}", "shell(r) \\propto r^{D - 1}"]))
     end
-    Ops.m_push(out, Step.of(Fact.new(kind: "isotropic", of: "\\delta"), "the lattice", [], "the tiling has no preferred direction, so what spreads through it goes every way alike", []))
+    facing_s = Prover.source_of("Ray.facing")
+    back_n = Ops.filt(Ops.rng(geo.DEG), ->(d) {
+      return Ops.lt((Ops.elem(geo.offsets, geo.opposite(d)).dot(Ops.elem(geo.offsets, d))), 0)
+    }).length
+    _F_ = Ops.div(back_n, geo.DEG)
+    Ops.m_push(out, Step.of(Fact.stands("F", Expr.num(_F_)), "the share of the ray across that is coming back", [], "a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads: the ray on the far point's OPPOSITE way. A ray's heading is its own way's offset, so the ray across heads along the opposite offset - straight back across the edge. Counted on the lattice's own ways: every one of them has its opposite pointing back, so all of the ray across that is lit is coming back", ["Ray.facing = #{facing_s}: the ray on the far point's opposite way", "#{geo.name}: of #{geo.DEG} ways, the opposite offset points back across the edge on #{back_n}", "F = #{Fmt.fixed(_F_, 6)}"]))
+    offs = geo.offsets
+    drift = Ops.m_reduce(offs, Vector.zero(dim_n), ->(a, o) {
+      return Ops.add(a, o)
+    })
+    moment = ->(i, j) {
+      return Ops.m_reduce(offs, 0, ->(a, o) {
+        return Ops.add(a, Ops.mul(Ops.elem(o.components, i), Ops.elem(o.components, j)))
+      })
+    }
+    diag = Ops.m_map(Ops.rng(dim_n), ->(i) {
+      return moment.(i, i)
+    })
+    across = Ops.m_reduce(Ops.rng(dim_n), 0, ->(a, i) {
+      return Ops.m_reduce(Ops.filt(Ops.rng(dim_n), ->(j) {
+        return !Ops.eq(j, i)
+      }), a, ->(b, j) {
+        return Fmt.max(b, Ops.m_abs(moment.(i, j)))
+      })
+    })
+    even = Ops.m_every(diag, ->(x) {
+      return Ops.lt(Ops.m_abs((Ops.sub(x, Ops.elem(diag, 0)))), 0.000001)
+    })
+    diag_s = Ops.m_join(Ops.m_map(diag, ->(x) {
+      return Fmt.fixed(x, 4)
+    }), ", ")
+    if ((Ops.lt(drift.norm, 0.000001) && even) && Ops.lt(across, 0.000001))
+      Ops.m_push(out, Step.of(Fact.new(kind: "isotropic", of: "\\delta"), "the lattice", [], "what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike", ["#{geo.name}: #{geo.DEG} offsets in #{dim_n} components", "their sum: (#{drift.key}) - no drift", "second moment along each axis: #{diag_s}", "largest across two axes: #{Fmt.fixed(across, 4)}", "so \\delta goes every way alike"]))
+    end
     return out
+  end
+  def carried_by(infos)
+    mover = Ops.m_first(Ops.filt(infos, ->(t) {
+      return (t.transport && !(Ops.m_empty(t.rules)))
+    }))
+    if (Ops.eq(mover, nil) || !Ops.eq(mover.rays, "0"))
+      return nil
+    end
+    st = Step.of(Fact.stands("what #{Ops.elem(mover.rules, 0)} does to the rays", Expr.num(0)), Ops.elem(mover.rules, 0), [], "#{mover.says} - the body moves a lit ray on and switches none on or off, so its ledger on the rays is nought", ["rays: #{mover.rays}"])
+    st.rule = Ops.elem(mover.rules, 0)
+    return st
   end
   def from_rule(t)
     s = Store.new()
@@ -6893,7 +7454,22 @@ class Prover < Node
   def self.POPULATION
     return Expr.field("\\rho")
   end
-  def isotropic_population
+  def isotropic_population(s)
+    medium = s.get("isotropic", "\\delta")
+    create = Prover.source_of("Vertex.CREATE")
+    lit = Prover.source_of("Boundary.activate")
+    every_way = (Ops.m_contains(create, "rays.each.activate") || Ops.m_contains(create, "rays.for("))
+    one_a_way = (Ops.m_contains(lit, "= true") && !(Ops.m_contains(lit, "+")))
+    if !((((every_way && one_a_way) && !Ops.eq(medium, nil))))
+      fail.("the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: #{create}) and a way holds one ray (Boundary.activate: #{lit})")
+    end
+    st = self.population_said
+    st.upon = [medium.fact.key]
+    create_s = Ops.m_join(Ops.m_split(create, "\n"), "; ")
+    st.working = Ops.m_concat(["Vertex.CREATE: #{create_s} - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: #{lit} - a way is lit or not, it holds no count"], st.working)
+    return st
+  end
+  def population_said
     return Step.of(Fact.stands("n", Prover.POPULATION), "the density is the share of ways lit", [], "\\rho is not a second population: it is the lit ways of a point over all DEG of them, each way's count clamped to one before it is counted and the whole averaged over the headings - which is what the field computes at every cell. The line's n is the count on one heading. So the two are one name on two conditions. ISOTROPIC: the rules light every exit of a point alike and turn a heading by a record that is the same from every side, so nothing picks a heading out and the average over the headings is the count on any one. DILUTE: a way holds at most one ray, so clamping it to one changes nothing. Both hold in the vacuum the line is about; where a way carries more than one ray, \\rho saturates at one while n keeps counting, and the meeting term the reading writes as n^{2} is the field's \\rho^{2} - one pair per edge per tick. Read per point rather than per heading, n would be the rays over all the ways and the same statement is \\rho = n/DEG, the lattice's count of ways being exactly the factor that stands in l.choose and in front of the creation term", ["\\rho = \\langle \\min(1, n_{d}) \\rangle_{d} - the lit ways over all DEG of them", "isotropic: every heading alike, so \\langle n_{d} \\rangle_{d} = n", "dilute: at most one ray a way, so \\min(1, n) = n", "so \\rho = n on a heading, and \\rho = n/DEG per point"])
   end
   def self.tidy(e)
@@ -6903,7 +7479,9 @@ class Prover < Node
     return Expr.deep_factored(Expr.simplify(e))
   end
   def filled_term(t, fill)
-    return Prover.neat(Expr.replace(Expr.evaluate(t.expr, fill), "n", Prover.POPULATION))
+    got = Prover.neat(Expr.replace(Expr.evaluate(t.expr, fill), "n", Prover.POPULATION))
+    reads = (Ops.eq(t.rule_id, nil) ? nil : self.store.fact("is", "the density #{t.rule_id} reads"))
+    return (Ops.eq(reads, nil) ? got : Prover.neat(Expr.replace(got, Prover.POPULATION.label, Expr.replace(reads.to, "\\rho", Prover.POPULATION))))
   end
   def operators_on(name)
     left = self.left_operators
@@ -6953,8 +7531,22 @@ class Prover < Node
     counted = ->(t) {
       return (Ops.eq(ledger, "space") ? Expr.neg(t.held_count) : t.fold_count)
     }
+    fold_src = Prover.source_of("Vertex.fold")
+    guarded = (((Ops.eq(ledger, "folds") && Ops.m_contains(fold_src, "!b.alive")) && Ops.m_contains(fold_src, "hold")) && Ops.lt(Ops.m_index_of(fold_src, "return if"), Ops.m_index_of(fold_src, "folds[")))
+    sign_of = ->(e) {
+      return Expr.numeric(Expr.evaluate(e, fill), fill)
+    }
+    backs = Ops.filt(self.infos, ->(t) {
+      return ((((!Ops.eq(t.term.rule, nil) && !(t.transport)) && !(t.settles)) && !Ops.eq(t.held, "0")) && Ops.gt(sign_of.(t.held_count), 0))
+    })
+    term_of = ->(t) {
+      swallows = ((((guarded && !Ops.eq(t.held, "0")) && Ops.lt(sign_of.(t.held_count), 0)) && Ops.gt(sign_of.(t.fold_count), 0)) && !(Ops.m_empty(backs)))
+      return (swallows ? Prover.neat(Expr.add(Ops.m_map(backs, ->(b) {
+        return Prover.neat(Expr.mul([b.held_count, self.filled_term(b, fill)]))
+      }))) : Prover.neat(Expr.mul([counted.(t), self.filled_term(t, fill)])))
+    }
     rhs = (Ops.m_empty(moving) ? Expr.num(0) : Expr.add(Ops.m_map(moving, ->(t) {
-      return Prover.neat(Expr.mul([counted.(t), self.filled_term(t, fill)]))
+      return term_of.(t)
     })))
     lhs = (Ops.eq(ledger, "space") ? "\\partial_{t}s" : "\\partial_{t}n_{f}")
     what = (Ops.eq(ledger, "space") ? "a point held at the local - the world's count read from the hub's side, so a swallow is one more here and a hand-back one fewer, and a point the world grows is a new local rather than one held here" : "a fold of the record")
@@ -6983,7 +7575,7 @@ class Prover < Node
   def ledgers_are_one(s, folds, space)
     together = Expr.collected(Expr.gather(Expr.expand(Expr.sub(space.fact.to, folds.fact.to))))
     lhs = "\\partial_{t}s - \\partial_{t}n_{f}"
-    return Step.of(Fact.stands(lhs, together), "the record is the space held", [folds.fact.key, space.fact.key], "the same firings move both ledgers, and nothing is handed back by decree. ANNIHILATION folds a point into the hub and writes one fold on the way it came by: one held, one written. CREATION lights every exit and unfolds - and unfolding is gated twice on the same record: a fold comes off a way only `if folds[d] > 0`, and a point comes back only `if held.last != None`, and a hub holds one point per fold it wrote. Read as the shares they are, the ways that lose a fold number n_{f} in expectation and so do the points that come back: the hand-back is what the gates come to on aggregate, not a line in the rule. So the space a local holds and the record it keeps move together, tick for tick, and their difference does not move at all. Integrated, s - n_{f} is a constant, and it is one: a local holds itself and one point per fold. THAT IS WHERE THE POPULATION'S LINE STANDS ON THE SPACE: it never names s, but its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there - both are the space, read through the record", ["\\partial_{t}n_{f} = #{Expr.show(folds.fact.to)}", "\\partial_{t}s = #{Expr.show(space.fact.to)}", "#{lhs} = #{Expr.show(together)}", "a meeting: one point held, one fold written", "a creation: `if folds[d] > 0` on each of DEG ways is n_{f} folds off; `if held.last != None` is n_{f} points back - the same record, twice", "so s - n_{f} does not move: s = 1 + n_{f}, a local holds itself and one point per fold", "the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by that record"])
+    return Step.of(Fact.stands(lhs, together), "the record is not the space held", [folds.fact.key, space.fact.key], "the same firings move both ledgers, but not by the same counts, and nothing is handed back by decree. ANNIHILATION writes a fold on every meeting, but folds a point only where both of its points stand and the settle takes the swallow - \\xi^{2}\\mu of the meetings. CREATION takes the folds off the ways it clears, but hands back a point only where there is one to hand back - the point itself where it was folded away, its last held point where it stands and holds any: 1 - \\eta + \\eta h of the creations (vacuum.standing). So the space a local holds is not its record, and what the two lines differ by is printed here rather than asserted. THE POPULATION'S LINE STANDS ON THE RECORD, NOT ON THE SPACE: it never names s - its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there", ["\\partial_{t}n_{f} = #{Expr.show(folds.fact.to)}", "\\partial_{t}s = #{Expr.show(space.fact.to)}", "#{lhs} = #{Expr.show(together)}", "a meeting: one fold written always, one point held at \\xi^{2}\\mu", "a creation: the folds off every way it clears, one point back at 1 - \\eta + \\eta h", "so s - n_{f} moves: the record is what steers a heading, the space is what stands", "the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by the record"])
   end
   def fold_weight
     meet = Ops.m_first(Ops.filt(self.infos, ->(t) {
@@ -7027,8 +7619,12 @@ class Prover < Node
     }
     same = (Ops.eq(inf.to.kind, "root") && ((Ops.eq(flat.(balance), flat.(inf.to.base)) || Ops.eq(flat.(balance), flat.(Expr.neg(inf.to.base))))))
     unless same
+      geo = self.theory.lattice
+      if Ops.eq(geo, nil)
+        return nil
+      end
       env = Model.copy(fill)
-      Ops.setattr(env, "DEG", 8)
+      Ops.setattr(env, "DEG", geo.DEG)
       at = Expr.numeric(Expr.evaluate(inf.to, env), env)
       Ops.setattr(env, "\\rho", at)
       v = Expr.numeric(Expr.evaluate(balance, env), env)
@@ -7069,6 +7665,36 @@ class Prover < Node
     end
     return Step.of(Fact.stands(lhs, rhs), "the record written as the density", upon, "with the record settled it is a function of the density, so \\partial_{t}n_{f} is nought and \\nabla n_{f} is the record's slope times \\nabla\\rho - the chain rule, on the line above. Every n_{f} on the right is the same function. What is left is one equation in the density alone, and the term the growth left behind is the vacuum's own restoring term: the making against the taking, which is nought exactly where the vacuum has settled, \\rho = \\rho_{\\infty}, and pushes back everywhere else. Near a body the record is steep and that slope is what bends a heading; far from everything it is flat and the line is a ray carried at \\bar{c}, sourced by the masses", Ops.m_concat(["n_{f} = #{Expr.show(nf)}", "\\nabla n_{f} = #{Expr.show(slope)}·\\nabla\\rho", "#{lhs} = #{Expr.show(rhs)}"], (Ops.eq(inf, nil) ? [] : ["the making against the taking is nought at \\rho_{\\infty} = #{Expr.show(inf.to)}"])))
   end
+  def self.at_settled(s, e)
+    sq = Expr.to_power(Prover.POPULATION, Expr.num(2))
+    inf = s.fact("is", "\\rho_{\\infty}")
+    if ((Ops.eq(inf, nil) || !Ops.eq(inf.to.kind, "root")) || Ops.eq(inf.to.base, nil))
+      return e
+    end
+    base = inf.to.base
+    terms = (Ops.eq(base.kind, "add") ? base.of : [base])
+    taking = Ops.m_first(Ops.filt(terms, ->(t) {
+      return (Ops.eq(Expr.show(t), Expr.show(Expr.neg(sq))) || Ops.eq(Expr.show(t), "-#{Expr.show(sq)}"))
+    }))
+    if Ops.eq(taking, nil)
+      return e
+    end
+    making = Expr.add(Ops.filt(terms, ->(t) {
+      return !Ops.eq(t, taking)
+    }))
+    at = Expr.evaluate(e, Prover.settled(s))
+    same = ->(x) {
+      return Ops.eq(Expr.show(x), Expr.show(sq))
+    }
+    top = ->(x) {
+      return (same.(x) ? making : ((Ops.eq(x.kind, "mul") ? Expr.mul(Ops.m_map(x.of, ->(f) {
+        return (same.(f) ? making : f)
+      })) : ((Ops.eq(x.kind, "add") ? Expr.add(Ops.m_map(x.of, ->(f) {
+        return top.(f)
+      })) : x)))))
+    }
+    return Prover.neat(top.(at))
+  end
   def self.reach(r)
     return Expr.field("l.reach\\paren{#{r}}")
   end
@@ -7091,7 +7717,7 @@ class Prover < Node
   end
   def forgotten(s, each, settled)
     rho_inf = Expr.field("\\rho_{\\infty}")
-    nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
+    nf = Prover.at_settled(self.store, settled.fact.to)
     nf = Prover.tidy(nf)
     reach = s.fact("is", "l.reach\\paren{\\bar{R}}")
     at = (Ops.eq(reach, nil) ? Prover.reach("\\bar{R}") : Prover.neat(Expr.evaluate(reach.to, Prover.settled(s))))
@@ -7099,8 +7725,18 @@ class Prover < Node
     rhs = Expr.add([rho_inf, Expr.call("\\sum_{x = x_{@t}}", term)])
     return Step.of(Fact.stands("\\rho_{l}\\paren{t}", rhs), "ignorant of what came before", [each.fact.key, settled.fact.key], "nothing is known of the dynamics before the tick the line is read at, and an infinite past is assumed: every body's field has propagated as far as it ever will, so no transient is left in the sum and along every path the vacuum is the settled one - what survives a step is the same at every step: the settled density, and the settled record, which at that density is DEG/2, one fold for every two ways, the record at which a creation takes off exactly what the meetings write. WHAT IS NOT FORGOTTEN IS THE LIGHT'S OWN TRAVEL: a step is a tick, so what reaches the local from body x left it x.\\bar{R} ticks ago, and the body xs read where it WAS then and at the mass it HAD then - its \\beta inside its choice included. The distance is to that place, and is implicit in itself, as a retarded distance is. That is the field of any number of bodies at a local, each from its own distance through whatever space lies between - the distance is the lattice's own walk", ["the past is infinite and unknown: every field has arrived, no transient - but t stays, in the retardation", "x = x_{@t}: every body at its own time, bound once in the sum - when the rays left it, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "along the path the vacuum is settled: \\rho = \\rho_{\\infty}, n_{f} = #{Expr.show(nf)}", "so l.reach\\paren{\\bar{R}} = #{Expr.show(at)} along every path", "x.\\bar{m}: each body's mass as it was when the rays left - its own line, never put in here", "\\rho_{l}\\paren{t} = #{Expr.show(rhs)}"])
   end
+  def started(s, each, known)
+    c = s.get("is", "\\bar{c}")
+    if Ops.eq(c, nil)
+      return nil
+    end
+    arrived = Expr.field("\\left[x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}\\right]")
+    term = Expr.mul([Prover.reach("x.\\bar{R}"), Expr.field("x.\\bar{m}"), arrived])
+    rhs = Expr.add([Expr.field("\\rho_{\\infty}"), Expr.call("\\sum_{x = x_{@t}}", term)])
+    return Step.of(Fact.stands("\\rho_{l}\\paren{t} \\aside{from a start}", rhs), "the time put in", [each.fact.key, known.fact.key, c.fact.key], "the line read with an infinite past has every body's field already arrived. Put the time in instead: each body began to send at its own tick, x.t_{0}, and what it sends goes #{Expr.show(c.fact.to)} step a tick - so at t it has got as far as \\bar{c}·\\paren{t - x.t_{0}} and no further. A body further from the local than that is not in the sum yet; one nearer is there in full, at the reach and the mass it had when its rays left. The bracket is one or nought, and with every start pushed back to the infinite past it is one for every body, which is the line before. What is still taken as settled is the vacuum along the path - its own past", ["\\bar{c} = #{Expr.show(c.fact.to)}: a step a tick (#{c.via})", "x.t_{0}: the tick body x began to send - put in, like the mass", "what left x has got \\bar{c}·\\paren{t - x.t_{0}} out by t, so its term stands only where x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}", "x.t_{0} \\to -\\infty: every bracket is one, and this is \\rho_{l}\\paren{t} as read with an infinite past", "\\rho_{l}\\paren{t} \\aside{from a start} = #{Expr.show(rhs)}"])
+  end
   def felt(s, known, settled)
-    nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
+    nf = Prover.at_settled(self.store, settled.fact.to)
     nf = Prover.tidy(nf)
     k = self.fold_weight
     base = Prover.neat(Expr.add([Expr.field("\\rho_{\\infty}"), Expr.mul([k, nf])]))
@@ -7121,7 +7757,7 @@ class Prover < Node
   end
   def record_of_all(known, pull, settled)
     k = self.fold_weight
-    nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
+    nf = Prover.at_settled(self.store, settled.fact.to)
     nf = Prover.tidy(nf)
     both_sum = Prover.sum_in(pull.fact.to)
     rays_sum = Prover.sum_in(known.fact.to)
@@ -7133,7 +7769,7 @@ class Prover < Node
   end
   def every_local(rec, settled)
     k = self.fold_weight
-    nf = Expr.swap(settled.fact.to, Expr.to_power(Prover.POPULATION, Expr.num(2)), Expr.mul([Expr.field("DEG"), Expr.sub(Expr.num(1), Prover.POPULATION)]))
+    nf = Prover.at_settled(self.store, settled.fact.to)
     nf = Prover.tidy(nf)
     each_ = Prover.sum_in(rec.fact.to)
     per = (Ops.eq(each_, nil) ? Expr.field("?") : Expr.replace(Expr.replace(Expr.replace(Expr.replace(each_.base, "x.\\bar{m}", Expr.field("l'_{@t}.\\bar{m}")), "l.shell\\paren{x.\\bar{R}}", Expr.field("l.shell\\paren{l.distance\\paren{l'}}")), "l.reach\\paren{x.\\bar{R}}", Prover.reach("l.distance\\paren{l'}")), "x.\\bar{R}", Expr.field("l.distance\\paren{l'}")))
@@ -7144,7 +7780,7 @@ class Prover < Node
     return Step.of(Fact.stands("\\Delta_{v}f", Expr.field("f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}")), "following", [rec.fact.key], "the difference taken following something: the change per tick seen by whatever moves along v. On the lattice it is exact and it is one step - the value one local along v, a tick later, less the value here now. It is the material derivative, D/Dt, with the velocity marked, since two different velocities stand on the line. Three differences are on the line and they are not the same move: \\Delta_{v} follows v through the lattice, a step and a tick; \\nabla is the difference along a way at one tick, the neighbour less here; \\partial_{\\hat{d}} is the difference across the headings at one local, the next way's density less this one's - no move through space at all", ["\\Delta_{v}f = f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}: one step along v, one tick", "\\nabla f: along a way, at one tick", "\\partial_{\\hat{d}}\\rho: across the headings, at one local"])
   end
   def self.sources_read
-    return Ops.m_join(Ops.m_map([["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source], ["Source.spare", Source.method("spare").source], ["Source.clock_at", Source.method("clock_at").source], ["Source.standing", Source.method("standing").source], ["Source.velocity", Source.method("velocity").source]], ->(p) {
+    return Ops.m_join(Ops.m_map([["Edge.active", Edge.method("active").source], ["Ray.facing", Ray.method("facing").source], ["Ray.turns", Ray.method("turns").source], ["Vertex.fold", Vertex.method("fold").source], ["Vertex.alive", Vertex.method("alive").source], ["Vertex.sinks", Vertex.method("sinks").source], ["Vertex.hold", Vertex.method("hold").source], ["Vertex.CREATE", Vertex.method("CREATE").source], ["Boundary.activate", Boundary.method("activate").source], ["Source.spare", Source.method("spare").source], ["Source.clock_at", Source.method("clock_at").source], ["Source.standing", Source.method("standing").source], ["Source.velocity", Source.method("velocity").source]], ->(p) {
       return "#{Prover.MARK}#{Ops.elem(p, 0)}\n#{Ops.elem(p, 1)}"
     }), "")
   end
@@ -7208,7 +7844,12 @@ class Prover < Node
   def standing_at
     alive = Prover.source_of("Vertex.alive")
     sinks = Prover.source_of("Vertex.sinks")
-    return Step.of(Fact.stands("\\narrow{\\forall}{@ == l}", Expr.add([Expr.num(1), Expr.field("\\narrow{\\forall}{folded_into == l}")])), "what stands at a local", [], "the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.", ["Vertex.alive = #{alive}", "Vertex.sinks = #{sinks}", "\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}"])
+    link = Ops.m_first(Ops.m_split(Ops.m_last(Ops.m_split(alive, "this.")), " "))
+    held = Prover.source_of("Vertex.hold")
+    if !(Ops.m_contains(held, "#{link} = this"))
+      fail.("what stands at a local: Vertex.alive (#{alive}) asks about #{link}, but Vertex.hold (#{held}) does not set it to the holder")
+    end
+    return Step.of(Fact.stands("\\narrow{\\forall}{@ == l}", Expr.add([Expr.num(1), Expr.field("\\narrow{\\forall}{#{link} == l}")])), "what stands at a local", [], "the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.", ["Vertex.alive = #{alive}", "Vertex.sinks = #{sinks}", "\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}"])
   end
   def self.members_of(t, rays)
     over = t.term.rule.over
@@ -7252,11 +7893,12 @@ class Prover < Node
     if Ops.eq(w, 0)
       return nil
     end
-    got = Prover.weighed(w, at)
+    through = (Ops.eq(t.around, nil) ? Expr.num(1) : Prover.neat(t.around))
+    got = Prover.neat(Expr.mul([Prover.weighed(w, at), through]))
     moved = Expr.show(Expr.simplify(count))
     ledger = (rays ? "on the rays" : "on the space")
     fires = (Ops.eq(r.over, "Vertex") ? "a point" : ((Ops.eq(r.over, "Edge") ? "an edge" : ((Ops.eq(r.over, "Boundary") ? "a way" : r.over)))))
-    st = Step.of(Fact.stands("\\text{#{r.name}} \\aside{#{ledger}}", got), Ops.m_upper(r.name), (Ops.eq(r.over, "Edge") ? [edge.fact.key] : []), "the rule fires on #{fires}: its pattern, as a narrowing of l, is #{Expr.show(at)}. One firing moves #{moved} #{ledger}, and one match is #{Expr.show(members)} of l's members, so each member of the narrowing moves #{Expr.show(Expr.num(w))}.", ["pattern: #{r.over}\\{#{p}\\} - of l: #{Expr.show(at)}", "one firing moves #{moved}", "one match is #{Expr.show(members)} of l", "so: #{Expr.show(got)}"])
+    st = Step.of(Fact.stands("\\text{#{r.name}} \\aside{#{ledger}}", got), Ops.m_upper(r.name), (Ops.eq(r.over, "Edge") ? [edge.fact.key] : []), "the rule fires on #{fires}: its pattern, as a narrowing of l, is #{Expr.show(at)}. One firing moves #{moved} #{ledger}, and one match is #{Expr.show(members)} of l's members, so each member of the narrowing moves #{Expr.show(Expr.num(w))}, as often as the body's own gates let it through: #{Expr.show(through)}.", ["pattern: #{r.over}\\{#{p}\\} - of l: #{Expr.show(at)}", "one firing moves #{moved}", "one match is #{Expr.show(members)} of l", "so: #{Expr.show(got)}"])
     st.rule = Ops.m_upper(r.name)
     return st
   end
@@ -7332,7 +7974,9 @@ class Prover < Node
     if Ops.gt(t.degree, 1)
       Ops.m_push(parts, Expr.pown(Prover.ACROSS, Ops.sub(t.degree, 1)))
     end
-    return at_l.((Ops.m_empty(parts) ? Expr.num(1) : Expr.mul(parts)))
+    got = at_l.((Ops.m_empty(parts) ? Expr.num(1) : Expr.mul(parts)))
+    reads = (Ops.eq(t.rule_id, nil) ? nil : self.store.fact("is", "the density #{t.rule_id} reads"))
+    return (Ops.eq(reads, nil) ? got : Prover.neat(Expr.replace(got, Prover.HERE.label, at_l.(reads.to))))
   end
   def self.members_at(t, rays)
     return (((t.outside || ((Ops.eq(t.term.rule.over, "Vertex") && !(rays))))) ? Expr.num(1) : Prover.WAYS)
@@ -7498,6 +8142,21 @@ class Prover < Node
     parts = []
     said = []
     folds_of = Expr.sub(ways.fact.to, Prover.LATTICE)
+    named_at = ->(t) {
+      share = self.share_at(t, fill)
+      named = Ops.m_first(Ops.filt(pieces, ->(x) {
+        return (Ops.eq(x.via, Ops.m_upper(t.term.rule.name)) && Ops.eq(Expr.show(Prover.neat(Expr.div(x.fact.to, share))), "1"))
+      }))
+      return (Ops.eq(named, nil) ? share : Expr.field(named.fact.of))
+    }
+    fold_src = Prover.source_of("Vertex.fold")
+    guarded = ((Ops.m_contains(fold_src, "!b.alive") && Ops.m_contains(fold_src, "hold")) && Ops.lt(Ops.m_index_of(fold_src, "return if"), Ops.m_index_of(fold_src, "folds[")))
+    backs = Ops.filt(self.infos, ->(t) {
+      return ((((!Ops.eq(t.term.rule, nil) && !(t.transport)) && !(t.settles)) && !Ops.eq(t.held, "0")) && Ops.gt(Expr.numeric(Expr.evaluate(t.held_count, fill), fill), 0))
+    })
+    handed = (Ops.m_empty(backs) ? nil : Prover.neat(Expr.add(Ops.m_map(backs, ->(t) {
+      return Prover.neat(Expr.mul([t.held_count, named_at.(t)]))
+    }))))
     Ops.list(Ops.filt(self.infos, ->(t) {
       return (((!Ops.eq(t.term.rule, nil) && !(t.transport)) && !(t.settles)) && !Ops.eq(t.folds, "0"))
     })).each do |t|
@@ -7512,6 +8171,11 @@ class Prover < Node
           gate = (Ops.eq(t.around, nil) ? Expr.num(1) : Prover.neat(Expr.replace(Expr.replace(t.around, "n_{f}", Prover.neat(Expr.sub(Prover.WAYS, Prover.LATTICE))), "DEG", Prover.WAYS)))
           over = (Ops.eq(t.around, nil) ? Prover.LATTICE : Prover.WAYS)
           got = Prover.neat(Expr.mul([Expr.num(w), over, gate, at]))
+          swallows = (!Ops.eq(t.held, "0") && Ops.lt(Expr.numeric(Expr.evaluate(t.held_count, fill), fill), 0))
+          if (((guarded && swallows) && Ops.gt(w, 0)) && !Ops.eq(handed, nil))
+            Ops.m_push(said, "#{Ops.m_upper(t.term.rule.name)} would write #{Expr.show(got)}, but `fold` writes only onto a far point still standing, and holds it as it writes: the folds written are the points swallowed, and with the share standing settled those are the hand-backs, #{Expr.show(handed)}")
+            got = handed
+          end
           Ops.m_push(parts, got)
           Ops.m_push(said, "#{Ops.m_upper(t.term.rule.name)}: #{Expr.show(Expr.num(w))} a fold on each of #{Expr.show(over)} of l's ways, #{Expr.show(gate)} of them, at #{Expr.show(at)} - #{Expr.show(got)}")
         end
@@ -7529,10 +8193,11 @@ class Prover < Node
   end
   def in_record(ways_c, ways, pieces)
     e = ways_c.fact.to
+    e = Expr.replace(e, "DEG", ways.fact.to)
     Ops.list(pieces).each do |x|
-      e = Expr.replace(e, x.fact.of, x.fact.to)
+      e = Expr.replace(e, x.fact.of, Expr.replace(x.fact.to, "DEG", Prover.LATTICE))
     end
-    e = Expr.replace(Expr.replace(e, Prover.ACROSS.label, Prover.HERE), "DEG", ways.fact.to)
+    e = Expr.replace(e, Prover.ACROSS.label, Prover.HERE)
     return Prover.tidy(Expr.replace(e, "n_{f,l}", Expr.field("n_{f}")))
   end
   def record_moves(ways_c, ways, pieces)
@@ -7840,7 +8505,7 @@ class Prover < Node
       return (!Ops.eq(t.term.rule, nil) && t.carries)
     }))
     moved = (Ops.eq(mover, nil) ? "MOVEMENT" : Ops.m_upper(mover.term.rule.name))
-    straight = Step.of(Fact.stands("v \\aside{straight}", v), "what a heading keeps straight", [settles.fact.key], "#{moved} draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by", ["the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - #{Expr.show((Ops.eq(drawn, nil) ? Expr.num(0) : drawn.stays))}", "n_{f} at \\rho_{\\infty} = #{Expr.show(nf)}", "v = #{Expr.show(v)}"])
+    straight = Step.of(Fact.stands("v \\aside{straight}", v), "what a heading keeps straight", [settles.fact.key], "#{moved} draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is how long what a body meets is counted against what it met when the heading began", ["the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - #{Expr.show((Ops.eq(drawn, nil) ? Expr.num(0) : drawn.stays))}", "n_{f} at \\rho_{\\infty} = #{Expr.show(nf)}", "v = #{Expr.show(v)}"])
     straight.derivation = [settles]
     lights = self.relights
     lit = (Ops.eq(lights, nil) ? "CREATION" : Ops.m_upper(lights.term.rule.name))
@@ -7877,20 +8542,58 @@ class Prover < Node
       return [straight, potential, lam]
     end
     lasts = Prover.neat(Expr.div(Expr.neg(Ops.elem(life_parts, 1)), Ops.elem(life_parts, 0)))
+    out_ = Prover.outside(felt, lasts)
+    if Ops.eq(out_, nil)
+      return [straight, potential, lam]
+    end
+    closes = Ops.elem(out_, 0)
+    s0 = Ops.elem(out_, 1)
+    s1 = Ops.elem(out_, 2)
+    s2 = Ops.elem(out_, 3)
+    met_share = Ops.elem(out_, 4)
+    more_b = Ops.elem(out_, 5)
+    excess_b = Ops.elem(out_, 6)
+    excess = Ops.elem(out_, 7)
+    drift = Ops.elem(out_, 8)
+    steady = Ops.elem(out_, 9)
+    more = Ops.elem(out_, 10)
+    meeting = Step.of(Fact.stands("\\text{met at }\\beta", met_share), "a moving body meets more of the outside", [straight.fact.key], "#{moved} carries a ray at one along its way; a body going at \\beta closes on a ray along u at |u - \\beta e| = \\sqrt{1 - 2\\beta c + \\beta^{2}}, c the cosine between them. Over the ways both along every one of the D axes, to second order in \\beta: the first order is the fore against the aft and cancels, and what is left is the rays that cross its path from the side, which a body meets faster whichever way it goes. So the faster it goes, the more of the outside it meets", ["closing speed: #{Expr.show(closes)}", "at rest: #{Expr.show(s0)}", "first order, over the axes: #{Expr.show(s1)} - fore against aft", "second order, over the axes: #{Expr.show(s2)} - the rays from the side", "met at \\beta, as a share of at rest: #{Expr.show(met_share)}"])
+    meeting.derivation = [straight]
+    steady_more = Prover.neat(Expr.simplify(Expr.replace(more, "g", Expr.num(0))))
+    at_m = Node.new
+    names_l = Prover.names_in(lasts)
+    names_l.length.times do |i|
+      Ops.set_at(at_m, Ops.elem(names_l, i), Ops.add(0.3, Ops.mul(0.17, i)))
+    end
+    Ops.setattr(at_m, "g", 0.3)
+    Ops.setattr(at_m, "D", 3)
+    life_n = Expr.numeric(lasts, at_m)
+    probes = Ops.m_map([0.25, 0.5, 1], ->(k) {
+      return Expr.numeric(Expr.replace(more, "\\tau", Expr.num(Ops.mul(k, life_n))), at_m)
+    })
+    stale = ((Ops.eq(steady_more.kind, "num") && Ops.eq(steady_more.value, 0)) && Ops.m_every(probes, ->(x) {
+      return Ops.gt(x, 0)
+    }))
+    if !(stale)
+      return [straight, potential, lam, meeting]
+    end
     grown = Expr.integrate(own, "\\tau")
     if Ops.eq(grown, nil)
-      return [straight, potential, lam]
+      return [straight, potential, lam, meeting]
     end
     room = Prover.neat(Expr.simplify(Expr.sub(Expr.replace(grown, "\\tau", lasts), Expr.replace(grown, "\\tau", Expr.num(0)))))
     a0 = Prover.neat(Expr.simplify(Expr.reduced(Expr.mul([room, felt]))))
-    scale = Step.of(Fact.stands("a_{0}", a0), "the scale is the vacuum's own growth", [straight.fact.key, lam.fact.key], "#{lit} fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. #{sent} sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch", ["#{lit}: fires at a free point, lights every way - the vacuum pulses, every other tick", "#{sent}: a source moves or emits, so each move flips the parity, fore against aft", "steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off", "H_{\\Lambda} = #{Expr.show(own)}", "a_{0} = vH_{\\Lambda} = #{Expr.show(a0)}"])
-    scale.derivation = [straight, lam]
+    probes_t = Ops.m_join(Ops.m_map(probes, ->(x) {
+      return Fmt.fixed(x, 6)
+    }), ", ")
+    scale = Step.of(Fact.stands("a_{0}", a0), "the scale is the vacuum's own growth, through a stale heading", [meeting.fact.key, lam.fact.key], "a body meets more of the outside the faster it goes. Steady, it meets what it met when its heading began, all along: nothing about its heading is stale, and nothing is added. Accelerating, it meets more at every moment of the heading's life, so the heading is stale through all of it, and what is added is the room the vacuum makes meanwhile: H_{\\Lambda} a tick, its own growth (#{met} at every meeting). The mismatch says when; the vacuum's growth says how much. Times what is felt, that room holds no g: it is the scale an acceleration is measured against, the same at every place and every epoch", ["met at \\beta: #{Expr.show(met_share)}", "beyond what was met, a tick, \\beta = \\beta_{0} + g\\tau: #{Expr.show(more_b)}", "steady, g = 0: #{Expr.show(steady_more)} - never stale", "accelerating, from rest, at a quarter, a half and the whole of a heading's life: #{probes_t} - stale all through", "H_{\\Lambda} = #{Expr.show(own)}", "a_{0} = vH_{\\Lambda} = #{Expr.show(a0)}"])
+    scale.derivation = [meeting, lam]
     g = Expr.field("g_{N}")
     a = Expr.field("a_{0}")
-    lasting = Step.of(Fact.stands("\\tau \\aside{a heading}", lasts), "how long a heading lasts", [straight.fact.key], "#{moved} keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips #{sent} sends with cancel fore and aft; accelerating, they pile up for that long", ["what a heading keeps: v = #{Expr.show(v)}", "turned by what is felt: \\int_{0}^{\\tau} g = #{Expr.show(turned)}", "#{Expr.show(turned)} = v: \\tau = #{Expr.show(lasts)}"])
+    lasting = Step.of(Fact.stands("\\tau \\aside{a heading}", lasts), "how long a heading lasts", [straight.fact.key], "#{moved} keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. That is how long what it meets is counted against what it met when its heading began", ["what a heading keeps: v = #{Expr.show(v)}", "turned by what is felt: \\int_{0}^{\\tau} g = #{Expr.show(turned)}", "#{Expr.show(turned)} = v: \\tau = #{Expr.show(lasts)}"])
     lasting.derivation = [straight]
-    roomed = Step.of(Fact.stands("the room made in a heading", room), "the room the vacuum makes meanwhile", [lasting.fact.key, lam.fact.key], "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (#{met} at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", ["H_{\\Lambda} = #{Expr.show(own)}", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = #{Expr.show(grown)} at \\tau = v/g: #{Expr.show(room)}", "per unit of 1/g, room times g: a_{0} = #{Expr.show(a0)}"])
-    roomed.derivation = [lasting, lam]
+    roomed = Step.of(Fact.stands("the room made in a heading", room), "the room the vacuum makes through a stale heading", [lasting.fact.key, meeting.fact.key, lam.fact.key], "through the whole of an accelerating heading's life what the body meets is not what its heading began with, and the vacuum makes room meanwhile at its own growth, H_{\\Lambda} a tick (#{met} at every meeting). Over the life v/g that is H_{\\Lambda}v/g - a_{0}/g, the scale over what is felt. How much more it meets does not enter: it says that the heading is stale, not how much room is made", ["stale from \\tau = 0 to v/g: beyond what was met, #{Expr.show(more)}, more than nought all through", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = #{Expr.show(grown)}, at \\tau = v/g: #{Expr.show(room)}", "per unit of 1/g, room times g: a_{0} = #{Expr.show(a0)}"])
+    roomed.derivation = [lasting, meeting, lam]
     ratio_e = Expr.mul([room, felt, Expr.pown(a0, (-1))])
     probe_g = Node.new
     names_r = Prover.names_in(ratio_e)
@@ -7921,7 +8624,7 @@ class Prover < Node
     Ops.setattr(strong_, "g_{N}", 100000000)
     Ops.setattr(strong_, "a_{0}", 1)
     strong = Ops.div(Expr.numeric(got, strong_), 100000000)
-    closing = Step.of(Fact.stands("F_{g} \\aside{closing}", got), "what is felt, with the mismatch closed", [roomed.fact.key, scale.fact.key], "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", ["a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = #{widened_s}", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = #{Expr.show(room)}", "H_{\\Lambda}\\tau·g/a_{0} = #{Fmt.fixed(per_scale, 9)} at any value of every name in it: the room is a_{0}/g", "times g: #{Expr.show(Ops.elem(solved, 0))} = 0, so F_{g} = #{Expr.show(got)}", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is #{Fmt.fixed(residual, 12)}", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = #{Fmt.fixed(weak, 6)}; strong, 10^{8}a_{0}: F_{g}/g_{N} = #{Fmt.fixed(strong, 6)}", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law"])
+    closing = Step.of(Fact.stands("F_{g} \\aside{closing}", got), "what is felt, with the mismatch closed", [roomed.fact.key, scale.fact.key], "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", ["a radius grows at H_{\\Lambda} through the stale heading: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = #{widened_s}", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + room}, room = #{Expr.show(room)}", "room·g/a_{0} = #{Fmt.fixed(per_scale, 9)} at any value of every name in it: the room is a_{0}/g", "times g: #{Expr.show(Ops.elem(solved, 0))} = 0, so F_{g} = #{Expr.show(got)}", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is #{Fmt.fixed(residual, 12)}", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = #{Fmt.fixed(weak, 6)}; strong, 10^{8}a_{0}: F_{g}/g_{N} = #{Fmt.fixed(strong, 6)}", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law"])
     closing.derivation = [roomed, scale]
     psi = Expr.field("\\psi")
     w = Prover.neat(Expr.sub(got, g))
@@ -7946,9 +8649,42 @@ class Prover < Node
     field = Step.of(Fact.stands("g \\aside{field}", Prover.neat(Expr.sub(g, Expr.field("\\nabla\\psi")))), "what is felt, solved over the whole field", [made.fact.key, closing.fact.key], "what is felt is a record's slope, so it is what arrives and the slope of the record of the space made - not the closing read at a place, which would have curl wherever the field is not round. Round a single body the made space is a shell, its record is w itself, and the closing comes back exactly; round a disc it does not, and two places that receive the same arrival can feel differently. That is a galaxy's own curve", ["g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w", "no curl: \\nabla\\times g = 0, as a record's slope", "a sphere: \\nabla\\psi = -w, so g = F_{g}", "a disc: \\nabla\\psi \\neq -w - solved over the field (Felt)"])
     field.derivation = [made]
     ratio = Prover.neat(Expr.div(a0, own))
-    against = Step.of(Fact.stands("\\frac{a_{0}}{cH}", ratio), "the scale against the vacuum's growth", [scale.fact.key, lam.fact.key], "a_{0} is v times the rate the vacuum would grow at, so against c-bar times that rate it is v alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183", ["a_{0} = vH_{vac}, cH_{vac} = \\bar{c}H_{vac}", "\\frac{a_{0}}{cH_{vac}} = #{Expr.show(Prover.neat(ratio))}", "against what is measured: a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}"])
+    against = Step.of(Fact.stands("\\frac{a_{0}}{cH}", ratio), "the scale against the vacuum's growth", [scale.fact.key, lam.fact.key], "a_{0} is the rate the vacuum would grow at through a heading's life, v/g times g, so against c-bar times that rate it is #{Expr.show(ratio)} alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = #{Expr.show(ratio)}\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183", ["a_{0} = #{Expr.show(ratio)}·H_{vac}, cH_{vac} = \\bar{c}H_{vac}", "\\frac{a_{0}}{cH_{vac}} = #{Expr.show(Prover.neat(ratio))}", "against what is measured: a_{0}/cH_{0} = #{Expr.show(ratio)}\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}"])
     against.derivation = [scale]
-    return [straight, potential, lam, scale, lasting, roomed, closing, made, field, against]
+    return [straight, potential, lam, meeting, scale, lasting, roomed, closing, made, field, against]
+  end
+  def self.outside(felt, lasts)
+    bv = Expr.field("\\beta")
+    closes = Expr.pown(Expr.add([Expr.num(1), Expr.mul([Expr.num((-2)), bv, Expr.field("c")]), Expr.pown(bv, 2)]), 0.5)
+    dims = Expr.field("D")
+    over_axes = ->(e) {
+      return Prover.neat(Expr.simplify(Expr.div(Expr.add([Expr.replace(e, "c", Expr.num(1)), Expr.replace(e, "c", Expr.num((-1))), Expr.mul([Expr.num(2), Expr.sub(dims, Expr.num(1)), Expr.replace(e, "c", Expr.num(0))])]), Expr.mul([Expr.num(2), dims]))))
+    }
+    at_rest = ->(e) {
+      return Expr.simplify(Expr.replace(e, "\\beta", Expr.num(0)))
+    }
+    d1 = Expr.d(closes, "\\beta")
+    d2 = Expr.d(d1, "\\beta")
+    s0 = over_axes.(at_rest.(closes))
+    s1 = over_axes.(at_rest.(d1))
+    s2 = over_axes.(Expr.mul([Expr.num(0.5), at_rest.(d2)]))
+    share = ->(b) {
+      return Expr.add([s0, Expr.mul([s1, b]), Expr.mul([s2, Expr.pown(b, 2)])])
+    }
+    met_share = Prover.neat(Expr.simplify(share.(bv)))
+    b0 = Expr.field("\\beta_{0}")
+    tau_s = Expr.sym("\\tau")
+    more_b = Expr.simplify(Expr.expand(Expr.sub(share.(Expr.add([b0, Expr.mul([felt, tau_s])])), share.(b0))))
+    piled_b = Expr.integrate(more_b, "\\tau")
+    if Ops.eq(piled_b, nil)
+      return nil
+    end
+    excess_b = Prover.neat(Expr.simplify(Expr.sub(Expr.replace(piled_b, "\\tau", lasts), Expr.replace(piled_b, "\\tau", Expr.num(0)))))
+    excess = Prover.neat(Expr.simplify(Expr.replace(excess_b, "\\beta_{0}", Expr.num(0))))
+    drift = Prover.neat(Expr.reduced(Expr.simplify(Expr.expand(Expr.div(excess_b, excess)))))
+    steady = Prover.neat(Expr.simplify(Expr.sub(share.(b0), share.(b0))))
+    more = Expr.simplify(Expr.replace(more_b, "\\beta_{0}", Expr.num(0)))
+    return [closes, s0, s1, s2, met_share, more_b, excess_b, excess, drift, steady, more]
   end
   def self.at_rm(x)
     e = Node.new
@@ -8023,29 +8759,68 @@ class Prover < Node
   def at_time(rec)
     return Step.of(Fact.stands("l'_{@t}", Expr.field("l' \\aside{at} @t")), "at a particular time", [rec.fact.key], "the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{l'} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it", ["l'_{@t}: the source at l', as it was at the tick @t", "l'_{@t}.\\bar{m}: its mass then - its choice at that tick, \\beta inside it", "in the sum over the locals, @t is the tick the rays that reach l left l'"])
   end
+  def rule_at(name, rho)
+    fill = Prover.settled(self.store)
+    lights = Ops.eq(name, Prover.GAIN)
+    got = []
+    Ops.list(Ops.filt(self.infos, ->(t) {
+      return ((((!Ops.eq(t.term.rule, nil) && !(t.transport)) && !(t.settles)) && !Ops.eq(t.rays, "0")) && !(t.outside))
+    })).each do |t|
+      w = Prover.per_member(t.ray_count, Prover.members_of(t, true))
+      if ((!Ops.eq(w, nil) && !Ops.eq(w, 0)) && Ops.eq((Ops.gt(w, 0)), lights))
+        Ops.m_push(got, Prover.neat(Expr.mul([Expr.num(Ops.m_abs(w)), self.share_at(t, fill)])))
+      end
+    end
+    if Ops.m_empty(got)
+      return nil
+    end
+    f = Fact.stands(name, Expr.add(got))
+    rates = Node.new
+    Ops.list(["\\nu", "\\sigma", "F"]).each do |r|
+      if !Ops.eq(Ops.elem(fill, r), nil)
+        Ops.set_at(rates, r, Ops.elem(fill, r))
+      end
+    end
+    e = Expr.replace(Expr.replace(f.to, "\\tilde{\\rho}", rho), "\\rho", rho)
+    return Prover.neat(Expr.evaluate(e, rates))
+  end
   def balance(rec, s)
     inf = s.fact("is", "\\rho_{\\infty}")
     if Ops.eq(inf, nil)
       return nil
     end
-    _F = Expr.simplify(Expr.evaluate(Expr.field("F"), Prover.settled(s)))
-    if !Ops.eq(_F.kind, "num")
+    rho = Expr.field("\\rho_{l}")
+    making = self.rule_at(Prover.GAIN, rho)
+    taking = self.rule_at(Prover.LOSS, rho)
+    if (Ops.eq(making, nil) || Ops.eq(taking, nil))
       return nil
     end
-    rho = Expr.field("\\rho_{l}")
-    inf_ = Expr.field("\\rho_{\\infty}")
-    got = Expr.mul([_F, Expr.sub(inf_, rho), Expr.add([rho, inf_, Expr.num(Ops.div(1, _F.value))])])
-    raw = Expr.sub(Expr.sub(Expr.num(1), rho), Expr.mul([_F, Expr.to_power(rho, Expr.num(2))]))
-    diff = Expr.simplify(Expr.expand(Expr.sub(got, raw)))
-    diff = Expr.gather(Expr.expand(Expr.swap(diff, Expr.to_power(inf_, Expr.num(2)), Expr.mul([Expr.num(Ops.div(1, _F.value)), Expr.sub(Expr.num(1), inf_)]))))
-    exact = (Ops.eq(diff.kind, "num") && Ops.eq(diff.value, 0))
-    check = (exact ? " - checked exact" : "")
-    return Step.of(Fact.stands("l.balance", got), "where the making pays for the taking", [rec.fact.key, inf.key], "the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", ["\\paren{1 - \\rho_{l}} - #{Expr.show(_F)}\\rho_{l}^{2} = #{Expr.show(got)}, since #{Expr.show(_F)}\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}#{check}", "l.balance = #{Expr.show(got)}", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"])
+    got = Prover.neat(Expr.sub(making, taking))
+    fill = Prover.settled(s)
+    at = Node.new
+    Ops.setattr(at, "\\rho_{l}", Ops.getattr(fill, "\\rho_{\\infty}"))
+    Ops.setattr(at, "DEG", Ops.getattr(fill, "DEG"))
+    inf_v = Ops.getattr(fill, "\\rho_{\\infty}")
+    left = (Ops.eq(inf_v, nil) ? nil : Expr.simplify(Expr.evaluate(got, at)))
+    inf_s = (Ops.eq(inf_v, nil) ? "" : Fmt.fixed(inf_v, 6))
+    check = ((((!Ops.eq(left, nil) && Ops.eq(left.kind, "num")) && Ops.lt(Ops.m_abs(left.value), 0.000001))) ? " - checked: nought at \\rho_{\\infty} = #{inf_s}" : "")
+    return Step.of(Fact.stands("l.balance", got), "where the making pays for the taking", [rec.fact.key, inf.key], "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, #{Prover.GAIN} - less the taking - a meeting on this way's edge, #{Prover.LOSS} - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", ["#{Prover.GAIN} at \\rho_{l}: #{Expr.show(making)}", "#{Prover.LOSS} at \\rho_{l}: #{Expr.show(taking)}", "l.balance = #{Expr.show(got)}#{check}", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"])
   end
   def record_S(rec, folded = nil)
     rho = Expr.field("\\rho_{l}")
     k = self.fold_weight
-    worth = Expr.add([Expr.mul([Expr.sub(Expr.field("DEG"), Expr.field("S")), Expr.sub(Expr.num(1), rho)]), Expr.neg(Expr.mul([Expr.field("DEG"), Expr.field("l.balance")]))])
+    clears = Ops.or_else(self.rule_at(Prover.GAIN, rho)) { Expr.sub(Expr.num(1), rho) }
+    fold_src = Prover.source_of("Vertex.fold")
+    guarded = ((Ops.m_contains(fold_src, "!b.alive") && Ops.m_contains(fold_src, "hold")) && Ops.lt(Ops.m_index_of(fold_src, "return if"), Ops.m_index_of(fold_src, "folds[")))
+    fill = Prover.settled(self.store)
+    backs = Ops.filt(self.infos, ->(t) {
+      return (((((!Ops.eq(t.term.rule, nil) && !(t.transport)) && !(t.settles)) && !Ops.eq(t.held, "0")) && !Ops.eq(t.rays, "0")) && Ops.gt(Expr.numeric(Expr.evaluate(t.held_count, fill), fill), 0))
+    })
+    handed = Prover.neat(Expr.add(Ops.m_map(backs, ->(t) {
+      return t.held_count
+    })))
+    writes = (((guarded && !(Ops.m_empty(backs)))) ? Expr.mul([k, handed, clears]) : Expr.sub(Expr.mul([Expr.field("DEG"), clears]), Expr.mul([Expr.field("DEG"), Expr.field("l.balance")])))
+    worth = Expr.add([writes, Expr.neg(Expr.mul([Expr.field("S"), clears]))])
     rhs = Prover.neat(Expr.expand(Expr.div(Expr.replace(worth, "S", Expr.mul([k, Expr.field("n_{f}")])), k)))
     return Step.of(Fact.stands("\\Delta_{t}n_{f}", rhs), "the folds, written and cleared", [rec.fact.key], "the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds #{Expr.show(k)} rays, so in folds the meetings' share is the balance's taking over #{Expr.show(k)}", ["a meeting: #{Expr.show(k)} rays in, one fold out", "\\Delta_{t}n_{f} = #{Expr.show(rhs)}"])
   end
@@ -8361,6 +9136,22 @@ class Prover < Node
     root = (Ops.gt(Expr.numeric(plus, at), 0) ? plus : minus)
     return [law, c2, c1, c0, root]
   end
+  def standing_step(s)
+    inf = s.fact("is", "\\rho_{\\infty}")
+    if Ops.eq(inf, nil)
+      return nil
+    end
+    deg = self.theory.lattice.DEG
+    at = Node.new
+    Ops.setattr(at, "DEG", deg)
+    rho = Expr.numeric(Expr.evaluate(inf.to, at), at)
+    if !(Fmt.finite(rho))
+      return nil
+    end
+    nu = Ops.mul(rho, rho)
+    st = Standing.of(rho, nu, deg)
+    return Step.of(Fact.stands("\\eta", Expr.num(st.eta)), "what stands in the settled vacuum", [inf.key], "a meeting OFFERS a swallow of two standing points (Vertex.fold) and the pass takes it where each of the two went with the other, by the coin on their edge - one in 1 + K, K the other swallows either was offered (World.settle). A creation hands back the point itself where it was folded away, and its last held point where it stands, each point once a pass (Vertex.unfold). So which points stand, and what they hold, is a chain the rules run: here it is run tick by tick in their own order, ANNIHILATION before CREATION, at the settled density and at \\nu = \\rho_{\\infty}^{2}, the share that creates where the making pays for the meetings. The rays at a meeting stand where the tick before left them: a point created then has every way lit and stands; any other is lit on a way at what a way keeps past creation, (\\rho - \\nu)/(1 - \\nu). What it settles to is the four shares the gates are read at: \\xi, a meeting's end standing; \\eta, a creating point standing; h, a standing point holding any; \\mu, an offered swallow taken. A creation hands a point back at 1 - \\eta + \\eta h, and grows one where it has none, at \\eta(1 - h)", ["on the theory's lattice: DEG = #{deg}, \\rho_{\\infty} = #{Fmt.fixed(rho, 4)}, \\nu = #{Fmt.fixed(nu, 4)}", "standing as a tick opens: #{Fmt.fixed(st.opened, 4)}", "\\xi = #{Fmt.fixed(st.xi, 4)}", "\\mu = #{Fmt.fixed(st.mu, 4)}", "h = #{Fmt.fixed(st.h, 4)}", "a point handed back a creation: 1 - \\eta + \\eta h = #{Fmt.fixed(Ops.add(Ops.sub(1, st.eta), Ops.mul(st.eta, st.h)), 4)}", "\\eta = #{Fmt.fixed(st.eta, 4)}"])
+  end
   def self.is_root(st)
     return Ops.eq(st.via, "the reading")
   end
@@ -8390,6 +9181,7 @@ class Prover < Node
     back = (Ops.eq(agg, nil) ? nil : self.remembered(s, agg))
     each = (Ops.eq(back, nil) ? nil : self.from_each(s, back))
     known = (Ops.eq(each, nil) ? nil : self.forgotten(s, each, settled))
+    since = (Ops.eq(known, nil) ? nil : self.started(s, each, known))
     pull = (Ops.eq(known, nil) ? nil : self.felt(s, known, settled))
     one_ = (Ops.eq(pull, nil) ? nil : self.one_body(s, pull))
     rec = (Ops.eq(pull, nil) ? nil : self.record_of_all(known, pull, settled))
@@ -8409,12 +9201,16 @@ class Prover < Node
     bent_far = (((Ops.eq(bent, nil) || Ops.eq(known, nil))) ? nil : self.bent_far(bent, known, quiet))
     here = (((Ops.eq(big_s, nil) || Ops.eq(bal, nil))) ? nil : self.record_here(big_s, bal))
     slope = (Ops.eq(here, nil) ? nil : self.record_slope(here, s))
-    solved = Ops.filt([back, each, known, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope], ->(x) {
+    solved = Ops.filt([back, each, known, since, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope], ->(x) {
       return !Ops.eq(x, nil)
     })
-    chain = Ops.m_concat(Ops.m_concat(Ops.m_concat(Ops.m_concat(line, [self.isotropic_population, filled, spaced, folded, one, whole]), (Ops.eq(settled, nil) ? [] : [settled, short])), (Ops.eq(agg, nil) ? [] : [agg])), solved)
+    chain = Ops.m_concat(Ops.m_concat(Ops.m_concat(Ops.m_concat(line, [self.isotropic_population(s), filled, spaced, folded, one, whole]), (Ops.eq(settled, nil) ? [] : [settled, short])), (Ops.eq(agg, nil) ? [] : [agg])), solved)
+    stood = self.standing_step(s)
     named = Keyed.new()
-    Ops.list(Ops.filt([rays_l, space_l, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope], ->(x) {
+    if !Ops.eq(stood, nil)
+      named.set(stood.fact.of, stood)
+    end
+    Ops.list(Ops.filt([rays_l, space_l, since, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope], ->(x) {
       return !Ops.eq(x, nil)
     })).each do |st|
       named.set(st.fact.of, st)
@@ -9100,9 +9896,24 @@ class Inferences < Node
     }, e)
   end
   def self.RULES
-    return Ops.m_concat(Ops.m_concat([Inferences.room_balance, Inferences.ehrhart, Inferences.counting, Inferences.reaching, Inferences.mass_of, Inferences.saturating, Inferences.spreading, Inferences.screening, Inferences.refracting, Inferences.accumulating, Inferences.substituting, Inferences.metric_of, Inferences.relativity, Inferences.balancing, Inferences.unbiased, Inferences.free_path, Inferences.summing, Inferences.horizon, Inferences.bending, Inferences.crossing, Inferences.near_field, Inferences.shadowing, Inferences.receiving, Inferences.moved, Inferences.receding, Inferences.shortfall, Inferences.keeping, Inferences.transporting, Inferences.assembling, Inferences.channelling, Inferences.closing, Inferences.arrangement, Inferences.scale_crossed, Inferences.orbiting, Inferences.curve_ends, Inferences.curves_of_each, Inferences.crowding_of_arrivals, Inferences.making_rate, Inferences.hubble_rate, Inferences.expansion_scale, Inferences.coincidence, Inferences.crowding, Inferences.at_that_density, Inferences.in_motion], Ops.m_map(Inferences.IN_FULL, ->(of) {
+    return Ops.m_concat(Ops.m_concat([Inferences.room_balance, Inferences.ehrhart, Inferences.counting, Inferences.reaching, Inferences.mass_of, Inferences.saturating, Inferences.forgetting, Inferences.spreading, Inferences.screening, Inferences.refracting, Inferences.accumulating, Inferences.substituting, Inferences.metric_of, Inferences.relativity, Inferences.balancing, Inferences.free_path, Inferences.summing, Inferences.horizon, Inferences.bending, Inferences.crossing, Inferences.near_field, Inferences.shadowing, Inferences.receiving, Inferences.moved, Inferences.receding, Inferences.shortfall, Inferences.keeping, Inferences.transporting, Inferences.assembling, Inferences.channelling, Inferences.closing, Inferences.arrangement, Inferences.scale_crossed, Inferences.orbiting, Inferences.curve_ends, Inferences.curves_of_each, Inferences.crowding_of_arrivals, Inferences.making_rate, Inferences.hubble_rate, Inferences.expansion_scale, Inferences.coincidence, Inferences.crowding, Inferences.at_that_density, Inferences.in_motion], Ops.m_map(Inferences.IN_FULL, ->(of) {
       return Inferences.writing_out(of)
     })), [Inferences.can_it_push, Inferences.in_three])
+  end
+  def self.forgetting
+    return Inference.new(name: "a choice, read on the shell's average", because: "a source decides which of its ways to light; what it put out is conserved, so all of it crosses every shell whatever it chose, and the line reads what is at a site on the shell's average", fire: ->(s) {
+      out = []
+      medium = s.get("isotropic", "\\delta")
+      if Ops.eq(medium, nil)
+        return []
+      end
+      Ops.list(s.all("conserved")).each do |c|
+        if (!(s.has("isotropic", c.of)) && !(s.has("averaged", c.of)))
+          Ops.m_push(out, Step.of(Fact.new(kind: "averaged", of: c.of), "a choice, read on the shell's average", [c.key, medium.fact.key], "a source is free to choose which of its ways it lights, so #{c.of} can favour any of them, and nothing here says it does not. But it is conserved on its way out, so all of it crosses every shell whatever was chosen - and the shell, in a medium that goes every way alike, is the same however it is turned. So what is at a site averaged over the shell is the whole over the shell's sites, exactly; where on the shell it is, is the choice, and the choice stays inside l.choose", ["the choice is the source's: l.choose over its ways", "#{c.of} is conserved: all of it crosses every shell", "\\delta goes every way alike, so a shell has no side the medium favours", "so #{c.of} per site is read on the shell's average"]))
+        end
+      end
+      return out
+    })
   end
   def self.spreading
     return Inference.new(name: "spreading", because: "count what crosses a shell in a tick: the sites on it, times what is at each, times how many of those step outward - and MOVEMENT neither makes nor destroys, so that count is the same at every distance", fire: ->(s) {
@@ -9112,14 +9923,15 @@ class Inferences < Node
         return []
       end
       Ops.list(s.all("conserved")).each do |c|
-        if s.has("isotropic", c.of)
+        if (s.has("isotropic", c.of) || s.has("averaged", c.of))
+          spread_by = (s.has("isotropic", c.of) ? Fact.key_of("isotropic", c.of) : Fact.key_of("averaged", c.of))
           shell = s.fact("grows", "shell")
           if (!Ops.eq(shell, nil) && !(s.has("is", "#{c.of} per site")))
             crossing = Expr.sub(Expr.mul([shell.to, Expr.field("x"), v]), Expr.sym(c.of))
             parts_ = Ops.m_split(Expr, Expr.simplify(Expr.expand(crossing)), "x")
             flux = Expr.simplify(Expr.mul([Expr.sym(c.of), Expr.pown(shell.to, (-1))]))
             per = (Ops.eq(parts_, nil) ? Expr.simplify(Expr.mul([flux, Expr.pown(v, (-1))])) : Expr.simplify(Expr.reduced(Expr.div(Expr.neg(Ops.elem(parts_, 1)), Ops.elem(parts_, 0)))))
-            Ops.m_push(out, Inferences.step("#{c.of} per site", per, "spreading", [c.key, Fact.key_of("isotropic", c.of), shell.key], "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", ["what crosses one site: #{c.of}/shell = #{Expr.show(flux)}", "and it dwells 1/v there, with v = #{Expr.show(v)} off turns's own draw", "#{c.of} per site = #{Expr.show(per)}"]))
+            Ops.m_push(out, Inferences.step("#{c.of} per site", per, "spreading", [c.key, spread_by, shell.key], "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", ["what crosses one site: #{c.of}/shell = #{Expr.show(flux)}", "and it dwells 1/v there, with v = #{Expr.show(v)} off turns's own draw", "#{c.of} per site = #{Expr.show(per)}"]))
           end
         end
       end
@@ -9368,7 +10180,9 @@ class Inferences < Node
       if ((((Ops.eq(mkC, nil) || Ops.eq(tkC, nil)) || Ops.eq(made, nil)) || Ops.eq(took, nil)) || s.has("is", "\\rho_{\\infty}"))
         return []
       end
-      body = Expr.simplify(Expr.add([Expr.mul([mkC.to, made.to]), Expr.mul([tkC.to, took.to])]))
+      reads = s.fact("is", "the density the making reads")
+      made_at = (Ops.eq(reads, nil) ? made.to : Expr.replace(made.to, "\\rho", reads.to))
+      body = Expr.simplify(Expr.add([Expr.mul([mkC.to, made_at]), Expr.mul([tkC.to, took.to])]))
       Ops.list(s.all("is")).each do |f|
         if ((!Ops.eq(f.of, "\\rho") && !(Expr.mentions(f.to, f.of))) && Expr.mentions(body, f.of))
           body = Expr.simplify(Expr.replace(body, f.of, f.to))
@@ -9725,7 +10539,7 @@ class Inferences < Node
     })
   end
   def self.closing
-    return Inference.new(name: "the phase between the two pulses, which the body's own acceleration keeps from cancelling", because: "the vacuum pulses every other tick and a source moves or pulses and never both, so moving shifts the phase between them - and an accelerating body keeps changing that shift, so it accumulates instead of averaging away", fire: ->(s) {
+    return Inference.new(name: "the outside a body meets, which its own acceleration makes stale", because: "a body meets the vacuum's rays at the speed it closes on them, and the ones crossing its path from the side faster whichever way it goes - so the faster it goes the more of the outside it meets. Steady, that never changes; accelerating, it meets more than its heading began with all through the heading's life, and the room the vacuum makes meanwhile is what is added", fire: ->(s) {
       gN = s.fact("is", "g_{N}")
       lam = s.fact("is", "\\lambda")
       spd = s.fact("is", "v")
@@ -9745,6 +10559,14 @@ class Inferences < Node
         return []
       end
       life = Prover.neat(Expr.div(Expr.neg(Ops.elem(life_p, 1)), Ops.elem(life_p, 0)))
+      out_ = Prover.outside(felt_, life)
+      if Ops.eq(out_, nil)
+        return []
+      end
+      steady_ = Expr.simplify(Expr.replace(Ops.elem(out_, 10), "g", Expr.num(0)))
+      if (!Ops.eq(steady_.kind, "num") || !Ops.eq(steady_.value, 0))
+        return []
+      end
       grown = Expr.integrate(rate.to, "\\tau")
       if Ops.eq(grown, nil)
         return []
@@ -9774,8 +10596,8 @@ class Inferences < Node
       Ops.setattr(check, "a_{0}", 0.11)
       g_v = Expr.numeric(got, check)
       residual = Ops.m_abs((Ops.sub(g_v, Ops.mul(0.37, (Ops.add(1, Ops.div(0.11, g_v)))))))
-      via = "the phase between the two pulses, which the body's own acceleration keeps from cancelling"
-      return [Inferences.step("a_{0}", scale, via, [rate.key, spd.key], "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", ["the scale is set by what does not change: the empty vacuum's own growth", "v = #{Expr.show(spd.to)}", "H_{\\Lambda} = #{Expr.show(rate.to)}", "a heading lives v/g = #{Expr.show(life)}", "the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = #{Expr.show(room)}", "per unit of 1/g: a_{0} = #{Expr.show(scale)}"]), Inferences.step("F_{g} as one equation", one, via, [gN.key, lam.key], "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", ["a heading lasts v/g, and the vacuum grows #{Expr.show(rate.to)} a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = #{Expr.show(room)}", "that over a_{0}/g is #{Fmt.fixed(per_scale, 9)} at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: #{Expr.show(c2)}g^{2} + \\paren{#{Expr.show(c1)}}g + #{Expr.show(c0)} = 0", "the positive root: #{Expr.show(got)}", "put back at g_{N} = 0.37, a_{0} = 0.11: off by #{Fmt.fixed(residual, 12)}"]), Inferences.step("F_{g}", got, via, [gN.key, lam.key], "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", ["CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = #{Expr.show(got)}"])]
+      via = "the outside a body meets, which its own acceleration makes stale"
+      return [Inferences.step("a_{0}", scale, via, [rate.key, spd.key], "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH THROUGH A STALE HEADING, v H_{\\Lambda}, and it is the same at every place and every epoch. A body meets more of the outside the faster it goes: the rays crossing its path from the side close on it faster whichever way it goes. Steady, it meets what its heading began with all along; accelerating, it meets more all through the heading's life v/g, so the heading is stale, and what is added is the room the vacuum makes meanwhile. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows; read as the age, a_{0} was three to four times larger at z = 2 - so neither. What does not change with the matter or the age is the vacuum's own growth, H_{\\Lambda}", ["the scale is set by what does not change: the empty vacuum's own growth", "v = #{Expr.show(spd.to)}", "H_{\\Lambda} = #{Expr.show(rate.to)}", "a heading lives v/g = #{Expr.show(life)}", "met at \\beta: #{Expr.show(Ops.elem(out_, 4))}", "beyond what it met, a tick, from rest: #{Expr.show(Ops.elem(out_, 10))}", "steady: #{Expr.show(steady_)} - never stale", "the room through a stale heading: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = #{Expr.show(room)}", "per unit of 1/g: a_{0} = #{Expr.show(scale)}"]), Inferences.step("F_{g} as one equation", one, via, [gN.key, lam.key], "what is felt is what arrives, on the room the vacuum makes while an accelerating body's heading is stale - which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", ["a heading lasts v/g and is stale all through it; the vacuum grows #{Expr.show(rate.to)} a tick: #{Expr.show(room)}", "that over a_{0}/g is #{Fmt.fixed(per_scale, 9)} at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: #{Expr.show(c2)}g^{2} + \\paren{#{Expr.show(c1)}}g + #{Expr.show(c0)} = 0", "the positive root: #{Expr.show(got)}", "put back at g_{N} = 0.37, a_{0} = 0.11: off by #{Fmt.fixed(residual, 12)}"]), Inferences.step("F_{g}", got, via, [gN.key, lam.key], "a vacuum ray goes at one; a body going at \\beta closes on it at |u - \\beta e|, and over every way the fore and the aft cancel and the rays from the side are left, which it meets faster whichever way it goes. So a faster body meets more of the outside. AT A CONSTANT SPEED NOTHING IS NEW against what it met when its heading began; under an acceleration it meets more than that all through the heading's life, v/g, so the heading is stale, and the vacuum makes room meanwhile at its own growth - the mismatch says when, the growth how much. That is what puts g on the right-hand side: the room is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", ["closing speed: #{Expr.show(Ops.elem(out_, 0))}", "over the D axes, first order: #{Expr.show(Ops.elem(out_, 2))} - fore against aft", "second order: #{Expr.show(Ops.elem(out_, 3))} - the rays from the side", "steady: beyond what was met, #{Expr.show(Ops.elem(out_, 9))}", "accelerating: more than nought all through v/g - stale", "the room: a_{0}/g, a_{0} = #{Expr.show(scale)}", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = #{Expr.show(got)}"])]
     })
   end
   def self.thick
@@ -10354,7 +11176,15 @@ class Aggregate < Node
     e = self.env
     Ops.setattr(e, "\\rho", self.rho_inf)
     Ops.setattr(e, "\\rho_{\\infty}", self.rho_inf)
+    st = self.standing
+    Ops.setattr(e, "\\xi", st.xi)
+    Ops.setattr(e, "\\eta", st.eta)
+    Ops.setattr(e, "h", st.h)
+    Ops.setattr(e, "\\mu", st.mu)
     return e
+  end
+  def standing
+    return Standing.of(self.rho_inf, Ops.mul(self.rho_inf, self.rho_inf), self.DEG)
   end
   def nf_inf
     st = self.step("settled")
@@ -11310,6 +12140,7 @@ class Medium < Node
     Ops.setattr(s, "ω", (Ops.eq(om, nil) ? 1 : om))
     Ops.setattr(s, "β", 0)
     Ops.setattr(s, "m_l", 0)
+    self.aggregate.standing.put_in(s)
     Ops.list(self.terms).each do |t|
       if (!Ops.eq(t.rate, nil) && Ops.eq(Ops.elem(s, t.rate), nil))
         Ops.set_at(s, t.rate, 1)
@@ -14143,6 +14974,16 @@ class Ink < Node
     args_.empty? ? @centre : @centre.(*args_)
   end
   attr_writer :centre
+  def span(*args_)
+    @span = (nil) unless instance_variable_defined?(:@span)
+    args_.empty? ? @span : @span.(*args_)
+  end
+  attr_writer :span
+  def even(*args_)
+    @even = (false) unless instance_variable_defined?(:@even)
+    args_.empty? ? @even : @even.(*args_)
+  end
+  attr_writer :even
   __exposed
 end
 
@@ -14181,6 +15022,11 @@ class Lane < Node
     args_.empty? ? @says : @says.(*args_)
   end
   attr_writer :says
+  def ways(*args_)
+    @ways = ([]) unless instance_variable_defined?(:@ways)
+    args_.empty? ? @ways : @ways.(*args_)
+  end
+  attr_writer :ways
   __exposed
 end
 
@@ -14241,15 +15087,18 @@ class Strip < Node
   end
   def self.run(w, ids)
     Ops.list(ids).each do |rid|
-      rule = Ops.m_first(Ops.filt(w.theory.rules, ->(r) {
+      if !(Ops.m_some(w.theory.rules, ->(r) {
         return Ops.eq(r.id, rid)
       }))
-      if Ops.eq(rule, nil)
         fail.("#{w.theory.name} has no rule #{rid}")
       end
-      Ops.list(rule.matches(w)).each do |x|
-        rule.apply(x)
-      end
+    end
+    Ops.list(Ops.filt(w.theory.rules, ->(r) {
+      return Ops.m_some(ids, ->(rid) {
+        return Ops.eq(rid, r.id)
+      })
+    })).each do |rule|
+      w.pass(rule)
     end
   end
   def self.begin(w)
@@ -14302,6 +15151,11 @@ class Strip < Node
         Ops.m_push(l.sources, Ops.elem(c.at.components, 0))
       end
     end
+    up = Strip.exit_toward(w, 1)
+    down = Strip.exit_toward(w, Ops.sub(0, 1))
+    l.ways = Ops.m_map(w.live, ->(v) {
+      return [Ops.elem(v.folds, up), Ops.elem(v.folds, down)]
+    })
     return l
   end
   def self.of(id, what, theory, ids, seeds, ink)
@@ -14462,6 +15316,9 @@ class Strip < Node
     if !Ops.eq(ink.centre, nil)
       _EXT = Ops.add(Fmt.max(Ops.sub(ink.centre, lo), Ops.sub(hi, ink.centre)), 0.4)
     end
+    if !Ops.eq(ink.span, nil)
+      _EXT = ink.span
+    end
     _HEAD = ink.top
     _PAD = Strip.PAD
     _MID = Strip.MID
@@ -14506,17 +15363,48 @@ class Strip < Node
             return Fmt.max(a_, b_)
           }))), 2))
         end
+        order = Ops.m_sorted_by(l.points, ->(p) {
+          return p
+        })
+        at = ->(p) {
+          return (ink.even ? _X.(k_, Ops.sub((Ops.or_else(Ops.m_index_of(order, p)) { 0 }), Ops.div((Ops.sub(order.length, 1)), 2))) : _X.(k_, p))
+        }
         s.stroke_style("rgba(#{Ink.NEUTRAL},#{ink.line})")
         s.line_width(1)
         s.begin_path
         s.move_to(ox, y)
         s.line_to(Ops.add(ox, lanew), y)
         s.stroke
+        folded = ->(p, i) {
+          return Ops.elem((Ops.or_else(Ops.elem(l.ways, Ops.m_index_of(l.points, p))) { [0, 0] }), i)
+        }
+        Fmt.max(0, Ops.sub(order.length, 1)).times do |i|
+          a_ = Ops.elem(order, i)
+          b_ = Ops.elem(order, Ops.add(i, 1))
+          n = Ops.add(1, Fmt.max(folded.(a_, 0), folded.(b_, 1)))
+          if Ops.gt(n, 1)
+            xa = at.(a_)
+            xb = at.(b_)
+            _SPREAD = Fmt.min(14, Ops.mul((Ops.sub(xb, xa)), 0.32))
+            s.stroke_style("rgba(#{Ink.NEUTRAL},#{ink.dot})")
+            s.line_width(1.3)
+            n.times do |j|
+              h = Ops.div(Ops.mul(Ops.mul((Ops.sub(j, Ops.div((Ops.sub(n, 1)), 2))), 2), _SPREAD), (Ops.sub(n, 1)))
+              s.begin_path
+              s.move_to(xa, y)
+              24.times do |q|
+                t = Ops.div((Ops.add(q, 1)), 24)
+                s.line_to(Ops.add(xa, Ops.mul((Ops.sub(xb, xa)), t)), Ops.add(y, Ops.mul(Ops.mul(Ops.mul(4, h), t), (Ops.sub(1, t)))))
+              end
+              s.stroke
+            end
+          end
+        end
         Ops.list(l.points).each do |p|
           if (ink.every || !Ops.eq(Ops.getattr(rel, "#{p}"), nil))
             s.fill_style("rgba(#{Ink.NEUTRAL},#{ink.dot})")
             s.begin_path
-            s.arc(_X.(k_, p), y, 2.6, 0, Ops.mul(2, Math::PI))
+            s.arc(at.(p), y, 2.6, 0, Ops.mul(2, Math::PI))
             s.fill
           end
         end
@@ -14549,9 +15437,14 @@ class Strip < Node
         _TIP = Ops.mul(_HEADW, 0.55)
         _LEN = Ops.sub(_REACH, _BASE)
         _SEEN = Ops.sub(_TIP, Ops.div(_BAR, 0.84))
+        apart = ->(sd) {
+          return (Ops.m_some(l.sides, ->(o) {
+            return (Ops.eq(o.at, sd.at) && !Ops.eq(o.sign, sd.sign))
+          }) ? Ops.mul(Ops.mul(sd.sign, _HEADW), 0.7) : 0)
+        }
         Ops.list(l.sides).each do |sd|
-          px = _X.(k_, sd.at)
-          s.stroke_style("rgba(#{sd.ink},#{ink.behind})")
+          px = Ops.add(at.(sd.at), apart.(sd))
+          s.stroke_style("rgba(#{sd.ink},#{(Ops.eq(apart.(sd), 0) ? ink.behind : 0)})")
           s.line_width(_BAR)
           s.begin_path
           s.move_to(Ops.sub(px, Ops.mul(sd.sign, (Ops.add(_BASE, _LEN)))), y)
@@ -14564,7 +15457,7 @@ class Strip < Node
           s.stroke
         end
         Ops.list(l.sides).each do |sd|
-          px = _X.(k_, sd.at)
+          px = Ops.add(at.(sd.at), apart.(sd))
           s.fill_style("rgba(#{sd.ink},#{ink.head})")
           s.begin_path
           s.move_to(Ops.add(px, Ops.mul(sd.sign, _TIP)), y)
@@ -14619,6 +15512,167 @@ class Scripted < Source
   end
   def choose_mass()
     return self.weight
+  end
+  __exposed
+end
+
+class Reached < Node
+  def at(*args_)
+    args_.empty? ? @at : @at.(*args_)
+  end
+  attr_writer :at
+  def from(*args_)
+    args_.empty? ? @from : @from.(*args_)
+  end
+  attr_writer :from
+  __exposed
+end
+
+class Ball < Node
+  def self.seen_in(g, _D)
+    seen = Node.new
+    return Ops.m_reduce(g.offsets, [], ->(out, o) {
+      v = Vector.new(components: Ops.m_take(o.components, _D))
+      unless (Ops.eq(v.norm, 0) || Ops.eq(Ops.elem(seen, v.key), true))
+        Ops.set_at(seen, v.key, true)
+        Ops.m_push(out, v)
+      end
+      return out
+    })
+  end
+  def self.walk(offsets, _R)
+    _D = Ops.elem(offsets, 0).components.length
+    o = Vector.zero(_D)
+    seen = Node.new
+    Ops.set_at(seen, o.key, true)
+    shells = [[Reached.new(at: o, from: o)]]
+    _R.times do |_|
+      next_ = []
+      Ops.list(Ops.m_last(shells)).each do |p|
+        Ops.list(offsets).each do |d|
+          q = Ops.add(p.at, d)
+          unless Ops.eq(Ops.elem(seen, q.key), true)
+            Ops.set_at(seen, q.key, true)
+            Ops.m_push(next_, Reached.new(at: q, from: p.at))
+          end
+        end
+      end
+      Ops.m_push(shells, next_)
+    end
+    return shells
+  end
+  def self.film(id, what, theory, _D, _R)
+    shells = Ball.walk(Ball.seen_in(theory.lattice, _D), _R)
+    _PER = 40
+    _HOLD = 2
+    return Picture.new(id: id, what: what, width: 540, height: 540, frames: Ops.mul((Ops.add(Ops.add(_R, 1), _HOLD)), _PER), paint: ->(played) {
+      return Walking.new(shells: shells, D: _D, R: _R, per: _PER, n: Ops.mul((Ops.add(Ops.add(_R, 1), _HOLD)), _PER))
+    })
+  end
+  __exposed
+end
+
+class Walking < Painter
+  def shells(*args_)
+    args_.empty? ? @shells : @shells.(*args_)
+  end
+  attr_writer :shells
+  def D(*args_)
+    args_.empty? ? @D : @D.(*args_)
+  end
+  attr_writer :D
+  def R(*args_)
+    args_.empty? ? @R : @R.(*args_)
+  end
+  attr_writer :R
+  def per(*args_)
+    args_.empty? ? @per : @per.(*args_)
+  end
+  attr_writer :per
+  def n(*args_)
+    args_.empty? ? @n : @n.(*args_)
+  end
+  attr_writer :n
+  def shown_frames(*args_)
+    @shown_frames = (0) unless instance_variable_defined?(:@shown_frames)
+    args_.empty? ? @shown_frames : @shown_frames.(*args_)
+  end
+  attr_writer :shown_frames
+  def frame(s, dt)
+    _W = s.width
+    _H = s.height
+    s.clear_rect(0, 0, _W, _H)
+    s.fill_style(Ink.BACK)
+    s.fill_rect(0, 0, _W, _H)
+    f = self.shown_frames
+    _T = Fmt.min(self.R, Ops.m_floor((Ops.div(f, self.per))))
+    u = (Ops.ge(f, Ops.add(Ops.mul(self.R, self.per), self.per)) ? 1 : Fmt.min(1, Ops.div((Ops.sub(f, Ops.mul(_T, self.per))), (Ops.mul(self.per, 0.6)))))
+    go = Ops.mul(Ops.mul(u, u), (Ops.sub(3, Ops.mul(2, u))))
+    if Ops.eq(_T, 0)
+      go = 1
+    end
+    three = Ops.eq(self.D, 3)
+    yaw = (three ? Ops.add(Ops.div(Ops.mul((2 * Math::PI), f), self.n), 0.55) : 0)
+    pitch = (three ? 0.42 : 0)
+    far = Ops.m_reduce(Ops.m_last(self.shells), 1, ->(m, p) {
+      return Fmt.max(m, p.at.norm)
+    })
+    cell = Ops.mul(Ops.div((Ops.sub(Ops.div(Fmt.min(_W, _H), 2), 34)), far), ((three ? 0.9 : 1)))
+    at3 = ->(v) {
+      return (three ? [Ops.elem(v.components, 0), Ops.elem(v.components, 2), Ops.elem(v.components, 1)] : [Ops.elem(v.components, 0), Ops.elem(v.components, 1), 0])
+    }
+    pt = ->(v) {
+      return Video.seen(at3.(v), yaw, pitch, Ops.div(_W, 2), Ops.div(_H, 2), cell)
+    }
+    near = ->(_P) {
+      return (three ? Ops.add(0.35, Ops.mul(0.65, Fmt.min(1, Fmt.max(0, Ops.div((Ops.sub(Ops.elem(_P, 2), 0.9)), 0.2))))) : 1)
+    }
+    s.line_width(1)
+    Ops.add(_T, 1).times do |r|
+      Ops.list(Ops.elem(self.shells, r)).each do |p|
+        unless Ops.eq(r, 0)
+          _A = pt.(p.from)
+          k = (Ops.eq(r, _T) ? go : 1)
+          _B = pt.(Ops.add(p.from, Ops.mul((Ops.sub(p.at, p.from)), k)))
+          s.stroke_style("rgba(#{Ink.NEUTRAL},#{Ops.mul(0.16, near.(_A))})")
+          s.begin_path
+          s.move_to(Ops.elem(_A, 0), Ops.elem(_A, 1))
+          s.line_to(Ops.elem(_B, 0), Ops.elem(_B, 1))
+          s.stroke
+        end
+      end
+    end
+    Ops.add(_T, 1).times do |r|
+      Ops.list(Ops.elem(self.shells, r)).each do |p|
+        if (Ops.lt(r, _T) || Ops.ge(go, 1))
+          _P = pt.(p.at)
+          s.fill_style("rgba(#{Ink.NEUTRAL},#{Ops.mul(0.6, near.(_P))})")
+          s.begin_path
+          s.arc(Ops.elem(_P, 0), Ops.elem(_P, 1), Ops.mul(2.6, Ops.elem(_P, 2)), 0, (2 * Math::PI))
+          s.fill
+        end
+      end
+    end
+    _O = pt.(Ops.elem(Ops.elem(self.shells, 0), 0).at)
+    half = Fmt.max(7, Fmt.min(14, Ops.mul(cell, 0.28)))
+    s.fill_style("rgba(#{Ink.SOURCE},0.14)")
+    s.fill_rect(Ops.sub(Ops.elem(_O, 0), half), Ops.sub(Ops.elem(_O, 1), half), Ops.mul(2, half), Ops.mul(2, half))
+    s.stroke_style("rgba(#{Ink.SOURCE},0.9)")
+    s.line_width(1.5)
+    s.stroke_rect(Ops.sub(Ops.elem(_O, 0), half), Ops.sub(Ops.elem(_O, 1), half), Ops.mul(2, half), Ops.mul(2, half))
+    unless Ops.eq(_T, 0)
+      Ops.list(Ops.elem(self.shells, _T)).each do |p|
+        step = Ops.sub(p.at, p.from)
+        head = Ops.add(p.from, Ops.mul(step, go))
+        _P = pt.(head)
+        _Q = pt.(Ops.add(head, Ops.mul(step, 0.25)))
+        len = Fmt.hypot(Ops.sub(Ops.elem(_Q, 0), Ops.elem(_P, 0)), Ops.sub(Ops.elem(_Q, 1), Ops.elem(_P, 1)))
+        if Ops.gt(len, 0.01)
+          Video.arrow(s, Ops.elem(_P, 0), Ops.elem(_P, 1), Ops.div((Ops.sub(Ops.elem(_Q, 0), Ops.elem(_P, 0))), len), Ops.div((Ops.sub(Ops.elem(_Q, 1), Ops.elem(_P, 1))), len), Ops.mul(Ops.mul(cell, Fmt.min(1, step.norm)), 0.9), near.(_P))
+        end
+      end
+    end
+    self.shown_frames = Ops.add(self.shown_frames, 1)
   end
   __exposed
 end
@@ -19367,7 +20421,8 @@ class Model < Node
     Ops.setattr(base, "l.DEG", deg)
     Ops.setattr(base, "\\nu", 1)
     Ops.setattr(base, "\\sigma", 1)
-    Ops.setattr(base, "F", 0.5)
+    fF = self.fact("F")
+    Ops.setattr(base, "F", (Ops.eq(fF, nil) ? Float::NAN : self.at(fF.to, base)))
     Ops.setattr(base, "\\bar{c}", 1)
     Ops.setattr(base, "m'", 1)
     Ops.setattr(base, "A'", 1)
@@ -22329,15 +23384,13 @@ class GTheory < Theory
   def lattice
     return Physics.BCC8
   end
+  def beside(step)
+    return (Ops.eq(step, "is(l.ball\\paren{\\bar{R}}.count)") ? ["lattice.ball.2d", "lattice.ball.3d"] : [])
+  end
   RULE_1 = Rule.new(id: "/1", name: "Annihilation", rate: "σ", over: "Edge", single: true, where: ->(it) {
     return it.active
   }, source: "\"rule /1 \\\"Annihilation\\\" | σ (x: 1 Edge{active}) => x.ANNIHILATE\"", body: ->(x) {
     return x.ANNIHILATE
-  })
-  RULE_2 = Rule.new(id: "/2", name: "Creation", rate: "ν", over: "Vertex", single: true, where: ->(it) {
-    return it.neutral
-  }, source: "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"", body: ->(x) {
-    return x.CREATE
   })
   RULE_c = Rule.new(id: "/c", name: "Movement", rate: "σ", over: "Ray", single: false, where: ->(it) {
     return it.active
@@ -22346,6 +23399,11 @@ class GTheory < Theory
   })
   RULE_4 = Rule.new(id: "/4", name: "Arrival", rate: nil, over: "Ray", single: false, where: nil, source: "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\"", body: ->(x) {
     return x.SETTLE
+  })
+  RULE_2 = Rule.new(id: "/2", name: "Creation", rate: "ν", over: "Vertex", single: true, where: ->(it) {
+    return it.neutral
+  }, source: "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"", body: ->(x) {
+    return x.CREATE
   })
   RULE_S_1 = Rule.new(id: "/S.1", name: "Emission", rate: nil, over: "Boundary", single: true, where: ->(it) {
     return (it.emits && it.vertex.source.spare)
@@ -22377,6 +23435,49 @@ class GTheory < Theory
       return Strip.lane(w, ink)
     }))
     return Strip.tell("rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes, ink)
+  end
+  def annihilation_film
+    ink = Ink.new()
+    ink.every = true
+    ink.even = true
+    w = Strip.line(self, 10)
+    Strip.light(w, 1, 1)
+    Strip.light(w, 8, Ops.sub(0, 1))
+    lanes = Ops.m_concat([Strip.lane(w, ink)], Ops.m_map(Ops.rng(6), ->(t) {
+      Strip.begin(w)
+      Strip.run(w, ["/1", "/c", "/4"])
+      return Strip.lane(w, ink)
+    }))
+    ink.centre = 0
+    ink.span = 5.2
+    return Strip.tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes, ink)
+  end
+  def creation_film
+    ink = Ink.new()
+    ink.every = true
+    ink.even = true
+    w = self.seed(Physics.LINE2, 6, 0, 250000, 16)
+    sig = ->(l) {
+      pts = Ops.m_join(l.points, " ")
+      rays = Ops.m_join(Ops.m_map(l.sides, ->(sd) {
+        return "#{sd.at}:#{sd.sign}"
+      }), " ")
+      return "#{pts}|#{rays}"
+    }
+    lanes = [Strip.lane(w, ink)]
+    4.times do |t|
+      Strip.begin(w)
+      Ops.list([["/1"], ["/c", "/4"], ["/2"]]).each do |ids|
+        Strip.run(w, ids)
+        now = Strip.lane(w, ink)
+        if !Ops.eq(sig.(now), sig.(Ops.m_last(lanes)))
+          Ops.m_push(lanes, now)
+        end
+      end
+    end
+    ink.centre = 0
+    ink.span = 8.6
+    return Strip.tell("rule.creation", "a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)", lanes, ink)
   end
   def emission_film
     ink = Ink.new()
@@ -22686,7 +23787,10 @@ class GTheory < Theory
     return Asked.new(asks: "a local is a point and its rays at once, and every rule's pattern narrows it to what the rule fires on. Counted that way, in l's own rays, what do the rules do to the rays standing at a local?", about: "\\Delta \\narrow{l}{active}", leads: "THE RAYS AT A LOCAL, followed a step and a tick: lit by creation on every way of a point nothing stands on, taken one apiece where a lit ray's next ray is lit, and lit by a source on the ways it emits.")
   })
   THEOREM_vacuum_space = Theorem.new(id: "vacuum.space", body: -> {
-    return Asked.new(asks: "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?", about: "\\Delta \\narrow{\\forall}{@ == l}", leads: "THE SPACE AT A LOCAL: half a point for every meeting seen from l's end, since a meeting folds one of its two points into the other, and one point handed back by every creation.")
+    return Asked.new(asks: "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?", about: "\\Delta \\narrow{\\forall}{@ == l}", leads: "THE SPACE AT A LOCAL: a point for every swallow the settle takes - a meeting of two standing points, taken by both - and a point handed back by every creation that has one to hand back.")
+  })
+  THEOREM_vacuum_standing = Theorem.new(id: "vacuum.standing", body: -> {
+    return Asked.new(asks: "a meeting swallows only two points that still stand, and a creation hands back only what is there to hand back. How many points stand in the settled vacuum, and what do they hold?", about: "\\eta", leads: "WHAT STANDS: the chain of swallows and hand-backs the rules run, settled.")
   })
   THEOREM_vacuum_creation = Theorem.new(id: "vacuum.creation", body: -> {
     return Asked.new(asks: "creation, at a local: what share of l's ways does it light a tick?", about: "S^{+}", leads: "CREATION AT A LOCAL (G/2), per way: a rule, written S, marked + for putting rays in - every way of a point nothing stands on, lit at once.")
@@ -22829,6 +23933,9 @@ class GTheory < Theory
   THEOREM_lattice_counting = Theorem.new(id: "lattice.counting", body: -> {
     return Asked.new(asks: "a body has a size, so the same counting that says how far away something is has to say how big it is. What are the two counts?", about: "l.ball\\paren{\\bar{R}}.count")
   })
+  THEOREM_vacuum_since = Theorem.new(id: "vacuum.since", body: -> {
+    return Asked.new(asks: "the line at a local reads every body as if it had always been sending - an infinite past. Put the time in instead: t ticks on, each body having begun to send at its own tick, what is at a local?", about: "\\rho_{l}\\paren{t} \\aside{from a start}", leads: "THE LOCAL LINE WITH THE TIME IN IT: a body is in the sum only once what it sent has had the ticks to get there - one step a tick - and in full from then on; every start pushed back to the infinite past, it is the line as read before.")
+  })
   THEOREM_gravity_mass = Theorem.new(id: "gravity.mass", body: -> {
     return Asked.new(asks: "a source says how often it announces itself and how big it is, and nothing else. What is it worth, per unit of the face it announces through, to everything around it?", about: "\\bar{m}\\paren{\\bar{R}}")
   })
@@ -22950,18 +24057,19 @@ end
 G = GTheory.new
 def self.G = G
 
-G.define_singleton_method(:equation, &(eq_ = Node.new(latex: "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega", terms: [
-  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "2", at: ->(s) { 2 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "s.F", at: ->(s) { s.F }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "-2", at: ->(s) { (-2) }), space: Node.new(source: "-1", at: ->(s) { (-1) }), folds: Node.new(source: "1", at: ->(s) { 1 }))),
-  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "0", at: ->(s) { 0 }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "0", at: ->(s) { 0 }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "0", at: ->(s) { 0 }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "0", at: ->(s) { 0 }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: true, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), asked: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "s.DEG", at: ->(s) { s.DEG }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "1 - s.ω", at: ->(s) { Ops.sub(1, s.ω) }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "s.n_f / s.DEG * (1 - s.ρ)", at: ->(s) { Ops.mul(Ops.div(s.n_f, s.DEG), (Ops.sub(1, s.ρ))) }), asked: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), around: Node.new(source: "s.n_f / s.DEG", at: ->(s) { Ops.div(s.n_f, s.DEG) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "-s.DEG", at: ->(s) { (-s.DEG) }))),
-  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "s.n_f * (1 - s.ρ)", at: ->(s) { Ops.mul(s.n_f, (Ops.sub(1, s.ρ))) }), asked: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), around: Node.new(source: "s.n_f", at: ->(s) { s.n_f }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+G.define_singleton_method(:equation, &(eq_ = Node.new(latex: "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", terms: [
+  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "2", at: ->(s) { 2 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "s.F", at: ->(s) { s.F }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "-2", at: ->(s) { (-2) }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "1", at: ->(s) { 1 }))),
+  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "(1 - s.ρ) * s.F", at: ->(s) { Ops.mul((Ops.sub(1, s.ρ)), s.F) }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "1 - s.ω", at: ->(s) { Ops.sub(1, s.ω) }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "(1 - s.ρ) * s.F", at: ->(s) { Ops.mul((Ops.sub(1, s.ρ)), s.F) }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", at: ->(s) { Ops.mul((Ops.mul(s.μ, (Ops.sub(1, (Ops.sub(1, Ops.mul(s.ξ, s.ξ))))))), s.F) }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "s.μ * (1 - (1 - s.ξ * s.ξ))", at: ->(s) { Ops.mul(s.μ, (Ops.sub(1, (Ops.sub(1, Ops.mul(s.ξ, s.ξ)))))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "-1", at: ->(s) { (-1) }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
   Node.new(rule: Node.new(id: "/c", rate: "σ", name: "Movement", over: "Ray", where: Node.new(source: "active"), source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate: "σ", degree: 1, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: true, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 1, outside: false, settles: false, share: Node.new(source: "1 - s.ω", at: ->(s) { Ops.sub(1, s.ω) }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "1 - s.ω", at: ->(s) { Ops.sub(1, s.ω) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/c", rate: "σ", name: "Movement", over: "Ray", where: Node.new(source: "active"), source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate: "σ", degree: 1, outside: false, settles: false, transport: true, leans: "S_f", turned: "way", doing: Node.new(carries: true, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 1, outside: false, settles: false, share: Node.new(source: "0", at: ->(s) { 0 }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "0", at: ->(s) { 0 }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/c", rate: "σ", name: "Movement", over: "Ray", where: Node.new(source: "active"), source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate: "σ", degree: 1, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: true, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 1, outside: false, settles: false, share: Node.new(source: "s.ω", at: ->(s) { s.ω }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "s.ω", at: ->(s) { s.ω }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
   Node.new(rule: Node.new(id: "/c", rate: "σ", name: "Movement", over: "Ray", where: Node.new(source: "active"), source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate: "σ", degree: 1, outside: false, settles: false, transport: true, leans: "S_f", turned: "way", doing: Node.new(carries: true, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 1, outside: false, settles: false, share: Node.new(source: "s.ω", at: ->(s) { s.ω }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "s.ω", at: ->(s) { s.ω }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
   Node.new(rule: Node.new(id: "/4", rate: nil, name: "Arrival", over: "Ray", where: nil, source: "rule /4 \"Arrival\" (x: Ray) => x.SETTLE"), rate: nil, degree: 0, outside: false, settles: true, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: true, share: Node.new(source: "1", at: ->(s) { 1 }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: true, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "s.DEG", at: ->(s) { s.DEG }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", at: ->(s) { Ops.mul(s.DEG, (Ops.mul((Ops.sub(1, s.ω)), (Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η))))))) }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", at: ->(s) { Ops.mul(Ops.div(s.n_f, s.DEG), (Ops.power((Ops.sub(1, s.ρ)), s.DEG))) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "s.n_f / s.DEG", at: ->(s) { Ops.div(s.n_f, s.DEG) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "-s.DEG", at: ->(s) { (-s.DEG) }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "1 - (s.η * s.h + 1 - s.η)", at: ->(s) { Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η))) }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", at: ->(s) { Ops.mul((Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)), (Ops.power((Ops.sub(1, s.ρ)), s.DEG))) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "s.η * s.h + 1 - s.η", at: ->(s) { Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "s.DEG", at: ->(s) { s.DEG }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", at: ->(s) { Ops.mul((Ops.mul((Ops.sub(1, s.ω)), (Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))))), (Ops.power((Ops.sub(1, s.ρ)), s.DEG))) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", at: ->(s) { Ops.mul((Ops.sub(1, s.ω)), (Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η))))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "s.DEG", at: ->(s) { s.DEG }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", at: ->(s) { Ops.mul((Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))), (Ops.power((Ops.sub(1, s.ρ)), s.DEG))) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "1 - (s.η * s.h + 1 - s.η)", at: ->(s) { Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
   Node.new(rule: Node.new(id: "/S.1", rate: nil, name: "Emission", over: "Boundary", where: Node.new(source: "emits & vertex.source.spare"), source: "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"), rate: nil, degree: 0, outside: true, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: true, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: true, settles: false, share: Node.new(source: "s.ω * (1 - s.β)", at: ->(s) { Ops.mul(s.ω, (Ops.sub(1, s.β))) }), asked: Node.new(source: "1 - s.β", at: ->(s) { Ops.sub(1, s.β) }), around: Node.new(source: "s.ω", at: ->(s) { s.ω }), rays: Node.new(source: "1", at: ->(s) { 1 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 })))
 ]); -> { eq_ }))
 
@@ -23014,7 +24122,7 @@ def self.nl0
   @nl0
 end
 def self.METHOD_SOURCES
-  @METHOD_SOURCES = ("\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)") unless instance_variable_defined?(:@METHOD_SOURCES)
+  @METHOD_SOURCES = ("\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)") unless instance_variable_defined?(:@METHOD_SOURCES)
   @METHOD_SOURCES
 end
 

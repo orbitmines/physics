@@ -9,363 +9,6 @@
 
 namespace orbitmines::physics {
 
-static void C_Formed(Cls& c) {
-  c.field("deg", nullptr);
-  c.staticField("N", [](const Value& self) -> Value { return 16384.0; });
-  c.staticField("TILE", [](const Value& self) -> Value { return 256.0; });
-  c.staticField("Q", [](const Value& self) -> Value { return 1.2; });
-  c.staticField("STEPS", [](const Value& self) -> Value { return 3000.0; });
-  c.staticField("DT", [](const Value& self) -> Value { return 0.001; });
-  c.staticField("FRAMES", [](const Value& self) -> Value { return 120.0; });
-  c.staticField("GRID", [](const Value& self) -> Value { return 128.0; });
-  c.staticField("TRUNC", [](const Value& self) -> Value { return 5.0; });
-  c.staticField("SPAN", [](const Value& self) -> Value { return 6.0; });
-  c.staticField("RINGS", [](const Value& self) -> Value { return 48.0; });
-  c.staticField("DISCS", [](const Value& self) -> Value { return list({ list({ 10.7, 3.0 }), list({ 9.3, 2.0 }) }); });
-  c.staticField("WHAT", [](const Value& self) -> Value { return list({ "a bright disc", "a dwarf" }); });
-  c.staticField("REFRESH", [](const Value& self) -> Value { return 10.0; });
-  c.field("a0", [](const Value& self) -> Value { return div(call(K(S<"Galaxies">()), S<"a0_at">(), { get(self, S<"deg">()) }), get(K(S<"Simulation">()), S<"UNIT_G">())); });
-  c.field("on", [](const Value& self) -> Value { return make(S<"Felt">(), {  }); });
-  c.field("made_now", [](const Value& self) -> Value { return list({  }); });
-  c.method("made_tables", [](Value self, const Args& a1) -> Value {
-    auto state_0 = cell(arg(a1, 0));
-    auto head_0 = cell(); head_0->v = list({  });
-    auto tabs_0 = cell(); tabs_0->v = list({  });
-    for (double i1 = 0, n1 = num(get(self, S<"discs_n">())); i1 < n1; i1++) {
-      auto g_1 = cell(i1);
-      auto rd_1 = cell(); rd_1->v = call(self, S<"scale">(), { g_1->v });
-      auto cx_1 = cell(); cx_1->v = 0.0;
-      auto cy_1 = cell(); cy_1->v = 0.0;
-      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
-        auto k_2 = cell(i2);
-        cx_1->v = add(cx_1->v, div(elem(state_0->v, mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v)))), get(K(S<"Formed">()), S<"N">())));
-        cy_1->v = add(cy_1->v, div(elem(state_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v))), 1.0)), get(K(S<"Formed">()), S<"N">())));
-      };
-      auto xy_1 = cell(); xy_1->v = list({  });
-      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
-        auto k_2 = cell(i2);
-        m_push(xy_1->v, div((sub(elem(state_0->v, mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v)))), cx_1->v)), rd_1->v));
-        m_push(xy_1->v, div((sub(elem(state_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v))), 1.0)), cy_1->v)), rd_1->v));
-      };
-      auto table_1 = cell(); table_1->v = (truthy(get(self, S<"newton">())) ? Value(filled(mul(mul(get(K(S<"Felt">()), S<"NR">()), get(K(S<"Felt">()), S<"NPHI">())), 2.0), 0.0)) : Value(call(get(self, S<"on">()), S<"round_made">(), { xy_1->v, div(div(call(self, S<"GM">(), { g_1->v }), get(K(S<"Formed">()), S<"N">())), (mul(mul(get(self, S<"a0">()), rd_1->v), rd_1->v))), get(K(S<"Simulation">()), S<"SHAPE_H">()) })));
-      for (const Value& e2 : Each(list({ cx_1->v, cy_1->v, rd_1->v, (truthy(get(self, S<"newton">())) ? Value(0.0) : Value(get(self, S<"a0">()))) }))) {
-        auto v_2 = cell(e2);
-        m_push(head_0->v, v_2->v);
-      };
-      for (const Value& e2 : Each(table_1->v)) {
-        auto v_2 = cell(e2);
-        m_push(tabs_0->v, v_2->v);
-      };
-    };
-    set(self, S<"made_now">(), m_concat(head_0->v, tabs_0->v));
-    return get(self, S<"made_now">());
-    return null;
-  });
-  c.method("made_at", [](Value self, const Args& a1) -> Value {
-    auto g_0 = cell(arg(a1, 0)); auto x_0 = cell(arg(a1, 1)); auto y_0 = cell(arg(a1, 2));
-    auto M_0 = cell(); M_0->v = get(self, S<"made_now">());
-    auto n_0 = cell(); n_0->v = mul(mul(get(K(S<"Felt">()), S<"NR">()), get(K(S<"Felt">()), S<"NPHI">())), 2.0);
-    auto a_0 = cell(); a_0->v = elem(M_0->v, add(mul(4.0, g_0->v), 3.0));
-    if (truthy(le(a_0->v, 0.0))) {
-      return list({ 0.0, 0.0 });
-    }
-    auto table_0 = cell(); table_0->v = m_map(rng(n_0->v), fn([=](const Args& a3) -> Value {
-      auto q_2 = cell(arg(a3, 0));
-      return elem(M_0->v, add(add(mul(4.0, get(self, S<"discs_n">())), mul(g_0->v, n_0->v)), q_2->v));
-      return null;
-    }));
-    auto got_0 = cell(); got_0->v = call(get(self, S<"on">()), S<"round_at">(), { table_0->v, div((sub(x_0->v, elem(M_0->v, mul(4.0, g_0->v)))), elem(M_0->v, add(mul(4.0, g_0->v), 2.0))), div((sub(y_0->v, elem(M_0->v, add(mul(4.0, g_0->v), 1.0)))), elem(M_0->v, add(mul(4.0, g_0->v), 2.0))) });
-    return list({ mul(elem(got_0->v, 0.0), a_0->v), mul(elem(got_0->v, 1.0), a_0->v) });
-    return null;
-  });
-  c.field("newton", [](const Value& self) -> Value { return false; });
-  c.getter("scale_a0", [](Value self, const Args& a1) -> Value {
-    return (truthy(get(self, S<"newton">())) ? Value(0.0) : Value(get(self, S<"a0">())));
-    return null;
-  });
-  c.getter("discs_n", [](Value self, const Args& a1) -> Value {
-    return len(get(K(S<"Formed">()), S<"DISCS">()));
-    return null;
-  });
-  c.method("GM", [](Value self, const Args& a1) -> Value {
-    auto g_0 = cell(arg(a1, 0));
-    return mul(get(K(S<"Simulation">()), S<"G_KPC">()), power(10.0, elem(elem(get(K(S<"Formed">()), S<"DISCS">()), g_0->v), 0.0)));
-    return null;
-  });
-  c.method("scale", [](Value self, const Args& a1) -> Value {
-    auto g_0 = cell(arg(a1, 0));
-    return elem(elem(get(K(S<"Formed">()), S<"DISCS">()), g_0->v), 1.0);
-    return null;
-  });
-  c.method("soft", [](Value self, const Args& a1) -> Value {
-    auto g_0 = cell(arg(a1, 0));
-    return mul(get(K(S<"Simulation">()), S<"SHAPE_H">()), call(self, S<"scale">(), { g_0->v }));
-    return null;
-  });
-  c.statik("inside", [](Value self, const Args& a1) -> Value {
-    auto x_0 = cell(arg(a1, 0));
-    return sub(1.0, mul((add(1.0, x_0->v)), m_exp((sub(0.0, x_0->v)))));
-    return null;
-  });
-  c.getter("seeds", [](Value self, const Args& a1) -> Value {
-    auto rng_0 = cell(); rng_0->v = make(S<"Random">(), { kw(S<"seed">(), 23.0) });
-    auto out_0 = cell(); out_0->v = list({  });
-    for (double i1 = 0, n1 = num(get(self, S<"discs_n">())); i1 < n1; i1++) {
-      auto g_1 = cell(i1);
-      auto rd_1 = cell(); rd_1->v = call(self, S<"scale">(), { g_1->v });
-      auto top_1 = cell(); top_1->v = call(K(S<"Formed">()), S<"inside">(), { get(K(S<"Formed">()), S<"TRUNC">()) });
-      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
-        auto k_2 = cell(i2);
-        auto want_2 = cell(); want_2->v = mul(get(rng_0->v, S<"next">()), top_1->v);
-        auto lo_2 = cell(); lo_2->v = 0.0;
-        auto hi_2 = cell(); hi_2->v = get(K(S<"Formed">()), S<"TRUNC">());
-        for (double i3 = 0, n3 = num(40.0); i3 < n3; i3++) {
-          auto it_3 = cell(i3);
-          auto mid_3 = cell(); mid_3->v = div((add(lo_2->v, hi_2->v)), 2.0);
-          if (truthy(lt(call(K(S<"Formed">()), S<"inside">(), { mid_3->v }), want_2->v))) {
-            lo_2->v = mid_3->v;
-          } else {
-            hi_2->v = mid_3->v;
-          }
-        };
-        auto r_2 = cell(); r_2->v = mul(div((add(lo_2->v, hi_2->v)), 2.0), rd_1->v);
-        auto th_2 = cell(); th_2->v = mul((2 * RAY_PI), get(rng_0->v, S<"next">()));
-        for (const Value& e3 : Each(list({ mul(r_2->v, m_cos(th_2->v)), mul(r_2->v, m_sin(th_2->v)), 0.0, 0.0 }))) {
-          auto v_3 = cell(e3);
-          m_push(out_0->v, v_3->v);
-        };
-      };
-    };
-    return out_0->v;
-    return null;
-  });
-  c.getter("constants", [](Value self, const Args& a1) -> Value {
-    return m_reduce(rng(get(self, S<"discs_n">())), list({  }), fn([=](const Args& a3) -> Value {
-      auto out_2 = cell(arg(a3, 0)); auto g_2 = cell(arg(a3, 1));
-      return m_reduce(list({ div(call(self, S<"GM">(), { g_2->v }), get(K(S<"Formed">()), S<"N">())), call(self, S<"soft">(), { g_2->v }), get(self, S<"scale_a0">()), get(K(S<"Formed">()), S<"DT">()) }), out_2->v, fn([=](const Args& a5) -> Value {
-        auto o_4 = cell(arg(a5, 0)); auto v_4 = cell(arg(a5, 1));
-        return m_push(o_4->v, v_4->v);
-        return null;
-      }));
-      return null;
-    }));
-    return null;
-  });
-  c.method("accel_cpu", [](Value self, const Args& a1) -> Value {
-    auto state_0 = cell(arg(a1, 0)); auto i_0 = cell(arg(a1, 1));
-    auto g_0 = cell(); g_0->v = m_floor((div(i_0->v, get(K(S<"Formed">()), S<"N">()))));
-    auto e2_0 = cell(); e2_0->v = mul(call(self, S<"soft">(), { g_0->v }), call(self, S<"soft">(), { g_0->v }));
-    auto px_0 = cell(); px_0->v = elem(state_0->v, mul(4.0, i_0->v));
-    auto py_0 = cell(); py_0->v = elem(state_0->v, add(mul(4.0, i_0->v), 1.0));
-    auto sx_0 = cell(); sx_0->v = 0.0;
-    auto sy_0 = cell(); sy_0->v = 0.0;
-    for (double i1 = 0, n1 = num(get(K(S<"Formed">()), S<"N">())); i1 < n1; i1++) {
-      auto k_1 = cell(i1);
-      auto j_1 = cell(); j_1->v = add(mul(g_0->v, get(K(S<"Formed">()), S<"N">())), k_1->v);
-      auto dx_1 = cell(); dx_1->v = sub(elem(state_0->v, mul(4.0, j_1->v)), px_0->v);
-      auto dy_1 = cell(); dy_1->v = sub(elem(state_0->v, add(mul(4.0, j_1->v), 1.0)), py_0->v);
-      auto r2_1 = cell(); r2_1->v = add(add(mul(dx_1->v, dx_1->v), mul(dy_1->v, dy_1->v)), e2_0->v);
-      auto w_1 = cell(); w_1->v = div(1.0, (mul(r2_1->v, m_sqrt(r2_1->v))));
-      sx_0->v = add(sx_0->v, mul(dx_1->v, w_1->v));
-      sy_0->v = add(sy_0->v, mul(dy_1->v, w_1->v));
-    };
-    auto m_0 = cell(); m_0->v = div(call(self, S<"GM">(), { g_0->v }), get(K(S<"Formed">()), S<"N">()));
-    auto gx_0 = cell(); gx_0->v = mul(m_0->v, sx_0->v);
-    auto gy_0 = cell(); gy_0->v = mul(m_0->v, sy_0->v);
-    auto mag_0 = cell(); mag_0->v = call(K(S<"Fmt">()), S<"hypot">(), { gx_0->v, gy_0->v });
-    auto more_0 = cell(); more_0->v = call(self, S<"made_at">(), { g_0->v, px_0->v, py_0->v });
-    auto ax_0 = cell(); ax_0->v = add(gx_0->v, elem(more_0->v, 0.0));
-    auto ay_0 = cell(); ay_0->v = add(gy_0->v, elem(more_0->v, 1.0));
-    return list({ ax_0->v, ay_0->v, mag_0->v, call(K(S<"Fmt">()), S<"hypot">(), { ax_0->v, ay_0->v }) });
-    return null;
-  });
-  c.method("launch", [](Value self, const Args& a1) -> Value {
-    auto state_0 = cell(arg(a1, 0)); auto acc_0 = cell(arg(a1, 1));
-    auto rng_0 = cell(); rng_0->v = make(S<"Random">(), { kw(S<"seed">(), 29.0) });
-    auto out_0 = cell(); out_0->v = m_map(state_0->v, fn([=](const Args& a3) -> Value {
-      auto v_2 = cell(arg(a3, 0));
-      return v_2->v;
-      return null;
-    }));
-    for (double i1 = 0, n1 = num(get(self, S<"discs_n">())); i1 < n1; i1++) {
-      auto g_1 = cell(i1);
-      auto rd_1 = cell(); rd_1->v = call(self, S<"scale">(), { g_1->v });
-      auto width_1 = cell(); width_1->v = div(mul(get(K(S<"Formed">()), S<"TRUNC">()), rd_1->v), get(K(S<"Formed">()), S<"RINGS">()));
-      auto pull_1 = cell(); pull_1->v = filled(get(K(S<"Formed">()), S<"RINGS">()), 0.0);
-      auto lift_1 = cell(); lift_1->v = filled(get(K(S<"Formed">()), S<"RINGS">()), 0.0);
-      auto many_1 = cell(); many_1->v = filled(get(K(S<"Formed">()), S<"RINGS">()), 0.0);
-      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
-        auto k_2 = cell(i2);
-        auto i_2 = cell(); i_2->v = add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v);
-        auto x_2 = cell(); x_2->v = elem(state_0->v, mul(4.0, i_2->v));
-        auto y_2 = cell(); y_2->v = elem(state_0->v, add(mul(4.0, i_2->v), 1.0));
-        auto r_2 = cell(); r_2->v = call(K(S<"Fmt">()), S<"hypot">(), { x_2->v, y_2->v });
-        auto b_2 = cell(); b_2->v = m_floor((div(r_2->v, width_1->v)));
-        if (truthy((truthy(lt(b_2->v, get(K(S<"Formed">()), S<"RINGS">()))) && truthy(gt(r_2->v, 0.0))))) {
-          setAt(pull_1->v, b_2->v, add(elem(pull_1->v, b_2->v), div((sub(sub(0.0, mul(elem(acc_0->v, mul(4.0, i_2->v)), x_2->v)), mul(elem(acc_0->v, add(mul(4.0, i_2->v), 1.0)), y_2->v))), r_2->v)));
-          setAt(lift_1->v, b_2->v, add(elem(lift_1->v, b_2->v), ((truthy(gt(elem(acc_0->v, add(mul(4.0, i_2->v), 2.0)), 0.0)) ? Value(div(elem(acc_0->v, add(mul(4.0, i_2->v), 3.0)), elem(acc_0->v, add(mul(4.0, i_2->v), 2.0)))) : Value(1.0)))));
-          setAt(many_1->v, b_2->v, add(elem(many_1->v, b_2->v), 1.0));
-        }
-      };
-      auto ring_r_1 = cell(); ring_r_1->v = fn([=](const Args& a3) -> Value {
-        auto b_2 = cell(arg(a3, 0));
-        return mul((add(b_2->v, 0.5)), width_1->v);
-        return null;
-      });
-      auto omega2_1 = cell(); omega2_1->v = m_map(rng(get(K(S<"Formed">()), S<"RINGS">())), fn([=](const Args& a4) -> Value {
-        auto b_3 = cell(arg(a4, 0));
-        return (truthy(gt(elem(many_1->v, b_3->v), 0.0)) ? Value(div(call(K(S<"Fmt">()), S<"max">(), { div(elem(pull_1->v, b_3->v), elem(many_1->v, b_3->v)), 0.0 }), invoke(ring_r_1->v, { b_3->v }))) : Value(0.0));
-        return null;
-      }));
-      auto nu_1 = cell(); nu_1->v = m_map(rng(get(K(S<"Formed">()), S<"RINGS">())), fn([=](const Args& a4) -> Value {
-        auto b_3 = cell(arg(a4, 0));
-        return (truthy(gt(elem(many_1->v, b_3->v), 0.0)) ? Value(div(elem(lift_1->v, b_3->v), elem(many_1->v, b_3->v))) : Value(1.0));
-        return null;
-      }));
-      auto kappa2_1 = cell(); kappa2_1->v = m_map(rng(get(K(S<"Formed">()), S<"RINGS">())), fn([=](const Args& a4) -> Value {
-        auto b_3 = cell(arg(a4, 0));
-        auto lo_3 = cell(); lo_3->v = call(K(S<"Fmt">()), S<"max">(), { sub(b_3->v, 1.0), 0.0 });
-        auto hi_3 = cell(); hi_3->v = call(K(S<"Fmt">()), S<"min">(), { add(b_3->v, 1.0), sub(get(K(S<"Formed">()), S<"RINGS">()), 1.0) });
-        auto slope_3 = cell(); slope_3->v = div((sub(elem(omega2_1->v, hi_3->v), elem(omega2_1->v, lo_3->v))), (sub(invoke(ring_r_1->v, { hi_3->v }), invoke(ring_r_1->v, { lo_3->v }))));
-        return call(K(S<"Fmt">()), S<"max">(), { add(mul(invoke(ring_r_1->v, { b_3->v }), slope_3->v), mul(4.0, elem(omega2_1->v, b_3->v))), mul(0.25, elem(omega2_1->v, b_3->v)) });
-        return null;
-      }));
-      auto sigma_gm_1 = cell(); sigma_gm_1->v = div(call(self, S<"GM">(), { g_1->v }), (mul(mul(mul(mul(2.0, RAY_PI), rd_1->v), rd_1->v), call(K(S<"Formed">()), S<"inside">(), { get(K(S<"Formed">()), S<"TRUNC">()) }))));
-      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
-        auto k_2 = cell(i2);
-        auto i_2 = cell(); i_2->v = add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v);
-        auto x_2 = cell(); x_2->v = elem(state_0->v, mul(4.0, i_2->v));
-        auto y_2 = cell(); y_2->v = elem(state_0->v, add(mul(4.0, i_2->v), 1.0));
-        auto r_2 = cell(); r_2->v = call(K(S<"Fmt">()), S<"hypot">(), { x_2->v, y_2->v });
-        auto b_2 = cell(); b_2->v = call(K(S<"Fmt">()), S<"min">(), { m_floor((div(r_2->v, width_1->v))), sub(get(K(S<"Formed">()), S<"RINGS">()), 1.0) });
-        auto o2_2 = cell(); o2_2->v = elem(omega2_1->v, b_2->v);
-        auto k2_2 = cell(); k2_2->v = elem(kappa2_1->v, b_2->v);
-        auto surface_2 = cell(); surface_2->v = mul(sigma_gm_1->v, m_exp((sub(0.0, div(r_2->v, rd_1->v)))));
-        auto sr_2 = cell(); sr_2->v = (truthy(gt(k2_2->v, 0.0)) ? Value(div(mul(mul(mul(get(K(S<"Formed">()), S<"Q">()), 3.36), elem(nu_1->v, b_2->v)), surface_2->v), m_sqrt(k2_2->v))) : Value(0.0));
-        auto sp_2 = cell(); sp_2->v = (truthy(gt(o2_2->v, 0.0)) ? Value(div(mul(sr_2->v, m_sqrt(k2_2->v)), (mul(2.0, m_sqrt(o2_2->v))))) : Value(0.0));
-        auto vc2_2 = cell(); vc2_2->v = mul(mul(o2_2->v, r_2->v), r_2->v);
-        auto vphi_2 = cell(); vphi_2->v = m_sqrt(call(K(S<"Fmt">()), S<"max">(), { add(vc2_2->v, mul(mul(sr_2->v, sr_2->v), (sub(sub(1.0, ((truthy(gt(o2_2->v, 0.0)) ? Value(div(k2_2->v, (mul(4.0, o2_2->v)))) : Value(1.0)))), div(mul(2.0, r_2->v), rd_1->v))))), 0.0 }));
-        auto mag_2 = cell(); mag_2->v = m_sqrt((mul(neg(2.0), m_ln(call(K(S<"Fmt">()), S<"max">(), { get(rng_0->v, S<"next">()), 0.000001 })))));
-        auto th_2 = cell(); th_2->v = mul((2 * RAY_PI), get(rng_0->v, S<"next">()));
-        auto vr_2 = cell(); vr_2->v = mul(mul(sr_2->v, mag_2->v), m_cos(th_2->v));
-        auto vt_2 = cell(); vt_2->v = add(vphi_2->v, mul(mul(sp_2->v, mag_2->v), m_sin(th_2->v)));
-        auto ux_2 = cell(); ux_2->v = (truthy(gt(r_2->v, 0.0)) ? Value(div(x_2->v, r_2->v)) : Value(1.0));
-        auto uy_2 = cell(); uy_2->v = (truthy(gt(r_2->v, 0.0)) ? Value(div(y_2->v, r_2->v)) : Value(0.0));
-        setAt(out_0->v, add(mul(4.0, i_2->v), 2.0), sub(mul(vr_2->v, ux_2->v), mul(vt_2->v, uy_2->v)));
-        setAt(out_0->v, add(mul(4.0, i_2->v), 3.0), add(mul(vr_2->v, uy_2->v), mul(vt_2->v, ux_2->v)));
-      };
-      for (double i2 = 0, n2 = num(4.0); i2 < n2; i2++) {
-        auto slot_2 = cell(i2);
-        auto mean_2 = cell(); mean_2->v = 0.0;
-        for (double i3 = 0, n3 = num(get(K(S<"Formed">()), S<"N">())); i3 < n3; i3++) {
-          auto k_3 = cell(i3);
-          mean_2->v = add(mean_2->v, elem(out_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_3->v))), slot_2->v)));
-        };
-        mean_2->v = div(mean_2->v, get(K(S<"Formed">()), S<"N">()));
-        for (double i3 = 0, n3 = num(get(K(S<"Formed">()), S<"N">())); i3 < n3; i3++) {
-          auto k_3 = cell(i3);
-          setAt(out_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_3->v))), slot_2->v), sub(elem(out_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_3->v))), slot_2->v)), mean_2->v));
-        };
-      };
-    };
-    return out_0->v;
-    return null;
-  });
-  c.field("middles", [](const Value& self) -> Value { return list({  }); });
-  c.method("binned", [](Value self, const Args& a1) -> Value {
-    auto state_0 = cell(arg(a1, 0));
-    auto G_0 = cell(); G_0->v = get(K(S<"Formed">()), S<"GRID">());
-    auto out_0 = cell(); out_0->v = filled(mul(mul(get(self, S<"discs_n">()), G_0->v), G_0->v), 0.0);
-    auto here_0 = cell(); here_0->v = list({  });
-    for (double i1 = 0, n1 = num(get(self, S<"discs_n">())); i1 < n1; i1++) {
-      auto g_1 = cell(i1);
-      auto half_1 = cell(); half_1->v = mul(get(K(S<"Formed">()), S<"SPAN">()), call(self, S<"scale">(), { g_1->v }));
-      auto mid_1 = cell(); mid_1->v = list({ 0.0, 0.0, 0.0, 0.0 });
-      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
-        auto k_2 = cell(i2);
-        for (double i3 = 0, n3 = num(4.0); i3 < n3; i3++) {
-          auto slot_3 = cell(i3);
-          setAt(mid_1->v, slot_3->v, add(elem(mid_1->v, slot_3->v), div(elem(state_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v))), slot_3->v)), get(K(S<"Formed">()), S<"N">()))));
-        };
-      };
-      m_push(here_0->v, mid_1->v);
-      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
-        auto k_2 = cell(i2);
-        auto i_2 = cell(); i_2->v = add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v);
-        auto cx_2 = cell(); cx_2->v = m_floor((mul(div((add(sub(elem(state_0->v, mul(4.0, i_2->v)), elem(mid_1->v, 0.0)), half_1->v)), (mul(2.0, half_1->v))), G_0->v)));
-        auto cy_2 = cell(); cy_2->v = m_floor((mul(div((add(sub(elem(state_0->v, add(mul(4.0, i_2->v), 1.0)), elem(mid_1->v, 1.0)), half_1->v)), (mul(2.0, half_1->v))), G_0->v)));
-        if (truthy((truthy((truthy((truthy(ge(cx_2->v, 0.0)) && truthy(ge(cy_2->v, 0.0)))) && truthy(lt(cx_2->v, G_0->v)))) && truthy(lt(cy_2->v, G_0->v))))) {
-          auto at_2 = cell(); at_2->v = add(add(mul(mul(g_1->v, G_0->v), G_0->v), mul(cy_2->v, G_0->v)), cx_2->v);
-          setAt(out_0->v, at_2->v, add(elem(out_0->v, at_2->v), 1.0));
-        }
-      };
-    };
-    m_push(get(self, S<"middles">()), here_0->v);
-    return out_0->v;
-    return null;
-  });
-  c.method("save", [](Value self, const Args& a1) -> Value {
-    auto frames_0 = cell(arg(a1, 0));
-    auto G_0 = cell(); G_0->v = get(K(S<"Formed">()), S<"GRID">());
-    auto density_0 = cell(); density_0->v = m_reduce(rng(get(self, S<"discs_n">())), list({  }), fn([=](const Args& a3) -> Value {
-      auto out_2 = cell(arg(a3, 0)); auto g_2 = cell(arg(a3, 1));
-      return m_reduce(frames_0->v, out_2->v, fn([=](const Args& a5) -> Value {
-        auto o_4 = cell(arg(a5, 0)); auto f_4 = cell(arg(a5, 1));
-        return m_reduce(rng(mul(G_0->v, G_0->v)), o_4->v, fn([=](const Args& a7) -> Value {
-          auto oo_6 = cell(arg(a7, 0)); auto c__6 = cell(arg(a7, 1));
-          return m_push(oo_6->v, elem(f_4->v, add(mul(mul(g_2->v, G_0->v), G_0->v), c__6->v)));
-          return null;
-        }));
-        return null;
-      }));
-      return null;
-    }));
-    auto cols_0 = cell(); cols_0->v = make(S<"Node">(), { });
-    set(cols_0->v, Sym(str("density")), density_0->v);
-    auto extra_0 = cell(); extra_0->v = make(S<"Node">(), { });
-    set(extra_0->v, Sym(str("names")), get(K(S<"Formed">()), S<"WHAT">()));
-    set(extra_0->v, Sym(str("mass")), m_map(get(K(S<"Formed">()), S<"DISCS">()), fn([=](const Args& a3) -> Value {
-      auto d_2 = cell(arg(a3, 0));
-      return power(10.0, elem(d_2->v, 0.0));
-      return null;
-    })));
-    set(extra_0->v, Sym(str("scale")), m_map(get(K(S<"Formed">()), S<"DISCS">()), fn([=](const Args& a3) -> Value {
-      auto d_2 = cell(arg(a3, 0));
-      return elem(d_2->v, 1.0);
-      return null;
-    })));
-    set(extra_0->v, Sym(str("span")), m_map(get(K(S<"Formed">()), S<"DISCS">()), fn([=](const Args& a3) -> Value {
-      auto d_2 = cell(arg(a3, 0));
-      return mul(get(K(S<"Formed">()), S<"SPAN">()), elem(d_2->v, 1.0));
-      return null;
-    })));
-    set(extra_0->v, Sym(str("stars")), get(K(S<"Formed">()), S<"N">()));
-    set(extra_0->v, Sym(str("Q")), get(K(S<"Formed">()), S<"Q">()));
-    set(extra_0->v, Sym(str("frames")), len(frames_0->v));
-    set(extra_0->v, Sym(str("grid")), G_0->v);
-    set(extra_0->v, Sym(str("gyr")), div(mul(mul(get(K(S<"Formed">()), S<"STEPS">()), get(K(S<"Formed">()), S<"DT">())), get(K(S<"Simulation">()), S<"MYR">())), 1000.0));
-    set(extra_0->v, Sym(str("middles")), get(self, S<"middles">()));
-    set(extra_0->v, Sym(str("deg")), get(self, S<"deg">()));
-    set(extra_0->v, Sym(str("a0")), mul(get(self, S<"a0">()), get(K(S<"Simulation">()), S<"UNIT_G">())));
-    set(extra_0->v, Sym(str("about")), "discs of stars that pull each other, with the record of the space each disc makes solved over its whole field, from smooth to whatever forms: star counts on grid x grid cells, span kpc either side of the middle, frame after frame, galaxy after galaxy");
-    return call(K(S<"Measure">()), S<"save">(), { "galaxy.formed", list({ "density" }), cols_0->v, extra_0->v });
-    return null;
-  });
-  c.statik("kernel", [](Value self, const Args& a1) -> Value {
-    auto F_0 = cell(); F_0->v = make(S<"Felt">(), {  });
-    auto r0_0 = cell(); r0_0->v = call(K(S<"Shaded">()), S<"literal">(), { elem(get(F_0->v, S<"rc">()), 0.0) });
-    auto step_0 = cell(); step_0->v = call(K(S<"Shaded">()), S<"literal">(), { get(F_0->v, S<"step">()) });
-    auto topr_0 = cell(); topr_0->v = call(K(S<"Shaded">()), S<"literal">(), { sub(sub(get(K(S<"Felt">()), S<"NR">()), 1.0), 0.0001) });
-    auto tau_0 = cell(); tau_0->v = call(K(S<"Shaded">()), S<"literal">(), { (2 * RAY_PI) });
-    auto dphi_0 = cell(); dphi_0->v = call(K(S<"Shaded">()), S<"literal">(), { get(F_0->v, S<"dphi">()) });
-    auto np_0 = cell(); np_0->v = get(K(S<"Felt">()), S<"NPHI">());
-    auto nr_0 = cell(); nr_0->v = get(K(S<"Felt">()), S<"NR">());
-    return m_join(list({ "// GENERATED from Formed.ray: stars that pull each other, and the record of the space their disc makes (M)", "@group(0) @binding(0) var<storage, read> P: array<u32>;", "@group(0) @binding(1) var<storage, read> M: array<f32>;", "@group(0) @binding(2) var<storage, read> C: array<f32>;", "@group(0) @binding(3) var<storage, read_write> X: array<f32>;", "@group(0) @binding(4) var<storage, read_write> A: array<f32>;", "var<workgroup> tile: array<vec2<f32>, " + str(get(K(S<"Formed">()), S<"TILE">())) + ">;", "fn made(g: u32, at: vec2<f32>) -> vec2<f32> {", "  let a: f32 = M[4u * g + 3u];", "  if (a <= 0.0) { return vec2<f32>(0.0, 0.0); }", "  let d: vec2<f32> = (at - vec2<f32>(M[4u * g], M[4u * g + 1u])) / M[4u * g + 2u];", "  let r: f32 = length(d);", "  if (r <= 0.0) { return vec2<f32>(0.0, 0.0); }", "  let u: f32 = clamp(log(r / " + str(r0_0->v) + ") / " + str(step_0->v) + ", 0.0, " + str(topr_0->v) + ");", "  let i0: u32 = u32(floor(u));", "  let fu: f32 = u - floor(u);", "  var ph: f32 = atan2(d.y, d.x);", "  if (ph < 0.0) { ph = ph + " + str(tau_0->v) + "; }", "  var v: f32 = ph / " + str(dphi_0->v) + " - 0.5;", "  if (v < 0.0) { v = v + " + str(np_0->v) + ".0; }", "  let k0: u32 = u32(floor(v)) % " + str(np_0->v) + "u;", "  let fv: f32 = v - floor(v);", "  let k1: u32 = (k0 + 1u) % " + str(np_0->v) + "u;", "  let t: u32 = 4u * P[2] + g * " + str(nr_0->v) + "u * " + str(np_0->v) + "u * 2u;", "  let a00: vec2<f32> = vec2<f32>(M[t + 2u * (i0 * " + str(np_0->v) + "u + k0)], M[t + 2u * (i0 * " + str(np_0->v) + "u + k0) + 1u]);", "  let a01: vec2<f32> = vec2<f32>(M[t + 2u * (i0 * " + str(np_0->v) + "u + k1)], M[t + 2u * (i0 * " + str(np_0->v) + "u + k1) + 1u]);", "  let a10: vec2<f32> = vec2<f32>(M[t + 2u * ((i0 + 1u) * " + str(np_0->v) + "u + k0)], M[t + 2u * ((i0 + 1u) * " + str(np_0->v) + "u + k0) + 1u]);", "  let a11: vec2<f32> = vec2<f32>(M[t + 2u * ((i0 + 1u) * " + str(np_0->v) + "u + k1)], M[t + 2u * ((i0 + 1u) * " + str(np_0->v) + "u + k1) + 1u]);", "  let p: vec2<f32> = (1.0 - fu) * ((1.0 - fv) * a00 + fv * a01) + fu * ((1.0 - fv) * a10 + fv * a11);", "  return vec2<f32>(p.x * d.x - p.y * d.y, p.x * d.y + p.y * d.x) / r * a;", "}", "@compute @workgroup_size(" + str(get(K(S<"Formed">()), S<"TILE">())) + ") fn ACCEL(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {", "  let i: u32 = P[7] + gid.x;", "  let per: u32 = P[1];", "  let g: u32 = i / per;", "  let base: u32 = g * per;", "  let me: vec2<f32> = vec2<f32>(X[4u * i], X[4u * i + 1u]);", "  let e2: f32 = C[4u * g + 1u] * C[4u * g + 1u];", "  var s: vec2<f32> = vec2<f32>(0.0, 0.0);", "  for (var t: u32 = 0u; t < per; t = t + " + str(get(K(S<"Formed">()), S<"TILE">())) + "u) {", "    let j: u32 = base + t + lid.x;", "    tile[lid.x] = vec2<f32>(X[4u * j], X[4u * j + 1u]);", "    workgroupBarrier();", "    for (var k: u32 = 0u; k < " + str(get(K(S<"Formed">()), S<"TILE">())) + "u; k = k + 1u) {", "      let d: vec2<f32> = tile[k] - me;", "      let inv: f32 = inverseSqrt(dot(d, d) + e2);", "      s = s + d * (inv * inv * inv);", "    }", "    workgroupBarrier();", "  }", "  let gN: vec2<f32> = C[4u * g] * s;", "  let mag: f32 = length(gN);", "  let a: vec2<f32> = gN + made(g, me);", "  let f: f32 = length(a);", "  A[4u * i] = a.x;", "  A[4u * i + 1u] = a.y;", "  A[4u * i + 2u] = mag;", "  A[4u * i + 3u] = f;", "}", "" + str(get(K(S<"Simulation">()), S<"ENTRY">())) + " KICKDRIFT" + str(get(K(S<"Simulation">()), S<"ID">())) + "", get(K(S<"Simulation">()), S<"THREAD">()), "  if (i >= P[0]) { return; }", "  let dt: f32 = C[4u * (i / P[1]) + 3u];", "  X[4u * i + 2u] = X[4u * i + 2u] + 0.5 * A[4u * i] * dt;", "  X[4u * i + 3u] = X[4u * i + 3u] + 0.5 * A[4u * i + 1u] * dt;", "  X[4u * i] = X[4u * i] + X[4u * i + 2u] * dt;", "  X[4u * i + 1u] = X[4u * i + 1u] + X[4u * i + 3u] * dt;", "}", "" + str(get(K(S<"Simulation">()), S<"ENTRY">())) + " KICK" + str(get(K(S<"Simulation">()), S<"ID">())) + "", get(K(S<"Simulation">()), S<"THREAD">()), "  if (i >= P[0]) { return; }", "  let dt: f32 = C[4u * (i / P[1]) + 3u];", "  X[4u * i + 2u] = X[4u * i + 2u] + 0.5 * A[4u * i] * dt;", "  X[4u * i + 3u] = X[4u * i + 3u] + 0.5 * A[4u * i + 1u] * dt;", "}" }), "\n");
-    return null;
-  });
-}
-static const bool R_Formed = define_class("Formed", "Node", &C_Formed);
-
 static void C_Model(Cls& c) {
   c.field("theory", nullptr);
   c.staticField("NAMES", [](const Value& self) -> Value { return list({ "\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi" }); });
@@ -519,7 +162,8 @@ static void C_Model(Cls& c) {
     set(base_0->v, Sym(str("l.DEG")), deg_0->v);
     set(base_0->v, Sym(str("\\nu")), 1.0);
     set(base_0->v, Sym(str("\\sigma")), 1.0);
-    set(base_0->v, Sym(str("F")), 0.5);
+    auto fF_0 = cell(); fF_0->v = call(self, S<"fact">(), { "F" });
+    set(base_0->v, Sym(str("F")), (truthy(eq(fF_0->v, null)) ? Value(RAY_NAN) : Value(call(self, S<"at">(), { get(fF_0->v, S<"to">()), base_0->v }))));
     set(base_0->v, Sym(str("\\bar{c}")), 1.0);
     set(base_0->v, Sym(str("m'")), 1.0);
     set(base_0->v, Sym(str("A'")), 1.0);
@@ -3378,6 +3022,11 @@ static void C_G(Cls& c) {
     return global(S<"BCC8">());
     return null;
   });
+  c.method("beside", [](Value self, const Args& a1) -> Value {
+    auto step_0 = cell(arg(a1, 0));
+    return (truthy(eq(step_0->v, "is(l.ball\\paren{\\bar{R}}.count)")) ? Value(list({ "lattice.ball.2d", "lattice.ball.3d" })) : Value(list({  })));
+    return null;
+  });
   c.staticField("rule 1", [](const Value& self) -> Value { return make(S<"Rule">(), { kw(S<"id">(), "/1"), kw(S<"name">(), "Annihilation"), kw(S<"rate">(), "σ"), kw(S<"over">(), "Edge"), kw(S<"single">(), true), kw(S<"where">(), fn([=](const Args& a2) -> Value {
     auto it_1 = cell(arg(a2, 0));
     return get(it_1->v, S<"active">());
@@ -3385,15 +3034,6 @@ static void C_G(Cls& c) {
   })), kw(S<"source">(), "\"rule /1 \\\"Annihilation\\\" | σ (x: 1 Edge{active}) => x.ANNIHILATE\""), kw(S<"body">(), fn([=](const Args& a1) -> Value {
     auto x_0 = cell(arg(a1, 0));
     return get(x_0->v, S<"ANNIHILATE">());
-    return null;
-  })) }); });
-  c.staticField("rule 2", [](const Value& self) -> Value { return make(S<"Rule">(), { kw(S<"id">(), "/2"), kw(S<"name">(), "Creation"), kw(S<"rate">(), "ν"), kw(S<"over">(), "Vertex"), kw(S<"single">(), true), kw(S<"where">(), fn([=](const Args& a2) -> Value {
-    auto it_1 = cell(arg(a2, 0));
-    return get(it_1->v, S<"neutral">());
-    return null;
-  })), kw(S<"source">(), "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\""), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    auto x_0 = cell(arg(a1, 0));
-    return get(x_0->v, S<"CREATE">());
     return null;
   })) }); });
   c.staticField("rule c", [](const Value& self) -> Value { return make(S<"Rule">(), { kw(S<"id">(), "/c"), kw(S<"name">(), "Movement"), kw(S<"rate">(), "σ"), kw(S<"over">(), "Ray"), kw(S<"single">(), false), kw(S<"where">(), fn([=](const Args& a2) -> Value {
@@ -3408,6 +3048,15 @@ static void C_G(Cls& c) {
   c.staticField("rule 4", [](const Value& self) -> Value { return make(S<"Rule">(), { kw(S<"id">(), "/4"), kw(S<"name">(), "Arrival"), kw(S<"rate">(), null), kw(S<"over">(), "Ray"), kw(S<"single">(), false), kw(S<"where">(), null), kw(S<"source">(), "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\""), kw(S<"body">(), fn([=](const Args& a1) -> Value {
     auto x_0 = cell(arg(a1, 0));
     return get(x_0->v, S<"SETTLE">());
+    return null;
+  })) }); });
+  c.staticField("rule 2", [](const Value& self) -> Value { return make(S<"Rule">(), { kw(S<"id">(), "/2"), kw(S<"name">(), "Creation"), kw(S<"rate">(), "ν"), kw(S<"over">(), "Vertex"), kw(S<"single">(), true), kw(S<"where">(), fn([=](const Args& a2) -> Value {
+    auto it_1 = cell(arg(a2, 0));
+    return get(it_1->v, S<"neutral">());
+    return null;
+  })), kw(S<"source">(), "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\""), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    auto x_0 = cell(arg(a1, 0));
+    return get(x_0->v, S<"CREATE">());
     return null;
   })) }); });
   c.staticField("rule S.1", [](const Value& self) -> Value { return make(S<"Rule">(), { kw(S<"id">(), "/S.1"), kw(S<"name">(), "Emission"), kw(S<"rate">(), null), kw(S<"over">(), "Boundary"), kw(S<"single">(), true), kw(S<"where">(), fn([=](const Args& a2) -> Value {
@@ -3450,6 +3099,59 @@ static void C_G(Cls& c) {
       return null;
     })));
     return call(K(S<"Strip">()), S<"tell">(), { "rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes_0->v, ink_0->v });
+    return null;
+  });
+  c.getter("annihilation_film", [](Value self, const Args& a1) -> Value {
+    auto ink_0 = cell(); ink_0->v = make(S<"Ink">(), {  });
+    set(ink_0->v, S<"every">(), true);
+    set(ink_0->v, S<"even">(), true);
+    auto w_0 = cell(); w_0->v = call(K(S<"Strip">()), S<"line">(), { self, 10.0 });
+    call(K(S<"Strip">()), S<"light">(), { w_0->v, 1.0, 1.0 });
+    call(K(S<"Strip">()), S<"light">(), { w_0->v, 8.0, sub(0.0, 1.0) });
+    auto lanes_0 = cell(); lanes_0->v = m_concat(list({ call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v }) }), m_map(rng(6.0), fn([=](const Args& a3) -> Value {
+      auto t_2 = cell(arg(a3, 0));
+      call(K(S<"Strip">()), S<"begin">(), { w_0->v });
+      call(K(S<"Strip">()), S<"run">(), { w_0->v, list({ "/1", "/c", "/4" }) });
+      return call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v });
+      return null;
+    })));
+    set(ink_0->v, S<"centre">(), 0.0);
+    set(ink_0->v, S<"span">(), 5.2);
+    return call(K(S<"Strip">()), S<"tell">(), { "rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes_0->v, ink_0->v });
+    return null;
+  });
+  c.getter("creation_film", [](Value self, const Args& a1) -> Value {
+    auto ink_0 = cell(); ink_0->v = make(S<"Ink">(), {  });
+    set(ink_0->v, S<"every">(), true);
+    set(ink_0->v, S<"even">(), true);
+    auto w_0 = cell(); w_0->v = call(self, S<"seed">(), { global(S<"LINE2">()), 6.0, 0.0, 250000.0, 16.0 });
+    auto sig_0 = cell(); sig_0->v = fn([=](const Args& a2) -> Value {
+      auto l_1 = cell(arg(a2, 0));
+      auto pts_1 = cell(); pts_1->v = m_join(get(l_1->v, S<"points">()), " ");
+      auto rays_1 = cell(); rays_1->v = m_join(m_map(get(l_1->v, S<"sides">()), fn([=](const Args& a4) -> Value {
+        auto sd_3 = cell(arg(a4, 0));
+        return "" + str(get(sd_3->v, S<"at">())) + ":" + str(get(sd_3->v, S<"sign">())) + "";
+        return null;
+      })), " ");
+      return "" + str(pts_1->v) + "|" + str(rays_1->v) + "";
+      return null;
+    });
+    auto lanes_0 = cell(); lanes_0->v = list({ call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v }) });
+    for (double i1 = 0, n1 = num(4.0); i1 < n1; i1++) {
+      auto t_1 = cell(i1);
+      call(K(S<"Strip">()), S<"begin">(), { w_0->v });
+      for (const Value& e2 : Each(list({ list({ "/1" }), list({ "/c", "/4" }), list({ "/2" }) }))) {
+        auto ids_2 = cell(e2);
+        call(K(S<"Strip">()), S<"run">(), { w_0->v, ids_2->v });
+        auto now_2 = cell(); now_2->v = call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v });
+        if (truthy((!eq(invoke(sig_0->v, { now_2->v }), invoke(sig_0->v, { m_last(lanes_0->v) }))))) {
+          m_push(lanes_0->v, now_2->v);
+        }
+      };
+    };
+    set(ink_0->v, S<"centre">(), 0.0);
+    set(ink_0->v, S<"span">(), 8.6);
+    return call(K(S<"Strip">()), S<"tell">(), { "rule.creation", "a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)", lanes_0->v, ink_0->v });
     return null;
   });
   c.getter("emission_film", [](Value self, const Args& a1) -> Value {
@@ -3819,7 +3521,11 @@ static void C_G(Cls& c) {
     return null;
   })) }); });
   c.staticField("theorem vacuum.space", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "vacuum.space"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
-    return make(S<"Asked">(), { kw(S<"asks">(), "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?"), kw(S<"about">(), "\\Delta \\narrow{\\forall}{@ == l}"), kw(S<"leads">(), "THE SPACE AT A LOCAL: half a point for every meeting seen from l's end, since a meeting folds one of its two points into the other, and one point handed back by every creation.") });
+    return make(S<"Asked">(), { kw(S<"asks">(), "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?"), kw(S<"about">(), "\\Delta \\narrow{\\forall}{@ == l}"), kw(S<"leads">(), "THE SPACE AT A LOCAL: a point for every swallow the settle takes - a meeting of two standing points, taken by both - and a point handed back by every creation that has one to hand back.") });
+    return null;
+  })) }); });
+  c.staticField("theorem vacuum.standing", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "vacuum.standing"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    return make(S<"Asked">(), { kw(S<"asks">(), "a meeting swallows only two points that still stand, and a creation hands back only what is there to hand back. How many points stand in the settled vacuum, and what do they hold?"), kw(S<"about">(), "\\eta"), kw(S<"leads">(), "WHAT STANDS: the chain of swallows and hand-backs the rules run, settled.") });
     return null;
   })) }); });
   c.staticField("theorem vacuum.creation", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "vacuum.creation"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
@@ -4010,6 +3716,10 @@ static void C_G(Cls& c) {
     return make(S<"Asked">(), { kw(S<"asks">(), "a body has a size, so the same counting that says how far away something is has to say how big it is. What are the two counts?"), kw(S<"about">(), "l.ball\\paren{\\bar{R}}.count") });
     return null;
   })) }); });
+  c.staticField("theorem vacuum.since", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "vacuum.since"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
+    return make(S<"Asked">(), { kw(S<"asks">(), "the line at a local reads every body as if it had always been sending - an infinite past. Put the time in instead: t ticks on, each body having begun to send at its own tick, what is at a local?"), kw(S<"about">(), "\\rho_{l}\\paren{t} \\aside{from a start}"), kw(S<"leads">(), "THE LOCAL LINE WITH THE TIME IN IT: a body is in the sum only once what it sent has had the ticks to get there - one step a tick - and in full from then on; every start pushed back to the infinite past, it is the line as read before.") });
+    return null;
+  })) }); });
   c.staticField("theorem gravity.mass", [](const Value& self) -> Value { return make(S<"Theorem">(), { kw(S<"id">(), "gravity.mass"), kw(S<"body">(), fn([=](const Args& a1) -> Value {
     return make(S<"Asked">(), { kw(S<"asks">(), "a source says how often it announces itself and how big it is, and nothing else. What is it worth, per unit of the face it announces through, to everything around it?"), kw(S<"about">(), "\\bar{m}\\paren{\\bar{R}}") });
     return null;
@@ -4162,18 +3872,19 @@ static void C_G(Cls& c) {
 }
 static const bool R_G = define_class("G", "Theory", &C_G, true);
 
-static const bool E_G = at_load([] { set(K(S<"G">()), S<"equation">(), make(S<"Node">(), { kw(S<"latex">(), "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega"), kw(S<"terms">(), list({
-    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/1"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Annihilation"), kw(S<"over">(), "Edge"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("2", [](Value s) -> Value { return 2.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("s.F", [](Value s) -> Value { return get(s, S<"F">()); })), kw(S<"asked">(), at("s.F", [](Value s) -> Value { return get(s, S<"F">()); })), kw(S<"around">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"rays">(), at("-2", [](Value s) -> Value { return neg(2.0); })), kw(S<"space">(), at("-1", [](Value s) -> Value { return neg(1.0); })), kw(S<"folds">(), at("1", [](Value s) -> Value { return 1.0; })) })) }),
-    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/1"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Annihilation"), kw(S<"over">(), "Edge"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), true), kw(S<"trades">(), false), kw(S<"grew">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"asked">(), at("s.F", [](Value s) -> Value { return get(s, S<"F">()); })), kw(S<"around">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
-    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/1"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Annihilation"), kw(S<"over">(), "Edge"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), true), kw(S<"trades">(), false), kw(S<"grew">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"asked">(), at("s.F", [](Value s) -> Value { return get(s, S<"F">()); })), kw(S<"around">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
-    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/2"), kw(S<"rate">(), "ν"), kw(S<"name">(), "Creation"), kw(S<"over">(), "Vertex"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "neutral") })), kw(S<"source">(), "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE") })), kw(S<"rate">(), "ν"), kw(S<"degree">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), true), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("1 - s.ρ", [](Value s) -> Value { return sub(1.0, get(s, S<"ρ">())); })), kw(S<"asked">(), at("1 - s.ρ", [](Value s) -> Value { return sub(1.0, get(s, S<"ρ">())); })), kw(S<"around">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"rays">(), at("s.DEG", [](Value s) -> Value { return get(s, S<"DEG">()); })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
-    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/2"), kw(S<"rate">(), "ν"), kw(S<"name">(), "Creation"), kw(S<"over">(), "Vertex"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "neutral") })), kw(S<"source">(), "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE") })), kw(S<"rate">(), "ν"), kw(S<"degree">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("1 - s.ω", [](Value s) -> Value { return sub(1.0, get(s, S<"ω">())); })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("s.n_f / s.DEG * (1 - s.ρ)", [](Value s) -> Value { return mul(div(get(s, S<"n_f">()), get(s, S<"DEG">())), (sub(1.0, get(s, S<"ρ">())))); })), kw(S<"asked">(), at("1 - s.ρ", [](Value s) -> Value { return sub(1.0, get(s, S<"ρ">())); })), kw(S<"around">(), at("s.n_f / s.DEG", [](Value s) -> Value { return div(get(s, S<"n_f">()), get(s, S<"DEG">())); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("-s.DEG", [](Value s) -> Value { return neg(get(s, S<"DEG">())); })) })) }),
-    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/2"), kw(S<"rate">(), "ν"), kw(S<"name">(), "Creation"), kw(S<"over">(), "Vertex"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "neutral") })), kw(S<"source">(), "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE") })), kw(S<"rate">(), "ν"), kw(S<"degree">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("s.n_f * (1 - s.ρ)", [](Value s) -> Value { return mul(get(s, S<"n_f">()), (sub(1.0, get(s, S<"ρ">())))); })), kw(S<"asked">(), at("1 - s.ρ", [](Value s) -> Value { return sub(1.0, get(s, S<"ρ">())); })), kw(S<"around">(), at("s.n_f", [](Value s) -> Value { return get(s, S<"n_f">()); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
+static const bool E_G = at_load([] { set(K(S<"G">()), S<"equation">(), make(S<"Node">(), { kw(S<"latex">(), "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega"), kw(S<"terms">(), list({
+    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/1"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Annihilation"), kw(S<"over">(), "Edge"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("2", [](Value s) -> Value { return 2.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("s.F", [](Value s) -> Value { return get(s, S<"F">()); })), kw(S<"asked">(), at("s.F", [](Value s) -> Value { return get(s, S<"F">()); })), kw(S<"around">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"rays">(), at("-2", [](Value s) -> Value { return neg(2.0); })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("1", [](Value s) -> Value { return 1.0; })) })) }),
+    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/1"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Annihilation"), kw(S<"over">(), "Edge"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), true), kw(S<"trades">(), false), kw(S<"grew">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("(1 - s.ρ) * s.F", [](Value s) -> Value { return mul((sub(1.0, get(s, S<"ρ">()))), get(s, S<"F">())); })), kw(S<"asked">(), at("s.F", [](Value s) -> Value { return get(s, S<"F">()); })), kw(S<"around">(), at("1 - s.ρ", [](Value s) -> Value { return sub(1.0, get(s, S<"ρ">())); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
+    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/1"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Annihilation"), kw(S<"over">(), "Edge"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), true), kw(S<"trades">(), false), kw(S<"grew">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"grew_apart">(), at("1 - s.ω", [](Value s) -> Value { return sub(1.0, get(s, S<"ω">())); })), kw(S<"draws">(), null), kw(S<"needs">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("(1 - s.ρ) * s.F", [](Value s) -> Value { return mul((sub(1.0, get(s, S<"ρ">()))), get(s, S<"F">())); })), kw(S<"asked">(), at("s.F", [](Value s) -> Value { return get(s, S<"F">()); })), kw(S<"around">(), at("1 - s.ρ", [](Value s) -> Value { return sub(1.0, get(s, S<"ρ">())); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
+    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/1"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Annihilation"), kw(S<"over">(), "Edge"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 2.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", [](Value s) -> Value { return mul((mul(get(s, S<"μ">()), (sub(1.0, (sub(1.0, mul(get(s, S<"ξ">()), get(s, S<"ξ">())))))))), get(s, S<"F">())); })), kw(S<"asked">(), at("s.F", [](Value s) -> Value { return get(s, S<"F">()); })), kw(S<"around">(), at("s.μ * (1 - (1 - s.ξ * s.ξ))", [](Value s) -> Value { return mul(get(s, S<"μ">()), (sub(1.0, (sub(1.0, mul(get(s, S<"ξ">()), get(s, S<"ξ">()))))))); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("-1", [](Value s) -> Value { return neg(1.0); })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
     make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/c"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Movement"), kw(S<"over">(), "Ray"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 1.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), true), kw(S<"sets">(), false), kw(S<"grown">(), true), kw(S<"trades">(), false), kw(S<"grew">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 1.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("1 - s.ω", [](Value s) -> Value { return sub(1.0, get(s, S<"ω">())); })), kw(S<"asked">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"around">(), at("1 - s.ω", [](Value s) -> Value { return sub(1.0, get(s, S<"ω">())); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
-    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/c"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Movement"), kw(S<"over">(), "Ray"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 1.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), true), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), true), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 1.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"asked">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"around">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
-    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/c"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Movement"), kw(S<"over">(), "Ray"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 1.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), true), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 1.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("s.ω", [](Value s) -> Value { return get(s, S<"ω">()); })), kw(S<"asked">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"around">(), at("s.ω", [](Value s) -> Value { return get(s, S<"ω">()); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
     make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/c"), kw(S<"rate">(), "σ"), kw(S<"name">(), "Movement"), kw(S<"over">(), "Ray"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "active") })), kw(S<"source">(), "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE") })), kw(S<"rate">(), "σ"), kw(S<"degree">(), 1.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), true), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), true), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 1.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("s.ω", [](Value s) -> Value { return get(s, S<"ω">()); })), kw(S<"asked">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"around">(), at("s.ω", [](Value s) -> Value { return get(s, S<"ω">()); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
     make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/4"), kw(S<"rate">(), null), kw(S<"name">(), "Arrival"), kw(S<"over">(), "Ray"), kw(S<"where">(), null), kw(S<"source">(), "rule /4 \"Arrival\" (x: Ray) => x.SETTLE") })), kw(S<"rate">(), null), kw(S<"degree">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), true), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), true), kw(S<"share">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"asked">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"around">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
+    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/2"), kw(S<"rate">(), "ν"), kw(S<"name">(), "Creation"), kw(S<"over">(), "Vertex"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "neutral") })), kw(S<"source">(), "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE") })), kw(S<"rate">(), "ν"), kw(S<"degree">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), true), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("(1 - s.ρ) ^ s.DEG", [](Value s) -> Value { return power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())); })), kw(S<"asked">(), at("(1 - s.ρ) ^ s.DEG", [](Value s) -> Value { return power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())); })), kw(S<"around">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"rays">(), at("s.DEG", [](Value s) -> Value { return get(s, S<"DEG">()); })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
+    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/2"), kw(S<"rate">(), "ν"), kw(S<"name">(), "Creation"), kw(S<"over">(), "Vertex"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "neutral") })), kw(S<"source">(), "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE") })), kw(S<"rate">(), "ν"), kw(S<"degree">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", [](Value s) -> Value { return mul(get(s, S<"DEG">()), (mul((sub(1.0, get(s, S<"ω">()))), (sub(1.0, (sub(add(mul(get(s, S<"η">()), get(s, S<"h">())), 1.0), get(s, S<"η">())))))))); })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", [](Value s) -> Value { return mul(div(get(s, S<"n_f">()), get(s, S<"DEG">())), (power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())))); })), kw(S<"asked">(), at("(1 - s.ρ) ^ s.DEG", [](Value s) -> Value { return power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())); })), kw(S<"around">(), at("s.n_f / s.DEG", [](Value s) -> Value { return div(get(s, S<"n_f">()), get(s, S<"DEG">())); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("-s.DEG", [](Value s) -> Value { return neg(get(s, S<"DEG">())); })) })) }),
+    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/2"), kw(S<"rate">(), "ν"), kw(S<"name">(), "Creation"), kw(S<"over">(), "Vertex"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "neutral") })), kw(S<"source">(), "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE") })), kw(S<"rate">(), "ν"), kw(S<"degree">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("1 - (s.η * s.h + 1 - s.η)", [](Value s) -> Value { return sub(1.0, (sub(add(mul(get(s, S<"η">()), get(s, S<"h">())), 1.0), get(s, S<"η">())))); })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", [](Value s) -> Value { return mul((sub(add(mul(get(s, S<"η">()), get(s, S<"h">())), 1.0), get(s, S<"η">()))), (power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())))); })), kw(S<"asked">(), at("(1 - s.ρ) ^ s.DEG", [](Value s) -> Value { return power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())); })), kw(S<"around">(), at("s.η * s.h + 1 - s.η", [](Value s) -> Value { return sub(add(mul(get(s, S<"η">()), get(s, S<"h">())), 1.0), get(s, S<"η">())); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
+    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/2"), kw(S<"rate">(), "ν"), kw(S<"name">(), "Creation"), kw(S<"over">(), "Vertex"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "neutral") })), kw(S<"source">(), "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE") })), kw(S<"rate">(), "ν"), kw(S<"degree">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), true), kw(S<"trades">(), false), kw(S<"grew">(), at("s.DEG", [](Value s) -> Value { return get(s, S<"DEG">()); })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", [](Value s) -> Value { return mul((mul((sub(1.0, get(s, S<"ω">()))), (sub(1.0, (sub(add(mul(get(s, S<"η">()), get(s, S<"h">())), 1.0), get(s, S<"η">()))))))), (power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())))); })), kw(S<"asked">(), at("(1 - s.ρ) ^ s.DEG", [](Value s) -> Value { return power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())); })), kw(S<"around">(), at("(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", [](Value s) -> Value { return mul((sub(1.0, get(s, S<"ω">()))), (sub(1.0, (sub(add(mul(get(s, S<"η">()), get(s, S<"h">())), 1.0), get(s, S<"η">())))))); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("s.DEG", [](Value s) -> Value { return get(s, S<"DEG">()); })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
+    make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/2"), kw(S<"rate">(), "ν"), kw(S<"name">(), "Creation"), kw(S<"over">(), "Vertex"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "neutral") })), kw(S<"source">(), "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE") })), kw(S<"rate">(), "ν"), kw(S<"degree">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), false), kw(S<"grown">(), true), kw(S<"trades">(), false), kw(S<"grew">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), false), kw(S<"settles">(), false), kw(S<"share">(), at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", [](Value s) -> Value { return mul((sub(1.0, (sub(add(mul(get(s, S<"η">()), get(s, S<"h">())), 1.0), get(s, S<"η">()))))), (power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())))); })), kw(S<"asked">(), at("(1 - s.ρ) ^ s.DEG", [](Value s) -> Value { return power((sub(1.0, get(s, S<"ρ">()))), get(s, S<"DEG">())); })), kw(S<"around">(), at("1 - (s.η * s.h + 1 - s.η)", [](Value s) -> Value { return sub(1.0, (sub(add(mul(get(s, S<"η">()), get(s, S<"h">())), 1.0), get(s, S<"η">())))); })), kw(S<"rays">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"space">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) }),
     make(S<"Node">(), { kw(S<"rule">(), make(S<"Node">(), { kw(S<"id">(), "/S.1"), kw(S<"rate">(), null), kw(S<"name">(), "Emission"), kw(S<"over">(), "Boundary"), kw(S<"where">(), make(S<"Node">(), { kw(S<"source">(), "emits & vertex.source.spare") })), kw(S<"source">(), "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}") })), kw(S<"rate">(), null), kw(S<"degree">(), 0.0), kw(S<"outside">(), true), kw(S<"settles">(), false), kw(S<"transport">(), false), kw(S<"leans">(), "S_f"), kw(S<"turned">(), "way"), kw(S<"doing">(), make(S<"Node">(), { kw(S<"carries">(), false), kw(S<"sets">(), true), kw(S<"grown">(), false), kw(S<"trades">(), false), kw(S<"grew">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"grew_apart">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"draws">(), null), kw(S<"needs">(), 0.0), kw(S<"outside">(), true), kw(S<"settles">(), false), kw(S<"share">(), at("s.ω * (1 - s.β)", [](Value s) -> Value { return mul(get(s, S<"ω">()), (sub(1.0, get(s, S<"β">())))); })), kw(S<"asked">(), at("1 - s.β", [](Value s) -> Value { return sub(1.0, get(s, S<"β">())); })), kw(S<"around">(), at("s.ω", [](Value s) -> Value { return get(s, S<"ω">()); })), kw(S<"rays">(), at("1", [](Value s) -> Value { return 1.0; })), kw(S<"space">(), at("0", [](Value s) -> Value { return 0.0; })), kw(S<"folds">(), at("0", [](Value s) -> Value { return 0.0; })) })) })
 })) })); });
 
@@ -4201,7 +3912,7 @@ static Value D_ind2() { return "  "; }
 static const bool R_D_ind2 = define_global("ind2", &D_ind2);
 static Value D_nl0() { return "\n"; }
 static const bool R_D_nl0 = define_global("nl0", &D_nl0);
-static Value D_METHOD_SOURCES() { return "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"; }
+static Value D_METHOD_SOURCES() { return "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"; }
 static const bool R_D_METHOD_SOURCES = define_global("METHOD_SOURCES", &D_METHOD_SOURCES);
 
 

@@ -27,6 +27,9 @@ ray_impl_getter "says" : String := do
   if ωtruthy (← ωeqv (← ωget self "kind") ("isotropic" : String)) then
     if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " goes every way alike" : String)
     pure ()
+  if ωtruthy (← ωeqv (← ωget self "kind") ("averaged" : String)) then
+    if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " is read on the shell's average" : String)
+    pure ()
   if ωtruthy (← ωeqv (← ωget self "kind") ("grows" : String)) then
     if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " grows as " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget self "to")))) ++ "" : String)
     pure ()

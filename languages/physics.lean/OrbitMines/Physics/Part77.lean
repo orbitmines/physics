@@ -7,22 +7,109 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace HighZ
-ray_impl_field "name" : String := do
+namespace Walking
+ray_impl_field "shells" : (RList Value) := do
   return ωnull
-ray_impl_field "redshift" : Float := do
+ray_impl_field "D" : Float := do
   return ωnull
-ray_impl_field "Mb" : Float := do
+ray_impl_field "R" : Float := do
   return ωnull
-ray_impl_field "Re" : Float := do
+ray_impl_field "per" : Float := do
   return ωnull
-ray_impl_field "fraction" : Float := do
+ray_impl_field "n" : Float := do
   return ωnull
-ray_impl_field "err" : Float := do
+ray_impl_field "shown_frames" : Float := do
+  return (0 : Float)
+ray_impl_method "frame" (s_0 : Surface) (dt_0 : Float) : Value := do
+  let W_0 ← IO.mkRef (← ωget (← s_0.get) "width")
+  let H_0 ← IO.mkRef (← ωget (← s_0.get) "height")
+  (← call! (← s_0.get) "clear_rect" ((0 : Float), (0 : Float), (← W_0.get), (← H_0.get))) |> ωsink
+  (← call! (← s_0.get) "fill_style" ((← ωget (← cls% Ink) "BACK"))) |> ωsink
+  (← call! (← s_0.get) "fill_rect" ((0 : Float), (0 : Float), (← W_0.get), (← H_0.get))) |> ωsink
+  let f_0 ← IO.mkRef (← ωget self "shown_frames")
+  let T_0 ← IO.mkRef (← call! (← cls% Fmt) "min" ((← ωget self "R"), (← dot! ((← ωdiv (← f_0.get) (← ωget self "per"))) rfloor ())))
+  let u_0 ← IO.mkRef (← ωtern (ωtruthy (← ωge (← f_0.get) (← ωadd (← ωmul (← ωget self "R") (← ωget self "per")) (← ωget self "per")))) (do pure (1 : Float)) (do pure (← call! (← cls% Fmt) "min" ((1 : Float), (← ωdiv ((← ωsub (← f_0.get) (← ωmul (← T_0.get) (← ωget self "per")))) ((← ωmul (← ωget self "per") 0.6)))))))
+  let go_0 ← IO.mkRef (← ωmul (← ωmul (← u_0.get) (← u_0.get)) ((← ωsub (3 : Float) (← ωmul (2 : Float) (← u_0.get)))))
+  if ωtruthy (← ωeqv (← T_0.get) (0 : Float)) then
+    (← ωwr go_0 (1 : Float)) |> ωsink
+    pure ()
+  let three_0 ← IO.mkRef (← ωeqv (← ωget self "D") (3 : Float))
+  let yaw_0 ← IO.mkRef (← ωtern (ωtruthy (← three_0.get)) (do pure (← ωadd (← ωdiv (← ωmul (6.283185307179586 : Float) (← f_0.get)) (← ωget self "n")) 0.55)) (do pure (0 : Float)))
+  let pitch_0 ← IO.mkRef (← ωtern (ωtruthy (← three_0.get)) (do pure 0.42) (do pure (0 : Float)))
+  let far_0 ← IO.mkRef (← dot! (← dot! (← ωget self "shells") rlast ()) rreduce ((1 : Float), (fn! [m_2 p_2] do
+    if true then return (← call! (← cls% Fmt) "max" ((← m_2.get), (← ωget (← ωget (← p_2.get) "at") "norm")))
+    return ωnull)))
+  let cell_0 ← IO.mkRef (← ωmul (← ωdiv ((← ωsub (← ωdiv (← call! (← cls% Fmt) "min" ((← W_0.get), (← H_0.get))) (2 : Float)) (34 : Float))) (← far_0.get)) ((← ωtern (ωtruthy (← three_0.get)) (do pure 0.9) (do pure (1 : Float)))))
+  let at3_0 ← IO.mkRef ωnull
+  at3_0.set (fn! [(v : Vector)] do
+      if true then return (← ωtern (ωtruthy (← three_0.get)) (do pure (← ωlst #[(← ωelem (← ωget v "components") (0 : Float)), (← ωelem (← ωget v "components") (2 : Float)), (← ωelem (← ωget v "components") (1 : Float))])) (do pure (← ωlst #[(← ωelem (← ωget v "components") (0 : Float)), (← ωelem (← ωget v "components") (1 : Float)), (0 : Float)])))
+      return ωnull)
+  let pt_0 ← IO.mkRef ωnull
+  pt_0.set (fn! [(v : Vector)] do
+      if true then return (← call! (← cls% Video) "seen" ((← app! (← at3_0.get) (v)), (← yaw_0.get), (← pitch_0.get), (← ωdiv (← W_0.get) (2 : Float)), (← ωdiv (← H_0.get) (2 : Float)), (← cell_0.get)))
+      return ωnull)
+  let near_0 ← IO.mkRef ωnull
+  near_0.set (fn! [(P : (RList Float))] do
+      if true then return (← ωtern (ωtruthy (← three_0.get)) (do pure (← ωadd 0.35 (← ωmul 0.65 (← call! (← cls% Fmt) "min" ((1 : Float), (← call! (← cls% Fmt) "max" ((0 : Float), (← ωdiv ((← ωsub (← ωelem P (2 : Float)) 0.9)) 0.2)))))))) (do pure (1 : Float)))
+      return ωnull)
+  (← call! (← s_0.get) "line_width" ((1 : Float))) |> ωsink
+  for i1 in [0:ωrangeN (← ωadd (← T_0.get) (1 : Float))] do
+    let r_1 ← IO.mkRef (ωnatF i1)
+    for e2 in (← ωitems (← ωelem (← ωget self "shells") (← r_1.get))) do
+      let p_2 ← IO.mkRef e2
+      if !ωtruthy (← ωeqv (← r_1.get) (0 : Float)) then
+        let A_2 ← IO.mkRef (← app! (← pt_0.get) ((← ωget (← p_2.get) "from")))
+        let k_2 ← IO.mkRef (← ωtern (ωtruthy (← ωeqv (← r_1.get) (← T_0.get))) (do pure (← go_0.get)) (do pure (1 : Float)))
+        let B_2 ← IO.mkRef (← app! (← pt_0.get) ((← ωadd (← ωget (← p_2.get) "from") (← ωmul ((← ωsub (← ωget (← p_2.get) "at") (← ωget (← p_2.get) "from"))) (← k_2.get)))))
+        (← call! (← s_0.get) "stroke_style" (("rgba(" ++ (← ωtoStr (← ωget (← cls% Ink) "NEUTRAL")) ++ "," ++ (← ωtoStr (← ωmul 0.16 (← app! (← near_0.get) ((← A_2.get))))) ++ ")" : String))) |> ωsink
+        (← ωget (← s_0.get) "begin_path") |> ωsink
+        (← call! (← s_0.get) "move_to" ((← ωelem (← A_2.get) (0 : Float)), (← ωelem (← A_2.get) (1 : Float)))) |> ωsink
+        (← call! (← s_0.get) "line_to" ((← ωelem (← B_2.get) (0 : Float)), (← ωelem (← B_2.get) (1 : Float)))) |> ωsink
+        (← ωget (← s_0.get) "stroke") |> ωsink
+        pure ()
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  for i1 in [0:ωrangeN (← ωadd (← T_0.get) (1 : Float))] do
+    let r_1 ← IO.mkRef (ωnatF i1)
+    for e2 in (← ωitems (← ωelem (← ωget self "shells") (← r_1.get))) do
+      let p_2 ← IO.mkRef e2
+      if ωtruthy (← ωorV (← ωlt (← r_1.get) (← T_0.get)) (do pure (← ωge (← go_0.get) (1 : Float)))) then
+        let P_2 ← IO.mkRef (← app! (← pt_0.get) ((← ωget (← p_2.get) "at")))
+        (← call! (← s_0.get) "fill_style" (("rgba(" ++ (← ωtoStr (← ωget (← cls% Ink) "NEUTRAL")) ++ "," ++ (← ωtoStr (← ωmul 0.6 (← app! (← near_0.get) ((← P_2.get))))) ++ ")" : String))) |> ωsink
+        (← ωget (← s_0.get) "begin_path") |> ωsink
+        (← call! (← s_0.get) "arc" ((← ωelem (← P_2.get) (0 : Float)), (← ωelem (← P_2.get) (1 : Float)), (← ωmul 2.6 (← ωelem (← P_2.get) (2 : Float))), (0 : Float), (6.283185307179586 : Float))) |> ωsink
+        (← ωget (← s_0.get) "fill") |> ωsink
+        pure ()
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  let O_0 ← IO.mkRef (← app! (← pt_0.get) ((← ωget (← ωelem (← ωelem (← ωget self "shells") (0 : Float)) (0 : Float)) "at")))
+  let half_0 ← IO.mkRef (← call! (← cls% Fmt) "max" ((7 : Float), (← call! (← cls% Fmt) "min" ((14 : Float), (← ωmul (← cell_0.get) 0.28)))))
+  (← call! (← s_0.get) "fill_style" (("rgba(" ++ (← ωtoStr (← ωget (← cls% Ink) "SOURCE")) ++ ",0.14)" : String))) |> ωsink
+  (← call! (← s_0.get) "fill_rect" ((← ωsub (← ωelem (← O_0.get) (0 : Float)) (← half_0.get)), (← ωsub (← ωelem (← O_0.get) (1 : Float)) (← half_0.get)), (← ωmul (2 : Float) (← half_0.get)), (← ωmul (2 : Float) (← half_0.get)))) |> ωsink
+  (← call! (← s_0.get) "stroke_style" (("rgba(" ++ (← ωtoStr (← ωget (← cls% Ink) "SOURCE")) ++ ",0.9)" : String))) |> ωsink
+  (← call! (← s_0.get) "line_width" (1.5)) |> ωsink
+  (← call! (← s_0.get) "stroke_rect" ((← ωsub (← ωelem (← O_0.get) (0 : Float)) (← half_0.get)), (← ωsub (← ωelem (← O_0.get) (1 : Float)) (← half_0.get)), (← ωmul (2 : Float) (← half_0.get)), (← ωmul (2 : Float) (← half_0.get)))) |> ωsink
+  if !ωtruthy (← ωeqv (← T_0.get) (0 : Float)) then
+    for e1 in (← ωitems (← ωelem (← ωget self "shells") (← T_0.get))) do
+      let p_1 ← IO.mkRef e1
+      let step_1 ← IO.mkRef (← ωsub (← ωget (← p_1.get) "at") (← ωget (← p_1.get) "from"))
+      let head_1 ← IO.mkRef (← ωadd (← ωget (← p_1.get) "from") (← ωmul (← step_1.get) (← go_0.get)))
+      let P_1 ← IO.mkRef (← app! (← pt_0.get) ((← head_1.get)))
+      let Q_1 ← IO.mkRef (← app! (← pt_0.get) ((← ωadd (← head_1.get) (← ωmul (← step_1.get) 0.25))))
+      let len_1 ← IO.mkRef (← call! (← cls% Fmt) "hypot" ((← ωsub (← ωelem (← Q_1.get) (0 : Float)) (← ωelem (← P_1.get) (0 : Float))), (← ωsub (← ωelem (← Q_1.get) (1 : Float)) (← ωelem (← P_1.get) (1 : Float)))))
+      if ωtruthy (← ωgt (← len_1.get) 0.01) then
+        (← call! (← cls% Video) "arrow" ((← s_0.get), (← ωelem (← P_1.get) (0 : Float)), (← ωelem (← P_1.get) (1 : Float)), (← ωdiv ((← ωsub (← ωelem (← Q_1.get) (0 : Float)) (← ωelem (← P_1.get) (0 : Float)))) (← len_1.get)), (← ωdiv ((← ωsub (← ωelem (← Q_1.get) (1 : Float)) (← ωelem (← P_1.get) (1 : Float)))) (← len_1.get)), (← ωmul (← ωmul (← cell_0.get) (← call! (← cls% Fmt) "min" ((1 : Float), (← ωget (← step_1.get) "norm")))) 0.9), (← app! (← near_0.get) ((← P_1.get))))) |> ωsink
+        pure ()
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  (ωsetter self "shown_frames") (← ωadd (← ωget self "shown_frames") (1 : Float))
   return ωnull
-ray_impl_field "limit" : Bool := do
-  return ωnull
-end HighZ
+end Walking
 
 
 

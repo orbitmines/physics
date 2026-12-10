@@ -7,24 +7,16 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Budget
-ray_impl_field "memory" : Float := do
+namespace Forming
+ray_impl_field "formed" : Measured := do
+  return ωnull
+ray_impl_field "shown_frames" : Float := do
   return (0 : Float)
-ray_impl_field "binding" : Float := do
-  return (0 : Float)
-ray_impl_field "aim_ms" : Float := do
-  return (15 : Float)
-ray_impl_field "longest_ms" : Float := do
-  return (250 : Float)
-ray_impl_field "duty" : Float := do
-  return 0.5
-ray_impl_field "in_flight" : Float := do
-  return (2 : Float)
-ray_impl_field "host" : Float := do
-  return (0 : Float)
-ray_impl_field "compact" : Bool := do
-  return false
-end Budget
+ray_impl_method "frame" (s_0 : Surface) (dt_0 : Float) : Value := do
+  (← call! (← cls% Galaxies) "formed_panel" ((← s_0.get), (← ωget self "formed"), (← ωget self "shown_frames"))) |> ωsink
+  (ωsetter self "shown_frames") (← ωadd (← ωget self "shown_frames") (1 : Float))
+  return ωnull
+end Forming
 
 
 

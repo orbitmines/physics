@@ -22,10 +22,12 @@ Line += {
     deriv := this.derivation.empty ? "" : ", \"derivation\": [{this.derivation.map(d => d.json).join(sep)}]"
     "{{\"id\": {this.id.quoted}, \"kind\": {this.kind.quoted}, \"via\": {this.via.quoted}, \"line\": {this.line.quoted}, \"working\": [{working}], \"because\": {this.because.quoted}, \"from\": [{upon}], \"measured\": []{rule}{deriv}}}"
   }
-  registry (): String => {
+  /* the step as a page reads it, with the visuals its theory draws beside it (`Theory.beside`) */
+  registry (theory: Theory): String => {
     sep := ", "
     working := this.working.map(w => w.quoted).join(sep)
-    "{{\"kind\": {this.kind.quoted}, \"via\": {this.via.quoted}, \"line\": {this.line.quoted}, \"working\": [{working}], \"because\": {this.because.quoted}}}"
+    films := theory.beside(this.id).map(f => f.quoted).join(sep)
+    "{{\"kind\": {this.kind.quoted}, \"via\": {this.via.quoted}, \"line\": {this.line.quoted}, \"working\": [{working}], \"because\": {this.because.quoted}, \"films\": [{films}]}}"
   }
   /* whether a step opens a panel: it has a derivation, or a rewrite behind it */
   opens (): boolean => !this.derivation.empty | this.rule != None
@@ -54,7 +56,8 @@ Proved += {
   group (): String => "{{\n  \"theorem\": {this.theorem.quoted},\n  \"theories\": [\n    {{\n      \"theory\": {this.theory.quoted},\n      \"results\": [\n        {{\n          \"signature\": {this.signature.quoted},\n          \"variants\": [{this.json}]\n        }}\n      ]\n    }}\n  ]\n}}\n"
   registry (): String => {
     sep := ", "
-    steps := this.steps.map(l => l.registry).join(sep)
+    theory := Gen.theories.filter(t => t.name == this.theory).first
+    steps := this.steps.map(l => l.registry(theory)).join(sep)
     parts := this.parts.map(p => "{{\"part\": {p.part.quoted}, \"is\": {p.stands.quoted}, \"because\": {p.because.quoted}}}").join(sep)
     standing := this.standing_for.map(p => "{{\"name\": {p.name.quoted}, \"is\": {p.stands.quoted}, \"because\": {p.because.quoted}}}").join(sep)
     "{this.theorem.quoted}: {{\"theorem\": {this.theorem.quoted}, \"theory\": {this.theory.quoted}, \"asks\": {this.asks.quoted}, \"about\": {this.about.quoted}, \"concluded\": {Proved.NULL(this.concluded)}, \"beneath\": [{this.beneath.map(b => b.quoted).join(sep)}], \"also\": {Proved.NULL(this.also)}, \"leads\": {Proved.NULL(this.leads)}, \"then\": {Proved.NULL(this.then)}, \"space\": {Proved.NULL(this.space)}, \"standing\": {this.standing}, \"missing\": [{this.missing.map(m => m.quoted).join(sep)}], \"cites\": [{this.cites.map(c => c.key.quoted).join(sep)}], \"steps\": [{steps}], \"standingFor\": [{standing}], \"parts\": [{parts}]}}"

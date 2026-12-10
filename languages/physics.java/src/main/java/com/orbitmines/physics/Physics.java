@@ -80,30 +80,107 @@ static final class C_Ray {
       if (true) return call(get(self, "vertex"), "outward", new Object[] { get(self, "exit") });
       return null;
     });
+    c.field("incoming", self -> list());
+    c.field("going", self -> null);
     c.getter("facing", (self, a1) -> {
       if (true) return getOpt(get(get(self, "terminal"), "across"), "ray");
       return null;
     });
     c.getter("steps", (self, a1) -> {
-      if (true) return elem(getOpt(get(self, "ahead"), "rays"), get(self, "exit"));
+      Object[] there_0 = new Object[1]; there_0[0] = getOpt(get(get(self, "terminal"), "across"), "vertex");
+      if (true) return (truthy(eq(there_0[0], null)) ? (Object) null : (Object) elem(get(there_0[0], "rays"), get(self, "exit")));
       return null;
     });
     c.getter("turns", (self, a1) -> {
       if (true) return call(get(get(self, "vertex"), "world"), "draw", new Object[] { list(1.0, get(get(self, "vertex"), "worth")), list(get(self, "steps"), (Fn) (a2) -> {
         Object[] d_1 = { arg(a2, 0) };
-        if (true) return elem(getOpt(call(get(self, "vertex"), "outward", new Object[] { d_1[0] }), "rays"), d_1[0]);
+        if (true) return elem(get(getOpt(get(get(elem(get(get(self, "vertex"), "rays"), d_1[0]), "terminal"), "across"), "vertex"), "rays"), d_1[0]);
         return null;
       }) });
       return null;
     });
+    c.field("bound", self -> null);
+    c.method("exchange", (self, a1) -> {
+      Object[] to_0 = { arg(a1, 0) };
+      if (truthy(!eq(get(self, "bound"), null))) {
+        Object[] given_0 = new Object[1]; given_0[0] = get(self, "bound");
+        set(self, "bound", null);
+        if (true) return given_0[0];
+      }
+      Object[] straight_0 = new Object[1]; straight_0[0] = get(self, "steps");
+      if (truthy((truthy((truthy(eq(to_0[0], self)) || truthy(eq(straight_0[0], null)))) || truthy(eq(to_0[0], straight_0[0]))))) {
+        if (true) return to_0[0];
+      }
+      if (truthy(m_some(get(get(self, "vertex"), "rays"), (Fn) (a3) -> {
+        Object[] r_2 = { arg(a3, 0) };
+        if (true) return eq(get(r_2[0], "bound"), to_0[0]);
+        return null;
+      }))) {
+        if (true) return straight_0[0];
+      }
+      Object[] partner_0 = new Object[1]; partner_0[0] = m_first(filt(get(get(self, "vertex"), "rays"), (Fn) (a3) -> {
+        Object[] r_2 = { arg(a3, 0) };
+        if (true) return (truthy(!eq(r_2[0], self)) && truthy(eq(get(r_2[0], "steps"), to_0[0])));
+        return null;
+      }));
+      if (truthy(eq(partner_0[0], null))) {
+        if (true) return straight_0[0];
+      }
+      if (truthy(m_empty(get(to_0[0], "incoming")))) {
+        Object[] moved_0 = new Object[1]; moved_0[0] = (truthy(!eq(get(partner_0[0], "going"), null)) && truthy(m_some(get(get(partner_0[0], "going"), "incoming"), (Fn) (a3) -> {
+          Object[] x_2 = { arg(a3, 0) };
+          if (true) return eq(x_2[0], partner_0[0]);
+          return null;
+        })));
+        if (truthy((truthy(get(partner_0[0], "active")) && truthy(not(moved_0[0]))))) {
+          set(partner_0[0], "bound", straight_0[0]);
+        }
+        if (true) return to_0[0];
+      }
+      if (truthy((truthy(eq(len(get(to_0[0], "incoming")), 1.0)) && truthy(eq(elem(get(to_0[0], "incoming"), 0.0), partner_0[0]))))) {
+        set(to_0[0], "incoming", list());
+        set(get(to_0[0], "initial"), "arriving", false);
+        set(get(to_0[0], "terminal"), "arriving", false);
+        call(partner_0[0], "land", new Object[] { straight_0[0] });
+        if (true) return to_0[0];
+      }
+      if (true) return straight_0[0];
+      return null;
+    });
     c.method("hand", (self, a1) -> {
       Object[] to_0 = { arg(a1, 0) };
+      if (true) return call(self, "land", new Object[] { call(self, "exchange", new Object[] { to_0[0] }) });
+      return null;
+    });
+    c.method("land", (self, a1) -> {
+      Object[] to_0 = { arg(a1, 0) };
+      m_push(get(to_0[0], "incoming"), self);
+      set(self, "going", to_0[0]);
       set(get(to_0[0], "initial"), "arriving", true);
       set(get(to_0[0], "terminal"), "arriving", true);
       for (Object e1 : items(get(get(get(get(self, "vertex"), "world"), "theory"), "carried"))) {
         Object[] name_1 = { e1 };
         setAt(to_0[0], name_1[0], elem(self, name_1[0]));
       };
+      return null;
+    });
+    c.getter("stay", (self, a1) -> {
+      if (truthy(eq(get(self, "going"), self))) {
+        if (true) return null;
+      }
+      if (truthy(!eq(get(self, "going"), null))) {
+        Object[] left_0 = new Object[1]; left_0[0] = get(self, "going");
+        set(left_0[0], "incoming", filt(get(left_0[0], "incoming"), (Fn) (a3) -> {
+          Object[] x_2 = { arg(a3, 0) };
+          if (true) return !eq(x_2[0], self);
+          return null;
+        }));
+        if (truthy(m_empty(get(left_0[0], "incoming")))) {
+          set(get(left_0[0], "initial"), "arriving", false);
+          set(get(left_0[0], "terminal"), "arriving", false);
+        }
+      }
+      if (true) return call(self, "land", new Object[] { self });
       return null;
     });
     c.getter("settle", (self, a1) -> {
@@ -123,14 +200,7 @@ static final class C_Ray {
         }
         if (true) return null;
       }
-      Object[] here_0 = new Object[1]; here_0[0] = get(self, "vertex");
-      Object[] there_0 = new Object[1]; there_0[0] = get(to_0[0], "vertex");
-      if (truthy((truthy(not(get(there_0[0], "vacuum"))) || truthy(not(get(here_0[0], "vacuum")))))) {
-        call(self, "hand", new Object[] { to_0[0] });
-        if (true) return null;
-      }
-      call(here_0[0], "swap", new Object[] { there_0[0] });
-      if (true) return call(self, "hand", new Object[] { elem(get(here_0[0], "rays"), get(to_0[0], "exit")) });
+      if (true) return call(self, "hand", new Object[] { to_0[0] });
       return null;
     });
     c.getter("SETTLE", (self, a1) -> {
@@ -172,7 +242,7 @@ static final class C_Boundary {
       if (truthy(not(get(get(get(self, "vertex"), "world"), "expands")))) {
         if (true) return null;
       }
-      if (true) return call(get(get(self, "vertex"), "world"), "make", new Object[] { get(self, "vertex"), get(get(self, "ray"), "exit") });
+      if (true) return call(get(get(self, "vertex"), "world"), "grow", new Object[] { self });
       return null;
     });
   }
@@ -232,6 +302,7 @@ static final class C_Edge {
       if (true) return (truthy((truthy((truthy(!eq(get(self, "initial"), null)) && truthy(!eq(get(self, "terminal"), null)))) && truthy(get(get(self, "initial"), "active")))) && truthy(get(get(self, "terminal"), "active")));
       return null;
     });
+    c.field("coin", self -> 0.0);
     c.getter("ANNIHILATE", (self, a1) -> {
       get(get(get(self, "initial"), "ray"), "deactivate");
       get(get(get(self, "terminal"), "ray"), "deactivate");
@@ -244,10 +315,10 @@ static final class C_Edge {
       Object[] a_0 = new Object[1]; a_0[0] = get(get(self, "initial"), "ray");
       Object[] b_0 = new Object[1]; b_0[0] = get(get(self, "terminal"), "ray");
       if (!truthy(get(elem(get(here_0[0], "rays"), call(g_0[0], "opposite", new Object[] { get(a_0[0], "exit") })), "active"))) {
-        call(get(here_0[0], "world"), "grow", new Object[] { sub(get(here_0[0], "at"), elem(get(g_0[0], "offsets"), get(a_0[0], "exit"))) });
+        call(get(here_0[0], "world"), "grow", new Object[] { get(elem(get(here_0[0], "rays"), call(g_0[0], "opposite", new Object[] { get(a_0[0], "exit") })), "terminal") });
       }
       if (!truthy(get(elem(get(there_0[0], "rays"), call(g_0[0], "opposite", new Object[] { get(b_0[0], "exit") })), "active"))) {
-        call(get(there_0[0], "world"), "grow", new Object[] { sub(get(there_0[0], "at"), elem(get(g_0[0], "offsets"), get(b_0[0], "exit"))) });
+        call(get(there_0[0], "world"), "grow", new Object[] { get(elem(get(there_0[0], "rays"), call(g_0[0], "opposite", new Object[] { get(b_0[0], "exit") })), "terminal") });
       }
       if (true) return call(here_0[0], "fold", new Object[] { there_0[0] });
       return null;
@@ -284,11 +355,19 @@ static final class C_Vertex {
       return null;
     });
     c.getter("worth", (self, a1) -> {
-      if (true) return m_map(get(self, "folds"), (Fn) (a3) -> {
+      if (true) return (truthy(get(get(self, "world"), "spreads_record")) ? (Object) m_map(get(self, "folds"), (Fn) (a3) -> {
+        Object[] __2 = { arg(a3, 0) };
+        if (true) return div(mul(get(K("Vertex"), "WORTH"), m_reduce(get(self, "folds"), 0.0, (Fn) (a5) -> {
+          Object[] a_4 = { arg(a5, 0) }; Object[] f_4 = { arg(a5, 1) };
+          if (true) return add(a_4[0], f_4[0]);
+          return null;
+        })), len(get(self, "folds")));
+        return null;
+      }) : (Object) m_map(get(self, "folds"), (Fn) (a3) -> {
         Object[] f_2 = { arg(a3, 0) };
         if (true) return mul(get(K("Vertex"), "WORTH"), f_2[0]);
         return null;
-      });
+      }));
       return null;
     });
     c.field("held", self -> list());
@@ -321,13 +400,16 @@ static final class C_Vertex {
     c.method("outward", (self, a1) -> {
       Object[] d_0 = { arg(a1, 0) };
       Object[] there_0 = new Object[1]; there_0[0] = getOpt(get(get(elem(get(self, "rays"), d_0[0]), "terminal"), "across"), "vertex");
-      if (truthy(eq(there_0[0], null))) {
+      if (truthy((truthy(eq(there_0[0], null)) || truthy(eq(there_0[0], self))))) {
         if (true) return null;
       }
-      if (truthy(get(there_0[0], "alive"))) {
-        if (true) return there_0[0];
+      if (truthy(not(get(there_0[0], "alive")))) {
+        there_0[0] = get(there_0[0], "folded_into");
       }
-      if (true) return (truthy(eq(get(there_0[0], "folded_into"), self)) ? (Object) call(there_0[0], "outward", new Object[] { d_0[0] }) : (Object) get(there_0[0], "folded_into"));
+      if (truthy(eq(there_0[0], self))) {
+        there_0[0] = getOpt(get(get(elem(get(there_0[0], "rays"), d_0[0]), "terminal"), "across"), "vertex");
+      }
+      if (true) return (truthy(((truthy(eq(there_0[0], null)) || truthy(eq(there_0[0], self))))) ? (Object) null : (Object) there_0[0]);
       return null;
     });
     c.method("drift", (self, a1) -> {
@@ -341,21 +423,37 @@ static final class C_Vertex {
     });
     c.method("fold", (self, a1) -> {
       Object[] b_0 = { arg(a1, 0) };
-      if (truthy(eq(b_0[0], self))) {
-        if (true) return null;
-      }
       Object[] d_0 = new Object[1]; d_0[0] = m_index_of(get(self, "rays"), m_first(filt(get(self, "rays"), (Fn) (a3) -> {
         Object[] r_2 = { arg(a3, 0) };
-        if (true) return eq(call(self, "outward", new Object[] { get(r_2[0], "exit") }), b_0[0]);
+        if (true) return eq(getOpt(get(get(r_2[0], "terminal"), "across"), "vertex"), b_0[0]);
         return null;
       })));
       if (truthy(!eq(d_0[0], null))) {
         setAt(get(self, "folds"), d_0[0], add(elem(get(self, "folds"), d_0[0]), 1.0));
       }
-      call(self, "hold", new Object[] { b_0[0] });
-      set(get(self, "world"), "folded", add(get(get(self, "world"), "folded"), 1.0));
+      if (truthy((truthy(not(get(self, "alive"))) || truthy(not(get(b_0[0], "alive")))))) {
+        if (true) return null;
+      }
+      m_push(get(self, "offers"), b_0[0]);
+      if (true) return m_push(get(b_0[0], "offered"), self);
       return null;
     });
+    c.field("offers", self -> list());
+    c.field("offered", self -> list());
+    c.getter("choice", (self, a1) -> {
+      Object[] best_0 = new Object[1]; best_0[0] = m_most(m_concat(get(self, "offers"), get(self, "offered")), (Fn) (a3) -> {
+        Object[] c__2 = { arg(a3, 0) };
+        if (true) return get(get(get(m_first(filt(get(self, "rays"), (Fn) (a5) -> {
+          Object[] r_4 = { arg(a5, 0) };
+          if (true) return eq(getOpt(get(get(r_4[0], "terminal"), "across"), "vertex"), c__2[0]);
+          return null;
+        })), "terminal"), "edge"), "coin");
+        return null;
+      });
+      if (true) return (truthy(eq(best_0[0], null)) ? (Object) null : (Object) elem(best_0[0], 0.0));
+      return null;
+    });
+    c.field("chose", self -> null);
     c.method("hold", (self, a1) -> {
       Object[] b_0 = { arg(a1, 0) };
       set(self, "density", add(get(self, "density"), get(b_0[0], "density")));
@@ -419,36 +517,43 @@ static final class C_Vertex {
     c.getter("unfold", (self, a1) -> {
       for (Object e1 : items(get(self, "rays"))) {
         Object[] r_1 = { e1 };
-        if (truthy(gt(elem(get(self, "folds"), get(r_1[0], "exit")), 0.0))) {
-          setAt(get(self, "folds"), get(r_1[0], "exit"), sub(elem(get(self, "folds"), get(r_1[0], "exit")), 1.0));
-        }
+        setAt(get(self, "folds"), get(r_1[0], "exit"), 0.0);
       };
-      Object[] back_0 = new Object[1]; back_0[0] = m_last(get(self, "held"));
-      if (truthy((truthy(!eq(back_0[0], null)) && truthy(!eq(call(get(self, "world"), "at", new Object[] { get(back_0[0], "at") }), null))))) {
-        if (true) return null;
-      }
+      Object[] back_0 = new Object[1]; back_0[0] = (truthy(get(self, "alive")) ? (Object) m_last(get(self, "held")) : (Object) self);
       if (truthy(!eq(back_0[0], null))) {
-        set(self, "held", m_take(get(self, "held"), sub(len(get(self, "held")), 1.0)));
-        set(back_0[0], "folded_into", null);
-        m_push(get(get(self, "world"), "living"), back_0[0]);
-        if (truthy(gt(get(self, "density"), 1.0))) {
-          set(self, "density", sub(get(self, "density"), 1.0));
-        }
+        set(back_0[0], "returning", true);
         if (true) return back_0[0];
       }
-      if (truthy(not(get(get(self, "world"), "expands")))) {
-        if (true) return null;
-      }
-      for (Object e1 : items(get(self, "rays"))) {
-        Object[] r_1 = { e1 };
-        if (truthy(eq(call(self, "outward", new Object[] { get(r_1[0], "exit") }), null))) {
-          Object[] made_1 = new Object[1]; made_1[0] = call(get(self, "world"), "make", new Object[] { self, get(r_1[0], "exit") });
-          if (truthy(!eq(made_1[0], null))) {
-            if (true) return made_1[0];
+      if (truthy(get(get(self, "world"), "expands"))) {
+        for (Object e1 : items(get(self, "rays"))) {
+          Object[] r_1 = { e1 };
+          if (truthy(eq(call(self, "outward", new Object[] { get(r_1[0], "exit") }), null))) {
+            Object[] made_1 = new Object[1]; made_1[0] = call(get(self, "world"), "make", new Object[] { self, get(r_1[0], "exit") });
+            if (truthy(!eq(made_1[0], null))) {
+              if (true) return made_1[0];
+            }
           }
-        }
-      };
-      if (true) return null;
+        };
+      }
+      if (true) return get(self, "grow");
+      return null;
+    });
+    c.field("returning", self -> false);
+    c.getter("stand_again", (self, a1) -> {
+      Object[] back_0 = new Object[1]; back_0[0] = self;
+      Object[] keeper_0 = new Object[1]; keeper_0[0] = get(back_0[0], "folded_into");
+      set(keeper_0[0], "held", filt(get(keeper_0[0], "held"), (Fn) (a3) -> {
+        Object[] h_2 = { arg(a3, 0) };
+        if (true) return !eq(h_2[0], back_0[0]);
+        return null;
+      }));
+      set(back_0[0], "folded_into", null);
+      m_push(get(get(self, "world"), "living"), back_0[0]);
+      set(keeper_0[0], "density", sub(get(keeper_0[0], "density"), get(back_0[0], "density")));
+      return null;
+    });
+    c.getter("grow", (self, a1) -> {
+      if (true) return m_split(get(self, "world"), self);
       return null;
     });
     c.getter("CREATE", (self, a1) -> {
@@ -732,6 +837,11 @@ static final class C_Theory {
     c.field("rules", self -> list());
     c.field("visuals", self -> list());
     c.field("theorems", self -> list());
+    c.method("beside", (self, a1) -> {
+      Object[] step_0 = { arg(a1, 0) };
+      if (true) return list();
+      return null;
+    });
     c.field("carried", self -> list());
     c.getter("lattice", (self, a1) -> {
       if (true) return null;
@@ -850,6 +960,26 @@ static final class C_World {
         if (true) return null;
       }
       Object[] standing_0 = new Object[1]; standing_0[0] = call(self, "at", new Object[] { at_0[0] });
+      Object[] v_0 = new Object[1]; v_0[0] = call(self, "fresh", new Object[] { at_0[0] });
+      if (truthy(!eq(standing_0[0], null))) {
+        call(standing_0[0], "hold", new Object[] { v_0[0] });
+      }
+      if (truthy(!eq(standing_0[0], null))) {
+        if (true) return v_0[0];
+      }
+      Object[] g_0 = new Object[1]; g_0[0] = get(self, "geometry");
+      for (double i1 = 0; i1 < num(get(g_0[0], "DEG")); i1++) {
+        Object[] d_1 = { i1 };
+        Object[] q_1 = new Object[1]; q_1[0] = call(self, "at", new Object[] { add(at_0[0], elem(get(g_0[0], "offsets"), d_1[0])) });
+        if (truthy((truthy((truthy(!eq(q_1[0], null)) && truthy(!eq(q_1[0], v_0[0])))) && truthy(eq(get(get(elem(get(q_1[0], "rays"), call(g_0[0], "opposite", new Object[] { d_1[0] })), "terminal"), "across"), null))))) {
+          call(make("Edge", new Object[] {  }), "link", new Object[] { get(elem(get(v_0[0], "rays"), d_1[0]), "terminal"), get(elem(get(q_1[0], "rays"), call(g_0[0], "opposite", new Object[] { d_1[0] })), "terminal") });
+        }
+      };
+      if (true) return v_0[0];
+      return null;
+    });
+    c.method("fresh", (self, a1) -> {
+      Object[] at_0 = { arg(a1, 0) };
       Object[] v_0 = new Object[1]; v_0[0] = make("Vertex", new Object[] { kw("world", self), kw("at", at_0[0]), kw("ordinal", len(get(self, "vertices"))) });
       for (double i1 = 0; i1 < num(get(get(self, "geometry"), "DEG")); i1++) {
         Object[] d_1 = { i1 };
@@ -865,9 +995,6 @@ static final class C_World {
         if (true) return 0.0;
         return null;
       }));
-      if (truthy(!eq(standing_0[0], null))) {
-        call(standing_0[0], "hold", new Object[] { v_0[0] });
-      }
       m_push(get(self, "vertices"), v_0[0]);
       if (truthy(get(v_0[0], "alive"))) {
         m_push(get(self, "living"), v_0[0]);
@@ -875,17 +1002,70 @@ static final class C_World {
       if (truthy(get(v_0[0], "alive"))) {
         setAt(get(self, "positions_index"), get(get(v_0[0], "at"), "key"), v_0[0]);
       }
-      if (truthy(!eq(standing_0[0], null))) {
-        if (true) return v_0[0];
+      if (true) return v_0[0];
+      return null;
+    });
+    c.method("grow", (self, a1) -> {
+      Object[] from_0 = { arg(a1, 0) };
+      Object[] beyond_0 = new Object[1]; beyond_0[0] = get(from_0[0], "across");
+      if (truthy(!eq(beyond_0[0], null))) {
+        Object[] hub_0 = new Object[1]; hub_0[0] = (truthy(get(get(beyond_0[0], "vertex"), "alive")) ? (Object) get(beyond_0[0], "vertex") : (Object) get(get(beyond_0[0], "vertex"), "folded_into"));
+        set(hub_0[0], "density", add(get(hub_0[0], "density"), 1.0));
+        if (true) return hub_0[0];
       }
-      for (double i1 = 0; i1 < num(get(get(self, "geometry"), "DEG")); i1++) {
-        Object[] d_1 = { i1 };
-        Object[] there_1 = new Object[1]; there_1[0] = call(self, "at", new Object[] { add(at_0[0], elem(get(get(self, "geometry"), "offsets"), d_1[0])) });
-        if (truthy(!eq(there_1[0], null))) {
-          call(make("Edge", new Object[] {  }), "link", new Object[] { get(elem(get(v_0[0], "rays"), d_1[0]), "terminal"), get(elem(get(there_1[0], "rays"), call(get(self, "geometry"), "opposite", new Object[] { d_1[0] })), "terminal") });
+      if (true) return call(self, "put_on", new Object[] { from_0[0] });
+      return null;
+    });
+    c.method("put_on", (self, a1) -> {
+      Object[] from_0 = { arg(a1, 0) };
+      Object[] g_0 = new Object[1]; g_0[0] = get(self, "geometry");
+      Object[] d_0 = new Object[1]; d_0[0] = get(get(from_0[0], "ray"), "exit");
+      Object[] at_0 = new Object[1]; at_0[0] = add(get(get(from_0[0], "vertex"), "at"), elem(get(g_0[0], "offsets"), d_0[0]));
+      if (truthy(ge(len(get(self, "vertices")), get(self, "bound")))) {
+        if (true) return null;
+      }
+      if (truthy(not(call(self, "within_margin", new Object[] { at_0[0] })))) {
+        if (true) return null;
+      }
+      Object[] beyond_0 = new Object[1]; beyond_0[0] = get(from_0[0], "across");
+      Object[] v_0 = new Object[1]; v_0[0] = call(self, "fresh", new Object[] { at_0[0] });
+      call(make("Edge", new Object[] {  }), "link", new Object[] { get(elem(get(v_0[0], "rays"), call(g_0[0], "opposite", new Object[] { d_0[0] })), "terminal"), from_0[0] });
+      if (truthy((truthy(!eq(beyond_0[0], null)) && truthy(get(get(beyond_0[0], "vertex"), "alive"))))) {
+        call(make("Edge", new Object[] {  }), "link", new Object[] { get(elem(get(v_0[0], "rays"), d_0[0]), "terminal"), beyond_0[0] });
+      }
+      Object[] here_0 = new Object[1]; here_0[0] = get(from_0[0], "vertex");
+      for (Object e1 : items(filt(rng(get(g_0[0], "DEG")), (Fn) (a4) -> {
+        Object[] e_3 = { arg(a4, 0) };
+        if (true) return (truthy(!eq(e_3[0], d_0[0])) && truthy(!eq(e_3[0], call(g_0[0], "opposite", new Object[] { d_0[0] }))));
+        return null;
+      }))) {
+        Object[] e_1 = { e1 };
+        Object[] side_1 = new Object[1]; side_1[0] = call(here_0[0], "outward", new Object[] { e_1[0] });
+        Object[] t_1 = new Object[1]; t_1[0] = (truthy(eq(side_1[0], null)) ? (Object) null : (Object) call(side_1[0], "outward", new Object[] { d_0[0] }));
+        Object[] back_1 = new Object[1]; back_1[0] = (truthy(eq(t_1[0], null)) ? (Object) null : (Object) get(elem(get(t_1[0], "rays"), call(g_0[0], "opposite", new Object[] { e_1[0] })), "terminal"));
+        if (truthy((truthy((truthy(!eq(back_1[0], null)) && truthy(!eq(t_1[0], v_0[0])))) && truthy(eq(get(back_1[0], "across"), null))))) {
+          call(make("Edge", new Object[] {  }), "link", new Object[] { get(elem(get(v_0[0], "rays"), e_1[0]), "terminal"), back_1[0] });
         }
       };
       if (true) return v_0[0];
+      return null;
+    });
+    c.method("split", (self, a1) -> {
+      Object[] v_0 = { arg(a1, 0) };
+      set(v_0[0], "density", add(get(v_0[0], "density"), 1.0));
+      if (true) return v_0[0];
+      return null;
+    });
+    c.method("join", (self, a1) -> {
+      Object[] a_0 = { arg(a1, 0) }; Object[] b_0 = { arg(a1, 1) };
+      for (Object e1 : items(list(a_0[0], b_0[0]))) {
+        Object[] x_1 = { e1 };
+        Object[] old_1 = new Object[1]; old_1[0] = get(x_1[0], "across");
+        if (truthy((truthy((truthy(!eq(old_1[0], null)) && truthy(eq(get(old_1[0], "across"), x_1[0])))) && truthy(get(get(old_1[0], "vertex"), "alive"))))) {
+          set(old_1[0], "edge", make("Edge", new Object[] { kw("initial", old_1[0]) }));
+        }
+      };
+      if (true) return call(make("Edge", new Object[] {  }), "link", new Object[] { a_0[0], b_0[0] });
       return null;
     });
     c.method("within_margin", (self, a1) -> {
@@ -899,12 +1079,7 @@ static final class C_World {
     });
     c.method("make", (self, a1) -> {
       Object[] here_0 = { arg(a1, 0) }; Object[] d_0 = { arg(a1, 1) };
-      if (true) return call(self, "place", new Object[] { add(get(here_0[0], "at"), elem(get(get(self, "geometry"), "offsets"), d_0[0])) });
-      return null;
-    });
-    c.method("grow", (self, a1) -> {
-      Object[] at_0 = { arg(a1, 0) };
-      if (true) return call(self, "place", new Object[] { at_0[0] });
+      if (true) return call(self, "grow", new Object[] { get(elem(get(here_0[0], "rays"), d_0[0]), "terminal") });
       return null;
     });
     c.method("relocate", (self, a1) -> {
@@ -935,19 +1110,19 @@ static final class C_World {
         if (true) return list(self);
       }
       if (truthy(eq(kind_0[0], "Vertex"))) {
-        if (true) return get(self, "live");
+        if (true) return get(self, "vertices");
       }
       if (truthy(eq(kind_0[0], "Source"))) {
         if (true) return get(self, "sources");
       }
       if (truthy(eq(kind_0[0], "Ray"))) {
-        if (true) return m_map(get(self, "live"), (Fn) (a3) -> {
+        if (true) return m_map(get(self, "vertices"), (Fn) (a3) -> {
           Object[] v_2 = { arg(a3, 0) };
           if (true) return many(get(v_2[0], "rays"));
           return null;
         });
       }
-      Object[] rays_0 = new Object[1]; rays_0[0] = m_reduce(get(self, "live"), list(), (Fn) (a3) -> {
+      Object[] rays_0 = new Object[1]; rays_0[0] = m_reduce(get(self, "vertices"), list(), (Fn) (a3) -> {
         Object[] out_2 = { arg(a3, 0) }; Object[] v_2 = { arg(a3, 1) };
         if (true) return m_reduce(get(v_2[0], "rays"), out_2[0], (Fn) (a5) -> {
           Object[] o_4 = { arg(a5, 0) }; Object[] r_4 = { arg(a5, 1) };
@@ -966,11 +1141,13 @@ static final class C_World {
       if (truthy(eq(kind_0[0], "Edge"))) {
         if (true) return m_map(filt(rays_0[0], (Fn) (a4) -> {
           Object[] r_3 = { arg(a4, 0) };
-          if (true) return (truthy(!eq(get(r_3[0], "ahead"), null)) && truthy(lt(get(get(r_3[0], "vertex"), "ordinal"), get(get(r_3[0], "ahead"), "ordinal"))));
+          if (true) return (truthy(!eq(get(get(r_3[0], "terminal"), "across"), null)) && truthy(lt(get(get(r_3[0], "vertex"), "ordinal"), get(get(get(get(r_3[0], "terminal"), "across"), "vertex"), "ordinal"))));
           return null;
         }), (Fn) (a3) -> {
           Object[] r_2 = { arg(a3, 0) };
-          if (true) return get(get(r_2[0], "terminal"), "edge");
+          Object[] e_2 = new Object[1]; e_2[0] = get(get(r_2[0], "terminal"), "edge");
+          set(e_2[0], "coin", get(get(self, "random"), "next"));
+          if (true) return call(self, "draw", new Object[] { list(1.0, 1.0), list(e_2[0], make("Edge", new Object[] { kw("initial", get(e_2[0], "terminal")), kw("terminal", get(e_2[0], "initial")) })) });
           return null;
         });
       }
@@ -986,10 +1163,181 @@ static final class C_World {
       };
       for (Object e1 : items(get(get(self, "theory"), "rules"))) {
         Object[] rule_1 = { e1 };
-        for (Object e2 : items(call(rule_1[0], "matches", new Object[] { self }))) {
-          Object[] x_2 = { e2 };
-          call(rule_1[0], "apply", new Object[] { x_2[0] });
+        call(self, "pass", new Object[] { rule_1[0] });
+      };
+      return null;
+    });
+    c.method("pass", (self, a1) -> {
+      Object[] rule_0 = { arg(a1, 0) };
+      Object[] dark_0 = new Object[1]; dark_0[0] = list();
+      for (Object e1 : items(call(rule_0[0], "matches", new Object[] { self }))) {
+        Object[] x_1 = { e1 };
+        Object[] ends_1 = new Object[1]; ends_1[0] = call(K("World"), "ends_of", new Object[] { x_1[0] });
+        Object[] was_1 = new Object[1]; was_1[0] = m_map(ends_1[0], (Fn) (a4) -> {
+          Object[] b_3 = { arg(a4, 0) };
+          if (true) return get(b_3[0], "active");
+          return null;
+        });
+        Object[] pts_1 = new Object[1]; pts_1[0] = call(K("World"), "points_of", new Object[] { x_1[0] });
+        call(rule_0[0], "apply", new Object[] { x_1[0] });
+        for (double i2 = 0; i2 < num(len(ends_1[0])); i2++) {
+          Object[] i_2 = { i2 };
+          if (truthy((truthy(elem(was_1[0], i_2[0])) && truthy(not(get(elem(ends_1[0], i_2[0]), "active")))))) {
+            m_push(dark_0[0], elem(ends_1[0], i_2[0]));
+            set(elem(ends_1[0], i_2[0]), "active", true);
+          }
         };
+      };
+      get(self, "untangle");
+      get(self, "settle");
+      if (truthy((truthy(get(self, "meets_at_points")) && truthy(eq(get(rule_0[0], "id"), "/c"))))) {
+        get(self, "meet_at_points");
+      }
+      if (true) return call(self, "commit", new Object[] { dark_0[0] });
+      return null;
+    });
+    c.field("meets_at_points", self -> false);
+    c.field("spreads_record", self -> true);
+    c.getter("meet_at_points", (self, a1) -> {
+      Object[] g_0 = new Object[1]; g_0[0] = get(self, "geometry");
+      for (Object e1 : items(get(self, "vertices"))) {
+        Object[] v_1 = { e1 };
+        for (Object e2 : items(filt(rng(get(g_0[0], "DEG")), (Fn) (a5) -> {
+          Object[] d_4 = { arg(a5, 0) };
+          if (true) return lt(d_4[0], call(g_0[0], "opposite", new Object[] { d_4[0] }));
+          return null;
+        }))) {
+          Object[] d_2 = { e2 };
+          Object[] a_2 = new Object[1]; a_2[0] = elem(get(v_1[0], "rays"), d_2[0]);
+          Object[] b_2 = new Object[1]; b_2[0] = elem(get(v_1[0], "rays"), call(g_0[0], "opposite", new Object[] { d_2[0] }));
+          if (truthy((truthy((truthy((truthy(get(a_2[0], "arriving")) && truthy(get(b_2[0], "arriving")))) && truthy(m_some(get(a_2[0], "incoming"), (Fn) (a5) -> {
+            Object[] x_4 = { arg(a5, 0) };
+            if (true) return !eq(get(x_4[0], "vertex"), v_1[0]);
+            return null;
+          })))) && truthy(m_some(get(b_2[0], "incoming"), (Fn) (a5) -> {
+            Object[] x_4 = { arg(a5, 0) };
+            if (true) return !eq(get(x_4[0], "vertex"), v_1[0]);
+            return null;
+          }))))) {
+            for (Object e3 : items(list(a_2[0], b_2[0]))) {
+              Object[] r_3 = { e3 };
+              set(get(r_3[0], "initial"), "arriving", false);
+              set(get(r_3[0], "terminal"), "arriving", false);
+              set(r_3[0], "incoming", list());
+            };
+            set(self, "annihilations", add(get(self, "annihilations"), 1.0));
+          }
+        };
+      };
+      return null;
+    });
+    c.getter("untangle", (self, a1) -> {
+      Object[] again_0 = new Object[1]; again_0[0] = true;
+      while (truthy(again_0[0])) {
+        again_0[0] = false;
+        for (Object e1 : items(get(self, "vertices"))) {
+          Object[] v_1 = { e1 };
+          for (Object e2 : items(get(v_1[0], "rays"))) {
+            Object[] r_2 = { e2 };
+            Object[] others_2 = new Object[1]; others_2[0] = filt(get(r_2[0], "incoming"), (Fn) (a5) -> {
+              Object[] x_4 = { arg(a5, 0) };
+              if (true) return !eq(x_4[0], r_2[0]);
+              return null;
+            });
+            if (truthy((truthy(gt(len(get(r_2[0], "incoming")), 1.0)) && truthy(not(m_empty(others_2[0])))))) {
+              for (Object e3 : items(others_2[0])) {
+                Object[] x_3 = { e3 };
+                get(x_3[0], "stay");
+              };
+              again_0[0] = true;
+            }
+          };
+        };
+      }
+      for (Object e1 : items(get(self, "vertices"))) {
+        Object[] v_1 = { e1 };
+        for (Object e2 : items(get(v_1[0], "rays"))) {
+          Object[] r_2 = { e2 };
+          if (truthy(not(get(r_2[0], "arriving")))) {
+            set(r_2[0], "incoming", list());
+          }
+        };
+      };
+      return null;
+    });
+    c.getter("settle", (self, a1) -> {
+      for (Object e1 : items(get(self, "vertices"))) {
+        Object[] v_1 = { e1 };
+        if (truthy(get(v_1[0], "returning"))) {
+          get(v_1[0], "stand_again");
+          set(v_1[0], "returning", false);
+        }
+      };
+      for (Object e1 : items(get(self, "vertices"))) {
+        Object[] v_1 = { e1 };
+        set(v_1[0], "chose", get(v_1[0], "choice"));
+      };
+      for (Object e1 : items(get(self, "vertices"))) {
+        Object[] v_1 = { e1 };
+        for (Object e2 : items(get(v_1[0], "offers"))) {
+          Object[] b_2 = { e2 };
+          if (truthy((truthy(eq(get(v_1[0], "chose"), b_2[0])) && truthy(eq(get(b_2[0], "chose"), v_1[0]))))) {
+            call(v_1[0], "hold", new Object[] { b_2[0] });
+            set(self, "folded", add(get(self, "folded"), 1.0));
+          }
+        };
+      };
+      for (Object e1 : items(get(self, "vertices"))) {
+        Object[] v_1 = { e1 };
+        set(v_1[0], "offers", list());
+        set(v_1[0], "offered", list());
+        set(v_1[0], "chose", null);
+      };
+      return null;
+    });
+    c.statik("points_of", (self, a1) -> {
+      Object[] x_0 = { arg(a1, 0) };
+      if (true) return (truthy(instanceOf(x_0[0], "K("Edge")")) ? (Object) list(get(get(x_0[0], "initial"), "vertex"), get(get(x_0[0], "terminal"), "vertex")) : (Object) ((truthy(instanceOf(x_0[0], "K("Vertex")")) ? (Object) list(x_0[0]) : (Object) ((truthy(instanceOf(x_0[0], "K("Boundary")")) ? (Object) list(get(x_0[0], "vertex")) : (Object) ((truthy((x_0[0] instanceof List)) ? (Object) m_map(x_0[0], (Fn) (a3) -> {
+        Object[] r_2 = { arg(a3, 0) };
+        if (true) return get(r_2[0], "vertex");
+        return null;
+      }) : (Object) list())))))));
+      return null;
+    });
+    c.statik("ends_of", (self, a1) -> {
+      Object[] x_0 = { arg(a1, 0) };
+      if (true) return m_reduce(call(K("World"), "points_of", new Object[] { x_0[0] }), list(), (Fn) (a3) -> {
+        Object[] out_2 = { arg(a3, 0) }; Object[] v_2 = { arg(a3, 1) };
+        if (true) return m_reduce(get(v_2[0], "rays"), out_2[0], (Fn) (a5) -> {
+          Object[] o_4 = { arg(a5, 0) }; Object[] r_4 = { arg(a5, 1) };
+          if (true) return m_push(m_push(o_4[0], get(r_4[0], "initial")), get(r_4[0], "terminal"));
+          return null;
+        });
+        return null;
+      });
+      return null;
+    });
+    c.method("commit", (self, a1) -> {
+      Object[] dark_0 = { arg(a1, 0) };
+      for (Object e1 : items(dark_0[0])) {
+        Object[] b_1 = { e1 };
+        set(b_1[0], "active", false);
+      };
+      for (Object e1 : items(filt(get(self, "vertices"), (Fn) (a4) -> {
+        Object[] v_3 = { arg(a4, 0) };
+        if (true) return (truthy(not(get(v_3[0], "alive"))) && truthy(!eq(get(v_3[0], "source"), null)));
+        return null;
+      }))) {
+        Object[] v_1 = { e1 };
+        Object[] hub_1 = new Object[1]; hub_1[0] = get(v_1[0], "folded_into");
+        Object[] src_1 = new Object[1]; src_1[0] = get(v_1[0], "source");
+        set(src_1[0], "cells", m_map(get(src_1[0], "cells"), (Fn) (a4) -> {
+          Object[] c__3 = { arg(a4, 0) };
+          if (true) return (truthy(eq(c__3[0], v_1[0])) ? (Object) hub_1[0] : (Object) c__3[0]);
+          return null;
+        }));
+        set(hub_1[0], "source", src_1[0]);
+        set(v_1[0], "source", null);
       };
       return null;
     });
@@ -1574,6 +1922,14 @@ static final class C_Field {
       }));
       return null;
     });
+    c.field("standing", self -> null);
+    c.getter("standing_shares", (self, a1) -> {
+      if (truthy(eq(get(self, "standing"), null))) {
+        set(self, "standing", get(call(K("Aggregate"), "of", new Object[] { get(self, "theory"), get(self, "DEG") }), "standing"));
+      }
+      if (true) return get(self, "standing");
+      return null;
+    });
     c.method("activity", (self, a1) -> {
       Object[] x_0 = { arg(a1, 0) };
       if (true) return (truthy(lt(x_0[0], 0.0)) ? (Object) 0.0 : (Object) ((truthy(gt(x_0[0], 1.0)) ? (Object) 1.0 : (Object) x_0[0])));
@@ -1587,6 +1943,7 @@ static final class C_Field {
       set(s_0[0], str("DEG"), get(self, "DEG"));
       set(s_0[0], str("F"), 1.0);
       set(s_0[0], str("ω"), 1.0);
+      call(get(self, "standing_shares"), "put_in", new Object[] { s_0[0] });
       Object[] src_0 = new Object[1]; src_0[0] = call(self, "source_at", new Object[] { c__0[0] });
       set(s_0[0], str("m_l"), (truthy(eq(src_0[0], null)) ? (Object) 0.0 : (Object) ((truthy(get(src_0[0], "stepped")) ? (Object) 0.0 : (Object) get(src_0[0], "mass")))));
       set(s_0[0], str("β"), (truthy(eq(src_0[0], null)) ? (Object) 0.0 : (Object) ((truthy(get(src_0[0], "stepped")) ? (Object) 1.0 : (Object) 0.0))));
@@ -3342,8 +3699,8 @@ public static final Cls Expr = cls("Expr", Node, C_Expr::define);
 static final class C_Expr {
   static void define(Cls c) {
     c.field("kind", null);
-    c.staticField("SYMBOLS", self -> list("ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty"));
-    c.staticField("NAMES", self -> list("\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty"));
+    c.staticField("SYMBOLS", self -> list("ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty", "ξ", "η", "h", "μ"));
+    c.staticField("NAMES", self -> list("\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty", "\\xi", "\\eta", "h", "\\mu"));
     c.field("value", self -> 0.0);
     c.field("label", self -> "");
     c.field("of", self -> list());
@@ -5233,10 +5590,24 @@ static final class C_Expr {
           return null;
         }) }) });
       }
-      if (truthy(eq(get(t_0[0], "kind"), "mul"))) {
-        Object[] out_0 = new Object[1]; out_0[0] = m_reduce(m_map(get(t_0[0], "of"), (Fn) (a4) -> {
-          Object[] x_3 = { arg(a4, 0) };
-          if (true) return call(K("Expr"), "expand", new Object[] { x_3[0] });
+      Object[] whole_0 = new Object[1]; whole_0[0] = (Fn) (a2) -> {
+        Object[] x_1 = { arg(a2, 0) };
+        if (true) return (truthy((truthy((truthy((truthy(eq(get(x_1[0], "kind"), "pow")) && truthy(eq(get(get(x_1[0], "base"), "kind"), "add")))) && truthy(eq(get(get(x_1[0], "power"), "kind"), "num")))) && truthy(gt(get(get(x_1[0], "power"), "value"), 1.0)))) && truthy(call(K("Expr"), "is_integer", new Object[] { get(get(x_1[0], "power"), "value") })));
+        return null;
+      };
+      Object[] brackets_0 = new Object[1]; brackets_0[0] = (Fn) (a2) -> {
+        Object[] x_1 = { arg(a2, 0) };
+        if (true) return (truthy(invoke(whole_0[0], new Object[] { x_1[0] })) ? (Object) m_map(rng(get(get(x_1[0], "power"), "value")), (Fn) (a4) -> {
+          Object[] i_3 = { arg(a4, 0) };
+          if (true) return call(K("Expr"), "expand", new Object[] { get(x_1[0], "base") });
+          return null;
+        }) : (Object) list(call(K("Expr"), "expand", new Object[] { x_1[0] })));
+        return null;
+      };
+      if (truthy((truthy(eq(get(t_0[0], "kind"), "mul")) || truthy(invoke(whole_0[0], new Object[] { t_0[0] }))))) {
+        Object[] out_0 = new Object[1]; out_0[0] = m_reduce(m_reduce(((truthy(eq(get(t_0[0], "kind"), "mul")) ? (Object) get(t_0[0], "of") : (Object) list(t_0[0]))), list(), (Fn) (a4) -> {
+          Object[] acc_3 = { arg(a4, 0) }; Object[] x_3 = { arg(a4, 1) };
+          if (true) return m_concat(acc_3[0], invoke(brackets_0[0], new Object[] { x_3[0] }));
           return null;
         }), list(call(K("Expr"), "num", new Object[] { 1.0 })), (Fn) (a3) -> {
           Object[] out_2 = { arg(a3, 0) }; Object[] p_2 = { arg(a3, 1) };
@@ -5618,6 +5989,9 @@ static final class C_Fact {
       if (truthy(eq(get(self, "kind"), "isotropic"))) {
         if (true) return "" + str(get(self, "of")) + " goes every way alike";
       }
+      if (truthy(eq(get(self, "kind"), "averaged"))) {
+        if (true) return "" + str(get(self, "of")) + " is read on the shell's average";
+      }
       if (truthy(eq(get(self, "kind"), "grows"))) {
         if (true) return "" + str(get(self, "of")) + " grows as " + str(call(K("Expr"), "show", new Object[] { get(self, "to") })) + "";
       }
@@ -5792,14 +6166,20 @@ static final class C_Line {
       if (true) return "{\"id\": " + str(quoted(get(self, "id"))) + ", \"kind\": " + str(quoted(get(self, "kind"))) + ", \"via\": " + str(quoted(get(self, "via"))) + ", \"line\": " + str(quoted(get(self, "line"))) + ", \"working\": [" + str(working_0[0]) + "], \"because\": " + str(quoted(get(self, "because"))) + ", \"from\": [" + str(upon_0[0]) + "], \"measured\": []" + str(rule_0[0]) + "" + str(deriv_0[0]) + "}";
       return null;
     });
-    c.getter("registry", (self, a1) -> {
+    c.method("registry", (self, a1) -> {
+      Object[] theory_0 = { arg(a1, 0) };
       Object[] sep_0 = new Object[1]; sep_0[0] = ", ";
       Object[] working_0 = new Object[1]; working_0[0] = m_join(m_map(get(self, "working"), (Fn) (a3) -> {
         Object[] w_2 = { arg(a3, 0) };
         if (true) return quoted(w_2[0]);
         return null;
       }), sep_0[0]);
-      if (true) return "{\"kind\": " + str(quoted(get(self, "kind"))) + ", \"via\": " + str(quoted(get(self, "via"))) + ", \"line\": " + str(quoted(get(self, "line"))) + ", \"working\": [" + str(working_0[0]) + "], \"because\": " + str(quoted(get(self, "because"))) + "}";
+      Object[] films_0 = new Object[1]; films_0[0] = m_join(m_map(call(theory_0[0], "beside", new Object[] { get(self, "id") }), (Fn) (a3) -> {
+        Object[] f_2 = { arg(a3, 0) };
+        if (true) return quoted(f_2[0]);
+        return null;
+      }), sep_0[0]);
+      if (true) return "{\"kind\": " + str(quoted(get(self, "kind"))) + ", \"via\": " + str(quoted(get(self, "via"))) + ", \"line\": " + str(quoted(get(self, "line"))) + ", \"working\": [" + str(working_0[0]) + "], \"because\": " + str(quoted(get(self, "because"))) + ", \"films\": [" + str(films_0[0]) + "]}";
       return null;
     });
     c.getter("opens", (self, a1) -> {
@@ -5812,9 +6192,170 @@ static final class C_Line {
 public static final Cls Standing = cls("Standing", Node, C_Standing::define);
 static final class C_Standing {
   static void define(Cls c) {
-    c.field("name", null);
-    c.field("stands", null);
-    c.field("because", null);
+    c.field("rho", null);
+    c.field("nu", null);
+    c.field("DEG", null);
+    c.staticField("CACHE", self -> make(NODE));
+    c.field("CAP", self -> 40.0);
+    c.getter("kept", (self, a1) -> {
+      if (true) return div((sub(get(self, "rho"), get(self, "nu"))), (sub(1.0, get(self, "nu"))));
+      return null;
+    });
+    c.method("lit_standing", (self, a1) -> {
+      Object[] s_0 = { arg(a1, 0) };
+      if (true) return add(get(self, "nu"), mul((sub(s_0[0], get(self, "nu"))), get(self, "kept")));
+      return null;
+    });
+    c.statik("binomial", (self, a1) -> {
+      Object[] n_0 = { arg(a1, 0) }; Object[] p_0 = { arg(a1, 1) };
+      if (true) return m_reduce(rng(n_0[0]), list(1.0), (Fn) (a3) -> {
+        Object[] out_2 = { arg(a3, 0) }; Object[] i_2 = { arg(a3, 1) };
+        if (true) return m_map(rng(add(len(out_2[0]), 1.0)), (Fn) (a5) -> {
+          Object[] j_4 = { arg(a5, 0) };
+          if (true) return add(((truthy(lt(j_4[0], len(out_2[0]))) ? (Object) mul(elem(out_2[0], j_4[0]), (sub(1.0, p_0[0]))) : (Object) 0.0)), ((truthy(gt(j_4[0], 0.0)) ? (Object) mul(elem(out_2[0], sub(j_4[0], 1.0)), p_0[0]) : (Object) 0.0)));
+          return null;
+        });
+        return null;
+      });
+      return null;
+    });
+    c.statik("at", (self, a1) -> {
+      Object[] xs_0 = { arg(a1, 0) }; Object[] i_0 = { arg(a1, 1) };
+      if (true) return (truthy((truthy((ge(i_0[0], 0.0))) && truthy((lt(i_0[0], len(xs_0[0])))))) ? (Object) elem(xs_0[0], i_0[0]) : (Object) 0.0);
+      return null;
+    });
+    c.statik("added", (self, a1) -> {
+      Object[] x_0 = { arg(a1, 0) }; Object[] y_0 = { arg(a1, 1) };
+      if (true) return m_map(rng(sub(add(len(x_0[0]), len(y_0[0])), 1.0)), (Fn) (a3) -> {
+        Object[] m_2 = { arg(a3, 0) };
+        if (true) return m_reduce(rng(len(x_0[0])), 0.0, (Fn) (a5) -> {
+          Object[] acc_4 = { arg(a5, 0) }; Object[] i_4 = { arg(a5, 1) };
+          if (true) return add(acc_4[0], ((truthy((truthy((ge(sub(m_2[0], i_4[0]), 0.0))) && truthy((lt(sub(m_2[0], i_4[0]), len(y_0[0])))))) ? (Object) mul(elem(x_0[0], i_4[0]), elem(y_0[0], sub(m_2[0], i_4[0]))) : (Object) 0.0)));
+          return null;
+        });
+        return null;
+      });
+      return null;
+    });
+    c.method("others", (self, a1) -> {
+      Object[] s_0 = { arg(a1, 0) };
+      Object[] across_0 = new Object[1]; across_0[0] = call(self, "lit_standing", new Object[] { s_0[0] });
+      Object[] created_0 = new Object[1]; created_0[0] = div(get(self, "nu"), across_0[0]);
+      Object[] full_0 = new Object[1]; full_0[0] = call(K("Standing"), "binomial", new Object[] { sub(get(self, "DEG"), 1.0), across_0[0] });
+      Object[] part_0 = new Object[1]; part_0[0] = call(K("Standing"), "binomial", new Object[] { sub(get(self, "DEG"), 1.0), mul(get(self, "kept"), across_0[0]) });
+      if (true) return m_map(rng(get(self, "DEG")), (Fn) (a3) -> {
+        Object[] m_2 = { arg(a3, 0) };
+        if (true) return add(mul(created_0[0], elem(full_0[0], m_2[0])), mul((sub(1.0, created_0[0])), elem(part_0[0], m_2[0])));
+        return null;
+      });
+      return null;
+    });
+    c.method("taken_at", (self, a1) -> {
+      Object[] s_0 = { arg(a1, 0) };
+      Object[] ends_0 = new Object[1]; ends_0[0] = call(self, "others", new Object[] { s_0[0] });
+      Object[] both_0 = new Object[1]; both_0[0] = call(K("Standing"), "added", new Object[] { ends_0[0], ends_0[0] });
+      if (true) return m_reduce(rng(len(both_0[0])), 0.0, (Fn) (a3) -> {
+        Object[] acc_2 = { arg(a3, 0) }; Object[] m_2 = { arg(a3, 1) };
+        if (true) return add(acc_2[0], div(elem(both_0[0], m_2[0]), (add(1.0, m_2[0]))));
+        return null;
+      });
+      return null;
+    });
+    c.method("swallows", (self, a1) -> {
+      Object[] s_0 = { arg(a1, 0) };
+      Object[] across_0 = new Object[1]; across_0[0] = call(self, "lit_standing", new Object[] { s_0[0] });
+      if (true) return mul(mul(mul(div(get(self, "DEG"), 2.0), across_0[0]), across_0[0]), call(self, "taken_at", new Object[] { s_0[0] }));
+      return null;
+    });
+    c.field("opened", self -> 1.0);
+    c.field("xi", self -> 1.0);
+    c.field("eta", self -> 1.0);
+    c.field("h", self -> 0.0);
+    c.field("mu", self -> 1.0);
+    c.getter("settle", (self, a1) -> {
+      Object[] cap_0 = new Object[1]; cap_0[0] = get(self, "CAP");
+      Object[] nu_0 = new Object[1]; nu_0[0] = get(self, "nu");
+      Object[] leave_0 = new Object[1]; leave_0[0] = m_map(rng(cap_0[0]), (Fn) (a3) -> {
+        Object[] j_2 = { arg(a3, 0) };
+        if (true) return call(K("Standing"), "binomial", new Object[] { j_2[0], nu_0[0] });
+        return null;
+      });
+      Object[] also_0 = new Object[1]; also_0[0] = mul(nu_0[0], (sub(2.0, nu_0[0])));
+      Object[] up_0 = new Object[1]; up_0[0] = filled(cap_0[0], 0.0);
+      Object[] down_0 = new Object[1]; down_0[0] = filled(cap_0[0], 0.0);
+      setAt(up_0[0], 0.0, 1.0);
+      for (double i1 = 0; i1 < num(400.0); i1++) {
+        Object[] t_1 = { i1 };
+        Object[] s_1 = new Object[1]; s_1[0] = m_sum(up_0[0]);
+        Object[] g_1 = new Object[1]; g_1[0] = div(call(self, "swallows", new Object[] { s_1[0] }), s_1[0]);
+        Object[] mid_1 = new Object[1]; mid_1[0] = m_map(rng(cap_0[0]), (Fn) (a4) -> {
+          Object[] j_3 = { arg(a4, 0) };
+          if (true) return add(mul(elem(up_0[0], j_3[0]), (sub(1.0, mul(2.0, g_1[0])))), ((truthy(gt(j_3[0], 0.0)) ? (Object) mul(elem(up_0[0], sub(j_3[0], 1.0)), g_1[0]) : (Object) 0.0)));
+          return null;
+        });
+        Object[] gone_1 = new Object[1]; gone_1[0] = m_map(rng(cap_0[0]), (Fn) (a4) -> {
+          Object[] j_3 = { arg(a4, 0) };
+          if (true) return add(elem(down_0[0], j_3[0]), mul(elem(up_0[0], j_3[0]), g_1[0]));
+          return null;
+        });
+        Object[] kept_down_1 = new Object[1]; kept_down_1[0] = m_map(rng(cap_0[0]), (Fn) (a4) -> {
+          Object[] m_3 = { arg(a4, 0) };
+          if (true) return m_reduce(rng(cap_0[0]), 0.0, (Fn) (a6) -> {
+            Object[] acc_5 = { arg(a6, 0) }; Object[] j_5 = { arg(a6, 1) };
+            if (true) return add(acc_5[0], mul(elem(gone_1[0], j_5[0]), call(K("Standing"), "at", new Object[] { elem(leave_0[0], j_5[0]), sub(j_5[0], m_3[0]) })));
+            return null;
+          });
+          return null;
+        });
+        Object[] kept_up_1 = new Object[1]; kept_up_1[0] = m_map(rng(cap_0[0]), (Fn) (a4) -> {
+          Object[] m_3 = { arg(a4, 0) };
+          if (true) return add(mul(elem(mid_1[0], m_3[0]), ((truthy(eq(m_3[0], 0.0)) ? (Object) 1.0 : (Object) 0.0))), m_reduce(rng(cap_0[0]), 0.0, (Fn) (a6) -> {
+            Object[] acc_5 = { arg(a6, 0) }; Object[] j_5 = { arg(a6, 1) };
+            if (true) return add(acc_5[0], ((truthy(ge(j_5[0], 1.0)) ? (Object) mul(elem(mid_1[0], j_5[0]), (add(mul((sub(1.0, also_0[0])), call(K("Standing"), "at", new Object[] { elem(leave_0[0], sub(j_5[0], 1.0)), sub(j_5[0], m_3[0]) })), mul(also_0[0], call(K("Standing"), "at", new Object[] { elem(leave_0[0], sub(j_5[0], 1.0)), sub(sub(j_5[0], 1.0), m_3[0]) }))))) : (Object) 0.0)));
+            return null;
+          }));
+          return null;
+        });
+        Object[] handed_1 = new Object[1]; handed_1[0] = mul(mul(nu_0[0], (sub(1.0, nu_0[0]))), (sub(m_sum(mid_1[0]), elem(mid_1[0], 0.0))));
+        Object[] idle_1 = new Object[1]; idle_1[0] = mul((sub(1.0, nu_0[0])), m_sum(kept_down_1[0]));
+        Object[] e_1 = new Object[1]; e_1[0] = (truthy(gt(idle_1[0], 0.0)) ? (Object) ((truthy(gt(div(handed_1[0], idle_1[0]), 1.0)) ? (Object) 1.0 : (Object) div(handed_1[0], idle_1[0]))) : (Object) 0.0);
+        up_0[0] = m_map(rng(cap_0[0]), (Fn) (a4) -> {
+          Object[] m_3 = { arg(a4, 0) };
+          if (true) return add(elem(kept_up_1[0], m_3[0]), mul((add(nu_0[0], mul((sub(1.0, nu_0[0])), e_1[0]))), elem(kept_down_1[0], m_3[0])));
+          return null;
+        });
+        down_0[0] = m_map(rng(cap_0[0]), (Fn) (a4) -> {
+          Object[] m_3 = { arg(a4, 0) };
+          if (true) return mul(mul((sub(1.0, nu_0[0])), (sub(1.0, e_1[0]))), elem(kept_down_1[0], m_3[0]));
+          return null;
+        });
+        set(self, "opened", s_1[0]);
+        set(self, "xi", div(call(self, "lit_standing", new Object[] { s_1[0] }), get(self, "rho")));
+        set(self, "mu", call(self, "taken_at", new Object[] { s_1[0] }));
+        set(self, "eta", m_sum(mid_1[0]));
+        set(self, "h", sub(1.0, div(elem(mid_1[0], 0.0), m_sum(mid_1[0]))));
+      };
+      if (true) return self;
+      return null;
+    });
+    c.statik("of", (self, a1) -> {
+      Object[] rho_0 = { arg(a1, 0) }; Object[] nu_0 = { arg(a1, 1) }; Object[] DEG_0 = { arg(a1, 2) };
+      Object[] key_0 = new Object[1]; key_0[0] = "" + str(rho_0[0]) + "/" + str(nu_0[0]) + "/" + str(DEG_0[0]) + "";
+      if (truthy(eq(elem(get(K("Standing"), "CACHE"), key_0[0]), null))) {
+        setAt(get(K("Standing"), "CACHE"), key_0[0], get(make("Standing", new Object[] { kw("rho", rho_0[0]), kw("nu", nu_0[0]), kw("DEG", DEG_0[0]) }), "settle"));
+      }
+      if (true) return elem(get(K("Standing"), "CACHE"), key_0[0]);
+      return null;
+    });
+    c.method("put_in", (self, a1) -> {
+      Object[] symbols_0 = { arg(a1, 0) };
+      set(symbols_0[0], str("ξ"), get(self, "xi"));
+      set(symbols_0[0], str("η"), get(self, "eta"));
+      set(symbols_0[0], str("h"), get(self, "h"));
+      set(symbols_0[0], str("μ"), get(self, "mu"));
+      if (true) return symbols_0[0];
+      return null;
+    });
   }
 }
 
@@ -5936,9 +6477,14 @@ static final class C_Proved {
     });
     c.getter("registry", (self, a1) -> {
       Object[] sep_0 = new Object[1]; sep_0[0] = ", ";
+      Object[] theory_0 = new Object[1]; theory_0[0] = m_first(filt(get(K("Gen"), "theories"), (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return eq(get(t_2[0], "name"), get(self, "theory"));
+        return null;
+      }));
       Object[] steps_0 = new Object[1]; steps_0[0] = m_join(m_map(get(self, "steps"), (Fn) (a3) -> {
         Object[] l_2 = { arg(a3, 0) };
-        if (true) return get(l_2[0], "registry");
+        if (true) return call(l_2[0], "registry", new Object[] { theory_0[0] });
         return null;
       }), sep_0[0]);
       Object[] parts_0 = new Object[1]; parts_0[0] = m_join(m_map(get(self, "parts"), (Fn) (a3) -> {
@@ -6248,7 +6794,7 @@ static final class C_Prover {
     c.staticField("MARK", self -> "\n@@ ");
     c.staticField("BODY", self -> list("this.momentum.norm", "p", "this.mass", "m", "this.clock_at(u)", "A"));
     c.staticField("RAYS_SAY", self -> "l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.");
-    c.staticField("SPACE_SAY", self -> "the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here.");
+    c.staticField("SPACE_SAY", self -> "the same narrowings, counted in the points that stand at l. A meeting offers a swallow of one of its two ends into the other, taken where both stand and the settle takes it - \\xi^{2}\\mu of the meetings (vacuum.standing) - so l, seen from one end, gains half a point a swallow; and a creation hands one point back where there is one to hand back, 1 - \\eta + \\eta h of them - a firing is one event on one point. What the world grows behind a meeting, ahead of a ray, or where a creation has nothing to hand back is a new point, not one standing here.");
     c.staticField("LIGHTS", self -> "lights");
     c.staticField("TAKES", self -> "takes");
     c.staticField("RAYS_PER_WAY", self -> "the rays at a local, per way");
@@ -6365,7 +6911,11 @@ static final class C_Prover {
           if (true) return not(m_empty(get(t_2[0], "rules")));
           return null;
         }));
-        m_push(out_0[0], call(K("Step"), "of", new Object[] { make("Fact", new Object[] { kw("kind", "conserved"), kw("of", "\\delta") }), "every rule is a function of its own match", list(), "a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants", list("every one of the " + str(count_0[0]) + " terms the line carries is a rule acting on the match it was handed", "none of them consults anything outside it, so agreement is carried and disagreement is only moved", "the DENSITY is pushed back at a = " + str(call(K("Expr"), "show", new Object[] { a_0[0] })) + ", which is a different quantity") }));
+        Object[] moved_0 = new Object[1]; moved_0[0] = call(self, "carried_by", new Object[] { infos_0[0] });
+        if (truthy(!eq(moved_0[0], null))) {
+          m_push(out_0[0], moved_0[0]);
+        }
+        m_push(out_0[0], call(K("Step"), "of", new Object[] { make("Fact", new Object[] { kw("kind", "conserved"), kw("of", "\\delta") }), "every rule is a function of its own match", (truthy(eq(moved_0[0], null)) ? (Object) list() : (Object) list(get(get(moved_0[0], "fact"), "key"))), "a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants", list("every one of the " + str(count_0[0]) + " terms the line carries is a rule acting on the match it was handed", "none of them consults anything outside it, so agreement is carried and disagreement is only moved", "the DENSITY is pushed back at a = " + str(call(K("Expr"), "show", new Object[] { a_0[0] })) + ", which is a different quantity") }));
       }
       Object[] turning_0 = new Object[1]; turning_0[0] = m_first(filt(infos_0[0], (Fn) (a3) -> {
         Object[] t_2 = { arg(a3, 0) };
@@ -6432,7 +6982,7 @@ static final class C_Prover {
           if (true) return get(t_2[0], "grew_apart_count");
           return null;
         }) }) });
-        m_push(out_0[0], call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "what bodies' rays grow where they meet", grown_0[0] }), named_0[0], list(), "" + str(named_0[0]) + " read on two bodies' rays: each still leaves the point behind it where the way behind is dark, and behind a body's ray - lit by a source, not by CREATE, and met in the vacuum's dark half - nothing stands, so both gates are open", list("behind a vacuum ray: the ray CREATE lit with it, so nothing is grown", "behind a body's ray in the dark half: nothing, so a point is grown", "grown a meeting = " + str(call(K("Expr"), "show", new Object[] { grown_0[0] })) + "") }));
+        m_push(out_0[0], call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "what bodies' rays grow where they meet", grown_0[0] }), named_0[0], list(), "" + str(named_0[0]) + " read on two bodies' rays: each leaves the point behind it where the way behind is dark - and behind a body's ray, met where no vacuum stands, nothing does, so both gates are open", list("behind a ray: dark at 1 - \\rho in the vacuum, nothing at all behind a body's", "grown a meeting = " + str(call(K("Expr"), "show", new Object[] { grown_0[0] })) + "") }));
         Object[] rho__0 = new Object[1]; rho__0[0] = get(K("Prover"), "rho");
         m_push(out_0[0], call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\bar{n}", call(K("Expr"), "num", new Object[] { 0.0 }) }), "the world", list(), "how much of a way carries some body's ray, on the world's mean - a fact about what the world holds, not about its rules, so it is put in; in the settled vacuum, with no body in it, it is nought", list("\\bar{n} = 0 in the empty vacuum, an input where a world is asked about") }));
         Object[] ends_n_0 = new Object[1]; ends_n_0[0] = len(get(K("Prover"), "edge_ends"));
@@ -6478,6 +7028,50 @@ static final class C_Prover {
           m_push(out_0[0], c__1[0]);
         }
       };
+      Object[] order_0 = new Object[1]; order_0[0] = m_map(get(get(self, "theory"), "rules"), (Fn) (a3) -> {
+        Object[] r_2 = { arg(a3, 0) };
+        if (true) return get(r_2[0], "id");
+        return null;
+      });
+      Object[] maker__0 = new Object[1]; maker__0[0] = m_first(filt(acting_0[0], (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return (truthy((truthy(gt(get(t_2[0], "sign"), 0.0)) && truthy(!eq(get(t_2[0], "rays"), "0")))) && truthy(not(get(t_2[0], "outside"))));
+        return null;
+      }));
+      if (truthy((truthy(!eq(maker__0[0], null)) && truthy(!eq(get(maker__0[0], "rule_id"), null))))) {
+        Object[] at_0 = new Object[1]; at_0[0] = m_index_of(order_0[0], get(maker__0[0], "rule_id"));
+        Object[] ahead_0 = new Object[1]; ahead_0[0] = filt(filt(acting_0[0], (Fn) (a4) -> {
+          Object[] t_3 = { arg(a4, 0) };
+          if (true) return (truthy((truthy((truthy(!eq(t_3[0], maker__0[0])) && truthy(!eq(get(t_3[0], "rays"), "0")))) && truthy(not(get(t_3[0], "outside"))))) && truthy(!eq(get(t_3[0], "rule_id"), null)));
+          return null;
+        }), (Fn) (a3) -> {
+          Object[] t_2 = { arg(a3, 0) };
+          if (true) return lt(m_index_of(order_0[0], get(t_2[0], "rule_id")), at_0[0]);
+          return null;
+        });
+        Object[] moved_0 = new Object[1]; moved_0[0] = list();
+        for (Object e1 : items(ahead_0[0])) {
+          Object[] t_1 = { e1 };
+          Object[] w_1 = new Object[1]; w_1[0] = call(K("Prover"), "per_member", new Object[] { get(t_1[0], "ray_count"), call(K("Prover"), "members_of", new Object[] { t_1[0], true }) });
+          if (truthy(!eq(w_1[0], null))) {
+            m_push(moved_0[0], call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "num", new Object[] { w_1[0] }), call(K("Prover"), "body_of", new Object[] { t_1[0] })) }));
+          }
+        };
+        Object[] reads_0 = new Object[1]; reads_0[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "add", new Object[] { m_concat(list(call(K("Expr"), "field", new Object[] { "\\rho" })), moved_0[0]) }) });
+        Object[] names_0 = new Object[1]; names_0[0] = m_join(m_map(ahead_0[0], (Fn) (a3) -> {
+          Object[] t_2 = { arg(a3, 0) };
+          if (true) return m_join(get(t_2[0], "rules"), sep2());
+          return null;
+        }), sep2());
+        Object[] after_0 = new Object[1]; after_0[0] = (truthy(m_empty(names_0[0])) ? (Object) "nothing that moves rays" : (Object) names_0[0]);
+        Object[] listed_0 = new Object[1]; listed_0[0] = (truthy(m_empty(names_0[0])) ? (Object) "none" : (Object) names_0[0]);
+        Object[] r_0 = new Object[1]; r_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "the density the making reads", reads_0[0] }), elem(get(maker__0[0], "rules"), 0.0), list(), "a tick runs the rules in the theory's order, each over what the ones before it left. " + str(m_join(get(maker__0[0], "rules"), sep2())) + " runs after " + str(after_0[0]) + ", so the density it reads is the one the tick began with, moved by what those took and made on a way", list("the order: " + str(m_join(order_0[0], sep2())) + "", "before " + str(elem(get(maker__0[0], "rules"), 0.0)) + ", moving rays: " + str(listed_0[0]) + "", "the making reads " + str(call(K("Expr"), "show", new Object[] { reads_0[0] })) + "") });
+        set(r_0[0], "rule", elem(get(maker__0[0], "rules"), 0.0));
+        m_push(out_0[0], r_0[0]);
+        Object[] own_0 = new Object[1]; own_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "the density " + str(get(maker__0[0], "rule_id")) + " reads", reads_0[0] }), elem(get(maker__0[0], "rules"), 0.0), list(), "the same density, named by the rule that reads it", list() });
+        set(own_0[0], "rule", elem(get(maker__0[0], "rules"), 0.0));
+        m_push(out_0[0], own_0[0]);
+      }
       Object[] maker_0 = new Object[1]; maker_0[0] = m_first(filt(acting_0[0], (Fn) (a3) -> {
         Object[] t_2 = { arg(a3, 0) };
         if (true) return gt(get(t_2[0], "sign"), 0.0);
@@ -6508,20 +7102,32 @@ static final class C_Prover {
         return null;
       }));
       if (truthy(!eq(source_0[0], null))) {
-        Object[] chosen_0 = new Object[1]; chosen_0[0] = list(call(K("Expr"), "field", new Object[] { "\\bar{m}_{x}" }), call(K("Expr"), "field", new Object[] { "l.DEG" }));
+        Object[] over_0 = new Object[1]; over_0[0] = (truthy(eq(get(get(source_0[0], "term"), "rule"), null)) ? (Object) "" : (Object) get(get(get(source_0[0], "term"), "rule"), "over"));
+        Object[] over_s_0 = new Object[1]; over_s_0[0] = (truthy(eq(over_0[0], "Boundary")) ? (Object) "EMISSION is over a Boundary: one way of a point, so the choice is over l.DEG of them" : (Object) "EMISSION is over a " + str(over_0[0]) + "");
+        Object[] where_s_0 = new Object[1]; where_s_0[0] = (truthy(((truthy(eq(get(get(source_0[0], "term"), "rule"), null)) || truthy(eq(get(get(get(source_0[0], "term"), "rule"), "where"), null))))) ? (Object) "it is matched" : (Object) get(get(get(get(source_0[0], "term"), "rule"), "where"), "source"));
+        Object[] chosen_0 = new Object[1]; chosen_0[0] = (truthy(eq(over_0[0], "Boundary")) ? (Object) list(call(K("Expr"), "field", new Object[] { "\\bar{m}_{x}" }), call(K("Expr"), "field", new Object[] { "l.DEG" })) : (Object) list(call(K("Expr"), "field", new Object[] { "\\bar{m}_{x}" })));
         if (truthy(!eq(get(source_0[0], "asked"), null))) {
           m_push(chosen_0[0], get(source_0[0], "asked"));
         }
         Object[] mass_0 = new Object[1]; mass_0[0] = call(K("Expr"), "call", new Object[] { "l.choose", call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "mul", new Object[] { chosen_0[0] }) }) });
-        m_push(out_0[0], call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "l.\\bar{m}", mass_0[0] }), "put in from outside", list(), "the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this", list("the term is " + str(get(source_0[0], "symbol")) + "", "l.\\bar{m} = " + str(call(K("Expr"), "show", new Object[] { mass_0[0] })) + "") }));
+        m_push(out_0[0], call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "l.\\bar{m}", mass_0[0] }), "put in from outside", list(), "the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this", list("the term is " + str(get(source_0[0], "symbol")) + "", over_s_0[0], "it fires where " + str(where_s_0[0]) + " - which ways emit is the source's own to decide", "l.\\bar{m} = " + str(call(K("Expr"), "show", new Object[] { mass_0[0] })) + "") }));
         Object[] parts_0 = new Object[1]; parts_0[0] = list(mass_0[0]);
         if (truthy(!eq(get(source_0[0], "around"), null))) {
           m_push(parts_0[0], get(source_0[0], "around"));
         }
         Object[] sigma_0 = new Object[1]; sigma_0[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "mul", new Object[] { parts_0[0] }) });
         m_push(out_0[0], call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "what a body puts out", sigma_0[0] }), "put in from outside", list(), "what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED \\bar{m}_{x} BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of \\bar{c} whose period is 1/\\bar{m}_{x}. Calling the same number \\Sigma_{0} here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them", list("the term is " + str(get(source_0[0], "symbol")) + "") }));
-        m_push(out_0[0], call(K("Step"), "of", new Object[] { make("Fact", new Object[] { kw("kind", "conserved"), kw("of", "what a body puts out") }), "the kernel", list(), "what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it", list() }));
-        m_push(out_0[0], call(K("Step"), "of", new Object[] { make("Fact", new Object[] { kw("kind", "isotropic"), kw("of", "what a body puts out") }), "put in from outside", list(), "a body lights its exits alike, so what leaves it goes every way alike", list() }));
+        Object[] carried_0 = new Object[1]; carried_0[0] = call(self, "carried_by", new Object[] { infos_0[0] });
+        if (truthy(!eq(carried_0[0], null))) {
+          if (truthy(not(m_some(out_0[0], (Fn) (a3) -> {
+            Object[] x_2 = { arg(a3, 0) };
+            if (true) return eq(get(get(x_2[0], "fact"), "key"), get(get(carried_0[0], "fact"), "key"));
+            return null;
+          })))) {
+            m_push(out_0[0], carried_0[0]);
+          }
+          m_push(out_0[0], call(K("Step"), "of", new Object[] { make("Fact", new Object[] { kw("kind", "conserved"), kw("of", "what a body puts out") }), "carried, never made or taken", list(get(get(carried_0[0], "fact"), "key")), "what a source puts out leaves it as lit rays, and the rule that carries a lit ray moves it without making or taking one - its body moves nothing on the ray ledger. So what was put out is all still there however far it has gone, only further out", list("" + str(get(carried_0[0], "via")) + ": " + str(call(K("Expr"), "show", new Object[] { get(get(carried_0[0], "fact"), "to") })) + " rays", "so what a body puts out is conserved on its way out") }));
+        }
         Object[] movers_0 = new Object[1]; movers_0[0] = filt(get(get(self, "theory"), "rules"), (Fn) (a3) -> {
           Object[] r_2 = { arg(a3, 0) };
           if (true) return m_contains(get(r_2[0], "source"), "momentum = ");
@@ -6643,8 +7249,76 @@ static final class C_Prover {
       if (truthy(lt(m_abs((sub(power_0[0], sub(dim_n_0[0], 1.0)))), 0.15))) {
         m_push(out_0[0], call(K("Step"), "of", new Object[] { make("Fact", new Object[] { kw("kind", "grows"), kw("of", "shell"), kw("to", call(K("Expr"), "to_power", new Object[] { call(K("Expr"), "sym", new Object[] { "r" }), call(K("Expr"), "sub", new Object[] { call(K("Expr"), "field", new Object[] { "D" }), call(K("Expr"), "num", new Object[] { 1.0 }) }) })) }), "how many places are r steps out", list(), "the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has", list("" + str(get(geo_0[0], "name")) + ": " + str(get(geo_0[0], "DEG")) + " exits in " + str(dim_n_0[0]) + " components", "first reached at r = 1 .. 10: " + str(counts_s_0[0]) + "", "the power, off r = 6 to 10: " + str(call(K("Fmt"), "fixed", new Object[] { power_0[0], 4.0 })) + " - the dimension less one, " + str(sub(dim_n_0[0], 1.0)) + "", "shell(r) \\propto r^{D - 1}") }));
       }
-      m_push(out_0[0], call(K("Step"), "of", new Object[] { make("Fact", new Object[] { kw("kind", "isotropic"), kw("of", "\\delta") }), "the lattice", list(), "the tiling has no preferred direction, so what spreads through it goes every way alike", list() }));
+      Object[] facing_s_0 = new Object[1]; facing_s_0[0] = call(K("Prover"), "source_of", new Object[] { "Ray.facing" });
+      Object[] back_n_0 = new Object[1]; back_n_0[0] = len(filt(rng(get(geo_0[0], "DEG")), (Fn) (a3) -> {
+        Object[] d_2 = { arg(a3, 0) };
+        if (true) return lt((call(elem(get(geo_0[0], "offsets"), call(geo_0[0], "opposite", new Object[] { d_2[0] })), "dot", new Object[] { elem(get(geo_0[0], "offsets"), d_2[0]) })), 0.0);
+        return null;
+      }));
+      Object[] F__0 = new Object[1]; F__0[0] = div(back_n_0[0], get(geo_0[0], "DEG"));
+      m_push(out_0[0], call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "F", call(K("Expr"), "num", new Object[] { F__0[0] }) }), "the share of the ray across that is coming back", list(), "a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads: the ray on the far point's OPPOSITE way. A ray's heading is its own way's offset, so the ray across heads along the opposite offset - straight back across the edge. Counted on the lattice's own ways: every one of them has its opposite pointing back, so all of the ray across that is lit is coming back", list("Ray.facing = " + str(facing_s_0[0]) + ": the ray on the far point's opposite way", "" + str(get(geo_0[0], "name")) + ": of " + str(get(geo_0[0], "DEG")) + " ways, the opposite offset points back across the edge on " + str(back_n_0[0]) + "", "F = " + str(call(K("Fmt"), "fixed", new Object[] { F__0[0], 6.0 })) + "") }));
+      Object[] offs_0 = new Object[1]; offs_0[0] = get(geo_0[0], "offsets");
+      Object[] drift_0 = new Object[1]; drift_0[0] = m_reduce(offs_0[0], call(K("Vector"), "zero", new Object[] { dim_n_0[0] }), (Fn) (a3) -> {
+        Object[] a_2 = { arg(a3, 0) }; Object[] o_2 = { arg(a3, 1) };
+        if (true) return add(a_2[0], o_2[0]);
+        return null;
+      });
+      Object[] moment_0 = new Object[1]; moment_0[0] = (Fn) (a2) -> {
+        Object[] i_1 = { arg(a2, 0) }; Object[] j_1 = { arg(a2, 1) };
+        if (true) return m_reduce(offs_0[0], 0.0, (Fn) (a4) -> {
+          Object[] a_3 = { arg(a4, 0) }; Object[] o_3 = { arg(a4, 1) };
+          if (true) return add(a_3[0], mul(elem(get(o_3[0], "components"), i_1[0]), elem(get(o_3[0], "components"), j_1[0])));
+          return null;
+        });
+        return null;
+      };
+      Object[] diag_0 = new Object[1]; diag_0[0] = m_map(rng(dim_n_0[0]), (Fn) (a3) -> {
+        Object[] i_2 = { arg(a3, 0) };
+        if (true) return invoke(moment_0[0], new Object[] { i_2[0], i_2[0] });
+        return null;
+      });
+      Object[] across_0 = new Object[1]; across_0[0] = m_reduce(rng(dim_n_0[0]), 0.0, (Fn) (a3) -> {
+        Object[] a_2 = { arg(a3, 0) }; Object[] i_2 = { arg(a3, 1) };
+        if (true) return m_reduce(filt(rng(dim_n_0[0]), (Fn) (a6) -> {
+          Object[] j_5 = { arg(a6, 0) };
+          if (true) return !eq(j_5[0], i_2[0]);
+          return null;
+        }), a_2[0], (Fn) (a5) -> {
+          Object[] b_4 = { arg(a5, 0) }; Object[] j_4 = { arg(a5, 1) };
+          if (true) return call(K("Fmt"), "max", new Object[] { b_4[0], m_abs(invoke(moment_0[0], new Object[] { i_2[0], j_4[0] })) });
+          return null;
+        });
+        return null;
+      });
+      Object[] even_0 = new Object[1]; even_0[0] = m_every(diag_0[0], (Fn) (a3) -> {
+        Object[] x_2 = { arg(a3, 0) };
+        if (true) return lt(m_abs((sub(x_2[0], elem(diag_0[0], 0.0)))), 0.000001);
+        return null;
+      });
+      Object[] diag_s_0 = new Object[1]; diag_s_0[0] = m_join(m_map(diag_0[0], (Fn) (a3) -> {
+        Object[] x_2 = { arg(a3, 0) };
+        if (true) return call(K("Fmt"), "fixed", new Object[] { x_2[0], 4.0 });
+        return null;
+      }), ", ");
+      if (truthy((truthy((truthy(lt(get(drift_0[0], "norm"), 0.000001)) && truthy(even_0[0]))) && truthy(lt(across_0[0], 0.000001))))) {
+        m_push(out_0[0], call(K("Step"), "of", new Object[] { make("Fact", new Object[] { kw("kind", "isotropic"), kw("of", "\\delta") }), "the lattice", list(), "what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike", list("" + str(get(geo_0[0], "name")) + ": " + str(get(geo_0[0], "DEG")) + " offsets in " + str(dim_n_0[0]) + " components", "their sum: (" + str(get(drift_0[0], "key")) + ") - no drift", "second moment along each axis: " + str(diag_s_0[0]) + "", "largest across two axes: " + str(call(K("Fmt"), "fixed", new Object[] { across_0[0], 4.0 })) + "", "so \\delta goes every way alike") }));
+      }
       if (true) return out_0[0];
+      return null;
+    });
+    c.method("carried_by", (self, a1) -> {
+      Object[] infos_0 = { arg(a1, 0) };
+      Object[] mover_0 = new Object[1]; mover_0[0] = m_first(filt(infos_0[0], (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return (truthy(get(t_2[0], "transport")) && truthy(not(m_empty(get(t_2[0], "rules")))));
+        return null;
+      }));
+      if (truthy((truthy(eq(mover_0[0], null)) || truthy(!eq(get(mover_0[0], "rays"), "0"))))) {
+        if (true) return null;
+      }
+      Object[] st_0 = new Object[1]; st_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "what " + str(elem(get(mover_0[0], "rules"), 0.0)) + " does to the rays", call(K("Expr"), "num", new Object[] { 0.0 }) }), elem(get(mover_0[0], "rules"), 0.0), list(), "" + str(get(mover_0[0], "says")) + " - the body moves a lit ray on and switches none on or off, so its ledger on the rays is nought", list("rays: " + str(get(mover_0[0], "rays")) + "") });
+      set(st_0[0], "rule", elem(get(mover_0[0], "rules"), 0.0));
+      if (true) return st_0[0];
       return null;
     });
     c.method("from_rule", (self, a1) -> {
@@ -6998,7 +7672,24 @@ static final class C_Prover {
       if (true) return call(K("Expr"), "field", new Object[] { "\\rho" });
       return null;
     });
-    c.getter("isotropic_population", (self, a1) -> {
+    c.method("isotropic_population", (self, a1) -> {
+      Object[] s_0 = { arg(a1, 0) };
+      Object[] medium_0 = new Object[1]; medium_0[0] = call(s_0[0], "get", new Object[] { "isotropic", "\\delta" });
+      Object[] create_0 = new Object[1]; create_0[0] = call(K("Prover"), "source_of", new Object[] { "Vertex.CREATE" });
+      Object[] lit_0 = new Object[1]; lit_0[0] = call(K("Prover"), "source_of", new Object[] { "Boundary.activate" });
+      Object[] every_way_0 = new Object[1]; every_way_0[0] = (truthy(m_contains(create_0[0], "rays.each.activate")) || truthy(m_contains(create_0[0], "rays.for(")));
+      Object[] one_a_way_0 = new Object[1]; one_a_way_0[0] = (truthy(m_contains(lit_0[0], "= true")) && truthy(not(m_contains(lit_0[0], "+"))));
+      if (truthy(not(((truthy((truthy(every_way_0[0]) && truthy(one_a_way_0[0]))) && truthy(!eq(medium_0[0], null))))))) {
+        invoke(fail, new Object[] { "the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: " + str(create_0[0]) + ") and a way holds one ray (Boundary.activate: " + str(lit_0[0]) + ")" });
+      }
+      Object[] st_0 = new Object[1]; st_0[0] = get(self, "population_said");
+      set(st_0[0], "upon", list(get(get(medium_0[0], "fact"), "key")));
+      Object[] create_s_0 = new Object[1]; create_s_0[0] = m_join(m_split(create_0[0], "\n"), "; ");
+      set(st_0[0], "working", m_concat(list("Vertex.CREATE: " + str(create_s_0[0]) + " - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " + str(lit_0[0]) + " - a way is lit or not, it holds no count"), get(st_0[0], "working")));
+      if (true) return st_0[0];
+      return null;
+    });
+    c.getter("population_said", (self, a1) -> {
       if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "n", get(K("Prover"), "POPULATION") }), "the density is the share of ways lit", list(), "\\rho is not a second population: it is the lit ways of a point over all DEG of them, each way's count clamped to one before it is counted and the whole averaged over the headings - which is what the field computes at every cell. The line's n is the count on one heading. So the two are one name on two conditions. ISOTROPIC: the rules light every exit of a point alike and turn a heading by a record that is the same from every side, so nothing picks a heading out and the average over the headings is the count on any one. DILUTE: a way holds at most one ray, so clamping it to one changes nothing. Both hold in the vacuum the line is about; where a way carries more than one ray, \\rho saturates at one while n keeps counting, and the meeting term the reading writes as n^{2} is the field's \\rho^{2} - one pair per edge per tick. Read per point rather than per heading, n would be the rays over all the ways and the same statement is \\rho = n/DEG, the lattice's count of ways being exactly the factor that stands in l.choose and in front of the creation term", list("\\rho = \\langle \\min(1, n_{d}) \\rangle_{d} - the lit ways over all DEG of them", "isotropic: every heading alike, so \\langle n_{d} \\rangle_{d} = n", "dilute: at most one ray a way, so \\min(1, n) = n", "so \\rho = n on a heading, and \\rho = n/DEG per point") });
       return null;
     });
@@ -7014,7 +7705,9 @@ static final class C_Prover {
     });
     c.method("filled_term", (self, a1) -> {
       Object[] t_0 = { arg(a1, 0) }; Object[] fill_0 = { arg(a1, 1) };
-      if (true) return call(K("Prover"), "neat", new Object[] { call(K("Expr"), "replace", new Object[] { call(K("Expr"), "evaluate", new Object[] { get(t_0[0], "expr"), fill_0[0] }), "n", get(K("Prover"), "POPULATION") }) });
+      Object[] got_0 = new Object[1]; got_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "replace", new Object[] { call(K("Expr"), "evaluate", new Object[] { get(t_0[0], "expr"), fill_0[0] }), "n", get(K("Prover"), "POPULATION") }) });
+      Object[] reads_0 = new Object[1]; reads_0[0] = (truthy(eq(get(t_0[0], "rule_id"), null)) ? (Object) null : (Object) call(get(self, "store"), "fact", new Object[] { "is", "the density " + str(get(t_0[0], "rule_id")) + " reads" }));
+      if (true) return (truthy(eq(reads_0[0], null)) ? (Object) got_0[0] : (Object) call(K("Prover"), "neat", new Object[] { call(K("Expr"), "replace", new Object[] { got_0[0], get(get(K("Prover"), "POPULATION"), "label"), call(K("Expr"), "replace", new Object[] { get(reads_0[0], "to"), "\\rho", get(K("Prover"), "POPULATION") }) }) }));
       return null;
     });
     c.method("operators_on", (self, a1) -> {
@@ -7091,9 +7784,31 @@ static final class C_Prover {
         if (true) return (truthy(eq(ledger_0[0], "space")) ? (Object) call(K("Expr"), "neg", new Object[] { get(t_1[0], "held_count") }) : (Object) get(t_1[0], "fold_count"));
         return null;
       };
+      Object[] fold_src_0 = new Object[1]; fold_src_0[0] = call(K("Prover"), "source_of", new Object[] { "Vertex.fold" });
+      Object[] guarded_0 = new Object[1]; guarded_0[0] = (truthy((truthy((truthy(eq(ledger_0[0], "folds")) && truthy(m_contains(fold_src_0[0], "!b.alive")))) && truthy(m_contains(fold_src_0[0], "hold")))) && truthy(lt(m_index_of(fold_src_0[0], "return if"), m_index_of(fold_src_0[0], "folds["))));
+      Object[] sign_of_0 = new Object[1]; sign_of_0[0] = (Fn) (a2) -> {
+        Object[] e_1 = { arg(a2, 0) };
+        if (true) return call(K("Expr"), "numeric", new Object[] { call(K("Expr"), "evaluate", new Object[] { e_1[0], fill_0[0] }), fill_0[0] });
+        return null;
+      };
+      Object[] backs_0 = new Object[1]; backs_0[0] = filt(get(self, "infos"), (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return (truthy((truthy((truthy((truthy(!eq(get(get(t_2[0], "term"), "rule"), null)) && truthy(not(get(t_2[0], "transport"))))) && truthy(not(get(t_2[0], "settles"))))) && truthy(!eq(get(t_2[0], "held"), "0")))) && truthy(gt(invoke(sign_of_0[0], new Object[] { get(t_2[0], "held_count") }), 0.0)));
+        return null;
+      });
+      Object[] term_of_0 = new Object[1]; term_of_0[0] = (Fn) (a2) -> {
+        Object[] t_1 = { arg(a2, 0) };
+        Object[] swallows_1 = new Object[1]; swallows_1[0] = (truthy((truthy((truthy((truthy(guarded_0[0]) && truthy(!eq(get(t_1[0], "held"), "0")))) && truthy(lt(invoke(sign_of_0[0], new Object[] { get(t_1[0], "held_count") }), 0.0)))) && truthy(gt(invoke(sign_of_0[0], new Object[] { get(t_1[0], "fold_count") }), 0.0)))) && truthy(not(m_empty(backs_0[0]))));
+        if (true) return (truthy(swallows_1[0]) ? (Object) call(K("Prover"), "neat", new Object[] { call(K("Expr"), "add", new Object[] { m_map(backs_0[0], (Fn) (a4) -> {
+          Object[] b_3 = { arg(a4, 0) };
+          if (true) return call(K("Prover"), "neat", new Object[] { call(K("Expr"), "mul", new Object[] { list(get(b_3[0], "held_count"), call(self, "filled_term", new Object[] { b_3[0], fill_0[0] })) }) });
+          return null;
+        }) }) }) : (Object) call(K("Prover"), "neat", new Object[] { call(K("Expr"), "mul", new Object[] { list(invoke(counted_0[0], new Object[] { t_1[0] }), call(self, "filled_term", new Object[] { t_1[0], fill_0[0] })) }) }));
+        return null;
+      };
       Object[] rhs_0 = new Object[1]; rhs_0[0] = (truthy(m_empty(moving_0[0])) ? (Object) call(K("Expr"), "num", new Object[] { 0.0 }) : (Object) call(K("Expr"), "add", new Object[] { m_map(moving_0[0], (Fn) (a3) -> {
         Object[] t_2 = { arg(a3, 0) };
-        if (true) return call(K("Prover"), "neat", new Object[] { call(K("Expr"), "mul", new Object[] { list(invoke(counted_0[0], new Object[] { t_2[0] }), call(self, "filled_term", new Object[] { t_2[0], fill_0[0] })) }) });
+        if (true) return invoke(term_of_0[0], new Object[] { t_2[0] });
         return null;
       }) }));
       Object[] lhs_0 = new Object[1]; lhs_0[0] = (truthy(eq(ledger_0[0], "space")) ? (Object) "\\partial_{t}s" : (Object) "\\partial_{t}n_{f}");
@@ -7139,7 +7854,7 @@ static final class C_Prover {
       Object[] s_0 = { arg(a1, 0) }; Object[] folds_0 = { arg(a1, 1) }; Object[] space_0 = { arg(a1, 2) };
       Object[] together_0 = new Object[1]; together_0[0] = call(K("Expr"), "collected", new Object[] { call(K("Expr"), "gather", new Object[] { call(K("Expr"), "expand", new Object[] { call(K("Expr"), "sub", new Object[] { get(get(space_0[0], "fact"), "to"), get(get(folds_0[0], "fact"), "to") }) }) }) });
       Object[] lhs_0 = new Object[1]; lhs_0[0] = "\\partial_{t}s - \\partial_{t}n_{f}";
-      if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { lhs_0[0], together_0[0] }), "the record is the space held", list(get(get(folds_0[0], "fact"), "key"), get(get(space_0[0], "fact"), "key")), "the same firings move both ledgers, and nothing is handed back by decree. ANNIHILATION folds a point into the hub and writes one fold on the way it came by: one held, one written. CREATION lights every exit and unfolds - and unfolding is gated twice on the same record: a fold comes off a way only `if folds[d] > 0`, and a point comes back only `if held.last != None`, and a hub holds one point per fold it wrote. Read as the shares they are, the ways that lose a fold number n_{f} in expectation and so do the points that come back: the hand-back is what the gates come to on aggregate, not a line in the rule. So the space a local holds and the record it keeps move together, tick for tick, and their difference does not move at all. Integrated, s - n_{f} is a constant, and it is one: a local holds itself and one point per fold. THAT IS WHERE THE POPULATION'S LINE STANDS ON THE SPACE: it never names s, but its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there - both are the space, read through the record", list("\\partial_{t}n_{f} = " + str(call(K("Expr"), "show", new Object[] { get(get(folds_0[0], "fact"), "to") })) + "", "\\partial_{t}s = " + str(call(K("Expr"), "show", new Object[] { get(get(space_0[0], "fact"), "to") })) + "", "" + str(lhs_0[0]) + " = " + str(call(K("Expr"), "show", new Object[] { together_0[0] })) + "", "a meeting: one point held, one fold written", "a creation: `if folds[d] > 0` on each of DEG ways is n_{f} folds off; `if held.last != None` is n_{f} points back - the same record, twice", "so s - n_{f} does not move: s = 1 + n_{f}, a local holds itself and one point per fold", "the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by that record") });
+      if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { lhs_0[0], together_0[0] }), "the record is not the space held", list(get(get(folds_0[0], "fact"), "key"), get(get(space_0[0], "fact"), "key")), "the same firings move both ledgers, but not by the same counts, and nothing is handed back by decree. ANNIHILATION writes a fold on every meeting, but folds a point only where both of its points stand and the settle takes the swallow - \\xi^{2}\\mu of the meetings. CREATION takes the folds off the ways it clears, but hands back a point only where there is one to hand back - the point itself where it was folded away, its last held point where it stands and holds any: 1 - \\eta + \\eta h of the creations (vacuum.standing). So the space a local holds is not its record, and what the two lines differ by is printed here rather than asserted. THE POPULATION'S LINE STANDS ON THE RECORD, NOT ON THE SPACE: it never names s - its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there", list("\\partial_{t}n_{f} = " + str(call(K("Expr"), "show", new Object[] { get(get(folds_0[0], "fact"), "to") })) + "", "\\partial_{t}s = " + str(call(K("Expr"), "show", new Object[] { get(get(space_0[0], "fact"), "to") })) + "", "" + str(lhs_0[0]) + " = " + str(call(K("Expr"), "show", new Object[] { together_0[0] })) + "", "a meeting: one fold written always, one point held at \\xi^{2}\\mu", "a creation: the folds off every way it clears, one point back at 1 - \\eta + \\eta h", "so s - n_{f} moves: the record is what steers a heading, the space is what stands", "the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by the record") });
       return null;
     });
     c.getter("fold_weight", (self, a1) -> {
@@ -7200,8 +7915,12 @@ static final class C_Prover {
       };
       Object[] same_0 = new Object[1]; same_0[0] = (truthy(eq(get(get(inf_0[0], "to"), "kind"), "root")) && truthy(((truthy(eq(invoke(flat_0[0], new Object[] { balance_0[0] }), invoke(flat_0[0], new Object[] { get(get(inf_0[0], "to"), "base") }))) || truthy(eq(invoke(flat_0[0], new Object[] { balance_0[0] }), invoke(flat_0[0], new Object[] { call(K("Expr"), "neg", new Object[] { get(get(inf_0[0], "to"), "base") }) })))))));
       if (!truthy(same_0[0])) {
+        Object[] geo_0 = new Object[1]; geo_0[0] = get(get(self, "theory"), "lattice");
+        if (truthy(eq(geo_0[0], null))) {
+          if (true) return null;
+        }
         Object[] env_0 = new Object[1]; env_0[0] = call(K("Model"), "copy", new Object[] { fill_0[0] });
-        set(env_0[0], str("DEG"), 8.0);
+        set(env_0[0], str("DEG"), get(geo_0[0], "DEG"));
         Object[] at_0 = new Object[1]; at_0[0] = call(K("Expr"), "numeric", new Object[] { call(K("Expr"), "evaluate", new Object[] { get(inf_0[0], "to"), env_0[0] }), env_0[0] });
         set(env_0[0], str("\\rho"), at_0[0]);
         Object[] v_0 = new Object[1]; v_0[0] = call(K("Expr"), "numeric", new Object[] { call(K("Expr"), "evaluate", new Object[] { balance_0[0], env_0[0] }), env_0[0] });
@@ -7247,6 +7966,50 @@ static final class C_Prover {
       if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { lhs_0[0], rhs_0[0] }), "the record written as the density", upon_0[0], "with the record settled it is a function of the density, so \\partial_{t}n_{f} is nought and \\nabla n_{f} is the record's slope times \\nabla\\rho - the chain rule, on the line above. Every n_{f} on the right is the same function. What is left is one equation in the density alone, and the term the growth left behind is the vacuum's own restoring term: the making against the taking, which is nought exactly where the vacuum has settled, \\rho = \\rho_{\\infty}, and pushes back everywhere else. Near a body the record is steep and that slope is what bends a heading; far from everything it is flat and the line is a ray carried at \\bar{c}, sourced by the masses", m_concat(list("n_{f} = " + str(call(K("Expr"), "show", new Object[] { nf_0[0] })) + "", "\\nabla n_{f} = " + str(call(K("Expr"), "show", new Object[] { slope_0[0] })) + "·\\nabla\\rho", "" + str(lhs_0[0]) + " = " + str(call(K("Expr"), "show", new Object[] { rhs_0[0] })) + ""), (truthy(eq(inf_0[0], null)) ? (Object) list() : (Object) list("the making against the taking is nought at \\rho_{\\infty} = " + str(call(K("Expr"), "show", new Object[] { get(inf_0[0], "to") })) + ""))) });
       return null;
     });
+    c.statik("at_settled", (self, a1) -> {
+      Object[] s_0 = { arg(a1, 0) }; Object[] e_0 = { arg(a1, 1) };
+      Object[] sq_0 = new Object[1]; sq_0[0] = call(K("Expr"), "to_power", new Object[] { get(K("Prover"), "POPULATION"), call(K("Expr"), "num", new Object[] { 2.0 }) });
+      Object[] inf_0 = new Object[1]; inf_0[0] = call(s_0[0], "fact", new Object[] { "is", "\\rho_{\\infty}" });
+      if (truthy((truthy((truthy(eq(inf_0[0], null)) || truthy(!eq(get(get(inf_0[0], "to"), "kind"), "root")))) || truthy(eq(get(get(inf_0[0], "to"), "base"), null))))) {
+        if (true) return e_0[0];
+      }
+      Object[] base_0 = new Object[1]; base_0[0] = get(get(inf_0[0], "to"), "base");
+      Object[] terms_0 = new Object[1]; terms_0[0] = (truthy(eq(get(base_0[0], "kind"), "add")) ? (Object) get(base_0[0], "of") : (Object) list(base_0[0]));
+      Object[] taking_0 = new Object[1]; taking_0[0] = m_first(filt(terms_0[0], (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return (truthy(eq(call(K("Expr"), "show", new Object[] { t_2[0] }), call(K("Expr"), "show", new Object[] { call(K("Expr"), "neg", new Object[] { sq_0[0] }) }))) || truthy(eq(call(K("Expr"), "show", new Object[] { t_2[0] }), "-" + str(call(K("Expr"), "show", new Object[] { sq_0[0] })) + "")));
+        return null;
+      }));
+      if (truthy(eq(taking_0[0], null))) {
+        if (true) return e_0[0];
+      }
+      Object[] making_0 = new Object[1]; making_0[0] = call(K("Expr"), "add", new Object[] { filt(terms_0[0], (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return !eq(t_2[0], taking_0[0]);
+        return null;
+      }) });
+      Object[] at_0 = new Object[1]; at_0[0] = call(K("Expr"), "evaluate", new Object[] { e_0[0], call(K("Prover"), "settled", new Object[] { s_0[0] }) });
+      Object[] same_0 = new Object[1]; same_0[0] = (Fn) (a2) -> {
+        Object[] x_1 = { arg(a2, 0) };
+        if (true) return eq(call(K("Expr"), "show", new Object[] { x_1[0] }), call(K("Expr"), "show", new Object[] { sq_0[0] }));
+        return null;
+      };
+      Object[] top_0 = new Object[1]; top_0[0] = (Fn) (a2) -> {
+        Object[] x_1 = { arg(a2, 0) };
+        if (true) return (truthy(invoke(same_0[0], new Object[] { x_1[0] })) ? (Object) making_0[0] : (Object) ((truthy(eq(get(x_1[0], "kind"), "mul")) ? (Object) call(K("Expr"), "mul", new Object[] { m_map(get(x_1[0], "of"), (Fn) (a4) -> {
+          Object[] f_3 = { arg(a4, 0) };
+          if (true) return (truthy(invoke(same_0[0], new Object[] { f_3[0] })) ? (Object) making_0[0] : (Object) f_3[0]);
+          return null;
+        }) }) : (Object) ((truthy(eq(get(x_1[0], "kind"), "add")) ? (Object) call(K("Expr"), "add", new Object[] { m_map(get(x_1[0], "of"), (Fn) (a4) -> {
+          Object[] f_3 = { arg(a4, 0) };
+          if (true) return invoke(top_0[0], new Object[] { f_3[0] });
+          return null;
+        }) }) : (Object) x_1[0])))));
+        return null;
+      };
+      if (true) return call(K("Prover"), "neat", new Object[] { invoke(top_0[0], new Object[] { at_0[0] }) });
+      return null;
+    });
     c.statik("reach", (self, a1) -> {
       Object[] r_0 = { arg(a1, 0) };
       if (true) return call(K("Expr"), "field", new Object[] { "l.reach\\paren{" + str(r_0[0]) + "}" });
@@ -7277,7 +8040,7 @@ static final class C_Prover {
     c.method("forgotten", (self, a1) -> {
       Object[] s_0 = { arg(a1, 0) }; Object[] each_0 = { arg(a1, 1) }; Object[] settled_0 = { arg(a1, 2) };
       Object[] rho_inf_0 = new Object[1]; rho_inf_0[0] = call(K("Expr"), "field", new Object[] { "\\rho_{\\infty}" });
-      Object[] nf_0 = new Object[1]; nf_0[0] = call(K("Expr"), "swap", new Object[] { get(get(settled_0[0], "fact"), "to"), call(K("Expr"), "to_power", new Object[] { get(K("Prover"), "POPULATION"), call(K("Expr"), "num", new Object[] { 2.0 }) }), call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "field", new Object[] { "DEG" }), call(K("Expr"), "sub", new Object[] { call(K("Expr"), "num", new Object[] { 1.0 }), get(K("Prover"), "POPULATION") })) }) });
+      Object[] nf_0 = new Object[1]; nf_0[0] = call(K("Prover"), "at_settled", new Object[] { get(self, "store"), get(get(settled_0[0], "fact"), "to") });
       nf_0[0] = call(K("Prover"), "tidy", new Object[] { nf_0[0] });
       Object[] reach_0 = new Object[1]; reach_0[0] = call(s_0[0], "fact", new Object[] { "is", "l.reach\\paren{\\bar{R}}" });
       Object[] at_0 = new Object[1]; at_0[0] = (truthy(eq(reach_0[0], null)) ? (Object) call(K("Prover"), "reach", new Object[] { "\\bar{R}" }) : (Object) call(K("Prover"), "neat", new Object[] { call(K("Expr"), "evaluate", new Object[] { get(reach_0[0], "to"), call(K("Prover"), "settled", new Object[] { s_0[0] }) }) }));
@@ -7286,9 +8049,21 @@ static final class C_Prover {
       if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\rho_{l}\\paren{t}", rhs_0[0] }), "ignorant of what came before", list(get(get(each_0[0], "fact"), "key"), get(get(settled_0[0], "fact"), "key")), "nothing is known of the dynamics before the tick the line is read at, and an infinite past is assumed: every body's field has propagated as far as it ever will, so no transient is left in the sum and along every path the vacuum is the settled one - what survives a step is the same at every step: the settled density, and the settled record, which at that density is DEG/2, one fold for every two ways, the record at which a creation takes off exactly what the meetings write. WHAT IS NOT FORGOTTEN IS THE LIGHT'S OWN TRAVEL: a step is a tick, so what reaches the local from body x left it x.\\bar{R} ticks ago, and the body xs read where it WAS then and at the mass it HAD then - its \\beta inside its choice included. The distance is to that place, and is implicit in itself, as a retarded distance is. That is the field of any number of bodies at a local, each from its own distance through whatever space lies between - the distance is the lattice's own walk", list("the past is infinite and unknown: every field has arrived, no transient - but t stays, in the retardation", "x = x_{@t}: every body at its own time, bound once in the sum - when the rays left it, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "along the path the vacuum is settled: \\rho = \\rho_{\\infty}, n_{f} = " + str(call(K("Expr"), "show", new Object[] { nf_0[0] })) + "", "so l.reach\\paren{\\bar{R}} = " + str(call(K("Expr"), "show", new Object[] { at_0[0] })) + " along every path", "x.\\bar{m}: each body's mass as it was when the rays left - its own line, never put in here", "\\rho_{l}\\paren{t} = " + str(call(K("Expr"), "show", new Object[] { rhs_0[0] })) + "") });
       return null;
     });
+    c.method("started", (self, a1) -> {
+      Object[] s_0 = { arg(a1, 0) }; Object[] each_0 = { arg(a1, 1) }; Object[] known_0 = { arg(a1, 2) };
+      Object[] c__0 = new Object[1]; c__0[0] = call(s_0[0], "get", new Object[] { "is", "\\bar{c}" });
+      if (truthy(eq(c__0[0], null))) {
+        if (true) return null;
+      }
+      Object[] arrived_0 = new Object[1]; arrived_0[0] = call(K("Expr"), "field", new Object[] { "\\left[x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}\\right]" });
+      Object[] term_0 = new Object[1]; term_0[0] = call(K("Expr"), "mul", new Object[] { list(call(K("Prover"), "reach", new Object[] { "x.\\bar{R}" }), call(K("Expr"), "field", new Object[] { "x.\\bar{m}" }), arrived_0[0]) });
+      Object[] rhs_0 = new Object[1]; rhs_0[0] = call(K("Expr"), "add", new Object[] { list(call(K("Expr"), "field", new Object[] { "\\rho_{\\infty}" }), call(K("Expr"), "call", new Object[] { "\\sum_{x = x_{@t}}", term_0[0] })) });
+      if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\rho_{l}\\paren{t} \\aside{from a start}", rhs_0[0] }), "the time put in", list(get(get(each_0[0], "fact"), "key"), get(get(known_0[0], "fact"), "key"), get(get(c__0[0], "fact"), "key")), "the line read with an infinite past has every body's field already arrived. Put the time in instead: each body began to send at its own tick, x.t_{0}, and what it sends goes " + str(call(K("Expr"), "show", new Object[] { get(get(c__0[0], "fact"), "to") })) + " step a tick - so at t it has got as far as \\bar{c}·\\paren{t - x.t_{0}} and no further. A body further from the local than that is not in the sum yet; one nearer is there in full, at the reach and the mass it had when its rays left. The bracket is one or nought, and with every start pushed back to the infinite past it is one for every body, which is the line before. What is still taken as settled is the vacuum along the path - its own past", list("\\bar{c} = " + str(call(K("Expr"), "show", new Object[] { get(get(c__0[0], "fact"), "to") })) + ": a step a tick (" + str(get(c__0[0], "via")) + ")", "x.t_{0}: the tick body x began to send - put in, like the mass", "what left x has got \\bar{c}·\\paren{t - x.t_{0}} out by t, so its term stands only where x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}", "x.t_{0} \\to -\\infty: every bracket is one, and this is \\rho_{l}\\paren{t} as read with an infinite past", "\\rho_{l}\\paren{t} \\aside{from a start} = " + str(call(K("Expr"), "show", new Object[] { rhs_0[0] })) + "") });
+      return null;
+    });
     c.method("felt", (self, a1) -> {
       Object[] s_0 = { arg(a1, 0) }; Object[] known_0 = { arg(a1, 1) }; Object[] settled_0 = { arg(a1, 2) };
-      Object[] nf_0 = new Object[1]; nf_0[0] = call(K("Expr"), "swap", new Object[] { get(get(settled_0[0], "fact"), "to"), call(K("Expr"), "to_power", new Object[] { get(K("Prover"), "POPULATION"), call(K("Expr"), "num", new Object[] { 2.0 }) }), call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "field", new Object[] { "DEG" }), call(K("Expr"), "sub", new Object[] { call(K("Expr"), "num", new Object[] { 1.0 }), get(K("Prover"), "POPULATION") })) }) });
+      Object[] nf_0 = new Object[1]; nf_0[0] = call(K("Prover"), "at_settled", new Object[] { get(self, "store"), get(get(settled_0[0], "fact"), "to") });
       nf_0[0] = call(K("Prover"), "tidy", new Object[] { nf_0[0] });
       Object[] k_0 = new Object[1]; k_0[0] = get(self, "fold_weight");
       Object[] base_0 = new Object[1]; base_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "add", new Object[] { list(call(K("Expr"), "field", new Object[] { "\\rho_{\\infty}" }), call(K("Expr"), "mul", new Object[] { list(k_0[0], nf_0[0]) })) }) });
@@ -7313,7 +8088,7 @@ static final class C_Prover {
     c.method("record_of_all", (self, a1) -> {
       Object[] known_0 = { arg(a1, 0) }; Object[] pull_0 = { arg(a1, 1) }; Object[] settled_0 = { arg(a1, 2) };
       Object[] k_0 = new Object[1]; k_0[0] = get(self, "fold_weight");
-      Object[] nf_0 = new Object[1]; nf_0[0] = call(K("Expr"), "swap", new Object[] { get(get(settled_0[0], "fact"), "to"), call(K("Expr"), "to_power", new Object[] { get(K("Prover"), "POPULATION"), call(K("Expr"), "num", new Object[] { 2.0 }) }), call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "field", new Object[] { "DEG" }), call(K("Expr"), "sub", new Object[] { call(K("Expr"), "num", new Object[] { 1.0 }), get(K("Prover"), "POPULATION") })) }) });
+      Object[] nf_0 = new Object[1]; nf_0[0] = call(K("Prover"), "at_settled", new Object[] { get(self, "store"), get(get(settled_0[0], "fact"), "to") });
       nf_0[0] = call(K("Prover"), "tidy", new Object[] { nf_0[0] });
       Object[] both_sum_0 = new Object[1]; both_sum_0[0] = call(K("Prover"), "sum_in", new Object[] { get(get(pull_0[0], "fact"), "to") });
       Object[] rays_sum_0 = new Object[1]; rays_sum_0[0] = call(K("Prover"), "sum_in", new Object[] { get(get(known_0[0], "fact"), "to") });
@@ -7327,7 +8102,7 @@ static final class C_Prover {
     c.method("every_local", (self, a1) -> {
       Object[] rec_0 = { arg(a1, 0) }; Object[] settled_0 = { arg(a1, 1) };
       Object[] k_0 = new Object[1]; k_0[0] = get(self, "fold_weight");
-      Object[] nf_0 = new Object[1]; nf_0[0] = call(K("Expr"), "swap", new Object[] { get(get(settled_0[0], "fact"), "to"), call(K("Expr"), "to_power", new Object[] { get(K("Prover"), "POPULATION"), call(K("Expr"), "num", new Object[] { 2.0 }) }), call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "field", new Object[] { "DEG" }), call(K("Expr"), "sub", new Object[] { call(K("Expr"), "num", new Object[] { 1.0 }), get(K("Prover"), "POPULATION") })) }) });
+      Object[] nf_0 = new Object[1]; nf_0[0] = call(K("Prover"), "at_settled", new Object[] { get(self, "store"), get(get(settled_0[0], "fact"), "to") });
       nf_0[0] = call(K("Prover"), "tidy", new Object[] { nf_0[0] });
       Object[] each__0 = new Object[1]; each__0[0] = call(K("Prover"), "sum_in", new Object[] { get(get(rec_0[0], "fact"), "to") });
       Object[] per_0 = new Object[1]; per_0[0] = (truthy(eq(each__0[0], null)) ? (Object) call(K("Expr"), "field", new Object[] { "?" }) : (Object) call(K("Expr"), "replace", new Object[] { call(K("Expr"), "replace", new Object[] { call(K("Expr"), "replace", new Object[] { call(K("Expr"), "replace", new Object[] { get(each__0[0], "base"), "x.\\bar{m}", call(K("Expr"), "field", new Object[] { "l'_{@t}.\\bar{m}" }) }), "l.shell\\paren{x.\\bar{R}}", call(K("Expr"), "field", new Object[] { "l.shell\\paren{l.distance\\paren{l'}}" }) }), "l.reach\\paren{x.\\bar{R}}", call(K("Prover"), "reach", new Object[] { "l.distance\\paren{l'}" }) }), "x.\\bar{R}", call(K("Expr"), "field", new Object[] { "l.distance\\paren{l'}" }) }));
@@ -7341,7 +8116,7 @@ static final class C_Prover {
       return null;
     });
     c.statik("sources_read", (self, a1) -> {
-      if (true) return m_join(m_map(list(list("Edge.active", get(call(K("Edge"), "method", new Object[] { "active" }), "source")), list("Ray.facing", get(call(K("Ray"), "method", new Object[] { "facing" }), "source")), list("Ray.turns", get(call(K("Ray"), "method", new Object[] { "turns" }), "source")), list("Vertex.fold", get(call(K("Vertex"), "method", new Object[] { "fold" }), "source")), list("Vertex.alive", get(call(K("Vertex"), "method", new Object[] { "alive" }), "source")), list("Vertex.sinks", get(call(K("Vertex"), "method", new Object[] { "sinks" }), "source")), list("Source.spare", get(call(K("Source"), "method", new Object[] { "spare" }), "source")), list("Source.clock_at", get(call(K("Source"), "method", new Object[] { "clock_at" }), "source")), list("Source.standing", get(call(K("Source"), "method", new Object[] { "standing" }), "source")), list("Source.velocity", get(call(K("Source"), "method", new Object[] { "velocity" }), "source"))), (Fn) (a3) -> {
+      if (true) return m_join(m_map(list(list("Edge.active", get(call(K("Edge"), "method", new Object[] { "active" }), "source")), list("Ray.facing", get(call(K("Ray"), "method", new Object[] { "facing" }), "source")), list("Ray.turns", get(call(K("Ray"), "method", new Object[] { "turns" }), "source")), list("Vertex.fold", get(call(K("Vertex"), "method", new Object[] { "fold" }), "source")), list("Vertex.alive", get(call(K("Vertex"), "method", new Object[] { "alive" }), "source")), list("Vertex.sinks", get(call(K("Vertex"), "method", new Object[] { "sinks" }), "source")), list("Vertex.hold", get(call(K("Vertex"), "method", new Object[] { "hold" }), "source")), list("Vertex.CREATE", get(call(K("Vertex"), "method", new Object[] { "CREATE" }), "source")), list("Boundary.activate", get(call(K("Boundary"), "method", new Object[] { "activate" }), "source")), list("Source.spare", get(call(K("Source"), "method", new Object[] { "spare" }), "source")), list("Source.clock_at", get(call(K("Source"), "method", new Object[] { "clock_at" }), "source")), list("Source.standing", get(call(K("Source"), "method", new Object[] { "standing" }), "source")), list("Source.velocity", get(call(K("Source"), "method", new Object[] { "velocity" }), "source"))), (Fn) (a3) -> {
         Object[] p_2 = { arg(a3, 0) };
         if (true) return "" + str(get(K("Prover"), "MARK")) + "" + str(elem(p_2[0], 0.0)) + "\n" + str(elem(p_2[0], 1.0)) + "";
         return null;
@@ -7429,7 +8204,12 @@ static final class C_Prover {
     c.getter("standing_at", (self, a1) -> {
       Object[] alive_0 = new Object[1]; alive_0[0] = call(K("Prover"), "source_of", new Object[] { "Vertex.alive" });
       Object[] sinks_0 = new Object[1]; sinks_0[0] = call(K("Prover"), "source_of", new Object[] { "Vertex.sinks" });
-      if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\narrow{\\forall}{@ == l}", call(K("Expr"), "add", new Object[] { list(call(K("Expr"), "num", new Object[] { 1.0 }), call(K("Expr"), "field", new Object[] { "\\narrow{\\forall}{folded_into == l}" })) }) }), "what stands at a local", list(), "the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.", list("Vertex.alive = " + str(alive_0[0]) + "", "Vertex.sinks = " + str(sinks_0[0]) + "", "\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}") });
+      Object[] link_0 = new Object[1]; link_0[0] = m_first(m_split(m_last(m_split(alive_0[0], "this.")), " "));
+      Object[] held_0 = new Object[1]; held_0[0] = call(K("Prover"), "source_of", new Object[] { "Vertex.hold" });
+      if (truthy(not(m_contains(held_0[0], "" + str(link_0[0]) + " = this")))) {
+        invoke(fail, new Object[] { "what stands at a local: Vertex.alive (" + str(alive_0[0]) + ") asks about " + str(link_0[0]) + ", but Vertex.hold (" + str(held_0[0]) + ") does not set it to the holder" });
+      }
+      if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\narrow{\\forall}{@ == l}", call(K("Expr"), "add", new Object[] { list(call(K("Expr"), "num", new Object[] { 1.0 }), call(K("Expr"), "field", new Object[] { "\\narrow{\\forall}{" + str(link_0[0]) + " == l}" })) }) }), "what stands at a local", list(), "the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.", list("Vertex.alive = " + str(alive_0[0]) + "", "Vertex.sinks = " + str(sinks_0[0]) + "", "\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}") });
       return null;
     });
     c.statik("members_of", (self, a1) -> {
@@ -7485,11 +8265,12 @@ static final class C_Prover {
       if (truthy(eq(w_0[0], 0.0))) {
         if (true) return null;
       }
-      Object[] got_0 = new Object[1]; got_0[0] = call(K("Prover"), "weighed", new Object[] { w_0[0], at_0[0] });
+      Object[] through_0 = new Object[1]; through_0[0] = (truthy(eq(get(t_0[0], "around"), null)) ? (Object) call(K("Expr"), "num", new Object[] { 1.0 }) : (Object) call(K("Prover"), "neat", new Object[] { get(t_0[0], "around") }));
+      Object[] got_0 = new Object[1]; got_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "mul", new Object[] { list(call(K("Prover"), "weighed", new Object[] { w_0[0], at_0[0] }), through_0[0]) }) });
       Object[] moved_0 = new Object[1]; moved_0[0] = call(K("Expr"), "show", new Object[] { call(K("Expr"), "simplify", new Object[] { count_0[0] }) });
       Object[] ledger_0 = new Object[1]; ledger_0[0] = (truthy(rays_0[0]) ? (Object) "on the rays" : (Object) "on the space");
       Object[] fires_0 = new Object[1]; fires_0[0] = (truthy(eq(get(r_0[0], "over"), "Vertex")) ? (Object) "a point" : (Object) ((truthy(eq(get(r_0[0], "over"), "Edge")) ? (Object) "an edge" : (Object) ((truthy(eq(get(r_0[0], "over"), "Boundary")) ? (Object) "a way" : (Object) get(r_0[0], "over"))))));
-      Object[] st_0 = new Object[1]; st_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\text{" + str(get(r_0[0], "name")) + "} \\aside{" + str(ledger_0[0]) + "}", got_0[0] }), m_upper(get(r_0[0], "name")), (truthy(eq(get(r_0[0], "over"), "Edge")) ? (Object) list(get(get(edge_0[0], "fact"), "key")) : (Object) list()), "the rule fires on " + str(fires_0[0]) + ": its pattern, as a narrowing of l, is " + str(call(K("Expr"), "show", new Object[] { at_0[0] })) + ". One firing moves " + str(moved_0[0]) + " " + str(ledger_0[0]) + ", and one match is " + str(call(K("Expr"), "show", new Object[] { members_0[0] })) + " of l's members, so each member of the narrowing moves " + str(call(K("Expr"), "show", new Object[] { call(K("Expr"), "num", new Object[] { w_0[0] }) })) + ".", list("pattern: " + str(get(r_0[0], "over")) + "\\{" + str(p_0[0]) + "\\} - of l: " + str(call(K("Expr"), "show", new Object[] { at_0[0] })) + "", "one firing moves " + str(moved_0[0]) + "", "one match is " + str(call(K("Expr"), "show", new Object[] { members_0[0] })) + " of l", "so: " + str(call(K("Expr"), "show", new Object[] { got_0[0] })) + "") });
+      Object[] st_0 = new Object[1]; st_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\text{" + str(get(r_0[0], "name")) + "} \\aside{" + str(ledger_0[0]) + "}", got_0[0] }), m_upper(get(r_0[0], "name")), (truthy(eq(get(r_0[0], "over"), "Edge")) ? (Object) list(get(get(edge_0[0], "fact"), "key")) : (Object) list()), "the rule fires on " + str(fires_0[0]) + ": its pattern, as a narrowing of l, is " + str(call(K("Expr"), "show", new Object[] { at_0[0] })) + ". One firing moves " + str(moved_0[0]) + " " + str(ledger_0[0]) + ", and one match is " + str(call(K("Expr"), "show", new Object[] { members_0[0] })) + " of l's members, so each member of the narrowing moves " + str(call(K("Expr"), "show", new Object[] { call(K("Expr"), "num", new Object[] { w_0[0] }) })) + ", as often as the body's own gates let it through: " + str(call(K("Expr"), "show", new Object[] { through_0[0] })) + ".", list("pattern: " + str(get(r_0[0], "over")) + "\\{" + str(p_0[0]) + "\\} - of l: " + str(call(K("Expr"), "show", new Object[] { at_0[0] })) + "", "one firing moves " + str(moved_0[0]) + "", "one match is " + str(call(K("Expr"), "show", new Object[] { members_0[0] })) + " of l", "so: " + str(call(K("Expr"), "show", new Object[] { got_0[0] })) + "") });
       set(st_0[0], "rule", m_upper(get(r_0[0], "name")));
       if (true) return st_0[0];
       return null;
@@ -7591,7 +8372,9 @@ static final class C_Prover {
       if (truthy(gt(get(t_0[0], "degree"), 1.0))) {
         m_push(parts_0[0], call(K("Expr"), "pown", new Object[] { get(K("Prover"), "ACROSS"), sub(get(t_0[0], "degree"), 1.0) }));
       }
-      if (true) return invoke(at_l_0[0], new Object[] { (truthy(m_empty(parts_0[0])) ? (Object) call(K("Expr"), "num", new Object[] { 1.0 }) : (Object) call(K("Expr"), "mul", new Object[] { parts_0[0] })) });
+      Object[] got_0 = new Object[1]; got_0[0] = invoke(at_l_0[0], new Object[] { (truthy(m_empty(parts_0[0])) ? (Object) call(K("Expr"), "num", new Object[] { 1.0 }) : (Object) call(K("Expr"), "mul", new Object[] { parts_0[0] })) });
+      Object[] reads_0 = new Object[1]; reads_0[0] = (truthy(eq(get(t_0[0], "rule_id"), null)) ? (Object) null : (Object) call(get(self, "store"), "fact", new Object[] { "is", "the density " + str(get(t_0[0], "rule_id")) + " reads" }));
+      if (true) return (truthy(eq(reads_0[0], null)) ? (Object) got_0[0] : (Object) call(K("Prover"), "neat", new Object[] { call(K("Expr"), "replace", new Object[] { got_0[0], get(get(K("Prover"), "HERE"), "label"), invoke(at_l_0[0], new Object[] { get(reads_0[0], "to") }) }) }));
       return null;
     });
     c.statik("members_at", (self, a1) -> {
@@ -7796,6 +8579,29 @@ static final class C_Prover {
       Object[] parts_0 = new Object[1]; parts_0[0] = list();
       Object[] said_0 = new Object[1]; said_0[0] = list();
       Object[] folds_of_0 = new Object[1]; folds_of_0[0] = call(K("Expr"), "sub", new Object[] { get(get(ways_0[0], "fact"), "to"), get(K("Prover"), "LATTICE") });
+      Object[] named_at_0 = new Object[1]; named_at_0[0] = (Fn) (a2) -> {
+        Object[] t_1 = { arg(a2, 0) };
+        Object[] share_1 = new Object[1]; share_1[0] = call(self, "share_at", new Object[] { t_1[0], fill_0[0] });
+        Object[] named_1 = new Object[1]; named_1[0] = m_first(filt(pieces_0[0], (Fn) (a4) -> {
+          Object[] x_3 = { arg(a4, 0) };
+          if (true) return (truthy(eq(get(x_3[0], "via"), m_upper(get(get(get(t_1[0], "term"), "rule"), "name")))) && truthy(eq(call(K("Expr"), "show", new Object[] { call(K("Prover"), "neat", new Object[] { call(K("Expr"), "div", new Object[] { get(get(x_3[0], "fact"), "to"), share_1[0] }) }) }), "1")));
+          return null;
+        }));
+        if (true) return (truthy(eq(named_1[0], null)) ? (Object) share_1[0] : (Object) call(K("Expr"), "field", new Object[] { get(get(named_1[0], "fact"), "of") }));
+        return null;
+      };
+      Object[] fold_src_0 = new Object[1]; fold_src_0[0] = call(K("Prover"), "source_of", new Object[] { "Vertex.fold" });
+      Object[] guarded_0 = new Object[1]; guarded_0[0] = (truthy((truthy(m_contains(fold_src_0[0], "!b.alive")) && truthy(m_contains(fold_src_0[0], "hold")))) && truthy(lt(m_index_of(fold_src_0[0], "return if"), m_index_of(fold_src_0[0], "folds["))));
+      Object[] backs_0 = new Object[1]; backs_0[0] = filt(get(self, "infos"), (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return (truthy((truthy((truthy((truthy(!eq(get(get(t_2[0], "term"), "rule"), null)) && truthy(not(get(t_2[0], "transport"))))) && truthy(not(get(t_2[0], "settles"))))) && truthy(!eq(get(t_2[0], "held"), "0")))) && truthy(gt(call(K("Expr"), "numeric", new Object[] { call(K("Expr"), "evaluate", new Object[] { get(t_2[0], "held_count"), fill_0[0] }), fill_0[0] }), 0.0)));
+        return null;
+      });
+      Object[] handed_0 = new Object[1]; handed_0[0] = (truthy(m_empty(backs_0[0])) ? (Object) null : (Object) call(K("Prover"), "neat", new Object[] { call(K("Expr"), "add", new Object[] { m_map(backs_0[0], (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return call(K("Prover"), "neat", new Object[] { call(K("Expr"), "mul", new Object[] { list(get(t_2[0], "held_count"), invoke(named_at_0[0], new Object[] { t_2[0] })) }) });
+        return null;
+      }) }) }));
       for (Object e1 : items(filt(get(self, "infos"), (Fn) (a4) -> {
         Object[] t_3 = { arg(a4, 0) };
         if (true) return (truthy((truthy((truthy(!eq(get(get(t_3[0], "term"), "rule"), null)) && truthy(not(get(t_3[0], "transport"))))) && truthy(not(get(t_3[0], "settles"))))) && truthy(!eq(get(t_3[0], "folds"), "0")));
@@ -7815,6 +8621,11 @@ static final class C_Prover {
             Object[] gate_1 = new Object[1]; gate_1[0] = (truthy(eq(get(t_1[0], "around"), null)) ? (Object) call(K("Expr"), "num", new Object[] { 1.0 }) : (Object) call(K("Prover"), "neat", new Object[] { call(K("Expr"), "replace", new Object[] { call(K("Expr"), "replace", new Object[] { get(t_1[0], "around"), "n_{f}", call(K("Prover"), "neat", new Object[] { call(K("Expr"), "sub", new Object[] { get(K("Prover"), "WAYS"), get(K("Prover"), "LATTICE") }) }) }), "DEG", get(K("Prover"), "WAYS") }) }));
             Object[] over_1 = new Object[1]; over_1[0] = (truthy(eq(get(t_1[0], "around"), null)) ? (Object) get(K("Prover"), "LATTICE") : (Object) get(K("Prover"), "WAYS"));
             Object[] got_1 = new Object[1]; got_1[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "num", new Object[] { w_1[0] }), over_1[0], gate_1[0], at_1[0]) }) });
+            Object[] swallows_1 = new Object[1]; swallows_1[0] = (truthy(!eq(get(t_1[0], "held"), "0")) && truthy(lt(call(K("Expr"), "numeric", new Object[] { call(K("Expr"), "evaluate", new Object[] { get(t_1[0], "held_count"), fill_0[0] }), fill_0[0] }), 0.0)));
+            if (truthy((truthy((truthy((truthy(guarded_0[0]) && truthy(swallows_1[0]))) && truthy(gt(w_1[0], 0.0)))) && truthy(!eq(handed_0[0], null))))) {
+              m_push(said_0[0], "" + str(m_upper(get(get(get(t_1[0], "term"), "rule"), "name"))) + " would write " + str(call(K("Expr"), "show", new Object[] { got_1[0] })) + ", but `fold` writes only onto a far point still standing, and holds it as it writes: the folds written are the points swallowed, and with the share standing settled those are the hand-backs, " + str(call(K("Expr"), "show", new Object[] { handed_0[0] })) + "");
+              got_1[0] = handed_0[0];
+            }
             m_push(parts_0[0], got_1[0]);
             m_push(said_0[0], "" + str(m_upper(get(get(get(t_1[0], "term"), "rule"), "name"))) + ": " + str(call(K("Expr"), "show", new Object[] { call(K("Expr"), "num", new Object[] { w_1[0] }) })) + " a fold on each of " + str(call(K("Expr"), "show", new Object[] { over_1[0] })) + " of l's ways, " + str(call(K("Expr"), "show", new Object[] { gate_1[0] })) + " of them, at " + str(call(K("Expr"), "show", new Object[] { at_1[0] })) + " - " + str(call(K("Expr"), "show", new Object[] { got_1[0] })) + "");
           }
@@ -7836,11 +8647,12 @@ static final class C_Prover {
     c.method("in_record", (self, a1) -> {
       Object[] ways_c_0 = { arg(a1, 0) }; Object[] ways_0 = { arg(a1, 1) }; Object[] pieces_0 = { arg(a1, 2) };
       Object[] e_0 = new Object[1]; e_0[0] = get(get(ways_c_0[0], "fact"), "to");
+      e_0[0] = call(K("Expr"), "replace", new Object[] { e_0[0], "DEG", get(get(ways_0[0], "fact"), "to") });
       for (Object e1 : items(pieces_0[0])) {
         Object[] x_1 = { e1 };
-        e_0[0] = call(K("Expr"), "replace", new Object[] { e_0[0], get(get(x_1[0], "fact"), "of"), get(get(x_1[0], "fact"), "to") });
+        e_0[0] = call(K("Expr"), "replace", new Object[] { e_0[0], get(get(x_1[0], "fact"), "of"), call(K("Expr"), "replace", new Object[] { get(get(x_1[0], "fact"), "to"), "DEG", get(K("Prover"), "LATTICE") }) });
       };
-      e_0[0] = call(K("Expr"), "replace", new Object[] { call(K("Expr"), "replace", new Object[] { e_0[0], get(get(K("Prover"), "ACROSS"), "label"), get(K("Prover"), "HERE") }), "DEG", get(get(ways_0[0], "fact"), "to") });
+      e_0[0] = call(K("Expr"), "replace", new Object[] { e_0[0], get(get(K("Prover"), "ACROSS"), "label"), get(K("Prover"), "HERE") });
       if (true) return call(K("Prover"), "tidy", new Object[] { call(K("Expr"), "replace", new Object[] { e_0[0], "n_{f,l}", call(K("Expr"), "field", new Object[] { "n_{f}" }) }) });
       return null;
     });
@@ -8196,7 +9008,7 @@ static final class C_Prover {
         return null;
       }));
       Object[] moved_0 = new Object[1]; moved_0[0] = (truthy(eq(mover_0[0], null)) ? (Object) "MOVEMENT" : (Object) m_upper(get(get(get(mover_0[0], "term"), "rule"), "name")));
-      Object[] straight_0 = new Object[1]; straight_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "v \\aside{straight}", v_0[0] }), "what a heading keeps straight", list(get(get(settles_0[0], "fact"), "key")), "" + str(moved_0[0]) + " draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by", list("the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - " + str(call(K("Expr"), "show", new Object[] { (truthy(eq(drawn_0[0], null)) ? (Object) call(K("Expr"), "num", new Object[] { 0.0 }) : (Object) get(drawn_0[0], "stays")) })) + "", "n_{f} at \\rho_{\\infty} = " + str(call(K("Expr"), "show", new Object[] { nf_0[0] })) + "", "v = " + str(call(K("Expr"), "show", new Object[] { v_0[0] })) + "") });
+      Object[] straight_0 = new Object[1]; straight_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "v \\aside{straight}", v_0[0] }), "what a heading keeps straight", list(get(get(settles_0[0], "fact"), "key")), "" + str(moved_0[0]) + " draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is how long what a body meets is counted against what it met when the heading began", list("the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - " + str(call(K("Expr"), "show", new Object[] { (truthy(eq(drawn_0[0], null)) ? (Object) call(K("Expr"), "num", new Object[] { 0.0 }) : (Object) get(drawn_0[0], "stays")) })) + "", "n_{f} at \\rho_{\\infty} = " + str(call(K("Expr"), "show", new Object[] { nf_0[0] })) + "", "v = " + str(call(K("Expr"), "show", new Object[] { v_0[0] })) + "") });
       set(straight_0[0], "derivation", list(settles_0[0]));
       Object[] lights_0 = new Object[1]; lights_0[0] = get(self, "relights");
       Object[] lit_0 = new Object[1]; lit_0[0] = (truthy(eq(lights_0[0], null)) ? (Object) "CREATION" : (Object) m_upper(get(get(get(lights_0[0], "term"), "rule"), "name")));
@@ -8237,20 +9049,65 @@ static final class C_Prover {
         if (true) return list(straight_0[0], potential_0[0], lam_0[0]);
       }
       Object[] lasts_0 = new Object[1]; lasts_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "div", new Object[] { call(K("Expr"), "neg", new Object[] { elem(life_parts_0[0], 1.0) }), elem(life_parts_0[0], 0.0) }) });
+      Object[] out__0 = new Object[1]; out__0[0] = call(K("Prover"), "outside", new Object[] { felt_0[0], lasts_0[0] });
+      if (truthy(eq(out__0[0], null))) {
+        if (true) return list(straight_0[0], potential_0[0], lam_0[0]);
+      }
+      Object[] closes_0 = new Object[1]; closes_0[0] = elem(out__0[0], 0.0);
+      Object[] s0_0 = new Object[1]; s0_0[0] = elem(out__0[0], 1.0);
+      Object[] s1_0 = new Object[1]; s1_0[0] = elem(out__0[0], 2.0);
+      Object[] s2_0 = new Object[1]; s2_0[0] = elem(out__0[0], 3.0);
+      Object[] met_share_0 = new Object[1]; met_share_0[0] = elem(out__0[0], 4.0);
+      Object[] more_b_0 = new Object[1]; more_b_0[0] = elem(out__0[0], 5.0);
+      Object[] excess_b_0 = new Object[1]; excess_b_0[0] = elem(out__0[0], 6.0);
+      Object[] excess_0 = new Object[1]; excess_0[0] = elem(out__0[0], 7.0);
+      Object[] drift_0 = new Object[1]; drift_0[0] = elem(out__0[0], 8.0);
+      Object[] steady_0 = new Object[1]; steady_0[0] = elem(out__0[0], 9.0);
+      Object[] more_0 = new Object[1]; more_0[0] = elem(out__0[0], 10.0);
+      Object[] meeting_0 = new Object[1]; meeting_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\text{met at }\\beta", met_share_0[0] }), "a moving body meets more of the outside", list(get(get(straight_0[0], "fact"), "key")), "" + str(moved_0[0]) + " carries a ray at one along its way; a body going at \\beta closes on a ray along u at |u - \\beta e| = \\sqrt{1 - 2\\beta c + \\beta^{2}}, c the cosine between them. Over the ways both along every one of the D axes, to second order in \\beta: the first order is the fore against the aft and cancels, and what is left is the rays that cross its path from the side, which a body meets faster whichever way it goes. So the faster it goes, the more of the outside it meets", list("closing speed: " + str(call(K("Expr"), "show", new Object[] { closes_0[0] })) + "", "at rest: " + str(call(K("Expr"), "show", new Object[] { s0_0[0] })) + "", "first order, over the axes: " + str(call(K("Expr"), "show", new Object[] { s1_0[0] })) + " - fore against aft", "second order, over the axes: " + str(call(K("Expr"), "show", new Object[] { s2_0[0] })) + " - the rays from the side", "met at \\beta, as a share of at rest: " + str(call(K("Expr"), "show", new Object[] { met_share_0[0] })) + "") });
+      set(meeting_0[0], "derivation", list(straight_0[0]));
+      Object[] steady_more_0 = new Object[1]; steady_more_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "replace", new Object[] { more_0[0], "g", call(K("Expr"), "num", new Object[] { 0.0 }) }) }) });
+      Object[] at_m_0 = new Object[1]; at_m_0[0] = make(NODE);
+      Object[] names_l_0 = new Object[1]; names_l_0[0] = call(K("Prover"), "names_in", new Object[] { lasts_0[0] });
+      for (double i1 = 0; i1 < num(len(names_l_0[0])); i1++) {
+        Object[] i_1 = { i1 };
+        setAt(at_m_0[0], elem(names_l_0[0], i_1[0]), add(0.3, mul(0.17, i_1[0])));
+      };
+      set(at_m_0[0], str("g"), 0.3);
+      set(at_m_0[0], str("D"), 3.0);
+      Object[] life_n_0 = new Object[1]; life_n_0[0] = call(K("Expr"), "numeric", new Object[] { lasts_0[0], at_m_0[0] });
+      Object[] probes_0 = new Object[1]; probes_0[0] = m_map(list(0.25, 0.5, 1.0), (Fn) (a3) -> {
+        Object[] k_2 = { arg(a3, 0) };
+        if (true) return call(K("Expr"), "numeric", new Object[] { call(K("Expr"), "replace", new Object[] { more_0[0], "\\tau", call(K("Expr"), "num", new Object[] { mul(k_2[0], life_n_0[0]) }) }), at_m_0[0] });
+        return null;
+      });
+      Object[] stale_0 = new Object[1]; stale_0[0] = (truthy((truthy(eq(get(steady_more_0[0], "kind"), "num")) && truthy(eq(get(steady_more_0[0], "value"), 0.0)))) && truthy(m_every(probes_0[0], (Fn) (a3) -> {
+        Object[] x_2 = { arg(a3, 0) };
+        if (true) return gt(x_2[0], 0.0);
+        return null;
+      })));
+      if (truthy(not(stale_0[0]))) {
+        if (true) return list(straight_0[0], potential_0[0], lam_0[0], meeting_0[0]);
+      }
       Object[] grown_0 = new Object[1]; grown_0[0] = call(K("Expr"), "integrate", new Object[] { own_0[0], "\\tau" });
       if (truthy(eq(grown_0[0], null))) {
-        if (true) return list(straight_0[0], potential_0[0], lam_0[0]);
+        if (true) return list(straight_0[0], potential_0[0], lam_0[0], meeting_0[0]);
       }
       Object[] room_0 = new Object[1]; room_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "sub", new Object[] { call(K("Expr"), "replace", new Object[] { grown_0[0], "\\tau", lasts_0[0] }), call(K("Expr"), "replace", new Object[] { grown_0[0], "\\tau", call(K("Expr"), "num", new Object[] { 0.0 }) }) }) }) });
       Object[] a0_0 = new Object[1]; a0_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "reduced", new Object[] { call(K("Expr"), "mul", new Object[] { list(room_0[0], felt_0[0]) }) }) }) });
-      Object[] scale_0 = new Object[1]; scale_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "a_{0}", a0_0[0] }), "the scale is the vacuum's own growth", list(get(get(straight_0[0], "fact"), "key"), get(get(lam_0[0], "fact"), "key")), "" + str(lit_0[0]) + " fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. " + str(sent_0[0]) + " sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch", list("" + str(lit_0[0]) + ": fires at a free point, lights every way - the vacuum pulses, every other tick", "" + str(sent_0[0]) + ": a source moves or emits, so each move flips the parity, fore against aft", "steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off", "H_{\\Lambda} = " + str(call(K("Expr"), "show", new Object[] { own_0[0] })) + "", "a_{0} = vH_{\\Lambda} = " + str(call(K("Expr"), "show", new Object[] { a0_0[0] })) + "") });
-      set(scale_0[0], "derivation", list(straight_0[0], lam_0[0]));
+      Object[] probes_t_0 = new Object[1]; probes_t_0[0] = m_join(m_map(probes_0[0], (Fn) (a3) -> {
+        Object[] x_2 = { arg(a3, 0) };
+        if (true) return call(K("Fmt"), "fixed", new Object[] { x_2[0], 6.0 });
+        return null;
+      }), ", ");
+      Object[] scale_0 = new Object[1]; scale_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "a_{0}", a0_0[0] }), "the scale is the vacuum's own growth, through a stale heading", list(get(get(meeting_0[0], "fact"), "key"), get(get(lam_0[0], "fact"), "key")), "a body meets more of the outside the faster it goes. Steady, it meets what it met when its heading began, all along: nothing about its heading is stale, and nothing is added. Accelerating, it meets more at every moment of the heading's life, so the heading is stale through all of it, and what is added is the room the vacuum makes meanwhile: H_{\\Lambda} a tick, its own growth (" + str(met_0[0]) + " at every meeting). The mismatch says when; the vacuum's growth says how much. Times what is felt, that room holds no g: it is the scale an acceleration is measured against, the same at every place and every epoch", list("met at \\beta: " + str(call(K("Expr"), "show", new Object[] { met_share_0[0] })) + "", "beyond what was met, a tick, \\beta = \\beta_{0} + g\\tau: " + str(call(K("Expr"), "show", new Object[] { more_b_0[0] })) + "", "steady, g = 0: " + str(call(K("Expr"), "show", new Object[] { steady_more_0[0] })) + " - never stale", "accelerating, from rest, at a quarter, a half and the whole of a heading's life: " + str(probes_t_0[0]) + " - stale all through", "H_{\\Lambda} = " + str(call(K("Expr"), "show", new Object[] { own_0[0] })) + "", "a_{0} = vH_{\\Lambda} = " + str(call(K("Expr"), "show", new Object[] { a0_0[0] })) + "") });
+      set(scale_0[0], "derivation", list(meeting_0[0], lam_0[0]));
       Object[] g_0 = new Object[1]; g_0[0] = call(K("Expr"), "field", new Object[] { "g_{N}" });
       Object[] a_0 = new Object[1]; a_0[0] = call(K("Expr"), "field", new Object[] { "a_{0}" });
-      Object[] lasting_0 = new Object[1]; lasting_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\tau \\aside{a heading}", lasts_0[0] }), "how long a heading lasts", list(get(get(straight_0[0], "fact"), "key")), "" + str(moved_0[0]) + " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips " + str(sent_0[0]) + " sends with cancel fore and aft; accelerating, they pile up for that long", list("what a heading keeps: v = " + str(call(K("Expr"), "show", new Object[] { v_0[0] })) + "", "turned by what is felt: \\int_{0}^{\\tau} g = " + str(call(K("Expr"), "show", new Object[] { turned_0[0] })) + "", "" + str(call(K("Expr"), "show", new Object[] { turned_0[0] })) + " = v: \\tau = " + str(call(K("Expr"), "show", new Object[] { lasts_0[0] })) + "") });
+      Object[] lasting_0 = new Object[1]; lasting_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\tau \\aside{a heading}", lasts_0[0] }), "how long a heading lasts", list(get(get(straight_0[0], "fact"), "key")), "" + str(moved_0[0]) + " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. That is how long what it meets is counted against what it met when its heading began", list("what a heading keeps: v = " + str(call(K("Expr"), "show", new Object[] { v_0[0] })) + "", "turned by what is felt: \\int_{0}^{\\tau} g = " + str(call(K("Expr"), "show", new Object[] { turned_0[0] })) + "", "" + str(call(K("Expr"), "show", new Object[] { turned_0[0] })) + " = v: \\tau = " + str(call(K("Expr"), "show", new Object[] { lasts_0[0] })) + "") });
       set(lasting_0[0], "derivation", list(straight_0[0]));
-      Object[] roomed_0 = new Object[1]; roomed_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "the room made in a heading", room_0[0] }), "the room the vacuum makes meanwhile", list(get(get(lasting_0[0], "fact"), "key"), get(get(lam_0[0], "fact"), "key")), "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" + str(met_0[0]) + " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", list("H_{\\Lambda} = " + str(call(K("Expr"), "show", new Object[] { own_0[0] })) + "", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = " + str(call(K("Expr"), "show", new Object[] { grown_0[0] })) + " at \\tau = v/g: " + str(call(K("Expr"), "show", new Object[] { room_0[0] })) + "", "per unit of 1/g, room times g: a_{0} = " + str(call(K("Expr"), "show", new Object[] { a0_0[0] })) + "") });
-      set(roomed_0[0], "derivation", list(lasting_0[0], lam_0[0]));
+      Object[] roomed_0 = new Object[1]; roomed_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "the room made in a heading", room_0[0] }), "the room the vacuum makes through a stale heading", list(get(get(lasting_0[0], "fact"), "key"), get(get(meeting_0[0], "fact"), "key"), get(get(lam_0[0], "fact"), "key")), "through the whole of an accelerating heading's life what the body meets is not what its heading began with, and the vacuum makes room meanwhile at its own growth, H_{\\Lambda} a tick (" + str(met_0[0]) + " at every meeting). Over the life v/g that is H_{\\Lambda}v/g - a_{0}/g, the scale over what is felt. How much more it meets does not enter: it says that the heading is stale, not how much room is made", list("stale from \\tau = 0 to v/g: beyond what was met, " + str(call(K("Expr"), "show", new Object[] { more_0[0] })) + ", more than nought all through", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = " + str(call(K("Expr"), "show", new Object[] { grown_0[0] })) + ", at \\tau = v/g: " + str(call(K("Expr"), "show", new Object[] { room_0[0] })) + "", "per unit of 1/g, room times g: a_{0} = " + str(call(K("Expr"), "show", new Object[] { a0_0[0] })) + "") });
+      set(roomed_0[0], "derivation", list(lasting_0[0], meeting_0[0], lam_0[0]));
       Object[] ratio_e_0 = new Object[1]; ratio_e_0[0] = call(K("Expr"), "mul", new Object[] { list(room_0[0], felt_0[0], call(K("Expr"), "pown", new Object[] { a0_0[0], neg(1.0) })) });
       Object[] probe_g_0 = new Object[1]; probe_g_0[0] = make(NODE);
       Object[] names_r_0 = new Object[1]; names_r_0[0] = call(K("Prover"), "names_in", new Object[] { ratio_e_0[0] });
@@ -8282,7 +9139,7 @@ static final class C_Prover {
       set(strong__0[0], str("g_{N}"), 100000000.0);
       set(strong__0[0], str("a_{0}"), 1.0);
       Object[] strong_0 = new Object[1]; strong_0[0] = div(call(K("Expr"), "numeric", new Object[] { got_0[0], strong__0[0] }), 100000000.0);
-      Object[] closing_0 = new Object[1]; closing_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "F_{g} \\aside{closing}", got_0[0] }), "what is felt, with the mismatch closed", list(get(get(roomed_0[0], "fact"), "key"), get(get(scale_0[0], "fact"), "key")), "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", list("a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = " + str(widened_s_0[0]) + "", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = " + str(call(K("Expr"), "show", new Object[] { room_0[0] })) + "", "H_{\\Lambda}\\tau·g/a_{0} = " + str(call(K("Fmt"), "fixed", new Object[] { per_scale_0[0], 9.0 })) + " at any value of every name in it: the room is a_{0}/g", "times g: " + str(call(K("Expr"), "show", new Object[] { elem(solved_0[0], 0.0) })) + " = 0, so F_{g} = " + str(call(K("Expr"), "show", new Object[] { got_0[0] })) + "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " + str(call(K("Fmt"), "fixed", new Object[] { residual_0[0], 12.0 })) + "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " + str(call(K("Fmt"), "fixed", new Object[] { weak_0[0], 6.0 })) + "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " + str(call(K("Fmt"), "fixed", new Object[] { strong_0[0], 6.0 })) + "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law") });
+      Object[] closing_0 = new Object[1]; closing_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "F_{g} \\aside{closing}", got_0[0] }), "what is felt, with the mismatch closed", list(get(get(roomed_0[0], "fact"), "key"), get(get(scale_0[0], "fact"), "key")), "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", list("a radius grows at H_{\\Lambda} through the stale heading: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = " + str(widened_s_0[0]) + "", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + room}, room = " + str(call(K("Expr"), "show", new Object[] { room_0[0] })) + "", "room·g/a_{0} = " + str(call(K("Fmt"), "fixed", new Object[] { per_scale_0[0], 9.0 })) + " at any value of every name in it: the room is a_{0}/g", "times g: " + str(call(K("Expr"), "show", new Object[] { elem(solved_0[0], 0.0) })) + " = 0, so F_{g} = " + str(call(K("Expr"), "show", new Object[] { got_0[0] })) + "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " + str(call(K("Fmt"), "fixed", new Object[] { residual_0[0], 12.0 })) + "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " + str(call(K("Fmt"), "fixed", new Object[] { weak_0[0], 6.0 })) + "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " + str(call(K("Fmt"), "fixed", new Object[] { strong_0[0], 6.0 })) + "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law") });
       set(closing_0[0], "derivation", list(roomed_0[0], scale_0[0]));
       Object[] psi_0 = new Object[1]; psi_0[0] = call(K("Expr"), "field", new Object[] { "\\psi" });
       Object[] w_0 = new Object[1]; w_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "sub", new Object[] { got_0[0], g_0[0] }) });
@@ -8310,9 +9167,50 @@ static final class C_Prover {
       Object[] field_0 = new Object[1]; field_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "g \\aside{field}", call(K("Prover"), "neat", new Object[] { call(K("Expr"), "sub", new Object[] { g_0[0], call(K("Expr"), "field", new Object[] { "\\nabla\\psi" }) }) }) }), "what is felt, solved over the whole field", list(get(get(made_0[0], "fact"), "key"), get(get(closing_0[0], "fact"), "key")), "what is felt is a record's slope, so it is what arrives and the slope of the record of the space made - not the closing read at a place, which would have curl wherever the field is not round. Round a single body the made space is a shell, its record is w itself, and the closing comes back exactly; round a disc it does not, and two places that receive the same arrival can feel differently. That is a galaxy's own curve", list("g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w", "no curl: \\nabla\\times g = 0, as a record's slope", "a sphere: \\nabla\\psi = -w, so g = F_{g}", "a disc: \\nabla\\psi \\neq -w - solved over the field (Felt)") });
       set(field_0[0], "derivation", list(made_0[0]));
       Object[] ratio_0 = new Object[1]; ratio_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "div", new Object[] { a0_0[0], own_0[0] }) });
-      Object[] against_0 = new Object[1]; against_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\frac{a_{0}}{cH}", ratio_0[0] }), "the scale against the vacuum's growth", list(get(get(scale_0[0], "fact"), "key"), get(get(lam_0[0], "fact"), "key")), "a_{0} is v times the rate the vacuum would grow at, so against c-bar times that rate it is v alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183", list("a_{0} = vH_{vac}, cH_{vac} = \\bar{c}H_{vac}", "\\frac{a_{0}}{cH_{vac}} = " + str(call(K("Expr"), "show", new Object[] { call(K("Prover"), "neat", new Object[] { ratio_0[0] }) })) + "", "against what is measured: a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}") });
+      Object[] against_0 = new Object[1]; against_0[0] = call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\frac{a_{0}}{cH}", ratio_0[0] }), "the scale against the vacuum's growth", list(get(get(scale_0[0], "fact"), "key"), get(get(lam_0[0], "fact"), "key")), "a_{0} is the rate the vacuum would grow at through a heading's life, v/g times g, so against c-bar times that rate it is " + str(call(K("Expr"), "show", new Object[] { ratio_0[0] })) + " alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = " + str(call(K("Expr"), "show", new Object[] { ratio_0[0] })) + "\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183", list("a_{0} = " + str(call(K("Expr"), "show", new Object[] { ratio_0[0] })) + "·H_{vac}, cH_{vac} = \\bar{c}H_{vac}", "\\frac{a_{0}}{cH_{vac}} = " + str(call(K("Expr"), "show", new Object[] { call(K("Prover"), "neat", new Object[] { ratio_0[0] }) })) + "", "against what is measured: a_{0}/cH_{0} = " + str(call(K("Expr"), "show", new Object[] { ratio_0[0] })) + "\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}") });
       set(against_0[0], "derivation", list(scale_0[0]));
-      if (true) return list(straight_0[0], potential_0[0], lam_0[0], scale_0[0], lasting_0[0], roomed_0[0], closing_0[0], made_0[0], field_0[0], against_0[0]);
+      if (true) return list(straight_0[0], potential_0[0], lam_0[0], meeting_0[0], scale_0[0], lasting_0[0], roomed_0[0], closing_0[0], made_0[0], field_0[0], against_0[0]);
+      return null;
+    });
+    c.statik("outside", (self, a1) -> {
+      Object[] felt_0 = { arg(a1, 0) }; Object[] lasts_0 = { arg(a1, 1) };
+      Object[] bv_0 = new Object[1]; bv_0[0] = call(K("Expr"), "field", new Object[] { "\\beta" });
+      Object[] closes_0 = new Object[1]; closes_0[0] = call(K("Expr"), "pown", new Object[] { call(K("Expr"), "add", new Object[] { list(call(K("Expr"), "num", new Object[] { 1.0 }), call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "num", new Object[] { neg(2.0) }), bv_0[0], call(K("Expr"), "field", new Object[] { "c" })) }), call(K("Expr"), "pown", new Object[] { bv_0[0], 2.0 })) }), 0.5 });
+      Object[] dims_0 = new Object[1]; dims_0[0] = call(K("Expr"), "field", new Object[] { "D" });
+      Object[] over_axes_0 = new Object[1]; over_axes_0[0] = (Fn) (a2) -> {
+        Object[] e_1 = { arg(a2, 0) };
+        if (true) return call(K("Prover"), "neat", new Object[] { call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "div", new Object[] { call(K("Expr"), "add", new Object[] { list(call(K("Expr"), "replace", new Object[] { e_1[0], "c", call(K("Expr"), "num", new Object[] { 1.0 }) }), call(K("Expr"), "replace", new Object[] { e_1[0], "c", call(K("Expr"), "num", new Object[] { neg(1.0) }) }), call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "num", new Object[] { 2.0 }), call(K("Expr"), "sub", new Object[] { dims_0[0], call(K("Expr"), "num", new Object[] { 1.0 }) }), call(K("Expr"), "replace", new Object[] { e_1[0], "c", call(K("Expr"), "num", new Object[] { 0.0 }) })) })) }), call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "num", new Object[] { 2.0 }), dims_0[0]) }) }) }) });
+        return null;
+      };
+      Object[] at_rest_0 = new Object[1]; at_rest_0[0] = (Fn) (a2) -> {
+        Object[] e_1 = { arg(a2, 0) };
+        if (true) return call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "replace", new Object[] { e_1[0], "\\beta", call(K("Expr"), "num", new Object[] { 0.0 }) }) });
+        return null;
+      };
+      Object[] d1_0 = new Object[1]; d1_0[0] = call(K("Expr"), "d", new Object[] { closes_0[0], "\\beta" });
+      Object[] d2_0 = new Object[1]; d2_0[0] = call(K("Expr"), "d", new Object[] { d1_0[0], "\\beta" });
+      Object[] s0_0 = new Object[1]; s0_0[0] = invoke(over_axes_0[0], new Object[] { invoke(at_rest_0[0], new Object[] { closes_0[0] }) });
+      Object[] s1_0 = new Object[1]; s1_0[0] = invoke(over_axes_0[0], new Object[] { invoke(at_rest_0[0], new Object[] { d1_0[0] }) });
+      Object[] s2_0 = new Object[1]; s2_0[0] = invoke(over_axes_0[0], new Object[] { call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "num", new Object[] { 0.5 }), invoke(at_rest_0[0], new Object[] { d2_0[0] })) }) });
+      Object[] share_0 = new Object[1]; share_0[0] = (Fn) (a2) -> {
+        Object[] b_1 = { arg(a2, 0) };
+        if (true) return call(K("Expr"), "add", new Object[] { list(s0_0[0], call(K("Expr"), "mul", new Object[] { list(s1_0[0], b_1[0]) }), call(K("Expr"), "mul", new Object[] { list(s2_0[0], call(K("Expr"), "pown", new Object[] { b_1[0], 2.0 })) })) });
+        return null;
+      };
+      Object[] met_share_0 = new Object[1]; met_share_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "simplify", new Object[] { invoke(share_0[0], new Object[] { bv_0[0] }) }) });
+      Object[] b0_0 = new Object[1]; b0_0[0] = call(K("Expr"), "field", new Object[] { "\\beta_{0}" });
+      Object[] tau_s_0 = new Object[1]; tau_s_0[0] = call(K("Expr"), "sym", new Object[] { "\\tau" });
+      Object[] more_b_0 = new Object[1]; more_b_0[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "expand", new Object[] { call(K("Expr"), "sub", new Object[] { invoke(share_0[0], new Object[] { call(K("Expr"), "add", new Object[] { list(b0_0[0], call(K("Expr"), "mul", new Object[] { list(felt_0[0], tau_s_0[0]) })) }) }), invoke(share_0[0], new Object[] { b0_0[0] }) }) }) });
+      Object[] piled_b_0 = new Object[1]; piled_b_0[0] = call(K("Expr"), "integrate", new Object[] { more_b_0[0], "\\tau" });
+      if (truthy(eq(piled_b_0[0], null))) {
+        if (true) return null;
+      }
+      Object[] excess_b_0 = new Object[1]; excess_b_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "sub", new Object[] { call(K("Expr"), "replace", new Object[] { piled_b_0[0], "\\tau", lasts_0[0] }), call(K("Expr"), "replace", new Object[] { piled_b_0[0], "\\tau", call(K("Expr"), "num", new Object[] { 0.0 }) }) }) }) });
+      Object[] excess_0 = new Object[1]; excess_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "replace", new Object[] { excess_b_0[0], "\\beta_{0}", call(K("Expr"), "num", new Object[] { 0.0 }) }) }) });
+      Object[] drift_0 = new Object[1]; drift_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "reduced", new Object[] { call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "expand", new Object[] { call(K("Expr"), "div", new Object[] { excess_b_0[0], excess_0[0] }) }) }) }) });
+      Object[] steady_0 = new Object[1]; steady_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "sub", new Object[] { invoke(share_0[0], new Object[] { b0_0[0] }), invoke(share_0[0], new Object[] { b0_0[0] }) }) }) });
+      Object[] more_0 = new Object[1]; more_0[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "replace", new Object[] { more_b_0[0], "\\beta_{0}", call(K("Expr"), "num", new Object[] { 0.0 }) }) });
+      if (true) return list(closes_0[0], s0_0[0], s1_0[0], s2_0[0], met_share_0[0], more_b_0[0], excess_b_0[0], excess_0[0], drift_0[0], steady_0[0], more_0[0]);
       return null;
     });
     c.statik("at_rm", (self, a1) -> {
@@ -8410,25 +9308,59 @@ static final class C_Prover {
       if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "l'_{@t}", call(K("Expr"), "field", new Object[] { "l' \\aside{at} @t" }) }), "at a particular time", list(get(get(rec_0[0], "fact"), "key")), "the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{l'} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it", list("l'_{@t}: the source at l', as it was at the tick @t", "l'_{@t}.\\bar{m}: its mass then - its choice at that tick, \\beta inside it", "in the sum over the locals, @t is the tick the rays that reach l left l'") });
       return null;
     });
+    c.method("rule_at", (self, a1) -> {
+      Object[] name_0 = { arg(a1, 0) }; Object[] rho_0 = { arg(a1, 1) };
+      Object[] fill_0 = new Object[1]; fill_0[0] = call(K("Prover"), "settled", new Object[] { get(self, "store") });
+      Object[] lights_0 = new Object[1]; lights_0[0] = eq(name_0[0], get(K("Prover"), "GAIN"));
+      Object[] got_0 = new Object[1]; got_0[0] = list();
+      for (Object e1 : items(filt(get(self, "infos"), (Fn) (a4) -> {
+        Object[] t_3 = { arg(a4, 0) };
+        if (true) return (truthy((truthy((truthy((truthy(!eq(get(get(t_3[0], "term"), "rule"), null)) && truthy(not(get(t_3[0], "transport"))))) && truthy(not(get(t_3[0], "settles"))))) && truthy(!eq(get(t_3[0], "rays"), "0")))) && truthy(not(get(t_3[0], "outside"))));
+        return null;
+      }))) {
+        Object[] t_1 = { e1 };
+        Object[] w_1 = new Object[1]; w_1[0] = call(K("Prover"), "per_member", new Object[] { get(t_1[0], "ray_count"), call(K("Prover"), "members_of", new Object[] { t_1[0], true }) });
+        if (truthy((truthy((truthy(!eq(w_1[0], null)) && truthy(!eq(w_1[0], 0.0)))) && truthy(eq((gt(w_1[0], 0.0)), lights_0[0]))))) {
+          m_push(got_0[0], call(K("Prover"), "neat", new Object[] { call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "num", new Object[] { m_abs(w_1[0]) }), call(self, "share_at", new Object[] { t_1[0], fill_0[0] })) }) }));
+        }
+      };
+      if (truthy(m_empty(got_0[0]))) {
+        if (true) return null;
+      }
+      Object[] f_0 = new Object[1]; f_0[0] = call(K("Fact"), "stands", new Object[] { name_0[0], call(K("Expr"), "add", new Object[] { got_0[0] }) });
+      Object[] rates_0 = new Object[1]; rates_0[0] = make(NODE);
+      for (Object e1 : items(list("\\nu", "\\sigma", "F"))) {
+        Object[] r_1 = { e1 };
+        if (truthy(!eq(elem(fill_0[0], r_1[0]), null))) {
+          setAt(rates_0[0], r_1[0], elem(fill_0[0], r_1[0]));
+        }
+      };
+      Object[] e_0 = new Object[1]; e_0[0] = call(K("Expr"), "replace", new Object[] { call(K("Expr"), "replace", new Object[] { get(f_0[0], "to"), "\\tilde{\\rho}", rho_0[0] }), "\\rho", rho_0[0] });
+      if (true) return call(K("Prover"), "neat", new Object[] { call(K("Expr"), "evaluate", new Object[] { e_0[0], rates_0[0] }) });
+      return null;
+    });
     c.method("balance", (self, a1) -> {
       Object[] rec_0 = { arg(a1, 0) }; Object[] s_0 = { arg(a1, 1) };
       Object[] inf_0 = new Object[1]; inf_0[0] = call(s_0[0], "fact", new Object[] { "is", "\\rho_{\\infty}" });
       if (truthy(eq(inf_0[0], null))) {
         if (true) return null;
       }
-      Object[] F_0 = new Object[1]; F_0[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "evaluate", new Object[] { call(K("Expr"), "field", new Object[] { "F" }), call(K("Prover"), "settled", new Object[] { s_0[0] }) }) });
-      if (truthy(!eq(get(F_0[0], "kind"), "num"))) {
+      Object[] rho_0 = new Object[1]; rho_0[0] = call(K("Expr"), "field", new Object[] { "\\rho_{l}" });
+      Object[] making_0 = new Object[1]; making_0[0] = call(self, "rule_at", new Object[] { get(K("Prover"), "GAIN"), rho_0[0] });
+      Object[] taking_0 = new Object[1]; taking_0[0] = call(self, "rule_at", new Object[] { get(K("Prover"), "LOSS"), rho_0[0] });
+      if (truthy((truthy(eq(making_0[0], null)) || truthy(eq(taking_0[0], null))))) {
         if (true) return null;
       }
-      Object[] rho_0 = new Object[1]; rho_0[0] = call(K("Expr"), "field", new Object[] { "\\rho_{l}" });
-      Object[] inf__0 = new Object[1]; inf__0[0] = call(K("Expr"), "field", new Object[] { "\\rho_{\\infty}" });
-      Object[] got_0 = new Object[1]; got_0[0] = call(K("Expr"), "mul", new Object[] { list(F_0[0], call(K("Expr"), "sub", new Object[] { inf__0[0], rho_0[0] }), call(K("Expr"), "add", new Object[] { list(rho_0[0], inf__0[0], call(K("Expr"), "num", new Object[] { div(1.0, get(F_0[0], "value")) })) })) });
-      Object[] raw_0 = new Object[1]; raw_0[0] = call(K("Expr"), "sub", new Object[] { call(K("Expr"), "sub", new Object[] { call(K("Expr"), "num", new Object[] { 1.0 }), rho_0[0] }), call(K("Expr"), "mul", new Object[] { list(F_0[0], call(K("Expr"), "to_power", new Object[] { rho_0[0], call(K("Expr"), "num", new Object[] { 2.0 }) })) }) });
-      Object[] diff_0 = new Object[1]; diff_0[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "expand", new Object[] { call(K("Expr"), "sub", new Object[] { got_0[0], raw_0[0] }) }) });
-      diff_0[0] = call(K("Expr"), "gather", new Object[] { call(K("Expr"), "expand", new Object[] { call(K("Expr"), "swap", new Object[] { diff_0[0], call(K("Expr"), "to_power", new Object[] { inf__0[0], call(K("Expr"), "num", new Object[] { 2.0 }) }), call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "num", new Object[] { div(1.0, get(F_0[0], "value")) }), call(K("Expr"), "sub", new Object[] { call(K("Expr"), "num", new Object[] { 1.0 }), inf__0[0] })) }) }) }) });
-      Object[] exact_0 = new Object[1]; exact_0[0] = (truthy(eq(get(diff_0[0], "kind"), "num")) && truthy(eq(get(diff_0[0], "value"), 0.0)));
-      Object[] check_0 = new Object[1]; check_0[0] = (truthy(exact_0[0]) ? (Object) " - checked exact" : (Object) "");
-      if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "l.balance", got_0[0] }), "where the making pays for the taking", list(get(get(rec_0[0], "fact"), "key"), get(inf_0[0], "key")), "the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", list("\\paren{1 - \\rho_{l}} - " + str(call(K("Expr"), "show", new Object[] { F_0[0] })) + "\\rho_{l}^{2} = " + str(call(K("Expr"), "show", new Object[] { got_0[0] })) + ", since " + str(call(K("Expr"), "show", new Object[] { F_0[0] })) + "\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}" + str(check_0[0]) + "", "l.balance = " + str(call(K("Expr"), "show", new Object[] { got_0[0] })) + "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere") });
+      Object[] got_0 = new Object[1]; got_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "sub", new Object[] { making_0[0], taking_0[0] }) });
+      Object[] fill_0 = new Object[1]; fill_0[0] = call(K("Prover"), "settled", new Object[] { s_0[0] });
+      Object[] at_0 = new Object[1]; at_0[0] = make(NODE);
+      set(at_0[0], str("\\rho_{l}"), get(fill_0[0], str("\\rho_{\\infty}")));
+      set(at_0[0], str("DEG"), get(fill_0[0], str("DEG")));
+      Object[] inf_v_0 = new Object[1]; inf_v_0[0] = get(fill_0[0], str("\\rho_{\\infty}"));
+      Object[] left_0 = new Object[1]; left_0[0] = (truthy(eq(inf_v_0[0], null)) ? (Object) null : (Object) call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "evaluate", new Object[] { got_0[0], at_0[0] }) }));
+      Object[] inf_s_0 = new Object[1]; inf_s_0[0] = (truthy(eq(inf_v_0[0], null)) ? (Object) "" : (Object) call(K("Fmt"), "fixed", new Object[] { inf_v_0[0], 6.0 }));
+      Object[] check_0 = new Object[1]; check_0[0] = (truthy(((truthy((truthy(!eq(left_0[0], null)) && truthy(eq(get(left_0[0], "kind"), "num")))) && truthy(lt(m_abs(get(left_0[0], "value")), 0.000001))))) ? (Object) " - checked: nought at \\rho_{\\infty} = " + str(inf_s_0[0]) + "" : (Object) "");
+      if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "l.balance", got_0[0] }), "where the making pays for the taking", list(get(get(rec_0[0], "fact"), "key"), get(inf_0[0], "key")), "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, " + str(get(K("Prover"), "GAIN")) + " - less the taking - a meeting on this way's edge, " + str(get(K("Prover"), "LOSS")) + " - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", list("" + str(get(K("Prover"), "GAIN")) + " at \\rho_{l}: " + str(call(K("Expr"), "show", new Object[] { making_0[0] })) + "", "" + str(get(K("Prover"), "LOSS")) + " at \\rho_{l}: " + str(call(K("Expr"), "show", new Object[] { taking_0[0] })) + "", "l.balance = " + str(call(K("Expr"), "show", new Object[] { got_0[0] })) + "" + str(check_0[0]) + "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere") });
       return null;
     });
     c.method("record_S", (self, a1) -> {
@@ -8438,7 +9370,22 @@ static final class C_Prover {
       }
       Object[] rho_0 = new Object[1]; rho_0[0] = call(K("Expr"), "field", new Object[] { "\\rho_{l}" });
       Object[] k_0 = new Object[1]; k_0[0] = get(self, "fold_weight");
-      Object[] worth_0 = new Object[1]; worth_0[0] = call(K("Expr"), "add", new Object[] { list(call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "sub", new Object[] { call(K("Expr"), "field", new Object[] { "DEG" }), call(K("Expr"), "field", new Object[] { "S" }) }), call(K("Expr"), "sub", new Object[] { call(K("Expr"), "num", new Object[] { 1.0 }), rho_0[0] })) }), call(K("Expr"), "neg", new Object[] { call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "field", new Object[] { "DEG" }), call(K("Expr"), "field", new Object[] { "l.balance" })) }) })) });
+      Object[] clears_0 = new Object[1]; clears_0[0] = orElse(call(self, "rule_at", new Object[] { get(K("Prover"), "GAIN"), rho_0[0] }), () -> call(K("Expr"), "sub", new Object[] { call(K("Expr"), "num", new Object[] { 1.0 }), rho_0[0] }));
+      Object[] fold_src_0 = new Object[1]; fold_src_0[0] = call(K("Prover"), "source_of", new Object[] { "Vertex.fold" });
+      Object[] guarded_0 = new Object[1]; guarded_0[0] = (truthy((truthy(m_contains(fold_src_0[0], "!b.alive")) && truthy(m_contains(fold_src_0[0], "hold")))) && truthy(lt(m_index_of(fold_src_0[0], "return if"), m_index_of(fold_src_0[0], "folds["))));
+      Object[] fill_0 = new Object[1]; fill_0[0] = call(K("Prover"), "settled", new Object[] { get(self, "store") });
+      Object[] backs_0 = new Object[1]; backs_0[0] = filt(get(self, "infos"), (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return (truthy((truthy((truthy((truthy((truthy(!eq(get(get(t_2[0], "term"), "rule"), null)) && truthy(not(get(t_2[0], "transport"))))) && truthy(not(get(t_2[0], "settles"))))) && truthy(!eq(get(t_2[0], "held"), "0")))) && truthy(!eq(get(t_2[0], "rays"), "0")))) && truthy(gt(call(K("Expr"), "numeric", new Object[] { call(K("Expr"), "evaluate", new Object[] { get(t_2[0], "held_count"), fill_0[0] }), fill_0[0] }), 0.0)));
+        return null;
+      });
+      Object[] handed_0 = new Object[1]; handed_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "add", new Object[] { m_map(backs_0[0], (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return get(t_2[0], "held_count");
+        return null;
+      }) }) });
+      Object[] writes_0 = new Object[1]; writes_0[0] = (truthy(((truthy(guarded_0[0]) && truthy(not(m_empty(backs_0[0])))))) ? (Object) call(K("Expr"), "mul", new Object[] { list(k_0[0], handed_0[0], clears_0[0]) }) : (Object) call(K("Expr"), "sub", new Object[] { call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "field", new Object[] { "DEG" }), clears_0[0]) }), call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "field", new Object[] { "DEG" }), call(K("Expr"), "field", new Object[] { "l.balance" })) }) }));
+      Object[] worth_0 = new Object[1]; worth_0[0] = call(K("Expr"), "add", new Object[] { list(writes_0[0], call(K("Expr"), "neg", new Object[] { call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "field", new Object[] { "S" }), clears_0[0]) }) })) });
       Object[] rhs_0 = new Object[1]; rhs_0[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "expand", new Object[] { call(K("Expr"), "div", new Object[] { call(K("Expr"), "replace", new Object[] { worth_0[0], "S", call(K("Expr"), "mul", new Object[] { list(k_0[0], call(K("Expr"), "field", new Object[] { "n_{f}" })) }) }), k_0[0] }) }) });
       if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\Delta_{t}n_{f}", rhs_0[0] }), "the folds, written and cleared", list(get(get(rec_0[0], "fact"), "key")), "the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds " + str(call(K("Expr"), "show", new Object[] { k_0[0] })) + " rays, so in folds the meetings' share is the balance's taking over " + str(call(K("Expr"), "show", new Object[] { k_0[0] })) + "", list("a meeting: " + str(call(K("Expr"), "show", new Object[] { k_0[0] })) + " rays in, one fold out", "\\Delta_{t}n_{f} = " + str(call(K("Expr"), "show", new Object[] { rhs_0[0] })) + "") });
       return null;
@@ -8825,6 +9772,24 @@ static final class C_Prover {
       if (true) return list(law_0[0], c2_0[0], c1_0[0], c0_0[0], root_0[0]);
       return null;
     });
+    c.method("standing_step", (self, a1) -> {
+      Object[] s_0 = { arg(a1, 0) };
+      Object[] inf_0 = new Object[1]; inf_0[0] = call(s_0[0], "fact", new Object[] { "is", "\\rho_{\\infty}" });
+      if (truthy(eq(inf_0[0], null))) {
+        if (true) return null;
+      }
+      Object[] deg_0 = new Object[1]; deg_0[0] = get(get(get(self, "theory"), "lattice"), "DEG");
+      Object[] at_0 = new Object[1]; at_0[0] = make(NODE);
+      set(at_0[0], str("DEG"), deg_0[0]);
+      Object[] rho_0 = new Object[1]; rho_0[0] = call(K("Expr"), "numeric", new Object[] { call(K("Expr"), "evaluate", new Object[] { get(inf_0[0], "to"), at_0[0] }), at_0[0] });
+      if (truthy(not(call(K("Fmt"), "finite", new Object[] { rho_0[0] })))) {
+        if (true) return null;
+      }
+      Object[] nu_0 = new Object[1]; nu_0[0] = mul(rho_0[0], rho_0[0]);
+      Object[] st_0 = new Object[1]; st_0[0] = call(K("Standing"), "of", new Object[] { rho_0[0], nu_0[0], deg_0[0] });
+      if (true) return call(K("Step"), "of", new Object[] { call(K("Fact"), "stands", new Object[] { "\\eta", call(K("Expr"), "num", new Object[] { get(st_0[0], "eta") }) }), "what stands in the settled vacuum", list(get(inf_0[0], "key")), "a meeting OFFERS a swallow of two standing points (Vertex.fold) and the pass takes it where each of the two went with the other, by the coin on their edge - one in 1 + K, K the other swallows either was offered (World.settle). A creation hands back the point itself where it was folded away, and its last held point where it stands, each point once a pass (Vertex.unfold). So which points stand, and what they hold, is a chain the rules run: here it is run tick by tick in their own order, ANNIHILATION before CREATION, at the settled density and at \\nu = \\rho_{\\infty}^{2}, the share that creates where the making pays for the meetings. The rays at a meeting stand where the tick before left them: a point created then has every way lit and stands; any other is lit on a way at what a way keeps past creation, (\\rho - \\nu)/(1 - \\nu). What it settles to is the four shares the gates are read at: \\xi, a meeting's end standing; \\eta, a creating point standing; h, a standing point holding any; \\mu, an offered swallow taken. A creation hands a point back at 1 - \\eta + \\eta h, and grows one where it has none, at \\eta(1 - h)", list("on the theory's lattice: DEG = " + str(deg_0[0]) + ", \\rho_{\\infty} = " + str(call(K("Fmt"), "fixed", new Object[] { rho_0[0], 4.0 })) + ", \\nu = " + str(call(K("Fmt"), "fixed", new Object[] { nu_0[0], 4.0 })) + "", "standing as a tick opens: " + str(call(K("Fmt"), "fixed", new Object[] { get(st_0[0], "opened"), 4.0 })) + "", "\\xi = " + str(call(K("Fmt"), "fixed", new Object[] { get(st_0[0], "xi"), 4.0 })) + "", "\\mu = " + str(call(K("Fmt"), "fixed", new Object[] { get(st_0[0], "mu"), 4.0 })) + "", "h = " + str(call(K("Fmt"), "fixed", new Object[] { get(st_0[0], "h"), 4.0 })) + "", "a point handed back a creation: 1 - \\eta + \\eta h = " + str(call(K("Fmt"), "fixed", new Object[] { add(sub(1.0, get(st_0[0], "eta")), mul(get(st_0[0], "eta"), get(st_0[0], "h"))), 4.0 })) + "", "\\eta = " + str(call(K("Fmt"), "fixed", new Object[] { get(st_0[0], "eta"), 4.0 })) + "") });
+      return null;
+    });
     c.statik("is_root", (self, a1) -> {
       Object[] st_0 = { arg(a1, 0) };
       if (true) return eq(get(st_0[0], "via"), "the reading");
@@ -8860,6 +9825,7 @@ static final class C_Prover {
       Object[] back_0 = new Object[1]; back_0[0] = (truthy(eq(agg_0[0], null)) ? (Object) null : (Object) call(self, "remembered", new Object[] { s_0[0], agg_0[0] }));
       Object[] each_0 = new Object[1]; each_0[0] = (truthy(eq(back_0[0], null)) ? (Object) null : (Object) call(self, "from_each", new Object[] { s_0[0], back_0[0] }));
       Object[] known_0 = new Object[1]; known_0[0] = (truthy(eq(each_0[0], null)) ? (Object) null : (Object) call(self, "forgotten", new Object[] { s_0[0], each_0[0], settled_0[0] }));
+      Object[] since_0 = new Object[1]; since_0[0] = (truthy(eq(known_0[0], null)) ? (Object) null : (Object) call(self, "started", new Object[] { s_0[0], each_0[0], known_0[0] }));
       Object[] pull_0 = new Object[1]; pull_0[0] = (truthy(eq(known_0[0], null)) ? (Object) null : (Object) call(self, "felt", new Object[] { s_0[0], known_0[0], settled_0[0] }));
       Object[] one__0 = new Object[1]; one__0[0] = (truthy(eq(pull_0[0], null)) ? (Object) null : (Object) call(self, "one_body", new Object[] { s_0[0], pull_0[0] }));
       Object[] rec_0 = new Object[1]; rec_0[0] = (truthy(eq(pull_0[0], null)) ? (Object) null : (Object) call(self, "record_of_all", new Object[] { known_0[0], pull_0[0], settled_0[0] }));
@@ -8881,14 +9847,18 @@ static final class C_Prover {
       Object[] bent_far_0 = new Object[1]; bent_far_0[0] = (truthy(((truthy(eq(bent_0[0], null)) || truthy(eq(known_0[0], null))))) ? (Object) null : (Object) call(self, "bent_far", new Object[] { bent_0[0], known_0[0], quiet_0[0] }));
       Object[] here_0 = new Object[1]; here_0[0] = (truthy(((truthy(eq(big_s_0[0], null)) || truthy(eq(bal_0[0], null))))) ? (Object) null : (Object) call(self, "record_here", new Object[] { big_s_0[0], bal_0[0] }));
       Object[] slope_0 = new Object[1]; slope_0[0] = (truthy(eq(here_0[0], null)) ? (Object) null : (Object) call(self, "record_slope", new Object[] { here_0[0], s_0[0] }));
-      Object[] solved_0 = new Object[1]; solved_0[0] = filt(list(back_0[0], each_0[0], known_0[0], pull_0[0], one__0[0], rec_0[0], locals_0[0], at__0[0], follow_0[0], lean__0[0], bal_0[0], big_s_0[0], bent_0[0], whole_line_0[0], quiet_0[0], as_gravity_0[0], bent_far_0[0], here_0[0], slope_0[0]), (Fn) (a3) -> {
+      Object[] solved_0 = new Object[1]; solved_0[0] = filt(list(back_0[0], each_0[0], known_0[0], since_0[0], pull_0[0], one__0[0], rec_0[0], locals_0[0], at__0[0], follow_0[0], lean__0[0], bal_0[0], big_s_0[0], bent_0[0], whole_line_0[0], quiet_0[0], as_gravity_0[0], bent_far_0[0], here_0[0], slope_0[0]), (Fn) (a3) -> {
         Object[] x_2 = { arg(a3, 0) };
         if (true) return !eq(x_2[0], null);
         return null;
       });
-      Object[] chain_0 = new Object[1]; chain_0[0] = m_concat(m_concat(m_concat(m_concat(line_0[0], list(get(self, "isotropic_population"), filled_0[0], spaced_0[0], folded_0[0], one_0[0], whole_0[0])), (truthy(eq(settled_0[0], null)) ? (Object) list() : (Object) list(settled_0[0], short__0[0]))), (truthy(eq(agg_0[0], null)) ? (Object) list() : (Object) list(agg_0[0]))), solved_0[0]);
+      Object[] chain_0 = new Object[1]; chain_0[0] = m_concat(m_concat(m_concat(m_concat(line_0[0], list(call(self, "isotropic_population", new Object[] { s_0[0] }), filled_0[0], spaced_0[0], folded_0[0], one_0[0], whole_0[0])), (truthy(eq(settled_0[0], null)) ? (Object) list() : (Object) list(settled_0[0], short__0[0]))), (truthy(eq(agg_0[0], null)) ? (Object) list() : (Object) list(agg_0[0]))), solved_0[0]);
+      Object[] stood_0 = new Object[1]; stood_0[0] = call(self, "standing_step", new Object[] { s_0[0] });
       Object[] named_0 = new Object[1]; named_0[0] = make("Keyed", new Object[] {  });
-      for (Object e1 : items(filt(list(rays_l_0[0], space_l_0[0], at__0[0], follow_0[0], lean__0[0], bal_0[0], big_s_0[0], bent_0[0], whole_line_0[0], quiet_0[0], as_gravity_0[0], bent_far_0[0], here_0[0], slope_0[0]), (Fn) (a4) -> {
+      if (truthy(!eq(stood_0[0], null))) {
+        call(named_0[0], "set", new Object[] { get(get(stood_0[0], "fact"), "of"), stood_0[0] });
+      }
+      for (Object e1 : items(filt(list(rays_l_0[0], space_l_0[0], since_0[0], at__0[0], follow_0[0], lean__0[0], bal_0[0], big_s_0[0], bent_0[0], whole_line_0[0], quiet_0[0], as_gravity_0[0], bent_far_0[0], here_0[0], slope_0[0]), (Fn) (a4) -> {
         Object[] x_3 = { arg(a4, 0) };
         if (true) return !eq(x_3[0], null);
         return null;
@@ -9784,11 +10754,30 @@ static final class C_Inferences {
       return null;
     });
     c.statik("RULES", (self, a1) -> {
-      if (true) return m_concat(m_concat(list(get(K("Inferences"), "room_balance"), get(K("Inferences"), "ehrhart"), get(K("Inferences"), "counting"), get(K("Inferences"), "reaching"), get(K("Inferences"), "mass_of"), get(K("Inferences"), "saturating"), get(K("Inferences"), "spreading"), get(K("Inferences"), "screening"), get(K("Inferences"), "refracting"), get(K("Inferences"), "accumulating"), get(K("Inferences"), "substituting"), get(K("Inferences"), "metric_of"), get(K("Inferences"), "relativity"), get(K("Inferences"), "balancing"), get(K("Inferences"), "unbiased"), get(K("Inferences"), "free_path"), get(K("Inferences"), "summing"), get(K("Inferences"), "horizon"), get(K("Inferences"), "bending"), get(K("Inferences"), "crossing"), get(K("Inferences"), "near_field"), get(K("Inferences"), "shadowing"), get(K("Inferences"), "receiving"), get(K("Inferences"), "moved"), get(K("Inferences"), "receding"), get(K("Inferences"), "shortfall"), get(K("Inferences"), "keeping"), get(K("Inferences"), "transporting"), get(K("Inferences"), "assembling"), get(K("Inferences"), "channelling"), get(K("Inferences"), "closing"), get(K("Inferences"), "arrangement"), get(K("Inferences"), "scale_crossed"), get(K("Inferences"), "orbiting"), get(K("Inferences"), "curve_ends"), get(K("Inferences"), "curves_of_each"), get(K("Inferences"), "crowding_of_arrivals"), get(K("Inferences"), "making_rate"), get(K("Inferences"), "hubble_rate"), get(K("Inferences"), "expansion_scale"), get(K("Inferences"), "coincidence"), get(K("Inferences"), "crowding"), get(K("Inferences"), "at_that_density"), get(K("Inferences"), "in_motion")), m_map(get(K("Inferences"), "IN_FULL"), (Fn) (a3) -> {
+      if (true) return m_concat(m_concat(list(get(K("Inferences"), "room_balance"), get(K("Inferences"), "ehrhart"), get(K("Inferences"), "counting"), get(K("Inferences"), "reaching"), get(K("Inferences"), "mass_of"), get(K("Inferences"), "saturating"), get(K("Inferences"), "forgetting"), get(K("Inferences"), "spreading"), get(K("Inferences"), "screening"), get(K("Inferences"), "refracting"), get(K("Inferences"), "accumulating"), get(K("Inferences"), "substituting"), get(K("Inferences"), "metric_of"), get(K("Inferences"), "relativity"), get(K("Inferences"), "balancing"), get(K("Inferences"), "free_path"), get(K("Inferences"), "summing"), get(K("Inferences"), "horizon"), get(K("Inferences"), "bending"), get(K("Inferences"), "crossing"), get(K("Inferences"), "near_field"), get(K("Inferences"), "shadowing"), get(K("Inferences"), "receiving"), get(K("Inferences"), "moved"), get(K("Inferences"), "receding"), get(K("Inferences"), "shortfall"), get(K("Inferences"), "keeping"), get(K("Inferences"), "transporting"), get(K("Inferences"), "assembling"), get(K("Inferences"), "channelling"), get(K("Inferences"), "closing"), get(K("Inferences"), "arrangement"), get(K("Inferences"), "scale_crossed"), get(K("Inferences"), "orbiting"), get(K("Inferences"), "curve_ends"), get(K("Inferences"), "curves_of_each"), get(K("Inferences"), "crowding_of_arrivals"), get(K("Inferences"), "making_rate"), get(K("Inferences"), "hubble_rate"), get(K("Inferences"), "expansion_scale"), get(K("Inferences"), "coincidence"), get(K("Inferences"), "crowding"), get(K("Inferences"), "at_that_density"), get(K("Inferences"), "in_motion")), m_map(get(K("Inferences"), "IN_FULL"), (Fn) (a3) -> {
         Object[] of_2 = { arg(a3, 0) };
         if (true) return call(K("Inferences"), "writing_out", new Object[] { of_2[0] });
         return null;
       })), list(get(K("Inferences"), "can_it_push"), get(K("Inferences"), "in_three")));
+      return null;
+    });
+    c.statik("forgetting", (self, a1) -> {
+      if (true) return make("Inference", new Object[] { kw("name", "a choice, read on the shell's average"), kw("because", "a source decides which of its ways to light; what it put out is conserved, so all of it crosses every shell whatever it chose, and the line reads what is at a site on the shell's average"), kw("fire", (Fn) (a3) -> {
+        Object[] s_2 = { arg(a3, 0) };
+        Object[] out_2 = new Object[1]; out_2[0] = list();
+        Object[] medium_2 = new Object[1]; medium_2[0] = call(s_2[0], "get", new Object[] { "isotropic", "\\delta" });
+        if (truthy(eq(medium_2[0], null))) {
+          if (true) return list();
+        }
+        for (Object e3 : items(call(s_2[0], "all", new Object[] { "conserved" }))) {
+          Object[] c__3 = { e3 };
+          if (truthy((truthy(not(call(s_2[0], "has", new Object[] { "isotropic", get(c__3[0], "of") }))) && truthy(not(call(s_2[0], "has", new Object[] { "averaged", get(c__3[0], "of") })))))) {
+            m_push(out_2[0], call(K("Step"), "of", new Object[] { make("Fact", new Object[] { kw("kind", "averaged"), kw("of", get(c__3[0], "of")) }), "a choice, read on the shell's average", list(get(c__3[0], "key"), get(get(medium_2[0], "fact"), "key")), "a source is free to choose which of its ways it lights, so " + str(get(c__3[0], "of")) + " can favour any of them, and nothing here says it does not. But it is conserved on its way out, so all of it crosses every shell whatever was chosen - and the shell, in a medium that goes every way alike, is the same however it is turned. So what is at a site averaged over the shell is the whole over the shell's sites, exactly; where on the shell it is, is the choice, and the choice stays inside l.choose", list("the choice is the source's: l.choose over its ways", "" + str(get(c__3[0], "of")) + " is conserved: all of it crosses every shell", "\\delta goes every way alike, so a shell has no side the medium favours", "so " + str(get(c__3[0], "of")) + " per site is read on the shell's average") }));
+          }
+        };
+        if (true) return out_2[0];
+        return null;
+      }) });
       return null;
     });
     c.statik("spreading", (self, a1) -> {
@@ -9801,14 +10790,15 @@ static final class C_Inferences {
         }
         for (Object e3 : items(call(s_2[0], "all", new Object[] { "conserved" }))) {
           Object[] c__3 = { e3 };
-          if (truthy(call(s_2[0], "has", new Object[] { "isotropic", get(c__3[0], "of") }))) {
+          if (truthy((truthy(call(s_2[0], "has", new Object[] { "isotropic", get(c__3[0], "of") })) || truthy(call(s_2[0], "has", new Object[] { "averaged", get(c__3[0], "of") }))))) {
+            Object[] spread_by_3 = new Object[1]; spread_by_3[0] = (truthy(call(s_2[0], "has", new Object[] { "isotropic", get(c__3[0], "of") })) ? (Object) call(K("Fact"), "key_of", new Object[] { "isotropic", get(c__3[0], "of") }) : (Object) call(K("Fact"), "key_of", new Object[] { "averaged", get(c__3[0], "of") }));
             Object[] shell_3 = new Object[1]; shell_3[0] = call(s_2[0], "fact", new Object[] { "grows", "shell" });
             if (truthy((truthy(!eq(shell_3[0], null)) && truthy(not(call(s_2[0], "has", new Object[] { "is", "" + str(get(c__3[0], "of")) + " per site" })))))) {
               Object[] crossing_3 = new Object[1]; crossing_3[0] = call(K("Expr"), "sub", new Object[] { call(K("Expr"), "mul", new Object[] { list(get(shell_3[0], "to"), call(K("Expr"), "field", new Object[] { "x" }), v_2[0]) }), call(K("Expr"), "sym", new Object[] { get(c__3[0], "of") }) });
               Object[] parts__3 = new Object[1]; parts__3[0] = m_split(K("Expr"), call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "expand", new Object[] { crossing_3[0] }) }), "x");
               Object[] flux_3 = new Object[1]; flux_3[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "mul", new Object[] { list(call(K("Expr"), "sym", new Object[] { get(c__3[0], "of") }), call(K("Expr"), "pown", new Object[] { get(shell_3[0], "to"), neg(1.0) })) }) });
               Object[] per_3 = new Object[1]; per_3[0] = (truthy(eq(parts__3[0], null)) ? (Object) call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "mul", new Object[] { list(flux_3[0], call(K("Expr"), "pown", new Object[] { v_2[0], neg(1.0) })) }) }) : (Object) call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "reduced", new Object[] { call(K("Expr"), "div", new Object[] { call(K("Expr"), "neg", new Object[] { elem(parts__3[0], 1.0) }), elem(parts__3[0], 0.0) }) }) }));
-              m_push(out_2[0], call(K("Inferences"), "step", new Object[] { "" + str(get(c__3[0], "of")) + " per site", per_3[0], "spreading", list(get(c__3[0], "key"), call(K("Fact"), "key_of", new Object[] { "isotropic", get(c__3[0], "of") }), get(shell_3[0], "key")), "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", list("what crosses one site: " + str(get(c__3[0], "of")) + "/shell = " + str(call(K("Expr"), "show", new Object[] { flux_3[0] })) + "", "and it dwells 1/v there, with v = " + str(call(K("Expr"), "show", new Object[] { v_2[0] })) + " off turns's own draw", "" + str(get(c__3[0], "of")) + " per site = " + str(call(K("Expr"), "show", new Object[] { per_3[0] })) + "") }));
+              m_push(out_2[0], call(K("Inferences"), "step", new Object[] { "" + str(get(c__3[0], "of")) + " per site", per_3[0], "spreading", list(get(c__3[0], "key"), spread_by_3[0], get(shell_3[0], "key")), "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", list("what crosses one site: " + str(get(c__3[0], "of")) + "/shell = " + str(call(K("Expr"), "show", new Object[] { flux_3[0] })) + "", "and it dwells 1/v there, with v = " + str(call(K("Expr"), "show", new Object[] { v_2[0] })) + " off turns's own draw", "" + str(get(c__3[0], "of")) + " per site = " + str(call(K("Expr"), "show", new Object[] { per_3[0] })) + "") }));
             }
           }
         };
@@ -10102,7 +11092,9 @@ static final class C_Inferences {
         if (truthy((truthy((truthy((truthy((truthy(eq(mkC_2[0], null)) || truthy(eq(tkC_2[0], null)))) || truthy(eq(made_2[0], null)))) || truthy(eq(took_2[0], null)))) || truthy(call(s_2[0], "has", new Object[] { "is", "\\rho_{\\infty}" }))))) {
           if (true) return list();
         }
-        Object[] body_2 = new Object[1]; body_2[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "add", new Object[] { list(call(K("Expr"), "mul", new Object[] { list(get(mkC_2[0], "to"), get(made_2[0], "to")) }), call(K("Expr"), "mul", new Object[] { list(get(tkC_2[0], "to"), get(took_2[0], "to")) })) }) });
+        Object[] reads_2 = new Object[1]; reads_2[0] = call(s_2[0], "fact", new Object[] { "is", "the density the making reads" });
+        Object[] made_at_2 = new Object[1]; made_at_2[0] = (truthy(eq(reads_2[0], null)) ? (Object) get(made_2[0], "to") : (Object) call(K("Expr"), "replace", new Object[] { get(made_2[0], "to"), "\\rho", get(reads_2[0], "to") }));
+        Object[] body_2 = new Object[1]; body_2[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "add", new Object[] { list(call(K("Expr"), "mul", new Object[] { list(get(mkC_2[0], "to"), made_at_2[0]) }), call(K("Expr"), "mul", new Object[] { list(get(tkC_2[0], "to"), get(took_2[0], "to")) })) }) });
         for (Object e3 : items(call(s_2[0], "all", new Object[] { "is" }))) {
           Object[] f_3 = { e3 };
           if (truthy((truthy((truthy(!eq(get(f_3[0], "of"), "\\rho")) && truthy(not(call(K("Expr"), "mentions", new Object[] { get(f_3[0], "to"), get(f_3[0], "of") }))))) && truthy(call(K("Expr"), "mentions", new Object[] { body_2[0], get(f_3[0], "of") }))))) {
@@ -10539,7 +11531,7 @@ static final class C_Inferences {
       return null;
     });
     c.statik("closing", (self, a1) -> {
-      if (true) return make("Inference", new Object[] { kw("name", "the phase between the two pulses, which the body's own acceleration keeps from cancelling"), kw("because", "the vacuum pulses every other tick and a source moves or pulses and never both, so moving shifts the phase between them - and an accelerating body keeps changing that shift, so it accumulates instead of averaging away"), kw("fire", (Fn) (a3) -> {
+      if (true) return make("Inference", new Object[] { kw("name", "the outside a body meets, which its own acceleration makes stale"), kw("because", "a body meets the vacuum's rays at the speed it closes on them, and the ones crossing its path from the side faster whichever way it goes - so the faster it goes the more of the outside it meets. Steady, that never changes; accelerating, it meets more than its heading began with all through the heading's life, and the room the vacuum makes meanwhile is what is added"), kw("fire", (Fn) (a3) -> {
         Object[] s_2 = { arg(a3, 0) };
         Object[] gN_2 = new Object[1]; gN_2[0] = call(s_2[0], "fact", new Object[] { "is", "g_{N}" });
         Object[] lam_2 = new Object[1]; lam_2[0] = call(s_2[0], "fact", new Object[] { "is", "\\lambda" });
@@ -10560,6 +11552,14 @@ static final class C_Inferences {
           if (true) return list();
         }
         Object[] life_2 = new Object[1]; life_2[0] = call(K("Prover"), "neat", new Object[] { call(K("Expr"), "div", new Object[] { call(K("Expr"), "neg", new Object[] { elem(life_p_2[0], 1.0) }), elem(life_p_2[0], 0.0) }) });
+        Object[] out__2 = new Object[1]; out__2[0] = call(K("Prover"), "outside", new Object[] { felt__2[0], life_2[0] });
+        if (truthy(eq(out__2[0], null))) {
+          if (true) return list();
+        }
+        Object[] steady__2 = new Object[1]; steady__2[0] = call(K("Expr"), "simplify", new Object[] { call(K("Expr"), "replace", new Object[] { elem(out__2[0], 10.0), "g", call(K("Expr"), "num", new Object[] { 0.0 }) }) });
+        if (truthy((truthy(!eq(get(steady__2[0], "kind"), "num")) || truthy(!eq(get(steady__2[0], "value"), 0.0))))) {
+          if (true) return list();
+        }
         Object[] grown_2 = new Object[1]; grown_2[0] = call(K("Expr"), "integrate", new Object[] { get(rate_2[0], "to"), "\\tau" });
         if (truthy(eq(grown_2[0], null))) {
           if (true) return list();
@@ -10590,8 +11590,8 @@ static final class C_Inferences {
         set(check_2[0], str("a_{0}"), 0.11);
         Object[] g_v_2 = new Object[1]; g_v_2[0] = call(K("Expr"), "numeric", new Object[] { got_2[0], check_2[0] });
         Object[] residual_2 = new Object[1]; residual_2[0] = m_abs((sub(g_v_2[0], mul(0.37, (add(1.0, div(0.11, g_v_2[0])))))));
-        Object[] via_2 = new Object[1]; via_2[0] = "the phase between the two pulses, which the body's own acceleration keeps from cancelling";
-        if (true) return list(call(K("Inferences"), "step", new Object[] { "a_{0}", scale_2[0], via_2[0], list(get(rate_2[0], "key"), get(spd_2[0], "key")), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", list("the scale is set by what does not change: the empty vacuum's own growth", "v = " + str(call(K("Expr"), "show", new Object[] { get(spd_2[0], "to") })) + "", "H_{\\Lambda} = " + str(call(K("Expr"), "show", new Object[] { get(rate_2[0], "to") })) + "", "a heading lives v/g = " + str(call(K("Expr"), "show", new Object[] { life_2[0] })) + "", "the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " + str(call(K("Expr"), "show", new Object[] { room_2[0] })) + "", "per unit of 1/g: a_{0} = " + str(call(K("Expr"), "show", new Object[] { scale_2[0] })) + "") }), call(K("Inferences"), "step", new Object[] { "F_{g} as one equation", one_2[0], via_2[0], list(get(gN_2[0], "key"), get(lam_2[0], "key")), "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", list("a heading lasts v/g, and the vacuum grows " + str(call(K("Expr"), "show", new Object[] { get(rate_2[0], "to") })) + " a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " + str(call(K("Expr"), "show", new Object[] { room_2[0] })) + "", "that over a_{0}/g is " + str(call(K("Fmt"), "fixed", new Object[] { per_scale_2[0], 9.0 })) + " at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " + str(call(K("Expr"), "show", new Object[] { c2_2[0] })) + "g^{2} + \\paren{" + str(call(K("Expr"), "show", new Object[] { c1_2[0] })) + "}g + " + str(call(K("Expr"), "show", new Object[] { c0_2[0] })) + " = 0", "the positive root: " + str(call(K("Expr"), "show", new Object[] { got_2[0] })) + "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " + str(call(K("Fmt"), "fixed", new Object[] { residual_2[0], 12.0 })) + "") }), call(K("Inferences"), "step", new Object[] { "F_{g}", got_2[0], via_2[0], list(get(gN_2[0], "key"), get(lam_2[0], "key")), "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", list("CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " + str(call(K("Expr"), "show", new Object[] { got_2[0] })) + "") }));
+        Object[] via_2 = new Object[1]; via_2[0] = "the outside a body meets, which its own acceleration makes stale";
+        if (true) return list(call(K("Inferences"), "step", new Object[] { "a_{0}", scale_2[0], via_2[0], list(get(rate_2[0], "key"), get(spd_2[0], "key")), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH THROUGH A STALE HEADING, v H_{\\Lambda}, and it is the same at every place and every epoch. A body meets more of the outside the faster it goes: the rays crossing its path from the side close on it faster whichever way it goes. Steady, it meets what its heading began with all along; accelerating, it meets more all through the heading's life v/g, so the heading is stale, and what is added is the room the vacuum makes meanwhile. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows; read as the age, a_{0} was three to four times larger at z = 2 - so neither. What does not change with the matter or the age is the vacuum's own growth, H_{\\Lambda}", list("the scale is set by what does not change: the empty vacuum's own growth", "v = " + str(call(K("Expr"), "show", new Object[] { get(spd_2[0], "to") })) + "", "H_{\\Lambda} = " + str(call(K("Expr"), "show", new Object[] { get(rate_2[0], "to") })) + "", "a heading lives v/g = " + str(call(K("Expr"), "show", new Object[] { life_2[0] })) + "", "met at \\beta: " + str(call(K("Expr"), "show", new Object[] { elem(out__2[0], 4.0) })) + "", "beyond what it met, a tick, from rest: " + str(call(K("Expr"), "show", new Object[] { elem(out__2[0], 10.0) })) + "", "steady: " + str(call(K("Expr"), "show", new Object[] { steady__2[0] })) + " - never stale", "the room through a stale heading: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " + str(call(K("Expr"), "show", new Object[] { room_2[0] })) + "", "per unit of 1/g: a_{0} = " + str(call(K("Expr"), "show", new Object[] { scale_2[0] })) + "") }), call(K("Inferences"), "step", new Object[] { "F_{g} as one equation", one_2[0], via_2[0], list(get(gN_2[0], "key"), get(lam_2[0], "key")), "what is felt is what arrives, on the room the vacuum makes while an accelerating body's heading is stale - which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", list("a heading lasts v/g and is stale all through it; the vacuum grows " + str(call(K("Expr"), "show", new Object[] { get(rate_2[0], "to") })) + " a tick: " + str(call(K("Expr"), "show", new Object[] { room_2[0] })) + "", "that over a_{0}/g is " + str(call(K("Fmt"), "fixed", new Object[] { per_scale_2[0], 9.0 })) + " at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " + str(call(K("Expr"), "show", new Object[] { c2_2[0] })) + "g^{2} + \\paren{" + str(call(K("Expr"), "show", new Object[] { c1_2[0] })) + "}g + " + str(call(K("Expr"), "show", new Object[] { c0_2[0] })) + " = 0", "the positive root: " + str(call(K("Expr"), "show", new Object[] { got_2[0] })) + "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " + str(call(K("Fmt"), "fixed", new Object[] { residual_2[0], 12.0 })) + "") }), call(K("Inferences"), "step", new Object[] { "F_{g}", got_2[0], via_2[0], list(get(gN_2[0], "key"), get(lam_2[0], "key")), "a vacuum ray goes at one; a body going at \\beta closes on it at |u - \\beta e|, and over every way the fore and the aft cancel and the rays from the side are left, which it meets faster whichever way it goes. So a faster body meets more of the outside. AT A CONSTANT SPEED NOTHING IS NEW against what it met when its heading began; under an acceleration it meets more than that all through the heading's life, v/g, so the heading is stale, and the vacuum makes room meanwhile at its own growth - the mismatch says when, the growth how much. That is what puts g on the right-hand side: the room is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", list("closing speed: " + str(call(K("Expr"), "show", new Object[] { elem(out__2[0], 0.0) })) + "", "over the D axes, first order: " + str(call(K("Expr"), "show", new Object[] { elem(out__2[0], 2.0) })) + " - fore against aft", "second order: " + str(call(K("Expr"), "show", new Object[] { elem(out__2[0], 3.0) })) + " - the rays from the side", "steady: beyond what was met, " + str(call(K("Expr"), "show", new Object[] { elem(out__2[0], 9.0) })) + "", "accelerating: more than nought all through v/g - stale", "the room: a_{0}/g, a_{0} = " + str(call(K("Expr"), "show", new Object[] { scale_2[0] })) + "", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " + str(call(K("Expr"), "show", new Object[] { got_2[0] })) + "") }));
         return null;
       }) });
       return null;
@@ -11246,7 +12246,16 @@ static final class C_Aggregate {
       Object[] e_0 = new Object[1]; e_0[0] = get(self, "env");
       set(e_0[0], str("\\rho"), get(self, "rho_inf"));
       set(e_0[0], str("\\rho_{\\infty}"), get(self, "rho_inf"));
+      Object[] st_0 = new Object[1]; st_0[0] = get(self, "standing");
+      set(e_0[0], str("\\xi"), get(st_0[0], "xi"));
+      set(e_0[0], str("\\eta"), get(st_0[0], "eta"));
+      set(e_0[0], str("h"), get(st_0[0], "h"));
+      set(e_0[0], str("\\mu"), get(st_0[0], "mu"));
       if (true) return e_0[0];
+      return null;
+    });
+    c.getter("standing", (self, a1) -> {
+      if (true) return call(K("Standing"), "of", new Object[] { get(self, "rho_inf"), mul(get(self, "rho_inf"), get(self, "rho_inf")), get(self, "DEG") });
       return null;
     });
     c.getter("nf_inf", (self, a1) -> {
@@ -12193,6 +13202,7 @@ static final class C_Medium {
       set(s_0[0], str("ω"), (truthy(eq(om_0[0], null)) ? (Object) 1.0 : (Object) om_0[0]));
       set(s_0[0], str("β"), 0.0);
       set(s_0[0], str("m_l"), 0.0);
+      call(get(get(self, "aggregate"), "standing"), "put_in", new Object[] { s_0[0] });
       for (Object e1 : items(get(self, "terms"))) {
         Object[] t_1 = { e1 };
         if (truthy((truthy(!eq(get(t_1[0], "rate"), null)) && truthy(eq(elem(s_0[0], get(t_1[0], "rate")), null))))) {
@@ -14889,6 +15899,8 @@ static final class C_Ink {
     c.field("every", self -> false);
     c.field("top", self -> 0.0);
     c.field("centre", self -> null);
+    c.field("span", self -> null);
+    c.field("even", self -> false);
   }
 }
 
@@ -14908,6 +15920,7 @@ static final class C_Lane {
     c.field("sides", null);
     c.field("sources", self -> list());
     c.field("says", self -> "");
+    c.field("ways", self -> list());
   }
 }
 
@@ -14972,18 +15985,25 @@ static final class C_Strip {
       Object[] w_0 = { arg(a1, 0) }; Object[] ids_0 = { arg(a1, 1) };
       for (Object e1 : items(ids_0[0])) {
         Object[] rid_1 = { e1 };
-        Object[] rule_1 = new Object[1]; rule_1[0] = m_first(filt(get(get(w_0[0], "theory"), "rules"), (Fn) (a4) -> {
+        if (truthy(not(m_some(get(get(w_0[0], "theory"), "rules"), (Fn) (a4) -> {
           Object[] r_3 = { arg(a4, 0) };
           if (true) return eq(get(r_3[0], "id"), rid_1[0]);
           return null;
-        }));
-        if (truthy(eq(rule_1[0], null))) {
+        })))) {
           invoke(fail, new Object[] { "" + str(get(get(w_0[0], "theory"), "name")) + " has no rule " + str(rid_1[0]) + "" });
         }
-        for (Object e2 : items(call(rule_1[0], "matches", new Object[] { w_0[0] }))) {
-          Object[] x_2 = { e2 };
-          call(rule_1[0], "apply", new Object[] { x_2[0] });
-        };
+      };
+      for (Object e1 : items(filt(get(get(w_0[0], "theory"), "rules"), (Fn) (a4) -> {
+        Object[] r_3 = { arg(a4, 0) };
+        if (true) return m_some(ids_0[0], (Fn) (a6) -> {
+          Object[] rid_5 = { arg(a6, 0) };
+          if (true) return eq(rid_5[0], get(r_3[0], "id"));
+          return null;
+        });
+        return null;
+      }))) {
+        Object[] rule_1 = { e1 };
+        call(w_0[0], "pass", new Object[] { rule_1[0] });
       };
       return null;
     });
@@ -15063,6 +16083,13 @@ static final class C_Strip {
           m_push(get(l_0[0], "sources"), elem(get(get(c__2[0], "at"), "components"), 0.0));
         };
       };
+      Object[] up_0 = new Object[1]; up_0[0] = call(K("Strip"), "exit_toward", new Object[] { w_0[0], 1.0 });
+      Object[] down_0 = new Object[1]; down_0[0] = call(K("Strip"), "exit_toward", new Object[] { w_0[0], sub(0.0, 1.0) });
+      set(l_0[0], "ways", m_map(get(w_0[0], "live"), (Fn) (a3) -> {
+        Object[] v_2 = { arg(a3, 0) };
+        if (true) return list(elem(get(v_2[0], "folds"), up_0[0]), elem(get(v_2[0], "folds"), down_0[0]));
+        return null;
+      }));
       if (true) return l_0[0];
       return null;
     });
@@ -15275,6 +16302,9 @@ static final class C_Strip {
       if (truthy(!eq(get(ink_0[0], "centre"), null))) {
         EXT_0[0] = add(call(K("Fmt"), "max", new Object[] { sub(get(ink_0[0], "centre"), lo_0[0]), sub(hi_0[0], get(ink_0[0], "centre")) }), 0.4);
       }
+      if (truthy(!eq(get(ink_0[0], "span"), null))) {
+        EXT_0[0] = get(ink_0[0], "span");
+      }
       Object[] HEAD_0 = new Object[1]; HEAD_0[0] = get(ink_0[0], "top");
       Object[] PAD_0 = new Object[1]; PAD_0[0] = get(K("Strip"), "PAD");
       Object[] MID_0 = new Object[1]; MID_0[0] = get(K("Strip"), "MID");
@@ -15332,18 +16362,58 @@ static final class C_Strip {
               return null;
             }))), 2.0));
           }
+          Object[] order_2 = new Object[1]; order_2[0] = m_sorted_by(get(l_2[0], "points"), (Fn) (a5) -> {
+            Object[] p_4 = { arg(a5, 0) };
+            if (true) return p_4[0];
+            return null;
+          });
+          Object[] at_2 = new Object[1]; at_2[0] = (Fn) (a4) -> {
+            Object[] p_3 = { arg(a4, 0) };
+            if (true) return (truthy(get(ink_0[0], "even")) ? (Object) invoke(X_0[0], new Object[] { k__2[0], sub((orElse(m_index_of(order_2[0], p_3[0]), () -> 0.0)), div((sub(len(order_2[0]), 1.0)), 2.0)) }) : (Object) invoke(X_0[0], new Object[] { k__2[0], p_3[0] }));
+            return null;
+          };
           call(s_0[0], "stroke_style", new Object[] { "rgba(" + str(get(K("Ink"), "NEUTRAL")) + "," + str(get(ink_0[0], "line")) + ")" });
           call(s_0[0], "line_width", new Object[] { 1.0 });
           get(s_0[0], "begin_path");
           call(s_0[0], "move_to", new Object[] { ox_2[0], y_1[0] });
           call(s_0[0], "line_to", new Object[] { add(ox_2[0], lanew_0[0]), y_1[0] });
           get(s_0[0], "stroke");
+          Object[] folded_2 = new Object[1]; folded_2[0] = (Fn) (a4) -> {
+            Object[] p_3 = { arg(a4, 0) }; Object[] i_3 = { arg(a4, 1) };
+            if (true) return elem((orElse(elem(get(l_2[0], "ways"), m_index_of(get(l_2[0], "points"), p_3[0])), () -> list(0.0, 0.0))), i_3[0]);
+            return null;
+          };
+          for (double i3 = 0; i3 < num(call(K("Fmt"), "max", new Object[] { 0.0, sub(len(order_2[0]), 1.0) })); i3++) {
+            Object[] i_3 = { i3 };
+            Object[] a__3 = new Object[1]; a__3[0] = elem(order_2[0], i_3[0]);
+            Object[] b__3 = new Object[1]; b__3[0] = elem(order_2[0], add(i_3[0], 1.0));
+            Object[] n_3 = new Object[1]; n_3[0] = add(1.0, call(K("Fmt"), "max", new Object[] { invoke(folded_2[0], new Object[] { a__3[0], 0.0 }), invoke(folded_2[0], new Object[] { b__3[0], 1.0 }) }));
+            if (truthy(gt(n_3[0], 1.0))) {
+              Object[] xa_3 = new Object[1]; xa_3[0] = invoke(at_2[0], new Object[] { a__3[0] });
+              Object[] xb_3 = new Object[1]; xb_3[0] = invoke(at_2[0], new Object[] { b__3[0] });
+              Object[] SPREAD_3 = new Object[1]; SPREAD_3[0] = call(K("Fmt"), "min", new Object[] { 14.0, mul((sub(xb_3[0], xa_3[0])), 0.32) });
+              call(s_0[0], "stroke_style", new Object[] { "rgba(" + str(get(K("Ink"), "NEUTRAL")) + "," + str(get(ink_0[0], "dot")) + ")" });
+              call(s_0[0], "line_width", new Object[] { 1.3 });
+              for (double i4 = 0; i4 < num(n_3[0]); i4++) {
+                Object[] j_4 = { i4 };
+                Object[] h_4 = new Object[1]; h_4[0] = div(mul(mul((sub(j_4[0], div((sub(n_3[0], 1.0)), 2.0))), 2.0), SPREAD_3[0]), (sub(n_3[0], 1.0)));
+                get(s_0[0], "begin_path");
+                call(s_0[0], "move_to", new Object[] { xa_3[0], y_1[0] });
+                for (double i5 = 0; i5 < num(24.0); i5++) {
+                  Object[] q_5 = { i5 };
+                  Object[] t_5 = new Object[1]; t_5[0] = div((add(q_5[0], 1.0)), 24.0);
+                  call(s_0[0], "line_to", new Object[] { add(xa_3[0], mul((sub(xb_3[0], xa_3[0])), t_5[0])), add(y_1[0], mul(mul(mul(4.0, h_4[0]), t_5[0]), (sub(1.0, t_5[0])))) });
+                };
+                get(s_0[0], "stroke");
+              };
+            }
+          };
           for (Object e3 : items(get(l_2[0], "points"))) {
             Object[] p_3 = { e3 };
             if (truthy((truthy(get(ink_0[0], "every")) || truthy(!eq(get(rel_1[0], str("" + str(p_3[0]) + "")), null))))) {
               call(s_0[0], "fill_style", new Object[] { "rgba(" + str(get(K("Ink"), "NEUTRAL")) + "," + str(get(ink_0[0], "dot")) + ")" });
               get(s_0[0], "begin_path");
-              call(s_0[0], "arc", new Object[] { invoke(X_0[0], new Object[] { k__2[0], p_3[0] }), y_1[0], 2.6, 0.0, mul(2.0, Math.PI) });
+              call(s_0[0], "arc", new Object[] { invoke(at_2[0], new Object[] { p_3[0] }), y_1[0], 2.6, 0.0, mul(2.0, Math.PI) });
               get(s_0[0], "fill");
             }
           };
@@ -15377,10 +16447,19 @@ static final class C_Strip {
           Object[] TIP_2 = new Object[1]; TIP_2[0] = mul(HEADW_2[0], 0.55);
           Object[] LEN_2 = new Object[1]; LEN_2[0] = sub(REACH_2[0], BASE_2[0]);
           Object[] SEEN_2 = new Object[1]; SEEN_2[0] = sub(TIP_2[0], div(BAR_2[0], 0.84));
+          Object[] apart_2 = new Object[1]; apart_2[0] = (Fn) (a4) -> {
+            Object[] sd_3 = { arg(a4, 0) };
+            if (true) return (truthy(m_some(get(l_2[0], "sides"), (Fn) (a6) -> {
+              Object[] o_5 = { arg(a6, 0) };
+              if (true) return (truthy(eq(get(o_5[0], "at"), get(sd_3[0], "at"))) && truthy(!eq(get(o_5[0], "sign"), get(sd_3[0], "sign"))));
+              return null;
+            })) ? (Object) mul(mul(get(sd_3[0], "sign"), HEADW_2[0]), 0.7) : (Object) 0.0);
+            return null;
+          };
           for (Object e3 : items(get(l_2[0], "sides"))) {
             Object[] sd_3 = { e3 };
-            Object[] px_3 = new Object[1]; px_3[0] = invoke(X_0[0], new Object[] { k__2[0], get(sd_3[0], "at") });
-            call(s_0[0], "stroke_style", new Object[] { "rgba(" + str(get(sd_3[0], "ink")) + "," + str(get(ink_0[0], "behind")) + ")" });
+            Object[] px_3 = new Object[1]; px_3[0] = add(invoke(at_2[0], new Object[] { get(sd_3[0], "at") }), invoke(apart_2[0], new Object[] { sd_3[0] }));
+            call(s_0[0], "stroke_style", new Object[] { "rgba(" + str(get(sd_3[0], "ink")) + "," + str((truthy(eq(invoke(apart_2[0], new Object[] { sd_3[0] }), 0.0)) ? (Object) get(ink_0[0], "behind") : (Object) 0.0)) + ")" });
             call(s_0[0], "line_width", new Object[] { BAR_2[0] });
             get(s_0[0], "begin_path");
             call(s_0[0], "move_to", new Object[] { sub(px_3[0], mul(get(sd_3[0], "sign"), (add(BASE_2[0], LEN_2[0])))), y_1[0] });
@@ -15394,7 +16473,7 @@ static final class C_Strip {
           };
           for (Object e3 : items(get(l_2[0], "sides"))) {
             Object[] sd_3 = { e3 };
-            Object[] px_3 = new Object[1]; px_3[0] = invoke(X_0[0], new Object[] { k__2[0], get(sd_3[0], "at") });
+            Object[] px_3 = new Object[1]; px_3[0] = add(invoke(at_2[0], new Object[] { get(sd_3[0], "at") }), invoke(apart_2[0], new Object[] { sd_3[0] }));
             call(s_0[0], "fill_style", new Object[] { "rgba(" + str(get(sd_3[0], "ink")) + "," + str(get(ink_0[0], "head")) + ")" });
             get(s_0[0], "begin_path");
             call(s_0[0], "move_to", new Object[] { add(px_3[0], mul(get(sd_3[0], "sign"), TIP_2[0])), y_1[0] });
@@ -15440,6 +16519,176 @@ static final class C_Scripted {
     c.method("choose mass", (self, a1) -> {
       
       if (true) return get(self, "weight");
+      return null;
+    });
+  }
+}
+
+public static final Cls Reached = cls("Reached", Node, C_Reached::define);
+static final class C_Reached {
+  static void define(Cls c) {
+    c.field("at", null);
+    c.field("from", null);
+  }
+}
+
+public static final Cls Ball = cls("Ball", Node, C_Ball::define);
+static final class C_Ball {
+  static void define(Cls c) {
+    c.statik("seen_in", (self, a1) -> {
+      Object[] g_0 = { arg(a1, 0) }; Object[] D_0 = { arg(a1, 1) };
+      Object[] seen_0 = new Object[1]; seen_0[0] = make(NODE);
+      if (true) return m_reduce(get(g_0[0], "offsets"), list(), (Fn) (a3) -> {
+        Object[] out_2 = { arg(a3, 0) }; Object[] o_2 = { arg(a3, 1) };
+        Object[] v_2 = new Object[1]; v_2[0] = make("Vector", new Object[] { kw("components", m_take(get(o_2[0], "components"), D_0[0])) });
+        if (!truthy((truthy(eq(get(v_2[0], "norm"), 0.0)) || truthy(eq(elem(seen_0[0], get(v_2[0], "key")), true))))) {
+          setAt(seen_0[0], get(v_2[0], "key"), true);
+          m_push(out_2[0], v_2[0]);
+        }
+        if (true) return out_2[0];
+        return null;
+      });
+      return null;
+    });
+    c.statik("walk", (self, a1) -> {
+      Object[] offsets_0 = { arg(a1, 0) }; Object[] R_0 = { arg(a1, 1) };
+      Object[] D_0 = new Object[1]; D_0[0] = len(get(elem(offsets_0[0], 0.0), "components"));
+      Object[] o_0 = new Object[1]; o_0[0] = call(K("Vector"), "zero", new Object[] { D_0[0] });
+      Object[] seen_0 = new Object[1]; seen_0[0] = make(NODE);
+      setAt(seen_0[0], get(o_0[0], "key"), true);
+      Object[] shells_0 = new Object[1]; shells_0[0] = list(list(make("Reached", new Object[] { kw("at", o_0[0]), kw("from", o_0[0]) })));
+      for (double i1 = 0; i1 < num(R_0[0]); i1++) {
+        Object[] __1 = { i1 };
+        Object[] next__1 = new Object[1]; next__1[0] = list();
+        for (Object e2 : items(m_last(shells_0[0]))) {
+          Object[] p_2 = { e2 };
+          for (Object e3 : items(offsets_0[0])) {
+            Object[] d_3 = { e3 };
+            Object[] q_3 = new Object[1]; q_3[0] = add(get(p_2[0], "at"), d_3[0]);
+            if (!truthy(eq(elem(seen_0[0], get(q_3[0], "key")), true))) {
+              setAt(seen_0[0], get(q_3[0], "key"), true);
+              m_push(next__1[0], make("Reached", new Object[] { kw("at", q_3[0]), kw("from", get(p_2[0], "at")) }));
+            }
+          };
+        };
+        m_push(shells_0[0], next__1[0]);
+      };
+      if (true) return shells_0[0];
+      return null;
+    });
+    c.statik("film", (self, a1) -> {
+      Object[] id_0 = { arg(a1, 0) }; Object[] what_0 = { arg(a1, 1) }; Object[] theory_0 = { arg(a1, 2) }; Object[] D_0 = { arg(a1, 3) }; Object[] R_0 = { arg(a1, 4) };
+      Object[] shells_0 = new Object[1]; shells_0[0] = call(K("Ball"), "walk", new Object[] { call(K("Ball"), "seen_in", new Object[] { get(theory_0[0], "lattice"), D_0[0] }), R_0[0] });
+      Object[] PER_0 = new Object[1]; PER_0[0] = 40.0;
+      Object[] HOLD_0 = new Object[1]; HOLD_0[0] = 2.0;
+      if (true) return make("Picture", new Object[] { kw("id", id_0[0]), kw("what", what_0[0]), kw("width", 540.0), kw("height", 540.0), kw("frames", mul((add(add(R_0[0], 1.0), HOLD_0[0])), PER_0[0])), kw("paint", (Fn) (a3) -> {
+        Object[] played_2 = { arg(a3, 0) };
+        if (true) return make("Walking", new Object[] { kw("shells", shells_0[0]), kw("D", D_0[0]), kw("R", R_0[0]), kw("per", PER_0[0]), kw("n", mul((add(add(R_0[0], 1.0), HOLD_0[0])), PER_0[0])) });
+        return null;
+      }) });
+      return null;
+    });
+  }
+}
+
+public static final Cls Walking = cls("Walking", Painter, C_Walking::define);
+static final class C_Walking {
+  static void define(Cls c) {
+    c.field("shells", null);
+    c.field("D", null);
+    c.field("R", null);
+    c.field("per", null);
+    c.field("n", null);
+    c.field("shown_frames", self -> 0.0);
+    c.method("frame", (self, a1) -> {
+      Object[] s_0 = { arg(a1, 0) }; Object[] dt_0 = { arg(a1, 1) };
+      Object[] W_0 = new Object[1]; W_0[0] = get(s_0[0], "width");
+      Object[] H_0 = new Object[1]; H_0[0] = get(s_0[0], "height");
+      call(s_0[0], "clear_rect", new Object[] { 0.0, 0.0, W_0[0], H_0[0] });
+      call(s_0[0], "fill_style", new Object[] { get(K("Ink"), "BACK") });
+      call(s_0[0], "fill_rect", new Object[] { 0.0, 0.0, W_0[0], H_0[0] });
+      Object[] f_0 = new Object[1]; f_0[0] = get(self, "shown_frames");
+      Object[] T_0 = new Object[1]; T_0[0] = call(K("Fmt"), "min", new Object[] { get(self, "R"), m_floor((div(f_0[0], get(self, "per")))) });
+      Object[] u_0 = new Object[1]; u_0[0] = (truthy(ge(f_0[0], add(mul(get(self, "R"), get(self, "per")), get(self, "per")))) ? (Object) 1.0 : (Object) call(K("Fmt"), "min", new Object[] { 1.0, div((sub(f_0[0], mul(T_0[0], get(self, "per")))), (mul(get(self, "per"), 0.6))) }));
+      Object[] go_0 = new Object[1]; go_0[0] = mul(mul(u_0[0], u_0[0]), (sub(3.0, mul(2.0, u_0[0]))));
+      if (truthy(eq(T_0[0], 0.0))) {
+        go_0[0] = 1.0;
+      }
+      Object[] three_0 = new Object[1]; three_0[0] = eq(get(self, "D"), 3.0);
+      Object[] yaw_0 = new Object[1]; yaw_0[0] = (truthy(three_0[0]) ? (Object) add(div(mul((2 * Math.PI), f_0[0]), get(self, "n")), 0.55) : (Object) 0.0);
+      Object[] pitch_0 = new Object[1]; pitch_0[0] = (truthy(three_0[0]) ? (Object) 0.42 : (Object) 0.0);
+      Object[] far_0 = new Object[1]; far_0[0] = m_reduce(m_last(get(self, "shells")), 1.0, (Fn) (a3) -> {
+        Object[] m_2 = { arg(a3, 0) }; Object[] p_2 = { arg(a3, 1) };
+        if (true) return call(K("Fmt"), "max", new Object[] { m_2[0], get(get(p_2[0], "at"), "norm") });
+        return null;
+      });
+      Object[] cell_0 = new Object[1]; cell_0[0] = mul(div((sub(div(call(K("Fmt"), "min", new Object[] { W_0[0], H_0[0] }), 2.0), 34.0)), far_0[0]), ((truthy(three_0[0]) ? (Object) 0.9 : (Object) 1.0)));
+      Object[] at3_0 = new Object[1]; at3_0[0] = (Fn) (a2) -> {
+        Object[] v_1 = { arg(a2, 0) };
+        if (true) return (truthy(three_0[0]) ? (Object) list(elem(get(v_1[0], "components"), 0.0), elem(get(v_1[0], "components"), 2.0), elem(get(v_1[0], "components"), 1.0)) : (Object) list(elem(get(v_1[0], "components"), 0.0), elem(get(v_1[0], "components"), 1.0), 0.0));
+        return null;
+      };
+      Object[] pt_0 = new Object[1]; pt_0[0] = (Fn) (a2) -> {
+        Object[] v_1 = { arg(a2, 0) };
+        if (true) return call(K("Video"), "seen", new Object[] { invoke(at3_0[0], new Object[] { v_1[0] }), yaw_0[0], pitch_0[0], div(W_0[0], 2.0), div(H_0[0], 2.0), cell_0[0] });
+        return null;
+      };
+      Object[] near_0 = new Object[1]; near_0[0] = (Fn) (a2) -> {
+        Object[] P_1 = { arg(a2, 0) };
+        if (true) return (truthy(three_0[0]) ? (Object) add(0.35, mul(0.65, call(K("Fmt"), "min", new Object[] { 1.0, call(K("Fmt"), "max", new Object[] { 0.0, div((sub(elem(P_1[0], 2.0), 0.9)), 0.2) }) }))) : (Object) 1.0);
+        return null;
+      };
+      call(s_0[0], "line_width", new Object[] { 1.0 });
+      for (double i1 = 0; i1 < num(add(T_0[0], 1.0)); i1++) {
+        Object[] r_1 = { i1 };
+        for (Object e2 : items(elem(get(self, "shells"), r_1[0]))) {
+          Object[] p_2 = { e2 };
+          if (!truthy(eq(r_1[0], 0.0))) {
+            Object[] A_2 = new Object[1]; A_2[0] = invoke(pt_0[0], new Object[] { get(p_2[0], "from") });
+            Object[] k_2 = new Object[1]; k_2[0] = (truthy(eq(r_1[0], T_0[0])) ? (Object) go_0[0] : (Object) 1.0);
+            Object[] B_2 = new Object[1]; B_2[0] = invoke(pt_0[0], new Object[] { add(get(p_2[0], "from"), mul((sub(get(p_2[0], "at"), get(p_2[0], "from"))), k_2[0])) });
+            call(s_0[0], "stroke_style", new Object[] { "rgba(" + str(get(K("Ink"), "NEUTRAL")) + "," + str(mul(0.16, invoke(near_0[0], new Object[] { A_2[0] }))) + ")" });
+            get(s_0[0], "begin_path");
+            call(s_0[0], "move_to", new Object[] { elem(A_2[0], 0.0), elem(A_2[0], 1.0) });
+            call(s_0[0], "line_to", new Object[] { elem(B_2[0], 0.0), elem(B_2[0], 1.0) });
+            get(s_0[0], "stroke");
+          }
+        };
+      };
+      for (double i1 = 0; i1 < num(add(T_0[0], 1.0)); i1++) {
+        Object[] r_1 = { i1 };
+        for (Object e2 : items(elem(get(self, "shells"), r_1[0]))) {
+          Object[] p_2 = { e2 };
+          if (truthy((truthy(lt(r_1[0], T_0[0])) || truthy(ge(go_0[0], 1.0))))) {
+            Object[] P_2 = new Object[1]; P_2[0] = invoke(pt_0[0], new Object[] { get(p_2[0], "at") });
+            call(s_0[0], "fill_style", new Object[] { "rgba(" + str(get(K("Ink"), "NEUTRAL")) + "," + str(mul(0.6, invoke(near_0[0], new Object[] { P_2[0] }))) + ")" });
+            get(s_0[0], "begin_path");
+            call(s_0[0], "arc", new Object[] { elem(P_2[0], 0.0), elem(P_2[0], 1.0), mul(2.6, elem(P_2[0], 2.0)), 0.0, (2 * Math.PI) });
+            get(s_0[0], "fill");
+          }
+        };
+      };
+      Object[] O_0 = new Object[1]; O_0[0] = invoke(pt_0[0], new Object[] { get(elem(elem(get(self, "shells"), 0.0), 0.0), "at") });
+      Object[] half_0 = new Object[1]; half_0[0] = call(K("Fmt"), "max", new Object[] { 7.0, call(K("Fmt"), "min", new Object[] { 14.0, mul(cell_0[0], 0.28) }) });
+      call(s_0[0], "fill_style", new Object[] { "rgba(" + str(get(K("Ink"), "SOURCE")) + ",0.14)" });
+      call(s_0[0], "fill_rect", new Object[] { sub(elem(O_0[0], 0.0), half_0[0]), sub(elem(O_0[0], 1.0), half_0[0]), mul(2.0, half_0[0]), mul(2.0, half_0[0]) });
+      call(s_0[0], "stroke_style", new Object[] { "rgba(" + str(get(K("Ink"), "SOURCE")) + ",0.9)" });
+      call(s_0[0], "line_width", new Object[] { 1.5 });
+      call(s_0[0], "stroke_rect", new Object[] { sub(elem(O_0[0], 0.0), half_0[0]), sub(elem(O_0[0], 1.0), half_0[0]), mul(2.0, half_0[0]), mul(2.0, half_0[0]) });
+      if (!truthy(eq(T_0[0], 0.0))) {
+        for (Object e1 : items(elem(get(self, "shells"), T_0[0]))) {
+          Object[] p_1 = { e1 };
+          Object[] step_1 = new Object[1]; step_1[0] = sub(get(p_1[0], "at"), get(p_1[0], "from"));
+          Object[] head_1 = new Object[1]; head_1[0] = add(get(p_1[0], "from"), mul(step_1[0], go_0[0]));
+          Object[] P_1 = new Object[1]; P_1[0] = invoke(pt_0[0], new Object[] { head_1[0] });
+          Object[] Q_1 = new Object[1]; Q_1[0] = invoke(pt_0[0], new Object[] { add(head_1[0], mul(step_1[0], 0.25)) });
+          Object[] len_1 = new Object[1]; len_1[0] = call(K("Fmt"), "hypot", new Object[] { sub(elem(Q_1[0], 0.0), elem(P_1[0], 0.0)), sub(elem(Q_1[0], 1.0), elem(P_1[0], 1.0)) });
+          if (truthy(gt(len_1[0], 0.01))) {
+            call(K("Video"), "arrow", new Object[] { s_0[0], elem(P_1[0], 0.0), elem(P_1[0], 1.0), div((sub(elem(Q_1[0], 0.0), elem(P_1[0], 0.0))), len_1[0]), div((sub(elem(Q_1[0], 1.0), elem(P_1[0], 1.0))), len_1[0]), mul(mul(cell_0[0], call(K("Fmt"), "min", new Object[] { 1.0, get(step_1[0], "norm") })), 0.9), invoke(near_0[0], new Object[] { P_1[0] }) });
+          }
+        };
+      }
+      set(self, "shown_frames", add(get(self, "shown_frames"), 1.0));
       return null;
     });
   }
@@ -20056,7 +21305,8 @@ static final class C_Model {
       set(base_0[0], str("l.DEG"), deg_0[0]);
       set(base_0[0], str("\\nu"), 1.0);
       set(base_0[0], str("\\sigma"), 1.0);
-      set(base_0[0], str("F"), 0.5);
+      Object[] fF_0 = new Object[1]; fF_0[0] = call(self, "fact", new Object[] { "F" });
+      set(base_0[0], str("F"), (truthy(eq(fF_0[0], null)) ? (Object) Double.NaN : (Object) call(self, "at", new Object[] { get(fF_0[0], "to"), base_0[0] })));
       set(base_0[0], str("\\bar{c}"), 1.0);
       set(base_0[0], str("m'"), 1.0);
       set(base_0[0], str("A'"), 1.0);
@@ -22945,6 +24195,11 @@ static final class C_G {
       if (true) return BCC8();
       return null;
     });
+    c.method("beside", (self, a1) -> {
+      Object[] step_0 = { arg(a1, 0) };
+      if (true) return (truthy(eq(step_0[0], "is(l.ball\\paren{\\bar{R}}.count)")) ? (Object) list("lattice.ball.2d", "lattice.ball.3d") : (Object) list());
+      return null;
+    });
     c.staticField("rule 1", self -> make(Rule, kw("id", "/1"), kw("name", "Annihilation"), kw("rate", "σ"), kw("over", "Edge"), kw("single", true), kw("where", (Fn) (a2) -> {
       Object[] it_1 = { arg(a2, 0) };
       if (true) return get(it_1[0], "active");
@@ -22952,15 +24207,6 @@ static final class C_G {
     }), kw("source", "\"rule /1 \\\"Annihilation\\\" | σ (x: 1 Edge{active}) => x.ANNIHILATE\""), kw("body", (Fn) (a1) -> {
       Object[] x_0 = { arg(a1, 0) };
       if (true) return get(x_0[0], "ANNIHILATE");
-      return null;
-    })));
-    c.staticField("rule 2", self -> make(Rule, kw("id", "/2"), kw("name", "Creation"), kw("rate", "ν"), kw("over", "Vertex"), kw("single", true), kw("where", (Fn) (a2) -> {
-      Object[] it_1 = { arg(a2, 0) };
-      if (true) return get(it_1[0], "neutral");
-      return null;
-    }), kw("source", "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\""), kw("body", (Fn) (a1) -> {
-      Object[] x_0 = { arg(a1, 0) };
-      if (true) return get(x_0[0], "CREATE");
       return null;
     })));
     c.staticField("rule c", self -> make(Rule, kw("id", "/c"), kw("name", "Movement"), kw("rate", "σ"), kw("over", "Ray"), kw("single", false), kw("where", (Fn) (a2) -> {
@@ -22975,6 +24221,15 @@ static final class C_G {
     c.staticField("rule 4", self -> make(Rule, kw("id", "/4"), kw("name", "Arrival"), kw("rate", null), kw("over", "Ray"), kw("single", false), kw("where", null), kw("source", "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\""), kw("body", (Fn) (a1) -> {
       Object[] x_0 = { arg(a1, 0) };
       if (true) return get(x_0[0], "SETTLE");
+      return null;
+    })));
+    c.staticField("rule 2", self -> make(Rule, kw("id", "/2"), kw("name", "Creation"), kw("rate", "ν"), kw("over", "Vertex"), kw("single", true), kw("where", (Fn) (a2) -> {
+      Object[] it_1 = { arg(a2, 0) };
+      if (true) return get(it_1[0], "neutral");
+      return null;
+    }), kw("source", "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\""), kw("body", (Fn) (a1) -> {
+      Object[] x_0 = { arg(a1, 0) };
+      if (true) return get(x_0[0], "CREATE");
       return null;
     })));
     c.staticField("rule S.1", self -> make(Rule, kw("id", "/S.1"), kw("name", "Emission"), kw("rate", null), kw("over", "Boundary"), kw("single", true), kw("where", (Fn) (a2) -> {
@@ -23017,6 +24272,59 @@ static final class C_G {
         return null;
       }));
       if (true) return call(K("Strip"), "tell", new Object[] { "rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes_0[0], ink_0[0] });
+      return null;
+    });
+    c.getter("annihilation_film", (self, a1) -> {
+      Object[] ink_0 = new Object[1]; ink_0[0] = make("Ink", new Object[] {  });
+      set(ink_0[0], "every", true);
+      set(ink_0[0], "even", true);
+      Object[] w_0 = new Object[1]; w_0[0] = call(K("Strip"), "line", new Object[] { self, 10.0 });
+      call(K("Strip"), "light", new Object[] { w_0[0], 1.0, 1.0 });
+      call(K("Strip"), "light", new Object[] { w_0[0], 8.0, sub(0.0, 1.0) });
+      Object[] lanes_0 = new Object[1]; lanes_0[0] = m_concat(list(call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] })), m_map(rng(6.0), (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        call(K("Strip"), "begin", new Object[] { w_0[0] });
+        call(K("Strip"), "run", new Object[] { w_0[0], list("/1", "/c", "/4") });
+        if (true) return call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] });
+        return null;
+      }));
+      set(ink_0[0], "centre", 0.0);
+      set(ink_0[0], "span", 5.2);
+      if (true) return call(K("Strip"), "tell", new Object[] { "rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes_0[0], ink_0[0] });
+      return null;
+    });
+    c.getter("creation_film", (self, a1) -> {
+      Object[] ink_0 = new Object[1]; ink_0[0] = make("Ink", new Object[] {  });
+      set(ink_0[0], "every", true);
+      set(ink_0[0], "even", true);
+      Object[] w_0 = new Object[1]; w_0[0] = call(self, "seed", new Object[] { LINE2(), 6.0, 0.0, 250000.0, 16.0 });
+      Object[] sig_0 = new Object[1]; sig_0[0] = (Fn) (a2) -> {
+        Object[] l_1 = { arg(a2, 0) };
+        Object[] pts_1 = new Object[1]; pts_1[0] = m_join(get(l_1[0], "points"), " ");
+        Object[] rays_1 = new Object[1]; rays_1[0] = m_join(m_map(get(l_1[0], "sides"), (Fn) (a4) -> {
+          Object[] sd_3 = { arg(a4, 0) };
+          if (true) return "" + str(get(sd_3[0], "at")) + ":" + str(get(sd_3[0], "sign")) + "";
+          return null;
+        }), " ");
+        if (true) return "" + str(pts_1[0]) + "|" + str(rays_1[0]) + "";
+        return null;
+      };
+      Object[] lanes_0 = new Object[1]; lanes_0[0] = list(call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] }));
+      for (double i1 = 0; i1 < num(4.0); i1++) {
+        Object[] t_1 = { i1 };
+        call(K("Strip"), "begin", new Object[] { w_0[0] });
+        for (Object e2 : items(list(list("/1"), list("/c", "/4"), list("/2")))) {
+          Object[] ids_2 = { e2 };
+          call(K("Strip"), "run", new Object[] { w_0[0], ids_2[0] });
+          Object[] now_2 = new Object[1]; now_2[0] = call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] });
+          if (truthy(!eq(invoke(sig_0[0], new Object[] { now_2[0] }), invoke(sig_0[0], new Object[] { m_last(lanes_0[0]) })))) {
+            m_push(lanes_0[0], now_2[0]);
+          }
+        };
+      };
+      set(ink_0[0], "centre", 0.0);
+      set(ink_0[0], "span", 8.6);
+      if (true) return call(K("Strip"), "tell", new Object[] { "rule.creation", "a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)", lanes_0[0], ink_0[0] });
       return null;
     });
     c.getter("emission_film", (self, a1) -> {
@@ -23386,7 +24694,11 @@ static final class C_G {
       return null;
     })));
     c.staticField("theorem vacuum.space", self -> make(Theorem, kw("id", "vacuum.space"), kw("body", (Fn) (a1) -> {
-      if (true) return make("Asked", new Object[] { kw("asks", "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?"), kw("about", "\\Delta \\narrow{\\forall}{@ == l}"), kw("leads", "THE SPACE AT A LOCAL: half a point for every meeting seen from l's end, since a meeting folds one of its two points into the other, and one point handed back by every creation.") });
+      if (true) return make("Asked", new Object[] { kw("asks", "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?"), kw("about", "\\Delta \\narrow{\\forall}{@ == l}"), kw("leads", "THE SPACE AT A LOCAL: a point for every swallow the settle takes - a meeting of two standing points, taken by both - and a point handed back by every creation that has one to hand back.") });
+      return null;
+    })));
+    c.staticField("theorem vacuum.standing", self -> make(Theorem, kw("id", "vacuum.standing"), kw("body", (Fn) (a1) -> {
+      if (true) return make("Asked", new Object[] { kw("asks", "a meeting swallows only two points that still stand, and a creation hands back only what is there to hand back. How many points stand in the settled vacuum, and what do they hold?"), kw("about", "\\eta"), kw("leads", "WHAT STANDS: the chain of swallows and hand-backs the rules run, settled.") });
       return null;
     })));
     c.staticField("theorem vacuum.creation", self -> make(Theorem, kw("id", "vacuum.creation"), kw("body", (Fn) (a1) -> {
@@ -23577,6 +24889,10 @@ static final class C_G {
       if (true) return make("Asked", new Object[] { kw("asks", "a body has a size, so the same counting that says how far away something is has to say how big it is. What are the two counts?"), kw("about", "l.ball\\paren{\\bar{R}}.count") });
       return null;
     })));
+    c.staticField("theorem vacuum.since", self -> make(Theorem, kw("id", "vacuum.since"), kw("body", (Fn) (a1) -> {
+      if (true) return make("Asked", new Object[] { kw("asks", "the line at a local reads every body as if it had always been sending - an infinite past. Put the time in instead: t ticks on, each body having begun to send at its own tick, what is at a local?"), kw("about", "\\rho_{l}\\paren{t} \\aside{from a start}"), kw("leads", "THE LOCAL LINE WITH THE TIME IN IT: a body is in the sum only once what it sent has had the ticks to get there - one step a tick - and in full from then on; every start pushed back to the infinite past, it is the line as read before.") });
+      return null;
+    })));
     c.staticField("theorem gravity.mass", self -> make(Theorem, kw("id", "gravity.mass"), kw("body", (Fn) (a1) -> {
       if (true) return make("Asked", new Object[] { kw("asks", "a source says how often it announces itself and how big it is, and nothing else. What is it worth, per unit of the face it announces through, to everything around it?"), kw("about", "\\bar{m}\\paren{\\bar{R}}") });
       return null;
@@ -23730,18 +25046,19 @@ static final class C_G {
 }
 public static final Obj G = theory(GTheory);
 
-static { set(G, "equation", make(Node, kw("latex", "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega"), kw("terms", list(
-    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("2", s -> 2.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("s.F", s -> get(s, "F"))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1", s -> 1.0)), kw("rays", at("-2", s -> neg(2.0))), kw("space", at("-1", s -> neg(1.0))), kw("folds", at("1", s -> 1.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("0", s -> 0.0)), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("0", s -> 0.0)), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("0", s -> 0.0)), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("0", s -> 0.0)), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", true), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("asked", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("around", at("1", s -> 1.0)), kw("rays", at("s.DEG", s -> get(s, "DEG"))), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("1 - s.ω", s -> sub(1.0, get(s, "ω")))), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("s.n_f / s.DEG * (1 - s.ρ)", s -> mul(div(get(s, "n_f"), get(s, "DEG")), (sub(1.0, get(s, "ρ")))))), kw("asked", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("around", at("s.n_f / s.DEG", s -> div(get(s, "n_f"), get(s, "DEG")))), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("-s.DEG", s -> neg(get(s, "DEG"))))))),
-    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("s.n_f * (1 - s.ρ)", s -> mul(get(s, "n_f"), (sub(1.0, get(s, "ρ")))))), kw("asked", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("around", at("s.n_f", s -> get(s, "n_f"))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
+static { set(G, "equation", make(Node, kw("latex", "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega"), kw("terms", list(
+    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("2", s -> 2.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("s.F", s -> get(s, "F"))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1", s -> 1.0)), kw("rays", at("-2", s -> neg(2.0))), kw("space", at("0", s -> 0.0)), kw("folds", at("1", s -> 1.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - s.ρ) * s.F", s -> mul((sub(1.0, get(s, "ρ"))), get(s, "F")))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("1 - s.ω", s -> sub(1.0, get(s, "ω")))), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - s.ρ) * s.F", s -> mul((sub(1.0, get(s, "ρ"))), get(s, "F")))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", s -> mul((mul(get(s, "μ"), (sub(1.0, (sub(1.0, mul(get(s, "ξ"), get(s, "ξ")))))))), get(s, "F")))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("s.μ * (1 - (1 - s.ξ * s.ξ))", s -> mul(get(s, "μ"), (sub(1.0, (sub(1.0, mul(get(s, "ξ"), get(s, "ξ"))))))))), kw("rays", at("0", s -> 0.0)), kw("space", at("-1", s -> neg(1.0))), kw("folds", at("0", s -> 0.0))))),
     make(Node, kw("rule", make(Node, kw("id", "/c"), kw("rate", "σ"), kw("name", "Movement"), kw("over", "Ray"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), kw("rate", "σ"), kw("degree", 1.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", true), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 1.0), kw("outside", false), kw("settles", false), kw("share", at("1 - s.ω", s -> sub(1.0, get(s, "ω")))), kw("asked", at("1", s -> 1.0)), kw("around", at("1 - s.ω", s -> sub(1.0, get(s, "ω")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/c"), kw("rate", "σ"), kw("name", "Movement"), kw("over", "Ray"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), kw("rate", "σ"), kw("degree", 1.0), kw("outside", false), kw("settles", false), kw("transport", true), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", true), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 1.0), kw("outside", false), kw("settles", false), kw("share", at("0", s -> 0.0)), kw("asked", at("1", s -> 1.0)), kw("around", at("0", s -> 0.0)), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/c"), kw("rate", "σ"), kw("name", "Movement"), kw("over", "Ray"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), kw("rate", "σ"), kw("degree", 1.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", true), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 1.0), kw("outside", false), kw("settles", false), kw("share", at("s.ω", s -> get(s, "ω"))), kw("asked", at("1", s -> 1.0)), kw("around", at("s.ω", s -> get(s, "ω"))), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
     make(Node, kw("rule", make(Node, kw("id", "/c"), kw("rate", "σ"), kw("name", "Movement"), kw("over", "Ray"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), kw("rate", "σ"), kw("degree", 1.0), kw("outside", false), kw("settles", false), kw("transport", true), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", true), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 1.0), kw("outside", false), kw("settles", false), kw("share", at("s.ω", s -> get(s, "ω"))), kw("asked", at("1", s -> 1.0)), kw("around", at("s.ω", s -> get(s, "ω"))), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
     make(Node, kw("rule", make(Node, kw("id", "/4"), kw("rate", null), kw("name", "Arrival"), kw("over", "Ray"), kw("where", null), kw("source", "rule /4 \"Arrival\" (x: Ray) => x.SETTLE"))), kw("rate", null), kw("degree", 0.0), kw("outside", false), kw("settles", true), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", true), kw("share", at("1", s -> 1.0)), kw("asked", at("1", s -> 1.0)), kw("around", at("1", s -> 1.0)), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", true), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("1", s -> 1.0)), kw("rays", at("s.DEG", s -> get(s, "DEG"))), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", s -> mul(get(s, "DEG"), (mul((sub(1.0, get(s, "ω"))), (sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))))))))), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", s -> mul(div(get(s, "n_f"), get(s, "DEG")), (power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("s.n_f / s.DEG", s -> div(get(s, "n_f"), get(s, "DEG")))), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("-s.DEG", s -> neg(get(s, "DEG"))))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("1 - (s.η * s.h + 1 - s.η)", s -> sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))))), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", s -> mul((sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))), (power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("s.η * s.h + 1 - s.η", s -> sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("s.DEG", s -> get(s, "DEG"))), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", s -> mul((mul((sub(1.0, get(s, "ω"))), (sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))))), (power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", s -> mul((sub(1.0, get(s, "ω"))), (sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))))))), kw("rays", at("0", s -> 0.0)), kw("space", at("s.DEG", s -> get(s, "DEG"))), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", s -> mul((sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))), (power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("1 - (s.η * s.h + 1 - s.η)", s -> sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
     make(Node, kw("rule", make(Node, kw("id", "/S.1"), kw("rate", null), kw("name", "Emission"), kw("over", "Boundary"), kw("where", make(Node, kw("source", "emits & vertex.source.spare"))), kw("source", "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"))), kw("rate", null), kw("degree", 0.0), kw("outside", true), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", true), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", true), kw("settles", false), kw("share", at("s.ω * (1 - s.β)", s -> mul(get(s, "ω"), (sub(1.0, get(s, "β")))))), kw("asked", at("1 - s.β", s -> sub(1.0, get(s, "β")))), kw("around", at("s.ω", s -> get(s, "ω"))), kw("rays", at("1", s -> 1.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0)))))
 )))); }
 
@@ -23820,7 +25137,7 @@ public static Object nl0() {
 private static Object METHOD_SOURCES$;
 private static boolean METHOD_SOURCES$made;
 public static Object METHOD_SOURCES() {
-  if (!METHOD_SOURCES$made) { METHOD_SOURCES$made = true; METHOD_SOURCES$ = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"; }
+  if (!METHOD_SOURCES$made) { METHOD_SOURCES$made = true; METHOD_SOURCES$ = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"; }
   return METHOD_SOURCES$;
 }
 }

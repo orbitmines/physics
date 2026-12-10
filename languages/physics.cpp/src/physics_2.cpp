@@ -11,8 +11,8 @@ namespace orbitmines::physics {
 
 static void C_Expr(Cls& c) {
   c.field("kind", nullptr);
-  c.staticField("SYMBOLS", [](const Value& self) -> Value { return list({ "ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty" }); });
-  c.staticField("NAMES", [](const Value& self) -> Value { return list({ "\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty" }); });
+  c.staticField("SYMBOLS", [](const Value& self) -> Value { return list({ "ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty", "ξ", "η", "h", "μ" }); });
+  c.staticField("NAMES", [](const Value& self) -> Value { return list({ "\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty", "\\xi", "\\eta", "h", "\\mu" }); });
   c.field("value", [](const Value& self) -> Value { return 0.0; });
   c.field("label", [](const Value& self) -> Value { return ""; });
   c.field("of", [](const Value& self) -> Value { return list({  }); });
@@ -1902,10 +1902,24 @@ static void C_Expr(Cls& c) {
         return null;
       })) }) });
     }
-    if (truthy(eq(get(t_0->v, S<"kind">()), "mul"))) {
-      auto out_0 = cell(); out_0->v = m_reduce(m_map(get(t_0->v, S<"of">()), fn([=](const Args& a4) -> Value {
-        auto x_3 = cell(arg(a4, 0));
-        return call(K(S<"Expr">()), S<"expand">(), { x_3->v });
+    auto whole_0 = cell(); whole_0->v = fn([=](const Args& a2) -> Value {
+      auto x_1 = cell(arg(a2, 0));
+      return (truthy((truthy((truthy((truthy(eq(get(x_1->v, S<"kind">()), "pow")) && truthy(eq(get(get(x_1->v, S<"base">()), S<"kind">()), "add")))) && truthy(eq(get(get(x_1->v, S<"power">()), S<"kind">()), "num")))) && truthy(gt(get(get(x_1->v, S<"power">()), S<"value">()), 1.0)))) && truthy(call(K(S<"Expr">()), S<"is_integer">(), { get(get(x_1->v, S<"power">()), S<"value">()) })));
+      return null;
+    });
+    auto brackets_0 = cell(); brackets_0->v = fn([=](const Args& a2) -> Value {
+      auto x_1 = cell(arg(a2, 0));
+      return (truthy(invoke(whole_0->v, { x_1->v })) ? Value(m_map(rng(get(get(x_1->v, S<"power">()), S<"value">())), fn([=](const Args& a4) -> Value {
+        auto i_3 = cell(arg(a4, 0));
+        return call(K(S<"Expr">()), S<"expand">(), { get(x_1->v, S<"base">()) });
+        return null;
+      }))) : Value(list({ call(K(S<"Expr">()), S<"expand">(), { x_1->v }) })));
+      return null;
+    });
+    if (truthy((truthy(eq(get(t_0->v, S<"kind">()), "mul")) || truthy(invoke(whole_0->v, { t_0->v }))))) {
+      auto out_0 = cell(); out_0->v = m_reduce(m_reduce(((truthy(eq(get(t_0->v, S<"kind">()), "mul")) ? Value(get(t_0->v, S<"of">())) : Value(list({ t_0->v })))), list({  }), fn([=](const Args& a4) -> Value {
+        auto acc_3 = cell(arg(a4, 0)); auto x_3 = cell(arg(a4, 1));
+        return m_concat(acc_3->v, invoke(brackets_0->v, { x_3->v }));
         return null;
       })), list({ call(K(S<"Expr">()), S<"num">(), { 1.0 }) }), fn([=](const Args& a3) -> Value {
         auto out_2 = cell(arg(a3, 0)); auto p_2 = cell(arg(a3, 1));
@@ -2283,6 +2297,9 @@ static void C_Fact(Cls& c) {
     if (truthy(eq(get(self, S<"kind">()), "isotropic"))) {
       return "" + str(get(self, S<"of">())) + " goes every way alike";
     }
+    if (truthy(eq(get(self, S<"kind">()), "averaged"))) {
+      return "" + str(get(self, S<"of">())) + " is read on the shell's average";
+    }
     if (truthy(eq(get(self, S<"kind">()), "grows"))) {
       return "" + str(get(self, S<"of">())) + " grows as " + str(call(K(S<"Expr">()), S<"show">(), { get(self, S<"to">()) })) + "";
     }
@@ -2447,14 +2464,20 @@ static void C_Line(Cls& c) {
     return "{\"id\": " + str(quoted(get(self, S<"id">()))) + ", \"kind\": " + str(quoted(get(self, S<"kind">()))) + ", \"via\": " + str(quoted(get(self, S<"via">()))) + ", \"line\": " + str(quoted(get(self, S<"line">()))) + ", \"working\": [" + str(working_0->v) + "], \"because\": " + str(quoted(get(self, S<"because">()))) + ", \"from\": [" + str(upon_0->v) + "], \"measured\": []" + str(rule_0->v) + "" + str(deriv_0->v) + "}";
     return null;
   });
-  c.getter("registry", [](Value self, const Args& a1) -> Value {
+  c.method("registry", [](Value self, const Args& a1) -> Value {
+    auto theory_0 = cell(arg(a1, 0));
     auto sep_0 = cell(); sep_0->v = ", ";
     auto working_0 = cell(); working_0->v = m_join(m_map(get(self, S<"working">()), fn([=](const Args& a3) -> Value {
       auto w_2 = cell(arg(a3, 0));
       return quoted(w_2->v);
       return null;
     })), sep_0->v);
-    return "{\"kind\": " + str(quoted(get(self, S<"kind">()))) + ", \"via\": " + str(quoted(get(self, S<"via">()))) + ", \"line\": " + str(quoted(get(self, S<"line">()))) + ", \"working\": [" + str(working_0->v) + "], \"because\": " + str(quoted(get(self, S<"because">()))) + "}";
+    auto films_0 = cell(); films_0->v = m_join(m_map(call(theory_0->v, S<"beside">(), { get(self, S<"id">()) }), fn([=](const Args& a3) -> Value {
+      auto f_2 = cell(arg(a3, 0));
+      return quoted(f_2->v);
+      return null;
+    })), sep_0->v);
+    return "{\"kind\": " + str(quoted(get(self, S<"kind">()))) + ", \"via\": " + str(quoted(get(self, S<"via">()))) + ", \"line\": " + str(quoted(get(self, S<"line">()))) + ", \"working\": [" + str(working_0->v) + "], \"because\": " + str(quoted(get(self, S<"because">()))) + ", \"films\": [" + str(films_0->v) + "]}";
     return null;
   });
   c.getter("opens", [](Value self, const Args& a1) -> Value {
@@ -2465,9 +2488,170 @@ static void C_Line(Cls& c) {
 static const bool R_Line = define_class("Line", "Node", &C_Line);
 
 static void C_Standing(Cls& c) {
-  c.field("name", nullptr);
-  c.field("stands", nullptr);
-  c.field("because", nullptr);
+  c.field("rho", nullptr);
+  c.field("nu", nullptr);
+  c.field("DEG", nullptr);
+  c.staticField("CACHE", [](const Value& self) -> Value { return make(S<"Node">(), { }); });
+  c.field("CAP", [](const Value& self) -> Value { return 40.0; });
+  c.getter("kept", [](Value self, const Args& a1) -> Value {
+    return div((sub(get(self, S<"rho">()), get(self, S<"nu">()))), (sub(1.0, get(self, S<"nu">()))));
+    return null;
+  });
+  c.method("lit_standing", [](Value self, const Args& a1) -> Value {
+    auto s_0 = cell(arg(a1, 0));
+    return add(get(self, S<"nu">()), mul((sub(s_0->v, get(self, S<"nu">()))), get(self, S<"kept">())));
+    return null;
+  });
+  c.statik("binomial", [](Value self, const Args& a1) -> Value {
+    auto n_0 = cell(arg(a1, 0)); auto p_0 = cell(arg(a1, 1));
+    return m_reduce(rng(n_0->v), list({ 1.0 }), fn([=](const Args& a3) -> Value {
+      auto out_2 = cell(arg(a3, 0)); auto i_2 = cell(arg(a3, 1));
+      return m_map(rng(add(len(out_2->v), 1.0)), fn([=](const Args& a5) -> Value {
+        auto j_4 = cell(arg(a5, 0));
+        return add(((truthy(lt(j_4->v, len(out_2->v))) ? Value(mul(elem(out_2->v, j_4->v), (sub(1.0, p_0->v)))) : Value(0.0))), ((truthy(gt(j_4->v, 0.0)) ? Value(mul(elem(out_2->v, sub(j_4->v, 1.0)), p_0->v)) : Value(0.0))));
+        return null;
+      }));
+      return null;
+    }));
+    return null;
+  });
+  c.statik("at", [](Value self, const Args& a1) -> Value {
+    auto xs_0 = cell(arg(a1, 0)); auto i_0 = cell(arg(a1, 1));
+    return (truthy((truthy((ge(i_0->v, 0.0))) && truthy((lt(i_0->v, len(xs_0->v)))))) ? Value(elem(xs_0->v, i_0->v)) : Value(0.0));
+    return null;
+  });
+  c.statik("added", [](Value self, const Args& a1) -> Value {
+    auto x_0 = cell(arg(a1, 0)); auto y_0 = cell(arg(a1, 1));
+    return m_map(rng(sub(add(len(x_0->v), len(y_0->v)), 1.0)), fn([=](const Args& a3) -> Value {
+      auto m_2 = cell(arg(a3, 0));
+      return m_reduce(rng(len(x_0->v)), 0.0, fn([=](const Args& a5) -> Value {
+        auto acc_4 = cell(arg(a5, 0)); auto i_4 = cell(arg(a5, 1));
+        return add(acc_4->v, ((truthy((truthy((ge(sub(m_2->v, i_4->v), 0.0))) && truthy((lt(sub(m_2->v, i_4->v), len(y_0->v)))))) ? Value(mul(elem(x_0->v, i_4->v), elem(y_0->v, sub(m_2->v, i_4->v)))) : Value(0.0))));
+        return null;
+      }));
+      return null;
+    }));
+    return null;
+  });
+  c.method("others", [](Value self, const Args& a1) -> Value {
+    auto s_0 = cell(arg(a1, 0));
+    auto across_0 = cell(); across_0->v = call(self, S<"lit_standing">(), { s_0->v });
+    auto created_0 = cell(); created_0->v = div(get(self, S<"nu">()), across_0->v);
+    auto full_0 = cell(); full_0->v = call(K(S<"Standing">()), S<"binomial">(), { sub(get(self, S<"DEG">()), 1.0), across_0->v });
+    auto part_0 = cell(); part_0->v = call(K(S<"Standing">()), S<"binomial">(), { sub(get(self, S<"DEG">()), 1.0), mul(get(self, S<"kept">()), across_0->v) });
+    return m_map(rng(get(self, S<"DEG">())), fn([=](const Args& a3) -> Value {
+      auto m_2 = cell(arg(a3, 0));
+      return add(mul(created_0->v, elem(full_0->v, m_2->v)), mul((sub(1.0, created_0->v)), elem(part_0->v, m_2->v)));
+      return null;
+    }));
+    return null;
+  });
+  c.method("taken_at", [](Value self, const Args& a1) -> Value {
+    auto s_0 = cell(arg(a1, 0));
+    auto ends_0 = cell(); ends_0->v = call(self, S<"others">(), { s_0->v });
+    auto both_0 = cell(); both_0->v = call(K(S<"Standing">()), S<"added">(), { ends_0->v, ends_0->v });
+    return m_reduce(rng(len(both_0->v)), 0.0, fn([=](const Args& a3) -> Value {
+      auto acc_2 = cell(arg(a3, 0)); auto m_2 = cell(arg(a3, 1));
+      return add(acc_2->v, div(elem(both_0->v, m_2->v), (add(1.0, m_2->v))));
+      return null;
+    }));
+    return null;
+  });
+  c.method("swallows", [](Value self, const Args& a1) -> Value {
+    auto s_0 = cell(arg(a1, 0));
+    auto across_0 = cell(); across_0->v = call(self, S<"lit_standing">(), { s_0->v });
+    return mul(mul(mul(div(get(self, S<"DEG">()), 2.0), across_0->v), across_0->v), call(self, S<"taken_at">(), { s_0->v }));
+    return null;
+  });
+  c.field("opened", [](const Value& self) -> Value { return 1.0; });
+  c.field("xi", [](const Value& self) -> Value { return 1.0; });
+  c.field("eta", [](const Value& self) -> Value { return 1.0; });
+  c.field("h", [](const Value& self) -> Value { return 0.0; });
+  c.field("mu", [](const Value& self) -> Value { return 1.0; });
+  c.getter("settle", [](Value self, const Args& a1) -> Value {
+    auto cap_0 = cell(); cap_0->v = get(self, S<"CAP">());
+    auto nu_0 = cell(); nu_0->v = get(self, S<"nu">());
+    auto leave_0 = cell(); leave_0->v = m_map(rng(cap_0->v), fn([=](const Args& a3) -> Value {
+      auto j_2 = cell(arg(a3, 0));
+      return call(K(S<"Standing">()), S<"binomial">(), { j_2->v, nu_0->v });
+      return null;
+    }));
+    auto also_0 = cell(); also_0->v = mul(nu_0->v, (sub(2.0, nu_0->v)));
+    auto up_0 = cell(); up_0->v = filled(cap_0->v, 0.0);
+    auto down_0 = cell(); down_0->v = filled(cap_0->v, 0.0);
+    setAt(up_0->v, 0.0, 1.0);
+    for (double i1 = 0, n1 = num(400.0); i1 < n1; i1++) {
+      auto t_1 = cell(i1);
+      auto s_1 = cell(); s_1->v = m_sum(up_0->v);
+      auto g_1 = cell(); g_1->v = div(call(self, S<"swallows">(), { s_1->v }), s_1->v);
+      auto mid_1 = cell(); mid_1->v = m_map(rng(cap_0->v), fn([=](const Args& a4) -> Value {
+        auto j_3 = cell(arg(a4, 0));
+        return add(mul(elem(up_0->v, j_3->v), (sub(1.0, mul(2.0, g_1->v)))), ((truthy(gt(j_3->v, 0.0)) ? Value(mul(elem(up_0->v, sub(j_3->v, 1.0)), g_1->v)) : Value(0.0))));
+        return null;
+      }));
+      auto gone_1 = cell(); gone_1->v = m_map(rng(cap_0->v), fn([=](const Args& a4) -> Value {
+        auto j_3 = cell(arg(a4, 0));
+        return add(elem(down_0->v, j_3->v), mul(elem(up_0->v, j_3->v), g_1->v));
+        return null;
+      }));
+      auto kept_down_1 = cell(); kept_down_1->v = m_map(rng(cap_0->v), fn([=](const Args& a4) -> Value {
+        auto m_3 = cell(arg(a4, 0));
+        return m_reduce(rng(cap_0->v), 0.0, fn([=](const Args& a6) -> Value {
+          auto acc_5 = cell(arg(a6, 0)); auto j_5 = cell(arg(a6, 1));
+          return add(acc_5->v, mul(elem(gone_1->v, j_5->v), call(K(S<"Standing">()), S<"at">(), { elem(leave_0->v, j_5->v), sub(j_5->v, m_3->v) })));
+          return null;
+        }));
+        return null;
+      }));
+      auto kept_up_1 = cell(); kept_up_1->v = m_map(rng(cap_0->v), fn([=](const Args& a4) -> Value {
+        auto m_3 = cell(arg(a4, 0));
+        return add(mul(elem(mid_1->v, m_3->v), ((truthy(eq(m_3->v, 0.0)) ? Value(1.0) : Value(0.0)))), m_reduce(rng(cap_0->v), 0.0, fn([=](const Args& a6) -> Value {
+          auto acc_5 = cell(arg(a6, 0)); auto j_5 = cell(arg(a6, 1));
+          return add(acc_5->v, ((truthy(ge(j_5->v, 1.0)) ? Value(mul(elem(mid_1->v, j_5->v), (add(mul((sub(1.0, also_0->v)), call(K(S<"Standing">()), S<"at">(), { elem(leave_0->v, sub(j_5->v, 1.0)), sub(j_5->v, m_3->v) })), mul(also_0->v, call(K(S<"Standing">()), S<"at">(), { elem(leave_0->v, sub(j_5->v, 1.0)), sub(sub(j_5->v, 1.0), m_3->v) })))))) : Value(0.0))));
+          return null;
+        })));
+        return null;
+      }));
+      auto handed_1 = cell(); handed_1->v = mul(mul(nu_0->v, (sub(1.0, nu_0->v))), (sub(m_sum(mid_1->v), elem(mid_1->v, 0.0))));
+      auto idle_1 = cell(); idle_1->v = mul((sub(1.0, nu_0->v)), m_sum(kept_down_1->v));
+      auto e_1 = cell(); e_1->v = (truthy(gt(idle_1->v, 0.0)) ? Value(((truthy(gt(div(handed_1->v, idle_1->v), 1.0)) ? Value(1.0) : Value(div(handed_1->v, idle_1->v))))) : Value(0.0));
+      up_0->v = m_map(rng(cap_0->v), fn([=](const Args& a4) -> Value {
+        auto m_3 = cell(arg(a4, 0));
+        return add(elem(kept_up_1->v, m_3->v), mul((add(nu_0->v, mul((sub(1.0, nu_0->v)), e_1->v))), elem(kept_down_1->v, m_3->v)));
+        return null;
+      }));
+      down_0->v = m_map(rng(cap_0->v), fn([=](const Args& a4) -> Value {
+        auto m_3 = cell(arg(a4, 0));
+        return mul(mul((sub(1.0, nu_0->v)), (sub(1.0, e_1->v))), elem(kept_down_1->v, m_3->v));
+        return null;
+      }));
+      set(self, S<"opened">(), s_1->v);
+      set(self, S<"xi">(), div(call(self, S<"lit_standing">(), { s_1->v }), get(self, S<"rho">())));
+      set(self, S<"mu">(), call(self, S<"taken_at">(), { s_1->v }));
+      set(self, S<"eta">(), m_sum(mid_1->v));
+      set(self, S<"h">(), sub(1.0, div(elem(mid_1->v, 0.0), m_sum(mid_1->v))));
+    };
+    return self;
+    return null;
+  });
+  c.statik("of", [](Value self, const Args& a1) -> Value {
+    auto rho_0 = cell(arg(a1, 0)); auto nu_0 = cell(arg(a1, 1)); auto DEG_0 = cell(arg(a1, 2));
+    auto key_0 = cell(); key_0->v = "" + str(rho_0->v) + "/" + str(nu_0->v) + "/" + str(DEG_0->v) + "";
+    if (truthy(eq(elem(get(K(S<"Standing">()), S<"CACHE">()), key_0->v), null))) {
+      setAt(get(K(S<"Standing">()), S<"CACHE">()), key_0->v, get(make(S<"Standing">(), { kw(S<"rho">(), rho_0->v), kw(S<"nu">(), nu_0->v), kw(S<"DEG">(), DEG_0->v) }), S<"settle">()));
+    }
+    return elem(get(K(S<"Standing">()), S<"CACHE">()), key_0->v);
+    return null;
+  });
+  c.method("put_in", [](Value self, const Args& a1) -> Value {
+    auto symbols_0 = cell(arg(a1, 0));
+    set(symbols_0->v, Sym(str("ξ")), get(self, S<"xi">()));
+    set(symbols_0->v, Sym(str("η")), get(self, S<"eta">()));
+    set(symbols_0->v, Sym(str("h")), get(self, S<"h">()));
+    set(symbols_0->v, Sym(str("μ")), get(self, S<"mu">()));
+    return symbols_0->v;
+    return null;
+  });
 }
 static const bool R_Standing = define_class("Standing", "Node", &C_Standing);
 
@@ -2489,182 +2673,6 @@ static void C_TermRecord(Cls& c) {
   c.field("says", nullptr);
 }
 static const bool R_TermRecord = define_class("TermRecord", "Node", &C_TermRecord);
-
-static void C_Proved(Cls& c) {
-  c.field("theorem", nullptr);
-  c.field("theory", nullptr);
-  c.field("asks", nullptr);
-  c.field("about", nullptr);
-  c.field("concluded", [](const Value& self) -> Value { return null; });
-  c.field("also", [](const Value& self) -> Value { return null; });
-  c.field("leads", [](const Value& self) -> Value { return null; });
-  c.field("then", [](const Value& self) -> Value { return null; });
-  c.field("space", [](const Value& self) -> Value { return null; });
-  c.field("folds", [](const Value& self) -> Value { return null; });
-  c.field("together", [](const Value& self) -> Value { return null; });
-  c.field("field", [](const Value& self) -> Value { return null; });
-  c.field("beneath", [](const Value& self) -> Value { return list({  }); });
-  c.field("parts", [](const Value& self) -> Value { return list({  }); });
-  c.field("standing_for", [](const Value& self) -> Value { return list({  }); });
-  c.field("standing", [](const Value& self) -> Value { return false; });
-  c.field("missing", [](const Value& self) -> Value { return list({  }); });
-  c.field("cites", [](const Value& self) -> Value { return list({  }); });
-  c.field("terms", [](const Value& self) -> Value { return list({  }); });
-  c.field("steps", [](const Value& self) -> Value { return list({  }); });
-  c.statik("NULL", [](Value self, const Args& a1) -> Value {
-    auto x_0 = cell(arg(a1, 0));
-    return (truthy(eq(x_0->v, null)) ? Value("null") : Value(quoted(x_0->v)));
-    return null;
-  });
-  c.getter("under", [](Value self, const Args& a1) -> Value {
-    return "{ \"theory\": " + str(quoted(get(self, S<"theory">()))) + ", \"geometry\": \"any\", \"D\": null, \"DEG\": null, \"N\": null, \"T\": null, \"seeds\": [], \"regime\": null, \"regimeSays\": null }";
-    return null;
-  });
-  c.getter("json", [](Value self, const Args& a1) -> Value {
-    auto sep_0 = cell(); sep_0->v = ", ";
-    auto steps_0 = cell(); steps_0->v = m_join(m_map(get(self, S<"steps">()), fn([=](const Args& a3) -> Value {
-      auto l_2 = cell(arg(a3, 0));
-      return get(l_2->v, S<"json">());
-      return null;
-    })), sep_0->v);
-    auto missing_0 = cell(); missing_0->v = m_join(m_map(get(self, S<"missing">()), fn([=](const Args& a3) -> Value {
-      auto m_2 = cell(arg(a3, 0));
-      return quoted(m_2->v);
-      return null;
-    })), sep_0->v);
-    auto parts_0 = cell(); parts_0->v = m_join(m_map(get(self, S<"parts">()), fn([=](const Args& a3) -> Value {
-      auto p_2 = cell(arg(a3, 0));
-      return "{\"part\": " + str(quoted(get(p_2->v, S<"part">()))) + ", \"is\": " + str(quoted(get(p_2->v, S<"stands">()))) + ", \"because\": " + str(quoted(get(p_2->v, S<"because">()))) + "}";
-      return null;
-    })), sep_0->v);
-    auto standing_0 = cell(); standing_0->v = m_join(m_map(get(self, S<"standing_for">()), fn([=](const Args& a3) -> Value {
-      auto p_2 = cell(arg(a3, 0));
-      return "{\"name\": " + str(quoted(get(p_2->v, S<"name">()))) + ", \"is\": " + str(quoted(get(p_2->v, S<"stands">()))) + ", \"because\": " + str(quoted(get(p_2->v, S<"because">()))) + "}";
-      return null;
-    })), sep_0->v);
-    auto terms_0 = cell(); terms_0->v = m_join(m_map(get(self, S<"terms">()), fn([=](const Args& a3) -> Value {
-      auto t_2 = cell(arg(a3, 0));
-      return "{\"symbol\": " + str(quoted(get(t_2->v, S<"symbol">()))) + ", \"sign\": " + str(get(t_2->v, S<"sign">())) + ", \"degree\": " + str(get(t_2->v, S<"degree">())) + ", \"facing\": " + str(get(t_2->v, S<"facing">())) + ", \"rays\": " + str(quoted(get(t_2->v, S<"rays">()))) + ", \"space\": " + str(quoted(get(t_2->v, S<"space">()))) + ", \"rules\": [" + str(m_join(m_map(get(t_2->v, S<"rules">()), fn([=](const Args& a5) -> Value {
-        auto r_4 = cell(arg(a5, 0));
-        return quoted(r_4->v);
-        return null;
-      })), sep_0->v)) + "], \"says\": " + str(quoted(get(t_2->v, S<"says">()))) + "}";
-      return null;
-    })), sep_0->v);
-    auto cites_0 = cell(); cites_0->v = m_join(m_map(get(self, S<"cites">()), fn([=](const Args& a3) -> Value {
-      auto c__2 = cell(arg(a3, 0));
-      return "{\"key\": " + str(quoted(get(c__2->v, S<"key">()))) + ", \"short\": " + str(quoted(get(c__2->v, S<"short">()))) + "}";
-      return null;
-    })), sep_0->v);
-    return "{\"theorem\": " + str(quoted(get(self, S<"theorem">()))) + ", \"asks\": " + str(quoted(get(self, S<"asks">()))) + ", \"about\": " + str(quoted(get(self, S<"about">()))) + ", \"under\": " + str(get(self, S<"under">())) + ", \"beneath\": [" + str(m_join(m_map(get(self, S<"beneath">()), fn([=](const Args& a3) -> Value {
-      auto b_2 = cell(arg(a3, 0));
-      return quoted(b_2->v);
-      return null;
-    })), sep_0->v)) + "], \"concluded\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"concluded">()) })) + ", \"leads\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"leads">()) })) + ", \"then\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"then">()) })) + ", \"also\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"also">()) })) + ", \"parts\": [" + str(parts_0->v) + "], \"standing_for\": [" + str(standing_0->v) + "], \"space\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"space">()) })) + ", \"standing\": " + str(get(self, S<"standing">())) + ", \"missing\": [" + str(missing_0->v) + "], \"cites\": [" + str(cites_0->v) + "], \"terms\": [" + str(terms_0->v) + "], \"probes\": [], \"steps\": [" + str(steps_0->v) + "], \"glossary\": {}}";
-    return null;
-  });
-  c.getter("signature", [](Value self, const Args& a1) -> Value {
-    auto sep_0 = cell(); sep_0->v = ", ";
-    auto steps_0 = cell(); steps_0->v = m_join(m_map(get(self, S<"steps">()), fn([=](const Args& a3) -> Value {
-      auto l_2 = cell(arg(a3, 0));
-      return "[" + str(quoted(get(l_2->v, S<"kind">()))) + ", " + str(quoted(get(l_2->v, S<"via">()))) + ", " + str(quoted(get(l_2->v, S<"line">()))) + "]";
-      return null;
-    })), sep_0->v);
-    return "{\"concluded\":" + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"concluded">()) })) + ",\"standing\":" + str(get(self, S<"standing">())) + ",\"missing\":[" + str(m_join(m_map(get(self, S<"missing">()), fn([=](const Args& a3) -> Value {
-      auto m_2 = cell(arg(a3, 0));
-      return quoted(m_2->v);
-      return null;
-    })), sep_0->v)) + "],\"steps\":[" + str(steps_0->v) + "]}";
-    return null;
-  });
-  c.getter("group", [](Value self, const Args& a1) -> Value {
-    return "{\n  \"theorem\": " + str(quoted(get(self, S<"theorem">()))) + ",\n  \"theories\": [\n    {\n      \"theory\": " + str(quoted(get(self, S<"theory">()))) + ",\n      \"results\": [\n        {\n          \"signature\": " + str(quoted(get(self, S<"signature">()))) + ",\n          \"variants\": [" + str(get(self, S<"json">())) + "]\n        }\n      ]\n    }\n  ]\n}\n";
-    return null;
-  });
-  c.getter("registry", [](Value self, const Args& a1) -> Value {
-    auto sep_0 = cell(); sep_0->v = ", ";
-    auto steps_0 = cell(); steps_0->v = m_join(m_map(get(self, S<"steps">()), fn([=](const Args& a3) -> Value {
-      auto l_2 = cell(arg(a3, 0));
-      return get(l_2->v, S<"registry">());
-      return null;
-    })), sep_0->v);
-    auto parts_0 = cell(); parts_0->v = m_join(m_map(get(self, S<"parts">()), fn([=](const Args& a3) -> Value {
-      auto p_2 = cell(arg(a3, 0));
-      return "{\"part\": " + str(quoted(get(p_2->v, S<"part">()))) + ", \"is\": " + str(quoted(get(p_2->v, S<"stands">()))) + ", \"because\": " + str(quoted(get(p_2->v, S<"because">()))) + "}";
-      return null;
-    })), sep_0->v);
-    auto standing_0 = cell(); standing_0->v = m_join(m_map(get(self, S<"standing_for">()), fn([=](const Args& a3) -> Value {
-      auto p_2 = cell(arg(a3, 0));
-      return "{\"name\": " + str(quoted(get(p_2->v, S<"name">()))) + ", \"is\": " + str(quoted(get(p_2->v, S<"stands">()))) + ", \"because\": " + str(quoted(get(p_2->v, S<"because">()))) + "}";
-      return null;
-    })), sep_0->v);
-    return "" + str(quoted(get(self, S<"theorem">()))) + ": {\"theorem\": " + str(quoted(get(self, S<"theorem">()))) + ", \"theory\": " + str(quoted(get(self, S<"theory">()))) + ", \"asks\": " + str(quoted(get(self, S<"asks">()))) + ", \"about\": " + str(quoted(get(self, S<"about">()))) + ", \"concluded\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"concluded">()) })) + ", \"beneath\": [" + str(m_join(m_map(get(self, S<"beneath">()), fn([=](const Args& a3) -> Value {
-      auto b_2 = cell(arg(a3, 0));
-      return quoted(b_2->v);
-      return null;
-    })), sep_0->v)) + "], \"also\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"also">()) })) + ", \"leads\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"leads">()) })) + ", \"then\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"then">()) })) + ", \"space\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"space">()) })) + ", \"standing\": " + str(get(self, S<"standing">())) + ", \"missing\": [" + str(m_join(m_map(get(self, S<"missing">()), fn([=](const Args& a3) -> Value {
-      auto m_2 = cell(arg(a3, 0));
-      return quoted(m_2->v);
-      return null;
-    })), sep_0->v)) + "], \"cites\": [" + str(m_join(m_map(get(self, S<"cites">()), fn([=](const Args& a3) -> Value {
-      auto c__2 = cell(arg(a3, 0));
-      return quoted(get(c__2->v, S<"key">()));
-      return null;
-    })), sep_0->v)) + "], \"steps\": [" + str(steps_0->v) + "], \"standingFor\": [" + str(standing_0->v) + "], \"parts\": [" + str(parts_0->v) + "]}";
-    return null;
-  });
-}
-static const bool R_Proved = define_class("Proved", "Node", &C_Proved);
-
-static void C_Proof(Cls& c) {
-  c.field("theory", nullptr);
-  c.field("proved", nullptr);
-  c.method("theorem", [](Value self, const Args& a1) -> Value {
-    auto id_0 = cell(arg(a1, 0));
-    return m_first(filt(get(self, S<"proved">()), fn([=](const Args& a3) -> Value {
-      auto p_2 = cell(arg(a3, 0));
-      return eq(get(p_2->v, S<"theorem">()), id_0->v);
-      return null;
-    })));
-    return null;
-  });
-  c.method("has", [](Value self, const Args& a1) -> Value {
-    auto id_0 = cell(arg(a1, 0));
-    return (!eq(call(self, S<"theorem">(), { id_0->v }), null));
-    return null;
-  });
-  c.method("concluded", [](Value self, const Args& a1) -> Value {
-    auto id_0 = cell(arg(a1, 0));
-    auto p_0 = cell(); p_0->v = call(self, S<"theorem">(), { id_0->v });
-    return (truthy(eq(p_0->v, null)) ? Value(null) : Value(get(p_0->v, S<"concluded">())));
-    return null;
-  });
-  c.method("standing", [](Value self, const Args& a1) -> Value {
-    auto id_0 = cell(arg(a1, 0));
-    auto p_0 = cell(); p_0->v = call(self, S<"theorem">(), { id_0->v });
-    return (truthy(eq(p_0->v, null)) ? Value(false) : Value(get(p_0->v, S<"standing">())));
-    return null;
-  });
-  c.getter("ids", [](Value self, const Args& a1) -> Value {
-    return m_map(get(self, S<"proved">()), fn([=](const Args& a3) -> Value {
-      auto p_2 = cell(arg(a3, 0));
-      return get(p_2->v, S<"theorem">());
-      return null;
-    }));
-    return null;
-  });
-  c.getter("json", [](Value self, const Args& a1) -> Value {
-    auto sep_0 = cell(); sep_0->v = ", ";
-    auto items_0 = cell(); items_0->v = m_join(m_map(get(self, S<"proved">()), fn([=](const Args& a3) -> Value {
-      auto p_2 = cell(arg(a3, 0));
-      return get(p_2->v, S<"registry">());
-      return null;
-    })), sep_0->v);
-    return "" + str(quoted(get(self, S<"theory">()))) + ": {" + str(items_0->v) + "}";
-    return null;
-  });
-}
-static const bool R_Proof = define_class("Proof", "Node", &C_Proof);
 
 
 

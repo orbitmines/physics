@@ -743,6 +743,15 @@ method body after loading.
   is then centred on what it draws (a ray a quarter cell either side of its node), so before and after both sit in the
   middle of their pane. A film is centred once, the whole film long (`Ink.centre`, `Strip.centre_of`: the middle of
   where its sources go, or of the seed's points), so the line never moves under the reader.
+- **Ball.ray** (2026-12-10) is `lattice.counting` drawn: `Ball.walk(offsets, R)` is the prover's own shell count
+  (first reached at r, off the exits) kept as `Reached` (`at`, `from`) per shell; `Ball.seen_in(geometry, D)` is a
+  lattice's exits with the components past D dropped, each way kept once (BCC8 seen in two is the four `(±1,±1)`);
+  `Ball.film(id, what, theory, D, R)` films the walk a step a tick (`Walking`: Strip's ink, `Video.arrow` for the rays,
+  `Video.seen` turning a 3-D one once round). G declares `lattice.ball.2d` and `lattice.ball.3d`.
+- **A visual beside a step of a derivation**: `Theory.beside(step: String): String[]` names the visuals a page draws
+  under a step, by the step's id (`Line.id`, e.g. `is(l.ball\\paren{{\\bar{{R}}}}.count)`); `[]` by default. It goes
+  into the registry as the step's `films`, and the notation's panel (`notation.runtime.ts`, `Films`) sets them side
+  by side, one under the other on a narrow screen - in every theorem whose derivation passes through that step.
 - **Galaxies.ray** is the old ALL.ts panel (`galaxy.point`, `galaxy.many`: SPARC cloud and sample,
   Tully-Fisher lines, Genzel discs, Newton, the deep limit, the law, the region by rank and by which
   freedom a cell needs) drawn from `Measured.of("galaxy.point"|"galaxy.many")`; **Sparc.ray** reads the

@@ -339,6 +339,7 @@ static void C_Medium(Cls& c) {
     set(s_0->v, Sym(str("ω")), (truthy(eq(om_0->v, null)) ? Value(1.0) : Value(om_0->v)));
     set(s_0->v, Sym(str("β")), 0.0);
     set(s_0->v, Sym(str("m_l")), 0.0);
+    call(get(get(self, S<"aggregate">()), S<"standing">()), S<"put_in">(), { s_0->v });
     for (const Value& e1 : Each(get(self, S<"terms">()))) {
       auto t_1 = cell(e1);
       if (truthy((truthy((!eq(get(t_1->v, S<"rate">()), null))) && truthy(eq(elem(s_0->v, get(t_1->v, S<"rate">())), null))))) {
@@ -2402,6 +2403,20 @@ static void C_Setup(Cls& c) {
   });
 }
 static const bool R_Setup = define_class("Setup", "Node", &C_Setup);
+
+static void C_Body(Cls& c) {
+  c.field("x", nullptr);
+  c.field("y", nullptr);
+  c.field("mx", nullptr);
+  c.field("ways", nullptr);
+  c.field("px", [](const Value& self) -> Value { return 0.0; });
+  c.field("py", [](const Value& self) -> Value { return 0.0; });
+  c.field("moves", [](const Value& self) -> Value { return false; });
+  c.field("tag", [](const Value& self) -> Value { return 0.0; });
+  c.field("launch", [](const Value& self) -> Value { return "given"; });
+  c.field("ecc", [](const Value& self) -> Value { return 0.0; });
+}
+static const bool R_Body = define_class("Body", "Node", &C_Body);
 
 
 

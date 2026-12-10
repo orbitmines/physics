@@ -7,16 +7,23 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace EndCard
-ray_impl_field "n" : Float := do
+namespace Banded
+ray_impl_field "inner" : Painter := do
   return ωnull
-ray_impl_field "shown_frames" : Float := do
-  return (0 : Float)
+ray_impl_field "top" : Float := do
+  return ωnull
+ray_impl_field "tall" : Float := do
+  return ωnull
 ray_impl_method "frame" (s_0 : Surface) (dt_0 : Float) : Value := do
-  (← call! (← cls% Video) "end_card" ((← s_0.get), (← ωget self "shown_frames"), (← ωget self "n"))) |> ωsink
-  (ωsetter self "shown_frames") (← ωadd (← ωget self "shown_frames") (1 : Float))
+  (← call! (← s_0.get) "fill_style" ((← ωget (← cls% Galaxies) "BACK"))) |> ωsink
+  (← call! (← s_0.get) "fill_rect" ((0 : Float), (0 : Float), (← ωget (← s_0.get) "width"), (← ωget (← s_0.get) "height"))) |> ωsink
+  (← ωget (← s_0.get) "save") |> ωsink
+  (← call! (← s_0.get) "translate" ((0 : Float), (← ωget self "top"))) |> ωsink
+  (← call! (← ωget self "inner") "frame" ((← new! Band («width» := (← ωget (← s_0.get) "width"), «height» := (← ωget self "tall"), «inner» := (← s_0.get))), (← dt_0.get))) |> ωsink
+  if true then return (← ωget (← s_0.get) "restore")
   return ωnull
-end EndCard
+end Banded
+
 
 
 end OrbitMines.Physics

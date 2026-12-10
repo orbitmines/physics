@@ -1808,6 +1808,363 @@ static void C_Simulation(Cls& c) {
 }
 static const bool R_Simulation = define_class("Simulation", "Node", &C_Simulation);
 
+static void C_Formed(Cls& c) {
+  c.field("deg", nullptr);
+  c.staticField("N", [](const Value& self) -> Value { return 16384.0; });
+  c.staticField("TILE", [](const Value& self) -> Value { return 256.0; });
+  c.staticField("Q", [](const Value& self) -> Value { return 1.2; });
+  c.staticField("STEPS", [](const Value& self) -> Value { return 3000.0; });
+  c.staticField("DT", [](const Value& self) -> Value { return 0.001; });
+  c.staticField("FRAMES", [](const Value& self) -> Value { return 120.0; });
+  c.staticField("GRID", [](const Value& self) -> Value { return 128.0; });
+  c.staticField("TRUNC", [](const Value& self) -> Value { return 5.0; });
+  c.staticField("SPAN", [](const Value& self) -> Value { return 6.0; });
+  c.staticField("RINGS", [](const Value& self) -> Value { return 48.0; });
+  c.staticField("DISCS", [](const Value& self) -> Value { return list({ list({ 10.7, 3.0 }), list({ 9.3, 2.0 }) }); });
+  c.staticField("WHAT", [](const Value& self) -> Value { return list({ "a bright disc", "a dwarf" }); });
+  c.staticField("REFRESH", [](const Value& self) -> Value { return 10.0; });
+  c.field("a0", [](const Value& self) -> Value { return div(call(K(S<"Galaxies">()), S<"a0_at">(), { get(self, S<"deg">()) }), get(K(S<"Simulation">()), S<"UNIT_G">())); });
+  c.field("on", [](const Value& self) -> Value { return make(S<"Felt">(), {  }); });
+  c.field("made_now", [](const Value& self) -> Value { return list({  }); });
+  c.method("made_tables", [](Value self, const Args& a1) -> Value {
+    auto state_0 = cell(arg(a1, 0));
+    auto head_0 = cell(); head_0->v = list({  });
+    auto tabs_0 = cell(); tabs_0->v = list({  });
+    for (double i1 = 0, n1 = num(get(self, S<"discs_n">())); i1 < n1; i1++) {
+      auto g_1 = cell(i1);
+      auto rd_1 = cell(); rd_1->v = call(self, S<"scale">(), { g_1->v });
+      auto cx_1 = cell(); cx_1->v = 0.0;
+      auto cy_1 = cell(); cy_1->v = 0.0;
+      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
+        auto k_2 = cell(i2);
+        cx_1->v = add(cx_1->v, div(elem(state_0->v, mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v)))), get(K(S<"Formed">()), S<"N">())));
+        cy_1->v = add(cy_1->v, div(elem(state_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v))), 1.0)), get(K(S<"Formed">()), S<"N">())));
+      };
+      auto xy_1 = cell(); xy_1->v = list({  });
+      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
+        auto k_2 = cell(i2);
+        m_push(xy_1->v, div((sub(elem(state_0->v, mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v)))), cx_1->v)), rd_1->v));
+        m_push(xy_1->v, div((sub(elem(state_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v))), 1.0)), cy_1->v)), rd_1->v));
+      };
+      auto table_1 = cell(); table_1->v = (truthy(get(self, S<"newton">())) ? Value(filled(mul(mul(get(K(S<"Felt">()), S<"NR">()), get(K(S<"Felt">()), S<"NPHI">())), 2.0), 0.0)) : Value(call(get(self, S<"on">()), S<"round_made">(), { xy_1->v, div(div(call(self, S<"GM">(), { g_1->v }), get(K(S<"Formed">()), S<"N">())), (mul(mul(get(self, S<"a0">()), rd_1->v), rd_1->v))), get(K(S<"Simulation">()), S<"SHAPE_H">()) })));
+      for (const Value& e2 : Each(list({ cx_1->v, cy_1->v, rd_1->v, (truthy(get(self, S<"newton">())) ? Value(0.0) : Value(get(self, S<"a0">()))) }))) {
+        auto v_2 = cell(e2);
+        m_push(head_0->v, v_2->v);
+      };
+      for (const Value& e2 : Each(table_1->v)) {
+        auto v_2 = cell(e2);
+        m_push(tabs_0->v, v_2->v);
+      };
+    };
+    set(self, S<"made_now">(), m_concat(head_0->v, tabs_0->v));
+    return get(self, S<"made_now">());
+    return null;
+  });
+  c.method("made_at", [](Value self, const Args& a1) -> Value {
+    auto g_0 = cell(arg(a1, 0)); auto x_0 = cell(arg(a1, 1)); auto y_0 = cell(arg(a1, 2));
+    auto M_0 = cell(); M_0->v = get(self, S<"made_now">());
+    auto n_0 = cell(); n_0->v = mul(mul(get(K(S<"Felt">()), S<"NR">()), get(K(S<"Felt">()), S<"NPHI">())), 2.0);
+    auto a_0 = cell(); a_0->v = elem(M_0->v, add(mul(4.0, g_0->v), 3.0));
+    if (truthy(le(a_0->v, 0.0))) {
+      return list({ 0.0, 0.0 });
+    }
+    auto table_0 = cell(); table_0->v = m_map(rng(n_0->v), fn([=](const Args& a3) -> Value {
+      auto q_2 = cell(arg(a3, 0));
+      return elem(M_0->v, add(add(mul(4.0, get(self, S<"discs_n">())), mul(g_0->v, n_0->v)), q_2->v));
+      return null;
+    }));
+    auto got_0 = cell(); got_0->v = call(get(self, S<"on">()), S<"round_at">(), { table_0->v, div((sub(x_0->v, elem(M_0->v, mul(4.0, g_0->v)))), elem(M_0->v, add(mul(4.0, g_0->v), 2.0))), div((sub(y_0->v, elem(M_0->v, add(mul(4.0, g_0->v), 1.0)))), elem(M_0->v, add(mul(4.0, g_0->v), 2.0))) });
+    return list({ mul(elem(got_0->v, 0.0), a_0->v), mul(elem(got_0->v, 1.0), a_0->v) });
+    return null;
+  });
+  c.field("newton", [](const Value& self) -> Value { return false; });
+  c.getter("scale_a0", [](Value self, const Args& a1) -> Value {
+    return (truthy(get(self, S<"newton">())) ? Value(0.0) : Value(get(self, S<"a0">())));
+    return null;
+  });
+  c.getter("discs_n", [](Value self, const Args& a1) -> Value {
+    return len(get(K(S<"Formed">()), S<"DISCS">()));
+    return null;
+  });
+  c.method("GM", [](Value self, const Args& a1) -> Value {
+    auto g_0 = cell(arg(a1, 0));
+    return mul(get(K(S<"Simulation">()), S<"G_KPC">()), power(10.0, elem(elem(get(K(S<"Formed">()), S<"DISCS">()), g_0->v), 0.0)));
+    return null;
+  });
+  c.method("scale", [](Value self, const Args& a1) -> Value {
+    auto g_0 = cell(arg(a1, 0));
+    return elem(elem(get(K(S<"Formed">()), S<"DISCS">()), g_0->v), 1.0);
+    return null;
+  });
+  c.method("soft", [](Value self, const Args& a1) -> Value {
+    auto g_0 = cell(arg(a1, 0));
+    return mul(get(K(S<"Simulation">()), S<"SHAPE_H">()), call(self, S<"scale">(), { g_0->v }));
+    return null;
+  });
+  c.statik("inside", [](Value self, const Args& a1) -> Value {
+    auto x_0 = cell(arg(a1, 0));
+    return sub(1.0, mul((add(1.0, x_0->v)), m_exp((sub(0.0, x_0->v)))));
+    return null;
+  });
+  c.getter("seeds", [](Value self, const Args& a1) -> Value {
+    auto rng_0 = cell(); rng_0->v = make(S<"Random">(), { kw(S<"seed">(), 23.0) });
+    auto out_0 = cell(); out_0->v = list({  });
+    for (double i1 = 0, n1 = num(get(self, S<"discs_n">())); i1 < n1; i1++) {
+      auto g_1 = cell(i1);
+      auto rd_1 = cell(); rd_1->v = call(self, S<"scale">(), { g_1->v });
+      auto top_1 = cell(); top_1->v = call(K(S<"Formed">()), S<"inside">(), { get(K(S<"Formed">()), S<"TRUNC">()) });
+      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
+        auto k_2 = cell(i2);
+        auto want_2 = cell(); want_2->v = mul(get(rng_0->v, S<"next">()), top_1->v);
+        auto lo_2 = cell(); lo_2->v = 0.0;
+        auto hi_2 = cell(); hi_2->v = get(K(S<"Formed">()), S<"TRUNC">());
+        for (double i3 = 0, n3 = num(40.0); i3 < n3; i3++) {
+          auto it_3 = cell(i3);
+          auto mid_3 = cell(); mid_3->v = div((add(lo_2->v, hi_2->v)), 2.0);
+          if (truthy(lt(call(K(S<"Formed">()), S<"inside">(), { mid_3->v }), want_2->v))) {
+            lo_2->v = mid_3->v;
+          } else {
+            hi_2->v = mid_3->v;
+          }
+        };
+        auto r_2 = cell(); r_2->v = mul(div((add(lo_2->v, hi_2->v)), 2.0), rd_1->v);
+        auto th_2 = cell(); th_2->v = mul((2 * RAY_PI), get(rng_0->v, S<"next">()));
+        for (const Value& e3 : Each(list({ mul(r_2->v, m_cos(th_2->v)), mul(r_2->v, m_sin(th_2->v)), 0.0, 0.0 }))) {
+          auto v_3 = cell(e3);
+          m_push(out_0->v, v_3->v);
+        };
+      };
+    };
+    return out_0->v;
+    return null;
+  });
+  c.getter("constants", [](Value self, const Args& a1) -> Value {
+    return m_reduce(rng(get(self, S<"discs_n">())), list({  }), fn([=](const Args& a3) -> Value {
+      auto out_2 = cell(arg(a3, 0)); auto g_2 = cell(arg(a3, 1));
+      return m_reduce(list({ div(call(self, S<"GM">(), { g_2->v }), get(K(S<"Formed">()), S<"N">())), call(self, S<"soft">(), { g_2->v }), get(self, S<"scale_a0">()), get(K(S<"Formed">()), S<"DT">()) }), out_2->v, fn([=](const Args& a5) -> Value {
+        auto o_4 = cell(arg(a5, 0)); auto v_4 = cell(arg(a5, 1));
+        return m_push(o_4->v, v_4->v);
+        return null;
+      }));
+      return null;
+    }));
+    return null;
+  });
+  c.method("accel_cpu", [](Value self, const Args& a1) -> Value {
+    auto state_0 = cell(arg(a1, 0)); auto i_0 = cell(arg(a1, 1));
+    auto g_0 = cell(); g_0->v = m_floor((div(i_0->v, get(K(S<"Formed">()), S<"N">()))));
+    auto e2_0 = cell(); e2_0->v = mul(call(self, S<"soft">(), { g_0->v }), call(self, S<"soft">(), { g_0->v }));
+    auto px_0 = cell(); px_0->v = elem(state_0->v, mul(4.0, i_0->v));
+    auto py_0 = cell(); py_0->v = elem(state_0->v, add(mul(4.0, i_0->v), 1.0));
+    auto sx_0 = cell(); sx_0->v = 0.0;
+    auto sy_0 = cell(); sy_0->v = 0.0;
+    for (double i1 = 0, n1 = num(get(K(S<"Formed">()), S<"N">())); i1 < n1; i1++) {
+      auto k_1 = cell(i1);
+      auto j_1 = cell(); j_1->v = add(mul(g_0->v, get(K(S<"Formed">()), S<"N">())), k_1->v);
+      auto dx_1 = cell(); dx_1->v = sub(elem(state_0->v, mul(4.0, j_1->v)), px_0->v);
+      auto dy_1 = cell(); dy_1->v = sub(elem(state_0->v, add(mul(4.0, j_1->v), 1.0)), py_0->v);
+      auto r2_1 = cell(); r2_1->v = add(add(mul(dx_1->v, dx_1->v), mul(dy_1->v, dy_1->v)), e2_0->v);
+      auto w_1 = cell(); w_1->v = div(1.0, (mul(r2_1->v, m_sqrt(r2_1->v))));
+      sx_0->v = add(sx_0->v, mul(dx_1->v, w_1->v));
+      sy_0->v = add(sy_0->v, mul(dy_1->v, w_1->v));
+    };
+    auto m_0 = cell(); m_0->v = div(call(self, S<"GM">(), { g_0->v }), get(K(S<"Formed">()), S<"N">()));
+    auto gx_0 = cell(); gx_0->v = mul(m_0->v, sx_0->v);
+    auto gy_0 = cell(); gy_0->v = mul(m_0->v, sy_0->v);
+    auto mag_0 = cell(); mag_0->v = call(K(S<"Fmt">()), S<"hypot">(), { gx_0->v, gy_0->v });
+    auto more_0 = cell(); more_0->v = call(self, S<"made_at">(), { g_0->v, px_0->v, py_0->v });
+    auto ax_0 = cell(); ax_0->v = add(gx_0->v, elem(more_0->v, 0.0));
+    auto ay_0 = cell(); ay_0->v = add(gy_0->v, elem(more_0->v, 1.0));
+    return list({ ax_0->v, ay_0->v, mag_0->v, call(K(S<"Fmt">()), S<"hypot">(), { ax_0->v, ay_0->v }) });
+    return null;
+  });
+  c.method("launch", [](Value self, const Args& a1) -> Value {
+    auto state_0 = cell(arg(a1, 0)); auto acc_0 = cell(arg(a1, 1));
+    auto rng_0 = cell(); rng_0->v = make(S<"Random">(), { kw(S<"seed">(), 29.0) });
+    auto out_0 = cell(); out_0->v = m_map(state_0->v, fn([=](const Args& a3) -> Value {
+      auto v_2 = cell(arg(a3, 0));
+      return v_2->v;
+      return null;
+    }));
+    for (double i1 = 0, n1 = num(get(self, S<"discs_n">())); i1 < n1; i1++) {
+      auto g_1 = cell(i1);
+      auto rd_1 = cell(); rd_1->v = call(self, S<"scale">(), { g_1->v });
+      auto width_1 = cell(); width_1->v = div(mul(get(K(S<"Formed">()), S<"TRUNC">()), rd_1->v), get(K(S<"Formed">()), S<"RINGS">()));
+      auto pull_1 = cell(); pull_1->v = filled(get(K(S<"Formed">()), S<"RINGS">()), 0.0);
+      auto lift_1 = cell(); lift_1->v = filled(get(K(S<"Formed">()), S<"RINGS">()), 0.0);
+      auto many_1 = cell(); many_1->v = filled(get(K(S<"Formed">()), S<"RINGS">()), 0.0);
+      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
+        auto k_2 = cell(i2);
+        auto i_2 = cell(); i_2->v = add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v);
+        auto x_2 = cell(); x_2->v = elem(state_0->v, mul(4.0, i_2->v));
+        auto y_2 = cell(); y_2->v = elem(state_0->v, add(mul(4.0, i_2->v), 1.0));
+        auto r_2 = cell(); r_2->v = call(K(S<"Fmt">()), S<"hypot">(), { x_2->v, y_2->v });
+        auto b_2 = cell(); b_2->v = m_floor((div(r_2->v, width_1->v)));
+        if (truthy((truthy(lt(b_2->v, get(K(S<"Formed">()), S<"RINGS">()))) && truthy(gt(r_2->v, 0.0))))) {
+          setAt(pull_1->v, b_2->v, add(elem(pull_1->v, b_2->v), div((sub(sub(0.0, mul(elem(acc_0->v, mul(4.0, i_2->v)), x_2->v)), mul(elem(acc_0->v, add(mul(4.0, i_2->v), 1.0)), y_2->v))), r_2->v)));
+          setAt(lift_1->v, b_2->v, add(elem(lift_1->v, b_2->v), ((truthy(gt(elem(acc_0->v, add(mul(4.0, i_2->v), 2.0)), 0.0)) ? Value(div(elem(acc_0->v, add(mul(4.0, i_2->v), 3.0)), elem(acc_0->v, add(mul(4.0, i_2->v), 2.0)))) : Value(1.0)))));
+          setAt(many_1->v, b_2->v, add(elem(many_1->v, b_2->v), 1.0));
+        }
+      };
+      auto ring_r_1 = cell(); ring_r_1->v = fn([=](const Args& a3) -> Value {
+        auto b_2 = cell(arg(a3, 0));
+        return mul((add(b_2->v, 0.5)), width_1->v);
+        return null;
+      });
+      auto omega2_1 = cell(); omega2_1->v = m_map(rng(get(K(S<"Formed">()), S<"RINGS">())), fn([=](const Args& a4) -> Value {
+        auto b_3 = cell(arg(a4, 0));
+        return (truthy(gt(elem(many_1->v, b_3->v), 0.0)) ? Value(div(call(K(S<"Fmt">()), S<"max">(), { div(elem(pull_1->v, b_3->v), elem(many_1->v, b_3->v)), 0.0 }), invoke(ring_r_1->v, { b_3->v }))) : Value(0.0));
+        return null;
+      }));
+      auto nu_1 = cell(); nu_1->v = m_map(rng(get(K(S<"Formed">()), S<"RINGS">())), fn([=](const Args& a4) -> Value {
+        auto b_3 = cell(arg(a4, 0));
+        return (truthy(gt(elem(many_1->v, b_3->v), 0.0)) ? Value(div(elem(lift_1->v, b_3->v), elem(many_1->v, b_3->v))) : Value(1.0));
+        return null;
+      }));
+      auto kappa2_1 = cell(); kappa2_1->v = m_map(rng(get(K(S<"Formed">()), S<"RINGS">())), fn([=](const Args& a4) -> Value {
+        auto b_3 = cell(arg(a4, 0));
+        auto lo_3 = cell(); lo_3->v = call(K(S<"Fmt">()), S<"max">(), { sub(b_3->v, 1.0), 0.0 });
+        auto hi_3 = cell(); hi_3->v = call(K(S<"Fmt">()), S<"min">(), { add(b_3->v, 1.0), sub(get(K(S<"Formed">()), S<"RINGS">()), 1.0) });
+        auto slope_3 = cell(); slope_3->v = div((sub(elem(omega2_1->v, hi_3->v), elem(omega2_1->v, lo_3->v))), (sub(invoke(ring_r_1->v, { hi_3->v }), invoke(ring_r_1->v, { lo_3->v }))));
+        return call(K(S<"Fmt">()), S<"max">(), { add(mul(invoke(ring_r_1->v, { b_3->v }), slope_3->v), mul(4.0, elem(omega2_1->v, b_3->v))), mul(0.25, elem(omega2_1->v, b_3->v)) });
+        return null;
+      }));
+      auto sigma_gm_1 = cell(); sigma_gm_1->v = div(call(self, S<"GM">(), { g_1->v }), (mul(mul(mul(mul(2.0, RAY_PI), rd_1->v), rd_1->v), call(K(S<"Formed">()), S<"inside">(), { get(K(S<"Formed">()), S<"TRUNC">()) }))));
+      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
+        auto k_2 = cell(i2);
+        auto i_2 = cell(); i_2->v = add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v);
+        auto x_2 = cell(); x_2->v = elem(state_0->v, mul(4.0, i_2->v));
+        auto y_2 = cell(); y_2->v = elem(state_0->v, add(mul(4.0, i_2->v), 1.0));
+        auto r_2 = cell(); r_2->v = call(K(S<"Fmt">()), S<"hypot">(), { x_2->v, y_2->v });
+        auto b_2 = cell(); b_2->v = call(K(S<"Fmt">()), S<"min">(), { m_floor((div(r_2->v, width_1->v))), sub(get(K(S<"Formed">()), S<"RINGS">()), 1.0) });
+        auto o2_2 = cell(); o2_2->v = elem(omega2_1->v, b_2->v);
+        auto k2_2 = cell(); k2_2->v = elem(kappa2_1->v, b_2->v);
+        auto surface_2 = cell(); surface_2->v = mul(sigma_gm_1->v, m_exp((sub(0.0, div(r_2->v, rd_1->v)))));
+        auto sr_2 = cell(); sr_2->v = (truthy(gt(k2_2->v, 0.0)) ? Value(div(mul(mul(mul(get(K(S<"Formed">()), S<"Q">()), 3.36), elem(nu_1->v, b_2->v)), surface_2->v), m_sqrt(k2_2->v))) : Value(0.0));
+        auto sp_2 = cell(); sp_2->v = (truthy(gt(o2_2->v, 0.0)) ? Value(div(mul(sr_2->v, m_sqrt(k2_2->v)), (mul(2.0, m_sqrt(o2_2->v))))) : Value(0.0));
+        auto vc2_2 = cell(); vc2_2->v = mul(mul(o2_2->v, r_2->v), r_2->v);
+        auto vphi_2 = cell(); vphi_2->v = m_sqrt(call(K(S<"Fmt">()), S<"max">(), { add(vc2_2->v, mul(mul(sr_2->v, sr_2->v), (sub(sub(1.0, ((truthy(gt(o2_2->v, 0.0)) ? Value(div(k2_2->v, (mul(4.0, o2_2->v)))) : Value(1.0)))), div(mul(2.0, r_2->v), rd_1->v))))), 0.0 }));
+        auto mag_2 = cell(); mag_2->v = m_sqrt((mul(neg(2.0), m_ln(call(K(S<"Fmt">()), S<"max">(), { get(rng_0->v, S<"next">()), 0.000001 })))));
+        auto th_2 = cell(); th_2->v = mul((2 * RAY_PI), get(rng_0->v, S<"next">()));
+        auto vr_2 = cell(); vr_2->v = mul(mul(sr_2->v, mag_2->v), m_cos(th_2->v));
+        auto vt_2 = cell(); vt_2->v = add(vphi_2->v, mul(mul(sp_2->v, mag_2->v), m_sin(th_2->v)));
+        auto ux_2 = cell(); ux_2->v = (truthy(gt(r_2->v, 0.0)) ? Value(div(x_2->v, r_2->v)) : Value(1.0));
+        auto uy_2 = cell(); uy_2->v = (truthy(gt(r_2->v, 0.0)) ? Value(div(y_2->v, r_2->v)) : Value(0.0));
+        setAt(out_0->v, add(mul(4.0, i_2->v), 2.0), sub(mul(vr_2->v, ux_2->v), mul(vt_2->v, uy_2->v)));
+        setAt(out_0->v, add(mul(4.0, i_2->v), 3.0), add(mul(vr_2->v, uy_2->v), mul(vt_2->v, ux_2->v)));
+      };
+      for (double i2 = 0, n2 = num(4.0); i2 < n2; i2++) {
+        auto slot_2 = cell(i2);
+        auto mean_2 = cell(); mean_2->v = 0.0;
+        for (double i3 = 0, n3 = num(get(K(S<"Formed">()), S<"N">())); i3 < n3; i3++) {
+          auto k_3 = cell(i3);
+          mean_2->v = add(mean_2->v, elem(out_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_3->v))), slot_2->v)));
+        };
+        mean_2->v = div(mean_2->v, get(K(S<"Formed">()), S<"N">()));
+        for (double i3 = 0, n3 = num(get(K(S<"Formed">()), S<"N">())); i3 < n3; i3++) {
+          auto k_3 = cell(i3);
+          setAt(out_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_3->v))), slot_2->v), sub(elem(out_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_3->v))), slot_2->v)), mean_2->v));
+        };
+      };
+    };
+    return out_0->v;
+    return null;
+  });
+  c.field("middles", [](const Value& self) -> Value { return list({  }); });
+  c.method("binned", [](Value self, const Args& a1) -> Value {
+    auto state_0 = cell(arg(a1, 0));
+    auto G_0 = cell(); G_0->v = get(K(S<"Formed">()), S<"GRID">());
+    auto out_0 = cell(); out_0->v = filled(mul(mul(get(self, S<"discs_n">()), G_0->v), G_0->v), 0.0);
+    auto here_0 = cell(); here_0->v = list({  });
+    for (double i1 = 0, n1 = num(get(self, S<"discs_n">())); i1 < n1; i1++) {
+      auto g_1 = cell(i1);
+      auto half_1 = cell(); half_1->v = mul(get(K(S<"Formed">()), S<"SPAN">()), call(self, S<"scale">(), { g_1->v }));
+      auto mid_1 = cell(); mid_1->v = list({ 0.0, 0.0, 0.0, 0.0 });
+      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
+        auto k_2 = cell(i2);
+        for (double i3 = 0, n3 = num(4.0); i3 < n3; i3++) {
+          auto slot_3 = cell(i3);
+          setAt(mid_1->v, slot_3->v, add(elem(mid_1->v, slot_3->v), div(elem(state_0->v, add(mul(4.0, (add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v))), slot_3->v)), get(K(S<"Formed">()), S<"N">()))));
+        };
+      };
+      m_push(here_0->v, mid_1->v);
+      for (double i2 = 0, n2 = num(get(K(S<"Formed">()), S<"N">())); i2 < n2; i2++) {
+        auto k_2 = cell(i2);
+        auto i_2 = cell(); i_2->v = add(mul(g_1->v, get(K(S<"Formed">()), S<"N">())), k_2->v);
+        auto cx_2 = cell(); cx_2->v = m_floor((mul(div((add(sub(elem(state_0->v, mul(4.0, i_2->v)), elem(mid_1->v, 0.0)), half_1->v)), (mul(2.0, half_1->v))), G_0->v)));
+        auto cy_2 = cell(); cy_2->v = m_floor((mul(div((add(sub(elem(state_0->v, add(mul(4.0, i_2->v), 1.0)), elem(mid_1->v, 1.0)), half_1->v)), (mul(2.0, half_1->v))), G_0->v)));
+        if (truthy((truthy((truthy((truthy(ge(cx_2->v, 0.0)) && truthy(ge(cy_2->v, 0.0)))) && truthy(lt(cx_2->v, G_0->v)))) && truthy(lt(cy_2->v, G_0->v))))) {
+          auto at_2 = cell(); at_2->v = add(add(mul(mul(g_1->v, G_0->v), G_0->v), mul(cy_2->v, G_0->v)), cx_2->v);
+          setAt(out_0->v, at_2->v, add(elem(out_0->v, at_2->v), 1.0));
+        }
+      };
+    };
+    m_push(get(self, S<"middles">()), here_0->v);
+    return out_0->v;
+    return null;
+  });
+  c.method("save", [](Value self, const Args& a1) -> Value {
+    auto frames_0 = cell(arg(a1, 0));
+    auto G_0 = cell(); G_0->v = get(K(S<"Formed">()), S<"GRID">());
+    auto density_0 = cell(); density_0->v = m_reduce(rng(get(self, S<"discs_n">())), list({  }), fn([=](const Args& a3) -> Value {
+      auto out_2 = cell(arg(a3, 0)); auto g_2 = cell(arg(a3, 1));
+      return m_reduce(frames_0->v, out_2->v, fn([=](const Args& a5) -> Value {
+        auto o_4 = cell(arg(a5, 0)); auto f_4 = cell(arg(a5, 1));
+        return m_reduce(rng(mul(G_0->v, G_0->v)), o_4->v, fn([=](const Args& a7) -> Value {
+          auto oo_6 = cell(arg(a7, 0)); auto c__6 = cell(arg(a7, 1));
+          return m_push(oo_6->v, elem(f_4->v, add(mul(mul(g_2->v, G_0->v), G_0->v), c__6->v)));
+          return null;
+        }));
+        return null;
+      }));
+      return null;
+    }));
+    auto cols_0 = cell(); cols_0->v = make(S<"Node">(), { });
+    set(cols_0->v, Sym(str("density")), density_0->v);
+    auto extra_0 = cell(); extra_0->v = make(S<"Node">(), { });
+    set(extra_0->v, Sym(str("names")), get(K(S<"Formed">()), S<"WHAT">()));
+    set(extra_0->v, Sym(str("mass")), m_map(get(K(S<"Formed">()), S<"DISCS">()), fn([=](const Args& a3) -> Value {
+      auto d_2 = cell(arg(a3, 0));
+      return power(10.0, elem(d_2->v, 0.0));
+      return null;
+    })));
+    set(extra_0->v, Sym(str("scale")), m_map(get(K(S<"Formed">()), S<"DISCS">()), fn([=](const Args& a3) -> Value {
+      auto d_2 = cell(arg(a3, 0));
+      return elem(d_2->v, 1.0);
+      return null;
+    })));
+    set(extra_0->v, Sym(str("span")), m_map(get(K(S<"Formed">()), S<"DISCS">()), fn([=](const Args& a3) -> Value {
+      auto d_2 = cell(arg(a3, 0));
+      return mul(get(K(S<"Formed">()), S<"SPAN">()), elem(d_2->v, 1.0));
+      return null;
+    })));
+    set(extra_0->v, Sym(str("stars")), get(K(S<"Formed">()), S<"N">()));
+    set(extra_0->v, Sym(str("Q")), get(K(S<"Formed">()), S<"Q">()));
+    set(extra_0->v, Sym(str("frames")), len(frames_0->v));
+    set(extra_0->v, Sym(str("grid")), G_0->v);
+    set(extra_0->v, Sym(str("gyr")), div(mul(mul(get(K(S<"Formed">()), S<"STEPS">()), get(K(S<"Formed">()), S<"DT">())), get(K(S<"Simulation">()), S<"MYR">())), 1000.0));
+    set(extra_0->v, Sym(str("middles")), get(self, S<"middles">()));
+    set(extra_0->v, Sym(str("deg")), get(self, S<"deg">()));
+    set(extra_0->v, Sym(str("a0")), mul(get(self, S<"a0">()), get(K(S<"Simulation">()), S<"UNIT_G">())));
+    set(extra_0->v, Sym(str("about")), "discs of stars that pull each other, with the record of the space each disc makes solved over its whole field, from smooth to whatever forms: star counts on grid x grid cells, span kpc either side of the middle, frame after frame, galaxy after galaxy");
+    return call(K(S<"Measure">()), S<"save">(), { "galaxy.formed", list({ "density" }), cols_0->v, extra_0->v });
+    return null;
+  });
+  c.statik("kernel", [](Value self, const Args& a1) -> Value {
+    auto F_0 = cell(); F_0->v = make(S<"Felt">(), {  });
+    auto r0_0 = cell(); r0_0->v = call(K(S<"Shaded">()), S<"literal">(), { elem(get(F_0->v, S<"rc">()), 0.0) });
+    auto step_0 = cell(); step_0->v = call(K(S<"Shaded">()), S<"literal">(), { get(F_0->v, S<"step">()) });
+    auto topr_0 = cell(); topr_0->v = call(K(S<"Shaded">()), S<"literal">(), { sub(sub(get(K(S<"Felt">()), S<"NR">()), 1.0), 0.0001) });
+    auto tau_0 = cell(); tau_0->v = call(K(S<"Shaded">()), S<"literal">(), { (2 * RAY_PI) });
+    auto dphi_0 = cell(); dphi_0->v = call(K(S<"Shaded">()), S<"literal">(), { get(F_0->v, S<"dphi">()) });
+    auto np_0 = cell(); np_0->v = get(K(S<"Felt">()), S<"NPHI">());
+    auto nr_0 = cell(); nr_0->v = get(K(S<"Felt">()), S<"NR">());
+    return m_join(list({ "// GENERATED from Formed.ray: stars that pull each other, and the record of the space their disc makes (M)", "@group(0) @binding(0) var<storage, read> P: array<u32>;", "@group(0) @binding(1) var<storage, read> M: array<f32>;", "@group(0) @binding(2) var<storage, read> C: array<f32>;", "@group(0) @binding(3) var<storage, read_write> X: array<f32>;", "@group(0) @binding(4) var<storage, read_write> A: array<f32>;", "var<workgroup> tile: array<vec2<f32>, " + str(get(K(S<"Formed">()), S<"TILE">())) + ">;", "fn made(g: u32, at: vec2<f32>) -> vec2<f32> {", "  let a: f32 = M[4u * g + 3u];", "  if (a <= 0.0) { return vec2<f32>(0.0, 0.0); }", "  let d: vec2<f32> = (at - vec2<f32>(M[4u * g], M[4u * g + 1u])) / M[4u * g + 2u];", "  let r: f32 = length(d);", "  if (r <= 0.0) { return vec2<f32>(0.0, 0.0); }", "  let u: f32 = clamp(log(r / " + str(r0_0->v) + ") / " + str(step_0->v) + ", 0.0, " + str(topr_0->v) + ");", "  let i0: u32 = u32(floor(u));", "  let fu: f32 = u - floor(u);", "  var ph: f32 = atan2(d.y, d.x);", "  if (ph < 0.0) { ph = ph + " + str(tau_0->v) + "; }", "  var v: f32 = ph / " + str(dphi_0->v) + " - 0.5;", "  if (v < 0.0) { v = v + " + str(np_0->v) + ".0; }", "  let k0: u32 = u32(floor(v)) % " + str(np_0->v) + "u;", "  let fv: f32 = v - floor(v);", "  let k1: u32 = (k0 + 1u) % " + str(np_0->v) + "u;", "  let t: u32 = 4u * P[2] + g * " + str(nr_0->v) + "u * " + str(np_0->v) + "u * 2u;", "  let a00: vec2<f32> = vec2<f32>(M[t + 2u * (i0 * " + str(np_0->v) + "u + k0)], M[t + 2u * (i0 * " + str(np_0->v) + "u + k0) + 1u]);", "  let a01: vec2<f32> = vec2<f32>(M[t + 2u * (i0 * " + str(np_0->v) + "u + k1)], M[t + 2u * (i0 * " + str(np_0->v) + "u + k1) + 1u]);", "  let a10: vec2<f32> = vec2<f32>(M[t + 2u * ((i0 + 1u) * " + str(np_0->v) + "u + k0)], M[t + 2u * ((i0 + 1u) * " + str(np_0->v) + "u + k0) + 1u]);", "  let a11: vec2<f32> = vec2<f32>(M[t + 2u * ((i0 + 1u) * " + str(np_0->v) + "u + k1)], M[t + 2u * ((i0 + 1u) * " + str(np_0->v) + "u + k1) + 1u]);", "  let p: vec2<f32> = (1.0 - fu) * ((1.0 - fv) * a00 + fv * a01) + fu * ((1.0 - fv) * a10 + fv * a11);", "  return vec2<f32>(p.x * d.x - p.y * d.y, p.x * d.y + p.y * d.x) / r * a;", "}", "@compute @workgroup_size(" + str(get(K(S<"Formed">()), S<"TILE">())) + ") fn ACCEL(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {", "  let i: u32 = P[7] + gid.x;", "  let per: u32 = P[1];", "  let g: u32 = i / per;", "  let base: u32 = g * per;", "  let me: vec2<f32> = vec2<f32>(X[4u * i], X[4u * i + 1u]);", "  let e2: f32 = C[4u * g + 1u] * C[4u * g + 1u];", "  var s: vec2<f32> = vec2<f32>(0.0, 0.0);", "  for (var t: u32 = 0u; t < per; t = t + " + str(get(K(S<"Formed">()), S<"TILE">())) + "u) {", "    let j: u32 = base + t + lid.x;", "    tile[lid.x] = vec2<f32>(X[4u * j], X[4u * j + 1u]);", "    workgroupBarrier();", "    for (var k: u32 = 0u; k < " + str(get(K(S<"Formed">()), S<"TILE">())) + "u; k = k + 1u) {", "      let d: vec2<f32> = tile[k] - me;", "      let inv: f32 = inverseSqrt(dot(d, d) + e2);", "      s = s + d * (inv * inv * inv);", "    }", "    workgroupBarrier();", "  }", "  let gN: vec2<f32> = C[4u * g] * s;", "  let mag: f32 = length(gN);", "  let a: vec2<f32> = gN + made(g, me);", "  let f: f32 = length(a);", "  A[4u * i] = a.x;", "  A[4u * i + 1u] = a.y;", "  A[4u * i + 2u] = mag;", "  A[4u * i + 3u] = f;", "}", "" + str(get(K(S<"Simulation">()), S<"ENTRY">())) + " KICKDRIFT" + str(get(K(S<"Simulation">()), S<"ID">())) + "", get(K(S<"Simulation">()), S<"THREAD">()), "  if (i >= P[0]) { return; }", "  let dt: f32 = C[4u * (i / P[1]) + 3u];", "  X[4u * i + 2u] = X[4u * i + 2u] + 0.5 * A[4u * i] * dt;", "  X[4u * i + 3u] = X[4u * i + 3u] + 0.5 * A[4u * i + 1u] * dt;", "  X[4u * i] = X[4u * i] + X[4u * i + 2u] * dt;", "  X[4u * i + 1u] = X[4u * i + 1u] + X[4u * i + 3u] * dt;", "}", "" + str(get(K(S<"Simulation">()), S<"ENTRY">())) + " KICK" + str(get(K(S<"Simulation">()), S<"ID">())) + "", get(K(S<"Simulation">()), S<"THREAD">()), "  if (i >= P[0]) { return; }", "  let dt: f32 = C[4u * (i / P[1]) + 3u];", "  X[4u * i + 2u] = X[4u * i + 2u] + 0.5 * A[4u * i] * dt;", "  X[4u * i + 3u] = X[4u * i + 3u] + 0.5 * A[4u * i + 1u] * dt;", "}" }), "\n");
+    return null;
+  });
+}
+static const bool R_Formed = define_class("Formed", "Node", &C_Formed);
+
 
 
 void part_10() { }

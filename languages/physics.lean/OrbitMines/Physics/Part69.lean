@@ -39,6 +39,10 @@ ray_impl_field "top" : Float := do
   return (0 : Float)
 ray_impl_field "centre" : Float := do
   return ωnull
+ray_impl_field "span" : Float := do
+  return ωnull
+ray_impl_field "even" : Bool := do
+  return false
 end Ink
 
 

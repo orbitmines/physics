@@ -39,7 +39,7 @@ ray_impl_getter "grow" : Vertex := do
   if ωtruthy (ωnotV (← ωget (← ωget (← ωget self "vertex") "world") "expands")) then
     if true then return ωnull
     pure ()
-  if true then return (← call! (← ωget (← ωget self "vertex") "world") "make" ((← ωget self "vertex"), (← ωget (← ωget self "ray") "exit")))
+  if true then return (← call! (← ωget (← ωget self "vertex") "world") "grow" (self))
   return ωnull
 end Boundary
 

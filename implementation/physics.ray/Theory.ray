@@ -36,6 +36,8 @@ Theory := class {
   rules: Rule[] = []
   visuals: Visual[] = []
   theorems: Theorem[] = []
+  /* the visuals a page draws beside a step of a derivation, by the step's id (`Line.id`): none, unless a theory names some */
+  beside (step: String): String[] => []
   /* what a ray carries from place to place beyond `active`: the names of the fields a theory adds */
   carried: String[] = []
   /*

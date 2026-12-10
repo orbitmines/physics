@@ -7,14 +7,33 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Output
-ray_impl_field "every" : Float := do
-  return (0 : Float)
-ray_impl_field "grid" : Float := do
-  return (128 : Float)
-ray_impl_field "sources" : Bool := do
-  return false
-end Output
+namespace Resolution
+ray_impl_field "cells" : Float := do
+  return (3 : Float)
+ray_impl_field "ways" : Float := do
+  return (96 : Float)
+ray_impl_field "keeps" : Float := do
+  return (4 : Float)
+ray_impl_field "list" : Float := do
+  return (12 : Float)
+ray_impl_field "near_list" : Float := do
+  return (96 : Float)
+ray_impl_field "near_cells" : Float := do
+  return (5 : Float)
+ray_impl_field "cell_pull" : Bool := do
+  return true
+ray_impl_field "margin" : Float := do
+  return (2 : Float)
+ray_impl_field "speed" : Float := do
+  return 0.25
+ray_impl_getter "constants" : object := do
+  let out_0 ← IO.mkRef (← RMap.new)
+  (← (ωatSetter (← out_0.get) ("MLIST" : String)) (← ωget self "list")) |> ωsink
+  (← (ωatSetter (← out_0.get) ("MNEAR" : String)) (← ωget self "near_list")) |> ωsink
+  (← (ωatSetter (← out_0.get) ("MCELLPULL" : String)) (← ωget self "cell_pull")) |> ωsink
+  if true then return (← out_0.get)
+  return ωnull
+end Resolution
 
 
 

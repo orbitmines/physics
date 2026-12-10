@@ -768,6 +768,9 @@ export class Theory extends Node {
   set visuals(v: Visual[]) { this.write("visuals", v); }
   get theorems(): Theorem[] { return this.read("theorems", () => []); }
   set theorems(v: Theorem[]) { this.write("theorems", v); }
+  beside(step: string): string[] {
+    return [];
+  }
   get carried(): string[] { return this.read("carried", () => []); }
   set carried(v: string[]) { this.write("carried", v); }
   get lattice(): (Geometry | null) {
@@ -5055,12 +5058,15 @@ export class Line extends Node {
     })).join(sep)}]`);
     return `{\"id\": ${JSON.stringify(this.id)}, \"kind\": ${JSON.stringify(this.kind)}, \"via\": ${JSON.stringify(this.via)}, \"line\": ${JSON.stringify(this.line)}, \"working\": [${working}], \"because\": ${JSON.stringify(this.because)}, \"from\": [${upon}], \"measured\": []${rule}${deriv}}`;
   }
-  get registry(): string {
+  registry(theory: Theory): string {
     let sep = `, `;
     let working = this.working.map(((w: any) => {
       return JSON.stringify(w);
     })).join(sep);
-    return `{\"kind\": ${JSON.stringify(this.kind)}, \"via\": ${JSON.stringify(this.via)}, \"line\": ${JSON.stringify(this.line)}, \"working\": [${working}], \"because\": ${JSON.stringify(this.because)}}`;
+    let films = theory.beside(this.id).map(((f: any) => {
+      return JSON.stringify(f);
+    })).join(sep);
+    return `{\"kind\": ${JSON.stringify(this.kind)}, \"via\": ${JSON.stringify(this.via)}, \"line\": ${JSON.stringify(this.line)}, \"working\": [${working}], \"because\": ${JSON.stringify(this.because)}, \"films\": [${films}]}`;
   }
   get opens(): boolean {
     return (!((this.derivation.length === 0)) || !eq(this.rule, null));
@@ -5307,8 +5313,11 @@ export class Proved extends Node {
   }
   get registry(): string {
     let sep = `, `;
+    let theory = first(Gen.theories.filter(((t: any) => {
+      return eq(t.name, this.theory);
+    })));
     let steps = this.steps.map(((l: any) => {
-      return l.registry;
+      return l.registry(theory);
     })).join(sep);
     let parts = this.parts.map(((p: any) => {
       return `{\"part\": ${JSON.stringify(p.part)}, \"is\": ${JSON.stringify(p.stands)}, \"because\": ${JSON.stringify(p.because)}}`;
@@ -13020,6 +13029,8 @@ export class Ink extends Node {
   set centre(v: (number | null)) { this.write("centre", v); }
   get span(): (number | null) { return this.read("span", () => null); }
   set span(v: (number | null)) { this.write("span", v); }
+  get even(): boolean { return this.read("even", () => false); }
+  set even(v: boolean) { this.write("even", v); }
 }
 
 export class Side extends Node {
@@ -13040,10 +13051,6 @@ export class Lane extends Node {
   set sources(v: number[]) { this.write("sources", v); }
   get says(): string { return this.read("says", () => ``); }
   set says(v: string) { this.write("says", v); }
-  get stands(): number[] { return this.read("stands", () => []); }
-  set stands(v: number[]) { this.write("stands", v); }
-  get folded(): any[] { return this.read("folded", () => []); }
-  set folded(v: any[]) { this.write("folded", v); }
 }
 
 export class Strip extends Node {
@@ -13136,11 +13143,18 @@ export class Strip extends Node {
     let pts = w.live.map(((v: any) => {
       return elem(v.at.components, 0);
     }));
-    let sides = w.live.reduce(((out: any, v: any) => {
+    let on = ((v: Vertex) => {
+      let root = v;
+      while (!(root.alive)) {
+        root = root.folded_into;
+      }
+      return elem(root.at.components, 0);
+    });
+    let sides = w.vertices.reduce(((out: any, v: any) => {
       return v.rays.filter(((r: any) => {
         return r.active;
       })).reduce(((o: any, r: any) => {
-        return push(o, new Side({ at: elem(v.at.components, 0), sign: elem(r.along.components, 0), ink: ink.ink_of(r) }));
+        return push(o, new Side({ at: on(v), sign: elem(r.along.components, 0), ink: ink.ink_of(r) }));
       }), out);
     }), []);
     let l = new Lane({ points: pts, sides: sides });
@@ -13149,20 +13163,6 @@ export class Strip extends Node {
         push(l.sources, elem(c.at.components, 0));
       };
     };
-    l.stands = w.live.map(((v: any) => {
-      return sub(sub(v.density, v.held.reduce(((n: any, h: any) => {
-        return add(n, h.density);
-      }), 0)), 1);
-    }));
-    l.folded = w.vertices.filter(((v: any) => {
-      return !(v.alive);
-    })).map(((v: any) => {
-      let root = v;
-      while (!(root.alive)) {
-        root = root.folded_into;
-      }
-      return [elem(v.at.components, 0), elem(root.at.components, 0)];
-    }));
     return l;
   }
   static of(id: string, what: string, theory: Theory, ids: string[], seeds: Program[], ink: Ink): Picture {
@@ -13202,7 +13202,9 @@ export class Strip extends Node {
     }) });
   }
   static tell(id: string, what: string, lanes: Lane[], ink: Ink): Picture {
-    ink.centre = Strip.centre_of(lanes);
+    if (eq(ink.centre, null)) {
+      ink.centre = Strip.centre_of(lanes);
+    }
     let PER = 40;
     let HOLD = 1;
     return new Picture({ id: id, what: what, width: 900, height: 110, frames: mul((add(lanes.length, HOLD)), PER), paint: ((played: (Played | null)) => {
@@ -13370,15 +13372,11 @@ export class Strip extends Node {
             return Fmt.max(a_, b_);
           }), first(xs)))), 2));
         }
+        let order = sorted_by(l.points, ((p: any) => {
+          return p;
+        }));
         let at = ((p: number) => {
-          let into = l.folded.filter(((f: any) => {
-            return eq(elem(f, 1), p);
-          })).map(((f: any) => {
-            return elem(f, 0);
-          }));
-          return X(k_, div(into.reduce(((a_: any, b_: any) => {
-            return add(a_, b_);
-          }), p), (add(into.length, 1))));
+          return (ink.even ? X(k_, sub(((index_of(order, p) ?? 0)), div((sub(order.length, 1)), 2))) : X(k_, p));
         });
         s.stroke_style(`rgba(${Ink.NEUTRAL},${ink.line})`);
         s.line_width(1);
@@ -13392,17 +13390,6 @@ export class Strip extends Node {
             s.begin_path;
             s.arc(at(p), y, 2.6, 0, mul(2, Math.PI));
             s.fill;
-          }
-        };
-        for (let i = 0; i < l.points.length; i++) {
-          let p = elem(l.points, i);
-          if ((ink.every || !eq(rel[`${p}`], null))) {
-            for (let j = 0; j < (elem(l.stands, i) ?? 0); j++) {
-              s.fill_style(`rgba(${Ink.NEUTRAL},${ink.dot})`);
-              s.begin_path;
-              s.arc(at(p), sub(sub(y, 10), mul(j, 5.5)), 1.9, 0, mul(2, Math.PI));
-              s.fill;
-            };
           }
         };
         for (const p of [...l.sources]) {
@@ -13434,9 +13421,14 @@ export class Strip extends Node {
         let TIP = mul(HEADW, 0.55);
         let LEN = sub(REACH, BASE);
         let SEEN = sub(TIP, div(BAR, 0.84));
+        let apart = ((sd: Side) => {
+          return (l.sides.some(((o: any) => {
+            return (eq(o.at, sd.at) && !eq(o.sign, sd.sign));
+          })) ? mul(mul(sd.sign, HEADW), 1.05) : 0);
+        });
         for (const sd of [...l.sides]) {
-          let px = at(sd.at);
-          s.stroke_style(`rgba(${sd.ink},${ink.behind})`);
+          let px = add(at(sd.at), apart(sd));
+          s.stroke_style(`rgba(${sd.ink},${(eq(apart(sd), 0) ? ink.behind : 0)})`);
           s.line_width(BAR);
           s.begin_path;
           s.move_to(sub(px, mul(sd.sign, (add(BASE, LEN)))), y);
@@ -13449,7 +13441,7 @@ export class Strip extends Node {
           s.stroke;
         };
         for (const sd of [...l.sides]) {
-          let px = at(sd.at);
+          let px = add(at(sd.at), apart(sd));
           s.fill_style(`rgba(${sd.ink},${ink.head})`);
           s.begin_path;
           s.move_to(add(px, mul(sd.sign, TIP)), y);
@@ -13489,6 +13481,147 @@ export class Scripted extends Source {
   }
   "choose mass"(): number {
     return this.weight;
+  }
+}
+
+export class Reached extends Node {
+  get at(): Vector { return this.read("at"); }
+  set at(v: Vector) { this.write("at", v); }
+  get from(): Vector { return this.read("from"); }
+  set from(v: Vector) { this.write("from", v); }
+}
+
+export class Ball extends Node {
+  static seen_in(g: Geometry, D: number): Vector[] {
+    let seen = ({});
+    return g.offsets.reduce(((out: any, o: any) => {
+      let v = new Vector({ components: o.components.slice(0, D) });
+      if (!((eq(v.norm, 0) || eq(elem(seen, v.key), true)))) {
+        seen[v.key] = true;
+        push(out, v);
+      }
+      return out;
+    }), []);
+  }
+  static walk(offsets: Vector[], R: number): any[] {
+    let D = elem(offsets, 0).components.length;
+    let o = Vector.zero(D);
+    let seen = ({});
+    seen[o.key] = true;
+    let shells = [[new Reached({ at: o, from: o })]];
+    for (let _ = 0; _ < R; _++) {
+      let next_ = [];
+      for (const p of [...last(shells)]) {
+        for (const d of [...offsets]) {
+          let q = add(p.at, d);
+          if (!(eq(elem(seen, q.key), true))) {
+            seen[q.key] = true;
+            push(next_, new Reached({ at: q, from: p.at }));
+          }
+        };
+      };
+      push(shells, next_);
+    };
+    return shells;
+  }
+  static film(id: string, what: string, theory: Theory, D: number, R: number): Picture {
+    let shells = Ball.walk(Ball.seen_in(theory.lattice, D), R);
+    let PER = 40;
+    let HOLD = 2;
+    return new Picture({ id: id, what: what, width: 540, height: 540, frames: mul((add(add(R, 1), HOLD)), PER), paint: ((played: (Played | null)) => {
+      return new Walking({ shells: shells, D: D, R: R, per: PER, n: mul((add(add(R, 1), HOLD)), PER) });
+    }) });
+  }
+}
+
+export class Walking extends Painter {
+  get shells(): any[] { return this.read("shells"); }
+  set shells(v: any[]) { this.write("shells", v); }
+  get D(): number { return this.read("D"); }
+  set D(v: number) { this.write("D", v); }
+  get R(): number { return this.read("R"); }
+  set R(v: number) { this.write("R", v); }
+  get per(): number { return this.read("per"); }
+  set per(v: number) { this.write("per", v); }
+  get n(): number { return this.read("n"); }
+  set n(v: number) { this.write("n", v); }
+  get shown_frames(): number { return this.read("shown_frames", () => 0); }
+  set shown_frames(v: number) { this.write("shown_frames", v); }
+  frame(s: Surface, dt: number) {
+    let W = s.width;
+    let H = s.height;
+    s.clear_rect(0, 0, W, H);
+    s.fill_style(Ink.BACK);
+    s.fill_rect(0, 0, W, H);
+    let f = this.shown_frames;
+    let T = Fmt.min(this.R, Math.floor((div(f, this.per))));
+    let u = (ge(f, add(mul(this.R, this.per), this.per)) ? 1 : Fmt.min(1, div((sub(f, mul(T, this.per))), (mul(this.per, 0.6)))));
+    let go = mul(mul(u, u), (sub(3, mul(2, u))));
+    if (eq(T, 0)) {
+      go = 1;
+    }
+    let three = eq(this.D, 3);
+    let yaw = (three ? add(div(mul((2 * Math.PI), f), this.n), 0.55) : 0);
+    let pitch = (three ? 0.42 : 0);
+    let far = last(this.shells).reduce(((m: any, p: any) => {
+      return Fmt.max(m, p.at.norm);
+    }), 1);
+    let cell = mul(div((sub(div(Fmt.min(W, H), 2), 34)), far), ((three ? 0.9 : 1)));
+    let at3 = ((v: Vector) => {
+      return (three ? [elem(v.components, 0), elem(v.components, 2), elem(v.components, 1)] : [elem(v.components, 0), elem(v.components, 1), 0]);
+    });
+    let pt = ((v: Vector) => {
+      return Video.seen(at3(v), yaw, pitch, div(W, 2), div(H, 2), cell);
+    });
+    let near = ((P: number[]) => {
+      return (three ? add(0.35, mul(0.65, Fmt.min(1, Fmt.max(0, div((sub(elem(P, 2), 0.9)), 0.2))))) : 1);
+    });
+    s.line_width(1);
+    for (let r = 0; r < add(T, 1); r++) {
+      for (const p of [...elem(this.shells, r)]) {
+        if (!(eq(r, 0))) {
+          let A = pt(p.from);
+          let k = (eq(r, T) ? go : 1);
+          let B = pt(add(p.from, mul((sub(p.at, p.from)), k)));
+          s.stroke_style(`rgba(${Ink.NEUTRAL},${mul(0.16, near(A))})`);
+          s.begin_path;
+          s.move_to(elem(A, 0), elem(A, 1));
+          s.line_to(elem(B, 0), elem(B, 1));
+          s.stroke;
+        }
+      };
+    };
+    for (let r = 0; r < add(T, 1); r++) {
+      for (const p of [...elem(this.shells, r)]) {
+        if ((lt(r, T) || ge(go, 1))) {
+          let P = pt(p.at);
+          s.fill_style(`rgba(${Ink.NEUTRAL},${mul(0.6, near(P))})`);
+          s.begin_path;
+          s.arc(elem(P, 0), elem(P, 1), mul(2.6, elem(P, 2)), 0, (2 * Math.PI));
+          s.fill;
+        }
+      };
+    };
+    let O = pt(elem(elem(this.shells, 0), 0).at);
+    let half = Fmt.max(7, Fmt.min(14, mul(cell, 0.28)));
+    s.fill_style(`rgba(${Ink.SOURCE},0.14)`);
+    s.fill_rect(sub(elem(O, 0), half), sub(elem(O, 1), half), mul(2, half), mul(2, half));
+    s.stroke_style(`rgba(${Ink.SOURCE},0.9)`);
+    s.line_width(1.5);
+    s.stroke_rect(sub(elem(O, 0), half), sub(elem(O, 1), half), mul(2, half), mul(2, half));
+    if (!(eq(T, 0))) {
+      for (const p of [...elem(this.shells, T)]) {
+        let step = sub(p.at, p.from);
+        let head = add(p.from, mul(step, go));
+        let P = pt(head);
+        let Q = pt(add(head, mul(step, 0.25)));
+        let len = Fmt.hypot(sub(elem(Q, 0), elem(P, 0)), sub(elem(Q, 1), elem(P, 1)));
+        if (gt(len, 0.01)) {
+          Video.arrow(s, elem(P, 0), elem(P, 1), div((sub(elem(Q, 0), elem(P, 0))), len), div((sub(elem(Q, 1), elem(P, 1))), len), mul(mul(cell, Fmt.min(1, step.norm)), 0.9), near(P));
+        }
+      };
+    }
+    this.shown_frames = add(this.shown_frames, 1);
   }
 }
 
@@ -19709,6 +19842,9 @@ export const G = new (class G extends Theory {
   get lattice(): Geometry {
     return BCC8;
   }
+  beside(step: string): string[] {
+    return (eq(step, `is(l.ball\\paren{\\bar{R}}.count)`) ? [`lattice.ball.2d`, `lattice.ball.3d`] : []);
+  }
   static "rule 1" = new Rule({ id: "/1", name: "Annihilation", rate: "σ", over: "Edge", single: true, where: ((it: any) => {
     return it.active;
   }), source: "`rule /1 \\\"Annihilation\\\" | σ (x: 1 Edge{active}) => x.ANNIHILATE`", body: ((x: Edge) => {
@@ -19761,6 +19897,7 @@ export const G = new (class G extends Theory {
   get annihilation_film(): Picture {
     let ink = new Ink({  });
     ink.every = true;
+    ink.even = true;
     let w = Strip.line(this, 10);
     Strip.light(w, 1, 1);
     Strip.light(w, 8, sub(0, 1));
@@ -19769,22 +19906,36 @@ export const G = new (class G extends Theory {
       Strip.run(w, [`/1`, `/c`, `/4`]);
       return Strip.lane(w, ink);
     })));
-    ink.centre = 4.5;
+    ink.centre = 0;
     ink.span = 5.2;
-    return Strip.tell(`rule.annihilation`, `two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points collapse into one neutral point between them, and the point behind each, its way dark, comes to stand for one more (G/1, with G/c and G/4)`, lanes, ink);
+    return Strip.tell(`rule.annihilation`, `two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)`, lanes, ink);
   }
   get creation_film(): Picture {
     let ink = new Ink({  });
     ink.every = true;
-    let w = Strip.point(this);
-    let lanes = [Strip.lane(w, ink)].concat(range(6).map(((t: any) => {
+    ink.even = true;
+    let w = this.seed(LINE2, 6, 0, 250000, 16);
+    let sig = ((l: Lane) => {
+      let pts = l.points.join(` `);
+      let rays = l.sides.map(((sd: any) => {
+        return `${sd.at}:${sd.sign}`;
+      })).join(` `);
+      return `${pts}|${rays}`;
+    });
+    let lanes = [Strip.lane(w, ink)];
+    for (let t = 0; t < 4; t++) {
       Strip.begin(w);
-      Strip.run(w, [`/c`, `/4`, `/2`]);
-      return Strip.lane(w, ink);
-    })));
+      for (const ids of [...[[`/1`], [`/c`, `/4`], [`/2`]]]) {
+        Strip.run(w, ids);
+        let now = Strip.lane(w, ink);
+        if (!eq(sig(now), sig(last(lanes)))) {
+          push(lanes, now);
+        }
+      };
+    };
     ink.centre = 0;
-    ink.span = 7.4;
-    return Strip.tell(`rule.creation`, `one neutral point and nothing else: it expands - a point is made beside it and both its ways are lit, two rays pointing opposite ways; they step out a point a tick and make the room ahead of them, and the point they left, neutral again, expands again every tick - inside the line now, so the point it is handed stands at it (a dot over it) and another pair goes out (G/2, with G/c and G/4)`, lanes, ink);
+    ink.span = 8.6;
+    return Strip.tell(`rule.creation`, `a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)`, lanes, ink);
   }
   get emission_film(): Picture {
     let ink = new Ink({  });

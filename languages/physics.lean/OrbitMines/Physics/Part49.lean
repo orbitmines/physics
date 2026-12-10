@@ -325,6 +325,7 @@ ray_impl_method "symbols" (rho_0 : Float) (nf_0 : Float) : object := do
   (← (ωatSetter (← s_0.get) ("ω" : String)) (← ωtern (ωtruthy (ωisNull (← om_0.get))) (do pure (1 : Float)) (do pure (← om_0.get)))) |> ωsink
   (← (ωatSetter (← s_0.get) ("β" : String)) (0 : Float)) |> ωsink
   (← (ωatSetter (← s_0.get) ("m_l" : String)) (0 : Float)) |> ωsink
+  (← call! (← ωget (← ωget self "aggregate") "standing") "put_in" ((← s_0.get))) |> ωsink
   for e1 in (← ωitems (← ωget self "terms")) do
     let t_1 ← IO.mkRef e1
     if ωtruthy (← ωandV (!ωisNull (← ωget (← t_1.get) "rate")) (do pure (ωisNull (← ωelem (← s_0.get) (← ωget (← t_1.get) "rate"))))) then

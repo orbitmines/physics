@@ -53,6 +53,25 @@ ray_impl_method "place" (at__0 : Vector) : Vertex := do
     if true then return ωnull
     pure ()
   let standing_0 ← IO.mkRef (← call! self "at" ((← at__0.get)))
+  let v_0 ← IO.mkRef (← call! self "fresh" ((← at__0.get)))
+  if ωtruthy (!ωisNull (← standing_0.get)) then
+    (← call! (← standing_0.get) "hold" ((← v_0.get))) |> ωsink
+    pure ()
+  if ωtruthy (!ωisNull (← standing_0.get)) then
+    if true then return (← v_0.get)
+    pure ()
+  let g_0 ← IO.mkRef (← ωget self "geometry")
+  for i1 in [0:ωrangeN (← ωget (← g_0.get) "DEG")] do
+    let d_1 ← IO.mkRef (ωnatF i1)
+    let q_1 ← IO.mkRef (← call! self "at" ((← ωadd (← at__0.get) (← ωelem (← ωget (← g_0.get) "offsets") (← d_1.get)))))
+    if ωtruthy (← ωandV (← ωandV (!ωisNull (← q_1.get)) (do pure (← ωnev (← q_1.get) (← v_0.get)))) (do pure (ωisNull (← ωget (← ωget (← ωelem (← ωget (← q_1.get) "rays") (← call! (← g_0.get) "opposite" ((← d_1.get)))) "terminal") "across")))) then
+      (← call! (← new! Edge ()) "link" ((← ωget (← ωelem (← ωget (← v_0.get) "rays") (← d_1.get)) "terminal"), (← ωget (← ωelem (← ωget (← q_1.get) "rays") (← call! (← g_0.get) "opposite" ((← d_1.get)))) "terminal"))) |> ωsink
+      pure ()
+    pure ()
+  Value.null |> ωsink
+  if true then return (← v_0.get)
+  return ωnull
+ray_impl_method "fresh" (at__0 : Vector) : Vertex := do
   let v_0 ← IO.mkRef (← new! Vertex («world» := self, «at» := (← at__0.get), «ordinal» := (← dot! (← ωget self "vertices") rlength ())))
   for i1 in [0:ωrangeN (← ωget (← ωget self "geometry") "DEG")] do
     let d_1 ← IO.mkRef (ωnatF i1)
@@ -67,9 +86,6 @@ ray_impl_method "place" (at__0 : Vector) : Vertex := do
   (ωsetter (← v_0.get) "folds") (← dot! (← ωget (← v_0.get) "rays") rmap ((fn! [__2] do
     if true then return (0 : Float)
     return ωnull)))
-  if ωtruthy (!ωisNull (← standing_0.get)) then
-    (← call! (← standing_0.get) "hold" ((← v_0.get))) |> ωsink
-    pure ()
   (← dot! (← ωget self "vertices") rpush ((← v_0.get))) |> ωsink
   if ωtruthy (← ωget (← v_0.get) "alive") then
     (← dot! (← ωget self "living") rpush ((← v_0.get))) |> ωsink
@@ -77,18 +93,62 @@ ray_impl_method "place" (at__0 : Vector) : Vertex := do
   if ωtruthy (← ωget (← v_0.get) "alive") then
     (ωatSetter (← ωget self "positions_index") (← ωget (← ωget (← v_0.get) "at") "key")) (← v_0.get)
     pure ()
-  if ωtruthy (!ωisNull (← standing_0.get)) then
-    if true then return (← v_0.get)
+  if true then return (← v_0.get)
+  return ωnull
+ray_impl_method "grow" (from__0 : Boundary) : Vertex := do
+  let beyond_0 ← IO.mkRef (← ωget (← from__0.get) "across")
+  if ωtruthy (!ωisNull (← beyond_0.get)) then
+    let hub_0 ← IO.mkRef (← ωtern (ωtruthy (← ωget (← ωget (← beyond_0.get) "vertex") "alive")) (do pure (← ωget (← beyond_0.get) "vertex")) (do pure (← ωget (← ωget (← beyond_0.get) "vertex") "folded_into")))
+    (ωsetter (← hub_0.get) "density") (← ωadd (← ωget (← hub_0.get) "density") (1 : Float))
+    if true then return (← hub_0.get)
     pure ()
-  for i1 in [0:ωrangeN (← ωget (← ωget self "geometry") "DEG")] do
-    let d_1 ← IO.mkRef (ωnatF i1)
-    let there_1 ← IO.mkRef (← call! self "at" ((← ωadd (← at__0.get) (← ωelem (← ωget (← ωget self "geometry") "offsets") (← d_1.get)))))
-    if ωtruthy (!ωisNull (← there_1.get)) then
-      (← call! (← new! Edge ()) "link" ((← ωget (← ωelem (← ωget (← v_0.get) "rays") (← d_1.get)) "terminal"), (← ωget (← ωelem (← ωget (← there_1.get) "rays") (← call! (← ωget self "geometry") "opposite" ((← d_1.get)))) "terminal"))) |> ωsink
+  if true then return (← call! self "put_on" ((← from__0.get)))
+  return ωnull
+ray_impl_method "put_on" (from__0 : Boundary) : Vertex := do
+  let g_0 ← IO.mkRef (← ωget self "geometry")
+  let d_0 ← IO.mkRef (← ωget (← ωget (← from__0.get) "ray") "exit")
+  let at__0 ← IO.mkRef (← ωadd (← ωget (← ωget (← from__0.get) "vertex") "at") (← ωelem (← ωget (← g_0.get) "offsets") (← d_0.get)))
+  if ωtruthy (← ωge (← dot! (← ωget self "vertices") rlength ()) (← ωget self "bound")) then
+    if true then return ωnull
+    pure ()
+  if ωtruthy (ωnotV (← call! self "within_margin" ((← at__0.get)))) then
+    if true then return ωnull
+    pure ()
+  let beyond_0 ← IO.mkRef (← ωget (← from__0.get) "across")
+  let v_0 ← IO.mkRef (← call! self "fresh" ((← at__0.get)))
+  (← call! (← new! Edge ()) "link" ((← ωget (← ωelem (← ωget (← v_0.get) "rays") (← call! (← g_0.get) "opposite" ((← d_0.get)))) "terminal"), (← from__0.get))) |> ωsink
+  if ωtruthy (← ωandV (!ωisNull (← beyond_0.get)) (do pure (← ωget (← ωget (← beyond_0.get) "vertex") "alive"))) then
+    (← call! (← new! Edge ()) "link" ((← ωget (← ωelem (← ωget (← v_0.get) "rays") (← d_0.get)) "terminal"), (← beyond_0.get))) |> ωsink
+    pure ()
+  let here_0 ← IO.mkRef (← ωget (← from__0.get) "vertex")
+  for e1 in (← ωitems (← dot! (← ωrrange (← ωget (← g_0.get) "DEG")) rfilter ((fn! [e_3] do
+    if true then return (← ωandV (← ωnev (← e_3.get) (← d_0.get)) (do pure (← ωnev (← e_3.get) (← call! (← g_0.get) "opposite" ((← d_0.get))))))
+    return ωnull)))) do
+    let e_1 ← IO.mkRef e1
+    let side_1 ← IO.mkRef (← call! (← here_0.get) "outward" ((← e_1.get)))
+    let t_1 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← side_1.get))) (do pure ωnull) (do pure (← call! (← side_1.get) "outward" ((← d_0.get)))))
+    let back_1 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← t_1.get))) (do pure ωnull) (do pure (← ωget (← ωelem (← ωget (← t_1.get) "rays") (← call! (← g_0.get) "opposite" ((← e_1.get)))) "terminal")))
+    if ωtruthy (← ωandV (← ωandV (!ωisNull (← back_1.get)) (do pure (← ωnev (← t_1.get) (← v_0.get)))) (do pure (ωisNull (← ωget (← back_1.get) "across")))) then
+      (← call! (← new! Edge ()) "link" ((← ωget (← ωelem (← ωget (← v_0.get) "rays") (← e_1.get)) "terminal"), (← back_1.get))) |> ωsink
       pure ()
     pure ()
   Value.null |> ωsink
   if true then return (← v_0.get)
+  return ωnull
+ray_impl_method "split" (v_0 : Vertex) : Vertex := do
+  (ωsetter (← v_0.get) "density") (← ωadd (← ωget (← v_0.get) "density") (1 : Float))
+  if true then return (← v_0.get)
+  return ωnull
+ray_impl_method "join" (a_0 : Boundary) (b_0 : Boundary) : Value := do
+  for e1 in (← ωitems (← ωlst #[(← a_0.get), (← b_0.get)])) do
+    let x_1 ← IO.mkRef e1
+    let old_1 ← IO.mkRef (← ωget (← x_1.get) "across")
+    if ωtruthy (← ωandV (← ωandV (!ωisNull (← old_1.get)) (do pure (← ωeqv (← ωget (← old_1.get) "across") (← x_1.get)))) (do pure (← ωget (← ωget (← old_1.get) "vertex") "alive"))) then
+      (ωsetter (← old_1.get) "edge") (← new! Edge («initial» := (← old_1.get)))
+      pure ()
+    pure ()
+  Value.null |> ωsink
+  if true then return (← call! (← new! Edge ()) "link" ((← a_0.get), (← b_0.get)))
   return ωnull
 ray_impl_method "within_margin" (at__0 : Vector) : Bool := do
   if true then return (← dot! (← ωget (← at__0.get) "components") revery ((fn! [c_2] do
@@ -96,10 +156,7 @@ ray_impl_method "within_margin" (at__0 : Vector) : Bool := do
     return ωnull)))
   return ωnull
 ray_impl_method "make" (here_0 : Vertex) (d_0 : Float) : Vertex := do
-  if true then return (← call! self "place" ((← ωadd (← ωget (← here_0.get) "at") (← ωelem (← ωget (← ωget self "geometry") "offsets") (← d_0.get)))))
-  return ωnull
-ray_impl_method "grow" (at__0 : Vector) : Vertex := do
-  if true then return (← call! self "place" ((← at__0.get)))
+  if true then return (← call! self "grow" ((← ωget (← ωelem (← ωget (← here_0.get) "rays") (← d_0.get)) "terminal")))
   return ωnull
 ray_impl_method "relocate" (v_0 : Vertex) (position_0 : Vector) : Value := do
   (ωsetter (← v_0.get) "at") (← position_0.get)
@@ -119,17 +176,17 @@ ray_impl_method "all" (kind_0 : String) : (RList Value) := do
     if true then return (← ωlst #[self])
     pure ()
   if ωtruthy (← ωeqv (← kind_0.get) ("Vertex" : String)) then
-    if true then return (← ωget self "live")
+    if true then return (← ωget self "vertices")
     pure ()
   if ωtruthy (← ωeqv (← kind_0.get) ("Source" : String)) then
     if true then return (← ωget self "sources")
     pure ()
   if ωtruthy (← ωeqv (← kind_0.get) ("Ray" : String)) then
-    if true then return (← dot! (← ωget self "live") rmap ((fn! [v_2] do
+    if true then return (← dot! (← ωget self "vertices") rmap ((fn! [v_2] do
       if true then return (← ωmany (← ωget (← v_2.get) "rays"))
       return ωnull)))
     pure ()
-  let rays_0 ← IO.mkRef (← dot! (← ωget self "live") rreduce ((← ωlst #[]), (fn! [out_2 v_2] do
+  let rays_0 ← IO.mkRef (← dot! (← ωget self "vertices") rreduce ((← ωlst #[]), (fn! [out_2 v_2] do
     if true then return (← dot! (← ωget (← v_2.get) "rays") rreduce ((← out_2.get), (fn! [o_4 r_4] do
       if true then return (← dot! (← o_4.get) rpush ((← r_4.get)))
       return ωnull)))
@@ -141,9 +198,11 @@ ray_impl_method "all" (kind_0 : String) : (RList Value) := do
     pure ()
   if ωtruthy (← ωeqv (← kind_0.get) ("Edge" : String)) then
     if true then return (← dot! (← dot! (← rays_0.get) rfilter ((fn! [r_3] do
-      if true then return (← ωandV (!ωisNull (← ωget (← r_3.get) "ahead")) (do pure (← ωlt (← ωget (← ωget (← r_3.get) "vertex") "ordinal") (← ωget (← ωget (← r_3.get) "ahead") "ordinal"))))
+      if true then return (← ωandV (!ωisNull (← ωget (← ωget (← r_3.get) "terminal") "across")) (do pure (← ωlt (← ωget (← ωget (← r_3.get) "vertex") "ordinal") (← ωget (← ωget (← ωget (← ωget (← r_3.get) "terminal") "across") "vertex") "ordinal"))))
       return ωnull))) rmap ((fn! [r_2] do
-      if true then return (← ωget (← ωget (← r_2.get) "terminal") "edge")
+      let e_2 ← IO.mkRef (← ωget (← ωget (← r_2.get) "terminal") "edge")
+      (ωsetter (← e_2.get) "coin") (← ωget (← ωget self "random") "next")
+      if true then return (← call! self "draw" ((← ωlst #[(1 : Float), (1 : Float)]), (← ωlst #[(← e_2.get), (← new! Edge («initial» := (← ωget (← e_2.get) "terminal"), «terminal» := (← ωget (← e_2.get) "initial")))])))
       return ωnull)))
     pure ()
   if true then return (← ωlst #[])
@@ -158,11 +217,169 @@ ray_impl_getter "tick" : Value := do
   Value.null |> ωsink
   for e1 in (← ωitems (← ωget (← ωget self "theory") "rules")) do
     let rule_1 ← IO.mkRef e1
-    for e2 in (← ωitems (← call! (← rule_1.get) "matches" (self))) do
-      let x_2 ← IO.mkRef e2
-      (← call! (← rule_1.get) "apply" ((← x_2.get))) |> ωsink
+    (← call! self "pass" ((← rule_1.get))) |> ωsink
+    pure ()
+  Value.null |> ωsink
+  return ωnull
+ray_impl_method "pass" (rule_0 : Rule) : Value := do
+  let dark_0 ← IO.mkRef (← ωlst #[])
+  for e1 in (← ωitems (← call! (← rule_0.get) "matches" (self))) do
+    let x_1 ← IO.mkRef e1
+    let ends_1 ← IO.mkRef (← call! (← cls% World) "ends_of" ((← x_1.get)))
+    let was_1 ← IO.mkRef (← dot! (← ends_1.get) rmap ((fn! [b_3] do
+      if true then return (← ωget (← b_3.get) "active")
+      return ωnull)))
+    let pts_1 ← IO.mkRef (← call! (← cls% World) "points_of" ((← x_1.get)))
+    (← call! (← rule_0.get) "apply" ((← x_1.get))) |> ωsink
+    for i2 in [0:ωrangeN (← dot! (← ends_1.get) rlength ())] do
+      let i_2 ← IO.mkRef (ωnatF i2)
+      if ωtruthy (← ωandV (← ωelem (← was_1.get) (← i_2.get)) (do pure (ωnotV (← ωget (← ωelem (← ends_1.get) (← i_2.get)) "active")))) then
+        (← dot! (← dark_0.get) rpush ((← ωelem (← ends_1.get) (← i_2.get)))) |> ωsink
+        (ωsetter (← ωelem (← ends_1.get) (← i_2.get)) "active") true
+        pure ()
       pure ()
     Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  (← ωget self "untangle") |> ωsink
+  (← ωget self "settle") |> ωsink
+  if ωtruthy (← ωandV (← ωget self "meets_at_points") (do pure (← ωeqv (← ωget (← rule_0.get) "id") ("/c" : String)))) then
+    (← ωget self "meet_at_points") |> ωsink
+    pure ()
+  if true then return (← call! self "commit" ((← dark_0.get)))
+  return ωnull
+ray_impl_field "meets_at_points" : Bool := do
+  return false
+ray_impl_field "spreads_record" : Bool := do
+  return true
+ray_impl_getter "meet_at_points" : Value := do
+  let g_0 ← IO.mkRef (← ωget self "geometry")
+  for e1 in (← ωitems (← ωget self "vertices")) do
+    let v_1 ← IO.mkRef e1
+    for e2 in (← ωitems (← dot! (← ωrrange (← ωget (← g_0.get) "DEG")) rfilter ((fn! [d_4] do
+      if true then return (← ωlt (← d_4.get) (← call! (← g_0.get) "opposite" ((← d_4.get))))
+      return ωnull)))) do
+      let d_2 ← IO.mkRef e2
+      let a_2 ← IO.mkRef (← ωelem (← ωget (← v_1.get) "rays") (← d_2.get))
+      let b_2 ← IO.mkRef (← ωelem (← ωget (← v_1.get) "rays") (← call! (← g_0.get) "opposite" ((← d_2.get))))
+      if ωtruthy (← ωandV (← ωandV (← ωandV (← ωget (← a_2.get) "arriving") (do pure (← ωget (← b_2.get) "arriving"))) (do pure (← dot! (← ωget (← a_2.get) "incoming") rsome ((fn! [x_4] do
+        if true then return (← ωnev (← ωget (← x_4.get) "vertex") (← v_1.get))
+        return ωnull))))) (do pure (← dot! (← ωget (← b_2.get) "incoming") rsome ((fn! [x_4] do
+        if true then return (← ωnev (← ωget (← x_4.get) "vertex") (← v_1.get))
+        return ωnull))))) then
+        for e3 in (← ωitems (← ωlst #[(← a_2.get), (← b_2.get)])) do
+          let r_3 ← IO.mkRef e3
+          (ωsetter (← ωget (← r_3.get) "initial") "arriving") false
+          (ωsetter (← ωget (← r_3.get) "terminal") "arriving") false
+          (ωsetter (← r_3.get) "incoming") (← ωlst #[])
+          pure ()
+        Value.null |> ωsink
+        (ωsetter self "annihilations") (← ωadd (← ωget self "annihilations") (1 : Float))
+        pure ()
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  return ωnull
+ray_impl_getter "untangle" : Value := do
+  let again_0 ← IO.mkRef true
+  while ωtruthy (← again_0.get) do
+    (← ωwr again_0 false) |> ωsink
+    for e1 in (← ωitems (← ωget self "vertices")) do
+      let v_1 ← IO.mkRef e1
+      for e2 in (← ωitems (← ωget (← v_1.get) "rays")) do
+        let r_2 ← IO.mkRef e2
+        let others_2 ← IO.mkRef (← dot! (← ωget (← r_2.get) "incoming") rfilter ((fn! [x_4] do
+          if true then return (← ωnev (← x_4.get) (← r_2.get))
+          return ωnull)))
+        if ωtruthy (← ωandV (← ωgt (← dot! (← ωget (← r_2.get) "incoming") rlength ()) (1 : Float)) (do pure (ωnotV (← dot! (← others_2.get) rempty ())))) then
+          for e3 in (← ωitems (← others_2.get)) do
+            let x_3 ← IO.mkRef e3
+            (← ωget (← x_3.get) "stay") |> ωsink
+            pure ()
+          Value.null |> ωsink
+          (← ωwr again_0 true) |> ωsink
+          pure ()
+        pure ()
+      Value.null |> ωsink
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  for e1 in (← ωitems (← ωget self "vertices")) do
+    let v_1 ← IO.mkRef e1
+    for e2 in (← ωitems (← ωget (← v_1.get) "rays")) do
+      let r_2 ← IO.mkRef e2
+      if ωtruthy (ωnotV (← ωget (← r_2.get) "arriving")) then
+        (ωsetter (← r_2.get) "incoming") (← ωlst #[])
+        pure ()
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  return ωnull
+ray_impl_getter "settle" : Value := do
+  for e1 in (← ωitems (← ωget self "vertices")) do
+    let v_1 ← IO.mkRef e1
+    if ωtruthy (← ωget (← v_1.get) "returning") then
+      (← ωget (← v_1.get) "stand_again") |> ωsink
+      (ωsetter (← v_1.get) "returning") false
+      pure ()
+    pure ()
+  Value.null |> ωsink
+  for e1 in (← ωitems (← ωget self "vertices")) do
+    let v_1 ← IO.mkRef e1
+    (ωsetter (← v_1.get) "chose") (← ωget (← v_1.get) "choice")
+    pure ()
+  Value.null |> ωsink
+  for e1 in (← ωitems (← ωget self "vertices")) do
+    let v_1 ← IO.mkRef e1
+    for e2 in (← ωitems (← ωget (← v_1.get) "offers")) do
+      let b_2 ← IO.mkRef e2
+      if ωtruthy (← ωandV (← ωeqv (← ωget (← v_1.get) "chose") (← b_2.get)) (do pure (← ωeqv (← ωget (← b_2.get) "chose") (← v_1.get)))) then
+        (← call! (← v_1.get) "hold" ((← b_2.get))) |> ωsink
+        (ωsetter self "folded") (← ωadd (← ωget self "folded") (1 : Float))
+        pure ()
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  for e1 in (← ωitems (← ωget self "vertices")) do
+    let v_1 ← IO.mkRef e1
+    (ωsetter (← v_1.get) "offers") (← ωlst #[])
+    (ωsetter (← v_1.get) "offered") (← ωlst #[])
+    (ωsetter (← v_1.get) "chose") ωnull
+    pure ()
+  Value.null |> ωsink
+  return ωnull
+ray_impl_static "points_of" (x_0 : Value) : (RList Vertex) := do
+  if true then return (← ωtern (ωtruthy (← ωinstOf (ωtoValue (← x_0.get)) "(← cls% Edge)")) (do pure (← ωlst #[(← ωget (← ωget (← x_0.get) "initial") "vertex"), (← ωget (← ωget (← x_0.get) "terminal") "vertex")])) (do pure ((← ωtern (ωtruthy (← ωinstOf (ωtoValue (← x_0.get)) "(← cls% Vertex)")) (do pure (← ωlst #[(← x_0.get)])) (do pure ((← ωtern (ωtruthy (← ωinstOf (ωtoValue (← x_0.get)) "(← cls% Boundary)")) (do pure (← ωlst #[(← ωget (← x_0.get) "vertex")])) (do pure ((← ωtern (ωtruthy (← ωinstOf (ωtoValue (← x_0.get)) "Array")) (do pure (← dot! (← x_0.get) rmap ((fn! [r_2] do
+    if true then return (← ωget (← r_2.get) "vertex")
+    return ωnull)))) (do pure (← ωlst #[]))))))))))))
+  return ωnull
+ray_impl_static "ends_of" (x_0 : Value) : (RList Boundary) := do
+  if true then return (← dot! (← call! (← cls% World) "points_of" ((← x_0.get))) rreduce ((← ωlst #[]), (fn! [out_2 v_2] do
+    if true then return (← dot! (← ωget (← v_2.get) "rays") rreduce ((← out_2.get), (fn! [o_4 r_4] do
+      if true then return (← dot! (← dot! (← o_4.get) rpush ((← ωget (← r_4.get) "initial"))) rpush ((← ωget (← r_4.get) "terminal")))
+      return ωnull)))
+    return ωnull)))
+  return ωnull
+ray_impl_method "commit" (dark_0 : (RList Boundary)) : Value := do
+  for e1 in (← ωitems (← dark_0.get)) do
+    let b_1 ← IO.mkRef e1
+    (ωsetter (← b_1.get) "active") false
+    pure ()
+  Value.null |> ωsink
+  for e1 in (← ωitems (← dot! (← ωget self "vertices") rfilter ((fn! [v_3] do
+    if true then return (← ωandV (ωnotV (← ωget (← v_3.get) "alive")) (do pure (!ωisNull (← ωget (← v_3.get) "source"))))
+    return ωnull)))) do
+    let v_1 ← IO.mkRef e1
+    let hub_1 ← IO.mkRef (← ωget (← v_1.get) "folded_into")
+    let src_1 ← IO.mkRef (← ωget (← v_1.get) "source")
+    (ωsetter (← src_1.get) "cells") (← dot! (← ωget (← src_1.get) "cells") rmap ((fn! [c_3] do
+      if true then return (← ωtern (ωtruthy (← ωeqv (← c_3.get) (← v_1.get))) (do pure (← hub_1.get)) (do pure (← c_3.get)))
+      return ωnull)))
+    (ωsetter (← hub_1.get) "source") (← src_1.get)
+    (ωsetter (← v_1.get) "source") ωnull
     pure ()
   Value.null |> ωsink
   return ωnull

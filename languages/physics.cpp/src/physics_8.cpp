@@ -9,20 +9,6 @@
 
 namespace orbitmines::physics {
 
-static void C_Body(Cls& c) {
-  c.field("x", nullptr);
-  c.field("y", nullptr);
-  c.field("mx", nullptr);
-  c.field("ways", nullptr);
-  c.field("px", [](const Value& self) -> Value { return 0.0; });
-  c.field("py", [](const Value& self) -> Value { return 0.0; });
-  c.field("moves", [](const Value& self) -> Value { return false; });
-  c.field("tag", [](const Value& self) -> Value { return 0.0; });
-  c.field("launch", [](const Value& self) -> Value { return "given"; });
-  c.field("ecc", [](const Value& self) -> Value { return 0.0; });
-}
-static const bool R_Body = define_class("Body", "Node", &C_Body);
-
 static void C_FieldRecording(Cls& c) {
   c.field("p", nullptr);
   c.field("W", [](const Value& self) -> Value { return null; });
@@ -601,6 +587,8 @@ static void C_Ink(Cls& c) {
   c.field("every", [](const Value& self) -> Value { return false; });
   c.field("top", [](const Value& self) -> Value { return 0.0; });
   c.field("centre", [](const Value& self) -> Value { return null; });
+  c.field("span", [](const Value& self) -> Value { return null; });
+  c.field("even", [](const Value& self) -> Value { return false; });
 }
 static const bool R_Ink = define_class("Ink", "Node", &C_Ink);
 
@@ -616,6 +604,7 @@ static void C_Lane(Cls& c) {
   c.field("sides", nullptr);
   c.field("sources", [](const Value& self) -> Value { return list({  }); });
   c.field("says", [](const Value& self) -> Value { return ""; });
+  c.field("ways", [](const Value& self) -> Value { return list({  }); });
 }
 static const bool R_Lane = define_class("Lane", "Node", &C_Lane);
 
@@ -678,18 +667,25 @@ static void C_Strip(Cls& c) {
     auto w_0 = cell(arg(a1, 0)); auto ids_0 = cell(arg(a1, 1));
     for (const Value& e1 : Each(ids_0->v)) {
       auto rid_1 = cell(e1);
-      auto rule_1 = cell(); rule_1->v = m_first(filt(get(get(w_0->v, S<"theory">()), S<"rules">()), fn([=](const Args& a4) -> Value {
+      if (truthy((!truthy(m_some(get(get(w_0->v, S<"theory">()), S<"rules">()), fn([=](const Args& a4) -> Value {
         auto r_3 = cell(arg(a4, 0));
         return eq(get(r_3->v, S<"id">()), rid_1->v);
         return null;
-      })));
-      if (truthy(eq(rule_1->v, null))) {
+      })))))) {
         invoke(fail, { "" + str(get(get(w_0->v, S<"theory">()), S<"name">())) + " has no rule " + str(rid_1->v) + "" });
       }
-      for (const Value& e2 : Each(call(rule_1->v, S<"matches">(), { w_0->v }))) {
-        auto x_2 = cell(e2);
-        call(rule_1->v, S<"apply">(), { x_2->v });
-      };
+    };
+    for (const Value& e1 : Each(filt(get(get(w_0->v, S<"theory">()), S<"rules">()), fn([=](const Args& a4) -> Value {
+      auto r_3 = cell(arg(a4, 0));
+      return m_some(ids_0->v, fn([=](const Args& a6) -> Value {
+        auto rid_5 = cell(arg(a6, 0));
+        return eq(rid_5->v, get(r_3->v, S<"id">()));
+        return null;
+      }));
+      return null;
+    })))) {
+      auto rule_1 = cell(e1);
+      call(w_0->v, S<"pass">(), { rule_1->v });
     };
     return null;
   });
@@ -769,6 +765,13 @@ static void C_Strip(Cls& c) {
         m_push(get(l_0->v, S<"sources">()), elem(get(get(c__2->v, S<"at">()), S<"components">()), 0.0));
       };
     };
+    auto up_0 = cell(); up_0->v = call(K(S<"Strip">()), S<"exit_toward">(), { w_0->v, 1.0 });
+    auto down_0 = cell(); down_0->v = call(K(S<"Strip">()), S<"exit_toward">(), { w_0->v, sub(0.0, 1.0) });
+    set(l_0->v, S<"ways">(), m_map(get(w_0->v, S<"live">()), fn([=](const Args& a3) -> Value {
+      auto v_2 = cell(arg(a3, 0));
+      return list({ elem(get(v_2->v, S<"folds">()), up_0->v), elem(get(v_2->v, S<"folds">()), down_0->v) });
+      return null;
+    })));
     return l_0->v;
     return null;
   });
@@ -981,6 +984,9 @@ static void C_Strip(Cls& c) {
     if (truthy((!eq(get(ink_0->v, S<"centre">()), null)))) {
       EXT_0->v = add(call(K(S<"Fmt">()), S<"max">(), { sub(get(ink_0->v, S<"centre">()), lo_0->v), sub(hi_0->v, get(ink_0->v, S<"centre">())) }), 0.4);
     }
+    if (truthy((!eq(get(ink_0->v, S<"span">()), null)))) {
+      EXT_0->v = get(ink_0->v, S<"span">());
+    }
     auto HEAD_0 = cell(); HEAD_0->v = get(ink_0->v, S<"top">());
     auto PAD_0 = cell(); PAD_0->v = get(K(S<"Strip">()), S<"PAD">());
     auto MID_0 = cell(); MID_0->v = get(K(S<"Strip">()), S<"MID">());
@@ -1038,18 +1044,58 @@ static void C_Strip(Cls& c) {
             return null;
           })))), 2.0)));
         }
+        auto order_2 = cell(); order_2->v = m_sorted_by(get(l_2->v, S<"points">()), fn([=](const Args& a5) -> Value {
+          auto p_4 = cell(arg(a5, 0));
+          return p_4->v;
+          return null;
+        }));
+        auto at_2 = cell(); at_2->v = fn([=](const Args& a4) -> Value {
+          auto p_3 = cell(arg(a4, 0));
+          return (truthy(get(ink_0->v, S<"even">())) ? Value(invoke(X_0->v, { k__2->v, sub((orElse(m_index_of(order_2->v, p_3->v), [&]() -> Value { return 0.0; })), div((sub(len(order_2->v), 1.0)), 2.0)) })) : Value(invoke(X_0->v, { k__2->v, p_3->v })));
+          return null;
+        });
         call(s_0->v, S<"stroke_style">(), { "rgba(" + str(get(K(S<"Ink">()), S<"NEUTRAL">())) + "," + str(get(ink_0->v, S<"line">())) + ")" });
         call(s_0->v, S<"line_width">(), { 1.0 });
         get(s_0->v, S<"begin_path">());
         call(s_0->v, S<"move_to">(), { ox_2->v, y_1->v });
         call(s_0->v, S<"line_to">(), { add(ox_2->v, lanew_0->v), y_1->v });
         get(s_0->v, S<"stroke">());
+        auto folded_2 = cell(); folded_2->v = fn([=](const Args& a4) -> Value {
+          auto p_3 = cell(arg(a4, 0)); auto i_3 = cell(arg(a4, 1));
+          return elem((orElse(elem(get(l_2->v, S<"ways">()), m_index_of(get(l_2->v, S<"points">()), p_3->v)), [&]() -> Value { return list({ 0.0, 0.0 }); })), i_3->v);
+          return null;
+        });
+        for (double i3 = 0, n3 = num(call(K(S<"Fmt">()), S<"max">(), { 0.0, sub(len(order_2->v), 1.0) })); i3 < n3; i3++) {
+          auto i_3 = cell(i3);
+          auto a__3 = cell(); a__3->v = elem(order_2->v, i_3->v);
+          auto b__3 = cell(); b__3->v = elem(order_2->v, add(i_3->v, 1.0));
+          auto n_3 = cell(); n_3->v = add(1.0, call(K(S<"Fmt">()), S<"max">(), { invoke(folded_2->v, { a__3->v, 0.0 }), invoke(folded_2->v, { b__3->v, 1.0 }) }));
+          if (truthy(gt(n_3->v, 1.0))) {
+            auto xa_3 = cell(); xa_3->v = invoke(at_2->v, { a__3->v });
+            auto xb_3 = cell(); xb_3->v = invoke(at_2->v, { b__3->v });
+            auto SPREAD_3 = cell(); SPREAD_3->v = call(K(S<"Fmt">()), S<"min">(), { 14.0, mul((sub(xb_3->v, xa_3->v)), 0.32) });
+            call(s_0->v, S<"stroke_style">(), { "rgba(" + str(get(K(S<"Ink">()), S<"NEUTRAL">())) + "," + str(get(ink_0->v, S<"dot">())) + ")" });
+            call(s_0->v, S<"line_width">(), { 1.3 });
+            for (double i4 = 0, n4 = num(n_3->v); i4 < n4; i4++) {
+              auto j_4 = cell(i4);
+              auto h_4 = cell(); h_4->v = div(mul(mul((sub(j_4->v, div((sub(n_3->v, 1.0)), 2.0))), 2.0), SPREAD_3->v), (sub(n_3->v, 1.0)));
+              get(s_0->v, S<"begin_path">());
+              call(s_0->v, S<"move_to">(), { xa_3->v, y_1->v });
+              for (double i5 = 0, n5 = num(24.0); i5 < n5; i5++) {
+                auto q_5 = cell(i5);
+                auto t_5 = cell(); t_5->v = div((add(q_5->v, 1.0)), 24.0);
+                call(s_0->v, S<"line_to">(), { add(xa_3->v, mul((sub(xb_3->v, xa_3->v)), t_5->v)), add(y_1->v, mul(mul(mul(4.0, h_4->v), t_5->v), (sub(1.0, t_5->v)))) });
+              };
+              get(s_0->v, S<"stroke">());
+            };
+          }
+        };
         for (const Value& e3 : Each(get(l_2->v, S<"points">()))) {
           auto p_3 = cell(e3);
           if (truthy((truthy(get(ink_0->v, S<"every">())) || truthy((!eq(get(rel_1->v, Sym(str("" + str(p_3->v) + ""))), null)))))) {
             call(s_0->v, S<"fill_style">(), { "rgba(" + str(get(K(S<"Ink">()), S<"NEUTRAL">())) + "," + str(get(ink_0->v, S<"dot">())) + ")" });
             get(s_0->v, S<"begin_path">());
-            call(s_0->v, S<"arc">(), { invoke(X_0->v, { k__2->v, p_3->v }), y_1->v, 2.6, 0.0, mul(2.0, RAY_PI) });
+            call(s_0->v, S<"arc">(), { invoke(at_2->v, { p_3->v }), y_1->v, 2.6, 0.0, mul(2.0, RAY_PI) });
             get(s_0->v, S<"fill">());
           }
         };
@@ -1083,10 +1129,19 @@ static void C_Strip(Cls& c) {
         auto TIP_2 = cell(); TIP_2->v = mul(HEADW_2->v, 0.55);
         auto LEN_2 = cell(); LEN_2->v = sub(REACH_2->v, BASE_2->v);
         auto SEEN_2 = cell(); SEEN_2->v = sub(TIP_2->v, div(BAR_2->v, 0.84));
+        auto apart_2 = cell(); apart_2->v = fn([=](const Args& a4) -> Value {
+          auto sd_3 = cell(arg(a4, 0));
+          return (truthy(m_some(get(l_2->v, S<"sides">()), fn([=](const Args& a6) -> Value {
+            auto o_5 = cell(arg(a6, 0));
+            return (truthy(eq(get(o_5->v, S<"at">()), get(sd_3->v, S<"at">()))) && truthy((!eq(get(o_5->v, S<"sign">()), get(sd_3->v, S<"sign">())))));
+            return null;
+          }))) ? Value(mul(mul(get(sd_3->v, S<"sign">()), HEADW_2->v), 0.7)) : Value(0.0));
+          return null;
+        });
         for (const Value& e3 : Each(get(l_2->v, S<"sides">()))) {
           auto sd_3 = cell(e3);
-          auto px_3 = cell(); px_3->v = invoke(X_0->v, { k__2->v, get(sd_3->v, S<"at">()) });
-          call(s_0->v, S<"stroke_style">(), { "rgba(" + str(get(sd_3->v, S<"ink">())) + "," + str(get(ink_0->v, S<"behind">())) + ")" });
+          auto px_3 = cell(); px_3->v = add(invoke(at_2->v, { get(sd_3->v, S<"at">()) }), invoke(apart_2->v, { sd_3->v }));
+          call(s_0->v, S<"stroke_style">(), { "rgba(" + str(get(sd_3->v, S<"ink">())) + "," + str((truthy(eq(invoke(apart_2->v, { sd_3->v }), 0.0)) ? Value(get(ink_0->v, S<"behind">())) : Value(0.0))) + ")" });
           call(s_0->v, S<"line_width">(), { BAR_2->v });
           get(s_0->v, S<"begin_path">());
           call(s_0->v, S<"move_to">(), { sub(px_3->v, mul(get(sd_3->v, S<"sign">()), (add(BASE_2->v, LEN_2->v)))), y_1->v });
@@ -1100,7 +1155,7 @@ static void C_Strip(Cls& c) {
         };
         for (const Value& e3 : Each(get(l_2->v, S<"sides">()))) {
           auto sd_3 = cell(e3);
-          auto px_3 = cell(); px_3->v = invoke(X_0->v, { k__2->v, get(sd_3->v, S<"at">()) });
+          auto px_3 = cell(); px_3->v = add(invoke(at_2->v, { get(sd_3->v, S<"at">()) }), invoke(apart_2->v, { sd_3->v }));
           call(s_0->v, S<"fill_style">(), { "rgba(" + str(get(sd_3->v, S<"ink">())) + "," + str(get(ink_0->v, S<"head">())) + ")" });
           get(s_0->v, S<"begin_path">());
           call(s_0->v, S<"move_to">(), { add(px_3->v, mul(get(sd_3->v, S<"sign">()), TIP_2->v)), y_1->v });
@@ -1146,6 +1201,170 @@ static void C_Scripted(Cls& c) {
   });
 }
 static const bool R_Scripted = define_class("Scripted", "Source", &C_Scripted);
+
+static void C_Reached(Cls& c) {
+  c.field("at", nullptr);
+  c.field("from", nullptr);
+}
+static const bool R_Reached = define_class("Reached", "Node", &C_Reached);
+
+static void C_Ball(Cls& c) {
+  c.statik("seen_in", [](Value self, const Args& a1) -> Value {
+    auto g_0 = cell(arg(a1, 0)); auto D_0 = cell(arg(a1, 1));
+    auto seen_0 = cell(); seen_0->v = make(S<"Node">(), { });
+    return m_reduce(get(g_0->v, S<"offsets">()), list({  }), fn([=](const Args& a3) -> Value {
+      auto out_2 = cell(arg(a3, 0)); auto o_2 = cell(arg(a3, 1));
+      auto v_2 = cell(); v_2->v = make(S<"Vector">(), { kw(S<"components">(), m_take(get(o_2->v, S<"components">()), D_0->v)) });
+      if (!truthy((truthy(eq(get(v_2->v, S<"norm">()), 0.0)) || truthy(eq(elem(seen_0->v, get(v_2->v, S<"key">())), true))))) {
+        setAt(seen_0->v, get(v_2->v, S<"key">()), true);
+        m_push(out_2->v, v_2->v);
+      }
+      return out_2->v;
+      return null;
+    }));
+    return null;
+  });
+  c.statik("walk", [](Value self, const Args& a1) -> Value {
+    auto offsets_0 = cell(arg(a1, 0)); auto R_0 = cell(arg(a1, 1));
+    auto D_0 = cell(); D_0->v = len(get(elem(offsets_0->v, 0.0), S<"components">()));
+    auto o_0 = cell(); o_0->v = call(K(S<"Vector">()), S<"zero">(), { D_0->v });
+    auto seen_0 = cell(); seen_0->v = make(S<"Node">(), { });
+    setAt(seen_0->v, get(o_0->v, S<"key">()), true);
+    auto shells_0 = cell(); shells_0->v = list({ list({ make(S<"Reached">(), { kw(S<"at">(), o_0->v), kw(S<"from">(), o_0->v) }) }) });
+    for (double i1 = 0, n1 = num(R_0->v); i1 < n1; i1++) {
+      auto __1 = cell(i1);
+      auto next__1 = cell(); next__1->v = list({  });
+      for (const Value& e2 : Each(m_last(shells_0->v))) {
+        auto p_2 = cell(e2);
+        for (const Value& e3 : Each(offsets_0->v)) {
+          auto d_3 = cell(e3);
+          auto q_3 = cell(); q_3->v = add(get(p_2->v, S<"at">()), d_3->v);
+          if (!truthy(eq(elem(seen_0->v, get(q_3->v, S<"key">())), true))) {
+            setAt(seen_0->v, get(q_3->v, S<"key">()), true);
+            m_push(next__1->v, make(S<"Reached">(), { kw(S<"at">(), q_3->v), kw(S<"from">(), get(p_2->v, S<"at">())) }));
+          }
+        };
+      };
+      m_push(shells_0->v, next__1->v);
+    };
+    return shells_0->v;
+    return null;
+  });
+  c.statik("film", [](Value self, const Args& a1) -> Value {
+    auto id_0 = cell(arg(a1, 0)); auto what_0 = cell(arg(a1, 1)); auto theory_0 = cell(arg(a1, 2)); auto D_0 = cell(arg(a1, 3)); auto R_0 = cell(arg(a1, 4));
+    auto shells_0 = cell(); shells_0->v = call(K(S<"Ball">()), S<"walk">(), { call(K(S<"Ball">()), S<"seen_in">(), { get(theory_0->v, S<"lattice">()), D_0->v }), R_0->v });
+    auto PER_0 = cell(); PER_0->v = 40.0;
+    auto HOLD_0 = cell(); HOLD_0->v = 2.0;
+    return make(S<"Picture">(), { kw(S<"id">(), id_0->v), kw(S<"what">(), what_0->v), kw(S<"width">(), 540.0), kw(S<"height">(), 540.0), kw(S<"frames">(), mul((add(add(R_0->v, 1.0), HOLD_0->v)), PER_0->v)), kw(S<"paint">(), fn([=](const Args& a3) -> Value {
+      auto played_2 = cell(arg(a3, 0));
+      return make(S<"Walking">(), { kw(S<"shells">(), shells_0->v), kw(S<"D">(), D_0->v), kw(S<"R">(), R_0->v), kw(S<"per">(), PER_0->v), kw(S<"n">(), mul((add(add(R_0->v, 1.0), HOLD_0->v)), PER_0->v)) });
+      return null;
+    })) });
+    return null;
+  });
+}
+static const bool R_Ball = define_class("Ball", "Node", &C_Ball);
+
+static void C_Walking(Cls& c) {
+  c.field("shells", nullptr);
+  c.field("D", nullptr);
+  c.field("R", nullptr);
+  c.field("per", nullptr);
+  c.field("n", nullptr);
+  c.field("shown_frames", [](const Value& self) -> Value { return 0.0; });
+  c.method("frame", [](Value self, const Args& a1) -> Value {
+    auto s_0 = cell(arg(a1, 0)); auto dt_0 = cell(arg(a1, 1));
+    auto W_0 = cell(); W_0->v = get(s_0->v, S<"width">());
+    auto H_0 = cell(); H_0->v = get(s_0->v, S<"height">());
+    call(s_0->v, S<"clear_rect">(), { 0.0, 0.0, W_0->v, H_0->v });
+    call(s_0->v, S<"fill_style">(), { get(K(S<"Ink">()), S<"BACK">()) });
+    call(s_0->v, S<"fill_rect">(), { 0.0, 0.0, W_0->v, H_0->v });
+    auto f_0 = cell(); f_0->v = get(self, S<"shown_frames">());
+    auto T_0 = cell(); T_0->v = call(K(S<"Fmt">()), S<"min">(), { get(self, S<"R">()), m_floor((div(f_0->v, get(self, S<"per">())))) });
+    auto u_0 = cell(); u_0->v = (truthy(ge(f_0->v, add(mul(get(self, S<"R">()), get(self, S<"per">())), get(self, S<"per">())))) ? Value(1.0) : Value(call(K(S<"Fmt">()), S<"min">(), { 1.0, div((sub(f_0->v, mul(T_0->v, get(self, S<"per">())))), (mul(get(self, S<"per">()), 0.6))) })));
+    auto go_0 = cell(); go_0->v = mul(mul(u_0->v, u_0->v), (sub(3.0, mul(2.0, u_0->v))));
+    if (truthy(eq(T_0->v, 0.0))) {
+      go_0->v = 1.0;
+    }
+    auto three_0 = cell(); three_0->v = eq(get(self, S<"D">()), 3.0);
+    auto yaw_0 = cell(); yaw_0->v = (truthy(three_0->v) ? Value(add(div(mul((2 * RAY_PI), f_0->v), get(self, S<"n">())), 0.55)) : Value(0.0));
+    auto pitch_0 = cell(); pitch_0->v = (truthy(three_0->v) ? Value(0.42) : Value(0.0));
+    auto far_0 = cell(); far_0->v = m_reduce(m_last(get(self, S<"shells">())), 1.0, fn([=](const Args& a3) -> Value {
+      auto m_2 = cell(arg(a3, 0)); auto p_2 = cell(arg(a3, 1));
+      return call(K(S<"Fmt">()), S<"max">(), { m_2->v, get(get(p_2->v, S<"at">()), S<"norm">()) });
+      return null;
+    }));
+    auto cell_0 = cell(); cell_0->v = mul(div((sub(div(call(K(S<"Fmt">()), S<"min">(), { W_0->v, H_0->v }), 2.0), 34.0)), far_0->v), ((truthy(three_0->v) ? Value(0.9) : Value(1.0))));
+    auto at3_0 = cell(); at3_0->v = fn([=](const Args& a2) -> Value {
+      auto v_1 = cell(arg(a2, 0));
+      return (truthy(three_0->v) ? Value(list({ elem(get(v_1->v, S<"components">()), 0.0), elem(get(v_1->v, S<"components">()), 2.0), elem(get(v_1->v, S<"components">()), 1.0) })) : Value(list({ elem(get(v_1->v, S<"components">()), 0.0), elem(get(v_1->v, S<"components">()), 1.0), 0.0 })));
+      return null;
+    });
+    auto pt_0 = cell(); pt_0->v = fn([=](const Args& a2) -> Value {
+      auto v_1 = cell(arg(a2, 0));
+      return call(K(S<"Video">()), S<"seen">(), { invoke(at3_0->v, { v_1->v }), yaw_0->v, pitch_0->v, div(W_0->v, 2.0), div(H_0->v, 2.0), cell_0->v });
+      return null;
+    });
+    auto near_0 = cell(); near_0->v = fn([=](const Args& a2) -> Value {
+      auto P_1 = cell(arg(a2, 0));
+      return (truthy(three_0->v) ? Value(add(0.35, mul(0.65, call(K(S<"Fmt">()), S<"min">(), { 1.0, call(K(S<"Fmt">()), S<"max">(), { 0.0, div((sub(elem(P_1->v, 2.0), 0.9)), 0.2) }) })))) : Value(1.0));
+      return null;
+    });
+    call(s_0->v, S<"line_width">(), { 1.0 });
+    for (double i1 = 0, n1 = num(add(T_0->v, 1.0)); i1 < n1; i1++) {
+      auto r_1 = cell(i1);
+      for (const Value& e2 : Each(elem(get(self, S<"shells">()), r_1->v))) {
+        auto p_2 = cell(e2);
+        if (!truthy(eq(r_1->v, 0.0))) {
+          auto A_2 = cell(); A_2->v = invoke(pt_0->v, { get(p_2->v, S<"from">()) });
+          auto k_2 = cell(); k_2->v = (truthy(eq(r_1->v, T_0->v)) ? Value(go_0->v) : Value(1.0));
+          auto B_2 = cell(); B_2->v = invoke(pt_0->v, { add(get(p_2->v, S<"from">()), mul((sub(get(p_2->v, S<"at">()), get(p_2->v, S<"from">()))), k_2->v)) });
+          call(s_0->v, S<"stroke_style">(), { "rgba(" + str(get(K(S<"Ink">()), S<"NEUTRAL">())) + "," + str(mul(0.16, invoke(near_0->v, { A_2->v }))) + ")" });
+          get(s_0->v, S<"begin_path">());
+          call(s_0->v, S<"move_to">(), { elem(A_2->v, 0.0), elem(A_2->v, 1.0) });
+          call(s_0->v, S<"line_to">(), { elem(B_2->v, 0.0), elem(B_2->v, 1.0) });
+          get(s_0->v, S<"stroke">());
+        }
+      };
+    };
+    for (double i1 = 0, n1 = num(add(T_0->v, 1.0)); i1 < n1; i1++) {
+      auto r_1 = cell(i1);
+      for (const Value& e2 : Each(elem(get(self, S<"shells">()), r_1->v))) {
+        auto p_2 = cell(e2);
+        if (truthy((truthy(lt(r_1->v, T_0->v)) || truthy(ge(go_0->v, 1.0))))) {
+          auto P_2 = cell(); P_2->v = invoke(pt_0->v, { get(p_2->v, S<"at">()) });
+          call(s_0->v, S<"fill_style">(), { "rgba(" + str(get(K(S<"Ink">()), S<"NEUTRAL">())) + "," + str(mul(0.6, invoke(near_0->v, { P_2->v }))) + ")" });
+          get(s_0->v, S<"begin_path">());
+          call(s_0->v, S<"arc">(), { elem(P_2->v, 0.0), elem(P_2->v, 1.0), mul(2.6, elem(P_2->v, 2.0)), 0.0, (2 * RAY_PI) });
+          get(s_0->v, S<"fill">());
+        }
+      };
+    };
+    auto O_0 = cell(); O_0->v = invoke(pt_0->v, { get(elem(elem(get(self, S<"shells">()), 0.0), 0.0), S<"at">()) });
+    auto half_0 = cell(); half_0->v = call(K(S<"Fmt">()), S<"max">(), { 7.0, call(K(S<"Fmt">()), S<"min">(), { 14.0, mul(cell_0->v, 0.28) }) });
+    call(s_0->v, S<"fill_style">(), { "rgba(" + str(get(K(S<"Ink">()), S<"SOURCE">())) + ",0.14)" });
+    call(s_0->v, S<"fill_rect">(), { sub(elem(O_0->v, 0.0), half_0->v), sub(elem(O_0->v, 1.0), half_0->v), mul(2.0, half_0->v), mul(2.0, half_0->v) });
+    call(s_0->v, S<"stroke_style">(), { "rgba(" + str(get(K(S<"Ink">()), S<"SOURCE">())) + ",0.9)" });
+    call(s_0->v, S<"line_width">(), { 1.5 });
+    call(s_0->v, S<"stroke_rect">(), { sub(elem(O_0->v, 0.0), half_0->v), sub(elem(O_0->v, 1.0), half_0->v), mul(2.0, half_0->v), mul(2.0, half_0->v) });
+    if (!truthy(eq(T_0->v, 0.0))) {
+      for (const Value& e1 : Each(elem(get(self, S<"shells">()), T_0->v))) {
+        auto p_1 = cell(e1);
+        auto step_1 = cell(); step_1->v = sub(get(p_1->v, S<"at">()), get(p_1->v, S<"from">()));
+        auto head_1 = cell(); head_1->v = add(get(p_1->v, S<"from">()), mul(step_1->v, go_0->v));
+        auto P_1 = cell(); P_1->v = invoke(pt_0->v, { head_1->v });
+        auto Q_1 = cell(); Q_1->v = invoke(pt_0->v, { add(head_1->v, mul(step_1->v, 0.25)) });
+        auto len_1 = cell(); len_1->v = call(K(S<"Fmt">()), S<"hypot">(), { sub(elem(Q_1->v, 0.0), elem(P_1->v, 0.0)), sub(elem(Q_1->v, 1.0), elem(P_1->v, 1.0)) });
+        if (truthy(gt(len_1->v, 0.01))) {
+          call(K(S<"Video">()), S<"arrow">(), { s_0->v, elem(P_1->v, 0.0), elem(P_1->v, 1.0), div((sub(elem(Q_1->v, 0.0), elem(P_1->v, 0.0))), len_1->v), div((sub(elem(Q_1->v, 1.0), elem(P_1->v, 1.0))), len_1->v), mul(mul(cell_0->v, call(K(S<"Fmt">()), S<"min">(), { 1.0, get(step_1->v, S<"norm">()) })), 0.9), invoke(near_0->v, { P_1->v }) });
+        }
+      };
+    }
+    set(self, S<"shown_frames">(), add(get(self, S<"shown_frames">()), 1.0));
+    return null;
+  });
+}
+static const bool R_Walking = define_class("Walking", "Painter", &C_Walking);
 
 static void C_RarPoint(Cls& c) {
   c.field("gbar", nullptr);

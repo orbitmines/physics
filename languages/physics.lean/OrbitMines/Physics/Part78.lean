@@ -7,147 +7,18 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Sparc
-ray_impl_sfield "KPC" : Value := do
-  return (← ωmul 3.0856775814913673 (← ωpow (10 : Float) (19 : Float)))
-ray_impl_sfield "KMS" : Value := do
-  return (1000 : Float)
-ray_impl_sfield "MSUN" : Value := do
-  return (← ωmul 1.98892 (← ωpow (10 : Float) (30 : Float)))
-ray_impl_sfield "G_NEWTON" : Value := do
-  return (← ωdiv 6.67430 (← ωpow (10 : Float) (11 : Float)))
-ray_impl_sfield "C_LIGHT" : Value := do
-  return (299792458 : Float)
-ray_impl_sfield "YD" : Value := do
-  return 0.5
-ray_impl_sfield "YB" : Value := do
-  return 0.7
-ray_impl_sfield "CACHE" : Value := do
-  return (← RMap.new)
-ray_impl_static "sample" : Measured := do
-  if ωtruthy (ωisNull (← ωelem (← ωget (← cls% Sparc) "CACHE") ("sample" : String))) then
-    (← (ωatSetter (← ωget (← cls% Sparc) "CACHE") ("sample" : String)) (← call! (← cls% Measured) "of" (("sparc-galaxies" : String)))) |> ωsink
-    pure ()
-  if ωtruthy (ωisNull (← ωelem (← ωget (← cls% Sparc) "CACHE") ("sample" : String))) then
-    (← app! fail (("sparc-galaxies is not on disk - run `npx ray data` and try again" : String))) |> ωsink
-    pure ()
-  if true then return (← ωelem (← ωget (← cls% Sparc) "CACHE") ("sample" : String))
+namespace RarPoint
+ray_impl_field "gbar" : Float := do
   return ωnull
-ray_impl_static "curves" : Measured := do
-  if ωtruthy (ωisNull (← ωelem (← ωget (← cls% Sparc) "CACHE") ("curves" : String))) then
-    (← (ωatSetter (← ωget (← cls% Sparc) "CACHE") ("curves" : String)) (← call! (← cls% Measured) "of" (("sparc-curves" : String)))) |> ωsink
-    pure ()
-  if ωtruthy (ωisNull (← ωelem (← ωget (← cls% Sparc) "CACHE") ("curves" : String))) then
-    (← app! fail (("sparc-curves is not on disk - run `npx ray data` and try again" : String))) |> ωsink
-    pure ()
-  if true then return (← ωelem (← ωget (← cls% Sparc) "CACHE") ("curves" : String))
+ray_impl_field "gobs" : Float := do
   return ωnull
-ray_impl_static "names" : (RList String) := do
-  if true then return (← ωelem (← ωget (← ωget (← cls% Sparc) "sample") "header") ("names" : String))
+ray_impl_field "galaxy" : Float := do
   return ωnull
-ray_impl_static "usable" (g_0 : Float) : Bool := do
-  let S_0 ← IO.mkRef (← ωget (← ωget (← cls% Sparc) "sample") "columns")
-  if true then return (← ωandV (← ωlt (← ωelem (← ωelem (← S_0.get) ("Q" : String)) (← g_0.get)) (3 : Float)) (do pure (← ωge (← ωelem (← ωelem (← S_0.get) ("Inc" : String)) (← g_0.get)) (30 : Float))))
+ray_impl_field "R" : Float := do
   return ωnull
-ray_impl_static "mass_of" (g_0 : Float) : Float := do
-  let S_0 ← IO.mkRef (← ωget (← ωget (← cls% Sparc) "sample") "columns")
-  if true then return (← ωmul (← ωmul ((← ωadd (← ωmul 0.5 (← ωelem (← ωelem (← S_0.get) ("L[3.6]" : String)) (← g_0.get))) (← ωmul 1.33 (← ωelem (← ωelem (← S_0.get) ("MHI" : String)) (← g_0.get))))) (← ωpow (10 : Float) (9 : Float))) (← ωget (← cls% Sparc) "MSUN"))
-  return ωnull
-ray_impl_static "rar" : (RList RarPoint) := do
-  if ωtruthy (!ωisNull (← ωelem (← ωget (← cls% Sparc) "CACHE") ("rar" : String))) then
-    if true then return (← ωelem (← ωget (← cls% Sparc) "CACHE") ("rar" : String))
-    pure ()
-  (← (ωatSetter (← ωget (← cls% Sparc) "CACHE") ("rar" : String)) (← call! (← cls% Sparc) "rar_at" ((← ωget (← cls% Sparc) "YD")))) |> ωsink
-  if true then return (← ωelem (← ωget (← cls% Sparc) "CACHE") ("rar" : String))
-  return ωnull
-ray_impl_static "rar_at" (YD_0 : Float) : (RList RarPoint) := do
-  let t_0 ← IO.mkRef (← ωget (← cls% Sparc) "curves")
-  let C_0 ← IO.mkRef (← ωget (← t_0.get) "columns")
-  let out_0 ← IO.mkRef (← ωlst #[])
-  for i1 in [0:ωrangeN (← ωget (← t_0.get) "rows")] do
-    let i_1 ← IO.mkRef (ωnatF i1)
-    let g_1 ← IO.mkRef (← ωelem (← ωelem (← C_0.get) ("galaxy" : String)) (← i_1.get))
-    let R_1 ← IO.mkRef (← ωmul (← ωelem (← ωelem (← C_0.get) ("R" : String)) (← i_1.get)) (← ωget (← cls% Sparc) "KPC"))
-    let v_1 ← IO.mkRef (← ωmul (← ωelem (← ωelem (← C_0.get) ("Vobs" : String)) (← i_1.get)) (← ωget (← cls% Sparc) "KMS"))
-    if ωtruthy (← ωandV (← ωandV (← ωandV (← call! (← cls% Sparc) "usable" ((← g_1.get))) (do pure (← ωgt (← R_1.get) (0 : Float)))) (do pure (← ωgt (← v_1.get) (0 : Float)))) (do pure (← ωle (← ωelem (← ωelem (← C_0.get) ("e_Vobs" : String)) (← i_1.get)) (← ωmul 0.1 (← ωelem (← ωelem (← C_0.get) ("Vobs" : String)) (← i_1.get)))))) then
-      let gas_1 ← IO.mkRef (← ωmul (← ωelem (← ωelem (← C_0.get) ("Vgas" : String)) (← i_1.get)) (← ωget (← cls% Sparc) "KMS"))
-      let disk_1 ← IO.mkRef (← ωmul (← ωelem (← ωelem (← C_0.get) ("Vdisk" : String)) (← i_1.get)) (← ωget (← cls% Sparc) "KMS"))
-      let bul_1 ← IO.mkRef (← ωmul (← ωelem (← ωelem (← C_0.get) ("Vbul" : String)) (← i_1.get)) (← ωget (← cls% Sparc) "KMS"))
-      let YB_1 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← ωget (← cls% Sparc) "YD") (0 : Float))) (do pure (← ωdiv (← ωmul (← YD_0.get) (← ωget (← cls% Sparc) "YB")) (← ωget (← cls% Sparc) "YD"))) (do pure (← YD_0.get)))
-      let gbar_1 ← IO.mkRef (← ωdiv ((← ωadd (← ωadd (← ωmul (← gas_1.get) (← dot! (← gas_1.get) rabs ())) (← ωmul (← ωmul (← YD_0.get) (← disk_1.get)) (← dot! (← disk_1.get) rabs ()))) (← ωmul (← ωmul (← YB_1.get) (← bul_1.get)) (← dot! (← bul_1.get) rabs ())))) (← R_1.get))
-      if ωtruthy (← ωgt (← gbar_1.get) (0 : Float)) then
-        (← dot! (← out_0.get) rpush ((← new! RarPoint («gbar» := (← gbar_1.get), «gobs» := (← ωdiv (← ωmul (← v_1.get) (← v_1.get)) (← R_1.get)), «galaxy» := (← g_1.get), «R» := (← R_1.get))))) |> ωsink
-        pure ()
-      pure ()
-    pure ()
-  Value.null |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_static "flat" : (RList RarPoint) := do
-  if ωtruthy (!ωisNull (← ωelem (← ωget (← cls% Sparc) "CACHE") ("flat" : String))) then
-    if true then return (← ωelem (← ωget (← cls% Sparc) "CACHE") ("flat" : String))
-    pure ()
-  let best_0 ← IO.mkRef (← RMap.new)
-  for e1 in (← ωitems (← ωget (← cls% Sparc) "rar")) do
-    let p_1 ← IO.mkRef e1
-    let had_1 ← IO.mkRef (← ωelem (← best_0.get) (← ωget (← p_1.get) "galaxy"))
-    if ωtruthy (← ωorV (ωisNull (← had_1.get)) (do pure (← ωgt (← ωget (← p_1.get) "R") (← ωget (← had_1.get) "R")))) then
-      (ωatSetter (← best_0.get) (← ωget (← p_1.get) "galaxy")) (← p_1.get)
-      pure ()
-    pure ()
-  Value.null |> ωsink
-  let names_0 ← IO.mkRef (← ωget (← cls% Sparc) "names")
-  let out_0 ← IO.mkRef (← dot! (← dot! (← ωrrange (← dot! (← names_0.get) rlength ())) rfilter ((fn! [g_3] do
-    if true then return (!ωisNull (← ωelem (← best_0.get) (← g_3.get)))
-    return ωnull))) rmap ((fn! [g_2] do
-    let q_2 ← IO.mkRef (← new! RarPoint («gbar» := (← ωget (← ωelem (← best_0.get) (← g_2.get)) "gbar"), «gobs» := (← ωget (← ωelem (← best_0.get) (← g_2.get)) "gobs"), «galaxy» := (← ωget (← ωelem (← best_0.get) (← g_2.get)) "galaxy"), «R» := (← ωget (← ωelem (← best_0.get) (← g_2.get)) "R")))
-    (ωsetter (← q_2.get) "name") (← ωelem (← names_0.get) (← g_2.get))
-    if true then return (← q_2.get)
-    return ωnull)))
-  (← (ωatSetter (← ωget (← cls% Sparc) "CACHE") ("flat" : String)) (← out_0.get)) |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_static "btfr" : (RList Btfr) := do
-  if ωtruthy (!ωisNull (← ωelem (← ωget (← cls% Sparc) "CACHE") ("btfr" : String))) then
-    if true then return (← ωelem (← ωget (← cls% Sparc) "CACHE") ("btfr" : String))
-    pure ()
-  let t_0 ← IO.mkRef (← call! (← cls% Measured) "of" (("sparc-btfr" : String)))
-  if ωtruthy (ωisNull (← t_0.get)) then
-    (← app! fail (("sparc-btfr is not on disk - run `npx ray data` and try again" : String))) |> ωsink
-    pure ()
-  let c_0 ← IO.mkRef (← ωget (← t_0.get) "columns")
-  let names_0 ← IO.mkRef (← ωelem (← ωget (← t_0.get) "header") ("names" : String))
-  let out_0 ← IO.mkRef (← dot! (← dot! (← ωrrange (← ωget (← t_0.get) "rows")) rfilter ((fn! [i_3] do
-    if true then return (← ωgt (← ωelem (← ωelem (← c_0.get) ("Vf" : String)) (← i_3.get)) (0 : Float))
-    return ωnull))) rmap ((fn! [i_2] do
-    if true then return (← new! Btfr («name» := (← ωelem (← names_0.get) (← i_2.get)), «galaxy» := (← ωelem (← ωelem (← c_0.get) ("galaxy" : String)) (← i_2.get)), «vf» := (← ωelem (← ωelem (← c_0.get) ("Vf" : String)) (← i_2.get)), «err» := (← ωelem (← ωelem (← c_0.get) ("e_Vf" : String)) (← i_2.get)), «mass» := (← ωmul (← ωpow (10 : Float) (← ωelem (← ωelem (← c_0.get) ("log(Mb)" : String)) (← i_2.get))) (← ωget (← cls% Sparc) "MSUN")), «err_mass» := (← ωelem (← ωelem (← c_0.get) ("e_log(Mb)" : String)) (← i_2.get))))
-    return ωnull)))
-  (← (ωatSetter (← ωget (← cls% Sparc) "CACHE") ("btfr" : String)) (← out_0.get)) |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_static "discs" : (RList HighZ) := do
-  if ωtruthy (!ωisNull (← ωelem (← ωget (← cls% Sparc) "CACHE") ("discs" : String))) then
-    if true then return (← ωelem (← ωget (← cls% Sparc) "CACHE") ("discs" : String))
-    pure ()
-  let d_0 ← IO.mkRef (← call! (← cls% Measured) "of" (("genzel-discs" : String)))
-  if ωtruthy (ωisNull (← d_0.get)) then
-    (← app! fail (("genzel-discs is not on disk - run `npx ray data` and try again" : String))) |> ωsink
-    pure ()
-  let c_0 ← IO.mkRef (← ωget (← d_0.get) "columns")
-  let names_0 ← IO.mkRef (← ωelem (← ωget (← d_0.get) "header") ("names" : String))
-  let out_0 ← IO.mkRef (← dot! (← ωrrange (← dot! (← names_0.get) rlength ())) rmap ((fn! [i_2] do
-    if true then return (← new! HighZ («name» := (← ωelem (← names_0.get) (← i_2.get)), «redshift» := (← ωelem (← ωelem (← c_0.get) ("z" : String)) (← i_2.get)), «Mb» := (← ωelem (← ωelem (← c_0.get) ("Mb" : String)) (← i_2.get)), «Re» := (← ωelem (← ωelem (← c_0.get) ("Re" : String)) (← i_2.get)), «fraction» := (← ωelem (← ωelem (← c_0.get) ("fDM" : String)) (← i_2.get)), «err» := (← ωelem (← ωelem (← c_0.get) ("e_fDM" : String)) (← i_2.get)), «limit» := (← ωgt (← ωelem (← ωelem (← c_0.get) ("limit" : String)) (← i_2.get)) 0.5)))
-    return ωnull)))
-  (← (ωatSetter (← ωget (← cls% Sparc) "CACHE") ("discs" : String)) (← out_0.get)) |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_static "disc_arrival" (d_0 : HighZ) : Float := do
-  if true then return (← ωdiv (← ωmul (← ωmul (← ωmul (← ωget (← cls% Sparc) "G_NEWTON") (← ωget (← d_0.get) "Mb")) (← ωpow (10 : Float) (11 : Float))) (← ωget (← cls% Sparc) "MSUN")) (← ωpow ((← ωmul (← ωget (← d_0.get) "Re") (← ωget (← cls% Sparc) "KPC"))) (2 : Float)))
-  return ωnull
-ray_impl_static "disc_felt" (d_0 : HighZ) : Float := do
-  if true then return (← ωtern (ωtruthy (← ωlt (← ωget (← d_0.get) "fraction") (1 : Float))) (do pure (← ωdiv (← call! (← cls% Sparc) "disc_arrival" ((← d_0.get))) ((← ωsub (1 : Float) (← ωget (← d_0.get) "fraction"))))) (do pure (0.0 / 0.0 : Float)))
-  return ωnull
-end Sparc
+ray_impl_field "name" : String := do
+  return ("" : String)
+end RarPoint
 
 
 

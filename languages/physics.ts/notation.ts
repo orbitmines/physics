@@ -425,6 +425,13 @@ export const notation = <N,>(React: Runtime<N>, theorems?: Registry) => {
   // —— and a theorem, cited by name ——
   const Absent = ({ says }: { says: string }) =>
     div({ margin: "1.5em 0", padding: "0.9em 1em", textAlign: "center", border: `1px dashed ${BORROWED}`, borderRadius: 3, color: BORROWED, fontSize: "0.8em", letterSpacing: "0.04em" }, says);
+  /*
+   * the visuals a theory draws beside a step (`Theory.beside`): side by side while the panel has the room for two, one
+   * under the other on a narrow screen - each a square, never wider than it reads well at
+   */
+  const Films = ({ ids }: { ids: string[] }) =>
+    div({ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0.8rem", padding: "1em 0 0.2em" },
+      list(...ids.map(id => div({ flex: "1 1 13rem", minWidth: 0, maxWidth: "24rem" }, h(Film, { id, style: { margin: 0, aspectRatio: "1 / 1" } })))));
   const behind = (p: Proved): Derivation<N> => ({
     label: p.theorem,
     title: p.about ? h(Markup, { of: p.about }) : p.theorem,
@@ -434,7 +441,8 @@ export const notation = <N,>(React: Runtime<N>, theorems?: Registry) => {
       list(...p.steps.map(step => h(Step, { eq: pieces(step.line) },
         h(Because, null, step.via),
         step.working.length ? div({ fontFamily: SERIF, color: DIM, fontSize: "0.95em", padding: "0 0 0.8em", overflowX: "auto", position: "relative" }, list(...step.working.map(w => div({ padding: "0.15em 0" }, pieces(w))))) : null,
-        pieces(step.because)))),
+        pieces(step.because),
+        step.films?.length ? h(Films, { ids: step.films }) : null))),
       p.parts.length ? list(
         h(Head, null, "which part is which"),
         h(Rows, { of: p.parts.map(x => [pieces(x.part), list(div({ color: INK }, x.is), div({ paddingTop: "0.3em" }, pieces(x.because)))] as [Content<N>, Content<N>]) }),

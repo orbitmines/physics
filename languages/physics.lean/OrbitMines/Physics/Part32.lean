@@ -11,9 +11,9 @@ namespace Expr
 ray_impl_field "kind" : String := do
   return ωnull
 ray_impl_sfield "SYMBOLS" : Value := do
-  return (← ωlst #[("ρ" : String), ("β" : String), ("ω" : String), ("ν" : String), ("σ" : String), ("m_l" : String), ("n_f" : String), ("DEG" : String), ("F" : String), ("n" : String), ("δ" : String), ("λ" : String), ("Φ" : String), ("D" : String), ("L" : String), ("r" : String), ("S" : String), ("v" : String), ("c" : String), ("Rb" : String), ("sigma_tr" : String), ("rho_inf" : String), ("infty" : String)])
+  return (← ωlst #[("ρ" : String), ("β" : String), ("ω" : String), ("ν" : String), ("σ" : String), ("m_l" : String), ("n_f" : String), ("DEG" : String), ("F" : String), ("n" : String), ("δ" : String), ("λ" : String), ("Φ" : String), ("D" : String), ("L" : String), ("r" : String), ("S" : String), ("v" : String), ("c" : String), ("Rb" : String), ("sigma_tr" : String), ("rho_inf" : String), ("infty" : String), ("ξ" : String), ("η" : String), ("h" : String), ("μ" : String)])
 ray_impl_sfield "NAMES" : Value := do
-  return (← ωlst #[("\\rho" : String), ("\\beta" : String), ("\\omega" : String), ("\\nu" : String), ("\\sigma" : String), ("l.\\bar{m}" : String), ("n_{f}" : String), ("DEG" : String), ("F" : String), ("\\rho" : String), ("\\delta" : String), ("\\lambda" : String), ("\\Phi" : String), ("D" : String), ("L" : String), ("r" : String), ("S" : String), ("v" : String), ("\\bar{c}" : String), ("\\bar{R}" : String), ("\\sigma_{tr}" : String), ("\\rho_{\\infty}" : String), ("\\infty" : String)])
+  return (← ωlst #[("\\rho" : String), ("\\beta" : String), ("\\omega" : String), ("\\nu" : String), ("\\sigma" : String), ("l.\\bar{m}" : String), ("n_{f}" : String), ("DEG" : String), ("F" : String), ("\\rho" : String), ("\\delta" : String), ("\\lambda" : String), ("\\Phi" : String), ("D" : String), ("L" : String), ("r" : String), ("S" : String), ("v" : String), ("\\bar{c}" : String), ("\\bar{R}" : String), ("\\sigma_{tr}" : String), ("\\rho_{\\infty}" : String), ("\\infty" : String), ("\\xi" : String), ("\\eta" : String), ("h" : String), ("\\mu" : String)])
 ray_impl_field "value" : Float := do
   return (0 : Float)
 ray_impl_field "label" : String := do
@@ -1644,9 +1644,19 @@ ray_impl_static "expand" (e_0 : Expr) : Expr := do
       if true then return (← call! (← cls% Expr) "expand" ((← x_2.get)))
       return ωnull)))))))
     pure ()
-  if ωtruthy (← ωeqv (← ωget (← t_0.get) "kind") ("mul" : String)) then
-    let out_0 ← IO.mkRef (← dot! (← dot! (← ωget (← t_0.get) "of") rmap ((fn! [x_3] do
-      if true then return (← call! (← cls% Expr) "expand" ((← x_3.get)))
+  let whole_0 ← IO.mkRef ωnull
+  whole_0.set (fn! [(x : Expr)] do
+      if true then return (← ωandV (← ωandV (← ωandV (← ωandV (← ωeqv (← ωget x "kind") ("pow" : String)) (do pure (← ωeqv (← ωget (← ωget x "base") "kind") ("add" : String)))) (do pure (← ωeqv (← ωget (← ωget x "power") "kind") ("num" : String)))) (do pure (← ωgt (← ωget (← ωget x "power") "value") (1 : Float)))) (do pure (← call! (← cls% Expr) "is_integer" ((← ωget (← ωget x "power") "value")))))
+      return ωnull)
+  let brackets_0 ← IO.mkRef ωnull
+  brackets_0.set (fn! [(x : Expr)] do
+      if true then return (← ωtern (ωtruthy (← app! (← whole_0.get) (x))) (do pure (← dot! (← ωrrange (← ωget (← ωget x "power") "value")) rmap ((fn! [i_2] do
+        if true then return (← call! (← cls% Expr) "expand" ((← ωget x "base")))
+        return ωnull)))) (do pure (← ωlst #[(← call! (← cls% Expr) "expand" (x))])))
+      return ωnull)
+  if ωtruthy (← ωorV (← ωeqv (← ωget (← t_0.get) "kind") ("mul" : String)) (do pure (← app! (← whole_0.get) ((← t_0.get))))) then
+    let out_0 ← IO.mkRef (← dot! (← dot! ((← ωtern (ωtruthy (← ωeqv (← ωget (← t_0.get) "kind") ("mul" : String))) (do pure (← ωget (← t_0.get) "of")) (do pure (← ωlst #[(← t_0.get)])))) rreduce ((← ωlst #[]), (fn! [acc_3 x_3] do
+      if true then return (← dot! (← acc_3.get) rconcat ((← app! (← brackets_0.get) ((← x_3.get)))))
       return ωnull))) rreduce ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float)))]), (fn! [out_2 p_2] do
       if true then return (← dot! (← out_2.get) rreduce ((← ωlst #[]), (fn! [next_4 a_4] do
         if true then return (← dot! ((← ωtern (ωtruthy (← ωeqv (← ωget (← p_2.get) "kind") ("add" : String))) (do pure (← ωget (← p_2.get) "of")) (do pure (← ωlst #[(← p_2.get)])))) rreduce ((← next_4.get), (fn! [n_6 b_6] do

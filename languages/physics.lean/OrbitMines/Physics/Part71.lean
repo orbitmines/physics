@@ -16,6 +16,8 @@ ray_impl_field "sources" : (RList Float) := do
   return (← ωlst #[])
 ray_impl_field "says" : String := do
   return ("" : String)
+ray_impl_field "ways" : (RList Value) := do
+  return (← ωlst #[])
 end Lane
 
 

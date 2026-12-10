@@ -31,6 +31,8 @@ ray_impl_method "link" (a_0 : Boundary) (b_0 : Boundary) : Value := do
 ray_impl_getter "active" : Bool := do
   if true then return (← ωandV (← ωandV (← ωandV (!ωisNull (← ωget self "initial")) (do pure (!ωisNull (← ωget self "terminal")))) (do pure (← ωget (← ωget self "initial") "active"))) (do pure (← ωget (← ωget self "terminal") "active")))
   return ωnull
+ray_impl_field "coin" : Float := do
+  return (0 : Float)
 ray_impl_getter "ANNIHILATE" : Value := do
   (← ωget (← ωget (← ωget self "initial") "ray") "deactivate") |> ωsink
   (← ωget (← ωget (← ωget self "terminal") "ray") "deactivate") |> ωsink
@@ -43,10 +45,10 @@ ray_impl_getter "ANNIHILATE" : Value := do
   let a_0 ← IO.mkRef (← ωget (← ωget self "initial") "ray")
   let b_0 ← IO.mkRef (← ωget (← ωget self "terminal") "ray")
   if !ωtruthy (← ωget (← ωelem (← ωget (← here_0.get) "rays") (← call! (← g_0.get) "opposite" ((← ωget (← a_0.get) "exit")))) "active") then
-    (← call! (← ωget (← here_0.get) "world") "grow" ((← ωsub (← ωget (← here_0.get) "at") (← ωelem (← ωget (← g_0.get) "offsets") (← ωget (← a_0.get) "exit"))))) |> ωsink
+    (← call! (← ωget (← here_0.get) "world") "grow" ((← ωget (← ωelem (← ωget (← here_0.get) "rays") (← call! (← g_0.get) "opposite" ((← ωget (← a_0.get) "exit")))) "terminal"))) |> ωsink
     pure ()
   if !ωtruthy (← ωget (← ωelem (← ωget (← there_0.get) "rays") (← call! (← g_0.get) "opposite" ((← ωget (← b_0.get) "exit")))) "active") then
-    (← call! (← ωget (← there_0.get) "world") "grow" ((← ωsub (← ωget (← there_0.get) "at") (← ωelem (← ωget (← g_0.get) "offsets") (← ωget (← b_0.get) "exit"))))) |> ωsink
+    (← call! (← ωget (← there_0.get) "world") "grow" ((← ωget (← ωelem (← ωget (← there_0.get) "rays") (← call! (← g_0.get) "opposite" ((← ωget (← b_0.get) "exit")))) "terminal"))) |> ωsink
     pure ()
   if true then return (← call! (← here_0.get) "fold" ((← there_0.get)))
   return ωnull

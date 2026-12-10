@@ -9,6 +9,187 @@
 
 namespace orbitmines::physics {
 
+static void C_Proved(Cls& c) {
+  c.field("theorem", nullptr);
+  c.field("theory", nullptr);
+  c.field("asks", nullptr);
+  c.field("about", nullptr);
+  c.field("concluded", [](const Value& self) -> Value { return null; });
+  c.field("also", [](const Value& self) -> Value { return null; });
+  c.field("leads", [](const Value& self) -> Value { return null; });
+  c.field("then", [](const Value& self) -> Value { return null; });
+  c.field("space", [](const Value& self) -> Value { return null; });
+  c.field("folds", [](const Value& self) -> Value { return null; });
+  c.field("together", [](const Value& self) -> Value { return null; });
+  c.field("field", [](const Value& self) -> Value { return null; });
+  c.field("beneath", [](const Value& self) -> Value { return list({  }); });
+  c.field("parts", [](const Value& self) -> Value { return list({  }); });
+  c.field("standing_for", [](const Value& self) -> Value { return list({  }); });
+  c.field("standing", [](const Value& self) -> Value { return false; });
+  c.field("missing", [](const Value& self) -> Value { return list({  }); });
+  c.field("cites", [](const Value& self) -> Value { return list({  }); });
+  c.field("terms", [](const Value& self) -> Value { return list({  }); });
+  c.field("steps", [](const Value& self) -> Value { return list({  }); });
+  c.statik("NULL", [](Value self, const Args& a1) -> Value {
+    auto x_0 = cell(arg(a1, 0));
+    return (truthy(eq(x_0->v, null)) ? Value("null") : Value(quoted(x_0->v)));
+    return null;
+  });
+  c.getter("under", [](Value self, const Args& a1) -> Value {
+    return "{ \"theory\": " + str(quoted(get(self, S<"theory">()))) + ", \"geometry\": \"any\", \"D\": null, \"DEG\": null, \"N\": null, \"T\": null, \"seeds\": [], \"regime\": null, \"regimeSays\": null }";
+    return null;
+  });
+  c.getter("json", [](Value self, const Args& a1) -> Value {
+    auto sep_0 = cell(); sep_0->v = ", ";
+    auto steps_0 = cell(); steps_0->v = m_join(m_map(get(self, S<"steps">()), fn([=](const Args& a3) -> Value {
+      auto l_2 = cell(arg(a3, 0));
+      return get(l_2->v, S<"json">());
+      return null;
+    })), sep_0->v);
+    auto missing_0 = cell(); missing_0->v = m_join(m_map(get(self, S<"missing">()), fn([=](const Args& a3) -> Value {
+      auto m_2 = cell(arg(a3, 0));
+      return quoted(m_2->v);
+      return null;
+    })), sep_0->v);
+    auto parts_0 = cell(); parts_0->v = m_join(m_map(get(self, S<"parts">()), fn([=](const Args& a3) -> Value {
+      auto p_2 = cell(arg(a3, 0));
+      return "{\"part\": " + str(quoted(get(p_2->v, S<"part">()))) + ", \"is\": " + str(quoted(get(p_2->v, S<"stands">()))) + ", \"because\": " + str(quoted(get(p_2->v, S<"because">()))) + "}";
+      return null;
+    })), sep_0->v);
+    auto standing_0 = cell(); standing_0->v = m_join(m_map(get(self, S<"standing_for">()), fn([=](const Args& a3) -> Value {
+      auto p_2 = cell(arg(a3, 0));
+      return "{\"name\": " + str(quoted(get(p_2->v, S<"name">()))) + ", \"is\": " + str(quoted(get(p_2->v, S<"stands">()))) + ", \"because\": " + str(quoted(get(p_2->v, S<"because">()))) + "}";
+      return null;
+    })), sep_0->v);
+    auto terms_0 = cell(); terms_0->v = m_join(m_map(get(self, S<"terms">()), fn([=](const Args& a3) -> Value {
+      auto t_2 = cell(arg(a3, 0));
+      return "{\"symbol\": " + str(quoted(get(t_2->v, S<"symbol">()))) + ", \"sign\": " + str(get(t_2->v, S<"sign">())) + ", \"degree\": " + str(get(t_2->v, S<"degree">())) + ", \"facing\": " + str(get(t_2->v, S<"facing">())) + ", \"rays\": " + str(quoted(get(t_2->v, S<"rays">()))) + ", \"space\": " + str(quoted(get(t_2->v, S<"space">()))) + ", \"rules\": [" + str(m_join(m_map(get(t_2->v, S<"rules">()), fn([=](const Args& a5) -> Value {
+        auto r_4 = cell(arg(a5, 0));
+        return quoted(r_4->v);
+        return null;
+      })), sep_0->v)) + "], \"says\": " + str(quoted(get(t_2->v, S<"says">()))) + "}";
+      return null;
+    })), sep_0->v);
+    auto cites_0 = cell(); cites_0->v = m_join(m_map(get(self, S<"cites">()), fn([=](const Args& a3) -> Value {
+      auto c__2 = cell(arg(a3, 0));
+      return "{\"key\": " + str(quoted(get(c__2->v, S<"key">()))) + ", \"short\": " + str(quoted(get(c__2->v, S<"short">()))) + "}";
+      return null;
+    })), sep_0->v);
+    return "{\"theorem\": " + str(quoted(get(self, S<"theorem">()))) + ", \"asks\": " + str(quoted(get(self, S<"asks">()))) + ", \"about\": " + str(quoted(get(self, S<"about">()))) + ", \"under\": " + str(get(self, S<"under">())) + ", \"beneath\": [" + str(m_join(m_map(get(self, S<"beneath">()), fn([=](const Args& a3) -> Value {
+      auto b_2 = cell(arg(a3, 0));
+      return quoted(b_2->v);
+      return null;
+    })), sep_0->v)) + "], \"concluded\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"concluded">()) })) + ", \"leads\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"leads">()) })) + ", \"then\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"then">()) })) + ", \"also\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"also">()) })) + ", \"parts\": [" + str(parts_0->v) + "], \"standing_for\": [" + str(standing_0->v) + "], \"space\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"space">()) })) + ", \"standing\": " + str(get(self, S<"standing">())) + ", \"missing\": [" + str(missing_0->v) + "], \"cites\": [" + str(cites_0->v) + "], \"terms\": [" + str(terms_0->v) + "], \"probes\": [], \"steps\": [" + str(steps_0->v) + "], \"glossary\": {}}";
+    return null;
+  });
+  c.getter("signature", [](Value self, const Args& a1) -> Value {
+    auto sep_0 = cell(); sep_0->v = ", ";
+    auto steps_0 = cell(); steps_0->v = m_join(m_map(get(self, S<"steps">()), fn([=](const Args& a3) -> Value {
+      auto l_2 = cell(arg(a3, 0));
+      return "[" + str(quoted(get(l_2->v, S<"kind">()))) + ", " + str(quoted(get(l_2->v, S<"via">()))) + ", " + str(quoted(get(l_2->v, S<"line">()))) + "]";
+      return null;
+    })), sep_0->v);
+    return "{\"concluded\":" + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"concluded">()) })) + ",\"standing\":" + str(get(self, S<"standing">())) + ",\"missing\":[" + str(m_join(m_map(get(self, S<"missing">()), fn([=](const Args& a3) -> Value {
+      auto m_2 = cell(arg(a3, 0));
+      return quoted(m_2->v);
+      return null;
+    })), sep_0->v)) + "],\"steps\":[" + str(steps_0->v) + "]}";
+    return null;
+  });
+  c.getter("group", [](Value self, const Args& a1) -> Value {
+    return "{\n  \"theorem\": " + str(quoted(get(self, S<"theorem">()))) + ",\n  \"theories\": [\n    {\n      \"theory\": " + str(quoted(get(self, S<"theory">()))) + ",\n      \"results\": [\n        {\n          \"signature\": " + str(quoted(get(self, S<"signature">()))) + ",\n          \"variants\": [" + str(get(self, S<"json">())) + "]\n        }\n      ]\n    }\n  ]\n}\n";
+    return null;
+  });
+  c.getter("registry", [](Value self, const Args& a1) -> Value {
+    auto sep_0 = cell(); sep_0->v = ", ";
+    auto theory_0 = cell(); theory_0->v = m_first(filt(get(K(S<"Gen">()), S<"theories">()), fn([=](const Args& a3) -> Value {
+      auto t_2 = cell(arg(a3, 0));
+      return eq(get(t_2->v, S<"name">()), get(self, S<"theory">()));
+      return null;
+    })));
+    auto steps_0 = cell(); steps_0->v = m_join(m_map(get(self, S<"steps">()), fn([=](const Args& a3) -> Value {
+      auto l_2 = cell(arg(a3, 0));
+      return call(l_2->v, S<"registry">(), { theory_0->v });
+      return null;
+    })), sep_0->v);
+    auto parts_0 = cell(); parts_0->v = m_join(m_map(get(self, S<"parts">()), fn([=](const Args& a3) -> Value {
+      auto p_2 = cell(arg(a3, 0));
+      return "{\"part\": " + str(quoted(get(p_2->v, S<"part">()))) + ", \"is\": " + str(quoted(get(p_2->v, S<"stands">()))) + ", \"because\": " + str(quoted(get(p_2->v, S<"because">()))) + "}";
+      return null;
+    })), sep_0->v);
+    auto standing_0 = cell(); standing_0->v = m_join(m_map(get(self, S<"standing_for">()), fn([=](const Args& a3) -> Value {
+      auto p_2 = cell(arg(a3, 0));
+      return "{\"name\": " + str(quoted(get(p_2->v, S<"name">()))) + ", \"is\": " + str(quoted(get(p_2->v, S<"stands">()))) + ", \"because\": " + str(quoted(get(p_2->v, S<"because">()))) + "}";
+      return null;
+    })), sep_0->v);
+    return "" + str(quoted(get(self, S<"theorem">()))) + ": {\"theorem\": " + str(quoted(get(self, S<"theorem">()))) + ", \"theory\": " + str(quoted(get(self, S<"theory">()))) + ", \"asks\": " + str(quoted(get(self, S<"asks">()))) + ", \"about\": " + str(quoted(get(self, S<"about">()))) + ", \"concluded\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"concluded">()) })) + ", \"beneath\": [" + str(m_join(m_map(get(self, S<"beneath">()), fn([=](const Args& a3) -> Value {
+      auto b_2 = cell(arg(a3, 0));
+      return quoted(b_2->v);
+      return null;
+    })), sep_0->v)) + "], \"also\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"also">()) })) + ", \"leads\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"leads">()) })) + ", \"then\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"then">()) })) + ", \"space\": " + str(call(K(S<"Proved">()), S<"NULL">(), { get(self, S<"space">()) })) + ", \"standing\": " + str(get(self, S<"standing">())) + ", \"missing\": [" + str(m_join(m_map(get(self, S<"missing">()), fn([=](const Args& a3) -> Value {
+      auto m_2 = cell(arg(a3, 0));
+      return quoted(m_2->v);
+      return null;
+    })), sep_0->v)) + "], \"cites\": [" + str(m_join(m_map(get(self, S<"cites">()), fn([=](const Args& a3) -> Value {
+      auto c__2 = cell(arg(a3, 0));
+      return quoted(get(c__2->v, S<"key">()));
+      return null;
+    })), sep_0->v)) + "], \"steps\": [" + str(steps_0->v) + "], \"standingFor\": [" + str(standing_0->v) + "], \"parts\": [" + str(parts_0->v) + "]}";
+    return null;
+  });
+}
+static const bool R_Proved = define_class("Proved", "Node", &C_Proved);
+
+static void C_Proof(Cls& c) {
+  c.field("theory", nullptr);
+  c.field("proved", nullptr);
+  c.method("theorem", [](Value self, const Args& a1) -> Value {
+    auto id_0 = cell(arg(a1, 0));
+    return m_first(filt(get(self, S<"proved">()), fn([=](const Args& a3) -> Value {
+      auto p_2 = cell(arg(a3, 0));
+      return eq(get(p_2->v, S<"theorem">()), id_0->v);
+      return null;
+    })));
+    return null;
+  });
+  c.method("has", [](Value self, const Args& a1) -> Value {
+    auto id_0 = cell(arg(a1, 0));
+    return (!eq(call(self, S<"theorem">(), { id_0->v }), null));
+    return null;
+  });
+  c.method("concluded", [](Value self, const Args& a1) -> Value {
+    auto id_0 = cell(arg(a1, 0));
+    auto p_0 = cell(); p_0->v = call(self, S<"theorem">(), { id_0->v });
+    return (truthy(eq(p_0->v, null)) ? Value(null) : Value(get(p_0->v, S<"concluded">())));
+    return null;
+  });
+  c.method("standing", [](Value self, const Args& a1) -> Value {
+    auto id_0 = cell(arg(a1, 0));
+    auto p_0 = cell(); p_0->v = call(self, S<"theorem">(), { id_0->v });
+    return (truthy(eq(p_0->v, null)) ? Value(false) : Value(get(p_0->v, S<"standing">())));
+    return null;
+  });
+  c.getter("ids", [](Value self, const Args& a1) -> Value {
+    return m_map(get(self, S<"proved">()), fn([=](const Args& a3) -> Value {
+      auto p_2 = cell(arg(a3, 0));
+      return get(p_2->v, S<"theorem">());
+      return null;
+    }));
+    return null;
+  });
+  c.getter("json", [](Value self, const Args& a1) -> Value {
+    auto sep_0 = cell(); sep_0->v = ", ";
+    auto items_0 = cell(); items_0->v = m_join(m_map(get(self, S<"proved">()), fn([=](const Args& a3) -> Value {
+      auto p_2 = cell(arg(a3, 0));
+      return get(p_2->v, S<"registry">());
+      return null;
+    })), sep_0->v);
+    return "" + str(quoted(get(self, S<"theory">()))) + ": {" + str(items_0->v) + "}";
+    return null;
+  });
+}
+static const bool R_Proof = define_class("Proof", "Node", &C_Proof);
+
 static void C_TermInfo(Cls& c) {
   c.field("term", nullptr);
   c.getter("rules", [](Value self, const Args& a1) -> Value {

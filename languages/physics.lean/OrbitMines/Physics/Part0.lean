@@ -58,18 +58,69 @@ ray_impl_getter "along" : Vector := do
 ray_impl_getter "ahead" : Vertex := do
   if true then return (← call! (← ωget self "vertex") "outward" ((← ωget self "exit")))
   return ωnull
+ray_impl_field "incoming" : (RList Ray) := do
+  return (← ωlst #[])
+ray_impl_field "going" : Ray := do
+  return ωnull
 ray_impl_getter "facing" : Ray := do
   if true then return (← ωgetOpt (← ωget (← ωget self "terminal") "across") "ray")
   return ωnull
 ray_impl_getter "steps" : Ray := do
-  if true then return (← ωelem (← ωgetOpt (← ωget self "ahead") "rays") (← ωget self "exit"))
+  let there_0 ← IO.mkRef (← ωgetOpt (← ωget (← ωget self "terminal") "across") "vertex")
+  if true then return (← ωtern (ωtruthy (ωisNull (← there_0.get))) (do pure ωnull) (do pure (← ωelem (← ωget (← there_0.get) "rays") (← ωget self "exit"))))
   return ωnull
 ray_impl_getter "turns" : Ray := do
   if true then return (← call! (← ωget (← ωget self "vertex") "world") "draw" ((← ωlst #[(1 : Float), (← ωget (← ωget self "vertex") "worth")]), (← ωlst #[(← ωget self "steps"), (fn! [d_1] do
-    if true then return (← ωelem (← ωgetOpt (← call! (← ωget self "vertex") "outward" ((← d_1.get))) "rays") (← d_1.get))
+    if true then return (← ωelem (← ωget (← ωgetOpt (← ωget (← ωget (← ωelem (← ωget (← ωget self "vertex") "rays") (← d_1.get)) "terminal") "across") "vertex") "rays") (← d_1.get))
     return ωnull)])))
   return ωnull
+ray_impl_field "bound" : Ray := do
+  return ωnull
+ray_impl_method "exchange" (to_0 : Ray) : Ray := do
+  if ωtruthy (!ωisNull (← ωget self "bound")) then
+    let given_0 ← IO.mkRef (← ωget self "bound")
+    (ωsetter self "bound") ωnull
+    if true then return (← given_0.get)
+    pure ()
+  let straight_0 ← IO.mkRef (← ωget self "steps")
+  if ωtruthy (← ωorV (← ωorV (← ωeqv (← to_0.get) self) (do pure (ωisNull (← straight_0.get)))) (do pure (← ωeqv (← to_0.get) (← straight_0.get)))) then
+    if true then return (← to_0.get)
+    pure ()
+  if ωtruthy (← dot! (← ωget (← ωget self "vertex") "rays") rsome ((fn! [r_2] do
+    if true then return (← ωeqv (← ωget (← r_2.get) "bound") (← to_0.get))
+    return ωnull))) then
+    if true then return (← straight_0.get)
+    pure ()
+  let partner_0 ← IO.mkRef (← dot! (← dot! (← ωget (← ωget self "vertex") "rays") rfilter ((fn! [r_2] do
+    if true then return (← ωandV (← ωnev (← r_2.get) self) (do pure (← ωeqv (← ωget (← r_2.get) "steps") (← to_0.get))))
+    return ωnull))) rfirst ())
+  if ωtruthy (ωisNull (← partner_0.get)) then
+    if true then return (← straight_0.get)
+    pure ()
+  if ωtruthy (← dot! (← ωget (← to_0.get) "incoming") rempty ()) then
+    let moved_0 ← IO.mkRef (← ωandV (!ωisNull (← ωget (← partner_0.get) "going")) (do pure (← dot! (← ωget (← ωget (← partner_0.get) "going") "incoming") rsome ((fn! [x_2] do
+      if true then return (← ωeqv (← x_2.get) (← partner_0.get))
+      return ωnull)))))
+    if ωtruthy (← ωandV (← ωget (← partner_0.get) "active") (do pure (ωnotV (← moved_0.get)))) then
+      (ωsetter (← partner_0.get) "bound") (← straight_0.get)
+      pure ()
+    if true then return (← to_0.get)
+    pure ()
+  if ωtruthy (← ωandV (← ωeqv (← dot! (← ωget (← to_0.get) "incoming") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωelem (← ωget (← to_0.get) "incoming") (0 : Float)) (← partner_0.get)))) then
+    (ωsetter (← to_0.get) "incoming") (← ωlst #[])
+    (ωsetter (← ωget (← to_0.get) "initial") "arriving") false
+    (ωsetter (← ωget (← to_0.get) "terminal") "arriving") false
+    (← call! (← partner_0.get) "land" ((← straight_0.get))) |> ωsink
+    if true then return (← to_0.get)
+    pure ()
+  if true then return (← straight_0.get)
+  return ωnull
 ray_impl_method "hand" (to_0 : Ray) : Value := do
+  if true then return (← call! self "land" ((← call! self "exchange" ((← to_0.get)))))
+  return ωnull
+ray_impl_method "land" (to_0 : Ray) : Value := do
+  (← dot! (← ωget (← to_0.get) "incoming") rpush (self)) |> ωsink
+  (ωsetter self "going") (← to_0.get)
   (ωsetter (← ωget (← to_0.get) "initial") "arriving") true
   (ωsetter (← ωget (← to_0.get) "terminal") "arriving") true
   for e1 in (← ωitems (← ωget (← ωget (← ωget (← ωget self "vertex") "world") "theory") "carried")) do
@@ -77,6 +128,22 @@ ray_impl_method "hand" (to_0 : Ray) : Value := do
     (ωatSetter (← to_0.get) (← name_1.get)) (← ωelem self (← name_1.get))
     pure ()
   Value.null |> ωsink
+  return ωnull
+ray_impl_getter "stay" : Value := do
+  if ωtruthy (← ωeqv (← ωget self "going") self) then
+    if true then return ωnull
+    pure ()
+  if ωtruthy (!ωisNull (← ωget self "going")) then
+    let left_0 ← IO.mkRef (← ωget self "going")
+    (ωsetter (← left_0.get) "incoming") (← dot! (← ωget (← left_0.get) "incoming") rfilter ((fn! [x_2] do
+      if true then return (← ωnev (← x_2.get) self)
+      return ωnull)))
+    if ωtruthy (← dot! (← ωget (← left_0.get) "incoming") rempty ()) then
+      (ωsetter (← ωget (← left_0.get) "initial") "arriving") false
+      (ωsetter (← ωget (← left_0.get) "terminal") "arriving") false
+      pure ()
+    pure ()
+  if true then return (← call! self "land" (self))
   return ωnull
 ray_impl_getter "settle" : Value := do
   (ωsetter (← ωget self "initial") "active") (← ωget (← ωget self "initial") "arriving")
@@ -94,14 +161,7 @@ ray_impl_getter "MOVE" : Value := do
       pure ()
     if true then return ωnull
     pure ()
-  let here_0 ← IO.mkRef (← ωget self "vertex")
-  let there_0 ← IO.mkRef (← ωget (← to_0.get) "vertex")
-  if ωtruthy (← ωorV (ωnotV (← ωget (← there_0.get) "vacuum")) (do pure (ωnotV (← ωget (← here_0.get) "vacuum")))) then
-    (← call! self "hand" ((← to_0.get))) |> ωsink
-    if true then return ωnull
-    pure ()
-  (← call! (← here_0.get) "swap" ((← there_0.get))) |> ωsink
-  if true then return (← call! self "hand" ((← ωelem (← ωget (← here_0.get) "rays") (← ωget (← to_0.get) "exit"))))
+  if true then return (← call! self "hand" ((← to_0.get)))
   return ωnull
 ray_impl_getter "SETTLE" : Value := do
   if true then return (← ωget self "settle")

@@ -37,9 +37,13 @@ ray_impl_getter "potential" : Float := do
   if true then return (0 : Float)
   return ωnull
 ray_impl_getter "worth" : (RList Float) := do
-  if true then return (← dot! (← ωget self "folds") rmap ((fn! [f_2] do
+  if true then return (← ωtern (ωtruthy (← ωget (← ωget self "world") "spreads_record")) (do pure (← dot! (← ωget self "folds") rmap ((fn! [__2] do
+    if true then return (← ωdiv (← ωmul (← ωget (← cls% Vertex) "WORTH") (← dot! (← ωget self "folds") rreduce ((0 : Float), (fn! [a_4 f_4] do
+      if true then return (← ωadd (← a_4.get) (← f_4.get))
+      return ωnull)))) (← dot! (← ωget self "folds") rlength ()))
+    return ωnull)))) (do pure (← dot! (← ωget self "folds") rmap ((fn! [f_2] do
     if true then return (← ωmul (← ωget (← cls% Vertex) "WORTH") (← f_2.get))
-    return ωnull)))
+    return ωnull)))))
   return ωnull
 ray_impl_field "held" : (RList Vertex) := do
   return (← ωlst #[])
@@ -64,13 +68,16 @@ ray_impl_method "emits" (d_0 : Float) : Bool := do
   return ωnull
 ray_impl_method "outward" (d_0 : Float) : Vertex := do
   let there_0 ← IO.mkRef (← ωgetOpt (← ωget (← ωget (← ωelem (← ωget self "rays") (← d_0.get)) "terminal") "across") "vertex")
-  if ωtruthy (ωisNull (← there_0.get)) then
+  if ωtruthy (← ωorV (ωisNull (← there_0.get)) (do pure (← ωeqv (← there_0.get) self))) then
     if true then return ωnull
     pure ()
-  if ωtruthy (← ωget (← there_0.get) "alive") then
-    if true then return (← there_0.get)
+  if ωtruthy (ωnotV (← ωget (← there_0.get) "alive")) then
+    (← ωwr there_0 (← ωget (← there_0.get) "folded_into")) |> ωsink
     pure ()
-  if true then return (← ωtern (ωtruthy (← ωeqv (← ωget (← there_0.get) "folded_into") self)) (do pure (← call! (← there_0.get) "outward" ((← d_0.get)))) (do pure (← ωget (← there_0.get) "folded_into")))
+  if ωtruthy (← ωeqv (← there_0.get) self) then
+    (← ωwr there_0 (← ωgetOpt (← ωget (← ωget (← ωelem (← ωget (← there_0.get) "rays") (← d_0.get)) "terminal") "across") "vertex")) |> ωsink
+    pure ()
+  if true then return (← ωtern (ωtruthy ((← ωorV (ωisNull (← there_0.get)) (do pure (← ωeqv (← there_0.get) self))))) (do pure ωnull) (do pure (← there_0.get)))
   return ωnull
 ray_impl_method "drift" (d_0 : Float) : Vector := do
   if true then return (← ωtern (ωtruthy (ωisNull (← ωget self "folded_into"))) (do pure (← call! (← cls% Vector) "zero" ((← dot! (← ωget (← ωget self "at") "components") rlength ())))) (do pure (← ωsub (← ωget (← ωget self "folded_into") "at") (← ωget self "at"))))
@@ -79,17 +86,31 @@ ray_impl_getter "sinks" : Vector := do
   if true then return (← ωtern (ωtruthy (ωisNull (← ωget self "folded_into"))) (do pure (← call! (← cls% Vector) "zero" ((← dot! (← ωget (← ωget self "at") "components") rlength ())))) (do pure (← ωsub (← ωget (← ωget self "folded_into") "at") (← ωget self "at"))))
   return ωnull
 ray_impl_method "fold" (b_0 : Vertex) : Value := do
-  if ωtruthy (← ωeqv (← b_0.get) self) then
-    if true then return ωnull
-    pure ()
   let d_0 ← IO.mkRef (← dot! (← ωget self "rays") rindex_of ((← dot! (← dot! (← ωget self "rays") rfilter ((fn! [r_2] do
-    if true then return (← ωeqv (← call! self "outward" ((← ωget (← r_2.get) "exit"))) (← b_0.get))
+    if true then return (← ωeqv (← ωgetOpt (← ωget (← ωget (← r_2.get) "terminal") "across") "vertex") (← b_0.get))
     return ωnull))) rfirst ())))
   if ωtruthy (!ωisNull (← d_0.get)) then
     (ωatSetter (← ωget self "folds") (← d_0.get)) (← ωadd (← ωelem (← ωget self "folds") (← d_0.get)) (1 : Float))
     pure ()
-  (← call! self "hold" ((← b_0.get))) |> ωsink
-  (ωsetter (← ωget self "world") "folded") (← ωadd (← ωget (← ωget self "world") "folded") (1 : Float))
+  if ωtruthy (← ωorV (ωnotV (← ωget self "alive")) (do pure (ωnotV (← ωget (← b_0.get) "alive")))) then
+    if true then return ωnull
+    pure ()
+  (← dot! (← ωget self "offers") rpush ((← b_0.get))) |> ωsink
+  if true then return (← dot! (← ωget (← b_0.get) "offered") rpush (self))
+  return ωnull
+ray_impl_field "offers" : (RList Vertex) := do
+  return (← ωlst #[])
+ray_impl_field "offered" : (RList Vertex) := do
+  return (← ωlst #[])
+ray_impl_getter "choice" : Vertex := do
+  let best_0 ← IO.mkRef (← dot! (← dot! (← ωget self "offers") rconcat ((← ωget self "offered"))) rmost ((fn! [c_2] do
+    if true then return (← ωget (← ωget (← ωget (← dot! (← dot! (← ωget self "rays") rfilter ((fn! [r_4] do
+      if true then return (← ωeqv (← ωgetOpt (← ωget (← ωget (← r_4.get) "terminal") "across") "vertex") (← c_2.get))
+      return ωnull))) rfirst ()) "terminal") "edge") "coin")
+    return ωnull)))
+  if true then return (← ωtern (ωtruthy (ωisNull (← best_0.get))) (do pure ωnull) (do pure (← ωelem (← best_0.get) (0 : Float))))
+  return ωnull
+ray_impl_field "chose" : Vertex := do
   return ωnull
 ray_impl_method "hold" (b_0 : Vertex) : Value := do
   (ωsetter self "density") (← ωadd (← ωget self "density") (← ωget (← b_0.get) "density"))
@@ -144,38 +165,42 @@ ray_impl_getter "join" : Value := do
 ray_impl_getter "unfold" : Vertex := do
   for e1 in (← ωitems (← ωget self "rays")) do
     let r_1 ← IO.mkRef e1
-    if ωtruthy (← ωgt (← ωelem (← ωget self "folds") (← ωget (← r_1.get) "exit")) (0 : Float)) then
-      (ωatSetter (← ωget self "folds") (← ωget (← r_1.get) "exit")) (← ωsub (← ωelem (← ωget self "folds") (← ωget (← r_1.get) "exit")) (1 : Float))
-      pure ()
+    (ωatSetter (← ωget self "folds") (← ωget (← r_1.get) "exit")) (0 : Float)
     pure ()
   Value.null |> ωsink
-  let back_0 ← IO.mkRef (← dot! (← ωget self "held") rlast ())
-  if ωtruthy (← ωandV (!ωisNull (← back_0.get)) (do pure (!ωisNull (← call! (← ωget self "world") "at" ((← ωget (← back_0.get) "at")))))) then
-    if true then return ωnull
-    pure ()
+  let back_0 ← IO.mkRef (← ωtern (ωtruthy (← ωget self "alive")) (do pure (← dot! (← ωget self "held") rlast ())) (do pure self))
   if ωtruthy (!ωisNull (← back_0.get)) then
-    (ωsetter self "held") (← dot! (← ωget self "held") rtake ((← ωsub (← dot! (← ωget self "held") rlength ()) (1 : Float))))
-    (ωsetter (← back_0.get) "folded_into") ωnull
-    (← dot! (← ωget (← ωget self "world") "living") rpush ((← back_0.get))) |> ωsink
-    if ωtruthy (← ωgt (← ωget self "density") (1 : Float)) then
-      (ωsetter self "density") (← ωsub (← ωget self "density") (1 : Float))
-      pure ()
+    (ωsetter (← back_0.get) "returning") true
     if true then return (← back_0.get)
     pure ()
-  if ωtruthy (ωnotV (← ωget (← ωget self "world") "expands")) then
-    if true then return ωnull
-    pure ()
-  for e1 in (← ωitems (← ωget self "rays")) do
-    let r_1 ← IO.mkRef e1
-    if ωtruthy (ωisNull (← call! self "outward" ((← ωget (← r_1.get) "exit")))) then
-      let made_1 ← IO.mkRef (← call! (← ωget self "world") "make" (self, (← ωget (← r_1.get) "exit")))
-      if ωtruthy (!ωisNull (← made_1.get)) then
-        if true then return (← made_1.get)
+  if ωtruthy (← ωget (← ωget self "world") "expands") then
+    for e1 in (← ωitems (← ωget self "rays")) do
+      let r_1 ← IO.mkRef e1
+      if ωtruthy (ωisNull (← call! self "outward" ((← ωget (← r_1.get) "exit")))) then
+        let made_1 ← IO.mkRef (← call! (← ωget self "world") "make" (self, (← ωget (← r_1.get) "exit")))
+        if ωtruthy (!ωisNull (← made_1.get)) then
+          if true then return (← made_1.get)
+          pure ()
         pure ()
       pure ()
+    Value.null |> ωsink
     pure ()
-  Value.null |> ωsink
-  if true then return ωnull
+  if true then return (← ωget self "grow")
+  return ωnull
+ray_impl_field "returning" : Bool := do
+  return false
+ray_impl_getter "stand_again" : Value := do
+  let back_0 ← IO.mkRef self
+  let keeper_0 ← IO.mkRef (← ωget (← back_0.get) "folded_into")
+  (ωsetter (← keeper_0.get) "held") (← dot! (← ωget (← keeper_0.get) "held") rfilter ((fn! [h_2] do
+    if true then return (← ωnev (← h_2.get) (← back_0.get))
+    return ωnull)))
+  (ωsetter (← back_0.get) "folded_into") ωnull
+  (← dot! (← ωget (← ωget self "world") "living") rpush ((← back_0.get))) |> ωsink
+  (ωsetter (← keeper_0.get) "density") (← ωsub (← ωget (← keeper_0.get) "density") (← ωget (← back_0.get) "density"))
+  return ωnull
+ray_impl_getter "grow" : Vertex := do
+  if true then return (← dot! (← ωget self "world") rsplit (self))
   return ωnull
 ray_impl_getter "CREATE" : Value := do
   (← ωget self "unfold") |> ωsink

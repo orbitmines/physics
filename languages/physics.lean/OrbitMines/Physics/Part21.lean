@@ -160,6 +160,14 @@ ray_impl_getter "transport_term" : Value := do
     if true then return (← ωget (← t_2.get) "transport")
     return ωnull))) rfirst ())
   return ωnull
+ray_impl_field "standing" : Standing := do
+  return ωnull
+ray_impl_getter "standing_shares" : Standing := do
+  if ωtruthy (ωisNull (← ωget self "standing")) then
+    (ωsetter self "standing") (← ωget (← call! (← cls% Aggregate) "of" ((← ωget self "theory"), (← ωget self "DEG"))) "standing")
+    pure ()
+  if true then return (← ωget self "standing")
+  return ωnull
 ray_impl_method "activity" (x_0 : Float) : Float := do
   if true then return (← ωtern (ωtruthy (← ωlt (← x_0.get) (0 : Float))) (do pure (0 : Float)) (do pure ((← ωtern (ωtruthy (← ωgt (← x_0.get) (1 : Float))) (do pure (1 : Float)) (do pure (← x_0.get))))))
   return ωnull
@@ -170,6 +178,7 @@ ray_impl_method "symbols" (c_0 : Float) : object := do
   (← (ωatSetter (← s_0.get) ("DEG" : String)) (← ωget self "DEG")) |> ωsink
   (← (ωatSetter (← s_0.get) ("F" : String)) (1 : Float)) |> ωsink
   (← (ωatSetter (← s_0.get) ("ω" : String)) (1 : Float)) |> ωsink
+  (← call! (← ωget self "standing_shares") "put_in" ((← s_0.get))) |> ωsink
   let src_0 ← IO.mkRef (← call! self "source_at" ((← c_0.get)))
   (← (ωatSetter (← s_0.get) ("m_l" : String)) (← ωtern (ωtruthy (ωisNull (← src_0.get))) (do pure (0 : Float)) (do pure ((← ωtern (ωtruthy (← ωget (← src_0.get) "stepped")) (do pure (0 : Float)) (do pure (← ωget (← src_0.get) "mass"))))))) |> ωsink
   (← (ωatSetter (← s_0.get) ("β" : String)) (← ωtern (ωtruthy (ωisNull (← src_0.get))) (do pure (0 : Float)) (do pure ((← ωtern (ωtruthy (← ωget (← src_0.get) "stepped")) (do pure (1 : Float)) (do pure (0 : Float))))))) |> ωsink
