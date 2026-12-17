@@ -43,6 +43,8 @@ Ink := class {
   span: Real? = None
   /* a film about the points: each drawn at its place in the order the line is joined, a cell apart, centred - not at its place on the line - so two points folded into one are one point and the line closes up */
   even: boolean = false
+  /* points folded into one drawn as one point in the middle of where they stood, every other point where it is - so a fold and its handing back leave the rest of the line still */
+  middle: boolean = false
   /* a source's cell: the panels' body colour (Panel.ONE), a square round the node it owns, and what it is doing written over it in the same */
   static SOURCE = "74,168,235"
 }
@@ -130,12 +132,17 @@ Strip := class {
 
   /* the world as a lane: every live point, every active ray, every node a source owns */
   static lane (w: World, ink: Ink): Lane => {
-    pts := w.live.map(v => v.at.components[0])
+    /* where a standing point is drawn: its place, or (`Ink.middle`) the middle of its own and those of the points folded into it */
+    place := (root: Vertex): Real => {
+      return root.at.components[0] if !ink.middle | root.held.empty
+      root.held.reduce(root.at.components[0], (sum, h) => sum + h.at.components[0]) / (root.held.length + 1)
+    }
+    pts := w.live.map(v => place(v))
     /* a ray on a point folded away stands on the point that holds it: the two are one point */
     on := (v: Vertex): Real => {
       root := v
       while !root.alive { root = root.folded_into }
-      root.at.components[0]
+      place(root)
     }
     sides := w.vertices.reduce([], (out, v) => v.rays.filter(r => r.active).reduce(out, (o, r) => o.push(Side(at: on(v), sign: r.along.components[0], ink: ink.ink_of(r)))))
     l := Lane(points: pts, sides: sides)
