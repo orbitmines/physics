@@ -130,21 +130,23 @@ Strip := class {
     ""
   }
 
-  /* the world as a lane: every live point, every active ray, every node a source owns */
-  static lane (w: World, ink: Ink): Lane => {
-    /* where a standing point is drawn: its place, or (`Ink.middle`) the middle of its own and those of the points folded into it */
-    place := (root: Vertex): Real => {
-      return root.at.components[0] if !ink.middle | root.held.empty
-      root.held.reduce(root.at.components[0], (sum, h) => sum + h.at.components[0]) / (root.held.length + 1)
-    }
-    pts := w.live.map(v => place(v))
-    /* a ray on a point folded away stands on the point that holds it: the two are one point */
-    on := (v: Vertex): Real => {
+  /*
+   * the world as a lane: every live point, every active ray, every node a source owns. `closed` is how far a fold is
+   * drawn shut, for a film that slides one (`Ink.middle`): at 1 the points folded together are one point, short of it
+   * each is drawn on its way there from where it stood
+   */
+  static lane (w: World, ink: Ink, closed: Real = 1): Lane => {
+    /* a point folded away is the point that holds it: the two are one point, and a ray on either stands on it */
+    place := (v: Vertex): Real => {
       root := v
       while !root.alive { root = root.folded_into }
-      place(root)
+      return root.at.components[0] if !ink.middle
+      own := v.at.components[0]
+      mid := root.held.reduce(root.at.components[0], (sum, h) => sum + h.at.components[0]) / (root.held.length + 1)
+      own + (mid - own) * closed
     }
-    sides := w.vertices.reduce([], (out, v) => v.rays.filter(r => r.active).reduce(out, (o, r) => o.push(Side(at: on(v), sign: r.along.components[0], ink: ink.ink_of(r)))))
+    pts := (closed == 1 ? w.live : w.vertices).map(v => place(v))
+    sides := w.vertices.reduce([], (out, v) => v.rays.filter(r => r.active).reduce(out, (o, r) => o.push(Side(at: place(v), sign: r.along.components[0], ink: ink.ink_of(r)))))
     l := Lane(points: pts, sides: sides)
     w.sources.for(s => { s.cells.for(c => { l.sources.push(c.at.components[0]) }) })
     l
@@ -193,9 +195,9 @@ Strip := class {
   }
 
   /* A FILM OF WHAT A SOURCE DOES, A TICK AT A TIME: lanes that each say it (`Lane.says`), each held long enough to read */
-  static tell (id: String, what: String, lanes: Lane[], ink: Ink): Picture => {
+  static tell (id: String, what: String, lanes: Lane[], ink: Ink, per: N = 40): Picture => {
     ink.centre = Strip.centre_of(lanes) if ink.centre == None
-    PER := 40
+    PER := per
     HOLD := 1
     Picture(id: id, what: what, width: 900, height: 110, frames: (lanes.length + HOLD) * PER, paint: (played: Played?) => Unrolling(lanes: lanes, ink: ink, per: PER))
   }

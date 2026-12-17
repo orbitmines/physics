@@ -234,36 +234,39 @@ G: Theory = class {
    * CREATION, HALF A TICK AT A TIME: two neutral points and nothing else, and every rule of the vacuum, read after /1 with
    * /c and /4 and after /2. Both points create, each lit both ways; the two rays facing each other annihilate and their
    * points fold into one, neutral, drawn in the middle of where the two stood (`Ink.middle`), while the two outer rays go
-   * on a point; and that neutral point creates, handing back the one folded into it, both lit again. Every other point
+   * on a point; and creation acts on each of the two, the folded one handed back and both lit - so the fold is drawn
+   * sliding shut and then open, two neutral points again, before they light (CREATE: unfold, then activate). Every other point
    * stays where it is, so the line only grows, a point at each end a tick. A point a creation makes at the line's end
    * (Vertex.unfold) is not drawn until a ray stands on it. Which of the two holds the other, and whether a ray is turned
    * across the fold (Ray.turns), are drawn by coin: these are the draws of seed 2, where none is turned in five ticks.
-   * A reading that changed nothing is not a frame
    */
   creation_film (): Picture => {
     ink := Ink()
     ink.every = true
     ink.middle = true
     w := this.seed(LINE2, 2, 2, 250000, 16)
-    sig := (l: Lane): String => {
-      pts := l.points.join(" ")
-      rays := l.sides.map(sd => "{sd.at}:{sd.sign}").join(" ")
-      "{pts}|{rays}"
-    }
-    lanes := [Strip.lane(w, ink)]
+    /* a lane is two frames: a reading is held for twenty of them, and a fold slides shut, and open again, over eight */
+    lanes := []
+    hold := (l: Lane, n: N) => { Array.range(n).for(i => { lanes.push(l) }) }
+    hold(Strip.lane(w, ink), 20)
     Array.range(5).for(t => {
       Strip.begin(w)
-      [["/1", "/c", "/4"], ["/2"]].for(ids => {
-        stood := w.vertices.map(v => v.at.components[0])
-        Strip.run(w, ids)
-        now := Strip.lane(w, ink)
-        now.points = now.points.filter(p => stood.some(o => o == p)) if ids.contains("/2")
-        lanes.push(now) if sig(now) != sig(lanes.last)
-      })
+      Strip.run(w, ["/1", "/c", "/4"])
+      if w.vertices.some(v => !v.alive) {
+        Array.range(8).for(i => { lanes.push(Strip.lane(w, ink, i / 8)) })
+        hold(Strip.lane(w, ink), 14)
+        Array.range(8).for(i => { lanes.push(Strip.lane(w, ink, 1 - (i + 1) / 8)) })
+        hold(Strip.lane(w, ink, 0), 6)
+      }
+      stood := w.vertices.map(v => v.at.components[0])
+      Strip.run(w, ["/2"])
+      lit := Strip.lane(w, ink)
+      lit.points = lit.points.filter(p => stood.some(o => o == p))
+      hold(lit, 20)
     })
     ink.centre = 0.5
     ink.span = 5.2
-    Strip.tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; and that neutral point creates, handing back the point folded into it, both lit again. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes, ink)
+    Strip.tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes, ink, 2)
   }
 
   /*
