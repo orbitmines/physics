@@ -7,58 +7,20 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Store
-ray_impl_field "steps" : object := do
-  return (← RMap.new)
-ray_impl_field "keys" : (RList String) := do
-  return (← ωlst #[])
-ray_impl_field "version" : Float := do
-  return (0 : Float)
-ray_impl_field "round_" : Float := do
-  return (0 : Float)
-ray_impl_method "has" (kind_0 : String) (of_0 : String) : Bool := do
-  if true then return (!ωisNull (← call! self "get" ((← kind_0.get), (← of_0.get))))
+namespace Asked
+ray_impl_field "asks" : String := do
   return ωnull
-ray_impl_method "get" (kind_0 : String) (of_0 : String) : Step := do
-  let k_0 ← IO.mkRef ("" ++ (← ωtoStr (← kind_0.get)) ++ "(" ++ (← ωtoStr (← of_0.get)) ++ ")" : String)
-  if true then return (← ωelem (← ωget self "steps") (← k_0.get))
+ray_impl_field "about" : String := do
   return ωnull
-ray_impl_method "fact" (kind_0 : String) (of_0 : String) : Fact := do
-  let st_0 ← IO.mkRef (← call! self "get" ((← kind_0.get), (← of_0.get)))
-  if true then return (← ωtern (ωtruthy (ωisNull (← st_0.get))) (do pure ωnull) (do pure (← ωget (← st_0.get) "fact")))
+ray_impl_field "also" : String := do
   return ωnull
-ray_impl_method "stands" (of_0 : String) : Expr := do
-  let st_0 ← IO.mkRef (← call! self "get" (("is" : String), (← of_0.get)))
-  if true then return (← ωtern (ωtruthy (ωisNull (← st_0.get))) (do pure ωnull) (do pure (← ωget (← ωget (← st_0.get) "fact") "to")))
+ray_impl_field "leads" : String := do
   return ωnull
-ray_impl_method "all" (kind_0 : String) : (RList Fact) := do
-  if true then return (← dot! (← dot! (← dot! (← ωget self "keys") rmap ((fn! [k_4] do
-    if true then return (← ωelem (← ωget self "steps") (← k_4.get))
-    return ωnull))) rfilter ((fn! [st_3] do
-    if true then return (← ωeqv (← ωget (← ωget (← st_3.get) "fact") "kind") (← kind_0.get))
-    return ωnull))) rmap ((fn! [st_2] do
-    if true then return (← ωget (← st_2.get) "fact")
-    return ωnull)))
+ray_impl_field "then" : String := do
   return ωnull
-ray_impl_getter "nodes" : (RList Step) := do
-  if true then return (← dot! (← ωget self "keys") rmap ((fn! [k_2] do
-    if true then return (← ωelem (← ωget self "steps") (← k_2.get))
-    return ωnull)))
+ray_impl_field "chain" : String := do
   return ωnull
-ray_impl_method "add" (st_0 : Step) : Bool := do
-  let k_0 ← IO.mkRef (← ωget (← ωget (← st_0.get) "fact") "key")
-  if ωtruthy (!ωisNull (← ωelem (← ωget self "steps") (← k_0.get))) then
-    if true then return false
-    pure ()
-  (ωsetter (← st_0.get) "round_") (← ωget self "round_")
-  (ωatSetter (← ωget self "steps") (← k_0.get)) (← st_0.get)
-  (← dot! (← ωget self "keys") rpush ((← k_0.get))) |> ωsink
-  (ωsetter self "version") (← ωadd (← ωget self "version") (1 : Float))
-  if true then return true
-  return ωnull
-ray_impl_field "known_" : object := do
-  return (← RMap.new)
-end Store
+end Asked
 
 
 

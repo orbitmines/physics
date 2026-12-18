@@ -11,7 +11,7 @@ namespace orbitmines::physics {
 
 static void C_Model(Cls& c) {
   c.field("theory", nullptr);
-  c.staticField("NAMES", [](const Value& self) -> Value { return list({ "\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi" }); });
+  c.staticField("NAMES", [](const Value& self) -> Value { return list({ "\\xi", "\\eta", "h", "\\mu", "\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi" }); });
   c.staticField("RD", [](const Value& self) -> Value { return 30.0; });
   c.field("store", [](const Value& self) -> Value { return get(make(S<"Prover">(), { kw(S<"theory">(), get(self, S<"theory">())) }), S<"closure">()); });
   c.field("cache", [](const Value& self) -> Value { return make(S<"Node">(), { }); });
@@ -178,6 +178,11 @@ static void C_Model(Cls& c) {
     auto law_0 = cell(); law_0->v = call(K(S<"Aggregate">()), S<"of">(), { get(self, S<"theory">()), deg_0->v, get(get(get(self, S<"theory">()), S<"lattice">()), S<"D">()) });
     set(base_0->v, Sym(str("\\rho")), get(law_0->v, S<"rho_inf">()));
     set(base_0->v, Sym(str("\\rho_{\\infty}")), get(law_0->v, S<"rho_inf">()));
+    auto st_0 = cell(); st_0->v = get(law_0->v, S<"standing">());
+    set(base_0->v, Sym(str("\\xi")), get(st_0->v, S<"xi">()));
+    set(base_0->v, Sym(str("\\eta")), get(st_0->v, S<"eta">()));
+    set(base_0->v, Sym(str("h")), get(st_0->v, S<"h">()));
+    set(base_0->v, Sym(str("\\mu")), get(st_0->v, S<"mu">()));
     set(base_0->v, Sym(str("DEG_{0}")), deg_0->v);
     auto om_0 = cell(); om_0->v = call(self, S<"fact">(), { "\\omega" });
     if (truthy((!eq(om_0->v, null)))) {
@@ -3123,35 +3128,59 @@ static void C_G(Cls& c) {
   c.getter("creation_film", [](Value self, const Args& a1) -> Value {
     auto ink_0 = cell(); ink_0->v = make(S<"Ink">(), {  });
     set(ink_0->v, S<"every">(), true);
-    set(ink_0->v, S<"even">(), true);
-    auto w_0 = cell(); w_0->v = call(self, S<"seed">(), { global(S<"LINE2">()), 6.0, 0.0, 250000.0, 16.0 });
-    auto sig_0 = cell(); sig_0->v = fn([=](const Args& a2) -> Value {
-      auto l_1 = cell(arg(a2, 0));
-      auto pts_1 = cell(); pts_1->v = m_join(get(l_1->v, S<"points">()), " ");
-      auto rays_1 = cell(); rays_1->v = m_join(m_map(get(l_1->v, S<"sides">()), fn([=](const Args& a4) -> Value {
-        auto sd_3 = cell(arg(a4, 0));
-        return "" + str(get(sd_3->v, S<"at">())) + ":" + str(get(sd_3->v, S<"sign">())) + "";
-        return null;
-      })), " ");
-      return "" + str(pts_1->v) + "|" + str(rays_1->v) + "";
+    set(ink_0->v, S<"middle">(), true);
+    auto w_0 = cell(); w_0->v = call(self, S<"seed">(), { global(S<"LINE2">()), 2.0, 2.0, 250000.0, 16.0 });
+    auto lanes_0 = cell(); lanes_0->v = list({  });
+    auto hold_0 = cell(); hold_0->v = fn([=](const Args& a2) -> Value {
+      auto l_1 = cell(arg(a2, 0)); auto n_1 = cell(arg(a2, 1));
+      for (double i2 = 0, n2 = num(n_1->v); i2 < n2; i2++) {
+        auto i_2 = cell(i2);
+        m_push(lanes_0->v, l_1->v);
+      };
       return null;
     });
-    auto lanes_0 = cell(); lanes_0->v = list({ call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v }) });
-    for (double i1 = 0, n1 = num(4.0); i1 < n1; i1++) {
+    invoke(hold_0->v, { call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v }), 20.0 });
+    for (double i1 = 0, n1 = num(5.0); i1 < n1; i1++) {
       auto t_1 = cell(i1);
       call(K(S<"Strip">()), S<"begin">(), { w_0->v });
-      for (const Value& e2 : Each(list({ list({ "/1" }), list({ "/c", "/4" }), list({ "/2" }) }))) {
-        auto ids_2 = cell(e2);
-        call(K(S<"Strip">()), S<"run">(), { w_0->v, ids_2->v });
-        auto now_2 = cell(); now_2->v = call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v });
-        if (truthy((!eq(invoke(sig_0->v, { now_2->v }), invoke(sig_0->v, { m_last(lanes_0->v) }))))) {
-          m_push(lanes_0->v, now_2->v);
-        }
-      };
+      call(K(S<"Strip">()), S<"run">(), { w_0->v, list({ "/1", "/c", "/4" }) });
+      if (truthy(m_some(get(w_0->v, S<"vertices">()), fn([=](const Args& a4) -> Value {
+        auto v_3 = cell(arg(a4, 0));
+        return (!truthy(get(v_3->v, S<"alive">())));
+        return null;
+      })))) {
+        for (double i2 = 0, n2 = num(8.0); i2 < n2; i2++) {
+          auto i_2 = cell(i2);
+          m_push(lanes_0->v, call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v, div(i_2->v, 8.0) }));
+        };
+        invoke(hold_0->v, { call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v }), 14.0 });
+        for (double i2 = 0, n2 = num(8.0); i2 < n2; i2++) {
+          auto i_2 = cell(i2);
+          m_push(lanes_0->v, call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v, sub(1.0, div((add(i_2->v, 1.0)), 8.0)) }));
+        };
+        invoke(hold_0->v, { call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v, 0.0 }), 6.0 });
+      }
+      auto stood_1 = cell(); stood_1->v = m_map(get(w_0->v, S<"vertices">()), fn([=](const Args& a4) -> Value {
+        auto v_3 = cell(arg(a4, 0));
+        return elem(get(get(v_3->v, S<"at">()), S<"components">()), 0.0);
+        return null;
+      }));
+      call(K(S<"Strip">()), S<"run">(), { w_0->v, list({ "/2" }) });
+      auto lit_1 = cell(); lit_1->v = call(K(S<"Strip">()), S<"lane">(), { w_0->v, ink_0->v });
+      set(lit_1->v, S<"points">(), filt(get(lit_1->v, S<"points">()), fn([=](const Args& a4) -> Value {
+        auto p_3 = cell(arg(a4, 0));
+        return m_some(stood_1->v, fn([=](const Args& a6) -> Value {
+          auto o_5 = cell(arg(a6, 0));
+          return eq(o_5->v, p_3->v);
+          return null;
+        }));
+        return null;
+      })));
+      invoke(hold_0->v, { lit_1->v, 20.0 });
     };
-    set(ink_0->v, S<"centre">(), 0.0);
-    set(ink_0->v, S<"span">(), 8.6);
-    return call(K(S<"Strip">()), S<"tell">(), { "rule.creation", "a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)", lanes_0->v, ink_0->v });
+    set(ink_0->v, S<"centre">(), 0.5);
+    set(ink_0->v, S<"span">(), 5.2);
+    return call(K(S<"Strip">()), S<"tell">(), { "rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes_0->v, ink_0->v, 2.0 });
     return null;
   });
   c.getter("emission_film", [](Value self, const Args& a1) -> Value {

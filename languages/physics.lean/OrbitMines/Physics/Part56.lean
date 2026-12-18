@@ -7,17 +7,16 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Painter
-ray_impl_getter "start" : Value := do
-
+namespace Pane
+ray_impl_field "name" : String := do
   return ωnull
-ray_impl_method "frame" (s_0 : Surface) (dt_0 : Float) : Value := do
-
+ray_impl_field "width" : Float := do
   return ωnull
-ray_impl_method "warm" (budget_0 : Float) : Float := do
-  if true then return (1 : Float)
+ray_impl_field "height" : Float := do
   return ωnull
-end Painter
+ray_impl_field "paints" : Value := do
+  return ωnull
+end Pane
 
 
 

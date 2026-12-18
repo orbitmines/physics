@@ -7,7 +7,7 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Probe
+namespace Orbit
 ray_impl_field "N" : Float := do
   return ωnull
 ray_impl_field "A" : Float := do
@@ -20,9 +20,25 @@ ray_impl_field "mx" : Float := do
   return ωnull
 ray_impl_field "ways" : Float := do
   return ωnull
-ray_impl_field "radii" : (RList Float) := do
+ray_impl_field "R" : Float := do
   return ωnull
-end Probe
+ray_impl_field "lo" : Float := do
+  return ωnull
+ray_impl_field "hi" : Float := do
+  return ωnull
+ray_impl_field "steps" : Float := do
+  return ωnull
+ray_impl_field "held_mx" : Float := do
+  return ωnull
+ray_impl_field "held_ways" : Float := do
+  return ωnull
+ray_impl_field "mode" : String := do
+  return ("fall" : String)
+ray_impl_field "burn" : Float := do
+  return (0 : Float)
+ray_impl_field "alone" : Bool := do
+  return false
+end Orbit
 
 
 

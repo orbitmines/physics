@@ -11,11 +11,10 @@ open OrbitMines.Physics.Proofs
 
 the vacuum makes space wherever it is idle. What does that do to two things sitting some distance apart?
 
-Lean checked 1 of its 3 steps; 2 are premises read off the program and 0 are not checked. And the answer is CHECKED (claim 3 with the settled numbers put in, with \sigma = 1, F = \frac{1}{2}, \nu = 1, \omega = 1, \bar{n} = 0 put in).
+Lean checked 1 of its 3 steps; 2 are premises read off the program and 0 are not checked. And the answer is CHECKED (claim 3 with the settled numbers put in, with \sigma = 1, F = 1, \omega = 1, \nu = 1, \bar{n} = 0 put in).
 
-- step 3 (space is made between them, and there is more of it the further apart they are), checked: the inference's relation (claim 4, read off its code) with the lines it stands on put in - the space line nets = \nu·n_{f}·\paren{1 - \rho} + \sigma·\paren{1 - \omega}·\rho - \sigma·F·\rho^{2}, with \sigma = 1, F = \frac{1}{2}, \nu = 1, \omega = 1, \bar{n} = 0 put in - is this line, by algebra
-- settled number 6 (the share of the ray across that is coming back), NOT checked: the inference 'the share of the ray across that is coming back' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: claim 3 with the settled numbers put in, with \sigma = 1, F = \frac{1}{2}, \nu = 1, \omega = 1, \bar{n} = 0 put in
+- step 3 (space is made between them, and there is more of it the further apart they are), checked: the inference's relation (claim 4, read off its code) with the lines it stands on put in - the space line nets = 2·\sigma·\paren{1 - \rho}·F·\rho^{2} + \sigma·\paren{1 - \omega}·\paren{\rho - \sigma·F·\rho^{2}} + \nu·\paren{\eta·h + 1 - \eta}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} + \nu·\paren{1 - \omega}·\paren{\eta - \eta·h}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG}·DEG + \nu·\paren{\eta - \eta·h}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} - \sigma·\mu·\xi^{2}·F·\rho^{2}, with \sigma = 1, F = 1, \omega = 1, \nu = 1, \bar{n} = 0 put in - is this line, by algebra
+- answer (the answer), checked: claim 3 with the settled numbers put in, with \sigma = 1, F = 1, \omega = 1, \nu = 1, \bar{n} = 0 put in
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«space.recession»
@@ -23,53 +22,81 @@ namespace OrbitMines.Physics.Proofs.G.«space.recession»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * ((1 : ℝ) + ((-1 : ℝ) * «\rho»))) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
-  /-- step 2 (read off the continuous model): the space line nets = \nu·n_{f}·\paren{1 - \rho} + \sigma·\paren{1 - \omega}·\rho - \sigma·F·\rho^{2} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: the space line nets» : «the space line nets» = (((-1 : ℝ) * «\sigma» * «F» * («\rho» ^ 2)) + («\nu» * «n_{f}» * (((-1 : ℝ) * «\rho») + (1 : ℝ))) + («\sigma» * (((-1 : ℝ) * «\omega») + (1 : ℝ)) * «\rho»))
-  /-- the relation its inference applies (the inference 'space is made between them, and there is more of it the further apart they are'): recession = \paren{the space line nets + 2·\sigma·F·\bar{n}^{2} + 2·\sigma·F·\paren{1 - \rho}·\rho^{2}}·\bar{r} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 3 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'space is made between them, and there is more of it the further apart they are': recession» : «recession» = ((«the space line nets» + ((2 : ℝ) * «\sigma» * «F» * («\bar{n}» ^ 2)) + ((2 : ℝ) * «\sigma» * «F» * (((-1 : ℝ) * «\rho») + (1 : ℝ)) * («\rho» ^ 2))) * «\bar{r}»)
+structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}» : ℝ) : Prop where
+  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho}^{DEG} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
+  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ «DEG»)) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+  /-- step 2 (read off the continuous model): the space line nets = 2·\sigma·\paren{1 - \rho}·F·\rho^{2} + \sigma·\paren{1 - \omega}·\paren{\rho - \sigma·F·\rho^{2}} + \nu·\paren{\eta·h + 1 - \eta}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} + \nu·\paren{1 - \omega}·\paren{\eta - \eta·h}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG}·DEG + \nu·\paren{\eta - \eta·h}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} - \sigma·\mu·\xi^{2}·F·\rho^{2} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: the space line nets» : «the space line nets» = (((2 : ℝ) * «\sigma» * (((-1 : ℝ) * «\rho») + (1 : ℝ)) * «F» * («\rho» ^ 2)) + ((-1 : ℝ) * «\sigma» * «\mu» * («\xi» ^ 2) * «F» * («\rho» ^ 2)) + («\sigma» * (((-1 : ℝ) * «\omega») + (1 : ℝ)) * («\rho» + ((-1 : ℝ) * «\sigma» * «F» * («\rho» ^ 2)))) + («\nu» * ((«\eta» * «h») + ((-1 : ℝ) * «\eta») + (1 : ℝ)) * ((((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ)) ^ «DEG»)) + («\nu» * (((-1 : ℝ) * «\omega») + (1 : ℝ)) * (((-1 : ℝ) * «\eta» * «h») + «\eta») * ((((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ)) ^ «DEG») * «DEG») + («\nu» * (((-1 : ℝ) * «\eta» * «h») + «\eta») * ((((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ)) ^ «DEG»)))
+  /-- the relation its inference applies (the inference 'space is made between them, and there is more of it the further apart they are'): recession = \paren{the space line nets + \sigma·F·\bar{n}^{2}·\paren{3 - \omega} + 2·\sigma·\rho^{3}·F - 2·\sigma·F·\rho^{3}}·\bar{r} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 3 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
+  «the inference 'space is made between them, and there is more of it the further apart they are': recession» : «recession» = ((«the space line nets» + («\sigma» * «F» * («\bar{n}» ^ 2) * (((-1 : ℝ) * «\omega») + (3 : ℝ))) + ((-2 : ℝ) * «\sigma» * «F» * («\rho» ^ 3)) + ((2 : ℝ) * «\sigma» * («\rho» ^ 3) * «F»)) * «\bar{r}»)
   /-- a settled number (read off the continuous model): \sigma = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: \sigma» : «\sigma» = (1 : ℝ)
-  /-- a settled number (read off the continuous model): \nu = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: \nu» : «\nu» = (1 : ℝ)
+  /-- a settled number (read off the continuous model): F = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: F» : «F» = (1 : ℝ)
   /-- a settled number (read off the continuous model): \omega = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: \omega» : «\omega» = (1 : ℝ)
+  /-- a settled number (read off the continuous model): \nu = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
+  «read off the continuous model: \nu» : «\nu» = (1 : ℝ)
   /-- a settled number (read off the continuous model): \bar{n} = 0 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: \bar{n}» : «\bar{n}» = (0 : ℝ)
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}» : ℝ) : Prop where
-  /-- a settled number (the share of the ray across that is coming back): F = \frac{1}{2} - NOT CHECKED: the inference 'the share of the ray across that is coming back' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_space_recession_6 : «F» = ((5 : ℝ) / 10)
+structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}» : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}» : ℝ) : Prop
+structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}» : ℝ) : Prop where
+  /-- 1 - \rho is positive: it is raised to a real power -/
+  pos_0 : 0 < ((1 : ℝ) + ((-1 : ℝ) * «\rho»))
+  /-- \sigma·F·\rho^{2} + 1 - \rho is positive: it is raised to a real power -/
+  pos_1 : 0 < (((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ))
+  /-- \rho^{2} + 1 - \rho is positive: it is raised to a real power -/
+  pos_2 : 0 < (((-1 : ℝ) * «\rho») + («\rho» ^ 2) + (1 : ℝ))
 
-/-- step 3 (space is made between them, and there is more of it the further apart they are): recession = \paren{\nu·n_{f}·\paren{1 - \rho} + \sigma·\paren{1 - \omega}·\rho + 2·\sigma·F·\bar{n}^{2} + 2·\sigma·F·\paren{1 - \rho}·\rho^{2} - \sigma·F·\rho^{2}}·\bar{r} - CHECKED: the inference's relation (claim 4, read off its code) with the lines it stands on put in - the space line nets = \nu·n_{f}·\paren{1 - \rho} + \sigma·\paren{1 - \omega}·\rho - \sigma·F·\rho^{2}, with \sigma = 1, F = \frac{1}{2}, \nu = 1, \omega = 1, \bar{n} = 0 put in - is this line, by algebra -/
-theorem check_3 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}») :
-    «recession» = ((((-1 : ℝ) * «\sigma» * «F» * («\rho» ^ 2)) + («\nu» * «n_{f}» * (((-1 : ℝ) * «\rho») + (1 : ℝ))) + («\sigma» * (((-1 : ℝ) * «\omega») + (1 : ℝ)) * «\rho») + ((2 : ℝ) * «\sigma» * «F» * («\bar{n}» ^ 2)) + ((2 : ℝ) * «\sigma» * «F» * (((-1 : ℝ) * «\rho») + (1 : ℝ)) * («\rho» ^ 2))) * «\bar{r}») := by
+/-- step 3 (space is made between them, and there is more of it the further apart they are): recession = \paren{2·\sigma·\paren{1 - \rho}·F·\rho^{2} + \sigma·\paren{1 - \omega}·\paren{\rho - \sigma·F·\rho^{2}} + \nu·\paren{\eta·h + 1 - \eta}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} + \nu·\paren{1 - \omega}·\paren{\eta - \eta·h}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG}·DEG + \nu·\paren{\eta - \eta·h}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} + \sigma·F·\bar{n}^{2}·\paren{3 - \omega} + 2·\sigma·\rho^{3}·F - \sigma·\mu·\xi^{2}·F·\rho^{2} - 2·\sigma·F·\rho^{3}}·\bar{r} - CHECKED: the inference's relation (claim 4, read off its code) with the lines it stands on put in - the space line nets = 2·\sigma·\paren{1 - \rho}·F·\rho^{2} + \sigma·\paren{1 - \omega}·\paren{\rho - \sigma·F·\rho^{2}} + \nu·\paren{\eta·h + 1 - \eta}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} + \nu·\paren{1 - \omega}·\paren{\eta - \eta·h}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG}·DEG + \nu·\paren{\eta - \eta·h}·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} - \sigma·\mu·\xi^{2}·F·\rho^{2}, with \sigma = 1, F = 1, \omega = 1, \nu = 1, \bar{n} = 0 put in - is this line, by algebra -/
+theorem check_3 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}») :
+    «recession» = ((((2 : ℝ) * «\sigma» * (((-1 : ℝ) * «\rho») + (1 : ℝ)) * «F» * («\rho» ^ 2)) + ((-1 : ℝ) * «\sigma» * «\mu» * («\xi» ^ 2) * «F» * («\rho» ^ 2)) + («\sigma» * (((-1 : ℝ) * «\omega») + (1 : ℝ)) * («\rho» + ((-1 : ℝ) * «\sigma» * «F» * («\rho» ^ 2)))) + («\nu» * ((«\eta» * «h») + ((-1 : ℝ) * «\eta») + (1 : ℝ)) * ((((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ)) ^ «DEG»)) + («\nu» * (((-1 : ℝ) * «\omega») + (1 : ℝ)) * (((-1 : ℝ) * «\eta» * «h») + «\eta») * ((((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ)) ^ «DEG») * «DEG») + («\nu» * (((-1 : ℝ) * «\eta» * «h») + «\eta») * ((((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ)) ^ «DEG»)) + («\sigma» * «F» * («\bar{n}» ^ 2) * (((-1 : ℝ) * «\omega») + (3 : ℝ))) + ((-2 : ℝ) * «\sigma» * «F» * («\rho» ^ 3)) + ((2 : ℝ) * «\sigma» * («\rho» ^ 3) * «F»)) * «\bar{r}») := by
   have h4 := p.«the inference 'space is made between them, and there is more of it the further apart they are': recession»
   have h2 := p.«read off the continuous model: the space line nets»
   have h5 := p.«read off the continuous model: \sigma»
-  have h6 := u.unchecked_space_recession_6
-  have h7 := p.«read off the continuous model: \nu»
-  have h8 := p.«read off the continuous model: \omega»
+  have h6 := p.«read off the continuous model: F»
+  have h7 := p.«read off the continuous model: \omega»
+  have h8 := p.«read off the continuous model: \nu»
   have h9 := p.«read off the continuous model: \bar{n}»
+  have p0 := w.pos_0
+  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
+  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
+  have p1 := w.pos_1
+  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
+  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
+  have p2 := w.pos_2
+  have r2 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_2) y
+  have q2 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_2 y).ne'
+  subst_vars
+  try simp only [neg_one_mul, r0, r1, r2] at *
   check_algebra
 
-/-- the answer (the answer): recession = \paren{n_{f}·\paren{1 - \rho} + \paren{1 - \rho}·\rho^{2} - \frac{\rho^{2}}{2}}·\bar{r} - CHECKED: claim 3 with the settled numbers put in, with \sigma = 1, F = \frac{1}{2}, \nu = 1, \omega = 1, \bar{n} = 0 put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}») :
-    «recession» = (((((-5 : ℝ) / 10) * («\rho» ^ 2)) + («n_{f}» * (((-1 : ℝ) * «\rho») + (1 : ℝ))) + ((((-1 : ℝ) * «\rho») + (1 : ℝ)) * («\rho» ^ 2))) * «\bar{r}») := by
-  have h3 := check_3 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «l.\bar{m}» «\omega» «the space line nets» «n_{f}» «recession» «\bar{n}» «\bar{r}» p u w
+/-- the answer (the answer): recession = \paren{2·\paren{1 - \rho}·\rho^{2} + \paren{\eta·h + 1 - \eta}·\paren{\rho^{2} + 1 - \rho}^{DEG} + \eta·\paren{1 - h}·\paren{\rho^{2} + 1 - \rho}^{DEG} - \mu·\xi^{2}·\rho^{2}}·\bar{r} - CHECKED: claim 3 with the settled numbers put in, with \sigma = 1, F = 1, \omega = 1, \nu = 1, \bar{n} = 0 put in -/
+theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}») :
+    «recession» = ((((2 : ℝ) * (((-1 : ℝ) * «\rho») + (1 : ℝ)) * («\rho» ^ 2)) + ((-1 : ℝ) * «\mu» * («\xi» ^ 2) * («\rho» ^ 2)) + (((«\eta» * «h») + ((-1 : ℝ) * «\eta») + (1 : ℝ)) * ((((-1 : ℝ) * «\rho») + («\rho» ^ 2) + (1 : ℝ)) ^ «DEG»)) + («\eta» * (((-1 : ℝ) * «h») + (1 : ℝ)) * ((((-1 : ℝ) * «\rho») + («\rho» ^ 2) + (1 : ℝ)) ^ «DEG»))) * «\bar{r}») := by
+  have h3 := check_3 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «the space line nets» «\mu» «\xi» «\eta» «h» «recession» «\bar{n}» «\bar{r}» p u w
   have h5 := p.«read off the continuous model: \sigma»
-  have h6 := u.unchecked_space_recession_6
-  have h7 := p.«read off the continuous model: \nu»
-  have h8 := p.«read off the continuous model: \omega»
+  have h6 := p.«read off the continuous model: F»
+  have h7 := p.«read off the continuous model: \omega»
+  have h8 := p.«read off the continuous model: \nu»
   have h9 := p.«read off the continuous model: \bar{n}»
+  have p0 := w.pos_0
+  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
+  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
+  have p1 := w.pos_1
+  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
+  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
+  have p2 := w.pos_2
+  have r2 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_2) y
+  have q2 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_2 y).ne'
+  subst_vars
+  try simp only [neg_one_mul, r0, r1, r2] at *
   check_algebra
 
 

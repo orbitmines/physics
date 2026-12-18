@@ -95,32 +95,32 @@ ray_impl_method "fresh" (at__0 : Vector) : Vertex := do
     pure ()
   if true then return (← v_0.get)
   return ωnull
-ray_impl_method "grow" (from__0 : Boundary) : Vertex := do
-  let beyond_0 ← IO.mkRef (← ωget (← from__0.get) "across")
+ray_impl_method "grow" (boundary_0 : Boundary) : Vertex := do
+  let beyond_0 ← IO.mkRef (← ωget (← boundary_0.get) "across")
   if ωtruthy (!ωisNull (← beyond_0.get)) then
     let hub_0 ← IO.mkRef (← ωtern (ωtruthy (← ωget (← ωget (← beyond_0.get) "vertex") "alive")) (do pure (← ωget (← beyond_0.get) "vertex")) (do pure (← ωget (← ωget (← beyond_0.get) "vertex") "folded_into")))
     (ωsetter (← hub_0.get) "density") (← ωadd (← ωget (← hub_0.get) "density") (1 : Float))
     if true then return (← hub_0.get)
     pure ()
-  if true then return (← call! self "put_on" ((← from__0.get)))
+  if true then return (← call! self "put_on" ((← boundary_0.get)))
   return ωnull
-ray_impl_method "put_on" (from__0 : Boundary) : Vertex := do
+ray_impl_method "put_on" (boundary_0 : Boundary) : Vertex := do
   let g_0 ← IO.mkRef (← ωget self "geometry")
-  let d_0 ← IO.mkRef (← ωget (← ωget (← from__0.get) "ray") "exit")
-  let at__0 ← IO.mkRef (← ωadd (← ωget (← ωget (← from__0.get) "vertex") "at") (← ωelem (← ωget (← g_0.get) "offsets") (← d_0.get)))
+  let d_0 ← IO.mkRef (← ωget (← ωget (← boundary_0.get) "ray") "exit")
+  let at__0 ← IO.mkRef (← ωadd (← ωget (← ωget (← boundary_0.get) "vertex") "at") (← ωelem (← ωget (← g_0.get) "offsets") (← d_0.get)))
   if ωtruthy (← ωge (← dot! (← ωget self "vertices") rlength ()) (← ωget self "bound")) then
     if true then return ωnull
     pure ()
   if ωtruthy (ωnotV (← call! self "within_margin" ((← at__0.get)))) then
     if true then return ωnull
     pure ()
-  let beyond_0 ← IO.mkRef (← ωget (← from__0.get) "across")
+  let beyond_0 ← IO.mkRef (← ωget (← boundary_0.get) "across")
   let v_0 ← IO.mkRef (← call! self "fresh" ((← at__0.get)))
-  (← call! (← new! Edge ()) "link" ((← ωget (← ωelem (← ωget (← v_0.get) "rays") (← call! (← g_0.get) "opposite" ((← d_0.get)))) "terminal"), (← from__0.get))) |> ωsink
+  (← call! (← new! Edge ()) "link" ((← ωget (← ωelem (← ωget (← v_0.get) "rays") (← call! (← g_0.get) "opposite" ((← d_0.get)))) "terminal"), (← boundary_0.get))) |> ωsink
   if ωtruthy (← ωandV (!ωisNull (← beyond_0.get)) (do pure (← ωget (← ωget (← beyond_0.get) "vertex") "alive"))) then
     (← call! (← new! Edge ()) "link" ((← ωget (← ωelem (← ωget (← v_0.get) "rays") (← d_0.get)) "terminal"), (← beyond_0.get))) |> ωsink
     pure ()
-  let here_0 ← IO.mkRef (← ωget (← from__0.get) "vertex")
+  let here_0 ← IO.mkRef (← ωget (← boundary_0.get) "vertex")
   for e1 in (← ωitems (← dot! (← ωrrange (← ωget (← g_0.get) "DEG")) rfilter ((fn! [e_3] do
     if true then return (← ωandV (← ωnev (← e_3.get) (← d_0.get)) (do pure (← ωnev (← e_3.get) (← call! (← g_0.get) "opposite" ((← d_0.get))))))
     return ωnull)))) do
@@ -217,11 +217,11 @@ ray_impl_getter "tick" : Value := do
   Value.null |> ωsink
   for e1 in (← ωitems (← ωget (← ωget self "theory") "rules")) do
     let rule_1 ← IO.mkRef e1
-    (← call! self "pass" ((← rule_1.get))) |> ωsink
+    (← call! self "one_pass" ((← rule_1.get))) |> ωsink
     pure ()
   Value.null |> ωsink
   return ωnull
-ray_impl_method "pass" (rule_0 : Rule) : Value := do
+ray_impl_method "one_pass" (rule_0 : Rule) : Value := do
   let dark_0 ← IO.mkRef (← ωlst #[])
   for e1 in (← ωitems (← call! (← rule_0.get) "matches" (self))) do
     let x_1 ← IO.mkRef e1

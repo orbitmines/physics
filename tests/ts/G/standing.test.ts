@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as physics from "../../../languages/physics.ts/index.ts";
-const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Rates, Grid, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Ball, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
+const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Ball, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
 
 /*
  * ONE WORLD PER FIXTURE, walked through its ticks once: every case registers itself with its fixture (`want`), and
@@ -37,149 +37,177 @@ const walk = (fixture: string) => {
 };
 const outcome = (fixture: string, label: string): any => { if (!outcomes.has(label)) walk(fixture); return outcomes.get(label); };
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:27 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => eq(elem(it.holes, 0).x, 7) });
-test("tests/medium.ray:27 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:27 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:24 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 1)), until: 3, requirement: (it) => lt(Math.abs((sub(sum(it.points.filter(((t: any) => {
+  return !eq(t.doing.rays.source, `0`);
+})).map(((t: any) => {
+  return it.share(t, it.symbols(it.rho_inf, 0));
+}))), Math.pow(it.rho_inf, 2)))), 0.000001) });
+test("tests/medium.ray:24 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:24 on standing");
+  if (got === SKIP) return t.skip("the refinement never held");
+  if (got instanceof Error) throw got;
+  assert.ok(got, "lt(Math.abs((sub(sum(it.points.filter(((t: any) => {\n  return !eq(t.doing.rays.source, `0`);\n})).map(((t: any) => {\n  return it.share(t, it.symbols(it.rho_inf, 0));\n}))), Math.pow(it.rho_inf, 2)))), 0.000001)");
+});
+
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:25 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 1)), until: 3, requirement: (it) => lt(Math.abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001) });
+test("tests/medium.ray:25 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:25 on standing");
+  if (got === SKIP) return t.skip("the refinement never held");
+  if (got instanceof Error) throw got;
+  assert.ok(got, "lt(Math.abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001)");
+});
+
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:26 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 1)), until: 3, requirement: (it) => lt(Math.abs((add(it.aggregate.folds_rate(it.rho_inf, add(it.nf_inf, 1)), Math.pow(it.rho_inf, 2)))), 0.000001) });
+test("tests/medium.ray:26 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:26 on standing");
+  if (got === SKIP) return t.skip("the refinement never held");
+  if (got instanceof Error) throw got;
+  assert.ok(got, "lt(Math.abs((add(it.aggregate.folds_rate(it.rho_inf, add(it.nf_inf, 1)), Math.pow(it.rho_inf, 2)))), 0.000001)");
+});
+
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:34 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => eq(elem(it.holes, 0).x, 7) });
+test("tests/medium.ray:34 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:34 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "eq(elem(it.holes, 0).x, 7)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:28 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => eq(elem(it.holes, 0).y, 7) });
-test("tests/medium.ray:28 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:28 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:35 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => eq(elem(it.holes, 0).y, 7) });
+test("tests/medium.ray:35 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:35 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "eq(elem(it.holes, 0).y, 7)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:29 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => eq(elem(it.holes, 0).px_now, 0) });
-test("tests/medium.ray:29 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:29 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:36 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => eq(elem(it.holes, 0).px_now, 0) });
+test("tests/medium.ray:36 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:36 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "eq(elem(it.holes, 0).px_now, 0)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:31 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => gt(it.arrived(1, it.at(10, 7)), 0) });
-test("tests/medium.ray:31 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:31 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:38 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => gt(it.arrived(1, it.at(10, 7)), 0) });
+test("tests/medium.ray:38 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:38 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(it.arrived(1, it.at(10, 7)), 0)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:32 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => it.rho.every(((v: any) => {
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:39 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => it.rho.every(((v: any) => {
   return ge(v, 0);
 })) });
-test("tests/medium.ray:32 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:32 on standing");
+test("tests/medium.ray:39 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:39 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "it.rho.every(((v: any) => {\n  return ge(v, 0);\n}))");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:33 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => gt(elem(it.rho, it.at(7, 7)), elem(it.rho, it.at(12, 7))) });
-test("tests/medium.ray:33 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:33 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:40 on standing", holds: (it) => ((eq(it.holes.length, 1) && eq(it.N, 16)) && eq(it.ticks, 12)), until: 14, requirement: (it) => gt(elem(it.rho, it.at(7, 7)), elem(it.rho, it.at(12, 7))) });
+test("tests/medium.ray:40 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:40 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(elem(it.rho, it.at(7, 7)), elem(it.rho, it.at(12, 7)))");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:41 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(elem(it.holes, 0).px_now, 0) });
-test("tests/medium.ray:41 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:41 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:48 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(elem(it.holes, 0).px_now, 0) });
+test("tests/medium.ray:48 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:48 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(elem(it.holes, 0).px_now, 0)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:42 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 1).px_now, 0) });
-test("tests/medium.ray:42 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:42 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:49 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 1).px_now, 0) });
+test("tests/medium.ray:49 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:49 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(elem(it.holes, 1).px_now, 0)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:43 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(Math.abs(elem(it.holes, 0).py_now), 0.000001) });
-test("tests/medium.ray:43 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:43 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:50 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(Math.abs(elem(it.holes, 0).py_now), 0.000001) });
+test("tests/medium.ray:50 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:50 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(Math.abs(elem(it.holes, 0).py_now), 0.000001)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:44 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(elem(it.holes, 0).x, 6) });
-test("tests/medium.ray:44 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:44 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:51 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(elem(it.holes, 0).x, 6) });
+test("tests/medium.ray:51 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:51 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(elem(it.holes, 0).x, 6)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:45 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 1).x, 42) });
-test("tests/medium.ray:45 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:45 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:52 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 1).x, 42) });
+test("tests/medium.ray:52 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:52 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(elem(it.holes, 1).x, 42)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:47 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))) });
-test("tests/medium.ray:47 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:47 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:54 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))) });
+test("tests/medium.ray:54 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:54 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24)))");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:48 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(it.crossed(it.at(24, 24)), 0) });
-test("tests/medium.ray:48 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:48 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:55 on standing", holds: (it) => (eq(it.holes.length, 2) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(it.crossed(it.at(24, 24)), 0) });
+test("tests/medium.ray:55 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:55 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(it.crossed(it.at(24, 24)), 0)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:62 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => gt(it.record_above(it.at(24, 18)), 0) });
-test("tests/medium.ray:62 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:62 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:69 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => gt(it.record_above(it.at(24, 18)), 0) });
+test("tests/medium.ray:69 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:69 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(it.record_above(it.at(24, 18)), 0)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:63 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => gt(it.record_above(it.at(30, 18)), 0) });
-test("tests/medium.ray:63 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:63 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:70 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => gt(it.record_above(it.at(30, 18)), 0) });
+test("tests/medium.ray:70 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:70 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(it.record_above(it.at(30, 18)), 0)");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:65 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => lt(it.record_above(it.at(24, 18)), div(it.nf_inf, 100)) });
-test("tests/medium.ray:65 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:65 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:72 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => lt(it.record_above(it.at(24, 18)), div(it.nf_inf, 100)) });
+test("tests/medium.ray:72 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:72 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(it.record_above(it.at(24, 18)), div(it.nf_inf, 100))");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:66 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18))) });
-test("tests/medium.ray:66 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:66 on standing");
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:73 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18))) });
+test("tests/medium.ray:73 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:73 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18)))");
 });
 
-want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:68 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => range(it.cells).every(((c: any) => {
+want("standing", () => G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1), { label: "tests/medium.ray:75 on standing", holds: (it) => ((eq(it.holes.length, 1) && it.vacuum) && eq(it.ticks, 40)), until: 42, requirement: (it) => range(it.cells).every(((c: any) => {
   return ge(add(elem(it.rho, c), elem(it.vac, c)), sub(it.rho_inf, 0.000001));
 })) });
-test("tests/medium.ray:68 on standing", (t) => {
-  const got = outcome("standing", "tests/medium.ray:68 on standing");
+test("tests/medium.ray:75 on standing", (t) => {
+  const got = outcome("standing", "tests/medium.ray:75 on standing");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "range(it.cells).every(((c: any) => {\n  return ge(add(elem(it.rho, c), elem(it.vac, c)), sub(it.rho_inf, 0.000001));\n}))");

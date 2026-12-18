@@ -12,7 +12,7 @@
  */
 
 /* a place the walk reached, and the place it was reached from */
-Reached := class < at: Vector, from: Vector { }
+Reached := class < at: Vector, came_from: Vector { }
 
 Ball := class {
   /* the exits of `g` seen in D dimensions: the components past D dropped, each way kept once, none of length nought */
@@ -34,7 +34,7 @@ Ball := class {
     o := Vector.zero(D)
     seen := { }
     seen[o.key] = true
-    shells := [[Reached(at: o, from: o)]]
+    shells := [[Reached(at: o, came_from: o)]]
     Array.range(R).for(_ => {
       next_ := []
       shells.last.for(p => {
@@ -42,7 +42,7 @@ Ball := class {
           q := p.at + d
           unless seen[q.key] == true {
             seen[q.key] = true
-            next_.push(Reached(at: q, from: p.at))
+            next_.push(Reached(at: q, came_from: p.at))
           }
         })
       })
@@ -95,9 +95,9 @@ Walking := class < Painter, shells: Array, D: N, R: N, per: N, n: N {
     Array.range(T + 1).for(r => {
       this.shells[r].for(p => {
         unless r == 0 {
-          A := pt(p.from)
+          A := pt(p.came_from)
           k := r == T ? go : 1
-          B := pt(p.from + (p.at - p.from) * k)
+          B := pt(p.came_from + (p.at - p.came_from) * k)
           s.stroke_style("rgba({Ink.NEUTRAL},{0.16 * near(A)})")
           s.begin_path
           s.move_to(A[0], A[1])
@@ -129,8 +129,8 @@ Walking := class < Painter, shells: Array, D: N, R: N, per: N, n: N {
     /* this tick's rays, each on its way along the exit it took, from the place it left to the place it reaches */
     unless T == 0 {
       this.shells[T].for(p => {
-        step := p.at - p.from
-        head := p.from + step * go
+        step := p.at - p.came_from
+        head := p.came_from + step * go
         P := pt(head)
         Q := pt(head + step * 0.25)
         len := Fmt.hypot(Q[0] - P[0], Q[1] - P[1])

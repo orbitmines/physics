@@ -285,6 +285,25 @@ Prover := class < theory: Theory {
     Expr.simplify(Expr.mul(parts))
   }
 
+  /*
+   * THE DENSITY A RULE READS. A tick is the rules in the order the theory lists them, each a pass over the world as the
+   * passes before it left it - so a rule reads the density the tick began with, moved by every rule that ran before it
+   * and makes or takes rays, each at its own rays a way and at the density it read itself
+   */
+  density_read (t: TermInfo): Expr => {
+    return Prover.rho if t.outside | t.rule_id == None
+    order := this.theory.rules.map(r => r.id)
+    at := order.index_of(t.rule_id)
+    moved := [Prover.rho]
+    this.acting.filter(x => x.rays != "0" & !x.outside & x.rule_id != None).filter(x => order.index_of(x.rule_id) < at).for(x => {
+      w := Prover.per_member(x.ray_count, Prover.members_of(x, true))
+      moved.push(Expr.mul([Expr.num(w), this.acts(x)])) if w != None
+    })
+    Expr.simplify(Expr.add(moved))
+  }
+  /* what a term does a tick: the term as the balance reads it, at the density its own pass reads */
+  acts (t: TermInfo): Expr => Expr.simplify(Expr.replace(Prover.body_of(t), "\\rho", this.density_read(t)))
+
   /* THE LEAVES, read off the equation. Every one of them is already in the program. */
   premises (): Step[] => {
     out := []
@@ -295,7 +314,7 @@ Prover := class < theory: Theory {
     a := Expr.num(0)
     steps := []
     acting.for(t => {
-      body := Prover.body_of(t)
+      body := this.acts(t)
       slope := Expr.simplify(Expr.d(body, "\\rho"))
       signed := Expr.simplify(Expr.mul([Expr.num(t.sign == -1 ? 1 : -1), slope]))
       a = Expr.simplify(Expr.add([a, signed]))
@@ -365,7 +384,7 @@ Prover := class < theory: Theory {
     })
     /* what each ledger nets over the whole line */
     ["rays", "space", "folds"].for(ledger => {
-      parts := acting.map(t => Expr.simplify(Expr.mul([Prover.body_of(t), ledger == "rays" ? t.ray_count : (ledger == "space" ? t.space_count : t.fold_count)])))
+      parts := acting.map(t => Expr.simplify(Expr.mul([this.acts(t), ledger == "rays" ? t.ray_count : (ledger == "space" ? t.space_count : t.fold_count)])))
       unless parts.empty {
         out.push(Step.of(Fact.stands("the {ledger} line nets", Expr.simplify(Expr.add(parts))), "the line", [],
           "every term of the line does something to the {ledger} ledger - its rate, times what its gates let through, times the count one firing puts in - and what the ledger does per point per tick is those added up. Nothing is left out and nothing is counted twice, which is the whole reason for reading it off the line rather than assembling it again wherever it is wanted",
@@ -404,6 +423,13 @@ Prover := class < theory: Theory {
       out.push(Step.of(Fact.stands("\\varepsilon", eps), "the vacuum", [],
         "what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing",
         ["Edge.active = {edge_src}: {ends_n} ends to a meeting", "\\varepsilon = {Expr.show(eps)}: \\sigma F\\rho^{{2}} meetings, {ends_n} ends, dark behind at 1 - \\rho"]))
+      /* how much of that the space line carries already: the points its own meeting terms grow - so whoever adds the two counts a point once */
+      carried_ := Expr.simplify(Expr.add(meetings.map(t => Expr.mul([this.acts(t), t.grew_count]))))
+      in_line := Step.of(Fact.stands("what the space line grows where rays meet", carried_), named, [],
+        "the points the meetings of the line's own rays leave behind their two ends - the part of the vacuum's growth that already stands on the space line",
+        meetings.filter(t => t.grows != "0").map(t => "{t.symbol}: {t.grows} grown"))
+      in_line.rule = named
+      out.push(in_line)
       matter := Expr.simplify(Expr.mul([Expr.field("\\sigma"), Expr.field("F"), Expr.pown(Expr.field("\\bar{{n}}"), 2), grown]))
       out.push(Step.of(Fact.stands("the world's matter grows", matter), named, [Fact.key_of("is", "what bodies' rays grow where they meet"), Fact.key_of("is", "\\bar{{n}}")],
         "two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows",
@@ -411,7 +437,7 @@ Prover := class < theory: Theory {
     }
     /* what is made and what is taken, and the counts one firing puts in each ledger */
     acting.for(t => {
-      body := Prover.body_of(t)
+      body := this.acts(t)
       which := t.sign < 0 ? "taken" : "made"
       nm := t.rules.join(", ")
       verb := t.sign < 0 ? "takes" : "makes"
@@ -461,12 +487,7 @@ Prover := class < theory: Theory {
     if maker_ != None & maker_.rule_id != None {
       at := order.index_of(maker_.rule_id)
       ahead := acting.filter(t => t != maker_ & t.rays != "0" & !t.outside & t.rule_id != None).filter(t => order.index_of(t.rule_id) < at)
-      moved := []
-      ahead.for(t => {
-        w := Prover.per_member(t.ray_count, Prover.members_of(t, true))
-        moved.push(Expr.mul([Expr.num(w), Prover.body_of(t)])) if w != None
-      })
-      reads := Expr.simplify(Expr.add([Expr.field("\\rho")].concat(moved)))
+      reads := this.density_read(maker_)
       names := ahead.map(t => t.rules.join(sep2)).join(sep2)
       after := names.empty ? "nothing that moves rays" : names
       listed := names.empty ? "none" : names
@@ -485,7 +506,7 @@ Prover := class < theory: Theory {
     if maker != None {
       parts := [Expr.field(maker.rate)]
       parts.push(maker.share) if maker.share != None
-      s := Step.of(Fact.stands("S", Expr.simplify(Expr.mul(parts))), maker.rules[0], [],
+      s := Step.of(Fact.stands("S", Expr.simplify(Expr.replace(Expr.mul(parts), "\\rho", this.density_read(maker)))), maker.rules[0], [],
         "{maker.rules.join(sep2)} fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", [])
       s.rule = maker.rules[0]
       out.push(s)
@@ -2299,9 +2320,23 @@ Prover := class < theory: Theory {
     left := inf_v == None ? None : Expr.simplify(Expr.evaluate(got, at))
     inf_s := inf_v == None ? "" : Fmt.fixed(inf_v, 6)
     check := (left != None & left.kind == "num" & left.value.abs < 0.000001) ? " - checked: nought at \\rho_{{\\infty}} = {inf_s}" : ""
+    /* a balance can be nought where a density is left as well as where it is held: the slope says which, at the settled density and at every way lit, where making and taking are both one */
+    held := []
+    if inf_v != None & at["DEG"] == None { at["DEG"] = this.theory.lattice.DEG }
+    if inf_v != None {
+      slope := Expr.d(got, "\\rho_{{l}}")
+      pushed := Expr.numeric(Expr.evaluate(slope, at), at)
+      full := { }
+      full["\\rho_{{l}}"] = 1
+      full["DEG"] = at["DEG"]
+      nought := Expr.numeric(Expr.evaluate(got, full), full)
+      away := Expr.numeric(Expr.evaluate(slope, full), full)
+      held.push("its slope at \\rho_{{\\infty}}: {Fmt.fixed(pushed, 4)} - a density off it is pushed back")
+      held.push("at \\rho_{{l}} = 1, every way lit, it is {Fmt.fixed(nought, 4)} too, and its slope there is {Fmt.fixed(away, 4)} - a density off it is pushed away, so that one does not hold") if nought.abs < 0.000001 & away > 0
+    }
     Step.of(Fact.stands("l.balance", got), "where the making pays for the taking", [rec.fact.key, inf.key],
       "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, {Prover.GAIN} - less the taking - a meeting on this way's edge, {Prover.LOSS} - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record",
-      ["{Prover.GAIN} at \\rho_{{l}}: {Expr.show(making)}", "{Prover.LOSS} at \\rho_{{l}}: {Expr.show(taking)}", "l.balance = {Expr.show(got)}{check}", "nought where the vacuum has settled; a pull back toward \\rho_{{\\infty}} elsewhere"])
+      ["{Prover.GAIN} at \\rho_{{l}}: {Expr.show(making)}", "{Prover.LOSS} at \\rho_{{l}}: {Expr.show(taking)}", "l.balance = {Expr.show(got)}{check}", "nought where the vacuum has settled; a pull back toward \\rho_{{\\infty}} elsewhere"].concat(held))
   }
 
   /*

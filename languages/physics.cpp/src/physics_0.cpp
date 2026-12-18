@@ -972,34 +972,34 @@ static void C_World(Cls& c) {
     return null;
   });
   c.method("grow", [](Value self, const Args& a1) -> Value {
-    auto from_0 = cell(arg(a1, 0));
-    auto beyond_0 = cell(); beyond_0->v = get(from_0->v, S<"across">());
+    auto boundary_0 = cell(arg(a1, 0));
+    auto beyond_0 = cell(); beyond_0->v = get(boundary_0->v, S<"across">());
     if (truthy((!eq(beyond_0->v, null)))) {
       auto hub_0 = cell(); hub_0->v = (truthy(get(get(beyond_0->v, S<"vertex">()), S<"alive">())) ? Value(get(beyond_0->v, S<"vertex">())) : Value(get(get(beyond_0->v, S<"vertex">()), S<"folded_into">())));
       set(hub_0->v, S<"density">(), add(get(hub_0->v, S<"density">()), 1.0));
       return hub_0->v;
     }
-    return call(self, S<"put_on">(), { from_0->v });
+    return call(self, S<"put_on">(), { boundary_0->v });
     return null;
   });
   c.method("put_on", [](Value self, const Args& a1) -> Value {
-    auto from_0 = cell(arg(a1, 0));
+    auto boundary_0 = cell(arg(a1, 0));
     auto g_0 = cell(); g_0->v = get(self, S<"geometry">());
-    auto d_0 = cell(); d_0->v = get(get(from_0->v, S<"ray">()), S<"exit">());
-    auto at_0 = cell(); at_0->v = add(get(get(from_0->v, S<"vertex">()), S<"at">()), elem(get(g_0->v, S<"offsets">()), d_0->v));
+    auto d_0 = cell(); d_0->v = get(get(boundary_0->v, S<"ray">()), S<"exit">());
+    auto at_0 = cell(); at_0->v = add(get(get(boundary_0->v, S<"vertex">()), S<"at">()), elem(get(g_0->v, S<"offsets">()), d_0->v));
     if (truthy(ge(len(get(self, S<"vertices">())), get(self, S<"bound">())))) {
       return null;
     }
     if (truthy((!truthy(call(self, S<"within_margin">(), { at_0->v }))))) {
       return null;
     }
-    auto beyond_0 = cell(); beyond_0->v = get(from_0->v, S<"across">());
+    auto beyond_0 = cell(); beyond_0->v = get(boundary_0->v, S<"across">());
     auto v_0 = cell(); v_0->v = call(self, S<"fresh">(), { at_0->v });
-    call(make(S<"Edge">(), {  }), S<"link">(), { get(elem(get(v_0->v, S<"rays">()), call(g_0->v, S<"opposite">(), { d_0->v })), S<"terminal">()), from_0->v });
+    call(make(S<"Edge">(), {  }), S<"link">(), { get(elem(get(v_0->v, S<"rays">()), call(g_0->v, S<"opposite">(), { d_0->v })), S<"terminal">()), boundary_0->v });
     if (truthy((truthy((!eq(beyond_0->v, null))) && truthy(get(get(beyond_0->v, S<"vertex">()), S<"alive">()))))) {
       call(make(S<"Edge">(), {  }), S<"link">(), { get(elem(get(v_0->v, S<"rays">()), d_0->v), S<"terminal">()), beyond_0->v });
     }
-    auto here_0 = cell(); here_0->v = get(from_0->v, S<"vertex">());
+    auto here_0 = cell(); here_0->v = get(boundary_0->v, S<"vertex">());
     for (const Value& e1 : Each(filt(rng(get(g_0->v, S<"DEG">())), fn([=](const Args& a4) -> Value {
       auto e_3 = cell(arg(a4, 0));
       return (truthy((!eq(e_3->v, d_0->v))) && truthy((!eq(e_3->v, call(g_0->v, S<"opposite">(), { d_0->v })))));
@@ -1129,11 +1129,11 @@ static void C_World(Cls& c) {
     };
     for (const Value& e1 : Each(get(get(self, S<"theory">()), S<"rules">()))) {
       auto rule_1 = cell(e1);
-      call(self, S<"pass">(), { rule_1->v });
+      call(self, S<"one_pass">(), { rule_1->v });
     };
     return null;
   });
-  c.method("pass", [](Value self, const Args& a1) -> Value {
+  c.method("one_pass", [](Value self, const Args& a1) -> Value {
     auto rule_0 = cell(arg(a1, 0));
     auto dark_0 = cell(); dark_0->v = list({  });
     for (const Value& e1 : Each(call(rule_0->v, S<"matches">(), { self }))) {
@@ -1911,7 +1911,7 @@ static void C_Field(Cls& c) {
   c.method("share_at", [](Value self, const Args& a1) -> Value {
     auto t_0 = cell(arg(a1, 0)); auto c__0 = cell(arg(a1, 1)); auto i_0 = cell(arg(a1, 2));
     auto s_0 = cell(); s_0->v = call(self, S<"symbols">(), { c__0->v });
-    set(s_0->v, Sym(str("ρ")), call(self, S<"activity">(), { elem(get(self, S<"was">()), i_0->v) }));
+    set(s_0->v, Sym(str("ρ")), call(self, S<"activity">(), { call(self, S<"standing_now">(), { i_0->v }) }));
     auto v_0 = cell(); v_0->v = call(get(get(t_0->v, S<"doing">()), S<"share">()), S<"at">(), { s_0->v });
     return (truthy(lt(v_0->v, 0.0)) ? Value(0.0) : Value(((truthy(gt(v_0->v, 1.0)) ? Value(1.0) : Value(v_0->v)))));
     return null;
@@ -2028,8 +2028,26 @@ static void C_Field(Cls& c) {
     return (truthy(gt(s_0->v, 1.0)) ? Value(1.0) : Value(s_0->v));
     return null;
   });
+  c.method("standing_now", [](Value self, const Args& a1) -> Value {
+    auto i_0 = cell(arg(a1, 0));
+    return (truthy(get(self, S<"moved">())) ? Value(elem(get(self, S<"out">()), i_0->v)) : Value(call(self, S<"view">(), { i_0->v })));
+    return null;
+  });
+  c.getter("sweep_now", [](Value self, const Args& a1) -> Value {
+    for (double i1 = 0, n1 = num(get(self, S<"cells">())); i1 < n1; i1++) {
+      auto c__1 = cell(i1);
+      auto total_1 = cell(); total_1->v = 0.0;
+      for (double i2 = 0, n2 = num(get(self, S<"A">())); i2 < n2; i2++) {
+        auto a_2 = cell(i2);
+        total_1->v = add(total_1->v, call(self, S<"activity">(), { call(self, S<"standing_now">(), { add(mul(a_2->v, get(self, S<"cells">())), c__1->v) }) }));
+      };
+      setAt(get(self, S<"rho">()), c__1->v, div(total_1->v, get(self, S<"A">())));
+    };
+    return null;
+  });
   c.method("create", [](Value self, const Args& a1) -> Value {
     auto terms_0 = cell(arg(a1, 0));
+    get(self, S<"sweep_now">());
     for (const Value& e1 : Each(terms_0->v)) {
       auto t_1 = cell(e1);
       for (double i2 = 0, n2 = num(get(self, S<"cells">())); i2 < n2; i2++) {
@@ -2483,6 +2501,12 @@ static void C_Field(Cls& c) {
     return (truthy(eq(count_0->v, 0.0)) ? Value(0.0) : Value(div(total_0->v, count_0->v)));
     return null;
   });
+  c.method("filled", [](Value self, const Args& a1) -> Value {
+    auto rho_0 = cell(arg(a1, 0));
+    set(self, S<"n">(), filled(mul(get(self, S<"cells">()), get(self, S<"A">())), rho_0->v));
+    return self;
+    return null;
+  });
   c.method("thrown", [](Value self, const Args& a1) -> Value {
     auto x_0 = cell(arg(a1, 0)); auto y_0 = cell(arg(a1, 1)); auto mx_0 = cell(arg(a1, 2)); auto ways_0 = cell(arg(a1, 3)); auto px_0 = cell(arg(a1, 4)); auto py_0 = cell(arg(a1, 5)); auto tag_0 = cell(arg(a1, 6));
     auto h_0 = cell(); h_0->v = make(S<"Hole">(), { kw(S<"x">(), x_0->v), kw(S<"y">(), y_0->v), kw(S<"mx">(), mx_0->v), kw(S<"ways">(), ways_0->v) });
@@ -2619,39 +2643,7 @@ static void C_Field(Cls& c) {
 }
 static const bool R_Field = define_class("Field", "Node", &C_Field);
 
-static void C_Rates(Cls& c) {
-  c.field("nu", nullptr);
-  c.field("sigma", nullptr);
-  c.field("F", nullptr);
-  c.field("DEG", nullptr);
-  c.field("D", nullptr);
-  c.field("g", [](const Value& self) -> Value { return 0.0; });
-}
-static const bool R_Rates = define_class("Rates", "Node", &C_Rates);
-
-static void C_Grid(Cls& c) {
-  c.field("L", nullptr);
-  c.field("n", nullptr);
-  c.field("s", nullptr);
-  c.field("rho", nullptr);
-  c.field("passes", nullptr);
-  c.field("settled", nullptr);
-  c.field("imbalance", nullptr);
-}
-static const bool R_Grid = define_class("Grid", "Node", &C_Grid);
-
 static void C_Solve(Cls& c) {
-  c.statik("settles", [](Value self, const Args& a1) -> Value {
-    auto R_0 = cell(arg(a1, 0));
-    auto a_0 = cell(); a_0->v = mul(get(R_0->v, S<"sigma">()), get(R_0->v, S<"F">()));
-    auto b_0 = cell(); b_0->v = get(R_0->v, S<"nu">());
-    auto c__0 = cell(); c__0->v = neg(get(R_0->v, S<"nu">()));
-    if (truthy(eq(a_0->v, 0.0))) {
-      return 1.0;
-    }
-    return div((add(neg(b_0->v), m_sqrt((sub(mul(b_0->v, b_0->v), mul(mul(4.0, a_0->v), c__0->v)))))), (mul(2.0, a_0->v)));
-    return null;
-  });
   c.statik("root", [](Value self, const Args& a1) -> Value {
     auto s_0 = cell(arg(a1, 0)); auto name_0 = cell(arg(a1, 1)); auto f_0 = cell(arg(a1, 2));
     auto had_0 = cell(); had_0->v = elem(s_0->v, name_0->v);
@@ -2683,165 +2675,6 @@ static void C_Solve(Cls& c) {
     }
     setAt(s_0->v, name_0->v, had_0->v);
     return div((add(lo_0->v, hi_0->v)), 2.0);
-    return null;
-  });
-  c.statik("sweep", [](Value self, const Args& a1) -> Value {
-    auto R_0 = cell(arg(a1, 0)); auto geometry_0 = cell(arg(a1, 1)); auto radius_0 = cell(arg(a1, 2)); auto size_0 = cell(arg(a1, 3)); auto passes_0 = cell(arg(a1, 4)); auto tol_0 = cell(arg(a1, 5));
-    if (truthy(eq(size_0->v, null))) {
-      size_0->v = 41.0;
-    }
-    if (truthy(eq(passes_0->v, null))) {
-      passes_0->v = 400.0;
-    }
-    if (truthy(eq(tol_0->v, null))) {
-      tol_0->v = 0.000000000001;
-    }
-    auto L_0 = cell(); L_0->v = size_0->v;
-    auto D_0 = cell(); D_0->v = get(geometry_0->v, S<"D">());
-    auto rho_0 = cell(); rho_0->v = call(K(S<"Solve">()), S<"settles">(), { R_0->v });
-    auto c__0 = cell(); c__0->v = div(sub(L_0->v, 1.0), 2.0);
-    auto cells_0 = cell(); cells_0->v = power(L_0->v, D_0->v);
-    auto stride_0 = cell(); stride_0->v = m_map(rng(D_0->v), fn([=](const Args& a3) -> Value {
-      auto i_2 = cell(arg(a3, 0));
-      return power(L_0->v, i_2->v);
-      return null;
-    }));
-    auto step_0 = cell(); step_0->v = m_map(get(geometry_0->v, S<"offsets">()), fn([=](const Args& a3) -> Value {
-      auto v_2 = cell(arg(a3, 0));
-      return m_map(get(v_2->v, S<"components">()), fn([=](const Args& a5) -> Value {
-        auto x_4 = cell(arg(a5, 0));
-        return m_round(x_4->v);
-        return null;
-      }));
-      return null;
-    }));
-    auto M_0 = cell(); M_0->v = len(step_0->v);
-    auto shift_0 = cell(); shift_0->v = m_map(step_0->v, fn([=](const Args& a3) -> Value {
-      auto v_2 = cell(arg(a3, 0));
-      return m_sum(m_map(rng(D_0->v), fn([=](const Args& a5) -> Value {
-        auto i_4 = cell(arg(a5, 0));
-        return mul(elem(v_2->v, i_4->v), elem(stride_0->v, i_4->v));
-        return null;
-      })));
-      return null;
-    }));
-    auto opp_0 = cell(); opp_0->v = m_map(step_0->v, fn([=](const Args& a3) -> Value {
-      auto v_2 = cell(arg(a3, 0));
-      return orElse(m_index_of(step_0->v, m_map(v_2->v, fn([=](const Args& a5) -> Value {
-        auto x_4 = cell(arg(a5, 0));
-        return sub(0.0, x_4->v);
-        return null;
-      }))), [&]() -> Value { return neg(1.0); });
-      return null;
-    }));
-    auto coord_0 = cell(); coord_0->v = fn([=](const Args& a2) -> Value {
-      auto k_1 = cell(arg(a2, 0));
-      return m_map(rng(D_0->v), fn([=](const Args& a4) -> Value {
-        auto i_3 = cell(arg(a4, 0));
-        return mod(m_floor((div(k_1->v, elem(stride_0->v, i_3->v)))), L_0->v);
-        return null;
-      }));
-      return null;
-    });
-    auto is_matter_0 = cell(); is_matter_0->v = m_map(rng(cells_0->v), fn([=](const Args& a3) -> Value {
-      auto k_2 = cell(arg(a3, 0));
-      auto p_2 = cell(); p_2->v = invoke(coord_0->v, { k_2->v });
-      return le(m_sqrt((m_sum(m_map(rng(D_0->v), fn([=](const Args& a5) -> Value {
-        auto i_4 = cell(arg(a5, 0));
-        return power((sub(elem(p_2->v, i_4->v), c__0->v)), 2.0);
-        return null;
-      }))))), radius_0->v);
-      return null;
-    }));
-    auto n_0 = cell(); n_0->v = filled(mul(cells_0->v, M_0->v), div(rho_0->v, M_0->v));
-    auto next_0 = cell(); next_0->v = filled(mul(cells_0->v, M_0->v), 0.0);
-    auto s_0 = cell(); s_0->v = filled(cells_0->v, 1.0);
-    auto settled_0 = cell(); settled_0->v = false;
-    auto done_0 = cell(); done_0->v = 0.0;
-    while (truthy((truthy(lt(done_0->v, passes_0->v)) && truthy((!truthy(settled_0->v)))))) {
-      for (double i1 = 0, n1 = num(mul(cells_0->v, M_0->v)); i1 < n1; i1++) {
-        auto i_1 = cell(i1);
-        setAt(next_0->v, i_1->v, 0.0);
-      };
-      auto moved_0 = cell(); moved_0->v = 0.0;
-      for (double i1 = 0, n1 = num(cells_0->v); i1 < n1; i1++) {
-        auto k_1 = cell(i1);
-        auto tot_1 = cell(); tot_1->v = m_sum(m_map(rng(M_0->v), fn([=](const Args& a4) -> Value {
-          auto d_3 = cell(arg(a4, 0));
-          return elem(n_0->v, add(mul(k_1->v, M_0->v), d_3->v));
-          return null;
-        })));
-        auto made_1 = cell(); made_1->v = (truthy(elem(is_matter_0->v, k_1->v)) ? Value(0.0) : Value(mul(get(R_0->v, S<"nu">()), ((truthy(gt(sub(1.0, tot_1->v), 0.0)) ? Value(sub(1.0, tot_1->v)) : Value(0.0))))));
-        auto sp_1 = cell(); sp_1->v = div(1.0, elem(s_0->v, k_1->v));
-        for (double i2 = 0, n2 = num(M_0->v); i2 < n2; i2++) {
-          auto d_2 = cell(i2);
-          auto here_2 = cell(); here_2->v = elem(n_0->v, add(mul(k_1->v, M_0->v), d_2->v));
-          auto facing_2 = cell(); facing_2->v = elem(n_0->v, add(mul(k_1->v, M_0->v), ((truthy(lt(elem(opp_0->v, d_2->v), 0.0)) ? Value(d_2->v) : Value(elem(opp_0->v, d_2->v))))));
-          auto killed_2 = cell(); killed_2->v = mul(mul(mul(mul(get(R_0->v, S<"sigma">()), (sub(1.0, get(R_0->v, S<"g">())))), here_2->v), facing_2->v), get(R_0->v, S<"F">()));
-          auto left_2 = cell(); left_2->v = sub(sub(add(here_2->v, div(made_1->v, M_0->v)), killed_2->v), ((truthy(elem(is_matter_0->v, k_1->v)) ? Value(here_2->v) : Value(0.0))));
-          left_2->v = (truthy(lt(left_2->v, 0.0)) ? Value(0.0) : Value(left_2->v));
-          auto p_2 = cell(); p_2->v = invoke(coord_0->v, { k_1->v });
-          auto inside_2 = cell(); inside_2->v = m_every(rng(D_0->v), fn([=](const Args& a5) -> Value {
-            auto i_4 = cell(arg(a5, 0));
-            return (truthy(ge(add(elem(p_2->v, i_4->v), elem(elem(step_0->v, d_2->v), i_4->v)), 0.0)) && truthy(lt(add(elem(p_2->v, i_4->v), elem(elem(step_0->v, d_2->v), i_4->v)), L_0->v)));
-            return null;
-          }));
-          if (truthy(inside_2->v)) {
-            setAt(next_0->v, add(mul((add(k_1->v, elem(shift_0->v, d_2->v))), M_0->v), d_2->v), add(elem(next_0->v, add(mul((add(k_1->v, elem(shift_0->v, d_2->v))), M_0->v), d_2->v)), mul(left_2->v, sp_1->v)));
-            setAt(next_0->v, add(mul(k_1->v, M_0->v), d_2->v), add(elem(next_0->v, add(mul(k_1->v, M_0->v), d_2->v)), mul(left_2->v, (sub(1.0, sp_1->v)))));
-          }
-        };
-      };
-      for (double i1 = 0, n1 = num(mul(cells_0->v, M_0->v)); i1 < n1; i1++) {
-        auto i_1 = cell(i1);
-        auto delta_1 = cell(); delta_1->v = m_abs((sub(elem(next_0->v, i_1->v), elem(n_0->v, i_1->v))));
-        if (truthy(gt(delta_1->v, moved_0->v))) {
-          moved_0->v = delta_1->v;
-        }
-        setAt(n_0->v, i_1->v, elem(next_0->v, i_1->v));
-      };
-      settled_0->v = lt(moved_0->v, tol_0->v);
-      done_0->v = add(done_0->v, 1.0);
-    }
-    auto dens_0 = cell(); dens_0->v = m_map(rng(cells_0->v), fn([=](const Args& a3) -> Value {
-      auto k_2 = cell(arg(a3, 0));
-      return m_sum(m_map(rng(M_0->v), fn([=](const Args& a5) -> Value {
-        auto d_4 = cell(arg(a5, 0));
-        return elem(n_0->v, add(mul(k_2->v, M_0->v), d_4->v));
-        return null;
-      })));
-      return null;
-    }));
-    auto imbalance_0 = cell(); imbalance_0->v = m_map(rng(cells_0->v), fn([=](const Args& a3) -> Value {
-      auto k_2 = cell(arg(a3, 0));
-      auto p_2 = cell(); p_2->v = invoke(coord_0->v, { k_2->v });
-      auto f_2 = cell(); f_2->v = m_map(rng(D_0->v), fn([=](const Args& a5) -> Value {
-        auto i_4 = cell(arg(a5, 0));
-        return m_sum(m_map(rng(M_0->v), fn([=](const Args& a7) -> Value {
-          auto d_6 = cell(arg(a7, 0));
-          return mul(elem(n_0->v, add(mul(k_2->v, M_0->v), d_6->v)), elem(elem(step_0->v, d_6->v), i_4->v));
-          return null;
-        })));
-        return null;
-      }));
-      auto r_2 = cell(); r_2->v = m_map(rng(D_0->v), fn([=](const Args& a5) -> Value {
-        auto i_4 = cell(arg(a5, 0));
-        return sub(c__0->v, elem(p_2->v, i_4->v));
-        return null;
-      }));
-      auto norm_2 = cell(); norm_2->v = m_sqrt((m_sum(m_map(r_2->v, fn([=](const Args& a5) -> Value {
-        auto x_4 = cell(arg(a5, 0));
-        return mul(x_4->v, x_4->v);
-        return null;
-      })))));
-      return div((m_sum(m_map(rng(D_0->v), fn([=](const Args& a5) -> Value {
-        auto i_4 = cell(arg(a5, 0));
-        return mul(elem(f_2->v, i_4->v), elem(r_2->v, i_4->v));
-        return null;
-      })))), ((truthy(gt(norm_2->v, 0.0)) ? Value(norm_2->v) : Value(1.0))));
-      return null;
-    }));
-    return make(S<"Grid">(), { kw(S<"L">(), L_0->v), kw(S<"n">(), dens_0->v), kw(S<"s">(), s_0->v), kw(S<"rho">(), rho_0->v), kw(S<"passes">(), done_0->v), kw(S<"settled">(), settled_0->v), kw(S<"imbalance">(), imbalance_0->v) });
     return null;
   });
 }

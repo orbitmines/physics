@@ -1004,34 +1004,34 @@ public static class C_World {
       return null;
     });
     c.method("grow", (self, a1) => {
-      object from_0 = arg(a1, 0);
-      object beyond_0 = null; beyond_0 = get(from_0, "across");
+      object boundary_0 = arg(a1, 0);
+      object beyond_0 = null; beyond_0 = get(boundary_0, "across");
       if (truthy(!eq(beyond_0, null))) {
         object hub_1 = null; hub_1 = (truthy(get(get(beyond_0, "vertex"), "alive")) ? (object) get(beyond_0, "vertex") : (object) get(get(beyond_0, "vertex"), "folded_into"));
         set(hub_1, "density", add(get(hub_1, "density"), 1.0));
         return hub_1;
       };
-      return call(self, "put_on", new object[] { from_0 });
+      return call(self, "put_on", new object[] { boundary_0 });
       return null;
     });
     c.method("put_on", (self, a1) => {
-      object from_0 = arg(a1, 0);
+      object boundary_0 = arg(a1, 0);
       object g_0 = null; g_0 = get(self, "geometry");
-      object d_0 = null; d_0 = get(get(from_0, "ray"), "exit");
-      object at_0 = null; at_0 = add(get(get(from_0, "vertex"), "at"), elem(get(g_0, "offsets"), d_0));
+      object d_0 = null; d_0 = get(get(boundary_0, "ray"), "exit");
+      object at_0 = null; at_0 = add(get(get(boundary_0, "vertex"), "at"), elem(get(g_0, "offsets"), d_0));
       if (truthy(ge(len(get(self, "vertices")), get(self, "bound")))) {
         return null;
       }
       if (truthy(not(call(self, "within_margin", new object[] { at_0 })))) {
         return null;
       }
-      object beyond_0 = null; beyond_0 = get(from_0, "across");
+      object beyond_0 = null; beyond_0 = get(boundary_0, "across");
       object v_0 = null; v_0 = call(self, "fresh", new object[] { at_0 });
-      call(make("Edge", new object[] {  }), "link", new object[] { get(elem(get(v_0, "rays"), call(g_0, "opposite", new object[] { d_0 })), "terminal"), from_0 });
+      call(make("Edge", new object[] {  }), "link", new object[] { get(elem(get(v_0, "rays"), call(g_0, "opposite", new object[] { d_0 })), "terminal"), boundary_0 });
       if (truthy((truthy(!eq(beyond_0, null)) && truthy(get(get(beyond_0, "vertex"), "alive"))))) {
         call(make("Edge", new object[] {  }), "link", new object[] { get(elem(get(v_0, "rays"), d_0), "terminal"), beyond_0 });
       }
-      object here_0 = null; here_0 = get(from_0, "vertex");
+      object here_0 = null; here_0 = get(boundary_0, "vertex");
       foreach (object e1 in each_of(filt(rng(get(g_0, "DEG")), new Fn((a4) => {
         object e_3 = arg(a4, 0);
         return (truthy(!eq(e_3, d_0)) && truthy(!eq(e_3, call(g_0, "opposite", new object[] { d_0 }))));
@@ -1161,11 +1161,11 @@ public static class C_World {
       };
       foreach (object e1 in each_of(get(get(self, "theory"), "rules"))) {
         object rule_1 = e1;
-        call(self, "pass", new object[] { rule_1 });
+        call(self, "one_pass", new object[] { rule_1 });
       };
       return null;
     });
-    c.method("pass", (self, a1) => {
+    c.method("one_pass", (self, a1) => {
       object rule_0 = arg(a1, 0);
       object dark_0 = null; dark_0 = list();
       foreach (object e1 in each_of(call(rule_0, "matches", new object[] { self }))) {
@@ -1963,7 +1963,7 @@ public static class C_Field {
     c.method("share_at", (self, a1) => {
       object t_0 = arg(a1, 0); object c__0 = arg(a1, 1); object i_0 = arg(a1, 2);
       object s_0 = null; s_0 = call(self, "symbols", new object[] { c__0 });
-      set(s_0, str("ρ"), call(self, "activity", new object[] { elem(get(self, "was"), i_0) }));
+      set(s_0, str("ρ"), call(self, "activity", new object[] { call(self, "standing_now", new object[] { i_0 }) }));
       object v_0 = null; v_0 = call(get(get(t_0, "doing"), "share"), "at", new object[] { s_0 });
       return (truthy(lt(v_0, 0.0)) ? (object) 0.0 : (object) ((truthy(gt(v_0, 1.0)) ? (object) 1.0 : (object) v_0)));
       return null;
@@ -2080,8 +2080,26 @@ public static class C_Field {
       return (truthy(gt(s_0, 1.0)) ? (object) 1.0 : (object) s_0);
       return null;
     });
+    c.method("standing_now", (self, a1) => {
+      object i_0 = arg(a1, 0);
+      return (truthy(get(self, "moved")) ? (object) elem(get(self, "out"), i_0) : (object) call(self, "view", new object[] { i_0 }));
+      return null;
+    });
+    c.getter("sweep_now", (self, a1) => {
+      for (double i1 = 0; i1 < num(get(self, "cells")); i1++) {
+        object c__1 = i1;
+        object total_1 = null; total_1 = 0.0;
+        for (double i2 = 0; i2 < num(get(self, "A")); i2++) {
+          object a_2 = i2;
+          total_1 = add(total_1, call(self, "activity", new object[] { call(self, "standing_now", new object[] { add(mul(a_2, get(self, "cells")), c__1) }) }));
+        };
+        setAt(get(self, "rho"), c__1, div(total_1, get(self, "A")));
+      };
+      return null;
+    });
     c.method("create", (self, a1) => {
       object terms_0 = arg(a1, 0);
+      get(self, "sweep_now");
       foreach (object e1 in each_of(terms_0)) {
         object t_1 = e1;
         for (double i2 = 0; i2 < num(get(self, "cells")); i2++) {
@@ -2535,6 +2553,12 @@ public static class C_Field {
       return (truthy(eq(count_0, 0.0)) ? (object) 0.0 : (object) div(total_0, count_0));
       return null;
     });
+    c.method("filled", (self, a1) => {
+      object rho_0 = arg(a1, 0);
+      set(self, "n", filled(mul(get(self, "cells"), get(self, "A")), rho_0));
+      return self;
+      return null;
+    });
     c.method("thrown", (self, a1) => {
       object x_0 = arg(a1, 0); object y_0 = arg(a1, 1); object mx_0 = arg(a1, 2); object ways_0 = arg(a1, 3); object px_0 = arg(a1, 4); object py_0 = arg(a1, 5); object tag_0 = arg(a1, 6);
       object h_0 = null; h_0 = make("Hole", new object[] { kw("x", x_0), kw("y", y_0), kw("mx", mx_0), kw("ways", ways_0) });
@@ -2671,45 +2695,9 @@ public static class C_Field {
   }
 }
 
-public static readonly Cls Rates = cls("Rates", Node, C_Rates.define);
-public static class C_Rates {
-  public static void define(Cls c) {
-    c.field("nu", null);
-    c.field("sigma", null);
-    c.field("F", null);
-    c.field("DEG", null);
-    c.field("D", null);
-    c.field("g", self => 0.0);
-  }
-}
-
-public static readonly Cls Grid = cls("Grid", Node, C_Grid.define);
-public static class C_Grid {
-  public static void define(Cls c) {
-    c.field("L", null);
-    c.field("n", null);
-    c.field("s", null);
-    c.field("rho", null);
-    c.field("passes", null);
-    c.field("settled", null);
-    c.field("imbalance", null);
-  }
-}
-
 public static readonly Cls Solve = cls("Solve", Node, C_Solve.define);
 public static class C_Solve {
   public static void define(Cls c) {
-    c.statik("settles", (self, a1) => {
-      object R_0 = arg(a1, 0);
-      object a_0 = null; a_0 = mul(get(R_0, "sigma"), get(R_0, "F"));
-      object b_0 = null; b_0 = get(R_0, "nu");
-      object c__0 = null; c__0 = neg(get(R_0, "nu"));
-      if (truthy(eq(a_0, 0.0))) {
-        return 1.0;
-      }
-      return div((add(neg(b_0), m_sqrt((sub(mul(b_0, b_0), mul(mul(4.0, a_0), c__0)))))), (mul(2.0, a_0)));
-      return null;
-    });
     c.statik("root", (self, a1) => {
       object s_0 = arg(a1, 0); object name_0 = arg(a1, 1); object f_0 = arg(a1, 2);
       object had_0 = null; had_0 = elem(s_0, name_0);
@@ -2741,165 +2729,6 @@ public static class C_Solve {
       }
       setAt(s_0, name_0, had_0);
       return div((add(lo_0, hi_0)), 2.0);
-      return null;
-    });
-    c.statik("sweep", (self, a1) => {
-      object R_0 = arg(a1, 0); object geometry_0 = arg(a1, 1); object radius_0 = arg(a1, 2); object size_0 = arg(a1, 3); object passes_0 = arg(a1, 4); object tol_0 = arg(a1, 5);
-      if (truthy(eq(size_0, null))) {
-        size_0 = 41.0;
-      }
-      if (truthy(eq(passes_0, null))) {
-        passes_0 = 400.0;
-      }
-      if (truthy(eq(tol_0, null))) {
-        tol_0 = 0.000000000001;
-      }
-      object L_0 = null; L_0 = size_0;
-      object D_0 = null; D_0 = get(geometry_0, "D");
-      object rho_0 = null; rho_0 = call(K("Solve"), "settles", new object[] { R_0 });
-      object c__0 = null; c__0 = div(sub(L_0, 1.0), 2.0);
-      object cells_0 = null; cells_0 = power(L_0, D_0);
-      object stride_0 = null; stride_0 = m_map(rng(D_0), new Fn((a3) => {
-        object i_2 = arg(a3, 0);
-        return power(L_0, i_2);
-        return null;
-      }));
-      object step_0 = null; step_0 = m_map(get(geometry_0, "offsets"), new Fn((a3) => {
-        object v_2 = arg(a3, 0);
-        return m_map(get(v_2, "components"), new Fn((a5) => {
-          object x_4 = arg(a5, 0);
-          return m_round(x_4);
-          return null;
-        }));
-        return null;
-      }));
-      object M_0 = null; M_0 = len(step_0);
-      object shift_0 = null; shift_0 = m_map(step_0, new Fn((a3) => {
-        object v_2 = arg(a3, 0);
-        return m_sum(m_map(rng(D_0), new Fn((a5) => {
-          object i_4 = arg(a5, 0);
-          return mul(elem(v_2, i_4), elem(stride_0, i_4));
-          return null;
-        })));
-        return null;
-      }));
-      object opp_0 = null; opp_0 = m_map(step_0, new Fn((a3) => {
-        object v_2 = arg(a3, 0);
-        return orElse(m_index_of(step_0, m_map(v_2, new Fn((a5) => {
-          object x_4 = arg(a5, 0);
-          return sub(0.0, x_4);
-          return null;
-        }))), () => neg(1.0));
-        return null;
-      }));
-      object coord_0 = null; coord_0 = new Fn((a2) => {
-        object k_1 = arg(a2, 0);
-        return m_map(rng(D_0), new Fn((a4) => {
-          object i_3 = arg(a4, 0);
-          return mod(m_floor((div(k_1, elem(stride_0, i_3)))), L_0);
-          return null;
-        }));
-        return null;
-      });
-      object is_matter_0 = null; is_matter_0 = m_map(rng(cells_0), new Fn((a3) => {
-        object k_2 = arg(a3, 0);
-        object p_2 = null; p_2 = invoke(coord_0, new object[] { k_2 });
-        return le(m_sqrt((m_sum(m_map(rng(D_0), new Fn((a5) => {
-          object i_4 = arg(a5, 0);
-          return power((sub(elem(p_2, i_4), c__0)), 2.0);
-          return null;
-        }))))), radius_0);
-        return null;
-      }));
-      object n_0 = null; n_0 = filled(mul(cells_0, M_0), div(rho_0, M_0));
-      object next_0 = null; next_0 = filled(mul(cells_0, M_0), 0.0);
-      object s_0 = null; s_0 = filled(cells_0, 1.0);
-      object settled_0 = null; settled_0 = false;
-      object done_0 = null; done_0 = 0.0;
-      while (truthy((truthy(lt(done_0, passes_0)) && truthy(not(settled_0))))) {
-        for (double i1 = 0; i1 < num(mul(cells_0, M_0)); i1++) {
-          object i_1 = i1;
-          setAt(next_0, i_1, 0.0);
-        };
-        object moved_0 = null; moved_0 = 0.0;
-        for (double i1 = 0; i1 < num(cells_0); i1++) {
-          object k_1 = i1;
-          object tot_1 = null; tot_1 = m_sum(m_map(rng(M_0), new Fn((a4) => {
-            object d_3 = arg(a4, 0);
-            return elem(n_0, add(mul(k_1, M_0), d_3));
-            return null;
-          })));
-          object made_1 = null; made_1 = (truthy(elem(is_matter_0, k_1)) ? (object) 0.0 : (object) mul(get(R_0, "nu"), ((truthy(gt(sub(1.0, tot_1), 0.0)) ? (object) sub(1.0, tot_1) : (object) 0.0))));
-          object sp_1 = null; sp_1 = div(1.0, elem(s_0, k_1));
-          for (double i2 = 0; i2 < num(M_0); i2++) {
-            object d_2 = i2;
-            object here_2 = null; here_2 = elem(n_0, add(mul(k_1, M_0), d_2));
-            object facing_2 = null; facing_2 = elem(n_0, add(mul(k_1, M_0), ((truthy(lt(elem(opp_0, d_2), 0.0)) ? (object) d_2 : (object) elem(opp_0, d_2)))));
-            object killed_2 = null; killed_2 = mul(mul(mul(mul(get(R_0, "sigma"), (sub(1.0, get(R_0, "g")))), here_2), facing_2), get(R_0, "F"));
-            object left_2 = null; left_2 = sub(sub(add(here_2, div(made_1, M_0)), killed_2), ((truthy(elem(is_matter_0, k_1)) ? (object) here_2 : (object) 0.0)));
-            left_2 = (truthy(lt(left_2, 0.0)) ? (object) 0.0 : (object) left_2);
-            object p_2 = null; p_2 = invoke(coord_0, new object[] { k_1 });
-            object inside_2 = null; inside_2 = m_every(rng(D_0), new Fn((a5) => {
-              object i_4 = arg(a5, 0);
-              return (truthy(ge(add(elem(p_2, i_4), elem(elem(step_0, d_2), i_4)), 0.0)) && truthy(lt(add(elem(p_2, i_4), elem(elem(step_0, d_2), i_4)), L_0)));
-              return null;
-            }));
-            if (truthy(inside_2)) {
-              setAt(next_0, add(mul((add(k_1, elem(shift_0, d_2))), M_0), d_2), add(elem(next_0, add(mul((add(k_1, elem(shift_0, d_2))), M_0), d_2)), mul(left_2, sp_1)));
-              setAt(next_0, add(mul(k_1, M_0), d_2), add(elem(next_0, add(mul(k_1, M_0), d_2)), mul(left_2, (sub(1.0, sp_1)))));
-            };
-          };
-        };
-        for (double i1 = 0; i1 < num(mul(cells_0, M_0)); i1++) {
-          object i_1 = i1;
-          object delta_1 = null; delta_1 = m_abs((sub(elem(next_0, i_1), elem(n_0, i_1))));
-          if (truthy(gt(delta_1, moved_0))) {
-            moved_0 = delta_1;
-          }
-          setAt(n_0, i_1, elem(next_0, i_1));
-        };
-        settled_0 = lt(moved_0, tol_0);
-        done_0 = add(done_0, 1.0);
-      }
-      object dens_0 = null; dens_0 = m_map(rng(cells_0), new Fn((a3) => {
-        object k_2 = arg(a3, 0);
-        return m_sum(m_map(rng(M_0), new Fn((a5) => {
-          object d_4 = arg(a5, 0);
-          return elem(n_0, add(mul(k_2, M_0), d_4));
-          return null;
-        })));
-        return null;
-      }));
-      object imbalance_0 = null; imbalance_0 = m_map(rng(cells_0), new Fn((a3) => {
-        object k_2 = arg(a3, 0);
-        object p_2 = null; p_2 = invoke(coord_0, new object[] { k_2 });
-        object f_2 = null; f_2 = m_map(rng(D_0), new Fn((a5) => {
-          object i_4 = arg(a5, 0);
-          return m_sum(m_map(rng(M_0), new Fn((a7) => {
-            object d_6 = arg(a7, 0);
-            return mul(elem(n_0, add(mul(k_2, M_0), d_6)), elem(elem(step_0, d_6), i_4));
-            return null;
-          })));
-          return null;
-        }));
-        object r_2 = null; r_2 = m_map(rng(D_0), new Fn((a5) => {
-          object i_4 = arg(a5, 0);
-          return sub(c__0, elem(p_2, i_4));
-          return null;
-        }));
-        object norm_2 = null; norm_2 = m_sqrt((m_sum(m_map(r_2, new Fn((a5) => {
-          object x_4 = arg(a5, 0);
-          return mul(x_4, x_4);
-          return null;
-        })))));
-        return div((m_sum(m_map(rng(D_0), new Fn((a5) => {
-          object i_4 = arg(a5, 0);
-          return mul(elem(f_2, i_4), elem(r_2, i_4));
-          return null;
-        })))), ((truthy(gt(norm_2, 0.0)) ? (object) norm_2 : (object) 1.0)));
-        return null;
-      }));
-      return make("Grid", new object[] { kw("L", L_0), kw("n", dens_0), kw("s", s_0), kw("rho", rho_0), kw("passes", done_0), kw("settled", settled_0), kw("imbalance", imbalance_0) });
       return null;
     });
   }
@@ -6866,6 +6695,41 @@ public static class C_Prover {
       return call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { parts_0 }) });
       return null;
     });
+    c.method("density_read", (self, a1) => {
+      object t_0 = arg(a1, 0);
+      if (truthy((truthy(get(t_0, "outside")) || truthy(eq(get(t_0, "rule_id"), null))))) {
+        return get(K("Prover"), "rho");
+      }
+      object order_0 = null; order_0 = m_map(get(get(self, "theory"), "rules"), new Fn((a3) => {
+        object r_2 = arg(a3, 0);
+        return get(r_2, "id");
+        return null;
+      }));
+      object at_0 = null; at_0 = m_index_of(order_0, get(t_0, "rule_id"));
+      object moved_0 = null; moved_0 = list(get(K("Prover"), "rho"));
+      foreach (object e1 in each_of(filt(filt(get(self, "acting"), new Fn((a5) => {
+        object x_4 = arg(a5, 0);
+        return (truthy((truthy(!eq(get(x_4, "rays"), "0")) && truthy(not(get(x_4, "outside"))))) && truthy(!eq(get(x_4, "rule_id"), null)));
+        return null;
+      })), new Fn((a4) => {
+        object x_3 = arg(a4, 0);
+        return lt(m_index_of(order_0, get(x_3, "rule_id")), at_0);
+        return null;
+      })))) {
+        object x_1 = e1;
+        object w_1 = null; w_1 = call(K("Prover"), "per_member", new object[] { get(x_1, "ray_count"), call(K("Prover"), "members_of", new object[] { x_1, true }) });
+        if (truthy(!eq(w_1, null))) {
+          m_push(moved_0, call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { w_1 }), call(self, "acts", new object[] { x_1 })) }));
+        }
+      };
+      return call(K("Expr"), "simplify", new object[] { call(K("Expr"), "add", new object[] { moved_0 }) });
+      return null;
+    });
+    c.method("acts", (self, a1) => {
+      object t_0 = arg(a1, 0);
+      return call(K("Expr"), "simplify", new object[] { call(K("Expr"), "replace", new object[] { call(K("Prover"), "body_of", new object[] { t_0 }), "\\rho", call(self, "density_read", new object[] { t_0 }) }) });
+      return null;
+    });
     c.getter("premises", (self, a1) => {
       object out__0 = null; out__0 = list();
       object equation_0 = null; equation_0 = get(self, "equation");
@@ -6875,7 +6739,7 @@ public static class C_Prover {
       object steps_0 = null; steps_0 = list();
       foreach (object e1 in each_of(acting_0)) {
         object t_1 = e1;
-        object body_1 = null; body_1 = call(K("Prover"), "body_of", new object[] { t_1 });
+        object body_1 = null; body_1 = call(self, "acts", new object[] { t_1 });
         object slope_1 = null; slope_1 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "d", new object[] { body_1, "\\rho" }) });
         object signed_1 = null; signed_1 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { (truthy(eq(get(t_1, "sign"), neg(1.0))) ? (object) 1.0 : (object) neg(1.0)) }), slope_1) }) });
         a_0 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "add", new object[] { list(a_0, signed_1) }) });
@@ -6956,7 +6820,7 @@ public static class C_Prover {
         object ledger_1 = e1;
         object parts_1 = null; parts_1 = m_map(acting_0, new Fn((a4) => {
           object t_3 = arg(a4, 0);
-          return call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Prover"), "body_of", new object[] { t_3 }), (truthy(eq(ledger_1, "rays")) ? (object) get(t_3, "ray_count") : (object) ((truthy(eq(ledger_1, "space")) ? (object) get(t_3, "space_count") : (object) get(t_3, "fold_count"))))) }) });
+          return call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { list(call(self, "acts", new object[] { t_3 }), (truthy(eq(ledger_1, "rays")) ? (object) get(t_3, "ray_count") : (object) ((truthy(eq(ledger_1, "space")) ? (object) get(t_3, "space_count") : (object) get(t_3, "fold_count"))))) }) });
           return null;
         }));
         if (!truthy(m_empty(parts_1))) {
@@ -6987,12 +6851,28 @@ public static class C_Prover {
         object edge_src_0 = null; edge_src_0 = call(K("Prover"), "source_of", new object[] { "Edge.active" });
         object eps_0 = null; eps_0 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { ends_n_0 }), call(K("Expr"), "field", new object[] { "\\sigma" }), call(K("Expr"), "field", new object[] { "F" }), call(K("Expr"), "sub", new object[] { call(K("Expr"), "num", new object[] { 1.0 }), rho__0 }), call(K("Expr"), "pown", new object[] { rho__0, 2.0 })) }) });
         m_push(out__0, call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "\\varepsilon", eps_0 }), "the vacuum", list(), "what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing", list("Edge.active = " + str(edge_src_0) + ": " + str(ends_n_0) + " ends to a meeting", "\\varepsilon = " + str(call(K("Expr"), "show", new object[] { eps_0 })) + ": \\sigma F\\rho^{2} meetings, " + str(ends_n_0) + " ends, dark behind at 1 - \\rho") }));
+        object carried__0 = null; carried__0 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "add", new object[] { m_map(meetings_0, new Fn((a3) => {
+          object t_2 = arg(a3, 0);
+          return call(K("Expr"), "mul", new object[] { list(call(self, "acts", new object[] { t_2 }), get(t_2, "grew_count")) });
+          return null;
+        })) }) });
+        object in_line_0 = null; in_line_0 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "what the space line grows where rays meet", carried__0 }), named_0, list(), "the points the meetings of the line's own rays leave behind their two ends - the part of the vacuum's growth that already stands on the space line", m_map(filt(meetings_0, new Fn((a4) => {
+          object t_3 = arg(a4, 0);
+          return !eq(get(t_3, "grows"), "0");
+          return null;
+        })), new Fn((a3) => {
+          object t_2 = arg(a3, 0);
+          return "" + str(get(t_2, "symbol")) + ": " + str(get(t_2, "grows")) + " grown";
+          return null;
+        })) });
+        set(in_line_0, "rule", named_0);
+        m_push(out__0, in_line_0);
         object matter_0 = null; matter_0 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "field", new object[] { "\\sigma" }), call(K("Expr"), "field", new object[] { "F" }), call(K("Expr"), "pown", new object[] { call(K("Expr"), "field", new object[] { "\\bar{n}" }), 2.0 }), grown_0) }) });
         m_push(out__0, call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "the world's matter grows", matter_0 }), named_0, list(call(K("Fact"), "key_of", new object[] { "is", "what bodies' rays grow where they meet" }), call(K("Fact"), "key_of", new object[] { "is", "\\bar{n}" })), "two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows", list("\\sigma F \\bar{n}^{2}: two bodies' rays facing on a way", "times " + str(call(K("Expr"), "show", new object[] { grown_0 })) + " grown a meeting", "= " + str(call(K("Expr"), "show", new object[] { matter_0 })) + "") }));
       }
       foreach (object e1 in each_of(acting_0)) {
         object t_1 = e1;
-        object body_1 = null; body_1 = call(K("Prover"), "body_of", new object[] { t_1 });
+        object body_1 = null; body_1 = call(self, "acts", new object[] { t_1 });
         object which_1 = null; which_1 = (truthy(lt(get(t_1, "sign"), 0.0)) ? (object) "taken" : (object) "made");
         object nm_1 = null; nm_1 = m_join(get(t_1, "rules"), ", ");
         object verb_1 = null; verb_1 = (truthy(lt(get(t_1, "sign"), 0.0)) ? (object) "takes" : (object) "makes");
@@ -7047,15 +6927,7 @@ public static class C_Prover {
           return lt(m_index_of(order_0, get(t_3, "rule_id")), at_1);
           return null;
         }));
-        object moved_1 = null; moved_1 = list();
-        foreach (object e2 in each_of(ahead_1)) {
-          object t_2 = e2;
-          object w_2 = null; w_2 = call(K("Prover"), "per_member", new object[] { get(t_2, "ray_count"), call(K("Prover"), "members_of", new object[] { t_2, true }) });
-          if (truthy(!eq(w_2, null))) {
-            m_push(moved_1, call(K("Expr"), "mul", new object[] { list(call(K("Expr"), "num", new object[] { w_2 }), call(K("Prover"), "body_of", new object[] { t_2 })) }));
-          }
-        };
-        object reads_1 = null; reads_1 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "add", new object[] { m_concat(list(call(K("Expr"), "field", new object[] { "\\rho" })), moved_1) }) });
+        object reads_1 = null; reads_1 = call(self, "density_read", new object[] { maker__0 });
         object names_1 = null; names_1 = m_join(m_map(ahead_1, new Fn((a4) => {
           object t_3 = arg(a4, 0);
           return m_join(get(t_3, "rules"), sep2());
@@ -7080,7 +6952,7 @@ public static class C_Prover {
         if (truthy(!eq(get(maker_0, "share"), null))) {
           m_push(parts_1, get(maker_0, "share"));
         }
-        object s_1 = null; s_1 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "S", call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { parts_1 }) }) }), elem(get(maker_0, "rules"), 0.0), list(), "" + str(m_join(get(maker_0, "rules"), sep2())) + " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", list() });
+        object s_1 = null; s_1 = call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "S", call(K("Expr"), "simplify", new object[] { call(K("Expr"), "replace", new object[] { call(K("Expr"), "mul", new object[] { parts_1 }), "\\rho", call(self, "density_read", new object[] { maker_0 }) }) }) }), elem(get(maker_0, "rules"), 0.0), list(), "" + str(m_join(get(maker_0, "rules"), sep2())) + " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", list() });
         set(s_1, "rule", elem(get(maker_0, "rules"), 0.0));
         m_push(out__0, s_1);
       };
@@ -9358,7 +9230,24 @@ public static class C_Prover {
       object left_0 = null; left_0 = (truthy(eq(inf_v_0, null)) ? (object) null : (object) call(K("Expr"), "simplify", new object[] { call(K("Expr"), "evaluate", new object[] { got_0, at_0 }) }));
       object inf_s_0 = null; inf_s_0 = (truthy(eq(inf_v_0, null)) ? (object) "" : (object) call(K("Fmt"), "fixed", new object[] { inf_v_0, 6.0 }));
       object check_0 = null; check_0 = (truthy(((truthy((truthy(!eq(left_0, null)) && truthy(eq(get(left_0, "kind"), "num")))) && truthy(lt(m_abs(get(left_0, "value")), 0.000001))))) ? (object) " - checked: nought at \\rho_{\\infty} = " + str(inf_s_0) + "" : (object) "");
-      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "l.balance", got_0 }), "where the making pays for the taking", list(get(get(rec_0, "fact"), "key"), get(inf_0, "key")), "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, " + str(get(K("Prover"), "GAIN")) + " - less the taking - a meeting on this way's edge, " + str(get(K("Prover"), "LOSS")) + " - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", list("" + str(get(K("Prover"), "GAIN")) + " at \\rho_{l}: " + str(call(K("Expr"), "show", new object[] { making_0 })) + "", "" + str(get(K("Prover"), "LOSS")) + " at \\rho_{l}: " + str(call(K("Expr"), "show", new object[] { taking_0 })) + "", "l.balance = " + str(call(K("Expr"), "show", new object[] { got_0 })) + "" + str(check_0) + "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere") });
+      object held_0 = null; held_0 = list();
+      if (truthy((truthy(!eq(inf_v_0, null)) && truthy(eq(get(at_0, str("DEG")), null))))) {
+        set(at_0, str("DEG"), get(get(get(self, "theory"), "lattice"), "DEG"));
+      };
+      if (truthy(!eq(inf_v_0, null))) {
+        object slope_1 = null; slope_1 = call(K("Expr"), "d", new object[] { got_0, "\\rho_{l}" });
+        object pushed_1 = null; pushed_1 = call(K("Expr"), "numeric", new object[] { call(K("Expr"), "evaluate", new object[] { slope_1, at_0 }), at_0 });
+        object full_1 = null; full_1 = make(NODE);
+        set(full_1, str("\\rho_{l}"), 1.0);
+        set(full_1, str("DEG"), get(at_0, str("DEG")));
+        object nought_1 = null; nought_1 = call(K("Expr"), "numeric", new object[] { call(K("Expr"), "evaluate", new object[] { got_0, full_1 }), full_1 });
+        object away_1 = null; away_1 = call(K("Expr"), "numeric", new object[] { call(K("Expr"), "evaluate", new object[] { slope_1, full_1 }), full_1 });
+        m_push(held_0, "its slope at \\rho_{\\infty}: " + str(call(K("Fmt"), "fixed", new object[] { pushed_1, 4.0 })) + " - a density off it is pushed back");
+        if (truthy((truthy(lt(m_abs(nought_1), 0.000001)) && truthy(gt(away_1, 0.0))))) {
+          m_push(held_0, "at \\rho_{l} = 1, every way lit, it is " + str(call(K("Fmt"), "fixed", new object[] { nought_1, 4.0 })) + " too, and its slope there is " + str(call(K("Fmt"), "fixed", new object[] { away_1, 4.0 })) + " - a density off it is pushed away, so that one does not hold");
+        }
+      };
+      return call(K("Step"), "of", new object[] { call(K("Fact"), "stands", new object[] { "l.balance", got_0 }), "where the making pays for the taking", list(get(get(rec_0, "fact"), "key"), get(inf_0, "key")), "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, " + str(get(K("Prover"), "GAIN")) + " - less the taking - a meeting on this way's edge, " + str(get(K("Prover"), "LOSS")) + " - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", m_concat(list("" + str(get(K("Prover"), "GAIN")) + " at \\rho_{l}: " + str(call(K("Expr"), "show", new object[] { making_0 })) + "", "" + str(get(K("Prover"), "LOSS")) + " at \\rho_{l}: " + str(call(K("Expr"), "show", new object[] { taking_0 })) + "", "l.balance = " + str(call(K("Expr"), "show", new object[] { got_0 })) + "" + str(check_0) + "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"), held_0) });
       return null;
     });
     c.method("record_S", (self, a1) => {
@@ -11090,9 +10979,7 @@ public static class C_Inferences {
         if (truthy((truthy((truthy((truthy((truthy(eq(mkC_2, null)) || truthy(eq(tkC_2, null)))) || truthy(eq(made_2, null)))) || truthy(eq(took_2, null)))) || truthy(call(s_2, "has", new object[] { "is", "\\rho_{\\infty}" }))))) {
           return list();
         }
-        object reads_2 = null; reads_2 = call(s_2, "fact", new object[] { "is", "the density the making reads" });
-        object made_at_2 = null; made_at_2 = (truthy(eq(reads_2, null)) ? (object) get(made_2, "to") : (object) call(K("Expr"), "replace", new object[] { get(made_2, "to"), "\\rho", get(reads_2, "to") }));
-        object body_2 = null; body_2 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "add", new object[] { list(call(K("Expr"), "mul", new object[] { list(get(mkC_2, "to"), made_at_2) }), call(K("Expr"), "mul", new object[] { list(get(tkC_2, "to"), get(took_2, "to")) })) }) });
+        object body_2 = null; body_2 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "add", new object[] { list(call(K("Expr"), "mul", new object[] { list(get(mkC_2, "to"), get(made_2, "to")) }), call(K("Expr"), "mul", new object[] { list(get(tkC_2, "to"), get(took_2, "to")) })) }) });
         foreach (object e3 in each_of(call(s_2, "all", new object[] { "is" }))) {
           object f_3 = e3;
           if (truthy((truthy((truthy(!eq(get(f_3, "of"), "\\rho")) && truthy(not(call(K("Expr"), "mentions", new object[] { get(f_3, "to"), get(f_3, "of") }))))) && truthy(call(K("Expr"), "mentions", new object[] { body_2, get(f_3, "of") }))))) {
@@ -11454,7 +11341,7 @@ public static class C_Inferences {
           return list();
         }
         object grows_2 = null; grows_2 = (truthy(eq(mat_2, null)) ? (object) get(rec_2, "to") : (object) call(K("Expr"), "add", new object[] { list(get(rec_2, "to"), get(mat_2, "to")) }));
-        grows_2 = (truthy(eq(eps_2, null)) ? (object) grows_2 : (object) call(K("Expr"), "add", new object[] { list(grows_2, get(eps_2, "to")) }));
+        grows_2 = (truthy(eq(eps_2, null)) ? (object) grows_2 : (object) call(K("Expr"), "add", new object[] { list(grows_2, call(K("Inferences"), "growth_beside", new object[] { s_2 })) }));
         object H_2 = null; H_2 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { list(grows_2, call(K("Expr"), "pown", new object[] { get(K("Inferences"), "D"), neg(1.0) })) }) });
         object own_2 = null; own_2 = (truthy(eq(eps_2, null)) ? (object) list() : (object) list(call(K("Inferences"), "step", new object[] { "H_{\\Lambda}", call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { list(get(eps_2, "to"), call(K("Expr"), "pown", new object[] { get(K("Inferences"), "D"), neg(1.0) })) }) }), "the rate the empty vacuum expands at", list(get(eps_2, "key")), "of what the world grows by, the part the empty vacuum grows on its own: it does not thin as the matter does, so it is the same rate at every epoch - a cosmological constant, and the one rate a scale can be set by", list("H_{\\Lambda} = \\varepsilon/D") })));
         return m_concat(own_2, list(call(K("Inferences"), "step", new object[] { "H", H_2, "the rate the whole of it expands at", (truthy(eq(mat_2, null)) ? (object) list(get(rec_2, "key"), get(a0_2, "key")) : (object) list(get(rec_2, "key"), get(a0_2, "key"), get(mat_2, "key"))), "every point makes a_{0} of room a tick, so what is inside a radius grows at that times how many points there are - which ehrhart counted as R^{D}. Turning a growth in ROOM into a growth in RADIUS goes through that count, and it leaves a_{0}/D rather than a_{0}. Reading recession/R instead gives the rate along a LINE, which is what receding is about and is not what a Hubble rate stands: the line has R points in it and the ball has R^{D}, and the difference is a count of the tiling", list("every point makes a_{0} = " + str(call(K("Expr"), "show", new object[] { get(a0_2, "to") })) + " a tick", "inside R there are R^{D} of them, so \\dot{V} = a_{0}V with V \\propto R^{D}", "DR^{D-1}\\dot{R} = a_{0}R^{D}", "H = (what the space line nets + what the world's matter grows + what the empty vacuum grows)/D = " + str(call(K("Expr"), "show", new object[] { H_2 })) + "") })));
@@ -12039,6 +11926,16 @@ public static class C_Inferences {
       })) });
       return null;
     });
+    c.statik("growth_beside", (self, a1) => {
+      object s_0 = arg(a1, 0);
+      object eps_0 = null; eps_0 = call(s_0, "fact", new object[] { "is", "\\varepsilon" });
+      if (truthy(eq(eps_0, null))) {
+        return null;
+      }
+      object own_0 = null; own_0 = call(s_0, "fact", new object[] { "is", "what the space line grows where rays meet" });
+      return (truthy(eq(own_0, null)) ? (object) get(eps_0, "to") : (object) call(K("Expr"), "simplify", new object[] { call(K("Expr"), "expand", new object[] { call(K("Expr"), "sub", new object[] { get(eps_0, "to"), get(own_0, "to") }) }) }));
+      return null;
+    });
     c.statik("receding", (self, a1) => {
       return make("Inference", new object[] { kw("name", "space is made between them, and there is more of it the further apart they are"), kw("because", "every neutral point between two bodies makes space, so the room between them grows at the net rate times how many points there are - which is how far apart they are"), kw("fire", new Fn((a3) => {
         object s_2 = arg(a3, 0);
@@ -12050,7 +11947,7 @@ public static class C_Inferences {
         }
         object net_2 = null; net_2 = get(line_2, "to");
         net_2 = (truthy(eq(mat_2, null)) ? (object) net_2 : (object) call(K("Expr"), "add", new object[] { list(net_2, get(mat_2, "to")) }));
-        net_2 = (truthy(eq(eps_2, null)) ? (object) net_2 : (object) call(K("Expr"), "add", new object[] { list(net_2, get(eps_2, "to")) }));
+        net_2 = (truthy(eq(eps_2, null)) ? (object) net_2 : (object) call(K("Expr"), "add", new object[] { list(net_2, call(K("Inferences"), "growth_beside", new object[] { s_2 })) }));
         object rec_2 = null; rec_2 = call(K("Expr"), "simplify", new object[] { call(K("Expr"), "mul", new object[] { list(net_2, get(K("Inferences"), "rbar")) }) });
         return list(call(K("Inferences"), "step", new object[] { "recession", rec_2, "space is made between them, and there is more of it the further apart they are", list(get(line_2, "key")), "the space line says every neutral point makes space at the net of what the splitting makes and the meetings take. Between two bodies there are as many such points as there is distance, so the room between them grows at that rate times that distance - nothing is pushing them and they are carried apart anyway, faster the further apart they already are", list("\\partial_{t}s = " + str(call(K("Expr"), "show", new object[] { net_2 })) + ", every term of the space line", "points between two bodies R apart: R of them", "recession = " + str(call(K("Expr"), "show", new object[] { rec_2 })) + "") }));
         return null;
@@ -12175,6 +12072,36 @@ public static class C_Aggregate {
       object e_0 = null; e_0 = get(self, "env");
       setAt(e_0, get(get(K("Prover"), "HERE"), "label"), rho_0);
       return call(K("Aggregate"), "numeric_of", new object[] { get(self, "net"), e_0 });
+      return null;
+    });
+    c.method("read_expr", (self, a1) => {
+      object id_0 = arg(a1, 0);
+      object f_0 = null; f_0 = (truthy(eq(id_0, null)) ? (object) null : (object) call(get(self, "store"), "fact", new object[] { "is", "the density " + str(id_0) + " reads" }));
+      return (truthy(eq(f_0, null)) ? (object) null : (object) call(K("Expr"), "simplify", new object[] { call(K("Expr"), "evaluate", new object[] { get(f_0, "to"), get(self, "rates") }) }));
+      return null;
+    });
+    c.getter("rates", (self, a1) => {
+      object e_0 = null; e_0 = make(NODE);
+      foreach (object e1 in each_of(list("\\sigma", "\\nu", "F"))) {
+        object n_1 = e1;
+        object v_1 = null; v_1 = call(get(self, "store"), "fact", new object[] { "is", n_1 });
+        if (truthy((truthy(!eq(v_1, null)) && truthy(eq(get(call(K("Expr"), "simplify", new object[] { get(v_1, "to") }), "kind"), "num"))))) {
+          setAt(e_0, n_1, get(call(K("Expr"), "simplify", new object[] { get(v_1, "to") }), "value"));
+        }
+      };
+      return e_0;
+      return null;
+    });
+    c.field("reads_for", self => make(NODE));
+    c.method("density_read", (self, a1) => {
+      object id_0 = arg(a1, 0); object rho_0 = arg(a1, 1);
+      object key_0 = null; key_0 = orElse(id_0, () => "");
+      if (truthy(eq(elem(get(self, "reads_for"), key_0), null))) {
+        setAt(get(self, "reads_for"), key_0, orElse(call(self, "read_expr", new object[] { id_0 }), () => call(K("Expr"), "field", new object[] { "\\rho" })));
+      }
+      object at_0 = null; at_0 = make(NODE);
+      set(at_0, str("\\rho"), rho_0);
+      return call(K("Expr"), "numeric", new object[] { elem(get(self, "reads_for"), key_0), at_0 });
       return null;
     });
     c.getter("root_of_net", (self, a1) => {
@@ -13212,7 +13139,10 @@ public static class C_Medium {
     });
     c.method("share", (self, a1) => {
       object t_0 = arg(a1, 0); object s_0 = arg(a1, 1);
+      object was_0 = null; was_0 = get(s_0, str("ρ"));
+      set(s_0, str("ρ"), call(get(self, "aggregate"), "density_read", new object[] { (truthy(eq(get(t_0, "rule"), null)) ? (object) null : (object) get(get(t_0, "rule"), "id")), was_0 }));
       object v_0 = null; v_0 = call(get(get(t_0, "doing"), "share"), "at", new object[] { s_0 });
+      set(s_0, str("ρ"), was_0);
       return (truthy(lt(v_0, 0.0)) ? (object) 0.0 : (object) ((truthy(gt(v_0, 1.0)) ? (object) 1.0 : (object) v_0)));
       return null;
     });
@@ -14193,7 +14123,7 @@ public static class C_Medium {
         return elem(get(self, "nf_was"), c__2);
         return null;
       })));
-      if (!truthy(get(self, "lit"))) {
+      if (!truthy((truthy(get(self, "lit")) && truthy(not(get(self, "vacuum")))))) {
         for (double i1 = 0; i1 < num(cells_0); i1++) {
           object c__1 = i1;
           object s_1 = null; s_1 = call(self, "symbols", new object[] { elem(get(self, "rho_was"), c__1), elem(get(self, "nf_was"), c__1) });
@@ -15899,6 +15829,7 @@ public static class C_Ink {
     c.field("centre", self => null);
     c.field("span", self => null);
     c.field("even", self => false);
+    c.field("middle", self => false);
   }
 }
 
@@ -15918,7 +15849,6 @@ public static class C_Lane {
     c.field("sides", null);
     c.field("sources", self => list());
     c.field("says", self => "");
-    c.field("ways", self => list());
   }
 }
 
@@ -16001,7 +15931,7 @@ public static class C_Strip {
         return null;
       })))) {
         object rule_1 = e1;
-        call(w_0, "pass", new object[] { rule_1 });
+        call(w_0, "one_pass", new object[] { rule_1 });
       };
       return null;
     });
@@ -16054,13 +15984,34 @@ public static class C_Strip {
       return null;
     });
     c.statik("lane", (self, a1) => {
-      object w_0 = arg(a1, 0); object ink_0 = arg(a1, 1);
-      object pts_0 = null; pts_0 = m_map(get(w_0, "live"), new Fn((a3) => {
+      object w_0 = arg(a1, 0); object ink_0 = arg(a1, 1); object closed_0 = arg(a1, 2);
+      if (truthy(eq(closed_0, null))) {
+        closed_0 = 1.0;
+      }
+      object place_0 = null; place_0 = new Fn((a2) => {
+        object v_1 = arg(a2, 0);
+        object root_1 = null; root_1 = v_1;
+        while (truthy(not(get(root_1, "alive")))) {
+          root_1 = get(root_1, "folded_into");
+        }
+        if (truthy(not(get(ink_0, "middle")))) {
+          return elem(get(get(root_1, "at"), "components"), 0.0);
+        }
+        object own_1 = null; own_1 = elem(get(get(v_1, "at"), "components"), 0.0);
+        object mid_1 = null; mid_1 = div(m_reduce(get(root_1, "held"), elem(get(get(root_1, "at"), "components"), 0.0), new Fn((a4) => {
+          object sum_3 = arg(a4, 0); object h_3 = arg(a4, 1);
+          return add(sum_3, elem(get(get(h_3, "at"), "components"), 0.0));
+          return null;
+        })), (add(len(get(root_1, "held")), 1.0)));
+        return add(own_1, mul((sub(mid_1, own_1)), closed_0));
+        return null;
+      });
+      object pts_0 = null; pts_0 = m_map(((truthy(eq(closed_0, 1.0)) ? (object) get(w_0, "live") : (object) get(w_0, "vertices"))), new Fn((a3) => {
         object v_2 = arg(a3, 0);
-        return elem(get(get(v_2, "at"), "components"), 0.0);
+        return invoke(place_0, new object[] { v_2 });
         return null;
       }));
-      object sides_0 = null; sides_0 = m_reduce(get(w_0, "live"), list(), new Fn((a3) => {
+      object sides_0 = null; sides_0 = m_reduce(get(w_0, "vertices"), list(), new Fn((a3) => {
         object out__2 = arg(a3, 0); object v_2 = arg(a3, 1);
         return m_reduce(filt(get(v_2, "rays"), new Fn((a6) => {
           object r_5 = arg(a6, 0);
@@ -16068,7 +16019,7 @@ public static class C_Strip {
           return null;
         })), out__2, new Fn((a5) => {
           object o_4 = arg(a5, 0); object r_4 = arg(a5, 1);
-          return m_push(o_4, make("Side", new object[] { kw("at", elem(get(get(v_2, "at"), "components"), 0.0)), kw("sign", elem(get(get(r_4, "along"), "components"), 0.0)), kw("ink", call(ink_0, "ink_of", new object[] { r_4 })) }));
+          return m_push(o_4, make("Side", new object[] { kw("at", invoke(place_0, new object[] { v_2 })), kw("sign", elem(get(get(r_4, "along"), "components"), 0.0)), kw("ink", call(ink_0, "ink_of", new object[] { r_4 })) }));
           return null;
         }));
         return null;
@@ -16081,13 +16032,6 @@ public static class C_Strip {
           m_push(get(l_0, "sources"), elem(get(get(c__2, "at"), "components"), 0.0));
         };
       };
-      object up_0 = null; up_0 = call(K("Strip"), "exit_toward", new object[] { w_0, 1.0 });
-      object down_0 = null; down_0 = call(K("Strip"), "exit_toward", new object[] { w_0, sub(0.0, 1.0) });
-      set(l_0, "ways", m_map(get(w_0, "live"), new Fn((a3) => {
-        object v_2 = arg(a3, 0);
-        return list(elem(get(v_2, "folds"), up_0), elem(get(v_2, "folds"), down_0));
-        return null;
-      })));
       return l_0;
       return null;
     });
@@ -16145,9 +16089,14 @@ public static class C_Strip {
       return null;
     });
     c.statik("tell", (self, a1) => {
-      object id_0 = arg(a1, 0); object what_0 = arg(a1, 1); object lanes_0 = arg(a1, 2); object ink_0 = arg(a1, 3);
-      set(ink_0, "centre", call(K("Strip"), "centre_of", new object[] { lanes_0 }));
-      object PER_0 = null; PER_0 = 40.0;
+      object id_0 = arg(a1, 0); object what_0 = arg(a1, 1); object lanes_0 = arg(a1, 2); object ink_0 = arg(a1, 3); object per_0 = arg(a1, 4);
+      if (truthy(eq(per_0, null))) {
+        per_0 = 40.0;
+      }
+      if (truthy(eq(get(ink_0, "centre"), null))) {
+        set(ink_0, "centre", call(K("Strip"), "centre_of", new object[] { lanes_0 }));
+      }
+      object PER_0 = null; PER_0 = per_0;
       object HOLD_0 = null; HOLD_0 = 1.0;
       return make("Picture", new object[] { kw("id", id_0), kw("what", what_0), kw("width", 900.0), kw("height", 110.0), kw("frames", mul((add(len(lanes_0), HOLD_0)), PER_0)), kw("paint", new Fn((a3) => {
         object played_2 = arg(a3, 0);
@@ -16376,36 +16325,6 @@ public static class C_Strip {
           call(s_0, "move_to", new object[] { ox_2, y_1 });
           call(s_0, "line_to", new object[] { add(ox_2, lanew_0), y_1 });
           get(s_0, "stroke");
-          object folded_2 = null; folded_2 = new Fn((a4) => {
-            object p_3 = arg(a4, 0); object i_3 = arg(a4, 1);
-            return elem((orElse(elem(get(l_2, "ways"), m_index_of(get(l_2, "points"), p_3)), () => list(0.0, 0.0))), i_3);
-            return null;
-          });
-          for (double i3 = 0; i3 < num(call(K("Fmt"), "max", new object[] { 0.0, sub(len(order_2), 1.0) })); i3++) {
-            object i_3 = i3;
-            object a__3 = null; a__3 = elem(order_2, i_3);
-            object b__3 = null; b__3 = elem(order_2, add(i_3, 1.0));
-            object n_3 = null; n_3 = add(1.0, call(K("Fmt"), "max", new object[] { invoke(folded_2, new object[] { a__3, 0.0 }), invoke(folded_2, new object[] { b__3, 1.0 }) }));
-            if (truthy(gt(n_3, 1.0))) {
-              object xa_4 = null; xa_4 = invoke(at_2, new object[] { a__3 });
-              object xb_4 = null; xb_4 = invoke(at_2, new object[] { b__3 });
-              object SPREAD_4 = null; SPREAD_4 = call(K("Fmt"), "min", new object[] { 14.0, mul((sub(xb_4, xa_4)), 0.32) });
-              call(s_0, "stroke_style", new object[] { "rgba(" + str(get(K("Ink"), "NEUTRAL")) + "," + str(get(ink_0, "dot")) + ")" });
-              call(s_0, "line_width", new object[] { 1.3 });
-              for (double i5 = 0; i5 < num(n_3); i5++) {
-                object j_5 = i5;
-                object h_5 = null; h_5 = div(mul(mul((sub(j_5, div((sub(n_3, 1.0)), 2.0))), 2.0), SPREAD_4), (sub(n_3, 1.0)));
-                get(s_0, "begin_path");
-                call(s_0, "move_to", new object[] { xa_4, y_1 });
-                for (double i6 = 0; i6 < num(24.0); i6++) {
-                  object q_6 = i6;
-                  object t_6 = null; t_6 = div((add(q_6, 1.0)), 24.0);
-                  call(s_0, "line_to", new object[] { add(xa_4, mul((sub(xb_4, xa_4)), t_6)), add(y_1, mul(mul(mul(4.0, h_5), t_6), (sub(1.0, t_6)))) });
-                };
-                get(s_0, "stroke");
-              };
-            };
-          };
           foreach (object e3 in each_of(get(l_2, "points"))) {
             object p_3 = e3;
             if (truthy((truthy(get(ink_0, "every")) || truthy(!eq(get(rel_1, str("" + str(p_3) + "")), null))))) {
@@ -16451,7 +16370,7 @@ public static class C_Strip {
               object o_5 = arg(a6, 0);
               return (truthy(eq(get(o_5, "at"), get(sd_3, "at"))) && truthy(!eq(get(o_5, "sign"), get(sd_3, "sign"))));
               return null;
-            }))) ? (object) mul(mul(get(sd_3, "sign"), HEADW_2), 0.7) : (object) 0.0);
+            }))) ? (object) mul(mul(get(sd_3, "sign"), HEADW_2), 1.05) : (object) 0.0);
             return null;
           });
           foreach (object e3 in each_of(get(l_2, "sides"))) {
@@ -16526,7 +16445,7 @@ public static readonly Cls Reached = cls("Reached", Node, C_Reached.define);
 public static class C_Reached {
   public static void define(Cls c) {
     c.field("at", null);
-    c.field("from", null);
+    c.field("came_from", null);
   }
 }
 
@@ -16554,7 +16473,7 @@ public static class C_Ball {
       object o_0 = null; o_0 = call(K("Vector"), "zero", new object[] { D_0 });
       object seen_0 = null; seen_0 = make(NODE);
       setAt(seen_0, get(o_0, "key"), true);
-      object shells_0 = null; shells_0 = list(list(make("Reached", new object[] { kw("at", o_0), kw("from", o_0) })));
+      object shells_0 = null; shells_0 = list(list(make("Reached", new object[] { kw("at", o_0), kw("came_from", o_0) })));
       for (double i1 = 0; i1 < num(R_0); i1++) {
         object __1 = i1;
         object next__1 = null; next__1 = list();
@@ -16565,7 +16484,7 @@ public static class C_Ball {
             object q_3 = null; q_3 = add(get(p_2, "at"), d_3);
             if (!truthy(eq(elem(seen_0, get(q_3, "key")), true))) {
               setAt(seen_0, get(q_3, "key"), true);
-              m_push(next__1, make("Reached", new object[] { kw("at", q_3), kw("from", get(p_2, "at")) }));
+              m_push(next__1, make("Reached", new object[] { kw("at", q_3), kw("came_from", get(p_2, "at")) }));
             }
           };
         };
@@ -16642,9 +16561,9 @@ public static class C_Walking {
         foreach (object e2 in each_of(elem(get(self, "shells"), r_1))) {
           object p_2 = e2;
           if (!truthy(eq(r_1, 0.0))) {
-            object A_2 = null; A_2 = invoke(pt_0, new object[] { get(p_2, "from") });
+            object A_2 = null; A_2 = invoke(pt_0, new object[] { get(p_2, "came_from") });
             object k_2 = null; k_2 = (truthy(eq(r_1, T_0)) ? (object) go_0 : (object) 1.0);
-            object B_2 = null; B_2 = invoke(pt_0, new object[] { add(get(p_2, "from"), mul((sub(get(p_2, "at"), get(p_2, "from"))), k_2)) });
+            object B_2 = null; B_2 = invoke(pt_0, new object[] { add(get(p_2, "came_from"), mul((sub(get(p_2, "at"), get(p_2, "came_from"))), k_2)) });
             call(s_0, "stroke_style", new object[] { "rgba(" + str(get(K("Ink"), "NEUTRAL")) + "," + str(mul(0.16, invoke(near_0, new object[] { A_2 }))) + ")" });
             get(s_0, "begin_path");
             call(s_0, "move_to", new object[] { elem(A_2, 0.0), elem(A_2, 1.0) });
@@ -16676,8 +16595,8 @@ public static class C_Walking {
       if (!truthy(eq(T_0, 0.0))) {
         foreach (object e1 in each_of(elem(get(self, "shells"), T_0))) {
           object p_1 = e1;
-          object step_1 = null; step_1 = sub(get(p_1, "at"), get(p_1, "from"));
-          object head_1 = null; head_1 = add(get(p_1, "from"), mul(step_1, go_0));
+          object step_1 = null; step_1 = sub(get(p_1, "at"), get(p_1, "came_from"));
+          object head_1 = null; head_1 = add(get(p_1, "came_from"), mul(step_1, go_0));
           object P_1 = null; P_1 = invoke(pt_0, new object[] { head_1 });
           object Q_1 = null; Q_1 = invoke(pt_0, new object[] { add(head_1, mul(step_1, 0.25)) });
           object len_1 = null; len_1 = call(K("Fmt"), "hypot", new object[] { sub(elem(Q_1, 0.0), elem(P_1, 0.0)), sub(elem(Q_1, 1.0), elem(P_1, 1.0)) });
@@ -21152,7 +21071,7 @@ public static readonly Cls Model = cls("Model", Node, C_Model.define);
 public static class C_Model {
   public static void define(Cls c) {
     c.field("theory", null);
-    c.staticField("NAMES", self => list("\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi"));
+    c.staticField("NAMES", self => list("\\xi", "\\eta", "h", "\\mu", "\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi"));
     c.staticField("RD", self => 30.0);
     c.field("store", self => get(make("Prover", new object[] { kw("theory", get(self, "theory")) }), "closure"));
     c.field("cache", self => make(NODE));
@@ -21319,6 +21238,11 @@ public static class C_Model {
       object law_0 = null; law_0 = call(K("Aggregate"), "of", new object[] { get(self, "theory"), deg_0, get(get(get(self, "theory"), "lattice"), "D") });
       set(base__0, str("\\rho"), get(law_0, "rho_inf"));
       set(base__0, str("\\rho_{\\infty}"), get(law_0, "rho_inf"));
+      object st_0 = null; st_0 = get(law_0, "standing");
+      set(base__0, str("\\xi"), get(st_0, "xi"));
+      set(base__0, str("\\eta"), get(st_0, "eta"));
+      set(base__0, str("h"), get(st_0, "h"));
+      set(base__0, str("\\mu"), get(st_0, "mu"));
       set(base__0, str("DEG_{0}"), deg_0);
       object om_0 = null; om_0 = call(self, "fact", new object[] { "\\omega" });
       if (truthy(!eq(om_0, null))) {
@@ -24294,35 +24218,59 @@ public static class C_G {
     c.getter("creation_film", (self, a1) => {
       object ink_0 = null; ink_0 = make("Ink", new object[] {  });
       set(ink_0, "every", true);
-      set(ink_0, "even", true);
-      object w_0 = null; w_0 = call(self, "seed", new object[] { LINE2(), 6.0, 0.0, 250000.0, 16.0 });
-      object sig_0 = null; sig_0 = new Fn((a2) => {
-        object l_1 = arg(a2, 0);
-        object pts_1 = null; pts_1 = m_join(get(l_1, "points"), " ");
-        object rays_1 = null; rays_1 = m_join(m_map(get(l_1, "sides"), new Fn((a4) => {
-          object sd_3 = arg(a4, 0);
-          return "" + str(get(sd_3, "at")) + ":" + str(get(sd_3, "sign")) + "";
-          return null;
-        })), " ");
-        return "" + str(pts_1) + "|" + str(rays_1) + "";
+      set(ink_0, "middle", true);
+      object w_0 = null; w_0 = call(self, "seed", new object[] { LINE2(), 2.0, 2.0, 250000.0, 16.0 });
+      object lanes_0 = null; lanes_0 = list();
+      object hold_0 = null; hold_0 = new Fn((a2) => {
+        object l_1 = arg(a2, 0); object n_1 = arg(a2, 1);
+        for (double i2 = 0; i2 < num(n_1); i2++) {
+          object i_2 = i2;
+          m_push(lanes_0, l_1);
+        };
         return null;
       });
-      object lanes_0 = null; lanes_0 = list(call(K("Strip"), "lane", new object[] { w_0, ink_0 }));
-      for (double i1 = 0; i1 < num(4.0); i1++) {
+      invoke(hold_0, new object[] { call(K("Strip"), "lane", new object[] { w_0, ink_0 }), 20.0 });
+      for (double i1 = 0; i1 < num(5.0); i1++) {
         object t_1 = i1;
         call(K("Strip"), "begin", new object[] { w_0 });
-        foreach (object e2 in each_of(list(list("/1"), list("/c", "/4"), list("/2")))) {
-          object ids_2 = e2;
-          call(K("Strip"), "run", new object[] { w_0, ids_2 });
-          object now_2 = null; now_2 = call(K("Strip"), "lane", new object[] { w_0, ink_0 });
-          if (truthy(!eq(invoke(sig_0, new object[] { now_2 }), invoke(sig_0, new object[] { m_last(lanes_0) })))) {
-            m_push(lanes_0, now_2);
-          }
+        call(K("Strip"), "run", new object[] { w_0, list("/1", "/c", "/4") });
+        if (truthy(m_some(get(w_0, "vertices"), new Fn((a5) => {
+          object v_4 = arg(a5, 0);
+          return not(get(v_4, "alive"));
+          return null;
+        })))) {
+          for (double i3 = 0; i3 < num(8.0); i3++) {
+            object i_3 = i3;
+            m_push(lanes_0, call(K("Strip"), "lane", new object[] { w_0, ink_0, div(i_3, 8.0) }));
+          };
+          invoke(hold_0, new object[] { call(K("Strip"), "lane", new object[] { w_0, ink_0 }), 14.0 });
+          for (double i3 = 0; i3 < num(8.0); i3++) {
+            object i_3 = i3;
+            m_push(lanes_0, call(K("Strip"), "lane", new object[] { w_0, ink_0, sub(1.0, div((add(i_3, 1.0)), 8.0)) }));
+          };
+          invoke(hold_0, new object[] { call(K("Strip"), "lane", new object[] { w_0, ink_0, 0.0 }), 6.0 });
         };
+        object stood_1 = null; stood_1 = m_map(get(w_0, "vertices"), new Fn((a4) => {
+          object v_3 = arg(a4, 0);
+          return elem(get(get(v_3, "at"), "components"), 0.0);
+          return null;
+        }));
+        call(K("Strip"), "run", new object[] { w_0, list("/2") });
+        object lit_1 = null; lit_1 = call(K("Strip"), "lane", new object[] { w_0, ink_0 });
+        set(lit_1, "points", filt(get(lit_1, "points"), new Fn((a4) => {
+          object p_3 = arg(a4, 0);
+          return m_some(stood_1, new Fn((a6) => {
+            object o_5 = arg(a6, 0);
+            return eq(o_5, p_3);
+            return null;
+          }));
+          return null;
+        })));
+        invoke(hold_0, new object[] { lit_1, 20.0 });
       };
-      set(ink_0, "centre", 0.0);
-      set(ink_0, "span", 8.6);
-      return call(K("Strip"), "tell", new object[] { "rule.creation", "a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)", lanes_0, ink_0 });
+      set(ink_0, "centre", 0.5);
+      set(ink_0, "span", 5.2);
+      return call(K("Strip"), "tell", new object[] { "rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes_0, ink_0, 2.0 });
       return null;
     });
     c.getter("emission_film", (self, a1) => {

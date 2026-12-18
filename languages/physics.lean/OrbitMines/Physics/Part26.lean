@@ -7,12 +7,22 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Braced
-ray_impl_field "body" : String := do
+namespace Reference
+ray_impl_field "key" : String := do
   return ωnull
-ray_impl_field "end" : Float := do
+ray_impl_field "short" : String := do
   return ωnull
-end Braced
+ray_impl_field "title" : String := do
+  return ωnull
+ray_impl_field "authors" : String := do
+  return ωnull
+ray_impl_field "year" : Float := do
+  return ωnull
+ray_impl_field "says" : String := do
+  return ωnull
+ray_impl_field "link" : String := do
+  return ωnull
+end Reference
 
 
 

@@ -21,21 +21,28 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.creation»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («S^{+}» «\rho» : ℝ) : Prop where
-  /-- step 1 (CREATION): S^{+} = 1 - \rho - the rule CREATION, read off its own body -/
-  «CREATION: S^{+}» : «S^{+}» = (((-1 : ℝ) * «\rho») + (1 : ℝ))
+structure Premises («S^{+}» «\rho» «DEG» : ℝ) : Prop where
+  /-- step 1 (CREATION): S^{+} = \paren{1 - \rho·\paren{1 - \rho}}^{DEG} - the rule CREATION, read off its own body -/
+  «CREATION: S^{+}» : «S^{+}» = ((((-1 : ℝ) * «\rho» * (((-1 : ℝ) * «\rho») + (1 : ℝ))) + (1 : ℝ)) ^ «DEG»)
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («S^{+}» «\rho» : ℝ) : Prop
+structure Unchecked («S^{+}» «\rho» «DEG» : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («S^{+}» «\rho» : ℝ) : Prop
+structure Defined («S^{+}» «\rho» «DEG» : ℝ) : Prop where
+  /-- 1 - \rho·\paren{1 - \rho} is positive: it is raised to a real power -/
+  pos_0 : 0 < (((-1 : ℝ) * «\rho» * (((-1 : ℝ) * «\rho») + (1 : ℝ))) + (1 : ℝ))
 
-/-- the answer (the answer): S^{+} = 1 - \rho - CHECKED: it names S^{+} again (claim 1), and its value is the earlier one's by algebra -/
-theorem answer («S^{+}» «\rho» : ℝ)
-    (p : Premises «S^{+}» «\rho») (u : Unchecked «S^{+}» «\rho») (w : Defined «S^{+}» «\rho») :
-    «S^{+}» = (((-1 : ℝ) * «\rho») + (1 : ℝ)) := by
+/-- the answer (the answer): S^{+} = \paren{1 - \rho·\paren{1 - \rho}}^{DEG} - CHECKED: it names S^{+} again (claim 1), and its value is the earlier one's by algebra -/
+theorem answer («S^{+}» «\rho» «DEG» : ℝ)
+    (p : Premises «S^{+}» «\rho» «DEG») (u : Unchecked «S^{+}» «\rho» «DEG») (w : Defined «S^{+}» «\rho» «DEG») :
+    «S^{+}» = ((((-1 : ℝ) * «\rho» * (((-1 : ℝ) * «\rho») + (1 : ℝ))) + (1 : ℝ)) ^ «DEG») := by
   have h1 := p.«CREATION: S^{+}»
+  have p0 := w.pos_0
+  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
+  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
+  subst_vars
+  try simp only [neg_one_mul, r0] at *
   check_algebra
 
 

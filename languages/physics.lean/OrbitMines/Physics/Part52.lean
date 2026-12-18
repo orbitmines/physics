@@ -7,23 +7,23 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Recording
-ray_impl_field "stamp" : String := do
+namespace Cached
+ray_impl_field "film" : Measured := do
   return ωnull
 ray_impl_field "names" : (RList String) := do
   return ωnull
 ray_impl_field "sizes" : (RList Float) := do
   return ωnull
-ray_impl_getter "width" : Float := do
-  if true then return (← dot! (← ωget self "sizes") rsum ())
+ray_impl_method "at" (frame_at_0 : Float) : object := do
+  let out_0 ← IO.mkRef (← RMap.new)
+  for i1 in [0:ωrangeN (← dot! (← ωget self "names") rlength ())] do
+    let i_1 ← IO.mkRef (ωnatF i1)
+    (ωatSetter (← out_0.get) (← ωelem (← ωget self "names") (← i_1.get))) (← dot! (← dot! (← ωelem (← ωget (← ωget self "film") "columns") ("frames" : String)) rdrop ((← ωadd (← ωmul (← frame_at_0.get) (← dot! (← ωget self "sizes") rsum ())) (← dot! (← dot! (← ωget self "sizes") rtake ((← i_1.get))) rsum ())))) rtake ((← ωelem (← ωget self "sizes") (← i_1.get))))
+    pure ()
+  Value.null |> ωsink
+  if true then return (← out_0.get)
   return ωnull
-ray_impl_getter "start" : Value := do
-
-  return ωnull
-ray_impl_method "frame" (into_0 : object) : Value := do
-
-  return ωnull
-end Recording
+end Cached
 
 
 

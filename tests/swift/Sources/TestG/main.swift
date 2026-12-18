@@ -153,7 +153,7 @@ t("tests/felt.ray:13 on felt") {
   return ok ? PASS : "failed: " + "try lt(try call(it, \"off_law\", [try call(it, \"shape\", [0.02, 0.0, 0.0, 1.0]), 100.0]), 0.01)"
 }
 
-t("tests/field.ray:10 on line") {
+t("tests/field.ray:13 on line") {
   let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -169,7 +169,7 @@ t("tests/field.ray:10 on line") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"n\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:10 on alone") {
+t("tests/field.ray:13 on alone") {
   let it: V = try call(try call((try K("G")), "field", [25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", [6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -185,7 +185,7 @@ t("tests/field.ray:10 on alone") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"n\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:10 on pair") {
+t("tests/field.ray:13 on pair") {
   let it: V = try call(try call(try call((try K("G")), "field", [43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", [33.0, 24.0, 1.0, 2000.0, try neg(600.0), 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -201,7 +201,7 @@ t("tests/field.ray:10 on pair") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"n\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:10 on orbit") {
+t("tests/field.ray:13 on orbit") {
   let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -217,7 +217,39 @@ t("tests/field.ray:10 on orbit") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"n\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:11 on line") {
+t("tests/field.ray:13 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
+    guard_ += 1
+    if guard_ > 7 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try m_every(try get(it, "n"), V.fn({ (a2: [V]) throws -> V in
+  var v_1: V = arg(a2, 0);
+  return try ge(v_1, 0.0)
+  return V.null
+})))
+  return ok ? PASS : "failed: " + "try m_every(try get(it, \"n\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
+}
+
+t("tests/field.ray:13 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
+    guard_ += 1
+    if guard_ > 7 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try m_every(try get(it, "n"), V.fn({ (a2: [V]) throws -> V in
+  var v_1: V = arg(a2, 0);
+  return try ge(v_1, 0.0)
+  return V.null
+})))
+  return ok ? PASS : "failed: " + "try m_every(try get(it, \"n\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
+}
+
+t("tests/field.ray:14 on line") {
   let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -229,7 +261,7 @@ t("tests/field.ray:11 on line") {
   return ok ? PASS : "failed: " + "try gt(try get(it, \"mean\"), 0.0)"
 }
 
-t("tests/field.ray:11 on alone") {
+t("tests/field.ray:14 on alone") {
   let it: V = try call(try call((try K("G")), "field", [25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", [6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -241,7 +273,7 @@ t("tests/field.ray:11 on alone") {
   return ok ? PASS : "failed: " + "try gt(try get(it, \"mean\"), 0.0)"
 }
 
-t("tests/field.ray:11 on pair") {
+t("tests/field.ray:14 on pair") {
   let it: V = try call(try call(try call((try K("G")), "field", [43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", [33.0, 24.0, 1.0, 2000.0, try neg(600.0), 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -253,7 +285,7 @@ t("tests/field.ray:11 on pair") {
   return ok ? PASS : "failed: " + "try gt(try get(it, \"mean\"), 0.0)"
 }
 
-t("tests/field.ray:11 on orbit") {
+t("tests/field.ray:14 on orbit") {
   let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -265,7 +297,31 @@ t("tests/field.ray:11 on orbit") {
   return ok ? PASS : "failed: " + "try gt(try get(it, \"mean\"), 0.0)"
 }
 
-t("tests/field.ray:12 on line") {
+t("tests/field.ray:14 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
+    guard_ += 1
+    if guard_ > 7 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try get(it, "mean"), 0.0))
+  return ok ? PASS : "failed: " + "try gt(try get(it, \"mean\"), 0.0)"
+}
+
+t("tests/field.ray:14 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
+    guard_ += 1
+    if guard_ > 7 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try get(it, "mean"), 0.0))
+  return ok ? PASS : "failed: " + "try gt(try get(it, \"mean\"), 0.0)"
+}
+
+t("tests/field.ray:15 on line") {
   let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -281,7 +337,7 @@ t("tests/field.ray:12 on line") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"rho\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:12 on alone") {
+t("tests/field.ray:15 on alone") {
   let it: V = try call(try call((try K("G")), "field", [25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", [6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -297,7 +353,7 @@ t("tests/field.ray:12 on alone") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"rho\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:12 on pair") {
+t("tests/field.ray:15 on pair") {
   let it: V = try call(try call(try call((try K("G")), "field", [43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", [33.0, 24.0, 1.0, 2000.0, try neg(600.0), 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -313,7 +369,7 @@ t("tests/field.ray:12 on pair") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"rho\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:12 on orbit") {
+t("tests/field.ray:15 on orbit") {
   let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
@@ -329,40 +385,180 @@ t("tests/field.ray:12 on orbit") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"rho\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:17 on vacuum") {
-  let it: V = try makeNamed("Rates", [kw("nu", 1.0), kw("sigma", 1.0), kw("F", 0.5), kw("DEG", 8.0), kw("D", 2.0)])
+t("tests/field.ray:15 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
   var guard_: Int = 0
-  while !truthy(V.b(try eq(try get(it, "nu"), 1.0))) {
+  while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
     guard_ += 1
-    if guard_ > 8 || !has(it, "tick") { return SKIP }
+    if guard_ > 7 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(try lt(try m_abs((try sub(try call((try K("Solve")), "settles", [it]), 0.7320508075688772))), 0.000001))
-  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try call((try K(\"Solve\")), \"settles\", [it]), 0.7320508075688772))), 0.000001)"
+  let ok: Bool = truthy(try m_every(try get(it, "rho"), V.fn({ (a2: [V]) throws -> V in
+  var v_1: V = arg(a2, 0);
+  return try ge(v_1, 0.0)
+  return V.null
+})))
+  return ok ? PASS : "failed: " + "try m_every(try get(it, \"rho\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:18 on vacuum") {
-  let it: V = try makeNamed("Rates", [kw("nu", 1.0), kw("sigma", 1.0), kw("F", 0.5), kw("DEG", 8.0), kw("D", 2.0)])
+t("tests/field.ray:15 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
   var guard_: Int = 0
-  while !truthy(V.b(try eq(try get(it, "nu"), 1.0))) {
+  while !truthy(V.b(try eq(try get(it, "ticks"), 5.0))) {
     guard_ += 1
-    if guard_ > 8 || !has(it, "tick") { return SKIP }
+    if guard_ > 7 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(try gt(try call((try K("Solve")), "settles", [it]), 0.0))
-  return ok ? PASS : "failed: " + "try gt(try call((try K(\"Solve\")), \"settles\", [it]), 0.0)"
+  let ok: Bool = truthy(try m_every(try get(it, "rho"), V.fn({ (a2: [V]) throws -> V in
+  var v_1: V = arg(a2, 0);
+  return try ge(v_1, 0.0)
+  return V.null
+})))
+  return ok ? PASS : "failed: " + "try m_every(try get(it, \"rho\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/field.ray:19 on vacuum") {
-  let it: V = try makeNamed("Rates", [kw("nu", 1.0), kw("sigma", 1.0), kw("F", 0.5), kw("DEG", 8.0), kw("D", 2.0)])
+t("tests/field.ray:20 on line") {
+  let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
-  while !truthy(V.b(try eq(try get(it, "nu"), 1.0))) {
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 1.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
     guard_ += 1
-    if guard_ > 8 || !has(it, "tick") { return SKIP }
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(try lt(try call((try K("Solve")), "settles", [it]), 1.0))
-  return ok ? PASS : "failed: " + "try lt(try call((try K(\"Solve\")), \"settles\", [it]), 1.0)"
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")))), 0.000001)"
+}
+
+t("tests/field.ray:20 on alone") {
+  let it: V = try call(try call((try K("G")), "field", [25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", [6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 1.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")))), 0.000001)"
+}
+
+t("tests/field.ray:20 on pair") {
+  let it: V = try call(try call(try call((try K("G")), "field", [43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", [33.0, 24.0, 1.0, 2000.0, try neg(600.0), 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 1.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")))), 0.000001)"
+}
+
+t("tests/field.ray:20 on orbit") {
+  let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 1.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")))), 0.000001)"
+}
+
+t("tests/field.ray:20 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 1.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")))), 0.000001)"
+}
+
+t("tests/field.ray:20 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 1.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")))), 0.000001)"
+}
+
+t("tests/field.ray:23 on line") {
+  let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 2.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try div(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")), 1.0))), 0.05))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try div(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")), 1.0))), 0.05)"
+}
+
+t("tests/field.ray:23 on alone") {
+  let it: V = try call(try call((try K("G")), "field", [25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", [6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 2.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try div(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")), 1.0))), 0.05))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try div(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")), 1.0))), 0.05)"
+}
+
+t("tests/field.ray:23 on pair") {
+  let it: V = try call(try call(try call((try K("G")), "field", [43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", [33.0, 24.0, 1.0, 2000.0, try neg(600.0), 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 2.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try div(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")), 1.0))), 0.05))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try div(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")), 1.0))), 0.05)"
+}
+
+t("tests/field.ray:23 on orbit") {
+  let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 2.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try div(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")), 1.0))), 0.05))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try div(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")), 1.0))), 0.05)"
+}
+
+t("tests/field.ray:23 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 2.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try div(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")), 1.0))), 0.05))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try div(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")), 1.0))), 0.05)"
+}
+
+t("tests/field.ray:23 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try get(it, "cells"), 81.0)), V.b(try eq(try get(it, "seed"), 2.0))), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try div(try elem(try get(it, "rho"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")), 1.0))), 0.05))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try div(try elem(try get(it, \"rho\"), try add(try mul(4.0, 9.0), 4.0)), try get(try call((try K(\"Aggregate\")), \"of\", [(try K(\"G\"))]), \"rho_inf\")), 1.0))), 0.05)"
 }
 
 t("tests/galaxy.ray:10 on ring") {
@@ -513,7 +709,139 @@ t("tests/medium.ray:19 on law") {
   return ok ? PASS : "failed: " + "try lt(try call(it, \"circling\", [1.0, 12.0, 6.0]), 1.0)"
 }
 
-t("tests/medium.ray:27 on alone_medium") {
+t("tests/medium.ray:24 on alone_medium") {
+  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try m_sum(try m_map(try filt(try get(it, "points"), V.fn({ (a3: [V]) throws -> V in
+  var t_2: V = arg(a3, 0);
+  return V.b(!(try eq(try get(try get(try get(t_2, "doing"), "rays"), "source"), V.s(cat("0")))))
+  return V.null
+})), V.fn({ (a2: [V]) throws -> V in
+  var t_1: V = arg(a2, 0);
+  return try call(it, "share", [t_1, try call(it, "symbols", [try get(it, "rho_inf"), 0.0])])
+  return V.null
+}))), try power(try get(it, "rho_inf"), 2.0)))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try m_sum(try m_map(try filt(try get(it, \"points\"), V.fn({ (a3: [V]) throws -> V in\n  var t_2: V = arg(a3, 0);\n  return V.b(!(try eq(try get(try get(try get(t_2, \"doing\"), \"rays\"), \"source\"), V.s(cat(\"0\")))))\n  return V.null\n})), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try call(it, \"share\", [t_1, try call(it, \"symbols\", [try get(it, \"rho_inf\"), 0.0])])\n  return V.null\n}))), try power(try get(it, \"rho_inf\"), 2.0)))), 0.000001)"
+}
+
+t("tests/medium.ray:24 on pair_medium") {
+  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try m_sum(try m_map(try filt(try get(it, "points"), V.fn({ (a3: [V]) throws -> V in
+  var t_2: V = arg(a3, 0);
+  return V.b(!(try eq(try get(try get(try get(t_2, "doing"), "rays"), "source"), V.s(cat("0")))))
+  return V.null
+})), V.fn({ (a2: [V]) throws -> V in
+  var t_1: V = arg(a2, 0);
+  return try call(it, "share", [t_1, try call(it, "symbols", [try get(it, "rho_inf"), 0.0])])
+  return V.null
+}))), try power(try get(it, "rho_inf"), 2.0)))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try m_sum(try m_map(try filt(try get(it, \"points\"), V.fn({ (a3: [V]) throws -> V in\n  var t_2: V = arg(a3, 0);\n  return V.b(!(try eq(try get(try get(try get(t_2, \"doing\"), \"rays\"), \"source\"), V.s(cat(\"0\")))))\n  return V.null\n})), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try call(it, \"share\", [t_1, try call(it, \"symbols\", [try get(it, \"rho_inf\"), 0.0])])\n  return V.null\n}))), try power(try get(it, \"rho_inf\"), 2.0)))), 0.000001)"
+}
+
+t("tests/medium.ray:24 on standing") {
+  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try sub(try m_sum(try m_map(try filt(try get(it, "points"), V.fn({ (a3: [V]) throws -> V in
+  var t_2: V = arg(a3, 0);
+  return V.b(!(try eq(try get(try get(try get(t_2, "doing"), "rays"), "source"), V.s(cat("0")))))
+  return V.null
+})), V.fn({ (a2: [V]) throws -> V in
+  var t_1: V = arg(a2, 0);
+  return try call(it, "share", [t_1, try call(it, "symbols", [try get(it, "rho_inf"), 0.0])])
+  return V.null
+}))), try power(try get(it, "rho_inf"), 2.0)))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try sub(try m_sum(try m_map(try filt(try get(it, \"points\"), V.fn({ (a3: [V]) throws -> V in\n  var t_2: V = arg(a3, 0);\n  return V.b(!(try eq(try get(try get(try get(t_2, \"doing\"), \"rays\"), \"source\"), V.s(cat(\"0\")))))\n  return V.null\n})), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try call(it, \"share\", [t_1, try call(it, \"symbols\", [try get(it, \"rho_inf\"), 0.0])])\n  return V.null\n}))), try power(try get(it, \"rho_inf\"), 2.0)))), 0.000001)"
+}
+
+t("tests/medium.ray:25 on alone_medium") {
+  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try call(try get(it, "aggregate"), "folds_rate", [try get(it, "rho_inf"), try get(it, "nf_inf")]))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try call(try get(it, \"aggregate\"), \"folds_rate\", [try get(it, \"rho_inf\"), try get(it, \"nf_inf\")]))), 0.000001)"
+}
+
+t("tests/medium.ray:25 on pair_medium") {
+  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try call(try get(it, "aggregate"), "folds_rate", [try get(it, "rho_inf"), try get(it, "nf_inf")]))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try call(try get(it, \"aggregate\"), \"folds_rate\", [try get(it, \"rho_inf\"), try get(it, \"nf_inf\")]))), 0.000001)"
+}
+
+t("tests/medium.ray:25 on standing") {
+  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try call(try get(it, "aggregate"), "folds_rate", [try get(it, "rho_inf"), try get(it, "nf_inf")]))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try call(try get(it, \"aggregate\"), \"folds_rate\", [try get(it, \"rho_inf\"), try get(it, \"nf_inf\")]))), 0.000001)"
+}
+
+t("tests/medium.ray:26 on alone_medium") {
+  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try add(try call(try get(it, "aggregate"), "folds_rate", [try get(it, "rho_inf"), try add(try get(it, "nf_inf"), 1.0)]), try power(try get(it, "rho_inf"), 2.0)))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try add(try call(try get(it, \"aggregate\"), \"folds_rate\", [try get(it, \"rho_inf\"), try add(try get(it, \"nf_inf\"), 1.0)]), try power(try get(it, \"rho_inf\"), 2.0)))), 0.000001)"
+}
+
+t("tests/medium.ray:26 on pair_medium") {
+  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try add(try call(try get(it, "aggregate"), "folds_rate", [try get(it, "rho_inf"), try add(try get(it, "nf_inf"), 1.0)]), try power(try get(it, "rho_inf"), 2.0)))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try add(try call(try get(it, \"aggregate\"), \"folds_rate\", [try get(it, \"rho_inf\"), try add(try get(it, \"nf_inf\"), 1.0)]), try power(try get(it, \"rho_inf\"), 2.0)))), 0.000001)"
+}
+
+t("tests/medium.ray:26 on standing") {
+  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 1.0)))) {
+    guard_ += 1
+    if guard_ > 3 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs((try add(try call(try get(it, "aggregate"), "folds_rate", [try get(it, "rho_inf"), try add(try get(it, "nf_inf"), 1.0)]), try power(try get(it, "rho_inf"), 2.0)))), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs((try add(try call(try get(it, \"aggregate\"), \"folds_rate\", [try get(it, \"rho_inf\"), try add(try get(it, \"nf_inf\"), 1.0)]), try power(try get(it, \"rho_inf\"), 2.0)))), 0.000001)"
+}
+
+t("tests/medium.ray:34 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -525,7 +853,7 @@ t("tests/medium.ray:27 on alone_medium") {
   return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 7.0))"
 }
 
-t("tests/medium.ray:27 on pair_medium") {
+t("tests/medium.ray:34 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -537,7 +865,7 @@ t("tests/medium.ray:27 on pair_medium") {
   return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 7.0))"
 }
 
-t("tests/medium.ray:27 on standing") {
+t("tests/medium.ray:34 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -549,7 +877,7 @@ t("tests/medium.ray:27 on standing") {
   return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 7.0))"
 }
 
-t("tests/medium.ray:28 on alone_medium") {
+t("tests/medium.ray:35 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -561,7 +889,7 @@ t("tests/medium.ray:28 on alone_medium") {
   return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"y\"), 7.0))"
 }
 
-t("tests/medium.ray:28 on pair_medium") {
+t("tests/medium.ray:35 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -573,7 +901,7 @@ t("tests/medium.ray:28 on pair_medium") {
   return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"y\"), 7.0))"
 }
 
-t("tests/medium.ray:28 on standing") {
+t("tests/medium.ray:35 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -585,7 +913,7 @@ t("tests/medium.ray:28 on standing") {
   return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"y\"), 7.0))"
 }
 
-t("tests/medium.ray:29 on alone_medium") {
+t("tests/medium.ray:36 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -597,7 +925,7 @@ t("tests/medium.ray:29 on alone_medium") {
   return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 0.0))"
 }
 
-t("tests/medium.ray:29 on pair_medium") {
+t("tests/medium.ray:36 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -609,7 +937,7 @@ t("tests/medium.ray:29 on pair_medium") {
   return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 0.0))"
 }
 
-t("tests/medium.ray:29 on standing") {
+t("tests/medium.ray:36 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -621,7 +949,7 @@ t("tests/medium.ray:29 on standing") {
   return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 0.0))"
 }
 
-t("tests/medium.ray:31 on alone_medium") {
+t("tests/medium.ray:38 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -633,7 +961,7 @@ t("tests/medium.ray:31 on alone_medium") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"arrived\", [1.0, try call(it, \"at\", [10.0, 7.0])]), 0.0)"
 }
 
-t("tests/medium.ray:31 on pair_medium") {
+t("tests/medium.ray:38 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -645,7 +973,7 @@ t("tests/medium.ray:31 on pair_medium") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"arrived\", [1.0, try call(it, \"at\", [10.0, 7.0])]), 0.0)"
 }
 
-t("tests/medium.ray:31 on standing") {
+t("tests/medium.ray:38 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -657,7 +985,7 @@ t("tests/medium.ray:31 on standing") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"arrived\", [1.0, try call(it, \"at\", [10.0, 7.0])]), 0.0)"
 }
 
-t("tests/medium.ray:32 on alone_medium") {
+t("tests/medium.ray:39 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -673,7 +1001,7 @@ t("tests/medium.ray:32 on alone_medium") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"rho\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/medium.ray:32 on pair_medium") {
+t("tests/medium.ray:39 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -689,7 +1017,7 @@ t("tests/medium.ray:32 on pair_medium") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"rho\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/medium.ray:32 on standing") {
+t("tests/medium.ray:39 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -705,7 +1033,7 @@ t("tests/medium.ray:32 on standing") {
   return ok ? PASS : "failed: " + "try m_every(try get(it, \"rho\"), V.fn({ (a2: [V]) throws -> V in\n  var v_1: V = arg(a2, 0);\n  return try ge(v_1, 0.0)\n  return V.null\n}))"
 }
 
-t("tests/medium.ray:33 on alone_medium") {
+t("tests/medium.ray:40 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -717,7 +1045,7 @@ t("tests/medium.ray:33 on alone_medium") {
   return ok ? PASS : "failed: " + "try gt(try elem(try get(it, \"rho\"), try call(it, \"at\", [7.0, 7.0])), try elem(try get(it, \"rho\"), try call(it, \"at\", [12.0, 7.0])))"
 }
 
-t("tests/medium.ray:33 on pair_medium") {
+t("tests/medium.ray:40 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -729,7 +1057,7 @@ t("tests/medium.ray:33 on pair_medium") {
   return ok ? PASS : "failed: " + "try gt(try elem(try get(it, \"rho\"), try call(it, \"at\", [7.0, 7.0])), try elem(try get(it, \"rho\"), try call(it, \"at\", [12.0, 7.0])))"
 }
 
-t("tests/medium.ray:33 on standing") {
+t("tests/medium.ray:40 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "N"), 16.0))), V.b(try eq(try get(it, "ticks"), 12.0)))) {
@@ -739,222 +1067,6 @@ t("tests/medium.ray:33 on standing") {
   }
   let ok: Bool = truthy(try gt(try elem(try get(it, "rho"), try call(it, "at", [7.0, 7.0])), try elem(try get(it, "rho"), try call(it, "at", [12.0, 7.0]))))
   return ok ? PASS : "failed: " + "try gt(try elem(try get(it, \"rho\"), try call(it, \"at\", [7.0, 7.0])), try elem(try get(it, \"rho\"), try call(it, \"at\", [12.0, 7.0])))"
-}
-
-t("tests/medium.ray:41 on alone_medium") {
-  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 0.0))
-  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 0.0)"
-}
-
-t("tests/medium.ray:41 on pair_medium") {
-  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 0.0))
-  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 0.0)"
-}
-
-t("tests/medium.ray:41 on standing") {
-  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 0.0))
-  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 0.0)"
-}
-
-t("tests/medium.ray:42 on alone_medium") {
-  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "px_now"), 0.0))
-  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"px_now\"), 0.0)"
-}
-
-t("tests/medium.ray:42 on pair_medium") {
-  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "px_now"), 0.0))
-  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"px_now\"), 0.0)"
-}
-
-t("tests/medium.ray:42 on standing") {
-  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "px_now"), 0.0))
-  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"px_now\"), 0.0)"
-}
-
-t("tests/medium.ray:43 on alone_medium") {
-  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try lt(try m_abs(try get(try elem(try get(it, "holes"), 0.0), "py_now")), 0.000001))
-  return ok ? PASS : "failed: " + "try lt(try m_abs(try get(try elem(try get(it, \"holes\"), 0.0), \"py_now\")), 0.000001)"
-}
-
-t("tests/medium.ray:43 on pair_medium") {
-  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try lt(try m_abs(try get(try elem(try get(it, "holes"), 0.0), "py_now")), 0.000001))
-  return ok ? PASS : "failed: " + "try lt(try m_abs(try get(try elem(try get(it, \"holes\"), 0.0), \"py_now\")), 0.000001)"
-}
-
-t("tests/medium.ray:43 on standing") {
-  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try lt(try m_abs(try get(try elem(try get(it, "holes"), 0.0), "py_now")), 0.000001))
-  return ok ? PASS : "failed: " + "try lt(try m_abs(try get(try elem(try get(it, \"holes\"), 0.0), \"py_now\")), 0.000001)"
-}
-
-t("tests/medium.ray:44 on alone_medium") {
-  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "x"), 6.0))
-  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 6.0)"
-}
-
-t("tests/medium.ray:44 on pair_medium") {
-  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "x"), 6.0))
-  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 6.0)"
-}
-
-t("tests/medium.ray:44 on standing") {
-  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "x"), 6.0))
-  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 6.0)"
-}
-
-t("tests/medium.ray:45 on alone_medium") {
-  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "x"), 42.0))
-  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), 42.0)"
-}
-
-t("tests/medium.ray:45 on pair_medium") {
-  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "x"), 42.0))
-  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), 42.0)"
-}
-
-t("tests/medium.ray:45 on standing") {
-  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "x"), 42.0))
-  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), 42.0)"
-}
-
-t("tests/medium.ray:47 on alone_medium") {
-  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try gt(try call(it, "record_above", [try call(it, "at", [7.0, 24.0])]), try call(it, "record_above", [try call(it, "at", [24.0, 24.0])])))
-  return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [7.0, 24.0])]), try call(it, \"record_above\", [try call(it, \"at\", [24.0, 24.0])]))"
-}
-
-t("tests/medium.ray:47 on pair_medium") {
-  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try gt(try call(it, "record_above", [try call(it, "at", [7.0, 24.0])]), try call(it, "record_above", [try call(it, "at", [24.0, 24.0])])))
-  return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [7.0, 24.0])]), try call(it, \"record_above\", [try call(it, \"at\", [24.0, 24.0])]))"
-}
-
-t("tests/medium.ray:47 on standing") {
-  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
-  var guard_: Int = 0
-  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
-    guard_ += 1
-    if guard_ > 26 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try gt(try call(it, "record_above", [try call(it, "at", [7.0, 24.0])]), try call(it, "record_above", [try call(it, "at", [24.0, 24.0])])))
-  return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [7.0, 24.0])]), try call(it, \"record_above\", [try call(it, \"at\", [24.0, 24.0])]))"
 }
 
 t("tests/medium.ray:48 on alone_medium") {
@@ -965,8 +1077,8 @@ t("tests/medium.ray:48 on alone_medium") {
     if guard_ > 26 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(try gt(try call(it, "crossed", [try call(it, "at", [24.0, 24.0])]), 0.0))
-  return ok ? PASS : "failed: " + "try gt(try call(it, \"crossed\", [try call(it, \"at\", [24.0, 24.0])]), 0.0)"
+  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 0.0))
+  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 0.0)"
 }
 
 t("tests/medium.ray:48 on pair_medium") {
@@ -977,11 +1089,227 @@ t("tests/medium.ray:48 on pair_medium") {
     if guard_ > 26 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
+  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 0.0))
+  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 0.0)"
+}
+
+t("tests/medium.ray:48 on standing") {
+  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 0.0))
+  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 0.0)"
+}
+
+t("tests/medium.ray:49 on alone_medium") {
+  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "px_now"), 0.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"px_now\"), 0.0)"
+}
+
+t("tests/medium.ray:49 on pair_medium") {
+  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "px_now"), 0.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"px_now\"), 0.0)"
+}
+
+t("tests/medium.ray:49 on standing") {
+  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "px_now"), 0.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"px_now\"), 0.0)"
+}
+
+t("tests/medium.ray:50 on alone_medium") {
+  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs(try get(try elem(try get(it, "holes"), 0.0), "py_now")), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs(try get(try elem(try get(it, \"holes\"), 0.0), \"py_now\")), 0.000001)"
+}
+
+t("tests/medium.ray:50 on pair_medium") {
+  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs(try get(try elem(try get(it, "holes"), 0.0), "py_now")), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs(try get(try elem(try get(it, \"holes\"), 0.0), \"py_now\")), 0.000001)"
+}
+
+t("tests/medium.ray:50 on standing") {
+  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs(try get(try elem(try get(it, "holes"), 0.0), "py_now")), 0.000001))
+  return ok ? PASS : "failed: " + "try lt(try m_abs(try get(try elem(try get(it, \"holes\"), 0.0), \"py_now\")), 0.000001)"
+}
+
+t("tests/medium.ray:51 on alone_medium") {
+  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "x"), 6.0))
+  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 6.0)"
+}
+
+t("tests/medium.ray:51 on pair_medium") {
+  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "x"), 6.0))
+  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 6.0)"
+}
+
+t("tests/medium.ray:51 on standing") {
+  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "x"), 6.0))
+  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 6.0)"
+}
+
+t("tests/medium.ray:52 on alone_medium") {
+  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "x"), 42.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), 42.0)"
+}
+
+t("tests/medium.ray:52 on pair_medium") {
+  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "x"), 42.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), 42.0)"
+}
+
+t("tests/medium.ray:52 on standing") {
+  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "x"), 42.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), 42.0)"
+}
+
+t("tests/medium.ray:54 on alone_medium") {
+  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try call(it, "record_above", [try call(it, "at", [7.0, 24.0])]), try call(it, "record_above", [try call(it, "at", [24.0, 24.0])])))
+  return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [7.0, 24.0])]), try call(it, \"record_above\", [try call(it, \"at\", [24.0, 24.0])]))"
+}
+
+t("tests/medium.ray:54 on pair_medium") {
+  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try call(it, "record_above", [try call(it, "at", [7.0, 24.0])]), try call(it, "record_above", [try call(it, "at", [24.0, 24.0])])))
+  return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [7.0, 24.0])]), try call(it, \"record_above\", [try call(it, \"at\", [24.0, 24.0])]))"
+}
+
+t("tests/medium.ray:54 on standing") {
+  let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try call(it, "record_above", [try call(it, "at", [7.0, 24.0])]), try call(it, "record_above", [try call(it, "at", [24.0, 24.0])])))
+  return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [7.0, 24.0])]), try call(it, \"record_above\", [try call(it, \"at\", [24.0, 24.0])]))"
+}
+
+t("tests/medium.ray:55 on alone_medium") {
+  let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
   let ok: Bool = truthy(try gt(try call(it, "crossed", [try call(it, "at", [24.0, 24.0])]), 0.0))
   return ok ? PASS : "failed: " + "try gt(try call(it, \"crossed\", [try call(it, \"at\", [24.0, 24.0])]), 0.0)"
 }
 
-t("tests/medium.ray:48 on standing") {
+t("tests/medium.ray:55 on pair_medium") {
+  let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try call(it, "crossed", [try call(it, "at", [24.0, 24.0])]), 0.0))
+  return ok ? PASS : "failed: " + "try gt(try call(it, \"crossed\", [try call(it, \"at\", [24.0, 24.0])]), 0.0)"
+}
+
+t("tests/medium.ray:55 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(it, "ticks"), 24.0)))) {
@@ -993,7 +1321,7 @@ t("tests/medium.ray:48 on standing") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"crossed\", [try call(it, \"at\", [24.0, 24.0])]), 0.0)"
 }
 
-t("tests/medium.ray:62 on alone_medium") {
+t("tests/medium.ray:69 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1005,7 +1333,7 @@ t("tests/medium.ray:62 on alone_medium") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [24.0, 18.0])]), 0.0)"
 }
 
-t("tests/medium.ray:62 on pair_medium") {
+t("tests/medium.ray:69 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1017,7 +1345,7 @@ t("tests/medium.ray:62 on pair_medium") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [24.0, 18.0])]), 0.0)"
 }
 
-t("tests/medium.ray:62 on standing") {
+t("tests/medium.ray:69 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1029,7 +1357,7 @@ t("tests/medium.ray:62 on standing") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [24.0, 18.0])]), 0.0)"
 }
 
-t("tests/medium.ray:63 on alone_medium") {
+t("tests/medium.ray:70 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1041,7 +1369,7 @@ t("tests/medium.ray:63 on alone_medium") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [30.0, 18.0])]), 0.0)"
 }
 
-t("tests/medium.ray:63 on pair_medium") {
+t("tests/medium.ray:70 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1053,7 +1381,7 @@ t("tests/medium.ray:63 on pair_medium") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [30.0, 18.0])]), 0.0)"
 }
 
-t("tests/medium.ray:63 on standing") {
+t("tests/medium.ray:70 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1065,7 +1393,7 @@ t("tests/medium.ray:63 on standing") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [30.0, 18.0])]), 0.0)"
 }
 
-t("tests/medium.ray:65 on alone_medium") {
+t("tests/medium.ray:72 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1077,7 +1405,7 @@ t("tests/medium.ray:65 on alone_medium") {
   return ok ? PASS : "failed: " + "try lt(try call(it, \"record_above\", [try call(it, \"at\", [24.0, 18.0])]), try div(try get(it, \"nf_inf\"), 100.0))"
 }
 
-t("tests/medium.ray:65 on pair_medium") {
+t("tests/medium.ray:72 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1089,7 +1417,7 @@ t("tests/medium.ray:65 on pair_medium") {
   return ok ? PASS : "failed: " + "try lt(try call(it, \"record_above\", [try call(it, \"at\", [24.0, 18.0])]), try div(try get(it, \"nf_inf\"), 100.0))"
 }
 
-t("tests/medium.ray:65 on standing") {
+t("tests/medium.ray:72 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1101,7 +1429,7 @@ t("tests/medium.ray:65 on standing") {
   return ok ? PASS : "failed: " + "try lt(try call(it, \"record_above\", [try call(it, \"at\", [24.0, 18.0])]), try div(try get(it, \"nf_inf\"), 100.0))"
 }
 
-t("tests/medium.ray:66 on alone_medium") {
+t("tests/medium.ray:73 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1113,7 +1441,7 @@ t("tests/medium.ray:66 on alone_medium") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [24.0, 18.0])]), try call(it, \"record_above\", [try call(it, \"at\", [30.0, 18.0])]))"
 }
 
-t("tests/medium.ray:66 on pair_medium") {
+t("tests/medium.ray:73 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1125,7 +1453,7 @@ t("tests/medium.ray:66 on pair_medium") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [24.0, 18.0])]), try call(it, \"record_above\", [try call(it, \"at\", [30.0, 18.0])]))"
 }
 
-t("tests/medium.ray:66 on standing") {
+t("tests/medium.ray:73 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1137,7 +1465,7 @@ t("tests/medium.ray:66 on standing") {
   return ok ? PASS : "failed: " + "try gt(try call(it, \"record_above\", [try call(it, \"at\", [24.0, 18.0])]), try call(it, \"record_above\", [try call(it, \"at\", [30.0, 18.0])]))"
 }
 
-t("tests/medium.ray:68 on alone_medium") {
+t("tests/medium.ray:75 on alone_medium") {
   let it: V = try call(try call((try K("G")), "medium", [16.0, 8.0, 3.0, 18.0, 2.0]), "thrown", [7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1153,7 +1481,7 @@ t("tests/medium.ray:68 on alone_medium") {
   return ok ? PASS : "failed: " + "try m_every(rng(try get(it, \"cells\")), V.fn({ (a2: [V]) throws -> V in\n  var c_1: V = arg(a2, 0);\n  return try ge(try add(try elem(try get(it, \"rho\"), c_1), try elem(try get(it, \"vac\"), c_1)), try sub(try get(it, \"rho_inf\"), 0.000001))\n  return V.null\n}))"
 }
 
-t("tests/medium.ray:68 on pair_medium") {
+t("tests/medium.ray:75 on pair_medium") {
   let it: V = try call(try call(try call((try K("G")), "medium", [49.0, 8.0, 3.0, 18.0, 3.0]), "thrown", [6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0]), "thrown", [42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1169,7 +1497,7 @@ t("tests/medium.ray:68 on pair_medium") {
   return ok ? PASS : "failed: " + "try m_every(rng(try get(it, \"cells\")), V.fn({ (a2: [V]) throws -> V in\n  var c_1: V = arg(a2, 0);\n  return try ge(try add(try elem(try get(it, \"rho\"), c_1), try elem(try get(it, \"vac\"), c_1)), try sub(try get(it, \"rho_inf\"), 0.000001))\n  return V.null\n}))"
 }
 
-t("tests/medium.ray:68 on standing") {
+t("tests/medium.ray:75 on standing") {
   let it: V = try call(try get(try call((try K("G")), "medium", [37.0, 8.0, 3.0, 18.0, 2.0]), "under_vacuum"), "thrown", [18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), try get(it, "vacuum")), V.b(try eq(try get(it, "ticks"), 40.0)))) {
@@ -1233,6 +1561,30 @@ t("tests/motion.ray:13 on orbit") {
   return ok ? PASS : "failed: " + "try ge(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
 }
 
+t("tests/motion.ray:13 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try ge(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 400.0))
+  return ok ? PASS : "failed: " + "try ge(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+}
+
+t("tests/motion.ray:13 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try ge(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 400.0))
+  return ok ? PASS : "failed: " + "try ge(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+}
+
 t("tests/motion.ray:14 on line") {
   let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
@@ -1271,6 +1623,30 @@ t("tests/motion.ray:14 on pair") {
 
 t("tests/motion.ray:14 on orbit") {
   let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 440.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
+}
+
+t("tests/motion.ray:14 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 440.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
+}
+
+t("tests/motion.ray:14 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
   var guard_: Int = 0
   while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
     guard_ += 1
@@ -1329,6 +1705,30 @@ t("tests/motion.ray:15 on orbit") {
   return ok ? PASS : "failed: " + "try lt(try m_abs(try get(try elem(try get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
 }
 
+t("tests/motion.ray:15 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs(try get(try elem(try get(it, "holes"), 0.0), "py_now")), 1.0))
+  return ok ? PASS : "failed: " + "try lt(try m_abs(try get(try elem(try get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
+}
+
+t("tests/motion.ray:15 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try m_abs(try get(try elem(try get(it, "holes"), 0.0), "py_now")), 1.0))
+  return ok ? PASS : "failed: " + "try lt(try m_abs(try get(try elem(try get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
+}
+
 t("tests/motion.ray:16 on line") {
   let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
@@ -1367,6 +1767,30 @@ t("tests/motion.ray:16 on pair") {
 
 t("tests/motion.ray:16 on orbit") {
   let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "y"), 12.0)))
+  return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"y\"), 12.0))"
+}
+
+t("tests/motion.ray:16 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "y"), 12.0)))
+  return ok ? PASS : "failed: " + "V.b(try eq(try get(try elem(try get(it, \"holes\"), 0.0), \"y\"), 12.0))"
+}
+
+t("tests/motion.ray:16 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
   var guard_: Int = 0
   while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
     guard_ += 1
@@ -1425,6 +1849,30 @@ t("tests/motion.ray:17 on orbit") {
   return ok ? PASS : "failed: " + "try ge(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 15.0)"
 }
 
+t("tests/motion.ray:17 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try ge(try get(try elem(try get(it, "holes"), 0.0), "x"), 15.0))
+  return ok ? PASS : "failed: " + "try ge(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 15.0)"
+}
+
+t("tests/motion.ray:17 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(try and_(V.b(try eq(try len(try get(it, "holes")), 1.0)), V.b(try eq(try get(it, "ticks"), 20.0)))) {
+    guard_ += 1
+    if guard_ > 22 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try ge(try get(try elem(try get(it, "holes"), 0.0), "x"), 15.0))
+  return ok ? PASS : "failed: " + "try ge(try get(try elem(try get(it, \"holes\"), 0.0), \"x\"), 15.0)"
+}
+
 t("tests/motion.ray:25 on line") {
   let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
@@ -1463,6 +1911,30 @@ t("tests/motion.ray:25 on pair") {
 
 t("tests/motion.ray:25 on orbit") {
   let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "y"), 18.0))
+  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"y\"), 18.0)"
+}
+
+t("tests/motion.ray:25 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try gt(try get(try elem(try get(it, "holes"), 0.0), "y"), 18.0))
+  return ok ? PASS : "failed: " + "try gt(try get(try elem(try get(it, \"holes\"), 0.0), \"y\"), 18.0)"
+}
+
+t("tests/motion.ray:25 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
     guard_ += 1
@@ -1521,6 +1993,30 @@ t("tests/motion.ray:26 on orbit") {
   return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"y\"), 24.0)"
 }
 
+t("tests/motion.ray:26 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "y"), 24.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"y\"), 24.0)"
+}
+
+t("tests/motion.ray:26 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 1.0), "y"), 24.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 1.0), \"y\"), 24.0)"
+}
+
 t("tests/motion.ray:27 on line") {
   let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
@@ -1559,6 +2055,30 @@ t("tests/motion.ray:27 on pair") {
 
 t("tests/motion.ray:27 on orbit") {
   let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try ge(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 600.0))
+  return ok ? PASS : "failed: " + "try ge(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 600.0)"
+}
+
+t("tests/motion.ray:27 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try ge(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 600.0))
+  return ok ? PASS : "failed: " + "try ge(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 600.0)"
+}
+
+t("tests/motion.ray:27 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
     guard_ += 1
@@ -1617,6 +2137,30 @@ t("tests/motion.ray:28 on orbit") {
   return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 660.0)"
 }
 
+t("tests/motion.ray:28 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 660.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 660.0)"
+}
+
+t("tests/motion.ray:28 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 1.0))), V.b(try eq(try get(it, "ticks"), 24.0)))) {
+    guard_ += 1
+    if guard_ > 26 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try lt(try get(try elem(try get(it, "holes"), 0.0), "px_now"), 660.0))
+  return ok ? PASS : "failed: " + "try lt(try get(try elem(try get(it, \"holes\"), 0.0), \"px_now\"), 660.0)"
+}
+
 t("tests/motion.ray:36 on line") {
   let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
@@ -1665,6 +2209,30 @@ t("tests/motion.ray:36 on orbit") {
   return ok ? PASS : "failed: " + "try le(try m_sqrt((try add(try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), try get(try elem(try get(it, \"holes\"), 0.0), \"x\"))), 2.0), try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"y\"), try get(try elem(try get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
 }
 
+t("tests/motion.ray:36 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 0.25))), V.b(try eq(try get(it, "ticks"), 60.0)))) {
+    guard_ += 1
+    if guard_ > 62 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try le(try m_sqrt((try add(try power((try sub(try get(try elem(try get(it, "holes"), 1.0), "x"), try get(try elem(try get(it, "holes"), 0.0), "x"))), 2.0), try power((try sub(try get(try elem(try get(it, "holes"), 1.0), "y"), try get(try elem(try get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0))
+  return ok ? PASS : "failed: " + "try le(try m_sqrt((try add(try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), try get(try elem(try get(it, \"holes\"), 0.0), \"x\"))), 2.0), try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"y\"), try get(try elem(try get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
+}
+
+t("tests/motion.ray:36 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 0.25))), V.b(try eq(try get(it, "ticks"), 60.0)))) {
+    guard_ += 1
+    if guard_ > 62 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try le(try m_sqrt((try add(try power((try sub(try get(try elem(try get(it, "holes"), 1.0), "x"), try get(try elem(try get(it, "holes"), 0.0), "x"))), 2.0), try power((try sub(try get(try elem(try get(it, "holes"), 1.0), "y"), try get(try elem(try get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0))
+  return ok ? PASS : "failed: " + "try le(try m_sqrt((try add(try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), try get(try elem(try get(it, \"holes\"), 0.0), \"x\"))), 2.0), try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"y\"), try get(try elem(try get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
+}
+
 t("tests/motion.ray:37 on line") {
   let it: V = try call((try K("G")), "field", [6.0, 8.0, 1.0, 1.0])
   var guard_: Int = 0
@@ -1703,6 +2271,30 @@ t("tests/motion.ray:37 on pair") {
 
 t("tests/motion.ray:37 on orbit") {
   let it: V = try call(try call(try call((try K("G")), "field", [37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", [18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0]), "thrown", [27.0, 18.0, 1.0, 64.0, 0.0, try neg(19.2), 2.0])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 0.25))), V.b(try eq(try get(it, "ticks"), 60.0)))) {
+    guard_ += 1
+    if guard_ > 62 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try ge(try m_sqrt((try add(try power((try sub(try get(try elem(try get(it, "holes"), 1.0), "x"), 27.0)), 2.0), try power((try sub(try get(try elem(try get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0))
+  return ok ? PASS : "failed: " + "try ge(try m_sqrt((try add(try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)"
+}
+
+t("tests/motion.ray:37 on even_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 1.0]), "filled", [try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf")])
+  var guard_: Int = 0
+  while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 0.25))), V.b(try eq(try get(it, "ticks"), 60.0)))) {
+    guard_ += 1
+    if guard_ > 62 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try ge(try m_sqrt((try add(try power((try sub(try get(try elem(try get(it, "holes"), 1.0), "x"), 27.0)), 2.0), try power((try sub(try get(try elem(try get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0))
+  return ok ? PASS : "failed: " + "try ge(try m_sqrt((try add(try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), try power((try sub(try get(try elem(try get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)"
+}
+
+t("tests/motion.ray:37 on thin_vacuum") {
+  let it: V = try call(try call((try K("G")), "field", [9.0, 8.0, 1.0, 2.0]), "filled", [try mul(try get(try call((try K("Aggregate")), "of", [(try K("G"))]), "rho_inf"), 0.9)])
   var guard_: Int = 0
   while !truthy(try and_(try and_(V.b(try eq(try len(try get(it, "holes")), 2.0)), V.b(try eq(try get(try elem(try get(it, "holes"), 0.0), "mx"), 0.25))), V.b(try eq(try get(it, "ticks"), 60.0)))) {
     guard_ += 1
@@ -1865,8 +2457,8 @@ t("tests/reading.ray:9 on read") {
     if guard_ > 8 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(V.b(try eq(try get(try get(it, "equation"), "latex"), V.s(cat("\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega")))))
-  return ok ? PASS : "failed: " + "V.b(try eq(try get(try get(it, \"equation\"), \"latex\"), V.s(cat(\"\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{1 - \\\\rho} + l.\\\\bar{m} \\\\omega\"))))"
+  let ok: Bool = truthy(V.b(try eq(try get(try get(it, "equation"), "latex"), V.s(cat("\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega")))))
+  return ok ? PASS : "failed: " + "V.b(try eq(try get(try get(it, \"equation\"), \"latex\"), V.s(cat(\"\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{\\\\paren{1 - \\\\rho}^{\\\\bar{DEG}}} + l.\\\\bar{m} \\\\omega\"))))"
 }
 
 t("tests/reading.ray:11 on read") {
@@ -1879,13 +2471,29 @@ t("tests/reading.ray:11 on read") {
   }
   let ok: Bool = truthy(try m_some(try get(try get(it, "equation"), "terms"), V.fn({ (a2: [V]) throws -> V in
   var t_1: V = arg(a2, 0);
-  return try and_(try and_(try and_(try and_(V.b(!(try eq(try get(t_1, "rule"), V.null))), V.b(try eq(try get(try get(t_1, "rule"), "id"), V.s(cat("/1"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "rays"), "source"), V.s(cat("-2"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "space"), "source"), V.s(cat("-1"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "folds"), "source"), V.s(cat("1")))))
+  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, "rule"), V.null))), V.b(try eq(try get(try get(t_1, "rule"), "id"), V.s(cat("/1"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "rays"), "source"), V.s(cat("-2"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "folds"), "source"), V.s(cat("1")))))
   return V.null
 })))
-  return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/1\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"rays\"), \"source\"), V.s(cat(\"-2\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"space\"), \"source\"), V.s(cat(\"-1\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"folds\"), \"source\"), V.s(cat(\"1\")))))\n  return V.null\n}))"
+  return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/1\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"rays\"), \"source\"), V.s(cat(\"-2\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"folds\"), \"source\"), V.s(cat(\"1\")))))\n  return V.null\n}))"
 }
 
-t("tests/reading.ray:13 on read") {
+t("tests/reading.ray:12 on read") {
+  let it: V = (try K("G"))
+  var guard_: Int = 0
+  while !truthy(V.b(try eq(try get(it, "name"), V.s(cat("G"))))) {
+    guard_ += 1
+    if guard_ > 8 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try m_some(try get(try get(it, "equation"), "terms"), V.fn({ (a2: [V]) throws -> V in
+  var t_1: V = arg(a2, 0);
+  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, "rule"), V.null))), V.b(try eq(try get(try get(t_1, "rule"), "id"), V.s(cat("/1"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "space"), "source"), V.s(cat("-1"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "share"), "source"), V.s(cat("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F")))))
+  return V.null
+})))
+  return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/1\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"space\"), \"source\"), V.s(cat(\"-1\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"share\"), \"source\"), V.s(cat(\"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F\")))))\n  return V.null\n}))"
+}
+
+t("tests/reading.ray:14 on read") {
   let it: V = (try K("G"))
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "name"), V.s(cat("G"))))) {
@@ -1901,7 +2509,7 @@ t("tests/reading.ray:13 on read") {
   return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/1\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"share\"), \"source\"), V.s(cat(\"(1 - s.ρ) * s.F\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"space\"), \"source\"), V.s(cat(\"1\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"grew\"), \"source\"), V.s(cat(\"1\")))))\n  return V.null\n}))"
 }
 
-t("tests/reading.ray:15 on read") {
+t("tests/reading.ray:16 on read") {
   let it: V = (try K("G"))
   var guard_: Int = 0
   while !truthy(V.b(try eq(try get(it, "name"), V.s(cat("G"))))) {
@@ -1911,26 +2519,10 @@ t("tests/reading.ray:15 on read") {
   }
   let ok: Bool = truthy(try m_some(try get(try get(it, "equation"), "terms"), V.fn({ (a2: [V]) throws -> V in
   var t_1: V = arg(a2, 0);
-  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, "rule"), V.null))), V.b(try eq(try get(try get(t_1, "rule"), "id"), V.s(cat("/2"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "rays"), "source"), V.s(cat("s.DEG"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "share"), "source"), V.s(cat("1 - s.ρ")))))
+  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, "rule"), V.null))), V.b(try eq(try get(try get(t_1, "rule"), "id"), V.s(cat("/2"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "rays"), "source"), V.s(cat("s.DEG"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "share"), "source"), V.s(cat("(1 - s.ρ) ^ s.DEG")))))
   return V.null
 })))
-  return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/2\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"rays\"), \"source\"), V.s(cat(\"s.DEG\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"share\"), \"source\"), V.s(cat(\"1 - s.ρ\")))))\n  return V.null\n}))"
-}
-
-t("tests/reading.ray:17 on read") {
-  let it: V = (try K("G"))
-  var guard_: Int = 0
-  while !truthy(V.b(try eq(try get(it, "name"), V.s(cat("G"))))) {
-    guard_ += 1
-    if guard_ > 8 || !has(it, "tick") { return SKIP }
-    try get(it, "tick")
-  }
-  let ok: Bool = truthy(try m_some(try get(try get(it, "equation"), "terms"), V.fn({ (a2: [V]) throws -> V in
-  var t_1: V = arg(a2, 0);
-  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, "rule"), V.null))), V.b(try eq(try get(try get(t_1, "rule"), "id"), V.s(cat("/2"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "folds"), "source"), V.s(cat("-s.DEG"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "share"), "source"), V.s(cat("s.n_f / s.DEG * (1 - s.ρ)")))))
-  return V.null
-})))
-  return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/2\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"folds\"), \"source\"), V.s(cat(\"-s.DEG\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"share\"), \"source\"), V.s(cat(\"s.n_f / s.DEG * (1 - s.ρ)\")))))\n  return V.null\n}))"
+  return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/2\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"rays\"), \"source\"), V.s(cat(\"s.DEG\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"share\"), \"source\"), V.s(cat(\"(1 - s.ρ) ^ s.DEG\")))))\n  return V.null\n}))"
 }
 
 t("tests/reading.ray:18 on read") {
@@ -1943,10 +2535,26 @@ t("tests/reading.ray:18 on read") {
   }
   let ok: Bool = truthy(try m_some(try get(try get(it, "equation"), "terms"), V.fn({ (a2: [V]) throws -> V in
   var t_1: V = arg(a2, 0);
-  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, "rule"), V.null))), V.b(try eq(try get(try get(t_1, "rule"), "id"), V.s(cat("/2"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "space"), "source"), V.s(cat("1"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "share"), "source"), V.s(cat("s.n_f * (1 - s.ρ)")))))
+  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, "rule"), V.null))), V.b(try eq(try get(try get(t_1, "rule"), "id"), V.s(cat("/2"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "folds"), "source"), V.s(cat("-s.DEG"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "share"), "source"), V.s(cat("s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)")))))
   return V.null
 })))
-  return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/2\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"space\"), \"source\"), V.s(cat(\"1\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"share\"), \"source\"), V.s(cat(\"s.n_f * (1 - s.ρ)\")))))\n  return V.null\n}))"
+  return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/2\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"folds\"), \"source\"), V.s(cat(\"-s.DEG\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"share\"), \"source\"), V.s(cat(\"s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)\")))))\n  return V.null\n}))"
+}
+
+t("tests/reading.ray:19 on read") {
+  let it: V = (try K("G"))
+  var guard_: Int = 0
+  while !truthy(V.b(try eq(try get(it, "name"), V.s(cat("G"))))) {
+    guard_ += 1
+    if guard_ > 8 || !has(it, "tick") { return SKIP }
+    try get(it, "tick")
+  }
+  let ok: Bool = truthy(try m_some(try get(try get(it, "equation"), "terms"), V.fn({ (a2: [V]) throws -> V in
+  var t_1: V = arg(a2, 0);
+  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, "rule"), V.null))), V.b(try eq(try get(try get(t_1, "rule"), "id"), V.s(cat("/2"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "space"), "source"), V.s(cat("1"))))), V.b(try eq(try get(try get(try get(t_1, "doing"), "share"), "source"), V.s(cat("(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)")))))
+  return V.null
+})))
+  return ok ? PASS : "failed: " + "try m_some(try get(try get(it, \"equation\"), \"terms\"), V.fn({ (a2: [V]) throws -> V in\n  var t_1: V = arg(a2, 0);\n  return try and_(try and_(try and_(V.b(!(try eq(try get(t_1, \"rule\"), V.null))), V.b(try eq(try get(try get(t_1, \"rule\"), \"id\"), V.s(cat(\"/2\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"space\"), \"source\"), V.s(cat(\"1\"))))), V.b(try eq(try get(try get(try get(t_1, \"doing\"), \"share\"), \"source\"), V.s(cat(\"(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)\")))))\n  return V.null\n}))"
 }
 
 t("tests/theorems.ray:8 on closure") {
@@ -1993,8 +2601,8 @@ t("tests/theorems.ray:11 on closure") {
     if guard_ > 8 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(V.b(try eq(try call(it, "concluded", [V.s(cat("vacuum.facing"))]), V.s(cat("F = \\frac{1}{2}")))))
-  return ok ? PASS : "failed: " + "V.b(try eq(try call(it, \"concluded\", [V.s(cat(\"vacuum.facing\"))]), V.s(cat(\"F = \\\\frac{1}{2}\"))))"
+  let ok: Bool = truthy(V.b(try eq(try call(it, "concluded", [V.s(cat("vacuum.facing"))]), V.s(cat("F = 1")))))
+  return ok ? PASS : "failed: " + "V.b(try eq(try call(it, \"concluded\", [V.s(cat(\"vacuum.facing\"))]), V.s(cat(\"F = 1\"))))"
 }
 
 t("tests/theorems.ray:12 on closure") {
@@ -2005,8 +2613,8 @@ t("tests/theorems.ray:12 on closure") {
     if guard_ > 8 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(V.b(try eq(try call(it, "concluded", [V.s(cat("force.range"))]), V.s(cat("\\lambda = \\frac{2}{\\rho}")))))
-  return ok ? PASS : "failed: " + "V.b(try eq(try call(it, \"concluded\", [V.s(cat(\"force.range\"))]), V.s(cat(\"\\\\lambda = \\\\frac{2}{\\\\rho}\"))))"
+  let ok: Bool = truthy(V.b(try eq(try call(it, "concluded", [V.s(cat("force.range"))]), V.s(cat("\\lambda = \\frac{1}{\\rho}")))))
+  return ok ? PASS : "failed: " + "V.b(try eq(try call(it, \"concluded\", [V.s(cat(\"force.range\"))]), V.s(cat(\"\\\\lambda = \\\\frac{1}{\\\\rho}\"))))"
 }
 
 t("tests/theorems.ray:13 on closure") {
@@ -2041,8 +2649,8 @@ t("tests/theorems.ray:15 on closure") {
     if guard_ > 8 || !has(it, "tick") { return SKIP }
     try get(it, "tick")
   }
-  let ok: Bool = truthy(V.b(try eq(try len(try get(it, "ids")), 75.0)))
-  return ok ? PASS : "failed: " + "V.b(try eq(try len(try get(it, \"ids\")), 75.0))"
+  let ok: Bool = truthy(V.b(try eq(try len(try get(it, "ids")), 77.0)))
+  return ok ? PASS : "failed: " + "V.b(try eq(try len(try get(it, \"ids\")), 77.0))"
 }
 
 t("tests/theorems.ray:16 on closure") {

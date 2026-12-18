@@ -81,7 +81,29 @@ Aggregate := class < theory: Theory {
     e[Prover.HERE.label] = rho
     Aggregate.numeric_of(this.net, e)
   }
-  /* the line falls with the density, so one bisection finds where it nets nought */
+  /*
+   * THE DENSITY A RULE'S PASS READS, where the tick began at rho: the closure's own fact (`Prover.density_read`), so a
+   * solver that runs a rule's term runs it on what the passes before it left. A rule with no such fact reads the tick's
+   */
+  read_expr (id: String?): Expr? => {
+    f := id == None ? None : this.store.fact("is", "the density {id} reads")
+    f == None ? None : Expr.simplify(Expr.evaluate(f.to, this.rates))
+  }
+  /* the rates and shares the closure settled to numbers, the density left standing */
+  rates (): {} => {
+    e := { }
+    ["\\sigma", "\\nu", "F"].for(n => { v := this.store.fact("is", n); e[n] = Expr.simplify(v.to).value if v != None & Expr.simplify(v.to).kind == "num" })
+    e
+  }
+  reads_for: {} = { }
+  density_read (id: String?, rho: Real): Real => {
+    key := id ?? ""
+    this.reads_for[key] = this.read_expr(id) ?? Expr.field("\\rho") if this.reads_for[key] == None
+    at := { }
+    at["\\rho"] = rho
+    Expr.numeric(this.reads_for[key], at)
+  }
+  /* the line falls through nought from above where a density is pushed back to, and rises through it where one is pushed away (rho = 1, every way lit, is such a place: made and taken alike, and left by the least change) - so the bisection, above nought below and under it above, finds the one that holds */
   root_of_net (): Real => {
     lo := 0
     hi := 1

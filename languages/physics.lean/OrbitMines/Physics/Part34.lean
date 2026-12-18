@@ -7,44 +7,58 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Fact
-ray_impl_field "kind" : String := do
+namespace Store
+ray_impl_field "steps" : object := do
+  return (← RMap.new)
+ray_impl_field "keys" : (RList String) := do
+  return (← ωlst #[])
+ray_impl_field "version" : Float := do
+  return (0 : Float)
+ray_impl_field "round_" : Float := do
+  return (0 : Float)
+ray_impl_method "has" (kind_0 : String) (of_0 : String) : Bool := do
+  if true then return (!ωisNull (← call! self "get" ((← kind_0.get), (← of_0.get))))
   return ωnull
-ray_impl_field "of" : String := do
+ray_impl_method "get" (kind_0 : String) (of_0 : String) : Step := do
+  let k_0 ← IO.mkRef ("" ++ (← ωtoStr (← kind_0.get)) ++ "(" ++ (← ωtoStr (← of_0.get)) ++ ")" : String)
+  if true then return (← ωelem (← ωget self "steps") (← k_0.get))
   return ωnull
-ray_impl_field "to" : Expr := do
+ray_impl_method "fact" (kind_0 : String) (of_0 : String) : Fact := do
+  let st_0 ← IO.mkRef (← call! self "get" ((← kind_0.get), (← of_0.get)))
+  if true then return (← ωtern (ωtruthy (ωisNull (← st_0.get))) (do pure ωnull) (do pure (← ωget (← st_0.get) "fact")))
   return ωnull
-ray_impl_getter "key" : String := do
-  if true then return ("" ++ (← ωtoStr (← ωget self "kind")) ++ "(" ++ (← ωtoStr (← ωget self "of")) ++ ")" : String)
+ray_impl_method "stands" (of_0 : String) : Expr := do
+  let st_0 ← IO.mkRef (← call! self "get" (("is" : String), (← of_0.get)))
+  if true then return (← ωtern (ωtruthy (ωisNull (← st_0.get))) (do pure ωnull) (do pure (← ωget (← ωget (← st_0.get) "fact") "to")))
   return ωnull
-ray_impl_getter "says" : String := do
-  if ωtruthy (← ωeqv (← ωget self "kind") ("is" : String)) then
-    if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " = " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget self "to")))) ++ "" : String)
+ray_impl_method "all" (kind_0 : String) : (RList Fact) := do
+  if true then return (← dot! (← dot! (← dot! (← ωget self "keys") rmap ((fn! [k_4] do
+    if true then return (← ωelem (← ωget self "steps") (← k_4.get))
+    return ωnull))) rfilter ((fn! [st_3] do
+    if true then return (← ωeqv (← ωget (← ωget (← st_3.get) "fact") "kind") (← kind_0.get))
+    return ωnull))) rmap ((fn! [st_2] do
+    if true then return (← ωget (← st_2.get) "fact")
+    return ωnull)))
+  return ωnull
+ray_impl_getter "nodes" : (RList Step) := do
+  if true then return (← dot! (← ωget self "keys") rmap ((fn! [k_2] do
+    if true then return (← ωelem (← ωget self "steps") (← k_2.get))
+    return ωnull)))
+  return ωnull
+ray_impl_method "add" (st_0 : Step) : Bool := do
+  let k_0 ← IO.mkRef (← ωget (← ωget (← st_0.get) "fact") "key")
+  if ωtruthy (!ωisNull (← ωelem (← ωget self "steps") (← k_0.get))) then
+    if true then return false
     pure ()
-  if ωtruthy (← ωeqv (← ωget self "kind") ("conserved" : String)) then
-    if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " is conserved on its way out" : String)
-    pure ()
-  if ωtruthy (← ωeqv (← ωget self "kind") ("isotropic" : String)) then
-    if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " goes every way alike" : String)
-    pure ()
-  if ωtruthy (← ωeqv (← ωget self "kind") ("averaged" : String)) then
-    if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " is read on the shell's average" : String)
-    pure ()
-  if ωtruthy (← ωeqv (← ωget self "kind") ("grows" : String)) then
-    if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " grows as " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget self "to")))) ++ "" : String)
-    pure ()
-  if ωtruthy (← ωeqv (← ωget self "kind") ("restored" : String)) then
-    if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " is pushed back at " ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget self "to")))) ++ "" : String)
-    pure ()
-  if true then return ("" ++ (← ωtoStr (← ωget self "of")) ++ " > 0" : String)
+  (ωsetter (← st_0.get) "round_") (← ωget self "round_")
+  (ωatSetter (← ωget self "steps") (← k_0.get)) (← st_0.get)
+  (← dot! (← ωget self "keys") rpush ((← k_0.get))) |> ωsink
+  (ωsetter self "version") (← ωadd (← ωget self "version") (1 : Float))
+  if true then return true
   return ωnull
-ray_impl_static "stands" (of_0 : String) (to_0 : Expr) : Fact := do
-  if true then return (← new! Fact («kind» := ("is" : String), «of» := (← of_0.get), «to» := (← to_0.get)))
-  return ωnull
-ray_impl_static "key_of" (kind_0 : String) (of_0 : String) : String := do
-  if true then return ("" ++ (← ωtoStr (← kind_0.get)) ++ "(" ++ (← ωtoStr (← of_0.get)) ++ ")" : String)
-  return ωnull
-end Fact
+ray_impl_field "known_" : object := do
+  return (← RMap.new)
+end Store
 
 
 

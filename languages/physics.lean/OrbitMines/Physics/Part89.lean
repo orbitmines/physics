@@ -7,24 +7,14 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Budget
-ray_impl_field "memory" : Float := do
+namespace Output
+ray_impl_field "every" : Float := do
   return (0 : Float)
-ray_impl_field "binding" : Float := do
-  return (0 : Float)
-ray_impl_field "aim_ms" : Float := do
-  return (15 : Float)
-ray_impl_field "longest_ms" : Float := do
-  return (250 : Float)
-ray_impl_field "duty" : Float := do
-  return 0.5
-ray_impl_field "in_flight" : Float := do
-  return (2 : Float)
-ray_impl_field "host" : Float := do
-  return (0 : Float)
-ray_impl_field "compact" : Bool := do
+ray_impl_field "grid" : Float := do
+  return (128 : Float)
+ray_impl_field "sources" : Bool := do
   return false
-end Budget
+end Output
 
 
 

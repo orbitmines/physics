@@ -89,6 +89,41 @@ static void C_Prover(Cls& c) {
     return call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { parts_0->v }) });
     return null;
   });
+  c.method("density_read", [](Value self, const Args& a1) -> Value {
+    auto t_0 = cell(arg(a1, 0));
+    if (truthy((truthy(get(t_0->v, S<"outside">())) || truthy(eq(get(t_0->v, S<"rule_id">()), null))))) {
+      return get(K(S<"Prover">()), S<"rho">());
+    }
+    auto order_0 = cell(); order_0->v = m_map(get(get(self, S<"theory">()), S<"rules">()), fn([=](const Args& a3) -> Value {
+      auto r_2 = cell(arg(a3, 0));
+      return get(r_2->v, S<"id">());
+      return null;
+    }));
+    auto at_0 = cell(); at_0->v = m_index_of(order_0->v, get(t_0->v, S<"rule_id">()));
+    auto moved_0 = cell(); moved_0->v = list({ get(K(S<"Prover">()), S<"rho">()) });
+    for (const Value& e1 : Each(filt(filt(get(self, S<"acting">()), fn([=](const Args& a5) -> Value {
+      auto x_4 = cell(arg(a5, 0));
+      return (truthy((truthy((!eq(get(x_4->v, S<"rays">()), "0"))) && truthy((!truthy(get(x_4->v, S<"outside">())))))) && truthy((!eq(get(x_4->v, S<"rule_id">()), null))));
+      return null;
+    })), fn([=](const Args& a4) -> Value {
+      auto x_3 = cell(arg(a4, 0));
+      return lt(m_index_of(order_0->v, get(x_3->v, S<"rule_id">())), at_0->v);
+      return null;
+    })))) {
+      auto x_1 = cell(e1);
+      auto w_1 = cell(); w_1->v = call(K(S<"Prover">()), S<"per_member">(), { get(x_1->v, S<"ray_count">()), call(K(S<"Prover">()), S<"members_of">(), { x_1->v, true }) });
+      if (truthy((!eq(w_1->v, null)))) {
+        m_push(moved_0->v, call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { w_1->v }), call(self, S<"acts">(), { x_1->v }) }) }));
+      }
+    };
+    return call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { moved_0->v }) });
+    return null;
+  });
+  c.method("acts", [](Value self, const Args& a1) -> Value {
+    auto t_0 = cell(arg(a1, 0));
+    return call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Prover">()), S<"body_of">(), { t_0->v }), "\\rho", call(self, S<"density_read">(), { t_0->v }) }) });
+    return null;
+  });
   c.getter("premises", [](Value self, const Args& a1) -> Value {
     auto out_0 = cell(); out_0->v = list({  });
     auto equation_0 = cell(); equation_0->v = get(self, S<"equation">());
@@ -98,7 +133,7 @@ static void C_Prover(Cls& c) {
     auto steps_0 = cell(); steps_0->v = list({  });
     for (const Value& e1 : Each(acting_0->v)) {
       auto t_1 = cell(e1);
-      auto body_1 = cell(); body_1->v = call(K(S<"Prover">()), S<"body_of">(), { t_1->v });
+      auto body_1 = cell(); body_1->v = call(self, S<"acts">(), { t_1->v });
       auto slope_1 = cell(); slope_1->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"d">(), { body_1->v, "\\rho" }) });
       auto signed__1 = cell(); signed__1->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { (truthy(eq(get(t_1->v, S<"sign">()), neg(1.0))) ? Value(1.0) : Value(neg(1.0))) }), slope_1->v }) }) });
       a_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { list({ a_0->v, signed__1->v }) }) });
@@ -179,7 +214,7 @@ static void C_Prover(Cls& c) {
       auto ledger_1 = cell(e1);
       auto parts_1 = cell(); parts_1->v = m_map(acting_0->v, fn([=](const Args& a4) -> Value {
         auto t_3 = cell(arg(a4, 0));
-        return call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Prover">()), S<"body_of">(), { t_3->v }), (truthy(eq(ledger_1->v, "rays")) ? Value(get(t_3->v, S<"ray_count">())) : Value(((truthy(eq(ledger_1->v, "space")) ? Value(get(t_3->v, S<"space_count">())) : Value(get(t_3->v, S<"fold_count">())))))) }) }) });
+        return call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(self, S<"acts">(), { t_3->v }), (truthy(eq(ledger_1->v, "rays")) ? Value(get(t_3->v, S<"ray_count">())) : Value(((truthy(eq(ledger_1->v, "space")) ? Value(get(t_3->v, S<"space_count">())) : Value(get(t_3->v, S<"fold_count">())))))) }) }) });
         return null;
       }));
       if (!truthy(m_empty(parts_1->v))) {
@@ -210,12 +245,28 @@ static void C_Prover(Cls& c) {
       auto edge_src_0 = cell(); edge_src_0->v = call(K(S<"Prover">()), S<"source_of">(), { "Edge.active" });
       auto eps_0 = cell(); eps_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { ends_n_0->v }), call(K(S<"Expr">()), S<"field">(), { "\\sigma" }), call(K(S<"Expr">()), S<"field">(), { "F" }), call(K(S<"Expr">()), S<"sub">(), { call(K(S<"Expr">()), S<"num">(), { 1.0 }), rho__0->v }), call(K(S<"Expr">()), S<"pown">(), { rho__0->v, 2.0 }) }) }) });
       m_push(out_0->v, call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "\\varepsilon", eps_0->v }), "the vacuum", list({  }), "what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing", list({ "Edge.active = " + str(edge_src_0->v) + ": " + str(ends_n_0->v) + " ends to a meeting", "\\varepsilon = " + str(call(K(S<"Expr">()), S<"show">(), { eps_0->v })) + ": \\sigma F\\rho^{2} meetings, " + str(ends_n_0->v) + " ends, dark behind at 1 - \\rho" }) }));
+      auto carried__0 = cell(); carried__0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { m_map(meetings_0->v, fn([=](const Args& a3) -> Value {
+        auto t_2 = cell(arg(a3, 0));
+        return call(K(S<"Expr">()), S<"mul">(), { list({ call(self, S<"acts">(), { t_2->v }), get(t_2->v, S<"grew_count">()) }) });
+        return null;
+      })) }) });
+      auto in_line_0 = cell(); in_line_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "what the space line grows where rays meet", carried__0->v }), named_0->v, list({  }), "the points the meetings of the line's own rays leave behind their two ends - the part of the vacuum's growth that already stands on the space line", m_map(filt(meetings_0->v, fn([=](const Args& a4) -> Value {
+        auto t_3 = cell(arg(a4, 0));
+        return (!eq(get(t_3->v, S<"grows">()), "0"));
+        return null;
+      })), fn([=](const Args& a3) -> Value {
+        auto t_2 = cell(arg(a3, 0));
+        return "" + str(get(t_2->v, S<"symbol">())) + ": " + str(get(t_2->v, S<"grows">())) + " grown";
+        return null;
+      })) });
+      set(in_line_0->v, S<"rule">(), named_0->v);
+      m_push(out_0->v, in_line_0->v);
       auto matter_0 = cell(); matter_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"field">(), { "\\sigma" }), call(K(S<"Expr">()), S<"field">(), { "F" }), call(K(S<"Expr">()), S<"pown">(), { call(K(S<"Expr">()), S<"field">(), { "\\bar{n}" }), 2.0 }), grown_0->v }) }) });
       m_push(out_0->v, call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "the world's matter grows", matter_0->v }), named_0->v, list({ call(K(S<"Fact">()), S<"key_of">(), { "is", "what bodies' rays grow where they meet" }), call(K(S<"Fact">()), S<"key_of">(), { "is", "\\bar{n}" }) }), "two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows", list({ "\\sigma F \\bar{n}^{2}: two bodies' rays facing on a way", "times " + str(call(K(S<"Expr">()), S<"show">(), { grown_0->v })) + " grown a meeting", "= " + str(call(K(S<"Expr">()), S<"show">(), { matter_0->v })) + "" }) }));
     }
     for (const Value& e1 : Each(acting_0->v)) {
       auto t_1 = cell(e1);
-      auto body_1 = cell(); body_1->v = call(K(S<"Prover">()), S<"body_of">(), { t_1->v });
+      auto body_1 = cell(); body_1->v = call(self, S<"acts">(), { t_1->v });
       auto which_1 = cell(); which_1->v = (truthy(lt(get(t_1->v, S<"sign">()), 0.0)) ? Value("taken") : Value("made"));
       auto nm_1 = cell(); nm_1->v = m_join(get(t_1->v, S<"rules">()), ", ");
       auto verb_1 = cell(); verb_1->v = (truthy(lt(get(t_1->v, S<"sign">()), 0.0)) ? Value("takes") : Value("makes"));
@@ -270,15 +321,7 @@ static void C_Prover(Cls& c) {
         return lt(m_index_of(order_0->v, get(t_2->v, S<"rule_id">())), at_0->v);
         return null;
       }));
-      auto moved_0 = cell(); moved_0->v = list({  });
-      for (const Value& e1 : Each(ahead_0->v)) {
-        auto t_1 = cell(e1);
-        auto w_1 = cell(); w_1->v = call(K(S<"Prover">()), S<"per_member">(), { get(t_1->v, S<"ray_count">()), call(K(S<"Prover">()), S<"members_of">(), { t_1->v, true }) });
-        if (truthy((!eq(w_1->v, null)))) {
-          m_push(moved_0->v, call(K(S<"Expr">()), S<"mul">(), { list({ call(K(S<"Expr">()), S<"num">(), { w_1->v }), call(K(S<"Prover">()), S<"body_of">(), { t_1->v }) }) }));
-        }
-      };
-      auto reads_0 = cell(); reads_0->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { m_concat(list({ call(K(S<"Expr">()), S<"field">(), { "\\rho" }) }), moved_0->v) }) });
+      auto reads_0 = cell(); reads_0->v = call(self, S<"density_read">(), { maker__0->v });
       auto names_0 = cell(); names_0->v = m_join(m_map(ahead_0->v, fn([=](const Args& a3) -> Value {
         auto t_2 = cell(arg(a3, 0));
         return m_join(get(t_2->v, S<"rules">()), global(S<"sep2">()));
@@ -303,7 +346,7 @@ static void C_Prover(Cls& c) {
       if (truthy((!eq(get(maker_0->v, S<"share">()), null)))) {
         m_push(parts_0->v, get(maker_0->v, S<"share">()));
       }
-      auto s_0 = cell(); s_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "S", call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { parts_0->v }) }) }), elem(get(maker_0->v, S<"rules">()), 0.0), list({  }), "" + str(m_join(get(maker_0->v, S<"rules">()), global(S<"sep2">()))) + " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", list({  }) });
+      auto s_0 = cell(); s_0->v = call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "S", call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"replace">(), { call(K(S<"Expr">()), S<"mul">(), { parts_0->v }), "\\rho", call(self, S<"density_read">(), { maker_0->v }) }) }) }), elem(get(maker_0->v, S<"rules">()), 0.0), list({  }), "" + str(m_join(get(maker_0->v, S<"rules">()), global(S<"sep2">()))) + " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", list({  }) });
       set(s_0->v, S<"rule">(), elem(get(maker_0->v, S<"rules">()), 0.0));
       m_push(out_0->v, s_0->v);
     }
@@ -2581,7 +2624,24 @@ static void C_Prover(Cls& c) {
     auto left_0 = cell(); left_0->v = (truthy(eq(inf_v_0->v, null)) ? Value(null) : Value(call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"evaluate">(), { got_0->v, at_0->v }) })));
     auto inf_s_0 = cell(); inf_s_0->v = (truthy(eq(inf_v_0->v, null)) ? Value("") : Value(call(K(S<"Fmt">()), S<"fixed">(), { inf_v_0->v, 6.0 })));
     auto check_0 = cell(); check_0->v = (truthy(((truthy((truthy((!eq(left_0->v, null))) && truthy(eq(get(left_0->v, S<"kind">()), "num")))) && truthy(lt(m_abs(get(left_0->v, S<"value">())), 0.000001))))) ? Value(" - checked: nought at \\rho_{\\infty} = " + str(inf_s_0->v) + "") : Value(""));
-    return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "l.balance", got_0->v }), "where the making pays for the taking", list({ get(get(rec_0->v, S<"fact">()), S<"key">()), get(inf_0->v, S<"key">()) }), "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, " + str(get(K(S<"Prover">()), S<"GAIN">())) + " - less the taking - a meeting on this way's edge, " + str(get(K(S<"Prover">()), S<"LOSS">())) + " - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", list({ "" + str(get(K(S<"Prover">()), S<"GAIN">())) + " at \\rho_{l}: " + str(call(K(S<"Expr">()), S<"show">(), { making_0->v })) + "", "" + str(get(K(S<"Prover">()), S<"LOSS">())) + " at \\rho_{l}: " + str(call(K(S<"Expr">()), S<"show">(), { taking_0->v })) + "", "l.balance = " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + "" + str(check_0->v) + "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere" }) });
+    auto held_0 = cell(); held_0->v = list({  });
+    if (truthy((truthy((!eq(inf_v_0->v, null))) && truthy(eq(get(at_0->v, Sym(str("DEG"))), null))))) {
+      set(at_0->v, Sym(str("DEG")), get(get(get(self, S<"theory">()), S<"lattice">()), S<"DEG">()));
+    }
+    if (truthy((!eq(inf_v_0->v, null)))) {
+      auto slope_0 = cell(); slope_0->v = call(K(S<"Expr">()), S<"d">(), { got_0->v, "\\rho_{l}" });
+      auto pushed_0 = cell(); pushed_0->v = call(K(S<"Expr">()), S<"numeric">(), { call(K(S<"Expr">()), S<"evaluate">(), { slope_0->v, at_0->v }), at_0->v });
+      auto full_0 = cell(); full_0->v = make(S<"Node">(), { });
+      set(full_0->v, Sym(str("\\rho_{l}")), 1.0);
+      set(full_0->v, Sym(str("DEG")), get(at_0->v, Sym(str("DEG"))));
+      auto nought_0 = cell(); nought_0->v = call(K(S<"Expr">()), S<"numeric">(), { call(K(S<"Expr">()), S<"evaluate">(), { got_0->v, full_0->v }), full_0->v });
+      auto away_0 = cell(); away_0->v = call(K(S<"Expr">()), S<"numeric">(), { call(K(S<"Expr">()), S<"evaluate">(), { slope_0->v, full_0->v }), full_0->v });
+      m_push(held_0->v, "its slope at \\rho_{\\infty}: " + str(call(K(S<"Fmt">()), S<"fixed">(), { pushed_0->v, 4.0 })) + " - a density off it is pushed back");
+      if (truthy((truthy(lt(m_abs(nought_0->v), 0.000001)) && truthy(gt(away_0->v, 0.0))))) {
+        m_push(held_0->v, "at \\rho_{l} = 1, every way lit, it is " + str(call(K(S<"Fmt">()), S<"fixed">(), { nought_0->v, 4.0 })) + " too, and its slope there is " + str(call(K(S<"Fmt">()), S<"fixed">(), { away_0->v, 4.0 })) + " - a density off it is pushed away, so that one does not hold");
+      }
+    }
+    return call(K(S<"Step">()), S<"of">(), { call(K(S<"Fact">()), S<"stands">(), { "l.balance", got_0->v }), "where the making pays for the taking", list({ get(get(rec_0->v, S<"fact">()), S<"key">()), get(inf_0->v, S<"key">()) }), "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, " + str(get(K(S<"Prover">()), S<"GAIN">())) + " - less the taking - a meeting on this way's edge, " + str(get(K(S<"Prover">()), S<"LOSS">())) + " - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", m_concat(list({ "" + str(get(K(S<"Prover">()), S<"GAIN">())) + " at \\rho_{l}: " + str(call(K(S<"Expr">()), S<"show">(), { making_0->v })) + "", "" + str(get(K(S<"Prover">()), S<"LOSS">())) + " at \\rho_{l}: " + str(call(K(S<"Expr">()), S<"show">(), { taking_0->v })) + "", "l.balance = " + str(call(K(S<"Expr">()), S<"show">(), { got_0->v })) + "" + str(check_0->v) + "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere" }), held_0->v) });
     return null;
   });
   c.method("record_S", [](Value self, const Args& a1) -> Value {

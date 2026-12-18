@@ -659,9 +659,7 @@ static void C_Inferences(Cls& c) {
       if (truthy((truthy((truthy((truthy((truthy(eq(mkC_2->v, null)) || truthy(eq(tkC_2->v, null)))) || truthy(eq(made_2->v, null)))) || truthy(eq(took_2->v, null)))) || truthy(call(s_2->v, S<"has">(), { "is", "\\rho_{\\infty}" }))))) {
         return list({  });
       }
-      auto reads_2 = cell(); reads_2->v = call(s_2->v, S<"fact">(), { "is", "the density the making reads" });
-      auto made_at_2 = cell(); made_at_2->v = (truthy(eq(reads_2->v, null)) ? Value(get(made_2->v, S<"to">())) : Value(call(K(S<"Expr">()), S<"replace">(), { get(made_2->v, S<"to">()), "\\rho", get(reads_2->v, S<"to">()) })));
-      auto body_2 = cell(); body_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"mul">(), { list({ get(mkC_2->v, S<"to">()), made_at_2->v }) }), call(K(S<"Expr">()), S<"mul">(), { list({ get(tkC_2->v, S<"to">()), get(took_2->v, S<"to">()) }) }) }) }) });
+      auto body_2 = cell(); body_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"add">(), { list({ call(K(S<"Expr">()), S<"mul">(), { list({ get(mkC_2->v, S<"to">()), get(made_2->v, S<"to">()) }) }), call(K(S<"Expr">()), S<"mul">(), { list({ get(tkC_2->v, S<"to">()), get(took_2->v, S<"to">()) }) }) }) }) });
       for (const Value& e3 : Each(call(s_2->v, S<"all">(), { "is" }))) {
         auto f_3 = cell(e3);
         if (truthy((truthy((truthy((!eq(get(f_3->v, S<"of">()), "\\rho"))) && truthy((!truthy(call(K(S<"Expr">()), S<"mentions">(), { get(f_3->v, S<"to">()), get(f_3->v, S<"of">()) })))))) && truthy(call(K(S<"Expr">()), S<"mentions">(), { body_2->v, get(f_3->v, S<"of">()) }))))) {
@@ -1023,7 +1021,7 @@ static void C_Inferences(Cls& c) {
         return list({  });
       }
       auto grows_2 = cell(); grows_2->v = (truthy(eq(mat_2->v, null)) ? Value(get(rec_2->v, S<"to">())) : Value(call(K(S<"Expr">()), S<"add">(), { list({ get(rec_2->v, S<"to">()), get(mat_2->v, S<"to">()) }) })));
-      grows_2->v = (truthy(eq(eps_2->v, null)) ? Value(grows_2->v) : Value(call(K(S<"Expr">()), S<"add">(), { list({ grows_2->v, get(eps_2->v, S<"to">()) }) })));
+      grows_2->v = (truthy(eq(eps_2->v, null)) ? Value(grows_2->v) : Value(call(K(S<"Expr">()), S<"add">(), { list({ grows_2->v, call(K(S<"Inferences">()), S<"growth_beside">(), { s_2->v }) }) })));
       auto H_2 = cell(); H_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ grows_2->v, call(K(S<"Expr">()), S<"pown">(), { get(K(S<"Inferences">()), S<"D">()), neg(1.0) }) }) }) });
       auto own_2 = cell(); own_2->v = (truthy(eq(eps_2->v, null)) ? Value(list({  })) : Value(list({ call(K(S<"Inferences">()), S<"step">(), { "H_{\\Lambda}", call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ get(eps_2->v, S<"to">()), call(K(S<"Expr">()), S<"pown">(), { get(K(S<"Inferences">()), S<"D">()), neg(1.0) }) }) }) }), "the rate the empty vacuum expands at", list({ get(eps_2->v, S<"key">()) }), "of what the world grows by, the part the empty vacuum grows on its own: it does not thin as the matter does, so it is the same rate at every epoch - a cosmological constant, and the one rate a scale can be set by", list({ "H_{\\Lambda} = \\varepsilon/D" }) }) })));
       return m_concat(own_2->v, list({ call(K(S<"Inferences">()), S<"step">(), { "H", H_2->v, "the rate the whole of it expands at", (truthy(eq(mat_2->v, null)) ? Value(list({ get(rec_2->v, S<"key">()), get(a0_2->v, S<"key">()) })) : Value(list({ get(rec_2->v, S<"key">()), get(a0_2->v, S<"key">()), get(mat_2->v, S<"key">()) }))), "every point makes a_{0} of room a tick, so what is inside a radius grows at that times how many points there are - which ehrhart counted as R^{D}. Turning a growth in ROOM into a growth in RADIUS goes through that count, and it leaves a_{0}/D rather than a_{0}. Reading recession/R instead gives the rate along a LINE, which is what receding is about and is not what a Hubble rate stands: the line has R points in it and the ball has R^{D}, and the difference is a count of the tiling", list({ "every point makes a_{0} = " + str(call(K(S<"Expr">()), S<"show">(), { get(a0_2->v, S<"to">()) })) + " a tick", "inside R there are R^{D} of them, so \\dot{V} = a_{0}V with V \\propto R^{D}", "DR^{D-1}\\dot{R} = a_{0}R^{D}", "H = (what the space line nets + what the world's matter grows + what the empty vacuum grows)/D = " + str(call(K(S<"Expr">()), S<"show">(), { H_2->v })) + "" }) }) }));
@@ -1608,6 +1606,16 @@ static void C_Inferences(Cls& c) {
     })) });
     return null;
   });
+  c.statik("growth_beside", [](Value self, const Args& a1) -> Value {
+    auto s_0 = cell(arg(a1, 0));
+    auto eps_0 = cell(); eps_0->v = call(s_0->v, S<"fact">(), { "is", "\\varepsilon" });
+    if (truthy(eq(eps_0->v, null))) {
+      return null;
+    }
+    auto own_0 = cell(); own_0->v = call(s_0->v, S<"fact">(), { "is", "what the space line grows where rays meet" });
+    return (truthy(eq(own_0->v, null)) ? Value(get(eps_0->v, S<"to">())) : Value(call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"expand">(), { call(K(S<"Expr">()), S<"sub">(), { get(eps_0->v, S<"to">()), get(own_0->v, S<"to">()) }) }) })));
+    return null;
+  });
   c.statik("receding", [](Value self, const Args& a1) -> Value {
     return make(S<"Inference">(), { kw(S<"name">(), "space is made between them, and there is more of it the further apart they are"), kw(S<"because">(), "every neutral point between two bodies makes space, so the room between them grows at the net rate times how many points there are - which is how far apart they are"), kw(S<"fire">(), fn([=](const Args& a3) -> Value {
       auto s_2 = cell(arg(a3, 0));
@@ -1619,7 +1627,7 @@ static void C_Inferences(Cls& c) {
       }
       auto net_2 = cell(); net_2->v = get(line_2->v, S<"to">());
       net_2->v = (truthy(eq(mat_2->v, null)) ? Value(net_2->v) : Value(call(K(S<"Expr">()), S<"add">(), { list({ net_2->v, get(mat_2->v, S<"to">()) }) })));
-      net_2->v = (truthy(eq(eps_2->v, null)) ? Value(net_2->v) : Value(call(K(S<"Expr">()), S<"add">(), { list({ net_2->v, get(eps_2->v, S<"to">()) }) })));
+      net_2->v = (truthy(eq(eps_2->v, null)) ? Value(net_2->v) : Value(call(K(S<"Expr">()), S<"add">(), { list({ net_2->v, call(K(S<"Inferences">()), S<"growth_beside">(), { s_2->v }) }) })));
       auto rec_2 = cell(); rec_2->v = call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"mul">(), { list({ net_2->v, get(K(S<"Inferences">()), S<"rbar">()) }) }) });
       return list({ call(K(S<"Inferences">()), S<"step">(), { "recession", rec_2->v, "space is made between them, and there is more of it the further apart they are", list({ get(line_2->v, S<"key">()) }), "the space line says every neutral point makes space at the net of what the splitting makes and the meetings take. Between two bodies there are as many such points as there is distance, so the room between them grows at that rate times that distance - nothing is pushing them and they are carried apart anyway, faster the further apart they already are", list({ "\\partial_{t}s = " + str(call(K(S<"Expr">()), S<"show">(), { net_2->v })) + ", every term of the space line", "points between two bodies R apart: R of them", "recession = " + str(call(K(S<"Expr">()), S<"show">(), { rec_2->v })) + "" }) }) });
       return null;

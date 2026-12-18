@@ -57,53 +57,61 @@ def _outcome(fixture, label):
 
 
 class TestG(unittest.TestCase):
-    _want("read", lambda: G, "tests/reading.ray:9 on read", lambda it: eq(it.name, f"G"), 8, lambda it: eq(it.equation.latex, f"\\partial_{{t}} n + \\hat{{d}} \\cdot \\nabla_{{l}} n + \\paren{{\\nabla n_{{f}}}} \\cdot \\nabla_{{\\hat{{d}}}} n = - 2 \\sigma F n^{{2}} + \\bar{{DEG}} \\nu \\paren{{1 - \\rho}} + l.\\bar{{m}} \\omega"))
+    _want("read", lambda: G, "tests/reading.ray:9 on read", lambda it: eq(it.name, f"G"), 8, lambda it: eq(it.equation.latex, f"\\partial_{{t}} n + \\hat{{d}} \\cdot \\nabla_{{l}} n + \\paren{{\\nabla n_{{f}}}} \\cdot \\nabla_{{\\hat{{d}}}} n = - 2 \\sigma F n^{{2}} + \\bar{{DEG}} \\nu \\paren{{\\paren{{1 - \\rho}}^{{\\bar{{DEG}}}}}} + l.\\bar{{m}} \\omega"))
 
     def test_tests_reading_ray_9_on_read(self):
         got = _outcome("read", "tests/reading.ray:9 on read")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "eq(it.equation.latex, f\"\\\\partial_{{t}} n + \\\\hat{{d}} \\\\cdot \\\\nabla_{{l}} n + \\\\paren{{\\\\nabla n_{{f}}}} \\\\cdot \\\\nabla_{{\\\\hat{{d}}}} n = - 2 \\\\sigma F n^{{2}} + \\\\bar{{DEG}} \\\\nu \\\\paren{{1 - \\\\rho}} + l.\\\\bar{{m}} \\\\omega\")")
+        self.assertTrue(got, "eq(it.equation.latex, f\"\\\\partial_{{t}} n + \\\\hat{{d}} \\\\cdot \\\\nabla_{{l}} n + \\\\paren{{\\\\nabla n_{{f}}}} \\\\cdot \\\\nabla_{{\\\\hat{{d}}}} n = - 2 \\\\sigma F n^{{2}} + \\\\bar{{DEG}} \\\\nu \\\\paren{{\\\\paren{{1 - \\\\rho}}^{{\\\\bar{{DEG}}}}}} + l.\\\\bar{{m}} \\\\omega\")")
 
-    _want("read", lambda: G, "tests/reading.ray:11 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any((((((not eq(t.rule, None)) and eq(t.rule.id, f"/1")) and eq(t.doing.rays.source, f"-2")) and eq(t.doing.space.source, f"-1")) and eq(t.doing.folds.source, f"1")) for t in it.equation.terms))
+    _want("read", lambda: G, "tests/reading.ray:11 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any(((((not eq(t.rule, None)) and eq(t.rule.id, f"/1")) and eq(t.doing.rays.source, f"-2")) and eq(t.doing.folds.source, f"1")) for t in it.equation.terms))
 
     def test_tests_reading_ray_11_on_read(self):
         got = _outcome("read", "tests/reading.ray:11 on read")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "any((((((not eq(t.rule, None)) and eq(t.rule.id, f\"/1\")) and eq(t.doing.rays.source, f\"-2\")) and eq(t.doing.space.source, f\"-1\")) and eq(t.doing.folds.source, f\"1\")) for t in it.equation.terms)")
+        self.assertTrue(got, "any(((((not eq(t.rule, None)) and eq(t.rule.id, f\"/1\")) and eq(t.doing.rays.source, f\"-2\")) and eq(t.doing.folds.source, f\"1\")) for t in it.equation.terms)")
 
-    _want("read", lambda: G, "tests/reading.ray:13 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any((((((not eq(t.rule, None)) and eq(t.rule.id, f"/1")) and eq(t.doing.share.source, f"(1 - s.ρ) * s.F")) and eq(t.doing.space.source, f"1")) and eq(t.doing.grew.source, f"1")) for t in it.equation.terms))
+    _want("read", lambda: G, "tests/reading.ray:12 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any(((((not eq(t.rule, None)) and eq(t.rule.id, f"/1")) and eq(t.doing.space.source, f"-1")) and eq(t.doing.share.source, f"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F")) for t in it.equation.terms))
 
-    def test_tests_reading_ray_13_on_read(self):
-        got = _outcome("read", "tests/reading.ray:13 on read")
+    def test_tests_reading_ray_12_on_read(self):
+        got = _outcome("read", "tests/reading.ray:12 on read")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "any(((((not eq(t.rule, None)) and eq(t.rule.id, f\"/1\")) and eq(t.doing.space.source, f\"-1\")) and eq(t.doing.share.source, f\"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F\")) for t in it.equation.terms)")
+
+    _want("read", lambda: G, "tests/reading.ray:14 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any((((((not eq(t.rule, None)) and eq(t.rule.id, f"/1")) and eq(t.doing.share.source, f"(1 - s.ρ) * s.F")) and eq(t.doing.space.source, f"1")) and eq(t.doing.grew.source, f"1")) for t in it.equation.terms))
+
+    def test_tests_reading_ray_14_on_read(self):
+        got = _outcome("read", "tests/reading.ray:14 on read")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "any((((((not eq(t.rule, None)) and eq(t.rule.id, f\"/1\")) and eq(t.doing.share.source, f\"(1 - s.ρ) * s.F\")) and eq(t.doing.space.source, f\"1\")) and eq(t.doing.grew.source, f\"1\")) for t in it.equation.terms)")
 
-    _want("read", lambda: G, "tests/reading.ray:15 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any(((((not eq(t.rule, None)) and eq(t.rule.id, f"/2")) and eq(t.doing.rays.source, f"s.DEG")) and eq(t.doing.share.source, f"1 - s.ρ")) for t in it.equation.terms))
+    _want("read", lambda: G, "tests/reading.ray:16 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any(((((not eq(t.rule, None)) and eq(t.rule.id, f"/2")) and eq(t.doing.rays.source, f"s.DEG")) and eq(t.doing.share.source, f"(1 - s.ρ) ^ s.DEG")) for t in it.equation.terms))
 
-    def test_tests_reading_ray_15_on_read(self):
-        got = _outcome("read", "tests/reading.ray:15 on read")
+    def test_tests_reading_ray_16_on_read(self):
+        got = _outcome("read", "tests/reading.ray:16 on read")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "any(((((not eq(t.rule, None)) and eq(t.rule.id, f\"/2\")) and eq(t.doing.rays.source, f\"s.DEG\")) and eq(t.doing.share.source, f\"1 - s.ρ\")) for t in it.equation.terms)")
+        self.assertTrue(got, "any(((((not eq(t.rule, None)) and eq(t.rule.id, f\"/2\")) and eq(t.doing.rays.source, f\"s.DEG\")) and eq(t.doing.share.source, f\"(1 - s.ρ) ^ s.DEG\")) for t in it.equation.terms)")
 
-    _want("read", lambda: G, "tests/reading.ray:17 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any(((((not eq(t.rule, None)) and eq(t.rule.id, f"/2")) and eq(t.doing.folds.source, f"-s.DEG")) and eq(t.doing.share.source, f"s.n_f / s.DEG * (1 - s.ρ)")) for t in it.equation.terms))
-
-    def test_tests_reading_ray_17_on_read(self):
-        got = _outcome("read", "tests/reading.ray:17 on read")
-        if got is _SKIP: self.skipTest("the refinement never held")
-        if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "any(((((not eq(t.rule, None)) and eq(t.rule.id, f\"/2\")) and eq(t.doing.folds.source, f\"-s.DEG\")) and eq(t.doing.share.source, f\"s.n_f / s.DEG * (1 - s.ρ)\")) for t in it.equation.terms)")
-
-    _want("read", lambda: G, "tests/reading.ray:18 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any(((((not eq(t.rule, None)) and eq(t.rule.id, f"/2")) and eq(t.doing.space.source, f"1")) and eq(t.doing.share.source, f"s.n_f * (1 - s.ρ)")) for t in it.equation.terms))
+    _want("read", lambda: G, "tests/reading.ray:18 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any(((((not eq(t.rule, None)) and eq(t.rule.id, f"/2")) and eq(t.doing.folds.source, f"-s.DEG")) and eq(t.doing.share.source, f"s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)")) for t in it.equation.terms))
 
     def test_tests_reading_ray_18_on_read(self):
         got = _outcome("read", "tests/reading.ray:18 on read")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "any(((((not eq(t.rule, None)) and eq(t.rule.id, f\"/2\")) and eq(t.doing.space.source, f\"1\")) and eq(t.doing.share.source, f\"s.n_f * (1 - s.ρ)\")) for t in it.equation.terms)")
+        self.assertTrue(got, "any(((((not eq(t.rule, None)) and eq(t.rule.id, f\"/2\")) and eq(t.doing.folds.source, f\"-s.DEG\")) and eq(t.doing.share.source, f\"s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)\")) for t in it.equation.terms)")
+
+    _want("read", lambda: G, "tests/reading.ray:19 on read", lambda it: eq(it.name, f"G"), 8, lambda it: any(((((not eq(t.rule, None)) and eq(t.rule.id, f"/2")) and eq(t.doing.space.source, f"1")) and eq(t.doing.share.source, f"(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)")) for t in it.equation.terms))
+
+    def test_tests_reading_ray_19_on_read(self):
+        got = _outcome("read", "tests/reading.ray:19 on read")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "any(((((not eq(t.rule, None)) and eq(t.rule.id, f\"/2\")) and eq(t.doing.space.source, f\"1\")) and eq(t.doing.share.source, f\"(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)\")) for t in it.equation.terms)")
 
 
 if __name__ == "__main__":

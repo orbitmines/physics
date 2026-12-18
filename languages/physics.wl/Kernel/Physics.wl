@@ -28,7 +28,7 @@ items::usage = "items[xs] is a Ray list (a DynamicArray), a text or a Many as a 
 list::usage = "list[a, b, ...] is a Ray list.";
 str::usage = "str[x] is a value as the bootstrap writes it.";
 (* the heads of the classes, made here in the package's own context *)
-{Ray, Iterable, Initial, Terminal, Boundary, Edge, Vertex, Vector, Node, Geometry, RayRandom, RayRule, Theory, World, Equation, Field, RayMedium, Prover, Source, Visual, Theorem, RayAround, RayCell, Beam, Port, Bodies, Hole, Rates, RayGrid, RaySolve, Piece, Braced, Args, Reference, RaySetter, Notation, Keyed, Expr, Algebra, ExprReader, Fact, Step, Store, Inference, Asked, RayLine, Standing, RayPart, TermRecord, Proved, Proof, TermInfo, Fmt, Inferences, Model, Aggregate, Shaded, Surface, Measured, Recording, Played, Cached, Live, Painter, Still, RayPane, Picture, Probe, Trial, Orbit, Setup, Body, FieldRecording, FieldPainter, RayPanel, Ink, Side, Lane, Strip, Unrolling, Scripted, RarPoint, Btfr, HighZ, Sparc, Law, Galaxies, Simulation, Sweeping, Orbiting, Forming, HeldDisc, Resolution, Budget, Batching, Output, Plan, RayAnnulus, Felt, Measure, Formed, RayAxis, Sweep, Sighted, Video, Sky, Banded, Growing, Planets, EndCard, Shot, Band, G};
+{Ray, Iterable, Initial, Terminal, Boundary, Edge, Vertex, Vector, Node, Geometry, RayRandom, RayRule, Theory, World, Equation, Field, RayMedium, Prover, , Source, Visual, Theorem, RayAround, RayCell, Beam, Port, Bodies, Hole, Aggregate, RaySolve, Piece, Braced, Args, Reference, RaySetter, Notation, Keyed, Expr, Algebra, ExprReader, Fact, Step, Store, Inference, Asked, RayLine, Standing, RayPart, TermRecord, Proved, Gen, Proof, TermInfo, Fmt, Inferences, Model, Shaded, Surface, Measured, Recording, Played, Cached, Live, Painter, Still, RayPane, Picture, Probe, Trial, Orbit, Setup, Body, FieldRecording, FieldPainter, RayPanel, Ink, Side, Lane, Strip, Unrolling, Scripted, Reached, Ball, Walking, Video, RarPoint, Btfr, HighZ, Sparc, Law, Galaxies, Simulation, Sweeping, Orbiting, Forming, HeldDisc, Resolution, Budget, Batching, Output, Plan, RayAnnulus, Felt, Measure, Formed, RayAxis, Sweep, Sighted, Sky, Banded, Growing, Planets, EndCard, Shot, Band, G};
 
 Begin["`Private`"];
 
@@ -616,18 +616,65 @@ DefineClass[Ray, "Ray", Iterable, Function[{klass},
     Throw[self["vertex"]["world"]["geometry"]["V", self["exit"]], ret]]];
   getter[klass, "ahead", mfn[1,
     Throw[self["vertex"]["outward", self["exit"]], ret]]];
+  field[klass, "incoming", dfn[list[]]];
+  field[klass, "going", dfn[Null]];
   getter[klass, "facing", mfn[1,
     Throw[getOpt[self["terminal"]["across"], "ray"], ret]]];
   getter[klass, "steps", mfn[1,
-    Throw[elem[getOpt[self["ahead"], "rays"], self["exit"]], ret]]];
+    env0["there"] = getOpt[self["terminal"]["across"], "vertex"];
+    Throw[If[truthy[eq[env0["there"], Null]], Null, elem[env0["there"]["rays"], self["exit"]]], ret]]];
   getter[klass, "turns", mfn[1,
     Throw[self["vertex"]["world"]["draw", list[1., self["vertex"]["worth"]], list[self["steps"], lfn[2, { env1["d"] = arg[args2, 0] };
-      Throw[elem[getOpt[self["vertex"]["outward", env1["d"]], "rays"], env1["d"]], ret]]]], ret]]];
+      Throw[elem[getOpt[elem[self["vertex"]["rays"], env1["d"]]["terminal"]["across"], "vertex"]["rays"], env1["d"]], ret]]]], ret]]];
+  field[klass, "bound", dfn[Null]];
+  method[klass, "exchange", mfn[1, { env0["to"] = arg[args1, 0] };
+    If[truthy[(!eq[self["bound"], Null])],
+      env0["given"] = self["bound"];
+      self["bound" -> Null];
+      Throw[env0["given"], ret]];
+    env0["straight"] = self["steps"];
+    If[truthy[orV[orV[eq[env0["to"], self], eq[env0["straight"], Null]], eq[env0["to"], env0["straight"]]]],
+      Throw[env0["to"], ret]];
+    If[truthy[mSome[self["vertex"]["rays"], lfn[3, { env2["r"] = arg[args3, 0] };
+      Throw[eq[env2["r"]["bound"], env0["to"]], ret]]]],
+      Throw[env0["straight"], ret]];
+    env0["partner"] = mFirst[filt[self["vertex"]["rays"], lfn[3, { env2["r"] = arg[args3, 0] };
+      Throw[andV[(!eq[env2["r"], self]), eq[env2["r"]["steps"], env0["to"]]], ret]]]];
+    If[truthy[eq[env0["partner"], Null]],
+      Throw[env0["straight"], ret]];
+    If[truthy[mEmpty[env0["to"]["incoming"]]],
+      env0["moved"] = andV[(!eq[env0["partner"]["going"], Null]), mSome[env0["partner"]["going"]["incoming"], lfn[3, { env2["x"] = arg[args3, 0] };
+        Throw[eq[env2["x"], env0["partner"]], ret]]]];
+      If[truthy[andV[env0["partner"]["active"], not[env0["moved"]]]],
+        env0["partner"]["bound" -> env0["straight"]]];
+      Throw[env0["to"], ret]];
+    If[truthy[andV[eq[len[env0["to"]["incoming"]], 1.], eq[elem[env0["to"]["incoming"], 0.], env0["partner"]]]],
+      env0["to"]["incoming" -> list[]];
+      env0["to"]["initial"]["arriving" -> False];
+      env0["to"]["terminal"]["arriving" -> False];
+      env0["partner"]["land", env0["straight"]];
+      Throw[env0["to"], ret]];
+    Throw[env0["straight"], ret]]];
   method[klass, "hand", mfn[1, { env0["to"] = arg[args1, 0] };
+    Throw[self["land", self["exchange", env0["to"]]], ret]]];
+  method[klass, "land", mfn[1, { env0["to"] = arg[args1, 0] };
+    mPush[env0["to"]["incoming"], self];
+    self["going" -> env0["to"]];
     env0["to"]["initial"]["arriving" -> True];
     env0["to"]["terminal"]["arriving" -> True];
     Do[loopScope[1, env1["name"] = iter1;
       setAt[env0["to"], env1["name"], elem[self, env1["name"]]]], {iter1, items[self["vertex"]["world"]["theory"]["carried"]]}]]];
+  getter[klass, "stay", mfn[1,
+    If[truthy[eq[self["going"], self]],
+      Throw[Null, ret]];
+    If[truthy[(!eq[self["going"], Null])],
+      env0["left"] = self["going"];
+      env0["left"]["incoming" -> filt[env0["left"]["incoming"], lfn[3, { env2["x"] = arg[args3, 0] };
+        Throw[(!eq[env2["x"], self]), ret]]]];
+      If[truthy[mEmpty[env0["left"]["incoming"]]],
+        env0["left"]["initial"]["arriving" -> False];
+        env0["left"]["terminal"]["arriving" -> False]]];
+    Throw[self["land", self], ret]]];
   getter[klass, "settle", mfn[1,
     self["initial"]["active" -> self["initial"]["arriving"]];
     self["terminal"]["active" -> self["terminal"]["arriving"]];
@@ -641,13 +688,7 @@ DefineClass[Ray, "Ray", Iterable, Function[{klass},
       If[truthy[(!eq[env0["made"], Null])],
         self["hand", env0["made"]]];
       Throw[Null, ret]];
-    env0["here"] = self["vertex"];
-    env0["there"] = env0["to"]["vertex"];
-    If[truthy[orV[not[env0["there"]["vacuum"]], not[env0["here"]["vacuum"]]]],
-      self["hand", env0["to"]];
-      Throw[Null, ret]];
-    env0["here"]["swap", env0["there"]];
-    Throw[self["hand", elem[env0["here"]["rays"], env0["to"]["exit"]]], ret]]];
+    Throw[self["hand", env0["to"]], ret]]];
   getter[klass, "SETTLE", mfn[1,
     Throw[self["settle"], ret]]]]];
 
@@ -671,7 +712,7 @@ DefineClass[Boundary, "Boundary", Ray, Function[{klass},
       Throw[Null, ret]];
     If[truthy[not[self["vertex"]["world"]["expands"]]],
       Throw[Null, ret]];
-    Throw[self["vertex"]["world"]["make", self["vertex"], self["ray"]["exit"]], ret]]]]];
+    Throw[self["vertex"]["world"]["grow", self], ret]]]]];
 
 DefineClass[Initial, "Initial", Boundary, Function[{klass},
   field[klass, "edge", dfn[Edge[{ "terminal" -> self }]]];
@@ -702,6 +743,7 @@ DefineClass[Edge, "Edge", Ray, Function[{klass},
     Throw[self, ret]]];
   getter[klass, "active", mfn[1,
     Throw[andV[andV[andV[(!eq[self["initial"], Null]), (!eq[self["terminal"], Null])], self["initial"]["active"]], self["terminal"]["active"]], ret]]];
+  field[klass, "coin", dfn[0.]];
   getter[klass, "ANNIHILATE", mfn[1,
     self["initial"]["ray"]["deactivate"];
     self["terminal"]["ray"]["deactivate"];
@@ -714,9 +756,9 @@ DefineClass[Edge, "Edge", Ray, Function[{klass},
     env0["a"] = self["initial"]["ray"];
     env0["b"] = self["terminal"]["ray"];
     If[!truthy[elem[env0["here"]["rays"], env0["g"]["opposite", env0["a"]["exit"]]]["active"]],
-      env0["here"]["world"]["grow", sub[env0["here"]["at"], elem[env0["g"]["offsets"], env0["a"]["exit"]]]]];
+      env0["here"]["world"]["grow", elem[env0["here"]["rays"], env0["g"]["opposite", env0["a"]["exit"]]]["terminal"]]];
     If[!truthy[elem[env0["there"]["rays"], env0["g"]["opposite", env0["b"]["exit"]]]["active"]],
-      env0["there"]["world"]["grow", sub[env0["there"]["at"], elem[env0["g"]["offsets"], env0["b"]["exit"]]]]];
+      env0["there"]["world"]["grow", elem[env0["there"]["rays"], env0["g"]["opposite", env0["b"]["exit"]]]["terminal"]]];
     Throw[env0["here"]["fold", env0["there"]], ret]]]]];
 
 DefineClass[Vertex, "Vertex", Ray, Function[{klass},
@@ -736,8 +778,10 @@ DefineClass[Vertex, "Vertex", Ray, Function[{klass},
   getter[klass, "potential", mfn[1,
     Throw[0., ret]]];
   getter[klass, "worth", mfn[1,
-    Throw[mMap[self["folds"], lfn[3, { env2["f"] = arg[args3, 0] };
-      Throw[mul[Vertex["WORTH"], env2["f"]], ret]]], ret]]];
+    Throw[If[truthy[self["world"]["spreads_record"]], mMap[self["folds"], lfn[3, { env2["_"] = arg[args3, 0] };
+      Throw[div[mul[Vertex["WORTH"], mReduce[self["folds"], 0., lfn[5, { env4["a"] = arg[args5, 0], env4["f"] = arg[args5, 1] };
+        Throw[add[env4["a"], env4["f"]], ret]]]], len[self["folds"]]], ret]]], mMap[self["folds"], lfn[3, { env2["f"] = arg[args3, 0] };
+      Throw[mul[Vertex["WORTH"], env2["f"]], ret]]]], ret]]];
   field[klass, "held", dfn[list[]]];
   field[klass, "folded_into", dfn[Null]];
   getter[klass, "alive", mfn[1,
@@ -753,24 +797,34 @@ DefineClass[Vertex, "Vertex", Ray, Function[{klass},
     Throw[andV[(!eq[self["source"], Null]), self["source"]["emits", env0["d"]]], ret]]];
   method[klass, "outward", mfn[1, { env0["d"] = arg[args1, 0] };
     env0["there"] = getOpt[elem[self["rays"], env0["d"]]["terminal"]["across"], "vertex"];
-    If[truthy[eq[env0["there"], Null]],
+    If[truthy[orV[eq[env0["there"], Null], eq[env0["there"], self]]],
       Throw[Null, ret]];
-    If[truthy[env0["there"]["alive"]],
-      Throw[env0["there"], ret]];
-    Throw[If[truthy[eq[env0["there"]["folded_into"], self]], env0["there"]["outward", env0["d"]], env0["there"]["folded_into"]], ret]]];
+    If[truthy[not[env0["there"]["alive"]]],
+      env0["there"] = env0["there"]["folded_into"]];
+    If[truthy[eq[env0["there"], self]],
+      env0["there"] = getOpt[elem[env0["there"]["rays"], env0["d"]]["terminal"]["across"], "vertex"]];
+    Throw[If[truthy[(orV[eq[env0["there"], Null], eq[env0["there"], self]])], Null, env0["there"]], ret]]];
   method[klass, "drift", mfn[1, { env0["d"] = arg[args1, 0] };
     Throw[If[truthy[eq[self["folded_into"], Null]], Vector["zero", len[self["at"]["components"]]], sub[self["folded_into"]["at"], self["at"]]], ret]]];
   getter[klass, "sinks", mfn[1,
     Throw[If[truthy[eq[self["folded_into"], Null]], Vector["zero", len[self["at"]["components"]]], sub[self["folded_into"]["at"], self["at"]]], ret]]];
   method[klass, "fold", mfn[1, { env0["b"] = arg[args1, 0] };
-    If[truthy[eq[env0["b"], self]],
-      Throw[Null, ret]];
     env0["d"] = mIndexOf[self["rays"], mFirst[filt[self["rays"], lfn[3, { env2["r"] = arg[args3, 0] };
-      Throw[eq[self["outward", env2["r"]["exit"]], env0["b"]], ret]]]]];
+      Throw[eq[getOpt[env2["r"]["terminal"]["across"], "vertex"], env0["b"]], ret]]]]];
     If[truthy[(!eq[env0["d"], Null])],
       setAt[self["folds"], env0["d"], add[elem[self["folds"], env0["d"]], 1.]]];
-    self["hold", env0["b"]];
-    self["world"]["folded" -> add[self["world"]["folded"], 1.]]]];
+    If[truthy[orV[not[self["alive"]], not[env0["b"]["alive"]]]],
+      Throw[Null, ret]];
+    mPush[self["offers"], env0["b"]];
+    Throw[mPush[env0["b"]["offered"], self], ret]]];
+  field[klass, "offers", dfn[list[]]];
+  field[klass, "offered", dfn[list[]]];
+  getter[klass, "choice", mfn[1,
+    env0["best"] = mMost[mConcat[self["offers"], self["offered"]], lfn[3, { env2["c"] = arg[args3, 0] };
+      Throw[mFirst[filt[self["rays"], lfn[5, { env4["r"] = arg[args5, 0] };
+        Throw[eq[getOpt[env4["r"]["terminal"]["across"], "vertex"], env2["c"]], ret]]]]["terminal"]["edge"]["coin"], ret]]];
+    Throw[If[truthy[eq[env0["best"], Null]], Null, elem[env0["best"], 0.]], ret]]];
+  field[klass, "chose", dfn[Null]];
   method[klass, "hold", mfn[1, { env0["b"] = arg[args1, 0] };
     self["density" -> add[self["density"], env0["b"]["density"]]];
     env0["b"]["folded_into" -> self];
@@ -808,26 +862,29 @@ DefineClass[Vertex, "Vertex", Ray, Function[{klass},
         Edge[{}]["link", elem[self["rays"], env1["d"]]["terminal"], elem[env1["there"]["rays"], env0["g"]["opposite", env1["d"]]]["terminal"]]]], {iter1, 0., num[env0["g"]["DEG"]] - 1.}]]];
   getter[klass, "unfold", mfn[1,
     Do[loopScope[1, env1["r"] = iter1;
-      If[truthy[gt[elem[self["folds"], env1["r"]["exit"]], 0.]],
-        setAt[self["folds"], env1["r"]["exit"], sub[elem[self["folds"], env1["r"]["exit"]], 1.]]]], {iter1, items[self["rays"]]}];
-    env0["back"] = mLast[self["held"]];
-    If[truthy[andV[(!eq[env0["back"], Null]), (!eq[self["world"]["at", env0["back"]["at"]], Null])]],
-      Throw[Null, ret]];
+      setAt[self["folds"], env1["r"]["exit"], 0.]], {iter1, items[self["rays"]]}];
+    env0["back"] = If[truthy[self["alive"]], mLast[self["held"]], self];
     If[truthy[(!eq[env0["back"], Null])],
-      self["held" -> mTake[self["held"], sub[len[self["held"]], 1.]]];
-      env0["back"]["folded_into" -> Null];
-      mPush[self["world"]["living"], env0["back"]];
-      If[truthy[gt[self["density"], 1.]],
-        self["density" -> sub[self["density"], 1.]]];
+      env0["back"]["returning" -> True];
       Throw[env0["back"], ret]];
-    If[truthy[not[self["world"]["expands"]]],
-      Throw[Null, ret]];
-    Do[loopScope[1, env1["r"] = iter1;
-      If[truthy[eq[self["outward", env1["r"]["exit"]], Null]],
-        env1["made"] = self["world"]["make", self, env1["r"]["exit"]];
-        If[truthy[(!eq[env1["made"], Null])],
-          Throw[env1["made"], ret]]]], {iter1, items[self["rays"]]}];
-    Throw[Null, ret]]];
+    If[truthy[self["world"]["expands"]],
+      Do[loopScope[1, env1["r"] = iter1;
+        If[truthy[eq[self["outward", env1["r"]["exit"]], Null]],
+          env1["made"] = self["world"]["make", self, env1["r"]["exit"]];
+          If[truthy[(!eq[env1["made"], Null])],
+            Throw[env1["made"], ret]]]], {iter1, items[self["rays"]]}]];
+    Throw[self["grow"], ret]]];
+  field[klass, "returning", dfn[False]];
+  getter[klass, "stand_again", mfn[1,
+    env0["back"] = self;
+    env0["keeper"] = env0["back"]["folded_into"];
+    env0["keeper"]["held" -> filt[env0["keeper"]["held"], lfn[3, { env2["h"] = arg[args3, 0] };
+      Throw[(!eq[env2["h"], env0["back"]]), ret]]]];
+    env0["back"]["folded_into" -> Null];
+    mPush[self["world"]["living"], env0["back"]];
+    env0["keeper"]["density" -> sub[env0["keeper"]["density"], env0["back"]["density"]]]]];
+  getter[klass, "grow", mfn[1,
+    Throw[mSplit[self["world"], self], ret]]];
   getter[klass, "CREATE", mfn[1,
     self["unfold"];
     mEach[self["rays"]]["activate"];
@@ -953,6 +1010,8 @@ DefineClass[Theory, "Theory", Node, Function[{klass},
   field[klass, "rules", dfn[list[]]];
   field[klass, "visuals", dfn[list[]]];
   field[klass, "theorems", dfn[list[]]];
+  method[klass, "beside", mfn[1, { env0["step"] = arg[args1, 0] };
+    Throw[list[], ret]]];
   field[klass, "carried", dfn[list[]]];
   getter[klass, "lattice", mfn[1,
     Throw[Null, ret]]];
@@ -1025,6 +1084,18 @@ DefineClass[World, "World", Node, Function[{klass},
     If[truthy[not[self["within_margin", env0["at"]]]],
       Throw[Null, ret]];
     env0["standing"] = self["at", env0["at"]];
+    env0["v"] = self["fresh", env0["at"]];
+    If[truthy[(!eq[env0["standing"], Null])],
+      env0["standing"]["hold", env0["v"]]];
+    If[truthy[(!eq[env0["standing"], Null])],
+      Throw[env0["v"], ret]];
+    env0["g"] = self["geometry"];
+    Do[loopScope[1, env1["d"] = iter1;
+      env1["q"] = self["at", add[env0["at"], elem[env0["g"]["offsets"], env1["d"]]]];
+      If[truthy[andV[andV[(!eq[env1["q"], Null]), (!eq[env1["q"], env0["v"]])], eq[elem[env1["q"]["rays"], env0["g"]["opposite", env1["d"]]]["terminal"]["across"], Null]]],
+        Edge[{}]["link", elem[env0["v"]["rays"], env1["d"]]["terminal"], elem[env1["q"]["rays"], env0["g"]["opposite", env1["d"]]]["terminal"]]]], {iter1, 0., num[env0["g"]["DEG"]] - 1.}];
+    Throw[env0["v"], ret]]];
+  method[klass, "fresh", mfn[1, { env0["at"] = arg[args1, 0] };
     env0["v"] = Vertex[{ "world" -> self, "at" -> env0["at"], "ordinal" -> len[self["vertices"]] }];
     Do[loopScope[1, env1["d"] = iter1;
       env1["r"] = Ray[{ "vertex" -> env0["v"], "exit" -> env1["d"] }];
@@ -1035,27 +1106,55 @@ DefineClass[World, "World", Node, Function[{klass},
       mPush[env0["v"]["rays"], env1["r"]]], {iter1, 0., num[self["geometry"]["DEG"]] - 1.}];
     env0["v"]["folds" -> mMap[env0["v"]["rays"], lfn[3, { env2["_"] = arg[args3, 0] };
       Throw[0., ret]]]];
-    If[truthy[(!eq[env0["standing"], Null])],
-      env0["standing"]["hold", env0["v"]]];
     mPush[self["vertices"], env0["v"]];
     If[truthy[env0["v"]["alive"]],
       mPush[self["living"], env0["v"]]];
     If[truthy[env0["v"]["alive"]],
       setAt[self["positions_index"], env0["v"]["at"]["key"], env0["v"]]];
-    If[truthy[(!eq[env0["standing"], Null])],
-      Throw[env0["v"], ret]];
-    Do[loopScope[1, env1["d"] = iter1;
-      env1["there"] = self["at", add[env0["at"], elem[self["geometry"]["offsets"], env1["d"]]]];
-      If[truthy[(!eq[env1["there"], Null])],
-        Edge[{}]["link", elem[env0["v"]["rays"], env1["d"]]["terminal"], elem[env1["there"]["rays"], self["geometry"]["opposite", env1["d"]]]["terminal"]]]], {iter1, 0., num[self["geometry"]["DEG"]] - 1.}];
     Throw[env0["v"], ret]]];
+  method[klass, "grow", mfn[1, { env0["boundary"] = arg[args1, 0] };
+    env0["beyond"] = env0["boundary"]["across"];
+    If[truthy[(!eq[env0["beyond"], Null])],
+      env0["hub"] = If[truthy[env0["beyond"]["vertex"]["alive"]], env0["beyond"]["vertex"], env0["beyond"]["vertex"]["folded_into"]];
+      env0["hub"]["density" -> add[env0["hub"]["density"], 1.]];
+      Throw[env0["hub"], ret]];
+    Throw[self["put_on", env0["boundary"]], ret]]];
+  method[klass, "put_on", mfn[1, { env0["boundary"] = arg[args1, 0] };
+    env0["g"] = self["geometry"];
+    env0["d"] = env0["boundary"]["ray"]["exit"];
+    env0["at"] = add[env0["boundary"]["vertex"]["at"], elem[env0["g"]["offsets"], env0["d"]]];
+    If[truthy[ge[len[self["vertices"]], self["bound"]]],
+      Throw[Null, ret]];
+    If[truthy[not[self["within_margin", env0["at"]]]],
+      Throw[Null, ret]];
+    env0["beyond"] = env0["boundary"]["across"];
+    env0["v"] = self["fresh", env0["at"]];
+    Edge[{}]["link", elem[env0["v"]["rays"], env0["g"]["opposite", env0["d"]]]["terminal"], env0["boundary"]];
+    If[truthy[andV[(!eq[env0["beyond"], Null]), env0["beyond"]["vertex"]["alive"]]],
+      Edge[{}]["link", elem[env0["v"]["rays"], env0["d"]]["terminal"], env0["beyond"]]];
+    env0["here"] = env0["boundary"]["vertex"];
+    Do[loopScope[1, env1["e"] = iter1;
+      env1["side"] = env0["here"]["outward", env1["e"]];
+      env1["t"] = If[truthy[eq[env1["side"], Null]], Null, env1["side"]["outward", env0["d"]]];
+      env1["back"] = If[truthy[eq[env1["t"], Null]], Null, elem[env1["t"]["rays"], env0["g"]["opposite", env1["e"]]]["terminal"]];
+      If[truthy[andV[andV[(!eq[env1["back"], Null]), (!eq[env1["t"], env0["v"]])], eq[env1["back"]["across"], Null]]],
+        Edge[{}]["link", elem[env0["v"]["rays"], env1["e"]]["terminal"], env1["back"]]]], {iter1, items[filt[rng[env0["g"]["DEG"]], lfn[4, { env3["e"] = arg[args4, 0] };
+      Throw[andV[(!eq[env3["e"], env0["d"]]), (!eq[env3["e"], env0["g"]["opposite", env0["d"]]])], ret]]]]}];
+    Throw[env0["v"], ret]]];
+  method[klass, "split", mfn[1, { env0["v"] = arg[args1, 0] };
+    env0["v"]["density" -> add[env0["v"]["density"], 1.]];
+    Throw[env0["v"], ret]]];
+  method[klass, "join", mfn[1, { env0["a"] = arg[args1, 0], env0["b"] = arg[args1, 1] };
+    Do[loopScope[1, env1["x"] = iter1;
+      env1["old"] = env1["x"]["across"];
+      If[truthy[andV[andV[(!eq[env1["old"], Null]), eq[env1["old"]["across"], env1["x"]]], env1["old"]["vertex"]["alive"]]],
+        env1["old"]["edge" -> Edge[{ "initial" -> env1["old"] }]]]], {iter1, items[list[env0["a"], env0["b"]]]}];
+    Throw[Edge[{}]["link", env0["a"], env0["b"]], ret]]];
   method[klass, "within_margin", mfn[1, { env0["at"] = arg[args1, 0] };
     Throw[mEvery[env0["at"]["components"], lfn[3, { env2["c"] = arg[args3, 0] };
       Throw[andV[ge[env2["c"], sub[0., self["margin"]]], lt[env2["c"], add[self["N"], self["margin"]]]], ret]]], ret]]];
   method[klass, "make", mfn[1, { env0["here"] = arg[args1, 0], env0["d"] = arg[args1, 1] };
-    Throw[self["place", add[env0["here"]["at"], elem[self["geometry"]["offsets"], env0["d"]]]], ret]]];
-  method[klass, "grow", mfn[1, { env0["at"] = arg[args1, 0] };
-    Throw[self["place", env0["at"]], ret]]];
+    Throw[self["grow", elem[env0["here"]["rays"], env0["d"]]["terminal"]], ret]]];
   method[klass, "relocate", mfn[1, { env0["v"] = arg[args1, 0], env0["position"] = arg[args1, 1] };
     env0["v"]["at" -> env0["position"]]]];
   method[klass, "at", mfn[1, { env0["position"] = arg[args1, 0] };
@@ -1068,13 +1167,13 @@ DefineClass[World, "World", Node, Function[{klass},
     If[truthy[eq[env0["kind"], "World"]],
       Throw[list[self], ret]];
     If[truthy[eq[env0["kind"], "Vertex"]],
-      Throw[self["live"], ret]];
+      Throw[self["vertices"], ret]];
     If[truthy[eq[env0["kind"], "Source"]],
       Throw[self["sources"], ret]];
     If[truthy[eq[env0["kind"], "Ray"]],
-      Throw[mMap[self["live"], lfn[3, { env2["v"] = arg[args3, 0] };
+      Throw[mMap[self["vertices"], lfn[3, { env2["v"] = arg[args3, 0] };
         Throw[many[env2["v"]["rays"]], ret]]], ret]];
-    env0["rays"] = mReduce[self["live"], list[], lfn[3, { env2["out"] = arg[args3, 0], env2["v"] = arg[args3, 1] };
+    env0["rays"] = mReduce[self["vertices"], list[], lfn[3, { env2["out"] = arg[args3, 0], env2["v"] = arg[args3, 1] };
       Throw[mReduce[env2["v"]["rays"], env2["out"], lfn[5, { env4["o"] = arg[args5, 0], env4["r"] = arg[args5, 1] };
         Throw[mPush[env4["o"], env4["r"]], ret]]], ret]]];
     If[truthy[eq[env0["kind"], "Boundary"]],
@@ -1082,8 +1181,10 @@ DefineClass[World, "World", Node, Function[{klass},
         Throw[env2["r"]["terminal"], ret]]], ret]];
     If[truthy[eq[env0["kind"], "Edge"]],
       Throw[mMap[filt[env0["rays"], lfn[4, { env3["r"] = arg[args4, 0] };
-        Throw[andV[(!eq[env3["r"]["ahead"], Null]), lt[env3["r"]["vertex"]["ordinal"], env3["r"]["ahead"]["ordinal"]]], ret]]], lfn[3, { env2["r"] = arg[args3, 0] };
-        Throw[env2["r"]["terminal"]["edge"], ret]]], ret]];
+        Throw[andV[(!eq[env3["r"]["terminal"]["across"], Null]), lt[env3["r"]["vertex"]["ordinal"], env3["r"]["terminal"]["across"]["vertex"]["ordinal"]]], ret]]], lfn[3, { env2["r"] = arg[args3, 0] };
+        env2["e"] = env2["r"]["terminal"]["edge"];
+        env2["e"]["coin" -> self["random"]["next"]];
+        Throw[self["draw", list[1., 1.], list[env2["e"], Edge[{ "initial" -> env2["e"]["terminal"], "terminal" -> env2["e"]["initial"] }]]], ret]]], ret]];
     Throw[list[], ret]]];
   getter[klass, "tick", mfn[1,
     self["ticks" -> add[self["ticks"], 1.]];
@@ -1091,8 +1192,91 @@ DefineClass[World, "World", Node, Function[{klass},
       env1["s"]["stepped" -> False];
       env1["s"]["moved_along" -> Null]], {iter1, items[self["sources"]]}];
     Do[loopScope[1, env1["rule"] = iter1;
-      Do[loopScope[2, env2["x"] = iter2;
-        env1["rule"]["apply", env2["x"]]], {iter2, items[env1["rule"]["matches", self]]}]], {iter1, items[self["theory"]["rules"]]}]]];
+      self["one_pass", env1["rule"]]], {iter1, items[self["theory"]["rules"]]}]]];
+  method[klass, "one_pass", mfn[1, { env0["rule"] = arg[args1, 0] };
+    env0["dark"] = list[];
+    Do[loopScope[1, env1["x"] = iter1;
+      env1["ends"] = World["ends_of", env1["x"]];
+      env1["was"] = mMap[env1["ends"], lfn[4, { env3["b"] = arg[args4, 0] };
+        Throw[env3["b"]["active"], ret]]];
+      env1["pts"] = World["points_of", env1["x"]];
+      env0["rule"]["apply", env1["x"]];
+      Do[loopScope[2, env2["i"] = iter2;
+        If[truthy[andV[elem[env1["was"], env2["i"]], not[elem[env1["ends"], env2["i"]]["active"]]]],
+          mPush[env0["dark"], elem[env1["ends"], env2["i"]]];
+          elem[env1["ends"], env2["i"]]["active" -> True]]], {iter2, 0., num[len[env1["ends"]]] - 1.}]], {iter1, items[env0["rule"]["matches", self]]}];
+    self["untangle"];
+    self["settle"];
+    If[truthy[andV[self["meets_at_points"], eq[env0["rule"]["id"], "/c"]]],
+      self["meet_at_points"]];
+    Throw[self["commit", env0["dark"]], ret]]];
+  field[klass, "meets_at_points", dfn[False]];
+  field[klass, "spreads_record", dfn[True]];
+  getter[klass, "meet_at_points", mfn[1,
+    env0["g"] = self["geometry"];
+    Do[loopScope[1, env1["v"] = iter1;
+      Do[loopScope[2, env2["d"] = iter2;
+        env2["a"] = elem[env1["v"]["rays"], env2["d"]];
+        env2["b"] = elem[env1["v"]["rays"], env0["g"]["opposite", env2["d"]]];
+        If[truthy[andV[andV[andV[env2["a"]["arriving"], env2["b"]["arriving"]], mSome[env2["a"]["incoming"], lfn[5, { env4["x"] = arg[args5, 0] };
+          Throw[(!eq[env4["x"]["vertex"], env1["v"]]), ret]]]], mSome[env2["b"]["incoming"], lfn[5, { env4["x"] = arg[args5, 0] };
+          Throw[(!eq[env4["x"]["vertex"], env1["v"]]), ret]]]]],
+          Do[loopScope[3, env3["r"] = iter3;
+            env3["r"]["initial"]["arriving" -> False];
+            env3["r"]["terminal"]["arriving" -> False];
+            env3["r"]["incoming" -> list[]]], {iter3, items[list[env2["a"], env2["b"]]]}];
+          self["annihilations" -> add[self["annihilations"], 1.]]]], {iter2, items[filt[rng[env0["g"]["DEG"]], lfn[5, { env4["d"] = arg[args5, 0] };
+        Throw[lt[env4["d"], env0["g"]["opposite", env4["d"]]], ret]]]]}]], {iter1, items[self["vertices"]]}]]];
+  getter[klass, "untangle", mfn[1,
+    env0["again"] = True;
+    While[truthy[env0["again"]],
+      env0["again"] = False;
+      Do[loopScope[1, env1["v"] = iter1;
+        Do[loopScope[2, env2["r"] = iter2;
+          env2["others"] = filt[env2["r"]["incoming"], lfn[5, { env4["x"] = arg[args5, 0] };
+            Throw[(!eq[env4["x"], env2["r"]]), ret]]];
+          If[truthy[andV[gt[len[env2["r"]["incoming"]], 1.], not[mEmpty[env2["others"]]]]],
+            Do[loopScope[3, env3["x"] = iter3;
+              env3["x"]["stay"]], {iter3, items[env2["others"]]}];
+            env0["again"] = True]], {iter2, items[env1["v"]["rays"]]}]], {iter1, items[self["vertices"]]}]];
+    Do[loopScope[1, env1["v"] = iter1;
+      Do[loopScope[2, env2["r"] = iter2;
+        If[truthy[not[env2["r"]["arriving"]]],
+          env2["r"]["incoming" -> list[]]]], {iter2, items[env1["v"]["rays"]]}]], {iter1, items[self["vertices"]]}]]];
+  getter[klass, "settle", mfn[1,
+    Do[loopScope[1, env1["v"] = iter1;
+      If[truthy[env1["v"]["returning"]],
+        env1["v"]["stand_again"];
+        env1["v"]["returning" -> False]]], {iter1, items[self["vertices"]]}];
+    Do[loopScope[1, env1["v"] = iter1;
+      env1["v"]["chose" -> env1["v"]["choice"]]], {iter1, items[self["vertices"]]}];
+    Do[loopScope[1, env1["v"] = iter1;
+      Do[loopScope[2, env2["b"] = iter2;
+        If[truthy[andV[eq[env1["v"]["chose"], env2["b"]], eq[env2["b"]["chose"], env1["v"]]]],
+          env1["v"]["hold", env2["b"]];
+          self["folded" -> add[self["folded"], 1.]]]], {iter2, items[env1["v"]["offers"]]}]], {iter1, items[self["vertices"]]}];
+    Do[loopScope[1, env1["v"] = iter1;
+      env1["v"]["offers" -> list[]];
+      env1["v"]["offered" -> list[]];
+      env1["v"]["chose" -> Null]], {iter1, items[self["vertices"]]}]]];
+  statik[klass, "points_of", mfn[1, { env0["x"] = arg[args1, 0] };
+    Throw[If[truthy[instanceOf[env0["x"], Edge⟫]], list[env0["x"]["initial"]["vertex"], env0["x"]["terminal"]["vertex"]], (If[truthy[instanceOf[env0["x"], Vertex⟫]], list[env0["x"]], (If[truthy[instanceOf[env0["x"], Boundary⟫]], list[env0["x"]["vertex"]], (If[truthy[listQ[env0["x"]]], mMap[env0["x"], lfn[3, { env2["r"] = arg[args3, 0] };
+      Throw[env2["r"]["vertex"], ret]]], list[]])])])], ret]]];
+  statik[klass, "ends_of", mfn[1, { env0["x"] = arg[args1, 0] };
+    Throw[mReduce[World["points_of", env0["x"]], list[], lfn[3, { env2["out"] = arg[args3, 0], env2["v"] = arg[args3, 1] };
+      Throw[mReduce[env2["v"]["rays"], env2["out"], lfn[5, { env4["o"] = arg[args5, 0], env4["r"] = arg[args5, 1] };
+        Throw[mPush[mPush[env4["o"], env4["r"]["initial"]], env4["r"]["terminal"]], ret]]], ret]]], ret]]];
+  method[klass, "commit", mfn[1, { env0["dark"] = arg[args1, 0] };
+    Do[loopScope[1, env1["b"] = iter1;
+      env1["b"]["active" -> False]], {iter1, items[env0["dark"]]}];
+    Do[loopScope[1, env1["v"] = iter1;
+      env1["hub"] = env1["v"]["folded_into"];
+      env1["src"] = env1["v"]["source"];
+      env1["src"]["cells" -> mMap[env1["src"]["cells"], lfn[4, { env3["c"] = arg[args4, 0] };
+        Throw[If[truthy[eq[env3["c"], env1["v"]]], env1["hub"], env3["c"]], ret]]]];
+      env1["hub"]["source" -> env1["src"]];
+      env1["v"]["source" -> Null]], {iter1, items[filt[self["vertices"], lfn[4, { env3["v"] = arg[args4, 0] };
+      Throw[andV[not[env3["v"]["alive"]], (!eq[env3["v"]["source"], Null])], ret]]]]}]]];
   method[klass, "draw", mfn[1, { env0["weights"] = arg[args1, 0], env0["outcomes"] = arg[args1, 1] };
     env0["ws"] = list[];
     env0["os"] = list[];
@@ -1397,6 +1581,11 @@ DefineClass[Field, "Field", Node, Function[{klass},
   getter[klass, "transport_term", mfn[1,
     Throw[mFirst[filt[self["terms"], lfn[3, { env2["t"] = arg[args3, 0] };
       Throw[env2["t"]["transport"], ret]]]], ret]]];
+  field[klass, "standing", dfn[Null]];
+  getter[klass, "standing_shares", mfn[1,
+    If[truthy[eq[self["standing"], Null]],
+      self["standing" -> Aggregate["of", self["theory"], self["DEG"]]["standing"]]];
+    Throw[self["standing"], ret]]];
   method[klass, "activity", mfn[1, { env0["x"] = arg[args1, 0] };
     Throw[If[truthy[lt[env0["x"], 0.]], 0., (If[truthy[gt[env0["x"], 1.]], 1., env0["x"]])], ret]]];
   method[klass, "symbols", mfn[1, { env0["c"] = arg[args1, 0] };
@@ -1406,6 +1595,7 @@ DefineClass[Field, "Field", Node, Function[{klass},
     env0["s"][str["DEG"] -> self["DEG"]];
     env0["s"][str["F"] -> 1.];
     env0["s"][str["ω"] -> 1.];
+    self["standing_shares"]["put_in", env0["s"]];
     env0["src"] = self["source_at", env0["c"]];
     env0["s"][str["m_l"] -> If[truthy[eq[env0["src"], Null]], 0., (If[truthy[env0["src"]["stepped"]], 0., env0["src"]["mass"]])]];
     env0["s"][str["β"] -> If[truthy[eq[env0["src"], Null]], 0., (If[truthy[env0["src"]["stepped"]], 1., 0.])]];
@@ -1418,7 +1608,7 @@ DefineClass[Field, "Field", Node, Function[{klass},
     Throw[If[truthy[lt[env0["v"], 0.]], 0., (If[truthy[gt[env0["v"], 1.]], 1., env0["v"]])], ret]]];
   method[klass, "share_at", mfn[1, { env0["t"] = arg[args1, 0], env0["c"] = arg[args1, 1], env0["i"] = arg[args1, 2] };
     env0["s"] = self["symbols", env0["c"]];
-    env0["s"][str["ρ"] -> self["activity", elem[self["was"], env0["i"]]]];
+    env0["s"][str["ρ"] -> self["activity", self["standing_now", env0["i"]]]];
     env0["v"] = env0["t"]["doing"]["share"]["at", env0["s"]];
     Throw[If[truthy[lt[env0["v"], 0.]], 0., (If[truthy[gt[env0["v"], 1.]], 1., env0["v"]])], ret]]];
   method[klass, "count", mfn[1, { env0["t"] = arg[args1, 0], env0["which"] = arg[args1, 1], env0["c"] = arg[args1, 2] };
@@ -1487,7 +1677,16 @@ DefineClass[Field, "Field", Node, Function[{klass},
   method[klass, "owns", mfn[1, { env0["c"] = arg[args1, 0], env0["a"] = arg[args1, 1] };
     env0["s"] = mul[elem[self["fold_was"], add[mul[env0["a"], self["cells"]], env0["c"]]], self["edge"]];
     Throw[If[truthy[gt[env0["s"], 1.]], 1., env0["s"]], ret]]];
+  method[klass, "standing_now", mfn[1, { env0["i"] = arg[args1, 0] };
+    Throw[If[truthy[self["moved"]], elem[self["out"], env0["i"]], self["view", env0["i"]]], ret]]];
+  getter[klass, "sweep_now", mfn[1,
+    Do[loopScope[1, env1["c"] = iter1;
+      env1["total"] = 0.;
+      Do[loopScope[2, env2["a"] = iter2;
+        env1["total"] = add[env1["total"], self["activity", self["standing_now", add[mul[env2["a"], self["cells"]], env1["c"]]]]]], {iter2, 0., num[self["A"]] - 1.}];
+      setAt[self["rho"], env1["c"], div[env1["total"], self["A"]]]], {iter1, 0., num[self["cells"]] - 1.}]]];
   method[klass, "create", mfn[1, { env0["terms"] = arg[args1, 0] };
+    self["sweep_now"];
     Do[loopScope[1, env1["t"] = iter1;
       Do[loopScope[2, env2["c"] = iter2;
         env2["fires"] = mul[self["share", env1["t"], env2["c"]], (If[truthy[gt[env1["t"]["degree"], 0.]], power[elem[self["rho"], env2["c"]], env1["t"]["degree"]], 1.])];
@@ -1734,6 +1933,9 @@ DefineClass[Field, "Field", Node, Function[{klass},
         env0["total"] = add[env0["total"], env1["inward"]];
         env0["count"] = add[env0["count"], 1.]]], {iter1, 0., num[48.] - 1.}];
     Throw[If[truthy[eq[env0["count"], 0.]], 0., div[env0["total"], env0["count"]]], ret]]];
+  method[klass, "filled", mfn[1, { env0["rho"] = arg[args1, 0] };
+    self["n" -> filled[mul[self["cells"], self["A"]], env0["rho"]]];
+    Throw[self, ret]]];
   method[klass, "thrown", mfn[1, { env0["x"] = arg[args1, 0], env0["y"] = arg[args1, 1], env0["mx"] = arg[args1, 2], env0["ways"] = arg[args1, 3], env0["px"] = arg[args1, 4], env0["py"] = arg[args1, 5], env0["tag"] = arg[args1, 6] };
     env0["h"] = Hole[{ "x" -> env0["x"], "y" -> env0["y"], "mx" -> env0["mx"], "ways" -> env0["ways"] }];
     env0["h"]["tag" -> env0["tag"]];
@@ -1812,31 +2014,7 @@ DefineClass[Field, "Field", Node, Function[{klass},
       env0["total"] = add[env0["total"], elem[self["rho"], env1["c"]]]], {iter1, 0., num[self["cells"]] - 1.}];
     Throw[div[env0["total"], self["cells"]], ret]]]]];
 
-DefineClass[Rates, "Rates", Node, Function[{klass},
-  field[klass, "nu"];
-  field[klass, "sigma"];
-  field[klass, "F"];
-  field[klass, "DEG"];
-  field[klass, "D"];
-  field[klass, "g", dfn[0.]]]];
-
-DefineClass[RayGrid, "Grid", Node, Function[{klass},
-  field[klass, "L"];
-  field[klass, "n"];
-  field[klass, "s"];
-  field[klass, "rho"];
-  field[klass, "passes"];
-  field[klass, "settled"];
-  field[klass, "imbalance"]]];
-
 DefineClass[RaySolve, "Solve", Node, Function[{klass},
-  statik[klass, "settles", mfn[1, { env0["R"] = arg[args1, 0] };
-    env0["a"] = mul[env0["R"]["sigma"], env0["R"]["F"]];
-    env0["b"] = env0["R"]["nu"];
-    env0["c"] = neg[env0["R"]["nu"]];
-    If[truthy[eq[env0["a"], 0.]],
-      Throw[1., ret]];
-    Throw[div[(add[neg[env0["b"]], mSqrt[(sub[mul[env0["b"], env0["b"]], mul[mul[4., env0["a"]], env0["c"]]])]]), (mul[2., env0["a"]])], ret]]];
   statik[klass, "root", mfn[1, { env0["s"] = arg[args1, 0], env0["name"] = arg[args1, 1], env0["f"] = arg[args1, 2] };
     env0["had"] = elem[env0["s"], env0["name"]];
     env0["at"] = lfn[2, { env1["x"] = arg[args2, 0] };
@@ -1859,86 +2037,7 @@ DefineClass[RaySolve, "Solve", Node, Function[{klass},
         env0["flo"] = env0["fm"]];
       env0["i"] = add[env0["i"], 1.]];
     setAt[env0["s"], env0["name"], env0["had"]];
-    Throw[div[(add[env0["lo"], env0["hi"]]), 2.], ret]]];
-  statik[klass, "sweep", mfn[1, { env0["R"] = arg[args1, 0], env0["geometry"] = arg[args1, 1], env0["radius"] = arg[args1, 2], env0["size"] = arg[args1, 3], env0["passes"] = arg[args1, 4], env0["tol"] = arg[args1, 5] };
-    If[truthy[eq[env0["size"], Null]],
-      env0["size"] = 41.];
-    If[truthy[eq[env0["passes"], Null]],
-      env0["passes"] = 400.];
-    If[truthy[eq[env0["tol"], Null]],
-      env0["tol"] = 0.000000000001];
-    env0["L"] = env0["size"];
-    env0["D"] = env0["geometry"]["D"];
-    env0["rho"] = RaySolve["settles", env0["R"]];
-    env0["c"] = div[sub[env0["L"], 1.], 2.];
-    env0["cells"] = power[env0["L"], env0["D"]];
-    env0["stride"] = mMap[rng[env0["D"]], lfn[3, { env2["i"] = arg[args3, 0] };
-      Throw[power[env0["L"], env2["i"]], ret]]];
-    env0["step"] = mMap[env0["geometry"]["offsets"], lfn[3, { env2["v"] = arg[args3, 0] };
-      Throw[mMap[env2["v"]["components"], lfn[5, { env4["x"] = arg[args5, 0] };
-        Throw[mRound[env4["x"]], ret]]], ret]]];
-    env0["M"] = len[env0["step"]];
-    env0["shift"] = mMap[env0["step"], lfn[3, { env2["v"] = arg[args3, 0] };
-      Throw[mSum[mMap[rng[env0["D"]], lfn[5, { env4["i"] = arg[args5, 0] };
-        Throw[mul[elem[env2["v"], env4["i"]], elem[env0["stride"], env4["i"]]], ret]]]], ret]]];
-    env0["opp"] = mMap[env0["step"], lfn[3, { env2["v"] = arg[args3, 0] };
-      Throw[orElse[mIndexOf[env0["step"], mMap[env2["v"], lfn[5, { env4["x"] = arg[args5, 0] };
-        Throw[sub[0., env4["x"]], ret]]]], neg[1.]], ret]]];
-    env0["coord"] = lfn[2, { env1["k"] = arg[args2, 0] };
-      Throw[mMap[rng[env0["D"]], lfn[4, { env3["i"] = arg[args4, 0] };
-        Throw[mod[mFloor[(div[env1["k"], elem[env0["stride"], env3["i"]]])], env0["L"]], ret]]], ret]];
-    env0["is_matter"] = mMap[rng[env0["cells"]], lfn[3, { env2["k"] = arg[args3, 0] };
-      env2["p"] = env0["coord"][env2["k"]];
-      Throw[le[mSqrt[(mSum[mMap[rng[env0["D"]], lfn[5, { env4["i"] = arg[args5, 0] };
-        Throw[power[(sub[elem[env2["p"], env4["i"]], env0["c"]]), 2.], ret]]]])], env0["radius"]], ret]]];
-    env0["n"] = filled[mul[env0["cells"], env0["M"]], div[env0["rho"], env0["M"]]];
-    env0["next"] = filled[mul[env0["cells"], env0["M"]], 0.];
-    env0["s"] = filled[env0["cells"], 1.];
-    env0["settled"] = False;
-    env0["done"] = 0.;
-    While[truthy[andV[lt[env0["done"], env0["passes"]], not[env0["settled"]]]],
-      Do[loopScope[1, env1["i"] = iter1;
-        setAt[env0["next"], env1["i"], 0.]], {iter1, 0., num[mul[env0["cells"], env0["M"]]] - 1.}];
-      env0["moved"] = 0.;
-      Do[loopScope[1, env1["k"] = iter1;
-        env1["tot"] = mSum[mMap[rng[env0["M"]], lfn[4, { env3["d"] = arg[args4, 0] };
-          Throw[elem[env0["n"], add[mul[env1["k"], env0["M"]], env3["d"]]], ret]]]];
-        env1["made"] = If[truthy[elem[env0["is_matter"], env1["k"]]], 0., mul[env0["R"]["nu"], (If[truthy[gt[sub[1., env1["tot"]], 0.]], sub[1., env1["tot"]], 0.])]];
-        env1["sp"] = div[1., elem[env0["s"], env1["k"]]];
-        Do[loopScope[2, env2["d"] = iter2;
-          env2["here"] = elem[env0["n"], add[mul[env1["k"], env0["M"]], env2["d"]]];
-          env2["facing"] = elem[env0["n"], add[mul[env1["k"], env0["M"]], (If[truthy[lt[elem[env0["opp"], env2["d"]], 0.]], env2["d"], elem[env0["opp"], env2["d"]]])]];
-          env2["killed"] = mul[mul[mul[mul[env0["R"]["sigma"], (sub[1., env0["R"]["g"]])], env2["here"]], env2["facing"]], env0["R"]["F"]];
-          env2["left"] = sub[sub[add[env2["here"], div[env1["made"], env0["M"]]], env2["killed"]], (If[truthy[elem[env0["is_matter"], env1["k"]]], env2["here"], 0.])];
-          env2["left"] = If[truthy[lt[env2["left"], 0.]], 0., env2["left"]];
-          env2["p"] = env0["coord"][env1["k"]];
-          env2["inside"] = mEvery[rng[env0["D"]], lfn[5, { env4["i"] = arg[args5, 0] };
-            Throw[andV[ge[add[elem[env2["p"], env4["i"]], elem[elem[env0["step"], env2["d"]], env4["i"]]], 0.], lt[add[elem[env2["p"], env4["i"]], elem[elem[env0["step"], env2["d"]], env4["i"]]], env0["L"]]], ret]]];
-          If[truthy[env2["inside"]],
-            setAt[env0["next"], add[mul[(add[env1["k"], elem[env0["shift"], env2["d"]]]), env0["M"]], env2["d"]], add[elem[env0["next"], add[mul[(add[env1["k"], elem[env0["shift"], env2["d"]]]), env0["M"]], env2["d"]]], mul[env2["left"], env1["sp"]]]];
-            setAt[env0["next"], add[mul[env1["k"], env0["M"]], env2["d"]], add[elem[env0["next"], add[mul[env1["k"], env0["M"]], env2["d"]]], mul[env2["left"], (sub[1., env1["sp"]])]]]]], {iter2, 0., num[env0["M"]] - 1.}]], {iter1, 0., num[env0["cells"]] - 1.}];
-      Do[loopScope[1, env1["i"] = iter1;
-        env1["delta"] = mAbs[(sub[elem[env0["next"], env1["i"]], elem[env0["n"], env1["i"]]])];
-        If[truthy[gt[env1["delta"], env0["moved"]]],
-          env0["moved"] = env1["delta"]];
-        setAt[env0["n"], env1["i"], elem[env0["next"], env1["i"]]]], {iter1, 0., num[mul[env0["cells"], env0["M"]]] - 1.}];
-      env0["settled"] = lt[env0["moved"], env0["tol"]];
-      env0["done"] = add[env0["done"], 1.]];
-    env0["dens"] = mMap[rng[env0["cells"]], lfn[3, { env2["k"] = arg[args3, 0] };
-      Throw[mSum[mMap[rng[env0["M"]], lfn[5, { env4["d"] = arg[args5, 0] };
-        Throw[elem[env0["n"], add[mul[env2["k"], env0["M"]], env4["d"]]], ret]]]], ret]]];
-    env0["imbalance"] = mMap[rng[env0["cells"]], lfn[3, { env2["k"] = arg[args3, 0] };
-      env2["p"] = env0["coord"][env2["k"]];
-      env2["f"] = mMap[rng[env0["D"]], lfn[5, { env4["i"] = arg[args5, 0] };
-        Throw[mSum[mMap[rng[env0["M"]], lfn[7, { env6["d"] = arg[args7, 0] };
-          Throw[mul[elem[env0["n"], add[mul[env2["k"], env0["M"]], env6["d"]]], elem[elem[env0["step"], env6["d"]], env4["i"]]], ret]]]], ret]]];
-      env2["r"] = mMap[rng[env0["D"]], lfn[5, { env4["i"] = arg[args5, 0] };
-        Throw[sub[env0["c"], elem[env2["p"], env4["i"]]], ret]]];
-      env2["norm"] = mSqrt[(mSum[mMap[env2["r"], lfn[5, { env4["x"] = arg[args5, 0] };
-        Throw[mul[env4["x"], env4["x"]], ret]]]])];
-      Throw[div[(mSum[mMap[rng[env0["D"]], lfn[5, { env4["i"] = arg[args5, 0] };
-        Throw[mul[elem[env2["f"], env4["i"]], elem[env2["r"], env4["i"]]], ret]]]]), (If[truthy[gt[env2["norm"], 0.]], env2["norm"], 1.])], ret]]];
-    Throw[RayGrid[{ "L" -> env0["L"], "n" -> env0["dens"], "s" -> env0["s"], "rho" -> env0["rho"], "passes" -> env0["done"], "settled" -> env0["settled"], "imbalance" -> env0["imbalance"] }], ret]]]]];
+    Throw[div[(add[env0["lo"], env0["hi"]]), 2.], ret]]]]];
 
 DefineClass[Piece, "Piece", Node, Function[{klass},
   field[klass, "kind"];
@@ -2400,8 +2499,8 @@ DefineClass[Keyed, "Keyed", Node, Function[{klass},
 
 DefineClass[Expr, "Expr", Node, Function[{klass},
   field[klass, "kind"];
-  staticField[klass, "SYMBOLS", dfn[list["ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty"]]];
-  staticField[klass, "NAMES", dfn[list["\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty"]]];
+  staticField[klass, "SYMBOLS", dfn[list["ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty", "ξ", "η", "h", "μ"]]];
+  staticField[klass, "NAMES", dfn[list["\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty", "\\xi", "\\eta", "h", "\\mu"]]];
   field[klass, "value", dfn[0.]];
   field[klass, "label", dfn[""]];
   field[klass, "of", dfn[list[]]];
@@ -3459,9 +3558,14 @@ DefineClass[Expr, "Expr", Node, Function[{klass},
     If[truthy[eq[env0["t"]["kind"], "add"]],
       Throw[Expr["simplify", Expr["add", mMap[env0["t"]["of"], lfn[3, { env2["x"] = arg[args3, 0] };
         Throw[Expr["expand", env2["x"]], ret]]]]], ret]];
-    If[truthy[eq[env0["t"]["kind"], "mul"]],
-      env0["out"] = mReduce[mMap[env0["t"]["of"], lfn[4, { env3["x"] = arg[args4, 0] };
-        Throw[Expr["expand", env3["x"]], ret]]], list[Expr["num", 1.]], lfn[3, { env2["out"] = arg[args3, 0], env2["p"] = arg[args3, 1] };
+    env0["whole"] = lfn[2, { env1["x"] = arg[args2, 0] };
+      Throw[andV[andV[andV[andV[eq[env1["x"]["kind"], "pow"], eq[env1["x"]["base"]["kind"], "add"]], eq[env1["x"]["power"]["kind"], "num"]], gt[env1["x"]["power"]["value"], 1.]], Expr["is_integer", env1["x"]["power"]["value"]]], ret]];
+    env0["brackets"] = lfn[2, { env1["x"] = arg[args2, 0] };
+      Throw[If[truthy[env0["whole"][env1["x"]]], mMap[rng[env1["x"]["power"]["value"]], lfn[4, { env3["i"] = arg[args4, 0] };
+        Throw[Expr["expand", env1["x"]["base"]], ret]]], list[Expr["expand", env1["x"]]]], ret]];
+    If[truthy[orV[eq[env0["t"]["kind"], "mul"], env0["whole"][env0["t"]]]],
+      env0["out"] = mReduce[mReduce[(If[truthy[eq[env0["t"]["kind"], "mul"]], env0["t"]["of"], list[env0["t"]]]), list[], lfn[4, { env3["acc"] = arg[args4, 0], env3["x"] = arg[args4, 1] };
+        Throw[mConcat[env3["acc"], env0["brackets"][env3["x"]]], ret]]], list[Expr["num", 1.]], lfn[3, { env2["out"] = arg[args3, 0], env2["p"] = arg[args3, 1] };
         Throw[mReduce[env2["out"], list[], lfn[5, { env4["next"] = arg[args5, 0], env4["a"] = arg[args5, 1] };
           Throw[mReduce[(If[truthy[eq[env2["p"]["kind"], "add"]], env2["p"]["of"], list[env2["p"]]]), env4["next"], lfn[7, { env6["n"] = arg[args7, 0], env6["b"] = arg[args7, 1] };
             Throw[mPush[env6["n"], Expr["mul", list[env4["a"], env6["b"]]]], ret]]], ret]]], ret]]];
@@ -3692,6 +3796,8 @@ DefineClass[Fact, "Fact", Node, Function[{klass},
       Throw["" <> str[self["of"]] <> " is conserved on its way out", ret]];
     If[truthy[eq[self["kind"], "isotropic"]],
       Throw["" <> str[self["of"]] <> " goes every way alike", ret]];
+    If[truthy[eq[self["kind"], "averaged"]],
+      Throw["" <> str[self["of"]] <> " is read on the shell's average", ret]];
     If[truthy[eq[self["kind"], "grows"]],
       Throw["" <> str[self["of"]] <> " grows as " <> str[Expr["show", self["to"]]] <> "", ret]];
     If[truthy[eq[self["kind"], "restored"]],
@@ -3786,18 +3892,102 @@ DefineClass[RayLine, "Line", Node, Function[{klass},
     env0["deriv"] = If[truthy[mEmpty[self["derivation"]]], "", ", \"derivation\": [" <> str[mJoin[mMap[self["derivation"], lfn[3, { env2["d"] = arg[args3, 0] };
       Throw[env2["d"]["json"], ret]]], env0["sep"]]] <> "]"];
     Throw["{\"id\": " <> str[quoted[self["id"]]] <> ", \"kind\": " <> str[quoted[self["kind"]]] <> ", \"via\": " <> str[quoted[self["via"]]] <> ", \"line\": " <> str[quoted[self["line"]]] <> ", \"working\": [" <> str[env0["working"]] <> "], \"because\": " <> str[quoted[self["because"]]] <> ", \"from\": [" <> str[env0["upon"]] <> "], \"measured\": []" <> str[env0["rule"]] <> "" <> str[env0["deriv"]] <> "}", ret]]];
-  getter[klass, "registry", mfn[1,
+  method[klass, "registry", mfn[1, { env0["theory"] = arg[args1, 0] };
     env0["sep"] = ", ";
     env0["working"] = mJoin[mMap[self["working"], lfn[3, { env2["w"] = arg[args3, 0] };
       Throw[quoted[env2["w"]], ret]]], env0["sep"]];
-    Throw["{\"kind\": " <> str[quoted[self["kind"]]] <> ", \"via\": " <> str[quoted[self["via"]]] <> ", \"line\": " <> str[quoted[self["line"]]] <> ", \"working\": [" <> str[env0["working"]] <> "], \"because\": " <> str[quoted[self["because"]]] <> "}", ret]]];
+    env0["films"] = mJoin[mMap[env0["theory"]["beside", self["id"]], lfn[3, { env2["f"] = arg[args3, 0] };
+      Throw[quoted[env2["f"]], ret]]], env0["sep"]];
+    Throw["{\"kind\": " <> str[quoted[self["kind"]]] <> ", \"via\": " <> str[quoted[self["via"]]] <> ", \"line\": " <> str[quoted[self["line"]]] <> ", \"working\": [" <> str[env0["working"]] <> "], \"because\": " <> str[quoted[self["because"]]] <> ", \"films\": [" <> str[env0["films"]] <> "]}", ret]]];
   getter[klass, "opens", mfn[1,
     Throw[orV[not[mEmpty[self["derivation"]]], (!eq[self["rule"], Null])], ret]]]]];
 
 DefineClass[Standing, "Standing", Node, Function[{klass},
-  field[klass, "name"];
-  field[klass, "stands"];
-  field[klass, "because"]]];
+  field[klass, "rho"];
+  field[klass, "nu"];
+  field[klass, "DEG"];
+  staticField[klass, "CACHE", dfn[Node[{}]]];
+  field[klass, "CAP", dfn[40.]];
+  getter[klass, "kept", mfn[1,
+    Throw[div[(sub[self["rho"], self["nu"]]), (sub[1., self["nu"]])], ret]]];
+  method[klass, "lit_standing", mfn[1, { env0["s"] = arg[args1, 0] };
+    Throw[add[self["nu"], mul[(sub[env0["s"], self["nu"]]), self["kept"]]], ret]]];
+  statik[klass, "binomial", mfn[1, { env0["n"] = arg[args1, 0], env0["p"] = arg[args1, 1] };
+    Throw[mReduce[rng[env0["n"]], list[1.], lfn[3, { env2["out"] = arg[args3, 0], env2["i"] = arg[args3, 1] };
+      Throw[mMap[rng[add[len[env2["out"]], 1.]], lfn[5, { env4["j"] = arg[args5, 0] };
+        Throw[add[(If[truthy[lt[env4["j"], len[env2["out"]]]], mul[elem[env2["out"], env4["j"]], (sub[1., env0["p"]])], 0.]), (If[truthy[gt[env4["j"], 0.]], mul[elem[env2["out"], sub[env4["j"], 1.]], env0["p"]], 0.])], ret]]], ret]]], ret]]];
+  statik[klass, "at", mfn[1, { env0["xs"] = arg[args1, 0], env0["i"] = arg[args1, 1] };
+    Throw[If[truthy[andV[(ge[env0["i"], 0.]), (lt[env0["i"], len[env0["xs"]]])]], elem[env0["xs"], env0["i"]], 0.], ret]]];
+  statik[klass, "added", mfn[1, { env0["x"] = arg[args1, 0], env0["y"] = arg[args1, 1] };
+    Throw[mMap[rng[sub[add[len[env0["x"]], len[env0["y"]]], 1.]], lfn[3, { env2["m"] = arg[args3, 0] };
+      Throw[mReduce[rng[len[env0["x"]]], 0., lfn[5, { env4["acc"] = arg[args5, 0], env4["i"] = arg[args5, 1] };
+        Throw[add[env4["acc"], (If[truthy[andV[(ge[sub[env2["m"], env4["i"]], 0.]), (lt[sub[env2["m"], env4["i"]], len[env0["y"]]])]], mul[elem[env0["x"], env4["i"]], elem[env0["y"], sub[env2["m"], env4["i"]]]], 0.])], ret]]], ret]]], ret]]];
+  method[klass, "others", mfn[1, { env0["s"] = arg[args1, 0] };
+    env0["across"] = self["lit_standing", env0["s"]];
+    env0["created"] = div[self["nu"], env0["across"]];
+    env0["full"] = Standing["binomial", sub[self["DEG"], 1.], env0["across"]];
+    env0["part"] = Standing["binomial", sub[self["DEG"], 1.], mul[self["kept"], env0["across"]]];
+    Throw[mMap[rng[self["DEG"]], lfn[3, { env2["m"] = arg[args3, 0] };
+      Throw[add[mul[env0["created"], elem[env0["full"], env2["m"]]], mul[(sub[1., env0["created"]]), elem[env0["part"], env2["m"]]]], ret]]], ret]]];
+  method[klass, "taken_at", mfn[1, { env0["s"] = arg[args1, 0] };
+    env0["ends"] = self["others", env0["s"]];
+    env0["both"] = Standing["added", env0["ends"], env0["ends"]];
+    Throw[mReduce[rng[len[env0["both"]]], 0., lfn[3, { env2["acc"] = arg[args3, 0], env2["m"] = arg[args3, 1] };
+      Throw[add[env2["acc"], div[elem[env0["both"], env2["m"]], (add[1., env2["m"]])]], ret]]], ret]]];
+  method[klass, "swallows", mfn[1, { env0["s"] = arg[args1, 0] };
+    env0["across"] = self["lit_standing", env0["s"]];
+    Throw[mul[mul[mul[div[self["DEG"], 2.], env0["across"]], env0["across"]], self["taken_at", env0["s"]]], ret]]];
+  field[klass, "opened", dfn[1.]];
+  field[klass, "xi", dfn[1.]];
+  field[klass, "eta", dfn[1.]];
+  field[klass, "h", dfn[0.]];
+  field[klass, "mu", dfn[1.]];
+  getter[klass, "settle", mfn[1,
+    env0["cap"] = self["CAP"];
+    env0["nu"] = self["nu"];
+    env0["leave"] = mMap[rng[env0["cap"]], lfn[3, { env2["j"] = arg[args3, 0] };
+      Throw[Standing["binomial", env2["j"], env0["nu"]], ret]]];
+    env0["also"] = mul[env0["nu"], (sub[2., env0["nu"]])];
+    env0["up"] = filled[env0["cap"], 0.];
+    env0["down"] = filled[env0["cap"], 0.];
+    setAt[env0["up"], 0., 1.];
+    Do[loopScope[1, env1["t"] = iter1;
+      env1["s"] = mSum[env0["up"]];
+      env1["g"] = div[self["swallows", env1["s"]], env1["s"]];
+      env1["mid"] = mMap[rng[env0["cap"]], lfn[4, { env3["j"] = arg[args4, 0] };
+        Throw[add[mul[elem[env0["up"], env3["j"]], (sub[1., mul[2., env1["g"]]])], (If[truthy[gt[env3["j"], 0.]], mul[elem[env0["up"], sub[env3["j"], 1.]], env1["g"]], 0.])], ret]]];
+      env1["gone"] = mMap[rng[env0["cap"]], lfn[4, { env3["j"] = arg[args4, 0] };
+        Throw[add[elem[env0["down"], env3["j"]], mul[elem[env0["up"], env3["j"]], env1["g"]]], ret]]];
+      env1["kept_down"] = mMap[rng[env0["cap"]], lfn[4, { env3["m"] = arg[args4, 0] };
+        Throw[mReduce[rng[env0["cap"]], 0., lfn[6, { env5["acc"] = arg[args6, 0], env5["j"] = arg[args6, 1] };
+          Throw[add[env5["acc"], mul[elem[env1["gone"], env5["j"]], Standing["at", elem[env0["leave"], env5["j"]], sub[env5["j"], env3["m"]]]]], ret]]], ret]]];
+      env1["kept_up"] = mMap[rng[env0["cap"]], lfn[4, { env3["m"] = arg[args4, 0] };
+        Throw[add[mul[elem[env1["mid"], env3["m"]], (If[truthy[eq[env3["m"], 0.]], 1., 0.])], mReduce[rng[env0["cap"]], 0., lfn[6, { env5["acc"] = arg[args6, 0], env5["j"] = arg[args6, 1] };
+          Throw[add[env5["acc"], (If[truthy[ge[env5["j"], 1.]], mul[elem[env1["mid"], env5["j"]], (add[mul[(sub[1., env0["also"]]), Standing["at", elem[env0["leave"], sub[env5["j"], 1.]], sub[env5["j"], env3["m"]]]], mul[env0["also"], Standing["at", elem[env0["leave"], sub[env5["j"], 1.]], sub[sub[env5["j"], 1.], env3["m"]]]]])], 0.])], ret]]]], ret]]];
+      env1["handed"] = mul[mul[env0["nu"], (sub[1., env0["nu"]])], (sub[mSum[env1["mid"]], elem[env1["mid"], 0.]])];
+      env1["idle"] = mul[(sub[1., env0["nu"]]), mSum[env1["kept_down"]]];
+      env1["e"] = If[truthy[gt[env1["idle"], 0.]], (If[truthy[gt[div[env1["handed"], env1["idle"]], 1.]], 1., div[env1["handed"], env1["idle"]]]), 0.];
+      env0["up"] = mMap[rng[env0["cap"]], lfn[4, { env3["m"] = arg[args4, 0] };
+        Throw[add[elem[env1["kept_up"], env3["m"]], mul[(add[env0["nu"], mul[(sub[1., env0["nu"]]), env1["e"]]]), elem[env1["kept_down"], env3["m"]]]], ret]]];
+      env0["down"] = mMap[rng[env0["cap"]], lfn[4, { env3["m"] = arg[args4, 0] };
+        Throw[mul[mul[(sub[1., env0["nu"]]), (sub[1., env1["e"]])], elem[env1["kept_down"], env3["m"]]], ret]]];
+      self["opened" -> env1["s"]];
+      self["xi" -> div[self["lit_standing", env1["s"]], self["rho"]]];
+      self["mu" -> self["taken_at", env1["s"]]];
+      self["eta" -> mSum[env1["mid"]]];
+      self["h" -> sub[1., div[elem[env1["mid"], 0.], mSum[env1["mid"]]]]]], {iter1, 0., num[400.] - 1.}];
+    Throw[self, ret]]];
+  statik[klass, "of", mfn[1, { env0["rho"] = arg[args1, 0], env0["nu"] = arg[args1, 1], env0["DEG"] = arg[args1, 2] };
+    env0["key"] = "" <> str[env0["rho"]] <> "/" <> str[env0["nu"]] <> "/" <> str[env0["DEG"]] <> "";
+    If[truthy[eq[elem[Standing["CACHE"], env0["key"]], Null]],
+      setAt[Standing["CACHE"], env0["key"], Standing[{ "rho" -> env0["rho"], "nu" -> env0["nu"], "DEG" -> env0["DEG"] }]["settle"]]];
+    Throw[elem[Standing["CACHE"], env0["key"]], ret]]];
+  method[klass, "put_in", mfn[1, { env0["symbols"] = arg[args1, 0] };
+    env0["symbols"][str["ξ"] -> self["xi"]];
+    env0["symbols"][str["η"] -> self["eta"]];
+    env0["symbols"][str["h"] -> self["h"]];
+    env0["symbols"][str["μ"] -> self["mu"]];
+    Throw[env0["symbols"], ret]]]]];
 
 DefineClass[RayPart, "Part", Node, Function[{klass},
   field[klass, "part"];
@@ -3866,8 +4056,10 @@ DefineClass[Proved, "Proved", Node, Function[{klass},
     Throw["{\n  \"theorem\": " <> str[quoted[self["theorem"]]] <> ",\n  \"theories\": [\n    {\n      \"theory\": " <> str[quoted[self["theory"]]] <> ",\n      \"results\": [\n        {\n          \"signature\": " <> str[quoted[self["signature"]]] <> ",\n          \"variants\": [" <> str[self["json"]] <> "]\n        }\n      ]\n    }\n  ]\n}\n", ret]]];
   getter[klass, "registry", mfn[1,
     env0["sep"] = ", ";
+    env0["theory"] = mFirst[filt[Gen["theories"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[eq[env2["t"]["name"], self["theory"]], ret]]]];
     env0["steps"] = mJoin[mMap[self["steps"], lfn[3, { env2["l"] = arg[args3, 0] };
-      Throw[env2["l"]["registry"], ret]]], env0["sep"]];
+      Throw[env2["l"]["registry", env0["theory"]], ret]]], env0["sep"]];
     env0["parts"] = mJoin[mMap[self["parts"], lfn[3, { env2["p"] = arg[args3, 0] };
       Throw["{\"part\": " <> str[quoted[env2["p"]["part"]]] <> ", \"is\": " <> str[quoted[env2["p"]["stands"]]] <> ", \"because\": " <> str[quoted[env2["p"]["because"]]] <> "}", ret]]], env0["sep"]];
     env0["standing"] = mJoin[mMap[self["standing_for"], lfn[3, { env2["p"] = arg[args3, 0] };
@@ -4026,7 +4218,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
   staticField[klass, "MARK", dfn["\n@@ "]];
   staticField[klass, "BODY", dfn[list["this.momentum.norm", "p", "this.mass", "m", "this.clock_at(u)", "A"]]];
   staticField[klass, "RAYS_SAY", dfn["l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all."]];
-  staticField[klass, "SPACE_SAY", dfn["the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here."]];
+  staticField[klass, "SPACE_SAY", dfn["the same narrowings, counted in the points that stand at l. A meeting offers a swallow of one of its two ends into the other, taken where both stand and the settle takes it - \\xi^{2}\\mu of the meetings (vacuum.standing) - so l, seen from one end, gains half a point a swallow; and a creation hands one point back where there is one to hand back, 1 - \\eta + \\eta h of them - a firing is one event on one point. What the world grows behind a meeting, ahead of a ray, or where a creation has nothing to hand back is a new point, not one standing here."]];
   staticField[klass, "LIGHTS", dfn["lights"]];
   staticField[klass, "TAKES", dfn["takes"]];
   staticField[klass, "RAYS_PER_WAY", dfn["the rays at a local, per way"]];
@@ -4072,6 +4264,22 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     If[truthy[gt[env0["t"]["degree"], 0.]],
       mPush[env0["parts"], Expr["pown", Prover["rho"], env0["t"]["degree"]]]];
     Throw[Expr["simplify", Expr["mul", env0["parts"]]], ret]]];
+  method[klass, "density_read", mfn[1, { env0["t"] = arg[args1, 0] };
+    If[truthy[orV[env0["t"]["outside"], eq[env0["t"]["rule_id"], Null]]],
+      Throw[Prover["rho"], ret]];
+    env0["order"] = mMap[self["theory"]["rules"], lfn[3, { env2["r"] = arg[args3, 0] };
+      Throw[env2["r"]["id"], ret]]];
+    env0["at"] = mIndexOf[env0["order"], env0["t"]["rule_id"]];
+    env0["moved"] = list[Prover["rho"]];
+    Do[loopScope[1, env1["x"] = iter1;
+      env1["w"] = Prover["per_member", env1["x"]["ray_count"], Prover["members_of", env1["x"], True]];
+      If[truthy[(!eq[env1["w"], Null])],
+        mPush[env0["moved"], Expr["mul", list[Expr["num", env1["w"]], self["acts", env1["x"]]]]]]], {iter1, items[filt[filt[self["acting"], lfn[5, { env4["x"] = arg[args5, 0] };
+      Throw[andV[andV[(!eq[env4["x"]["rays"], "0"]), not[env4["x"]["outside"]]], (!eq[env4["x"]["rule_id"], Null])], ret]]], lfn[4, { env3["x"] = arg[args4, 0] };
+      Throw[lt[mIndexOf[env0["order"], env3["x"]["rule_id"]], env0["at"]], ret]]]]}];
+    Throw[Expr["simplify", Expr["add", env0["moved"]]], ret]]];
+  method[klass, "acts", mfn[1, { env0["t"] = arg[args1, 0] };
+    Throw[Expr["simplify", Expr["replace", Prover["body_of", env0["t"]], "\\rho", self["density_read", env0["t"]]]], ret]]];
   getter[klass, "premises", mfn[1,
     env0["out"] = list[];
     env0["equation"] = self["equation"];
@@ -4080,7 +4288,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["a"] = Expr["num", 0.];
     env0["steps"] = list[];
     Do[loopScope[1, env1["t"] = iter1;
-      env1["body"] = Prover["body_of", env1["t"]];
+      env1["body"] = self["acts", env1["t"]];
       env1["slope"] = Expr["simplify", Expr["d", env1["body"], "\\rho"]];
       env1["signed"] = Expr["simplify", Expr["mul", list[Expr["num", If[truthy[eq[env1["t"]["sign"], neg[1.]]], 1., neg[1.]]], env1["slope"]]]];
       env0["a"] = Expr["simplify", Expr["add", list[env0["a"], env1["signed"]]]];
@@ -4101,7 +4309,10 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     If[truthy[mEmpty[env0["reaching"]]],
       env0["count"] = len[filt[env0["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
         Throw[not[mEmpty[env2["t"]["rules"]]], ret]]]];
-      mPush[env0["out"], Step["of", Fact[{ "kind" -> "conserved", "of" -> "\\delta" }], "every rule is a function of its own match", list[], "a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants", list["every one of the " <> str[env0["count"]] <> " terms the line carries is a rule acting on the match it was handed", "none of them consults anything outside it, so agreement is carried and disagreement is only moved", "the DENSITY is pushed back at a = " <> str[Expr["show", env0["a"]]] <> ", which is a different quantity"]]]];
+      env0["moved"] = self["carried_by", env0["infos"]];
+      If[truthy[(!eq[env0["moved"], Null])],
+        mPush[env0["out"], env0["moved"]]];
+      mPush[env0["out"], Step["of", Fact[{ "kind" -> "conserved", "of" -> "\\delta" }], "every rule is a function of its own match", If[truthy[eq[env0["moved"], Null]], list[], list[env0["moved"]["fact"]["key"]]], "a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants", list["every one of the " <> str[env0["count"]] <> " terms the line carries is a rule acting on the match it was handed", "none of them consults anything outside it, so agreement is carried and disagreement is only moved", "the DENSITY is pushed back at a = " <> str[Expr["show", env0["a"]]] <> ", which is a different quantity"]]]];
     env0["turning"] = mFirst[filt[env0["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
       Throw[env2["t"]["kernel"], ret]]]];
     If[truthy[(!eq[env0["turning"], Null])],
@@ -4129,7 +4340,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
       mPush[env0["out"], Step["of", Fact["stands", env1["name"], Expr["num", 1.]], "the rewrite", list[], "a rewrite fires on every match it has, once a tick - that is what a rule of this model is. So its rate is ONE per match per tick, and the name on it says which rewrite rather than how often: there is nothing here to choose or to fit", list["" <> str[env1["name"]] <> " = 1 per match per tick"]]]], {iter1, items[env0["rates"]]}];
     Do[loopScope[1, env1["ledger"] = iter1;
       env1["parts"] = mMap[env0["acting"], lfn[4, { env3["t"] = arg[args4, 0] };
-        Throw[Expr["simplify", Expr["mul", list[Prover["body_of", env3["t"]], If[truthy[eq[env1["ledger"], "rays"]], env3["t"]["ray_count"], (If[truthy[eq[env1["ledger"], "space"]], env3["t"]["space_count"], env3["t"]["fold_count"]])]]]], ret]]];
+        Throw[Expr["simplify", Expr["mul", list[self["acts", env3["t"]], If[truthy[eq[env1["ledger"], "rays"]], env3["t"]["ray_count"], (If[truthy[eq[env1["ledger"], "space"]], env3["t"]["space_count"], env3["t"]["fold_count"]])]]]], ret]]];
       If[!truthy[mEmpty[env1["parts"]]],
         mPush[env0["out"], Step["of", Fact["stands", "the " <> str[env1["ledger"]] <> " line nets", Expr["simplify", Expr["add", env1["parts"]]]], "the line", list[], "every term of the line does something to the " <> str[env1["ledger"]] <> " ledger - its rate, times what its gates let through, times the count one firing puts in - and what the ledger does per point per tick is those added up. Nothing is left out and nothing is counted twice, which is the whole reason for reading it off the line rather than assembling it again wherever it is wanted", mMap[env0["acting"], lfn[4, { env3["t"] = arg[args4, 0] };
           env3["c"] = If[truthy[eq[env1["ledger"], "rays"]], env3["t"]["ray_count"], (If[truthy[eq[env1["ledger"], "space"]], env3["t"]["space_count"], env3["t"]["fold_count"]])];
@@ -4140,17 +4351,24 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
       env0["named"] = mFirst[mFirst[env0["meetings"]]["rules"]];
       env0["grown"] = Expr["simplify", Expr["add", mMap[env0["meetings"], lfn[3, { env2["t"] = arg[args3, 0] };
         Throw[env2["t"]["grew_apart_count"], ret]]]]];
-      mPush[env0["out"], Step["of", Fact["stands", "what bodies' rays grow where they meet", env0["grown"]], env0["named"], list[], "" <> str[env0["named"]] <> " read on two bodies' rays: each still leaves the point behind it where the way behind is dark, and behind a body's ray - lit by a source, not by CREATE, and met in the vacuum's dark half - nothing stands, so both gates are open", list["behind a vacuum ray: the ray CREATE lit with it, so nothing is grown", "behind a body's ray in the dark half: nothing, so a point is grown", "grown a meeting = " <> str[Expr["show", env0["grown"]]] <> ""]]];
+      mPush[env0["out"], Step["of", Fact["stands", "what bodies' rays grow where they meet", env0["grown"]], env0["named"], list[], "" <> str[env0["named"]] <> " read on two bodies' rays: each leaves the point behind it where the way behind is dark - and behind a body's ray, met where no vacuum stands, nothing does, so both gates are open", list["behind a ray: dark at 1 - \\rho in the vacuum, nothing at all behind a body's", "grown a meeting = " <> str[Expr["show", env0["grown"]]] <> ""]]];
       env0["rho_"] = Prover["rho"];
       mPush[env0["out"], Step["of", Fact["stands", "\\bar{n}", Expr["num", 0.]], "the world", list[], "how much of a way carries some body's ray, on the world's mean - a fact about what the world holds, not about its rules, so it is put in; in the settled vacuum, with no body in it, it is nought", list["\\bar{n} = 0 in the empty vacuum, an input where a world is asked about"]]];
       env0["ends_n"] = len[Prover["edge_ends"]];
       env0["edge_src"] = Prover["source_of", "Edge.active"];
       env0["eps"] = Expr["simplify", Expr["mul", list[Expr["num", env0["ends_n"]], Expr["field", "\\sigma"], Expr["field", "F"], Expr["sub", Expr["num", 1.], env0["rho_"]], Expr["pown", env0["rho_"], 2.]]]];
       mPush[env0["out"], Step["of", Fact["stands", "\\varepsilon", env0["eps"]], "the vacuum", list[], "what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing", list["Edge.active = " <> str[env0["edge_src"]] <> ": " <> str[env0["ends_n"]] <> " ends to a meeting", "\\varepsilon = " <> str[Expr["show", env0["eps"]]] <> ": \\sigma F\\rho^{2} meetings, " <> str[env0["ends_n"]] <> " ends, dark behind at 1 - \\rho"]]];
+      env0["carried_"] = Expr["simplify", Expr["add", mMap[env0["meetings"], lfn[3, { env2["t"] = arg[args3, 0] };
+        Throw[Expr["mul", list[self["acts", env2["t"]], env2["t"]["grew_count"]]], ret]]]]];
+      env0["in_line"] = Step["of", Fact["stands", "what the space line grows where rays meet", env0["carried_"]], env0["named"], list[], "the points the meetings of the line's own rays leave behind their two ends - the part of the vacuum's growth that already stands on the space line", mMap[filt[env0["meetings"], lfn[4, { env3["t"] = arg[args4, 0] };
+        Throw[(!eq[env3["t"]["grows"], "0"]), ret]]], lfn[3, { env2["t"] = arg[args3, 0] };
+        Throw["" <> str[env2["t"]["symbol"]] <> ": " <> str[env2["t"]["grows"]] <> " grown", ret]]]];
+      env0["in_line"]["rule" -> env0["named"]];
+      mPush[env0["out"], env0["in_line"]];
       env0["matter"] = Expr["simplify", Expr["mul", list[Expr["field", "\\sigma"], Expr["field", "F"], Expr["pown", Expr["field", "\\bar{n}"], 2.], env0["grown"]]]];
       mPush[env0["out"], Step["of", Fact["stands", "the world's matter grows", env0["matter"]], env0["named"], list[Fact["key_of", "is", "what bodies' rays grow where they meet"], Fact["key_of", "is", "\\bar{n}"]], "two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows", list["\\sigma F \\bar{n}^{2}: two bodies' rays facing on a way", "times " <> str[Expr["show", env0["grown"]]] <> " grown a meeting", "= " <> str[Expr["show", env0["matter"]]] <> ""]]]];
     Do[loopScope[1, env1["t"] = iter1;
-      env1["body"] = Prover["body_of", env1["t"]];
+      env1["body"] = self["acts", env1["t"]];
       env1["which"] = If[truthy[lt[env1["t"]["sign"], 0.]], "taken", "made"];
       env1["nm"] = mJoin[env1["t"]["rules"], ", "];
       env1["verb"] = If[truthy[lt[env1["t"]["sign"], 0.]], "takes", "makes"];
@@ -4175,13 +4393,33 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
         env1["c"] = Step["of", Fact["stands", "the rays a way of what is " <> str[env1["which"]] <> "", Expr["num", env1["w"]]], elem[env1["t"]["rules"], 0.], list[], "" <> str[env1["nm"]] <> " moves " <> str[Expr["show", env1["t"]["ray_count"]]] <> " rays a firing, and one match of it is " <> str[env1["members"]] <> " of a point's ways - so on each of those ways it moves " <> str[Expr["show", Expr["num", env1["w"]]]] <> ". That is the count a line written on one heading carries: the line's n is the rays on one way, not on a point", list["rays a firing: " <> str[Expr["show", env1["t"]["ray_count"]]] <> "", "one match: " <> str[env1["members"]] <> " ways", "rays a way: " <> str[Expr["show", Expr["num", env1["w"]]]] <> ""]];
         env1["c"]["rule" -> elem[env1["t"]["rules"], 0.]];
         mPush[env0["out"], env1["c"]]]], {iter1, items[env0["acting"]]}];
+    env0["order"] = mMap[self["theory"]["rules"], lfn[3, { env2["r"] = arg[args3, 0] };
+      Throw[env2["r"]["id"], ret]]];
+    env0["maker_"] = mFirst[filt[env0["acting"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[andV[andV[gt[env2["t"]["sign"], 0.], (!eq[env2["t"]["rays"], "0"])], not[env2["t"]["outside"]]], ret]]]];
+    If[truthy[andV[(!eq[env0["maker_"], Null]), (!eq[env0["maker_"]["rule_id"], Null])]],
+      env0["at"] = mIndexOf[env0["order"], env0["maker_"]["rule_id"]];
+      env0["ahead"] = filt[filt[env0["acting"], lfn[4, { env3["t"] = arg[args4, 0] };
+        Throw[andV[andV[andV[(!eq[env3["t"], env0["maker_"]]), (!eq[env3["t"]["rays"], "0"])], not[env3["t"]["outside"]]], (!eq[env3["t"]["rule_id"], Null])], ret]]], lfn[3, { env2["t"] = arg[args3, 0] };
+        Throw[lt[mIndexOf[env0["order"], env2["t"]["rule_id"]], env0["at"]], ret]]];
+      env0["reads"] = self["density_read", env0["maker_"]];
+      env0["names"] = mJoin[mMap[env0["ahead"], lfn[3, { env2["t"] = arg[args3, 0] };
+        Throw[mJoin[env2["t"]["rules"], global["sep2"]], ret]]], global["sep2"]];
+      env0["after"] = If[truthy[mEmpty[env0["names"]]], "nothing that moves rays", env0["names"]];
+      env0["listed"] = If[truthy[mEmpty[env0["names"]]], "none", env0["names"]];
+      env0["r"] = Step["of", Fact["stands", "the density the making reads", env0["reads"]], elem[env0["maker_"]["rules"], 0.], list[], "a tick runs the rules in the theory's order, each over what the ones before it left. " <> str[mJoin[env0["maker_"]["rules"], global["sep2"]]] <> " runs after " <> str[env0["after"]] <> ", so the density it reads is the one the tick began with, moved by what those took and made on a way", list["the order: " <> str[mJoin[env0["order"], global["sep2"]]] <> "", "before " <> str[elem[env0["maker_"]["rules"], 0.]] <> ", moving rays: " <> str[env0["listed"]] <> "", "the making reads " <> str[Expr["show", env0["reads"]]] <> ""]];
+      env0["r"]["rule" -> elem[env0["maker_"]["rules"], 0.]];
+      mPush[env0["out"], env0["r"]];
+      env0["own"] = Step["of", Fact["stands", "the density " <> str[env0["maker_"]["rule_id"]] <> " reads", env0["reads"]], elem[env0["maker_"]["rules"], 0.], list[], "the same density, named by the rule that reads it", list[]];
+      env0["own"]["rule" -> elem[env0["maker_"]["rules"], 0.]];
+      mPush[env0["out"], env0["own"]]];
     env0["maker"] = mFirst[filt[env0["acting"], lfn[3, { env2["t"] = arg[args3, 0] };
       Throw[gt[env2["t"]["sign"], 0.], ret]]]];
     If[truthy[(!eq[env0["maker"], Null])],
       env0["parts"] = list[Expr["field", env0["maker"]["rate"]]];
       If[truthy[(!eq[env0["maker"]["share"], Null])],
         mPush[env0["parts"], env0["maker"]["share"]]];
-      env0["s"] = Step["of", Fact["stands", "S", Expr["simplify", Expr["mul", env0["parts"]]]], elem[env0["maker"]["rules"], 0.], list[], "" <> str[mJoin[env0["maker"]["rules"], global["sep2"]]] <> " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", list[]];
+      env0["s"] = Step["of", Fact["stands", "S", Expr["simplify", Expr["replace", Expr["mul", env0["parts"]], "\\rho", self["density_read", env0["maker"]]]]], elem[env0["maker"]["rules"], 0.], list[], "" <> str[mJoin[env0["maker"]["rules"], global["sep2"]]] <> " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", list[]];
       env0["s"]["rule" -> elem[env0["maker"]["rules"], 0.]];
       mPush[env0["out"], env0["s"]]];
     env0["lit"] = mFirst[filt[env0["acting"], lfn[3, { env2["t"] = arg[args3, 0] };
@@ -4193,18 +4431,25 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["source"] = mFirst[filt[env0["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
       Throw[env2["t"]["outside"], ret]]]];
     If[truthy[(!eq[env0["source"], Null])],
-      env0["chosen"] = list[Expr["field", "\\bar{m}_{x}"], Expr["field", "l.DEG"]];
+      env0["over"] = If[truthy[eq[env0["source"]["term"]["rule"], Null]], "", env0["source"]["term"]["rule"]["over"]];
+      env0["over_s"] = If[truthy[eq[env0["over"], "Boundary"]], "EMISSION is over a Boundary: one way of a point, so the choice is over l.DEG of them", "EMISSION is over a " <> str[env0["over"]] <> ""];
+      env0["where_s"] = If[truthy[(orV[eq[env0["source"]["term"]["rule"], Null], eq[env0["source"]["term"]["rule"]["where"], Null]])], "it is matched", env0["source"]["term"]["rule"]["where"]["source"]];
+      env0["chosen"] = If[truthy[eq[env0["over"], "Boundary"]], list[Expr["field", "\\bar{m}_{x}"], Expr["field", "l.DEG"]], list[Expr["field", "\\bar{m}_{x}"]]];
       If[truthy[(!eq[env0["source"]["asked"], Null])],
         mPush[env0["chosen"], env0["source"]["asked"]]];
       env0["mass"] = Expr["call", "l.choose", Expr["simplify", Expr["mul", env0["chosen"]]]];
-      mPush[env0["out"], Step["of", Fact["stands", "l.\\bar{m}", env0["mass"]], "put in from outside", list[], "the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this", list["the term is " <> str[env0["source"]["symbol"]] <> "", "l.\\bar{m} = " <> str[Expr["show", env0["mass"]]] <> ""]]];
+      mPush[env0["out"], Step["of", Fact["stands", "l.\\bar{m}", env0["mass"]], "put in from outside", list[], "the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this", list["the term is " <> str[env0["source"]["symbol"]] <> "", env0["over_s"], "it fires where " <> str[env0["where_s"]] <> " - which ways emit is the source's own to decide", "l.\\bar{m} = " <> str[Expr["show", env0["mass"]]] <> ""]]];
       env0["parts"] = list[env0["mass"]];
       If[truthy[(!eq[env0["source"]["around"], Null])],
         mPush[env0["parts"], env0["source"]["around"]]];
       env0["sigma"] = Expr["simplify", Expr["mul", env0["parts"]]];
       mPush[env0["out"], Step["of", Fact["stands", "what a body puts out", env0["sigma"]], "put in from outside", list[], "what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED \\bar{m}_{x} BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of \\bar{c} whose period is 1/\\bar{m}_{x}. Calling the same number \\Sigma_{0} here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them", list["the term is " <> str[env0["source"]["symbol"]] <> ""]]];
-      mPush[env0["out"], Step["of", Fact[{ "kind" -> "conserved", "of" -> "what a body puts out" }], "the kernel", list[], "what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it", list[]]];
-      mPush[env0["out"], Step["of", Fact[{ "kind" -> "isotropic", "of" -> "what a body puts out" }], "put in from outside", list[], "a body lights its exits alike, so what leaves it goes every way alike", list[]]];
+      env0["carried"] = self["carried_by", env0["infos"]];
+      If[truthy[(!eq[env0["carried"], Null])],
+        If[truthy[not[mSome[env0["out"], lfn[3, { env2["x"] = arg[args3, 0] };
+          Throw[eq[env2["x"]["fact"]["key"], env0["carried"]["fact"]["key"]], ret]]]]],
+          mPush[env0["out"], env0["carried"]]];
+        mPush[env0["out"], Step["of", Fact[{ "kind" -> "conserved", "of" -> "what a body puts out" }], "carried, never made or taken", list[env0["carried"]["fact"]["key"]], "what a source puts out leaves it as lit rays, and the rule that carries a lit ray moves it without making or taking one - its body moves nothing on the ray ledger. So what was put out is all still there however far it has gone, only further out", list["" <> str[env0["carried"]["via"]] <> ": " <> str[Expr["show", env0["carried"]["fact"]["to"]]] <> " rays", "so what a body puts out is conserved on its way out"]]]];
       env0["movers"] = filt[self["theory"]["rules"], lfn[3, { env2["r"] = arg[args3, 0] };
         Throw[mContains[env2["r"]["source"], "momentum = "], ret]]];
       env0["terms"] = mMap[env0["movers"], lfn[3, { env2["r"] = arg[args3, 0] };
@@ -4281,8 +4526,38 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
       Throw["" <> str[env2["x"]] <> "", ret]]], ", "];
     If[truthy[lt[mAbs[(sub[env0["power"], sub[env0["dim_n"], 1.]])], 0.15]],
       mPush[env0["out"], Step["of", Fact[{ "kind" -> "grows", "of" -> "shell", "to" -> Expr["to_power", Expr["sym", "r"], Expr["sub", Expr["field", "D"], Expr["num", 1.]]] }], "how many places are r steps out", list[], "the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has", list["" <> str[env0["geo"]["name"]] <> ": " <> str[env0["geo"]["DEG"]] <> " exits in " <> str[env0["dim_n"]] <> " components", "first reached at r = 1 .. 10: " <> str[env0["counts_s"]] <> "", "the power, off r = 6 to 10: " <> str[Fmt["fixed", env0["power"], 4.]] <> " - the dimension less one, " <> str[sub[env0["dim_n"], 1.]] <> "", "shell(r) \\propto r^{D - 1}"]]]];
-    mPush[env0["out"], Step["of", Fact[{ "kind" -> "isotropic", "of" -> "\\delta" }], "the lattice", list[], "the tiling has no preferred direction, so what spreads through it goes every way alike", list[]]];
+    env0["facing_s"] = Prover["source_of", "Ray.facing"];
+    env0["back_n"] = len[filt[rng[env0["geo"]["DEG"]], lfn[3, { env2["d"] = arg[args3, 0] };
+      Throw[lt[(elem[env0["geo"]["offsets"], env0["geo"]["opposite", env2["d"]]]["dot", elem[env0["geo"]["offsets"], env2["d"]]]), 0.], ret]]]];
+    env0["F_"] = div[env0["back_n"], env0["geo"]["DEG"]];
+    mPush[env0["out"], Step["of", Fact["stands", "F", Expr["num", env0["F_"]]], "the share of the ray across that is coming back", list[], "a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads: the ray on the far point's OPPOSITE way. A ray's heading is its own way's offset, so the ray across heads along the opposite offset - straight back across the edge. Counted on the lattice's own ways: every one of them has its opposite pointing back, so all of the ray across that is lit is coming back", list["Ray.facing = " <> str[env0["facing_s"]] <> ": the ray on the far point's opposite way", "" <> str[env0["geo"]["name"]] <> ": of " <> str[env0["geo"]["DEG"]] <> " ways, the opposite offset points back across the edge on " <> str[env0["back_n"]] <> "", "F = " <> str[Fmt["fixed", env0["F_"], 6.]] <> ""]]];
+    env0["offs"] = env0["geo"]["offsets"];
+    env0["drift"] = mReduce[env0["offs"], Vector["zero", env0["dim_n"]], lfn[3, { env2["a"] = arg[args3, 0], env2["o"] = arg[args3, 1] };
+      Throw[add[env2["a"], env2["o"]], ret]]];
+    env0["moment"] = lfn[2, { env1["i"] = arg[args2, 0], env1["j"] = arg[args2, 1] };
+      Throw[mReduce[env0["offs"], 0., lfn[4, { env3["a"] = arg[args4, 0], env3["o"] = arg[args4, 1] };
+        Throw[add[env3["a"], mul[elem[env3["o"]["components"], env1["i"]], elem[env3["o"]["components"], env1["j"]]]], ret]]], ret]];
+    env0["diag"] = mMap[rng[env0["dim_n"]], lfn[3, { env2["i"] = arg[args3, 0] };
+      Throw[env0["moment"][env2["i"], env2["i"]], ret]]];
+    env0["across"] = mReduce[rng[env0["dim_n"]], 0., lfn[3, { env2["a"] = arg[args3, 0], env2["i"] = arg[args3, 1] };
+      Throw[mReduce[filt[rng[env0["dim_n"]], lfn[6, { env5["j"] = arg[args6, 0] };
+        Throw[(!eq[env5["j"], env2["i"]]), ret]]], env2["a"], lfn[5, { env4["b"] = arg[args5, 0], env4["j"] = arg[args5, 1] };
+        Throw[Fmt["max", env4["b"], mAbs[env0["moment"][env2["i"], env4["j"]]]], ret]]], ret]]];
+    env0["even"] = mEvery[env0["diag"], lfn[3, { env2["x"] = arg[args3, 0] };
+      Throw[lt[mAbs[(sub[env2["x"], elem[env0["diag"], 0.]])], 0.000001], ret]]];
+    env0["diag_s"] = mJoin[mMap[env0["diag"], lfn[3, { env2["x"] = arg[args3, 0] };
+      Throw[Fmt["fixed", env2["x"], 4.], ret]]], ", "];
+    If[truthy[andV[andV[lt[env0["drift"]["norm"], 0.000001], env0["even"]], lt[env0["across"], 0.000001]]],
+      mPush[env0["out"], Step["of", Fact[{ "kind" -> "isotropic", "of" -> "\\delta" }], "the lattice", list[], "what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike", list["" <> str[env0["geo"]["name"]] <> ": " <> str[env0["geo"]["DEG"]] <> " offsets in " <> str[env0["dim_n"]] <> " components", "their sum: (" <> str[env0["drift"]["key"]] <> ") - no drift", "second moment along each axis: " <> str[env0["diag_s"]] <> "", "largest across two axes: " <> str[Fmt["fixed", env0["across"], 4.]] <> "", "so \\delta goes every way alike"]]]];
     Throw[env0["out"], ret]]];
+  method[klass, "carried_by", mfn[1, { env0["infos"] = arg[args1, 0] };
+    env0["mover"] = mFirst[filt[env0["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[andV[env2["t"]["transport"], not[mEmpty[env2["t"]["rules"]]]], ret]]]];
+    If[truthy[orV[eq[env0["mover"], Null], (!eq[env0["mover"]["rays"], "0"])]],
+      Throw[Null, ret]];
+    env0["st"] = Step["of", Fact["stands", "what " <> str[elem[env0["mover"]["rules"], 0.]] <> " does to the rays", Expr["num", 0.]], elem[env0["mover"]["rules"], 0.], list[], "" <> str[env0["mover"]["says"]] <> " - the body moves a lit ray on and switches none on or off, so its ledger on the rays is nought", list["rays: " <> str[env0["mover"]["rays"]] <> ""]];
+    env0["st"]["rule" -> elem[env0["mover"]["rules"], 0.]];
+    Throw[env0["st"], ret]]];
   method[klass, "from_rule", mfn[1, { env0["t"] = arg[args1, 0] };
     env0["s"] = Store[{}];
     env0["name"] = elem[env0["t"]["rules"], 0.];
@@ -4487,14 +4762,29 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     Throw["" <> str[env0["lhs"]] <> " = " <> str[env0["rhs"]] <> "", ret]]];
   statik[klass, "POPULATION", mfn[1,
     Throw[Expr["field", "\\rho"], ret]]];
-  getter[klass, "isotropic_population", mfn[1,
+  method[klass, "isotropic_population", mfn[1, { env0["s"] = arg[args1, 0] };
+    env0["medium"] = env0["s"]["get", "isotropic", "\\delta"];
+    env0["create"] = Prover["source_of", "Vertex.CREATE"];
+    env0["lit"] = Prover["source_of", "Boundary.activate"];
+    env0["every_way"] = orV[mContains[env0["create"], "rays.each.activate"], mContains[env0["create"], "rays.for("]];
+    env0["one_a_way"] = andV[mContains[env0["lit"], "= true"], not[mContains[env0["lit"], "+"]]];
+    If[truthy[not[(andV[andV[env0["every_way"], env0["one_a_way"]], (!eq[env0["medium"], Null])])]],
+      fail["the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: " <> str[env0["create"]] <> ") and a way holds one ray (Boundary.activate: " <> str[env0["lit"]] <> ")"]];
+    env0["st"] = self["population_said"];
+    env0["st"]["upon" -> list[env0["medium"]["fact"]["key"]]];
+    env0["create_s"] = mJoin[mSplit[env0["create"], "\n"], "; "];
+    env0["st"]["working" -> mConcat[list["Vertex.CREATE: " <> str[env0["create_s"]] <> " - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " <> str[env0["lit"]] <> " - a way is lit or not, it holds no count"], env0["st"]["working"]]];
+    Throw[env0["st"], ret]]];
+  getter[klass, "population_said", mfn[1,
     Throw[Step["of", Fact["stands", "n", Prover["POPULATION"]], "the density is the share of ways lit", list[], "\\rho is not a second population: it is the lit ways of a point over all DEG of them, each way's count clamped to one before it is counted and the whole averaged over the headings - which is what the field computes at every cell. The line's n is the count on one heading. So the two are one name on two conditions. ISOTROPIC: the rules light every exit of a point alike and turn a heading by a record that is the same from every side, so nothing picks a heading out and the average over the headings is the count on any one. DILUTE: a way holds at most one ray, so clamping it to one changes nothing. Both hold in the vacuum the line is about; where a way carries more than one ray, \\rho saturates at one while n keeps counting, and the meeting term the reading writes as n^{2} is the field's \\rho^{2} - one pair per edge per tick. Read per point rather than per heading, n would be the rays over all the ways and the same statement is \\rho = n/DEG, the lattice's count of ways being exactly the factor that stands in l.choose and in front of the creation term", list["\\rho = \\langle \\min(1, n_{d}) \\rangle_{d} - the lit ways over all DEG of them", "isotropic: every heading alike, so \\langle n_{d} \\rangle_{d} = n", "dilute: at most one ray a way, so \\min(1, n) = n", "so \\rho = n on a heading, and \\rho = n/DEG per point"]], ret]]];
   statik[klass, "tidy", mfn[1, { env0["e"] = arg[args1, 0] };
     Throw[Expr["deep_factored", Expr["simplify", Expr["expand", Expr["simplify", env0["e"]]]]], ret]]];
   statik[klass, "neat", mfn[1, { env0["e"] = arg[args1, 0] };
     Throw[Expr["deep_factored", Expr["simplify", env0["e"]]], ret]]];
   method[klass, "filled_term", mfn[1, { env0["t"] = arg[args1, 0], env0["fill"] = arg[args1, 1] };
-    Throw[Prover["neat", Expr["replace", Expr["evaluate", env0["t"]["expr"], env0["fill"]], "n", Prover["POPULATION"]]], ret]]];
+    env0["got"] = Prover["neat", Expr["replace", Expr["evaluate", env0["t"]["expr"], env0["fill"]], "n", Prover["POPULATION"]]];
+    env0["reads"] = If[truthy[eq[env0["t"]["rule_id"], Null]], Null, self["store"]["fact", "is", "the density " <> str[env0["t"]["rule_id"]] <> " reads"]];
+    Throw[If[truthy[eq[env0["reads"], Null]], env0["got"], Prover["neat", Expr["replace", env0["got"], Prover["POPULATION"]["label"], Expr["replace", env0["reads"]["to"], "\\rho", Prover["POPULATION"]]]]], ret]]];
   method[klass, "operators_on", mfn[1, { env0["name"] = arg[args1, 0] };
     env0["left"] = self["left_operators"];
     Throw[If[truthy[mEmpty[env0["left"]]], env0["name"], "(" <> str[mJoin[env0["left"], global["plus"]]] <> ")" <> str[env0["name"]] <> ""], ret]]];
@@ -4528,8 +4818,18 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["used"] = Prover["constants_in", env0["s"], env0["fill"], env0["moving"]];
     env0["counted"] = lfn[2, { env1["t"] = arg[args2, 0] };
       Throw[If[truthy[eq[env0["ledger"], "space"]], Expr["neg", env1["t"]["held_count"]], env1["t"]["fold_count"]], ret]];
+    env0["fold_src"] = Prover["source_of", "Vertex.fold"];
+    env0["guarded"] = andV[andV[andV[eq[env0["ledger"], "folds"], mContains[env0["fold_src"], "!b.alive"]], mContains[env0["fold_src"], "hold"]], lt[mIndexOf[env0["fold_src"], "return if"], mIndexOf[env0["fold_src"], "folds["]]];
+    env0["sign_of"] = lfn[2, { env1["e"] = arg[args2, 0] };
+      Throw[Expr["numeric", Expr["evaluate", env1["e"], env0["fill"]], env0["fill"]], ret]];
+    env0["backs"] = filt[self["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[andV[andV[andV[andV[(!eq[env2["t"]["term"]["rule"], Null]), not[env2["t"]["transport"]]], not[env2["t"]["settles"]]], (!eq[env2["t"]["held"], "0"])], gt[env0["sign_of"][env2["t"]["held_count"]], 0.]], ret]]];
+    env0["term_of"] = lfn[2, { env1["t"] = arg[args2, 0] };
+      env1["swallows"] = andV[andV[andV[andV[env0["guarded"], (!eq[env1["t"]["held"], "0"])], lt[env0["sign_of"][env1["t"]["held_count"]], 0.]], gt[env0["sign_of"][env1["t"]["fold_count"]], 0.]], not[mEmpty[env0["backs"]]]];
+      Throw[If[truthy[env1["swallows"]], Prover["neat", Expr["add", mMap[env0["backs"], lfn[4, { env3["b"] = arg[args4, 0] };
+        Throw[Prover["neat", Expr["mul", list[env3["b"]["held_count"], self["filled_term", env3["b"], env0["fill"]]]]], ret]]]]], Prover["neat", Expr["mul", list[env0["counted"][env1["t"]], self["filled_term", env1["t"], env0["fill"]]]]]], ret]];
     env0["rhs"] = If[truthy[mEmpty[env0["moving"]]], Expr["num", 0.], Expr["add", mMap[env0["moving"], lfn[3, { env2["t"] = arg[args3, 0] };
-      Throw[Prover["neat", Expr["mul", list[env0["counted"][env2["t"]], self["filled_term", env2["t"], env0["fill"]]]]], ret]]]]];
+      Throw[env0["term_of"][env2["t"]], ret]]]]];
     env0["lhs"] = If[truthy[eq[env0["ledger"], "space"]], "\\partial_{t}s", "\\partial_{t}n_{f}"];
     env0["what"] = If[truthy[eq[env0["ledger"], "space"]], "a point held at the local - the world's count read from the hub's side, so a swallow is one more here and a hand-back one fewer, and a point the world grows is a new local rather than one held here", "a fold of the record"];
     Throw[Step["of", Fact["stands", env0["lhs"], env0["rhs"]], "with every factor written in", mConcat[mMap[env0["used"], lfn[3, { env2["n"] = arg[args3, 0] };
@@ -4549,7 +4849,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
   method[klass, "ledgers_are_one", mfn[1, { env0["s"] = arg[args1, 0], env0["folds"] = arg[args1, 1], env0["space"] = arg[args1, 2] };
     env0["together"] = Expr["collected", Expr["gather", Expr["expand", Expr["sub", env0["space"]["fact"]["to"], env0["folds"]["fact"]["to"]]]]];
     env0["lhs"] = "\\partial_{t}s - \\partial_{t}n_{f}";
-    Throw[Step["of", Fact["stands", env0["lhs"], env0["together"]], "the record is the space held", list[env0["folds"]["fact"]["key"], env0["space"]["fact"]["key"]], "the same firings move both ledgers, and nothing is handed back by decree. ANNIHILATION folds a point into the hub and writes one fold on the way it came by: one held, one written. CREATION lights every exit and unfolds - and unfolding is gated twice on the same record: a fold comes off a way only `if folds[d] > 0`, and a point comes back only `if held.last != None`, and a hub holds one point per fold it wrote. Read as the shares they are, the ways that lose a fold number n_{f} in expectation and so do the points that come back: the hand-back is what the gates come to on aggregate, not a line in the rule. So the space a local holds and the record it keeps move together, tick for tick, and their difference does not move at all. Integrated, s - n_{f} is a constant, and it is one: a local holds itself and one point per fold. THAT IS WHERE THE POPULATION'S LINE STANDS ON THE SPACE: it never names s, but its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there - both are the space, read through the record", list["\\partial_{t}n_{f} = " <> str[Expr["show", env0["folds"]["fact"]["to"]]] <> "", "\\partial_{t}s = " <> str[Expr["show", env0["space"]["fact"]["to"]]] <> "", "" <> str[env0["lhs"]] <> " = " <> str[Expr["show", env0["together"]]] <> "", "a meeting: one point held, one fold written", "a creation: `if folds[d] > 0` on each of DEG ways is n_{f} folds off; `if held.last != None` is n_{f} points back - the same record, twice", "so s - n_{f} does not move: s = 1 + n_{f}, a local holds itself and one point per fold", "the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by that record"]], ret]]];
+    Throw[Step["of", Fact["stands", env0["lhs"], env0["together"]], "the record is not the space held", list[env0["folds"]["fact"]["key"], env0["space"]["fact"]["key"]], "the same firings move both ledgers, but not by the same counts, and nothing is handed back by decree. ANNIHILATION writes a fold on every meeting, but folds a point only where both of its points stand and the settle takes the swallow - \\xi^{2}\\mu of the meetings. CREATION takes the folds off the ways it clears, but hands back a point only where there is one to hand back - the point itself where it was folded away, its last held point where it stands and holds any: 1 - \\eta + \\eta h of the creations (vacuum.standing). So the space a local holds is not its record, and what the two lines differ by is printed here rather than asserted. THE POPULATION'S LINE STANDS ON THE RECORD, NOT ON THE SPACE: it never names s - its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there", list["\\partial_{t}n_{f} = " <> str[Expr["show", env0["folds"]["fact"]["to"]]] <> "", "\\partial_{t}s = " <> str[Expr["show", env0["space"]["fact"]["to"]]] <> "", "" <> str[env0["lhs"]] <> " = " <> str[Expr["show", env0["together"]]] <> "", "a meeting: one fold written always, one point held at \\xi^{2}\\mu", "a creation: the folds off every way it clears, one point back at 1 - \\eta + \\eta h", "so s - n_{f} moves: the record is what steers a heading, the space is what stands", "the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by the record"]], ret]]];
   getter[klass, "fold_weight", mfn[1,
     env0["meet"] = mFirst[filt[self["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
       Throw[andV[andV[eq[env2["t"]["degree"], 2.], not[mEmpty[env2["t"]["rules"]]]], (!eq[env2["t"]["folds"], "0"])], ret]]]];
@@ -4582,8 +4882,11 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
       Throw[Expr["show", Expr["gather", Expr["expand", Expr["evaluate", env1["x"], env0["fill"]]]]], ret]];
     env0["same"] = andV[eq[env0["inf"]["to"]["kind"], "root"], (orV[eq[env0["flat"][env0["balance"]], env0["flat"][env0["inf"]["to"]["base"]]], eq[env0["flat"][env0["balance"]], env0["flat"][Expr["neg", env0["inf"]["to"]["base"]]]]])];
     If[!truthy[env0["same"]],
+      env0["geo"] = self["theory"]["lattice"];
+      If[truthy[eq[env0["geo"], Null]],
+        Throw[Null, ret]];
       env0["env"] = Model["copy", env0["fill"]];
-      env0["env"][str["DEG"] -> 8.];
+      env0["env"][str["DEG"] -> env0["geo"]["DEG"]];
       env0["at"] = Expr["numeric", Expr["evaluate", env0["inf"]["to"], env0["env"]], env0["env"]];
       env0["env"][str["\\rho"] -> env0["at"]];
       env0["v"] = Expr["numeric", Expr["evaluate", env0["balance"], env0["env"]], env0["env"]];
@@ -4616,6 +4919,27 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     If[truthy[(!eq[env0["inf"], Null])],
       mPush[env0["upon"], env0["inf"]["key"]]];
     Throw[Step["of", Fact["stands", env0["lhs"], env0["rhs"]], "the record written as the density", env0["upon"], "with the record settled it is a function of the density, so \\partial_{t}n_{f} is nought and \\nabla n_{f} is the record's slope times \\nabla\\rho - the chain rule, on the line above. Every n_{f} on the right is the same function. What is left is one equation in the density alone, and the term the growth left behind is the vacuum's own restoring term: the making against the taking, which is nought exactly where the vacuum has settled, \\rho = \\rho_{\\infty}, and pushes back everywhere else. Near a body the record is steep and that slope is what bends a heading; far from everything it is flat and the line is a ray carried at \\bar{c}, sourced by the masses", mConcat[list["n_{f} = " <> str[Expr["show", env0["nf"]]] <> "", "\\nabla n_{f} = " <> str[Expr["show", env0["slope"]]] <> "·\\nabla\\rho", "" <> str[env0["lhs"]] <> " = " <> str[Expr["show", env0["rhs"]]] <> ""], If[truthy[eq[env0["inf"], Null]], list[], list["the making against the taking is nought at \\rho_{\\infty} = " <> str[Expr["show", env0["inf"]["to"]]] <> ""]]]], ret]]];
+  statik[klass, "at_settled", mfn[1, { env0["s"] = arg[args1, 0], env0["e"] = arg[args1, 1] };
+    env0["sq"] = Expr["to_power", Prover["POPULATION"], Expr["num", 2.]];
+    env0["inf"] = env0["s"]["fact", "is", "\\rho_{\\infty}"];
+    If[truthy[orV[orV[eq[env0["inf"], Null], (!eq[env0["inf"]["to"]["kind"], "root"])], eq[env0["inf"]["to"]["base"], Null]]],
+      Throw[env0["e"], ret]];
+    env0["base"] = env0["inf"]["to"]["base"];
+    env0["terms"] = If[truthy[eq[env0["base"]["kind"], "add"]], env0["base"]["of"], list[env0["base"]]];
+    env0["taking"] = mFirst[filt[env0["terms"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[orV[eq[Expr["show", env2["t"]], Expr["show", Expr["neg", env0["sq"]]]], eq[Expr["show", env2["t"]], "-" <> str[Expr["show", env0["sq"]]] <> ""]], ret]]]];
+    If[truthy[eq[env0["taking"], Null]],
+      Throw[env0["e"], ret]];
+    env0["making"] = Expr["add", filt[env0["terms"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[(!eq[env2["t"], env0["taking"]]), ret]]]];
+    env0["at"] = Expr["evaluate", env0["e"], Prover["settled", env0["s"]]];
+    env0["same"] = lfn[2, { env1["x"] = arg[args2, 0] };
+      Throw[eq[Expr["show", env1["x"]], Expr["show", env0["sq"]]], ret]];
+    env0["top"] = lfn[2, { env1["x"] = arg[args2, 0] };
+      Throw[If[truthy[env0["same"][env1["x"]]], env0["making"], (If[truthy[eq[env1["x"]["kind"], "mul"]], Expr["mul", mMap[env1["x"]["of"], lfn[4, { env3["f"] = arg[args4, 0] };
+        Throw[If[truthy[env0["same"][env3["f"]]], env0["making"], env3["f"]], ret]]]], (If[truthy[eq[env1["x"]["kind"], "add"]], Expr["add", mMap[env1["x"]["of"], lfn[4, { env3["f"] = arg[args4, 0] };
+        Throw[env0["top"][env3["f"]], ret]]]], env1["x"]])])], ret]];
+    Throw[Prover["neat", env0["top"][env0["at"]]], ret]]];
   statik[klass, "reach", mfn[1, { env0["r"] = arg[args1, 0] };
     Throw[Expr["field", "l.reach\\paren{" <> str[env0["r"]] <> "}"], ret]]];
   method[klass, "remembered", mfn[1, { env0["s"] = arg[args1, 0], env0["agg"] = arg[args1, 1] };
@@ -4634,15 +4958,23 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     Throw[Step["of", Fact["stands", "\\rho_{l}\\paren{t}", env0["rhs"]], "each body from its own distance", list[env0["back"]["fact"]["key"]], "the mass at a local is nought unless a body stands there, so of the sum over every R only those terms stand whose path ends on a body - one term per body the heading looks back at, at that body's own distance x.\\bar{R}: the length of the walk from l to where the body WAS, x.\\bar{R} ticks ago, since that is when the ray left it. The distance is implicit in itself, as a retarded one is, and the body's rate and its \\beta are read at that tick too. THIS SUM IS RIGHT WHERE A SUM OF SOURCES WAS WRONG: two bodies cannot share a local, but their rays can, and what arrives adds", list["x = x_{@t}: every body at its own time, bound once in the sum - when the rays that reach the local left it, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "only the R that land on a body survive the sum: one term each", "x.\\bar{m}: body x's mass - what it is is its own line, and it is never put in here; l.\\bar{m} is kept for the mass AT this local", "\\rho_{l}\\paren{t} = " <> str[Expr["show", env0["rhs"]]] <> ""]], ret]]];
   method[klass, "forgotten", mfn[1, { env0["s"] = arg[args1, 0], env0["each"] = arg[args1, 1], env0["settled"] = arg[args1, 2] };
     env0["rho_inf"] = Expr["field", "\\rho_{\\infty}"];
-    env0["nf"] = Expr["swap", env0["settled"]["fact"]["to"], Expr["to_power", Prover["POPULATION"], Expr["num", 2.]], Expr["mul", list[Expr["field", "DEG"], Expr["sub", Expr["num", 1.], Prover["POPULATION"]]]]];
+    env0["nf"] = Prover["at_settled", self["store"], env0["settled"]["fact"]["to"]];
     env0["nf"] = Prover["tidy", env0["nf"]];
     env0["reach"] = env0["s"]["fact", "is", "l.reach\\paren{\\bar{R}}"];
     env0["at"] = If[truthy[eq[env0["reach"], Null]], Prover["reach", "\\bar{R}"], Prover["neat", Expr["evaluate", env0["reach"]["to"], Prover["settled", env0["s"]]]]];
     env0["term"] = Expr["mul", list[Prover["reach", "x.\\bar{R}"], Expr["field", "x.\\bar{m}"]]];
     env0["rhs"] = Expr["add", list[env0["rho_inf"], Expr["call", "\\sum_{x = x_{@t}}", env0["term"]]]];
     Throw[Step["of", Fact["stands", "\\rho_{l}\\paren{t}", env0["rhs"]], "ignorant of what came before", list[env0["each"]["fact"]["key"], env0["settled"]["fact"]["key"]], "nothing is known of the dynamics before the tick the line is read at, and an infinite past is assumed: every body's field has propagated as far as it ever will, so no transient is left in the sum and along every path the vacuum is the settled one - what survives a step is the same at every step: the settled density, and the settled record, which at that density is DEG/2, one fold for every two ways, the record at which a creation takes off exactly what the meetings write. WHAT IS NOT FORGOTTEN IS THE LIGHT'S OWN TRAVEL: a step is a tick, so what reaches the local from body x left it x.\\bar{R} ticks ago, and the body xs read where it WAS then and at the mass it HAD then - its \\beta inside its choice included. The distance is to that place, and is implicit in itself, as a retarded distance is. That is the field of any number of bodies at a local, each from its own distance through whatever space lies between - the distance is the lattice's own walk", list["the past is infinite and unknown: every field has arrived, no transient - but t stays, in the retardation", "x = x_{@t}: every body at its own time, bound once in the sum - when the rays left it, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "along the path the vacuum is settled: \\rho = \\rho_{\\infty}, n_{f} = " <> str[Expr["show", env0["nf"]]] <> "", "so l.reach\\paren{\\bar{R}} = " <> str[Expr["show", env0["at"]]] <> " along every path", "x.\\bar{m}: each body's mass as it was when the rays left - its own line, never put in here", "\\rho_{l}\\paren{t} = " <> str[Expr["show", env0["rhs"]]] <> ""]], ret]]];
+  method[klass, "started", mfn[1, { env0["s"] = arg[args1, 0], env0["each"] = arg[args1, 1], env0["known"] = arg[args1, 2] };
+    env0["c"] = env0["s"]["get", "is", "\\bar{c}"];
+    If[truthy[eq[env0["c"], Null]],
+      Throw[Null, ret]];
+    env0["arrived"] = Expr["field", "\\left[x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}\\right]"];
+    env0["term"] = Expr["mul", list[Prover["reach", "x.\\bar{R}"], Expr["field", "x.\\bar{m}"], env0["arrived"]]];
+    env0["rhs"] = Expr["add", list[Expr["field", "\\rho_{\\infty}"], Expr["call", "\\sum_{x = x_{@t}}", env0["term"]]]];
+    Throw[Step["of", Fact["stands", "\\rho_{l}\\paren{t} \\aside{from a start}", env0["rhs"]], "the time put in", list[env0["each"]["fact"]["key"], env0["known"]["fact"]["key"], env0["c"]["fact"]["key"]], "the line read with an infinite past has every body's field already arrived. Put the time in instead: each body began to send at its own tick, x.t_{0}, and what it sends goes " <> str[Expr["show", env0["c"]["fact"]["to"]]] <> " step a tick - so at t it has got as far as \\bar{c}·\\paren{t - x.t_{0}} and no further. A body further from the local than that is not in the sum yet; one nearer is there in full, at the reach and the mass it had when its rays left. The bracket is one or nought, and with every start pushed back to the infinite past it is one for every body, which is the line before. What is still taken as settled is the vacuum along the path - its own past", list["\\bar{c} = " <> str[Expr["show", env0["c"]["fact"]["to"]]] <> ": a step a tick (" <> str[env0["c"]["via"]] <> ")", "x.t_{0}: the tick body x began to send - put in, like the mass", "what left x has got \\bar{c}·\\paren{t - x.t_{0}} out by t, so its term stands only where x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}", "x.t_{0} \\to -\\infty: every bracket is one, and this is \\rho_{l}\\paren{t} as read with an infinite past", "\\rho_{l}\\paren{t} \\aside{from a start} = " <> str[Expr["show", env0["rhs"]]] <> ""]], ret]]];
   method[klass, "felt", mfn[1, { env0["s"] = arg[args1, 0], env0["known"] = arg[args1, 1], env0["settled"] = arg[args1, 2] };
-    env0["nf"] = Expr["swap", env0["settled"]["fact"]["to"], Expr["to_power", Prover["POPULATION"], Expr["num", 2.]], Expr["mul", list[Expr["field", "DEG"], Expr["sub", Expr["num", 1.], Prover["POPULATION"]]]]];
+    env0["nf"] = Prover["at_settled", self["store"], env0["settled"]["fact"]["to"]];
     env0["nf"] = Prover["tidy", env0["nf"]];
     env0["k"] = self["fold_weight"];
     env0["base"] = Prover["neat", Expr["add", list[Expr["field", "\\rho_{\\infty}"], Expr["mul", list[env0["k"], env0["nf"]]]]]];
@@ -4660,7 +4992,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     Throw[Step["of", Fact["stands", "\\bar{m}\\paren{\\bar{R}}", env0["law"]], "the mass law is the near field of a body's own cells", list[env0["field_"]["fact"]["key"], env0["m"]["key"]], "TWO RADII, NOT ONE. In the mass law \\bar{R} is the body's own DEPTH - how many cells thick it is behind its face - and l.reach summed over that depth is the skin: a cell deeper in sends its rays out through the cells in front of it and loses a share at each, so what leaves the face is the near-field sum run over the body's own cells. In the field, x.\\bar{R} is the DISTANCE from the body's face to the local, the walk outside it. Same count per step, since inside a body and outside it the vacuum is the same; a different stretch of it. Putting l.reach in with the depth and again with the distance for the same R would count once what happens twice - so the mass law carries the depth and the near field the distance, and x.\\bar{m} in the sums is what leaves body x's face", list["\\bar{R} in the mass law: the body's depth; x.\\bar{R} in the field: the distance to it", "the skin: l.reach summed over the depth, a geometric series", "so x.\\bar{m} in the field is this, what leaves the face - and the walk outside it is the near field's own l.reach, or, on rays plus record, none", "\\bar{m}\\paren{\\bar{R}} = " <> str[Expr["show", env0["law"]]] <> ""]], ret]]];
   method[klass, "record_of_all", mfn[1, { env0["known"] = arg[args1, 0], env0["pull"] = arg[args1, 1], env0["settled"] = arg[args1, 2] };
     env0["k"] = self["fold_weight"];
-    env0["nf"] = Expr["swap", env0["settled"]["fact"]["to"], Expr["to_power", Prover["POPULATION"], Expr["num", 2.]], Expr["mul", list[Expr["field", "DEG"], Expr["sub", Expr["num", 1.], Prover["POPULATION"]]]]];
+    env0["nf"] = Prover["at_settled", self["store"], env0["settled"]["fact"]["to"]];
     env0["nf"] = Prover["tidy", env0["nf"]];
     env0["both_sum"] = Prover["sum_in", env0["pull"]["fact"]["to"]];
     env0["rays_sum"] = Prover["sum_in", env0["known"]["fact"]["to"]];
@@ -4671,7 +5003,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     Throw[Step["of", Fact["stands", "n_{f,l}\\paren{t}", env0["rhs"]], "the record every body leaves at a local", list[env0["known"]["fact"]["key"], env0["pull"]["fact"]["key"]], "the far field is rays plus record, the near field the rays alone; what is left when the one is taken from the other is the record - the folds every body's rays wrote on their way through this local, over the settled record the vacuum keeps of its own. It is explicit in the bodies: each as it was when its rays left it, at its own distance then, the shell's spreading less what still arrives as rays. Within a free path of a body the two nearly cancel, which is the shadowing; beyond it only the spreading is left. This record is what bends every heading through the local, and its gradient is the pull", list["far less near: \\paren{\\rho + " <> str[Expr["show", env0["k"]]] <> "·n_{f}}_{l} - \\rho_{l}, over " <> str[Expr["show", env0["k"]]] <> "", "x = x_{@t}: every body at its own time, bound once in the sum - when its rays left, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "n_{f,l}\\paren{t} = " <> str[Expr["show", env0["rhs"]]] <> ""]], ret]]];
   method[klass, "every_local", mfn[1, { env0["rec"] = arg[args1, 0], env0["settled"] = arg[args1, 1] };
     env0["k"] = self["fold_weight"];
-    env0["nf"] = Expr["swap", env0["settled"]["fact"]["to"], Expr["to_power", Prover["POPULATION"], Expr["num", 2.]], Expr["mul", list[Expr["field", "DEG"], Expr["sub", Expr["num", 1.], Prover["POPULATION"]]]]];
+    env0["nf"] = Prover["at_settled", self["store"], env0["settled"]["fact"]["to"]];
     env0["nf"] = Prover["tidy", env0["nf"]];
     env0["each_"] = Prover["sum_in", env0["rec"]["fact"]["to"]];
     env0["per"] = If[truthy[eq[env0["each_"], Null]], Expr["field", "?"], Expr["replace", Expr["replace", Expr["replace", Expr["replace", env0["each_"]["base"], "x.\\bar{m}", Expr["field", "l'_{@t}.\\bar{m}"]], "l.shell\\paren{x.\\bar{R}}", Expr["field", "l.shell\\paren{l.distance\\paren{l'}}"]], "l.reach\\paren{x.\\bar{R}}", Prover["reach", "l.distance\\paren{l'}"]], "x.\\bar{R}", Expr["field", "l.distance\\paren{l'}"]]];
@@ -4680,7 +5012,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
   method[klass, "following", mfn[1, { env0["rec"] = arg[args1, 0] };
     Throw[Step["of", Fact["stands", "\\Delta_{v}f", Expr["field", "f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}"]], "following", list[env0["rec"]["fact"]["key"]], "the difference taken following something: the change per tick seen by whatever moves along v. On the lattice it is exact and it is one step - the value one local along v, a tick later, less the value here now. It is the material derivative, D/Dt, with the velocity marked, since two different velocities stand on the line. Three differences are on the line and they are not the same move: \\Delta_{v} follows v through the lattice, a step and a tick; \\nabla is the difference along a way at one tick, the neighbour less here; \\partial_{\\hat{d}} is the difference across the headings at one local, the next way's density less this one's - no move through space at all", list["\\Delta_{v}f = f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}: one step along v, one tick", "\\nabla f: along a way, at one tick", "\\partial_{\\hat{d}}\\rho: across the headings, at one local"]], ret]]];
   statik[klass, "sources_read", mfn[1,
-    Throw[mJoin[mMap[list[list["Edge.active", Edge["method", "active"]["source"]], list["Ray.facing", Ray["method", "facing"]["source"]], list["Ray.turns", Ray["method", "turns"]["source"]], list["Vertex.fold", Vertex["method", "fold"]["source"]], list["Vertex.alive", Vertex["method", "alive"]["source"]], list["Vertex.sinks", Vertex["method", "sinks"]["source"]], list["Source.spare", Source["method", "spare"]["source"]], list["Source.clock_at", Source["method", "clock_at"]["source"]], list["Source.standing", Source["method", "standing"]["source"]], list["Source.velocity", Source["method", "velocity"]["source"]]], lfn[3, { env2["p"] = arg[args3, 0] };
+    Throw[mJoin[mMap[list[list["Edge.active", Edge["method", "active"]["source"]], list["Ray.facing", Ray["method", "facing"]["source"]], list["Ray.turns", Ray["method", "turns"]["source"]], list["Vertex.fold", Vertex["method", "fold"]["source"]], list["Vertex.alive", Vertex["method", "alive"]["source"]], list["Vertex.sinks", Vertex["method", "sinks"]["source"]], list["Vertex.hold", Vertex["method", "hold"]["source"]], list["Vertex.CREATE", Vertex["method", "CREATE"]["source"]], list["Boundary.activate", Boundary["method", "activate"]["source"]], list["Source.spare", Source["method", "spare"]["source"]], list["Source.clock_at", Source["method", "clock_at"]["source"]], list["Source.standing", Source["method", "standing"]["source"]], list["Source.velocity", Source["method", "velocity"]["source"]]], lfn[3, { env2["p"] = arg[args3, 0] };
       Throw["" <> str[Prover["MARK"]] <> "" <> str[elem[env2["p"], 0.]] <> "\n" <> str[elem[env2["p"], 1.]] <> "", ret]]], ""], ret]]];
   statik[klass, "read", mfn[1, { env0["text"] = arg[args1, 0], env0["renames"] = arg[args1, 1] };
     env0["t"] = env0["text"];
@@ -4725,7 +5057,11 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
   getter[klass, "standing_at", mfn[1,
     env0["alive"] = Prover["source_of", "Vertex.alive"];
     env0["sinks"] = Prover["source_of", "Vertex.sinks"];
-    Throw[Step["of", Fact["stands", "\\narrow{\\forall}{@ == l}", Expr["add", list[Expr["num", 1.], Expr["field", "\\narrow{\\forall}{folded_into == l}"]]]], "what stands at a local", list[], "the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.", list["Vertex.alive = " <> str[env0["alive"]] <> "", "Vertex.sinks = " <> str[env0["sinks"]] <> "", "\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}"]], ret]]];
+    env0["link"] = mFirst[mSplit[mLast[mSplit[env0["alive"], "this."]], " "]];
+    env0["held"] = Prover["source_of", "Vertex.hold"];
+    If[truthy[not[mContains[env0["held"], "" <> str[env0["link"]] <> " = this"]]],
+      fail["what stands at a local: Vertex.alive (" <> str[env0["alive"]] <> ") asks about " <> str[env0["link"]] <> ", but Vertex.hold (" <> str[env0["held"]] <> ") does not set it to the holder"]];
+    Throw[Step["of", Fact["stands", "\\narrow{\\forall}{@ == l}", Expr["add", list[Expr["num", 1.], Expr["field", "\\narrow{\\forall}{" <> str[env0["link"]] <> " == l}"]]]], "what stands at a local", list[], "the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.", list["Vertex.alive = " <> str[env0["alive"]] <> "", "Vertex.sinks = " <> str[env0["sinks"]] <> "", "\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}"]], ret]]];
   statik[klass, "members_of", mfn[1, { env0["t"] = arg[args1, 0], env0["rays"] = arg[args1, 1] };
     env0["over"] = env0["t"]["term"]["rule"]["over"];
     If[truthy[eq[env0["over"], "Edge"]],
@@ -4758,11 +5094,12 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
       Throw[Null, ret]];
     If[truthy[eq[env0["w"], 0.]],
       Throw[Null, ret]];
-    env0["got"] = Prover["weighed", env0["w"], env0["at"]];
+    env0["through"] = If[truthy[eq[env0["t"]["around"], Null]], Expr["num", 1.], Prover["neat", env0["t"]["around"]]];
+    env0["got"] = Prover["neat", Expr["mul", list[Prover["weighed", env0["w"], env0["at"]], env0["through"]]]];
     env0["moved"] = Expr["show", Expr["simplify", env0["count"]]];
     env0["ledger"] = If[truthy[env0["rays"]], "on the rays", "on the space"];
     env0["fires"] = If[truthy[eq[env0["r"]["over"], "Vertex"]], "a point", (If[truthy[eq[env0["r"]["over"], "Edge"]], "an edge", (If[truthy[eq[env0["r"]["over"], "Boundary"]], "a way", env0["r"]["over"]])])];
-    env0["st"] = Step["of", Fact["stands", "\\text{" <> str[env0["r"]["name"]] <> "} \\aside{" <> str[env0["ledger"]] <> "}", env0["got"]], mUpper[env0["r"]["name"]], If[truthy[eq[env0["r"]["over"], "Edge"]], list[env0["edge"]["fact"]["key"]], list[]], "the rule fires on " <> str[env0["fires"]] <> ": its pattern, as a narrowing of l, is " <> str[Expr["show", env0["at"]]] <> ". One firing moves " <> str[env0["moved"]] <> " " <> str[env0["ledger"]] <> ", and one match is " <> str[Expr["show", env0["members"]]] <> " of l's members, so each member of the narrowing moves " <> str[Expr["show", Expr["num", env0["w"]]]] <> ".", list["pattern: " <> str[env0["r"]["over"]] <> "\\{" <> str[env0["p"]] <> "\\} - of l: " <> str[Expr["show", env0["at"]]] <> "", "one firing moves " <> str[env0["moved"]] <> "", "one match is " <> str[Expr["show", env0["members"]]] <> " of l", "so: " <> str[Expr["show", env0["got"]]] <> ""]];
+    env0["st"] = Step["of", Fact["stands", "\\text{" <> str[env0["r"]["name"]] <> "} \\aside{" <> str[env0["ledger"]] <> "}", env0["got"]], mUpper[env0["r"]["name"]], If[truthy[eq[env0["r"]["over"], "Edge"]], list[env0["edge"]["fact"]["key"]], list[]], "the rule fires on " <> str[env0["fires"]] <> ": its pattern, as a narrowing of l, is " <> str[Expr["show", env0["at"]]] <> ". One firing moves " <> str[env0["moved"]] <> " " <> str[env0["ledger"]] <> ", and one match is " <> str[Expr["show", env0["members"]]] <> " of l's members, so each member of the narrowing moves " <> str[Expr["show", Expr["num", env0["w"]]]] <> ", as often as the body's own gates let it through: " <> str[Expr["show", env0["through"]]] <> ".", list["pattern: " <> str[env0["r"]["over"]] <> "\\{" <> str[env0["p"]] <> "\\} - of l: " <> str[Expr["show", env0["at"]]] <> "", "one firing moves " <> str[env0["moved"]] <> "", "one match is " <> str[Expr["show", env0["members"]]] <> " of l", "so: " <> str[Expr["show", env0["got"]]] <> ""]];
     env0["st"]["rule" -> mUpper[env0["r"]["name"]]];
     Throw[env0["st"], ret]]];
   method[klass, "narrowed", mfn[1, { env0["ledger"] = arg[args1, 0], env0["upon"] = arg[args1, 1] };
@@ -4816,7 +5153,9 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
       mPush[env0["parts"], Prover["HERE"]]];
     If[truthy[gt[env0["t"]["degree"], 1.]],
       mPush[env0["parts"], Expr["pown", Prover["ACROSS"], sub[env0["t"]["degree"], 1.]]]];
-    Throw[env0["at_l"][If[truthy[mEmpty[env0["parts"]]], Expr["num", 1.], Expr["mul", env0["parts"]]]], ret]]];
+    env0["got"] = env0["at_l"][If[truthy[mEmpty[env0["parts"]]], Expr["num", 1.], Expr["mul", env0["parts"]]]];
+    env0["reads"] = If[truthy[eq[env0["t"]["rule_id"], Null]], Null, self["store"]["fact", "is", "the density " <> str[env0["t"]["rule_id"]] <> " reads"]];
+    Throw[If[truthy[eq[env0["reads"], Null]], env0["got"], Prover["neat", Expr["replace", env0["got"], Prover["HERE"]["label"], env0["at_l"][env0["reads"]["to"]]]]], ret]]];
   statik[klass, "members_at", mfn[1, { env0["t"] = arg[args1, 0], env0["rays"] = arg[args1, 1] };
     Throw[If[truthy[(orV[env0["t"]["outside"], (andV[eq[env0["t"]["term"]["rule"]["over"], "Vertex"], not[env0["rays"]]])])], Expr["num", 1.], Prover["WAYS"]], ret]]];
   method[klass, "ways_at", mfn[1, { env0["one"] = arg[args1, 0], env0["behind"] = arg[args1, 1] };
@@ -4940,6 +5279,17 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["parts"] = list[];
     env0["said"] = list[];
     env0["folds_of"] = Expr["sub", env0["ways"]["fact"]["to"], Prover["LATTICE"]];
+    env0["named_at"] = lfn[2, { env1["t"] = arg[args2, 0] };
+      env1["share"] = self["share_at", env1["t"], env0["fill"]];
+      env1["named"] = mFirst[filt[env0["pieces"], lfn[4, { env3["x"] = arg[args4, 0] };
+        Throw[andV[eq[env3["x"]["via"], mUpper[env1["t"]["term"]["rule"]["name"]]], eq[Expr["show", Prover["neat", Expr["div", env3["x"]["fact"]["to"], env1["share"]]]], "1"]], ret]]]];
+      Throw[If[truthy[eq[env1["named"], Null]], env1["share"], Expr["field", env1["named"]["fact"]["of"]]], ret]];
+    env0["fold_src"] = Prover["source_of", "Vertex.fold"];
+    env0["guarded"] = andV[andV[mContains[env0["fold_src"], "!b.alive"], mContains[env0["fold_src"], "hold"]], lt[mIndexOf[env0["fold_src"], "return if"], mIndexOf[env0["fold_src"], "folds["]]];
+    env0["backs"] = filt[self["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[andV[andV[andV[andV[(!eq[env2["t"]["term"]["rule"], Null]), not[env2["t"]["transport"]]], not[env2["t"]["settles"]]], (!eq[env2["t"]["held"], "0"])], gt[Expr["numeric", Expr["evaluate", env2["t"]["held_count"], env0["fill"]], env0["fill"]], 0.]], ret]]];
+    env0["handed"] = If[truthy[mEmpty[env0["backs"]]], Null, Prover["neat", Expr["add", mMap[env0["backs"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[Prover["neat", Expr["mul", list[env2["t"]["held_count"], env0["named_at"][env2["t"]]]]], ret]]]]]];
     Do[loopScope[1, env1["t"] = iter1;
       env1["w"] = Prover["per_member", env1["t"]["fold_count"], Prover["members_of", env1["t"], True]];
       If[!truthy[eq[env1["w"], Null]],
@@ -4951,6 +5301,10 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
           env1["gate"] = If[truthy[eq[env1["t"]["around"], Null]], Expr["num", 1.], Prover["neat", Expr["replace", Expr["replace", env1["t"]["around"], "n_{f}", Prover["neat", Expr["sub", Prover["WAYS"], Prover["LATTICE"]]]], "DEG", Prover["WAYS"]]]];
           env1["over"] = If[truthy[eq[env1["t"]["around"], Null]], Prover["LATTICE"], Prover["WAYS"]];
           env1["got"] = Prover["neat", Expr["mul", list[Expr["num", env1["w"]], env1["over"], env1["gate"], env1["at"]]]];
+          env1["swallows"] = andV[(!eq[env1["t"]["held"], "0"]), lt[Expr["numeric", Expr["evaluate", env1["t"]["held_count"], env0["fill"]], env0["fill"]], 0.]];
+          If[truthy[andV[andV[andV[env0["guarded"], env1["swallows"]], gt[env1["w"], 0.]], (!eq[env0["handed"], Null])]],
+            mPush[env0["said"], "" <> str[mUpper[env1["t"]["term"]["rule"]["name"]]] <> " would write " <> str[Expr["show", env1["got"]]] <> ", but `fold` writes only onto a far point still standing, and holds it as it writes: the folds written are the points swallowed, and with the share standing settled those are the hand-backs, " <> str[Expr["show", env0["handed"]]] <> ""];
+            env1["got"] = env0["handed"]];
           mPush[env0["parts"], env1["got"]];
           mPush[env0["said"], "" <> str[mUpper[env1["t"]["term"]["rule"]["name"]]] <> ": " <> str[Expr["show", Expr["num", env1["w"]]]] <> " a fold on each of " <> str[Expr["show", env1["over"]]] <> " of l's ways, " <> str[Expr["show", env1["gate"]]] <> " of them, at " <> str[Expr["show", env1["at"]]] <> " - " <> str[Expr["show", env1["got"]]] <> ""]]]], {iter1, items[filt[self["infos"], lfn[4, { env3["t"] = arg[args4, 0] };
       Throw[andV[andV[andV[(!eq[env3["t"]["term"]["rule"], Null]), not[env3["t"]["transport"]]], not[env3["t"]["settles"]]], (!eq[env3["t"]["folds"], "0"])], ret]]]]}];
@@ -4963,9 +5317,10 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     Throw[env0["st"], ret]]];
   method[klass, "in_record", mfn[1, { env0["ways_c"] = arg[args1, 0], env0["ways"] = arg[args1, 1], env0["pieces"] = arg[args1, 2] };
     env0["e"] = env0["ways_c"]["fact"]["to"];
+    env0["e"] = Expr["replace", env0["e"], "DEG", env0["ways"]["fact"]["to"]];
     Do[loopScope[1, env1["x"] = iter1;
-      env0["e"] = Expr["replace", env0["e"], env1["x"]["fact"]["of"], env1["x"]["fact"]["to"]]], {iter1, items[env0["pieces"]]}];
-    env0["e"] = Expr["replace", Expr["replace", env0["e"], Prover["ACROSS"]["label"], Prover["HERE"]], "DEG", env0["ways"]["fact"]["to"]];
+      env0["e"] = Expr["replace", env0["e"], env1["x"]["fact"]["of"], Expr["replace", env1["x"]["fact"]["to"], "DEG", Prover["LATTICE"]]]], {iter1, items[env0["pieces"]]}];
+    env0["e"] = Expr["replace", env0["e"], Prover["ACROSS"]["label"], Prover["HERE"]];
     Throw[Prover["tidy", Expr["replace", env0["e"], "n_{f,l}", Expr["field", "n_{f}"]]], ret]]];
   method[klass, "record_moves", mfn[1, { env0["ways_c"] = arg[args1, 0], env0["ways"] = arg[args1, 1], env0["pieces"] = arg[args1, 2] };
     env0["e"] = self["in_record", env0["ways_c"], env0["ways"], env0["pieces"]];
@@ -5228,7 +5583,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["mover"] = mFirst[filt[self["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
       Throw[andV[(!eq[env2["t"]["term"]["rule"], Null]), env2["t"]["carries"]], ret]]]];
     env0["moved"] = If[truthy[eq[env0["mover"], Null]], "MOVEMENT", mUpper[env0["mover"]["term"]["rule"]["name"]]];
-    env0["straight"] = Step["of", Fact["stands", "v \\aside{straight}", env0["v"]], "what a heading keeps straight", list[env0["settles"]["fact"]["key"]], "" <> str[env0["moved"]] <> " draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by", list["the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - " <> str[Expr["show", If[truthy[eq[env0["drawn"], Null]], Expr["num", 0.], env0["drawn"]["stays"]]]] <> "", "n_{f} at \\rho_{\\infty} = " <> str[Expr["show", env0["nf"]]] <> "", "v = " <> str[Expr["show", env0["v"]]] <> ""]];
+    env0["straight"] = Step["of", Fact["stands", "v \\aside{straight}", env0["v"]], "what a heading keeps straight", list[env0["settles"]["fact"]["key"]], "" <> str[env0["moved"]] <> " draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is how long what a body meets is counted against what it met when the heading began", list["the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - " <> str[Expr["show", If[truthy[eq[env0["drawn"], Null]], Expr["num", 0.], env0["drawn"]["stays"]]]] <> "", "n_{f} at \\rho_{\\infty} = " <> str[Expr["show", env0["nf"]]] <> "", "v = " <> str[Expr["show", env0["v"]]] <> ""]];
     env0["straight"]["derivation" -> list[env0["settles"]]];
     env0["lights"] = self["relights"];
     env0["lit"] = If[truthy[eq[env0["lights"], Null]], "CREATION", mUpper[env0["lights"]["term"]["rule"]["name"]]];
@@ -5260,19 +5615,51 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     If[truthy[eq[env0["life_parts"], Null]],
       Throw[list[env0["straight"], env0["potential"], env0["lam"]], ret]];
     env0["lasts"] = Prover["neat", Expr["div", Expr["neg", elem[env0["life_parts"], 1.]], elem[env0["life_parts"], 0.]]];
+    env0["out_"] = Prover["outside", env0["felt"], env0["lasts"]];
+    If[truthy[eq[env0["out_"], Null]],
+      Throw[list[env0["straight"], env0["potential"], env0["lam"]], ret]];
+    env0["closes"] = elem[env0["out_"], 0.];
+    env0["s0"] = elem[env0["out_"], 1.];
+    env0["s1"] = elem[env0["out_"], 2.];
+    env0["s2"] = elem[env0["out_"], 3.];
+    env0["met_share"] = elem[env0["out_"], 4.];
+    env0["more_b"] = elem[env0["out_"], 5.];
+    env0["excess_b"] = elem[env0["out_"], 6.];
+    env0["excess"] = elem[env0["out_"], 7.];
+    env0["drift"] = elem[env0["out_"], 8.];
+    env0["steady"] = elem[env0["out_"], 9.];
+    env0["more"] = elem[env0["out_"], 10.];
+    env0["meeting"] = Step["of", Fact["stands", "\\text{met at }\\beta", env0["met_share"]], "a moving body meets more of the outside", list[env0["straight"]["fact"]["key"]], "" <> str[env0["moved"]] <> " carries a ray at one along its way; a body going at \\beta closes on a ray along u at |u - \\beta e| = \\sqrt{1 - 2\\beta c + \\beta^{2}}, c the cosine between them. Over the ways both along every one of the D axes, to second order in \\beta: the first order is the fore against the aft and cancels, and what is left is the rays that cross its path from the side, which a body meets faster whichever way it goes. So the faster it goes, the more of the outside it meets", list["closing speed: " <> str[Expr["show", env0["closes"]]] <> "", "at rest: " <> str[Expr["show", env0["s0"]]] <> "", "first order, over the axes: " <> str[Expr["show", env0["s1"]]] <> " - fore against aft", "second order, over the axes: " <> str[Expr["show", env0["s2"]]] <> " - the rays from the side", "met at \\beta, as a share of at rest: " <> str[Expr["show", env0["met_share"]]] <> ""]];
+    env0["meeting"]["derivation" -> list[env0["straight"]]];
+    env0["steady_more"] = Prover["neat", Expr["simplify", Expr["replace", env0["more"], "g", Expr["num", 0.]]]];
+    env0["at_m"] = Node[{}];
+    env0["names_l"] = Prover["names_in", env0["lasts"]];
+    Do[loopScope[1, env1["i"] = iter1;
+      setAt[env0["at_m"], elem[env0["names_l"], env1["i"]], add[0.3, mul[0.17, env1["i"]]]]], {iter1, 0., num[len[env0["names_l"]]] - 1.}];
+    env0["at_m"][str["g"] -> 0.3];
+    env0["at_m"][str["D"] -> 3.];
+    env0["life_n"] = Expr["numeric", env0["lasts"], env0["at_m"]];
+    env0["probes"] = mMap[list[0.25, 0.5, 1.], lfn[3, { env2["k"] = arg[args3, 0] };
+      Throw[Expr["numeric", Expr["replace", env0["more"], "\\tau", Expr["num", mul[env2["k"], env0["life_n"]]]], env0["at_m"]], ret]]];
+    env0["stale"] = andV[andV[eq[env0["steady_more"]["kind"], "num"], eq[env0["steady_more"]["value"], 0.]], mEvery[env0["probes"], lfn[3, { env2["x"] = arg[args3, 0] };
+      Throw[gt[env2["x"], 0.], ret]]]];
+    If[truthy[not[env0["stale"]]],
+      Throw[list[env0["straight"], env0["potential"], env0["lam"], env0["meeting"]], ret]];
     env0["grown"] = Expr["integrate", env0["own"], "\\tau"];
     If[truthy[eq[env0["grown"], Null]],
-      Throw[list[env0["straight"], env0["potential"], env0["lam"]], ret]];
+      Throw[list[env0["straight"], env0["potential"], env0["lam"], env0["meeting"]], ret]];
     env0["room"] = Prover["neat", Expr["simplify", Expr["sub", Expr["replace", env0["grown"], "\\tau", env0["lasts"]], Expr["replace", env0["grown"], "\\tau", Expr["num", 0.]]]]];
     env0["a0"] = Prover["neat", Expr["simplify", Expr["reduced", Expr["mul", list[env0["room"], env0["felt"]]]]]];
-    env0["scale"] = Step["of", Fact["stands", "a_{0}", env0["a0"]], "the scale is the vacuum's own growth", list[env0["straight"]["fact"]["key"], env0["lam"]["fact"]["key"]], "" <> str[env0["lit"]] <> " fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. " <> str[env0["sent"]] <> " sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch", list["" <> str[env0["lit"]] <> ": fires at a free point, lights every way - the vacuum pulses, every other tick", "" <> str[env0["sent"]] <> ": a source moves or emits, so each move flips the parity, fore against aft", "steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off", "H_{\\Lambda} = " <> str[Expr["show", env0["own"]]] <> "", "a_{0} = vH_{\\Lambda} = " <> str[Expr["show", env0["a0"]]] <> ""]];
-    env0["scale"]["derivation" -> list[env0["straight"], env0["lam"]]];
+    env0["probes_t"] = mJoin[mMap[env0["probes"], lfn[3, { env2["x"] = arg[args3, 0] };
+      Throw[Fmt["fixed", env2["x"], 6.], ret]]], ", "];
+    env0["scale"] = Step["of", Fact["stands", "a_{0}", env0["a0"]], "the scale is the vacuum's own growth, through a stale heading", list[env0["meeting"]["fact"]["key"], env0["lam"]["fact"]["key"]], "a body meets more of the outside the faster it goes. Steady, it meets what it met when its heading began, all along: nothing about its heading is stale, and nothing is added. Accelerating, it meets more at every moment of the heading's life, so the heading is stale through all of it, and what is added is the room the vacuum makes meanwhile: H_{\\Lambda} a tick, its own growth (" <> str[env0["met"]] <> " at every meeting). The mismatch says when; the vacuum's growth says how much. Times what is felt, that room holds no g: it is the scale an acceleration is measured against, the same at every place and every epoch", list["met at \\beta: " <> str[Expr["show", env0["met_share"]]] <> "", "beyond what was met, a tick, \\beta = \\beta_{0} + g\\tau: " <> str[Expr["show", env0["more_b"]]] <> "", "steady, g = 0: " <> str[Expr["show", env0["steady_more"]]] <> " - never stale", "accelerating, from rest, at a quarter, a half and the whole of a heading's life: " <> str[env0["probes_t"]] <> " - stale all through", "H_{\\Lambda} = " <> str[Expr["show", env0["own"]]] <> "", "a_{0} = vH_{\\Lambda} = " <> str[Expr["show", env0["a0"]]] <> ""]];
+    env0["scale"]["derivation" -> list[env0["meeting"], env0["lam"]]];
     env0["g"] = Expr["field", "g_{N}"];
     env0["a"] = Expr["field", "a_{0}"];
-    env0["lasting"] = Step["of", Fact["stands", "\\tau \\aside{a heading}", env0["lasts"]], "how long a heading lasts", list[env0["straight"]["fact"]["key"]], "" <> str[env0["moved"]] <> " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips " <> str[env0["sent"]] <> " sends with cancel fore and aft; accelerating, they pile up for that long", list["what a heading keeps: v = " <> str[Expr["show", env0["v"]]] <> "", "turned by what is felt: \\int_{0}^{\\tau} g = " <> str[Expr["show", env0["turned"]]] <> "", "" <> str[Expr["show", env0["turned"]]] <> " = v: \\tau = " <> str[Expr["show", env0["lasts"]]] <> ""]];
+    env0["lasting"] = Step["of", Fact["stands", "\\tau \\aside{a heading}", env0["lasts"]], "how long a heading lasts", list[env0["straight"]["fact"]["key"]], "" <> str[env0["moved"]] <> " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. That is how long what it meets is counted against what it met when its heading began", list["what a heading keeps: v = " <> str[Expr["show", env0["v"]]] <> "", "turned by what is felt: \\int_{0}^{\\tau} g = " <> str[Expr["show", env0["turned"]]] <> "", "" <> str[Expr["show", env0["turned"]]] <> " = v: \\tau = " <> str[Expr["show", env0["lasts"]]] <> ""]];
     env0["lasting"]["derivation" -> list[env0["straight"]]];
-    env0["roomed"] = Step["of", Fact["stands", "the room made in a heading", env0["room"]], "the room the vacuum makes meanwhile", list[env0["lasting"]["fact"]["key"], env0["lam"]["fact"]["key"]], "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" <> str[env0["met"]] <> " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", list["H_{\\Lambda} = " <> str[Expr["show", env0["own"]]] <> "", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = " <> str[Expr["show", env0["grown"]]] <> " at \\tau = v/g: " <> str[Expr["show", env0["room"]]] <> "", "per unit of 1/g, room times g: a_{0} = " <> str[Expr["show", env0["a0"]]] <> ""]];
-    env0["roomed"]["derivation" -> list[env0["lasting"], env0["lam"]]];
+    env0["roomed"] = Step["of", Fact["stands", "the room made in a heading", env0["room"]], "the room the vacuum makes through a stale heading", list[env0["lasting"]["fact"]["key"], env0["meeting"]["fact"]["key"], env0["lam"]["fact"]["key"]], "through the whole of an accelerating heading's life what the body meets is not what its heading began with, and the vacuum makes room meanwhile at its own growth, H_{\\Lambda} a tick (" <> str[env0["met"]] <> " at every meeting). Over the life v/g that is H_{\\Lambda}v/g - a_{0}/g, the scale over what is felt. How much more it meets does not enter: it says that the heading is stale, not how much room is made", list["stale from \\tau = 0 to v/g: beyond what was met, " <> str[Expr["show", env0["more"]]] <> ", more than nought all through", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = " <> str[Expr["show", env0["grown"]]] <> ", at \\tau = v/g: " <> str[Expr["show", env0["room"]]] <> "", "per unit of 1/g, room times g: a_{0} = " <> str[Expr["show", env0["a0"]]] <> ""]];
+    env0["roomed"]["derivation" -> list[env0["lasting"], env0["meeting"], env0["lam"]]];
     env0["ratio_e"] = Expr["mul", list[env0["room"], env0["felt"], Expr["pown", env0["a0"], neg[1.]]]];
     env0["probe_g"] = Node[{}];
     env0["names_r"] = Prover["names_in", env0["ratio_e"]];
@@ -5302,7 +5689,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["strong_"][str["g_{N}"] -> 100000000.];
     env0["strong_"][str["a_{0}"] -> 1.];
     env0["strong"] = div[Expr["numeric", env0["got"], env0["strong_"]], 100000000.];
-    env0["closing"] = Step["of", Fact["stands", "F_{g} \\aside{closing}", env0["got"]], "what is felt, with the mismatch closed", list[env0["roomed"]["fact"]["key"], env0["scale"]["fact"]["key"]], "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", list["a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = " <> str[env0["widened_s"]] <> "", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = " <> str[Expr["show", env0["room"]]] <> "", "H_{\\Lambda}\\tau·g/a_{0} = " <> str[Fmt["fixed", env0["per_scale"], 9.]] <> " at any value of every name in it: the room is a_{0}/g", "times g: " <> str[Expr["show", elem[env0["solved"], 0.]]] <> " = 0, so F_{g} = " <> str[Expr["show", env0["got"]]] <> "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " <> str[Fmt["fixed", env0["residual"], 12.]] <> "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " <> str[Fmt["fixed", env0["weak"], 6.]] <> "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " <> str[Fmt["fixed", env0["strong"], 6.]] <> "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law"]];
+    env0["closing"] = Step["of", Fact["stands", "F_{g} \\aside{closing}", env0["got"]], "what is felt, with the mismatch closed", list[env0["roomed"]["fact"]["key"], env0["scale"]["fact"]["key"]], "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", list["a radius grows at H_{\\Lambda} through the stale heading: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = " <> str[env0["widened_s"]] <> "", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + room}, room = " <> str[Expr["show", env0["room"]]] <> "", "room·g/a_{0} = " <> str[Fmt["fixed", env0["per_scale"], 9.]] <> " at any value of every name in it: the room is a_{0}/g", "times g: " <> str[Expr["show", elem[env0["solved"], 0.]]] <> " = 0, so F_{g} = " <> str[Expr["show", env0["got"]]] <> "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " <> str[Fmt["fixed", env0["residual"], 12.]] <> "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " <> str[Fmt["fixed", env0["weak"], 6.]] <> "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " <> str[Fmt["fixed", env0["strong"], 6.]] <> "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law"]];
     env0["closing"]["derivation" -> list[env0["roomed"], env0["scale"]]];
     env0["psi"] = Expr["field", "\\psi"];
     env0["w"] = Prover["neat", Expr["sub", env0["got"], env0["g"]]];
@@ -5325,9 +5712,37 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["field"] = Step["of", Fact["stands", "g \\aside{field}", Prover["neat", Expr["sub", env0["g"], Expr["field", "\\nabla\\psi"]]]], "what is felt, solved over the whole field", list[env0["made"]["fact"]["key"], env0["closing"]["fact"]["key"]], "what is felt is a record's slope, so it is what arrives and the slope of the record of the space made - not the closing read at a place, which would have curl wherever the field is not round. Round a single body the made space is a shell, its record is w itself, and the closing comes back exactly; round a disc it does not, and two places that receive the same arrival can feel differently. That is a galaxy's own curve", list["g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w", "no curl: \\nabla\\times g = 0, as a record's slope", "a sphere: \\nabla\\psi = -w, so g = F_{g}", "a disc: \\nabla\\psi \\neq -w - solved over the field (Felt)"]];
     env0["field"]["derivation" -> list[env0["made"]]];
     env0["ratio"] = Prover["neat", Expr["div", env0["a0"], env0["own"]]];
-    env0["against"] = Step["of", Fact["stands", "\\frac{a_{0}}{cH}", env0["ratio"]], "the scale against the vacuum's growth", list[env0["scale"]["fact"]["key"], env0["lam"]["fact"]["key"]], "a_{0} is v times the rate the vacuum would grow at, so against c-bar times that rate it is v alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183", list["a_{0} = vH_{vac}, cH_{vac} = \\bar{c}H_{vac}", "\\frac{a_{0}}{cH_{vac}} = " <> str[Expr["show", Prover["neat", env0["ratio"]]]] <> "", "against what is measured: a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}"]];
+    env0["against"] = Step["of", Fact["stands", "\\frac{a_{0}}{cH}", env0["ratio"]], "the scale against the vacuum's growth", list[env0["scale"]["fact"]["key"], env0["lam"]["fact"]["key"]], "a_{0} is the rate the vacuum would grow at through a heading's life, v/g times g, so against c-bar times that rate it is " <> str[Expr["show", env0["ratio"]]] <> " alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = " <> str[Expr["show", env0["ratio"]]] <> "\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183", list["a_{0} = " <> str[Expr["show", env0["ratio"]]] <> "·H_{vac}, cH_{vac} = \\bar{c}H_{vac}", "\\frac{a_{0}}{cH_{vac}} = " <> str[Expr["show", Prover["neat", env0["ratio"]]]] <> "", "against what is measured: a_{0}/cH_{0} = " <> str[Expr["show", env0["ratio"]]] <> "\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}"]];
     env0["against"]["derivation" -> list[env0["scale"]]];
-    Throw[list[env0["straight"], env0["potential"], env0["lam"], env0["scale"], env0["lasting"], env0["roomed"], env0["closing"], env0["made"], env0["field"], env0["against"]], ret]]];
+    Throw[list[env0["straight"], env0["potential"], env0["lam"], env0["meeting"], env0["scale"], env0["lasting"], env0["roomed"], env0["closing"], env0["made"], env0["field"], env0["against"]], ret]]];
+  statik[klass, "outside", mfn[1, { env0["felt"] = arg[args1, 0], env0["lasts"] = arg[args1, 1] };
+    env0["bv"] = Expr["field", "\\beta"];
+    env0["closes"] = Expr["pown", Expr["add", list[Expr["num", 1.], Expr["mul", list[Expr["num", neg[2.]], env0["bv"], Expr["field", "c"]]], Expr["pown", env0["bv"], 2.]]], 0.5];
+    env0["dims"] = Expr["field", "D"];
+    env0["over_axes"] = lfn[2, { env1["e"] = arg[args2, 0] };
+      Throw[Prover["neat", Expr["simplify", Expr["div", Expr["add", list[Expr["replace", env1["e"], "c", Expr["num", 1.]], Expr["replace", env1["e"], "c", Expr["num", neg[1.]]], Expr["mul", list[Expr["num", 2.], Expr["sub", env0["dims"], Expr["num", 1.]], Expr["replace", env1["e"], "c", Expr["num", 0.]]]]]], Expr["mul", list[Expr["num", 2.], env0["dims"]]]]]], ret]];
+    env0["at_rest"] = lfn[2, { env1["e"] = arg[args2, 0] };
+      Throw[Expr["simplify", Expr["replace", env1["e"], "\\beta", Expr["num", 0.]]], ret]];
+    env0["d1"] = Expr["d", env0["closes"], "\\beta"];
+    env0["d2"] = Expr["d", env0["d1"], "\\beta"];
+    env0["s0"] = env0["over_axes"][env0["at_rest"][env0["closes"]]];
+    env0["s1"] = env0["over_axes"][env0["at_rest"][env0["d1"]]];
+    env0["s2"] = env0["over_axes"][Expr["mul", list[Expr["num", 0.5], env0["at_rest"][env0["d2"]]]]];
+    env0["share"] = lfn[2, { env1["b"] = arg[args2, 0] };
+      Throw[Expr["add", list[env0["s0"], Expr["mul", list[env0["s1"], env1["b"]]], Expr["mul", list[env0["s2"], Expr["pown", env1["b"], 2.]]]]], ret]];
+    env0["met_share"] = Prover["neat", Expr["simplify", env0["share"][env0["bv"]]]];
+    env0["b0"] = Expr["field", "\\beta_{0}"];
+    env0["tau_s"] = Expr["sym", "\\tau"];
+    env0["more_b"] = Expr["simplify", Expr["expand", Expr["sub", env0["share"][Expr["add", list[env0["b0"], Expr["mul", list[env0["felt"], env0["tau_s"]]]]]], env0["share"][env0["b0"]]]]];
+    env0["piled_b"] = Expr["integrate", env0["more_b"], "\\tau"];
+    If[truthy[eq[env0["piled_b"], Null]],
+      Throw[Null, ret]];
+    env0["excess_b"] = Prover["neat", Expr["simplify", Expr["sub", Expr["replace", env0["piled_b"], "\\tau", env0["lasts"]], Expr["replace", env0["piled_b"], "\\tau", Expr["num", 0.]]]]];
+    env0["excess"] = Prover["neat", Expr["simplify", Expr["replace", env0["excess_b"], "\\beta_{0}", Expr["num", 0.]]]];
+    env0["drift"] = Prover["neat", Expr["reduced", Expr["simplify", Expr["expand", Expr["div", env0["excess_b"], env0["excess"]]]]]];
+    env0["steady"] = Prover["neat", Expr["simplify", Expr["sub", env0["share"][env0["b0"]], env0["share"][env0["b0"]]]]];
+    env0["more"] = Expr["simplify", Expr["replace", env0["more_b"], "\\beta_{0}", Expr["num", 0.]]];
+    Throw[list[env0["closes"], env0["s0"], env0["s1"], env0["s2"], env0["met_share"], env0["more_b"], env0["excess_b"], env0["excess"], env0["drift"], env0["steady"], env0["more"]], ret]]];
   statik[klass, "at_rm", mfn[1, { env0["x"] = arg[args1, 0] };
     env0["e"] = Node[{}];
     env0["e"][str["r"] -> env0["x"]];
@@ -5383,28 +5798,72 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     Throw[Step["of", Fact["stands", "a", env0["lean_e"]], "the lean", list[env0["rec"]["fact"]["key"]], "the rate a heading is being turned at the local: half the density's difference across the headings, since the turn draws a folded way against straight on and a fold turns a heading by the weight it was folded, two rays to one. It is a velocity in heading space, and it is the velocity the record is followed along - so the line has two: the heading, which the density streams along, and the lean, which the record is bent along. In the Boltzmann equation these are the streaming term and the force term; here the force is the record's slope, so the second is the bend", list["Ray.turns = " <> str[env0["turns"]] <> ": straight on at one, a folded way at what it holds", "Vertex.WORTH = " <> str[Vertex["WORTH"]] <> ": a meeting folds two rays into one", "a = " <> str[Expr["show", env0["lean_e"]]] <> ": how the heading is being turned", "streaming: \\Delta_{\\hat{d}}\\rho_{l} - the density along its heading", "bending: the folds along the lean"]], ret]]];
   method[klass, "at_time", mfn[1, { env0["rec"] = arg[args1, 0] };
     Throw[Step["of", Fact["stands", "l'_{@t}", Expr["field", "l' \\aside{at} @t"]], "at a particular time", list[env0["rec"]["fact"]["key"]], "the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{l'} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it", list["l'_{@t}: the source at l', as it was at the tick @t", "l'_{@t}.\\bar{m}: its mass then - its choice at that tick, \\beta inside it", "in the sum over the locals, @t is the tick the rays that reach l left l'"]], ret]]];
+  method[klass, "rule_at", mfn[1, { env0["name"] = arg[args1, 0], env0["rho"] = arg[args1, 1] };
+    env0["fill"] = Prover["settled", self["store"]];
+    env0["lights"] = eq[env0["name"], Prover["GAIN"]];
+    env0["got"] = list[];
+    Do[loopScope[1, env1["t"] = iter1;
+      env1["w"] = Prover["per_member", env1["t"]["ray_count"], Prover["members_of", env1["t"], True]];
+      If[truthy[andV[andV[(!eq[env1["w"], Null]), (!eq[env1["w"], 0.])], eq[(gt[env1["w"], 0.]), env0["lights"]]]],
+        mPush[env0["got"], Prover["neat", Expr["mul", list[Expr["num", mAbs[env1["w"]]], self["share_at", env1["t"], env0["fill"]]]]]]]], {iter1, items[filt[self["infos"], lfn[4, { env3["t"] = arg[args4, 0] };
+      Throw[andV[andV[andV[andV[(!eq[env3["t"]["term"]["rule"], Null]), not[env3["t"]["transport"]]], not[env3["t"]["settles"]]], (!eq[env3["t"]["rays"], "0"])], not[env3["t"]["outside"]]], ret]]]]}];
+    If[truthy[mEmpty[env0["got"]]],
+      Throw[Null, ret]];
+    env0["f"] = Fact["stands", env0["name"], Expr["add", env0["got"]]];
+    env0["rates"] = Node[{}];
+    Do[loopScope[1, env1["r"] = iter1;
+      If[truthy[(!eq[elem[env0["fill"], env1["r"]], Null])],
+        setAt[env0["rates"], env1["r"], elem[env0["fill"], env1["r"]]]]], {iter1, items[list["\\nu", "\\sigma", "F"]]}];
+    env0["e"] = Expr["replace", Expr["replace", env0["f"]["to"], "\\tilde{\\rho}", env0["rho"]], "\\rho", env0["rho"]];
+    Throw[Prover["neat", Expr["evaluate", env0["e"], env0["rates"]]], ret]]];
   method[klass, "balance", mfn[1, { env0["rec"] = arg[args1, 0], env0["s"] = arg[args1, 1] };
     env0["inf"] = env0["s"]["fact", "is", "\\rho_{\\infty}"];
     If[truthy[eq[env0["inf"], Null]],
       Throw[Null, ret]];
-    env0["F"] = Expr["simplify", Expr["evaluate", Expr["field", "F"], Prover["settled", env0["s"]]]];
-    If[truthy[(!eq[env0["F"]["kind"], "num"])],
-      Throw[Null, ret]];
     env0["rho"] = Expr["field", "\\rho_{l}"];
-    env0["inf_"] = Expr["field", "\\rho_{\\infty}"];
-    env0["got"] = Expr["mul", list[env0["F"], Expr["sub", env0["inf_"], env0["rho"]], Expr["add", list[env0["rho"], env0["inf_"], Expr["num", div[1., env0["F"]["value"]]]]]]];
-    env0["raw"] = Expr["sub", Expr["sub", Expr["num", 1.], env0["rho"]], Expr["mul", list[env0["F"], Expr["to_power", env0["rho"], Expr["num", 2.]]]]];
-    env0["diff"] = Expr["simplify", Expr["expand", Expr["sub", env0["got"], env0["raw"]]]];
-    env0["diff"] = Expr["gather", Expr["expand", Expr["swap", env0["diff"], Expr["to_power", env0["inf_"], Expr["num", 2.]], Expr["mul", list[Expr["num", div[1., env0["F"]["value"]]], Expr["sub", Expr["num", 1.], env0["inf_"]]]]]]];
-    env0["exact"] = andV[eq[env0["diff"]["kind"], "num"], eq[env0["diff"]["value"], 0.]];
-    env0["check"] = If[truthy[env0["exact"]], " - checked exact", ""];
-    Throw[Step["of", Fact["stands", "l.balance", env0["got"]], "where the making pays for the taking", list[env0["rec"]["fact"]["key"], env0["inf"]["key"]], "the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", list["\\paren{1 - \\rho_{l}} - " <> str[Expr["show", env0["F"]]] <> "\\rho_{l}^{2} = " <> str[Expr["show", env0["got"]]] <> ", since " <> str[Expr["show", env0["F"]]] <> "\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}" <> str[env0["check"]] <> "", "l.balance = " <> str[Expr["show", env0["got"]]] <> "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"]], ret]]];
+    env0["making"] = self["rule_at", Prover["GAIN"], env0["rho"]];
+    env0["taking"] = self["rule_at", Prover["LOSS"], env0["rho"]];
+    If[truthy[orV[eq[env0["making"], Null], eq[env0["taking"], Null]]],
+      Throw[Null, ret]];
+    env0["got"] = Prover["neat", Expr["sub", env0["making"], env0["taking"]]];
+    env0["fill"] = Prover["settled", env0["s"]];
+    env0["at"] = Node[{}];
+    env0["at"][str["\\rho_{l}"] -> env0["fill"][str["\\rho_{\\infty}"]]];
+    env0["at"][str["DEG"] -> env0["fill"][str["DEG"]]];
+    env0["inf_v"] = env0["fill"][str["\\rho_{\\infty}"]];
+    env0["left"] = If[truthy[eq[env0["inf_v"], Null]], Null, Expr["simplify", Expr["evaluate", env0["got"], env0["at"]]]];
+    env0["inf_s"] = If[truthy[eq[env0["inf_v"], Null]], "", Fmt["fixed", env0["inf_v"], 6.]];
+    env0["check"] = If[truthy[(andV[andV[(!eq[env0["left"], Null]), eq[env0["left"]["kind"], "num"]], lt[mAbs[env0["left"]["value"]], 0.000001]])], " - checked: nought at \\rho_{\\infty} = " <> str[env0["inf_s"]] <> "", ""];
+    env0["held"] = list[];
+    If[truthy[andV[(!eq[env0["inf_v"], Null]), eq[env0["at"][str["DEG"]], Null]]],
+      env0["at"][str["DEG"] -> self["theory"]["lattice"]["DEG"]]];
+    If[truthy[(!eq[env0["inf_v"], Null])],
+      env0["slope"] = Expr["d", env0["got"], "\\rho_{l}"];
+      env0["pushed"] = Expr["numeric", Expr["evaluate", env0["slope"], env0["at"]], env0["at"]];
+      env0["full"] = Node[{}];
+      env0["full"][str["\\rho_{l}"] -> 1.];
+      env0["full"][str["DEG"] -> env0["at"][str["DEG"]]];
+      env0["nought"] = Expr["numeric", Expr["evaluate", env0["got"], env0["full"]], env0["full"]];
+      env0["away"] = Expr["numeric", Expr["evaluate", env0["slope"], env0["full"]], env0["full"]];
+      mPush[env0["held"], "its slope at \\rho_{\\infty}: " <> str[Fmt["fixed", env0["pushed"], 4.]] <> " - a density off it is pushed back"];
+      If[truthy[andV[lt[mAbs[env0["nought"]], 0.000001], gt[env0["away"], 0.]]],
+        mPush[env0["held"], "at \\rho_{l} = 1, every way lit, it is " <> str[Fmt["fixed", env0["nought"], 4.]] <> " too, and its slope there is " <> str[Fmt["fixed", env0["away"], 4.]] <> " - a density off it is pushed away, so that one does not hold"]]];
+    Throw[Step["of", Fact["stands", "l.balance", env0["got"]], "where the making pays for the taking", list[env0["rec"]["fact"]["key"], env0["inf"]["key"]], "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, " <> str[Prover["GAIN"]] <> " - less the taking - a meeting on this way's edge, " <> str[Prover["LOSS"]] <> " - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", mConcat[list["" <> str[Prover["GAIN"]] <> " at \\rho_{l}: " <> str[Expr["show", env0["making"]]] <> "", "" <> str[Prover["LOSS"]] <> " at \\rho_{l}: " <> str[Expr["show", env0["taking"]]] <> "", "l.balance = " <> str[Expr["show", env0["got"]]] <> "" <> str[env0["check"]] <> "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"], env0["held"]]], ret]]];
   method[klass, "record_S", mfn[1, { env0["rec"] = arg[args1, 0], env0["folded"] = arg[args1, 1] };
     If[truthy[eq[env0["folded"], Null]],
       env0["folded"] = Null];
     env0["rho"] = Expr["field", "\\rho_{l}"];
     env0["k"] = self["fold_weight"];
-    env0["worth"] = Expr["add", list[Expr["mul", list[Expr["sub", Expr["field", "DEG"], Expr["field", "S"]], Expr["sub", Expr["num", 1.], env0["rho"]]]], Expr["neg", Expr["mul", list[Expr["field", "DEG"], Expr["field", "l.balance"]]]]]];
+    env0["clears"] = orElse[self["rule_at", Prover["GAIN"], env0["rho"]], Expr["sub", Expr["num", 1.], env0["rho"]]];
+    env0["fold_src"] = Prover["source_of", "Vertex.fold"];
+    env0["guarded"] = andV[andV[mContains[env0["fold_src"], "!b.alive"], mContains[env0["fold_src"], "hold"]], lt[mIndexOf[env0["fold_src"], "return if"], mIndexOf[env0["fold_src"], "folds["]]];
+    env0["fill"] = Prover["settled", self["store"]];
+    env0["backs"] = filt[self["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[andV[andV[andV[andV[andV[(!eq[env2["t"]["term"]["rule"], Null]), not[env2["t"]["transport"]]], not[env2["t"]["settles"]]], (!eq[env2["t"]["held"], "0"])], (!eq[env2["t"]["rays"], "0"])], gt[Expr["numeric", Expr["evaluate", env2["t"]["held_count"], env0["fill"]], env0["fill"]], 0.]], ret]]];
+    env0["handed"] = Prover["neat", Expr["add", mMap[env0["backs"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[env2["t"]["held_count"], ret]]]]];
+    env0["writes"] = If[truthy[(andV[env0["guarded"], not[mEmpty[env0["backs"]]]])], Expr["mul", list[env0["k"], env0["handed"], env0["clears"]]], Expr["sub", Expr["mul", list[Expr["field", "DEG"], env0["clears"]]], Expr["mul", list[Expr["field", "DEG"], Expr["field", "l.balance"]]]]];
+    env0["worth"] = Expr["add", list[env0["writes"], Expr["neg", Expr["mul", list[Expr["field", "S"], env0["clears"]]]]]];
     env0["rhs"] = Prover["neat", Expr["expand", Expr["div", Expr["replace", env0["worth"], "S", Expr["mul", list[env0["k"], Expr["field", "n_{f}"]]]], env0["k"]]]];
     Throw[Step["of", Fact["stands", "\\Delta_{t}n_{f}", env0["rhs"]], "the folds, written and cleared", list[env0["rec"]["fact"]["key"]], "the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds " <> str[Expr["show", env0["k"]]] <> " rays, so in folds the meetings' share is the balance's taking over " <> str[Expr["show", env0["k"]]] <> "", list["a meeting: " <> str[Expr["show", env0["k"]]] <> " rays in, one fold out", "\\Delta_{t}n_{f} = " <> str[Expr["show", env0["rhs"]]] <> ""]], ret]]];
   method[klass, "bent_line", mfn[1, { env0["lean_"] = arg[args1, 0], env0["s"] = arg[args1, 1] };
@@ -5639,6 +6098,19 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["minus"] = Prover["neat", Expr["div", Expr["sub", Expr["neg", Expr["pown", env0["disc"], 0.5]], env0["c1"]], Expr["mul", list[Expr["num", 2.], env0["c2"]]]]];
     env0["root"] = If[truthy[gt[Expr["numeric", env0["plus"], env0["at"]], 0.]], env0["plus"], env0["minus"]];
     Throw[list[env0["law"], env0["c2"], env0["c1"], env0["c0"], env0["root"]], ret]]];
+  method[klass, "standing_step", mfn[1, { env0["s"] = arg[args1, 0] };
+    env0["inf"] = env0["s"]["fact", "is", "\\rho_{\\infty}"];
+    If[truthy[eq[env0["inf"], Null]],
+      Throw[Null, ret]];
+    env0["deg"] = self["theory"]["lattice"]["DEG"];
+    env0["at"] = Node[{}];
+    env0["at"][str["DEG"] -> env0["deg"]];
+    env0["rho"] = Expr["numeric", Expr["evaluate", env0["inf"]["to"], env0["at"]], env0["at"]];
+    If[truthy[not[Fmt["finite", env0["rho"]]]],
+      Throw[Null, ret]];
+    env0["nu"] = mul[env0["rho"], env0["rho"]];
+    env0["st"] = Standing["of", env0["rho"], env0["nu"], env0["deg"]];
+    Throw[Step["of", Fact["stands", "\\eta", Expr["num", env0["st"]["eta"]]], "what stands in the settled vacuum", list[env0["inf"]["key"]], "a meeting OFFERS a swallow of two standing points (Vertex.fold) and the pass takes it where each of the two went with the other, by the coin on their edge - one in 1 + K, K the other swallows either was offered (World.settle). A creation hands back the point itself where it was folded away, and its last held point where it stands, each point once a pass (Vertex.unfold). So which points stand, and what they hold, is a chain the rules run: here it is run tick by tick in their own order, ANNIHILATION before CREATION, at the settled density and at \\nu = \\rho_{\\infty}^{2}, the share that creates where the making pays for the meetings. The rays at a meeting stand where the tick before left them: a point created then has every way lit and stands; any other is lit on a way at what a way keeps past creation, (\\rho - \\nu)/(1 - \\nu). What it settles to is the four shares the gates are read at: \\xi, a meeting's end standing; \\eta, a creating point standing; h, a standing point holding any; \\mu, an offered swallow taken. A creation hands a point back at 1 - \\eta + \\eta h, and grows one where it has none, at \\eta(1 - h)", list["on the theory's lattice: DEG = " <> str[env0["deg"]] <> ", \\rho_{\\infty} = " <> str[Fmt["fixed", env0["rho"], 4.]] <> ", \\nu = " <> str[Fmt["fixed", env0["nu"], 4.]] <> "", "standing as a tick opens: " <> str[Fmt["fixed", env0["st"]["opened"], 4.]] <> "", "\\xi = " <> str[Fmt["fixed", env0["st"]["xi"], 4.]] <> "", "\\mu = " <> str[Fmt["fixed", env0["st"]["mu"], 4.]] <> "", "h = " <> str[Fmt["fixed", env0["st"]["h"], 4.]] <> "", "a point handed back a creation: 1 - \\eta + \\eta h = " <> str[Fmt["fixed", add[sub[1., env0["st"]["eta"]], mul[env0["st"]["eta"], env0["st"]["h"]]], 4.]] <> "", "\\eta = " <> str[Fmt["fixed", env0["st"]["eta"], 4.]] <> ""]], ret]]];
   statik[klass, "is_root", mfn[1, { env0["st"] = arg[args1, 0] };
     Throw[eq[env0["st"]["via"], "the reading"], ret]]];
   statik[klass, "is_rule_name", mfn[1, { env0["via"] = arg[args1, 0] };
@@ -5665,6 +6137,7 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["back"] = If[truthy[eq[env0["agg"], Null]], Null, self["remembered", env0["s"], env0["agg"]]];
     env0["each"] = If[truthy[eq[env0["back"], Null]], Null, self["from_each", env0["s"], env0["back"]]];
     env0["known"] = If[truthy[eq[env0["each"], Null]], Null, self["forgotten", env0["s"], env0["each"], env0["settled"]]];
+    env0["since"] = If[truthy[eq[env0["known"], Null]], Null, self["started", env0["s"], env0["each"], env0["known"]]];
     env0["pull"] = If[truthy[eq[env0["known"], Null]], Null, self["felt", env0["s"], env0["known"], env0["settled"]]];
     env0["one_"] = If[truthy[eq[env0["pull"], Null]], Null, self["one_body", env0["s"], env0["pull"]]];
     env0["rec"] = If[truthy[eq[env0["pull"], Null]], Null, self["record_of_all", env0["known"], env0["pull"], env0["settled"]]];
@@ -5683,12 +6156,15 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["bent_far"] = If[truthy[(orV[eq[env0["bent"], Null], eq[env0["known"], Null]])], Null, self["bent_far", env0["bent"], env0["known"], env0["quiet"]]];
     env0["here"] = If[truthy[(orV[eq[env0["big_s"], Null], eq[env0["bal"], Null]])], Null, self["record_here", env0["big_s"], env0["bal"]]];
     env0["slope"] = If[truthy[eq[env0["here"], Null]], Null, self["record_slope", env0["here"], env0["s"]]];
-    env0["solved"] = filt[list[env0["back"], env0["each"], env0["known"], env0["pull"], env0["one_"], env0["rec"], env0["locals"], env0["at_"], env0["follow"], env0["lean_"], env0["bal"], env0["big_s"], env0["bent"], env0["whole_line"], env0["quiet"], env0["as_gravity"], env0["bent_far"], env0["here"], env0["slope"]], lfn[3, { env2["x"] = arg[args3, 0] };
+    env0["solved"] = filt[list[env0["back"], env0["each"], env0["known"], env0["since"], env0["pull"], env0["one_"], env0["rec"], env0["locals"], env0["at_"], env0["follow"], env0["lean_"], env0["bal"], env0["big_s"], env0["bent"], env0["whole_line"], env0["quiet"], env0["as_gravity"], env0["bent_far"], env0["here"], env0["slope"]], lfn[3, { env2["x"] = arg[args3, 0] };
       Throw[(!eq[env2["x"], Null]), ret]]];
-    env0["chain"] = mConcat[mConcat[mConcat[mConcat[env0["line"], list[self["isotropic_population"], env0["filled"], env0["spaced"], env0["folded"], env0["one"], env0["whole"]]], If[truthy[eq[env0["settled"], Null]], list[], list[env0["settled"], env0["short"]]]], If[truthy[eq[env0["agg"], Null]], list[], list[env0["agg"]]]], env0["solved"]];
+    env0["chain"] = mConcat[mConcat[mConcat[mConcat[env0["line"], list[self["isotropic_population", env0["s"]], env0["filled"], env0["spaced"], env0["folded"], env0["one"], env0["whole"]]], If[truthy[eq[env0["settled"], Null]], list[], list[env0["settled"], env0["short"]]]], If[truthy[eq[env0["agg"], Null]], list[], list[env0["agg"]]]], env0["solved"]];
+    env0["stood"] = self["standing_step", env0["s"]];
     env0["named"] = Keyed[{}];
+    If[truthy[(!eq[env0["stood"], Null])],
+      env0["named"]["set", env0["stood"]["fact"]["of"], env0["stood"]]];
     Do[loopScope[1, env1["st"] = iter1;
-      env0["named"]["set", env1["st"]["fact"]["of"], env1["st"]]], {iter1, items[filt[list[env0["rays_l"], env0["space_l"], env0["at_"], env0["follow"], env0["lean_"], env0["bal"], env0["big_s"], env0["bent"], env0["whole_line"], env0["quiet"], env0["as_gravity"], env0["bent_far"], env0["here"], env0["slope"]], lfn[4, { env3["x"] = arg[args4, 0] };
+      env0["named"]["set", env1["st"]["fact"]["of"], env1["st"]]], {iter1, items[filt[list[env0["rays_l"], env0["space_l"], env0["since"], env0["at_"], env0["follow"], env0["lean_"], env0["bal"], env0["big_s"], env0["bent"], env0["whole_line"], env0["quiet"], env0["as_gravity"], env0["bent_far"], env0["here"], env0["slope"]], lfn[4, { env3["x"] = arg[args4, 0] };
       Throw[(!eq[env3["x"], Null]), ret]]]]}];
     Do[loopScope[1, env1["st"] = iter1;
       env0["named"]["set", env1["st"]["fact"]["of"], env1["st"]]], {iter1, items[filt[env0["model"], lfn[4, { env3["x"] = arg[args4, 0] };
@@ -6203,8 +6679,18 @@ DefineClass[Inferences, "Inferences", Node, Function[{klass},
     Throw[Inferences["everywhere", lfn[3, { env2["x"] = arg[args3, 0] };
       Throw[Inferences["clear_root", env2["x"]], ret]], env0["e"]], ret]]];
   statik[klass, "RULES", mfn[1,
-    Throw[mConcat[mConcat[list[Inferences["room_balance"], Inferences["ehrhart"], Inferences["counting"], Inferences["reaching"], Inferences["mass_of"], Inferences["saturating"], Inferences["spreading"], Inferences["screening"], Inferences["refracting"], Inferences["accumulating"], Inferences["substituting"], Inferences["metric_of"], Inferences["relativity"], Inferences["balancing"], Inferences["unbiased"], Inferences["free_path"], Inferences["summing"], Inferences["horizon"], Inferences["bending"], Inferences["crossing"], Inferences["near_field"], Inferences["shadowing"], Inferences["receiving"], Inferences["moved"], Inferences["receding"], Inferences["shortfall"], Inferences["keeping"], Inferences["transporting"], Inferences["assembling"], Inferences["channelling"], Inferences["closing"], Inferences["arrangement"], Inferences["scale_crossed"], Inferences["orbiting"], Inferences["curve_ends"], Inferences["curves_of_each"], Inferences["crowding_of_arrivals"], Inferences["making_rate"], Inferences["hubble_rate"], Inferences["expansion_scale"], Inferences["coincidence"], Inferences["crowding"], Inferences["at_that_density"], Inferences["in_motion"]], mMap[Inferences["IN_FULL"], lfn[3, { env2["of"] = arg[args3, 0] };
+    Throw[mConcat[mConcat[list[Inferences["room_balance"], Inferences["ehrhart"], Inferences["counting"], Inferences["reaching"], Inferences["mass_of"], Inferences["saturating"], Inferences["forgetting"], Inferences["spreading"], Inferences["screening"], Inferences["refracting"], Inferences["accumulating"], Inferences["substituting"], Inferences["metric_of"], Inferences["relativity"], Inferences["balancing"], Inferences["free_path"], Inferences["summing"], Inferences["horizon"], Inferences["bending"], Inferences["crossing"], Inferences["near_field"], Inferences["shadowing"], Inferences["receiving"], Inferences["moved"], Inferences["receding"], Inferences["shortfall"], Inferences["keeping"], Inferences["transporting"], Inferences["assembling"], Inferences["channelling"], Inferences["closing"], Inferences["arrangement"], Inferences["scale_crossed"], Inferences["orbiting"], Inferences["curve_ends"], Inferences["curves_of_each"], Inferences["crowding_of_arrivals"], Inferences["making_rate"], Inferences["hubble_rate"], Inferences["expansion_scale"], Inferences["coincidence"], Inferences["crowding"], Inferences["at_that_density"], Inferences["in_motion"]], mMap[Inferences["IN_FULL"], lfn[3, { env2["of"] = arg[args3, 0] };
       Throw[Inferences["writing_out", env2["of"]], ret]]]], list[Inferences["can_it_push"], Inferences["in_three"]]], ret]]];
+  statik[klass, "forgetting", mfn[1,
+    Throw[Inference[{ "name" -> "a choice, read on the shell's average", "because" -> "a source decides which of its ways to light; what it put out is conserved, so all of it crosses every shell whatever it chose, and the line reads what is at a site on the shell's average", "fire" -> lfn[3, { env2["s"] = arg[args3, 0] };
+      env2["out"] = list[];
+      env2["medium"] = env2["s"]["get", "isotropic", "\\delta"];
+      If[truthy[eq[env2["medium"], Null]],
+        Throw[list[], ret]];
+      Do[loopScope[3, env3["c"] = iter3;
+        If[truthy[andV[not[env2["s"]["has", "isotropic", env3["c"]["of"]]], not[env2["s"]["has", "averaged", env3["c"]["of"]]]]],
+          mPush[env2["out"], Step["of", Fact[{ "kind" -> "averaged", "of" -> env3["c"]["of"] }], "a choice, read on the shell's average", list[env3["c"]["key"], env2["medium"]["fact"]["key"]], "a source is free to choose which of its ways it lights, so " <> str[env3["c"]["of"]] <> " can favour any of them, and nothing here says it does not. But it is conserved on its way out, so all of it crosses every shell whatever was chosen - and the shell, in a medium that goes every way alike, is the same however it is turned. So what is at a site averaged over the shell is the whole over the shell's sites, exactly; where on the shell it is, is the choice, and the choice stays inside l.choose", list["the choice is the source's: l.choose over its ways", "" <> str[env3["c"]["of"]] <> " is conserved: all of it crosses every shell", "\\delta goes every way alike, so a shell has no side the medium favours", "so " <> str[env3["c"]["of"]] <> " per site is read on the shell's average"]]]]], {iter3, items[env2["s"]["all", "conserved"]]}];
+      Throw[env2["out"], ret]] }], ret]]];
   statik[klass, "spreading", mfn[1,
     Throw[Inference[{ "name" -> "spreading", "because" -> "count what crosses a shell in a tick: the sites on it, times what is at each, times how many of those step outward - and MOVEMENT neither makes nor destroys, so that count is the same at every distance", "fire" -> lfn[3, { env2["s"] = arg[args3, 0] };
       env2["out"] = list[];
@@ -6212,14 +6698,15 @@ DefineClass[Inferences, "Inferences", Node, Function[{klass},
       If[truthy[eq[env2["v"], Null]],
         Throw[list[], ret]];
       Do[loopScope[3, env3["c"] = iter3;
-        If[truthy[env2["s"]["has", "isotropic", env3["c"]["of"]]],
+        If[truthy[orV[env2["s"]["has", "isotropic", env3["c"]["of"]], env2["s"]["has", "averaged", env3["c"]["of"]]]],
+          env3["spread_by"] = If[truthy[env2["s"]["has", "isotropic", env3["c"]["of"]]], Fact["key_of", "isotropic", env3["c"]["of"]], Fact["key_of", "averaged", env3["c"]["of"]]];
           env3["shell"] = env2["s"]["fact", "grows", "shell"];
           If[truthy[andV[(!eq[env3["shell"], Null]), not[env2["s"]["has", "is", "" <> str[env3["c"]["of"]] <> " per site"]]]],
             env3["crossing"] = Expr["sub", Expr["mul", list[env3["shell"]["to"], Expr["field", "x"], env2["v"]]], Expr["sym", env3["c"]["of"]]];
             env3["parts_"] = mSplit[Expr, Expr["simplify", Expr["expand", env3["crossing"]]], "x"];
             env3["flux"] = Expr["simplify", Expr["mul", list[Expr["sym", env3["c"]["of"]], Expr["pown", env3["shell"]["to"], neg[1.]]]]];
             env3["per"] = If[truthy[eq[env3["parts_"], Null]], Expr["simplify", Expr["mul", list[env3["flux"], Expr["pown", env2["v"], neg[1.]]]]], Expr["simplify", Expr["reduced", Expr["div", Expr["neg", elem[env3["parts_"], 1.]], elem[env3["parts_"], 0.]]]]];
-            mPush[env2["out"], Inferences["step", "" <> str[env3["c"]["of"]] <> " per site", env3["per"], "spreading", list[env3["c"]["key"], Fact["key_of", "isotropic", env3["c"]["of"]], env3["shell"]["key"]], "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", list["what crosses one site: " <> str[env3["c"]["of"]] <> "/shell = " <> str[Expr["show", env3["flux"]]] <> "", "and it dwells 1/v there, with v = " <> str[Expr["show", env2["v"]]] <> " off turns's own draw", "" <> str[env3["c"]["of"]] <> " per site = " <> str[Expr["show", env3["per"]]] <> ""]]]]]], {iter3, items[env2["s"]["all", "conserved"]]}];
+            mPush[env2["out"], Inferences["step", "" <> str[env3["c"]["of"]] <> " per site", env3["per"], "spreading", list[env3["c"]["key"], env3["spread_by"], env3["shell"]["key"]], "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", list["what crosses one site: " <> str[env3["c"]["of"]] <> "/shell = " <> str[Expr["show", env3["flux"]]] <> "", "and it dwells 1/v there, with v = " <> str[Expr["show", env2["v"]]] <> " off turns's own draw", "" <> str[env3["c"]["of"]] <> " per site = " <> str[Expr["show", env3["per"]]] <> ""]]]]]], {iter3, items[env2["s"]["all", "conserved"]]}];
       Throw[env2["out"], ret]] }], ret]]];
   statik[klass, "ehrhart", mfn[1,
     Throw[Inference[{ "name" -> "how many places are r steps out", "because" -> "`exits` is the ways out of a point and there are DEG of them, so the places reached in r steps are counted by walking those exits r times - and what that count comes to is fixed by how many independent ways out there are, which is what D names", "fire" -> lfn[3, { env2["s"] = arg[args3, 0] };
@@ -6647,7 +7134,7 @@ DefineClass[Inferences, "Inferences", Node, Function[{klass},
       If[truthy[orV[orV[eq[env2["rec"], Null], eq[env2["a0"], Null]], env2["s"]["has", "is", "H"]]],
         Throw[list[], ret]];
       env2["grows"] = If[truthy[eq[env2["mat"], Null]], env2["rec"]["to"], Expr["add", list[env2["rec"]["to"], env2["mat"]["to"]]]];
-      env2["grows"] = If[truthy[eq[env2["eps"], Null]], env2["grows"], Expr["add", list[env2["grows"], env2["eps"]["to"]]]];
+      env2["grows"] = If[truthy[eq[env2["eps"], Null]], env2["grows"], Expr["add", list[env2["grows"], Inferences["growth_beside", env2["s"]]]]];
       env2["H"] = Expr["simplify", Expr["mul", list[env2["grows"], Expr["pown", Inferences["D"], neg[1.]]]]];
       env2["own"] = If[truthy[eq[env2["eps"], Null]], list[], list[Inferences["step", "H_{\\Lambda}", Expr["simplify", Expr["mul", list[env2["eps"]["to"], Expr["pown", Inferences["D"], neg[1.]]]]], "the rate the empty vacuum expands at", list[env2["eps"]["key"]], "of what the world grows by, the part the empty vacuum grows on its own: it does not thin as the matter does, so it is the same rate at every epoch - a cosmological constant, and the one rate a scale can be set by", list["H_{\\Lambda} = \\varepsilon/D"]]]];
       Throw[mConcat[env2["own"], list[Inferences["step", "H", env2["H"], "the rate the whole of it expands at", If[truthy[eq[env2["mat"], Null]], list[env2["rec"]["key"], env2["a0"]["key"]], list[env2["rec"]["key"], env2["a0"]["key"], env2["mat"]["key"]]], "every point makes a_{0} of room a tick, so what is inside a radius grows at that times how many points there are - which ehrhart counted as R^{D}. Turning a growth in ROOM into a growth in RADIUS goes through that count, and it leaves a_{0}/D rather than a_{0}. Reading recession/R instead gives the rate along a LINE, which is what receding is about and is not what a Hubble rate stands: the line has R points in it and the ball has R^{D}, and the difference is a count of the tiling", list["every point makes a_{0} = " <> str[Expr["show", env2["a0"]["to"]]] <> " a tick", "inside R there are R^{D} of them, so \\dot{V} = a_{0}V with V \\propto R^{D}", "DR^{D-1}\\dot{R} = a_{0}R^{D}", "H = (what the space line nets + what the world's matter grows + what the empty vacuum grows)/D = " <> str[Expr["show", env2["H"]]] <> ""]]]], ret]] }], ret]]];
@@ -6694,7 +7181,7 @@ DefineClass[Inferences, "Inferences", Node, Function[{klass},
         Throw[list[], ret]];
       Throw[list[Inferences["step", "g_{N} at that density", env2["gN"]["to"], "and the law read at the density that is actually there", list[env2["gN"]["key"], env2["at"]["key"]], "what a body has delivered to it was assembled in terms of the density, because the rules gate on it: CREATION fires only where a point is free, so its channel carries (1-\\rho)/\\rho, and the meetings' channel carries it through how far a carrier gets. Which density that is came from the balance, and the balance near a body has a different root. Reading the same law at the right root is the whole of this step - no channel is added, no term is dropped, and nothing is fitted", list["g_{N} = " <> str[Expr["show", env2["gN"]["to"]]] <> "", "and the \\rho in it is not \\rho_{\\infty} but the root where the body is:", "\\rho = \\rho at R = " <> str[Expr["show", env2["at"]["to"]]] <> "", "F_{g} = " <> str[Expr["show", env2["gN"]["to"]]] <> ""]]], ret]] }], ret]]];
   statik[klass, "closing", mfn[1,
-    Throw[Inference[{ "name" -> "the phase between the two pulses, which the body's own acceleration keeps from cancelling", "because" -> "the vacuum pulses every other tick and a source moves or pulses and never both, so moving shifts the phase between them - and an accelerating body keeps changing that shift, so it accumulates instead of averaging away", "fire" -> lfn[3, { env2["s"] = arg[args3, 0] };
+    Throw[Inference[{ "name" -> "the outside a body meets, which its own acceleration makes stale", "because" -> "a body meets the vacuum's rays at the speed it closes on them, and the ones crossing its path from the side faster whichever way it goes - so the faster it goes the more of the outside it meets. Steady, that never changes; accelerating, it meets more than its heading began with all through the heading's life, and the room the vacuum makes meanwhile is what is added", "fire" -> lfn[3, { env2["s"] = arg[args3, 0] };
       env2["gN"] = env2["s"]["fact", "is", "g_{N}"];
       env2["lam"] = env2["s"]["fact", "is", "\\lambda"];
       env2["spd"] = env2["s"]["fact", "is", "v"];
@@ -6711,6 +7198,12 @@ DefineClass[Inferences, "Inferences", Node, Function[{klass},
       If[truthy[eq[env2["life_p"], Null]],
         Throw[list[], ret]];
       env2["life"] = Prover["neat", Expr["div", Expr["neg", elem[env2["life_p"], 1.]], elem[env2["life_p"], 0.]]];
+      env2["out_"] = Prover["outside", env2["felt_"], env2["life"]];
+      If[truthy[eq[env2["out_"], Null]],
+        Throw[list[], ret]];
+      env2["steady_"] = Expr["simplify", Expr["replace", elem[env2["out_"], 10.], "g", Expr["num", 0.]]];
+      If[truthy[orV[(!eq[env2["steady_"]["kind"], "num"]), (!eq[env2["steady_"]["value"], 0.])]],
+        Throw[list[], ret]];
       env2["grown"] = Expr["integrate", env2["rate"]["to"], "\\tau"];
       If[truthy[eq[env2["grown"], Null]],
         Throw[list[], ret]];
@@ -6738,8 +7231,8 @@ DefineClass[Inferences, "Inferences", Node, Function[{klass},
       env2["check"][str["a_{0}"] -> 0.11];
       env2["g_v"] = Expr["numeric", env2["got"], env2["check"]];
       env2["residual"] = mAbs[(sub[env2["g_v"], mul[0.37, (add[1., div[0.11, env2["g_v"]]])]])];
-      env2["via"] = "the phase between the two pulses, which the body's own acceleration keeps from cancelling";
-      Throw[list[Inferences["step", "a_{0}", env2["scale"], env2["via"], list[env2["rate"]["key"], env2["spd"]["key"]], "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", list["the scale is set by what does not change: the empty vacuum's own growth", "v = " <> str[Expr["show", env2["spd"]["to"]]] <> "", "H_{\\Lambda} = " <> str[Expr["show", env2["rate"]["to"]]] <> "", "a heading lives v/g = " <> str[Expr["show", env2["life"]]] <> "", "the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " <> str[Expr["show", env2["room"]]] <> "", "per unit of 1/g: a_{0} = " <> str[Expr["show", env2["scale"]]] <> ""]], Inferences["step", "F_{g} as one equation", env2["one"], env2["via"], list[env2["gN"]["key"], env2["lam"]["key"]], "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", list["a heading lasts v/g, and the vacuum grows " <> str[Expr["show", env2["rate"]["to"]]] <> " a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " <> str[Expr["show", env2["room"]]] <> "", "that over a_{0}/g is " <> str[Fmt["fixed", env2["per_scale"], 9.]] <> " at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " <> str[Expr["show", env2["c2"]]] <> "g^{2} + \\paren{" <> str[Expr["show", env2["c1"]]] <> "}g + " <> str[Expr["show", env2["c0"]]] <> " = 0", "the positive root: " <> str[Expr["show", env2["got"]]] <> "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " <> str[Fmt["fixed", env2["residual"], 12.]] <> ""]], Inferences["step", "F_{g}", env2["got"], env2["via"], list[env2["gN"]["key"], env2["lam"]["key"]], "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", list["CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " <> str[Expr["show", env2["got"]]] <> ""]]], ret]] }], ret]]];
+      env2["via"] = "the outside a body meets, which its own acceleration makes stale";
+      Throw[list[Inferences["step", "a_{0}", env2["scale"], env2["via"], list[env2["rate"]["key"], env2["spd"]["key"]], "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH THROUGH A STALE HEADING, v H_{\\Lambda}, and it is the same at every place and every epoch. A body meets more of the outside the faster it goes: the rays crossing its path from the side close on it faster whichever way it goes. Steady, it meets what its heading began with all along; accelerating, it meets more all through the heading's life v/g, so the heading is stale, and what is added is the room the vacuum makes meanwhile. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows; read as the age, a_{0} was three to four times larger at z = 2 - so neither. What does not change with the matter or the age is the vacuum's own growth, H_{\\Lambda}", list["the scale is set by what does not change: the empty vacuum's own growth", "v = " <> str[Expr["show", env2["spd"]["to"]]] <> "", "H_{\\Lambda} = " <> str[Expr["show", env2["rate"]["to"]]] <> "", "a heading lives v/g = " <> str[Expr["show", env2["life"]]] <> "", "met at \\beta: " <> str[Expr["show", elem[env2["out_"], 4.]]] <> "", "beyond what it met, a tick, from rest: " <> str[Expr["show", elem[env2["out_"], 10.]]] <> "", "steady: " <> str[Expr["show", env2["steady_"]]] <> " - never stale", "the room through a stale heading: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " <> str[Expr["show", env2["room"]]] <> "", "per unit of 1/g: a_{0} = " <> str[Expr["show", env2["scale"]]] <> ""]], Inferences["step", "F_{g} as one equation", env2["one"], env2["via"], list[env2["gN"]["key"], env2["lam"]["key"]], "what is felt is what arrives, on the room the vacuum makes while an accelerating body's heading is stale - which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", list["a heading lasts v/g and is stale all through it; the vacuum grows " <> str[Expr["show", env2["rate"]["to"]]] <> " a tick: " <> str[Expr["show", env2["room"]]] <> "", "that over a_{0}/g is " <> str[Fmt["fixed", env2["per_scale"], 9.]] <> " at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " <> str[Expr["show", env2["c2"]]] <> "g^{2} + \\paren{" <> str[Expr["show", env2["c1"]]] <> "}g + " <> str[Expr["show", env2["c0"]]] <> " = 0", "the positive root: " <> str[Expr["show", env2["got"]]] <> "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " <> str[Fmt["fixed", env2["residual"], 12.]] <> ""]], Inferences["step", "F_{g}", env2["got"], env2["via"], list[env2["gN"]["key"], env2["lam"]["key"]], "a vacuum ray goes at one; a body going at \\beta closes on it at |u - \\beta e|, and over every way the fore and the aft cancel and the rays from the side are left, which it meets faster whichever way it goes. So a faster body meets more of the outside. AT A CONSTANT SPEED NOTHING IS NEW against what it met when its heading began; under an acceleration it meets more than that all through the heading's life, v/g, so the heading is stale, and the vacuum makes room meanwhile at its own growth - the mismatch says when, the growth how much. That is what puts g on the right-hand side: the room is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", list["closing speed: " <> str[Expr["show", elem[env2["out_"], 0.]]] <> "", "over the D axes, first order: " <> str[Expr["show", elem[env2["out_"], 2.]]] <> " - fore against aft", "second order: " <> str[Expr["show", elem[env2["out_"], 3.]]] <> " - the rays from the side", "steady: beyond what was met, " <> str[Expr["show", elem[env2["out_"], 9.]]] <> "", "accelerating: more than nought all through v/g - stale", "the room: a_{0}/g, a_{0} = " <> str[Expr["show", env2["scale"]]] <> "", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " <> str[Expr["show", env2["got"]]] <> ""]]], ret]] }], ret]]];
   statik[klass, "thick", mfn[1,
     Throw[Expr["simplify", Expr["to_power", Expr["sub", Expr["num", 1.], Expr["mul", list[Expr["field", "\\sigma"], Expr["field", "\\rho"]]]], Expr["div", Expr["field", "m"], Expr["field", "A"]]]], ret]]];
   statik[klass, "thin", mfn[1,
@@ -7015,6 +7508,12 @@ DefineClass[Inferences, "Inferences", Node, Function[{klass},
         Throw[If[truthy[lt[env4["p"], env4["q"]]], env4["p"], env4["q"]], ret]]];
       env2["least_s"] = Fmt["fixed", env2["least"], 6.];
       Throw[list[Inferences["step", "the sign of the force", Expr["num", If[truthy[ge[env2["least"], 0.]], 1., neg[1.]]], "whether any of it can turn negative", list[env2["F"]["key"], env2["motion"]["key"]], "every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen", list["motion contributes " <> str[Expr["show", env2["motion"]["to"]]] <> "", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "motion's factor at \\beta = 0, 0.01, .., 1: never below " <> str[env2["least_s"]] <> "", "and every other factor is a rate, a count or an exponential", "so F_{g} > 0 always - it weakens with motion and never reverses"]]], ret]] }], ret]]];
+  statik[klass, "growth_beside", mfn[1, { env0["s"] = arg[args1, 0] };
+    env0["eps"] = env0["s"]["fact", "is", "\\varepsilon"];
+    If[truthy[eq[env0["eps"], Null]],
+      Throw[Null, ret]];
+    env0["own"] = env0["s"]["fact", "is", "what the space line grows where rays meet"];
+    Throw[If[truthy[eq[env0["own"], Null]], env0["eps"]["to"], Expr["simplify", Expr["expand", Expr["sub", env0["eps"]["to"], env0["own"]["to"]]]]], ret]]];
   statik[klass, "receding", mfn[1,
     Throw[Inference[{ "name" -> "space is made between them, and there is more of it the further apart they are", "because" -> "every neutral point between two bodies makes space, so the room between them grows at the net rate times how many points there are - which is how far apart they are", "fire" -> lfn[3, { env2["s"] = arg[args3, 0] };
       env2["line"] = env2["s"]["fact", "is", "the space line nets"];
@@ -7024,7 +7523,7 @@ DefineClass[Inferences, "Inferences", Node, Function[{klass},
         Throw[list[], ret]];
       env2["net"] = env2["line"]["to"];
       env2["net"] = If[truthy[eq[env2["mat"], Null]], env2["net"], Expr["add", list[env2["net"], env2["mat"]["to"]]]];
-      env2["net"] = If[truthy[eq[env2["eps"], Null]], env2["net"], Expr["add", list[env2["net"], env2["eps"]["to"]]]];
+      env2["net"] = If[truthy[eq[env2["eps"], Null]], env2["net"], Expr["add", list[env2["net"], Inferences["growth_beside", env2["s"]]]]];
       env2["rec"] = Expr["simplify", Expr["mul", list[env2["net"], Inferences["rbar"]]]];
       Throw[list[Inferences["step", "recession", env2["rec"], "space is made between them, and there is more of it the further apart they are", list[env2["line"]["key"]], "the space line says every neutral point makes space at the net of what the splitting makes and the meetings take. Between two bodies there are as many such points as there is distance, so the room between them grows at that rate times that distance - nothing is pushing them and they are carried apart anyway, faster the further apart they already are", list["\\partial_{t}s = " <> str[Expr["show", env2["net"]]] <> ", every term of the space line", "points between two bodies R apart: R of them", "recession = " <> str[Expr["show", env2["rec"]]] <> ""]]], ret]] }], ret]]];
   statik[klass, "shortfall", mfn[1,
@@ -7107,6 +7606,24 @@ DefineClass[Aggregate, "Aggregate", Node, Function[{klass},
     env0["e"] = self["env"];
     setAt[env0["e"], Prover["HERE"]["label"], env0["rho"]];
     Throw[Aggregate["numeric_of", self["net"], env0["e"]], ret]]];
+  method[klass, "read_expr", mfn[1, { env0["id"] = arg[args1, 0] };
+    env0["f"] = If[truthy[eq[env0["id"], Null]], Null, self["store"]["fact", "is", "the density " <> str[env0["id"]] <> " reads"]];
+    Throw[If[truthy[eq[env0["f"], Null]], Null, Expr["simplify", Expr["evaluate", env0["f"]["to"], self["rates"]]]], ret]]];
+  getter[klass, "rates", mfn[1,
+    env0["e"] = Node[{}];
+    Do[loopScope[1, env1["n"] = iter1;
+      env1["v"] = self["store"]["fact", "is", env1["n"]];
+      If[truthy[andV[(!eq[env1["v"], Null]), eq[Expr["simplify", env1["v"]["to"]]["kind"], "num"]]],
+        setAt[env0["e"], env1["n"], Expr["simplify", env1["v"]["to"]]["value"]]]], {iter1, items[list["\\sigma", "\\nu", "F"]]}];
+    Throw[env0["e"], ret]]];
+  field[klass, "reads_for", dfn[Node[{}]]];
+  method[klass, "density_read", mfn[1, { env0["id"] = arg[args1, 0], env0["rho"] = arg[args1, 1] };
+    env0["key"] = orElse[env0["id"], ""];
+    If[truthy[eq[elem[self["reads_for"], env0["key"]], Null]],
+      setAt[self["reads_for"], env0["key"], orElse[self["read_expr", env0["id"]], Expr["field", "\\rho"]]]];
+    env0["at"] = Node[{}];
+    env0["at"][str["\\rho"] -> env0["rho"]];
+    Throw[Expr["numeric", elem[self["reads_for"], env0["key"]], env0["at"]], ret]]];
   getter[klass, "root_of_net", mfn[1,
     env0["lo"] = 0.;
     env0["hi"] = 1.;
@@ -7148,7 +7665,14 @@ DefineClass[Aggregate, "Aggregate", Node, Function[{klass},
     env0["e"] = self["env"];
     env0["e"][str["\\rho"] -> self["rho_inf"]];
     env0["e"][str["\\rho_{\\infty}"] -> self["rho_inf"]];
+    env0["st"] = self["standing"];
+    env0["e"][str["\\xi"] -> env0["st"]["xi"]];
+    env0["e"][str["\\eta"] -> env0["st"]["eta"]];
+    env0["e"][str["h"] -> env0["st"]["h"]];
+    env0["e"][str["\\mu"] -> env0["st"]["mu"]];
     Throw[env0["e"], ret]]];
+  getter[klass, "standing", mfn[1,
+    Throw[Standing["of", self["rho_inf"], mul[self["rho_inf"], self["rho_inf"]], self["DEG"]], ret]]];
   getter[klass, "nf_inf", mfn[1,
     env0["st"] = self["step", "settled"];
     If[truthy[eq[env0["st"], Null]],
@@ -7709,12 +8233,16 @@ DefineClass[RayMedium, "Medium", Node, Function[{klass},
     env0["s"][str["ω"] -> If[truthy[eq[env0["om"], Null]], 1., env0["om"]]];
     env0["s"][str["β"] -> 0.];
     env0["s"][str["m_l"] -> 0.];
+    self["aggregate"]["standing"]["put_in", env0["s"]];
     Do[loopScope[1, env1["t"] = iter1;
       If[truthy[andV[(!eq[env1["t"]["rate"], Null]), eq[elem[env0["s"], env1["t"]["rate"]], Null]]],
         setAt[env0["s"], env1["t"]["rate"], 1.]]], {iter1, items[self["terms"]]}];
     Throw[env0["s"], ret]]];
   method[klass, "share", mfn[1, { env0["t"] = arg[args1, 0], env0["s"] = arg[args1, 1] };
+    env0["was"] = env0["s"][str["ρ"]];
+    env0["s"][str["ρ"] -> self["aggregate"]["density_read", If[truthy[eq[env0["t"]["rule"], Null]], Null, env0["t"]["rule"]["id"]], env0["was"]]];
     env0["v"] = env0["t"]["doing"]["share"]["at", env0["s"]];
+    env0["s"][str["ρ"] -> env0["was"]];
     Throw[If[truthy[lt[env0["v"], 0.]], 0., (If[truthy[gt[env0["v"], 1.]], 1., env0["v"]])], ret]]];
   method[klass, "activity", mfn[1, { env0["x"] = arg[args1, 0] };
     Throw[If[truthy[lt[env0["x"], 0.]], 0., (If[truthy[gt[env0["x"], 1.]], 1., env0["x"]])], ret]]];
@@ -8325,7 +8853,7 @@ DefineClass[RayMedium, "Medium", Node, Function[{klass},
     env0["cells"] = self["cells"];
     self["stand" -> mMap[rng[env0["cells"]], lfn[3, { env2["c"] = arg[args3, 0] };
       Throw[elem[self["nf_was"], env2["c"]], ret]]]];
-    If[!truthy[self["lit"]],
+    If[!truthy[andV[self["lit"], not[self["vacuum"]]]],
       Do[loopScope[1, env1["c"] = iter1;
         env1["s"] = self["symbols", elem[self["rho_was"], env1["c"]], elem[self["nf_was"], env1["c"]]];
         env1["s"][str["n_f"] -> elem[self["nf_was"], env1["c"]]];
@@ -9380,7 +9908,10 @@ DefineClass[Ink, "Ink", Node, Function[{klass},
   field[klass, "line", dfn[0.16]];
   field[klass, "every", dfn[False]];
   field[klass, "top", dfn[0.]];
-  field[klass, "centre", dfn[Null]]]];
+  field[klass, "centre", dfn[Null]];
+  field[klass, "span", dfn[Null]];
+  field[klass, "even", dfn[False]];
+  field[klass, "middle", dfn[False]]]];
 
 DefineClass[Side, "Side", Node, Function[{klass},
   field[klass, "at"];
@@ -9423,12 +9954,13 @@ DefineClass[Strip, "Strip", Node, Function[{klass},
     Throw[env0["w"], ret]]];
   statik[klass, "run", mfn[1, { env0["w"] = arg[args1, 0], env0["ids"] = arg[args1, 1] };
     Do[loopScope[1, env1["rid"] = iter1;
-      env1["rule"] = mFirst[filt[env0["w"]["theory"]["rules"], lfn[4, { env3["r"] = arg[args4, 0] };
-        Throw[eq[env3["r"]["id"], env1["rid"]], ret]]]];
-      If[truthy[eq[env1["rule"], Null]],
-        fail["" <> str[env0["w"]["theory"]["name"]] <> " has no rule " <> str[env1["rid"]] <> ""]];
-      Do[loopScope[2, env2["x"] = iter2;
-        env1["rule"]["apply", env2["x"]]], {iter2, items[env1["rule"]["matches", env0["w"]]]}]], {iter1, items[env0["ids"]]}]]];
+      If[truthy[not[mSome[env0["w"]["theory"]["rules"], lfn[4, { env3["r"] = arg[args4, 0] };
+        Throw[eq[env3["r"]["id"], env1["rid"]], ret]]]]],
+        fail["" <> str[env0["w"]["theory"]["name"]] <> " has no rule " <> str[env1["rid"]] <> ""]]], {iter1, items[env0["ids"]]}];
+    Do[loopScope[1, env1["rule"] = iter1;
+      env0["w"]["one_pass", env1["rule"]]], {iter1, items[filt[env0["w"]["theory"]["rules"], lfn[4, { env3["r"] = arg[args4, 0] };
+      Throw[mSome[env0["ids"], lfn[6, { env5["rid"] = arg[args6, 0] };
+        Throw[eq[env5["rid"], env3["r"]["id"]], ret]]], ret]]]]}]]];
   statik[klass, "begin", mfn[1, { env0["w"] = arg[args1, 0] };
     env0["w"]["ticks" -> add[env0["w"]["ticks"], 1.]];
     Do[loopScope[1, env1["s"] = iter1;
@@ -9451,13 +9983,25 @@ DefineClass[Strip, "Strip", Node, Function[{klass},
     If[truthy[env0["right"]],
       Throw["emits right", ret]];
     Throw["", ret]]];
-  statik[klass, "lane", mfn[1, { env0["w"] = arg[args1, 0], env0["ink"] = arg[args1, 1] };
-    env0["pts"] = mMap[env0["w"]["live"], lfn[3, { env2["v"] = arg[args3, 0] };
-      Throw[elem[env2["v"]["at"]["components"], 0.], ret]]];
-    env0["sides"] = mReduce[env0["w"]["live"], list[], lfn[3, { env2["out"] = arg[args3, 0], env2["v"] = arg[args3, 1] };
+  statik[klass, "lane", mfn[1, { env0["w"] = arg[args1, 0], env0["ink"] = arg[args1, 1], env0["closed"] = arg[args1, 2] };
+    If[truthy[eq[env0["closed"], Null]],
+      env0["closed"] = 1.];
+    env0["place"] = lfn[2, { env1["v"] = arg[args2, 0] };
+      env1["root"] = env1["v"];
+      While[truthy[not[env1["root"]["alive"]]],
+        env1["root"] = env1["root"]["folded_into"]];
+      If[truthy[not[env0["ink"]["middle"]]],
+        Throw[elem[env1["root"]["at"]["components"], 0.], ret]];
+      env1["own"] = elem[env1["v"]["at"]["components"], 0.];
+      env1["mid"] = div[mReduce[env1["root"]["held"], elem[env1["root"]["at"]["components"], 0.], lfn[4, { env3["sum"] = arg[args4, 0], env3["h"] = arg[args4, 1] };
+        Throw[add[env3["sum"], elem[env3["h"]["at"]["components"], 0.]], ret]]], (add[len[env1["root"]["held"]], 1.])];
+      Throw[add[env1["own"], mul[(sub[env1["mid"], env1["own"]]), env0["closed"]]], ret]];
+    env0["pts"] = mMap[(If[truthy[eq[env0["closed"], 1.]], env0["w"]["live"], env0["w"]["vertices"]]), lfn[3, { env2["v"] = arg[args3, 0] };
+      Throw[env0["place"][env2["v"]], ret]]];
+    env0["sides"] = mReduce[env0["w"]["vertices"], list[], lfn[3, { env2["out"] = arg[args3, 0], env2["v"] = arg[args3, 1] };
       Throw[mReduce[filt[env2["v"]["rays"], lfn[6, { env5["r"] = arg[args6, 0] };
         Throw[env5["r"]["active"], ret]]], env2["out"], lfn[5, { env4["o"] = arg[args5, 0], env4["r"] = arg[args5, 1] };
-        Throw[mPush[env4["o"], Side[{ "at" -> elem[env2["v"]["at"]["components"], 0.], "sign" -> elem[env4["r"]["along"]["components"], 0.], "ink" -> env0["ink"]["ink_of", env4["r"]] }]], ret]]], ret]]];
+        Throw[mPush[env4["o"], Side[{ "at" -> env0["place"][env2["v"]], "sign" -> elem[env4["r"]["along"]["components"], 0.], "ink" -> env0["ink"]["ink_of", env4["r"]] }]], ret]]], ret]]];
     env0["l"] = Lane[{ "points" -> env0["pts"], "sides" -> env0["sides"] }];
     Do[loopScope[1, env1["s"] = iter1;
       Do[loopScope[2, env2["c"] = iter2;
@@ -9490,9 +10034,12 @@ DefineClass[Strip, "Strip", Node, Function[{klass},
     env0["HOLD"] = 3.;
     Throw[Picture[{ "id" -> env0["id"], "what" -> env0["what"], "width" -> 900., "height" -> 90., "frames" -> mul[(add[add[env0["ticks"], 1.], env0["HOLD"]]), env0["PER"]], "paint" -> lfn[3, { env2["played"] = arg[args3, 0] };
       Throw[Unrolling[{ "lanes" -> env0["lanes"], "ink" -> env0["ink"], "per" -> env0["PER"] }], ret]] }], ret]]];
-  statik[klass, "tell", mfn[1, { env0["id"] = arg[args1, 0], env0["what"] = arg[args1, 1], env0["lanes"] = arg[args1, 2], env0["ink"] = arg[args1, 3] };
-    env0["ink"]["centre" -> Strip["centre_of", env0["lanes"]]];
-    env0["PER"] = 40.;
+  statik[klass, "tell", mfn[1, { env0["id"] = arg[args1, 0], env0["what"] = arg[args1, 1], env0["lanes"] = arg[args1, 2], env0["ink"] = arg[args1, 3], env0["per"] = arg[args1, 4] };
+    If[truthy[eq[env0["per"], Null]],
+      env0["per"] = 40.];
+    If[truthy[eq[env0["ink"]["centre"], Null]],
+      env0["ink"]["centre" -> Strip["centre_of", env0["lanes"]]]];
+    env0["PER"] = env0["per"];
     env0["HOLD"] = 1.;
     Throw[Picture[{ "id" -> env0["id"], "what" -> env0["what"], "width" -> 900., "height" -> 110., "frames" -> mul[(add[len[env0["lanes"]], env0["HOLD"]]), env0["PER"]], "paint" -> lfn[3, { env2["played"] = arg[args3, 0] };
       Throw[Unrolling[{ "lanes" -> env0["lanes"], "ink" -> env0["ink"], "per" -> env0["PER"] }], ret]] }], ret]]];
@@ -9576,6 +10123,8 @@ DefineClass[Strip, "Strip", Node, Function[{klass},
     env0["EXT"] = add[div[(sub[env0["hi"], env0["lo"]]), 2.], 0.4];
     If[truthy[(!eq[env0["ink"]["centre"], Null])],
       env0["EXT"] = add[Fmt["max", sub[env0["ink"]["centre"], env0["lo"]], sub[env0["hi"], env0["ink"]["centre"]]], 0.4]];
+    If[truthy[(!eq[env0["ink"]["span"], Null])],
+      env0["EXT"] = env0["ink"]["span"]];
     env0["HEAD"] = env0["ink"]["top"];
     env0["PAD"] = Strip["PAD"];
     env0["MID"] = Strip["MID"];
@@ -9610,6 +10159,10 @@ DefineClass[Strip, "Strip", Node, Function[{klass},
           env0["MID_AT"] = If[truthy[mEmpty[env2["xs"]]], div[(add[env0["lo"], env0["hi"]]), 2.], div[(add[mReduce[env2["xs"], mFirst[env2["xs"]], lfn[5, { env4["a_"] = arg[args5, 0], env4["b_"] = arg[args5, 1] };
             Throw[Fmt["min", env4["a_"], env4["b_"]], ret]]], mReduce[env2["xs"], mFirst[env2["xs"]], lfn[5, { env4["a_"] = arg[args5, 0], env4["b_"] = arg[args5, 1] };
             Throw[Fmt["max", env4["a_"], env4["b_"]], ret]]]]), 2.]]];
+        env2["order"] = mSortedBy[env2["l"]["points"], lfn[5, { env4["p"] = arg[args5, 0] };
+          Throw[env4["p"], ret]]];
+        env2["at"] = lfn[4, { env3["p"] = arg[args4, 0] };
+          Throw[If[truthy[env0["ink"]["even"]], env0["X"][env2["k_"], sub[(orElse[mIndexOf[env2["order"], env3["p"]], 0.]), div[(sub[len[env2["order"]], 1.]), 2.]]], env0["X"][env2["k_"], env3["p"]]], ret]];
         env0["s"]["stroke_style", "rgba(" <> str[Ink["NEUTRAL"]] <> "," <> str[env0["ink"]["line"]] <> ")"];
         env0["s"]["line_width", 1.];
         env0["s"]["begin_path"];
@@ -9620,7 +10173,7 @@ DefineClass[Strip, "Strip", Node, Function[{klass},
           If[truthy[orV[env0["ink"]["every"], (!eq[env1["rel"][str["" <> str[env3["p"]] <> ""]], Null])]],
             env0["s"]["fill_style", "rgba(" <> str[Ink["NEUTRAL"]] <> "," <> str[env0["ink"]["dot"]] <> ")"];
             env0["s"]["begin_path"];
-            env0["s"]["arc", env0["X"][env2["k_"], env3["p"]], env1["y"], 2.6, 0., mul[2., 3.141592653589793]];
+            env0["s"]["arc", env2["at"][env3["p"]], env1["y"], 2.6, 0., mul[2., 3.141592653589793]];
             env0["s"]["fill"]]], {iter3, items[env2["l"]["points"]]}];
         Do[loopScope[3, env3["p"] = iter3;
           env3["half"] = Fmt["max", 9., Fmt["min", 18., mul[env0["CELL"], 0.3]]];
@@ -9649,9 +10202,12 @@ DefineClass[Strip, "Strip", Node, Function[{klass},
         env2["TIP"] = mul[env2["HEADW"], 0.55];
         env2["LEN"] = sub[env2["REACH"], env2["BASE"]];
         env2["SEEN"] = sub[env2["TIP"], div[env2["BAR"], 0.84]];
+        env2["apart"] = lfn[4, { env3["sd"] = arg[args4, 0] };
+          Throw[If[truthy[mSome[env2["l"]["sides"], lfn[6, { env5["o"] = arg[args6, 0] };
+            Throw[andV[eq[env5["o"]["at"], env3["sd"]["at"]], (!eq[env5["o"]["sign"], env3["sd"]["sign"]])], ret]]]], mul[mul[env3["sd"]["sign"], env2["HEADW"]], 1.05], 0.], ret]];
         Do[loopScope[3, env3["sd"] = iter3;
-          env3["px"] = env0["X"][env2["k_"], env3["sd"]["at"]];
-          env0["s"]["stroke_style", "rgba(" <> str[env3["sd"]["ink"]] <> "," <> str[env0["ink"]["behind"]] <> ")"];
+          env3["px"] = add[env2["at"][env3["sd"]["at"]], env2["apart"][env3["sd"]]];
+          env0["s"]["stroke_style", "rgba(" <> str[env3["sd"]["ink"]] <> "," <> str[If[truthy[eq[env2["apart"][env3["sd"]], 0.]], env0["ink"]["behind"], 0.]] <> ")"];
           env0["s"]["line_width", env2["BAR"]];
           env0["s"]["begin_path"];
           env0["s"]["move_to", sub[env3["px"], mul[env3["sd"]["sign"], (add[env2["BASE"], env2["LEN"]])]], env1["y"]];
@@ -9663,7 +10219,7 @@ DefineClass[Strip, "Strip", Node, Function[{klass},
           env0["s"]["line_to", add[env3["px"], mul[env3["sd"]["sign"], (add[env2["SEEN"], env2["LEN"]])]], env1["y"]];
           env0["s"]["stroke"]], {iter3, items[env2["l"]["sides"]]}];
         Do[loopScope[3, env3["sd"] = iter3;
-          env3["px"] = env0["X"][env2["k_"], env3["sd"]["at"]];
+          env3["px"] = add[env2["at"][env3["sd"]["at"]], env2["apart"][env3["sd"]]];
           env0["s"]["fill_style", "rgba(" <> str[env3["sd"]["ink"]] <> "," <> str[env0["ink"]["head"]] <> ")"];
           env0["s"]["begin_path"];
           env0["s"]["move_to", add[env3["px"], mul[env3["sd"]["sign"], env2["TIP"]]], env1["y"]];
@@ -9689,6 +10245,111 @@ DefineClass[Scripted, "Scripted", Source, Function[{klass},
     Throw[If[truthy[gt[elem[self["world"]["geometry"]["V", env0["exit"]]["components"], 0.], 0.]], mContains[env0["ways"], "+"], mContains[env0["ways"], "-"]], ret]]];
   method[klass, "choose mass", mfn[1, {  };
     Throw[self["weight"], ret]]]]];
+
+DefineClass[Reached, "Reached", Node, Function[{klass},
+  field[klass, "at"];
+  field[klass, "came_from"]]];
+
+DefineClass[Ball, "Ball", Node, Function[{klass},
+  statik[klass, "seen_in", mfn[1, { env0["g"] = arg[args1, 0], env0["D"] = arg[args1, 1] };
+    env0["seen"] = Node[{}];
+    Throw[mReduce[env0["g"]["offsets"], list[], lfn[3, { env2["out"] = arg[args3, 0], env2["o"] = arg[args3, 1] };
+      env2["v"] = Vector[{ "components" -> mTake[env2["o"]["components"], env0["D"]] }];
+      If[!truthy[orV[eq[env2["v"]["norm"], 0.], eq[elem[env0["seen"], env2["v"]["key"]], True]]],
+        setAt[env0["seen"], env2["v"]["key"], True];
+        mPush[env2["out"], env2["v"]]];
+      Throw[env2["out"], ret]]], ret]]];
+  statik[klass, "walk", mfn[1, { env0["offsets"] = arg[args1, 0], env0["R"] = arg[args1, 1] };
+    env0["D"] = len[elem[env0["offsets"], 0.]["components"]];
+    env0["o"] = Vector["zero", env0["D"]];
+    env0["seen"] = Node[{}];
+    setAt[env0["seen"], env0["o"]["key"], True];
+    env0["shells"] = list[list[Reached[{ "at" -> env0["o"], "came_from" -> env0["o"] }]]];
+    Do[loopScope[1, env1["_"] = iter1;
+      env1["next_"] = list[];
+      Do[loopScope[2, env2["p"] = iter2;
+        Do[loopScope[3, env3["d"] = iter3;
+          env3["q"] = add[env2["p"]["at"], env3["d"]];
+          If[!truthy[eq[elem[env0["seen"], env3["q"]["key"]], True]],
+            setAt[env0["seen"], env3["q"]["key"], True];
+            mPush[env1["next_"], Reached[{ "at" -> env3["q"], "came_from" -> env2["p"]["at"] }]]]], {iter3, items[env0["offsets"]]}]], {iter2, items[mLast[env0["shells"]]]}];
+      mPush[env0["shells"], env1["next_"]]], {iter1, 0., num[env0["R"]] - 1.}];
+    Throw[env0["shells"], ret]]];
+  statik[klass, "film", mfn[1, { env0["id"] = arg[args1, 0], env0["what"] = arg[args1, 1], env0["theory"] = arg[args1, 2], env0["D"] = arg[args1, 3], env0["R"] = arg[args1, 4] };
+    env0["shells"] = Ball["walk", Ball["seen_in", env0["theory"]["lattice"], env0["D"]], env0["R"]];
+    env0["PER"] = 40.;
+    env0["HOLD"] = 2.;
+    Throw[Picture[{ "id" -> env0["id"], "what" -> env0["what"], "width" -> 540., "height" -> 540., "frames" -> mul[(add[add[env0["R"], 1.], env0["HOLD"]]), env0["PER"]], "paint" -> lfn[3, { env2["played"] = arg[args3, 0] };
+      Throw[Walking[{ "shells" -> env0["shells"], "D" -> env0["D"], "R" -> env0["R"], "per" -> env0["PER"], "n" -> mul[(add[add[env0["R"], 1.], env0["HOLD"]]), env0["PER"]] }], ret]] }], ret]]]]];
+
+DefineClass[Walking, "Walking", Painter, Function[{klass},
+  field[klass, "shells"];
+  field[klass, "D"];
+  field[klass, "R"];
+  field[klass, "per"];
+  field[klass, "n"];
+  field[klass, "shown_frames", dfn[0.]];
+  method[klass, "frame", mfn[1, { env0["s"] = arg[args1, 0], env0["dt"] = arg[args1, 1] };
+    env0["W"] = env0["s"]["width"];
+    env0["H"] = env0["s"]["height"];
+    env0["s"]["clear_rect", 0., 0., env0["W"], env0["H"]];
+    env0["s"]["fill_style", Ink["BACK"]];
+    env0["s"]["fill_rect", 0., 0., env0["W"], env0["H"]];
+    env0["f"] = self["shown_frames"];
+    env0["T"] = Fmt["min", self["R"], mFloor[(div[env0["f"], self["per"]])]];
+    env0["u"] = If[truthy[ge[env0["f"], add[mul[self["R"], self["per"]], self["per"]]]], 1., Fmt["min", 1., div[(sub[env0["f"], mul[env0["T"], self["per"]]]), (mul[self["per"], 0.6])]]];
+    env0["go"] = mul[mul[env0["u"], env0["u"]], (sub[3., mul[2., env0["u"]]])];
+    If[truthy[eq[env0["T"], 0.]],
+      env0["go"] = 1.];
+    env0["three"] = eq[self["D"], 3.];
+    env0["yaw"] = If[truthy[env0["three"]], add[div[mul[6.283185307179586, env0["f"]], self["n"]], 0.55], 0.];
+    env0["pitch"] = If[truthy[env0["three"]], 0.42, 0.];
+    env0["far"] = mReduce[mLast[self["shells"]], 1., lfn[3, { env2["m"] = arg[args3, 0], env2["p"] = arg[args3, 1] };
+      Throw[Fmt["max", env2["m"], env2["p"]["at"]["norm"]], ret]]];
+    env0["cell"] = mul[div[(sub[div[Fmt["min", env0["W"], env0["H"]], 2.], 34.]), env0["far"]], (If[truthy[env0["three"]], 0.9, 1.])];
+    env0["at3"] = lfn[2, { env1["v"] = arg[args2, 0] };
+      Throw[If[truthy[env0["three"]], list[elem[env1["v"]["components"], 0.], elem[env1["v"]["components"], 2.], elem[env1["v"]["components"], 1.]], list[elem[env1["v"]["components"], 0.], elem[env1["v"]["components"], 1.], 0.]], ret]];
+    env0["pt"] = lfn[2, { env1["v"] = arg[args2, 0] };
+      Throw[Video["seen", env0["at3"][env1["v"]], env0["yaw"], env0["pitch"], div[env0["W"], 2.], div[env0["H"], 2.], env0["cell"]], ret]];
+    env0["near"] = lfn[2, { env1["P"] = arg[args2, 0] };
+      Throw[If[truthy[env0["three"]], add[0.35, mul[0.65, Fmt["min", 1., Fmt["max", 0., div[(sub[elem[env1["P"], 2.], 0.9]), 0.2]]]]], 1.], ret]];
+    env0["s"]["line_width", 1.];
+    Do[loopScope[1, env1["r"] = iter1;
+      Do[loopScope[2, env2["p"] = iter2;
+        If[!truthy[eq[env1["r"], 0.]],
+          env2["A"] = env0["pt"][env2["p"]["came_from"]];
+          env2["k"] = If[truthy[eq[env1["r"], env0["T"]]], env0["go"], 1.];
+          env2["B"] = env0["pt"][add[env2["p"]["came_from"], mul[(sub[env2["p"]["at"], env2["p"]["came_from"]]), env2["k"]]]];
+          env0["s"]["stroke_style", "rgba(" <> str[Ink["NEUTRAL"]] <> "," <> str[mul[0.16, env0["near"][env2["A"]]]] <> ")"];
+          env0["s"]["begin_path"];
+          env0["s"]["move_to", elem[env2["A"], 0.], elem[env2["A"], 1.]];
+          env0["s"]["line_to", elem[env2["B"], 0.], elem[env2["B"], 1.]];
+          env0["s"]["stroke"]]], {iter2, items[elem[self["shells"], env1["r"]]]}]], {iter1, 0., num[add[env0["T"], 1.]] - 1.}];
+    Do[loopScope[1, env1["r"] = iter1;
+      Do[loopScope[2, env2["p"] = iter2;
+        If[truthy[orV[lt[env1["r"], env0["T"]], ge[env0["go"], 1.]]],
+          env2["P"] = env0["pt"][env2["p"]["at"]];
+          env0["s"]["fill_style", "rgba(" <> str[Ink["NEUTRAL"]] <> "," <> str[mul[0.6, env0["near"][env2["P"]]]] <> ")"];
+          env0["s"]["begin_path"];
+          env0["s"]["arc", elem[env2["P"], 0.], elem[env2["P"], 1.], mul[2.6, elem[env2["P"], 2.]], 0., 6.283185307179586];
+          env0["s"]["fill"]]], {iter2, items[elem[self["shells"], env1["r"]]]}]], {iter1, 0., num[add[env0["T"], 1.]] - 1.}];
+    env0["O"] = env0["pt"][elem[elem[self["shells"], 0.], 0.]["at"]];
+    env0["half"] = Fmt["max", 7., Fmt["min", 14., mul[env0["cell"], 0.28]]];
+    env0["s"]["fill_style", "rgba(" <> str[Ink["SOURCE"]] <> ",0.14)"];
+    env0["s"]["fill_rect", sub[elem[env0["O"], 0.], env0["half"]], sub[elem[env0["O"], 1.], env0["half"]], mul[2., env0["half"]], mul[2., env0["half"]]];
+    env0["s"]["stroke_style", "rgba(" <> str[Ink["SOURCE"]] <> ",0.9)"];
+    env0["s"]["line_width", 1.5];
+    env0["s"]["stroke_rect", sub[elem[env0["O"], 0.], env0["half"]], sub[elem[env0["O"], 1.], env0["half"]], mul[2., env0["half"]], mul[2., env0["half"]]];
+    If[!truthy[eq[env0["T"], 0.]],
+      Do[loopScope[1, env1["p"] = iter1;
+        env1["step"] = sub[env1["p"]["at"], env1["p"]["came_from"]];
+        env1["head"] = add[env1["p"]["came_from"], mul[env1["step"], env0["go"]]];
+        env1["P"] = env0["pt"][env1["head"]];
+        env1["Q"] = env0["pt"][add[env1["head"], mul[env1["step"], 0.25]]];
+        env1["len"] = Fmt["hypot", sub[elem[env1["Q"], 0.], elem[env1["P"], 0.]], sub[elem[env1["Q"], 1.], elem[env1["P"], 1.]]];
+        If[truthy[gt[env1["len"], 0.01]],
+          Video["arrow", env0["s"], elem[env1["P"], 0.], elem[env1["P"], 1.], div[(sub[elem[env1["Q"], 0.], elem[env1["P"], 0.]]), env1["len"]], div[(sub[elem[env1["Q"], 1.], elem[env1["P"], 1.]]), env1["len"]], mul[mul[env0["cell"], Fmt["min", 1., env1["step"]["norm"]]], 0.9], env0["near"][env1["P"]]]]], {iter1, items[elem[self["shells"], env0["T"]]]}]];
+    self["shown_frames" -> add[self["shown_frames"], 1.]]]]]];
 
 DefineClass[RarPoint, "RarPoint", Node, Function[{klass},
   field[klass, "gbar"];
@@ -12535,7 +13196,7 @@ DefineClass[Formed, "Formed", Node, Function[{klass},
 
 DefineClass[Model, "Model", Node, Function[{klass},
   field[klass, "theory"];
-  staticField[klass, "NAMES", dfn[list["\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi"]]];
+  staticField[klass, "NAMES", dfn[list["\\xi", "\\eta", "h", "\\mu", "\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi"]]];
   staticField[klass, "RD", dfn[30.]];
   field[klass, "store", dfn[Prover[{ "theory" -> self["theory"] }]["closure"]]];
   field[klass, "cache", dfn[Node[{}]]];
@@ -12627,7 +13288,8 @@ DefineClass[Model, "Model", Node, Function[{klass},
     env0["base"][str["l.DEG"] -> env0["deg"]];
     env0["base"][str["\\nu"] -> 1.];
     env0["base"][str["\\sigma"] -> 1.];
-    env0["base"][str["F"] -> 0.5];
+    env0["fF"] = self["fact", "F"];
+    env0["base"][str["F"] -> If[truthy[eq[env0["fF"], Null]], Indeterminate, self["at", env0["fF"]["to"], env0["base"]]]];
     env0["base"][str["\\bar{c}"] -> 1.];
     env0["base"][str["m'"] -> 1.];
     env0["base"][str["A'"] -> 1.];
@@ -12642,6 +13304,11 @@ DefineClass[Model, "Model", Node, Function[{klass},
     env0["law"] = Aggregate["of", self["theory"], env0["deg"], self["theory"]["lattice"]["D"]];
     env0["base"][str["\\rho"] -> env0["law"]["rho_inf"]];
     env0["base"][str["\\rho_{\\infty}"] -> env0["law"]["rho_inf"]];
+    env0["st"] = env0["law"]["standing"];
+    env0["base"][str["\\xi"] -> env0["st"]["xi"]];
+    env0["base"][str["\\eta"] -> env0["st"]["eta"]];
+    env0["base"][str["h"] -> env0["st"]["h"]];
+    env0["base"][str["\\mu"] -> env0["st"]["mu"]];
     env0["base"][str["DEG_{0}"] -> env0["deg"]];
     env0["om"] = self["fact", "\\omega"];
     If[truthy[(!eq[env0["om"], Null])],
@@ -14504,17 +15171,19 @@ DefineClass[G, "G", Theory, Function[{klass},
   field[klass, "name", dfn["G"]];
   getter[klass, "lattice", mfn[1,
     Throw[global["BCC8"], ret]]];
+  method[klass, "beside", mfn[1, { env0["step"] = arg[args1, 0] };
+    Throw[If[truthy[eq[env0["step"], "is(l.ball\\paren{\\bar{R}}.count)"]], list["lattice.ball.2d", "lattice.ball.3d"], list[]], ret]]];
   theoryRule[klass, "1", "Annihilation", "σ", "Edge", true, "\"rule /1 \\\"Annihilation\\\" | σ (x: 1 Edge{active}) => x.ANNIHILATE\"", lfn[2, { env1["it"] = arg[args2, 0] };
     Throw[env1["it"]["active"], ret]], lfn[1, { env0["x"] = arg[args1, 0] };
     Throw[env0["x"]["ANNIHILATE"], ret]]];
-  theoryRule[klass, "2", "Creation", "ν", "Vertex", true, "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"", lfn[2, { env1["it"] = arg[args2, 0] };
-    Throw[env1["it"]["neutral"], ret]], lfn[1, { env0["x"] = arg[args1, 0] };
-    Throw[env0["x"]["CREATE"], ret]]];
   theoryRule[klass, "c", "Movement", "σ", "Ray", false, "\"rule /c \\\"Movement\\\" | σ (x: Ray{active}) => x.MOVE\"", lfn[2, { env1["it"] = arg[args2, 0] };
     Throw[env1["it"]["active"], ret]], lfn[1, { env0["x"] = arg[args1, 0] };
     Throw[env0["x"]["MOVE"], ret]]];
   theoryRule[klass, "4", "Arrival", Null, "Ray", false, "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\"", Null, lfn[1, { env0["x"] = arg[args1, 0] };
     Throw[env0["x"]["SETTLE"], ret]]];
+  theoryRule[klass, "2", "Creation", "ν", "Vertex", true, "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"", lfn[2, { env1["it"] = arg[args2, 0] };
+    Throw[env1["it"]["neutral"], ret]], lfn[1, { env0["x"] = arg[args1, 0] };
+    Throw[env0["x"]["CREATE"], ret]]];
   theoryRule[klass, "S.1", "Emission", Null, "Boundary", true, "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray.steps\\n  if out != None { ... }\\n}\"", lfn[2, { env1["it"] = arg[args2, 0] };
     Throw[andV[env1["it"]["emits"], env1["it"]["vertex"]["source"]["spare"]], ret]], lfn[1, { env0["x"] = arg[args1, 0] };
     env0["s"] = env0["x"]["vertex"]["source"];
@@ -14538,6 +15207,52 @@ DefineClass[G, "G", Theory, Function[{klass},
       Strip["run", env0["w"], list["/c", "/4"]];
       Throw[Strip["lane", env0["w"], env0["ink"]], ret]]]];
     Throw[Strip["tell", "rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", env0["lanes"], env0["ink"]], ret]]];
+  getter[klass, "annihilation_film", mfn[1,
+    env0["ink"] = Ink[{}];
+    env0["ink"]["every" -> True];
+    env0["ink"]["even" -> True];
+    env0["w"] = Strip["line", self, 10.];
+    Strip["light", env0["w"], 1., 1.];
+    Strip["light", env0["w"], 8., sub[0., 1.]];
+    env0["lanes"] = mConcat[list[Strip["lane", env0["w"], env0["ink"]]], mMap[rng[6.], lfn[3, { env2["t"] = arg[args3, 0] };
+      Strip["begin", env0["w"]];
+      Strip["run", env0["w"], list["/1", "/c", "/4"]];
+      Throw[Strip["lane", env0["w"], env0["ink"]], ret]]]];
+    env0["ink"]["centre" -> 0.];
+    env0["ink"]["span" -> 5.2];
+    Throw[Strip["tell", "rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", env0["lanes"], env0["ink"]], ret]]];
+  getter[klass, "creation_film", mfn[1,
+    env0["ink"] = Ink[{}];
+    env0["ink"]["every" -> True];
+    env0["ink"]["middle" -> True];
+    env0["w"] = self["seed", global["LINE2"], 2., 2., 250000., 16.];
+    env0["lanes"] = list[];
+    env0["hold"] = lfn[2, { env1["l"] = arg[args2, 0], env1["n"] = arg[args2, 1] };
+      Do[loopScope[2, env2["i"] = iter2;
+        mPush[env0["lanes"], env1["l"]]], {iter2, 0., num[env1["n"]] - 1.}]];
+    env0["hold"][Strip["lane", env0["w"], env0["ink"]], 20.];
+    Do[loopScope[1, env1["t"] = iter1;
+      Strip["begin", env0["w"]];
+      Strip["run", env0["w"], list["/1", "/c", "/4"]];
+      If[truthy[mSome[env0["w"]["vertices"], lfn[4, { env3["v"] = arg[args4, 0] };
+        Throw[not[env3["v"]["alive"]], ret]]]],
+        Do[loopScope[2, env2["i"] = iter2;
+          mPush[env0["lanes"], Strip["lane", env0["w"], env0["ink"], div[env2["i"], 8.]]]], {iter2, 0., num[8.] - 1.}];
+        env0["hold"][Strip["lane", env0["w"], env0["ink"]], 14.];
+        Do[loopScope[2, env2["i"] = iter2;
+          mPush[env0["lanes"], Strip["lane", env0["w"], env0["ink"], sub[1., div[(add[env2["i"], 1.]), 8.]]]]], {iter2, 0., num[8.] - 1.}];
+        env0["hold"][Strip["lane", env0["w"], env0["ink"], 0.], 6.]];
+      env1["stood"] = mMap[env0["w"]["vertices"], lfn[4, { env3["v"] = arg[args4, 0] };
+        Throw[elem[env3["v"]["at"]["components"], 0.], ret]]];
+      Strip["run", env0["w"], list["/2"]];
+      env1["lit"] = Strip["lane", env0["w"], env0["ink"]];
+      env1["lit"]["points" -> filt[env1["lit"]["points"], lfn[4, { env3["p"] = arg[args4, 0] };
+        Throw[mSome[env1["stood"], lfn[6, { env5["o"] = arg[args6, 0] };
+          Throw[eq[env5["o"], env3["p"]], ret]]], ret]]]];
+      env0["hold"][env1["lit"], 20.]], {iter1, 0., num[5.] - 1.}];
+    env0["ink"]["centre" -> 0.5];
+    env0["ink"]["span" -> 5.2];
+    Throw[Strip["tell", "rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", env0["lanes"], env0["ink"], 2.], ret]]];
   getter[klass, "emission_film", mfn[1,
     env0["ink"] = Ink[{}];
     env0["ink"]["every" -> True];
@@ -14804,7 +15519,9 @@ DefineClass[G, "G", Theory, Function[{klass},
   staticField[klass, "theorem vacuum.rays", dfn[Theorem[{ "id" -> "vacuum.rays", "body" -> lfn[1,
     Throw[Asked[{ "asks" -> "a local is a point and its rays at once, and every rule's pattern narrows it to what the rule fires on. Counted that way, in l's own rays, what do the rules do to the rays standing at a local?", "about" -> "\\Delta \\narrow{l}{active}", "leads" -> "THE RAYS AT A LOCAL, followed a step and a tick: lit by creation on every way of a point nothing stands on, taken one apiece where a lit ray's next ray is lit, and lit by a source on the ways it emits." }], ret]] }]]];
   staticField[klass, "theorem vacuum.space", dfn[Theorem[{ "id" -> "vacuum.space", "body" -> lfn[1,
-    Throw[Asked[{ "asks" -> "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?", "about" -> "\\Delta \\narrow{\\forall}{@ == l}", "leads" -> "THE SPACE AT A LOCAL: half a point for every meeting seen from l's end, since a meeting folds one of its two points into the other, and one point handed back by every creation." }], ret]] }]]];
+    Throw[Asked[{ "asks" -> "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?", "about" -> "\\Delta \\narrow{\\forall}{@ == l}", "leads" -> "THE SPACE AT A LOCAL: a point for every swallow the settle takes - a meeting of two standing points, taken by both - and a point handed back by every creation that has one to hand back." }], ret]] }]]];
+  staticField[klass, "theorem vacuum.standing", dfn[Theorem[{ "id" -> "vacuum.standing", "body" -> lfn[1,
+    Throw[Asked[{ "asks" -> "a meeting swallows only two points that still stand, and a creation hands back only what is there to hand back. How many points stand in the settled vacuum, and what do they hold?", "about" -> "\\eta", "leads" -> "WHAT STANDS: the chain of swallows and hand-backs the rules run, settled." }], ret]] }]]];
   staticField[klass, "theorem vacuum.creation", dfn[Theorem[{ "id" -> "vacuum.creation", "body" -> lfn[1,
     Throw[Asked[{ "asks" -> "creation, at a local: what share of l's ways does it light a tick?", "about" -> "S^{+}", "leads" -> "CREATION AT A LOCAL (G/2), per way: a rule, written S, marked + for putting rays in - every way of a point nothing stands on, lit at once." }], ret]] }]]];
   staticField[klass, "theorem vacuum.annihilation", dfn[Theorem[{ "id" -> "vacuum.annihilation", "body" -> lfn[1,
@@ -14899,6 +15616,8 @@ DefineClass[G, "G", Theory, Function[{klass},
     Throw[Asked[{ "asks" -> "the law is written with the dimension as a symbol. Put three in - what is the force between two bodies in the world we live in?", "about" -> "F_{g} at D = 3 as one equation", "also" -> "F_{g} at D = 3", "leads" -> "TWO MASSES OVER THE SQUARE OF WHAT SEPARATES THEM, which is Newton's, and is not put in anywhere - the front is a count of the places three-dimensional space has at a distance. Everything the model says is in the bracket: two transports, one for each route between the bodies, and the recursion, which is the mismatch measured against the acceleration it produces. This is the form the rules give and it is exact.", "then" -> "\"NOT RECURSIVE — the same law solved for g, with nothing on the right that is \" + \"not already known. Every name in it is written once. It loses precision where the field \" + \"is strong, so it is what a reader gets and never what a number is evaluated from.\"" }], ret]] }]]];
   staticField[klass, "theorem lattice.counting", dfn[Theorem[{ "id" -> "lattice.counting", "body" -> lfn[1,
     Throw[Asked[{ "asks" -> "a body has a size, so the same counting that says how far away something is has to say how big it is. What are the two counts?", "about" -> "l.ball\\paren{\\bar{R}}.count" }], ret]] }]]];
+  staticField[klass, "theorem vacuum.since", dfn[Theorem[{ "id" -> "vacuum.since", "body" -> lfn[1,
+    Throw[Asked[{ "asks" -> "the line at a local reads every body as if it had always been sending - an infinite past. Put the time in instead: t ticks on, each body having begun to send at its own tick, what is at a local?", "about" -> "\\rho_{l}\\paren{t} \\aside{from a start}", "leads" -> "THE LOCAL LINE WITH THE TIME IN IT: a body is in the sum only once what it sent has had the ticks to get there - one step a tick - and in full from then on; every start pushed back to the infinite past, it is the line as read before." }], ret]] }]]];
   staticField[klass, "theorem gravity.mass", dfn[Theorem[{ "id" -> "gravity.mass", "body" -> lfn[1,
     Throw[Asked[{ "asks" -> "a source says how often it announces itself and how big it is, and nothing else. What is it worth, per unit of the face it announces through, to everything around it?", "about" -> "\\bar{m}\\paren{\\bar{R}}" }], ret]] }]]];
   staticField[klass, "theorem gravity.saturation", dfn[Theorem[{ "id" -> "gravity.saturation", "body" -> lfn[1,
@@ -14977,18 +15696,19 @@ DefineClass[G, "G", Theory, Function[{klass},
         env0["x"]["moved_along" -> env0["d"]]]]]]]];
 DefineTheory[G];
 
-G["equation" -> Node[{ "latex" -> "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega", "terms" -> list[
-    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "2", "at" -> sfn[2.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "-2", "at" -> sfn[neg[2.]] }], "space" -> Node[{ "source" -> "-1", "at" -> sfn[neg[1.]] }], "folds" -> Node[{ "source" -> "1", "at" -> sfn[1.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> true, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "asked" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "s.DEG", "at" -> sfn[s["DEG"]] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "1 - s.ω", "at" -> sfn[sub[1., s["ω"]]] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.n_f / s.DEG * (1 - s.ρ)", "at" -> sfn[mul[div[s["n_f"], s["DEG"]], (sub[1., s["ρ"]])]] }], "asked" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "around" -> Node[{ "source" -> "s.n_f / s.DEG", "at" -> sfn[div[s["n_f"], s["DEG"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "-s.DEG", "at" -> sfn[neg[s["DEG"]]] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.n_f * (1 - s.ρ)", "at" -> sfn[mul[s["n_f"], (sub[1., s["ρ"]])]] }], "asked" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "around" -> Node[{ "source" -> "s.n_f", "at" -> sfn[s["n_f"]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+G["equation" -> Node[{ "latex" -> "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", "terms" -> list[
+    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "2", "at" -> sfn[2.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "-2", "at" -> sfn[neg[2.]] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "1", "at" -> sfn[1.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - s.ρ) * s.F", "at" -> sfn[mul[(sub[1., s["ρ"]]), s["F"]]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "1 - s.ω", "at" -> sfn[sub[1., s["ω"]]] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - s.ρ) * s.F", "at" -> sfn[mul[(sub[1., s["ρ"]]), s["F"]]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", "at" -> sfn[mul[(mul[s["μ"], (sub[1., (sub[1., mul[s["ξ"], s["ξ"]]])])]), s["F"]]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "s.μ * (1 - (1 - s.ξ * s.ξ))", "at" -> sfn[mul[s["μ"], (sub[1., (sub[1., mul[s["ξ"], s["ξ"]]])])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "-1", "at" -> sfn[neg[1.]] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
     Node[{ "rule" -> Node[{ "id" -> "/c", "rate" -> "σ", "name" -> "Movement", "over" -> "Ray", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }], "rate" -> "σ", "degree" -> 1.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> true, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 1.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "1 - s.ω", "at" -> sfn[sub[1., s["ω"]]] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "1 - s.ω", "at" -> sfn[sub[1., s["ω"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/c", "rate" -> "σ", "name" -> "Movement", "over" -> "Ray", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }], "rate" -> "σ", "degree" -> 1.0, "outside" -> false, "settles" -> false, "transport" -> true, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> true, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 1.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/c", "rate" -> "σ", "name" -> "Movement", "over" -> "Ray", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }], "rate" -> "σ", "degree" -> 1.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> true, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 1.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.ω", "at" -> sfn[s["ω"]] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "s.ω", "at" -> sfn[s["ω"]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
     Node[{ "rule" -> Node[{ "id" -> "/c", "rate" -> "σ", "name" -> "Movement", "over" -> "Ray", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }], "rate" -> "σ", "degree" -> 1.0, "outside" -> false, "settles" -> false, "transport" -> true, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> true, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 1.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.ω", "at" -> sfn[s["ω"]] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "s.ω", "at" -> sfn[s["ω"]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
     Node[{ "rule" -> Node[{ "id" -> "/4", "rate" -> Null, "name" -> "Arrival", "over" -> "Ray", "where" -> Null, "source" -> "rule /4 \"Arrival\" (x: Ray) => x.SETTLE" }], "rate" -> Null, "degree" -> 0.0, "outside" -> false, "settles" -> true, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> true, "share" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> true, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "s.DEG", "at" -> sfn[s["DEG"]] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", "at" -> sfn[mul[s["DEG"], (mul[(sub[1., s["ω"]]), (sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])])])]] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", "at" -> sfn[mul[div[s["n_f"], s["DEG"]], (power[(sub[1., s["ρ"]]), s["DEG"]])]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "s.n_f / s.DEG", "at" -> sfn[div[s["n_f"], s["DEG"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "-s.DEG", "at" -> sfn[neg[s["DEG"]]] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "1 - (s.η * s.h + 1 - s.η)", "at" -> sfn[sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])]] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", "at" -> sfn[mul[(sub[add[mul[s["η"], s["h"]], 1.], s["η"]]), (power[(sub[1., s["ρ"]]), s["DEG"]])]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "s.η * s.h + 1 - s.η", "at" -> sfn[sub[add[mul[s["η"], s["h"]], 1.], s["η"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "s.DEG", "at" -> sfn[s["DEG"]] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", "at" -> sfn[mul[(mul[(sub[1., s["ω"]]), (sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])])]), (power[(sub[1., s["ρ"]]), s["DEG"]])]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", "at" -> sfn[mul[(sub[1., s["ω"]]), (sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "s.DEG", "at" -> sfn[s["DEG"]] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", "at" -> sfn[mul[(sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])]), (power[(sub[1., s["ρ"]]), s["DEG"]])]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "1 - (s.η * s.h + 1 - s.η)", "at" -> sfn[sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
     Node[{ "rule" -> Node[{ "id" -> "/S.1", "rate" -> Null, "name" -> "Emission", "over" -> "Boundary", "where" -> Node[{ "source" -> "emits & vertex.source.spare" }], "source" -> "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}" }], "rate" -> Null, "degree" -> 0.0, "outside" -> true, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> true, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> true, "settles" -> false, "share" -> Node[{ "source" -> "s.ω * (1 - s.β)", "at" -> sfn[mul[s["ω"], (sub[1., s["β"]])]] }], "asked" -> Node[{ "source" -> "1 - s.β", "at" -> sfn[sub[1., s["β"]]] }], "around" -> Node[{ "source" -> "s.ω", "at" -> sfn[s["ω"]] }], "rays" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }]
 ] }]];
 
@@ -15004,7 +15724,7 @@ With[{f = dfn[", "]}, global["sep2"] := global["sep2"] = f[Null]];
 With[{f = dfn[" + "]}, global["plus"] := global["plus"] = f[Null]];
 With[{f = dfn["  "]}, global["ind2"] := global["ind2"] = f[Null]];
 With[{f = dfn["\n"]}, global["nl0"] := global["nl0"] = f[Null]];
-With[{f = dfn["\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"]}, global["METHOD_SOURCES"] := global["METHOD_SOURCES"] = f[Null]];
+With[{f = dfn["\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"]}, global["METHOD_SOURCES"] := global["METHOD_SOURCES"] = f[Null]];
 
 End[];
 EndPackage[];

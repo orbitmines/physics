@@ -7,23 +7,17 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Cached
-ray_impl_field "film" : Measured := do
+namespace Painter
+ray_impl_getter "start" : Value := do
+
   return ωnull
-ray_impl_field "names" : (RList String) := do
+ray_impl_method "frame" (s_0 : Surface) (dt_0 : Float) : Value := do
+
   return ωnull
-ray_impl_field "sizes" : (RList Float) := do
+ray_impl_method "warm" (budget_0 : Float) : Float := do
+  if true then return (1 : Float)
   return ωnull
-ray_impl_method "at" (frame_at_0 : Float) : object := do
-  let out_0 ← IO.mkRef (← RMap.new)
-  for i1 in [0:ωrangeN (← dot! (← ωget self "names") rlength ())] do
-    let i_1 ← IO.mkRef (ωnatF i1)
-    (ωatSetter (← out_0.get) (← ωelem (← ωget self "names") (← i_1.get))) (← dot! (← dot! (← ωelem (← ωget (← ωget self "film") "columns") ("frames" : String)) rdrop ((← ωadd (← ωmul (← frame_at_0.get) (← dot! (← ωget self "sizes") rsum ())) (← dot! (← dot! (← ωget self "sizes") rtake ((← i_1.get))) rsum ())))) rtake ((← ωelem (← ωget self "sizes") (← i_1.get))))
-    pure ()
-  Value.null |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-end Cached
+end Painter
 
 
 

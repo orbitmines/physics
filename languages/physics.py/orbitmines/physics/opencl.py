@@ -676,7 +676,11 @@ __kernel void CREATE1(__global f32* st, __global f32* cel, __global const float4
   u32 i = (u32) get_global_id(0);
   u32 c = i;
   if (i >= P.cells) { return; }
-  f32 rho = cel[0u * P.cells + c];
+  f32 s = 0.0;
+  for (u32 a = 0u; a < P.A; a++) {
+    s = s + clampf(st[wA(st, cel, dir, Pp, a, c)] + st[tA(st, cel, dir, Pp, a, c)] + st[aA(st, cel, dir, Pp, a, c)], 0.0, 1.0);
+  }
+  f32 rho = s / f32_of_u(P.A);
   f32 nf = cel[1u * P.cells + c];
   f32 F = 1.0;
   f32 omega = 1.0;
@@ -706,7 +710,11 @@ __kernel void CREATE3(__global f32* st, __global f32* cel, __global const float4
   u32 i = (u32) get_global_id(0);
   u32 c = i;
   if (i >= P.cells) { return; }
-  f32 rho = cel[0u * P.cells + c];
+  f32 s = 0.0;
+  for (u32 a = 0u; a < P.A; a++) {
+    s = s + clampf(st[nA(st, cel, dir, Pp, a, c)], 0.0, 1.0);
+  }
+  f32 rho = s / f32_of_u(P.A);
   f32 nf = cel[1u * P.cells + c];
   f32 F = 1.0;
   f32 omega = 1.0;
@@ -720,7 +728,7 @@ __kernel void CREATE3(__global f32* st, __global f32* cel, __global const float4
   f32 fires1 = clampf(pow(((1.0 - rho)), DEG), 0.0, 1.0) * 1.0;
   if (fires1 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
-      st[dA(st, cel, dir, Pp, a, c)] = st[dA(st, cel, dir, Pp, a, c)] + clampf(point1_gate(st, cel, dir, Pp, clampf(st[wA(st, cel, dir, Pp, a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
+      st[dA(st, cel, dir, Pp, a, c)] = st[dA(st, cel, dir, Pp, a, c)] + clampf(point1_gate(st, cel, dir, Pp, clampf(st[nA(st, cel, dir, Pp, a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
     }
     dSpace = dSpace + fires1 * (0.0);
     f32 df1 = fires1 * (0.0) / DEG;

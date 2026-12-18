@@ -3,6 +3,7 @@ import OrbitMines.Physics.Proofs.Basic
 import OrbitMines.Physics.Proofs.G.vacuum_equation
 import OrbitMines.Physics.Proofs.G.vacuum_rays
 import OrbitMines.Physics.Proofs.G.vacuum_space
+import OrbitMines.Physics.Proofs.G.vacuum_standing
 import OrbitMines.Physics.Proofs.G.vacuum_creation
 import OrbitMines.Physics.Proofs.G.vacuum_annihilation
 import OrbitMines.Physics.Proofs.G.vacuum_movement
@@ -50,6 +51,7 @@ import OrbitMines.Physics.Proofs.G.rotation_keplerian
 import OrbitMines.Physics.Proofs.G.rotation_flat
 import OrbitMines.Physics.Proofs.G.gravity_newton
 import OrbitMines.Physics.Proofs.G.lattice_counting
+import OrbitMines.Physics.Proofs.G.vacuum_since
 import OrbitMines.Physics.Proofs.G.gravity_mass
 import OrbitMines.Physics.Proofs.G.gravity_saturation
 import OrbitMines.Physics.Proofs.G.gravity_doppler

@@ -7,38 +7,28 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Orbit
-ray_impl_field "N" : Float := do
+namespace Body
+ray_impl_field "x" : Float := do
   return ωnull
-ray_impl_field "A" : Float := do
-  return ωnull
-ray_impl_field "K" : Float := do
-  return ωnull
-ray_impl_field "ticks" : Float := do
+ray_impl_field "y" : Float := do
   return ωnull
 ray_impl_field "mx" : Float := do
   return ωnull
 ray_impl_field "ways" : Float := do
   return ωnull
-ray_impl_field "R" : Float := do
-  return ωnull
-ray_impl_field "lo" : Float := do
-  return ωnull
-ray_impl_field "hi" : Float := do
-  return ωnull
-ray_impl_field "steps" : Float := do
-  return ωnull
-ray_impl_field "held_mx" : Float := do
-  return ωnull
-ray_impl_field "held_ways" : Float := do
-  return ωnull
-ray_impl_field "mode" : String := do
-  return ("fall" : String)
-ray_impl_field "burn" : Float := do
+ray_impl_field "px" : Float := do
   return (0 : Float)
-ray_impl_field "alone" : Bool := do
+ray_impl_field "py" : Float := do
+  return (0 : Float)
+ray_impl_field "moves" : Bool := do
   return false
-end Orbit
+ray_impl_field "tag" : Float := do
+  return (0 : Float)
+ray_impl_field "launch" : String := do
+  return ("given" : String)
+ray_impl_field "ecc" : Float := do
+  return (0 : Float)
+end Body
 
 
 

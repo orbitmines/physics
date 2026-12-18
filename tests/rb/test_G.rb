@@ -129,7 +129,7 @@ class TestG < Minitest::Test
     assert(Ops.lt(it.off_law(it.shape(0.02, 0, 0, 1), 100), 0.01), "Ops.lt(it.off_law(it.shape(0.02, 0, 0, 1), 100), 0.01)")
   end
 
-  def test_tests_field_ray_10_on_line
+  def test_tests_field_ray_13_on_line
     it = G.field(6, 8, 1, 1)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -142,7 +142,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.n, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_10_on_alone
+  def test_tests_field_ray_13_on_alone
     it = G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -155,7 +155,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.n, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_10_on_pair
+  def test_tests_field_ray_13_on_pair
     it = G.field(43, 8, 3, 1, 8, 3).thrown(9, 18, 1, 2000, 600, 0, 1).thrown(33, 24, 1, 2000, (-600), 0, 2)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -168,7 +168,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.n, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_10_on_orbit
+  def test_tests_field_ray_13_on_orbit
     it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -181,7 +181,33 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.n, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_11_on_line
+  def test_tests_field_ray_13_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until Ops.eq(it.ticks, 5)
+      guard += 1
+      skip("the refinement never held") if guard > 7 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.m_every(it.n, ->(v) {
+  return Ops.ge(v, 0)
+}), "Ops.m_every(it.n, ->(v) {\n  return Ops.ge(v, 0)\n})")
+  end
+
+  def test_tests_field_ray_13_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until Ops.eq(it.ticks, 5)
+      guard += 1
+      skip("the refinement never held") if guard > 7 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.m_every(it.n, ->(v) {
+  return Ops.ge(v, 0)
+}), "Ops.m_every(it.n, ->(v) {\n  return Ops.ge(v, 0)\n})")
+  end
+
+  def test_tests_field_ray_14_on_line
     it = G.field(6, 8, 1, 1)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -192,7 +218,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.mean, 0), "Ops.gt(it.mean, 0)")
   end
 
-  def test_tests_field_ray_11_on_alone
+  def test_tests_field_ray_14_on_alone
     it = G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -203,7 +229,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.mean, 0), "Ops.gt(it.mean, 0)")
   end
 
-  def test_tests_field_ray_11_on_pair
+  def test_tests_field_ray_14_on_pair
     it = G.field(43, 8, 3, 1, 8, 3).thrown(9, 18, 1, 2000, 600, 0, 1).thrown(33, 24, 1, 2000, (-600), 0, 2)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -214,7 +240,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.mean, 0), "Ops.gt(it.mean, 0)")
   end
 
-  def test_tests_field_ray_11_on_orbit
+  def test_tests_field_ray_14_on_orbit
     it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -225,7 +251,29 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.mean, 0), "Ops.gt(it.mean, 0)")
   end
 
-  def test_tests_field_ray_12_on_line
+  def test_tests_field_ray_14_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until Ops.eq(it.ticks, 5)
+      guard += 1
+      skip("the refinement never held") if guard > 7 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(it.mean, 0), "Ops.gt(it.mean, 0)")
+  end
+
+  def test_tests_field_ray_14_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until Ops.eq(it.ticks, 5)
+      guard += 1
+      skip("the refinement never held") if guard > 7 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(it.mean, 0), "Ops.gt(it.mean, 0)")
+  end
+
+  def test_tests_field_ray_15_on_line
     it = G.field(6, 8, 1, 1)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -238,7 +286,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.rho, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_12_on_alone
+  def test_tests_field_ray_15_on_alone
     it = G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -251,7 +299,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.rho, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_12_on_pair
+  def test_tests_field_ray_15_on_pair
     it = G.field(43, 8, 3, 1, 8, 3).thrown(9, 18, 1, 2000, 600, 0, 1).thrown(33, 24, 1, 2000, (-600), 0, 2)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -264,7 +312,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.rho, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_12_on_orbit
+  def test_tests_field_ray_15_on_orbit
     it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
     guard = 0
     until Ops.eq(it.ticks, 5)
@@ -277,37 +325,162 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.rho, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_17_on_vacuum
-    it = Rates.new(nu: 1, sigma: 1, F: 0.5, DEG: 8, D: 2)
+  def test_tests_field_ray_15_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
     guard = 0
-    until Ops.eq(it.nu, 1)
+    until Ops.eq(it.ticks, 5)
       guard += 1
-      skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
+      skip("the refinement never held") if guard > 7 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.lt(Ops.m_abs((Ops.sub(Solve.settles(it), 0.7320508075688772))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Solve.settles(it), 0.7320508075688772))), 0.000001)")
+    assert(Ops.m_every(it.rho, ->(v) {
+  return Ops.ge(v, 0)
+}), "Ops.m_every(it.rho, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_18_on_vacuum
-    it = Rates.new(nu: 1, sigma: 1, F: 0.5, DEG: 8, D: 2)
+  def test_tests_field_ray_15_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
     guard = 0
-    until Ops.eq(it.nu, 1)
+    until Ops.eq(it.ticks, 5)
       guard += 1
-      skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
+      skip("the refinement never held") if guard > 7 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.gt(Solve.settles(it), 0), "Ops.gt(Solve.settles(it), 0)")
+    assert(Ops.m_every(it.rho, ->(v) {
+  return Ops.ge(v, 0)
+}), "Ops.m_every(it.rho, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_field_ray_19_on_vacuum
-    it = Rates.new(nu: 1, sigma: 1, F: 0.5, DEG: 8, D: 2)
+  def test_tests_field_ray_20_on_line
+    it = G.field(6, 8, 1, 1)
     guard = 0
-    until Ops.eq(it.nu, 1)
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 1)) && Ops.eq(it.ticks, 1))
       guard += 1
-      skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.lt(Solve.settles(it), 1), "Ops.lt(Solve.settles(it), 1)")
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)")
+  end
+
+  def test_tests_field_ray_20_on_alone
+    it = G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1)
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 1)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)")
+  end
+
+  def test_tests_field_ray_20_on_pair
+    it = G.field(43, 8, 3, 1, 8, 3).thrown(9, 18, 1, 2000, 600, 0, 1).thrown(33, 24, 1, 2000, (-600), 0, 2)
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 1)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)")
+  end
+
+  def test_tests_field_ray_20_on_orbit
+    it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 1)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)")
+  end
+
+  def test_tests_field_ray_20_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 1)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)")
+  end
+
+  def test_tests_field_ray_20_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 1)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)")
+  end
+
+  def test_tests_field_ray_23_on_line
+    it = G.field(6, 8, 1, 1)
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 2)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05), "Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)")
+  end
+
+  def test_tests_field_ray_23_on_alone
+    it = G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1)
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 2)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05), "Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)")
+  end
+
+  def test_tests_field_ray_23_on_pair
+    it = G.field(43, 8, 3, 1, 8, 3).thrown(9, 18, 1, 2000, 600, 0, 1).thrown(33, 24, 1, 2000, (-600), 0, 2)
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 2)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05), "Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)")
+  end
+
+  def test_tests_field_ray_23_on_orbit
+    it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 2)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05), "Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)")
+  end
+
+  def test_tests_field_ray_23_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 2)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05), "Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)")
+  end
+
+  def test_tests_field_ray_23_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until ((Ops.eq(it.cells, 81) && Ops.eq(it.seed, 2)) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05), "Ops.lt(Ops.m_abs((Ops.sub(Ops.div(Ops.elem(it.rho, Ops.add(Ops.mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)")
   end
 
   def test_tests_galaxy_ray_10_on_ring
@@ -444,7 +617,118 @@ class TestG < Minitest::Test
     assert(Ops.lt(it.circling(1, 12, 6), 1), "Ops.lt(it.circling(1, 12, 6), 1)")
   end
 
-  def test_tests_medium_ray_27_on_alone_medium
+  def test_tests_medium_ray_24_on_alone_medium
+    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.m_sum(Ops.m_map(Ops.filt(it.points, ->(t) {
+  return !Ops.eq(t.doing.rays.source, "0")
+}), ->(t) {
+  return it.share(t, it.symbols(it.rho_inf, 0))
+})), Ops.power(it.rho_inf, 2)))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Ops.m_sum(Ops.m_map(Ops.filt(it.points, ->(t) {\n  return !Ops.eq(t.doing.rays.source, \"0\")\n}), ->(t) {\n  return it.share(t, it.symbols(it.rho_inf, 0))\n})), Ops.power(it.rho_inf, 2)))), 0.000001)")
+  end
+
+  def test_tests_medium_ray_24_on_pair_medium
+    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.m_sum(Ops.m_map(Ops.filt(it.points, ->(t) {
+  return !Ops.eq(t.doing.rays.source, "0")
+}), ->(t) {
+  return it.share(t, it.symbols(it.rho_inf, 0))
+})), Ops.power(it.rho_inf, 2)))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Ops.m_sum(Ops.m_map(Ops.filt(it.points, ->(t) {\n  return !Ops.eq(t.doing.rays.source, \"0\")\n}), ->(t) {\n  return it.share(t, it.symbols(it.rho_inf, 0))\n})), Ops.power(it.rho_inf, 2)))), 0.000001)")
+  end
+
+  def test_tests_medium_ray_24_on_standing
+    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.sub(Ops.m_sum(Ops.m_map(Ops.filt(it.points, ->(t) {
+  return !Ops.eq(t.doing.rays.source, "0")
+}), ->(t) {
+  return it.share(t, it.symbols(it.rho_inf, 0))
+})), Ops.power(it.rho_inf, 2)))), 0.000001), "Ops.lt(Ops.m_abs((Ops.sub(Ops.m_sum(Ops.m_map(Ops.filt(it.points, ->(t) {\n  return !Ops.eq(t.doing.rays.source, \"0\")\n}), ->(t) {\n  return it.share(t, it.symbols(it.rho_inf, 0))\n})), Ops.power(it.rho_inf, 2)))), 0.000001)")
+  end
+
+  def test_tests_medium_ray_25_on_alone_medium
+    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001), "Ops.lt(Ops.m_abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001)")
+  end
+
+  def test_tests_medium_ray_25_on_pair_medium
+    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001), "Ops.lt(Ops.m_abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001)")
+  end
+
+  def test_tests_medium_ray_25_on_standing
+    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001), "Ops.lt(Ops.m_abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001)")
+  end
+
+  def test_tests_medium_ray_26_on_alone_medium
+    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.add(it.aggregate.folds_rate(it.rho_inf, Ops.add(it.nf_inf, 1)), Ops.power(it.rho_inf, 2)))), 0.000001), "Ops.lt(Ops.m_abs((Ops.add(it.aggregate.folds_rate(it.rho_inf, Ops.add(it.nf_inf, 1)), Ops.power(it.rho_inf, 2)))), 0.000001)")
+  end
+
+  def test_tests_medium_ray_26_on_pair_medium
+    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.add(it.aggregate.folds_rate(it.rho_inf, Ops.add(it.nf_inf, 1)), Ops.power(it.rho_inf, 2)))), 0.000001), "Ops.lt(Ops.m_abs((Ops.add(it.aggregate.folds_rate(it.rho_inf, Ops.add(it.nf_inf, 1)), Ops.power(it.rho_inf, 2)))), 0.000001)")
+  end
+
+  def test_tests_medium_ray_26_on_standing
+    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 1))
+      guard += 1
+      skip("the refinement never held") if guard > 3 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs((Ops.add(it.aggregate.folds_rate(it.rho_inf, Ops.add(it.nf_inf, 1)), Ops.power(it.rho_inf, 2)))), 0.000001), "Ops.lt(Ops.m_abs((Ops.add(it.aggregate.folds_rate(it.rho_inf, Ops.add(it.nf_inf, 1)), Ops.power(it.rho_inf, 2)))), 0.000001)")
+  end
+
+  def test_tests_medium_ray_34_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -455,7 +739,7 @@ class TestG < Minitest::Test
     assert(Ops.eq(Ops.elem(it.holes, 0).x, 7), "Ops.eq(Ops.elem(it.holes, 0).x, 7)")
   end
 
-  def test_tests_medium_ray_27_on_pair_medium
+  def test_tests_medium_ray_34_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -466,7 +750,7 @@ class TestG < Minitest::Test
     assert(Ops.eq(Ops.elem(it.holes, 0).x, 7), "Ops.eq(Ops.elem(it.holes, 0).x, 7)")
   end
 
-  def test_tests_medium_ray_27_on_standing
+  def test_tests_medium_ray_34_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -477,7 +761,7 @@ class TestG < Minitest::Test
     assert(Ops.eq(Ops.elem(it.holes, 0).x, 7), "Ops.eq(Ops.elem(it.holes, 0).x, 7)")
   end
 
-  def test_tests_medium_ray_28_on_alone_medium
+  def test_tests_medium_ray_35_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -488,7 +772,7 @@ class TestG < Minitest::Test
     assert(Ops.eq(Ops.elem(it.holes, 0).y, 7), "Ops.eq(Ops.elem(it.holes, 0).y, 7)")
   end
 
-  def test_tests_medium_ray_28_on_pair_medium
+  def test_tests_medium_ray_35_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -499,7 +783,7 @@ class TestG < Minitest::Test
     assert(Ops.eq(Ops.elem(it.holes, 0).y, 7), "Ops.eq(Ops.elem(it.holes, 0).y, 7)")
   end
 
-  def test_tests_medium_ray_28_on_standing
+  def test_tests_medium_ray_35_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -510,7 +794,7 @@ class TestG < Minitest::Test
     assert(Ops.eq(Ops.elem(it.holes, 0).y, 7), "Ops.eq(Ops.elem(it.holes, 0).y, 7)")
   end
 
-  def test_tests_medium_ray_29_on_alone_medium
+  def test_tests_medium_ray_36_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -521,7 +805,7 @@ class TestG < Minitest::Test
     assert(Ops.eq(Ops.elem(it.holes, 0).px_now, 0), "Ops.eq(Ops.elem(it.holes, 0).px_now, 0)")
   end
 
-  def test_tests_medium_ray_29_on_pair_medium
+  def test_tests_medium_ray_36_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -532,7 +816,7 @@ class TestG < Minitest::Test
     assert(Ops.eq(Ops.elem(it.holes, 0).px_now, 0), "Ops.eq(Ops.elem(it.holes, 0).px_now, 0)")
   end
 
-  def test_tests_medium_ray_29_on_standing
+  def test_tests_medium_ray_36_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -543,7 +827,7 @@ class TestG < Minitest::Test
     assert(Ops.eq(Ops.elem(it.holes, 0).px_now, 0), "Ops.eq(Ops.elem(it.holes, 0).px_now, 0)")
   end
 
-  def test_tests_medium_ray_31_on_alone_medium
+  def test_tests_medium_ray_38_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -554,7 +838,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.arrived(1, it.at(10, 7)), 0), "Ops.gt(it.arrived(1, it.at(10, 7)), 0)")
   end
 
-  def test_tests_medium_ray_31_on_pair_medium
+  def test_tests_medium_ray_38_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -565,7 +849,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.arrived(1, it.at(10, 7)), 0), "Ops.gt(it.arrived(1, it.at(10, 7)), 0)")
   end
 
-  def test_tests_medium_ray_31_on_standing
+  def test_tests_medium_ray_38_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -576,7 +860,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.arrived(1, it.at(10, 7)), 0), "Ops.gt(it.arrived(1, it.at(10, 7)), 0)")
   end
 
-  def test_tests_medium_ray_32_on_alone_medium
+  def test_tests_medium_ray_39_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -589,7 +873,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.rho, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_medium_ray_32_on_pair_medium
+  def test_tests_medium_ray_39_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -602,7 +886,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.rho, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_medium_ray_32_on_standing
+  def test_tests_medium_ray_39_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -615,7 +899,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(it.rho, ->(v) {\n  return Ops.ge(v, 0)\n})")
   end
 
-  def test_tests_medium_ray_33_on_alone_medium
+  def test_tests_medium_ray_40_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -626,7 +910,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(Ops.elem(it.rho, it.at(7, 7)), Ops.elem(it.rho, it.at(12, 7))), "Ops.gt(Ops.elem(it.rho, it.at(7, 7)), Ops.elem(it.rho, it.at(12, 7)))")
   end
 
-  def test_tests_medium_ray_33_on_pair_medium
+  def test_tests_medium_ray_40_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -637,7 +921,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(Ops.elem(it.rho, it.at(7, 7)), Ops.elem(it.rho, it.at(12, 7))), "Ops.gt(Ops.elem(it.rho, it.at(7, 7)), Ops.elem(it.rho, it.at(12, 7)))")
   end
 
-  def test_tests_medium_ray_33_on_standing
+  def test_tests_medium_ray_40_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && Ops.eq(it.N, 16)) && Ops.eq(it.ticks, 12))
@@ -646,204 +930,6 @@ class TestG < Minitest::Test
       it.tick
     end
     assert(Ops.gt(Ops.elem(it.rho, it.at(7, 7)), Ops.elem(it.rho, it.at(12, 7))), "Ops.gt(Ops.elem(it.rho, it.at(7, 7)), Ops.elem(it.rho, it.at(12, 7)))")
-  end
-
-  def test_tests_medium_ray_41_on_alone_medium
-    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.gt(Ops.elem(it.holes, 0).px_now, 0), "Ops.gt(Ops.elem(it.holes, 0).px_now, 0)")
-  end
-
-  def test_tests_medium_ray_41_on_pair_medium
-    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.gt(Ops.elem(it.holes, 0).px_now, 0), "Ops.gt(Ops.elem(it.holes, 0).px_now, 0)")
-  end
-
-  def test_tests_medium_ray_41_on_standing
-    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.gt(Ops.elem(it.holes, 0).px_now, 0), "Ops.gt(Ops.elem(it.holes, 0).px_now, 0)")
-  end
-
-  def test_tests_medium_ray_42_on_alone_medium
-    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.lt(Ops.elem(it.holes, 1).px_now, 0), "Ops.lt(Ops.elem(it.holes, 1).px_now, 0)")
-  end
-
-  def test_tests_medium_ray_42_on_pair_medium
-    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.lt(Ops.elem(it.holes, 1).px_now, 0), "Ops.lt(Ops.elem(it.holes, 1).px_now, 0)")
-  end
-
-  def test_tests_medium_ray_42_on_standing
-    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.lt(Ops.elem(it.holes, 1).px_now, 0), "Ops.lt(Ops.elem(it.holes, 1).px_now, 0)")
-  end
-
-  def test_tests_medium_ray_43_on_alone_medium
-    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001), "Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001)")
-  end
-
-  def test_tests_medium_ray_43_on_pair_medium
-    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001), "Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001)")
-  end
-
-  def test_tests_medium_ray_43_on_standing
-    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001), "Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001)")
-  end
-
-  def test_tests_medium_ray_44_on_alone_medium
-    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.gt(Ops.elem(it.holes, 0).x, 6), "Ops.gt(Ops.elem(it.holes, 0).x, 6)")
-  end
-
-  def test_tests_medium_ray_44_on_pair_medium
-    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.gt(Ops.elem(it.holes, 0).x, 6), "Ops.gt(Ops.elem(it.holes, 0).x, 6)")
-  end
-
-  def test_tests_medium_ray_44_on_standing
-    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.gt(Ops.elem(it.holes, 0).x, 6), "Ops.gt(Ops.elem(it.holes, 0).x, 6)")
-  end
-
-  def test_tests_medium_ray_45_on_alone_medium
-    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.lt(Ops.elem(it.holes, 1).x, 42), "Ops.lt(Ops.elem(it.holes, 1).x, 42)")
-  end
-
-  def test_tests_medium_ray_45_on_pair_medium
-    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.lt(Ops.elem(it.holes, 1).x, 42), "Ops.lt(Ops.elem(it.holes, 1).x, 42)")
-  end
-
-  def test_tests_medium_ray_45_on_standing
-    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.lt(Ops.elem(it.holes, 1).x, 42), "Ops.lt(Ops.elem(it.holes, 1).x, 42)")
-  end
-
-  def test_tests_medium_ray_47_on_alone_medium
-    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))), "Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24)))")
-  end
-
-  def test_tests_medium_ray_47_on_pair_medium
-    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))), "Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24)))")
-  end
-
-  def test_tests_medium_ray_47_on_standing
-    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
-    guard = 0
-    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
-      guard += 1
-      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))), "Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24)))")
   end
 
   def test_tests_medium_ray_48_on_alone_medium
@@ -854,7 +940,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.gt(it.crossed(it.at(24, 24)), 0), "Ops.gt(it.crossed(it.at(24, 24)), 0)")
+    assert(Ops.gt(Ops.elem(it.holes, 0).px_now, 0), "Ops.gt(Ops.elem(it.holes, 0).px_now, 0)")
   end
 
   def test_tests_medium_ray_48_on_pair_medium
@@ -865,7 +951,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.gt(it.crossed(it.at(24, 24)), 0), "Ops.gt(it.crossed(it.at(24, 24)), 0)")
+    assert(Ops.gt(Ops.elem(it.holes, 0).px_now, 0), "Ops.gt(Ops.elem(it.holes, 0).px_now, 0)")
   end
 
   def test_tests_medium_ray_48_on_standing
@@ -876,10 +962,208 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
       it.tick
     end
+    assert(Ops.gt(Ops.elem(it.holes, 0).px_now, 0), "Ops.gt(Ops.elem(it.holes, 0).px_now, 0)")
+  end
+
+  def test_tests_medium_ray_49_on_alone_medium
+    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 1).px_now, 0), "Ops.lt(Ops.elem(it.holes, 1).px_now, 0)")
+  end
+
+  def test_tests_medium_ray_49_on_pair_medium
+    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 1).px_now, 0), "Ops.lt(Ops.elem(it.holes, 1).px_now, 0)")
+  end
+
+  def test_tests_medium_ray_49_on_standing
+    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 1).px_now, 0), "Ops.lt(Ops.elem(it.holes, 1).px_now, 0)")
+  end
+
+  def test_tests_medium_ray_50_on_alone_medium
+    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001), "Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001)")
+  end
+
+  def test_tests_medium_ray_50_on_pair_medium
+    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001), "Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001)")
+  end
+
+  def test_tests_medium_ray_50_on_standing
+    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001), "Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 0.000001)")
+  end
+
+  def test_tests_medium_ray_51_on_alone_medium
+    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(Ops.elem(it.holes, 0).x, 6), "Ops.gt(Ops.elem(it.holes, 0).x, 6)")
+  end
+
+  def test_tests_medium_ray_51_on_pair_medium
+    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(Ops.elem(it.holes, 0).x, 6), "Ops.gt(Ops.elem(it.holes, 0).x, 6)")
+  end
+
+  def test_tests_medium_ray_51_on_standing
+    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(Ops.elem(it.holes, 0).x, 6), "Ops.gt(Ops.elem(it.holes, 0).x, 6)")
+  end
+
+  def test_tests_medium_ray_52_on_alone_medium
+    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 1).x, 42), "Ops.lt(Ops.elem(it.holes, 1).x, 42)")
+  end
+
+  def test_tests_medium_ray_52_on_pair_medium
+    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 1).x, 42), "Ops.lt(Ops.elem(it.holes, 1).x, 42)")
+  end
+
+  def test_tests_medium_ray_52_on_standing
+    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 1).x, 42), "Ops.lt(Ops.elem(it.holes, 1).x, 42)")
+  end
+
+  def test_tests_medium_ray_54_on_alone_medium
+    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))), "Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24)))")
+  end
+
+  def test_tests_medium_ray_54_on_pair_medium
+    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))), "Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24)))")
+  end
+
+  def test_tests_medium_ray_54_on_standing
+    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))), "Ops.gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24)))")
+  end
+
+  def test_tests_medium_ray_55_on_alone_medium
+    it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
     assert(Ops.gt(it.crossed(it.at(24, 24)), 0), "Ops.gt(it.crossed(it.at(24, 24)), 0)")
   end
 
-  def test_tests_medium_ray_62_on_alone_medium
+  def test_tests_medium_ray_55_on_pair_medium
+    it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(it.crossed(it.at(24, 24)), 0), "Ops.gt(it.crossed(it.at(24, 24)), 0)")
+  end
+
+  def test_tests_medium_ray_55_on_standing
+    it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+    guard = 0
+    until (Ops.eq(it.holes.length, 2) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(it.crossed(it.at(24, 24)), 0), "Ops.gt(it.crossed(it.at(24, 24)), 0)")
+  end
+
+  def test_tests_medium_ray_69_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -890,7 +1174,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.record_above(it.at(24, 18)), 0), "Ops.gt(it.record_above(it.at(24, 18)), 0)")
   end
 
-  def test_tests_medium_ray_62_on_pair_medium
+  def test_tests_medium_ray_69_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -901,7 +1185,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.record_above(it.at(24, 18)), 0), "Ops.gt(it.record_above(it.at(24, 18)), 0)")
   end
 
-  def test_tests_medium_ray_62_on_standing
+  def test_tests_medium_ray_69_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -912,7 +1196,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.record_above(it.at(24, 18)), 0), "Ops.gt(it.record_above(it.at(24, 18)), 0)")
   end
 
-  def test_tests_medium_ray_63_on_alone_medium
+  def test_tests_medium_ray_70_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -923,7 +1207,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.record_above(it.at(30, 18)), 0), "Ops.gt(it.record_above(it.at(30, 18)), 0)")
   end
 
-  def test_tests_medium_ray_63_on_pair_medium
+  def test_tests_medium_ray_70_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -934,7 +1218,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.record_above(it.at(30, 18)), 0), "Ops.gt(it.record_above(it.at(30, 18)), 0)")
   end
 
-  def test_tests_medium_ray_63_on_standing
+  def test_tests_medium_ray_70_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -945,7 +1229,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.record_above(it.at(30, 18)), 0), "Ops.gt(it.record_above(it.at(30, 18)), 0)")
   end
 
-  def test_tests_medium_ray_65_on_alone_medium
+  def test_tests_medium_ray_72_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -956,7 +1240,7 @@ class TestG < Minitest::Test
     assert(Ops.lt(it.record_above(it.at(24, 18)), Ops.div(it.nf_inf, 100)), "Ops.lt(it.record_above(it.at(24, 18)), Ops.div(it.nf_inf, 100))")
   end
 
-  def test_tests_medium_ray_65_on_pair_medium
+  def test_tests_medium_ray_72_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -967,7 +1251,7 @@ class TestG < Minitest::Test
     assert(Ops.lt(it.record_above(it.at(24, 18)), Ops.div(it.nf_inf, 100)), "Ops.lt(it.record_above(it.at(24, 18)), Ops.div(it.nf_inf, 100))")
   end
 
-  def test_tests_medium_ray_65_on_standing
+  def test_tests_medium_ray_72_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -978,7 +1262,7 @@ class TestG < Minitest::Test
     assert(Ops.lt(it.record_above(it.at(24, 18)), Ops.div(it.nf_inf, 100)), "Ops.lt(it.record_above(it.at(24, 18)), Ops.div(it.nf_inf, 100))")
   end
 
-  def test_tests_medium_ray_66_on_alone_medium
+  def test_tests_medium_ray_73_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -989,7 +1273,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18))), "Ops.gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18)))")
   end
 
-  def test_tests_medium_ray_66_on_pair_medium
+  def test_tests_medium_ray_73_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -1000,7 +1284,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18))), "Ops.gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18)))")
   end
 
-  def test_tests_medium_ray_66_on_standing
+  def test_tests_medium_ray_73_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -1011,7 +1295,7 @@ class TestG < Minitest::Test
     assert(Ops.gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18))), "Ops.gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18)))")
   end
 
-  def test_tests_medium_ray_68_on_alone_medium
+  def test_tests_medium_ray_75_on_alone_medium
     it = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -1024,7 +1308,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(Ops.rng(it.cells), ->(c) {\n  return Ops.ge(Ops.add(Ops.elem(it.rho, c), Ops.elem(it.vac, c)), Ops.sub(it.rho_inf, 0.000001))\n})")
   end
 
-  def test_tests_medium_ray_68_on_pair_medium
+  def test_tests_medium_ray_75_on_pair_medium
     it = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -1037,7 +1321,7 @@ class TestG < Minitest::Test
 }), "Ops.m_every(Ops.rng(it.cells), ->(c) {\n  return Ops.ge(Ops.add(Ops.elem(it.rho, c), Ops.elem(it.vac, c)), Ops.sub(it.rho_inf, 0.000001))\n})")
   end
 
-  def test_tests_medium_ray_68_on_standing
+  def test_tests_medium_ray_75_on_standing
     it = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
     guard = 0
     until ((Ops.eq(it.holes.length, 1) && it.vacuum) && Ops.eq(it.ticks, 40))
@@ -1094,6 +1378,28 @@ class TestG < Minitest::Test
     assert(Ops.ge(Ops.elem(it.holes, 0).px_now, 400), "Ops.ge(Ops.elem(it.holes, 0).px_now, 400)")
   end
 
+  def test_tests_motion_ray_13_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.ge(Ops.elem(it.holes, 0).px_now, 400), "Ops.ge(Ops.elem(it.holes, 0).px_now, 400)")
+  end
+
+  def test_tests_motion_ray_13_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.ge(Ops.elem(it.holes, 0).px_now, 400), "Ops.ge(Ops.elem(it.holes, 0).px_now, 400)")
+  end
+
   def test_tests_motion_ray_14_on_line
     it = G.field(6, 8, 1, 1)
     guard = 0
@@ -1129,6 +1435,28 @@ class TestG < Minitest::Test
 
   def test_tests_motion_ray_14_on_orbit
     it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 0).px_now, 440), "Ops.lt(Ops.elem(it.holes, 0).px_now, 440)")
+  end
+
+  def test_tests_motion_ray_14_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 0).px_now, 440), "Ops.lt(Ops.elem(it.holes, 0).px_now, 440)")
+  end
+
+  def test_tests_motion_ray_14_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
     guard = 0
     until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
       guard += 1
@@ -1182,6 +1510,28 @@ class TestG < Minitest::Test
     assert(Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 1), "Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 1)")
   end
 
+  def test_tests_motion_ray_15_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 1), "Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 1)")
+  end
+
+  def test_tests_motion_ray_15_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 1), "Ops.lt(Ops.m_abs(Ops.elem(it.holes, 0).py_now), 1)")
+  end
+
   def test_tests_motion_ray_16_on_line
     it = G.field(6, 8, 1, 1)
     guard = 0
@@ -1217,6 +1567,28 @@ class TestG < Minitest::Test
 
   def test_tests_motion_ray_16_on_orbit
     it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.eq(Ops.elem(it.holes, 0).y, 12), "Ops.eq(Ops.elem(it.holes, 0).y, 12)")
+  end
+
+  def test_tests_motion_ray_16_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.eq(Ops.elem(it.holes, 0).y, 12), "Ops.eq(Ops.elem(it.holes, 0).y, 12)")
+  end
+
+  def test_tests_motion_ray_16_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
     guard = 0
     until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
       guard += 1
@@ -1270,6 +1642,28 @@ class TestG < Minitest::Test
     assert(Ops.ge(Ops.elem(it.holes, 0).x, 15), "Ops.ge(Ops.elem(it.holes, 0).x, 15)")
   end
 
+  def test_tests_motion_ray_17_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.ge(Ops.elem(it.holes, 0).x, 15), "Ops.ge(Ops.elem(it.holes, 0).x, 15)")
+  end
+
+  def test_tests_motion_ray_17_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until (Ops.eq(it.holes.length, 1) && Ops.eq(it.ticks, 20))
+      guard += 1
+      skip("the refinement never held") if guard > 22 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.ge(Ops.elem(it.holes, 0).x, 15), "Ops.ge(Ops.elem(it.holes, 0).x, 15)")
+  end
+
   def test_tests_motion_ray_25_on_line
     it = G.field(6, 8, 1, 1)
     guard = 0
@@ -1305,6 +1699,28 @@ class TestG < Minitest::Test
 
   def test_tests_motion_ray_25_on_orbit
     it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(Ops.elem(it.holes, 0).y, 18), "Ops.gt(Ops.elem(it.holes, 0).y, 18)")
+  end
+
+  def test_tests_motion_ray_25_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.gt(Ops.elem(it.holes, 0).y, 18), "Ops.gt(Ops.elem(it.holes, 0).y, 18)")
+  end
+
+  def test_tests_motion_ray_25_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
     guard = 0
     until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
       guard += 1
@@ -1358,6 +1774,28 @@ class TestG < Minitest::Test
     assert(Ops.lt(Ops.elem(it.holes, 1).y, 24), "Ops.lt(Ops.elem(it.holes, 1).y, 24)")
   end
 
+  def test_tests_motion_ray_26_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 1).y, 24), "Ops.lt(Ops.elem(it.holes, 1).y, 24)")
+  end
+
+  def test_tests_motion_ray_26_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 1).y, 24), "Ops.lt(Ops.elem(it.holes, 1).y, 24)")
+  end
+
   def test_tests_motion_ray_27_on_line
     it = G.field(6, 8, 1, 1)
     guard = 0
@@ -1393,6 +1831,28 @@ class TestG < Minitest::Test
 
   def test_tests_motion_ray_27_on_orbit
     it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.ge(Ops.elem(it.holes, 0).px_now, 600), "Ops.ge(Ops.elem(it.holes, 0).px_now, 600)")
+  end
+
+  def test_tests_motion_ray_27_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.ge(Ops.elem(it.holes, 0).px_now, 600), "Ops.ge(Ops.elem(it.holes, 0).px_now, 600)")
+  end
+
+  def test_tests_motion_ray_27_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
     guard = 0
     until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
       guard += 1
@@ -1446,6 +1906,28 @@ class TestG < Minitest::Test
     assert(Ops.lt(Ops.elem(it.holes, 0).px_now, 660), "Ops.lt(Ops.elem(it.holes, 0).px_now, 660)")
   end
 
+  def test_tests_motion_ray_28_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 0).px_now, 660), "Ops.lt(Ops.elem(it.holes, 0).px_now, 660)")
+  end
+
+  def test_tests_motion_ray_28_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 1)) && Ops.eq(it.ticks, 24))
+      guard += 1
+      skip("the refinement never held") if guard > 26 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.lt(Ops.elem(it.holes, 0).px_now, 660), "Ops.lt(Ops.elem(it.holes, 0).px_now, 660)")
+  end
+
   def test_tests_motion_ray_36_on_line
     it = G.field(6, 8, 1, 1)
     guard = 0
@@ -1490,6 +1972,28 @@ class TestG < Minitest::Test
     assert(Ops.le(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, Ops.elem(it.holes, 0).x)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, Ops.elem(it.holes, 0).y)), 2)))), 18), "Ops.le(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, Ops.elem(it.holes, 0).x)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, Ops.elem(it.holes, 0).y)), 2)))), 18)")
   end
 
+  def test_tests_motion_ray_36_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 0.25)) && Ops.eq(it.ticks, 60))
+      guard += 1
+      skip("the refinement never held") if guard > 62 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.le(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, Ops.elem(it.holes, 0).x)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, Ops.elem(it.holes, 0).y)), 2)))), 18), "Ops.le(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, Ops.elem(it.holes, 0).x)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, Ops.elem(it.holes, 0).y)), 2)))), 18)")
+  end
+
+  def test_tests_motion_ray_36_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 0.25)) && Ops.eq(it.ticks, 60))
+      guard += 1
+      skip("the refinement never held") if guard > 62 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.le(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, Ops.elem(it.holes, 0).x)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, Ops.elem(it.holes, 0).y)), 2)))), 18), "Ops.le(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, Ops.elem(it.holes, 0).x)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, Ops.elem(it.holes, 0).y)), 2)))), 18)")
+  end
+
   def test_tests_motion_ray_37_on_line
     it = G.field(6, 8, 1, 1)
     guard = 0
@@ -1525,6 +2029,28 @@ class TestG < Minitest::Test
 
   def test_tests_motion_ray_37_on_orbit
     it = G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 0.25)) && Ops.eq(it.ticks, 60))
+      guard += 1
+      skip("the refinement never held") if guard > 62 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.ge(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, 27)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, 18)), 2)))), 6), "Ops.ge(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, 27)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, 18)), 2)))), 6)")
+  end
+
+  def test_tests_motion_ray_37_on_even_vacuum
+    it = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+    guard = 0
+    until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 0.25)) && Ops.eq(it.ticks, 60))
+      guard += 1
+      skip("the refinement never held") if guard > 62 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.ge(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, 27)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, 18)), 2)))), 6), "Ops.ge(Ops.m_sqrt((Ops.add(Ops.power((Ops.sub(Ops.elem(it.holes, 1).x, 27)), 2), Ops.power((Ops.sub(Ops.elem(it.holes, 1).y, 18)), 2)))), 6)")
+  end
+
+  def test_tests_motion_ray_37_on_thin_vacuum
+    it = G.field(9, 8, 1, 2).filled(Ops.mul(Aggregate.of(G).rho_inf, 0.9))
     guard = 0
     until ((Ops.eq(it.holes.length, 2) && Ops.eq(Ops.elem(it.holes, 0).mx, 0.25)) && Ops.eq(it.ticks, 60))
       guard += 1
@@ -1674,7 +2200,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.eq(it.equation.latex, "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega"), "Ops.eq(it.equation.latex, \"\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{1 - \\\\rho} + l.\\\\bar{m} \\\\omega\")")
+    assert(Ops.eq(it.equation.latex, "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega"), "Ops.eq(it.equation.latex, \"\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{\\\\paren{1 - \\\\rho}^{\\\\bar{DEG}}} + l.\\\\bar{m} \\\\omega\")")
   end
 
   def test_tests_reading_ray_11_on_read
@@ -1686,11 +2212,24 @@ class TestG < Minitest::Test
       it.tick
     end
     assert(Ops.m_some(it.equation.terms, ->(t) {
-  return ((((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, "/1")) && Ops.eq(t.doing.rays.source, "-2")) && Ops.eq(t.doing.space.source, "-1")) && Ops.eq(t.doing.folds.source, "1"))
-}), "Ops.m_some(it.equation.terms, ->(t) {\n  return ((((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/1\")) && Ops.eq(t.doing.rays.source, \"-2\")) && Ops.eq(t.doing.space.source, \"-1\")) && Ops.eq(t.doing.folds.source, \"1\"))\n})")
+  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, "/1")) && Ops.eq(t.doing.rays.source, "-2")) && Ops.eq(t.doing.folds.source, "1"))
+}), "Ops.m_some(it.equation.terms, ->(t) {\n  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/1\")) && Ops.eq(t.doing.rays.source, \"-2\")) && Ops.eq(t.doing.folds.source, \"1\"))\n})")
   end
 
-  def test_tests_reading_ray_13_on_read
+  def test_tests_reading_ray_12_on_read
+    it = G
+    guard = 0
+    until Ops.eq(it.name, "G")
+      guard += 1
+      skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.m_some(it.equation.terms, ->(t) {
+  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, "/1")) && Ops.eq(t.doing.space.source, "-1")) && Ops.eq(t.doing.share.source, "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F"))
+}), "Ops.m_some(it.equation.terms, ->(t) {\n  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/1\")) && Ops.eq(t.doing.space.source, \"-1\")) && Ops.eq(t.doing.share.source, \"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F\"))\n})")
+  end
+
+  def test_tests_reading_ray_14_on_read
     it = G
     guard = 0
     until Ops.eq(it.name, "G")
@@ -1703,7 +2242,7 @@ class TestG < Minitest::Test
 }), "Ops.m_some(it.equation.terms, ->(t) {\n  return ((((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/1\")) && Ops.eq(t.doing.share.source, \"(1 - s.ρ) * s.F\")) && Ops.eq(t.doing.space.source, \"1\")) && Ops.eq(t.doing.grew.source, \"1\"))\n})")
   end
 
-  def test_tests_reading_ray_15_on_read
+  def test_tests_reading_ray_16_on_read
     it = G
     guard = 0
     until Ops.eq(it.name, "G")
@@ -1712,21 +2251,8 @@ class TestG < Minitest::Test
       it.tick
     end
     assert(Ops.m_some(it.equation.terms, ->(t) {
-  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, "/2")) && Ops.eq(t.doing.rays.source, "s.DEG")) && Ops.eq(t.doing.share.source, "1 - s.ρ"))
-}), "Ops.m_some(it.equation.terms, ->(t) {\n  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/2\")) && Ops.eq(t.doing.rays.source, \"s.DEG\")) && Ops.eq(t.doing.share.source, \"1 - s.ρ\"))\n})")
-  end
-
-  def test_tests_reading_ray_17_on_read
-    it = G
-    guard = 0
-    until Ops.eq(it.name, "G")
-      guard += 1
-      skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
-      it.tick
-    end
-    assert(Ops.m_some(it.equation.terms, ->(t) {
-  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, "/2")) && Ops.eq(t.doing.folds.source, "-s.DEG")) && Ops.eq(t.doing.share.source, "s.n_f / s.DEG * (1 - s.ρ)"))
-}), "Ops.m_some(it.equation.terms, ->(t) {\n  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/2\")) && Ops.eq(t.doing.folds.source, \"-s.DEG\")) && Ops.eq(t.doing.share.source, \"s.n_f / s.DEG * (1 - s.ρ)\"))\n})")
+  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, "/2")) && Ops.eq(t.doing.rays.source, "s.DEG")) && Ops.eq(t.doing.share.source, "(1 - s.ρ) ^ s.DEG"))
+}), "Ops.m_some(it.equation.terms, ->(t) {\n  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/2\")) && Ops.eq(t.doing.rays.source, \"s.DEG\")) && Ops.eq(t.doing.share.source, \"(1 - s.ρ) ^ s.DEG\"))\n})")
   end
 
   def test_tests_reading_ray_18_on_read
@@ -1738,8 +2264,21 @@ class TestG < Minitest::Test
       it.tick
     end
     assert(Ops.m_some(it.equation.terms, ->(t) {
-  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, "/2")) && Ops.eq(t.doing.space.source, "1")) && Ops.eq(t.doing.share.source, "s.n_f * (1 - s.ρ)"))
-}), "Ops.m_some(it.equation.terms, ->(t) {\n  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/2\")) && Ops.eq(t.doing.space.source, \"1\")) && Ops.eq(t.doing.share.source, \"s.n_f * (1 - s.ρ)\"))\n})")
+  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, "/2")) && Ops.eq(t.doing.folds.source, "-s.DEG")) && Ops.eq(t.doing.share.source, "s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)"))
+}), "Ops.m_some(it.equation.terms, ->(t) {\n  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/2\")) && Ops.eq(t.doing.folds.source, \"-s.DEG\")) && Ops.eq(t.doing.share.source, \"s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)\"))\n})")
+  end
+
+  def test_tests_reading_ray_19_on_read
+    it = G
+    guard = 0
+    until Ops.eq(it.name, "G")
+      guard += 1
+      skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
+      it.tick
+    end
+    assert(Ops.m_some(it.equation.terms, ->(t) {
+  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, "/2")) && Ops.eq(t.doing.space.source, "1")) && Ops.eq(t.doing.share.source, "(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)"))
+}), "Ops.m_some(it.equation.terms, ->(t) {\n  return (((!Ops.eq(t.rule, nil) && Ops.eq(t.rule.id, \"/2\")) && Ops.eq(t.doing.space.source, \"1\")) && Ops.eq(t.doing.share.source, \"(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)\"))\n})")
   end
 
   def test_tests_theorems_ray_8_on_closure
@@ -1783,7 +2322,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.eq(it.concluded("vacuum.facing"), "F = \\frac{1}{2}"), "Ops.eq(it.concluded(\"vacuum.facing\"), \"F = \\\\frac{1}{2}\")")
+    assert(Ops.eq(it.concluded("vacuum.facing"), "F = 1"), "Ops.eq(it.concluded(\"vacuum.facing\"), \"F = 1\")")
   end
 
   def test_tests_theorems_ray_12_on_closure
@@ -1794,7 +2333,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.eq(it.concluded("force.range"), "\\lambda = \\frac{2}{\\rho}"), "Ops.eq(it.concluded(\"force.range\"), \"\\\\lambda = \\\\frac{2}{\\\\rho}\")")
+    assert(Ops.eq(it.concluded("force.range"), "\\lambda = \\frac{1}{\\rho}"), "Ops.eq(it.concluded(\"force.range\"), \"\\\\lambda = \\\\frac{1}{\\\\rho}\")")
   end
 
   def test_tests_theorems_ray_13_on_closure
@@ -1827,7 +2366,7 @@ class TestG < Minitest::Test
       skip("the refinement never held") if guard > 8 || !it.respond_to?(:tick)
       it.tick
     end
-    assert(Ops.eq(it.ids.length, 75), "Ops.eq(it.ids.length, 75)")
+    assert(Ops.eq(it.ids.length, 77), "Ops.eq(it.ids.length, 77)")
   end
 
   def test_tests_theorems_ray_16_on_closure

@@ -1,4 +1,4 @@
-//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 CREATE2 LOCATE CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
+//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
 #version 430
 #define f32 float
 #define u32 uint
@@ -163,6 +163,10 @@ f32 meet0_gate(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   return clampf(F, 0.0, 1.0);
 }
 
@@ -171,6 +175,10 @@ f32 meet0_rays(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   return (-2.0);
 }
 
@@ -179,7 +187,11 @@ f32 meet0_space(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  return (-1.0);
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return 0.0;
 }
 
 f32 meet0_folds(f32 rho, f32 nf) {
@@ -187,6 +199,10 @@ f32 meet0_folds(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   return 1.0;
 }
 
@@ -195,7 +211,11 @@ f32 meet1_gate(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  return clampf(0.0, 0.0, 1.0);
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return clampf((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
 f32 meet1_rays(f32 rho, f32 nf) {
@@ -203,6 +223,10 @@ f32 meet1_rays(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   return 0.0;
 }
 
@@ -211,6 +235,10 @@ f32 meet1_space(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   return 1.0;
 }
 
@@ -219,6 +247,10 @@ f32 meet1_folds(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   return 0.0;
 }
 
@@ -227,7 +259,11 @@ f32 meet2_gate(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  return clampf(0.0, 0.0, 1.0);
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return clampf((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
 f32 meet2_rays(f32 rho, f32 nf) {
@@ -235,6 +271,10 @@ f32 meet2_rays(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   return 0.0;
 }
 
@@ -243,6 +283,10 @@ f32 meet2_space(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   return 1.0;
 }
 
@@ -251,6 +295,58 @@ f32 meet2_folds(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return 0.0;
+}
+
+f32 meet3_gate(f32 rho, f32 nf) {
+  f32 F = 1.0;
+  f32 omega = 1.0;
+  f32 beta = 0.0;
+  f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return clampf((((xi * ((1.0 - ((1.0 - (xi * xi))))))) * F), 0.0, 1.0);
+}
+
+f32 meet3_rays(f32 rho, f32 nf) {
+  f32 F = 1.0;
+  f32 omega = 1.0;
+  f32 beta = 0.0;
+  f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return 0.0;
+}
+
+f32 meet3_space(f32 rho, f32 nf) {
+  f32 F = 1.0;
+  f32 omega = 1.0;
+  f32 beta = 0.0;
+  f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return (-1.0);
+}
+
+f32 meet3_folds(f32 rho, f32 nf) {
+  f32 F = 1.0;
+  f32 omega = 1.0;
+  f32 beta = 0.0;
+  f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   return 0.0;
 }
 
@@ -259,7 +355,11 @@ f32 point0_gate(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  return clampf((1.0 - rho), 0.0, 1.0);
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return clampf((1.0 - omega), 0.0, 1.0);
 }
 
 f32 point1_gate(f32 rho, f32 nf) {
@@ -267,7 +367,11 @@ f32 point1_gate(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  return clampf(((nf / DEG) * ((1.0 - rho))), 0.0, 1.0);
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return clampf(pow(((1.0 - rho)), DEG), 0.0, 1.0);
 }
 
 f32 point2_gate(f32 rho, f32 nf) {
@@ -275,7 +379,11 @@ f32 point2_gate(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  return clampf((nf * ((1.0 - rho))), 0.0, 1.0);
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return clampf(((nf / DEG) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
 f32 point3_gate(f32 rho, f32 nf) {
@@ -283,7 +391,11 @@ f32 point3_gate(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  return clampf((1.0 - omega), 0.0, 1.0);
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return clampf((((((xi * hold) + 1.0) - xi)) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
 f32 point4_gate(f32 rho, f32 nf) {
@@ -291,7 +403,23 @@ f32 point4_gate(f32 rho, f32 nf) {
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  return clampf(omega, 0.0, 1.0);
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return clampf((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
+}
+
+f32 point5_gate(f32 rho, f32 nf) {
+  f32 F = 1.0;
+  f32 omega = 1.0;
+  f32 beta = 0.0;
+  f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
+  return clampf((((1.0 - ((((xi * hold) + 1.0) - xi)))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
 //! kernel SNAP over cells*A
@@ -367,10 +495,10 @@ void main() {
   u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
   if (i >= 1u) { return; }
   for (u32 e = 0u; e < P.entries; e++) {
-    u32 k = u32_of_i(i32_of_f(dir[P.A + 2u * 64u + 6u + e].x));
-    f32 amount = dir[P.A + 2u * 64u + 6u + e].y;
-    i32 tag = i32_of_f(dir[P.A + 2u * 64u + 6u + e].z);
-    f32 kind = dir[P.A + 2u * 64u + 6u + e].w;
+    u32 k = u32_of_i(i32_of_f(dir[P.A + 2u * 64u + 7u + e].x));
+    f32 amount = dir[P.A + 2u * 64u + 7u + e].y;
+    i32 tag = i32_of_f(dir[P.A + 2u * 64u + 7u + e].z);
+    f32 kind = dir[P.A + 2u * 64u + 7u + e].w;
     st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + amount;
     if (kind < 0.5) {
       st[5u * P.cells * P.A + k] = st[5u * P.cells * P.A + k] + amount;
@@ -500,6 +628,42 @@ void main() {
         cross = cross + maxf(0.0, w * meet2_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
   }
+  for (u32 a = 0u; a < P.A; a++) {
+    u32 o = opp(a);
+    f32 facing = 0.0;
+    f32 mixed = 0.0;
+    f32 inside = 0.0;
+    f32 there_b = 0.0;
+    for (u32 q = 0u; q < 4u; q++) {
+      i32 to = tap(c, a, 1.0, q);
+      f32 tw = tapw(c, a, 1.0, q);
+      if (to >= 0) {
+        inside = inside + tw;
+        u32 j = o * P.cells + u32_of_i(to);
+        f32 aj = clampf(st[P.cells * P.A + j], 0.0, 1.0);
+        facing = facing + tw * aj;
+        mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
+        there_b = there_b + tw * bodily(j);
+      }
+    }
+    if (inside < 1.0) {
+      u32 jm = o * P.cells + c;
+      f32 am = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
+      facing = facing + (1.0 - inside) * am;
+      mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
+      there_b = there_b + (1.0 - inside) * bodily(jm);
+    }
+      f32 w = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet3_gate(rho, nf);
+      if (w > 0.0) {
+        st[kA(a, c)] = st[kA(a, c)] + w * meet3_rays(rho, nf) / 2.0;
+        f32 ds = w * meet3_space(rho, nf) / 2.0;
+        dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
+        f32 mine = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet3_folds(rho, nf) * mine);
+        gone = gone + maxf(0.0, w * meet3_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
+        cross = cross + maxf(0.0, w * meet3_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
+      }
+  }
   cel[2u * P.cells + c] = cel[2u * P.cells + c] + dSpace;
   cel[3u * P.cells + c] = cel[3u * P.cells + c] + gone;
   cel[6u * P.cells + c] = cel[6u * P.cells + c] + cross;
@@ -511,63 +675,79 @@ void main() {
   u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
   u32 c = i;
   if (i >= P.cells) { return; }
-  f32 rho = cel[0u * P.cells + c];
+  f32 s = 0.0;
+  for (u32 a = 0u; a < P.A; a++) {
+    s = s + clampf(st[wA(a, c)] + st[tA(a, c)] + st[aA(a, c)], 0.0, 1.0);
+  }
+  f32 rho = s / f32_of_u(P.A);
   f32 nf = cel[1u * P.cells + c];
   f32 F = 1.0;
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   f32 dSpace = 0.0;
-  f32 fires0 = clampf((1.0 - rho), 0.0, 1.0) * 1.0;
+  f32 fires0 = clampf((1.0 - omega), 0.0, 1.0) * rho;
   if (fires0 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
-      st[dA(a, c)] = st[dA(a, c)] + clampf(point0_gate(clampf(st[wA(a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
+      st[dA(a, c)] = st[dA(a, c)] + fires0 * (0.0) / DEG;
     }
-    dSpace = dSpace + fires0 * (0.0);
+    dSpace = dSpace + fires0 * (1.0);
     f32 df0 = fires0 * (0.0) / DEG;
     for (u32 a = 0u; a < P.A; a++) {
       st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df0);
     }
   }
-  f32 fires1 = clampf(((nf / DEG) * ((1.0 - rho))), 0.0, 1.0) * 1.0;
-  if (fires1 > 0.0) {
-    for (u32 a = 0u; a < P.A; a++) {
-      st[dA(a, c)] = st[dA(a, c)] + fires1 * (0.0) / DEG;
-    }
-    dSpace = dSpace + fires1 * (0.0);
-    f32 df1 = fires1 * ((-DEG)) / DEG;
-    for (u32 a = 0u; a < P.A; a++) {
-      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df1);
-    }
-  }
-  f32 fires2 = clampf((nf * ((1.0 - rho))), 0.0, 1.0) * 1.0;
-  if (fires2 > 0.0) {
-    for (u32 a = 0u; a < P.A; a++) {
-      st[dA(a, c)] = st[dA(a, c)] + fires2 * (0.0) / DEG;
-    }
-    dSpace = dSpace + fires2 * (1.0);
-    f32 df2 = fires2 * (0.0) / DEG;
-    for (u32 a = 0u; a < P.A; a++) {
-      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df2);
-    }
-  }
   cel[2u * P.cells + c] = cel[2u * P.cells + c] + dSpace;
 }
 
-//! kernel CREATE2 over cells
+//! kernel CREATE3 over cells
 layout(local_size_x = 64) in;
 void main() {
   u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
   u32 c = i;
   if (i >= P.cells) { return; }
-  f32 rho = cel[0u * P.cells + c];
+  f32 s = 0.0;
+  for (u32 a = 0u; a < P.A; a++) {
+    s = s + clampf(st[nA(a, c)], 0.0, 1.0);
+  }
+  f32 rho = s / f32_of_u(P.A);
   f32 nf = cel[1u * P.cells + c];
   f32 F = 1.0;
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
+  f32 xi = 0.6678760955876097;
+  f32 eta = 0.45523925418423106;
+  f32 hold = 0.5376988813249446;
+  f32 mu = 0.42532210393463965;
   f32 dSpace = 0.0;
-  f32 fires3 = clampf((1.0 - omega), 0.0, 1.0) * rho;
+  f32 fires1 = clampf(pow(((1.0 - rho)), DEG), 0.0, 1.0) * 1.0;
+  if (fires1 > 0.0) {
+    for (u32 a = 0u; a < P.A; a++) {
+      st[dA(a, c)] = st[dA(a, c)] + clampf(point1_gate(clampf(st[nA(a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
+    }
+    dSpace = dSpace + fires1 * (0.0);
+    f32 df1 = fires1 * (0.0) / DEG;
+    for (u32 a = 0u; a < P.A; a++) {
+      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df1);
+    }
+  }
+  f32 fires2 = clampf(((nf / DEG) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
+  if (fires2 > 0.0) {
+    for (u32 a = 0u; a < P.A; a++) {
+      st[dA(a, c)] = st[dA(a, c)] + fires2 * (0.0) / DEG;
+    }
+    dSpace = dSpace + fires2 * (0.0);
+    f32 df2 = fires2 * ((-DEG)) / DEG;
+    for (u32 a = 0u; a < P.A; a++) {
+      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df2);
+    }
+  }
+  f32 fires3 = clampf((((((xi * hold) + 1.0) - xi)) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
   if (fires3 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
       st[dA(a, c)] = st[dA(a, c)] + fires3 * (0.0) / DEG;
@@ -578,15 +758,26 @@ void main() {
       st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df3);
     }
   }
-  f32 fires4 = clampf(omega, 0.0, 1.0) * rho;
+  f32 fires4 = clampf((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
   if (fires4 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
       st[dA(a, c)] = st[dA(a, c)] + fires4 * (0.0) / DEG;
     }
-    dSpace = dSpace + fires4 * (0.0);
+    dSpace = dSpace + fires4 * (DEG);
     f32 df4 = fires4 * (0.0) / DEG;
     for (u32 a = 0u; a < P.A; a++) {
       st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df4);
+    }
+  }
+  f32 fires5 = clampf((((1.0 - ((((xi * hold) + 1.0) - xi)))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
+  if (fires5 > 0.0) {
+    for (u32 a = 0u; a < P.A; a++) {
+      st[dA(a, c)] = st[dA(a, c)] + fires5 * (0.0) / DEG;
+    }
+    dSpace = dSpace + fires5 * (1.0);
+    f32 df5 = fires5 * (0.0) / DEG;
+    for (u32 a = 0u; a < P.A; a++) {
+      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df5);
     }
   }
   cel[2u * P.cells + c] = cel[2u * P.cells + c] + dSpace;

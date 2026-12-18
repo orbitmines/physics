@@ -33,19 +33,21 @@ shell(r) \propto r^(D - 1)
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has
 
-**the folds line nets = \sigma·F·\rho^(2) - \nu·n_f·\paren{1 - \rho}**  
+**the folds line nets = \sigma·F·\rho^(2) - \nu·n_f·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG)**  
 <sub>theorem · read off the continuous model</sub>  
 
 ```
 read off the continuous model: the folds line nets, which stands on every term of it alike
 ANNIHILATION: \sigma Fn\tilde{n} into folds 1
-ANNIHILATION: \sigma 0n\tilde{n} into folds 0
-ANNIHILATION: \sigma 0n\tilde{n} into folds 0
-CREATION: \nu \paren{1 - \rho} into folds 0
-CREATION: \nu \frac{n_f·\paren{1 - \rho}}{DEG} into folds -DEG
-CREATION: \nu n_f·\paren{1 - \rho} into folds 0
+ANNIHILATION: \sigma \paren{1 - \rho}·Fn\tilde{n} into folds 0
+ANNIHILATION: \sigma \paren{1 - \rho}·Fn\tilde{n} into folds 0
+ANNIHILATION: \sigma \mu·\paren{1 - \paren{1 - \xi·\xi}}·Fn\tilde{n} into folds 0
 MOVEMENT: \sigma \paren{1 - \omega}n into folds 0
-MOVEMENT: \sigma \omegan into folds 0
+CREATION: \nu \paren{1 - \rho}^(DEG) into folds 0
+CREATION: \nu \frac{n_f·\paren{1 - \rho}^(DEG)}{DEG} into folds -DEG
+CREATION: \nu \paren{\eta·h + 1 - \eta}·\paren{1 - \rho}^(DEG) into folds 0
+CREATION: \nu \paren{1 - \omega}·\paren{1 - \paren{\eta·h + 1 - \eta}}·\paren{1 - \rho}^(DEG) into folds 0
+CREATION: \nu \paren{1 - \paren{\eta·h + 1 - \eta}}·\paren{1 - \rho}^(DEG) into folds 0
 ```
 
 READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this is about how the line is made. every term of the line does something to the folds ledger - its rate, times what its gates let through, times the count one firing puts in - and what the ledger does per point per tick is those added up. Nothing is left out and nothing is counted twice, which is the whole reason for reading it off the line rather than assembling it again wherever it is wanted
@@ -60,7 +62,7 @@ TRANSPORT: x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing
 
 what a body feels is what the rules do to its momentum, and nothing else: every rule that writes it is read here, term by term, as its own program says
 
-**S = 0**  
+**S = \sigma·\paren{1 - \rho}·F**  
 <sub>theorem · read off the continuous model</sub>  
 
 ```
@@ -78,23 +80,23 @@ read off the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing
 
 READ OFF THE CONTINUOUS MODEL - the term - \sigma Fn\tilde{n} of the continuous model: -2 rays a firing, at rate \sigma, on the share F of the matches, of degree 2 in the density; what this fact takes from it is below. ANNIHILATION takes at \sigma·F·\rho^(2) - its rate, times what its gates let through, times the density to the power its quantifier gives
 
-**what is made = \nu·\paren{1 - \rho}**  
+**what is made = \nu·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG)**  
 <sub>theorem · read off the continuous model</sub>  
 
 ```
-read off the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density
+read off the term + \nu \paren{1 - \rho}^(DEG) of the continuous model: DEG rays a firing, at rate \nu, on the share \paren{1 - \rho}^(DEG) of the matches, of degree 0 in the density
 ```
 
-READ OFF THE CONTINUOUS MODEL - the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density; what this fact takes from it is below. CREATION makes at \nu·\paren{1 - \rho} - its rate, times what its gates let through, times the density to the power its quantifier gives
+READ OFF THE CONTINUOUS MODEL - the term + \nu \paren{1 - \rho}^(DEG) of the continuous model: DEG rays a firing, at rate \nu, on the share \paren{1 - \rho}^(DEG) of the matches, of degree 0 in the density; what this fact takes from it is below. CREATION makes at \nu·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG) - its rate, times what its gates let through, times the density to the power its quantifier gives
 
-**\rho_\infty = \text{the } \rho \text{ where } \rho = 1 - F·\rho^(2)**  
+**\rho_\infty = \text{the } \rho \text{ where } \paren{\rho^(2) + 1 - \rho}^(DEG) - \rho^(2) = 0**  
 <sub>theorem · where the making pays for the taking</sub>  
 
 ```
-\nu·\paren{1 - \rho} = \sigma·F·\rho^(2)
+\nu·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG) = \sigma·F·\rho^(2)
 rays a way made by a firing: 1,  taken by a meeting: -1
-1·\nu·\paren{1 - \rho} + -1·\sigma·F·\rho^(2) = 1 - \rho - F·\rho^(2) = 0
-\rho_\infty = \text{the } \rho \text{ where } \rho = 1 - F·\rho^(2)
+1·\nu·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG) + -1·\sigma·F·\rho^(2) = \paren{\rho^(2) + 1 - \rho}^(DEG) - \rho^(2) = 0
+\rho_\infty = \text{the } \rho \text{ where } \paren{\rho^(2) + 1 - \rho}^(DEG) - \rho^(2) = 0
 ```
 
 the vacuum settles where a neutral point's splitting exactly pays for what the meetings take, counted on ONE WAY: a firing lights every way of its point, one ray each, and a meeting takes the one ray on each of the two ways its edge is. Counted per firing instead, a creation's DEG would stand against a meeting's two, and that is wrong by the ways a point has over the ends an edge has - a point has DEG ways but only DEG/2 edges of its own. On one way the lattice's count is gone: one equation in one unknown, one root that is not negative, so the density is FIXED by the rules rather than chosen, and it is the same on every lattice
@@ -113,7 +115,7 @@ what removes a ray is the meeting term, and a rate per unit of what is there is 
 <sub>theorem · a body's own cells thin one another</sub>  
 
 ```
-each cell prevents 0
+each cell prevents \sigma·\paren{1 - \rho}·F
 a cell at depth d survives d steps: 1 - \sigma·F·\rho^(d)
 the body is R̄ = m/A deep, so the sum runs to there and not past it
 \sum_d=0^(T) q^(d) = \lambda\paren{1 - q^(T)}
@@ -123,16 +125,16 @@ what a body puts into the medium = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 
 
 a body prevents the making at every cell it owns, so what it HOLDS goes as its bulk. What it SENDS does not: a cell's output has to cross the cells outside it, and the meeting term thins it exactly as it thins one body's radiation against another's - the rule has no notion of which body a ray belongs to. A cell at depth d therefore reaches the outside attenuated by e^(-d/\lambda), and summing that over the depth leaves a geometric sum, and it is summed over the cells there ACTUALLY ARE - down to the body's own depth, m/A, rather than down to infinity. ITS TWO LIMITS ARE THE TWO CASES AND NOTHING CHOOSES BETWEEN THEM: a body deeper than a mean free path sends its skin and goes as its AREA, and one shallower than a mean free path has nothing shadowed and goes as its MASS. Which it is, is what the mean free path says
 
-**n_f = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}} - \frac{\sigma·F·\rho^(2)}{\nu·\rho - \nu}**  
+**n_f = \frac{\sigma·F·\rho^(2)·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(-DEG)}{\nu} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}}**  
 <sub>theorem · what a place has swallowed, where the folding pays for the handing back</sub>  
 
 ```
-the folds line: \sigma·F·\rho^(2) - \nu·n_f·\paren{1 - \rho} = 0
-linear in the record: \nu·\rho - \nu·n_f + \sigma·F·\rho^(2) = 0
-the vacuum's own record: n_f = -\frac{\sigma·F·\rho^(2)}{\nu·\rho - \nu}
+the folds line: \sigma·F·\rho^(2) - \nu·n_f·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG) = 0
+linear in the record: -\nu·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG)·n_f + \sigma·F·\rho^(2) = 0
+the vacuum's own record: n_f = \frac{\sigma·F·\rho^(2)·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(-DEG)}{\nu}
 at \rho_\infty, where 1 - \rho = F\rho^(2) on a way, that is DEG/2
 and a body's, one power weaker than what it prevents: \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}}
-n_f = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}} - \frac{\sigma·F·\rho^(2)}{\nu·\rho - \nu}
+n_f = \frac{\sigma·F·\rho^(2)·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(-DEG)}{\nu} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}}
 ```
 
 a meeting leaves a fold and a creation over a held point takes one off, so what a place has swallowed is not a tally that only grows - it settles where its own line nets nought. THE LINE NETTING NEGATIVE DOES NOT MEAN THE LEVEL IS NOUGHT: the vacuum is working the whole time, and what stands is the rate folds are written over the rate one is cleared. The line is linear in the record, so that is a quotient and not a search - and at the settled density, where the making pays for the taking, it comes to DEG/2: one fold for every two ways, the record the vacuum keeps of its own. A BODY ADDS TO IT: what it prevents spreads, and an accumulation of what arrives is one power weaker than the flux. `turns` draws on the sum, so both belong
@@ -177,7 +179,7 @@ MOVEMENT does not simply move a ray one cell: it draws where the ray goes, one w
 \Phi = shell·n·v
 v = \frac{\omega}{2·n_f + 1}
 n = \Phi/(shell·v) = \frac{\Phi·r^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega}
-n_f = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}} - \frac{\sigma·F·\rho^(2)}{\nu·\rho - \nu}, which grows with how far a ray has come
+n_f = \frac{\sigma·F·\rho^(2)·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(-DEG)}{\nu} + \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·D·r^(2 - D)·\paren{\paren{1 - \sigma·F·\rho}^(R̄) - 1}}{\sigma·F·\rho·\paren{\frac{1}{\sigma·F·\rho} - \frac{1}{2}}·\paren{2 - D}}, which grows with how far a ray has come
 ```
 
 count what crosses a shell in a tick - the sites on it, what is at each, and the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried. Solved for what is AT a site it is the flux over the room over the speed, and the speed is the share of the draw that did not turn. THE FOLD RECORD IS WHAT MAKES THIS MORE THAN A DILUTION: it grows with how far a ray has come, so one over the speed rises outward and the density falls more slowly than the room alone would have it. Close in that is nothing and this is an inverse square; far out it is not

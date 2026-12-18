@@ -107,36 +107,36 @@ World := class < theory: Theory, geometry: Geometry, N: N, seed: N, bound: N {
     v
   }
   /*
-   * THE WORLD GROWS A POINT ON A WAY: out of the end `from` - space made where a ray stands, nowhere else. Where the way
+   * THE WORLD GROWS A POINT ON A WAY: out of the end `boundary` - space made where a ray stands, nowhere else. Where the way
    * leads nowhere the point is made there, at its end; where it is drawn is only one step along that way
    */
-  grow (from: Boundary): Vertex? => {
-    beyond := from.across
+  grow (boundary: Boundary): Vertex? => {
+    beyond := boundary.across
     /* where the way leads to a point - or to one folded away, which its hub stands for - the point grown is held there: space added where space stands, as its density */
     if beyond != None {
       hub := beyond.vertex.alive ? beyond.vertex : beyond.vertex.folded_into
       hub.density = hub.density + 1
       return hub
     }
-    this.put_on(from)
+    this.put_on(boundary)
   }
   /*
-   * A POINT PUT ON A WAY, in the graph: out of the end `from`, between it and whatever it is joined to. It stands beside
+   * A POINT PUT ON A WAY, in the graph: out of the end `boundary`, between it and whatever it is joined to. It stands beside
    * what stands beside it: one step along e from it is one step along e, then one along d, from the point it came out of -
    * two steps away, nothing further - joined where that point's way back is free; its other ways lead nowhere, until a
    * ray steps out of one and makes the room. Where it is drawn is only one step along that way
    */
-  put_on (from: Boundary): Vertex? => {
+  put_on (boundary: Boundary): Vertex? => {
     g := this.geometry
-    d := from.ray.exit
-    at := from.vertex.at + g.offsets[d]
+    d := boundary.ray.exit
+    at := boundary.vertex.at + g.offsets[d]
     return None if this.vertices.length >= this.bound
     return None if !this.within_margin(at)
-    beyond := from.across
+    beyond := boundary.across
     v := this.fresh(at)
-    Edge().link(v.rays[g.opposite(d)].terminal, from)
+    Edge().link(v.rays[g.opposite(d)].terminal, boundary)
     Edge().link(v.rays[d].terminal, beyond) if beyond != None & beyond.vertex.alive
-    here := from.vertex
+    here := boundary.vertex
     Array.range(g.DEG).filter(e => e != d & e != g.opposite(d)).for(e => {
       side := here.outward(e)
       t := side == None ? None : side.outward(d)
@@ -203,7 +203,7 @@ World := class < theory: Theory, geometry: Geometry, N: N, seed: N, bound: N {
   tick () => {
     this.ticks = this.ticks + 1
     this.sources.for(s => { s.stepped = false; s.moved_along = None })
-    this.theory.rules.for(rule => { this.pass(rule) })
+    this.theory.rules.for(rule => { this.one_pass(rule) })
   }
 
   /*
@@ -211,7 +211,7 @@ World := class < theory: Theory, geometry: Geometry, N: N, seed: N, bound: N {
    * to the matches after it and goes dark with the rest when the pass is over - so no meeting sees what another meeting
    * of the same pass did, and the outcome does not depend on which match went first
    */
-  pass (rule: Rule) => {
+  one_pass (rule: Rule) => {
     dark := []
     rule.matches(this).for(x => {
       ends := World.ends_of(x)

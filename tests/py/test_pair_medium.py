@@ -57,146 +57,170 @@ def _outcome(fixture, label):
 
 
 class TestG(unittest.TestCase):
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:27 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: eq(elem(it.holes, 0).x, 7))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:24 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 1)), 3, lambda it: lt(abs((sub(summed([it.share(t, it.symbols(it.rho_inf, 0)) for t in filt(it.points, lambda t: (not eq(t.doing.rays.source, f"0")))]), (it.rho_inf ** 2)))), 0.000001))
 
-    def test_tests_medium_ray_27_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:27 on pair_medium")
+    def test_tests_medium_ray_24_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:24 on pair_medium")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs((sub(summed([it.share(t, it.symbols(it.rho_inf, 0)) for t in filt(it.points, lambda t: (not eq(t.doing.rays.source, f\"0\")))]), (it.rho_inf ** 2)))), 0.000001)")
+
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:25 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 1)), 3, lambda it: lt(abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001))
+
+    def test_tests_medium_ray_25_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:25 on pair_medium")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs((it.aggregate.folds_rate(it.rho_inf, it.nf_inf))), 0.000001)")
+
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:26 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 1)), 3, lambda it: lt(abs((add(it.aggregate.folds_rate(it.rho_inf, add(it.nf_inf, 1)), (it.rho_inf ** 2)))), 0.000001))
+
+    def test_tests_medium_ray_26_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:26 on pair_medium")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs((add(it.aggregate.folds_rate(it.rho_inf, add(it.nf_inf, 1)), (it.rho_inf ** 2)))), 0.000001)")
+
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:34 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: eq(elem(it.holes, 0).x, 7))
+
+    def test_tests_medium_ray_34_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:34 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "eq(elem(it.holes, 0).x, 7)")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:28 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: eq(elem(it.holes, 0).y, 7))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:35 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: eq(elem(it.holes, 0).y, 7))
 
-    def test_tests_medium_ray_28_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:28 on pair_medium")
+    def test_tests_medium_ray_35_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:35 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "eq(elem(it.holes, 0).y, 7)")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:29 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: eq(elem(it.holes, 0).px_now, 0))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:36 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: eq(elem(it.holes, 0).px_now, 0))
 
-    def test_tests_medium_ray_29_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:29 on pair_medium")
+    def test_tests_medium_ray_36_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:36 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "eq(elem(it.holes, 0).px_now, 0)")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:31 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: gt(it.arrived(1, it.at(10, 7)), 0))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:38 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: gt(it.arrived(1, it.at(10, 7)), 0))
 
-    def test_tests_medium_ray_31_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:31 on pair_medium")
+    def test_tests_medium_ray_38_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:38 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "gt(it.arrived(1, it.at(10, 7)), 0)")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:32 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: all(ge(v, 0) for v in it.rho))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:39 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: all(ge(v, 0) for v in it.rho))
 
-    def test_tests_medium_ray_32_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:32 on pair_medium")
+    def test_tests_medium_ray_39_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:39 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "all(ge(v, 0) for v in it.rho)")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:33 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: gt(elem(it.rho, it.at(7, 7)), elem(it.rho, it.at(12, 7))))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:40 on pair_medium", lambda it: ((eq(len(it.holes), 1) and eq(it.N, 16)) and eq(it.ticks, 12)), 14, lambda it: gt(elem(it.rho, it.at(7, 7)), elem(it.rho, it.at(12, 7))))
 
-    def test_tests_medium_ray_33_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:33 on pair_medium")
+    def test_tests_medium_ray_40_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:40 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "gt(elem(it.rho, it.at(7, 7)), elem(it.rho, it.at(12, 7)))")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:41 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: gt(elem(it.holes, 0).px_now, 0))
-
-    def test_tests_medium_ray_41_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:41 on pair_medium")
-        if got is _SKIP: self.skipTest("the refinement never held")
-        if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "gt(elem(it.holes, 0).px_now, 0)")
-
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:42 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: lt(elem(it.holes, 1).px_now, 0))
-
-    def test_tests_medium_ray_42_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:42 on pair_medium")
-        if got is _SKIP: self.skipTest("the refinement never held")
-        if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "lt(elem(it.holes, 1).px_now, 0)")
-
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:43 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: lt(abs(elem(it.holes, 0).py_now), 0.000001))
-
-    def test_tests_medium_ray_43_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:43 on pair_medium")
-        if got is _SKIP: self.skipTest("the refinement never held")
-        if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "lt(abs(elem(it.holes, 0).py_now), 0.000001)")
-
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:44 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: gt(elem(it.holes, 0).x, 6))
-
-    def test_tests_medium_ray_44_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:44 on pair_medium")
-        if got is _SKIP: self.skipTest("the refinement never held")
-        if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "gt(elem(it.holes, 0).x, 6)")
-
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:45 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: lt(elem(it.holes, 1).x, 42))
-
-    def test_tests_medium_ray_45_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:45 on pair_medium")
-        if got is _SKIP: self.skipTest("the refinement never held")
-        if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "lt(elem(it.holes, 1).x, 42)")
-
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:47 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))))
-
-    def test_tests_medium_ray_47_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:47 on pair_medium")
-        if got is _SKIP: self.skipTest("the refinement never held")
-        if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24)))")
-
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:48 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: gt(it.crossed(it.at(24, 24)), 0))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:48 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: gt(elem(it.holes, 0).px_now, 0))
 
     def test_tests_medium_ray_48_on_pair_medium(self):
         got = _outcome("pair_medium", "tests/medium.ray:48 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "gt(elem(it.holes, 0).px_now, 0)")
+
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:49 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: lt(elem(it.holes, 1).px_now, 0))
+
+    def test_tests_medium_ray_49_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:49 on pair_medium")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(elem(it.holes, 1).px_now, 0)")
+
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:50 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: lt(abs(elem(it.holes, 0).py_now), 0.000001))
+
+    def test_tests_medium_ray_50_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:50 on pair_medium")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs(elem(it.holes, 0).py_now), 0.000001)")
+
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:51 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: gt(elem(it.holes, 0).x, 6))
+
+    def test_tests_medium_ray_51_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:51 on pair_medium")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "gt(elem(it.holes, 0).x, 6)")
+
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:52 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: lt(elem(it.holes, 1).x, 42))
+
+    def test_tests_medium_ray_52_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:52 on pair_medium")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(elem(it.holes, 1).x, 42)")
+
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:54 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24))))
+
+    def test_tests_medium_ray_54_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:54 on pair_medium")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "gt(it.record_above(it.at(7, 24)), it.record_above(it.at(24, 24)))")
+
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:55 on pair_medium", lambda it: (eq(len(it.holes), 2) and eq(it.ticks, 24)), 26, lambda it: gt(it.crossed(it.at(24, 24)), 0))
+
+    def test_tests_medium_ray_55_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:55 on pair_medium")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
         self.assertTrue(got, "gt(it.crossed(it.at(24, 24)), 0)")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:62 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: gt(it.record_above(it.at(24, 18)), 0))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:69 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: gt(it.record_above(it.at(24, 18)), 0))
 
-    def test_tests_medium_ray_62_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:62 on pair_medium")
+    def test_tests_medium_ray_69_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:69 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "gt(it.record_above(it.at(24, 18)), 0)")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:63 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: gt(it.record_above(it.at(30, 18)), 0))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:70 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: gt(it.record_above(it.at(30, 18)), 0))
 
-    def test_tests_medium_ray_63_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:63 on pair_medium")
+    def test_tests_medium_ray_70_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:70 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "gt(it.record_above(it.at(30, 18)), 0)")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:65 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: lt(it.record_above(it.at(24, 18)), div(it.nf_inf, 100)))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:72 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: lt(it.record_above(it.at(24, 18)), div(it.nf_inf, 100)))
 
-    def test_tests_medium_ray_65_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:65 on pair_medium")
+    def test_tests_medium_ray_72_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:72 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "lt(it.record_above(it.at(24, 18)), div(it.nf_inf, 100))")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:66 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18))))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:73 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18))))
 
-    def test_tests_medium_ray_66_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:66 on pair_medium")
+    def test_tests_medium_ray_73_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:73 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "gt(it.record_above(it.at(24, 18)), it.record_above(it.at(30, 18)))")
 
-    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:68 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: all(ge(add(elem(it.rho, c), elem(it.vac, c)), sub(it.rho_inf, 0.000001)) for c in rng(it.cells)))
+    _want("pair_medium", lambda: G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2), "tests/medium.ray:75 on pair_medium", lambda it: ((eq(len(it.holes), 1) and it.vacuum) and eq(it.ticks, 40)), 42, lambda it: all(ge(add(elem(it.rho, c), elem(it.vac, c)), sub(it.rho_inf, 0.000001)) for c in rng(it.cells)))
 
-    def test_tests_medium_ray_68_on_pair_medium(self):
-        got = _outcome("pair_medium", "tests/medium.ray:68 on pair_medium")
+    def test_tests_medium_ray_75_on_pair_medium(self):
+        got = _outcome("pair_medium", "tests/medium.ray:75 on pair_medium")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "all(ge(add(elem(it.rho, c), elem(it.vac, c)), sub(it.rho_inf, 0.000001)) for c in rng(it.cells))")

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as physics from "../../../languages/physics.ts/index.ts";
-const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Rates, Grid, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Ball, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
+const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Ball, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
 
 /*
  * ONE WORLD PER FIXTURE, walked through its ticks once: every case registers itself with its fixture (`want`), and
@@ -37,60 +37,70 @@ const walk = (fixture: string) => {
 };
 const outcome = (fixture: string, label: string): any => { if (!outcomes.has(label)) walk(fixture); return outcomes.get(label); };
 
-want("read", () => G, { label: "tests/reading.ray:9 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => eq(it.equation.latex, `\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega`) });
+want("read", () => G, { label: "tests/reading.ray:9 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => eq(it.equation.latex, `\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega`) });
 test("tests/reading.ray:9 on read", (t) => {
   const got = outcome("read", "tests/reading.ray:9 on read");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "eq(it.equation.latex, `\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{1 - \\\\rho} + l.\\\\bar{m} \\\\omega`)");
+  assert.ok(got, "eq(it.equation.latex, `\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{\\\\paren{1 - \\\\rho}^{\\\\bar{DEG}}} + l.\\\\bar{m} \\\\omega`)");
 });
 
 want("read", () => G, { label: "tests/reading.ray:11 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => it.equation.terms.some(((t: any) => {
-  return ((((!eq(t.rule, null) && eq(t.rule.id, `/1`)) && eq(t.doing.rays.source, `-2`)) && eq(t.doing.space.source, `-1`)) && eq(t.doing.folds.source, `1`));
+  return (((!eq(t.rule, null) && eq(t.rule.id, `/1`)) && eq(t.doing.rays.source, `-2`)) && eq(t.doing.folds.source, `1`));
 })) });
 test("tests/reading.ray:11 on read", (t) => {
   const got = outcome("read", "tests/reading.ray:11 on read");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return ((((!eq(t.rule, null) && eq(t.rule.id, `/1`)) && eq(t.doing.rays.source, `-2`)) && eq(t.doing.space.source, `-1`)) && eq(t.doing.folds.source, `1`));\n}))");
+  assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return (((!eq(t.rule, null) && eq(t.rule.id, `/1`)) && eq(t.doing.rays.source, `-2`)) && eq(t.doing.folds.source, `1`));\n}))");
 });
 
-want("read", () => G, { label: "tests/reading.ray:13 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => it.equation.terms.some(((t: any) => {
+want("read", () => G, { label: "tests/reading.ray:12 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => it.equation.terms.some(((t: any) => {
+  return (((!eq(t.rule, null) && eq(t.rule.id, `/1`)) && eq(t.doing.space.source, `-1`)) && eq(t.doing.share.source, `(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F`));
+})) });
+test("tests/reading.ray:12 on read", (t) => {
+  const got = outcome("read", "tests/reading.ray:12 on read");
+  if (got === SKIP) return t.skip("the refinement never held");
+  if (got instanceof Error) throw got;
+  assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return (((!eq(t.rule, null) && eq(t.rule.id, `/1`)) && eq(t.doing.space.source, `-1`)) && eq(t.doing.share.source, `(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F`));\n}))");
+});
+
+want("read", () => G, { label: "tests/reading.ray:14 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => it.equation.terms.some(((t: any) => {
   return ((((!eq(t.rule, null) && eq(t.rule.id, `/1`)) && eq(t.doing.share.source, `(1 - s.ρ) * s.F`)) && eq(t.doing.space.source, `1`)) && eq(t.doing.grew.source, `1`));
 })) });
-test("tests/reading.ray:13 on read", (t) => {
-  const got = outcome("read", "tests/reading.ray:13 on read");
+test("tests/reading.ray:14 on read", (t) => {
+  const got = outcome("read", "tests/reading.ray:14 on read");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return ((((!eq(t.rule, null) && eq(t.rule.id, `/1`)) && eq(t.doing.share.source, `(1 - s.ρ) * s.F`)) && eq(t.doing.space.source, `1`)) && eq(t.doing.grew.source, `1`));\n}))");
 });
 
-want("read", () => G, { label: "tests/reading.ray:15 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => it.equation.terms.some(((t: any) => {
-  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.rays.source, `s.DEG`)) && eq(t.doing.share.source, `1 - s.ρ`));
+want("read", () => G, { label: "tests/reading.ray:16 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => it.equation.terms.some(((t: any) => {
+  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.rays.source, `s.DEG`)) && eq(t.doing.share.source, `(1 - s.ρ) ^ s.DEG`));
 })) });
-test("tests/reading.ray:15 on read", (t) => {
-  const got = outcome("read", "tests/reading.ray:15 on read");
+test("tests/reading.ray:16 on read", (t) => {
+  const got = outcome("read", "tests/reading.ray:16 on read");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.rays.source, `s.DEG`)) && eq(t.doing.share.source, `1 - s.ρ`));\n}))");
-});
-
-want("read", () => G, { label: "tests/reading.ray:17 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => it.equation.terms.some(((t: any) => {
-  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.folds.source, `-s.DEG`)) && eq(t.doing.share.source, `s.n_f / s.DEG * (1 - s.ρ)`));
-})) });
-test("tests/reading.ray:17 on read", (t) => {
-  const got = outcome("read", "tests/reading.ray:17 on read");
-  if (got === SKIP) return t.skip("the refinement never held");
-  if (got instanceof Error) throw got;
-  assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.folds.source, `-s.DEG`)) && eq(t.doing.share.source, `s.n_f / s.DEG * (1 - s.ρ)`));\n}))");
+  assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.rays.source, `s.DEG`)) && eq(t.doing.share.source, `(1 - s.ρ) ^ s.DEG`));\n}))");
 });
 
 want("read", () => G, { label: "tests/reading.ray:18 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => it.equation.terms.some(((t: any) => {
-  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.space.source, `1`)) && eq(t.doing.share.source, `s.n_f * (1 - s.ρ)`));
+  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.folds.source, `-s.DEG`)) && eq(t.doing.share.source, `s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)`));
 })) });
 test("tests/reading.ray:18 on read", (t) => {
   const got = outcome("read", "tests/reading.ray:18 on read");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.space.source, `1`)) && eq(t.doing.share.source, `s.n_f * (1 - s.ρ)`));\n}))");
+  assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.folds.source, `-s.DEG`)) && eq(t.doing.share.source, `s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)`));\n}))");
+});
+
+want("read", () => G, { label: "tests/reading.ray:19 on read", holds: (it) => eq(it.name, `G`), until: 8, requirement: (it) => it.equation.terms.some(((t: any) => {
+  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.space.source, `1`)) && eq(t.doing.share.source, `(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)`));
+})) });
+test("tests/reading.ray:19 on read", (t) => {
+  const got = outcome("read", "tests/reading.ray:19 on read");
+  if (got === SKIP) return t.skip("the refinement never held");
+  if (got instanceof Error) throw got;
+  assert.ok(got, "it.equation.terms.some(((t: any) => {\n  return (((!eq(t.rule, null) && eq(t.rule.id, `/2`)) && eq(t.doing.space.source, `1`)) && eq(t.doing.share.source, `(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)`));\n}))");
 });

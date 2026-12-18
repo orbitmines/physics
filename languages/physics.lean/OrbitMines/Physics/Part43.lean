@@ -7,114 +7,182 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Proved
-ray_impl_field "theorem" : String := do
+namespace TermInfo
+ray_impl_field "term" : EquationTerm := do
   return ωnull
-ray_impl_field "theory" : String := do
+ray_impl_getter "rules" : (RList String) := do
+  if true then return (← ωtern (ωtruthy ((← ωorV (ωisNull (← ωget (← ωget self "term") "rule")) (do pure (← ωget self "outside"))))) (do pure (← ωlst #[])) (do pure (← ωlst #[(← dot! (← ωget (← ωget (← ωget self "term") "rule") "name") rupper ())])))
   return ωnull
-ray_impl_field "asks" : String := do
+ray_impl_getter "rule_id" : String := do
+  if true then return (← ωtern (ωtruthy (ωisNull (← ωget (← ωget self "term") "rule"))) (do pure ωnull) (do pure (← ωget (← ωget (← ωget self "term") "rule") "id")))
   return ωnull
-ray_impl_field "about" : String := do
+ray_impl_getter "rate" : String := do
+  if true then return (← ωtern (ωtruthy (ωisNull (← ωget (← ωget self "term") "rate"))) (do pure ωnull) (do pure (← call! (← cls% Expr) "name_of" ((← ωget (← ωget self "term") "rate")))))
   return ωnull
-ray_impl_field "concluded" : String := do
+ray_impl_getter "degree" : Float := do
+  if true then return (← ωget (← ωget self "term") "degree")
   return ωnull
-ray_impl_field "also" : String := do
+ray_impl_getter "facing" : Bool := do
+  if true then return (← ωge (← ωget (← ωget self "term") "degree") (2 : Float))
   return ωnull
-ray_impl_field "leads" : String := do
+ray_impl_getter "outside" : Bool := do
+  if true then return (← ωget (← ωget self "term") "outside")
   return ωnull
-ray_impl_field "then" : String := do
+ray_impl_getter "settles" : Bool := do
+  if true then return (← ωget (← ωget self "term") "settles")
   return ωnull
-ray_impl_field "space" : String := do
+ray_impl_getter "carries" : Bool := do
+  if true then return (← ωget (← ωget (← ωget self "term") "doing") "carries")
   return ωnull
-ray_impl_field "folds" : String := do
+ray_impl_getter "transport" : Bool := do
+  if true then return (← ωget (← ωget self "term") "transport")
   return ωnull
-ray_impl_field "together" : String := do
+ray_impl_getter "side" : String := do
+  if true then return (← ωtern (ωtruthy ((← ωorV (← ωget self "settles") (do pure (← ωget self "transport"))))) (do pure ("left" : String)) (do pure ("right" : String)))
   return ωnull
-ray_impl_field "field" : String := do
+ray_impl_getter "share" : Expr := do
+  if true then return (← ωtern (ωtruthy (← ωeqv (← ωget (← ωget (← ωget (← ωget self "term") "doing") "share") "source") ("1" : String))) (do pure ωnull) (do pure (← call! (← cls% Expr) "of_source" ((← ωget (← ωget (← ωget (← ωget self "term") "doing") "share") "source")))))
   return ωnull
-ray_impl_field "beneath" : (RList String) := do
-  return (← ωlst #[])
-ray_impl_field "parts" : (RList Part) := do
-  return (← ωlst #[])
-ray_impl_field "standing_for" : (RList Standing) := do
-  return (← ωlst #[])
-ray_impl_field "standing" : Bool := do
-  return false
-ray_impl_field "missing" : (RList String) := do
-  return (← ωlst #[])
-ray_impl_field "cites" : (RList Reference) := do
-  return (← ωlst #[])
-ray_impl_field "terms" : (RList TermRecord) := do
-  return (← ωlst #[])
-ray_impl_field "steps" : (RList Line) := do
-  return (← ωlst #[])
-ray_impl_static "NULL" (x_0 : String) : String := do
-  if true then return (← ωtern (ωtruthy (ωisNull (← x_0.get))) (do pure ("null" : String)) (do pure (← dot! (← x_0.get) rquoted ())))
+ray_impl_getter "asked" : Expr := do
+  if true then return (← ωtern (ωtruthy (← ωeqv (← ωget (← ωget (← ωget (← ωget self "term") "doing") "asked") "source") ("1" : String))) (do pure ωnull) (do pure (← call! (← cls% Expr) "of_source" ((← ωget (← ωget (← ωget (← ωget self "term") "doing") "asked") "source")))))
   return ωnull
-ray_impl_getter "under" : String := do
-  if true then return ("{ \"theory\": " ++ (← ωtoStr (← dot! (← ωget self "theory") rquoted ())) ++ ", \"geometry\": \"any\", \"D\": null, \"DEG\": null, \"N\": null, \"T\": null, \"seeds\": [], \"regime\": null, \"regimeSays\": null }" : String)
+ray_impl_getter "around" : Expr := do
+  if true then return (← ωtern (ωtruthy (← ωeqv (← ωget (← ωget (← ωget (← ωget self "term") "doing") "around") "source") ("1" : String))) (do pure ωnull) (do pure (← call! (← cls% Expr) "of_source" ((← ωget (← ωget (← ωget (← ωget self "term") "doing") "around") "source")))))
   return ωnull
-ray_impl_getter "json" : String := do
-  let sep_0 ← IO.mkRef (", " : String)
-  let steps_0 ← IO.mkRef (← dot! (← dot! (← ωget self "steps") rmap ((fn! [l_2] do
-    if true then return (← ωget (← l_2.get) "json")
-    return ωnull))) rjoin ((← sep_0.get)))
-  let missing_0 ← IO.mkRef (← dot! (← dot! (← ωget self "missing") rmap ((fn! [m_2] do
-    if true then return (← dot! (← m_2.get) rquoted ())
-    return ωnull))) rjoin ((← sep_0.get)))
-  let parts_0 ← IO.mkRef (← dot! (← dot! (← ωget self "parts") rmap ((fn! [p_2] do
-    if true then return ("{\"part\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "part") rquoted ())) ++ ", \"is\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "stands") rquoted ())) ++ ", \"because\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "because") rquoted ())) ++ "}" : String)
-    return ωnull))) rjoin ((← sep_0.get)))
-  let standing_0 ← IO.mkRef (← dot! (← dot! (← ωget self "standing_for") rmap ((fn! [p_2] do
-    if true then return ("{\"name\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "name") rquoted ())) ++ ", \"is\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "stands") rquoted ())) ++ ", \"because\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "because") rquoted ())) ++ "}" : String)
-    return ωnull))) rjoin ((← sep_0.get)))
-  let terms_0 ← IO.mkRef (← dot! (← dot! (← ωget self "terms") rmap ((fn! [t_2] do
-    if true then return ("{\"symbol\": " ++ (← ωtoStr (← dot! (← ωget (← t_2.get) "symbol") rquoted ())) ++ ", \"sign\": " ++ (← ωtoStr (← ωget (← t_2.get) "sign")) ++ ", \"degree\": " ++ (← ωtoStr (← ωget (← t_2.get) "degree")) ++ ", \"facing\": " ++ (← ωtoStr (← ωget (← t_2.get) "facing")) ++ ", \"rays\": " ++ (← ωtoStr (← dot! (← ωget (← t_2.get) "rays") rquoted ())) ++ ", \"space\": " ++ (← ωtoStr (← dot! (← ωget (← t_2.get) "space") rquoted ())) ++ ", \"rules\": [" ++ (← ωtoStr (← dot! (← dot! (← ωget (← t_2.get) "rules") rmap ((fn! [r_4] do
-      if true then return (← dot! (← r_4.get) rquoted ())
-      return ωnull))) rjoin ((← sep_0.get)))) ++ "], \"says\": " ++ (← ωtoStr (← dot! (← ωget (← t_2.get) "says") rquoted ())) ++ "}" : String)
-    return ωnull))) rjoin ((← sep_0.get)))
-  let cites_0 ← IO.mkRef (← dot! (← dot! (← ωget self "cites") rmap ((fn! [c_2] do
-    if true then return ("{\"key\": " ++ (← ωtoStr (← dot! (← ωget (← c_2.get) "key") rquoted ())) ++ ", \"short\": " ++ (← ωtoStr (← dot! (← ωget (← c_2.get) "short") rquoted ())) ++ "}" : String)
-    return ωnull))) rjoin ((← sep_0.get)))
-  if true then return ("{\"theorem\": " ++ (← ωtoStr (← dot! (← ωget self "theorem") rquoted ())) ++ ", \"asks\": " ++ (← ωtoStr (← dot! (← ωget self "asks") rquoted ())) ++ ", \"about\": " ++ (← ωtoStr (← dot! (← ωget self "about") rquoted ())) ++ ", \"under\": " ++ (← ωtoStr (← ωget self "under")) ++ ", \"beneath\": [" ++ (← ωtoStr (← dot! (← dot! (← ωget self "beneath") rmap ((fn! [b_2] do
-    if true then return (← dot! (← b_2.get) rquoted ())
-    return ωnull))) rjoin ((← sep_0.get)))) ++ "], \"concluded\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "concluded")))) ++ ", \"leads\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "leads")))) ++ ", \"then\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "then")))) ++ ", \"also\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "also")))) ++ ", \"parts\": [" ++ (← ωtoStr (← parts_0.get)) ++ "], \"standing_for\": [" ++ (← ωtoStr (← standing_0.get)) ++ "], \"space\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "space")))) ++ ", \"standing\": " ++ (← ωtoStr (← ωget self "standing")) ++ ", \"missing\": [" ++ (← ωtoStr (← missing_0.get)) ++ "], \"cites\": [" ++ (← ωtoStr (← cites_0.get)) ++ "], \"terms\": [" ++ (← ωtoStr (← terms_0.get)) ++ "], \"probes\": [], \"steps\": [" ++ (← ωtoStr (← steps_0.get)) ++ "], \"glossary\": {}}" : String)
+ray_impl_getter "ray_count" : Expr := do
+  if true then return (← call! (← cls% Expr) "of_source" ((← ωget (← ωget (← ωget (← ωget self "term") "doing") "rays") "source")))
   return ωnull
-ray_impl_getter "signature" : String := do
-  let sep_0 ← IO.mkRef (", " : String)
-  let steps_0 ← IO.mkRef (← dot! (← dot! (← ωget self "steps") rmap ((fn! [l_2] do
-    if true then return ("[" ++ (← ωtoStr (← dot! (← ωget (← l_2.get) "kind") rquoted ())) ++ ", " ++ (← ωtoStr (← dot! (← ωget (← l_2.get) "via") rquoted ())) ++ ", " ++ (← ωtoStr (← dot! (← ωget (← l_2.get) "line") rquoted ())) ++ "]" : String)
-    return ωnull))) rjoin ((← sep_0.get)))
-  if true then return ("{\"concluded\":" ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "concluded")))) ++ ",\"standing\":" ++ (← ωtoStr (← ωget self "standing")) ++ ",\"missing\":[" ++ (← ωtoStr (← dot! (← dot! (← ωget self "missing") rmap ((fn! [m_2] do
-    if true then return (← dot! (← m_2.get) rquoted ())
-    return ωnull))) rjoin ((← sep_0.get)))) ++ "],\"steps\":[" ++ (← ωtoStr (← steps_0.get)) ++ "]}" : String)
+ray_impl_getter "space_count" : Expr := do
+  if true then return (← call! (← cls% Expr) "of_source" ((← ωget (← ωget (← ωget (← ωget self "term") "doing") "space") "source")))
   return ωnull
-ray_impl_getter "group" : String := do
-  if true then return ("{\n  \"theorem\": " ++ (← ωtoStr (← dot! (← ωget self "theorem") rquoted ())) ++ ",\n  \"theories\": [\n    {\n      \"theory\": " ++ (← ωtoStr (← dot! (← ωget self "theory") rquoted ())) ++ ",\n      \"results\": [\n        {\n          \"signature\": " ++ (← ωtoStr (← dot! (← ωget self "signature") rquoted ())) ++ ",\n          \"variants\": [" ++ (← ωtoStr (← ωget self "json")) ++ "]\n        }\n      ]\n    }\n  ]\n}\n" : String)
+ray_impl_getter "fold_count" : Expr := do
+  if true then return (← call! (← cls% Expr) "of_source" ((← ωget (← ωget (← ωget (← ωget self "term") "doing") "folds") "source")))
   return ωnull
-ray_impl_getter "registry" : String := do
-  let sep_0 ← IO.mkRef (", " : String)
-  let theory_0 ← IO.mkRef (← dot! (← dot! (← ωget (← cls% Gen) "theories") rfilter ((fn! [t_2] do
-    if true then return (← ωeqv (← ωget (← t_2.get) "name") (← ωget self "theory"))
-    return ωnull))) rfirst ())
-  let steps_0 ← IO.mkRef (← dot! (← dot! (← ωget self "steps") rmap ((fn! [l_2] do
-    if true then return (← call! (← l_2.get) "registry" ((← theory_0.get)))
-    return ωnull))) rjoin ((← sep_0.get)))
-  let parts_0 ← IO.mkRef (← dot! (← dot! (← ωget self "parts") rmap ((fn! [p_2] do
-    if true then return ("{\"part\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "part") rquoted ())) ++ ", \"is\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "stands") rquoted ())) ++ ", \"because\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "because") rquoted ())) ++ "}" : String)
-    return ωnull))) rjoin ((← sep_0.get)))
-  let standing_0 ← IO.mkRef (← dot! (← dot! (← ωget self "standing_for") rmap ((fn! [p_2] do
-    if true then return ("{\"name\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "name") rquoted ())) ++ ", \"is\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "stands") rquoted ())) ++ ", \"because\": " ++ (← ωtoStr (← dot! (← ωget (← p_2.get) "because") rquoted ())) ++ "}" : String)
-    return ωnull))) rjoin ((← sep_0.get)))
-  if true then return ("" ++ (← ωtoStr (← dot! (← ωget self "theorem") rquoted ())) ++ ": {\"theorem\": " ++ (← ωtoStr (← dot! (← ωget self "theorem") rquoted ())) ++ ", \"theory\": " ++ (← ωtoStr (← dot! (← ωget self "theory") rquoted ())) ++ ", \"asks\": " ++ (← ωtoStr (← dot! (← ωget self "asks") rquoted ())) ++ ", \"about\": " ++ (← ωtoStr (← dot! (← ωget self "about") rquoted ())) ++ ", \"concluded\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "concluded")))) ++ ", \"beneath\": [" ++ (← ωtoStr (← dot! (← dot! (← ωget self "beneath") rmap ((fn! [b_2] do
-    if true then return (← dot! (← b_2.get) rquoted ())
-    return ωnull))) rjoin ((← sep_0.get)))) ++ "], \"also\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "also")))) ++ ", \"leads\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "leads")))) ++ ", \"then\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "then")))) ++ ", \"space\": " ++ (← ωtoStr (← call! (← cls% Proved) "NULL" ((← ωget self "space")))) ++ ", \"standing\": " ++ (← ωtoStr (← ωget self "standing")) ++ ", \"missing\": [" ++ (← ωtoStr (← dot! (← dot! (← ωget self "missing") rmap ((fn! [m_2] do
-    if true then return (← dot! (← m_2.get) rquoted ())
-    return ωnull))) rjoin ((← sep_0.get)))) ++ "], \"cites\": [" ++ (← ωtoStr (← dot! (← dot! (← ωget self "cites") rmap ((fn! [c_2] do
-    if true then return (← dot! (← ωget (← c_2.get) "key") rquoted ())
-    return ωnull))) rjoin ((← sep_0.get)))) ++ "], \"steps\": [" ++ (← ωtoStr (← steps_0.get)) ++ "], \"standingFor\": [" ++ (← ωtoStr (← standing_0.get)) ++ "], \"parts\": [" ++ (← ωtoStr (← parts_0.get)) ++ "]}" : String)
+ray_impl_getter "rays" : String := do
+  if true then return (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "simplify" ((← ωget self "ray_count")))))
   return ωnull
-end Proved
+ray_impl_getter "space" : String := do
+  if true then return (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "simplify" ((← ωget self "space_count")))))
+  return ωnull
+ray_impl_getter "folds" : String := do
+  if true then return (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "simplify" ((← ωget self "fold_count")))))
+  return ωnull
+ray_impl_getter "net" : Float := do
+  if true then return (← call! (← cls% Expr) "numeric" ((← call! (← cls% Expr) "evaluate" ((← ωget self "ray_count"), (← ωget (← cls% TermInfo) "COUNTS"))), (← ωget (← cls% TermInfo) "COUNTS")))
+  return ωnull
+ray_impl_getter "space_net" : Float := do
+  if true then return (← call! (← cls% Expr) "numeric" ((← call! (← cls% Expr) "evaluate" ((← ωget self "space_count"), (← ωget (← cls% TermInfo) "COUNTS"))), (← ωget (← cls% TermInfo) "COUNTS")))
+  return ωnull
+ray_impl_getter "sign" : Float := do
+  if true then return (← ωtern (ωtruthy (← ωlt (← ωget self "net") (0 : Float))) (do pure (← ωneg (1 : Float))) (do pure (1 : Float)))
+  return ωnull
+ray_impl_getter "over" : String := do
+  if true then return (← ωtern (ωtruthy (ωisNull (← ωget (← ωget self "term") "rule"))) (do pure ("World" : String)) (do pure ((← ωtern (ωtruthy (← ωeqv (← ωget (← ωget (← ωget self "term") "rule") "over") ("Vertex" : String))) (do pure ("Local" : String)) (do pure (← ωget (← ωget (← ωget self "term") "rule") "over"))))))
+  return ωnull
+ray_impl_getter "says" : String := do
+  if true then return (← ωtern (ωtruthy (ωisNull (← ωget (← ωget self "term") "rule"))) (do pure ("put in from outside" : String)) (do pure (← ωget (← ωget (← ωget self "term") "rule") "source")))
+  return ωnull
+ray_impl_getter "draws" : Bool := do
+  if true then return (!ωisNull (← ωget (← ωget (← ωget self "term") "doing") "draws"))
+  return ωnull
+ray_impl_getter "grown" : Bool := do
+  if true then return (← ωget (← ωget (← ωget self "term") "doing") "grown")
+  return ωnull
+ray_impl_getter "grew_count" : Expr := do
+  if true then return (← call! (← cls% Expr) "of_source" ((← ωget (← ωget (← ωget (← ωget self "term") "doing") "grew") "source")))
+  return ωnull
+ray_impl_getter "grew_apart_count" : Expr := do
+  if true then return (← ωtern (ωtruthy (ωisNull (← ωget (← ωget (← ωget self "term") "doing") "grew_apart"))) (do pure (← call! (← cls% Expr) "num" ((0 : Float)))) (do pure (← call! (← cls% Expr) "of_source" ((← ωget (← ωget (← ωget (← ωget self "term") "doing") "grew_apart") "source")))))
+  return ωnull
+ray_impl_getter "held_count" : Expr := do
+  if true then return (← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "sub" ((← ωget self "space_count"), (← ωget self "grew_count")))))
+  return ωnull
+ray_impl_getter "held" : String := do
+  if true then return (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "simplify" ((← ωget self "held_count")))))
+  return ωnull
+ray_impl_getter "grows" : String := do
+  if true then return (← call! (← cls% Expr) "show" ((← call! (← cls% Expr) "simplify" ((← ωget self "grew_count")))))
+  return ωnull
+ray_impl_getter "kernel" : Bool := do
+  if true then return (!ωisNull (← ωget (← ωget self "term") "leans"))
+  return ωnull
+ray_impl_field "worth" : Expr := do
+  return (← call! (← cls% Expr) "num" ((1 : Float)))
+ray_impl_getter "keeps" : Expr := do
+  if true then return (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← ωget self "worth"), (← call! (← cls% Expr) "field" (("n_{f}" : String)))])))))]))), (← ωneg (1 : Float))))
+  return ωnull
+ray_impl_getter "drifts" : Expr := do
+  if true then return (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← ωget self "worth"), (← call! (← cls% Expr) "grad" ((← call! (← cls% Expr) "field" (("n_{f}" : String)))))])))))
+  return ωnull
+ray_impl_getter "stays" : Expr := do
+  let held_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← ωget self "worth"), (← call! (← cls% Expr) "field" (("n_{f}" : String)))])))))
+  let own_0 ← IO.mkRef (← call! (← cls% Prover) "neat" ((← call! (← cls% Expr) "mul" ((← ωlst #[(← ωget self "worth"), (← call! (← cls% Expr) "field" (("n_{f}" : String))), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "field" (("DEG" : String))), (← ωneg (1 : Float))))])))))
+  if true then return (← call! (← cls% Expr) "mul" ((← ωlst #[(← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← own_0.get)]))), (← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "add" ((← ωlst #[(← call! (← cls% Expr) "num" ((1 : Float))), (← held_0.get)]))), (← ωneg (1 : Float))))])))
+  return ωnull
+ray_impl_static "COUNTS" : object := do
+  let s_0 ← IO.mkRef (← RMap.new)
+  (← (ωatSetter (← s_0.get) ("DEG" : String)) (8 : Float)) |> ωsink
+  if true then return (← s_0.get)
+  return ωnull
+ray_impl_getter "expr" : Expr := do
+  let parts_0 ← IO.mkRef (← ωlst #[])
+  if ωtruthy (← ωget self "outside") then
+    (← dot! (← parts_0.get) rpush ((← call! (← cls% Expr) "field" (("l.\\bar{m}" : String))))) |> ωsink
+    if ωtruthy (!ωisNull (← ωget self "around")) then
+      (← dot! (← parts_0.get) rpush ((← ωget self "around"))) |> ωsink
+      pure ()
+    pure ()
+  else
+    if ωtruthy (!ωisNull (← ωget self "rate")) then
+      (← dot! (← parts_0.get) rpush ((← call! (← cls% Expr) "field" ((← ωget self "rate"))))) |> ωsink
+      pure ()
+    if ωtruthy (!ωisNull (← ωget self "share")) then
+      (← dot! (← parts_0.get) rpush ((← ωget self "share"))) |> ωsink
+      pure ()
+    if ωtruthy (← ωgt (← ωget self "degree") (0 : Float)) then
+      (← dot! (← parts_0.get) rpush ((← call! (← cls% Expr) "pown" ((← call! (← cls% Expr) "field" (("n" : String))), (← ωget self "degree"))))) |> ωsink
+      pure ()
+    pure ()
+  if true then return (← ωtern (ωtruthy (← dot! (← parts_0.get) rempty ())) (do pure (← call! (← cls% Expr) "num" ((1 : Float)))) (do pure (← call! (← cls% Expr) "mul" ((← parts_0.get)))))
+  return ωnull
+ray_impl_getter "gate" : String := do
+  let s_0 ← IO.mkRef (← ωtern (ωtruthy (← ωget self "outside")) (do pure (← ωget self "around")) (do pure (← ωget self "share")))
+  if ωtruthy (ωisNull (← s_0.get)) then
+    if true then return ("" : String)
+    pure ()
+  if true then return (← ωtern (ωtruthy (← ωeqv (← ωget (← call! (← cls% Expr) "simplify" ((← s_0.get))) "kind") ("add" : String))) (do pure ("\\paren{" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← s_0.get)))) ++ "}" : String)) (do pure (← call! (← cls% Expr) "show" ((← s_0.get)))))
+  return ωnull
+ray_impl_getter "operator" : String := do
+  if ωtruthy (← ωget self "settles") then
+    if true then return ("\\partial_{t}" : String)
+    pure ()
+  if ωtruthy (← ωget self "transport") then
+    let carry_0 ← IO.mkRef ("\\hat{d}·\\nabla_{l}" : String)
+    if true then return (← ωtern (ωtruthy (← ωget self "kernel")) (do pure ("" ++ (← ωtoStr (← carry_0.get)) ++ " + \\paren{" ++ (← ωtoStr (← call! (← cls% Expr) "show" ((← ωget self "drifts")))) ++ "}·\\nabla_{\\hat{d}}" : String)) (do pure (← carry_0.get)))
+    pure ()
+  if true then return ωnull
+  return ωnull
+ray_impl_static "powers" (n_0 : String) (degree_0 : Float) : String := do
+  if true then return (← ωtern (ωtruthy (← ωeqv (← degree_0.get) (0 : Float))) (do pure ("" : String)) (do pure ((← ωtern (ωtruthy (← ωeqv (← degree_0.get) (1 : Float))) (do pure (← n_0.get)) (do pure ((← ωtern (ωtruthy (← ωeqv (← degree_0.get) (2 : Float))) (do pure ("" ++ (← ωtoStr (← n_0.get)) ++ "\\tilde{" ++ (← ωtoStr (← n_0.get)) ++ "}" : String)) (do pure ("" ++ (← ωtoStr (← n_0.get)) ++ "^{" ++ (← ωtoStr (← degree_0.get)) ++ "}" : String)))))))))
+  return ωnull
+ray_impl_getter "symbol" : String := do
+  let population_0 ← IO.mkRef ("n" : String)
+  if ωtruthy (← ωget self "outside") then
+    if true then return (← ωtern (ωtruthy (← dot! (← ωget self "gate") rempty ())) (do pure ("l.\\bar{m}" : String)) (do pure ("" ++ (← ωtoStr (← ωget self "gate")) ++ " l.\\bar{m}" : String)))
+    pure ()
+  if ωtruthy (← ωget self "settles") then
+    if true then return ("\\partial_{t}" ++ (← ωtoStr (← population_0.get)) ++ "" : String)
+    pure ()
+  if ωtruthy (← ωget self "transport") then
+    if true then return ("" ++ (← ωtoStr (← ωget self "operator")) ++ "" ++ (← ωtoStr (← population_0.get)) ++ "" : String)
+    pure ()
+  let rate_0 ← IO.mkRef (← ωorElse (← ωget self "rate") (do pure ("" : String)))
+  let room_0 ← IO.mkRef (← ωget self "gate")
+  let pw_0 ← IO.mkRef (← call! (← cls% TermInfo) "powers" ((← population_0.get), (← ωget self "degree")))
+  let gap_0 ← IO.mkRef (← ωtern (ωtruthy ((← ωandV (ωnotV (← dot! (← rate_0.get) rempty ())) (do pure (ωnotV ((← ωandV (← dot! (← room_0.get) rempty ()) (do pure (← dot! (← pw_0.get) rempty ()))))))))) (do pure (" " : String)) (do pure ("" : String)))
+  if true then return ("" ++ (← ωtoStr (← rate_0.get)) ++ "" ++ (← ωtoStr (← gap_0.get)) ++ "" ++ (← ωtoStr (← room_0.get)) ++ "" ++ (← ωtoStr (← pw_0.get)) ++ "" : String)
+  return ωnull
+end TermInfo
 
 
 

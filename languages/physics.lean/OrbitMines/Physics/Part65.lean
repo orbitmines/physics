@@ -7,28 +7,43 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Body
-ray_impl_field "x" : Float := do
+namespace FieldPainter
+ray_impl_field "p" : Setup := do
   return ωnull
-ray_impl_field "y" : Float := do
+ray_impl_field "played" : Played := do
   return ωnull
-ray_impl_field "mx" : Float := do
+ray_impl_field "at_frame" : Float := do
+  return (0 : Float)
+ray_impl_field "accumulated" : (RList Float) := do
+  return (← ωrfilled (← ωmul (← ωget (← ωget self "p") "box_side") (← ωget (← ωget self "p") "box_side")) (0 : Float))
+ray_impl_field "count" : Float := do
+  return (0 : Float)
+ray_impl_field "trail" : (RList (RList Float)) := do
+  return (← dot! (← ωrrange (← ωget (← ωget self "p") "bodies")) rmap ((fn! [k_1] do
+  if true then return (← ωlst #[])
+  return ωnull)))
+ray_impl_method "frame" (s_0 : Surface) (dt_0 : Float) : Value := do
+  let ch_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← ωget self "played"))) (do pure (← RMap.new)) (do pure (← call! (← ωget self "played") "at" ((← ωget self "at_frame")))))
+  if ωtruthy (!ωisNull (← ωelem (← ch_0.get) ("one" : String))) then
+    let gone_0 ← IO.mkRef (← ωelem (← ch_0.get) ("gone" : String))
+    for i1 in [0:ωrangeN (← dot! (← ωget self "accumulated") rlength ())] do
+      let i_1 ← IO.mkRef (ωnatF i1)
+      (ωatSetter (← ωget self "accumulated") (← i_1.get)) (← ωadd (← ωelem (← ωget self "accumulated") (← i_1.get)) (← ωelem (← gone_0.get) (← i_1.get)))
+      pure ()
+    Value.null |> ωsink
+    (ωsetter self "count") (← ωadd (← ωget self "count") (1 : Float))
+    let marks_0 ← IO.mkRef (← ωelem (← ch_0.get) ("marks" : String))
+    for i1 in [0:ωrangeN (← ωget (← ωget self "p") "bodies")] do
+      let k_1 ← IO.mkRef (ωnatF i1)
+      (← dot! (← ωelem (← ωget self "trail") (← k_1.get)) rpush ((← ωelem (← marks_0.get) (← ωmul (← k_1.get) (6 : Float))))) |> ωsink
+      (← dot! (← ωelem (← ωget self "trail") (← k_1.get)) rpush ((← ωelem (← marks_0.get) (← ωadd (← ωmul (← k_1.get) (6 : Float)) (1 : Float))))) |> ωsink
+      pure ()
+    Value.null |> ωsink
+    (← call! (← cls% Panel) "paint" ((← ωget self "p"), (← s_0.get), (← ch_0.get), (← ωmul (← ωget self "at_frame") (← ωget (← ωget self "p") "TICKS")), (← ωget self "accumulated"), (← ωget self "count"), (← ωget self "trail"))) |> ωsink
+    pure ()
+  (ωsetter self "at_frame") (← ωadd (← ωget self "at_frame") (1 : Float))
   return ωnull
-ray_impl_field "ways" : Float := do
-  return ωnull
-ray_impl_field "px" : Float := do
-  return (0 : Float)
-ray_impl_field "py" : Float := do
-  return (0 : Float)
-ray_impl_field "moves" : Bool := do
-  return false
-ray_impl_field "tag" : Float := do
-  return (0 : Float)
-ray_impl_field "launch" : String := do
-  return ("given" : String)
-ray_impl_field "ecc" : Float := do
-  return (0 : Float)
-end Body
+end FieldPainter
 
 
 

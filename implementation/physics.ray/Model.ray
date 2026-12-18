@@ -23,7 +23,7 @@ Model := class < theory: Theory {
     found
   }
   /* every name an environment may carry, so one can be copied without knowing which it has */
-  static NAMES = ["\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{{c}}", "m'", "A'", "\\bar{{R}}'", "m_{{\\Sigma}}", "m_{{\\Sigma}}'", "\\mathcal{{D}}", "\\mathcal{{D}}'", "\\beta'", "\\beta\\cdot\\hat{{d}}", "\\beta'\\cdot\\hat{{d}}", "\\rho", "\\rho_{{\\infty}}", "DEG_{{0}}", "\\omega", "R", "r", "\\bar{{r}}", "\\bar{{m}}_{{x}}", "A", "\\bar{{R}}", "\\beta", "n_{{f}}", "\\sigma_{{tr}}", "L", "m", "\\delta", "g_{{N}}", "a_{{0}}", "\\Phi"]
+  static NAMES = ["\\xi", "\\eta", "h", "\\mu", "\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{{c}}", "m'", "A'", "\\bar{{R}}'", "m_{{\\Sigma}}", "m_{{\\Sigma}}'", "\\mathcal{{D}}", "\\mathcal{{D}}'", "\\beta'", "\\beta\\cdot\\hat{{d}}", "\\beta'\\cdot\\hat{{d}}", "\\rho", "\\rho_{{\\infty}}", "DEG_{{0}}", "\\omega", "R", "r", "\\bar{{r}}", "\\bar{{m}}_{{x}}", "A", "\\bar{{R}}", "\\beta", "n_{{f}}", "\\sigma_{{tr}}", "L", "m", "\\delta", "g_{{N}}", "a_{{0}}", "\\Phi"]
   static copy (env: {}): {} => {
     out := { }
     Model.NAMES.for(k => { out[k] = env[k] if env[k] != None })
@@ -127,6 +127,12 @@ Model := class < theory: Theory {
     law := Aggregate.of(this.theory, deg, this.theory.lattice.D)
     base["\\rho"] = law.rho_inf
     base["\\rho_{{\\infty}}"] = law.rho_inf
+    /* and what stands in it, which the space line's gates are read at (Standing) */
+    st := law.standing
+    base["\\xi"] = st.xi
+    base["\\eta"] = st.eta
+    base["h"] = st.h
+    base["\\mu"] = st.mu
     base["DEG_{{0}}"] = deg
     om := this.fact("\\omega")
     base["\\omega"] = this.at(om.to, base) if om != None

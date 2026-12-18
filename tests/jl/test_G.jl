@@ -165,7 +165,7 @@ run_case(j"tests/felt.ray:13 on felt", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/field.ray:10 on line", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:13 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -179,7 +179,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(n(it), (function (v_1 = nothing
 end))
 
 
-run_case(j"tests/field.ray:10 on alone", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:13 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -193,7 +193,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(n(it), (function (v_1 = nothing
 end))
 
 
-run_case(j"tests/field.ray:10 on pair", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:13 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -207,7 +207,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(n(it), (function (v_1 = nothing
 end))
 
 
-run_case(j"tests/field.ray:10 on orbit", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:13 on orbit", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -221,7 +221,35 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(n(it), (function (v_1 = nothing
 end))
 
 
-run_case(j"tests/field.ray:11 on line", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:13 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(n(it), (function (v_1 = nothing, _...)
+  return (v_1 >= 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(n(it), (function (v_1 = nothing, _...)\n  return (v_1 >= 0.0)\nend))")
+end))
+
+
+run_case(j"tests/field.ray:13 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(n(it), (function (v_1 = nothing, _...)
+  return (v_1 >= 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(n(it), (function (v_1 = nothing, _...)\n  return (v_1 >= 0.0)\nend))")
+end))
+
+
+run_case(j"tests/field.ray:14 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -233,7 +261,7 @@ run_case(j"tests/field.ray:11 on line", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/field.ray:11 on alone", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:14 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -245,7 +273,7 @@ run_case(j"tests/field.ray:11 on alone", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/field.ray:11 on pair", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:14 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -257,7 +285,7 @@ run_case(j"tests/field.ray:11 on pair", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/field.ray:11 on orbit", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:14 on orbit", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -269,7 +297,31 @@ run_case(j"tests/field.ray:11 on orbit", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/field.ray:12 on line", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:14 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((mean(it) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(mean(it) > 0.0)")
+end))
+
+
+run_case(j"tests/field.ray:14 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((mean(it) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(mean(it) > 0.0)")
+end))
+
+
+run_case(j"tests/field.ray:15 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -283,7 +335,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothi
 end))
 
 
-run_case(j"tests/field.ray:12 on alone", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:15 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -297,7 +349,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothi
 end))
 
 
-run_case(j"tests/field.ray:12 on pair", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:15 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -311,7 +363,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothi
 end))
 
 
-run_case(j"tests/field.ray:12 on orbit", @dynamic_names(() -> begin
+run_case(j"tests/field.ray:15 on orbit", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
@@ -325,39 +377,175 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothi
 end))
 
 
-run_case(j"tests/field.ray:17 on vacuum", @dynamic_names(() -> begin
-  it = Rates(nu = 1.0, sigma = 1.0, F = 0.5, DEG = 8.0, D = 2.0)
+run_case(j"tests/field.ray:15 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
-  while !truthy((nu(it) == 1.0))
+  while !truthy((ticks(it) == 5.0))
     guard = Base.:+(guard, 1)
-    (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((abs(((settles(Solve, it) - 0.7320508075688772))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((settles(Solve, it) - 0.7320508075688772))) < 0.000001)")
+  truthy(every(rho(it), (function (v_1 = nothing, _...)
+  return (v_1 >= 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothing, _...)\n  return (v_1 >= 0.0)\nend))")
 end))
 
 
-run_case(j"tests/field.ray:18 on vacuum", @dynamic_names(() -> begin
-  it = Rates(nu = 1.0, sigma = 1.0, F = 0.5, DEG = 8.0, D = 2.0)
+run_case(j"tests/field.ray:15 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
-  while !truthy((nu(it) == 1.0))
+  while !truthy((ticks(it) == 5.0))
     guard = Base.:+(guard, 1)
-    (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((settles(Solve, it) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(settles(Solve, it) > 0.0)")
+  truthy(every(rho(it), (function (v_1 = nothing, _...)
+  return (v_1 >= 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothing, _...)\n  return (v_1 >= 0.0)\nend))")
 end))
 
 
-run_case(j"tests/field.ray:19 on vacuum", @dynamic_names(() -> begin
-  it = Rates(nu = 1.0, sigma = 1.0, F = 0.5, DEG = 8.0, D = 2.0)
+run_case(j"tests/field.ray:20 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
-  while !truthy((nu(it) == 1.0))
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 1.0)))) && truthy((ticks(it) == 1.0))))
     guard = Base.:+(guard, 1)
-    (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((settles(Solve, it) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(settles(Solve, it) < 1.0)")
+  truthy((abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)")
+end))
+
+
+run_case(j"tests/field.ray:20 on alone", @dynamic_names(() -> begin
+  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 1.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)")
+end))
+
+
+run_case(j"tests/field.ray:20 on pair", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 1.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)")
+end))
+
+
+run_case(j"tests/field.ray:20 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 1.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)")
+end))
+
+
+run_case(j"tests/field.ray:20 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 1.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)")
+end))
+
+
+run_case(j"tests/field.ray:20 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 1.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)")
+end))
+
+
+run_case(j"tests/field.ray:23 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 2.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)) ? TEST_PASS : Base.:*("failed: ", j"(abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)")
+end))
+
+
+run_case(j"tests/field.ray:23 on alone", @dynamic_names(() -> begin
+  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 2.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)) ? TEST_PASS : Base.:*("failed: ", j"(abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)")
+end))
+
+
+run_case(j"tests/field.ray:23 on pair", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 2.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)) ? TEST_PASS : Base.:*("failed: ", j"(abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)")
+end))
+
+
+run_case(j"tests/field.ray:23 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 2.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)) ? TEST_PASS : Base.:*("failed: ", j"(abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)")
+end))
+
+
+run_case(j"tests/field.ray:23 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 2.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)) ? TEST_PASS : Base.:*("failed: ", j"(abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)")
+end))
+
+
+run_case(j"tests/field.ray:23 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 2.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)) ? TEST_PASS : Base.:*("failed: ", j"(abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)")
 end))
 
 
@@ -507,7 +695,127 @@ run_case(j"tests/medium.ray:19 on law", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:27 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:24 on alone_medium", @dynamic_names(() -> begin
+  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((sum(map(filter(points(it), (function (t_2 = nothing, _...)
+  return (source(rays(doing(t_2))) != Base.string(j"0"))
+end)), (function (t_1 = nothing, _...)
+  return share(it, t_1, symbols(it, rho_inf(it), 0.0))
+end))) - (rho_inf(it) ^ 2.0)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((sum(map(filter(points(it), (function (t_2 = nothing, _...)\n  return (source(rays(doing(t_2))) != Base.string(j\"0\"))\nend)), (function (t_1 = nothing, _...)\n  return share(it, t_1, symbols(it, rho_inf(it), 0.0))\nend))) - (rho_inf(it) ^ 2.0)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:24 on pair_medium", @dynamic_names(() -> begin
+  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((sum(map(filter(points(it), (function (t_2 = nothing, _...)
+  return (source(rays(doing(t_2))) != Base.string(j"0"))
+end)), (function (t_1 = nothing, _...)
+  return share(it, t_1, symbols(it, rho_inf(it), 0.0))
+end))) - (rho_inf(it) ^ 2.0)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((sum(map(filter(points(it), (function (t_2 = nothing, _...)\n  return (source(rays(doing(t_2))) != Base.string(j\"0\"))\nend)), (function (t_1 = nothing, _...)\n  return share(it, t_1, symbols(it, rho_inf(it), 0.0))\nend))) - (rho_inf(it) ^ 2.0)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:24 on standing", @dynamic_names(() -> begin
+  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((sum(map(filter(points(it), (function (t_2 = nothing, _...)
+  return (source(rays(doing(t_2))) != Base.string(j"0"))
+end)), (function (t_1 = nothing, _...)
+  return share(it, t_1, symbols(it, rho_inf(it), 0.0))
+end))) - (rho_inf(it) ^ 2.0)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((sum(map(filter(points(it), (function (t_2 = nothing, _...)\n  return (source(rays(doing(t_2))) != Base.string(j\"0\"))\nend)), (function (t_1 = nothing, _...)\n  return share(it, t_1, symbols(it, rho_inf(it), 0.0))\nend))) - (rho_inf(it) ^ 2.0)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:25 on alone_medium", @dynamic_names(() -> begin
+  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((folds_rate(aggregate(it), rho_inf(it), nf_inf(it)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs((folds_rate(aggregate(it), rho_inf(it), nf_inf(it)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:25 on pair_medium", @dynamic_names(() -> begin
+  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((folds_rate(aggregate(it), rho_inf(it), nf_inf(it)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs((folds_rate(aggregate(it), rho_inf(it), nf_inf(it)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:25 on standing", @dynamic_names(() -> begin
+  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((folds_rate(aggregate(it), rho_inf(it), nf_inf(it)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs((folds_rate(aggregate(it), rho_inf(it), nf_inf(it)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:26 on alone_medium", @dynamic_names(() -> begin
+  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((folds_rate(aggregate(it), rho_inf(it), (nf_inf(it) + 1.0)) + (rho_inf(it) ^ 2.0)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((folds_rate(aggregate(it), rho_inf(it), (nf_inf(it) + 1.0)) + (rho_inf(it) ^ 2.0)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:26 on pair_medium", @dynamic_names(() -> begin
+  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((folds_rate(aggregate(it), rho_inf(it), (nf_inf(it) + 1.0)) + (rho_inf(it) ^ 2.0)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((folds_rate(aggregate(it), rho_inf(it), (nf_inf(it) + 1.0)) + (rho_inf(it) ^ 2.0)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:26 on standing", @dynamic_names(() -> begin
+  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((folds_rate(aggregate(it), rho_inf(it), (nf_inf(it) + 1.0)) + (rho_inf(it) ^ 2.0)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((folds_rate(aggregate(it), rho_inf(it), (nf_inf(it) + 1.0)) + (rho_inf(it) ^ 2.0)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:34 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -519,7 +827,7 @@ run_case(j"tests/medium.ray:27 on alone_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:27 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:34 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -531,7 +839,7 @@ run_case(j"tests/medium.ray:27 on pair_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:27 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:34 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -543,7 +851,7 @@ run_case(j"tests/medium.ray:27 on standing", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:28 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:35 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -555,7 +863,7 @@ run_case(j"tests/medium.ray:28 on alone_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:28 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:35 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -567,7 +875,7 @@ run_case(j"tests/medium.ray:28 on pair_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:28 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:35 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -579,7 +887,7 @@ run_case(j"tests/medium.ray:28 on standing", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:29 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:36 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -591,7 +899,7 @@ run_case(j"tests/medium.ray:29 on alone_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:29 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:36 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -603,7 +911,7 @@ run_case(j"tests/medium.ray:29 on pair_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:29 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:36 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -615,7 +923,7 @@ run_case(j"tests/medium.ray:29 on standing", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:31 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:38 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -627,7 +935,7 @@ run_case(j"tests/medium.ray:31 on alone_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:31 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:38 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -639,7 +947,7 @@ run_case(j"tests/medium.ray:31 on pair_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:31 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:38 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -651,7 +959,7 @@ run_case(j"tests/medium.ray:31 on standing", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:32 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:39 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -665,7 +973,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothi
 end))
 
 
-run_case(j"tests/medium.ray:32 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:39 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -679,7 +987,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothi
 end))
 
 
-run_case(j"tests/medium.ray:32 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:39 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -693,7 +1001,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothi
 end))
 
 
-run_case(j"tests/medium.ray:33 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:40 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -705,7 +1013,7 @@ run_case(j"tests/medium.ray:33 on alone_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:33 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:40 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -717,7 +1025,7 @@ run_case(j"tests/medium.ray:33 on pair_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:33 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:40 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((N(it) == 16.0)))) && truthy((ticks(it) == 12.0))))
@@ -726,222 +1034,6 @@ run_case(j"tests/medium.ray:33 on standing", @dynamic_names(() -> begin
     tick(it)
   end
   truthy((getat(rho(it), at(it, 7.0, 7.0)) > getat(rho(it), at(it, 12.0, 7.0)))) ? TEST_PASS : Base.:*("failed: ", j"(getat(rho(it), at(it, 7.0, 7.0)) > getat(rho(it), at(it, 12.0, 7.0)))")
-end))
-
-
-run_case(j"tests/medium.ray:41 on alone_medium", @dynamic_names(() -> begin
-  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 0.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) > 0.0)")
-end))
-
-
-run_case(j"tests/medium.ray:41 on pair_medium", @dynamic_names(() -> begin
-  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 0.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) > 0.0)")
-end))
-
-
-run_case(j"tests/medium.ray:41 on standing", @dynamic_names(() -> begin
-  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 0.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) > 0.0)")
-end))
-
-
-run_case(j"tests/medium.ray:42 on alone_medium", @dynamic_names(() -> begin
-  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 1.0)) < 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 1.0)) < 0.0)")
-end))
-
-
-run_case(j"tests/medium.ray:42 on pair_medium", @dynamic_names(() -> begin
-  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 1.0)) < 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 1.0)) < 0.0)")
-end))
-
-
-run_case(j"tests/medium.ray:42 on standing", @dynamic_names(() -> begin
-  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 1.0)) < 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 1.0)) < 0.0)")
-end))
-
-
-run_case(j"tests/medium.ray:43 on alone_medium", @dynamic_names(() -> begin
-  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((abs(py_now(getat(holes(it), 0.0))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 0.000001)")
-end))
-
-
-run_case(j"tests/medium.ray:43 on pair_medium", @dynamic_names(() -> begin
-  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((abs(py_now(getat(holes(it), 0.0))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 0.000001)")
-end))
-
-
-run_case(j"tests/medium.ray:43 on standing", @dynamic_names(() -> begin
-  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((abs(py_now(getat(holes(it), 0.0))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 0.000001)")
-end))
-
-
-run_case(j"tests/medium.ray:44 on alone_medium", @dynamic_names(() -> begin
-  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((x(getat(holes(it), 0.0)) > 6.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) > 6.0)")
-end))
-
-
-run_case(j"tests/medium.ray:44 on pair_medium", @dynamic_names(() -> begin
-  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((x(getat(holes(it), 0.0)) > 6.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) > 6.0)")
-end))
-
-
-run_case(j"tests/medium.ray:44 on standing", @dynamic_names(() -> begin
-  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((x(getat(holes(it), 0.0)) > 6.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) > 6.0)")
-end))
-
-
-run_case(j"tests/medium.ray:45 on alone_medium", @dynamic_names(() -> begin
-  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((x(getat(holes(it), 1.0)) < 42.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 1.0)) < 42.0)")
-end))
-
-
-run_case(j"tests/medium.ray:45 on pair_medium", @dynamic_names(() -> begin
-  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((x(getat(holes(it), 1.0)) < 42.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 1.0)) < 42.0)")
-end))
-
-
-run_case(j"tests/medium.ray:45 on standing", @dynamic_names(() -> begin
-  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((x(getat(holes(it), 1.0)) < 42.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 1.0)) < 42.0)")
-end))
-
-
-run_case(j"tests/medium.ray:47 on alone_medium", @dynamic_names(() -> begin
-  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))) ? TEST_PASS : Base.:*("failed: ", j"(record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))")
-end))
-
-
-run_case(j"tests/medium.ray:47 on pair_medium", @dynamic_names(() -> begin
-  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))) ? TEST_PASS : Base.:*("failed: ", j"(record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))")
-end))
-
-
-run_case(j"tests/medium.ray:47 on standing", @dynamic_names(() -> begin
-  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))) ? TEST_PASS : Base.:*("failed: ", j"(record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))")
 end))
 
 
@@ -953,7 +1045,7 @@ run_case(j"tests/medium.ray:48 on alone_medium", @dynamic_names(() -> begin
     (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((crossed(it, at(it, 24.0, 24.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(crossed(it, at(it, 24.0, 24.0)) > 0.0)")
+  truthy((px_now(getat(holes(it), 0.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) > 0.0)")
 end))
 
 
@@ -965,7 +1057,7 @@ run_case(j"tests/medium.ray:48 on pair_medium", @dynamic_names(() -> begin
     (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((crossed(it, at(it, 24.0, 24.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(crossed(it, at(it, 24.0, 24.0)) > 0.0)")
+  truthy((px_now(getat(holes(it), 0.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) > 0.0)")
 end))
 
 
@@ -977,11 +1069,227 @@ run_case(j"tests/medium.ray:48 on standing", @dynamic_names(() -> begin
     (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
+  truthy((px_now(getat(holes(it), 0.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) > 0.0)")
+end))
+
+
+run_case(j"tests/medium.ray:49 on alone_medium", @dynamic_names(() -> begin
+  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 1.0)) < 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 1.0)) < 0.0)")
+end))
+
+
+run_case(j"tests/medium.ray:49 on pair_medium", @dynamic_names(() -> begin
+  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 1.0)) < 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 1.0)) < 0.0)")
+end))
+
+
+run_case(j"tests/medium.ray:49 on standing", @dynamic_names(() -> begin
+  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 1.0)) < 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 1.0)) < 0.0)")
+end))
+
+
+run_case(j"tests/medium.ray:50 on alone_medium", @dynamic_names(() -> begin
+  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:50 on pair_medium", @dynamic_names(() -> begin
+  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:50 on standing", @dynamic_names(() -> begin
+  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 0.000001)")
+end))
+
+
+run_case(j"tests/medium.ray:51 on alone_medium", @dynamic_names(() -> begin
+  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) > 6.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) > 6.0)")
+end))
+
+
+run_case(j"tests/medium.ray:51 on pair_medium", @dynamic_names(() -> begin
+  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) > 6.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) > 6.0)")
+end))
+
+
+run_case(j"tests/medium.ray:51 on standing", @dynamic_names(() -> begin
+  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) > 6.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) > 6.0)")
+end))
+
+
+run_case(j"tests/medium.ray:52 on alone_medium", @dynamic_names(() -> begin
+  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 1.0)) < 42.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 1.0)) < 42.0)")
+end))
+
+
+run_case(j"tests/medium.ray:52 on pair_medium", @dynamic_names(() -> begin
+  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 1.0)) < 42.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 1.0)) < 42.0)")
+end))
+
+
+run_case(j"tests/medium.ray:52 on standing", @dynamic_names(() -> begin
+  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 1.0)) < 42.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 1.0)) < 42.0)")
+end))
+
+
+run_case(j"tests/medium.ray:54 on alone_medium", @dynamic_names(() -> begin
+  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))) ? TEST_PASS : Base.:*("failed: ", j"(record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))")
+end))
+
+
+run_case(j"tests/medium.ray:54 on pair_medium", @dynamic_names(() -> begin
+  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))) ? TEST_PASS : Base.:*("failed: ", j"(record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))")
+end))
+
+
+run_case(j"tests/medium.ray:54 on standing", @dynamic_names(() -> begin
+  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))) ? TEST_PASS : Base.:*("failed: ", j"(record_above(it, at(it, 7.0, 24.0)) > record_above(it, at(it, 24.0, 24.0)))")
+end))
+
+
+run_case(j"tests/medium.ray:55 on alone_medium", @dynamic_names(() -> begin
+  it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
   truthy((crossed(it, at(it, 24.0, 24.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(crossed(it, at(it, 24.0, 24.0)) > 0.0)")
 end))
 
 
-run_case(j"tests/medium.ray:62 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:55 on pair_medium", @dynamic_names(() -> begin
+  it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((crossed(it, at(it, 24.0, 24.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(crossed(it, at(it, 24.0, 24.0)) > 0.0)")
+end))
+
+
+run_case(j"tests/medium.ray:55 on standing", @dynamic_names(() -> begin
+  it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 2.0)) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((crossed(it, at(it, 24.0, 24.0)) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(crossed(it, at(it, 24.0, 24.0)) > 0.0)")
+end))
+
+
+run_case(j"tests/medium.ray:69 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -993,7 +1301,7 @@ run_case(j"tests/medium.ray:62 on alone_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:62 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:69 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1005,7 +1313,7 @@ run_case(j"tests/medium.ray:62 on pair_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:62 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:69 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1017,7 +1325,7 @@ run_case(j"tests/medium.ray:62 on standing", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:63 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:70 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1029,7 +1337,7 @@ run_case(j"tests/medium.ray:63 on alone_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:63 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:70 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1041,7 +1349,7 @@ run_case(j"tests/medium.ray:63 on pair_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:63 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:70 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1053,7 +1361,7 @@ run_case(j"tests/medium.ray:63 on standing", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:65 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:72 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1065,7 +1373,7 @@ run_case(j"tests/medium.ray:65 on alone_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:65 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:72 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1077,7 +1385,7 @@ run_case(j"tests/medium.ray:65 on pair_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:65 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:72 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1089,7 +1397,7 @@ run_case(j"tests/medium.ray:65 on standing", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:66 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:73 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1101,7 +1409,7 @@ run_case(j"tests/medium.ray:66 on alone_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:66 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:73 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1113,7 +1421,7 @@ run_case(j"tests/medium.ray:66 on pair_medium", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:66 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:73 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1125,7 +1433,7 @@ run_case(j"tests/medium.ray:66 on standing", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/medium.ray:68 on alone_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:75 on alone_medium", @dynamic_names(() -> begin
   it = thrown(medium(G, 16.0, 8.0, 3.0, 18.0, 2.0), 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1139,7 +1447,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rng(cells(it)), (function (c_1 
 end))
 
 
-run_case(j"tests/medium.ray:68 on pair_medium", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:75 on pair_medium", @dynamic_names(() -> begin
   it = thrown(thrown(medium(G, 49.0, 8.0, 3.0, 18.0, 3.0), 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0), 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1153,7 +1461,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rng(cells(it)), (function (c_1 
 end))
 
 
-run_case(j"tests/medium.ray:68 on standing", @dynamic_names(() -> begin
+run_case(j"tests/medium.ray:75 on standing", @dynamic_names(() -> begin
   it = thrown(under_vacuum(medium(G, 37.0, 8.0, 3.0, 18.0, 2.0)), 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy(vacuum(it)))) && truthy((ticks(it) == 40.0))))
@@ -1215,6 +1523,30 @@ run_case(j"tests/motion.ray:13 on orbit", @dynamic_names(() -> begin
 end))
 
 
+run_case(j"tests/motion.ray:13 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
+end))
+
+
+run_case(j"tests/motion.ray:13 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
+end))
+
+
 run_case(j"tests/motion.ray:14 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
@@ -1253,6 +1585,30 @@ end))
 
 run_case(j"tests/motion.ray:14 on orbit", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+end))
+
+
+run_case(j"tests/motion.ray:14 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+end))
+
+
+run_case(j"tests/motion.ray:14 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
   while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
@@ -1311,6 +1667,30 @@ run_case(j"tests/motion.ray:15 on orbit", @dynamic_names(() -> begin
 end))
 
 
+run_case(j"tests/motion.ray:15 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
+end))
+
+
+run_case(j"tests/motion.ray:15 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
+end))
+
+
 run_case(j"tests/motion.ray:16 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
@@ -1349,6 +1729,30 @@ end))
 
 run_case(j"tests/motion.ray:16 on orbit", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+end))
+
+
+run_case(j"tests/motion.ray:16 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+end))
+
+
+run_case(j"tests/motion.ray:16 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
   while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
@@ -1407,6 +1811,30 @@ run_case(j"tests/motion.ray:17 on orbit", @dynamic_names(() -> begin
 end))
 
 
+run_case(j"tests/motion.ray:17 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+end))
+
+
+run_case(j"tests/motion.ray:17 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+end))
+
+
 run_case(j"tests/motion.ray:25 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
@@ -1445,6 +1873,30 @@ end))
 
 run_case(j"tests/motion.ray:25 on orbit", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
     guard = Base.:+(guard, 1)
@@ -1503,6 +1955,30 @@ run_case(j"tests/motion.ray:26 on orbit", @dynamic_names(() -> begin
 end))
 
 
+run_case(j"tests/motion.ray:26 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 1.0)) < 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 1.0)) < 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:26 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 1.0)) < 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 1.0)) < 24.0)")
+end))
+
+
 run_case(j"tests/motion.ray:27 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
@@ -1541,6 +2017,30 @@ end))
 
 run_case(j"tests/motion.ray:27 on orbit", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) >= 600.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 600.0)")
+end))
+
+
+run_case(j"tests/motion.ray:27 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) >= 600.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 600.0)")
+end))
+
+
+run_case(j"tests/motion.ray:27 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
     guard = Base.:+(guard, 1)
@@ -1599,6 +2099,30 @@ run_case(j"tests/motion.ray:28 on orbit", @dynamic_names(() -> begin
 end))
 
 
+run_case(j"tests/motion.ray:28 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) < 660.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 660.0)")
+end))
+
+
+run_case(j"tests/motion.ray:28 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) < 660.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 660.0)")
+end))
+
+
 run_case(j"tests/motion.ray:36 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
@@ -1647,6 +2171,30 @@ run_case(j"tests/motion.ray:36 on orbit", @dynamic_names(() -> begin
 end))
 
 
+run_case(j"tests/motion.ray:36 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((sqrt((((((x(getat(holes(it), 1.0)) - x(getat(holes(it), 0.0)))) ^ 2.0) + (((y(getat(holes(it), 1.0)) - y(getat(holes(it), 0.0)))) ^ 2.0)))) <= 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 1.0)) - x(getat(holes(it), 0.0)))) ^ 2.0) + (((y(getat(holes(it), 1.0)) - y(getat(holes(it), 0.0)))) ^ 2.0)))) <= 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:36 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((sqrt((((((x(getat(holes(it), 1.0)) - x(getat(holes(it), 0.0)))) ^ 2.0) + (((y(getat(holes(it), 1.0)) - y(getat(holes(it), 0.0)))) ^ 2.0)))) <= 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 1.0)) - x(getat(holes(it), 0.0)))) ^ 2.0) + (((y(getat(holes(it), 1.0)) - y(getat(holes(it), 0.0)))) ^ 2.0)))) <= 18.0)")
+end))
+
+
 run_case(j"tests/motion.ray:37 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
@@ -1685,6 +2233,30 @@ end))
 
 run_case(j"tests/motion.ray:37 on orbit", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0), 27.0, 18.0, 1.0, 64.0, 0.0, (-19.2), 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((sqrt((((((x(getat(holes(it), 1.0)) - 27.0)) ^ 2.0) + (((y(getat(holes(it), 1.0)) - 18.0)) ^ 2.0)))) >= 6.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 1.0)) - 27.0)) ^ 2.0) + (((y(getat(holes(it), 1.0)) - 18.0)) ^ 2.0)))) >= 6.0)")
+end))
+
+
+run_case(j"tests/motion.ray:37 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((sqrt((((((x(getat(holes(it), 1.0)) - 27.0)) ^ 2.0) + (((y(getat(holes(it), 1.0)) - 18.0)) ^ 2.0)))) >= 6.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 1.0)) - 27.0)) ^ 2.0) + (((y(getat(holes(it), 1.0)) - 18.0)) ^ 2.0)))) >= 6.0)")
+end))
+
+
+run_case(j"tests/motion.ray:37 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
@@ -1847,7 +2419,7 @@ run_case(j"tests/reading.ray:9 on read", @dynamic_names(() -> begin
     (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((latex(equation(it)) == Base.string(j"\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega"))) ? TEST_PASS : Base.:*("failed: ", j"(latex(equation(it)) == Base.string(j\"\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{1 - \\\\rho} + l.\\\\bar{m} \\\\omega\"))")
+  truthy((latex(equation(it)) == Base.string(j"\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega"))) ? TEST_PASS : Base.:*("failed: ", j"(latex(equation(it)) == Base.string(j\"\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{\\\\paren{1 - \\\\rho}^{\\\\bar{DEG}}} + l.\\\\bar{m} \\\\omega\"))")
 end))
 
 
@@ -1860,12 +2432,26 @@ run_case(j"tests/reading.ray:11 on read", @dynamic_names(() -> begin
     tick(it)
   end
   truthy(some(terms(equation(it)), (function (t_1 = nothing, _...)
-  return (truthy((truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j"/1"))))) && truthy((source(rays(doing(t_1))) == Base.string(j"-2"))))) && truthy((source(space(doing(t_1))) == Base.string(j"-1"))))) && truthy((source(folds(doing(t_1))) == Base.string(j"1"))))
-end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (t_1 = nothing, _...)\n  return (truthy((truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j\"/1\"))))) && truthy((source(rays(doing(t_1))) == Base.string(j\"-2\"))))) && truthy((source(space(doing(t_1))) == Base.string(j\"-1\"))))) && truthy((source(folds(doing(t_1))) == Base.string(j\"1\"))))\nend))")
+  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j"/1"))))) && truthy((source(rays(doing(t_1))) == Base.string(j"-2"))))) && truthy((source(folds(doing(t_1))) == Base.string(j"1"))))
+end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (t_1 = nothing, _...)\n  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j\"/1\"))))) && truthy((source(rays(doing(t_1))) == Base.string(j\"-2\"))))) && truthy((source(folds(doing(t_1))) == Base.string(j\"1\"))))\nend))")
 end))
 
 
-run_case(j"tests/reading.ray:13 on read", @dynamic_names(() -> begin
+run_case(j"tests/reading.ray:12 on read", @dynamic_names(() -> begin
+  it = G
+  guard = 0
+  while !truthy((name(it) == Base.string(j"G")))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(some(terms(equation(it)), (function (t_1 = nothing, _...)
+  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j"/1"))))) && truthy((source(space(doing(t_1))) == Base.string(j"-1"))))) && truthy((source(share(doing(t_1))) == Base.string(j"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F"))))
+end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (t_1 = nothing, _...)\n  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j\"/1\"))))) && truthy((source(space(doing(t_1))) == Base.string(j\"-1\"))))) && truthy((source(share(doing(t_1))) == Base.string(j\"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F\"))))\nend))")
+end))
+
+
+run_case(j"tests/reading.ray:14 on read", @dynamic_names(() -> begin
   it = G
   guard = 0
   while !truthy((name(it) == Base.string(j"G")))
@@ -1879,7 +2465,7 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (
 end))
 
 
-run_case(j"tests/reading.ray:15 on read", @dynamic_names(() -> begin
+run_case(j"tests/reading.ray:16 on read", @dynamic_names(() -> begin
   it = G
   guard = 0
   while !truthy((name(it) == Base.string(j"G")))
@@ -1888,22 +2474,8 @@ run_case(j"tests/reading.ray:15 on read", @dynamic_names(() -> begin
     tick(it)
   end
   truthy(some(terms(equation(it)), (function (t_1 = nothing, _...)
-  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j"/2"))))) && truthy((source(rays(doing(t_1))) == Base.string(j"s.DEG"))))) && truthy((source(share(doing(t_1))) == Base.string(j"1 - s.ρ"))))
-end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (t_1 = nothing, _...)\n  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j\"/2\"))))) && truthy((source(rays(doing(t_1))) == Base.string(j\"s.DEG\"))))) && truthy((source(share(doing(t_1))) == Base.string(j\"1 - s.ρ\"))))\nend))")
-end))
-
-
-run_case(j"tests/reading.ray:17 on read", @dynamic_names(() -> begin
-  it = G
-  guard = 0
-  while !truthy((name(it) == Base.string(j"G")))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy(some(terms(equation(it)), (function (t_1 = nothing, _...)
-  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j"/2"))))) && truthy((source(folds(doing(t_1))) == Base.string(j"-s.DEG"))))) && truthy((source(share(doing(t_1))) == Base.string(j"s.n_f / s.DEG * (1 - s.ρ)"))))
-end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (t_1 = nothing, _...)\n  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j\"/2\"))))) && truthy((source(folds(doing(t_1))) == Base.string(j\"-s.DEG\"))))) && truthy((source(share(doing(t_1))) == Base.string(j\"s.n_f / s.DEG * (1 - s.ρ)\"))))\nend))")
+  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j"/2"))))) && truthy((source(rays(doing(t_1))) == Base.string(j"s.DEG"))))) && truthy((source(share(doing(t_1))) == Base.string(j"(1 - s.ρ) ^ s.DEG"))))
+end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (t_1 = nothing, _...)\n  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j\"/2\"))))) && truthy((source(rays(doing(t_1))) == Base.string(j\"s.DEG\"))))) && truthy((source(share(doing(t_1))) == Base.string(j\"(1 - s.ρ) ^ s.DEG\"))))\nend))")
 end))
 
 
@@ -1916,8 +2488,22 @@ run_case(j"tests/reading.ray:18 on read", @dynamic_names(() -> begin
     tick(it)
   end
   truthy(some(terms(equation(it)), (function (t_1 = nothing, _...)
-  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j"/2"))))) && truthy((source(space(doing(t_1))) == Base.string(j"1"))))) && truthy((source(share(doing(t_1))) == Base.string(j"s.n_f * (1 - s.ρ)"))))
-end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (t_1 = nothing, _...)\n  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j\"/2\"))))) && truthy((source(space(doing(t_1))) == Base.string(j\"1\"))))) && truthy((source(share(doing(t_1))) == Base.string(j\"s.n_f * (1 - s.ρ)\"))))\nend))")
+  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j"/2"))))) && truthy((source(folds(doing(t_1))) == Base.string(j"-s.DEG"))))) && truthy((source(share(doing(t_1))) == Base.string(j"s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)"))))
+end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (t_1 = nothing, _...)\n  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j\"/2\"))))) && truthy((source(folds(doing(t_1))) == Base.string(j\"-s.DEG\"))))) && truthy((source(share(doing(t_1))) == Base.string(j\"s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)\"))))\nend))")
+end))
+
+
+run_case(j"tests/reading.ray:19 on read", @dynamic_names(() -> begin
+  it = G
+  guard = 0
+  while !truthy((name(it) == Base.string(j"G")))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(some(terms(equation(it)), (function (t_1 = nothing, _...)
+  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j"/2"))))) && truthy((source(space(doing(t_1))) == Base.string(j"1"))))) && truthy((source(share(doing(t_1))) == Base.string(j"(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)"))))
+end))) ? TEST_PASS : Base.:*("failed: ", j"some(terms(equation(it)), (function (t_1 = nothing, _...)\n  return (truthy((truthy((truthy((rule(t_1) != nothing)) && truthy((id(rule(t_1)) == Base.string(j\"/2\"))))) && truthy((source(space(doing(t_1))) == Base.string(j\"1\"))))) && truthy((source(share(doing(t_1))) == Base.string(j\"(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)\"))))\nend))")
 end))
 
 
@@ -1965,7 +2551,7 @@ run_case(j"tests/theorems.ray:11 on closure", @dynamic_names(() -> begin
     (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((concluded(it, Base.string(j"vacuum.facing")) == Base.string(j"F = \\frac{1}{2}"))) ? TEST_PASS : Base.:*("failed: ", j"(concluded(it, Base.string(j\"vacuum.facing\")) == Base.string(j\"F = \\\\frac{1}{2}\"))")
+  truthy((concluded(it, Base.string(j"vacuum.facing")) == Base.string(j"F = 1"))) ? TEST_PASS : Base.:*("failed: ", j"(concluded(it, Base.string(j\"vacuum.facing\")) == Base.string(j\"F = 1\"))")
 end))
 
 
@@ -1977,7 +2563,7 @@ run_case(j"tests/theorems.ray:12 on closure", @dynamic_names(() -> begin
     (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((concluded(it, Base.string(j"force.range")) == Base.string(j"\\lambda = \\frac{2}{\\rho}"))) ? TEST_PASS : Base.:*("failed: ", j"(concluded(it, Base.string(j\"force.range\")) == Base.string(j\"\\\\lambda = \\\\frac{2}{\\\\rho}\"))")
+  truthy((concluded(it, Base.string(j"force.range")) == Base.string(j"\\lambda = \\frac{1}{\\rho}"))) ? TEST_PASS : Base.:*("failed: ", j"(concluded(it, Base.string(j\"force.range\")) == Base.string(j\"\\\\lambda = \\\\frac{1}{\\\\rho}\"))")
 end))
 
 
@@ -2013,7 +2599,7 @@ run_case(j"tests/theorems.ray:15 on closure", @dynamic_names(() -> begin
     (Base.:>(guard, 8) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((length(ids(it)) == 75.0)) ? TEST_PASS : Base.:*("failed: ", j"(length(ids(it)) == 75.0)")
+  truthy((length(ids(it)) == 77.0)) ? TEST_PASS : Base.:*("failed: ", j"(length(ids(it)) == 77.0)")
 end))
 
 

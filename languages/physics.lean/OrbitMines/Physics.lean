@@ -117,6 +117,4 @@ import OrbitMines.Physics.Part106
 import OrbitMines.Physics.Part107
 import OrbitMines.Physics.Part108
 import OrbitMines.Physics.Part109
-import OrbitMines.Physics.Part110
-import OrbitMines.Physics.Part111
 import OrbitMines.Physics.Theorems

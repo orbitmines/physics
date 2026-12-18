@@ -7,22 +7,53 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace HighZ
-ray_impl_field "name" : String := do
+namespace Law
+ray_impl_sfield "CACHE" : Value := do
+  return (← RMap.new)
+ray_impl_static "law" : Measured := do
+  if ωtruthy (ωisNull (← ωelem (← ωget (← cls% Law) "CACHE") ("law" : String))) then
+    (← (ωatSetter (← ωget (← cls% Law) "CACHE") ("law" : String)) (← call! (← cls% Measured) "of" (("law" : String)))) |> ωsink
+    pure ()
+  if ωtruthy (ωisNull (← ωelem (← ωget (← cls% Law) "CACHE") ("law" : String))) then
+    (← app! fail (("law is not on disk - run `npx ray measure` and try again" : String))) |> ωsink
+    pure ()
+  if true then return (← ωelem (← ωget (← cls% Law) "CACHE") ("law" : String))
   return ωnull
-ray_impl_field "redshift" : Float := do
+ray_impl_static "a0" : Float := do
+  if true then return (← ωelem (← ωget (← ωget (← cls% Law) "law") "header") ("a0" : String))
   return ωnull
-ray_impl_field "Mb" : Float := do
+ray_impl_static "carries" : Float := do
+  if true then return (← ωorElse (← ωelem (← ωget (← ωget (← cls% Law) "law") "header") ("carries" : String)) (do pure (0 : Float)))
   return ωnull
-ray_impl_field "Re" : Float := do
+ray_impl_static "theory" : String := do
+  if true then return (← ωorElse (← ωelem (← ωget (← ωget (← cls% Law) "law") "header") ("theory" : String)) (do pure ("G" : String)))
   return ωnull
-ray_impl_field "fraction" : Float := do
+ray_impl_static "boost" (gN_0 : Float) (scale_0 : Float) : Float := do
+  let A0_0 ← IO.mkRef (← ωget (← cls% Law) "a0")
+  let xs__0 ← IO.mkRef (← ωelem (← ωget (← ωget (← cls% Law) "law") "columns") ("gN" : String))
+  let ys__0 ← IO.mkRef (← ωelem (← ωget (← ωget (← cls% Law) "law") "columns") ("g" : String))
+  let want_0 ← IO.mkRef (← ωmul ((← ωdiv (← gN_0.get) (← scale_0.get))) (← A0_0.get))
+  let lo_0 ← IO.mkRef (0 : Float)
+  let hi_0 ← IO.mkRef (← ωsub (← ωget (← ωget (← cls% Law) "law") "rows") (1 : Float))
+  if ωtruthy (← ωle (← want_0.get) (← ωelem (← xs__0.get) (0 : Float))) then
+    if true then return (← ωmul ((← ωdiv (← ωelem (← ys__0.get) (0 : Float)) (← A0_0.get))) (← scale_0.get))
+    pure ()
+  if ωtruthy (← ωge (← want_0.get) (← ωelem (← xs__0.get) (← hi_0.get))) then
+    if true then return (← ωmul ((← ωdiv (← ωelem (← ys__0.get) (← hi_0.get)) (← A0_0.get))) (← scale_0.get))
+    pure ()
+  while ωtruthy (← ωgt (← ωsub (← hi_0.get) (← lo_0.get)) (1 : Float)) do
+    let mid_0 ← IO.mkRef (← dot! ((← ωdiv ((← ωadd (← lo_0.get) (← hi_0.get))) (2 : Float))) rfloor ())
+    if ωtruthy (← ωle (← ωelem (← xs__0.get) (← mid_0.get)) (← want_0.get)) then
+      (← ωwr lo_0 (← mid_0.get)) |> ωsink
+      pure ()
+    else
+      (← ωwr hi_0 (← mid_0.get)) |> ωsink
+      pure ()
+    pure ()
+  let t_0 ← IO.mkRef (← ωdiv ((← ωsub (← dot! (← want_0.get) rln ()) (← dot! (← ωelem (← xs__0.get) (← lo_0.get)) rln ()))) ((← ωsub (← dot! (← ωelem (← xs__0.get) (← hi_0.get)) rln ()) (← dot! (← ωelem (← xs__0.get) (← lo_0.get)) rln ()))))
+  if true then return (← ωmul ((← ωdiv (← dot! ((← ωadd (← dot! (← ωelem (← ys__0.get) (← lo_0.get)) rln ()) (← ωmul (← t_0.get) ((← ωsub (← dot! (← ωelem (← ys__0.get) (← hi_0.get)) rln ()) (← dot! (← ωelem (← ys__0.get) (← lo_0.get)) rln ())))))) rexp ()) (← A0_0.get))) (← scale_0.get))
   return ωnull
-ray_impl_field "err" : Float := do
-  return ωnull
-ray_impl_field "limit" : Bool := do
-  return ωnull
-end HighZ
+end Law
 
 
 

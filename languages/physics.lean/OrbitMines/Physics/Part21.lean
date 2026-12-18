@@ -197,7 +197,7 @@ ray_impl_method "share" (t_0 : Value) (c_0 : Float) : Float := do
   return ωnull
 ray_impl_method "share_at" (t_0 : Value) (c_0 : Float) (i_0 : Float) : Float := do
   let s_0 ← IO.mkRef (← call! self "symbols" ((← c_0.get)))
-  (← (ωatSetter (← s_0.get) ("ρ" : String)) (← call! self "activity" ((← ωelem (← ωget self "was") (← i_0.get))))) |> ωsink
+  (← (ωatSetter (← s_0.get) ("ρ" : String)) (← call! self "activity" ((← call! self "standing_now" ((← i_0.get)))))) |> ωsink
   let v_0 ← IO.mkRef (← call! (← ωget (← ωget (← t_0.get) "doing") "share") "at" ((← s_0.get)))
   if true then return (← ωtern (ωtruthy (← ωlt (← v_0.get) (0 : Float))) (do pure (0 : Float)) (do pure ((← ωtern (ωtruthy (← ωgt (← v_0.get) (1 : Float))) (do pure (1 : Float)) (do pure (← v_0.get))))))
   return ωnull
@@ -311,7 +311,24 @@ ray_impl_method "owns" (c_0 : Float) (a_0 : Float) : Float := do
   let s_0 ← IO.mkRef (← ωmul (← ωelem (← ωget self "fold_was") (← ωadd (← ωmul (← a_0.get) (← ωget self "cells")) (← c_0.get))) (← ωget self "edge"))
   if true then return (← ωtern (ωtruthy (← ωgt (← s_0.get) (1 : Float))) (do pure (1 : Float)) (do pure (← s_0.get)))
   return ωnull
+ray_impl_method "standing_now" (i_0 : Float) : Float := do
+  if true then return (← ωtern (ωtruthy (← ωget self "moved")) (do pure (← ωelem (← ωget self "out") (← i_0.get))) (do pure (← call! self "view" ((← i_0.get)))))
+  return ωnull
+ray_impl_getter "sweep_now" : Value := do
+  for i1 in [0:ωrangeN (← ωget self "cells")] do
+    let c_1 ← IO.mkRef (ωnatF i1)
+    let total_1 ← IO.mkRef (0 : Float)
+    for i2 in [0:ωrangeN (← ωget self "A")] do
+      let a_2 ← IO.mkRef (ωnatF i2)
+      (← ωwr total_1 (← ωadd (← total_1.get) (← call! self "activity" ((← call! self "standing_now" ((← ωadd (← ωmul (← a_2.get) (← ωget self "cells")) (← c_1.get)))))))) |> ωsink
+      pure ()
+    Value.null |> ωsink
+    (ωatSetter (← ωget self "rho") (← c_1.get)) (← ωdiv (← total_1.get) (← ωget self "A"))
+    pure ()
+  Value.null |> ωsink
+  return ωnull
 ray_impl_method "create" (terms_0 : (RList Value)) : Value := do
+  (← ωget self "sweep_now") |> ωsink
   for e1 in (← ωitems (← terms_0.get)) do
     let t_1 ← IO.mkRef e1
     for i2 in [0:ωrangeN (← ωget self "cells")] do
@@ -725,6 +742,10 @@ ray_impl_method "lean_toward" (cx_0 : Float) (cy_0 : Float) (r_0 : Float) : Floa
     pure ()
   Value.null |> ωsink
   if true then return (← ωtern (ωtruthy (← ωeqv (← count_0.get) (0 : Float))) (do pure (0 : Float)) (do pure (← ωdiv (← total_0.get) (← count_0.get))))
+  return ωnull
+ray_impl_method "filled" (rho_0 : Float) : Field := do
+  (ωsetter self "n") (← ωrfilled (← ωmul (← ωget self "cells") (← ωget self "A")) (← rho_0.get))
+  if true then return self
   return ωnull
 ray_impl_method "thrown" (x_0 : Float) (y_0 : Float) (mx_0 : Float) (ways_0 : Float) (px_0 : Float) (py_0 : Float) (tag_0 : Float) : Field := do
   let h_0 ← IO.mkRef (← new! Hole («x» := (← x_0.get), «y» := (← y_0.get), «mx» := (← mx_0.get), «ways» := (← ways_0.get)))

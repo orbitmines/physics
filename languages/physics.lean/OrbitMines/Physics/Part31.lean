@@ -7,29 +7,154 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Keyed
-ray_impl_field "keys" : (RList String) := do
-  return (← ωlst #[])
-ray_impl_field "vals" : object := do
-  return (← RMap.new)
-ray_impl_method "has" (k_0 : String) : Bool := do
-  if true then return (!ωisNull (← ωelem (← ωget self "vals") (← k_0.get)))
+namespace ExprReader
+ray_impl_field "text" : String := do
   return ωnull
-ray_impl_method "get" (k_0 : String) : Value := do
-  if true then return (← ωelem (← ωget self "vals") (← k_0.get))
+ray_impl_field "at" : Float := do
+  return (0 : Float)
+ray_impl_getter "peek" : Char := do
+  if true then return (← ωtern (ωtruthy (← ωlt (← ωget self "at") (← dot! (← ωget self "text") rlength ()))) (do pure (← ωelem (← dot! (← ωget self "text") rchars ()) (← ωget self "at"))) (do pure (0 : Float)))
   return ωnull
-ray_impl_method "set" (k_0 : String) (v_0 : Value) : Value := do
-  if ωtruthy (ωisNull (← ωelem (← ωget self "vals") (← k_0.get))) then
-    (← dot! (← ωget self "keys") rpush ((← k_0.get))) |> ωsink
+ray_impl_getter "skip" : Value := do
+  while ωtruthy (← ωeqv (← ωget self "peek") (32 : Float)) do
+    (ωsetter self "at") (← ωadd (← ωget self "at") (1 : Float))
     pure ()
-  (ωatSetter (← ωget self "vals") (← k_0.get)) (← v_0.get)
   return ωnull
-ray_impl_getter "values" : (RList Value) := do
-  if true then return (← dot! (← ωget self "keys") rmap ((fn! [k_2] do
-    if true then return (← ωelem (← ωget self "vals") (← k_2.get))
+ray_impl_method "eat" (n_0 : Float) : String := do
+  let got_0 ← IO.mkRef (← call! (← cls% Notation) "sub_" ((← ωget self "text"), (← ωget self "at"), (← ωadd (← ωget self "at") (← n_0.get))))
+  (ωsetter self "at") (← ωadd (← ωget self "at") (← n_0.get))
+  if true then return (← got_0.get)
+  return ωnull
+ray_impl_method "starts" (s_0 : String) : Bool := do
+  if true then return (← ωeqv (← call! (← cls% Notation) "sub_" ((← ωget self "text"), (← ωget self "at"), (← ωadd (← ωget self "at") (← dot! (← s_0.get) rlength ())))) (← s_0.get))
+  return ωnull
+ray_impl_method "take_while" (keep_0 : Value) : String := do
+  let k_0 ← IO.mkRef (← ωget self "at")
+  while ωtruthy (← ωandV (← ωlt (← k_0.get) (← dot! (← ωget self "text") rlength ())) (do pure (← app! (← keep_0.get) ((← ωelem (← dot! (← ωget self "text") rchars ()) (← k_0.get)))))) do
+    (← ωwr k_0 (← ωadd (← k_0.get) (1 : Float))) |> ωsink
+    pure ()
+  if true then return (← call! self "eat" ((← ωsub (← k_0.get) (← ωget self "at"))))
+  return ωnull
+ray_impl_getter "addition" : Expr := do
+  let left_0 ← IO.mkRef (← ωget self "product")
+  (← ωget self "skip") |> ωsink
+  while ωtruthy (← ωorV (← ωeqv (← ωget self "peek") (43 : Float)) (do pure ((← ωandV (← ωeqv (← ωget self "peek") (45 : Float)) (do pure (ωnotV (← call! self "starts" (("->" : String))))))))) do
+    let op_0 ← IO.mkRef (← call! self "eat" ((1 : Float)))
+    let right_0 ← IO.mkRef (← ωget self "product")
+    (← ωwr left_0 (← ωtern (ωtruthy (← ωeqv (← op_0.get) ("+" : String))) (do pure (← call! (← cls% Expr) "add" ((← ωlst #[(← left_0.get), (← right_0.get)])))) (do pure (← call! (← cls% Expr) "sub" ((← left_0.get), (← right_0.get)))))) |> ωsink
+    (← ωget self "skip") |> ωsink
+    pure ()
+  if true then return (← left_0.get)
+  return ωnull
+ray_impl_getter "product" : Expr := do
+  let left_0 ← IO.mkRef (← ωget self "power")
+  (← ωget self "skip") |> ωsink
+  while ωtruthy (← ωorV (← ωeqv (← ωget self "peek") (42 : Float)) (do pure (← ωeqv (← ωget self "peek") (47 : Float)))) do
+    let op_0 ← IO.mkRef (← call! self "eat" ((1 : Float)))
+    let right_0 ← IO.mkRef (← ωget self "power")
+    (← ωwr left_0 (← ωtern (ωtruthy (← ωeqv (← op_0.get) ("*" : String))) (do pure (← call! (← cls% Expr) "mul" ((← ωlst #[(← left_0.get), (← right_0.get)])))) (do pure (← call! (← cls% Expr) "div" ((← left_0.get), (← right_0.get)))))) |> ωsink
+    (← ωget self "skip") |> ωsink
+    pure ()
+  if true then return (← left_0.get)
+  return ωnull
+ray_impl_getter "power" : Expr := do
+  let base_0 ← IO.mkRef (← ωget self "unary")
+  (← ωget self "skip") |> ωsink
+  if ωtruthy (← ωeqv (← ωget self "peek") (94 : Float)) then
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    if true then return (← call! (← cls% Expr) "to_power" ((← base_0.get), (← ωget self "power")))
+    pure ()
+  if true then return (← base_0.get)
+  return ωnull
+ray_impl_getter "unary" : Expr := do
+  (← ωget self "skip") |> ωsink
+  if ωtruthy (← ωeqv (← ωget self "peek") (45 : Float)) then
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    if true then return (← call! (← cls% Expr) "neg" ((← ωget self "unary")))
+    pure ()
+  if true then return (← ωget self "postfix")
+  return ωnull
+ray_impl_getter "postfix" : Expr := do
+  let e_0 ← IO.mkRef (← ωget self "primary")
+  (← ωget self "skip") |> ωsink
+  while ωtruthy (← ωandV (← ωeqv (← ωget self "peek") (46 : Float)) (do pure (ωnotV (← call! (← cls% Notation) "is_digit" ((← call! (← cls% Notation) "char_at" ((← ωget self "text"), (← ωadd (← ωget self "at") (1 : Float))))))))) do
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    let name_0 ← IO.mkRef (← ωget self "word")
+    (← ωwr e_0 (← ωtern (ωtruthy (← ωeqv (← name_0.get) ("ln" : String))) (do pure (← call! (← cls% Expr) "log" ((← e_0.get)))) (do pure (← call! (← cls% Expr) "call" ((← name_0.get), (← e_0.get)))))) |> ωsink
+    pure ()
+  if true then return (← e_0.get)
+  return ωnull
+ray_impl_getter "word" : String := do
+  if true then return (← call! self "take_while" ((fn! [c_2] do
+    if true then return (← ωorV (← call! (← cls% Notation) "is_name" ((← c_2.get))) (do pure (← ωgt (← c_2.get) (127 : Float))))
     return ωnull)))
   return ωnull
-end Keyed
+ray_impl_getter "number" : Expr := do
+  if true then return (← call! (← cls% Expr) "num" ((ωparseNumber (← ωtoStr (← call! self "take_while" ((fn! [c_2] do
+    if true then return (← ωorV (← call! (← cls% Notation) "is_digit" ((← c_2.get))) (do pure (← ωeqv (← c_2.get) (46 : Float))))
+    return ωnull)))))))
+  return ωnull
+ray_impl_getter "quoted" : String := do
+  if true then return (← call! self "take_while" ((fn! [c_2] do
+    if true then return (← ωnev (← c_2.get) (34 : Float))
+    return ωnull)))
+  return ωnull
+ray_impl_getter "primary" : Expr := do
+  (← ωget self "skip") |> ωsink
+  let c_0 ← IO.mkRef (← ωget self "peek")
+  if ωtruthy (← ωeqv (← c_0.get) (40 : Float)) then
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    let e_0 ← IO.mkRef (← ωget self "addition")
+    (← ωget self "skip") |> ωsink
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    if true then return (← e_0.get)
+    pure ()
+  if ωtruthy (← call! (← cls% Notation) "is_digit" ((← c_0.get))) then
+    if true then return (← ωget self "number")
+    pure ()
+  if ωtruthy (← ωeqv (← c_0.get) (34 : Float)) then
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    let name_0 ← IO.mkRef (← dot! self rquoted ())
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    if true then return (← call! (← cls% Expr) "field" ((← call! (← cls% Expr) "name_of" ((← name_0.get)))))
+    pure ()
+  if ωtruthy (← call! self "starts" (("Solve.root(" : String))) then
+    (← call! self "eat" ((11 : Float))) |> ωsink
+    (← ωget self "skip") |> ωsink
+    (← ωget self "word") |> ωsink
+    (← ωget self "skip") |> ωsink
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    (← ωget self "skip") |> ωsink
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    let name_0 ← IO.mkRef (← dot! self rquoted ())
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    (← ωget self "skip") |> ωsink
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    (← ωget self "skip") |> ωsink
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    (← ωget self "word") |> ωsink
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    (← ωget self "skip") |> ωsink
+    (← call! self "eat" ((2 : Float))) |> ωsink
+    let body_0 ← IO.mkRef (← ωget self "addition")
+    (← ωget self "skip") |> ωsink
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    if true then return (← call! (← cls% Expr) "root" ((← body_0.get), (← call! (← cls% Expr) "name_of" ((← name_0.get)))))
+    pure ()
+  let name_0 ← IO.mkRef (← ωget self "word")
+  if ωtruthy (← ωandV (← ωeqv (← name_0.get) ("s" : String)) (do pure (← ωeqv (← ωget self "peek") (46 : Float)))) then
+    (← call! self "eat" ((1 : Float))) |> ωsink
+    if true then return (← call! (← cls% Expr) "field" ((← call! (← cls% Expr) "name_of" ((← ωget self "word")))))
+    pure ()
+  if ωtruthy (← ωandV (← ωeqv (← name_0.get) ("s" : String)) (do pure (← ωeqv (← ωget self "peek") (91 : Float)))) then
+    (← call! self "eat" ((2 : Float))) |> ωsink
+    let key_0 ← IO.mkRef (← dot! self rquoted ())
+    (← call! self "eat" ((2 : Float))) |> ωsink
+    if true then return (← call! (← cls% Expr) "field" ((← call! (← cls% Expr) "name_of" ((← key_0.get)))))
+    pure ()
+  if true then return (← call! (← cls% Expr) "field" ((← name_0.get)))
+  return ωnull
+end ExprReader
 
 
 

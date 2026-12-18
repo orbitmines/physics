@@ -7,1683 +7,315 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Simulation
-ray_impl_field "deg" : Float := do
+namespace Model
+ray_impl_field "theory" : Theory := do
   return ωnull
-ray_impl_sfield "UNIT_G" : Value := do
-  return (← ωdiv (← ωmul (← ωget (← cls% Sparc) "KMS") (← ωget (← cls% Sparc) "KMS")) (← ωget (← cls% Sparc) "KPC"))
-ray_impl_sfield "G_KPC" : Value := do
-  return (← ωdiv (← ωmul (← ωget (← cls% Sparc) "G_NEWTON") (← ωget (← cls% Sparc) "MSUN")) ((← ωmul (← ωmul (← ωget (← cls% Sparc) "KPC") (← ωget (← cls% Sparc) "KMS")) (← ωget (← cls% Sparc) "KMS"))))
-ray_impl_sfield "NSUB" : Value := do
-  return (16 : Float)
-ray_impl_sfield "NPHI" : Value := do
-  return (512 : Float)
-ray_impl_sfield "TABLE" : Value := do
-  return (128 : Float)
-ray_impl_sfield "REACH" : Value := do
-  return 1.3
-ray_impl_sfield "STARS" : Value := do
-  return (1024 : Float)
-ray_impl_sfield "ORBITS" : Value := do
-  return (3 : Float)
-ray_impl_sfield "PER_ORBIT" : Value := do
-  return (100 : Float)
-ray_impl_sfield "CAP" : Value := do
-  return (40000 : Float)
-ray_impl_sfield "CHUNK" : Value := do
-  return (250 : Float)
-ray_impl_sfield "SIGMA" : Value := do
-  return (10 : Float)
-ray_impl_sfield "FRAMES" : Value := do
-  return (120 : Float)
-ray_impl_sfield "FILM" : Value := do
-  return (4 : Float)
-ray_impl_sfield "GRID" : Value := do
-  return (17 : Float)
-ray_impl_sfield "FINE" : Value := do
-  return (9 : Float)
-ray_impl_sfield "PRIOR_Y" : Value := do
-  return 0.1
-ray_impl_sfield "STEP_Y" : Value := do
-  return 0.05
-ray_impl_sfield "STEP_D" : Value := do
-  return 0.5
-ray_impl_sfield "STEP_I" : Value := do
-  return 0.5
-ray_impl_sfield "THREAD" : Value := do
-  return ("  let i: u32 = P[7] + gid.y * 65536u + gid.x;" : String)
-ray_impl_sfield "ENTRY" : Value := do
-  return ("@compute @workgroup_size(64) fn" : String)
-ray_impl_sfield "ID" : Value := do
-  return ("(@builtin(global_invocation_id) gid: vec3<u32>) {" : String)
-ray_impl_sfield "NY" : Value := do
-  return (21 : Float)
-ray_impl_sfield "NB" : Value := do
-  return (11 : Float)
-ray_impl_sfield "RUNG_Y" : Value := do
-  return 0.05
-ray_impl_sfield "RUNG_B" : Value := do
-  return 0.1
-ray_impl_sfield "RINGS_IN" : Value := do
-  return (8 : Float)
-ray_impl_sfield "FAR_OFF" : Value := do
+ray_impl_sfield "NAMES" : Value := do
+  return (← ωlst #[("\\xi" : String), ("\\eta" : String), ("h" : String), ("\\mu" : String), ("\\langle\\rho\\rangle" : String), ("D" : String), ("DEG" : String), ("l.DEG" : String), ("\\nu" : String), ("\\sigma" : String), ("F" : String), ("\\bar{c}" : String), ("m'" : String), ("A'" : String), ("\\bar{R}'" : String), ("m_{\\Sigma}" : String), ("m_{\\Sigma}'" : String), ("\\mathcal{D}" : String), ("\\mathcal{D}'" : String), ("\\beta'" : String), ("\\beta\\cdot\\hat{d}" : String), ("\\beta'\\cdot\\hat{d}" : String), ("\\rho" : String), ("\\rho_{\\infty}" : String), ("DEG_{0}" : String), ("\\omega" : String), ("R" : String), ("r" : String), ("\\bar{r}" : String), ("\\bar{m}_{x}" : String), ("A" : String), ("\\bar{R}" : String), ("\\beta" : String), ("n_{f}" : String), ("\\sigma_{tr}" : String), ("L" : String), ("m" : String), ("\\delta" : String), ("g_{N}" : String), ("a_{0}" : String), ("\\Phi" : String)])
+ray_impl_sfield "RD" : Value := do
   return (30 : Float)
-ray_impl_sfield "OMEGA_M" : Value := do
-  return 0.315
-ray_impl_sfield "FILM_STARS" : Value := do
-  return (4096 : Float)
-ray_impl_sfield "FILM_TURNS" : Value := do
-  return 0.5
-ray_impl_sfield "SKY_EDGE" : Value := do
-  return (4 : Float)
-ray_impl_sfield "BRIGHTEST" : Value := do
-  return 0.995
-ray_impl_sfield "SURVEY_NAMES" : Value := do
-  return (← ωlst #[("S4G 3.6um" : String), ("Spitzer IRAC1 3.6um" : String), ("unWISE W1 3.4um" : String)])
-ray_impl_sfield "MYR" : Value := do
-  return (← ωdiv (← ωdiv (← ωget (← cls% Sparc) "KPC") (← ωget (← cls% Sparc) "KMS")) ((← ωmul 3.15576 (← ωpow (10 : Float) (13 : Float)))))
-ray_impl_sfield "SHAPE_H" : Value := do
-  return 0.13
-ray_impl_sfield "SHAPE_N" : Value := do
-  return (200 : Float)
-ray_impl_sfield "SHAPE_EDGES" : Value := do
-  return (120 : Float)
-ray_impl_sfield "MASSES" : Value := do
-  return (← ωlst #[(6 : Float), (12 : Float), (25 : Float)])
-ray_impl_sfield "SCALES" : Value := do
-  return (← ωlst #[(← ωneg 0.6), 1.2, (10 : Float)])
-ray_impl_sfield "GAS" : Value := do
-  return (← ωlst #[(0 : Float), 0.3, 0.6, 0.9])
-ray_impl_sfield "GAS_WIDE" : Value := do
-  return (← ωlst #[(1 : Float), (2 : Float), (3 : Float)])
-ray_impl_sfield "BULGE" : Value := do
-  return (← ωlst #[(0 : Float), 0.3])
-ray_impl_sfield "BULGE_A" : Value := do
-  return 0.1
-ray_impl_sfield "RADII" : Value := do
-  return (24 : Float)
-ray_impl_sfield "BIN" : Value := do
-  return 0.05
-ray_impl_static "thickness_of" (g_0 : Float) : Float := do
-  let rd_0 ← IO.mkRef (← ωelem (← ωelem (← ωget (← ωget (← cls% Sparc) "sample") "columns") ("Rdisk" : String)) (← g_0.get))
-  if true then return (← ωtern (ωtruthy (← ωgt (← rd_0.get) (0 : Float))) (do pure (← call! (← cls% Fmt) "max" ((← ωmul 0.196 (← dot! ((← ωmul 0.633 (← dot! (← rd_0.get) rln ()))) rexp ())), 0.02))) (do pure 0.2))
-  return ωnull
-ray_impl_static "kept" (g_0 : Float) (v_0 : Float) (ev_0 : Float) : Bool := do
-  if true then return (← ωandV (← ωandV (← ωandV (← call! (← cls% Sparc) "usable" ((← g_0.get))) (do pure (← ωgt (← v_0.get) (0 : Float)))) (do pure (← ωgt (← ev_0.get) (0 : Float)))) (do pure (← ωle (← ev_0.get) (← ωmul 0.1 (← v_0.get)))))
-  return ωnull
-ray_impl_static "law_wgsl" : String := do
-  if true then return (← dot! (← ωlst #[("fn boost(gN: f32, a0: f32) -> f32 {" : String), ("  let n: u32 = arrayLength(&L) / 2u;" : String), ("  let want: f32 = log(gN / a0);" : String), ("  if (want <= L[0]) { return exp(L[n]) * a0; }" : String), ("  if (want >= L[n - 1u]) { return exp(L[2u * n - 1u]) * a0; }" : String), ("  var lo: u32 = 0u;" : String), ("  var hi: u32 = n - 1u;" : String), ("  loop {" : String), ("    if (hi - lo <= 1u) { break; }" : String), ("    let mid: u32 = (lo + hi) / 2u;" : String), ("    if (L[mid] <= want) { lo = mid; } else { hi = mid; }" : String), ("  }" : String), ("  let t: f32 = (want - L[lo]) / (L[hi] - L[lo]);" : String), ("  return exp(L[n + lo] + t * (L[n + hi] - L[n + lo])) * a0;" : String), ("}" : String), ("fn felt(gN: f32, a0: f32) -> f32 {" : String), ("  if (gN > 0.0) { return boost(gN, a0); }" : String), ("  if (gN < 0.0) { return -boost(-gN, a0); }" : String), ("  return 0.0;" : String), ("}" : String)]) rjoin (("\n" : String)))
-  return ωnull
-ray_impl_static "pull_kernel" : String := do
-  let pi_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((3.141592653589793 : Float)))
-  if true then return (← dot! (← ωlst #[("// GENERATED from Simulation.ray: PULL - an annulus summed element by element at a radius in its plane, per unit of G M" : String), ("@group(0) @binding(0) var<storage, read> P: array<u32>;" : String), ("@group(0) @binding(1) var<storage, read> T: array<f32>;" : String), ("@group(0) @binding(2) var<storage, read_write> O: array<f32>;" : String), ("" ++ (← ωtoStr (← ωget (← cls% Simulation) "ENTRY")) ++ " PULL" ++ (← ωtoStr (← ωget (← cls% Simulation) "ID")) ++ "" : String), (← ωget (← cls% Simulation) "THREAD"), ("  if (i >= P[0]) { return; }" : String), ("  let r: f32 = T[4u * i];" : String), ("  let e0: f32 = T[4u * i + 1u];" : String), ("  let e1: f32 = T[4u * i + 2u];" : String), ("  let h: f32 = T[4u * i + 3u];" : String), ("  var total: f32 = 0.0;" : String), ("  var weight: f32 = 0.0;" : String), ("  for (var s: u32 = 0u; s < P[1]; s = s + 1u) {" : String), ("    let rs: f32 = e0 + (e1 - e0) * (f32(s) + 0.5) / f32(P[1]);" : String), ("    var ring: f32 = 0.0;" : String), ("    for (var p: u32 = 0u; p < P[2]; p = p + 1u) {" : String), ("      let sh: f32 = sin(" ++ (← ωtoStr (← pi_0.get)) ++ " * (f32(p) + 0.5) / f32(P[2]) / 2.0);" : String), ("      let bend: f32 = 2.0 * sh * sh;" : String), ("      let d2: f32 = (r - rs) * (r - rs) + 2.0 * r * rs * bend + h * h;" : String), ("      if (P[3] == 1u) { ring = ring + 1.0 / d2; } else { ring = ring + ((r - rs) + rs * bend) / (d2 * sqrt(d2)); }" : String), ("    }" : String), ("    total = total + rs * ring / f32(P[2]);" : String), ("    weight = weight + rs;" : String), ("  }" : String), ("  if (weight > 0.0) { O[i] = total / weight; } else { O[i] = 0.0; }" : String), ("}" : String)]) rjoin (("\n" : String)))
-  return ωnull
-ray_impl_static "law_kernel" : String := do
-  if true then return (← dot! (← ωlst #[("// GENERATED from Simulation.ray: LAW - what is felt at every place of every galaxy" : String), ("@group(0) @binding(0) var<storage, read> P: array<u32>;" : String), ("@group(0) @binding(1) var<storage, read> L: array<f32>;" : String), ("@group(0) @binding(2) var<storage, read> Q: array<f32>;" : String), ("@group(0) @binding(3) var<storage, read> N: array<f32>;" : String), ("@group(0) @binding(4) var<storage, read_write> O: array<f32>;" : String), (← ωget (← cls% Simulation) "law_wgsl"), ("" ++ (← ωtoStr (← ωget (← cls% Simulation) "ENTRY")) ++ " LAW" ++ (← ωtoStr (← ωget (← cls% Simulation) "ID")) ++ "" : String), (← ωget (← cls% Simulation) "THREAD"), ("  if (i >= P[0]) { return; }" : String), ("  let slot: u32 = u32(Q[6u * i]);" : String), ("  let gN: f32 = N[4u * slot] * Q[6u * i + 2u] + N[4u * slot + 1u] * Q[6u * i + 4u] + Q[6u * i + 3u];" : String), ("  O[i] = felt(gN, N[4u * slot + 2u]);" : String), ("}" : String)]) rjoin (("\n" : String)))
-  return ωnull
-ray_impl_static "fit_kernel" : String := do
-  let pi_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((3.141592653589793 : Float)))
-  let ln10_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((← dot! (10 : Float) rln ())))
-  let lyd_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YD")))))
-  let lyb_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YB")))))
-  let py_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((← ωget (← cls% Simulation) "PRIOR_Y")))
-  let ly0_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((← ωsub (← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YD"))) (← ωdiv (← ωmul (← ωget (← cls% Simulation) "RUNG_Y") (← ωsub (← ωget (← cls% Simulation) "NY") (1 : Float))) (2 : Float)))))
-  let lb0_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((← ωsub (← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YB"))) (← ωdiv (← ωmul (← ωget (← cls% Simulation) "RUNG_B") (← ωsub (← ωget (← cls% Simulation) "NB") (1 : Float))) (2 : Float)))))
-  let sy_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((← ωget (← cls% Simulation) "RUNG_Y")))
-  let sb_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((← ωget (← cls% Simulation) "RUNG_B")))
-  let topy_0 ← IO.mkRef (← call! (← cls% Shaded) "literal" ((← ωsub (← ωsub (← ωget (← cls% Simulation) "NY") (1 : Float)) 0.0001)))
-  let ny_0 ← IO.mkRef (← ωget (← cls% Simulation) "NY")
-  let nbs_0 ← IO.mkRef (← ωget (← cls% Simulation) "NB")
-  if true then return (← dot! (← ωlst #[("// GENERATED from Simulation.ray: FIT - the log of the posterior of the data's own freedoms, on a grid; L is each galaxy's ladder of solved fields" : String), ("@group(0) @binding(0) var<storage, read> P: array<u32>;" : String), ("@group(0) @binding(1) var<storage, read> L: array<f32>;" : String), ("@group(0) @binding(2) var<storage, read> Q: array<f32>;" : String), ("@group(0) @binding(3) var<storage, read> G: array<f32>;" : String), ("@group(0) @binding(4) var<storage, read_write> O: array<f32>;" : String), ("" ++ (← ωtoStr (← ωget (← cls% Simulation) "ENTRY")) ++ " FIT" ++ (← ωtoStr (← ωget (← cls% Simulation) "ID")) ++ "" : String), (← ωget (← cls% Simulation) "THREAD"), ("  let n: u32 = P[1];" : String), ("  let C: u32 = n * n * n * n;" : String), ("  if (i >= P[0] * C) { return; }" : String), ("  let j: u32 = i / C;" : String), ("  let c: u32 = i % C;" : String), ("  let h: f32 = f32((n - 1u) / 2u);" : String), ("  let b: u32 = 16u * j;" : String), ("  let D: f32 = G[b + 2u];" : String), ("  let eD: f32 = G[b + 3u];" : String), ("  let inc: f32 = G[b + 4u];" : String), ("  let einc: f32 = G[b + 5u];" : String), ("  let a0: f32 = G[b + 6u];" : String), ("  let ly: f32 = G[b + 8u] + (f32(c % n) - h) * G[b + 12u];" : String), ("  let lb: f32 = G[b + 9u] + (f32((c / n) % n) - h) * G[b + 12u];" : String), ("  let Dp: f32 = G[b + 10u] + (f32((c / (n * n)) % n) - h) * G[b + 13u] * eD;" : String), ("  let ip: f32 = G[b + 11u] + (f32(c / (n * n * n)) - h) * G[b + 14u] * einc;" : String), ("  if (Dp <= 0.0 || ip <= 0.5 || ip > 90.0) { O[i] = -1e30; return; }" : String), ("  let uy: f32 = clamp((ly - " ++ (← ωtoStr (← ly0_0.get)) ++ ") / " ++ (← ωtoStr (← sy_0.get)) ++ ", 0.0, " ++ (← ωtoStr (← topy_0.get)) ++ ");" : String), ("  let ky: u32 = u32(floor(uy));" : String), ("  let fy: f32 = uy - floor(uy);" : String), ("  var nb: u32 = 1u;" : String), ("  if (G[b + 7u] > 0.0) { nb = " ++ (← ωtoStr (← nbs_0.get)) ++ "u; }" : String), ("  var ub: f32 = 0.0;" : String), ("  if (nb > 1u) { ub = clamp((lb - " ++ (← ωtoStr (← lb0_0.get)) ++ ") / " ++ (← ωtoStr (← sb_0.get)) ++ ", 0.0, f32(nb - 1u) - 0.0001); }" : String), ("  let kb: u32 = u32(floor(ub));" : String), ("  let fb: f32 = ub - floor(ub);" : String), ("  let kb1: u32 = min(kb + 1u, nb - 1u);" : String), ("  let base: u32 = u32(G[b + 15u]);" : String), ("  let f: f32 = Dp / D;" : String), ("  let s: f32 = sin(inc * " ++ (← ωtoStr (← pi_0.get)) ++ " / 180.0) / sin(ip * " ++ (← ωtoStr (← pi_0.get)) ++ " / 180.0);" : String), ("  var chi: f32 = 0.0;" : String), ("  let start: u32 = u32(G[b]);" : String), ("  let stop: u32 = start + u32(G[b + 1u]);" : String), ("  for (var p: u32 = start; p < stop; p = p + 1u) {" : String), ("    let q: u32 = 8u * p;" : String), ("    let o: u32 = p - start;" : String), ("    let cnt: u32 = u32(G[b + 1u]);" : String), ("    let lo: f32 = (1.0 - fy) * L[base + (kb * " ++ (← ωtoStr (← ny_0.get)) ++ "u + ky) * cnt + o] + fy * L[base + (kb * " ++ (← ωtoStr (← ny_0.get)) ++ "u + ky + 1u) * cnt + o];" : String), ("    let hi: f32 = (1.0 - fy) * L[base + (kb1 * " ++ (← ωtoStr (← ny_0.get)) ++ "u + ky) * cnt + o] + fy * L[base + (kb1 * " ++ (← ωtoStr (← ny_0.get)) ++ "u + ky + 1u) * cnt + o];" : String), ("    let g: f32 = (1.0 - fb) * lo + fb * hi;" : String), ("    let vm: f32 = sqrt(max(f * Q[q] * g, 0.0));" : String), ("    let d: f32 = (Q[q + 1u] * s - vm) / (Q[q + 2u] * s);" : String), ("    chi = chi + d * d;" : String), ("  }" : String), ("  let py: f32 = (ly - " ++ (← ωtoStr (← lyd_0.get)) ++ ") / " ++ (← ωtoStr (← py_0.get)) ++ ";" : String), ("  let pb: f32 = G[b + 7u] * (lb - " ++ (← ωtoStr (← lyb_0.get)) ++ ") / " ++ (← ωtoStr (← py_0.get)) ++ ";" : String), ("  var pd: f32 = 0.0;" : String), ("  if (eD > 0.0) { pd = (Dp - D) / eD; }" : String), ("  var pi_: f32 = 0.0;" : String), ("  if (einc > 0.0) { pi_ = (ip - inc) / einc; }" : String), ("  O[i] = -0.5 * (chi + py * py + pb * pb + pd * pd + pi_ * pi_);" : String), ("}" : String)]) rjoin (("\n" : String)))
-  return ωnull
-ray_impl_static "best_kernel" : String := do
-  if true then return (← dot! (← ωlst #[("// GENERATED from Simulation.ray: BEST - each galaxy's best point of its grid" : String), ("@group(0) @binding(0) var<storage, read> P: array<u32>;" : String), ("@group(0) @binding(1) var<storage, read> V: array<f32>;" : String), ("@group(0) @binding(2) var<storage, read_write> O: array<f32>;" : String), ("" ++ (← ωtoStr (← ωget (← cls% Simulation) "ENTRY")) ++ " BEST" ++ (← ωtoStr (← ωget (← cls% Simulation) "ID")) ++ "" : String), (← ωget (← cls% Simulation) "THREAD"), ("  if (i >= P[0]) { return; }" : String), ("  var best: f32 = -3e38;" : String), ("  var pos: u32 = 0u;" : String), ("  for (var c: u32 = 0u; c < P[1]; c = c + 1u) {" : String), ("    let v: f32 = V[i * P[1] + c];" : String), ("    if (v > best) { best = v; pos = c; }" : String), ("  }" : String), ("  O[2u * i] = f32(pos);" : String), ("  O[2u * i + 1u] = best;" : String), ("}" : String)]) rjoin (("\n" : String)))
-  return ωnull
-ray_impl_static "stars_kernel" : String := do
-  if true then return (← dot! (← ωlst #[("// GENERATED from Simulation.ray: STARS - tracers followed on every galaxy's field" : String), ("@group(0) @binding(0) var<storage, read> P: array<u32>;" : String), ("@group(0) @binding(1) var<storage, read> L: array<f32>;" : String), ("@group(0) @binding(2) var<storage, read> GT: array<f32>;" : String), ("@group(0) @binding(3) var<storage, read> GI: array<f32>;" : String), ("@group(0) @binding(4) var<storage, read_write> S: array<f32>;" : String), ("@group(0) @binding(5) var<storage, read_write> F: array<f32>;" : String), ("fn g_at(j: u32, r: f32) -> f32 {" : String), ("  let rmax: f32 = GI[12u * j];" : String), ("  let T: u32 = P[2];" : String), ("  let base: u32 = j * T;" : String), ("  let u: f32 = r / rmax * f32(T);" : String), ("  if (u <= 1.0) { return GT[base] * u; }" : String), ("  if (u >= f32(T)) { return GT[base + T - 1u] * rmax / r; }" : String), ("  let t0: u32 = u32(floor(u)) - 1u;" : String), ("  let fr: f32 = u - floor(u);" : String), ("  return GT[base + t0] * (1.0 - fr) + GT[base + t0 + 1u] * fr;" : String), ("}" : String), ("" ++ (← ωtoStr (← ωget (← cls% Simulation) "ENTRY")) ++ " START" ++ (← ωtoStr (← ωget (← cls% Simulation) "ID")) ++ "" : String), (← ωget (← cls% Simulation) "THREAD"), ("  if (i >= P[0]) { return; }" : String), ("  let j: u32 = i / P[1];" : String), ("  let k: u32 = 10u * i;" : String), ("  let r0: f32 = S[k];" : String), ("  let phi: f32 = S[k + 1u];" : String), ("  let sig: f32 = GI[12u * j + 9u];" : String), ("  let g: f32 = g_at(j, r0);" : String), ("  let vp: f32 = sqrt(max(r0 * g, 0.0)) + sig * S[k + 2u];" : String), ("  let vr: f32 = sig * S[k + 3u];" : String), ("  let c: f32 = cos(phi);" : String), ("  let s: f32 = sin(phi);" : String), ("  S[k] = r0 * c;" : String), ("  S[k + 1u] = r0 * s;" : String), ("  S[k + 2u] = vr * c - vp * s;" : String), ("  S[k + 3u] = vr * s + vp * c;" : String), ("  S[k + 4u] = 0.0 - g * c;" : String), ("  S[k + 5u] = 0.0 - g * s;" : String), ("  S[k + 6u] = 0.0;" : String), ("  S[k + 7u] = 0.0;" : String), ("  S[k + 8u] = 0.0;" : String), ("}" : String), ("" ++ (← ωtoStr (← ωget (← cls% Simulation) "ENTRY")) ++ " STEP" ++ (← ωtoStr (← ωget (← cls% Simulation) "ID")) ++ "" : String), (← ωget (← cls% Simulation) "THREAD"), ("  if (i >= P[0]) { return; }" : String), ("  let j: u32 = i / P[1];" : String), ("  let b: u32 = 12u * j;" : String), ("  let dt: f32 = GI[b + 1u];" : String), ("  let n: u32 = u32(GI[b + 2u]);" : String), ("  let avg_from: u32 = u32(GI[b + 3u]);" : String), ("  let film: f32 = GI[b + 4u];" : String), ("  let every: u32 = max(u32(GI[b + 7u]), 1u);" : String), ("  let ffrom: u32 = u32(GI[b + 8u]);" : String), ("  let k: u32 = 10u * i;" : String), ("  var x: f32 = S[k];" : String), ("  var y: f32 = S[k + 1u];" : String), ("  var vx: f32 = S[k + 2u];" : String), ("  var vy: f32 = S[k + 3u];" : String), ("  var ax: f32 = S[k + 4u];" : String), ("  var ay: f32 = S[k + 5u];" : String), ("  var sr: f32 = S[k + 6u];" : String), ("  var sv: f32 = S[k + 7u];" : String), ("  var sn: f32 = S[k + 8u];" : String), ("  let stop: u32 = min(P[4], n);" : String), ("  for (var t: u32 = P[3]; t < stop; t = t + 1u) {" : String), ("    vx = vx + 0.5 * ax * dt;" : String), ("    vy = vy + 0.5 * ay * dt;" : String), ("    x = x + vx * dt;" : String), ("    y = y + vy * dt;" : String), ("    let r: f32 = max(sqrt(x * x + y * y), 1e-6);" : String), ("    let g: f32 = g_at(j, r);" : String), ("    ax = 0.0 - g * x / r;" : String), ("    ay = 0.0 - g * y / r;" : String), ("    vx = vx + 0.5 * ax * dt;" : String), ("    vy = vy + 0.5 * ay * dt;" : String), ("    if (t >= avg_from) {" : String), ("      sr = sr + r;" : String), ("      sv = sv + (x * vy - y * vx) / r;" : String), ("      sn = sn + 1.0;" : String), ("    }" : String), ("    let kk: u32 = t + 1u;" : String), ("    if (film >= 0.0 && kk > ffrom && (kk - ffrom) % every == 0u) {" : String), ("      let fr: u32 = (kk - ffrom) / every - 1u;" : String), ("      if (fr < P[5]) {" : String), ("        let o: u32 = ((u32(film) * P[1] + i % P[1]) * P[5] + fr) * 2u;" : String), ("        F[o] = x;" : String), ("        F[o + 1u] = y;" : String), ("      }" : String), ("    }" : String), ("  }" : String), ("  S[k] = x;" : String), ("  S[k + 1u] = y;" : String), ("  S[k + 2u] = vx;" : String), ("  S[k + 3u] = vy;" : String), ("  S[k + 4u] = ax;" : String), ("  S[k + 5u] = ay;" : String), ("  S[k + 6u] = sr;" : String), ("  S[k + 7u] = sv;" : String), ("  S[k + 8u] = sn;" : String), ("}" : String)]) rjoin (("\n" : String)))
-  return ωnull
-ray_impl_static "runnable" : (RList Float) := do
-  let C_0 ← IO.mkRef (← ωget (← ωget (← cls% Sparc) "curves") "columns")
-  let counts_0 ← IO.mkRef (← RMap.new)
-  for i1 in [0:ωrangeN (← ωget (← ωget (← cls% Sparc) "curves") "rows")] do
-    let i_1 ← IO.mkRef (ωnatF i1)
-    let g_1 ← IO.mkRef (← ωelem (← ωelem (← C_0.get) ("galaxy" : String)) (← i_1.get))
-    if ωtruthy (← ωandV (← ωgt (← ωelem (← ωelem (← C_0.get) ("R" : String)) (← i_1.get)) (0 : Float)) (do pure (← ωgt (← ωelem (← ωelem (← C_0.get) ("Vobs" : String)) (← i_1.get)) (0 : Float)))) then
-      (← (ωatSetter (← counts_0.get) ("" ++ (← ωtoStr (← g_1.get)) ++ "" : String)) (← ωadd ((← ωorElse (← ωelem (← counts_0.get) ("" ++ (← ωtoStr (← g_1.get)) ++ "" : String)) (do pure (0 : Float)))) (1 : Float))) |> ωsink
+ray_impl_field "store" : Store := do
+  return (← ωget (← new! Prover («theory» := (← ωget self "theory"))) "closure")
+ray_impl_field "cache" : object := do
+  return (← RMap.new)
+ray_impl_method "fact" (of__0 : String) : Fact := do
+  let law_0 ← IO.mkRef (← call! (← cls% Aggregate) "of" ((← ωget self "theory")))
+  let st_0 ← IO.mkRef (← call! (← ωget (← law_0.get) "chain") "get" (("of:" ++ (← ωtoStr (← of__0.get)) ++ "" : String)))
+  if ωtruthy (!ωisNull (← st_0.get)) then
+    if true then return (← ωget (← st_0.get) "fact")
+    pure ()
+  let found_0 ← IO.mkRef ωnull
+  for e1 in (← ωitems (← call! (← ωget self "store") "all" (("is" : String)))) do
+    let f_1 ← IO.mkRef e1
+    if ωtruthy (← ωandV (ωisNull (← found_0.get)) (do pure (← ωeqv (← ωget (← f_1.get) "of") (← of__0.get)))) then
+      (← ωwr found_0 (← f_1.get)) |> ωsink
       pure ()
     pure ()
   Value.null |> ωsink
-  if true then return (← dot! (← ωrrange (← dot! (← ωget (← cls% Sparc) "names") rlength ())) rfilter ((fn! [g_2] do
-    if true then return (← ωge ((← ωorElse (← ωelem (← counts_0.get) ("" ++ (← ωtoStr (← g_2.get)) ++ "" : String)) (do pure (0 : Float)))) (3 : Float))
-    return ωnull)))
+  if true then return (← found_0.get)
   return ωnull
-ray_impl_static "rows_of" (g_0 : Float) : (RList Value) := do
-  let C_0 ← IO.mkRef (← ωget (← ωget (← cls% Sparc) "curves") "columns")
-  let mine_0 ← IO.mkRef (← dot! (← ωrrange (← ωget (← ωget (← cls% Sparc) "curves") "rows")) rfilter ((fn! [i_2] do
-    if true then return (← ωandV (← ωandV (← ωeqv (← ωelem (← ωelem (← C_0.get) ("galaxy" : String)) (← i_2.get)) (← g_0.get)) (do pure (← ωgt (← ωelem (← ωelem (← C_0.get) ("R" : String)) (← i_2.get)) (0 : Float)))) (do pure (← ωgt (← ωelem (← ωelem (← C_0.get) ("Vobs" : String)) (← i_2.get)) (0 : Float))))
-    return ωnull)))
-  if true then return (← dot! (← dot! (← mine_0.get) rmap ((fn! [i_3] do
-    if true then return (← ωlst #[(← ωelem (← ωelem (← C_0.get) ("R" : String)) (← i_3.get)), (← ωelem (← ωelem (← C_0.get) ("Vobs" : String)) (← i_3.get)), (← ωelem (← ωelem (← C_0.get) ("e_Vobs" : String)) (← i_3.get)), (← ωelem (← ωelem (← C_0.get) ("Vgas" : String)) (← i_3.get)), (← ωelem (← ωelem (← C_0.get) ("Vdisk" : String)) (← i_3.get)), (← ωelem (← ωelem (← C_0.get) ("Vbul" : String)) (← i_3.get)), (← ωtern (ωtruthy (← call! (← cls% Simulation) "kept" ((← g_0.get), (← ωelem (← ωelem (← C_0.get) ("Vobs" : String)) (← i_3.get)), (← ωelem (← ωelem (← C_0.get) ("e_Vobs" : String)) (← i_3.get))))) (do pure (1 : Float)) (do pure (0 : Float)))])
-    return ωnull))) rsorted_by ((fn! [r_2] do
-    if true then return (← ωelem (← r_2.get) (0 : Float))
-    return ωnull)))
-  return ωnull
-ray_impl_static "edges_of" (rs_0 : (RList Value)) : (RList Float) := do
-  let n_0 ← IO.mkRef (← dot! (← rs_0.get) rlength ())
-  if true then return (← dot! (← dot! (← ωlst #[(0 : Float), (← ωdiv (← ωelem (← ωelem (← rs_0.get) (0 : Float)) (0 : Float)) (2 : Float))]) rconcat ((← dot! (← ωrrange (← ωsub (← n_0.get) (1 : Float))) rmap ((fn! [i_2] do
-    if true then return (← ωdiv ((← ωadd (← ωelem (← ωelem (← rs_0.get) (← i_2.get)) (0 : Float)) (← ωelem (← ωelem (← rs_0.get) (← ωadd (← i_2.get) (1 : Float))) (0 : Float)))) (2 : Float))
-    return ωnull))))) rconcat ((← ωlst #[(← ωadd (← ωelem (← ωelem (← rs_0.get) (← ωsub (← n_0.get) (1 : Float))) (0 : Float)) (← ωdiv ((← ωsub (← ωelem (← ωelem (← rs_0.get) (← ωsub (← n_0.get) (1 : Float))) (0 : Float)) (← ωelem (← ωelem (← rs_0.get) (← ωsub (← n_0.get) (2 : Float))) (0 : Float)))) (2 : Float)))])))
-  return ωnull
-ray_impl_static "bulge_arrives" (rs_0 : (RList Value)) (r_0 : Float) (h_0 : Float) : Float := do
-  let got_0 ← IO.mkRef (0 : Float)
-  let was_0 ← IO.mkRef (0 : Float)
-  for e1 in (← ωitems (← rs_0.get)) do
-    let row_1 ← IO.mkRef e1
-    let inside_1 ← IO.mkRef (← call! (← cls% Fmt) "max" ((← was_0.get), (← ωmul (← ωmul (← ωelem (← row_1.get) (5 : Float)) (← dot! (← ωelem (← row_1.get) (5 : Float)) rabs ())) (← ωelem (← row_1.get) (0 : Float)))))
-    let m_1 ← IO.mkRef (← ωsub (← inside_1.get) (← was_0.get))
-    let a_1 ← IO.mkRef (← ωelem (← row_1.get) (0 : Float))
-    if ωtruthy (← ωandV (← ωgt (← m_1.get) (0 : Float)) (do pure (← ωgt (← r_0.get) (0 : Float)))) then
-      (← ωwr got_0 (← ωadd (← got_0.get) (← ωdiv (← ωmul (← m_1.get) (← dot! ((← ωdiv ((← ωadd (← r_0.get) (← a_1.get))) (← call! (← cls% Fmt) "max" ((← dot! ((← ωsub (← r_0.get) (← a_1.get))) rabs ()), (← h_0.get))))) rln ())) ((← ωmul (← ωmul (2 : Float) (← a_1.get)) (← r_0.get)))))) |> ωsink
-      pure ()
-    (← ωwr was_0 (← inside_1.get)) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← got_0.get)
-  return ωnull
-ray_impl_static "bulge_at" (rs_0 : (RList Value)) (r_0 : Float) : Float := do
-  let n_0 ← IO.mkRef (← dot! (← rs_0.get) rlength ())
-  let inside_0 ← IO.mkRef (← ωlst #[])
-  let most_0 ← IO.mkRef (0 : Float)
-  for e1 in (← ωitems (← rs_0.get)) do
-    let row_1 ← IO.mkRef e1
-    (← ωwr most_0 (← call! (← cls% Fmt) "max" ((← most_0.get), (← ωmul (← ωmul (← ωelem (← row_1.get) (5 : Float)) (← dot! (← ωelem (← row_1.get) (5 : Float)) rabs ())) (← ωelem (← row_1.get) (0 : Float)))))) |> ωsink
-    (← dot! (← inside_0.get) rpush ((← most_0.get))) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if ωtruthy (← ωorV (← ωle (← most_0.get) (0 : Float)) (do pure (← ωle (← r_0.get) (0 : Float)))) then
-    if true then return (0 : Float)
-    pure ()
-  if ωtruthy (← ωle (← r_0.get) (← ωelem (← ωelem (← rs_0.get) (0 : Float)) (0 : Float))) then
-    if true then return (← ωdiv (← ωmul (← ωelem (← inside_0.get) (0 : Float)) (← ωpow ((← ωdiv (← r_0.get) (← ωelem (← ωelem (← rs_0.get) (0 : Float)) (0 : Float)))) (3 : Float))) ((← ωmul (← r_0.get) (← r_0.get))))
-    pure ()
-  if ωtruthy (← ωge (← r_0.get) (← ωelem (← ωelem (← rs_0.get) (← ωsub (← n_0.get) (1 : Float))) (0 : Float))) then
-    if true then return (← ωdiv (← ωelem (← inside_0.get) (← ωsub (← n_0.get) (1 : Float))) ((← ωmul (← r_0.get) (← r_0.get))))
-    pure ()
-  let k_0 ← IO.mkRef (0 : Float)
-  while ωtruthy (← ωlt (← ωelem (← ωelem (← rs_0.get) (← ωadd (← k_0.get) (1 : Float))) (0 : Float)) (← r_0.get)) do
-    (← ωwr k_0 (← ωadd (← k_0.get) (1 : Float))) |> ωsink
-    pure ()
-  let f_0 ← IO.mkRef (← ωdiv ((← ωsub (← r_0.get) (← ωelem (← ωelem (← rs_0.get) (← k_0.get)) (0 : Float)))) ((← ωsub (← ωelem (← ωelem (← rs_0.get) (← ωadd (← k_0.get) (1 : Float))) (0 : Float)) (← ωelem (← ωelem (← rs_0.get) (← k_0.get)) (0 : Float)))))
-  if true then return (← ωdiv ((← ωadd (← ωmul (← ωelem (← inside_0.get) (← k_0.get)) ((← ωsub (1 : Float) (← f_0.get)))) (← ωmul (← ωelem (← inside_0.get) (← ωadd (← k_0.get) (1 : Float))) (← f_0.get)))) ((← ωmul (← r_0.get) (← r_0.get))))
-  return ωnull
-ray_impl_static "linear" (A_0 : (RList Value)) (bv_0 : (RList Float)) : (RList Float) := do
-  let n_0 ← IO.mkRef (← dot! (← bv_0.get) rlength ())
-  let M_0 ← IO.mkRef (← dot! (← ωrrange (← n_0.get)) rmap ((fn! [i_2] do
-    if true then return (← dot! (← dot! (← ωrrange (← n_0.get)) rmap ((fn! [j_4] do
-      if true then return (← ωelem (← ωelem (← A_0.get) (← i_2.get)) (← j_4.get))
-      return ωnull))) rconcat ((← ωlst #[(← ωelem (← bv_0.get) (← i_2.get))])))
-    return ωnull)))
-  for i1 in [0:ωrangeN (← n_0.get)] do
-    let c_1 ← IO.mkRef (ωnatF i1)
-    let p_1 ← IO.mkRef (← c_1.get)
-    for i2 in [0:ωrangeN (← ωsub (← n_0.get) (← c_1.get))] do
-      let k_2 ← IO.mkRef (ωnatF i2)
-      if ωtruthy (← ωgt (← dot! (← ωelem (← ωelem (← M_0.get) (← ωadd (← c_1.get) (← k_2.get))) (← c_1.get)) rabs ()) (← dot! (← ωelem (← ωelem (← M_0.get) (← p_1.get)) (← c_1.get)) rabs ())) then
-        (← ωwr p_1 (← ωadd (← c_1.get) (← k_2.get))) |> ωsink
-        pure ()
-      pure ()
-    Value.null |> ωsink
-    let swap_1 ← IO.mkRef (← ωelem (← M_0.get) (← c_1.get))
-    (ωatSetter (← M_0.get) (← c_1.get)) (← ωelem (← M_0.get) (← p_1.get))
-    (ωatSetter (← M_0.get) (← p_1.get)) (← swap_1.get)
-    if ωtruthy (← ωnev (← ωelem (← ωelem (← M_0.get) (← c_1.get)) (← c_1.get)) (0 : Float)) then
-      for i2 in [0:ωrangeN (← ωsub (← ωsub (← n_0.get) (← c_1.get)) (1 : Float))] do
-        let k_2 ← IO.mkRef (ωnatF i2)
-        let r_2 ← IO.mkRef (← ωadd (← ωadd (← c_1.get) (1 : Float)) (← k_2.get))
-        let f_2 ← IO.mkRef (← ωdiv (← ωelem (← ωelem (← M_0.get) (← r_2.get)) (← c_1.get)) (← ωelem (← ωelem (← M_0.get) (← c_1.get)) (← c_1.get)))
-        for i3 in [0:ωrangeN (← ωsub (← ωadd (← n_0.get) (1 : Float)) (← c_1.get))] do
-          let m_3 ← IO.mkRef (ωnatF i3)
-          (ωatSetter (← ωelem (← M_0.get) (← r_2.get)) (← ωadd (← c_1.get) (← m_3.get))) (← ωsub (← ωelem (← ωelem (← M_0.get) (← r_2.get)) (← ωadd (← c_1.get) (← m_3.get))) (← ωmul (← f_2.get) (← ωelem (← ωelem (← M_0.get) (← c_1.get)) (← ωadd (← c_1.get) (← m_3.get)))))
-          pure ()
-        Value.null |> ωsink
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    pure ()
-  Value.null |> ωsink
-  let x_0 ← IO.mkRef (← ωrfilled (← n_0.get) (0 : Float))
-  for i1 in [0:ωrangeN (← n_0.get)] do
-    let k_1 ← IO.mkRef (ωnatF i1)
-    let r_1 ← IO.mkRef (← ωsub (← ωsub (← n_0.get) (1 : Float)) (← k_1.get))
-    let s_1 ← IO.mkRef (← ωelem (← ωelem (← M_0.get) (← r_1.get)) (← n_0.get))
-    for i2 in [0:ωrangeN (← ωsub (← ωsub (← n_0.get) (← r_1.get)) (1 : Float))] do
-      let m_2 ← IO.mkRef (ωnatF i2)
-      (← ωwr s_1 (← ωsub (← s_1.get) (← ωmul (← ωelem (← ωelem (← M_0.get) (← r_1.get)) (← ωadd (← ωadd (← r_1.get) (1 : Float)) (← m_2.get))) (← ωelem (← x_0.get) (← ωadd (← ωadd (← r_1.get) (1 : Float)) (← m_2.get)))))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    (ωatSetter (← x_0.get) (← r_1.get)) (← ωtern (ωtruthy (← ωnev (← ωelem (← ωelem (← M_0.get) (← r_1.get)) (← r_1.get)) (0 : Float))) (do pure (← ωdiv (← s_1.get) (← ωelem (← ωelem (← M_0.get) (← r_1.get)) (← r_1.get)))) (do pure (0 : Float)))
-    pure ()
-  Value.null |> ωsink
-  if true then return (← x_0.get)
-  return ωnull
-ray_impl_static "nnls" (K_0 : (RList Value)) (want_0 : (RList Float)) : (RList Float) := do
-  let m_0 ← IO.mkRef (← dot! (← want_0.get) rlength ())
-  let n_0 ← IO.mkRef (← dot! (← ωelem (← K_0.get) (0 : Float)) rlength ())
-  let top_0 ← IO.mkRef (0 : Float)
-  for e1 in (← ωitems (← want_0.get)) do
-    let t_1 ← IO.mkRef e1
-    (← ωwr top_0 (← call! (← cls% Fmt) "max" ((← top_0.get), (← dot! (← t_1.get) rabs ())))) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if ωtruthy (← ωle (← top_0.get) (0 : Float)) then
-    if true then return (← ωrfilled (← n_0.get) (0 : Float))
-    pure ()
-  let wt_0 ← IO.mkRef (← dot! (← want_0.get) rmap ((fn! [t_2] do
-    if true then return (← ωdiv (1 : Float) (← call! (← cls% Fmt) "max" ((← dot! (← t_2.get) rabs ()), (← ωmul 0.02 (← top_0.get)))))
-    return ωnull)))
-  let A_0 ← IO.mkRef (← dot! (← ωrrange (← n_0.get)) rmap ((fn! [a_2] do
-    if true then return (← dot! (← ωrrange (← n_0.get)) rmap ((fn! [b_4] do
-      let s_4 ← IO.mkRef (0 : Float)
-      for i5 in [0:ωrangeN (← m_0.get)] do
-        let i_5 ← IO.mkRef (ωnatF i5)
-        (← ωwr s_4 (← ωadd (← s_4.get) (← ωmul (← ωmul (← ωmul (← ωelem (← wt_0.get) (← i_5.get)) (← ωelem (← wt_0.get) (← i_5.get))) (← ωelem (← ωelem (← K_0.get) (← i_5.get)) (← a_2.get))) (← ωelem (← ωelem (← K_0.get) (← i_5.get)) (← b_4.get))))) |> ωsink
-        pure ()
-      Value.null |> ωsink
-      if true then return (← s_4.get)
-      return ωnull)))
-    return ωnull)))
-  let bv_0 ← IO.mkRef (← dot! (← ωrrange (← n_0.get)) rmap ((fn! [a_2] do
-    let s_2 ← IO.mkRef (0 : Float)
-    for i3 in [0:ωrangeN (← m_0.get)] do
-      let i_3 ← IO.mkRef (ωnatF i3)
-      (← ωwr s_2 (← ωadd (← s_2.get) (← ωmul (← ωmul (← ωmul (← ωelem (← wt_0.get) (← i_3.get)) (← ωelem (← wt_0.get) (← i_3.get))) (← ωelem (← ωelem (← K_0.get) (← i_3.get)) (← a_2.get))) (← ωelem (← want_0.get) (← i_3.get))))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    if true then return (← s_2.get)
-    return ωnull)))
-  let w_0 ← IO.mkRef (← ωrfilled (← n_0.get) (0 : Float))
-  let held_0 ← IO.mkRef (← ωrfilled (← n_0.get) false)
-  let most_0 ← IO.mkRef (0 : Float)
-  for e1 in (← ωitems (← bv_0.get)) do
-    let v_1 ← IO.mkRef e1
-    (← ωwr most_0 (← call! (← cls% Fmt) "max" ((← most_0.get), (← dot! (← v_1.get) rabs ())))) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  let tol_0 ← IO.mkRef (← ωmul (← most_0.get) (← ωpow (10 : Float) ((← ωsub (0 : Float) (12 : Float)))))
-  let solved_0 ← IO.mkRef ωnull
-  solved_0.set (fn! [(hold : (RList Value))] do
-      let on ← IO.mkRef (← dot! (← ωrrange (← n_0.get)) rfilter ((fn! [a_2] do
-        if true then return (← ωelem hold (← a_2.get))
-        return ωnull)))
-      let got ← IO.mkRef (← call! (← cls% Simulation) "linear" ((← dot! on rmap ((fn! [a_2] do
-        if true then return (← dot! on rmap ((fn! [b_4] do
-          if true then return (← ωelem (← ωelem (← A_0.get) (← a_2.get)) (← b_4.get))
-          return ωnull)))
-        return ωnull))), (← dot! on rmap ((fn! [a_2] do
-        if true then return (← ωelem (← bv_0.get) (← a_2.get))
-        return ωnull)))))
-      let z_0 ← IO.mkRef (← ωrfilled (← n_0.get) (0 : Float))
-      for i1 in [0:ωrangeN (← dot! on rlength ())] do
-        let k_1 ← IO.mkRef (ωnatF i1)
-        (ωatSetter (← z_0.get) (← ωelem on (← k_1.get))) (← ωelem got (← k_1.get))
-        pure ()
-      Value.null |> ωsink
-      if true then return (← z_0.get)
-      return ωnull)
-  let rounds_0 ← IO.mkRef (0 : Float)
-  let going_0 ← IO.mkRef true
-  while ωtruthy (← ωandV (← going_0.get) (do pure (← ωlt (← rounds_0.get) (← ωmul (3 : Float) (← n_0.get))))) do
-    (← ωwr rounds_0 (← ωadd (← rounds_0.get) (1 : Float))) |> ωsink
-    let grad_0 ← IO.mkRef (← dot! (← ωrrange (← n_0.get)) rmap ((fn! [a_2] do
-      let s_2 ← IO.mkRef (← ωelem (← bv_0.get) (← a_2.get))
-      for i3 in [0:ωrangeN (← n_0.get)] do
-        let b_3 ← IO.mkRef (ωnatF i3)
-        (← ωwr s_2 (← ωsub (← s_2.get) (← ωmul (← ωelem (← ωelem (← A_0.get) (← a_2.get)) (← b_3.get)) (← ωelem (← w_0.get) (← b_3.get))))) |> ωsink
-        pure ()
-      Value.null |> ωsink
-      if true then return (← s_2.get)
-      return ωnull)))
-    let pick_0 ← IO.mkRef (← ωneg (1 : Float))
-    for i1 in [0:ωrangeN (← n_0.get)] do
-      let a_1 ← IO.mkRef (ωnatF i1)
-      if ωtruthy (← ωandV (← ωandV (ωnotV (← ωelem (← held_0.get) (← a_1.get))) (do pure (← ωgt (← ωelem (← grad_0.get) (← a_1.get)) (← tol_0.get)))) (do pure ((← ωorV (← ωlt (← pick_0.get) (0 : Float)) (do pure (← ωgt (← ωelem (← grad_0.get) (← a_1.get)) (← ωelem (← grad_0.get) (← pick_0.get)))))))) then
-        (← ωwr pick_0 (← a_1.get)) |> ωsink
-        pure ()
-      pure ()
-    Value.null |> ωsink
-    if ωtruthy (← ωlt (← pick_0.get) (0 : Float)) then
-      (← ωwr going_0 false) |> ωsink
-      pure ()
-    else
-      (ωatSetter (← held_0.get) (← pick_0.get)) true
-      let inner_0 ← IO.mkRef true
-      while ωtruthy (← inner_0.get) do
-        let z_0 ← IO.mkRef (← app! (← solved_0.get) ((← held_0.get)))
-        if ωtruthy (← dot! (← ωrrange (← n_0.get)) revery ((fn! [a_2] do
-          if true then return (← ωorV (ωnotV (← ωelem (← held_0.get) (← a_2.get))) (do pure (← ωgt (← ωelem (← z_0.get) (← a_2.get)) (0 : Float))))
-          return ωnull))) then
-          (← ωwr w_0 (← z_0.get)) |> ωsink
-          (← ωwr inner_0 false) |> ωsink
-          pure ()
-        else
-          let step_0 ← IO.mkRef (1 : Float)
-          for i1 in [0:ωrangeN (← n_0.get)] do
-            let a_1 ← IO.mkRef (ωnatF i1)
-            if ωtruthy (← ωandV (← ωelem (← held_0.get) (← a_1.get)) (do pure (← ωle (← ωelem (← z_0.get) (← a_1.get)) (0 : Float)))) then
-              (← ωwr step_0 (← call! (← cls% Fmt) "min" ((← step_0.get), (← ωdiv (← ωelem (← w_0.get) (← a_1.get)) ((← ωsub (← ωelem (← w_0.get) (← a_1.get)) (← ωelem (← z_0.get) (← a_1.get)))))))) |> ωsink
-              pure ()
-            pure ()
-          Value.null |> ωsink
-          for i1 in [0:ωrangeN (← n_0.get)] do
-            let a_1 ← IO.mkRef (ωnatF i1)
-            if ωtruthy (← ωelem (← held_0.get) (← a_1.get)) then
-              (ωatSetter (← w_0.get) (← a_1.get)) (← ωadd (← ωelem (← w_0.get) (← a_1.get)) (← ωmul (← step_0.get) ((← ωsub (← ωelem (← z_0.get) (← a_1.get)) (← ωelem (← w_0.get) (← a_1.get))))))
-              pure ()
-            pure ()
-          Value.null |> ωsink
-          let wtop_0 ← IO.mkRef (0 : Float)
-          for e1 in (← ωitems (← w_0.get)) do
-            let v_1 ← IO.mkRef e1
-            (← ωwr wtop_0 (← call! (← cls% Fmt) "max" ((← wtop_0.get), (← v_1.get)))) |> ωsink
-            pure ()
-          Value.null |> ωsink
-          for i1 in [0:ωrangeN (← n_0.get)] do
-            let a_1 ← IO.mkRef (ωnatF i1)
-            if ωtruthy (← ωandV (← ωelem (← held_0.get) (← a_1.get)) (do pure (← ωle (← ωelem (← w_0.get) (← a_1.get)) (← ωmul (← wtop_0.get) (← ωpow (10 : Float) ((← ωsub (0 : Float) (12 : Float)))))))) then
-              (ωatSetter (← held_0.get) (← a_1.get)) false
-              (ωatSetter (← w_0.get) (← a_1.get)) (0 : Float)
-              pure ()
-            pure ()
-          Value.null |> ωsink
-          (← ωwr inner_0 (← dot! (← ωrrange (← n_0.get)) rsome ((fn! [a_2] do
-            if true then return (← ωelem (← held_0.get) (← a_2.get))
-            return ωnull)))) |> ωsink
-          pure ()
-        pure ()
-      pure ()
-    pure ()
-  if true then return (← w_0.get)
-  return ωnull
-ray_impl_field "a0_si" : Float := do
-  return (← call! (← cls% Galaxies) "a0_at" ((← ωget self "deg")))
-ray_impl_field "a0" : Float := do
-  return (← ωdiv (← ωget self "a0_si") (← ωget (← cls% Simulation) "UNIT_G"))
-ray_impl_field "ids" : (RList Float) := do
-  return (← ωget (← cls% Simulation) "runnable")
-ray_impl_field "rows" : (RList Value) := do
-  return (← dot! (← ωget self "ids") rmap ((fn! [g_1] do
-  if true then return (← call! (← cls% Simulation) "rows_of" ((← g_1.get)))
-  return ωnull)))
-ray_impl_field "edges" : (RList Value) := do
-  return (← dot! (← ωget self "rows") rmap ((fn! [rs_1] do
-  if true then return (← call! (← cls% Simulation) "edges_of" ((← rs_1.get)))
-  return ωnull)))
-ray_impl_field "thick" : (RList Float) := do
-  return (← dot! (← ωget self "ids") rmap ((fn! [g_1] do
-  if true then return (← call! (← cls% Simulation) "thickness_of" ((← g_1.get)))
-  return ωnull)))
-ray_impl_field "reach" : (RList Float) := do
-  return (← dot! (← ωget self "rows") rmap ((fn! [rs_1] do
-  if true then return (← ωmul (← ωget (← cls% Simulation) "REACH") (← ωelem (← ωelem (← rs_1.get) (← ωsub (← dot! (← rs_1.get) rlength ()) (1 : Float))) (0 : Float)))
-  return ωnull)))
-ray_impl_method "table_r" (j_0 : Float) (t_0 : Float) : Float := do
-  if true then return (← ωdiv (← ωmul (← ωelem (← ωget self "reach") (← j_0.get)) (← ωadd (← t_0.get) (1 : Float))) (← ωget (← cls% Simulation) "TABLE"))
-  return ωnull
-ray_impl_field "measured_at" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "tabled_at" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_getter "tasks" : (RList Float) := do
-  let out_0 ← IO.mkRef (← ωlst #[])
-  (ωsetter self "measured_at") (← ωlst #[])
-  (ωsetter self "tabled_at") (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let rs_1 ← IO.mkRef (← ωelem (← ωget self "rows") (← j_1.get))
-    let es_1 ← IO.mkRef (← ωelem (← ωget self "edges") (← j_1.get))
-    let n_1 ← IO.mkRef (← ωsub (← dot! (← es_1.get) rlength ()) (1 : Float))
-    (← dot! (← ωget self "measured_at") rpush ((← dot! ((← ωdiv (← dot! (← out_0.get) rlength ()) (4 : Float))) rfloor ()))) |> ωsink
-    for e2 in (← ωitems (← rs_1.get)) do
-      let row_2 ← IO.mkRef e2
-      for i3 in [0:ωrangeN (← n_1.get)] do
-        let a_3 ← IO.mkRef (ωnatF i3)
-        (← dot! (← out_0.get) rpush ((← ωelem (← row_2.get) (0 : Float)))) |> ωsink
-        (← dot! (← out_0.get) rpush ((← ωelem (← es_1.get) (← a_3.get)))) |> ωsink
-        (← dot! (← out_0.get) rpush ((← ωelem (← es_1.get) (← ωadd (← a_3.get) (1 : Float))))) |> ωsink
-        (← dot! (← out_0.get) rpush ((← ωelem (← ωget self "thick") (← j_1.get)))) |> ωsink
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let es_1 ← IO.mkRef (← ωelem (← ωget self "edges") (← j_1.get))
-    let n_1 ← IO.mkRef (← ωsub (← dot! (← es_1.get) rlength ()) (1 : Float))
-    (← dot! (← ωget self "tabled_at") rpush ((← dot! ((← ωdiv (← dot! (← out_0.get) rlength ()) (4 : Float))) rfloor ()))) |> ωsink
-    for i2 in [0:ωrangeN (← ωget (← cls% Simulation) "TABLE")] do
-      let t_2 ← IO.mkRef (ωnatF i2)
-      for i3 in [0:ωrangeN (← n_1.get)] do
-        let a_3 ← IO.mkRef (ωnatF i3)
-        (← dot! (← out_0.get) rpush ((← call! self "table_r" ((← j_1.get), (← t_2.get))))) |> ωsink
-        (← dot! (← out_0.get) rpush ((← ωelem (← es_1.get) (← a_3.get)))) |> ωsink
-        (← dot! (← out_0.get) rpush ((← ωelem (← es_1.get) (← ωadd (← a_3.get) (1 : Float))))) |> ωsink
-        (← dot! (← out_0.get) rpush ((← ωelem (← ωget self "thick") (← j_1.get)))) |> ωsink
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_method "pull_cpu" (tasks_0 : (RList Float)) (i_0 : Float) : Float := do
-  if true then return (← call! (← new! Annulus («inner» := (← ωelem (← tasks_0.get) (← ωadd (← ωmul (4 : Float) (← i_0.get)) (1 : Float))), «outer» := (← ωelem (← tasks_0.get) (← ωadd (← ωmul (4 : Float) (← i_0.get)) (2 : Float))), «thick» := (← ωelem (← tasks_0.get) (← ωadd (← ωmul (4 : Float) (← i_0.get)) (3 : Float))))) "pull" ((← ωelem (← tasks_0.get) (← ωmul (4 : Float) (← i_0.get))), (← ωget (← cls% Simulation) "NSUB"), (← ωget (← cls% Simulation) "NPHI")))
-  return ωnull
-ray_impl_field "at_rows" : (RList Value) := do
-  return (← ωlst #[])
-ray_impl_field "tables" : (RList Value) := do
-  return (← ωlst #[])
-ray_impl_field "repro" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "w_discs" : (RList Value) := do
-  return (← ωlst #[])
-ray_impl_field "w_gases" : (RList Value) := do
-  return (← ωlst #[])
-ray_impl_method "solve" (pulls_0 : (RList Float)) : Value := do
-  (ωsetter self "w_discs") (← ωlst #[])
-  (ωsetter self "w_gases") (← ωlst #[])
-  (ωsetter self "at_rows") (← ωlst #[])
-  (ωsetter self "tables") (← ωlst #[])
-  (ωsetter self "repro") (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let rs_1 ← IO.mkRef (← ωelem (← ωget self "rows") (← j_1.get))
-    let m_1 ← IO.mkRef (← dot! (← rs_1.get) rlength ())
-    let n_1 ← IO.mkRef (← ωsub (← dot! (← ωelem (← ωget self "edges") (← j_1.get)) rlength ()) (1 : Float))
-    let K_1 ← IO.mkRef (← dot! (← ωrrange (← m_1.get)) rmap ((fn! [i_3] do
-      if true then return (← dot! (← ωrrange (← n_1.get)) rmap ((fn! [a_5] do
-        if true then return (← ωelem (← pulls_0.get) (← ωadd (← ωadd (← ωelem (← ωget self "measured_at") (← j_1.get)) (← ωmul (← i_3.get) (← n_1.get))) (← a_5.get)))
-        return ωnull)))
-      return ωnull)))
-    let want_gas_1 ← IO.mkRef (← dot! (← rs_1.get) rmap ((fn! [row_3] do
-      if true then return (← ωdiv (← ωmul (← ωelem (← row_3.get) (3 : Float)) (← dot! (← ωelem (← row_3.get) (3 : Float)) rabs ())) (← ωelem (← row_3.get) (0 : Float)))
-      return ωnull)))
-    let want_disc_1 ← IO.mkRef (← dot! (← rs_1.get) rmap ((fn! [row_3] do
-      if true then return (← ωdiv (← ωmul (← ωelem (← row_3.get) (4 : Float)) (← dot! (← ωelem (← row_3.get) (4 : Float)) rabs ())) (← ωelem (← row_3.get) (0 : Float)))
-      return ωnull)))
-    let w_gas_1 ← IO.mkRef (← call! (← cls% Simulation) "nnls" ((← K_1.get), (← want_gas_1.get)))
-    let w_disc_1 ← IO.mkRef (← call! (← cls% Simulation) "nnls" ((← K_1.get), (← want_disc_1.get)))
-    let sum_at_1 ← IO.mkRef ωnull
-    sum_at_1.set (fn! [(row_of : Value) (w : (RList Float))] do
-        if true then return (← dot! (← ωrrange (← n_1.get)) rreduce ((0 : Float), (fn! [s_3 a_3] do
-          if true then return (← ωadd (← s_3.get) (← ωmul (← app! row_of ((← a_3.get))) (← ωelem w (← a_3.get))))
-          return ωnull)))
-        return ωnull)
-    let here_1 ← IO.mkRef (← ωlst #[])
-    let worst_1 ← IO.mkRef (0 : Float)
-    let top_1 ← IO.mkRef (0 : Float)
-    for i2 in [0:ωrangeN (← m_1.get)] do
-      let i_2 ← IO.mkRef (ωnatF i2)
-      let gd_2 ← IO.mkRef (← app! (← sum_at_1.get) ((fn! [(a_4 : Float)] do
-        if true then return (← ωelem (← ωelem (← K_1.get) (← i_2.get)) (← a_4.get))
-        return ωnull), (← w_disc_1.get)))
-      let gg_2 ← IO.mkRef (← app! (← sum_at_1.get) ((fn! [(a_4 : Float)] do
-        if true then return (← ωelem (← ωelem (← K_1.get) (← i_2.get)) (← a_4.get))
-        return ωnull), (← w_gas_1.get)))
-      let gb_2 ← IO.mkRef (← call! (← cls% Simulation) "bulge_at" ((← rs_1.get), (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (0 : Float))))
-      (← dot! (← here_1.get) rpush ((← ωlst #[(← gd_2.get), (← gg_2.get), (← gb_2.get)]))) |> ωsink
-      let R_2 ← IO.mkRef (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (0 : Float))
-      let sp_2 ← IO.mkRef ωnull
-      sp_2.set (fn! [(v : Float)] do
-          if true then return (← ωmul (← dot! (← dot! v rabs ()) rsqrt ()) ((← ωtern (ωtruthy (← ωlt v (0 : Float))) (do pure (← ωneg (1 : Float))) (do pure (1 : Float)))))
-          return ωnull)
-      (← ωwr worst_1 (← call! (← cls% Fmt) "max" ((← worst_1.get), (← call! (← cls% Fmt) "max" ((← dot! ((← ωsub (← app! (← sp_2.get) ((← ωmul (← gd_2.get) (← R_2.get)))) (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (4 : Float)))) rabs ()), (← dot! ((← ωsub (← app! (← sp_2.get) ((← ωmul (← gg_2.get) (← R_2.get)))) (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (3 : Float)))) rabs ())))))) |> ωsink
-      (← ωwr top_1 (← call! (← cls% Fmt) "max" ((← top_1.get), (← call! (← cls% Fmt) "max" ((← dot! (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (4 : Float)) rabs ()), (← dot! (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (3 : Float)) rabs ())))))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    (← dot! (← ωget self "at_rows") rpush ((← here_1.get))) |> ωsink
-    (← dot! (← ωget self "w_discs") rpush ((← w_disc_1.get))) |> ωsink
-    (← dot! (← ωget self "w_gases") rpush ((← w_gas_1.get))) |> ωsink
-    (← dot! (← ωget self "repro") rpush ((← ωtern (ωtruthy (← ωgt (← top_1.get) (0 : Float))) (do pure (← ωdiv (← worst_1.get) (← top_1.get))) (do pure (0 : Float))))) |> ωsink
-    (← dot! (← ωget self "tables") rpush ((← dot! (← ωrrange (← ωget (← cls% Simulation) "TABLE")) rmap ((fn! [t_3] do
-      let base_3 ← IO.mkRef (← ωadd (← ωelem (← ωget self "tabled_at") (← j_1.get)) (← ωmul (← t_3.get) (← n_1.get)))
-      if true then return (← ωlst #[(← call! self "table_r" ((← j_1.get), (← t_3.get))), (← app! (← sum_at_1.get) ((fn! [(a_5 : Float)] do
-        if true then return (← ωelem (← pulls_0.get) (← ωadd (← base_3.get) (← a_5.get)))
-        return ωnull), (← w_disc_1.get))), (← app! (← sum_at_1.get) ((fn! [(a_5 : Float)] do
-        if true then return (← ωelem (← pulls_0.get) (← ωadd (← base_3.get) (← a_5.get)))
-        return ωnull), (← w_gas_1.get))), (← call! (← cls% Simulation) "bulge_at" ((← rs_1.get), (← call! self "table_r" ((← j_1.get), (← t_3.get)))))])
-      return ωnull))))) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  return ωnull
-ray_impl_field "seen_rows" : (RList Value) := do
-  return (← ωlst #[])
-ray_impl_method "arrive" (spulls_0 : (RList Float)) : Value := do
-  (ωsetter self "seen_rows") (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let rs_1 ← IO.mkRef (← ωelem (← ωget self "rows") (← j_1.get))
-    let n_1 ← IO.mkRef (← ωsub (← dot! (← ωelem (← ωget self "edges") (← j_1.get)) rlength ()) (1 : Float))
-    let seen_1 ← IO.mkRef ωnull
-    seen_1.set (fn! [(i : Float) (w : (RList Float))] do
-        if true then return (← dot! (← ωrrange (← n_1.get)) rreduce ((0 : Float), (fn! [s_3 a_3] do
-          if true then return (← ωadd (← s_3.get) (← ωmul (← ωelem (← spulls_0.get) (← ωadd (← ωadd (← ωelem (← ωget self "measured_at") (← j_1.get)) (← ωmul i (← n_1.get))) (← a_3.get))) (← ωelem w (← a_3.get))))
-          return ωnull)))
-        return ωnull)
-    (← dot! (← ωget self "seen_rows") rpush ((← dot! (← ωrrange (← dot! (← rs_1.get) rlength ())) rmap ((fn! [i_3] do
-      if true then return (← ωlst #[(← app! (← seen_1.get) ((← i_3.get), (← ωelem (← ωget self "w_discs") (← j_1.get)))), (← app! (← seen_1.get) ((← i_3.get), (← ωelem (← ωget self "w_gases") (← j_1.get)))), (← call! (← cls% Simulation) "bulge_arrives" ((← rs_1.get), (← ωelem (← ωelem (← rs_1.get) (← i_3.get)) (0 : Float)), (← ωelem (← ωget self "thick") (← j_1.get))))])
-      return ωnull))))) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  return ωnull
-ray_impl_field "on" : Felt := do
-  return (← new! Felt ())
-ray_impl_method "unit_of" (j_0 : Float) : Float := do
-  if true then return (← ωdiv (← ωelem (← ωelem (← ωelem (← ωget self "rows") (← j_0.get)) (← ωsub (← dot! (← ωelem (← ωget self "rows") (← j_0.get)) rlength ()) (1 : Float))) (0 : Float)) (10 : Float))
-  return ωnull
-ray_impl_method "grid_of" (j_0 : Float) : (RList (RList Float)) := do
-  let F_0 ← IO.mkRef (← ωget self "on")
-  let L_0 ← IO.mkRef (← call! self "unit_of" ((← j_0.get)))
-  let es_0 ← IO.mkRef (← ωelem (← ωget self "edges") (← j_0.get))
-  let n_0 ← IO.mkRef (← ωsub (← dot! (← es_0.get) rlength ()) (1 : Float))
-  let wd_0 ← IO.mkRef (← ωelem (← ωget self "w_discs") (← j_0.get))
-  let wg_0 ← IO.mkRef (← ωelem (← ωget self "w_gases") (← j_0.get))
-  let rs_0 ← IO.mkRef (← ωelem (← ωget self "rows") (← j_0.get))
-  let t_0 ← IO.mkRef (← ωelem (← ωget self "thick") (← j_0.get))
-  let rings_0 ← IO.mkRef (← ωlst #[])
-  for i1 in [0:ωrangeN (← n_0.get)] do
-    let a_1 ← IO.mkRef (ωnatF i1)
-    let area_1 ← IO.mkRef (← ωsub (← ωmul (← ωelem (← es_0.get) (← ωadd (← a_1.get) (1 : Float))) (← ωelem (← es_0.get) (← ωadd (← a_1.get) (1 : Float)))) (← ωmul (← ωelem (← es_0.get) (← a_1.get)) (← ωelem (← es_0.get) (← a_1.get))))
-    for i2 in [0:ωrangeN (← ωget (← cls% Simulation) "RINGS_IN")] do
-      let k_2 ← IO.mkRef (ωnatF i2)
-      let r0_2 ← IO.mkRef (← ωadd (← ωelem (← es_0.get) (← a_1.get)) (← ωdiv (← ωmul ((← ωsub (← ωelem (← es_0.get) (← ωadd (← a_1.get) (1 : Float))) (← ωelem (← es_0.get) (← a_1.get)))) (← k_2.get)) (← ωget (← cls% Simulation) "RINGS_IN")))
-      let r1_2 ← IO.mkRef (← ωadd (← ωelem (← es_0.get) (← a_1.get)) (← ωdiv (← ωmul ((← ωsub (← ωelem (← es_0.get) (← ωadd (← a_1.get) (1 : Float))) (← ωelem (← es_0.get) (← a_1.get)))) (← ωadd (← k_2.get) (1 : Float))) (← ωget (← cls% Simulation) "RINGS_IN")))
-      let soft_2 ← IO.mkRef (← ωdiv ((← ωsub (← r1_2.get) (← r0_2.get))) (2 : Float))
-      (← dot! (← rings_0.get) rpush ((← ωlst #[(← ωdiv ((← ωadd (← r0_2.get) (← r1_2.get))) (2 : Float)), (← ωtern (ωtruthy (← ωgt (← area_1.get) (0 : Float))) (do pure (← ωdiv ((← ωsub (← ωmul (← r1_2.get) (← r1_2.get)) (← ωmul (← r0_2.get) (← r0_2.get)))) (← area_1.get))) (do pure (0 : Float))), (← a_1.get), (← ωadd (← ωmul (← t_0.get) (← t_0.get)) (← ωmul (← soft_2.get) (← soft_2.get)))]))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  let md_0 ← IO.mkRef (← dot! (← wd_0.get) rreduce ((0 : Float), (fn! [m_2 v_2] do
-    if true then return (← ωadd (← m_2.get) (← v_2.get))
-    return ωnull)))
-  let mg_0 ← IO.mkRef (← dot! (← wg_0.get) rreduce ((0 : Float), (fn! [m_2 v_2] do
-    if true then return (← ωadd (← m_2.get) (← v_2.get))
-    return ωnull)))
-  let out_0 ← IO.mkRef (← dot! (← ωrrange (6 : Float)) rmap ((fn! [k_2] do
-    if true then return (← ωrfilled (← ωget (← F_0.get) "cells") (0 : Float))
-    return ωnull)))
-  for i1 in [0:ωrangeN (← ωget (← F_0.get) "cells")] do
-    let c_1 ← IO.mkRef (ωnatF i1)
-    let i_1 ← IO.mkRef (← dot! ((← ωdiv (← c_1.get) (← ωget (← cls% Felt) "NMU"))) rfloor ())
-    let mu_1 ← IO.mkRef (← ωelem (← ωget (← F_0.get) "mc") (← ωmodv (← c_1.get) (← ωget (← cls% Felt) "NMU")))
-    let r_1 ← IO.mkRef (← ωmul (← ωelem (← ωget (← F_0.get) "rc") (← i_1.get)) (← L_0.get))
-    let R_1 ← IO.mkRef (← ωmul (← r_1.get) (← dot! ((← ωsub (1 : Float) (← ωmul (← mu_1.get) (← mu_1.get)))) rsqrt ()))
-    let z_1 ← IO.mkRef (← ωmul (← r_1.get) (← mu_1.get))
-    if ωtruthy (← ωgt (← r_1.get) (← ωmul (← ωget (← cls% Simulation) "FAR_OFF") (← ωelem (← es_0.get) (← n_0.get)))) then
-      (ωatSetter (← ωelem (← out_0.get) (0 : Float)) (← c_1.get)) (← ωsub (0 : Float) (← ωdiv (← ωmul (← md_0.get) (← R_1.get)) ((← ωmul (← ωmul (← r_1.get) (← r_1.get)) (← r_1.get)))))
-      (ωatSetter (← ωelem (← out_0.get) (1 : Float)) (← c_1.get)) (← ωsub (0 : Float) (← ωdiv (← ωmul (← md_0.get) (← z_1.get)) ((← ωmul (← ωmul (← r_1.get) (← r_1.get)) (← r_1.get)))))
-      (ωatSetter (← ωelem (← out_0.get) (2 : Float)) (← c_1.get)) (← ωsub (0 : Float) (← ωdiv (← ωmul (← mg_0.get) (← R_1.get)) ((← ωmul (← ωmul (← r_1.get) (← r_1.get)) (← r_1.get)))))
-      (ωatSetter (← ωelem (← out_0.get) (3 : Float)) (← c_1.get)) (← ωsub (0 : Float) (← ωdiv (← ωmul (← mg_0.get) (← z_1.get)) ((← ωmul (← ωmul (← r_1.get) (← r_1.get)) (← r_1.get)))))
-      pure ()
-    else
-      for e2 in (← ωitems (← rings_0.get)) do
-        let b_2 ← IO.mkRef e2
-        let g_2 ← IO.mkRef (← call! (← cls% Felt) "ring" ((← R_1.get), (← z_1.get), (← ωelem (← b_2.get) (0 : Float)), (0 : Float), (← ωelem (← b_2.get) (3 : Float))))
-        (ωatSetter (← ωelem (← out_0.get) (0 : Float)) (← c_1.get)) (← ωadd (← ωelem (← ωelem (← out_0.get) (0 : Float)) (← c_1.get)) (← ωmul (← ωmul (← ωelem (← wd_0.get) (← ωelem (← b_2.get) (2 : Float))) (← ωelem (← b_2.get) (1 : Float))) (← ωelem (← g_2.get) (0 : Float))))
-        (ωatSetter (← ωelem (← out_0.get) (1 : Float)) (← c_1.get)) (← ωadd (← ωelem (← ωelem (← out_0.get) (1 : Float)) (← c_1.get)) (← ωmul (← ωmul (← ωelem (← wd_0.get) (← ωelem (← b_2.get) (2 : Float))) (← ωelem (← b_2.get) (1 : Float))) (← ωelem (← g_2.get) (1 : Float))))
-        (ωatSetter (← ωelem (← out_0.get) (2 : Float)) (← c_1.get)) (← ωadd (← ωelem (← ωelem (← out_0.get) (2 : Float)) (← c_1.get)) (← ωmul (← ωmul (← ωelem (← wg_0.get) (← ωelem (← b_2.get) (2 : Float))) (← ωelem (← b_2.get) (1 : Float))) (← ωelem (← g_2.get) (0 : Float))))
-        (ωatSetter (← ωelem (← out_0.get) (3 : Float)) (← c_1.get)) (← ωadd (← ωelem (← ωelem (← out_0.get) (3 : Float)) (← c_1.get)) (← ωmul (← ωmul (← ωelem (← wg_0.get) (← ωelem (← b_2.get) (2 : Float))) (← ωelem (← b_2.get) (1 : Float))) (← ωelem (← g_2.get) (1 : Float))))
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    let gb_1 ← IO.mkRef (← call! (← cls% Simulation) "bulge_at" ((← rs_0.get), (← r_1.get)))
-    (ωatSetter (← ωelem (← out_0.get) (4 : Float)) (← c_1.get)) (← ωsub (0 : Float) (← ωdiv (← ωmul (← gb_1.get) (← R_1.get)) (← r_1.get)))
-    (ωatSetter (← ωelem (← out_0.get) (5 : Float)) (← c_1.get)) (← ωsub (0 : Float) (← ωdiv (← ωmul (← gb_1.get) (← z_1.get)) (← r_1.get)))
-    pure ()
-  Value.null |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_method "made_of" (grid_0 : (RList (RList Float))) (yd_0 : Float) (yb_0 : Float) : (RList Float) := do
-  let a_0 ← IO.mkRef (← ωget self "a0")
-  let gr_0 ← IO.mkRef (← dot! (← ωrrange (← ωget (← ωget self "on") "cells")) rmap ((fn! [c_2] do
-    if true then return (← ωdiv ((← ωadd (← ωadd (← ωmul (← yd_0.get) (← ωelem (← ωelem (← grid_0.get) (0 : Float)) (← c_2.get))) (← ωelem (← ωelem (← grid_0.get) (2 : Float)) (← c_2.get))) (← ωmul (← yb_0.get) (← ωelem (← ωelem (← grid_0.get) (4 : Float)) (← c_2.get))))) (← a_0.get))
-    return ωnull)))
-  let gz_0 ← IO.mkRef (← dot! (← ωrrange (← ωget (← ωget self "on") "cells")) rmap ((fn! [c_2] do
-    if true then return (← ωdiv ((← ωadd (← ωadd (← ωmul (← yd_0.get) (← ωelem (← ωelem (← grid_0.get) (1 : Float)) (← c_2.get))) (← ωelem (← ωelem (← grid_0.get) (3 : Float)) (← c_2.get))) (← ωmul (← yb_0.get) (← ωelem (← ωelem (← grid_0.get) (5 : Float)) (← c_2.get))))) (← a_0.get))
-    return ωnull)))
-  if true then return (← dot! (← call! (← ωget self "on") "made_rows" ((← gr_0.get), (← gz_0.get))) rmap ((fn! [v_2] do
-    if true then return (← ωmul (← v_2.get) (← a_0.get))
-    return ωnull)))
-  return ωnull
-ray_impl_method "felt_at" (j_0 : Float) (made_0 : (RList Float)) (r_0 : Float) (gN_0 : Float) : Float := do
-  if true then return (← ωsub (← gN_0.get) (← call! (← ωget self "on") "made_at" ((← made_0.get), (← ωdiv (← r_0.get) (← call! self "unit_of" ((← j_0.get)))))))
-  return ωnull
-ray_impl_field "grids" : (RList Value) := do
-  return (← ωlst #[])
-ray_impl_field "ladder" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "ladder_at" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_method "rungs" (j_0 : Float) : Float := do
-  if true then return (← ωtern (ωtruthy (← call! self "has_bulge" ((← j_0.get)))) (do pure (← ωget (← cls% Simulation) "NB")) (do pure (1 : Float)))
-  return ωnull
-ray_impl_getter "solve_fields" : Value := do
-  (ωsetter self "grids") (← ωlst #[])
-  (ωsetter self "ladder") (← ωlst #[])
-  (ωsetter self "ladder_at") (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let grid_1 ← IO.mkRef (← call! self "grid_of" ((← j_1.get)))
-    (← dot! (← ωget self "grids") rpush ((← grid_1.get))) |> ωsink
-    (← dot! (← ωget self "ladder_at") rpush ((← dot! (← ωget self "ladder") rlength ()))) |> ωsink
-    let kept_1 ← IO.mkRef (← dot! (← ωrrange (← dot! (← ωelem (← ωget self "rows") (← j_1.get)) rlength ())) rfilter ((fn! [i_3] do
-      if true then return (← ωgt (← ωelem (← ωelem (← ωelem (← ωget self "rows") (← j_1.get)) (← i_3.get)) (6 : Float)) (0 : Float))
-      return ωnull)))
-    for i2 in [0:ωrangeN (← call! self "rungs" ((← j_1.get)))] do
-      let ib_2 ← IO.mkRef (ωnatF i2)
-      let yb_2 ← IO.mkRef (← ωpow (10 : Float) ((← call! self "rung_b" ((← ib_2.get)))))
-      for i3 in [0:ωrangeN (← ωget (← cls% Simulation) "NY")] do
-        let iy_3 ← IO.mkRef (ωnatF i3)
-        let yd_3 ← IO.mkRef (← ωpow (10 : Float) ((← call! self "rung_y" ((← iy_3.get)))))
-        let made_3 ← IO.mkRef (← call! self "made_of" ((← grid_1.get), (← yd_3.get), (← yb_2.get)))
-        for e4 in (← ωitems (← kept_1.get)) do
-          let i_4 ← IO.mkRef e4
-          let p_4 ← IO.mkRef (← ωelem (← ωelem (← ωget self "at_rows") (← j_1.get)) (← i_4.get))
-          (← dot! (← ωget self "ladder") rpush ((← call! self "felt_at" ((← j_1.get), (← made_3.get), (← ωelem (← ωelem (← ωelem (← ωget self "rows") (← j_1.get)) (← i_4.get)) (0 : Float)), (← ωadd (← ωadd (← ωmul (← yd_3.get) (← ωelem (← p_4.get) (0 : Float))) (← ωmul (← yb_2.get) (← ωelem (← p_4.get) (2 : Float)))) (← ωelem (← p_4.get) (1 : Float))))))) |> ωsink
-          pure ()
-        Value.null |> ωsink
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  return ωnull
-ray_impl_method "rung_y" (iy_0 : Float) : Float := do
-  if true then return (← ωadd (← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YD"))) (← ωmul (← ωget (← cls% Simulation) "RUNG_Y") ((← ωsub (← iy_0.get) (← ωdiv (← ωsub (← ωget (← cls% Simulation) "NY") (1 : Float)) (2 : Float))))))
-  return ωnull
-ray_impl_method "rung_b" (ib_0 : Float) : Float := do
-  if true then return (← ωadd (← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YB"))) (← ωmul (← ωget (← cls% Simulation) "RUNG_B") ((← ωsub (← ib_0.get) (← ωdiv (← ωsub (← ωget (← cls% Simulation) "NB") (1 : Float)) (2 : Float))))))
-  return ωnull
-ray_impl_method "laddered" (j_0 : Float) (k_0 : Float) (ly_0 : Float) (lb_0 : Float) : Float := do
-  let count_0 ← IO.mkRef (← dot! (← dot! (← ωelem (← ωget self "rows") (← j_0.get)) rfilter ((fn! [row_2] do
-    if true then return (← ωgt (← ωelem (← row_2.get) (6 : Float)) (0 : Float))
-    return ωnull))) rlength ())
-  let uy_0 ← IO.mkRef (← call! (← cls% Fmt) "min" ((← call! (← cls% Fmt) "max" ((← ωdiv ((← ωsub (← ly_0.get) (← call! self "rung_y" ((0 : Float))))) (← ωget (← cls% Simulation) "RUNG_Y")), (0 : Float))), (← ωsub (← ωsub (← ωget (← cls% Simulation) "NY") (1 : Float)) 0.0001)))
-  let ky_0 ← IO.mkRef (← dot! (← uy_0.get) rfloor ())
-  let fy_0 ← IO.mkRef (← ωsub (← uy_0.get) (← ky_0.get))
-  let nb_0 ← IO.mkRef (← call! self "rungs" ((← j_0.get)))
-  let ub_0 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← nb_0.get) (1 : Float))) (do pure (← call! (← cls% Fmt) "min" ((← call! (← cls% Fmt) "max" ((← ωdiv ((← ωsub (← lb_0.get) (← call! self "rung_b" ((0 : Float))))) (← ωget (← cls% Simulation) "RUNG_B")), (0 : Float))), (← ωsub (← ωsub (← nb_0.get) (1 : Float)) 0.0001)))) (do pure (0 : Float)))
-  let kb_0 ← IO.mkRef (← dot! (← ub_0.get) rfloor ())
-  let fb_0 ← IO.mkRef (← ωsub (← ub_0.get) (← kb_0.get))
-  let kb1_0 ← IO.mkRef (← call! (← cls% Fmt) "min" ((← ωadd (← kb_0.get) (1 : Float)), (← ωsub (← nb_0.get) (1 : Float))))
-  let at__0 ← IO.mkRef ωnull
-  at__0.set (fn! [(b : Float) (y : Float)] do
-      if true then return (← ωelem (← ωget self "ladder") (← ωadd (← ωadd (← ωelem (← ωget self "ladder_at") (← j_0.get)) (← ωmul ((← ωadd (← ωmul b (← ωget (← cls% Simulation) "NY")) y)) (← count_0.get))) (← k_0.get)))
-      return ωnull)
-  let lo_0 ← IO.mkRef (← ωadd (← ωmul ((← ωsub (1 : Float) (← fy_0.get))) (← app! (← at__0.get) ((← kb_0.get), (← ky_0.get)))) (← ωmul (← fy_0.get) (← app! (← at__0.get) ((← kb_0.get), (← ωadd (← ky_0.get) (1 : Float))))))
-  let hi_0 ← IO.mkRef (← ωadd (← ωmul ((← ωsub (1 : Float) (← fy_0.get))) (← app! (← at__0.get) ((← kb1_0.get), (← ky_0.get)))) (← ωmul (← fy_0.get) (← app! (← at__0.get) ((← kb1_0.get), (← ωadd (← ky_0.get) (1 : Float))))))
-  if true then return (← ωadd (← ωmul ((← ωsub (1 : Float) (← fb_0.get))) (← lo_0.get)) (← ωmul (← fb_0.get) (← hi_0.get)))
-  return ωnull
-ray_impl_method "solved_points" (yd_0 : (RList Float)) (yb_0 : (RList Float)) : (RList Float) := do
-  let measured_0 ← IO.mkRef (← ωlst #[])
-  let tabled_0 ← IO.mkRef (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let made_1 ← IO.mkRef (← call! self "made_of" ((← ωelem (← ωget self "grids") (← j_1.get)), (← ωelem (← yd_0.get) (← j_1.get)), (← ωelem (← yb_0.get) (← j_1.get))))
-    for i2 in [0:ωrangeN (← dot! (← ωelem (← ωget self "rows") (← j_1.get)) rlength ())] do
-      let i_2 ← IO.mkRef (ωnatF i2)
-      let p_2 ← IO.mkRef (← ωelem (← ωelem (← ωget self "at_rows") (← j_1.get)) (← i_2.get))
-      (← dot! (← measured_0.get) rpush ((← call! self "felt_at" ((← j_1.get), (← made_1.get), (← ωelem (← ωelem (← ωelem (← ωget self "rows") (← j_1.get)) (← i_2.get)) (0 : Float)), (← ωadd (← ωadd (← ωmul (← ωelem (← yd_0.get) (← j_1.get)) (← ωelem (← p_2.get) (0 : Float))) (← ωmul (← ωelem (← yb_0.get) (← j_1.get)) (← ωelem (← p_2.get) (2 : Float)))) (← ωelem (← p_2.get) (1 : Float))))))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    for e2 in (← ωitems (← ωelem (← ωget self "tables") (← j_1.get))) do
-      let t_2 ← IO.mkRef e2
-      (← dot! (← tabled_0.get) rpush ((← call! self "felt_at" ((← j_1.get), (← made_1.get), (← ωelem (← t_2.get) (0 : Float)), (← ωadd (← ωadd (← ωmul (← ωelem (← yd_0.get) (← j_1.get)) (← ωelem (← t_2.get) (1 : Float))) (← ωmul (← ωelem (← yb_0.get) (← j_1.get)) (← ωelem (← t_2.get) (3 : Float)))) (← ωelem (← t_2.get) (2 : Float))))))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← dot! (← measured_0.get) rconcat ((← tabled_0.get)))
-  return ωnull
-ray_impl_getter "own_y" : (RList Float) := do
-  if true then return (← dot! (← ωget self "ids") rmap ((fn! [g_2] do
-    if true then return (← ωget (← cls% Sparc) "YD")
-    return ωnull)))
-  return ωnull
-ray_impl_getter "own_b" : (RList Float) := do
-  if true then return (← dot! (← ωget self "ids") rmap ((fn! [g_2] do
-    if true then return (← ωget (← cls% Sparc) "YB")
-    return ωnull)))
-  return ωnull
-ray_impl_static "lift_coefficients" (theory_0 : Theory) (deg_0 : Float) : (RList Float) := do
-  let model_0 ← IO.mkRef (← new! Model («theory» := (← theory_0.get)))
-  let e_0 ← IO.mkRef (← call! (← model_0.get) "settled" ((← deg_0.get)))
-  let line_0 ← IO.mkRef (← call! (← model_0.get) "fact" (("the space line nets" : String)))
-  let slope_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← line_0.get))) (do pure (0.0 / 0.0 : Float)) (do pure (← call! (← model_0.get) "at" ((← call! (← cls% Expr) "d" ((← ωget (← line_0.get) "to"), ("\\rho" : String))), (← e_0.get)))))
-  let v_0 ← IO.mkRef (← call! (← model_0.get) "value_of" (("\\frac{a_{0}}{cH}" : String), (← e_0.get)))
-  let m_0 ← IO.mkRef (← call! (← theory_0.get) "medium" ((11 : Float), (96 : Float), (3 : Float), (← deg_0.get), (2 : Float)))
-  (ωsetter (← m_0.get) "vacuum") true
-  (ωsetter (← m_0.get) "facing") true
-  let s_0 ← IO.mkRef (← call! (← m_0.get) "symbols" ((← ωget (← m_0.get) "rho_inf"), (0 : Float)))
-  let rate_0 ← IO.mkRef (0 : Float)
-  for e1 in (← ωitems (← ωget (← m_0.get) "meets")) do
-    let t_1 ← IO.mkRef e1
-    (← ωwr rate_0 (← ωadd (← rate_0.get) (← ωdiv (← ωmul (← call! (← m_0.get) "share" ((← t_1.get), (← s_0.get))) (← call! (← ωget (← ωget (← t_1.get) "doing") "folds") "at" ((← s_0.get)))) (2 : Float)))) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  let sf_0 ← IO.mkRef (← ωmul (← ωelem (← e_0.get) ("\\sigma" : String)) (← ωelem (← e_0.get) ("F" : String)))
-  let D_0 ← IO.mkRef (← ωget (← ωget (← theory_0.get) "lattice") "D")
-  if true then return (← ωlst #[(← ωdiv (← ωmul (← dot! (← slope_0.get) rabs ()) (← v_0.get)) ((← ωmul (← rate_0.get) (← D_0.get)))), (← ωdiv (← ωmul (← ωmul (4 : Float) (← sf_0.get)) (← v_0.get)) ((← ωmul (← rate_0.get) (← D_0.get)))), (← dot! (← slope_0.get) rabs ()), (← v_0.get), (← rate_0.get), (← sf_0.get)])
-  return ωnull
-ray_impl_static "hubble0" : Float := do
-  if true then return (← ωdiv (← ωmul (← ωget (← cls% Galaxies) "H0") (1000 : Float)) ((← ωmul (← ωget (← cls% Sparc) "KPC") (1000 : Float))))
-  return ωnull
-ray_impl_static "hubble_at" (z_0 : Float) : Float := do
-  if true then return (← ωmul (← ωget (← cls% Simulation) "hubble0") (← dot! ((← ωsub (← ωadd (← ωmul (← ωget (← cls% Simulation) "OMEGA_M") (← ωpow ((← ωadd (1 : Float) (← z_0.get))) (3 : Float))) (1 : Float)) (← ωget (← cls% Simulation) "OMEGA_M"))) rsqrt ()))
-  return ωnull
-ray_impl_static "age_at" (z_0 : Float) : Float := do
-  let L_0 ← IO.mkRef (← ωsub (1 : Float) (← ωget (← cls% Simulation) "OMEGA_M"))
-  let x_0 ← IO.mkRef (← ωmul (← dot! ((← ωdiv (← L_0.get) (← ωget (← cls% Simulation) "OMEGA_M"))) rsqrt ()) (← ωpow ((← ωadd (1 : Float) (← z_0.get))) ((← ωsub (0 : Float) 1.5))))
-  if true then return (← ωmul (← ωdiv (2 : Float) ((← ωmul (← ωmul (3 : Float) (← ωget (← cls% Simulation) "hubble0")) (← dot! (← L_0.get) rsqrt ())))) (← dot! ((← ωadd (← x_0.get) (← dot! ((← ωadd (← ωmul (← x_0.get) (← x_0.get)) (1 : Float))) rsqrt ()))) rln ()))
-  return ωnull
-ray_impl_static "a0_then" (a0_0 : Float) (z_0 : Float) (how_0 : String) : Float := do
-  if ωtruthy (← ωeqv (← how_0.get) ("age" : String)) then
-    if true then return (← ωdiv (← ωmul (← a0_0.get) (← call! (← cls% Simulation) "age_at" ((0 : Float)))) (← call! (← cls% Simulation) "age_at" ((← z_0.get))))
-    pure ()
-  if ωtruthy (← ωeqv (← how_0.get) ("hubble" : String)) then
-    if true then return (← ωdiv (← ωmul (← a0_0.get) (← call! (← cls% Simulation) "hubble_at" ((← z_0.get)))) (← ωget (← cls% Simulation) "hubble0"))
-    pure ()
-  if true then return (← a0_0.get)
-  return ωnull
-ray_impl_static "epochs" (shape_0 : (RList Float)) (a0_0 : Float) (how_0 : String) : (RList (RList Float)) := do
-  if true then return (← dot! (← ωget (← cls% Sparc) "discs") rmap ((fn! [d_2] do
-    let rd_2 ← IO.mkRef (← ωdiv (← ωget (← d_2.get) "Re") 1.678)
-    let gbar_2 ← IO.mkRef (← ωmul (← ωdiv (← ωmul (← ωmul (← ωmul (← ωget (← cls% Sparc) "G_NEWTON") (← ωget (← d_2.get) "Mb")) (← ωpow (10 : Float) (11 : Float))) (← ωget (← cls% Sparc) "MSUN")) ((← ωpow ((← ωmul (← rd_2.get) (← ωget (← cls% Sparc) "KPC"))) (2 : Float)))) (← call! (← cls% Simulation) "shape_at" ((← shape_0.get), 1.678)))
-    let a_2 ← IO.mkRef (← call! (← cls% Simulation) "a0_then" ((← a0_0.get), (← ωget (← d_2.get) "redshift"), (← how_0.get)))
-    let g_2 ← IO.mkRef (← ωadd (← ωdiv (← gbar_2.get) (2 : Float)) (← dot! ((← ωadd (← ωdiv (← ωmul (← gbar_2.get) (← gbar_2.get)) (4 : Float)) (← ωmul (← gbar_2.get) (← a_2.get)))) rsqrt ()))
-    if true then return (← ωlst #[(← ωget (← d_2.get) "redshift"), (← gbar_2.get), (← ωget (← d_2.get) "fraction"), (← ωget (← d_2.get) "err"), (← ωtern (ωtruthy (← ωget (← d_2.get) "limit")) (do pure (1 : Float)) (do pure (0 : Float))), (← ωsub (1 : Float) (← ωdiv (← gbar_2.get) (← g_2.get)))])
-    return ωnull)))
-  return ωnull
-ray_impl_method "lift_test" (kappa_0 : Float) (a0_0 : Float) : (RList Float) := do
-  let off_0 ← IO.mkRef (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    for i2 in [0:ωrangeN (← dot! (← ωelem (← ωget self "rows") (← j_1.get)) rlength ())] do
-      let i_2 ← IO.mkRef (ωnatF i2)
-      let row_2 ← IO.mkRef (← ωelem (← ωelem (← ωget self "rows") (← j_1.get)) (← i_2.get))
-      if ωtruthy (← ωgt (← ωelem (← row_2.get) (6 : Float)) (0 : Float)) then
-        let p_2 ← IO.mkRef (← ωelem (← ωelem (← ωget self "at_rows") (← j_1.get)) (← i_2.get))
-        let q_2 ← IO.mkRef (← ωelem (← ωelem (← ωget self "seen_rows") (← j_1.get)) (← i_2.get))
-        let gN_2 ← IO.mkRef (← ωadd (← ωadd (← ωmul (← ωget (← cls% Sparc) "YD") (← ωelem (← p_2.get) (0 : Float))) (← ωmul (← ωget (← cls% Sparc) "YB") (← ωelem (← p_2.get) (2 : Float)))) (← ωelem (← p_2.get) (1 : Float)))
-        let gs_2 ← IO.mkRef (← ωadd (← ωadd (← ωmul (← ωget (← cls% Sparc) "YD") (← ωelem (← q_2.get) (0 : Float))) (← ωmul (← ωget (← cls% Sparc) "YB") (← ωelem (← q_2.get) (2 : Float)))) (← ωelem (← q_2.get) (1 : Float)))
-        let a_2 ← IO.mkRef (← ωadd (← a0_0.get) (← ωmul (← kappa_0.get) (← call! (← cls% Fmt) "max" ((← gs_2.get), (0 : Float)))))
-        let g_2 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← gN_2.get) (0 : Float))) (do pure (← call! (← cls% Law) "boost" ((← gN_2.get), (← a_2.get)))) (do pure ((← ωtern (ωtruthy (← ωlt (← gN_2.get) (0 : Float))) (do pure (← ωsub (0 : Float) (← call! (← cls% Law) "boost" ((← ωsub (0 : Float) (← gN_2.get)), (← a_2.get))))) (do pure (0 : Float))))))
-        let v_2 ← IO.mkRef (← dot! (← call! (← cls% Fmt) "max" ((← ωmul (← ωelem (← row_2.get) (0 : Float)) (← g_2.get)), (0 : Float))) rsqrt ())
-        if ωtruthy (← ωgt (← v_2.get) (0 : Float)) then
-          (← dot! (← off_0.get) rpush ((← call! (← cls% Fmt) "log10" ((← ωdiv (← v_2.get) (← ωelem (← row_2.get) (1 : Float))))))) |> ωsink
-          pure ()
-        pure ()
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← ωlst #[(← call! (← cls% Simulation) "rms" ((← off_0.get))), (← call! (← cls% Fmt) "median" ((← off_0.get)))])
-  return ωnull
-ray_impl_getter "law_table" : (RList Float) := do
-  let A0_0 ← IO.mkRef (← ωget (← cls% Law) "a0")
-  let xs__0 ← IO.mkRef (← ωelem (← ωget (← ωget (← cls% Law) "law") "columns") ("gN" : String))
-  let ys__0 ← IO.mkRef (← ωelem (← ωget (← ωget (← cls% Law) "law") "columns") ("g" : String))
-  let n_0 ← IO.mkRef (← ωget (← ωget (← cls% Law) "law") "rows")
-  if true then return (← dot! (← dot! (← ωrrange (← n_0.get)) rmap ((fn! [i_2] do
-    if true then return (← dot! ((← ωdiv (← ωelem (← xs__0.get) (← i_2.get)) (← A0_0.get))) rln ())
-    return ωnull))) rconcat ((← dot! (← ωrrange (← n_0.get)) rmap ((fn! [i_2] do
-    if true then return (← dot! ((← ωdiv (← ωelem (← ys__0.get) (← i_2.get)) (← A0_0.get))) rln ())
-    return ωnull)))))
-  return ωnull
-ray_impl_method "felt" (gN_0 : Float) : Float := do
-  if true then return (← ωtern (ωtruthy (← ωgt (← gN_0.get) (0 : Float))) (do pure (← call! (← cls% Law) "boost" ((← gN_0.get), (← ωget self "a0")))) (do pure ((← ωtern (ωtruthy (← ωlt (← gN_0.get) (0 : Float))) (do pure (← ωsub (0 : Float) (← call! (← cls% Law) "boost" ((← ωsub (0 : Float) (← gN_0.get)), (← ωget self "a0"))))) (do pure (0 : Float))))))
-  return ωnull
-ray_impl_static "laid" (records_0 : (RList Value)) : (RList Float) := do
-  if true then return (← dot! (← records_0.get) rreduce ((← ωlst #[]), (fn! [out_2 r_2] do
-    if true then return (← dot! (← r_2.get) rreduce ((← out_2.get), (fn! [o_4 v_4] do
-      if true then return (← dot! (← o_4.get) rpush ((← v_4.get)))
-      return ωnull)))
-    return ωnull)))
-  return ωnull
-ray_impl_getter "points" : (RList Float) := do
-  let measured_0 ← IO.mkRef (← dot! (← ωrrange (← dot! (← ωget self "ids") rlength ())) rreduce ((← ωlst #[]), (fn! [out_2 j_2] do
-    if true then return (← dot! (← ωrrange (← dot! (← ωelem (← ωget self "rows") (← j_2.get)) rlength ())) rreduce ((← out_2.get), (fn! [o_4 i_4] do
-      if true then return (← dot! (← o_4.get) rpush ((← ωlst #[(← j_2.get), (← ωelem (← ωelem (← ωelem (← ωget self "rows") (← j_2.get)) (← i_4.get)) (0 : Float)), (← ωelem (← ωelem (← ωelem (← ωget self "at_rows") (← j_2.get)) (← i_4.get)) (0 : Float)), (← ωelem (← ωelem (← ωelem (← ωget self "at_rows") (← j_2.get)) (← i_4.get)) (1 : Float)), (← ωelem (← ωelem (← ωelem (← ωget self "at_rows") (← j_2.get)) (← i_4.get)) (2 : Float)), (0 : Float)])))
-      return ωnull)))
-    return ωnull)))
-  let tabled_0 ← IO.mkRef (← dot! (← ωrrange (← dot! (← ωget self "ids") rlength ())) rreduce ((← ωlst #[]), (fn! [out_2 j_2] do
-    if true then return (← dot! (← ωelem (← ωget self "tables") (← j_2.get)) rreduce ((← out_2.get), (fn! [o_4 t_4] do
-      if true then return (← dot! (← o_4.get) rpush ((← ωlst #[(← j_2.get), (← ωelem (← t_4.get) (0 : Float)), (← ωelem (← t_4.get) (1 : Float)), (← ωelem (← t_4.get) (2 : Float)), (← ωelem (← t_4.get) (3 : Float)), (0 : Float)])))
-      return ωnull)))
-    return ωnull)))
-  if true then return (← call! (← cls% Simulation) "laid" ((← dot! (← measured_0.get) rconcat ((← tabled_0.get)))))
-  return ωnull
-ray_impl_method "nuisances" (fitted_0 : Bool) : (RList Float) := do
-  if true then return (← call! (← cls% Simulation) "laid" ((← dot! (← ωrrange (← dot! (← ωget self "ids") rlength ())) rmap ((fn! [j_2] do
-    if true then return (← ωlst #[(← ωtern (ωtruthy (← fitted_0.get)) (do pure (← ωelem (← ωget self "best_y") (← j_2.get))) (do pure (← ωget (← cls% Sparc) "YD"))), (← ωtern (ωtruthy (← fitted_0.get)) (do pure (← ωelem (← ωget self "best_b") (← j_2.get))) (do pure (← ωget (← cls% Sparc) "YB"))), (← ωget self "a0"), (0 : Float)])
-    return ωnull)))))
-  return ωnull
-ray_impl_field "best_y" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "best_b" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "best_d" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "best_i" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "fit_at" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_getter "fit_points" : (RList Float) := do
-  let out_0 ← IO.mkRef (← ωlst #[])
-  (ωsetter self "fit_at") (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    (← dot! (← ωget self "fit_at") rpush ((← dot! ((← ωdiv (← dot! (← out_0.get) rlength ()) (8 : Float))) rfloor ()))) |> ωsink
-    for i2 in [0:ωrangeN (← dot! (← ωelem (← ωget self "rows") (← j_1.get)) rlength ())] do
-      let i_2 ← IO.mkRef (ωnatF i2)
-      let row_2 ← IO.mkRef (← ωelem (← ωelem (← ωget self "rows") (← j_1.get)) (← i_2.get))
-      let p_2 ← IO.mkRef (← ωelem (← ωelem (← ωget self "at_rows") (← j_1.get)) (← i_2.get))
-      if ωtruthy (← ωgt (← ωelem (← row_2.get) (6 : Float)) (0 : Float)) then
-        for e3 in (← ωitems (← ωlst #[(← ωelem (← row_2.get) (0 : Float)), (← ωelem (← row_2.get) (1 : Float)), (← ωelem (← row_2.get) (2 : Float)), (← ωelem (← p_2.get) (0 : Float)), (← ωelem (← p_2.get) (1 : Float)), (← ωelem (← p_2.get) (2 : Float)), (0 : Float), (0 : Float)])) do
-          let v_3 ← IO.mkRef e3
-          (← dot! (← out_0.get) rpush ((← v_3.get))) |> ωsink
-          pure ()
-        Value.null |> ωsink
-        pure ()
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_method "has_bulge" (j_0 : Float) : Bool := do
-  if true then return (← dot! (← ωelem (← ωget self "rows") (← j_0.get)) rsome ((fn! [row_2] do
-    if true then return (← ωgt (← dot! (← ωelem (← row_2.get) (5 : Float)) rabs ()) (0 : Float))
-    return ωnull)))
-  return ωnull
-ray_impl_field "centre_y" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "centre_b" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "centre_d" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "centre_i" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "spacing" : Float := do
-  return (1 : Float)
-ray_impl_getter "begin_fit" : Value := do
-  let S_0 ← IO.mkRef (← ωget (← ωget (← cls% Sparc) "sample") "columns")
-  (ωsetter self "centre_y") (← dot! (← ωget self "ids") rmap ((fn! [g_2] do
-    if true then return (← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YD")))
-    return ωnull)))
-  (ωsetter self "centre_b") (← dot! (← ωget self "ids") rmap ((fn! [g_2] do
-    if true then return (← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YB")))
-    return ωnull)))
-  (ωsetter self "centre_d") (← dot! (← ωget self "ids") rmap ((fn! [g_2] do
-    if true then return (← ωelem (← ωelem (← S_0.get) ("D" : String)) (← g_2.get))
-    return ωnull)))
-  (ωsetter self "centre_i") (← dot! (← ωget self "ids") rmap ((fn! [g_2] do
-    if true then return (← ωelem (← ωelem (← S_0.get) ("Inc" : String)) (← g_2.get))
-    return ωnull)))
-  (ωsetter self "spacing") (1 : Float)
-  return ωnull
-ray_impl_getter "searches" : (RList Float) := do
-  let S_0 ← IO.mkRef (← ωget (← ωget (← cls% Sparc) "sample") "columns")
-  let pts_0 ← IO.mkRef (← ωget self "fit_points")
-  if true then return (← call! (← cls% Simulation) "laid" ((← dot! (← ωrrange (← dot! (← ωget self "ids") rlength ())) rmap ((fn! [j_2] do
-    let g_2 ← IO.mkRef (← ωelem (← ωget self "ids") (← j_2.get))
-    let stop_2 ← IO.mkRef (← ωtern (ωtruthy (← ωlt (← ωadd (← j_2.get) (1 : Float)) (← dot! (← ωget self "ids") rlength ()))) (do pure (← ωelem (← ωget self "fit_at") (← ωadd (← j_2.get) (1 : Float)))) (do pure (← dot! ((← ωdiv (← dot! (← pts_0.get) rlength ()) (8 : Float))) rfloor ())))
-    if true then return (← ωlst #[(← ωelem (← ωget self "fit_at") (← j_2.get)), (← ωsub (← stop_2.get) (← ωelem (← ωget self "fit_at") (← j_2.get))), (← ωelem (← ωelem (← S_0.get) ("D" : String)) (← g_2.get)), (← ωelem (← ωelem (← S_0.get) ("e_D" : String)) (← g_2.get)), (← ωelem (← ωelem (← S_0.get) ("Inc" : String)) (← g_2.get)), (← ωelem (← ωelem (← S_0.get) ("e_Inc" : String)) (← g_2.get)), (← ωget self "a0"), (← ωtern (ωtruthy (← call! self "has_bulge" ((← j_2.get)))) (do pure (1 : Float)) (do pure (0 : Float))), (← ωelem (← ωget self "centre_y") (← j_2.get)), (← ωelem (← ωget self "centre_b") (← j_2.get)), (← ωelem (← ωget self "centre_d") (← j_2.get)), (← ωelem (← ωget self "centre_i") (← j_2.get)), (← ωmul (← ωget (← cls% Simulation) "STEP_Y") (← ωget self "spacing")), (← ωmul (← ωget (← cls% Simulation) "STEP_D") (← ωget self "spacing")), (← ωmul (← ωget (← cls% Simulation) "STEP_I") (← ωget self "spacing")), (← ωelem (← ωget self "ladder_at") (← j_2.get))])
-    return ωnull)))))
-  return ωnull
-ray_impl_method "combo" (j_0 : Float) (c_0 : Float) (n_0 : Float) : (RList Float) := do
-  let S_0 ← IO.mkRef (← ωget (← ωget (← cls% Sparc) "sample") "columns")
-  let g_0 ← IO.mkRef (← ωelem (← ωget self "ids") (← j_0.get))
-  let h_0 ← IO.mkRef (← ωdiv ((← ωsub (← n_0.get) (1 : Float))) (2 : Float))
-  let iy_0 ← IO.mkRef (← ωmodv (← c_0.get) (← n_0.get))
-  let ib_0 ← IO.mkRef (← ωmodv (← dot! ((← ωdiv (← c_0.get) (← n_0.get))) rfloor ()) (← n_0.get))
-  let id_0 ← IO.mkRef (← ωmodv (← dot! ((← ωdiv (← c_0.get) ((← ωmul (← n_0.get) (← n_0.get))))) rfloor ()) (← n_0.get))
-  let ii_0 ← IO.mkRef (← dot! ((← ωdiv (← c_0.get) ((← ωmul (← ωmul (← n_0.get) (← n_0.get)) (← n_0.get))))) rfloor ())
-  if true then return (← ωlst #[(← ωadd (← ωelem (← ωget self "centre_y") (← j_0.get)) (← ωmul (← ωmul ((← ωsub (← iy_0.get) (← h_0.get))) (← ωget (← cls% Simulation) "STEP_Y")) (← ωget self "spacing"))), (← ωadd (← ωelem (← ωget self "centre_b") (← j_0.get)) (← ωmul (← ωmul ((← ωsub (← ib_0.get) (← h_0.get))) (← ωget (← cls% Simulation) "STEP_Y")) (← ωget self "spacing"))), (← ωadd (← ωelem (← ωget self "centre_d") (← j_0.get)) (← ωmul (← ωmul (← ωmul ((← ωsub (← id_0.get) (← h_0.get))) (← ωget (← cls% Simulation) "STEP_D")) (← ωget self "spacing")) (← ωelem (← ωelem (← S_0.get) ("e_D" : String)) (← g_0.get)))), (← ωadd (← ωelem (← ωget self "centre_i") (← j_0.get)) (← ωmul (← ωmul (← ωmul ((← ωsub (← ii_0.get) (← h_0.get))) (← ωget (← cls% Simulation) "STEP_I")) (← ωget self "spacing")) (← ωelem (← ωelem (← S_0.get) ("e_Inc" : String)) (← g_0.get))))])
-  return ωnull
-ray_impl_method "logpost" (j_0 : Float) (at__0 : (RList Float)) : Float := do
-  let S_0 ← IO.mkRef (← ωget (← ωget (← cls% Sparc) "sample") "columns")
-  let g_0 ← IO.mkRef (← ωelem (← ωget self "ids") (← j_0.get))
-  let D_0 ← IO.mkRef (← ωelem (← ωelem (← S_0.get) ("D" : String)) (← g_0.get))
-  let eD_0 ← IO.mkRef (← ωelem (← ωelem (← S_0.get) ("e_D" : String)) (← g_0.get))
-  let inc_0 ← IO.mkRef (← ωelem (← ωelem (← S_0.get) ("Inc" : String)) (← g_0.get))
-  let einc_0 ← IO.mkRef (← ωelem (← ωelem (← S_0.get) ("e_Inc" : String)) (← g_0.get))
-  if ωtruthy (← ωorV (← ωorV (← ωle (← ωelem (← at__0.get) (2 : Float)) (0 : Float)) (do pure (← ωle (← ωelem (← at__0.get) (3 : Float)) 0.5))) (do pure (← ωgt (← ωelem (← at__0.get) (3 : Float)) (90 : Float)))) then
-    if true then return (← ωmul (← ωneg (1 : Float)) (← ωpow (10 : Float) (30 : Float)))
-    pure ()
-  let f_0 ← IO.mkRef (← ωdiv (← ωelem (← at__0.get) (2 : Float)) (← D_0.get))
-  let s_0 ← IO.mkRef (← ωdiv (← dot! ((← ωdiv (← ωmul (← inc_0.get) (3.141592653589793 : Float)) (180 : Float))) rsin ()) (← dot! ((← ωdiv (← ωmul (← ωelem (← at__0.get) (3 : Float)) (3.141592653589793 : Float)) (180 : Float))) rsin ()))
-  let chi_0 ← IO.mkRef (0 : Float)
-  let k_0 ← IO.mkRef (0 : Float)
-  for i1 in [0:ωrangeN (← dot! (← ωelem (← ωget self "rows") (← j_0.get)) rlength ())] do
-    let i_1 ← IO.mkRef (ωnatF i1)
-    let row_1 ← IO.mkRef (← ωelem (← ωelem (← ωget self "rows") (← j_0.get)) (← i_1.get))
-    if ωtruthy (← ωgt (← ωelem (← row_1.get) (6 : Float)) (0 : Float)) then
-      let vm_1 ← IO.mkRef (← dot! (← call! (← cls% Fmt) "max" ((← ωmul (← ωmul (← f_0.get) (← ωelem (← row_1.get) (0 : Float))) (← call! self "laddered" ((← j_0.get), (← k_0.get), (← ωelem (← at__0.get) (0 : Float)), (← ωelem (← at__0.get) (1 : Float))))), (0 : Float))) rsqrt ())
-      let d_1 ← IO.mkRef (← ωdiv ((← ωsub (← ωmul (← ωelem (← row_1.get) (1 : Float)) (← s_0.get)) (← vm_1.get))) ((← ωmul (← ωelem (← row_1.get) (2 : Float)) (← s_0.get))))
-      (← ωwr chi_0 (← ωadd (← chi_0.get) (← ωmul (← d_1.get) (← d_1.get)))) |> ωsink
-      (← ωwr k_0 (← ωadd (← k_0.get) (1 : Float))) |> ωsink
-      pure ()
-    pure ()
-  Value.null |> ωsink
-  let py_0 ← IO.mkRef (← ωdiv ((← ωsub (← ωelem (← at__0.get) (0 : Float)) (← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YD"))))) (← ωget (← cls% Simulation) "PRIOR_Y"))
-  let pb_0 ← IO.mkRef (← ωtern (ωtruthy (← call! self "has_bulge" ((← j_0.get)))) (do pure (← ωdiv ((← ωsub (← ωelem (← at__0.get) (1 : Float)) (← call! (← cls% Fmt) "log10" ((← ωget (← cls% Sparc) "YB"))))) (← ωget (← cls% Simulation) "PRIOR_Y"))) (do pure (0 : Float)))
-  let pd_0 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← eD_0.get) (0 : Float))) (do pure (← ωdiv ((← ωsub (← ωelem (← at__0.get) (2 : Float)) (← D_0.get))) (← eD_0.get))) (do pure (0 : Float)))
-  let pi_0 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← einc_0.get) (0 : Float))) (do pure (← ωdiv ((← ωsub (← ωelem (← at__0.get) (3 : Float)) (← inc_0.get))) (← einc_0.get))) (do pure (0 : Float)))
-  if true then return (← ωmul (← ωneg 0.5) ((← ωadd (← ωadd (← ωadd (← ωadd (← chi_0.get) (← ωmul (← py_0.get) (← py_0.get))) (← ωmul (← pb_0.get) (← pb_0.get))) (← ωmul (← pd_0.get) (← pd_0.get))) (← ωmul (← pi_0.get) (← pi_0.get)))))
-  return ωnull
-ray_impl_method "settle_fit" (best_0 : (RList Float)) (n_0 : Float) (last_0 : Bool) : Value := do
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let at__1 ← IO.mkRef (← call! self "combo" ((← j_1.get), (← dot! (← ωelem (← best_0.get) (← ωmul (2 : Float) (← j_1.get))) rround ()), (← n_0.get)))
-    (ωatSetter (← ωget self "centre_y") (← j_1.get)) (← ωelem (← at__1.get) (0 : Float))
-    (ωatSetter (← ωget self "centre_b") (← j_1.get)) (← ωelem (← at__1.get) (1 : Float))
-    (ωatSetter (← ωget self "centre_d") (← j_1.get)) (← ωelem (← at__1.get) (2 : Float))
-    (ωatSetter (← ωget self "centre_i") (← j_1.get)) (← ωelem (← at__1.get) (3 : Float))
-    pure ()
-  Value.null |> ωsink
-  (ωsetter self "spacing") (← ωdiv (← ωget self "spacing") (4 : Float))
-  if ωtruthy (← last_0.get) then
-    (ωsetter self "best_y") (← dot! (← ωget self "centre_y") rmap ((fn! [v_2] do
-      if true then return (← ωpow (10 : Float) (← v_2.get))
-      return ωnull)))
-    (ωsetter self "best_b") (← dot! (← ωget self "centre_b") rmap ((fn! [v_2] do
-      if true then return (← ωpow (10 : Float) (← v_2.get))
-      return ωnull)))
-    (ωsetter self "best_d") (← dot! (← ωget self "centre_d") rmap ((fn! [v_2] do
-      if true then return (← v_2.get)
-      return ωnull)))
-    (ωsetter self "best_i") (← dot! (← ωget self "centre_i") rmap ((fn! [v_2] do
-      if true then return (← v_2.get)
-      return ωnull)))
-    pure ()
-  return ωnull
-ray_impl_field "film_ids" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_method "film" (names_0 : (RList String)) : Value := do
-  let all_0 ← IO.mkRef (← ωget (← cls% Sparc) "names")
-  let picked_0 ← IO.mkRef (← ωtern (ωtruthy (← dot! (← names_0.get) rempty ())) (do pure (← call! (← cls% Galaxies) "pick" ((← ωget (← cls% Simulation) "FILM")))) (do pure (← dot! (← dot! (← names_0.get) rmap ((fn! [nm__3] do
-    if true then return (← dot! (← all_0.get) rindex_of ((← nm__3.get)))
-    return ωnull))) rfilter ((fn! [g_2] do
-    if true then return (!ωisNull (← g_2.get))
-    return ωnull)))))
-  (ωsetter self "film_ids") (← dot! (← picked_0.get) rfilter ((fn! [g_2] do
-    if true then return (← dot! (← ωget self "ids") rcontains ((← g_2.get)))
-    return ωnull)))
-  return ωnull
-ray_impl_getter "seeds" : (RList Float) := do
-  let rng_0 ← IO.mkRef (← new! Random («seed» := (7 : Float)))
-  let out_0 ← IO.mkRef (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let rs_1 ← IO.mkRef (← ωelem (← ωget self "rows") (← j_1.get))
-    let r0_1 ← IO.mkRef (← ωelem (← ωelem (← rs_1.get) (0 : Float)) (0 : Float))
-    let r1_1 ← IO.mkRef (← ωelem (← ωelem (← rs_1.get) (← ωsub (← dot! (← rs_1.get) rlength ()) (1 : Float))) (0 : Float))
-    for i2 in [0:ωrangeN (← ωget (← cls% Simulation) "STARS")] do
-      let k_2 ← IO.mkRef (ωnatF i2)
-      let u_2 ← IO.mkRef (← ωget (← rng_0.get) "next")
-      let phi_2 ← IO.mkRef (← ωmul (6.283185307179586 : Float) (← ωget (← rng_0.get) "next"))
-      let mag_2 ← IO.mkRef (← dot! ((← ωmul (← ωneg (2 : Float)) (← dot! (← call! (← cls% Fmt) "max" ((← ωget (← rng_0.get) "next"), 0.000001)) rln ()))) rsqrt ())
-      let th_2 ← IO.mkRef (← ωmul (6.283185307179586 : Float) (← ωget (← rng_0.get) "next"))
-      for e3 in (← ωitems (← ωlst #[(← ωadd (← r0_1.get) (← ωmul ((← ωsub (← r1_1.get) (← r0_1.get))) (← u_2.get))), (← phi_2.get), (← ωmul (← mag_2.get) (← dot! (← th_2.get) rcos ())), (← ωmul (← mag_2.get) (← dot! (← th_2.get) rsin ())), (0 : Float), (0 : Float), (0 : Float), (0 : Float), (0 : Float), (0 : Float)])) do
-        let v_3 ← IO.mkRef e3
-        (← dot! (← out_0.get) rpush ((← v_3.get))) |> ωsink
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_method "turn" (felt_table_0 : (RList Float)) (j_0 : Float) (r_0 : Float) : Float := do
-  let t_0 ← IO.mkRef (← call! (← cls% Fmt) "max" ((0 : Float), (← call! (← cls% Fmt) "min" ((← ωsub (← ωget (← cls% Simulation) "TABLE") (1 : Float)), (← ωsub (← dot! ((← ωmul (← ωdiv (← r_0.get) (← ωelem (← ωget self "reach") (← j_0.get))) (← ωget (← cls% Simulation) "TABLE"))) rround ()) (1 : Float))))))
-  let rt_0 ← IO.mkRef (← call! self "table_r" ((← j_0.get), (← t_0.get)))
-  let v_0 ← IO.mkRef (← dot! (← call! (← cls% Fmt) "max" ((← ωmul (← rt_0.get) (← ωelem (← felt_table_0.get) (← ωadd (← ωmul (← j_0.get) (← ωget (← cls% Simulation) "TABLE")) (← t_0.get)))), (0 : Float))) rsqrt ())
-  if true then return (← ωtern (ωtruthy (← ωgt (← v_0.get) (0 : Float))) (do pure (← ωdiv (← ωmul (6.283185307179586 : Float) (← rt_0.get)) (← v_0.get))) (do pure (0.0 / 0.0 : Float)))
-  return ωnull
-ray_impl_field "steps" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_method "runs" (felt_table_0 : (RList Float)) : (RList Float) := do
-  let out_0 ← IO.mkRef (← ωlst #[])
-  (ωsetter self "steps") (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let rs_1 ← IO.mkRef (← ωelem (← ωget self "rows") (← j_1.get))
-    let inner_1 ← IO.mkRef (← call! self "turn" ((← felt_table_0.get), (← j_1.get), (← ωelem (← ωelem (← rs_1.get) (0 : Float)) (0 : Float))))
-    let outer_1 ← IO.mkRef (← call! self "turn" ((← felt_table_0.get), (← j_1.get), (← ωelem (← ωelem (← rs_1.get) (← ωsub (← dot! (← rs_1.get) rlength ()) (1 : Float))) (0 : Float))))
-    let ok_1 ← IO.mkRef (← ωandV (← ωandV (← call! (← cls% Fmt) "finite" ((← inner_1.get))) (do pure (← call! (← cls% Fmt) "finite" ((← outer_1.get))))) (do pure (← ωgt (← inner_1.get) (0 : Float))))
-    let total_1 ← IO.mkRef (← ωtern (ωtruthy (← ok_1.get)) (do pure (← ωmul (← ωget (← cls% Simulation) "ORBITS") (← outer_1.get))) (do pure (0 : Float)))
-    let n_1 ← IO.mkRef (← ωtern (ωtruthy (← ok_1.get)) (do pure (← call! (← cls% Fmt) "min" ((← ωget (← cls% Simulation) "CAP"), (← ωadd (← dot! ((← ωdiv (← total_1.get) ((← ωdiv (← inner_1.get) (← ωget (← cls% Simulation) "PER_ORBIT"))))) rfloor ()) (1 : Float))))) (do pure (0 : Float)))
-    let dt_1 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← n_1.get) (0 : Float))) (do pure (← ωdiv (← total_1.get) (← n_1.get))) (do pure (0 : Float)))
-    let last_1 ← IO.mkRef (← ωelem (← ωelem (← ωget self "tables") (← j_1.get)) (← ωsub (← ωget (← cls% Simulation) "TABLE") (1 : Float)))
-    let edge_1 ← IO.mkRef (← ωadd (← ωadd (← ωmul (← ωget (← cls% Sparc) "YD") (← ωelem (← last_1.get) (1 : Float))) (← ωmul (← ωget (← cls% Sparc) "YB") (← ωelem (← last_1.get) (3 : Float)))) (← ωelem (← last_1.get) (2 : Float)))
-    (← dot! (← ωget self "steps") rpush ((← n_1.get))) |> ωsink
-    for e2 in (← ωitems (← ωlst #[(← ωelem (← ωget self "reach") (← j_1.get)), (← dt_1.get), (← n_1.get), (← dot! ((← ωdiv (← n_1.get) (2 : Float))) rfloor ()), (← ωneg (1 : Float)), (← edge_1.get), (← ωget self "a0"), (1 : Float), (0 : Float), (← ωget (← cls% Simulation) "SIGMA"), (0 : Float), (0 : Float)])) do
-      let v_2 ← IO.mkRef e2
-      (← dot! (← out_0.get) rpush ((← v_2.get))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_getter "most_steps" : Float := do
-  if true then return (← dot! (← ωget self "steps") rreduce ((0 : Float), (fn! [m_2 n_2] do
-    if true then return (← call! (← cls% Fmt) "max" ((← m_2.get), (← n_2.get)))
-    return ωnull)))
-  return ωnull
-ray_impl_field "film_sources" : (RList String) := do
-  return (← ωlst #[])
-ray_impl_field "film_angles" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "film_steps" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_field "film_times" : (RList Float) := do
-  return (← ωlst #[])
-ray_impl_static "orientation" : Measured := do
-  if true then return (← call! (← cls% Measured) "of" (("sparc-orientation" : String)))
-  return ωnull
-ray_impl_static "pixels" : Measured := do
-  if true then return (← call! (← cls% Measured) "of" (("sparc-images" : String)))
-  return ωnull
-ray_impl_static "image_side" : Float := do
-  let I_0 ← IO.mkRef (← ωget (← cls% Simulation) "pixels")
-  if true then return (← ωtern (ωtruthy (ωisNull (← I_0.get))) (do pure (0 : Float)) (do pure (← dot! (← dot! ((← ωdiv (← ωget (← I_0.get) "rows") (← dot! (← ωget (← cls% Sparc) "names") rlength ()))) rsqrt ()) rround ())))
-  return ωnull
-ray_impl_method "face_on" (g_0 : Float) (j_0 : Float) : (RList Value) := do
-  let O_0 ← IO.mkRef (← ωget (← cls% Simulation) "orientation")
-  let I_0 ← IO.mkRef (← ωget (← cls% Simulation) "pixels")
-  if ωtruthy (← ωorV (ωisNull (← O_0.get)) (do pure (ωisNull (← I_0.get)))) then
-    if true then return (← ωlst #[(← ωlst #[]), (0.0 / 0.0 : Float), (← ωneg (1 : Float))])
-    pure ()
-  let which_0 ← IO.mkRef (← ωelem (← ωelem (← ωget (← O_0.get) "columns") ("survey" : String)) (← g_0.get))
-  if ωtruthy (← ωlt (← which_0.get) (0 : Float)) then
-    if true then return (← ωlst #[(← ωlst #[]), (0.0 / 0.0 : Float), (← ωneg (1 : Float))])
-    pure ()
-  let P_0 ← IO.mkRef (← ωget (← cls% Simulation) "image_side")
-  let fov_0 ← IO.mkRef (← ωelem (← ωelem (← ωget (← O_0.get) "columns") ("fov" : String)) (← g_0.get))
-  let D_0 ← IO.mkRef (← ωelem (← ωelem (← ωget (← ωget (← cls% Sparc) "sample") "columns") ("D" : String)) (← g_0.get))
-  let inc_0 ← IO.mkRef (← ωdiv (← ωmul (← ωelem (← ωelem (← ωget (← ωget (← cls% Sparc) "sample") "columns") ("Inc" : String)) (← g_0.get)) (3.141592653589793 : Float)) (180 : Float))
-  let per_pixel_0 ← IO.mkRef (← ωmul (← ωmul (← ωdiv (← ωmul (← ωdiv (← fov_0.get) (← P_0.get)) (3.141592653589793 : Float)) (180 : Float)) (← D_0.get)) (1000 : Float))
-  let light_0 ← IO.mkRef (← ωelem (← ωget (← I_0.get) "columns") ("light" : String))
-  let base_0 ← IO.mkRef (← ωmul (← ωmul (← g_0.get) (← P_0.get)) (← P_0.get))
-  let on_edge_0 ← IO.mkRef ωnull
-  on_edge_0.set (fn! [(r : Float) (c : Float)] do
-      if true then return (← ωorV (← ωorV (← ωorV (← ωlt r (← ωget (← cls% Simulation) "SKY_EDGE")) (do pure (← ωlt c (← ωget (← cls% Simulation) "SKY_EDGE")))) (do pure (← ωge r (← ωsub (← P_0.get) (← ωget (← cls% Simulation) "SKY_EDGE"))))) (do pure (← ωge c (← ωsub (← P_0.get) (← ωget (← cls% Simulation) "SKY_EDGE")))))
-      return ωnull)
-  let sky_0 ← IO.mkRef (← call! (← cls% Fmt) "median" ((← dot! (← dot! (← ωrrange (← ωmul (← P_0.get) (← P_0.get))) rfilter ((fn! [k_3] do
-    if true then return (← app! (← on_edge_0.get) ((← dot! ((← ωdiv (← k_3.get) (← P_0.get))) rfloor ()), (← ωmodv (← k_3.get) (← P_0.get))))
-    return ωnull))) rmap ((fn! [k_2] do
-    if true then return (← ωelem (← light_0.get) (← ωadd (← base_0.get) (← k_2.get)))
-    return ωnull)))))
-  let reach_0 ← IO.mkRef (← ωelem (← ωget self "reach") (← j_0.get))
-  let east_0 ← IO.mkRef ωnull
-  east_0.set (fn! [(c : Float)] do
-      if true then return (← ωsub (0 : Float) (← ωmul ((← ωsub (← ωadd c 0.5) (← ωdiv (← P_0.get) (2 : Float)))) (← per_pixel_0.get)))
-      return ωnull)
-  let north_0 ← IO.mkRef ωnull
-  north_0.set (fn! [(r : Float)] do
-      if true then return (← ωmul ((← ωsub (← ωadd r 0.5) (← ωdiv (← P_0.get) (2 : Float)))) (← per_pixel_0.get))
-      return ωnull)
-  let pa_0 ← IO.mkRef (← ωelem (← ωelem (← ωget (← O_0.get) "columns") ("pa" : String)) (← g_0.get))
-  if ωtruthy (ωnotV (← call! (← cls% Fmt) "finite" ((← pa_0.get)))) then
-    let xx_0 ← IO.mkRef (0 : Float)
-    let yy_0 ← IO.mkRef (0 : Float)
-    let xy_0 ← IO.mkRef (0 : Float)
-    for i1 in [0:ωrangeN (← P_0.get)] do
-      let r_1 ← IO.mkRef (ωnatF i1)
-      for i2 in [0:ωrangeN (← P_0.get)] do
-        let c_2 ← IO.mkRef (ωnatF i2)
-        let f_2 ← IO.mkRef (← call! (← cls% Fmt) "max" ((← ωsub (← ωelem (← light_0.get) (← ωadd (← ωadd (← base_0.get) (← ωmul (← r_1.get) (← P_0.get))) (← c_2.get))) (← sky_0.get)), (0 : Float)))
-        let e_2 ← IO.mkRef (← app! (← east_0.get) ((← c_2.get)))
-        let n_2 ← IO.mkRef (← app! (← north_0.get) ((← r_1.get)))
-        if ωtruthy (← ωle (← call! (← cls% Fmt) "hypot" ((← e_2.get), (← n_2.get))) (← reach_0.get)) then
-          (← ωwr xx_0 (← ωadd (← xx_0.get) (← ωmul (← ωmul (← f_2.get) (← e_2.get)) (← e_2.get)))) |> ωsink
-          (← ωwr yy_0 (← ωadd (← yy_0.get) (← ωmul (← ωmul (← f_2.get) (← n_2.get)) (← n_2.get)))) |> ωsink
-          (← ωwr xy_0 (← ωadd (← xy_0.get) (← ωmul (← ωmul (← f_2.get) (← e_2.get)) (← n_2.get)))) |> ωsink
-          pure ()
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    Value.null |> ωsink
-    (← ωwr pa_0 (← ωsub (90 : Float) (← ωdiv (← ωmul (← ωmul 0.5 (← dot! ((← ωmul (2 : Float) (← xy_0.get))) ratan2 ((← ωsub (← xx_0.get) (← yy_0.get))))) (180 : Float)) (3.141592653589793 : Float)))) |> ωsink
-    pure ()
-  let s_0 ← IO.mkRef (← dot! ((← ωdiv (← ωmul (← pa_0.get) (3.141592653589793 : Float)) (180 : Float))) rsin ())
-  let co_0 ← IO.mkRef (← dot! ((← ωdiv (← ωmul (← pa_0.get) (3.141592653589793 : Float)) (180 : Float))) rcos ())
-  let squash_0 ← IO.mkRef (← call! (← cls% Fmt) "max" ((← dot! (← inc_0.get) rcos ()), 0.2))
-  let out_0 ← IO.mkRef (← ωlst #[])
-  for i1 in [0:ωrangeN (← P_0.get)] do
-    let r_1 ← IO.mkRef (ωnatF i1)
-    for i2 in [0:ωrangeN (← P_0.get)] do
-      let c_2 ← IO.mkRef (ωnatF i2)
-      let f_2 ← IO.mkRef (← ωsub (← ωelem (← light_0.get) (← ωadd (← ωadd (← base_0.get) (← ωmul (← r_1.get) (← P_0.get))) (← c_2.get))) (← sky_0.get))
-      let e_2 ← IO.mkRef (← app! (← east_0.get) ((← c_2.get)))
-      let n_2 ← IO.mkRef (← app! (← north_0.get) ((← r_1.get)))
-      let x_2 ← IO.mkRef (← ωadd (← ωmul (← e_2.get) (← s_0.get)) (← ωmul (← n_2.get) (← co_0.get)))
-      let y_2 ← IO.mkRef (← ωdiv ((← ωadd (← ωsub (0 : Float) (← ωmul (← e_2.get) (← co_0.get))) (← ωmul (← n_2.get) (← s_0.get)))) (← squash_0.get))
-      if ωtruthy (← ωandV (← ωgt (← f_2.get) (0 : Float)) (do pure (← ωle (← call! (← cls% Fmt) "hypot" ((← x_2.get), (← y_2.get))) (← reach_0.get)))) then
-        (← dot! (← out_0.get) rpush ((← ωlst #[(← x_2.get), (← y_2.get), (← f_2.get)]))) |> ωsink
-        pure ()
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← ωlst #[(← out_0.get), (← pa_0.get), (← which_0.get)])
-  return ωnull
-ray_impl_getter "film_seeds" : (RList Float) := do
-  let rng_0 ← IO.mkRef (← new! Random («seed» := (11 : Float)))
-  let out_0 ← IO.mkRef (← ωlst #[])
-  (ωsetter self "film_sources") (← ωlst #[])
-  (ωsetter self "film_angles") (← ωlst #[])
-  let stir_0 ← IO.mkRef ωnull
-  stir_0.set (fn! [(unused : Float)] do
-      let mag ← IO.mkRef (← dot! ((← ωmul (← ωneg (2 : Float)) (← dot! (← call! (← cls% Fmt) "max" ((← ωget (← rng_0.get) "next"), 0.000001)) rln ()))) rsqrt ())
-      let th ← IO.mkRef (← ωmul (6.283185307179586 : Float) (← ωget (← rng_0.get) "next"))
-      if true then return (← ωlst #[(← ωmul mag (← dot! th rcos ())), (← ωmul mag (← dot! th rsin ()))])
-      return ωnull)
-  for e1 in (← ωitems (← ωget self "film_ids")) do
-    let g_1 ← IO.mkRef e1
-    let j_1 ← IO.mkRef (← dot! (← ωget self "ids") rindex_of ((← g_1.get)))
-    let laid_1 ← IO.mkRef (← call! self "face_on" ((← g_1.get), (← j_1.get)))
-    let pixels_1 ← IO.mkRef (← ωelem (← laid_1.get) (0 : Float))
-    if ωtruthy (← ωgt (← dot! (← pixels_1.get) rlength ()) (0 : Float)) then
-      (← dot! (← ωget self "film_sources") rpush ((← ωelem (← ωget (← cls% Simulation) "SURVEY_NAMES") (← ωelem (← laid_1.get) (2 : Float))))) |> ωsink
-      (← dot! (← ωget self "film_angles") rpush ((← ωelem (← laid_1.get) (1 : Float)))) |> ωsink
-      let fs_1 ← IO.mkRef (← call! (← cls% Expr) "sorted" ((← dot! (← pixels_1.get) rmap ((fn! [p_3] do
-        if true then return (← ωelem (← p_3.get) (2 : Float))
-        return ωnull)))))
-      let cap_1 ← IO.mkRef (← ωelem (← fs_1.get) (← dot! ((← ωmul ((← ωsub (← dot! (← fs_1.get) rlength ()) (1 : Float))) (← ωget (← cls% Simulation) "BRIGHTEST"))) rfloor ()))
-      let run_1 ← IO.mkRef (← ωlst #[])
-      let total_1 ← IO.mkRef (0 : Float)
-      for e2 in (← ωitems (← pixels_1.get)) do
-        let p_2 ← IO.mkRef e2
-        (← ωwr total_1 (← ωadd (← total_1.get) (← call! (← cls% Fmt) "min" ((← ωelem (← p_2.get) (2 : Float)), (← cap_1.get))))) |> ωsink
-        (← dot! (← run_1.get) rpush ((← total_1.get))) |> ωsink
-        pure ()
-      Value.null |> ωsink
-      let O_1 ← IO.mkRef (← ωget (← cls% Simulation) "orientation")
-      let width_1 ← IO.mkRef (← ωmul (← ωmul (← ωdiv (← ωmul (← ωdiv (← ωelem (← ωelem (← ωget (← O_1.get) "columns") ("fov" : String)) (← g_1.get)) (← ωget (← cls% Simulation) "image_side")) (3.141592653589793 : Float)) (180 : Float)) (← ωelem (← ωelem (← ωget (← ωget (← cls% Sparc) "sample") "columns") ("D" : String)) (← g_1.get))) (1000 : Float))
-      for i2 in [0:ωrangeN (← ωget (← cls% Simulation) "FILM_STARS")] do
-        let k_2 ← IO.mkRef (ωnatF i2)
-        let want_2 ← IO.mkRef (← ωmul (← ωget (← rng_0.get) "next") (← total_1.get))
-        let lo_2 ← IO.mkRef (0 : Float)
-        let hi_2 ← IO.mkRef (← ωsub (← dot! (← run_1.get) rlength ()) (1 : Float))
-        while ωtruthy (← ωlt (← lo_2.get) (← hi_2.get)) do
-          let mid_2 ← IO.mkRef (← dot! ((← ωdiv ((← ωadd (← lo_2.get) (← hi_2.get))) (2 : Float))) rfloor ())
-          if ωtruthy (← ωlt (← ωelem (← run_1.get) (← mid_2.get)) (← want_2.get)) then
-            (← ωwr lo_2 (← ωadd (← mid_2.get) (1 : Float))) |> ωsink
-            pure ()
-          else
-            (← ωwr hi_2 (← mid_2.get)) |> ωsink
-            pure ()
-          pure ()
-        let x_2 ← IO.mkRef (← ωadd (← ωelem (← ωelem (← pixels_1.get) (← lo_2.get)) (0 : Float)) (← ωmul ((← ωsub (← ωget (← rng_0.get) "next") 0.5)) (← width_1.get)))
-        let y_2 ← IO.mkRef (← ωadd (← ωelem (← ωelem (← pixels_1.get) (← lo_2.get)) (1 : Float)) (← ωmul ((← ωsub (← ωget (← rng_0.get) "next") 0.5)) (← width_1.get)))
-        let kick_2 ← IO.mkRef (← app! (← stir_0.get) ((0 : Float)))
-        for e3 in (← ωitems (← ωlst #[(← call! (← cls% Fmt) "hypot" ((← x_2.get), (← y_2.get))), (← dot! (← y_2.get) ratan2 ((← x_2.get))), (← ωelem (← kick_2.get) (0 : Float)), (← ωelem (← kick_2.get) (1 : Float)), (0 : Float), (0 : Float), (0 : Float), (0 : Float), (0 : Float), (0 : Float)])) do
-          let v_3 ← IO.mkRef e3
-          (← dot! (← out_0.get) rpush ((← v_3.get))) |> ωsink
-          pure ()
-        Value.null |> ωsink
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    else
-      (← dot! (← ωget self "film_sources") rpush (("the run's own annuli" : String))) |> ωsink
-      (← dot! (← ωget self "film_angles") rpush ((0.0 / 0.0 : Float))) |> ωsink
-      let es_1 ← IO.mkRef (← ωelem (← ωget self "edges") (← j_1.get))
-      let rs_1 ← IO.mkRef (← ωelem (← ωget self "rows") (← j_1.get))
-      let masses_1 ← IO.mkRef (← dot! (← ωrrange (← ωsub (← dot! (← es_1.get) rlength ()) (1 : Float))) rmap ((fn! [a_3] do
-        if true then return (← ωlst #[(← ωelem (← es_1.get) (← a_3.get)), (← ωelem (← es_1.get) (← ωadd (← a_3.get) (1 : Float))), (← ωadd (← ωmul (← ωget (← cls% Sparc) "YD") (← ωelem (← ωelem (← ωget self "w_discs") (← j_1.get)) (← a_3.get))) (← ωelem (← ωelem (← ωget self "w_gases") (← j_1.get)) (← a_3.get)))])
-        return ωnull)))
-      let held_in_1 ← IO.mkRef (0 : Float)
-      for i2 in [0:ωrangeN (← dot! (← rs_1.get) rlength ())] do
-        let i_2 ← IO.mkRef (ωnatF i2)
-        let inside_2 ← IO.mkRef (← ωmul (← ωmul (← ωmul (← ωget (← cls% Sparc) "YB") (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (5 : Float))) (← dot! (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (5 : Float)) rabs ())) (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (0 : Float)))
-        if ωtruthy (← ωgt (← inside_2.get) (← held_in_1.get)) then
-          (← dot! (← masses_1.get) rpush ((← ωlst #[(← ωtern (ωtruthy (← ωeqv (← i_2.get) (0 : Float))) (do pure (0 : Float)) (do pure (← ωelem (← ωelem (← rs_1.get) (← ωsub (← i_2.get) (1 : Float))) (0 : Float)))), (← ωelem (← ωelem (← rs_1.get) (← i_2.get)) (0 : Float)), (← ωsub (← inside_2.get) (← held_in_1.get))]))) |> ωsink
-          (← ωwr held_in_1 (← inside_2.get)) |> ωsink
-          pure ()
-        pure ()
-      Value.null |> ωsink
-      let run_1 ← IO.mkRef (← dot! (← masses_1.get) rreduce ((← ωlst #[]), (fn! [run_3 m_3] do
-        if true then return (← dot! (← run_3.get) rpush ((← ωadd ((← ωorElse (← dot! (← run_3.get) rlast ()) (do pure (0 : Float)))) (← call! (← cls% Fmt) "max" ((← ωelem (← m_3.get) (2 : Float)), (0 : Float))))))
-        return ωnull)))
-      let total_1 ← IO.mkRef (← ωorElse (← dot! (← run_1.get) rlast ()) (do pure (0 : Float)))
-      for i2 in [0:ωrangeN (← ωget (← cls% Simulation) "FILM_STARS")] do
-        let k_2 ← IO.mkRef (ωnatF i2)
-        let want_2 ← IO.mkRef (← ωmul (← ωget (← rng_0.get) "next") (← total_1.get))
-        let a_2 ← IO.mkRef (0 : Float)
-        while ωtruthy (← ωandV (← ωlt (← a_2.get) (← ωsub (← dot! (← run_1.get) rlength ()) (1 : Float))) (do pure (← ωlt (← ωelem (← run_1.get) (← a_2.get)) (← want_2.get)))) do
-          (← ωwr a_2 (← ωadd (← a_2.get) (1 : Float))) |> ωsink
-          pure ()
-        let e0_2 ← IO.mkRef (← ωelem (← ωelem (← masses_1.get) (← a_2.get)) (0 : Float))
-        let e1_2 ← IO.mkRef (← ωelem (← ωelem (← masses_1.get) (← a_2.get)) (1 : Float))
-        let r_2 ← IO.mkRef (← dot! ((← ωadd (← ωmul (← e0_2.get) (← e0_2.get)) (← ωmul (← ωget (← rng_0.get) "next") ((← ωsub (← ωmul (← e1_2.get) (← e1_2.get)) (← ωmul (← e0_2.get) (← e0_2.get))))))) rsqrt ())
-        let kick_2 ← IO.mkRef (← app! (← stir_0.get) ((0 : Float)))
-        for e3 in (← ωitems (← ωlst #[(← r_2.get), (← ωmul (6.283185307179586 : Float) (← ωget (← rng_0.get) "next")), (← ωelem (← kick_2.get) (0 : Float)), (← ωelem (← kick_2.get) (1 : Float)), (0 : Float), (0 : Float), (0 : Float), (0 : Float), (0 : Float), (0 : Float)])) do
-          let v_3 ← IO.mkRef e3
-          (← dot! (← out_0.get) rpush ((← v_3.get))) |> ωsink
-          pure ()
-        Value.null |> ωsink
-        pure ()
-      Value.null |> ωsink
+ray_impl_static "copy" (env_0 : object) : object := do
+  let out_0 ← IO.mkRef (← RMap.new)
+  for e1 in (← ωitems (← ωget (← cls% Model) "NAMES")) do
+    let k_1 ← IO.mkRef e1
+    if ωtruthy (!ωisNull (← ωelem (← env_0.get) (← k_1.get))) then
+      (ωatSetter (← out_0.get) (← k_1.get)) (← ωelem (← env_0.get) (← k_1.get))
       pure ()
     pure ()
   Value.null |> ωsink
   if true then return (← out_0.get)
   return ωnull
-ray_impl_method "film_table" (felt_table_0 : (RList Float)) : (RList Float) := do
-  if true then return (← dot! (← ωget self "film_ids") rreduce ((← ωlst #[]), (fn! [out_2 g_2] do
-    if true then return (← dot! (← ωrrange (← ωget (← cls% Simulation) "TABLE")) rreduce ((← out_2.get), (fn! [o_4 t_4] do
-      if true then return (← dot! (← o_4.get) rpush ((← ωelem (← felt_table_0.get) (← ωadd (← ωmul (← dot! (← ωget self "ids") rindex_of ((← g_2.get))) (← ωget (← cls% Simulation) "TABLE")) (← t_4.get)))))
+ray_impl_static "lattice" (e_0 : Expr) : Expr := do
+  let k_0 ← IO.mkRef (← ωget (← e_0.get) "kind")
+  if ωtruthy (← ωorV (← ωeqv (← k_0.get) ("add" : String)) (do pure (← ωeqv (← k_0.get) ("mul" : String)))) then
+    let out_0 ← IO.mkRef (← new! Expr («kind» := (← k_0.get)))
+    (ωsetter (← out_0.get) "of") (← dot! (← ωget (← e_0.get) "of") rmap ((fn! [x_2] do
+      if true then return (← call! (← cls% Model) "lattice" ((← x_2.get)))
       return ωnull)))
-    return ωnull)))
-  return ωnull
-ray_impl_method "film_runs" (felt_table_0 : (RList Float)) : (RList Float) := do
-  let out_0 ← IO.mkRef (← ωlst #[])
-  (ωsetter self "film_steps") (← ωlst #[])
-  (ωsetter self "film_times") (← ωlst #[])
-  for i1 in [0:ωrangeN (← dot! (← ωget self "film_ids") rlength ())] do
-    let k_1 ← IO.mkRef (ωnatF i1)
-    let j_1 ← IO.mkRef (← dot! (← ωget self "ids") rindex_of ((← ωelem (← ωget self "film_ids") (← k_1.get))))
-    let rs_1 ← IO.mkRef (← ωelem (← ωget self "rows") (← j_1.get))
-    let inner_1 ← IO.mkRef (← call! self "turn" ((← felt_table_0.get), (← j_1.get), (← ωelem (← ωelem (← rs_1.get) (0 : Float)) (0 : Float))))
-    let outer_1 ← IO.mkRef (← call! self "turn" ((← felt_table_0.get), (← j_1.get), (← ωelem (← ωelem (← rs_1.get) (← ωsub (← dot! (← rs_1.get) rlength ()) (1 : Float))) (0 : Float))))
-    let ok_1 ← IO.mkRef (← ωandV (← ωandV (← call! (← cls% Fmt) "finite" ((← inner_1.get))) (do pure (← call! (← cls% Fmt) "finite" ((← outer_1.get))))) (do pure (← ωgt (← inner_1.get) (0 : Float))))
-    let total_1 ← IO.mkRef (← ωtern (ωtruthy (← ok_1.get)) (do pure (← ωmul (← ωget (← cls% Simulation) "FILM_TURNS") (← outer_1.get))) (do pure (0 : Float)))
-    let n_1 ← IO.mkRef (← ωtern (ωtruthy (← ok_1.get)) (do pure (← call! (← cls% Fmt) "min" ((← ωget (← cls% Simulation) "CAP"), (← ωadd (← dot! ((← ωdiv (← total_1.get) ((← ωdiv (← inner_1.get) (← ωget (← cls% Simulation) "PER_ORBIT"))))) rfloor ()) (1 : Float))))) (do pure (0 : Float)))
-    let dt_1 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← n_1.get) (0 : Float))) (do pure (← ωdiv (← total_1.get) (← n_1.get))) (do pure (0 : Float)))
-    let every_1 ← IO.mkRef (← call! (← cls% Fmt) "max" ((1 : Float), (← dot! ((← ωdiv (← n_1.get) (← ωget (← cls% Simulation) "FRAMES"))) rfloor ())))
-    let last_1 ← IO.mkRef (← ωelem (← ωelem (← ωget self "tables") (← j_1.get)) (← ωsub (← ωget (← cls% Simulation) "TABLE") (1 : Float)))
-    let edge_1 ← IO.mkRef (← ωadd (← ωadd (← ωmul (← ωget (← cls% Sparc) "YD") (← ωelem (← last_1.get) (1 : Float))) (← ωmul (← ωget (← cls% Sparc) "YB") (← ωelem (← last_1.get) (3 : Float)))) (← ωelem (← last_1.get) (2 : Float)))
-    (← dot! (← ωget self "film_steps") rpush ((← ωmul (← every_1.get) (← ωget (← cls% Simulation) "FRAMES")))) |> ωsink
-    (← dot! (← ωget self "film_times") rpush ((← ωmul (← ωmul (← ωmul (← dt_1.get) (← every_1.get)) (← ωget (← cls% Simulation) "FRAMES")) (← ωget (← cls% Simulation) "MYR")))) |> ωsink
-    for e2 in (← ωitems (← ωlst #[(← ωelem (← ωget self "reach") (← j_1.get)), (← dt_1.get), (← ωmul (← every_1.get) (← ωget (← cls% Simulation) "FRAMES")), (← ωmul (← every_1.get) (← ωget (← cls% Simulation) "FRAMES")), (← k_1.get), (← edge_1.get), (← ωget self "a0"), (← every_1.get), (0 : Float), (← ωget (← cls% Simulation) "SIGMA"), (0 : Float), (0 : Float)])) do
-      let v_2 ← IO.mkRef e2
-      (← dot! (← out_0.get) rpush ((← v_2.get))) |> ωsink
-      pure ()
-    Value.null |> ωsink
+    if true then return (← out_0.get)
     pure ()
-  Value.null |> ωsink
+  if ωtruthy (← ωeqv (← k_0.get) ("pow" : String)) then
+    if true then return (← call! (← cls% Expr) "to_power" ((← call! (← cls% Model) "lattice" ((← ωget (← e_0.get) "base"))), (← call! (← cls% Model) "lattice" ((← ωget (← e_0.get) "power")))))
+    pure ()
+  if ωtruthy (← ωorV (← ωorV (← ωorV (← ωorV (← ωeqv (← k_0.get) ("grad" : String)) (do pure (← ωeqv (← k_0.get) ("log" : String)))) (do pure (← ωeqv (← k_0.get) ("exp" : String)))) (do pure (← ωeqv (← k_0.get) ("root" : String)))) (do pure (← ωeqv (← k_0.get) ("limit" : String)))) then
+    let out_0 ← IO.mkRef (← new! Expr («kind» := (← k_0.get)))
+    (ωsetter (← out_0.get) "base") (← call! (← cls% Model) "lattice" ((← ωget (← e_0.get) "base")))
+    (ωsetter (← out_0.get) "bound") (← ωget (← e_0.get) "bound")
+    if true then return (← out_0.get)
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("choose" : String)) then
+    if true then return (← call! (← cls% Expr) "choose" ((← call! (← cls% Model) "lattice" ((← ωget (← e_0.get) "first_"))), (← call! (← cls% Model) "lattice" ((← ωget (← e_0.get) "second_")))))
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("gammaInc" : String)) then
+    if true then return (← call! (← cls% Expr) "gamma_inc" ((← call! (← cls% Model) "lattice" ((← ωget (← e_0.get) "first_"))), (← call! (← cls% Model) "lattice" ((← ωget (← e_0.get) "second_")))))
+    pure ()
+  if ωtruthy (← ωeqv (← k_0.get) ("call" : String)) then
+    let inner_0 ← IO.mkRef (← call! (← cls% Model) "lattice" ((← ωget (← e_0.get) "base")))
+    if true then return (← ωtern (ωtruthy (← ωeqv (← ωget (← e_0.get) "label") ("l.choose" : String))) (do pure (← inner_0.get)) (do pure (← call! (← cls% Expr) "call" ((← ωget (← e_0.get) "label"), (← inner_0.get)))))
+    pure ()
+  if true then return (← e_0.get)
+  return ωnull
+ray_impl_static "unbound" (e_0 : Expr) : (RList String) := do
+  let out_0 ← IO.mkRef (← ωlst #[])
+  (← call! (← cls% Model) "walk_names" ((← e_0.get), (← out_0.get))) |> ωsink
   if true then return (← out_0.get)
   return ωnull
-ray_impl_getter "most_film_steps" : Float := do
-  if true then return (← dot! (← ωget self "film_steps") rreduce ((0 : Float), (fn! [m_2 n_2] do
-    if true then return (← call! (← cls% Fmt) "max" ((← m_2.get), (← n_2.get)))
-    return ωnull)))
+ray_impl_static "walk_names" (e_0 : Expr) (out_0 : (RList String)) : Value := do
+  let name_0 ← IO.mkRef (← ωtern (ωtruthy (← ωget (← e_0.get) "named")) (do pure (← ωget (← e_0.get) "label")) (do pure ((← ωtern (ωtruthy (← ωeqv (← ωget (← e_0.get) "kind") ("call" : String))) (do pure ("" ++ (← ωtoStr (← ωget (← e_0.get) "label")) ++ "\\paren{...}" : String)) (do pure ωnull)))))
+  if ωtruthy (← ωandV (!ωisNull (← name_0.get)) (do pure (ωnotV (← dot! (← out_0.get) rcontains ((← name_0.get)))))) then
+    (← dot! (← out_0.get) rpush ((← name_0.get))) |> ωsink
+    pure ()
+  for e1 in (← ωitems (← ωget (← e_0.get) "subtrees")) do
+    let x_1 ← IO.mkRef e1
+    (← call! (← cls% Model) "walk_names" ((← x_1.get), (← out_0.get))) |> ωsink
+    pure ()
+  Value.null |> ωsink
   return ωnull
-ray_impl_method "save" (felt0_0 : (RList Float)) (felt1_0 : (RList Float)) (stars_0 : (RList Float)) (frames_0 : (RList Float)) : Value := do
-  let S_0 ← IO.mkRef (← ωget (← ωget (← cls% Sparc) "sample") "columns")
-  let T_0 ← IO.mkRef (← ωget (← cls% Simulation) "TABLE")
-  let nrows_0 ← IO.mkRef (← dot! (← ωget self "rows") rreduce ((0 : Float), (fn! [n_2 rs_2] do
-    if true then return (← ωadd (← n_2.get) (← dot! (← rs_2.get) rlength ()))
+ray_impl_method "resolved" (e_0 : Expr) (env_0 : object) (seen_0 : (RList String)) : Expr := do
+  if ωtruthy (← ωgt (← dot! (← seen_0.get) rlength ()) (8 : Float)) then
+    if true then return (← e_0.get)
+    pure ()
+  let missing_0 ← IO.mkRef (← dot! (← call! (← cls% Model) "unbound" ((← e_0.get))) rfilter ((fn! [n_2] do
+    if true then return (← ωandV (← ωandV (ωisNull (← ωelem (← env_0.get) (← n_2.get))) (do pure (ωnotV (← dot! (← seen_0.get) rcontains ((← n_2.get)))))) (do pure (ωnotV (← dot! (← n_2.get) rends_with (("\\paren{...}" : String))))))
     return ωnull)))
-  let cols_0 ← IO.mkRef (← RMap.new)
-  let names_0 ← IO.mkRef (← ωlst #[("galaxy" : String), ("R" : String), ("Vobs" : String), ("e_Vobs" : String), ("gd" : String), ("gg" : String), ("gb" : String), ("v0" : String), ("v1" : String), ("vs" : String), ("kept" : String)])
-  for e1 in (← ωitems (← names_0.get)) do
-    let nm__1 ← IO.mkRef e1
-    (ωatSetter (← cols_0.get) (← nm__1.get)) (← ωlst #[])
+  let out_0 ← IO.mkRef (← e_0.get)
+  let grew_0 ← IO.mkRef false
+  for e1 in (← ωitems (← missing_0.get)) do
+    let n_1 ← IO.mkRef e1
+    let f_1 ← IO.mkRef (← call! self "fact" ((← n_1.get)))
+    if ωtruthy (!ωisNull (← f_1.get)) then
+      (← ωwr out_0 (← call! (← cls% Expr) "replace" ((← out_0.get), (← n_1.get), (← call! self "resolved" ((← ωget (← f_1.get) "to"), (← env_0.get), (← dot! (← seen_0.get) rconcat ((← ωlst #[(← n_1.get)])))))))) |> ωsink
+      (← ωwr grew_0 true) |> ωsink
+      pure ()
     pure ()
   Value.null |> ωsink
-  let rms0_0 ← IO.mkRef (← ωlst #[])
-  let rms1_0 ← IO.mkRef (← ωlst #[])
-  let k_0 ← IO.mkRef (0 : Float)
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let g_1 ← IO.mkRef (← ωelem (← ωget self "ids") (← j_1.get))
-    let rs_1 ← IO.mkRef (← ωelem (← ωget self "rows") (← j_1.get))
-    let es_1 ← IO.mkRef (← ωelem (← ωget self "edges") (← j_1.get))
-    let f_1 ← IO.mkRef (← ωdiv (← ωelem (← ωget self "best_d") (← j_1.get)) (← ωelem (← ωelem (← S_0.get) ("D" : String)) (← g_1.get)))
-    let s_1 ← IO.mkRef (← ωdiv (← dot! ((← ωdiv (← ωmul (← ωelem (← ωelem (← S_0.get) ("Inc" : String)) (← g_1.get)) (3.141592653589793 : Float)) (180 : Float))) rsin ()) (← dot! ((← ωdiv (← ωmul (← ωelem (← ωget self "best_i") (← j_1.get)) (3.141592653589793 : Float)) (180 : Float))) rsin ()))
-    let heap_1 ← IO.mkRef (← dot! (← ωrrange (← dot! (← rs_1.get) rlength ())) rmap ((fn! [i_3] do
-      if true then return (← ωlst #[])
-      return ωnull)))
-    for i2 in [0:ωrangeN (← ωget (← cls% Simulation) "STARS")] do
-      let q_2 ← IO.mkRef (ωnatF i2)
-      let at__2 ← IO.mkRef (← ωmul ((← ωadd (← ωmul (← j_1.get) (← ωget (← cls% Simulation) "STARS")) (← q_2.get))) (10 : Float))
-      if ωtruthy (← ωgt (← ωelem (← stars_0.get) (← ωadd (← at__2.get) (8 : Float))) (0 : Float)) then
-        let r_2 ← IO.mkRef (← ωdiv (← ωelem (← stars_0.get) (← ωadd (← at__2.get) (6 : Float))) (← ωelem (← stars_0.get) (← ωadd (← at__2.get) (8 : Float))))
-        let v_2 ← IO.mkRef (← ωdiv (← ωelem (← stars_0.get) (← ωadd (← at__2.get) (7 : Float))) (← ωelem (← stars_0.get) (← ωadd (← at__2.get) (8 : Float))))
-        let b_2 ← IO.mkRef (0 : Float)
-        while ωtruthy (← ωandV (← ωlt (← b_2.get) (← dot! (← rs_1.get) rlength ())) (do pure (← ωlt (← ωelem (← es_1.get) (← ωadd (← b_2.get) (2 : Float))) (← r_2.get)))) do
-          (← ωwr b_2 (← ωadd (← b_2.get) (1 : Float))) |> ωsink
-          pure ()
-        if ωtruthy (← ωlt (← b_2.get) (← dot! (← rs_1.get) rlength ())) then
-          (← dot! (← ωelem (← heap_1.get) (← b_2.get)) rpush ((← v_2.get))) |> ωsink
-          pure ()
-        pure ()
-      pure ()
-    Value.null |> ωsink
-    let o0_1 ← IO.mkRef (← ωlst #[])
-    let o1_1 ← IO.mkRef (← ωlst #[])
-    for i2 in [0:ωrangeN (← dot! (← rs_1.get) rlength ())] do
-      let i_2 ← IO.mkRef (ωnatF i2)
-      let row_2 ← IO.mkRef (← ωelem (← rs_1.get) (← i_2.get))
-      let p_2 ← IO.mkRef (← ωelem (← ωelem (← ωget self "at_rows") (← j_1.get)) (← i_2.get))
-      let v0_2 ← IO.mkRef (← dot! (← call! (← cls% Fmt) "max" ((← ωmul (← ωelem (← row_2.get) (0 : Float)) (← ωelem (← felt0_0.get) (← k_0.get))), (0 : Float))) rsqrt ())
-      let v1_2 ← IO.mkRef (← ωdiv (← dot! (← call! (← cls% Fmt) "max" ((← ωmul (← ωmul (← f_1.get) (← ωelem (← row_2.get) (0 : Float))) (← ωelem (← felt1_0.get) (← k_0.get))), (0 : Float))) rsqrt ()) (← s_1.get))
-      let vs_2 ← IO.mkRef (← ωtern (ωtruthy (← dot! (← ωelem (← heap_1.get) (← i_2.get)) rempty ())) (do pure (0.0 / 0.0 : Float)) (do pure (← call! (← cls% Fmt) "median" ((← ωelem (← heap_1.get) (← i_2.get))))))
-      let vals_2 ← IO.mkRef (← ωlst #[(← g_1.get), (← ωelem (← row_2.get) (0 : Float)), (← ωelem (← row_2.get) (1 : Float)), (← ωelem (← row_2.get) (2 : Float)), (← ωelem (← p_2.get) (0 : Float)), (← ωelem (← p_2.get) (1 : Float)), (← ωelem (← p_2.get) (2 : Float)), (← v0_2.get), (← v1_2.get), (← vs_2.get), (← ωelem (← row_2.get) (6 : Float))])
-      for i3 in [0:ωrangeN (← dot! (← names_0.get) rlength ())] do
-        let c_3 ← IO.mkRef (ωnatF i3)
-        (← dot! (← ωelem (← cols_0.get) (← ωelem (← names_0.get) (← c_3.get))) rpush ((← ωelem (← vals_2.get) (← c_3.get)))) |> ωsink
-        pure ()
-      Value.null |> ωsink
-      if ωtruthy (← ωandV (← ωandV (← ωgt (← ωelem (← row_2.get) (6 : Float)) (0 : Float)) (do pure (← ωgt (← v0_2.get) (0 : Float)))) (do pure (← ωgt (← v1_2.get) (0 : Float)))) then
-        (← dot! (← o0_1.get) rpush ((← call! (← cls% Fmt) "log10" ((← ωdiv (← v0_2.get) (← ωelem (← row_2.get) (1 : Float))))))) |> ωsink
-        (← dot! (← o1_1.get) rpush ((← call! (← cls% Fmt) "log10" ((← ωdiv (← v1_2.get) (← ωelem (← row_2.get) (1 : Float))))))) |> ωsink
-        pure ()
-      (← ωwr k_0 (← ωadd (← k_0.get) (1 : Float))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    (← dot! (← rms0_0.get) rpush ((← call! (← cls% Simulation) "rms" ((← o0_1.get))))) |> ωsink
-    (← dot! (← rms1_0.get) rpush ((← call! (← cls% Simulation) "rms" ((← o1_1.get))))) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  let extra_0 ← IO.mkRef (← RMap.new)
-  (← (ωatSetter (← extra_0.get) ("deg" : String)) (← ωget self "deg")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("a0" : String)) (← ωget self "a0_si")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("unit" : String)) (← ωget (← cls% Simulation) "UNIT_G")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("ids" : String)) (← ωget self "ids")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("names" : String)) (← dot! (← ωget self "ids") rmap ((fn! [g_2] do
-    if true then return (← ωelem (← ωget (← cls% Sparc) "names") (← g_2.get))
-    return ωnull)))) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("Y_disk" : String)) (← ωget self "best_y")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("Y_bulge" : String)) (← ωget self "best_b")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("D" : String)) (← ωget self "best_d")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("Inc" : String)) (← ωget self "best_i")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("rms0" : String)) (← rms0_0.get)) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("rms1" : String)) (← rms1_0.get)) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("repro" : String)) (← ωget self "repro")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("stir" : String)) (← ωget (← cls% Simulation) "SIGMA")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("about" : String)) ("every measured radius of every galaxy run: the laid galaxy's disc, gas and bulge pull (mass-to-light one, (km/s)^2/kpc), the circular speed solved over its whole field (Felt) at SPARC's own freedoms (v0) and at the fitted ones as the data would see them (v1), what the tracers moved at (vs); per galaxy in the header the fitted freedoms and the rms in dex" : String)) |> ωsink
-  (← call! (← cls% Measure) "save" (("galaxy.simulated" : String), (← names_0.get), (← cols_0.get), (← extra_0.get))) |> ωsink
-  let fields_0 ← IO.mkRef (← RMap.new)
-  let fnames_0 ← IO.mkRef (← ωlst #[("galaxy" : String), ("r" : String), ("gd" : String), ("gg" : String), ("gb" : String), ("v0" : String), ("v1" : String), ("vN" : String)])
-  for e1 in (← ωitems (← fnames_0.get)) do
-    let nm__1 ← IO.mkRef e1
-    (ωatSetter (← fields_0.get) (← nm__1.get)) (← ωlst #[])
-    pure ()
-  Value.null |> ωsink
-  for i1 in [0:ωrangeN (← dot! (← ωget self "ids") rlength ())] do
-    let j_1 ← IO.mkRef (ωnatF i1)
-    let g_1 ← IO.mkRef (← ωelem (← ωget self "ids") (← j_1.get))
-    let f_1 ← IO.mkRef (← ωdiv (← ωelem (← ωget self "best_d") (← j_1.get)) (← ωelem (← ωelem (← S_0.get) ("D" : String)) (← g_1.get)))
-    let s_1 ← IO.mkRef (← ωdiv (← dot! ((← ωdiv (← ωmul (← ωelem (← ωelem (← S_0.get) ("Inc" : String)) (← g_1.get)) (3.141592653589793 : Float)) (180 : Float))) rsin ()) (← dot! ((← ωdiv (← ωmul (← ωelem (← ωget self "best_i") (← j_1.get)) (3.141592653589793 : Float)) (180 : Float))) rsin ()))
-    for i2 in [0:ωrangeN (← T_0.get)] do
-      let t_2 ← IO.mkRef (ωnatF i2)
-      let row_2 ← IO.mkRef (← ωelem (← ωelem (← ωget self "tables") (← j_1.get)) (← t_2.get))
-      let gN_2 ← IO.mkRef (← ωadd (← ωadd (← ωmul (← ωget (← cls% Sparc) "YD") (← ωelem (← row_2.get) (1 : Float))) (← ωmul (← ωget (← cls% Sparc) "YB") (← ωelem (← row_2.get) (3 : Float)))) (← ωelem (← row_2.get) (2 : Float)))
-      let v0_2 ← IO.mkRef (← dot! (← call! (← cls% Fmt) "max" ((← ωmul (← ωelem (← row_2.get) (0 : Float)) (← ωelem (← felt0_0.get) (← ωadd (← k_0.get) (← t_2.get)))), (0 : Float))) rsqrt ())
-      let v1_2 ← IO.mkRef (← ωdiv (← dot! (← call! (← cls% Fmt) "max" ((← ωmul (← ωmul (← f_1.get) (← ωelem (← row_2.get) (0 : Float))) (← ωelem (← felt1_0.get) (← ωadd (← k_0.get) (← t_2.get)))), (0 : Float))) rsqrt ()) (← s_1.get))
-      let vals_2 ← IO.mkRef (← ωlst #[(← g_1.get), (← ωelem (← row_2.get) (0 : Float)), (← ωelem (← row_2.get) (1 : Float)), (← ωelem (← row_2.get) (2 : Float)), (← ωelem (← row_2.get) (3 : Float)), (← v0_2.get), (← v1_2.get), (← dot! (← call! (← cls% Fmt) "max" ((← ωmul (← ωelem (← row_2.get) (0 : Float)) (← gN_2.get)), (0 : Float))) rsqrt ())])
-      for i3 in [0:ωrangeN (← dot! (← fnames_0.get) rlength ())] do
-        let c_3 ← IO.mkRef (ωnatF i3)
-        (← dot! (← ωelem (← fields_0.get) (← ωelem (← fnames_0.get) (← c_3.get))) rpush ((← ωelem (← vals_2.get) (← c_3.get)))) |> ωsink
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    Value.null |> ωsink
-    (← ωwr k_0 (← ωadd (← k_0.get) (← T_0.get))) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  let fextra_0 ← IO.mkRef (← RMap.new)
-  (← (ωatSetter (← fextra_0.get) ("ids" : String)) (← ωget self "ids")) |> ωsink
-  (← (ωatSetter (← fextra_0.get) ("table" : String)) (← T_0.get)) |> ωsink
-  (← (ωatSetter (← fextra_0.get) ("about" : String)) ("the laid galaxy's field on the table, every galaxy run: disc, gas and bulge at mass-to-light one, the circular speed solved over its whole field at SPARC's freedoms (v0), at the fitted ones as the data would see them (v1), and Newton at SPARC's (vN)" : String)) |> ωsink
-  (← call! (← cls% Measure) "save" (("galaxy.fields" : String), (← fnames_0.get), (← fields_0.get), (← fextra_0.get))) |> ωsink
-  if ωtruthy (ωnotV (← dot! (← ωget self "film_ids") rempty ())) then
-    let film_0 ← IO.mkRef (← RMap.new)
-    (← (ωatSetter (← film_0.get) ("x" : String)) (← ωlst #[])) |> ωsink
-    (← (ωatSetter (← film_0.get) ("y" : String)) (← ωlst #[])) |> ωsink
-    for i1 in [0:ωrangeN (← dot! ((← ωdiv (← dot! (← frames_0.get) rlength ()) (2 : Float))) rfloor ())] do
-      let i_1 ← IO.mkRef (ωnatF i1)
-      (← dot! (← ωelem (← film_0.get) ("x" : String)) rpush ((← ωelem (← frames_0.get) (← ωmul (2 : Float) (← i_1.get))))) |> ωsink
-      (← dot! (← ωelem (← film_0.get) ("y" : String)) rpush ((← ωelem (← frames_0.get) (← ωadd (← ωmul (2 : Float) (← i_1.get)) (1 : Float))))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    let sextra_0 ← IO.mkRef (← RMap.new)
-    (← (ωatSetter (← sextra_0.get) ("film" : String)) (← ωget self "film_ids")) |> ωsink
-    (← (ωatSetter (← sextra_0.get) ("names" : String)) (← dot! (← ωget self "film_ids") rmap ((fn! [g_2] do
-      if true then return (← ωelem (← ωget (← cls% Sparc) "names") (← g_2.get))
-      return ωnull)))) |> ωsink
-    (← (ωatSetter (← sextra_0.get) ("stars" : String)) (← ωget (← cls% Simulation) "FILM_STARS")) |> ωsink
-    (← (ωatSetter (← sextra_0.get) ("frames" : String)) (← ωget (← cls% Simulation) "FRAMES")) |> ωsink
-    (← (ωatSetter (← sextra_0.get) ("reach" : String)) (← dot! (← ωget self "film_ids") rmap ((fn! [g_2] do
-      if true then return (← ωelem (← ωget self "reach") (← dot! (← ωget self "ids") rindex_of ((← g_2.get))))
-      return ωnull)))) |> ωsink
-    (← (ωatSetter (← sextra_0.get) ("source" : String)) (← ωget self "film_sources")) |> ωsink
-    (← (ωatSetter (← sextra_0.get) ("pa" : String)) (← ωget self "film_angles")) |> ωsink
-    (← (ωatSetter (← sextra_0.get) ("span" : String)) (← ωget self "film_times")) |> ωsink
-    (← (ωatSetter (← sextra_0.get) ("about" : String)) ("the filmed galaxies face on, their stars laid where the light is (or the laid mass, where there is no image): x and y in kpc, star after star, frame after frame, from the moment the picture was taken, over FILM_TURNS of the outermost radius; span in Myr" : String)) |> ωsink
-    if true then return (← call! (← cls% Measure) "save" (("galaxy.stars" : String), (← ωlst #[("x" : String), ("y" : String)]), (← film_0.get), (← sextra_0.get)))
-    pure ()
+  if true then return (← ωtern (ωtruthy (← grew_0.get)) (do pure (← out_0.get)) (do pure (← e_0.get)))
   return ωnull
-ray_impl_static "rms" (xs__0 : (RList Float)) : Float := do
-  if ωtruthy (← dot! (← xs__0.get) rempty ()) then
+ray_impl_field "ready" : object := do
+  return (← RMap.new)
+ray_impl_method "prepared" (e_0 : Expr) (env_0 : object) : Expr := do
+  let bound_0 ← IO.mkRef (← dot! (← dot! (← ωget (← cls% Model) "NAMES") rfilter ((fn! [k_2] do
+    if true then return (!ωisNull (← ωelem (← env_0.get) (← k_2.get)))
+    return ωnull))) rjoin (("," : String)))
+  let shown_0 ← IO.mkRef (← call! (← cls% Expr) "show" ((← e_0.get)))
+  let key_0 ← IO.mkRef ("" ++ (← ωtoStr (← shown_0.get)) ++ "|" ++ (← ωtoStr (← bound_0.get)) ++ "" : String)
+  let hit_0 ← IO.mkRef (← ωelem (← ωget self "ready") (← key_0.get))
+  if ωtruthy (!ωisNull (← hit_0.get)) then
+    if true then return (← hit_0.get)
+    pure ()
+  let out_0 ← IO.mkRef (← call! (← cls% Model) "lattice" ((← call! self "resolved" ((← e_0.get), (← env_0.get), (← ωlst #[])))))
+  (ωatSetter (← ωget self "ready") (← key_0.get)) (← out_0.get)
+  if true then return (← out_0.get)
+  return ωnull
+ray_impl_method "at" (e_0 : Expr) (env_0 : object) : Float := do
+  if true then return (← call! (← cls% Expr) "numeric" ((← call! self "prepared" ((← e_0.get), (← env_0.get))), (← env_0.get)))
+  return ωnull
+ray_impl_method "value_of" (name_0 : String) (env_0 : object) : Float := do
+  let f_0 ← IO.mkRef (← call! self "fact" ((← name_0.get)))
+  if true then return (← ωtern (ωtruthy (ωisNull (← f_0.get))) (do pure (0.0 / 0.0 : Float)) (do pure (← call! self "at" ((← ωget (← f_0.get) "to"), (← env_0.get)))))
+  return ωnull
+ray_impl_method "settled" (DEG_0 : Float := ωnull) : object := do
+  if ωtruthy (ωisNull (← DEG_0.get)) then
+    (← ωwr DEG_0 ωnull) |> ωsink
+    pure ()
+  let deg_0 ← IO.mkRef (← ωorElse (← DEG_0.get) (do pure (← ωget (← ωget (← ωget self "theory") "lattice") "DEG")))
+  let base_0 ← IO.mkRef (← RMap.new)
+  (← (ωatSetter (← base_0.get) ("D" : String)) (← ωget (← ωget (← ωget self "theory") "lattice") "D")) |> ωsink
+  (← (ωatSetter (← base_0.get) ("DEG" : String)) (← deg_0.get)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("l.DEG" : String)) (← deg_0.get)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\nu" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\sigma" : String)) (1 : Float)) |> ωsink
+  let fF_0 ← IO.mkRef (← call! self "fact" (("F" : String)))
+  (← (ωatSetter (← base_0.get) ("F" : String)) (← ωtern (ωtruthy (ωisNull (← fF_0.get))) (do pure (0.0 / 0.0 : Float)) (do pure (← call! self "at" ((← ωget (← fF_0.get) "to"), (← base_0.get)))))) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\bar{c}" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("m'" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("A'" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\bar{R}'" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("m_{\\Sigma}" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("m_{\\Sigma}'" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\mathcal{D}" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\mathcal{D}'" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\beta'" : String)) (0 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\beta\\cdot\\hat{d}" : String)) (0 : Float)) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\beta'\\cdot\\hat{d}" : String)) (0 : Float)) |> ωsink
+  let law_0 ← IO.mkRef (← call! (← cls% Aggregate) "of" ((← ωget self "theory"), (← deg_0.get), (← ωget (← ωget (← ωget self "theory") "lattice") "D")))
+  (← (ωatSetter (← base_0.get) ("\\rho" : String)) (← ωget (← law_0.get) "rho_inf")) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\rho_{\\infty}" : String)) (← ωget (← law_0.get) "rho_inf")) |> ωsink
+  let st_0 ← IO.mkRef (← ωget (← law_0.get) "standing")
+  (← (ωatSetter (← base_0.get) ("\\xi" : String)) (← ωget (← st_0.get) "xi")) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\eta" : String)) (← ωget (← st_0.get) "eta")) |> ωsink
+  (← (ωatSetter (← base_0.get) ("h" : String)) (← ωget (← st_0.get) "h")) |> ωsink
+  (← (ωatSetter (← base_0.get) ("\\mu" : String)) (← ωget (← st_0.get) "mu")) |> ωsink
+  (← (ωatSetter (← base_0.get) ("DEG_{0}" : String)) (← deg_0.get)) |> ωsink
+  let om_0 ← IO.mkRef (← call! self "fact" (("\\omega" : String)))
+  if ωtruthy (!ωisNull (← om_0.get)) then
+    (← (ωatSetter (← base_0.get) ("\\omega" : String)) (← call! self "at" ((← ωget (← om_0.get) "to"), (← base_0.get)))) |> ωsink
+    pure ()
+  let far_0 ← IO.mkRef (← call! (← cls% Model) "copy" ((← base_0.get)))
+  (← (ωatSetter (← far_0.get) ("R" : String)) (← ωpow (10 : Float) (12 : Float))) |> ωsink
+  (← (ωatSetter (← far_0.get) ("r" : String)) (← ωpow (10 : Float) (12 : Float))) |> ωsink
+  (← (ωatSetter (← far_0.get) ("\\bar{r}" : String)) (← ωpow (10 : Float) (12 : Float))) |> ωsink
+  (← (ωatSetter (← far_0.get) ("\\bar{m}_{x}" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← far_0.get) ("A" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← far_0.get) ("\\bar{R}" : String)) (0 : Float)) |> ωsink
+  (← (ωatSetter (← far_0.get) ("\\beta" : String)) (0 : Float)) |> ωsink
+  for e1 in (← ωitems (← ωlst #[("n_{f}" : String), ("\\sigma_{tr}" : String), ("L" : String)])) do
+    let n_1 ← IO.mkRef e1
+    let f_1 ← IO.mkRef (← call! self "fact" ((← n_1.get)))
+    if ωtruthy (!ωisNull (← f_1.get)) then
+      (ωatSetter (← far_0.get) (← n_1.get)) (← call! self "at" ((← ωget (← f_1.get) "to"), (← far_0.get)))
+      pure ()
+    pure ()
+  Value.null |> ωsink
+  (← (ωatSetter (← far_0.get) ("n_{f}" : String)) (← ωget (← law_0.get) "nf_inf")) |> ωsink
+  if true then return (← far_0.get)
+  return ωnull
+ray_impl_getter "a0_lattice" : Float := do
+  if ωtruthy (!ωisNull (← ωelem (← ωget self "cache") ("a0" : String))) then
+    if true then return (← ωelem (← ωget self "cache") ("a0" : String))
+    pure ()
+  let a0_0 ← IO.mkRef (← call! self "fact" (("a_{0}" : String)))
+  (← (ωatSetter (← ωget self "cache") ("a0" : String)) (← ωtern (ωtruthy (ωisNull (← a0_0.get))) (do pure (0.0 / 0.0 : Float)) (do pure (← call! self "at" ((← ωget (← a0_0.get) "to"), (← call! self "settled" ((← ωget (← ωget (← ωget self "theory") "lattice") "DEG")))))))) |> ωsink
+  if true then return (← ωelem (← ωget self "cache") ("a0" : String))
+  return ωnull
+ray_impl_method "boost" (gN_0 : Float) (a0_0 : Float) : Float := do
+  let F_0 ← IO.mkRef (← ωorElse (← call! self "fact" (("F_{g} \\aside{closing}" : String))) (do pure (← call! self "fact" (("F_{g}" : String)))))
+  if ωtruthy (ωisNull (← F_0.get)) then
     if true then return (0.0 / 0.0 : Float)
     pure ()
-  let s_0 ← IO.mkRef (0 : Float)
-  for e1 in (← ωitems (← xs__0.get)) do
-    let v_1 ← IO.mkRef e1
-    (← ωwr s_0 (← ωadd (← s_0.get) (← ωmul (← v_1.get) (← v_1.get)))) |> ωsink
+  let env_0 ← IO.mkRef (← RMap.new)
+  (← (ωatSetter (← env_0.get) ("D" : String)) (← ωget (← ωget (← ωget self "theory") "lattice") "D")) |> ωsink
+  (← (ωatSetter (← env_0.get) ("DEG" : String)) (← ωget (← ωget (← ωget self "theory") "lattice") "DEG")) |> ωsink
+  (← (ωatSetter (← env_0.get) ("g_{N}" : String)) (← gN_0.get)) |> ωsink
+  (← (ωatSetter (← env_0.get) ("a_{0}" : String)) (← a0_0.get)) |> ωsink
+  let got_0 ← IO.mkRef (← call! self "at" ((← ωget (← F_0.get) "to"), (← env_0.get)))
+  if ωtruthy (← ωandV (← ωandV (← ωandV (ωnotV (← call! (← cls% Fmt) "finite" ((← got_0.get)))) (do pure (← call! (← cls% Fmt) "finite" ((← gN_0.get))))) (do pure (← ωgt (← gN_0.get) (0 : Float)))) (do pure (← call! (← cls% Fmt) "finite" ((← a0_0.get))))) then
+    let left_0 ← IO.mkRef (← call! (← cls% Model) "unbound" ((← call! (← cls% Expr) "simplify" ((← call! (← cls% Expr) "evaluate" ((← ωget (← F_0.get) "to"), (← env_0.get)))))))
+    let leans_0 ← IO.mkRef (← ωtern (ωtruthy (← dot! (← left_0.get) rempty ())) (do pure ("something" : String)) (do pure (← dot! (← left_0.get) rjoin ((", " : String)))))
+    (← app! fail (("the law came to " ++ (← ωtoStr (← got_0.get)) ++ " at g_N = " ++ (← ωtoStr (← gN_0.get)) ++ ": " ++ (← ωtoStr (← ωget (← F_0.get) "of")) ++ " leans on " ++ (← ωtoStr (← leans_0.get)) ++ " and this seam binds none of it. Its derived form has changed - bind the new name here or fix the rule." : String))) |> ωsink
+    pure ()
+  if true then return (← got_0.get)
+  return ωnull
+ray_impl_method "delivered_by" (sep_0 : Float) (m_0 : Float) (A_0 : Float) : (RList Float) := do
+  let key_0 ← IO.mkRef ("" ++ (← ωtoStr (← call! (← cls% Fmt) "exponential" ((← sep_0.get), (2 : Float)))) ++ "|" ++ (← ωtoStr (← m_0.get)) ++ "|" ++ (← ωtoStr (← A_0.get)) ++ "" : String)
+  let hit_0 ← IO.mkRef (← ωelem (← ωget self "cache") (← key_0.get))
+  if ωtruthy (!ωisNull (← hit_0.get)) then
+    if true then return (← hit_0.get)
+    pure ()
+  let e_0 ← IO.mkRef (← RMap.new)
+  (← (ωatSetter (← e_0.get) ("D" : String)) (← ωget (← ωget (← ωget self "theory") "lattice") "D")) |> ωsink
+  (← (ωatSetter (← e_0.get) ("DEG" : String)) (← ωget (← ωget (← ωget self "theory") "lattice") "DEG")) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\bar{c}" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\bar{m}_{x}" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\beta" : String)) (0 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("m'" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("A'" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("m_{\\Sigma}" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("m_{\\Sigma}'" : String)) (1 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\beta'" : String)) (0 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\beta\\cdot\\hat{d}" : String)) (0 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\beta'\\cdot\\hat{d}" : String)) (0 : Float)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("R" : String)) (← sep_0.get)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("r" : String)) (← sep_0.get)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\bar{r}" : String)) (← sep_0.get)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("A" : String)) (← A_0.get)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("m" : String)) (← m_0.get)) |> ωsink
+  (← (ωatSetter (← e_0.get) ("\\bar{R}" : String)) (← ωdiv (← m_0.get) (← A_0.get))) |> ωsink
+  for e1 in (← ωitems (← ωlst #[("\\nu" : String), ("\\sigma" : String), ("F" : String)])) do
+    let rate_1 ← IO.mkRef e1
+    let g_1 ← IO.mkRef (← call! self "fact" ((← rate_1.get)))
+    if ωtruthy (!ωisNull (← g_1.get)) then
+      (ωatSetter (← e_0.get) (← rate_1.get)) (← call! self "at" ((← ωget (← g_1.get) "to"), (← e_0.get)))
+      pure ()
     pure ()
   Value.null |> ωsink
-  if true then return (← dot! ((← ωdiv (← s_0.get) (← dot! (← xs__0.get) rlength ()))) rsqrt ())
-  return ωnull
-ray_impl_static "shape_x" (i_0 : Float) : Float := do
-  if true then return (← ωpow (10 : Float) ((← ωadd (← ωneg (2 : Float)) (← ωdiv (← ωmul 3.6 (← i_0.get)) (← ωsub (← ωget (← cls% Simulation) "SHAPE_N") (1 : Float))))))
-  return ωnull
-ray_impl_static "shape_edge" (a_0 : Float) : Float := do
-  if true then return (← ωdiv (← ωmul (15 : Float) (← a_0.get)) (← ωget (← cls% Simulation) "SHAPE_EDGES"))
-  return ωnull
-ray_impl_static "shape_mass" (a_0 : Float) : Float := do
-  let e0_0 ← IO.mkRef (← call! (← cls% Simulation) "shape_edge" ((← a_0.get)))
-  let e1_0 ← IO.mkRef (← call! (← cls% Simulation) "shape_edge" ((← ωadd (← a_0.get) (1 : Float))))
-  if true then return (← ωsub (← ωmul ((← ωadd (1 : Float) (← e0_0.get))) (← dot! ((← ωsub (0 : Float) (← e0_0.get))) rexp ())) (← ωmul ((← ωadd (1 : Float) (← e1_0.get))) (← dot! ((← ωsub (0 : Float) (← e1_0.get))) rexp ())))
-  return ωnull
-ray_impl_static "shape_tasks" : (RList Float) := do
-  let out_0 ← IO.mkRef (← ωlst #[])
-  for i1 in [0:ωrangeN (← ωget (← cls% Simulation) "SHAPE_N")] do
-    let i_1 ← IO.mkRef (ωnatF i1)
-    for i2 in [0:ωrangeN (← ωget (← cls% Simulation) "SHAPE_EDGES")] do
-      let a_2 ← IO.mkRef (ωnatF i2)
-      for e3 in (← ωitems (← ωlst #[(← call! (← cls% Simulation) "shape_x" ((← i_1.get))), (← call! (← cls% Simulation) "shape_edge" ((← a_2.get))), (← call! (← cls% Simulation) "shape_edge" ((← ωadd (← a_2.get) (1 : Float)))), (← ωget (← cls% Simulation) "SHAPE_H")])) do
-        let v_3 ← IO.mkRef e3
-        (← dot! (← out_0.get) rpush ((← v_3.get))) |> ωsink
+  let rho_0 ← IO.mkRef (← call! self "fact" (("\\rho_{\\infty}" : String)))
+  if ωtruthy (!ωisNull (← rho_0.get)) then
+    (← (ωatSetter (← e_0.get) ("\\rho" : String)) (← call! self "at" ((← ωget (← rho_0.get) "to"), (← e_0.get)))) |> ωsink
+    pure ()
+  let step_0 ← IO.mkRef ωnull
+  step_0.set (fn! [(name : String) (into : String)] do
+      let g ← IO.mkRef (← call! self "fact" (name))
+      if ωtruthy (!ωisNull g) then
+        (ωatSetter (← e_0.get) into) (← call! self "at" ((← ωget g "to"), (← e_0.get)))
         pure ()
-      Value.null |> ωsink
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_static "shape_of" (pulls_0 : (RList Float)) : (RList Float) := do
-  if true then return (← dot! (← ωrrange (← ωget (← cls% Simulation) "SHAPE_N")) rmap ((fn! [i_2] do
-    let s_2 ← IO.mkRef (0 : Float)
-    for i3 in [0:ωrangeN (← ωget (← cls% Simulation) "SHAPE_EDGES")] do
-      let a_3 ← IO.mkRef (ωnatF i3)
-      (← ωwr s_2 (← ωadd (← s_2.get) (← ωmul (← call! (← cls% Simulation) "shape_mass" ((← a_3.get))) (← ωelem (← pulls_0.get) (← ωadd (← ωmul (← i_2.get) (← ωget (← cls% Simulation) "SHAPE_EDGES")) (← a_3.get)))))) |> ωsink
-      pure ()
-    Value.null |> ωsink
-    if true then return (← s_2.get)
-    return ωnull)))
-  return ωnull
-ray_impl_static "shape_at" (shape_0 : (RList Float)) (x_0 : Float) : Float := do
-  let lx_0 ← IO.mkRef (← call! (← cls% Fmt) "log10" ((← x_0.get)))
-  let u_0 ← IO.mkRef (← ωmul (← ωdiv ((← ωadd (← lx_0.get) (2 : Float))) 3.6) (← ωsub (← ωget (← cls% Simulation) "SHAPE_N") (1 : Float)))
-  if ωtruthy (← ωle (← u_0.get) (0 : Float)) then
-    if true then return (← ωdiv (← ωmul (← ωelem (← shape_0.get) (0 : Float)) (← x_0.get)) (← call! (← cls% Simulation) "shape_x" ((0 : Float))))
-    pure ()
-  if ωtruthy (← ωge (← u_0.get) (← ωsub (← ωget (← cls% Simulation) "SHAPE_N") (1 : Float))) then
-    if true then return (← ωmul (← ωelem (← shape_0.get) (← ωsub (← ωget (← cls% Simulation) "SHAPE_N") (1 : Float))) (← ωpow ((← ωdiv (← call! (← cls% Simulation) "shape_x" ((← ωsub (← ωget (← cls% Simulation) "SHAPE_N") (1 : Float)))) (← x_0.get))) (2 : Float)))
-    pure ()
-  let i_0 ← IO.mkRef (← dot! (← u_0.get) rfloor ())
-  let f_0 ← IO.mkRef (← ωsub (← u_0.get) (← i_0.get))
-  if true then return (← ωadd (← ωmul (← ωelem (← shape_0.get) (← i_0.get)) ((← ωsub (1 : Float) (← f_0.get)))) (← ωmul (← ωelem (← shape_0.get) (← ωadd (← i_0.get) (1 : Float))) (← f_0.get)))
-  return ωnull
-ray_impl_static "axis" (a_0 : (RList Float)) (i_0 : Float) : Float := do
-  if true then return (← ωadd (← ωelem (← a_0.get) (0 : Float)) (← ωdiv (← ωmul ((← ωsub (← ωelem (← a_0.get) (1 : Float)) (← ωelem (← a_0.get) (0 : Float)))) (← i_0.get)) (← ωsub (← ωelem (← a_0.get) (2 : Float)) (1 : Float))))
-  return ωnull
-ray_impl_static "possible_points" (shape_0 : (RList Float)) : (RList Float) := do
-  let out_0 ← IO.mkRef (← ωlst #[])
-  for i1 in [0:ωrangeN (← ωelem (← ωget (← cls% Simulation) "MASSES") (2 : Float))] do
-    let which_m_1 ← IO.mkRef (ωnatF i1)
-    let M_1 ← IO.mkRef (← ωpow (10 : Float) (← call! (← cls% Simulation) "axis" ((← ωget (← cls% Simulation) "MASSES"), (← which_m_1.get))))
-    for i2 in [0:ωrangeN (← ωelem (← ωget (← cls% Simulation) "SCALES") (2 : Float))] do
-      let which_s_2 ← IO.mkRef (ωnatF i2)
-      let rd_2 ← IO.mkRef (← ωpow (10 : Float) (← call! (← cls% Simulation) "axis" ((← ωget (← cls% Simulation) "SCALES"), (← which_s_2.get))))
-      for e3 in (← ωitems (← ωget (← cls% Simulation) "GAS")) do
-        let fg_3 ← IO.mkRef e3
-        for e4 in (← ωitems (← ωget (← cls% Simulation) "GAS_WIDE")) do
-          let wide_4 ← IO.mkRef e4
-          for e5 in (← ωitems (← ωget (← cls% Simulation) "BULGE")) do
-            let fb_5 ← IO.mkRef e5
-            let GM_5 ← IO.mkRef (← ωmul (← ωget (← cls% Simulation) "G_KPC") (← M_1.get))
-            let disc_5 ← IO.mkRef (← ωmul (← ωmul (← GM_5.get) ((← ωsub (1 : Float) (← fg_3.get)))) ((← ωsub (1 : Float) (← fb_5.get))))
-            let gas_5 ← IO.mkRef (← ωmul (← GM_5.get) (← fg_3.get))
-            let bul_5 ← IO.mkRef (← ωmul (← ωmul (← GM_5.get) ((← ωsub (1 : Float) (← fg_3.get)))) (← fb_5.get))
-            let rg_5 ← IO.mkRef (← ωmul (← rd_2.get) (← wide_4.get))
-            for i6 in [0:ωrangeN (← ωget (← cls% Simulation) "RADII")] do
-              let k_6 ← IO.mkRef (ωnatF i6)
-              let r_6 ← IO.mkRef (← ωmul (← rd_2.get) (← ωpow (10 : Float) ((← ωadd (← ωneg 0.7) (← ωdiv (← ωmul 1.6 (← k_6.get)) (← ωsub (← ωget (← cls% Simulation) "RADII") (1 : Float)))))))
-              let gN_6 ← IO.mkRef (← ωadd (← ωadd (← ωmul (← ωdiv (← disc_5.get) ((← ωmul (← rd_2.get) (← rd_2.get)))) (← call! (← cls% Simulation) "shape_at" ((← shape_0.get), (← ωdiv (← r_6.get) (← rd_2.get))))) (← ωmul (← ωdiv (← gas_5.get) ((← ωmul (← rg_5.get) (← rg_5.get)))) (← call! (← cls% Simulation) "shape_at" ((← shape_0.get), (← ωdiv (← r_6.get) (← rg_5.get)))))) (← ωdiv (← bul_5.get) ((← ωpow ((← ωadd (← r_6.get) (← ωmul (← ωget (← cls% Simulation) "BULGE_A") (← rd_2.get)))) (2 : Float)))))
-              for e7 in (← ωitems (← ωlst #[(0 : Float), (← r_6.get), (← gN_6.get), (0 : Float), (0 : Float), (0 : Float)])) do
-                let v_7 ← IO.mkRef e7
-                (← dot! (← out_0.get) rpush ((← v_7.get))) |> ωsink
-                pure ()
-              Value.null |> ωsink
-              pure ()
-            Value.null |> ωsink
-            pure ()
-          Value.null |> ωsink
-          pure ()
-        Value.null |> ωsink
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    Value.null |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← out_0.get)
-  return ωnull
-ray_impl_static "solve_possible" (degs_0 : (RList Float)) : Value := do
-  let felt_0 ← IO.mkRef (← new! Felt ())
-  let ladders_0 ← IO.mkRef (← RMap.new)
-  let ladder_of_0 ← IO.mkRef ωnull
-  ladder_of_0.set (fn! [(fg : Float) (wide : Float) (fb : Float)] do
-      let key ← IO.mkRef ("" ++ (← ωtoStr fg) ++ "|" ++ (← ωtoStr wide) ++ "|" ++ (← ωtoStr fb) ++ "" : String)
-      if ωtruthy (ωisNull (← ωelem (← ladders_0.get) key)) then
-        (ωatSetter (← ladders_0.get) key) (← call! (← felt_0.get) "ladder" ((← call! (← felt_0.get) "shape" ((← ωget (← cls% Simulation) "SHAPE_H"), fb, fg, (← ωtern (ωtruthy (← ωgt fg (0 : Float))) (do pure wide) (do pure (1 : Float)))))))
-        pure ()
-      if true then return (← ωelem (← ladders_0.get) key)
       return ωnull)
-  let a0s_0 ← IO.mkRef (← ωlst #[])
-  let bins_0 ← IO.mkRef (← ωlst #[])
-  for e1 in (← ωitems (← degs_0.get)) do
-    let d_1 ← IO.mkRef e1
-    let a0_1 ← IO.mkRef (← ωdiv (← call! (← cls% Galaxies) "a0_at" ((← d_1.get))) (← ωget (← cls% Simulation) "UNIT_G"))
-    let points_1 ← IO.mkRef (← ωlst #[])
-    let felts_1 ← IO.mkRef (← ωlst #[])
-    for i2 in [0:ωrangeN (← ωelem (← ωget (← cls% Simulation) "MASSES") (2 : Float))] do
-      let which_m_2 ← IO.mkRef (ωnatF i2)
-      let M_2 ← IO.mkRef (← ωpow (10 : Float) (← call! (← cls% Simulation) "axis" ((← ωget (← cls% Simulation) "MASSES"), (← which_m_2.get))))
-      for i3 in [0:ωrangeN (← ωelem (← ωget (← cls% Simulation) "SCALES") (2 : Float))] do
-        let which_s_3 ← IO.mkRef (ωnatF i3)
-        let rd_3 ← IO.mkRef (← ωpow (10 : Float) (← call! (← cls% Simulation) "axis" ((← ωget (← cls% Simulation) "SCALES"), (← which_s_3.get))))
-        let dex_3 ← IO.mkRef (← call! (← cls% Fmt) "log10" ((← ωdiv (← ωmul (← ωget (← cls% Simulation) "G_KPC") (← M_2.get)) ((← ωmul (← ωmul (← a0_1.get) (← rd_3.get)) (← rd_3.get))))))
-        for e4 in (← ωitems (← ωget (← cls% Simulation) "GAS")) do
-          let fg_4 ← IO.mkRef e4
-          for e5 in (← ωitems (← ωget (← cls% Simulation) "GAS_WIDE")) do
-            let wide_5 ← IO.mkRef e5
-            for e6 in (← ωitems (← ωget (← cls% Simulation) "BULGE")) do
-              let fb_6 ← IO.mkRef e6
-              let L_6 ← IO.mkRef (← app! (← ladder_of_0.get) ((← fg_4.get), (← wide_5.get), (← fb_6.get)))
-              for i7 in [0:ωrangeN (← ωget (← cls% Simulation) "RADII")] do
-                let k_7 ← IO.mkRef (ωnatF i7)
-                let x_7 ← IO.mkRef (← ωpow (10 : Float) ((← ωadd (← ωneg 0.7) (← ωdiv (← ωmul 1.6 (← k_7.get)) (← ωsub (← ωget (← cls% Simulation) "RADII") (1 : Float))))))
-                let got_7 ← IO.mkRef (← call! (← felt_0.get) "read_off" ((← L_6.get), (← dex_3.get), (← x_7.get)))
-                for e8 in (← ωitems (← ωlst #[(0 : Float), (← ωmul (← rd_3.get) (← x_7.get)), (← ωmul (← ωelem (← got_7.get) (0 : Float)) (← a0_1.get)), (0 : Float), (0 : Float), (0 : Float)])) do
-                  let v_8 ← IO.mkRef e8
-                  (← dot! (← points_1.get) rpush ((← v_8.get))) |> ωsink
-                  pure ()
-                Value.null |> ωsink
-                (← dot! (← felts_1.get) rpush ((← ωmul (← ωelem (← got_7.get) (1 : Float)) (← a0_1.get)))) |> ωsink
-                pure ()
-              Value.null |> ωsink
-              pure ()
-            Value.null |> ωsink
+  (← app! (← step_0.get) (("n_{f}" : String), ("n_{f}" : String))) |> ωsink
+  (← app! (← step_0.get) (("\\sigma_{tr}" : String), ("\\sigma_{tr}" : String))) |> ωsink
+  (← app! (← step_0.get) (("L" : String), ("L" : String))) |> ωsink
+  (← app! (← step_0.get) (("what a body puts into the medium" : String), ("\\delta" : String))) |> ωsink
+  (← app! (← step_0.get) (("\\rho at R" : String), ("\\rho" : String))) |> ωsink
+  (← app! (← step_0.get) (("n_{f}" : String), ("n_{f}" : String))) |> ωsink
+  (← app! (← step_0.get) (("\\sigma_{tr}" : String), ("\\sigma_{tr}" : String))) |> ωsink
+  (← app! (← step_0.get) (("L" : String), ("L" : String))) |> ωsink
+  (← app! (← step_0.get) (("g_{N}" : String), ("g_{N}" : String))) |> ωsink
+  (← app! (← step_0.get) (("a_{0}" : String), ("a_{0}" : String))) |> ωsink
+  let out_0 ← IO.mkRef (← ωlst #[(← ωelem (← e_0.get) ("g_{N}" : String)), (← ωelem (← e_0.get) ("a_{0}" : String))])
+  (ωatSetter (← ωget self "cache") (← key_0.get)) (← out_0.get)
+  if true then return (← out_0.get)
+  return ωnull
+ray_impl_static "surface" (r_0 : Float) (M_0 : Float) (rd_0 : Float) : Float := do
+  if true then return (← ωdiv (← ωmul (← M_0.get) (← dot! ((← ωsub (0 : Float) (← ωdiv (← r_0.get) (← rd_0.get)))) rexp ())) ((← ωmul (← ωmul (← ωmul (2 : Float) (3.141592653589793 : Float)) (← rd_0.get)) (← rd_0.get))))
+  return ωnull
+ray_impl_method "as_point_parts" (R_0 : Float) (M_0 : Float) (rd_0 : Float) : (RList Float) := do
+  let one__0 ← IO.mkRef (← call! self "delivered_by" ((← R_0.get), (← M_0.get), (← ωmul (← ωmul (3.141592653589793 : Float) (← rd_0.get)) (← rd_0.get))))
+  if true then return (← ωlst #[(← ωelem (← one__0.get) (0 : Float)), (← call! self "boost" ((← ωelem (← one__0.get) (0 : Float)), (← ωelem (← one__0.get) (1 : Float))))])
+  return ωnull
+ray_impl_method "as_stars_parts" (R_0 : Float) (M_0 : Float) (rd_0 : Float) : (RList Float) := do
+  let rings_0 ← IO.mkRef (16 : Float)
+  let spokes_0 ← IO.mkRef (24 : Float)
+  let rmax_0 ← IO.mkRef (← ωmul (8 : Float) (← rd_0.get))
+  let gN_0 ← IO.mkRef (0 : Float)
+  for i1 in [0:ωrangeN (← rings_0.get)] do
+    let i_1 ← IO.mkRef (ωnatF i1)
+    let r_1 ← IO.mkRef (← ωdiv (← ωmul (← rmax_0.get) ((← ωadd (← i_1.get) 0.5))) (← rings_0.get))
+    let dr_1 ← IO.mkRef (← ωdiv (← rmax_0.get) (← rings_0.get))
+    let dm_1 ← IO.mkRef (← ωmul (← ωmul (← ωmul (← ωmul (2 : Float) (3.141592653589793 : Float)) (← r_1.get)) (← dr_1.get)) (← call! (← cls% Model) "surface" ((← r_1.get), (← M_0.get), (← rd_0.get))))
+    if ωtruthy (← ωgt (← dm_1.get) (0 : Float)) then
+      for i2 in [0:ωrangeN (← spokes_0.get)] do
+        let k_2 ← IO.mkRef (ωnatF i2)
+        let th_2 ← IO.mkRef (← ωdiv (← ωmul (← ωmul (2 : Float) (3.141592653589793 : Float)) ((← ωadd (← k_2.get) 0.5))) (← spokes_0.get))
+        let dx_2 ← IO.mkRef (← ωsub (← R_0.get) (← ωmul (← r_1.get) (← dot! (← th_2.get) rcos ())))
+        let dy_2 ← IO.mkRef (← ωsub (0 : Float) (← ωmul (← r_1.get) (← dot! (← th_2.get) rsin ())))
+        let sep_2 ← IO.mkRef (← call! (← cls% Fmt) "hypot" ((← dx_2.get), (← dy_2.get)))
+        if ωtruthy (← ωge (← sep_2.get) (1 : Float)) then
+          let one__2 ← IO.mkRef (← call! self "delivered_by" ((← sep_2.get), (1 : Float), (1 : Float)))
+          if ωtruthy (← call! (← cls% Fmt) "finite" ((← ωelem (← one__2.get) (0 : Float)))) then
+            (← ωwr gN_0 (← ωadd (← gN_0.get) (← ωmul (← ωmul ((← ωdiv (← dm_1.get) (← spokes_0.get))) (← ωelem (← one__2.get) (0 : Float))) ((← ωdiv (← dx_2.get) (← sep_2.get)))))) |> ωsink
             pure ()
-          Value.null |> ωsink
           pure ()
-        Value.null |> ωsink
         pure ()
       Value.null |> ωsink
       pure ()
-    Value.null |> ωsink
-    (← dot! (← a0s_0.get) rpush ((← ωmul (← a0_1.get) (← ωget (← cls% Simulation) "UNIT_G")))) |> ωsink
-    (← dot! (← bins_0.get) rpush ((← call! (← cls% Simulation) "binned" ((← points_1.get), (← felts_1.get))))) |> ωsink
     pure ()
   Value.null |> ωsink
-  if true then return (← call! (← cls% Simulation) "save_possible" ((← degs_0.get), (← a0s_0.get), (← bins_0.get)))
+  let a0_0 ← IO.mkRef (← ωelem (← call! self "delivered_by" ((← R_0.get), (← M_0.get), (← ωmul (← ωmul (3.141592653589793 : Float) (← rd_0.get)) (← rd_0.get)))) (1 : Float))
+  if true then return (← ωlst #[(← gN_0.get), (← call! self "boost" ((← gN_0.get), (← a0_0.get)))])
   return ωnull
-ray_impl_static "binned" (points_0 : (RList Float)) (felt_0 : (RList Float)) : (RList (RList Float)) := do
-  let n_0 ← IO.mkRef (← ωadd (← dot! ((← ωdiv ((← ωsub (← ωget (← cls% Galaxies) "XMAX") (← ωget (← cls% Galaxies) "XMIN"))) (← ωget (← cls% Simulation) "BIN"))) rround ()) (1 : Float))
-  let landed_0 ← IO.mkRef (← ωrfilled (← n_0.get) (0 : Float))
-  let heights_0 ← IO.mkRef (← ωrfilled (← n_0.get) (0 : Float))
-  let lo_0 ← IO.mkRef (← ωrfilled (← n_0.get) (0.0 / 0.0 : Float))
-  let hi_0 ← IO.mkRef (← ωrfilled (← n_0.get) (0.0 / 0.0 : Float))
-  for i1 in [0:ωrangeN (← dot! (← felt_0.get) rlength ())] do
-    let i_1 ← IO.mkRef (ωnatF i1)
-    let gN_1 ← IO.mkRef (← ωelem (← points_0.get) (← ωadd (← ωmul (6 : Float) (← i_1.get)) (2 : Float)))
-    let g_1 ← IO.mkRef (← ωelem (← felt_0.get) (← i_1.get))
-    if ωtruthy (← ωandV (← ωgt (← gN_1.get) (0 : Float)) (do pure (← ωgt (← g_1.get) (0 : Float)))) then
-      let x_1 ← IO.mkRef (← call! (← cls% Fmt) "log10" ((← ωdiv (← ωmul (← gN_1.get) (← ωget (← cls% Simulation) "UNIT_G")) (← ωget (← cls% Galaxies) "A0_DATA"))))
-      let y_1 ← IO.mkRef (← call! (← cls% Fmt) "log10" ((← ωdiv (← ωmul (← g_1.get) (← ωget (← cls% Simulation) "UNIT_G")) (← ωget (← cls% Galaxies) "A0_DATA"))))
-      let b_1 ← IO.mkRef (← dot! ((← ωdiv ((← ωsub (← x_1.get) (← ωget (← cls% Galaxies) "XMIN"))) (← ωget (← cls% Simulation) "BIN"))) rround ())
-      if ωtruthy (← ωandV (← ωge (← b_1.get) (0 : Float)) (do pure (← ωlt (← b_1.get) (← n_0.get)))) then
-        (ωatSetter (← landed_0.get) (← b_1.get)) (← ωadd (← ωelem (← landed_0.get) (← b_1.get)) (1 : Float))
-        (ωatSetter (← heights_0.get) (← b_1.get)) (← ωadd (← ωelem (← heights_0.get) (← b_1.get)) (← y_1.get))
-        (ωatSetter (← lo_0.get) (← b_1.get)) (← ωtern (ωtruthy (← call! (← cls% Fmt) "finite" ((← ωelem (← lo_0.get) (← b_1.get))))) (do pure (← call! (← cls% Fmt) "min" ((← ωelem (← lo_0.get) (← b_1.get)), (← y_1.get)))) (do pure (← y_1.get)))
-        (ωatSetter (← hi_0.get) (← b_1.get)) (← ωtern (ωtruthy (← call! (← cls% Fmt) "finite" ((← ωelem (← hi_0.get) (← b_1.get))))) (do pure (← call! (← cls% Fmt) "max" ((← ωelem (← hi_0.get) (← b_1.get)), (← y_1.get)))) (do pure (← y_1.get)))
-        pure ()
-      pure ()
-    pure ()
-  Value.null |> ωsink
-  if true then return (← ωlst #[(← landed_0.get), (← dot! (← ωrrange (← n_0.get)) rmap ((fn! [b_2] do
-    if true then return (← ωtern (ωtruthy (← ωgt (← ωelem (← landed_0.get) (← b_2.get)) (0 : Float))) (do pure (← ωdiv (← ωelem (← heights_0.get) (← b_2.get)) (← ωelem (← landed_0.get) (← b_2.get)))) (do pure (0.0 / 0.0 : Float)))
-    return ωnull))), (← lo_0.get), (← hi_0.get)])
+ray_impl_static "speed" (g_0 : Float) (R_0 : Float) : Float := do
+  if true then return (← ωtern (ωtruthy (← ωgt (← g_0.get) (0 : Float))) (do pure (← dot! ((← ωmul (← R_0.get) (← g_0.get))) rsqrt ())) (do pure (0.0 / 0.0 : Float)))
   return ωnull
-ray_impl_static "save_possible" (degs_0 : (RList Float)) (a0s_0 : (RList Float)) (bins_0 : (RList Value)) : Value := do
-  let cols_0 ← IO.mkRef (← RMap.new)
-  (← (ωatSetter (← cols_0.get) ("deg" : String)) (← degs_0.get)) |> ωsink
-  (← (ωatSetter (← cols_0.get) ("a0" : String)) (← a0s_0.get)) |> ωsink
-  let extra_0 ← IO.mkRef (← RMap.new)
-  (← (ωatSetter (← extra_0.get) ("bins" : String)) (← bins_0.get)) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("from" : String)) (← ωget (← cls% Galaxies) "XMIN")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("step" : String)) (← ωget (← cls% Simulation) "BIN")) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("axes" : String)) (← ωlst #[("log M (Msun)" : String), (← ωget (← cls% Simulation) "MASSES"), ("log R_d (kpc)" : String), (← ωget (← cls% Simulation) "SCALES"), ("gas share" : String), (← ωget (← cls% Simulation) "GAS"), ("gas scale / R_d" : String), (← ωget (← cls% Simulation) "GAS_WIDE"), ("bulge share of the stars" : String), (← ωget (← cls% Simulation) "BULGE")])) |> ωsink
-  (← (ωatSetter (← extra_0.get) ("about" : String)) ("every galaxy there could be, solved over its whole field (Felt), per lattice: in bins of log(g_bar / 1.2e-10), how many (galaxy, radius) land there, and log(g / 1.2e-10) - mean, lowest, highest" : String)) |> ωsink
-  if true then return (← call! (← cls% Measure) "save" (("galaxy.possible" : String), (← ωlst #[("deg" : String), ("a0" : String)]), (← cols_0.get), (← extra_0.get)))
-  return ωnull
-end Simulation
+end Model
 
 
 

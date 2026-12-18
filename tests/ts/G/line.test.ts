@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as physics from "../../../languages/physics.ts/index.ts";
-const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Rates, Grid, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Ball, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
+const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Ball, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
 
 /*
  * ONE WORLD PER FIXTURE, walked through its ticks once: every case registers itself with its fixture (`want`), and
@@ -37,32 +37,48 @@ const walk = (fixture: string) => {
 };
 const outcome = (fixture: string, label: string): any => { if (!outcomes.has(label)) walk(fixture); return outcomes.get(label); };
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/field.ray:10 on line", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => it.n.every(((v: any) => {
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/field.ray:13 on line", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => it.n.every(((v: any) => {
   return ge(v, 0);
 })) });
-test("tests/field.ray:10 on line", (t) => {
-  const got = outcome("line", "tests/field.ray:10 on line");
+test("tests/field.ray:13 on line", (t) => {
+  const got = outcome("line", "tests/field.ray:13 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "it.n.every(((v: any) => {\n  return ge(v, 0);\n}))");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/field.ray:11 on line", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => gt(it.mean, 0) });
-test("tests/field.ray:11 on line", (t) => {
-  const got = outcome("line", "tests/field.ray:11 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/field.ray:14 on line", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => gt(it.mean, 0) });
+test("tests/field.ray:14 on line", (t) => {
+  const got = outcome("line", "tests/field.ray:14 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(it.mean, 0)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/field.ray:12 on line", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => it.rho.every(((v: any) => {
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/field.ray:15 on line", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => it.rho.every(((v: any) => {
   return ge(v, 0);
 })) });
-test("tests/field.ray:12 on line", (t) => {
-  const got = outcome("line", "tests/field.ray:12 on line");
+test("tests/field.ray:15 on line", (t) => {
+  const got = outcome("line", "tests/field.ray:15 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "it.rho.every(((v: any) => {\n  return ge(v, 0);\n}))");
+});
+
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/field.ray:20 on line", holds: (it) => ((eq(it.cells, 81) && eq(it.seed, 1)) && eq(it.ticks, 1)), until: 3, requirement: (it) => lt(Math.abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001) });
+test("tests/field.ray:20 on line", (t) => {
+  const got = outcome("line", "tests/field.ray:20 on line");
+  if (got === SKIP) return t.skip("the refinement never held");
+  if (got instanceof Error) throw got;
+  assert.ok(got, "lt(Math.abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)");
+});
+
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/field.ray:23 on line", holds: (it) => ((eq(it.cells, 81) && eq(it.seed, 2)) && eq(it.ticks, 1)), until: 3, requirement: (it) => lt(Math.abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05) });
+test("tests/field.ray:23 on line", (t) => {
+  const got = outcome("line", "tests/field.ray:23 on line");
+  if (got === SKIP) return t.skip("the refinement never held");
+  if (got instanceof Error) throw got;
+  assert.ok(got, "lt(Math.abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)");
 });
 
 want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:13 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => ge(elem(it.holes, 0).px_now, 400) });

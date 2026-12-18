@@ -7,37 +7,37 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Sighted
-ray_impl_field "name" : String := do
+namespace Shot
+ray_impl_field "film_id" : String := do
   return ωnull
-ray_impl_field "disc_mass" : Float := do
+ray_impl_field "seconds" : Float := do
   return ωnull
-ray_impl_field "disc_scale" : Float := do
+ray_impl_field "from_zoom" : Float := do
   return ωnull
-ray_impl_field "bulge_mass" : Float := do
+ray_impl_field "to_zoom" : Float := do
   return ωnull
-ray_impl_field "bulge_scale" : Float := do
+ray_impl_field "from_sun" : Float := do
   return ωnull
-ray_impl_field "circling" : Float := do
+ray_impl_field "to_sun" : Float := do
   return ωnull
-ray_impl_field "sun" : Float := do
+ray_impl_field "from_at" : Float := do
   return ωnull
-ray_impl_field "inclination" : Float := do
+ray_impl_field "to_at" : Float := do
   return ωnull
-ray_impl_field "position_angle" : Float := do
+ray_impl_field "tilt" : Float := do
   return ωnull
-ray_impl_field "distance" : Float := do
+ray_impl_field "turn" : Float := do
   return ωnull
-ray_impl_field "approach" : Float := do
+ray_impl_field "title" : String := do
   return ωnull
-ray_impl_field "across" : Float := do
+ray_impl_field "fade_in" : Float := do
   return ωnull
-ray_impl_field "source" : String := do
+ray_impl_field "fade_out" : Float := do
   return ωnull
-ray_impl_getter "mass" : Float := do
-  if true then return (← ωadd (← ωget self "disc_mass") (← ωget self "bulge_mass"))
+ray_impl_getter "frames" : Float := do
+  if true then return (← dot! ((← ωmul (← ωget self "seconds") (← ωget (← cls% Video) "FPS"))) rround ())
   return ωnull
-end Sighted
+end Shot
 
 
 

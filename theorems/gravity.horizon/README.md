@@ -34,9 +34,9 @@ READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the con
 <sub>theorem · every rule is a function of its own match</sub>  
 
 ```
-every one of the 11 terms the line carries is a rule acting on the match it was handed
+every one of the 12 terms the line carries is a rule acting on the match it was handed
 none of them consults anything outside it, so agreement is carried and disagreement is only moved
-the DENSITY is pushed back at a = 2·\rho·\sigma·F + \nu + \frac{\nu·n_f}{DEG} + \nu·n_f - \sigma·\paren{1 - \omega} - \sigma·\omega, which is a different quantity
+the DENSITY is pushed back at a = 2·\rho·\sigma·F + 2·\sigma·F·\rho^(2) - 4·\rho·\sigma·\paren{1 - \rho}·F - 2·\rho·\sigma·\mu·\xi^(2)·F - \paren{1 - 2·\rho·\sigma·F}·\sigma·\paren{1 - \omega} - DEG·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu - \paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu·n_f - DEG·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu·\paren{\eta·h + 1 - \eta} - DEG·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu·\paren{1 - \omega}·\paren{\eta - \eta·h} - DEG·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu·\paren{\eta - \eta·h}, which is a different quantity
 ```
 
 a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants
@@ -82,12 +82,12 @@ count what crosses a shell in one tick - the sites on it, times what is at each,
 <sub>theorem · read off the continuous model</sub>  
 
 ```
-read off the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density
+read off the term + \nu \paren{1 - \rho}^(DEG) of the continuous model: DEG rays a firing, at rate \nu, on the share \paren{1 - \rho}^(DEG) of the matches, of degree 0 in the density
 the body lit DEG exits
 so a point has DEG ways out
 ```
 
-READ OFF THE CONTINUOUS MODEL - the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density; what this fact takes from it is below. CREATION lights every exit a point has, so the count its body ran over is how many ways out there are - DEG. A shortfall is ways out that are missing, so that count is also its ceiling
+READ OFF THE CONTINUOUS MODEL - the term + \nu \paren{1 - \rho}^(DEG) of the continuous model: DEG rays a firing, at rate \nu, on the share \paren{1 - \rho}^(DEG) of the matches, of degree 0 in the density; what this fact takes from it is below. CREATION lights every exit a point has, so the count its body ran over is how many ways out there are - DEG. A shortfall is ways out that are missing, so that count is also its ceiling
 
 **S at the horizon = \frac{DEG}{\frac{2·r^{-\paren{D - 1}}·n_f}{\omega} + \frac{r^{-\paren{D - 1}}}{\omega}}**  
 <sub>theorem · where the falloff meets the ceiling</sub>  

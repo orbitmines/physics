@@ -37,8 +37,6 @@ ray_class Port < Node
 ray_class Bodies < Node
 ray_class Hole < Source
 ray_class Field < Node
-ray_class Rates < Node
-ray_class Grid < Node
 ray_class Solve < Node
 ray_class Piece < Node
 ray_class Braced < Node
@@ -326,8 +324,8 @@ ray_getter "laid" : World
 ray_method "positions" (N_0 : Float) : (RList Vector)
 ray_method "place" (at__0 : Vector) : Vertex
 ray_method "fresh" (at__0 : Vector) : Vertex
-ray_method "grow" (from__0 : Boundary) : Vertex
-ray_method "put_on" (from__0 : Boundary) : Vertex
+ray_method "grow" (boundary_0 : Boundary) : Vertex
+ray_method "put_on" (boundary_0 : Boundary) : Vertex
 ray_method "split" (v_0 : Vertex) : Vertex
 ray_method "join" (a_0 : Boundary) (b_0 : Boundary) : Value
 ray_method "within_margin" (at__0 : Vector) : Bool
@@ -337,7 +335,7 @@ ray_method "at" (position_0 : Vector) : Vertex
 ray_getter "live" : (RList Vertex)
 ray_method "all" (kind_0 : String) : (RList Value)
 ray_getter "tick" : Value
-ray_method "pass" (rule_0 : Rule) : Value
+ray_method "one_pass" (rule_0 : Rule) : Value
 ray_field "meets_at_points" : Bool
 ray_field "spreads_record" : Bool
 ray_getter "meet_at_points" : Value
@@ -521,6 +519,8 @@ ray_getter "locate" : Value
 ray_method "sinks_at" (c_0 : Float) : Vector
 ray_method "drift_from" (c_0 : Float) (d_0 : Float) : Vector
 ray_method "owns" (c_0 : Float) (a_0 : Float) : Float
+ray_method "standing_now" (i_0 : Float) : Float
+ray_getter "sweep_now" : Value
 ray_method "create" (terms_0 : (RList Value)) : Value
 ray_method "bodily" (i_0 : Float) : Float
 ray_method "crossing" (i_0 : Float) (j_0 : Float) (found_0 : (RList Float)) : Float
@@ -559,6 +559,7 @@ ray_method "point_of" (c_0 : Float) : (RList Float)
 ray_getter "block" : Value
 ray_method "mass" (h_0 : Hole) : Float
 ray_method "lean_toward" (cx_0 : Float) (cy_0 : Float) (r_0 : Float) : Float
+ray_method "filled" (rho_0 : Float) : Field
 ray_method "thrown" (x_0 : Float) (y_0 : Float) (mx_0 : Float) (ways_0 : Float) (px_0 : Float) (py_0 : Float) (tag_0 : Float) : Field
 ray_getter "tick" : Value
 ray_getter "sweep_n" : Value
@@ -567,29 +568,8 @@ ray_method "density" (c_0 : Float) : Float
 ray_getter "mean" : Float
 end Field
 
-namespace Rates
-ray_field "nu" : Float
-ray_field "sigma" : Float
-ray_field "F" : Float
-ray_field "DEG" : Float
-ray_field "D" : Float
-ray_field "g" : Float
-end Rates
-
-namespace Grid
-ray_field "L" : Float
-ray_field "n" : (RList Float)
-ray_field "s" : (RList Float)
-ray_field "rho" : Float
-ray_field "passes" : Float
-ray_field "settled" : Bool
-ray_field "imbalance" : (RList Float)
-end Grid
-
 namespace Solve
-ray_static "settles" (R_0 : Rates) : Float
 ray_static "root" (s_0 : object) (name_0 : String) (f_0 : Value) : Float
-ray_static "sweep" (R_0 : Rates) (geometry_0 : Geometry) (radius_0 : Float) (size_0 : Float := ωnull) (passes_0 : Float := ωnull) (tol_0 : Float := ωnull) : Grid
 end Solve
 
 namespace Piece
@@ -1042,6 +1022,8 @@ ray_getter "acting" : (RList TermInfo)
 ray_static "rho" : Expr
 ray_static "text" (f_0 : Fact) : String
 ray_static "body_of" (t_0 : TermInfo) : Expr
+ray_method "density_read" (t_0 : TermInfo) : Expr
+ray_method "acts" (t_0 : TermInfo) : Expr
 ray_getter "premises" : (RList Step)
 ray_method "carried_by" (infos_0 : (RList TermInfo)) : Step
 ray_method "from_rule" (t_0 : TermInfo) : Store
@@ -1253,6 +1235,7 @@ ray_static "near_field" : Inference
 ray_static "in_motion" : Inference
 ray_static "in_three" : Inference
 ray_static "can_it_push" : Inference
+ray_static "growth_beside" (s_0 : Store) : Expr
 ray_static "receding" : Inference
 ray_static "shortfall" : Inference
 ray_static "keeping" : Inference
@@ -1273,6 +1256,10 @@ ray_field "chain" : Keyed
 ray_field "net" : Expr
 ray_getter "rays_net" : Expr
 ray_method "nets_at" (rho_0 : Float) : Float
+ray_method "read_expr" (id_0 : String) : Expr
+ray_getter "rates" : object
+ray_field "reads_for" : object
+ray_method "density_read" (id_0 : String) (rho_0 : Float) : Float
 ray_getter "root_of_net" : Float
 ray_field "settled_rho" : Float
 ray_field "NEAR" : Float
@@ -1810,6 +1797,7 @@ ray_field "top" : Float
 ray_field "centre" : Float
 ray_field "span" : Float
 ray_field "even" : Bool
+ray_field "middle" : Bool
 end Ink
 
 namespace Side
@@ -1823,7 +1811,6 @@ ray_field "points" : (RList Float)
 ray_field "sides" : (RList Side)
 ray_field "sources" : (RList Float)
 ray_field "says" : String
-ray_field "ways" : (RList Value)
 end Lane
 
 namespace Strip
@@ -1842,11 +1829,11 @@ ray_static "run" (w_0 : World) (ids_0 : (RList String)) : Value
 ray_static "begin" (w_0 : World) : Value
 ray_static "lit" (was_0 : Lane) (now_0 : Lane) : (RList Side)
 ray_static "emitting" (was_0 : Lane) (now_0 : Lane) : String
-ray_static "lane" (w_0 : World) (ink_0 : Ink) : Lane
+ray_static "lane" (w_0 : World) (ink_0 : Ink) (closed_0 : Float := ωnull) : Lane
 ray_static "of" (id_0 : String) (what_0 : String) (theory_0 : Theory) (ids_0 : (RList String)) (seeds_0 : (RList Value)) (ink_0 : Ink) : Picture
 ray_static "history" (theory_0 : Theory) (laying_0 : Value) (ticks_0 : Float) (ink_0 : Ink) : (RList Lane)
 ray_static "film" (id_0 : String) (what_0 : String) (theory_0 : Theory) (laying_0 : Value) (ticks_0 : Float) (ink_0 : Ink) : Picture
-ray_static "tell" (id_0 : String) (what_0 : String) (lanes_0 : (RList Lane)) (ink_0 : Ink) : Picture
+ray_static "tell" (id_0 : String) (what_0 : String) (lanes_0 : (RList Lane)) (ink_0 : Ink) (per_0 : Float := ωnull) : Picture
 ray_static "relevant" (pair_0 : (RList Lane)) : object
 ray_static "centre_of" (lanes_0 : (RList Lane)) : Float
 ray_static "paint" (s_0 : Surface) (rows_0 : (RList (RList Lane))) (ink_0 : Ink) (lanes_0 : (RList Float)) : Value
@@ -1869,7 +1856,7 @@ end Scripted
 
 namespace Reached
 ray_field "at" : Vector
-ray_field "from" : Vector
+ray_field "came_from" : Vector
 end Reached
 
 namespace Ball

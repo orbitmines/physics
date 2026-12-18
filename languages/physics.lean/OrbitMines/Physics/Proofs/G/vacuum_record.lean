@@ -22,21 +22,28 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.record»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance» : ℝ) : Prop
+structure Premises («\Delta_{t}n_{f}» «DEG» «\rho_{l}» «l.balance» «n_{f}» : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance» : ℝ) : Prop where
-  /-- step 1 (the folds, written and cleared): \Delta_{t}n_{f} = \frac{DEG}{2} + n_{f}·\rho_{l} - \frac{DEG·\rho_{l}}{2} - n_{f} - \frac{DEG·l.balance}{2} - NOT CHECKED: the inference 'the folds, written and cleared' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_vacuum_record_1 : «\Delta_{t}n_{f}» = ((((-5 : ℝ) / 10) * «DEG» * «\rho_{l}») + (((5 : ℝ) / 10) * «DEG») + («n_{f}» * «\rho_{l}») + ((-1 : ℝ) * «n_{f}») + (((-5 : ℝ) / 10) * «DEG» * «l.balance»))
+structure Unchecked («\Delta_{t}n_{f}» «DEG» «\rho_{l}» «l.balance» «n_{f}» : ℝ) : Prop where
+  /-- step 1 (the folds, written and cleared): \Delta_{t}n_{f} = \frac{DEG·\paren{1 - \rho_{l}·\paren{1 - \rho_{l}}}^{DEG}}{2} - \frac{DEG·l.balance}{2} - n_{f}·\paren{1 - \rho_{l}·\paren{1 - \rho_{l}}}^{DEG} - NOT CHECKED: the inference 'the folds, written and cleared' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
+  unchecked_vacuum_record_1 : «\Delta_{t}n_{f}» = ((((5 : ℝ) / 10) * «DEG» * ((((-1 : ℝ) * «\rho_{l}» * (((-1 : ℝ) * «\rho_{l}») + (1 : ℝ))) + (1 : ℝ)) ^ «DEG»)) + (((-5 : ℝ) / 10) * «DEG» * «l.balance») + ((-1 : ℝ) * «n_{f}» * ((((-1 : ℝ) * «\rho_{l}» * (((-1 : ℝ) * «\rho_{l}») + (1 : ℝ))) + (1 : ℝ)) ^ «DEG»)))
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance» : ℝ) : Prop
+structure Defined («\Delta_{t}n_{f}» «DEG» «\rho_{l}» «l.balance» «n_{f}» : ℝ) : Prop where
+  /-- 1 - \rho_{l}·\paren{1 - \rho_{l}} is positive: it is raised to a real power -/
+  pos_0 : 0 < (((-1 : ℝ) * «\rho_{l}» * (((-1 : ℝ) * «\rho_{l}») + (1 : ℝ))) + (1 : ℝ))
 
-/-- the answer (the answer): \Delta_{t}n_{f} = \frac{DEG}{2} + n_{f}·\rho_{l} - \frac{DEG·\rho_{l}}{2} - n_{f} - \frac{DEG·l.balance}{2} - CHECKED: it names \Delta_{t}n_{f} again (claim 1), and its value is the earlier one's by algebra -/
-theorem answer («\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance» : ℝ)
-    (p : Premises «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance») (u : Unchecked «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance») (w : Defined «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «n_{f}» «l.balance») :
-    «\Delta_{t}n_{f}» = ((((-5 : ℝ) / 10) * «DEG» * «\rho_{l}») + (((5 : ℝ) / 10) * «DEG») + («n_{f}» * «\rho_{l}») + ((-1 : ℝ) * «n_{f}») + (((-5 : ℝ) / 10) * «DEG» * «l.balance»)) := by
+/-- the answer (the answer): \Delta_{t}n_{f} = \frac{DEG·\paren{1 - \rho_{l}·\paren{1 - \rho_{l}}}^{DEG}}{2} - \frac{DEG·l.balance}{2} - n_{f}·\paren{1 - \rho_{l}·\paren{1 - \rho_{l}}}^{DEG} - CHECKED: it names \Delta_{t}n_{f} again (claim 1), and its value is the earlier one's by algebra -/
+theorem answer («\Delta_{t}n_{f}» «DEG» «\rho_{l}» «l.balance» «n_{f}» : ℝ)
+    (p : Premises «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «l.balance» «n_{f}») (u : Unchecked «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «l.balance» «n_{f}») (w : Defined «\Delta_{t}n_{f}» «DEG» «\rho_{l}» «l.balance» «n_{f}») :
+    «\Delta_{t}n_{f}» = ((((5 : ℝ) / 10) * «DEG» * ((((-1 : ℝ) * «\rho_{l}» * (((-1 : ℝ) * «\rho_{l}») + (1 : ℝ))) + (1 : ℝ)) ^ «DEG»)) + (((-5 : ℝ) / 10) * «DEG» * «l.balance») + ((-1 : ℝ) * «n_{f}» * ((((-1 : ℝ) * «\rho_{l}» * (((-1 : ℝ) * «\rho_{l}») + (1 : ℝ))) + (1 : ℝ)) ^ «DEG»))) := by
   have h1 := u.unchecked_vacuum_record_1
+  have p0 := w.pos_0
+  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
+  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
+  subst_vars
+  try simp only [neg_one_mul, r0] at *
   check_algebra
 
 

@@ -538,10 +538,8 @@ Inferences := class {
       mkC := s.fact("is", "the rays a way of what is made")
       tkC := s.fact("is", "the rays a way of what is taken")
       return [] if mkC == None | tkC == None | made == None | took == None | s.has("is", "\\rho_{{\\infty}}")
-      /* the making read at the density its own pass sees - the tick's order, off the rules */
-      reads := s.fact("is", "the density the making reads")
-      made_at := reads == None ? made.to : Expr.replace(made.to, "\\rho", reads.to)
-      body := Expr.simplify(Expr.add([Expr.mul([mkC.to, made_at]), Expr.mul([tkC.to, took.to])]))
+      /* what is made already stands at the density its own pass reads - the tick's order, off the rules (Prover.density_read) */
+      body := Expr.simplify(Expr.add([Expr.mul([mkC.to, made.to]), Expr.mul([tkC.to, took.to])]))
       s.all("is").for(f => {
         body = Expr.simplify(Expr.replace(body, f.of, f.to)) if f.of != "\\rho" & !Expr.mentions(f.to, f.of) & Expr.mentions(body, f.of)
       })
@@ -875,13 +873,13 @@ Inferences := class {
     fire: (s: Store) => {
       rec := s.fact("is", "the space line nets")
       a0 := s.fact("is", "the rate space is made")
-      /* and what the world's matter grows: the vacuum's own meetings grow nothing, so this is where the growth is */
+      /* and what the world's matter grows, where bodies' rays meet */
       mat := s.fact("is", "the world's matter grows")
-      /* and what the empty vacuum grows on its own, its beat left to itself */
+      /* and what the empty vacuum grows on its own: on the space line already, as far as its own meetings grow it (growth_beside) */
       eps := s.fact("is", "\\varepsilon")
       return [] if rec == None | a0 == None | s.has("is", "H")
       grows := mat == None ? rec.to : Expr.add([rec.to, mat.to])
-      grows = eps == None ? grows : Expr.add([grows, eps.to])
+      grows = eps == None ? grows : Expr.add([grows, Inferences.growth_beside(s)])
       H := Expr.simplify(Expr.mul([grows, Expr.pown(Inferences.D, -1)]))
       own := eps == None ? [] : [Inferences.step("H_{{\\Lambda}}", Expr.simplify(Expr.mul([eps.to, Expr.pown(Inferences.D, -1)])), "the rate the empty vacuum expands at", [eps.key],
         "of what the world grows by, the part the empty vacuum grows on its own: it does not thin as the matter does, so it is the same rate at every epoch - a cosmological constant, and the one rate a scale can be set by",
@@ -1393,17 +1391,24 @@ Inferences := class {
         ["motion contributes {Expr.show(motion.to)}", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "motion's factor at \\beta = 0, 0.01, .., 1: never below {least_s}", "and every other factor is a rate, a count or an exponential", "so F_{{g}} > 0 always - it weakens with motion and never reverses"])]
     })
 
+  /* the vacuum's growth that the space line does not carry already: the two taken apart, so nothing is counted twice */
+  static growth_beside (s: Store): Expr? => {
+    eps := s.fact("is", "\\varepsilon")
+    return None if eps == None
+    own := s.fact("is", "what the space line grows where rays meet")
+    own == None ? eps.to : Expr.simplify(Expr.expand(Expr.sub(eps.to, own.to)))
+  }
   static receding (): Inference => Inference(name: "space is made between them, and there is more of it the further apart they are",
     because: "every neutral point between two bodies makes space, so the room between them grows at the net rate times how many points there are - which is how far apart they are",
     fire: (s: Store) => {
       line := s.fact("is", "the space line nets")
-      /* what the world grows by is more than the space line: the empty vacuum's own growth and the matter's meetings too */
+      /* what the world grows by: the space line, the matter's meetings, and whatever of the empty vacuum's own growth the line does not carry already */
       eps := s.fact("is", "\\varepsilon")
       mat := s.fact("is", "the world's matter grows")
       return [] if line == None | s.has("is", "recession")
       net := line.to
       net = mat == None ? net : Expr.add([net, mat.to])
-      net = eps == None ? net : Expr.add([net, eps.to])
+      net = eps == None ? net : Expr.add([net, Inferences.growth_beside(s)])
       rec := Expr.simplify(Expr.mul([net, Inferences.rbar]))
       [Inferences.step("recession", rec, "space is made between them, and there is more of it the further apart they are", [line.key],
         "the space line says every neutral point makes space at the net of what the splitting makes and the meetings take. Between two bodies there are as many such points as there is distance, so the room between them grows at that rate times that distance - nothing is pushing them and they are carried apart anyway, faster the further apart they already are",

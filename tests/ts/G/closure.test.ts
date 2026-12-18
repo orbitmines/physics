@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as physics from "../../../languages/physics.ts/index.ts";
-const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Rates, Grid, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Ball, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
+const { G, World, Vertex, Ray, Boundary, Edge, Source, Geometry, Vector, Random, Rule, Theory, Field, Hole, Bodies, Around, Cell, Beam, Port, Solve, Piece, Reference, Setter, Notation, Surface, Measured, Recording, Played, Painter, Still, Pane, Picture, Fmt, Probe, Trial, Orbit, Setup, Body, Panel, Ink, Side, Lane, Strip, Ball, Sparc, Law, Galaxies, Annulus, Simulation, Formed, Model, Felt, Sweep, Measure, Aggregate, Medium, Sighted, Video, Shot, LINE2, SQUARE4, SQUARE8, CUBIC6, FCC12, CUBIC18, CUBIC26, BCC8, eq, lt, le, gt, ge, add, sub, mul, div, mod, neg, elem, first, last, sum, most, range, filled, many, contains, index_of, instance_of, sorted_by } = physics;
 
 /*
  * ONE WORLD PER FIXTURE, walked through its ticks once: every case registers itself with its fixture (`want`), and
@@ -61,20 +61,20 @@ test("tests/theorems.ray:10 on closure", (t) => {
   assert.ok(got, "it.standing(`force.range`)");
 });
 
-want("closure", () => G.proved, { label: "tests/theorems.ray:11 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => eq(it.concluded(`vacuum.facing`), `F = \\frac{1}{2}`) });
+want("closure", () => G.proved, { label: "tests/theorems.ray:11 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => eq(it.concluded(`vacuum.facing`), `F = 1`) });
 test("tests/theorems.ray:11 on closure", (t) => {
   const got = outcome("closure", "tests/theorems.ray:11 on closure");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "eq(it.concluded(`vacuum.facing`), `F = \\\\frac{1}{2}`)");
+  assert.ok(got, "eq(it.concluded(`vacuum.facing`), `F = 1`)");
 });
 
-want("closure", () => G.proved, { label: "tests/theorems.ray:12 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => eq(it.concluded(`force.range`), `\\lambda = \\frac{2}{\\rho}`) });
+want("closure", () => G.proved, { label: "tests/theorems.ray:12 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => eq(it.concluded(`force.range`), `\\lambda = \\frac{1}{\\rho}`) });
 test("tests/theorems.ray:12 on closure", (t) => {
   const got = outcome("closure", "tests/theorems.ray:12 on closure");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "eq(it.concluded(`force.range`), `\\\\lambda = \\\\frac{2}{\\\\rho}`)");
+  assert.ok(got, "eq(it.concluded(`force.range`), `\\\\lambda = \\\\frac{1}{\\\\rho}`)");
 });
 
 want("closure", () => G.proved, { label: "tests/theorems.ray:13 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => it.standing(`gravity.falloff`) });
@@ -93,12 +93,12 @@ test("tests/theorems.ray:14 on closure", (t) => {
   assert.ok(got, "it.standing(`gravity.horizon`)");
 });
 
-want("closure", () => G.proved, { label: "tests/theorems.ray:15 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => eq(it.ids.length, 75) });
+want("closure", () => G.proved, { label: "tests/theorems.ray:15 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => eq(it.ids.length, 77) });
 test("tests/theorems.ray:15 on closure", (t) => {
   const got = outcome("closure", "tests/theorems.ray:15 on closure");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "eq(it.ids.length, 75)");
+  assert.ok(got, "eq(it.ids.length, 77)");
 });
 
 want("closure", () => G.proved, { label: "tests/theorems.ray:16 on closure", holds: (it) => eq(it.theory, `G`), until: 8, requirement: (it) => it.standing(`gravity.made`) });

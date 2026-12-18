@@ -7,51 +7,22 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Picture
-ray_impl_field "id" : String := do
+namespace Probe
+ray_impl_field "N" : Float := do
   return ωnull
-ray_impl_field "what" : String := do
+ray_impl_field "A" : Float := do
   return ωnull
-ray_impl_field "width" : Float := do
+ray_impl_field "K" : Float := do
   return ωnull
-ray_impl_field "height" : Float := do
+ray_impl_field "ticks" : Float := do
   return ωnull
-ray_impl_field "frames" : Float := do
+ray_impl_field "mx" : Float := do
   return ωnull
-ray_impl_field "record" : Recording := do
+ray_impl_field "ways" : Float := do
   return ωnull
-ray_impl_field "panes" : (RList Pane) := do
-  return (← ωlst #[])
-ray_impl_field "on_request" : Bool := do
-  return false
-ray_impl_field "images" : (RList String) := do
-  return (← ωlst #[])
-ray_impl_field "parts" : (RList String) := do
-  return (← ωlst #[])
-ray_impl_field "uses" : (RList String) := do
-  return (← ωlst #[])
-ray_impl_field "paint" : Value := do
+ray_impl_field "radii" : (RList Float) := do
   return ωnull
-ray_impl_getter "played" : Played := do
-  let r_0 ← IO.mkRef (← ωget self "record")
-  if ωtruthy (ωisNull (← r_0.get)) then
-    if true then return ωnull
-    pure ()
-  let film_0 ← IO.mkRef (← call! (← cls% Measured) "of" (("" ++ (← ωtoStr (← ωget self "id")) ++ ".frames" : String)))
-  if ωtruthy (← ωandV (← ωandV (!ωisNull (← film_0.get)) (do pure (← ωeqv (← ωelem (← ωget (← film_0.get) "header") ("stamp" : String)) (← ωget (← r_0.get) "stamp")))) (do pure (← ωeqv (← ωget (← film_0.get) "rows") (← ωmul (← ωget (← r_0.get) "width") (← ωget self "frames"))))) then
-    if true then return (← new! Cached («cached» := true, «film» := (← film_0.get), «names» := (← ωget (← r_0.get) "names"), «sizes» := (← ωget (← r_0.get) "sizes")))
-    pure ()
-  if true then return (← new! Live («cached» := false, «recording» := (← r_0.get)))
-  return ωnull
-ray_impl_getter "painter" : Painter := do
-  if true then return (← call! self "paint" ((← ωget self "played")))
-  return ωnull
-ray_impl_static "still" (id_0 : String) (what_0 : String) (width_0 : Float) (height_0 : Float) (paints_0 : Value) : Picture := do
-  if true then return (← new! Picture («id» := (← id_0.get), «what» := (← what_0.get), «width» := (← width_0.get), «height» := (← height_0.get), «frames» := (1 : Float), «paint» := (fn! [(played_2 : Played)] do
-    if true then return (← new! Still («paints» := (← paints_0.get)))
-    return ωnull)))
-  return ωnull
-end Picture
+end Probe
 
 
 

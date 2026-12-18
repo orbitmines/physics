@@ -70,22 +70,75 @@ Ray <- ray_class("Ray", Iterable, function(cl) {
     return(self$vertex$outward(self$exit))
     NULL
   })
+  field(cl, "incoming", function() lst())
+  field(cl, "going", function() NULL)
   getter(cl, "facing", function() {
     return((if (is.null(.y <- self$terminal$across)) NULL else .y$ray))
     NULL
   })
   getter(cl, "steps", function() {
-    return(elem((if (is.null(.y <- self$ahead)) NULL else .y$rays), self$exit))
+    there <- (if (is.null(.y <- self$terminal$across)) NULL else .y$vertex)
+    return((if (truthy(eq(there, NULL))) NULL else elem(there$rays, self$exit)))
     NULL
   })
   getter(cl, "turns", function() {
     return(self$vertex$world$draw(lst(1, self$vertex$worth), lst(self$steps, function(d = NULL, ...) {
-      return(elem((if (is.null(.y <- self$vertex$outward(d))) NULL else .y$rays), d))
+      return(elem((if (is.null(.y <- elem(self$vertex$rays, d)$terminal$across)) NULL else .y$vertex)$rays, d))
       NULL
     })))
     NULL
   })
+  field(cl, "bound", function() NULL)
+  method(cl, "exchange", function(to = NULL, ...) {
+    if (truthy((!eq(self$bound, NULL)))) {
+      given <- self$bound
+      self$bound <- NULL
+      return(given)
+    }
+    straight <- self$steps
+    if (truthy((if (truthy(.x <- (if (truthy(.x <- eq(to, self))) .x else eq(straight, NULL)))) .x else eq(to, straight)))) {
+      return(to)
+    }
+    if (truthy(m_some(self$vertex$rays, function(r = NULL, ...) {
+      return(eq(r$bound, to))
+      NULL
+    }))) {
+      return(straight)
+    }
+    partner <- m_first(filt(self$vertex$rays, function(r = NULL, ...) {
+      return((if (truthy(.x <- (!eq(r, self)))) eq(r$steps, to) else .x))
+      NULL
+    }))
+    if (truthy(eq(partner, NULL))) {
+      return(straight)
+    }
+    if (truthy(m_empty(to$incoming))) {
+      moved <- (if (truthy(.x <- (!eq(partner$going, NULL)))) m_some(partner$going$incoming, function(x = NULL, ...) {
+        return(eq(x, partner))
+        NULL
+      }) else .x)
+      if (truthy((if (truthy(.x <- partner$active)) (!truthy(moved)) else .x))) {
+        .set(partner, "bound", straight)
+      }
+      return(to)
+    }
+    if (truthy((if (truthy(.x <- eq(len(to$incoming), 1))) eq(elem(to$incoming, 0), partner) else .x))) {
+      .set(to, "incoming", lst())
+      .set(to$initial, "arriving", FALSE)
+      .set(to$terminal, "arriving", FALSE)
+      partner$land(straight)
+      return(to)
+    }
+    return(straight)
+    NULL
+  })
   method(cl, "hand", function(to = NULL, ...) {
+    return(self$land(self$exchange(to)))
+    NULL
+  })
+  method(cl, "land", function(to = NULL, ...) {
+    m_push(to$incoming, self)
+    self$going <- to
     .set(to$initial, "arriving", TRUE)
     .set(to$terminal, "arriving", TRUE)
     .r <- for_each(self$vertex$world$theory$carried, function(name) {
@@ -93,6 +146,24 @@ Ray <- ray_class("Ray", Iterable, function(cl) {
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
+    NULL
+  })
+  getter(cl, "stay", function() {
+    if (truthy(eq(self$going, self))) {
+      return(NULL)
+    }
+    if (truthy((!eq(self$going, NULL)))) {
+      left <- self$going
+      .set(left, "incoming", filt(left$incoming, function(x = NULL, ...) {
+        return((!eq(x, self)))
+        NULL
+      }))
+      if (truthy(m_empty(left$incoming))) {
+        .set(left$initial, "arriving", FALSE)
+        .set(left$terminal, "arriving", FALSE)
+      }
+    }
+    return(self$land(self))
     NULL
   })
   getter(cl, "settle", function() {
@@ -112,14 +183,7 @@ Ray <- ray_class("Ray", Iterable, function(cl) {
       }
       return(NULL)
     }
-    here <- self$vertex
-    there <- to$vertex
-    if (truthy((if (truthy(.x <- (!truthy(there$vacuum)))) .x else (!truthy(here$vacuum))))) {
-      self$hand(to)
-      return(NULL)
-    }
-    here$swap(there)
-    return(self$hand(elem(here$rays, to$exit)))
+    return(self$hand(to))
     NULL
   })
   getter(cl, "SETTLE", function() {
@@ -158,7 +222,7 @@ Boundary <- ray_class("Boundary", Ray, function(cl) {
     if (truthy((!truthy(self$vertex$world$expands)))) {
       return(NULL)
     }
-    return(self$vertex$world$make(self$vertex, self$ray$exit))
+    return(self$vertex$world$grow(self))
     NULL
   })
 })
@@ -210,6 +274,7 @@ Edge <- ray_class("Edge", Ray, function(cl) {
     return((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (!eq(self$initial, NULL)))) (!eq(self$terminal, NULL)) else .x))) self$initial$active else .x))) self$terminal$active else .x))
     NULL
   })
+  field(cl, "coin", function() 0)
   getter(cl, "ANNIHILATE", function() {
     self$initial$ray$deactivate
     self$terminal$ray$deactivate
@@ -222,10 +287,10 @@ Edge <- ray_class("Edge", Ray, function(cl) {
     a <- self$initial$ray
     b <- self$terminal$ray
     if (!truthy(elem(here$rays, g$opposite(a$exit))$active)) {
-      here$world$grow(r_sub(here$at, elem(g$offsets, a$exit)))
+      here$world$grow(elem(here$rays, g$opposite(a$exit))$terminal)
     }
     if (!truthy(elem(there$rays, g$opposite(b$exit))$active)) {
-      there$world$grow(r_sub(there$at, elem(g$offsets, b$exit)))
+      there$world$grow(elem(there$rays, g$opposite(b$exit))$terminal)
     }
     return(here$fold(there))
     NULL
@@ -257,10 +322,16 @@ Vertex <- ray_class("Vertex", Ray, function(cl) {
     NULL
   })
   getter(cl, "worth", function() {
-    return(m_map(self$folds, function(f = NULL, ...) {
+    return((if (truthy(self$world$spreads_record)) m_map(self$folds, function(v__ = NULL, ...) {
+      return(r_div(r_mul(Vertex$WORTH, m_reduce(self$folds, 0, function(a = NULL, f = NULL, ...) {
+        return(r_add(a, f))
+        NULL
+      })), len(self$folds)))
+      NULL
+    }) else m_map(self$folds, function(f = NULL, ...) {
       return(r_mul(Vertex$WORTH, f))
       NULL
-    }))
+    })))
     NULL
   })
   field(cl, "held", function() lst())
@@ -290,13 +361,16 @@ Vertex <- ray_class("Vertex", Ray, function(cl) {
   })
   method(cl, "outward", function(d = NULL, ...) {
     there <- (if (is.null(.y <- elem(self$rays, d)$terminal$across)) NULL else .y$vertex)
-    if (truthy(eq(there, NULL))) {
+    if (truthy((if (truthy(.x <- eq(there, NULL))) .x else eq(there, self)))) {
       return(NULL)
     }
-    if (truthy(there$alive)) {
-      return(there)
+    if (truthy((!truthy(there$alive)))) {
+      .w("there", there$folded_into)
     }
-    return((if (truthy(eq(there$folded_into, self))) there$outward(d) else there$folded_into))
+    if (truthy(eq(there, self))) {
+      .w("there", (if (is.null(.y <- elem(there$rays, d)$terminal$across)) NULL else .y$vertex))
+    }
+    return((if (truthy(((if (truthy(.x <- eq(there, NULL))) .x else eq(there, self))))) NULL else there))
     NULL
   })
   method(cl, "drift", function(d = NULL, ...) {
@@ -308,20 +382,34 @@ Vertex <- ray_class("Vertex", Ray, function(cl) {
     NULL
   })
   method(cl, "fold", function(b = NULL, ...) {
-    if (truthy(eq(b, self))) {
-      return(NULL)
-    }
     d <- m_index_of(self$rays, m_first(filt(self$rays, function(r = NULL, ...) {
-      return(eq(self$outward(r$exit), b))
+      return(eq((if (is.null(.y <- r$terminal$across)) NULL else .y$vertex), b))
       NULL
     })))
     if (truthy((!eq(d, NULL)))) {
       set_at(self$folds, d, r_add(elem(self$folds, d), 1))
     }
-    self$hold(b)
-    .set(self$world, "folded", r_add(self$world$folded, 1))
+    if (truthy((if (truthy(.x <- (!truthy(self$alive)))) .x else (!truthy(b$alive))))) {
+      return(NULL)
+    }
+    m_push(self$offers, b)
+    return(m_push(b$offered, self))
     NULL
   })
+  field(cl, "offers", function() lst())
+  field(cl, "offered", function() lst())
+  getter(cl, "choice", function() {
+    best <- m_most(m_concat(self$offers, self$offered), function(c = NULL, ...) {
+      return(m_first(filt(self$rays, function(r = NULL, ...) {
+        return(eq((if (is.null(.y <- r$terminal$across)) NULL else .y$vertex), c))
+        NULL
+      }))$terminal$edge$coin)
+      NULL
+    })
+    return((if (truthy(eq(best, NULL))) NULL else elem(best, 0)))
+    NULL
+  })
+  field(cl, "chose", function() NULL)
   method(cl, "hold", function(b = NULL, ...) {
     self$density <- r_add(self$density, b$density)
     .set(b, "folded_into", self)
@@ -381,39 +469,45 @@ Vertex <- ray_class("Vertex", Ray, function(cl) {
   })
   getter(cl, "unfold", function() {
     .r <- for_each(self$rays, function(r) {
-      if (truthy(gt(elem(self$folds, r$exit), 0))) {
-        set_at(self$folds, r$exit, r_sub(elem(self$folds, r$exit), 1))
-      }
+      set_at(self$folds, r$exit, 0)
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
-    back <- m_last(self$held)
-    if (truthy((if (truthy(.x <- (!eq(back, NULL)))) (!eq(self$world$at(back$at), NULL)) else .x))) {
-      return(NULL)
-    }
+    back <- (if (truthy(self$alive)) m_last(self$held) else self)
     if (truthy((!eq(back, NULL)))) {
-      self$held <- m_take(self$held, r_sub(len(self$held), 1))
-      .set(back, "folded_into", NULL)
-      m_push(self$world$living, back)
-      if (truthy(gt(self$density, 1))) {
-        self$density <- r_sub(self$density, 1)
-      }
+      .set(back, "returning", TRUE)
       return(back)
     }
-    if (truthy((!truthy(self$world$expands)))) {
-      return(NULL)
-    }
-    .r <- for_each(self$rays, function(r) {
-      if (truthy(eq(self$outward(r$exit), NULL))) {
-        made <- self$world$make(self, r$exit)
-        if (truthy((!eq(made, NULL)))) {
-          return(made)
+    if (truthy(self$world$expands)) {
+      .r <- for_each(self$rays, function(r) {
+        if (truthy(eq(self$outward(r$exit), NULL))) {
+          made <- self$world$make(self, r$exit)
+          if (truthy((!eq(made, NULL)))) {
+            return(made)
+          }
         }
-      }
-      CONTINUE
-    })
-    if (!is.null(.r)) return(.r[[1]])
-    return(NULL)
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+    }
+    return(self$grow)
+    NULL
+  })
+  field(cl, "returning", function() FALSE)
+  getter(cl, "stand_again", function() {
+    back <- self
+    keeper <- back$folded_into
+    .set(keeper, "held", filt(keeper$held, function(h = NULL, ...) {
+      return((!eq(h, back)))
+      NULL
+    }))
+    .set(back, "folded_into", NULL)
+    m_push(self$world$living, back)
+    .set(keeper, "density", r_sub(keeper$density, back$density))
+    NULL
+  })
+  getter(cl, "grow", function() {
+    return(m_split(self$world, self))
     NULL
   })
   getter(cl, "CREATE", function() {
@@ -643,6 +737,10 @@ Theory <- ray_class("Theory", Node, function(cl) {
   field(cl, "rules", function() lst())
   field(cl, "visuals", function() lst())
   field(cl, "theorems", function() lst())
+  method(cl, "beside", function(step = NULL, ...) {
+    return(lst())
+    NULL
+  })
   field(cl, "carried", function() lst())
   getter(cl, "lattice", function() {
     return(NULL)
@@ -754,6 +852,26 @@ World <- ray_class("World", Node, function(cl) {
       return(NULL)
     }
     standing <- self$at(at)
+    v <- self$fresh(at)
+    if (truthy((!eq(standing, NULL)))) {
+      standing$hold(v)
+    }
+    if (truthy((!eq(standing, NULL)))) {
+      return(v)
+    }
+    g <- self$geometry
+    .r <- for_range(g$DEG, function(d) {
+      q <- self$at(r_add(at, elem(g$offsets, d)))
+      if (truthy((if (truthy(.x <- (if (truthy(.x <- (!eq(q, NULL)))) (!eq(q, v)) else .x))) eq(elem(q$rays, g$opposite(d))$terminal$across, NULL) else .x))) {
+        Edge$new()$link(elem(v$rays, d)$terminal, elem(q$rays, g$opposite(d))$terminal)
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    return(v)
+    NULL
+  })
+  method(cl, "fresh", function(at = NULL, ...) {
     v <- Vertex$new(world = self, at = at, ordinal = len(self$vertices))
     .r <- for_range(self$geometry$DEG, function(d) {
       r <- Ray$new(vertex = v, exit = d)
@@ -769,9 +887,6 @@ World <- ray_class("World", Node, function(cl) {
       return(0)
       NULL
     }))
-    if (truthy((!eq(standing, NULL)))) {
-      standing$hold(v)
-    }
     m_push(self$vertices, v)
     if (truthy(v$alive)) {
       m_push(self$living, v)
@@ -779,18 +894,67 @@ World <- ray_class("World", Node, function(cl) {
     if (truthy(v$alive)) {
       set_at(self$positions_index, v$at$key, v)
     }
-    if (truthy((!eq(standing, NULL)))) {
-      return(v)
+    return(v)
+    NULL
+  })
+  method(cl, "grow", function(boundary = NULL, ...) {
+    beyond <- boundary$across
+    if (truthy((!eq(beyond, NULL)))) {
+      hub <- (if (truthy(beyond$vertex$alive)) beyond$vertex else beyond$vertex$folded_into)
+      .set(hub, "density", r_add(hub$density, 1))
+      return(hub)
     }
-    .r <- for_range(self$geometry$DEG, function(d) {
-      there <- self$at(r_add(at, elem(self$geometry$offsets, d)))
-      if (truthy((!eq(there, NULL)))) {
-        Edge$new()$link(elem(v$rays, d)$terminal, elem(there$rays, self$geometry$opposite(d))$terminal)
+    return(self$put_on(boundary))
+    NULL
+  })
+  method(cl, "put_on", function(boundary = NULL, ...) {
+    g <- self$geometry
+    d <- boundary$ray$exit
+    at <- r_add(boundary$vertex$at, elem(g$offsets, d))
+    if (truthy(ge(len(self$vertices), self$bound))) {
+      return(NULL)
+    }
+    if (truthy((!truthy(self$within_margin(at))))) {
+      return(NULL)
+    }
+    beyond <- boundary$across
+    v <- self$fresh(at)
+    Edge$new()$link(elem(v$rays, g$opposite(d))$terminal, boundary)
+    if (truthy((if (truthy(.x <- (!eq(beyond, NULL)))) beyond$vertex$alive else .x))) {
+      Edge$new()$link(elem(v$rays, d)$terminal, beyond)
+    }
+    here <- boundary$vertex
+    .r <- for_each(filt(rng(g$DEG), function(e = NULL, ...) {
+      return((if (truthy(.x <- (!eq(e, d)))) (!eq(e, g$opposite(d))) else .x))
+      NULL
+    }), function(e) {
+      side <- here$outward(e)
+      t <- (if (truthy(eq(side, NULL))) NULL else side$outward(d))
+      back <- (if (truthy(eq(t, NULL))) NULL else elem(t$rays, g$opposite(e))$terminal)
+      if (truthy((if (truthy(.x <- (if (truthy(.x <- (!eq(back, NULL)))) (!eq(t, v)) else .x))) eq(back$across, NULL) else .x))) {
+        Edge$new()$link(elem(v$rays, e)$terminal, back)
       }
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
     return(v)
+    NULL
+  })
+  method(cl, "split", function(v = NULL, ...) {
+    .set(v, "density", r_add(v$density, 1))
+    return(v)
+    NULL
+  })
+  method(cl, "join", function(a = NULL, b = NULL, ...) {
+    .r <- for_each(lst(a, b), function(x) {
+      old <- x$across
+      if (truthy((if (truthy(.x <- (if (truthy(.x <- (!eq(old, NULL)))) eq(old$across, x) else .x))) old$vertex$alive else .x))) {
+        .set(old, "edge", Edge$new(initial = old))
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    return(Edge$new()$link(a, b))
     NULL
   })
   method(cl, "within_margin", function(at = NULL, ...) {
@@ -801,11 +965,7 @@ World <- ray_class("World", Node, function(cl) {
     NULL
   })
   method(cl, "make", function(here = NULL, d = NULL, ...) {
-    return(self$place(r_add(here$at, elem(self$geometry$offsets, d))))
-    NULL
-  })
-  method(cl, "grow", function(at = NULL, ...) {
-    return(self$place(at))
+    return(self$grow(elem(here$rays, d)$terminal))
     NULL
   })
   method(cl, "relocate", function(v = NULL, position = NULL, ...) {
@@ -831,18 +991,18 @@ World <- ray_class("World", Node, function(cl) {
       return(lst(self))
     }
     if (truthy(eq(kind, "Vertex"))) {
-      return(self$live)
+      return(self$vertices)
     }
     if (truthy(eq(kind, "Source"))) {
       return(self$sources)
     }
     if (truthy(eq(kind, "Ray"))) {
-      return(m_map(self$live, function(v = NULL, ...) {
+      return(m_map(self$vertices, function(v = NULL, ...) {
         return(many(v$rays))
         NULL
       }))
     }
-    rays <- m_reduce(self$live, lst(), function(out = NULL, v = NULL, ...) {
+    rays <- m_reduce(self$vertices, lst(), function(out = NULL, v = NULL, ...) {
       return(m_reduce(v$rays, out, function(o = NULL, r = NULL, ...) {
         return(m_push(o, r))
         NULL
@@ -857,10 +1017,12 @@ World <- ray_class("World", Node, function(cl) {
     }
     if (truthy(eq(kind, "Edge"))) {
       return(m_map(filt(rays, function(r = NULL, ...) {
-        return((if (truthy(.x <- (!eq(r$ahead, NULL)))) lt(r$vertex$ordinal, r$ahead$ordinal) else .x))
+        return((if (truthy(.x <- (!eq(r$terminal$across, NULL)))) lt(r$vertex$ordinal, r$terminal$across$vertex$ordinal) else .x))
         NULL
       }), function(r = NULL, ...) {
-        return(r$terminal$edge)
+        e <- r$terminal$edge
+        .set(e, "coin", self$random$v_next)
+        return(self$draw(lst(1, 1), lst(e, Edge$new(initial = e$terminal, terminal = e$initial))))
         NULL
       }))
     }
@@ -876,11 +1038,184 @@ World <- ray_class("World", Node, function(cl) {
     })
     if (!is.null(.r)) return(.r[[1]])
     .r <- for_each(self$theory$rules, function(rule) {
-      .r <- for_each(rule$matches(self), function(x) {
-        rule$apply(x)
+      self$one_pass(rule)
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    NULL
+  })
+  method(cl, "one_pass", function(rule = NULL, ...) {
+    dark <- lst()
+    .r <- for_each(rule$matches(self), function(x) {
+      ends <- World$ends_of(x)
+      was <- m_map(ends, function(b = NULL, ...) {
+        return(b$active)
+        NULL
+      })
+      pts <- World$points_of(x)
+      rule$apply(x)
+      .r <- for_range(len(ends), function(i) {
+        if (truthy((if (truthy(.x <- elem(was, i))) (!truthy(elem(ends, i)$active)) else .x))) {
+          m_push(dark, elem(ends, i))
+          .set(elem(ends, i), "active", TRUE)
+        }
         CONTINUE
       })
       if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    self$untangle
+    self$settle
+    if (truthy((if (truthy(.x <- self$meets_at_points)) eq(rule$id, "/c") else .x))) {
+      self$meet_at_points
+    }
+    return(self$commit(dark))
+    NULL
+  })
+  field(cl, "meets_at_points", function() FALSE)
+  field(cl, "spreads_record", function() TRUE)
+  getter(cl, "meet_at_points", function() {
+    g <- self$geometry
+    .r <- for_each(self$vertices, function(v) {
+      .r <- for_each(filt(rng(g$DEG), function(d = NULL, ...) {
+        return(lt(d, g$opposite(d)))
+        NULL
+      }), function(d) {
+        a <- elem(v$rays, d)
+        b <- elem(v$rays, g$opposite(d))
+        if (truthy((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- a$arriving)) b$arriving else .x))) m_some(a$incoming, function(x = NULL, ...) {
+          return((!eq(x$vertex, v)))
+          NULL
+        }) else .x))) m_some(b$incoming, function(x = NULL, ...) {
+          return((!eq(x$vertex, v)))
+          NULL
+        }) else .x))) {
+          .r <- for_each(lst(a, b), function(r) {
+            .set(r$initial, "arriving", FALSE)
+            .set(r$terminal, "arriving", FALSE)
+            .set(r, "incoming", lst())
+            CONTINUE
+          })
+          if (!is.null(.r)) return(.r[[1]])
+          self$annihilations <- r_add(self$annihilations, 1)
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    NULL
+  })
+  getter(cl, "untangle", function() {
+    again <- TRUE
+    while (truthy(again)) {
+      .w("again", FALSE)
+      .r <- for_each(self$vertices, function(v) {
+        .r <- for_each(v$rays, function(r) {
+          others <- filt(r$incoming, function(x = NULL, ...) {
+            return((!eq(x, r)))
+            NULL
+          })
+          if (truthy((if (truthy(.x <- gt(len(r$incoming), 1))) (!truthy(m_empty(others))) else .x))) {
+            .r <- for_each(others, function(x) {
+              x$stay
+              CONTINUE
+            })
+            if (!is.null(.r)) return(.r[[1]])
+            .w("again", TRUE)
+          }
+          CONTINUE
+        })
+        if (!is.null(.r)) return(.r[[1]])
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+    }
+    .r <- for_each(self$vertices, function(v) {
+      .r <- for_each(v$rays, function(r) {
+        if (truthy((!truthy(r$arriving)))) {
+          .set(r, "incoming", lst())
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    NULL
+  })
+  getter(cl, "settle", function() {
+    .r <- for_each(self$vertices, function(v) {
+      if (truthy(v$returning)) {
+        v$stand_again
+        .set(v, "returning", FALSE)
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .r <- for_each(self$vertices, function(v) {
+      .set(v, "chose", v$choice)
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .r <- for_each(self$vertices, function(v) {
+      .r <- for_each(v$offers, function(b) {
+        if (truthy((if (truthy(.x <- eq(v$chose, b))) eq(b$chose, v) else .x))) {
+          v$hold(b)
+          self$folded <- r_add(self$folded, 1)
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .r <- for_each(self$vertices, function(v) {
+      .set(v, "offers", lst())
+      .set(v, "offered", lst())
+      .set(v, "chose", NULL)
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    NULL
+  })
+  statik(cl, "points_of", function(x = NULL, ...) {
+    return((if (truthy(instance_of(x, "Edge"))) lst(x$initial$vertex, x$terminal$vertex) else ((if (truthy(instance_of(x, "Vertex"))) lst(x) else ((if (truthy(instance_of(x, "Boundary"))) lst(x$vertex) else ((if (truthy(is_list(x))) m_map(x, function(r = NULL, ...) {
+      return(r$vertex)
+      NULL
+    }) else lst()))))))))
+    NULL
+  })
+  statik(cl, "ends_of", function(x = NULL, ...) {
+    return(m_reduce(World$points_of(x), lst(), function(out = NULL, v = NULL, ...) {
+      return(m_reduce(v$rays, out, function(o = NULL, r = NULL, ...) {
+        return(m_push(m_push(o, r$initial), r$terminal))
+        NULL
+      }))
+      NULL
+    }))
+    NULL
+  })
+  method(cl, "commit", function(dark = NULL, ...) {
+    .r <- for_each(dark, function(b) {
+      .set(b, "active", FALSE)
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .r <- for_each(filt(self$vertices, function(v = NULL, ...) {
+      return((if (truthy(.x <- (!truthy(v$alive)))) (!eq(v$source, NULL)) else .x))
+      NULL
+    }), function(v) {
+      hub <- v$folded_into
+      src <- v$source
+      .set(src, "cells", m_map(src$cells, function(c = NULL, ...) {
+        return((if (truthy(eq(c, v))) hub else c))
+        NULL
+      }))
+      .set(hub, "source", src)
+      .set(v, "source", NULL)
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
@@ -1400,6 +1735,14 @@ Field <- ray_class("Field", Node, function(cl) {
     })))
     NULL
   })
+  field(cl, "standing", function() NULL)
+  getter(cl, "standing_shares", function() {
+    if (truthy(eq(self$standing, NULL))) {
+      self$standing <- Aggregate$of(self$theory, self$DEG)$standing
+    }
+    return(self$standing)
+    NULL
+  })
   method(cl, "activity", function(x = NULL, ...) {
     return((if (truthy(lt(x, 0))) 0 else ((if (truthy(gt(x, 1))) 1 else x))))
     NULL
@@ -1411,6 +1754,7 @@ Field <- ray_class("Field", Node, function(cl) {
     .set(s, key_("DEG"), self$DEG)
     .set(s, key_("F"), 1)
     .set(s, key_("ω"), 1)
+    self$standing_shares$put_in(s)
     src <- self$source_at(c)
     .set(s, key_("m_l"), (if (truthy(eq(src, NULL))) 0 else ((if (truthy(src$stepped)) 0 else src$mass))))
     .set(s, key_("β"), (if (truthy(eq(src, NULL))) 0 else ((if (truthy(src$stepped)) 1 else 0))))
@@ -1431,7 +1775,7 @@ Field <- ray_class("Field", Node, function(cl) {
   })
   method(cl, "share_at", function(t = NULL, c = NULL, i = NULL, ...) {
     s <- self$symbols(c)
-    .set(s, key_("ρ"), self$activity(elem(self$was, i)))
+    .set(s, key_("ρ"), self$activity(self$standing_now(i)))
     v <- t$doing$share$at(s)
     return((if (truthy(lt(v, 0))) 0 else ((if (truthy(gt(v, 1))) 1 else v))))
     NULL
@@ -1554,7 +1898,26 @@ Field <- ray_class("Field", Node, function(cl) {
     return((if (truthy(gt(s, 1))) 1 else s))
     NULL
   })
+  method(cl, "standing_now", function(i = NULL, ...) {
+    return((if (truthy(self$moved)) elem(self$out, i) else self$view(i)))
+    NULL
+  })
+  getter(cl, "sweep_now", function() {
+    .r <- for_range(self$cells, function(c) {
+      total <- 0
+      .r <- for_range(self$A, function(a) {
+        .w("total", r_add(total, self$activity(self$standing_now(r_add(r_mul(a, self$cells), c)))))
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      set_at(self$rho, c, r_div(total, self$A))
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    NULL
+  })
   method(cl, "create", function(terms = NULL, ...) {
+    self$sweep_now
     .r <- for_each(terms, function(t) {
       .r <- for_range(self$cells, function(c) {
         fires <- r_mul(self$share(t, c), ((if (truthy(gt(t$degree, 0))) r_pow(elem(self$rho, c), t$degree) else 1)))
@@ -2007,6 +2370,11 @@ Field <- ray_class("Field", Node, function(cl) {
     return((if (truthy(eq(count, 0))) 0 else r_div(total, count)))
     NULL
   })
+  method(cl, "filled", function(rho = NULL, ...) {
+    self$n <- filled(r_mul(self$cells, self$A), rho)
+    return(self)
+    NULL
+  })
   method(cl, "thrown", function(x = NULL, y = NULL, mx = NULL, ways = NULL, px = NULL, py = NULL, tag = NULL, ...) {
     h <- Hole$new(x = x, y = y, mx = mx, ways = ways)
     .set(h, "tag", tag)
@@ -2146,36 +2514,7 @@ Field <- ray_class("Field", Node, function(cl) {
   })
 })
 
-Rates <- ray_class("Rates", Node, function(cl) {
-  field(cl, "nu", NULL)
-  field(cl, "sigma", NULL)
-  field(cl, "F", NULL)
-  field(cl, "DEG", NULL)
-  field(cl, "D", NULL)
-  field(cl, "g", function() 0)
-})
-
-Grid <- ray_class("Grid", Node, function(cl) {
-  field(cl, "L", NULL)
-  field(cl, "n", NULL)
-  field(cl, "s", NULL)
-  field(cl, "rho", NULL)
-  field(cl, "passes", NULL)
-  field(cl, "settled", NULL)
-  field(cl, "imbalance", NULL)
-})
-
 Solve <- ray_class("Solve", Node, function(cl) {
-  statik(cl, "settles", function(R = NULL, ...) {
-    a <- r_mul(R$sigma, R$F)
-    b <- R$nu
-    c <- neg(R$nu)
-    if (truthy(eq(a, 0))) {
-      return(1)
-    }
-    return(r_div((r_add(neg(b), m_sqrt((r_sub(r_mul(b, b), r_mul(r_mul(4, a), c)))))), (r_mul(2, a))))
-    NULL
-  })
   statik(cl, "root", function(s = NULL, name = NULL, f = NULL, ...) {
     had <- elem(s, name)
     at <- function(x = NULL, ...) {
@@ -2205,147 +2544,6 @@ Solve <- ray_class("Solve", Node, function(cl) {
     }
     set_at(s, name, had)
     return(r_div((r_add(lo, hi)), 2))
-    NULL
-  })
-  statik(cl, "sweep", function(R = NULL, geometry = NULL, radius = NULL, size = NULL, passes = NULL, tol = NULL, ...) {
-    if (truthy(eq(size, NULL))) {
-      .w("size", 41)
-    }
-    if (truthy(eq(passes, NULL))) {
-      .w("passes", 400)
-    }
-    if (truthy(eq(tol, NULL))) {
-      .w("tol", 0.000000000001)
-    }
-    L <- size
-    D <- geometry$D
-    rho <- Solve$settles(R)
-    c <- r_div(r_sub(L, 1), 2)
-    cells <- r_pow(L, D)
-    stride <- m_map(rng(D), function(i = NULL, ...) {
-      return(r_pow(L, i))
-      NULL
-    })
-    step <- m_map(geometry$offsets, function(v = NULL, ...) {
-      return(m_map(v$components, function(x = NULL, ...) {
-        return(m_round(x))
-        NULL
-      }))
-      NULL
-    })
-    M <- len(step)
-    shift <- m_map(step, function(v = NULL, ...) {
-      return(m_sum(m_map(rng(D), function(i = NULL, ...) {
-        return(r_mul(elem(v, i), elem(stride, i)))
-        NULL
-      })))
-      NULL
-    })
-    opp <- m_map(step, function(v = NULL, ...) {
-      return(or_else(m_index_of(step, m_map(v, function(x = NULL, ...) {
-        return(r_sub(0, x))
-        NULL
-      })), neg(1)))
-      NULL
-    })
-    coord <- function(k = NULL, ...) {
-      return(m_map(rng(D), function(i = NULL, ...) {
-        return(r_mod(m_floor((r_div(k, elem(stride, i)))), L))
-        NULL
-      }))
-      NULL
-    }
-    is_matter <- m_map(rng(cells), function(k = NULL, ...) {
-      p <- (coord)(k)
-      return(le(m_sqrt((m_sum(m_map(rng(D), function(i = NULL, ...) {
-        return(r_pow((r_sub(elem(p, i), c)), 2))
-        NULL
-      })))), radius))
-      NULL
-    })
-    n <- filled(r_mul(cells, M), r_div(rho, M))
-    v_next <- filled(r_mul(cells, M), 0)
-    s <- filled(cells, 1)
-    settled <- FALSE
-    done <- 0
-    while (truthy((if (truthy(.x <- lt(done, passes))) (!truthy(settled)) else .x))) {
-      .r <- for_range(r_mul(cells, M), function(i) {
-        set_at(v_next, i, 0)
-        CONTINUE
-      })
-      if (!is.null(.r)) return(.r[[1]])
-      moved <- 0
-      .r <- for_range(cells, function(k) {
-        tot <- m_sum(m_map(rng(M), function(d = NULL, ...) {
-          return(elem(n, r_add(r_mul(k, M), d)))
-          NULL
-        }))
-        made <- (if (truthy(elem(is_matter, k))) 0 else r_mul(R$nu, ((if (truthy(gt(r_sub(1, tot), 0))) r_sub(1, tot) else 0))))
-        sp <- r_div(1, elem(s, k))
-        .r <- for_range(M, function(d) {
-          here <- elem(n, r_add(r_mul(k, M), d))
-          facing <- elem(n, r_add(r_mul(k, M), ((if (truthy(lt(elem(opp, d), 0))) d else elem(opp, d)))))
-          killed <- r_mul(r_mul(r_mul(r_mul(R$sigma, (r_sub(1, R$g))), here), facing), R$F)
-          left <- r_sub(r_sub(r_add(here, r_div(made, M)), killed), ((if (truthy(elem(is_matter, k))) here else 0)))
-          .w("left", (if (truthy(lt(left, 0))) 0 else left))
-          p <- (coord)(k)
-          inside <- m_every(rng(D), function(i = NULL, ...) {
-            return((if (truthy(.x <- ge(r_add(elem(p, i), elem(elem(step, d), i)), 0))) lt(r_add(elem(p, i), elem(elem(step, d), i)), L) else .x))
-            NULL
-          })
-          if (truthy(inside)) {
-            set_at(v_next, r_add(r_mul((r_add(k, elem(shift, d))), M), d), r_add(elem(v_next, r_add(r_mul((r_add(k, elem(shift, d))), M), d)), r_mul(left, sp)))
-            set_at(v_next, r_add(r_mul(k, M), d), r_add(elem(v_next, r_add(r_mul(k, M), d)), r_mul(left, (r_sub(1, sp)))))
-          }
-          CONTINUE
-        })
-        if (!is.null(.r)) return(.r[[1]])
-        CONTINUE
-      })
-      if (!is.null(.r)) return(.r[[1]])
-      .r <- for_range(r_mul(cells, M), function(i) {
-        delta <- m_abs((r_sub(elem(v_next, i), elem(n, i))))
-        if (truthy(gt(delta, moved))) {
-          .w("moved", delta)
-        }
-        set_at(n, i, elem(v_next, i))
-        CONTINUE
-      })
-      if (!is.null(.r)) return(.r[[1]])
-      .w("settled", lt(moved, tol))
-      .w("done", r_add(done, 1))
-    }
-    dens <- m_map(rng(cells), function(k = NULL, ...) {
-      return(m_sum(m_map(rng(M), function(d = NULL, ...) {
-        return(elem(n, r_add(r_mul(k, M), d)))
-        NULL
-      })))
-      NULL
-    })
-    imbalance <- m_map(rng(cells), function(k = NULL, ...) {
-      p <- (coord)(k)
-      f <- m_map(rng(D), function(i = NULL, ...) {
-        return(m_sum(m_map(rng(M), function(d = NULL, ...) {
-          return(r_mul(elem(n, r_add(r_mul(k, M), d)), elem(elem(step, d), i)))
-          NULL
-        })))
-        NULL
-      })
-      r <- m_map(rng(D), function(i = NULL, ...) {
-        return(r_sub(c, elem(p, i)))
-        NULL
-      })
-      norm <- m_sqrt((m_sum(m_map(r, function(x = NULL, ...) {
-        return(r_mul(x, x))
-        NULL
-      }))))
-      return(r_div((m_sum(m_map(rng(D), function(i = NULL, ...) {
-        return(r_mul(elem(f, i), elem(r, i)))
-        NULL
-      }))), ((if (truthy(gt(norm, 0))) norm else 1))))
-      NULL
-    })
-    return(Grid$new(L = L, n = dens, s = s, rho = rho, passes = done, settled = settled, imbalance = imbalance))
     NULL
   })
 })
@@ -3055,8 +3253,8 @@ Keyed <- ray_class("Keyed", Node, function(cl) {
 
 Expr <- ray_class("Expr", Node, function(cl) {
   field(cl, "kind", NULL)
-  static_field(cl, "SYMBOLS", function() lst("ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty"))
-  static_field(cl, "NAMES", function() lst("\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty"))
+  static_field(cl, "SYMBOLS", function() lst("ρ", "β", "ω", "ν", "σ", "m_l", "n_f", "DEG", "F", "n", "δ", "λ", "Φ", "D", "L", "r", "S", "v", "c", "Rb", "sigma_tr", "rho_inf", "infty", "ξ", "η", "h", "μ"))
+  static_field(cl, "NAMES", function() lst("\\rho", "\\beta", "\\omega", "\\nu", "\\sigma", "l.\\bar{m}", "n_{f}", "DEG", "F", "\\rho", "\\delta", "\\lambda", "\\Phi", "D", "L", "r", "S", "v", "\\bar{c}", "\\bar{R}", "\\sigma_{tr}", "\\rho_{\\infty}", "\\infty", "\\xi", "\\eta", "h", "\\mu"))
   field(cl, "value", function() 0)
   field(cl, "label", function() "")
   field(cl, "of", function() lst())
@@ -4808,9 +5006,20 @@ Expr <- ray_class("Expr", Node, function(cl) {
         NULL
       }))))
     }
-    if (truthy(eq(t$kind, "mul"))) {
-      out <- m_reduce(m_map(t$of, function(x = NULL, ...) {
-        return(Expr$expand(x))
+    whole <- function(x = NULL, ...) {
+      return((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- eq(x$kind, "pow"))) eq(x$base$kind, "add") else .x))) eq(x$power$kind, "num") else .x))) gt(x$power$value, 1) else .x))) Expr$is_integer(x$power$value) else .x))
+      NULL
+    }
+    brackets <- function(x = NULL, ...) {
+      return((if (truthy((whole)(x))) m_map(rng(x$power$value), function(i = NULL, ...) {
+        return(Expr$expand(x$base))
+        NULL
+      }) else lst(Expr$expand(x))))
+      NULL
+    }
+    if (truthy((if (truthy(.x <- eq(t$kind, "mul"))) .x else (whole)(t)))) {
+      out <- m_reduce(m_reduce(((if (truthy(eq(t$kind, "mul"))) t$of else lst(t))), lst(), function(acc = NULL, x = NULL, ...) {
+        return(m_concat(acc, (brackets)(x)))
         NULL
       }), lst(Expr$num(1)), function(out = NULL, p = NULL, ...) {
         return(m_reduce(out, lst(), function(v_next = NULL, a = NULL, ...) {
@@ -5164,6 +5373,9 @@ Fact <- ray_class("Fact", Node, function(cl) {
     if (truthy(eq(self$kind, "isotropic"))) {
       return("" %+% text_of(self$of) %+% " goes every way alike")
     }
+    if (truthy(eq(self$kind, "averaged"))) {
+      return("" %+% text_of(self$of) %+% " is read on the shell's average")
+    }
     if (truthy(eq(self$kind, "grows"))) {
       return("" %+% text_of(self$of) %+% " grows as " %+% text_of(Expr$show(self$to)) %+% "")
     }
@@ -5306,13 +5518,17 @@ Line <- ray_class("Line", Node, function(cl) {
     return("{\"id\": " %+% text_of(quoted(self$id)) %+% ", \"kind\": " %+% text_of(quoted(self$kind)) %+% ", \"via\": " %+% text_of(quoted(self$via)) %+% ", \"line\": " %+% text_of(quoted(self$line)) %+% ", \"working\": [" %+% text_of(working) %+% "], \"because\": " %+% text_of(quoted(self$because)) %+% ", \"from\": [" %+% text_of(upon) %+% "], \"measured\": []" %+% text_of(rule) %+% "" %+% text_of(deriv) %+% "}")
     NULL
   })
-  getter(cl, "registry", function() {
+  method(cl, "registry", function(theory = NULL, ...) {
     sep <- ", "
     working <- m_join(m_map(self$working, function(w = NULL, ...) {
       return(quoted(w))
       NULL
     }), sep)
-    return("{\"kind\": " %+% text_of(quoted(self$kind)) %+% ", \"via\": " %+% text_of(quoted(self$via)) %+% ", \"line\": " %+% text_of(quoted(self$line)) %+% ", \"working\": [" %+% text_of(working) %+% "], \"because\": " %+% text_of(quoted(self$because)) %+% "}")
+    films <- m_join(m_map(theory$beside(self$id), function(f = NULL, ...) {
+      return(quoted(f))
+      NULL
+    }), sep)
+    return("{\"kind\": " %+% text_of(quoted(self$kind)) %+% ", \"via\": " %+% text_of(quoted(self$via)) %+% ", \"line\": " %+% text_of(quoted(self$line)) %+% ", \"working\": [" %+% text_of(working) %+% "], \"because\": " %+% text_of(quoted(self$because)) %+% ", \"films\": [" %+% text_of(films) %+% "]}")
     NULL
   })
   getter(cl, "opens", function() {
@@ -5322,9 +5538,147 @@ Line <- ray_class("Line", Node, function(cl) {
 })
 
 Standing <- ray_class("Standing", Node, function(cl) {
-  field(cl, "name", NULL)
-  field(cl, "stands", NULL)
-  field(cl, "because", NULL)
+  field(cl, "rho", NULL)
+  field(cl, "nu", NULL)
+  field(cl, "DEG", NULL)
+  static_field(cl, "CACHE", function() Node$new())
+  field(cl, "CAP", function() 40)
+  getter(cl, "kept", function() {
+    return(r_div((r_sub(self$rho, self$nu)), (r_sub(1, self$nu))))
+    NULL
+  })
+  method(cl, "lit_standing", function(s = NULL, ...) {
+    return(r_add(self$nu, r_mul((r_sub(s, self$nu)), self$kept)))
+    NULL
+  })
+  statik(cl, "binomial", function(n = NULL, p = NULL, ...) {
+    return(m_reduce(rng(n), lst(1), function(out = NULL, i = NULL, ...) {
+      return(m_map(rng(r_add(len(out), 1)), function(j = NULL, ...) {
+        return(r_add(((if (truthy(lt(j, len(out)))) r_mul(elem(out, j), (r_sub(1, p))) else 0)), ((if (truthy(gt(j, 0))) r_mul(elem(out, r_sub(j, 1)), p) else 0))))
+        NULL
+      }))
+      NULL
+    }))
+    NULL
+  })
+  statik(cl, "at", function(xs = NULL, i = NULL, ...) {
+    return((if (truthy((if (truthy(.x <- (ge(i, 0)))) (lt(i, len(xs))) else .x))) elem(xs, i) else 0))
+    NULL
+  })
+  statik(cl, "added", function(x = NULL, y = NULL, ...) {
+    return(m_map(rng(r_sub(r_add(len(x), len(y)), 1)), function(m = NULL, ...) {
+      return(m_reduce(rng(len(x)), 0, function(acc = NULL, i = NULL, ...) {
+        return(r_add(acc, ((if (truthy((if (truthy(.x <- (ge(r_sub(m, i), 0)))) (lt(r_sub(m, i), len(y))) else .x))) r_mul(elem(x, i), elem(y, r_sub(m, i))) else 0))))
+        NULL
+      }))
+      NULL
+    }))
+    NULL
+  })
+  method(cl, "others", function(s = NULL, ...) {
+    across <- self$lit_standing(s)
+    created <- r_div(self$nu, across)
+    full <- Standing$binomial(r_sub(self$DEG, 1), across)
+    part <- Standing$binomial(r_sub(self$DEG, 1), r_mul(self$kept, across))
+    return(m_map(rng(self$DEG), function(m = NULL, ...) {
+      return(r_add(r_mul(created, elem(full, m)), r_mul((r_sub(1, created)), elem(part, m))))
+      NULL
+    }))
+    NULL
+  })
+  method(cl, "taken_at", function(s = NULL, ...) {
+    ends <- self$others(s)
+    both <- Standing$added(ends, ends)
+    return(m_reduce(rng(len(both)), 0, function(acc = NULL, m = NULL, ...) {
+      return(r_add(acc, r_div(elem(both, m), (r_add(1, m)))))
+      NULL
+    }))
+    NULL
+  })
+  method(cl, "swallows", function(s = NULL, ...) {
+    across <- self$lit_standing(s)
+    return(r_mul(r_mul(r_mul(r_div(self$DEG, 2), across), across), self$taken_at(s)))
+    NULL
+  })
+  field(cl, "opened", function() 1)
+  field(cl, "xi", function() 1)
+  field(cl, "eta", function() 1)
+  field(cl, "h", function() 0)
+  field(cl, "mu", function() 1)
+  getter(cl, "settle", function() {
+    cap <- self$CAP
+    nu <- self$nu
+    leave <- m_map(rng(cap), function(j = NULL, ...) {
+      return(Standing$binomial(j, nu))
+      NULL
+    })
+    also <- r_mul(nu, (r_sub(2, nu)))
+    up <- filled(cap, 0)
+    down <- filled(cap, 0)
+    set_at(up, 0, 1)
+    .r <- for_range(400, function(t) {
+      s <- m_sum(up)
+      g <- r_div(self$swallows(s), s)
+      mid <- m_map(rng(cap), function(j = NULL, ...) {
+        return(r_add(r_mul(elem(up, j), (r_sub(1, r_mul(2, g)))), ((if (truthy(gt(j, 0))) r_mul(elem(up, r_sub(j, 1)), g) else 0))))
+        NULL
+      })
+      gone <- m_map(rng(cap), function(j = NULL, ...) {
+        return(r_add(elem(down, j), r_mul(elem(up, j), g)))
+        NULL
+      })
+      kept_down <- m_map(rng(cap), function(m = NULL, ...) {
+        return(m_reduce(rng(cap), 0, function(acc = NULL, j = NULL, ...) {
+          return(r_add(acc, r_mul(elem(gone, j), Standing$at(elem(leave, j), r_sub(j, m)))))
+          NULL
+        }))
+        NULL
+      })
+      kept_up <- m_map(rng(cap), function(m = NULL, ...) {
+        return(r_add(r_mul(elem(mid, m), ((if (truthy(eq(m, 0))) 1 else 0))), m_reduce(rng(cap), 0, function(acc = NULL, j = NULL, ...) {
+          return(r_add(acc, ((if (truthy(ge(j, 1))) r_mul(elem(mid, j), (r_add(r_mul((r_sub(1, also)), Standing$at(elem(leave, r_sub(j, 1)), r_sub(j, m))), r_mul(also, Standing$at(elem(leave, r_sub(j, 1)), r_sub(r_sub(j, 1), m)))))) else 0))))
+          NULL
+        })))
+        NULL
+      })
+      handed <- r_mul(r_mul(nu, (r_sub(1, nu))), (r_sub(m_sum(mid), elem(mid, 0))))
+      idle <- r_mul((r_sub(1, nu)), m_sum(kept_down))
+      e <- (if (truthy(gt(idle, 0))) ((if (truthy(gt(r_div(handed, idle), 1))) 1 else r_div(handed, idle))) else 0)
+      .w("up", m_map(rng(cap), function(m = NULL, ...) {
+        return(r_add(elem(kept_up, m), r_mul((r_add(nu, r_mul((r_sub(1, nu)), e))), elem(kept_down, m))))
+        NULL
+      }))
+      .w("down", m_map(rng(cap), function(m = NULL, ...) {
+        return(r_mul(r_mul((r_sub(1, nu)), (r_sub(1, e))), elem(kept_down, m)))
+        NULL
+      }))
+      self$opened <- s
+      self$xi <- r_div(self$lit_standing(s), self$rho)
+      self$mu <- self$taken_at(s)
+      self$eta <- m_sum(mid)
+      self$h <- r_sub(1, r_div(elem(mid, 0), m_sum(mid)))
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    return(self)
+    NULL
+  })
+  statik(cl, "of", function(rho = NULL, nu = NULL, DEG = NULL, ...) {
+    key <- "" %+% text_of(rho) %+% "/" %+% text_of(nu) %+% "/" %+% text_of(DEG) %+% ""
+    if (truthy(eq(elem(Standing$CACHE, key), NULL))) {
+      set_at(Standing$CACHE, key, Standing$new(rho = rho, nu = nu, DEG = DEG)$settle)
+    }
+    return(elem(Standing$CACHE, key))
+    NULL
+  })
+  method(cl, "put_in", function(symbols = NULL, ...) {
+    .set(symbols, key_("ξ"), self$xi)
+    .set(symbols, key_("η"), self$eta)
+    .set(symbols, key_("h"), self$h)
+    .set(symbols, key_("μ"), self$mu)
+    return(symbols)
+    NULL
+  })
 })
 
 Part <- ray_class("Part", Node, function(cl) {
@@ -5426,8 +5780,12 @@ Proved <- ray_class("Proved", Node, function(cl) {
   })
   getter(cl, "registry", function() {
     sep <- ", "
+    theory <- m_first(filt(Gen$theories, function(t = NULL, ...) {
+      return(eq(t$name, self$theory))
+      NULL
+    }))
     steps <- m_join(m_map(self$steps, function(l = NULL, ...) {
-      return(l$registry)
+      return(l$registry(theory))
       NULL
     }), sep)
     parts <- m_join(m_map(self$parts, function(p = NULL, ...) {
@@ -5715,7 +6073,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
   static_field(cl, "MARK", function() "\n@@ ")
   static_field(cl, "BODY", function() lst("this.momentum.norm", "p", "this.mass", "m", "this.clock_at(u)", "A"))
   static_field(cl, "RAYS_SAY", function() "l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.")
-  static_field(cl, "SPACE_SAY", function() "the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here.")
+  static_field(cl, "SPACE_SAY", function() "the same narrowings, counted in the points that stand at l. A meeting offers a swallow of one of its two ends into the other, taken where both stand and the settle takes it - \\xi^{2}\\mu of the meetings (vacuum.standing) - so l, seen from one end, gains half a point a swallow; and a creation hands one point back where there is one to hand back, 1 - \\eta + \\eta h of them - a firing is one event on one point. What the world grows behind a meeting, ahead of a ray, or where a creation has nothing to hand back is a new point, not one standing here.")
   static_field(cl, "LIGHTS", function() "lights")
   static_field(cl, "TAKES", function() "takes")
   static_field(cl, "RAYS_PER_WAY", function() "the rays at a local, per way")
@@ -5785,6 +6143,37 @@ Prover <- ray_class("Prover", Node, function(cl) {
     return(Expr$simplify(Expr$mul(parts)))
     NULL
   })
+  method(cl, "density_read", function(t = NULL, ...) {
+    if (truthy((if (truthy(.x <- t$outside)) .x else eq(t$rule_id, NULL)))) {
+      return(Prover$rho)
+    }
+    order <- m_map(self$theory$rules, function(r = NULL, ...) {
+      return(r$id)
+      NULL
+    })
+    at <- m_index_of(order, t$rule_id)
+    moved <- lst(Prover$rho)
+    .r <- for_each(filt(filt(self$acting, function(x = NULL, ...) {
+      return((if (truthy(.x <- (if (truthy(.x <- (!eq(x$rays, "0")))) (!truthy(x$outside)) else .x))) (!eq(x$rule_id, NULL)) else .x))
+      NULL
+    }), function(x = NULL, ...) {
+      return(lt(m_index_of(order, x$rule_id), at))
+      NULL
+    }), function(x) {
+      w <- Prover$per_member(x$ray_count, Prover$members_of(x, TRUE))
+      if (truthy((!eq(w, NULL)))) {
+        m_push(moved, Expr$mul(lst(Expr$num(w), self$acts(x))))
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    return(Expr$simplify(Expr$add(moved)))
+    NULL
+  })
+  method(cl, "acts", function(t = NULL, ...) {
+    return(Expr$simplify(Expr$replace(Prover$body_of(t), "\\rho", self$density_read(t))))
+    NULL
+  })
   getter(cl, "premises", function() {
     out <- lst()
     equation <- self$equation
@@ -5793,7 +6182,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     a <- Expr$num(0)
     steps <- lst()
     .r <- for_each(acting, function(t) {
-      body <- Prover$body_of(t)
+      body <- self$acts(t)
       slope <- Expr$simplify(Expr$d(body, "\\rho"))
       signed <- Expr$simplify(Expr$mul(lst(Expr$num((if (truthy(eq(t$sign, neg(1)))) 1 else neg(1))), slope)))
       .w("a", Expr$simplify(Expr$add(lst(a, signed))))
@@ -5825,7 +6214,11 @@ Prover <- ray_class("Prover", Node, function(cl) {
         return((!truthy(m_empty(t$rules))))
         NULL
       }))
-      m_push(out, Step$of(Fact$new(kind = "conserved", of = "\\delta"), "every rule is a function of its own match", lst(), "a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants", lst("every one of the " %+% text_of(count) %+% " terms the line carries is a rule acting on the match it was handed", "none of them consults anything outside it, so agreement is carried and disagreement is only moved", "the DENSITY is pushed back at a = " %+% text_of(Expr$show(a)) %+% ", which is a different quantity")))
+      moved <- self$carried_by(infos)
+      if (truthy((!eq(moved, NULL)))) {
+        m_push(out, moved)
+      }
+      m_push(out, Step$of(Fact$new(kind = "conserved", of = "\\delta"), "every rule is a function of its own match", (if (truthy(eq(moved, NULL))) lst() else lst(moved$fact$key)), "a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants", lst("every one of the " %+% text_of(count) %+% " terms the line carries is a rule acting on the match it was handed", "none of them consults anything outside it, so agreement is carried and disagreement is only moved", "the DENSITY is pushed back at a = " %+% text_of(Expr$show(a)) %+% ", which is a different quantity")))
     }
     turning <- m_first(filt(infos, function(t = NULL, ...) {
       return(t$kernel)
@@ -5864,7 +6257,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     if (!is.null(.r)) return(.r[[1]])
     .r <- for_each(lst("rays", "space", "folds"), function(ledger) {
       parts <- m_map(acting, function(t = NULL, ...) {
-        return(Expr$simplify(Expr$mul(lst(Prover$body_of(t), (if (truthy(eq(ledger, "rays"))) t$ray_count else ((if (truthy(eq(ledger, "space"))) t$space_count else t$fold_count)))))))
+        return(Expr$simplify(Expr$mul(lst(self$acts(t), (if (truthy(eq(ledger, "rays"))) t$ray_count else ((if (truthy(eq(ledger, "space"))) t$space_count else t$fold_count)))))))
         NULL
       })
       if (!truthy(m_empty(parts))) {
@@ -5887,18 +6280,31 @@ Prover <- ray_class("Prover", Node, function(cl) {
         return(t$grew_apart_count)
         NULL
       })))
-      m_push(out, Step$of(Fact$stands("what bodies' rays grow where they meet", grown), named, lst(), "" %+% text_of(named) %+% " read on two bodies' rays: each still leaves the point behind it where the way behind is dark, and behind a body's ray - lit by a source, not by CREATE, and met in the vacuum's dark half - nothing stands, so both gates are open", lst("behind a vacuum ray: the ray CREATE lit with it, so nothing is grown", "behind a body's ray in the dark half: nothing, so a point is grown", "grown a meeting = " %+% text_of(Expr$show(grown)) %+% "")))
+      m_push(out, Step$of(Fact$stands("what bodies' rays grow where they meet", grown), named, lst(), "" %+% text_of(named) %+% " read on two bodies' rays: each leaves the point behind it where the way behind is dark - and behind a body's ray, met where no vacuum stands, nothing does, so both gates are open", lst("behind a ray: dark at 1 - \\rho in the vacuum, nothing at all behind a body's", "grown a meeting = " %+% text_of(Expr$show(grown)) %+% "")))
       rho_ <- Prover$rho
       m_push(out, Step$of(Fact$stands("\\bar{n}", Expr$num(0)), "the world", lst(), "how much of a way carries some body's ray, on the world's mean - a fact about what the world holds, not about its rules, so it is put in; in the settled vacuum, with no body in it, it is nought", lst("\\bar{n} = 0 in the empty vacuum, an input where a world is asked about")))
       ends_n <- len(Prover$edge_ends)
       edge_src <- Prover$source_of("Edge.active")
       eps <- Expr$simplify(Expr$mul(lst(Expr$num(ends_n), Expr$field("\\sigma"), Expr$field("F"), Expr$sub(Expr$num(1), rho_), Expr$pown(rho_, 2))))
       m_push(out, Step$of(Fact$stands("\\varepsilon", eps), "the vacuum", lst(), "what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing", lst("Edge.active = " %+% text_of(edge_src) %+% ": " %+% text_of(ends_n) %+% " ends to a meeting", "\\varepsilon = " %+% text_of(Expr$show(eps)) %+% ": \\sigma F\\rho^{2} meetings, " %+% text_of(ends_n) %+% " ends, dark behind at 1 - \\rho")))
+      carried_ <- Expr$simplify(Expr$add(m_map(meetings, function(t = NULL, ...) {
+        return(Expr$mul(lst(self$acts(t), t$grew_count)))
+        NULL
+      })))
+      in_line <- Step$of(Fact$stands("what the space line grows where rays meet", carried_), named, lst(), "the points the meetings of the line's own rays leave behind their two ends - the part of the vacuum's growth that already stands on the space line", m_map(filt(meetings, function(t = NULL, ...) {
+        return((!eq(t$grows, "0")))
+        NULL
+      }), function(t = NULL, ...) {
+        return("" %+% text_of(t$symbol) %+% ": " %+% text_of(t$grows) %+% " grown")
+        NULL
+      }))
+      .set(in_line, "rule", named)
+      m_push(out, in_line)
       matter <- Expr$simplify(Expr$mul(lst(Expr$field("\\sigma"), Expr$field("F"), Expr$pown(Expr$field("\\bar{n}"), 2), grown)))
       m_push(out, Step$of(Fact$stands("the world's matter grows", matter), named, lst(Fact$key_of("is", "what bodies' rays grow where they meet"), Fact$key_of("is", "\\bar{n}")), "two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows", lst("\\sigma F \\bar{n}^{2}: two bodies' rays facing on a way", "times " %+% text_of(Expr$show(grown)) %+% " grown a meeting", "= " %+% text_of(Expr$show(matter)) %+% "")))
     }
     .r <- for_each(acting, function(t) {
-      body <- Prover$body_of(t)
+      body <- self$acts(t)
       which <- (if (truthy(lt(t$sign, 0))) "taken" else "made")
       nm <- m_join(t$rules, ", ")
       verb <- (if (truthy(lt(t$sign, 0))) "takes" else "makes")
@@ -5934,6 +6340,37 @@ Prover <- ray_class("Prover", Node, function(cl) {
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
+    order <- m_map(self$theory$rules, function(r = NULL, ...) {
+      return(r$id)
+      NULL
+    })
+    maker_ <- m_first(filt(acting, function(t = NULL, ...) {
+      return((if (truthy(.x <- (if (truthy(.x <- gt(t$sign, 0))) (!eq(t$rays, "0")) else .x))) (!truthy(t$outside)) else .x))
+      NULL
+    }))
+    if (truthy((if (truthy(.x <- (!eq(maker_, NULL)))) (!eq(maker_$rule_id, NULL)) else .x))) {
+      at <- m_index_of(order, maker_$rule_id)
+      ahead <- filt(filt(acting, function(t = NULL, ...) {
+        return((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (!eq(t, maker_)))) (!eq(t$rays, "0")) else .x))) (!truthy(t$outside)) else .x))) (!eq(t$rule_id, NULL)) else .x))
+        NULL
+      }), function(t = NULL, ...) {
+        return(lt(m_index_of(order, t$rule_id), at))
+        NULL
+      })
+      reads <- self$density_read(maker_)
+      names <- m_join(m_map(ahead, function(t = NULL, ...) {
+        return(m_join(t$rules, g_sep2()))
+        NULL
+      }), g_sep2())
+      after <- (if (truthy(m_empty(names))) "nothing that moves rays" else names)
+      listed <- (if (truthy(m_empty(names))) "none" else names)
+      r <- Step$of(Fact$stands("the density the making reads", reads), elem(maker_$rules, 0), lst(), "a tick runs the rules in the theory's order, each over what the ones before it left. " %+% text_of(m_join(maker_$rules, g_sep2())) %+% " runs after " %+% text_of(after) %+% ", so the density it reads is the one the tick began with, moved by what those took and made on a way", lst("the order: " %+% text_of(m_join(order, g_sep2())) %+% "", "before " %+% text_of(elem(maker_$rules, 0)) %+% ", moving rays: " %+% text_of(listed) %+% "", "the making reads " %+% text_of(Expr$show(reads)) %+% ""))
+      .set(r, "rule", elem(maker_$rules, 0))
+      m_push(out, r)
+      own <- Step$of(Fact$stands("the density " %+% text_of(maker_$rule_id) %+% " reads", reads), elem(maker_$rules, 0), lst(), "the same density, named by the rule that reads it", lst())
+      .set(own, "rule", elem(maker_$rules, 0))
+      m_push(out, own)
+    }
     maker <- m_first(filt(acting, function(t = NULL, ...) {
       return(gt(t$sign, 0))
       NULL
@@ -5943,7 +6380,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
       if (truthy((!eq(maker$share, NULL)))) {
         m_push(parts, maker$share)
       }
-      s <- Step$of(Fact$stands("S", Expr$simplify(Expr$mul(parts))), elem(maker$rules, 0), lst(), "" %+% text_of(m_join(maker$rules, g_sep2())) %+% " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", lst())
+      s <- Step$of(Fact$stands("S", Expr$simplify(Expr$replace(Expr$mul(parts), "\\rho", self$density_read(maker)))), elem(maker$rules, 0), lst(), "" %+% text_of(m_join(maker$rules, g_sep2())) %+% " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", lst())
       .set(s, "rule", elem(maker$rules, 0))
       m_push(out, s)
     }
@@ -5961,20 +6398,31 @@ Prover <- ray_class("Prover", Node, function(cl) {
       NULL
     }))
     if (truthy((!eq(source, NULL)))) {
-      chosen <- lst(Expr$field("\\bar{m}_{x}"), Expr$field("l.DEG"))
+      over <- (if (truthy(eq(source$term$rule, NULL))) "" else source$term$rule$over)
+      over_s <- (if (truthy(eq(over, "Boundary"))) "EMISSION is over a Boundary: one way of a point, so the choice is over l.DEG of them" else "EMISSION is over a " %+% text_of(over) %+% "")
+      where_s <- (if (truthy(((if (truthy(.x <- eq(source$term$rule, NULL))) .x else eq(source$term$rule$where, NULL))))) "it is matched" else source$term$rule$where$source)
+      chosen <- (if (truthy(eq(over, "Boundary"))) lst(Expr$field("\\bar{m}_{x}"), Expr$field("l.DEG")) else lst(Expr$field("\\bar{m}_{x}")))
       if (truthy((!eq(source$asked, NULL)))) {
         m_push(chosen, source$asked)
       }
       mass <- Expr$call("l.choose", Expr$simplify(Expr$mul(chosen)))
-      m_push(out, Step$of(Fact$stands("l.\\bar{m}", mass), "put in from outside", lst(), "the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this", lst("the term is " %+% text_of(source$symbol) %+% "", "l.\\bar{m} = " %+% text_of(Expr$show(mass)) %+% "")))
+      m_push(out, Step$of(Fact$stands("l.\\bar{m}", mass), "put in from outside", lst(), "the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this", lst("the term is " %+% text_of(source$symbol) %+% "", over_s, "it fires where " %+% text_of(where_s) %+% " - which ways emit is the source's own to decide", "l.\\bar{m} = " %+% text_of(Expr$show(mass)) %+% "")))
       parts <- lst(mass)
       if (truthy((!eq(source$around, NULL)))) {
         m_push(parts, source$around)
       }
       sigma <- Expr$simplify(Expr$mul(parts))
       m_push(out, Step$of(Fact$stands("what a body puts out", sigma), "put in from outside", lst(), "what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED \\bar{m}_{x} BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of \\bar{c} whose period is 1/\\bar{m}_{x}. Calling the same number \\Sigma_{0} here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them", lst("the term is " %+% text_of(source$symbol) %+% "")))
-      m_push(out, Step$of(Fact$new(kind = "conserved", of = "what a body puts out"), "the kernel", lst(), "what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it", lst()))
-      m_push(out, Step$of(Fact$new(kind = "isotropic", of = "what a body puts out"), "put in from outside", lst(), "a body lights its exits alike, so what leaves it goes every way alike", lst()))
+      carried <- self$carried_by(infos)
+      if (truthy((!eq(carried, NULL)))) {
+        if (truthy((!truthy(m_some(out, function(x = NULL, ...) {
+          return(eq(x$fact$key, carried$fact$key))
+          NULL
+        }))))) {
+          m_push(out, carried)
+        }
+        m_push(out, Step$of(Fact$new(kind = "conserved", of = "what a body puts out"), "carried, never made or taken", lst(carried$fact$key), "what a source puts out leaves it as lit rays, and the rule that carries a lit ray moves it without making or taking one - its body moves nothing on the ray ledger. So what was put out is all still there however far it has gone, only further out", lst("" %+% text_of(carried$via) %+% ": " %+% text_of(Expr$show(carried$fact$to)) %+% " rays", "so what a body puts out is conserved on its way out")))
+      }
       movers <- filt(self$theory$rules, function(r = NULL, ...) {
         return(m_contains(r$source, "momentum = "))
         NULL
@@ -6088,8 +6536,64 @@ Prover <- ray_class("Prover", Node, function(cl) {
     if (truthy(lt(m_abs((r_sub(power, r_sub(dim_n, 1)))), 0.15))) {
       m_push(out, Step$of(Fact$new(kind = "grows", of = "shell", to = Expr$to_power(Expr$sym("r"), Expr$sub(Expr$field("D"), Expr$num(1)))), "how many places are r steps out", lst(), "the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has", lst("" %+% text_of(geo$name) %+% ": " %+% text_of(geo$DEG) %+% " exits in " %+% text_of(dim_n) %+% " components", "first reached at r = 1 .. 10: " %+% text_of(counts_s) %+% "", "the power, off r = 6 to 10: " %+% text_of(Fmt$fixed(power, 4)) %+% " - the dimension less one, " %+% text_of(r_sub(dim_n, 1)) %+% "", "shell(r) \\propto r^{D - 1}")))
     }
-    m_push(out, Step$of(Fact$new(kind = "isotropic", of = "\\delta"), "the lattice", lst(), "the tiling has no preferred direction, so what spreads through it goes every way alike", lst()))
+    facing_s <- Prover$source_of("Ray.facing")
+    back_n <- len(filt(rng(geo$DEG), function(d = NULL, ...) {
+      return(lt((elem(geo$offsets, geo$opposite(d))$dot(elem(geo$offsets, d))), 0))
+      NULL
+    }))
+    F_ <- r_div(back_n, geo$DEG)
+    m_push(out, Step$of(Fact$stands("F", Expr$num(F_)), "the share of the ray across that is coming back", lst(), "a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads: the ray on the far point's OPPOSITE way. A ray's heading is its own way's offset, so the ray across heads along the opposite offset - straight back across the edge. Counted on the lattice's own ways: every one of them has its opposite pointing back, so all of the ray across that is lit is coming back", lst("Ray.facing = " %+% text_of(facing_s) %+% ": the ray on the far point's opposite way", "" %+% text_of(geo$name) %+% ": of " %+% text_of(geo$DEG) %+% " ways, the opposite offset points back across the edge on " %+% text_of(back_n) %+% "", "F = " %+% text_of(Fmt$fixed(F_, 6)) %+% "")))
+    offs <- geo$offsets
+    drift <- m_reduce(offs, Vector$zero(dim_n), function(a = NULL, o = NULL, ...) {
+      return(r_add(a, o))
+      NULL
+    })
+    moment <- function(i = NULL, j = NULL, ...) {
+      return(m_reduce(offs, 0, function(a = NULL, o = NULL, ...) {
+        return(r_add(a, r_mul(elem(o$components, i), elem(o$components, j))))
+        NULL
+      }))
+      NULL
+    }
+    diag <- m_map(rng(dim_n), function(i = NULL, ...) {
+      return((moment)(i, i))
+      NULL
+    })
+    across <- m_reduce(rng(dim_n), 0, function(a = NULL, i = NULL, ...) {
+      return(m_reduce(filt(rng(dim_n), function(j = NULL, ...) {
+        return((!eq(j, i)))
+        NULL
+      }), a, function(b = NULL, j = NULL, ...) {
+        return(Fmt$max(b, m_abs((moment)(i, j))))
+        NULL
+      }))
+      NULL
+    })
+    even <- m_every(diag, function(x = NULL, ...) {
+      return(lt(m_abs((r_sub(x, elem(diag, 0)))), 0.000001))
+      NULL
+    })
+    diag_s <- m_join(m_map(diag, function(x = NULL, ...) {
+      return(Fmt$fixed(x, 4))
+      NULL
+    }), ", ")
+    if (truthy((if (truthy(.x <- (if (truthy(.x <- lt(drift$norm, 0.000001))) even else .x))) lt(across, 0.000001) else .x))) {
+      m_push(out, Step$of(Fact$new(kind = "isotropic", of = "\\delta"), "the lattice", lst(), "what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike", lst("" %+% text_of(geo$name) %+% ": " %+% text_of(geo$DEG) %+% " offsets in " %+% text_of(dim_n) %+% " components", "their sum: (" %+% text_of(drift$key) %+% ") - no drift", "second moment along each axis: " %+% text_of(diag_s) %+% "", "largest across two axes: " %+% text_of(Fmt$fixed(across, 4)) %+% "", "so \\delta goes every way alike")))
+    }
     return(out)
+    NULL
+  })
+  method(cl, "carried_by", function(infos = NULL, ...) {
+    mover <- m_first(filt(infos, function(t = NULL, ...) {
+      return((if (truthy(.x <- t$transport)) (!truthy(m_empty(t$rules))) else .x))
+      NULL
+    }))
+    if (truthy((if (truthy(.x <- eq(mover, NULL))) .x else (!eq(mover$rays, "0"))))) {
+      return(NULL)
+    }
+    st <- Step$of(Fact$stands("what " %+% text_of(elem(mover$rules, 0)) %+% " does to the rays", Expr$num(0)), elem(mover$rules, 0), lst(), "" %+% text_of(mover$says) %+% " - the body moves a lit ray on and switches none on or off, so its ledger on the rays is nought", lst("rays: " %+% text_of(mover$rays) %+% ""))
+    .set(st, "rule", elem(mover$rules, 0))
+    return(st)
     NULL
   })
   method(cl, "from_rule", function(t = NULL, ...) {
@@ -6424,7 +6928,23 @@ Prover <- ray_class("Prover", Node, function(cl) {
     return(Expr$field("\\rho"))
     NULL
   })
-  getter(cl, "isotropic_population", function() {
+  method(cl, "isotropic_population", function(s = NULL, ...) {
+    medium <- s$get("isotropic", "\\delta")
+    create <- Prover$source_of("Vertex.CREATE")
+    lit <- Prover$source_of("Boundary.activate")
+    every_way <- (if (truthy(.x <- m_contains(create, "rays.each.activate"))) .x else m_contains(create, "rays.for("))
+    one_a_way <- (if (truthy(.x <- m_contains(lit, "= true"))) (!truthy(m_contains(lit, "+"))) else .x)
+    if (truthy((!truthy(((if (truthy(.x <- (if (truthy(.x <- every_way)) one_a_way else .x))) (!eq(medium, NULL)) else .x)))))) {
+      (fail)("the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: " %+% text_of(create) %+% ") and a way holds one ray (Boundary.activate: " %+% text_of(lit) %+% ")")
+    }
+    st <- self$population_said
+    .set(st, "upon", lst(medium$fact$key))
+    create_s <- m_join(m_split(create, "\n"), "; ")
+    .set(st, "working", m_concat(lst("Vertex.CREATE: " %+% text_of(create_s) %+% " - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " %+% text_of(lit) %+% " - a way is lit or not, it holds no count"), st$working))
+    return(st)
+    NULL
+  })
+  getter(cl, "population_said", function() {
     return(Step$of(Fact$stands("n", Prover$POPULATION), "the density is the share of ways lit", lst(), "\\rho is not a second population: it is the lit ways of a point over all DEG of them, each way's count clamped to one before it is counted and the whole averaged over the headings - which is what the field computes at every cell. The line's n is the count on one heading. So the two are one name on two conditions. ISOTROPIC: the rules light every exit of a point alike and turn a heading by a record that is the same from every side, so nothing picks a heading out and the average over the headings is the count on any one. DILUTE: a way holds at most one ray, so clamping it to one changes nothing. Both hold in the vacuum the line is about; where a way carries more than one ray, \\rho saturates at one while n keeps counting, and the meeting term the reading writes as n^{2} is the field's \\rho^{2} - one pair per edge per tick. Read per point rather than per heading, n would be the rays over all the ways and the same statement is \\rho = n/DEG, the lattice's count of ways being exactly the factor that stands in l.choose and in front of the creation term", lst("\\rho = \\langle \\min(1, n_{d}) \\rangle_{d} - the lit ways over all DEG of them", "isotropic: every heading alike, so \\langle n_{d} \\rangle_{d} = n", "dilute: at most one ray a way, so \\min(1, n) = n", "so \\rho = n on a heading, and \\rho = n/DEG per point")))
     NULL
   })
@@ -6437,7 +6957,9 @@ Prover <- ray_class("Prover", Node, function(cl) {
     NULL
   })
   method(cl, "filled_term", function(t = NULL, fill = NULL, ...) {
-    return(Prover$neat(Expr$replace(Expr$evaluate(t$expr, fill), "n", Prover$POPULATION)))
+    got <- Prover$neat(Expr$replace(Expr$evaluate(t$expr, fill), "n", Prover$POPULATION))
+    reads <- (if (truthy(eq(t$rule_id, NULL))) NULL else self$store$fact("is", "the density " %+% text_of(t$rule_id) %+% " reads"))
+    return((if (truthy(eq(reads, NULL))) got else Prover$neat(Expr$replace(got, Prover$POPULATION$label, Expr$replace(reads$to, "\\rho", Prover$POPULATION)))))
     NULL
   })
   method(cl, "operators_on", function(name = NULL, ...) {
@@ -6502,8 +7024,26 @@ Prover <- ray_class("Prover", Node, function(cl) {
       return((if (truthy(eq(ledger, "space"))) Expr$neg(t$held_count) else t$fold_count))
       NULL
     }
+    fold_src <- Prover$source_of("Vertex.fold")
+    guarded <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- eq(ledger, "folds"))) m_contains(fold_src, "!b.alive") else .x))) m_contains(fold_src, "hold") else .x))) lt(m_index_of(fold_src, "return if"), m_index_of(fold_src, "folds[")) else .x)
+    sign_of <- function(e = NULL, ...) {
+      return(Expr$numeric(Expr$evaluate(e, fill), fill))
+      NULL
+    }
+    backs <- filt(self$infos, function(t = NULL, ...) {
+      return((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (!eq(t$term$rule, NULL)))) (!truthy(t$transport)) else .x))) (!truthy(t$settles)) else .x))) (!eq(t$held, "0")) else .x))) gt((sign_of)(t$held_count), 0) else .x))
+      NULL
+    })
+    term_of <- function(t = NULL, ...) {
+      swallows <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- guarded)) (!eq(t$held, "0")) else .x))) lt((sign_of)(t$held_count), 0) else .x))) gt((sign_of)(t$fold_count), 0) else .x))) (!truthy(m_empty(backs))) else .x)
+      return((if (truthy(swallows)) Prover$neat(Expr$add(m_map(backs, function(b = NULL, ...) {
+        return(Prover$neat(Expr$mul(lst(b$held_count, self$filled_term(b, fill)))))
+        NULL
+      }))) else Prover$neat(Expr$mul(lst((counted)(t), self$filled_term(t, fill))))))
+      NULL
+    }
     rhs <- (if (truthy(m_empty(moving))) Expr$num(0) else Expr$add(m_map(moving, function(t = NULL, ...) {
-      return(Prover$neat(Expr$mul(lst((counted)(t), self$filled_term(t, fill)))))
+      return((term_of)(t))
       NULL
     })))
     lhs <- (if (truthy(eq(ledger, "space"))) "\\partial_{t}s" else "\\partial_{t}n_{f}")
@@ -6541,7 +7081,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
   method(cl, "ledgers_are_one", function(s = NULL, folds = NULL, space = NULL, ...) {
     together <- Expr$collected(Expr$gather(Expr$expand(Expr$sub(space$fact$to, folds$fact$to))))
     lhs <- "\\partial_{t}s - \\partial_{t}n_{f}"
-    return(Step$of(Fact$stands(lhs, together), "the record is the space held", lst(folds$fact$key, space$fact$key), "the same firings move both ledgers, and nothing is handed back by decree. ANNIHILATION folds a point into the hub and writes one fold on the way it came by: one held, one written. CREATION lights every exit and unfolds - and unfolding is gated twice on the same record: a fold comes off a way only `if folds[d] > 0`, and a point comes back only `if held.last != None`, and a hub holds one point per fold it wrote. Read as the shares they are, the ways that lose a fold number n_{f} in expectation and so do the points that come back: the hand-back is what the gates come to on aggregate, not a line in the rule. So the space a local holds and the record it keeps move together, tick for tick, and their difference does not move at all. Integrated, s - n_{f} is a constant, and it is one: a local holds itself and one point per fold. THAT IS WHERE THE POPULATION'S LINE STANDS ON THE SPACE: it never names s, but its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there - both are the space, read through the record", lst("\\partial_{t}n_{f} = " %+% text_of(Expr$show(folds$fact$to)) %+% "", "\\partial_{t}s = " %+% text_of(Expr$show(space$fact$to)) %+% "", "" %+% text_of(lhs) %+% " = " %+% text_of(Expr$show(together)) %+% "", "a meeting: one point held, one fold written", "a creation: `if folds[d] > 0` on each of DEG ways is n_{f} folds off; `if held.last != None` is n_{f} points back - the same record, twice", "so s - n_{f} does not move: s = 1 + n_{f}, a local holds itself and one point per fold", "the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by that record")))
+    return(Step$of(Fact$stands(lhs, together), "the record is not the space held", lst(folds$fact$key, space$fact$key), "the same firings move both ledgers, but not by the same counts, and nothing is handed back by decree. ANNIHILATION writes a fold on every meeting, but folds a point only where both of its points stand and the settle takes the swallow - \\xi^{2}\\mu of the meetings. CREATION takes the folds off the ways it clears, but hands back a point only where there is one to hand back - the point itself where it was folded away, its last held point where it stands and holds any: 1 - \\eta + \\eta h of the creations (vacuum.standing). So the space a local holds is not its record, and what the two lines differ by is printed here rather than asserted. THE POPULATION'S LINE STANDS ON THE RECORD, NOT ON THE SPACE: it never names s - its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there", lst("\\partial_{t}n_{f} = " %+% text_of(Expr$show(folds$fact$to)) %+% "", "\\partial_{t}s = " %+% text_of(Expr$show(space$fact$to)) %+% "", "" %+% text_of(lhs) %+% " = " %+% text_of(Expr$show(together)) %+% "", "a meeting: one fold written always, one point held at \\xi^{2}\\mu", "a creation: the folds off every way it clears, one point back at 1 - \\eta + \\eta h", "so s - n_{f} moves: the record is what steers a heading, the space is what stands", "the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by the record")))
     NULL
   })
   getter(cl, "fold_weight", function() {
@@ -6594,8 +7134,12 @@ Prover <- ray_class("Prover", Node, function(cl) {
     }
     same <- (if (truthy(.x <- eq(inf$to$kind, "root"))) ((if (truthy(.x <- eq((flat)(balance), (flat)(inf$to$base)))) .x else eq((flat)(balance), (flat)(Expr$neg(inf$to$base))))) else .x)
     if (!truthy(same)) {
+      geo <- self$theory$lattice
+      if (truthy(eq(geo, NULL))) {
+        return(NULL)
+      }
       env <- Model$copy(fill)
-      .set(env, key_("DEG"), 8)
+      .set(env, key_("DEG"), geo$DEG)
       at <- Expr$numeric(Expr$evaluate(inf$to, env), env)
       .set(env, key_("\\rho"), at)
       v <- Expr$numeric(Expr$evaluate(balance, env), env)
@@ -6639,6 +7183,43 @@ Prover <- ray_class("Prover", Node, function(cl) {
     return(Step$of(Fact$stands(lhs, rhs), "the record written as the density", upon, "with the record settled it is a function of the density, so \\partial_{t}n_{f} is nought and \\nabla n_{f} is the record's slope times \\nabla\\rho - the chain rule, on the line above. Every n_{f} on the right is the same function. What is left is one equation in the density alone, and the term the growth left behind is the vacuum's own restoring term: the making against the taking, which is nought exactly where the vacuum has settled, \\rho = \\rho_{\\infty}, and pushes back everywhere else. Near a body the record is steep and that slope is what bends a heading; far from everything it is flat and the line is a ray carried at \\bar{c}, sourced by the masses", m_concat(lst("n_{f} = " %+% text_of(Expr$show(nf)) %+% "", "\\nabla n_{f} = " %+% text_of(Expr$show(slope)) %+% "·\\nabla\\rho", "" %+% text_of(lhs) %+% " = " %+% text_of(Expr$show(rhs)) %+% ""), (if (truthy(eq(inf, NULL))) lst() else lst("the making against the taking is nought at \\rho_{\\infty} = " %+% text_of(Expr$show(inf$to)) %+% "")))))
     NULL
   })
+  statik(cl, "at_settled", function(s = NULL, e = NULL, ...) {
+    sq <- Expr$to_power(Prover$POPULATION, Expr$num(2))
+    inf <- s$fact("is", "\\rho_{\\infty}")
+    if (truthy((if (truthy(.x <- (if (truthy(.x <- eq(inf, NULL))) .x else (!eq(inf$to$kind, "root"))))) .x else eq(inf$to$base, NULL)))) {
+      return(e)
+    }
+    base <- inf$to$base
+    terms <- (if (truthy(eq(base$kind, "add"))) base$of else lst(base))
+    taking <- m_first(filt(terms, function(t = NULL, ...) {
+      return((if (truthy(.x <- eq(Expr$show(t), Expr$show(Expr$neg(sq))))) .x else eq(Expr$show(t), "-" %+% text_of(Expr$show(sq)) %+% "")))
+      NULL
+    }))
+    if (truthy(eq(taking, NULL))) {
+      return(e)
+    }
+    making <- Expr$add(filt(terms, function(t = NULL, ...) {
+      return((!eq(t, taking)))
+      NULL
+    }))
+    at <- Expr$evaluate(e, Prover$settled(s))
+    same <- function(x = NULL, ...) {
+      return(eq(Expr$show(x), Expr$show(sq)))
+      NULL
+    }
+    top <- function(x = NULL, ...) {
+      return((if (truthy((same)(x))) making else ((if (truthy(eq(x$kind, "mul"))) Expr$mul(m_map(x$of, function(f = NULL, ...) {
+        return((if (truthy((same)(f))) making else f))
+        NULL
+      })) else ((if (truthy(eq(x$kind, "add"))) Expr$add(m_map(x$of, function(f = NULL, ...) {
+        return((top)(f))
+        NULL
+      })) else x))))))
+      NULL
+    }
+    return(Prover$neat((top)(at)))
+    NULL
+  })
   statik(cl, "reach", function(r = NULL, ...) {
     return(Expr$field("l.reach\\paren{" %+% text_of(r) %+% "}"))
     NULL
@@ -6666,7 +7247,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
   })
   method(cl, "forgotten", function(s = NULL, each = NULL, settled = NULL, ...) {
     rho_inf <- Expr$field("\\rho_{\\infty}")
-    nf <- Expr$swap(settled$fact$to, Expr$to_power(Prover$POPULATION, Expr$num(2)), Expr$mul(lst(Expr$field("DEG"), Expr$sub(Expr$num(1), Prover$POPULATION))))
+    nf <- Prover$at_settled(self$store, settled$fact$to)
     .w("nf", Prover$tidy(nf))
     reach <- s$fact("is", "l.reach\\paren{\\bar{R}}")
     at <- (if (truthy(eq(reach, NULL))) Prover$reach("\\bar{R}") else Prover$neat(Expr$evaluate(reach$to, Prover$settled(s))))
@@ -6675,8 +7256,19 @@ Prover <- ray_class("Prover", Node, function(cl) {
     return(Step$of(Fact$stands("\\rho_{l}\\paren{t}", rhs), "ignorant of what came before", lst(each$fact$key, settled$fact$key), "nothing is known of the dynamics before the tick the line is read at, and an infinite past is assumed: every body's field has propagated as far as it ever will, so no transient is left in the sum and along every path the vacuum is the settled one - what survives a step is the same at every step: the settled density, and the settled record, which at that density is DEG/2, one fold for every two ways, the record at which a creation takes off exactly what the meetings write. WHAT IS NOT FORGOTTEN IS THE LIGHT'S OWN TRAVEL: a step is a tick, so what reaches the local from body x left it x.\\bar{R} ticks ago, and the body xs read where it WAS then and at the mass it HAD then - its \\beta inside its choice included. The distance is to that place, and is implicit in itself, as a retarded distance is. That is the field of any number of bodies at a local, each from its own distance through whatever space lies between - the distance is the lattice's own walk", lst("the past is infinite and unknown: every field has arrived, no transient - but t stays, in the retardation", "x = x_{@t}: every body at its own time, bound once in the sum - when the rays left it, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then", "along the path the vacuum is settled: \\rho = \\rho_{\\infty}, n_{f} = " %+% text_of(Expr$show(nf)) %+% "", "so l.reach\\paren{\\bar{R}} = " %+% text_of(Expr$show(at)) %+% " along every path", "x.\\bar{m}: each body's mass as it was when the rays left - its own line, never put in here", "\\rho_{l}\\paren{t} = " %+% text_of(Expr$show(rhs)) %+% "")))
     NULL
   })
+  method(cl, "started", function(s = NULL, each = NULL, known = NULL, ...) {
+    c <- s$get("is", "\\bar{c}")
+    if (truthy(eq(c, NULL))) {
+      return(NULL)
+    }
+    arrived <- Expr$field("\\left[x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}\\right]")
+    term <- Expr$mul(lst(Prover$reach("x.\\bar{R}"), Expr$field("x.\\bar{m}"), arrived))
+    rhs <- Expr$add(lst(Expr$field("\\rho_{\\infty}"), Expr$call("\\sum_{x = x_{@t}}", term)))
+    return(Step$of(Fact$stands("\\rho_{l}\\paren{t} \\aside{from a start}", rhs), "the time put in", lst(each$fact$key, known$fact$key, c$fact$key), "the line read with an infinite past has every body's field already arrived. Put the time in instead: each body began to send at its own tick, x.t_{0}, and what it sends goes " %+% text_of(Expr$show(c$fact$to)) %+% " step a tick - so at t it has got as far as \\bar{c}·\\paren{t - x.t_{0}} and no further. A body further from the local than that is not in the sum yet; one nearer is there in full, at the reach and the mass it had when its rays left. The bracket is one or nought, and with every start pushed back to the infinite past it is one for every body, which is the line before. What is still taken as settled is the vacuum along the path - its own past", lst("\\bar{c} = " %+% text_of(Expr$show(c$fact$to)) %+% ": a step a tick (" %+% text_of(c$via) %+% ")", "x.t_{0}: the tick body x began to send - put in, like the mass", "what left x has got \\bar{c}·\\paren{t - x.t_{0}} out by t, so its term stands only where x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}", "x.t_{0} \\to -\\infty: every bracket is one, and this is \\rho_{l}\\paren{t} as read with an infinite past", "\\rho_{l}\\paren{t} \\aside{from a start} = " %+% text_of(Expr$show(rhs)) %+% "")))
+    NULL
+  })
   method(cl, "felt", function(s = NULL, known = NULL, settled = NULL, ...) {
-    nf <- Expr$swap(settled$fact$to, Expr$to_power(Prover$POPULATION, Expr$num(2)), Expr$mul(lst(Expr$field("DEG"), Expr$sub(Expr$num(1), Prover$POPULATION))))
+    nf <- Prover$at_settled(self$store, settled$fact$to)
     .w("nf", Prover$tidy(nf))
     k <- self$fold_weight
     base <- Prover$neat(Expr$add(lst(Expr$field("\\rho_{\\infty}"), Expr$mul(lst(k, nf)))))
@@ -6699,7 +7291,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
   })
   method(cl, "record_of_all", function(known = NULL, pull = NULL, settled = NULL, ...) {
     k <- self$fold_weight
-    nf <- Expr$swap(settled$fact$to, Expr$to_power(Prover$POPULATION, Expr$num(2)), Expr$mul(lst(Expr$field("DEG"), Expr$sub(Expr$num(1), Prover$POPULATION))))
+    nf <- Prover$at_settled(self$store, settled$fact$to)
     .w("nf", Prover$tidy(nf))
     both_sum <- Prover$sum_in(pull$fact$to)
     rays_sum <- Prover$sum_in(known$fact$to)
@@ -6712,7 +7304,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
   })
   method(cl, "every_local", function(rec = NULL, settled = NULL, ...) {
     k <- self$fold_weight
-    nf <- Expr$swap(settled$fact$to, Expr$to_power(Prover$POPULATION, Expr$num(2)), Expr$mul(lst(Expr$field("DEG"), Expr$sub(Expr$num(1), Prover$POPULATION))))
+    nf <- Prover$at_settled(self$store, settled$fact$to)
     .w("nf", Prover$tidy(nf))
     each_ <- Prover$sum_in(rec$fact$to)
     per <- (if (truthy(eq(each_, NULL))) Expr$field("?") else Expr$replace(Expr$replace(Expr$replace(Expr$replace(each_$base, "x.\\bar{m}", Expr$field("l'_{@t}.\\bar{m}")), "l.shell\\paren{x.\\bar{R}}", Expr$field("l.shell\\paren{l.distance\\paren{l'}}")), "l.reach\\paren{x.\\bar{R}}", Prover$reach("l.distance\\paren{l'}")), "x.\\bar{R}", Expr$field("l.distance\\paren{l'}")))
@@ -6725,7 +7317,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     NULL
   })
   static_getter(cl, "sources_read", function() {
-    return(m_join(m_map(lst(lst("Edge.active", Edge$method("active")$source), lst("Ray.facing", Ray$method("facing")$source), lst("Ray.turns", Ray$method("turns")$source), lst("Vertex.fold", Vertex$method("fold")$source), lst("Vertex.alive", Vertex$method("alive")$source), lst("Vertex.sinks", Vertex$method("sinks")$source), lst("Source.spare", Source$method("spare")$source), lst("Source.clock_at", Source$method("clock_at")$source), lst("Source.standing", Source$method("standing")$source), lst("Source.velocity", Source$method("velocity")$source)), function(p = NULL, ...) {
+    return(m_join(m_map(lst(lst("Edge.active", Edge$method("active")$source), lst("Ray.facing", Ray$method("facing")$source), lst("Ray.turns", Ray$method("turns")$source), lst("Vertex.fold", Vertex$method("fold")$source), lst("Vertex.alive", Vertex$method("alive")$source), lst("Vertex.sinks", Vertex$method("sinks")$source), lst("Vertex.hold", Vertex$method("hold")$source), lst("Vertex.CREATE", Vertex$method("CREATE")$source), lst("Boundary.activate", Boundary$method("activate")$source), lst("Source.spare", Source$method("spare")$source), lst("Source.clock_at", Source$method("clock_at")$source), lst("Source.standing", Source$method("standing")$source), lst("Source.velocity", Source$method("velocity")$source)), function(p = NULL, ...) {
       return("" %+% text_of(Prover$MARK) %+% "" %+% text_of(elem(p, 0)) %+% "\n" %+% text_of(elem(p, 1)) %+% "")
       NULL
     }), ""))
@@ -6804,7 +7396,12 @@ Prover <- ray_class("Prover", Node, function(cl) {
   getter(cl, "standing_at", function() {
     alive <- Prover$source_of("Vertex.alive")
     sinks <- Prover$source_of("Vertex.sinks")
-    return(Step$of(Fact$stands("\\narrow{\\forall}{@ == l}", Expr$add(lst(Expr$num(1), Expr$field("\\narrow{\\forall}{folded_into == l}")))), "what stands at a local", lst(), "the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.", lst("Vertex.alive = " %+% text_of(alive) %+% "", "Vertex.sinks = " %+% text_of(sinks) %+% "", "\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}")))
+    link <- m_first(m_split(m_last(m_split(alive, "this.")), " "))
+    held <- Prover$source_of("Vertex.hold")
+    if (truthy((!truthy(m_contains(held, "" %+% text_of(link) %+% " = this"))))) {
+      (fail)("what stands at a local: Vertex.alive (" %+% text_of(alive) %+% ") asks about " %+% text_of(link) %+% ", but Vertex.hold (" %+% text_of(held) %+% ") does not set it to the holder")
+    }
+    return(Step$of(Fact$stands("\\narrow{\\forall}{@ == l}", Expr$add(lst(Expr$num(1), Expr$field("\\narrow{\\forall}{" %+% text_of(link) %+% " == l}")))), "what stands at a local", lst(), "the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here.", lst("Vertex.alive = " %+% text_of(alive) %+% "", "Vertex.sinks = " %+% text_of(sinks) %+% "", "\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}")))
     NULL
   })
   statik(cl, "members_of", function(t = NULL, rays = NULL, ...) {
@@ -6854,11 +7451,12 @@ Prover <- ray_class("Prover", Node, function(cl) {
     if (truthy(eq(w, 0))) {
       return(NULL)
     }
-    got <- Prover$weighed(w, at)
+    through <- (if (truthy(eq(t$around, NULL))) Expr$num(1) else Prover$neat(t$around))
+    got <- Prover$neat(Expr$mul(lst(Prover$weighed(w, at), through)))
     moved <- Expr$show(Expr$simplify(count))
     ledger <- (if (truthy(rays)) "on the rays" else "on the space")
     fires <- (if (truthy(eq(r$over, "Vertex"))) "a point" else ((if (truthy(eq(r$over, "Edge"))) "an edge" else ((if (truthy(eq(r$over, "Boundary"))) "a way" else r$over)))))
-    st <- Step$of(Fact$stands("\\text{" %+% text_of(r$name) %+% "} \\aside{" %+% text_of(ledger) %+% "}", got), m_upper(r$name), (if (truthy(eq(r$over, "Edge"))) lst(edge$fact$key) else lst()), "the rule fires on " %+% text_of(fires) %+% ": its pattern, as a narrowing of l, is " %+% text_of(Expr$show(at)) %+% ". One firing moves " %+% text_of(moved) %+% " " %+% text_of(ledger) %+% ", and one match is " %+% text_of(Expr$show(members)) %+% " of l's members, so each member of the narrowing moves " %+% text_of(Expr$show(Expr$num(w))) %+% ".", lst("pattern: " %+% text_of(r$over) %+% "\\{" %+% text_of(p) %+% "\\} - of l: " %+% text_of(Expr$show(at)) %+% "", "one firing moves " %+% text_of(moved) %+% "", "one match is " %+% text_of(Expr$show(members)) %+% " of l", "so: " %+% text_of(Expr$show(got)) %+% ""))
+    st <- Step$of(Fact$stands("\\text{" %+% text_of(r$name) %+% "} \\aside{" %+% text_of(ledger) %+% "}", got), m_upper(r$name), (if (truthy(eq(r$over, "Edge"))) lst(edge$fact$key) else lst()), "the rule fires on " %+% text_of(fires) %+% ": its pattern, as a narrowing of l, is " %+% text_of(Expr$show(at)) %+% ". One firing moves " %+% text_of(moved) %+% " " %+% text_of(ledger) %+% ", and one match is " %+% text_of(Expr$show(members)) %+% " of l's members, so each member of the narrowing moves " %+% text_of(Expr$show(Expr$num(w))) %+% ", as often as the body's own gates let it through: " %+% text_of(Expr$show(through)) %+% ".", lst("pattern: " %+% text_of(r$over) %+% "\\{" %+% text_of(p) %+% "\\} - of l: " %+% text_of(Expr$show(at)) %+% "", "one firing moves " %+% text_of(moved) %+% "", "one match is " %+% text_of(Expr$show(members)) %+% " of l", "so: " %+% text_of(Expr$show(got)) %+% ""))
     .set(st, "rule", m_upper(r$name))
     return(st)
     NULL
@@ -6950,7 +7548,9 @@ Prover <- ray_class("Prover", Node, function(cl) {
     if (truthy(gt(t$degree, 1))) {
       m_push(parts, Expr$pown(Prover$ACROSS, r_sub(t$degree, 1)))
     }
-    return((at_l)((if (truthy(m_empty(parts))) Expr$num(1) else Expr$mul(parts))))
+    got <- (at_l)((if (truthy(m_empty(parts))) Expr$num(1) else Expr$mul(parts)))
+    reads <- (if (truthy(eq(t$rule_id, NULL))) NULL else self$store$fact("is", "the density " %+% text_of(t$rule_id) %+% " reads"))
+    return((if (truthy(eq(reads, NULL))) got else Prover$neat(Expr$replace(got, Prover$HERE$label, (at_l)(reads$to)))))
     NULL
   })
   statik(cl, "members_at", function(t = NULL, rays = NULL, ...) {
@@ -7144,6 +7744,25 @@ Prover <- ray_class("Prover", Node, function(cl) {
     parts <- lst()
     said <- lst()
     folds_of <- Expr$sub(ways$fact$to, Prover$LATTICE)
+    named_at <- function(t = NULL, ...) {
+      share <- self$share_at(t, fill)
+      named <- m_first(filt(pieces, function(x = NULL, ...) {
+        return((if (truthy(.x <- eq(x$via, m_upper(t$term$rule$name)))) eq(Expr$show(Prover$neat(Expr$div(x$fact$to, share))), "1") else .x))
+        NULL
+      }))
+      return((if (truthy(eq(named, NULL))) share else Expr$field(named$fact$of)))
+      NULL
+    }
+    fold_src <- Prover$source_of("Vertex.fold")
+    guarded <- (if (truthy(.x <- (if (truthy(.x <- m_contains(fold_src, "!b.alive"))) m_contains(fold_src, "hold") else .x))) lt(m_index_of(fold_src, "return if"), m_index_of(fold_src, "folds[")) else .x)
+    backs <- filt(self$infos, function(t = NULL, ...) {
+      return((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (!eq(t$term$rule, NULL)))) (!truthy(t$transport)) else .x))) (!truthy(t$settles)) else .x))) (!eq(t$held, "0")) else .x))) gt(Expr$numeric(Expr$evaluate(t$held_count, fill), fill), 0) else .x))
+      NULL
+    })
+    handed <- (if (truthy(m_empty(backs))) NULL else Prover$neat(Expr$add(m_map(backs, function(t = NULL, ...) {
+      return(Prover$neat(Expr$mul(lst(t$held_count, (named_at)(t)))))
+      NULL
+    }))))
     .r <- for_each(filt(self$infos, function(t = NULL, ...) {
       return((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (!eq(t$term$rule, NULL)))) (!truthy(t$transport)) else .x))) (!truthy(t$settles)) else .x))) (!eq(t$folds, "0")) else .x))
       NULL
@@ -7160,6 +7779,11 @@ Prover <- ray_class("Prover", Node, function(cl) {
           gate <- (if (truthy(eq(t$around, NULL))) Expr$num(1) else Prover$neat(Expr$replace(Expr$replace(t$around, "n_{f}", Prover$neat(Expr$sub(Prover$WAYS, Prover$LATTICE))), "DEG", Prover$WAYS)))
           over <- (if (truthy(eq(t$around, NULL))) Prover$LATTICE else Prover$WAYS)
           got <- Prover$neat(Expr$mul(lst(Expr$num(w), over, gate, at)))
+          swallows <- (if (truthy(.x <- (!eq(t$held, "0")))) lt(Expr$numeric(Expr$evaluate(t$held_count, fill), fill), 0) else .x)
+          if (truthy((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- guarded)) swallows else .x))) gt(w, 0) else .x))) (!eq(handed, NULL)) else .x))) {
+            m_push(said, "" %+% text_of(m_upper(t$term$rule$name)) %+% " would write " %+% text_of(Expr$show(got)) %+% ", but `fold` writes only onto a far point still standing, and holds it as it writes: the folds written are the points swallowed, and with the share standing settled those are the hand-backs, " %+% text_of(Expr$show(handed)) %+% "")
+            .w("got", handed)
+          }
           m_push(parts, got)
           m_push(said, "" %+% text_of(m_upper(t$term$rule$name)) %+% ": " %+% text_of(Expr$show(Expr$num(w))) %+% " a fold on each of " %+% text_of(Expr$show(over)) %+% " of l's ways, " %+% text_of(Expr$show(gate)) %+% " of them, at " %+% text_of(Expr$show(at)) %+% " - " %+% text_of(Expr$show(got)) %+% "")
         }
@@ -7181,12 +7805,13 @@ Prover <- ray_class("Prover", Node, function(cl) {
   })
   method(cl, "in_record", function(ways_c = NULL, ways = NULL, pieces = NULL, ...) {
     e <- ways_c$fact$to
+    .w("e", Expr$replace(e, "DEG", ways$fact$to))
     .r <- for_each(pieces, function(x) {
-      .w("e", Expr$replace(e, x$fact$of, x$fact$to))
+      .w("e", Expr$replace(e, x$fact$of, Expr$replace(x$fact$to, "DEG", Prover$LATTICE)))
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
-    .w("e", Expr$replace(Expr$replace(e, Prover$ACROSS$label, Prover$HERE), "DEG", ways$fact$to))
+    .w("e", Expr$replace(e, Prover$ACROSS$label, Prover$HERE))
     return(Prover$tidy(Expr$replace(e, "n_{f,l}", Expr$field("n_{f}"))))
     NULL
   })
@@ -7526,7 +8151,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
       NULL
     }))
     moved <- (if (truthy(eq(mover, NULL))) "MOVEMENT" else m_upper(mover$term$rule$name))
-    straight <- Step$of(Fact$stands("v \\aside{straight}", v), "what a heading keeps straight", lst(settles$fact$key), "" %+% text_of(moved) %+% " draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by", lst("the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - " %+% text_of(Expr$show((if (truthy(eq(drawn, NULL))) Expr$num(0) else drawn$stays))) %+% "", "n_{f} at \\rho_{\\infty} = " %+% text_of(Expr$show(nf)) %+% "", "v = " %+% text_of(Expr$show(v)) %+% ""))
+    straight <- Step$of(Fact$stands("v \\aside{straight}", v), "what a heading keeps straight", lst(settles$fact$key), "" %+% text_of(moved) %+% " draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is how long what a body meets is counted against what it met when the heading began", lst("the draw: 1 straight on against the folded ways, each at what it holds", "kept on its heading: straight on, and the folded way along its own exit - " %+% text_of(Expr$show((if (truthy(eq(drawn, NULL))) Expr$num(0) else drawn$stays))) %+% "", "n_{f} at \\rho_{\\infty} = " %+% text_of(Expr$show(nf)) %+% "", "v = " %+% text_of(Expr$show(v)) %+% ""))
     .set(straight, "derivation", lst(settles))
     lights <- self$relights
     lit <- (if (truthy(eq(lights, NULL))) "CREATION" else m_upper(lights$term$rule$name))
@@ -7565,20 +8190,63 @@ Prover <- ray_class("Prover", Node, function(cl) {
       return(lst(straight, potential, lam))
     }
     lasts <- Prover$neat(Expr$div(Expr$neg(elem(life_parts, 1)), elem(life_parts, 0)))
+    out_ <- Prover$outside(felt, lasts)
+    if (truthy(eq(out_, NULL))) {
+      return(lst(straight, potential, lam))
+    }
+    closes <- elem(out_, 0)
+    s0 <- elem(out_, 1)
+    s1 <- elem(out_, 2)
+    s2 <- elem(out_, 3)
+    met_share <- elem(out_, 4)
+    more_b <- elem(out_, 5)
+    excess_b <- elem(out_, 6)
+    excess <- elem(out_, 7)
+    drift <- elem(out_, 8)
+    steady <- elem(out_, 9)
+    more <- elem(out_, 10)
+    meeting <- Step$of(Fact$stands("\\text{met at }\\beta", met_share), "a moving body meets more of the outside", lst(straight$fact$key), "" %+% text_of(moved) %+% " carries a ray at one along its way; a body going at \\beta closes on a ray along u at |u - \\beta e| = \\sqrt{1 - 2\\beta c + \\beta^{2}}, c the cosine between them. Over the ways both along every one of the D axes, to second order in \\beta: the first order is the fore against the aft and cancels, and what is left is the rays that cross its path from the side, which a body meets faster whichever way it goes. So the faster it goes, the more of the outside it meets", lst("closing speed: " %+% text_of(Expr$show(closes)) %+% "", "at rest: " %+% text_of(Expr$show(s0)) %+% "", "first order, over the axes: " %+% text_of(Expr$show(s1)) %+% " - fore against aft", "second order, over the axes: " %+% text_of(Expr$show(s2)) %+% " - the rays from the side", "met at \\beta, as a share of at rest: " %+% text_of(Expr$show(met_share)) %+% ""))
+    .set(meeting, "derivation", lst(straight))
+    steady_more <- Prover$neat(Expr$simplify(Expr$replace(more, "g", Expr$num(0))))
+    at_m <- Node$new()
+    names_l <- Prover$names_in(lasts)
+    .r <- for_range(len(names_l), function(i) {
+      set_at(at_m, elem(names_l, i), r_add(0.3, r_mul(0.17, i)))
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .set(at_m, key_("g"), 0.3)
+    .set(at_m, key_("D"), 3)
+    life_n <- Expr$numeric(lasts, at_m)
+    probes <- m_map(lst(0.25, 0.5, 1), function(k = NULL, ...) {
+      return(Expr$numeric(Expr$replace(more, "\\tau", Expr$num(r_mul(k, life_n))), at_m))
+      NULL
+    })
+    stale <- (if (truthy(.x <- (if (truthy(.x <- eq(steady_more$kind, "num"))) eq(steady_more$value, 0) else .x))) m_every(probes, function(x = NULL, ...) {
+      return(gt(x, 0))
+      NULL
+    }) else .x)
+    if (truthy((!truthy(stale)))) {
+      return(lst(straight, potential, lam, meeting))
+    }
     grown <- Expr$integrate(own, "\\tau")
     if (truthy(eq(grown, NULL))) {
-      return(lst(straight, potential, lam))
+      return(lst(straight, potential, lam, meeting))
     }
     room <- Prover$neat(Expr$simplify(Expr$sub(Expr$replace(grown, "\\tau", lasts), Expr$replace(grown, "\\tau", Expr$num(0)))))
     a0 <- Prover$neat(Expr$simplify(Expr$reduced(Expr$mul(lst(room, felt)))))
-    scale <- Step$of(Fact$stands("a_{0}", a0), "the scale is the vacuum's own growth", lst(straight$fact$key, lam$fact$key), "" %+% text_of(lit) %+% " fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. " %+% text_of(sent) %+% " sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch", lst("" %+% text_of(lit) %+% ": fires at a free point, lights every way - the vacuum pulses, every other tick", "" %+% text_of(sent) %+% ": a source moves or emits, so each move flips the parity, fore against aft", "steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off", "H_{\\Lambda} = " %+% text_of(Expr$show(own)) %+% "", "a_{0} = vH_{\\Lambda} = " %+% text_of(Expr$show(a0)) %+% ""))
-    .set(scale, "derivation", lst(straight, lam))
+    probes_t <- m_join(m_map(probes, function(x = NULL, ...) {
+      return(Fmt$fixed(x, 6))
+      NULL
+    }), ", ")
+    scale <- Step$of(Fact$stands("a_{0}", a0), "the scale is the vacuum's own growth, through a stale heading", lst(meeting$fact$key, lam$fact$key), "a body meets more of the outside the faster it goes. Steady, it meets what it met when its heading began, all along: nothing about its heading is stale, and nothing is added. Accelerating, it meets more at every moment of the heading's life, so the heading is stale through all of it, and what is added is the room the vacuum makes meanwhile: H_{\\Lambda} a tick, its own growth (" %+% text_of(met) %+% " at every meeting). The mismatch says when; the vacuum's growth says how much. Times what is felt, that room holds no g: it is the scale an acceleration is measured against, the same at every place and every epoch", lst("met at \\beta: " %+% text_of(Expr$show(met_share)) %+% "", "beyond what was met, a tick, \\beta = \\beta_{0} + g\\tau: " %+% text_of(Expr$show(more_b)) %+% "", "steady, g = 0: " %+% text_of(Expr$show(steady_more)) %+% " - never stale", "accelerating, from rest, at a quarter, a half and the whole of a heading's life: " %+% text_of(probes_t) %+% " - stale all through", "H_{\\Lambda} = " %+% text_of(Expr$show(own)) %+% "", "a_{0} = vH_{\\Lambda} = " %+% text_of(Expr$show(a0)) %+% ""))
+    .set(scale, "derivation", lst(meeting, lam))
     g <- Expr$field("g_{N}")
     a <- Expr$field("a_{0}")
-    lasting <- Step$of(Fact$stands("\\tau \\aside{a heading}", lasts), "how long a heading lasts", lst(straight$fact$key), "" %+% text_of(moved) %+% " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips " %+% text_of(sent) %+% " sends with cancel fore and aft; accelerating, they pile up for that long", lst("what a heading keeps: v = " %+% text_of(Expr$show(v)) %+% "", "turned by what is felt: \\int_{0}^{\\tau} g = " %+% text_of(Expr$show(turned)) %+% "", "" %+% text_of(Expr$show(turned)) %+% " = v: \\tau = " %+% text_of(Expr$show(lasts)) %+% ""))
+    lasting <- Step$of(Fact$stands("\\tau \\aside{a heading}", lasts), "how long a heading lasts", lst(straight$fact$key), "" %+% text_of(moved) %+% " keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. That is how long what it meets is counted against what it met when its heading began", lst("what a heading keeps: v = " %+% text_of(Expr$show(v)) %+% "", "turned by what is felt: \\int_{0}^{\\tau} g = " %+% text_of(Expr$show(turned)) %+% "", "" %+% text_of(Expr$show(turned)) %+% " = v: \\tau = " %+% text_of(Expr$show(lasts)) %+% ""))
     .set(lasting, "derivation", lst(straight))
-    roomed <- Step$of(Fact$stands("the room made in a heading", room), "the room the vacuum makes meanwhile", lst(lasting$fact$key, lam$fact$key), "what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (" %+% text_of(met) %+% " at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt", lst("H_{\\Lambda} = " %+% text_of(Expr$show(own)) %+% "", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = " %+% text_of(Expr$show(grown)) %+% " at \\tau = v/g: " %+% text_of(Expr$show(room)) %+% "", "per unit of 1/g, room times g: a_{0} = " %+% text_of(Expr$show(a0)) %+% ""))
-    .set(roomed, "derivation", lst(lasting, lam))
+    roomed <- Step$of(Fact$stands("the room made in a heading", room), "the room the vacuum makes through a stale heading", lst(lasting$fact$key, meeting$fact$key, lam$fact$key), "through the whole of an accelerating heading's life what the body meets is not what its heading began with, and the vacuum makes room meanwhile at its own growth, H_{\\Lambda} a tick (" %+% text_of(met) %+% " at every meeting). Over the life v/g that is H_{\\Lambda}v/g - a_{0}/g, the scale over what is felt. How much more it meets does not enter: it says that the heading is stale, not how much room is made", lst("stale from \\tau = 0 to v/g: beyond what was met, " %+% text_of(Expr$show(more)) %+% ", more than nought all through", "\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = " %+% text_of(Expr$show(grown)) %+% ", at \\tau = v/g: " %+% text_of(Expr$show(room)) %+% "", "per unit of 1/g, room times g: a_{0} = " %+% text_of(Expr$show(a0)) %+% ""))
+    .set(roomed, "derivation", lst(lasting, meeting, lam))
     ratio_e <- Expr$mul(lst(room, felt, Expr$pown(a0, neg(1))))
     probe_g <- Node$new()
     names_r <- Prover$names_in(ratio_e)
@@ -7611,7 +8279,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     .set(strong_, key_("g_{N}"), 100000000)
     .set(strong_, key_("a_{0}"), 1)
     strong <- r_div(Expr$numeric(got, strong_), 100000000)
-    closing <- Step$of(Fact$stands("F_{g} \\aside{closing}", got), "what is felt, with the mismatch closed", lst(roomed$fact$key, scale$fact$key), "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", lst("a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = " %+% text_of(widened_s) %+% "", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = " %+% text_of(Expr$show(room)) %+% "", "H_{\\Lambda}\\tau·g/a_{0} = " %+% text_of(Fmt$fixed(per_scale, 9)) %+% " at any value of every name in it: the room is a_{0}/g", "times g: " %+% text_of(Expr$show(elem(solved, 0))) %+% " = 0, so F_{g} = " %+% text_of(Expr$show(got)) %+% "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " %+% text_of(Fmt$fixed(residual, 12)) %+% "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " %+% text_of(Fmt$fixed(weak, 6)) %+% "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " %+% text_of(Fmt$fixed(strong, 6)) %+% "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law"))
+    closing <- Step$of(Fact$stands("F_{g} \\aside{closing}", got), "what is felt, with the mismatch closed", lst(roomed$fact$key, scale$fact$key), "what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling", lst("a radius grows at H_{\\Lambda} through the stale heading: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = " %+% text_of(widened_s) %+% "", "g = g_{N}·R/R_{0} = g_{N}\\paren{1 + room}, room = " %+% text_of(Expr$show(room)) %+% "", "room·g/a_{0} = " %+% text_of(Fmt$fixed(per_scale, 9)) %+% " at any value of every name in it: the room is a_{0}/g", "times g: " %+% text_of(Expr$show(elem(solved, 0))) %+% " = 0, so F_{g} = " %+% text_of(Expr$show(got)) %+% "", "checked at g_{N} = 0.37, a_{0} = 0.91: the residual is " %+% text_of(Fmt$fixed(residual, 12)) %+% "", "weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = " %+% text_of(Fmt$fixed(weak, 6)) %+% "; strong, 10^{8}a_{0}: F_{g}/g_{N} = " %+% text_of(Fmt$fixed(strong, 6)) %+% "", "on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law"))
     .set(closing, "derivation", lst(roomed, scale))
     psi <- Expr$field("\\psi")
     w <- Prover$neat(Expr$sub(got, g))
@@ -7639,9 +8307,46 @@ Prover <- ray_class("Prover", Node, function(cl) {
     field <- Step$of(Fact$stands("g \\aside{field}", Prover$neat(Expr$sub(g, Expr$field("\\nabla\\psi")))), "what is felt, solved over the whole field", lst(made$fact$key, closing$fact$key), "what is felt is a record's slope, so it is what arrives and the slope of the record of the space made - not the closing read at a place, which would have curl wherever the field is not round. Round a single body the made space is a shell, its record is w itself, and the closing comes back exactly; round a disc it does not, and two places that receive the same arrival can feel differently. That is a galaxy's own curve", lst("g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w", "no curl: \\nabla\\times g = 0, as a record's slope", "a sphere: \\nabla\\psi = -w, so g = F_{g}", "a disc: \\nabla\\psi \\neq -w - solved over the field (Felt)"))
     .set(field, "derivation", lst(made))
     ratio <- Prover$neat(Expr$div(a0, own))
-    against <- Step$of(Fact$stands("\\frac{a_{0}}{cH}", ratio), "the scale against the vacuum's growth", lst(scale$fact$key, lam$fact$key), "a_{0} is v times the rate the vacuum would grow at, so against c-bar times that rate it is v alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183", lst("a_{0} = vH_{vac}, cH_{vac} = \\bar{c}H_{vac}", "\\frac{a_{0}}{cH_{vac}} = " %+% text_of(Expr$show(Prover$neat(ratio))) %+% "", "against what is measured: a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}"))
+    against <- Step$of(Fact$stands("\\frac{a_{0}}{cH}", ratio), "the scale against the vacuum's growth", lst(scale$fact$key, lam$fact$key), "a_{0} is the rate the vacuum would grow at through a heading's life, v/g times g, so against c-bar times that rate it is " %+% text_of(Expr$show(ratio)) %+% " alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = " %+% text_of(Expr$show(ratio)) %+% "\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183", lst("a_{0} = " %+% text_of(Expr$show(ratio)) %+% "·H_{vac}, cH_{vac} = \\bar{c}H_{vac}", "\\frac{a_{0}}{cH_{vac}} = " %+% text_of(Expr$show(Prover$neat(ratio))) %+% "", "against what is measured: a_{0}/cH_{0} = " %+% text_of(Expr$show(ratio)) %+% "\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}"))
     .set(against, "derivation", lst(scale))
-    return(lst(straight, potential, lam, scale, lasting, roomed, closing, made, field, against))
+    return(lst(straight, potential, lam, meeting, scale, lasting, roomed, closing, made, field, against))
+    NULL
+  })
+  statik(cl, "outside", function(felt = NULL, lasts = NULL, ...) {
+    bv <- Expr$field("\\beta")
+    closes <- Expr$pown(Expr$add(lst(Expr$num(1), Expr$mul(lst(Expr$num(neg(2)), bv, Expr$field("c"))), Expr$pown(bv, 2))), 0.5)
+    dims <- Expr$field("D")
+    over_axes <- function(e = NULL, ...) {
+      return(Prover$neat(Expr$simplify(Expr$div(Expr$add(lst(Expr$replace(e, "c", Expr$num(1)), Expr$replace(e, "c", Expr$num(neg(1))), Expr$mul(lst(Expr$num(2), Expr$sub(dims, Expr$num(1)), Expr$replace(e, "c", Expr$num(0)))))), Expr$mul(lst(Expr$num(2), dims))))))
+      NULL
+    }
+    at_rest <- function(e = NULL, ...) {
+      return(Expr$simplify(Expr$replace(e, "\\beta", Expr$num(0))))
+      NULL
+    }
+    d1 <- Expr$d(closes, "\\beta")
+    d2 <- Expr$d(d1, "\\beta")
+    s0 <- (over_axes)((at_rest)(closes))
+    s1 <- (over_axes)((at_rest)(d1))
+    s2 <- (over_axes)(Expr$mul(lst(Expr$num(0.5), (at_rest)(d2))))
+    share <- function(b = NULL, ...) {
+      return(Expr$add(lst(s0, Expr$mul(lst(s1, b)), Expr$mul(lst(s2, Expr$pown(b, 2))))))
+      NULL
+    }
+    met_share <- Prover$neat(Expr$simplify((share)(bv)))
+    b0 <- Expr$field("\\beta_{0}")
+    tau_s <- Expr$sym("\\tau")
+    more_b <- Expr$simplify(Expr$expand(Expr$sub((share)(Expr$add(lst(b0, Expr$mul(lst(felt, tau_s))))), (share)(b0))))
+    piled_b <- Expr$integrate(more_b, "\\tau")
+    if (truthy(eq(piled_b, NULL))) {
+      return(NULL)
+    }
+    excess_b <- Prover$neat(Expr$simplify(Expr$sub(Expr$replace(piled_b, "\\tau", lasts), Expr$replace(piled_b, "\\tau", Expr$num(0)))))
+    excess <- Prover$neat(Expr$simplify(Expr$replace(excess_b, "\\beta_{0}", Expr$num(0))))
+    drift <- Prover$neat(Expr$reduced(Expr$simplify(Expr$expand(Expr$div(excess_b, excess)))))
+    steady <- Prover$neat(Expr$simplify(Expr$sub((share)(b0), (share)(b0))))
+    more <- Expr$simplify(Expr$replace(more_b, "\\beta_{0}", Expr$num(0)))
+    return(lst(closes, s0, s1, s2, met_share, more_b, excess_b, excess, drift, steady, more))
     NULL
   })
   statik(cl, "at_rm", function(x = NULL, ...) {
@@ -7728,24 +8433,75 @@ Prover <- ray_class("Prover", Node, function(cl) {
     return(Step$of(Fact$stands("l'_{@t}", Expr$field("l' \\aside{at} @t")), "at a particular time", lst(rec$fact$key), "the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{l'} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it", lst("l'_{@t}: the source at l', as it was at the tick @t", "l'_{@t}.\\bar{m}: its mass then - its choice at that tick, \\beta inside it", "in the sum over the locals, @t is the tick the rays that reach l left l'")))
     NULL
   })
+  method(cl, "rule_at", function(name = NULL, rho = NULL, ...) {
+    fill <- Prover$settled(self$store)
+    lights <- eq(name, Prover$GAIN)
+    got <- lst()
+    .r <- for_each(filt(self$infos, function(t = NULL, ...) {
+      return((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (!eq(t$term$rule, NULL)))) (!truthy(t$transport)) else .x))) (!truthy(t$settles)) else .x))) (!eq(t$rays, "0")) else .x))) (!truthy(t$outside)) else .x))
+      NULL
+    }), function(t) {
+      w <- Prover$per_member(t$ray_count, Prover$members_of(t, TRUE))
+      if (truthy((if (truthy(.x <- (if (truthy(.x <- (!eq(w, NULL)))) (!eq(w, 0)) else .x))) eq((gt(w, 0)), lights) else .x))) {
+        m_push(got, Prover$neat(Expr$mul(lst(Expr$num(m_abs(w)), self$share_at(t, fill)))))
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    if (truthy(m_empty(got))) {
+      return(NULL)
+    }
+    f <- Fact$stands(name, Expr$add(got))
+    rates <- Node$new()
+    .r <- for_each(lst("\\nu", "\\sigma", "F"), function(r) {
+      if (truthy((!eq(elem(fill, r), NULL)))) {
+        set_at(rates, r, elem(fill, r))
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    e <- Expr$replace(Expr$replace(f$to, "\\tilde{\\rho}", rho), "\\rho", rho)
+    return(Prover$neat(Expr$evaluate(e, rates)))
+    NULL
+  })
   method(cl, "balance", function(rec = NULL, s = NULL, ...) {
     inf <- s$fact("is", "\\rho_{\\infty}")
     if (truthy(eq(inf, NULL))) {
       return(NULL)
     }
-    F <- Expr$simplify(Expr$evaluate(Expr$field("F"), Prover$settled(s)))
-    if (truthy((!eq(F$kind, "num")))) {
+    rho <- Expr$field("\\rho_{l}")
+    making <- self$rule_at(Prover$GAIN, rho)
+    taking <- self$rule_at(Prover$LOSS, rho)
+    if (truthy((if (truthy(.x <- eq(making, NULL))) .x else eq(taking, NULL)))) {
       return(NULL)
     }
-    rho <- Expr$field("\\rho_{l}")
-    inf_ <- Expr$field("\\rho_{\\infty}")
-    got <- Expr$mul(lst(F, Expr$sub(inf_, rho), Expr$add(lst(rho, inf_, Expr$num(r_div(1, F$value))))))
-    raw <- Expr$sub(Expr$sub(Expr$num(1), rho), Expr$mul(lst(F, Expr$to_power(rho, Expr$num(2)))))
-    diff <- Expr$simplify(Expr$expand(Expr$sub(got, raw)))
-    .w("diff", Expr$gather(Expr$expand(Expr$swap(diff, Expr$to_power(inf_, Expr$num(2)), Expr$mul(lst(Expr$num(r_div(1, F$value)), Expr$sub(Expr$num(1), inf_)))))))
-    exact <- (if (truthy(.x <- eq(diff$kind, "num"))) eq(diff$value, 0) else .x)
-    check <- (if (truthy(exact)) " - checked exact" else "")
-    return(Step$of(Fact$stands("l.balance", got), "where the making pays for the taking", lst(rec$fact$key, inf$key), "the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", lst("\\paren{1 - \\rho_{l}} - " %+% text_of(Expr$show(F)) %+% "\\rho_{l}^{2} = " %+% text_of(Expr$show(got)) %+% ", since " %+% text_of(Expr$show(F)) %+% "\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}" %+% text_of(check) %+% "", "l.balance = " %+% text_of(Expr$show(got)) %+% "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere")))
+    got <- Prover$neat(Expr$sub(making, taking))
+    fill <- Prover$settled(s)
+    at <- Node$new()
+    .set(at, key_("\\rho_{l}"), mem(fill, key_("\\rho_{\\infty}")))
+    .set(at, key_("DEG"), mem(fill, key_("DEG")))
+    inf_v <- mem(fill, key_("\\rho_{\\infty}"))
+    left <- (if (truthy(eq(inf_v, NULL))) NULL else Expr$simplify(Expr$evaluate(got, at)))
+    inf_s <- (if (truthy(eq(inf_v, NULL))) "" else Fmt$fixed(inf_v, 6))
+    check <- (if (truthy(((if (truthy(.x <- (if (truthy(.x <- (!eq(left, NULL)))) eq(left$kind, "num") else .x))) lt(m_abs(left$value), 0.000001) else .x)))) " - checked: nought at \\rho_{\\infty} = " %+% text_of(inf_s) %+% "" else "")
+    held <- lst()
+    if (truthy((if (truthy(.x <- (!eq(inf_v, NULL)))) eq(mem(at, key_("DEG")), NULL) else .x))) {
+      .set(at, key_("DEG"), self$theory$lattice$DEG)
+    }
+    if (truthy((!eq(inf_v, NULL)))) {
+      slope <- Expr$d(got, "\\rho_{l}")
+      pushed <- Expr$numeric(Expr$evaluate(slope, at), at)
+      full <- Node$new()
+      .set(full, key_("\\rho_{l}"), 1)
+      .set(full, key_("DEG"), mem(at, key_("DEG")))
+      nought <- Expr$numeric(Expr$evaluate(got, full), full)
+      away <- Expr$numeric(Expr$evaluate(slope, full), full)
+      m_push(held, "its slope at \\rho_{\\infty}: " %+% text_of(Fmt$fixed(pushed, 4)) %+% " - a density off it is pushed back")
+      if (truthy((if (truthy(.x <- lt(m_abs(nought), 0.000001))) gt(away, 0) else .x))) {
+        m_push(held, "at \\rho_{l} = 1, every way lit, it is " %+% text_of(Fmt$fixed(nought, 4)) %+% " too, and its slope there is " %+% text_of(Fmt$fixed(away, 4)) %+% " - a density off it is pushed away, so that one does not hold")
+      }
+    }
+    return(Step$of(Fact$stands("l.balance", got), "where the making pays for the taking", lst(rec$fact$key, inf$key), "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, " %+% text_of(Prover$GAIN) %+% " - less the taking - a meeting on this way's edge, " %+% text_of(Prover$LOSS) %+% " - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", m_concat(lst("" %+% text_of(Prover$GAIN) %+% " at \\rho_{l}: " %+% text_of(Expr$show(making)) %+% "", "" %+% text_of(Prover$LOSS) %+% " at \\rho_{l}: " %+% text_of(Expr$show(taking)) %+% "", "l.balance = " %+% text_of(Expr$show(got)) %+% "" %+% text_of(check) %+% "", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"), held)))
     NULL
   })
   method(cl, "record_S", function(rec = NULL, folded = NULL, ...) {
@@ -7754,7 +8510,20 @@ Prover <- ray_class("Prover", Node, function(cl) {
     }
     rho <- Expr$field("\\rho_{l}")
     k <- self$fold_weight
-    worth <- Expr$add(lst(Expr$mul(lst(Expr$sub(Expr$field("DEG"), Expr$field("S")), Expr$sub(Expr$num(1), rho))), Expr$neg(Expr$mul(lst(Expr$field("DEG"), Expr$field("l.balance"))))))
+    clears <- or_else(self$rule_at(Prover$GAIN, rho), Expr$sub(Expr$num(1), rho))
+    fold_src <- Prover$source_of("Vertex.fold")
+    guarded <- (if (truthy(.x <- (if (truthy(.x <- m_contains(fold_src, "!b.alive"))) m_contains(fold_src, "hold") else .x))) lt(m_index_of(fold_src, "return if"), m_index_of(fold_src, "folds[")) else .x)
+    fill <- Prover$settled(self$store)
+    backs <- filt(self$infos, function(t = NULL, ...) {
+      return((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (!eq(t$term$rule, NULL)))) (!truthy(t$transport)) else .x))) (!truthy(t$settles)) else .x))) (!eq(t$held, "0")) else .x))) (!eq(t$rays, "0")) else .x))) gt(Expr$numeric(Expr$evaluate(t$held_count, fill), fill), 0) else .x))
+      NULL
+    })
+    handed <- Prover$neat(Expr$add(m_map(backs, function(t = NULL, ...) {
+      return(t$held_count)
+      NULL
+    })))
+    writes <- (if (truthy(((if (truthy(.x <- guarded)) (!truthy(m_empty(backs))) else .x)))) Expr$mul(lst(k, handed, clears)) else Expr$sub(Expr$mul(lst(Expr$field("DEG"), clears)), Expr$mul(lst(Expr$field("DEG"), Expr$field("l.balance")))))
+    worth <- Expr$add(lst(writes, Expr$neg(Expr$mul(lst(Expr$field("S"), clears)))))
     rhs <- Prover$neat(Expr$expand(Expr$div(Expr$replace(worth, "S", Expr$mul(lst(k, Expr$field("n_{f}")))), k)))
     return(Step$of(Fact$stands("\\Delta_{t}n_{f}", rhs), "the folds, written and cleared", lst(rec$fact$key), "the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds " %+% text_of(Expr$show(k)) %+% " rays, so in folds the meetings' share is the balance's taking over " %+% text_of(Expr$show(k)) %+% "", lst("a meeting: " %+% text_of(Expr$show(k)) %+% " rays in, one fold out", "\\Delta_{t}n_{f} = " %+% text_of(Expr$show(rhs)) %+% "")))
     NULL
@@ -8120,6 +8889,23 @@ Prover <- ray_class("Prover", Node, function(cl) {
     return(lst(law, c2, c1, c0, root))
     NULL
   })
+  method(cl, "standing_step", function(s = NULL, ...) {
+    inf <- s$fact("is", "\\rho_{\\infty}")
+    if (truthy(eq(inf, NULL))) {
+      return(NULL)
+    }
+    deg <- self$theory$lattice$DEG
+    at <- Node$new()
+    .set(at, key_("DEG"), deg)
+    rho <- Expr$numeric(Expr$evaluate(inf$to, at), at)
+    if (truthy((!truthy(Fmt$finite(rho))))) {
+      return(NULL)
+    }
+    nu <- r_mul(rho, rho)
+    st <- Standing$of(rho, nu, deg)
+    return(Step$of(Fact$stands("\\eta", Expr$num(st$eta)), "what stands in the settled vacuum", lst(inf$key), "a meeting OFFERS a swallow of two standing points (Vertex.fold) and the pass takes it where each of the two went with the other, by the coin on their edge - one in 1 + K, K the other swallows either was offered (World.settle). A creation hands back the point itself where it was folded away, and its last held point where it stands, each point once a pass (Vertex.unfold). So which points stand, and what they hold, is a chain the rules run: here it is run tick by tick in their own order, ANNIHILATION before CREATION, at the settled density and at \\nu = \\rho_{\\infty}^{2}, the share that creates where the making pays for the meetings. The rays at a meeting stand where the tick before left them: a point created then has every way lit and stands; any other is lit on a way at what a way keeps past creation, (\\rho - \\nu)/(1 - \\nu). What it settles to is the four shares the gates are read at: \\xi, a meeting's end standing; \\eta, a creating point standing; h, a standing point holding any; \\mu, an offered swallow taken. A creation hands a point back at 1 - \\eta + \\eta h, and grows one where it has none, at \\eta(1 - h)", lst("on the theory's lattice: DEG = " %+% text_of(deg) %+% ", \\rho_{\\infty} = " %+% text_of(Fmt$fixed(rho, 4)) %+% ", \\nu = " %+% text_of(Fmt$fixed(nu, 4)) %+% "", "standing as a tick opens: " %+% text_of(Fmt$fixed(st$opened, 4)) %+% "", "\\xi = " %+% text_of(Fmt$fixed(st$xi, 4)) %+% "", "\\mu = " %+% text_of(Fmt$fixed(st$mu, 4)) %+% "", "h = " %+% text_of(Fmt$fixed(st$h, 4)) %+% "", "a point handed back a creation: 1 - \\eta + \\eta h = " %+% text_of(Fmt$fixed(r_add(r_sub(1, st$eta), r_mul(st$eta, st$h)), 4)) %+% "", "\\eta = " %+% text_of(Fmt$fixed(st$eta, 4)) %+% "")))
+    NULL
+  })
   statik(cl, "is_root", function(st = NULL, ...) {
     return(eq(st$via, "the reading"))
     NULL
@@ -8152,6 +8938,7 @@ Prover <- ray_class("Prover", Node, function(cl) {
     back <- (if (truthy(eq(agg, NULL))) NULL else self$remembered(s, agg))
     each <- (if (truthy(eq(back, NULL))) NULL else self$from_each(s, back))
     known <- (if (truthy(eq(each, NULL))) NULL else self$forgotten(s, each, settled))
+    since <- (if (truthy(eq(known, NULL))) NULL else self$started(s, each, known))
     pull <- (if (truthy(eq(known, NULL))) NULL else self$felt(s, known, settled))
     one_ <- (if (truthy(eq(pull, NULL))) NULL else self$one_body(s, pull))
     rec <- (if (truthy(eq(pull, NULL))) NULL else self$record_of_all(known, pull, settled))
@@ -8172,13 +8959,17 @@ Prover <- ray_class("Prover", Node, function(cl) {
     bent_far <- (if (truthy(((if (truthy(.x <- eq(bent, NULL))) .x else eq(known, NULL))))) NULL else self$bent_far(bent, known, quiet))
     here <- (if (truthy(((if (truthy(.x <- eq(big_s, NULL))) .x else eq(bal, NULL))))) NULL else self$record_here(big_s, bal))
     slope <- (if (truthy(eq(here, NULL))) NULL else self$record_slope(here, s))
-    solved <- filt(lst(back, each, known, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope), function(x = NULL, ...) {
+    solved <- filt(lst(back, each, known, since, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope), function(x = NULL, ...) {
       return((!eq(x, NULL)))
       NULL
     })
-    chain <- m_concat(m_concat(m_concat(m_concat(line, lst(self$isotropic_population, filled, spaced, folded, one, whole)), (if (truthy(eq(settled, NULL))) lst() else lst(settled, short))), (if (truthy(eq(agg, NULL))) lst() else lst(agg))), solved)
+    chain <- m_concat(m_concat(m_concat(m_concat(line, lst(self$isotropic_population(s), filled, spaced, folded, one, whole)), (if (truthy(eq(settled, NULL))) lst() else lst(settled, short))), (if (truthy(eq(agg, NULL))) lst() else lst(agg))), solved)
+    stood <- self$standing_step(s)
     named <- Keyed$new()
-    .r <- for_each(filt(lst(rays_l, space_l, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope), function(x = NULL, ...) {
+    if (truthy((!eq(stood, NULL)))) {
+      named$set(stood$fact$of, stood)
+    }
+    .r <- for_each(filt(lst(rays_l, space_l, since, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope), function(x = NULL, ...) {
       return((!eq(x, NULL)))
       NULL
     }), function(st) {
@@ -9010,10 +9801,29 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
     NULL
   })
   static_getter(cl, "RULES", function() {
-    return(m_concat(m_concat(lst(Inferences$room_balance, Inferences$ehrhart, Inferences$counting, Inferences$reaching, Inferences$mass_of, Inferences$saturating, Inferences$spreading, Inferences$screening, Inferences$refracting, Inferences$accumulating, Inferences$substituting, Inferences$metric_of, Inferences$relativity, Inferences$balancing, Inferences$unbiased, Inferences$free_path, Inferences$summing, Inferences$horizon, Inferences$bending, Inferences$crossing, Inferences$near_field, Inferences$shadowing, Inferences$receiving, Inferences$moved, Inferences$receding, Inferences$shortfall, Inferences$keeping, Inferences$transporting, Inferences$assembling, Inferences$channelling, Inferences$closing, Inferences$arrangement, Inferences$scale_crossed, Inferences$orbiting, Inferences$curve_ends, Inferences$curves_of_each, Inferences$crowding_of_arrivals, Inferences$making_rate, Inferences$hubble_rate, Inferences$expansion_scale, Inferences$coincidence, Inferences$crowding, Inferences$at_that_density, Inferences$in_motion), m_map(Inferences$IN_FULL, function(of = NULL, ...) {
+    return(m_concat(m_concat(lst(Inferences$room_balance, Inferences$ehrhart, Inferences$counting, Inferences$reaching, Inferences$mass_of, Inferences$saturating, Inferences$forgetting, Inferences$spreading, Inferences$screening, Inferences$refracting, Inferences$accumulating, Inferences$substituting, Inferences$metric_of, Inferences$relativity, Inferences$balancing, Inferences$free_path, Inferences$summing, Inferences$horizon, Inferences$bending, Inferences$crossing, Inferences$near_field, Inferences$shadowing, Inferences$receiving, Inferences$moved, Inferences$receding, Inferences$shortfall, Inferences$keeping, Inferences$transporting, Inferences$assembling, Inferences$channelling, Inferences$closing, Inferences$arrangement, Inferences$scale_crossed, Inferences$orbiting, Inferences$curve_ends, Inferences$curves_of_each, Inferences$crowding_of_arrivals, Inferences$making_rate, Inferences$hubble_rate, Inferences$expansion_scale, Inferences$coincidence, Inferences$crowding, Inferences$at_that_density, Inferences$in_motion), m_map(Inferences$IN_FULL, function(of = NULL, ...) {
       return(Inferences$writing_out(of))
       NULL
     })), lst(Inferences$can_it_push, Inferences$in_three)))
+    NULL
+  })
+  static_getter(cl, "forgetting", function() {
+    return(Inference$new(name = "a choice, read on the shell's average", because = "a source decides which of its ways to light; what it put out is conserved, so all of it crosses every shell whatever it chose, and the line reads what is at a site on the shell's average", fire = function(s = NULL, ...) {
+      out <- lst()
+      medium <- s$get("isotropic", "\\delta")
+      if (truthy(eq(medium, NULL))) {
+        return(lst())
+      }
+      .r <- for_each(s$all("conserved"), function(c) {
+        if (truthy((if (truthy(.x <- (!truthy(s$has("isotropic", c$of))))) (!truthy(s$has("averaged", c$of))) else .x))) {
+          m_push(out, Step$of(Fact$new(kind = "averaged", of = c$of), "a choice, read on the shell's average", lst(c$key, medium$fact$key), "a source is free to choose which of its ways it lights, so " %+% text_of(c$of) %+% " can favour any of them, and nothing here says it does not. But it is conserved on its way out, so all of it crosses every shell whatever was chosen - and the shell, in a medium that goes every way alike, is the same however it is turned. So what is at a site averaged over the shell is the whole over the shell's sites, exactly; where on the shell it is, is the choice, and the choice stays inside l.choose", lst("the choice is the source's: l.choose over its ways", "" %+% text_of(c$of) %+% " is conserved: all of it crosses every shell", "\\delta goes every way alike, so a shell has no side the medium favours", "so " %+% text_of(c$of) %+% " per site is read on the shell's average")))
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      return(out)
+      NULL
+    }))
     NULL
   })
   static_getter(cl, "spreading", function() {
@@ -9024,14 +9834,15 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
         return(lst())
       }
       .r <- for_each(s$all("conserved"), function(c) {
-        if (truthy(s$has("isotropic", c$of))) {
+        if (truthy((if (truthy(.x <- s$has("isotropic", c$of))) .x else s$has("averaged", c$of)))) {
+          spread_by <- (if (truthy(s$has("isotropic", c$of))) Fact$key_of("isotropic", c$of) else Fact$key_of("averaged", c$of))
           shell <- s$fact("grows", "shell")
           if (truthy((if (truthy(.x <- (!eq(shell, NULL)))) (!truthy(s$has("is", "" %+% text_of(c$of) %+% " per site"))) else .x))) {
             crossing <- Expr$sub(Expr$mul(lst(shell$to, Expr$field("x"), v)), Expr$sym(c$of))
             parts_ <- m_split(Expr, Expr$simplify(Expr$expand(crossing)), "x")
             flux <- Expr$simplify(Expr$mul(lst(Expr$sym(c$of), Expr$pown(shell$to, neg(1)))))
             per <- (if (truthy(eq(parts_, NULL))) Expr$simplify(Expr$mul(lst(flux, Expr$pown(v, neg(1))))) else Expr$simplify(Expr$reduced(Expr$div(Expr$neg(elem(parts_, 1)), elem(parts_, 0)))))
-            m_push(out, Inferences$step("" %+% text_of(c$of) %+% " per site", per, "spreading", lst(c$key, Fact$key_of("isotropic", c$of), shell$key), "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", lst("what crosses one site: " %+% text_of(c$of) %+% "/shell = " %+% text_of(Expr$show(flux)) %+% "", "and it dwells 1/v there, with v = " %+% text_of(Expr$show(v)) %+% " off turns's own draw", "" %+% text_of(c$of) %+% " per site = " %+% text_of(Expr$show(per)) %+% "")))
+            m_push(out, Inferences$step("" %+% text_of(c$of) %+% " per site", per, "spreading", lst(c$key, spread_by, shell$key), "count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not", lst("what crosses one site: " %+% text_of(c$of) %+% "/shell = " %+% text_of(Expr$show(flux)) %+% "", "and it dwells 1/v there, with v = " %+% text_of(Expr$show(v)) %+% " off turns's own draw", "" %+% text_of(c$of) %+% " per site = " %+% text_of(Expr$show(per)) %+% "")))
           }
         }
         CONTINUE
@@ -9657,7 +10468,7 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
         return(lst())
       }
       grows <- (if (truthy(eq(mat, NULL))) rec$to else Expr$add(lst(rec$to, mat$to)))
-      .w("grows", (if (truthy(eq(eps, NULL))) grows else Expr$add(lst(grows, eps$to))))
+      .w("grows", (if (truthy(eq(eps, NULL))) grows else Expr$add(lst(grows, Inferences$growth_beside(s)))))
       H <- Expr$simplify(Expr$mul(lst(grows, Expr$pown(Inferences$D, neg(1)))))
       own <- (if (truthy(eq(eps, NULL))) lst() else lst(Inferences$step("H_{\\Lambda}", Expr$simplify(Expr$mul(lst(eps$to, Expr$pown(Inferences$D, neg(1))))), "the rate the empty vacuum expands at", lst(eps$key), "of what the world grows by, the part the empty vacuum grows on its own: it does not thin as the matter does, so it is the same rate at every epoch - a cosmological constant, and the one rate a scale can be set by", lst("H_{\\Lambda} = \\varepsilon/D"))))
       return(m_concat(own, lst(Inferences$step("H", H, "the rate the whole of it expands at", (if (truthy(eq(mat, NULL))) lst(rec$key, a0$key) else lst(rec$key, a0$key, mat$key)), "every point makes a_{0} of room a tick, so what is inside a radius grows at that times how many points there are - which ehrhart counted as R^{D}. Turning a growth in ROOM into a growth in RADIUS goes through that count, and it leaves a_{0}/D rather than a_{0}. Reading recession/R instead gives the rate along a LINE, which is what receding is about and is not what a Hubble rate stands: the line has R points in it and the ball has R^{D}, and the difference is a count of the tiling", lst("every point makes a_{0} = " %+% text_of(Expr$show(a0$to)) %+% " a tick", "inside R there are R^{D} of them, so \\dot{V} = a_{0}V with V \\propto R^{D}", "DR^{D-1}\\dot{R} = a_{0}R^{D}", "H = (what the space line nets + what the world's matter grows + what the empty vacuum grows)/D = " %+% text_of(Expr$show(H)) %+% "")))))
@@ -9728,7 +10539,7 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
     NULL
   })
   static_getter(cl, "closing", function() {
-    return(Inference$new(name = "the phase between the two pulses, which the body's own acceleration keeps from cancelling", because = "the vacuum pulses every other tick and a source moves or pulses and never both, so moving shifts the phase between them - and an accelerating body keeps changing that shift, so it accumulates instead of averaging away", fire = function(s = NULL, ...) {
+    return(Inference$new(name = "the outside a body meets, which its own acceleration makes stale", because = "a body meets the vacuum's rays at the speed it closes on them, and the ones crossing its path from the side faster whichever way it goes - so the faster it goes the more of the outside it meets. Steady, that never changes; accelerating, it meets more than its heading began with all through the heading's life, and the room the vacuum makes meanwhile is what is added", fire = function(s = NULL, ...) {
       gN <- s$fact("is", "g_{N}")
       lam <- s$fact("is", "\\lambda")
       spd <- s$fact("is", "v")
@@ -9748,6 +10559,14 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
         return(lst())
       }
       life <- Prover$neat(Expr$div(Expr$neg(elem(life_p, 1)), elem(life_p, 0)))
+      out_ <- Prover$outside(felt_, life)
+      if (truthy(eq(out_, NULL))) {
+        return(lst())
+      }
+      steady_ <- Expr$simplify(Expr$replace(elem(out_, 10), "g", Expr$num(0)))
+      if (truthy((if (truthy(.x <- (!eq(steady_$kind, "num")))) .x else (!eq(steady_$value, 0))))) {
+        return(lst())
+      }
       grown <- Expr$integrate(rate$to, "\\tau")
       if (truthy(eq(grown, NULL))) {
         return(lst())
@@ -9779,8 +10598,8 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
       .set(check, key_("a_{0}"), 0.11)
       g_v <- Expr$numeric(got, check)
       residual <- m_abs((r_sub(g_v, r_mul(0.37, (r_add(1, r_div(0.11, g_v)))))))
-      via <- "the phase between the two pulses, which the body's own acceleration keeps from cancelling"
-      return(lst(Inferences$step("a_{0}", scale, via, lst(rate$key, spd$key), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else", lst("the scale is set by what does not change: the empty vacuum's own growth", "v = " %+% text_of(Expr$show(spd$to)) %+% "", "H_{\\Lambda} = " %+% text_of(Expr$show(rate$to)) %+% "", "a heading lives v/g = " %+% text_of(Expr$show(life)) %+% "", "the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " %+% text_of(Expr$show(room)) %+% "", "per unit of 1/g: a_{0} = " %+% text_of(Expr$show(scale)) %+% "")), Inferences$step("F_{g} as one equation", one, via, lst(gN$key, lam$key), "what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", lst("a heading lasts v/g, and the vacuum grows " %+% text_of(Expr$show(rate$to)) %+% " a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " %+% text_of(Expr$show(room)) %+% "", "that over a_{0}/g is " %+% text_of(Fmt$fixed(per_scale, 9)) %+% " at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " %+% text_of(Expr$show(c2)) %+% "g^{2} + \\paren{" %+% text_of(Expr$show(c1)) %+% "}g + " %+% text_of(Expr$show(c0)) %+% " = 0", "the positive root: " %+% text_of(Expr$show(got)) %+% "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " %+% text_of(Fmt$fixed(residual, 12)) %+% "")), Inferences$step("F_{g}", got, via, lst(gN$key, lam$key), "CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", lst("CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two", "propel + EMISSION: a source moves or pulses, never both -> the second pulse", "an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity", "each move flips it, opposite ways fore and aft", "constant speed: the flips cancel.  accelerating: they accumulate, at g", "a flip counts only while the carrier lasts, which is one mean free path", "\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v", "an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips", "g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over", "g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " %+% text_of(Expr$show(got)) %+% ""))))
+      via <- "the outside a body meets, which its own acceleration makes stale"
+      return(lst(Inferences$step("a_{0}", scale, via, lst(rate$key, spd$key), "THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH THROUGH A STALE HEADING, v H_{\\Lambda}, and it is the same at every place and every epoch. A body meets more of the outside the faster it goes: the rays crossing its path from the side close on it faster whichever way it goes. Steady, it meets what its heading began with all along; accelerating, it meets more all through the heading's life v/g, so the heading is stale, and what is added is the room the vacuum makes meanwhile. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows; read as the age, a_{0} was three to four times larger at z = 2 - so neither. What does not change with the matter or the age is the vacuum's own growth, H_{\\Lambda}", lst("the scale is set by what does not change: the empty vacuum's own growth", "v = " %+% text_of(Expr$show(spd$to)) %+% "", "H_{\\Lambda} = " %+% text_of(Expr$show(rate$to)) %+% "", "a heading lives v/g = " %+% text_of(Expr$show(life)) %+% "", "met at \\beta: " %+% text_of(Expr$show(elem(out_, 4))) %+% "", "beyond what it met, a tick, from rest: " %+% text_of(Expr$show(elem(out_, 10))) %+% "", "steady: " %+% text_of(Expr$show(steady_)) %+% " - never stale", "the room through a stale heading: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = " %+% text_of(Expr$show(room)) %+% "", "per unit of 1/g: a_{0} = " %+% text_of(Expr$show(scale)) %+% "")), Inferences$step("F_{g} as one equation", one, via, lst(gN$key, lam$key), "what is felt is what arrives, on the room the vacuum makes while an accelerating body's heading is stale - which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold", lst("a heading lasts v/g and is stale all through it; the vacuum grows " %+% text_of(Expr$show(rate$to)) %+% " a tick: " %+% text_of(Expr$show(room)) %+% "", "that over a_{0}/g is " %+% text_of(Fmt$fixed(per_scale, 9)) %+% " at any value of every name in it", "g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}", "times g: " %+% text_of(Expr$show(c2)) %+% "g^{2} + \\paren{" %+% text_of(Expr$show(c1)) %+% "}g + " %+% text_of(Expr$show(c0)) %+% " = 0", "the positive root: " %+% text_of(Expr$show(got)) %+% "", "put back at g_{N} = 0.37, a_{0} = 0.11: off by " %+% text_of(Fmt$fixed(residual, 12)) %+% "")), Inferences$step("F_{g}", got, via, lst(gN$key, lam$key), "a vacuum ray goes at one; a body going at \\beta closes on it at |u - \\beta e|, and over every way the fore and the aft cancel and the rays from the side are left, which it meets faster whichever way it goes. So a faster body meets more of the outside. AT A CONSTANT SPEED NOTHING IS NEW against what it met when its heading began; under an acceleration it meets more than that all through the heading's life, v/g, so the heading is stale, and the vacuum makes room meanwhile at its own growth - the mismatch says when, the growth how much. That is what puts g on the right-hand side: the room is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole", lst("closing speed: " %+% text_of(Expr$show(elem(out_, 0))) %+% "", "over the D axes, first order: " %+% text_of(Expr$show(elem(out_, 2))) %+% " - fore against aft", "second order: " %+% text_of(Expr$show(elem(out_, 3))) %+% " - the rays from the side", "steady: beyond what was met, " %+% text_of(Expr$show(elem(out_, 9))) %+% "", "accelerating: more than nought all through v/g - stale", "the room: a_{0}/g, a_{0} = " %+% text_of(Expr$show(scale)) %+% "", "g^{2} - g_{N}g - g_{N}a_{0} = 0", "F_{g} = " %+% text_of(Expr$show(got)) %+% ""))))
       NULL
     }))
     NULL
@@ -10201,6 +11020,15 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
     }))
     NULL
   })
+  statik(cl, "growth_beside", function(s = NULL, ...) {
+    eps <- s$fact("is", "\\varepsilon")
+    if (truthy(eq(eps, NULL))) {
+      return(NULL)
+    }
+    own <- s$fact("is", "what the space line grows where rays meet")
+    return((if (truthy(eq(own, NULL))) eps$to else Expr$simplify(Expr$expand(Expr$sub(eps$to, own$to)))))
+    NULL
+  })
   static_getter(cl, "receding", function() {
     return(Inference$new(name = "space is made between them, and there is more of it the further apart they are", because = "every neutral point between two bodies makes space, so the room between them grows at the net rate times how many points there are - which is how far apart they are", fire = function(s = NULL, ...) {
       line <- s$fact("is", "the space line nets")
@@ -10211,7 +11039,7 @@ Inferences <- ray_class("Inferences", Node, function(cl) {
       }
       net <- line$to
       .w("net", (if (truthy(eq(mat, NULL))) net else Expr$add(lst(net, mat$to))))
-      .w("net", (if (truthy(eq(eps, NULL))) net else Expr$add(lst(net, eps$to))))
+      .w("net", (if (truthy(eq(eps, NULL))) net else Expr$add(lst(net, Inferences$growth_beside(s)))))
       rec <- Expr$simplify(Expr$mul(lst(net, Inferences$rbar)))
       return(lst(Inferences$step("recession", rec, "space is made between them, and there is more of it the further apart they are", lst(line$key), "the space line says every neutral point makes space at the net of what the splitting makes and the meetings take. Between two bodies there are as many such points as there is distance, so the room between them grows at that rate times that distance - nothing is pushing them and they are carried apart anyway, faster the further apart they already are", lst("\\partial_{t}s = " %+% text_of(Expr$show(net)) %+% ", every term of the space line", "points between two bodies R apart: R of them", "recession = " %+% text_of(Expr$show(rec)) %+% ""))))
       NULL
@@ -10331,6 +11159,35 @@ Aggregate <- ray_class("Aggregate", Node, function(cl) {
     return(Aggregate$numeric_of(self$net, e))
     NULL
   })
+  method(cl, "read_expr", function(id = NULL, ...) {
+    f <- (if (truthy(eq(id, NULL))) NULL else self$store$fact("is", "the density " %+% text_of(id) %+% " reads"))
+    return((if (truthy(eq(f, NULL))) NULL else Expr$simplify(Expr$evaluate(f$to, self$rates))))
+    NULL
+  })
+  getter(cl, "rates", function() {
+    e <- Node$new()
+    .r <- for_each(lst("\\sigma", "\\nu", "F"), function(n) {
+      v <- self$store$fact("is", n)
+      if (truthy((if (truthy(.x <- (!eq(v, NULL)))) eq(Expr$simplify(v$to)$kind, "num") else .x))) {
+        set_at(e, n, Expr$simplify(v$to)$value)
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    return(e)
+    NULL
+  })
+  field(cl, "reads_for", function() Node$new())
+  method(cl, "density_read", function(id = NULL, rho = NULL, ...) {
+    key <- or_else(id, "")
+    if (truthy(eq(elem(self$reads_for, key), NULL))) {
+      set_at(self$reads_for, key, or_else(self$read_expr(id), Expr$field("\\rho")))
+    }
+    at <- Node$new()
+    .set(at, key_("\\rho"), rho)
+    return(Expr$numeric(elem(self$reads_for, key), at))
+    NULL
+  })
   getter(cl, "root_of_net", function() {
     lo <- 0
     hi <- 1
@@ -10396,7 +11253,16 @@ Aggregate <- ray_class("Aggregate", Node, function(cl) {
     e <- self$env
     .set(e, key_("\\rho"), self$rho_inf)
     .set(e, key_("\\rho_{\\infty}"), self$rho_inf)
+    st <- self$standing
+    .set(e, key_("\\xi"), st$xi)
+    .set(e, key_("\\eta"), st$eta)
+    .set(e, key_("h"), st$h)
+    .set(e, key_("\\mu"), st$mu)
     return(e)
+    NULL
+  })
+  getter(cl, "standing", function() {
+    return(Standing$of(self$rho_inf, r_mul(self$rho_inf, self$rho_inf), self$DEG))
     NULL
   })
   getter(cl, "nf_inf", function() {
@@ -11280,6 +12146,7 @@ Medium <- ray_class("Medium", Node, function(cl) {
     .set(s, key_("ω"), (if (truthy(eq(om, NULL))) 1 else om))
     .set(s, key_("β"), 0)
     .set(s, key_("m_l"), 0)
+    self$aggregate$standing$put_in(s)
     .r <- for_each(self$terms, function(t) {
       if (truthy((if (truthy(.x <- (!eq(t$rate, NULL)))) eq(elem(s, t$rate), NULL) else .x))) {
         set_at(s, t$rate, 1)
@@ -11291,7 +12158,10 @@ Medium <- ray_class("Medium", Node, function(cl) {
     NULL
   })
   method(cl, "share", function(t = NULL, s = NULL, ...) {
+    was <- mem(s, key_("ρ"))
+    .set(s, key_("ρ"), self$aggregate$density_read((if (truthy(eq(t$rule, NULL))) NULL else t$rule$id), was))
     v <- t$doing$share$at(s)
+    .set(s, key_("ρ"), was)
     return((if (truthy(lt(v, 0))) 0 else ((if (truthy(gt(v, 1))) 1 else v))))
     NULL
   })
@@ -12259,7 +13129,7 @@ Medium <- ray_class("Medium", Node, function(cl) {
       return(elem(self$nf_was, c))
       NULL
     })
-    if (!truthy(self$lit)) {
+    if (!truthy((if (truthy(.x <- self$lit)) (!truthy(self$vacuum)) else .x))) {
       .r <- for_range(cells, function(c) {
         s <- self$symbols(elem(self$rho_was, c), elem(self$nf_was, c))
         .set(s, key_("n_f"), elem(self$nf_was, c))
@@ -13894,6 +14764,9 @@ Ink <- ray_class("Ink", Node, function(cl) {
   field(cl, "every", function() FALSE)
   field(cl, "top", function() 0)
   field(cl, "centre", function() NULL)
+  field(cl, "span", function() NULL)
+  field(cl, "even", function() FALSE)
+  field(cl, "middle", function() FALSE)
 })
 
 Side <- ray_class("Side", Node, function(cl) {
@@ -13957,18 +14830,23 @@ Strip <- ray_class("Strip", Node, function(cl) {
   })
   statik(cl, "run", function(w = NULL, ids = NULL, ...) {
     .r <- for_each(ids, function(rid) {
-      rule <- m_first(filt(w$theory$rules, function(r = NULL, ...) {
+      if (truthy((!truthy(m_some(w$theory$rules, function(r = NULL, ...) {
         return(eq(r$id, rid))
         NULL
-      }))
-      if (truthy(eq(rule, NULL))) {
+      }))))) {
         (fail)("" %+% text_of(w$theory$name) %+% " has no rule " %+% text_of(rid) %+% "")
       }
-      .r <- for_each(rule$matches(w), function(x) {
-        rule$apply(x)
-        CONTINUE
-      })
-      if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .r <- for_each(filt(w$theory$rules, function(r = NULL, ...) {
+      return(m_some(ids, function(rid = NULL, ...) {
+        return(eq(rid, r$id))
+        NULL
+      }))
+      NULL
+    }), function(rule) {
+      w$one_pass(rule)
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
@@ -14016,17 +14894,36 @@ Strip <- ray_class("Strip", Node, function(cl) {
     return("")
     NULL
   })
-  statik(cl, "lane", function(w = NULL, ink = NULL, ...) {
-    pts <- m_map(w$live, function(v = NULL, ...) {
-      return(elem(v$at$components, 0))
+  statik(cl, "lane", function(w = NULL, ink = NULL, closed = NULL, ...) {
+    if (truthy(eq(closed, NULL))) {
+      .w("closed", 1)
+    }
+    place <- function(v = NULL, ...) {
+      root <- v
+      while (truthy((!truthy(root$alive)))) {
+        .w("root", root$folded_into)
+      }
+      if (truthy((!truthy(ink$middle)))) {
+        return(elem(root$at$components, 0))
+      }
+      own <- elem(v$at$components, 0)
+      mid <- r_div(m_reduce(root$held, elem(root$at$components, 0), function(sum = NULL, h = NULL, ...) {
+        return(r_add(sum, elem(h$at$components, 0)))
+        NULL
+      }), (r_add(len(root$held), 1)))
+      return(r_add(own, r_mul((r_sub(mid, own)), closed)))
+      NULL
+    }
+    pts <- m_map(((if (truthy(eq(closed, 1))) w$live else w$vertices)), function(v = NULL, ...) {
+      return((place)(v))
       NULL
     })
-    sides <- m_reduce(w$live, lst(), function(out = NULL, v = NULL, ...) {
+    sides <- m_reduce(w$vertices, lst(), function(out = NULL, v = NULL, ...) {
       return(m_reduce(filt(v$rays, function(r = NULL, ...) {
         return(r$active)
         NULL
       }), out, function(o = NULL, r = NULL, ...) {
-        return(m_push(o, Side$new(at = elem(v$at$components, 0), sign = elem(r$along$components, 0), ink = ink$ink_of(r))))
+        return(m_push(o, Side$new(at = (place)(v), sign = elem(r$along$components, 0), ink = ink$ink_of(r))))
         NULL
       }))
       NULL
@@ -14090,9 +14987,14 @@ Strip <- ray_class("Strip", Node, function(cl) {
     }))
     NULL
   })
-  statik(cl, "tell", function(id = NULL, what = NULL, lanes = NULL, ink = NULL, ...) {
-    .set(ink, "centre", Strip$centre_of(lanes))
-    PER <- 40
+  statik(cl, "tell", function(id = NULL, what = NULL, lanes = NULL, ink = NULL, per = NULL, ...) {
+    if (truthy(eq(per, NULL))) {
+      .w("per", 40)
+    }
+    if (truthy(eq(ink$centre, NULL))) {
+      .set(ink, "centre", Strip$centre_of(lanes))
+    }
+    PER <- per
     HOLD <- 1
     return(Picture$new(id = id, what = what, width = 900, height = 110, frames = r_mul((r_add(len(lanes), HOLD)), PER), paint = function(played = NULL, ...) {
       return(Unrolling$new(lanes = lanes, ink = ink, per = PER))
@@ -14254,6 +15156,9 @@ Strip <- ray_class("Strip", Node, function(cl) {
     if (truthy((!eq(ink$centre, NULL)))) {
       .w("EXT", r_add(Fmt$max(r_sub(ink$centre, lo), r_sub(hi, ink$centre)), 0.4))
     }
+    if (truthy((!eq(ink$span, NULL)))) {
+      .w("EXT", ink$span)
+    }
     HEAD <- ink$top
     PAD <- Strip$PAD
     MID <- Strip$MID
@@ -14308,6 +15213,14 @@ Strip <- ray_class("Strip", Node, function(cl) {
             NULL
           }))), 2)))
         }
+        order <- m_sorted_by(l$points, function(p = NULL, ...) {
+          return(p)
+          NULL
+        })
+        at <- function(p = NULL, ...) {
+          return((if (truthy(ink$even)) (X)(k_, r_sub((or_else(m_index_of(order, p), 0)), r_div((r_sub(len(order), 1)), 2))) else (X)(k_, p)))
+          NULL
+        }
         s$stroke_style("rgba(" %+% text_of(Ink$NEUTRAL) %+% "," %+% text_of(ink$line) %+% ")")
         s$line_width(1)
         s$begin_path
@@ -14318,7 +15231,7 @@ Strip <- ray_class("Strip", Node, function(cl) {
           if (truthy((if (truthy(.x <- ink$every)) .x else (!eq(mem(rel, key_("" %+% text_of(p) %+% "")), NULL))))) {
             s$fill_style("rgba(" %+% text_of(Ink$NEUTRAL) %+% "," %+% text_of(ink$dot) %+% ")")
             s$begin_path
-            s$arc((X)(k_, p), y, 2.6, 0, r_mul(2, pi))
+            s$arc((at)(p), y, 2.6, 0, r_mul(2, pi))
             s$fill
           }
           CONTINUE
@@ -14355,9 +15268,16 @@ Strip <- ray_class("Strip", Node, function(cl) {
         TIP <- r_mul(HEADW, 0.55)
         LEN <- r_sub(REACH, BASE)
         SEEN <- r_sub(TIP, r_div(BAR, 0.84))
+        apart <- function(sd = NULL, ...) {
+          return((if (truthy(m_some(l$sides, function(o = NULL, ...) {
+            return((if (truthy(.x <- eq(o$at, sd$at))) (!eq(o$sign, sd$sign)) else .x))
+            NULL
+          }))) r_mul(r_mul(sd$sign, HEADW), 1.05) else 0))
+          NULL
+        }
         .r <- for_each(l$sides, function(sd) {
-          px <- (X)(k_, sd$at)
-          s$stroke_style("rgba(" %+% text_of(sd$ink) %+% "," %+% text_of(ink$behind) %+% ")")
+          px <- r_add((at)(sd$at), (apart)(sd))
+          s$stroke_style("rgba(" %+% text_of(sd$ink) %+% "," %+% text_of((if (truthy(eq((apart)(sd), 0))) ink$behind else 0)) %+% ")")
           s$line_width(BAR)
           s$begin_path
           s$move_to(r_sub(px, r_mul(sd$sign, (r_add(BASE, LEN)))), y)
@@ -14372,7 +15292,7 @@ Strip <- ray_class("Strip", Node, function(cl) {
         })
         if (!is.null(.r)) return(.r[[1]])
         .r <- for_each(l$sides, function(sd) {
-          px <- (X)(k_, sd$at)
+          px <- r_add((at)(sd$at), (apart)(sd))
           s$fill_style("rgba(" %+% text_of(sd$ink) %+% "," %+% text_of(ink$head) %+% ")")
           s$begin_path
           s$move_to(r_add(px, r_mul(sd$sign, TIP)), y)
@@ -14415,6 +15335,165 @@ Scripted <- ray_class("Scripted", Source, function(cl) {
   })
   method(cl, "choose mass", function(...) {
     return(self$weight)
+    NULL
+  })
+})
+
+Reached <- ray_class("Reached", Node, function(cl) {
+  field(cl, "at", NULL)
+  field(cl, "came_from", NULL)
+})
+
+Ball <- ray_class("Ball", Node, function(cl) {
+  statik(cl, "seen_in", function(g = NULL, D = NULL, ...) {
+    seen <- Node$new()
+    return(m_reduce(g$offsets, lst(), function(out = NULL, o = NULL, ...) {
+      v <- Vector$new(components = m_take(o$components, D))
+      if (!truthy((if (truthy(.x <- eq(v$norm, 0))) .x else eq(elem(seen, v$key), TRUE)))) {
+        set_at(seen, v$key, TRUE)
+        m_push(out, v)
+      }
+      return(out)
+      NULL
+    }))
+    NULL
+  })
+  statik(cl, "walk", function(offsets = NULL, R = NULL, ...) {
+    D <- len(elem(offsets, 0)$components)
+    o <- Vector$zero(D)
+    seen <- Node$new()
+    set_at(seen, o$key, TRUE)
+    shells <- lst(lst(Reached$new(at = o, came_from = o)))
+    .r <- for_range(R, function(v__) {
+      next_ <- lst()
+      .r <- for_each(m_last(shells), function(p) {
+        .r <- for_each(offsets, function(d) {
+          q <- r_add(p$at, d)
+          if (!truthy(eq(elem(seen, q$key), TRUE))) {
+            set_at(seen, q$key, TRUE)
+            m_push(next_, Reached$new(at = q, came_from = p$at))
+          }
+          CONTINUE
+        })
+        if (!is.null(.r)) return(.r[[1]])
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      m_push(shells, next_)
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    return(shells)
+    NULL
+  })
+  statik(cl, "film", function(id = NULL, what = NULL, theory = NULL, D = NULL, R = NULL, ...) {
+    shells <- Ball$walk(Ball$seen_in(theory$lattice, D), R)
+    PER <- 40
+    HOLD <- 2
+    return(Picture$new(id = id, what = what, width = 540, height = 540, frames = r_mul((r_add(r_add(R, 1), HOLD)), PER), paint = function(played = NULL, ...) {
+      return(Walking$new(shells = shells, D = D, R = R, per = PER, n = r_mul((r_add(r_add(R, 1), HOLD)), PER)))
+      NULL
+    }))
+    NULL
+  })
+})
+
+Walking <- ray_class("Walking", Painter, function(cl) {
+  field(cl, "shells", NULL)
+  field(cl, "D", NULL)
+  field(cl, "R", NULL)
+  field(cl, "per", NULL)
+  field(cl, "n", NULL)
+  field(cl, "shown_frames", function() 0)
+  method(cl, "frame", function(s = NULL, dt = NULL, ...) {
+    W <- s$width
+    H <- s$height
+    s$clear_rect(0, 0, W, H)
+    s$fill_style(Ink$BACK)
+    s$fill_rect(0, 0, W, H)
+    f <- self$shown_frames
+    T <- Fmt$min(self$R, m_floor((r_div(f, self$per))))
+    u <- (if (truthy(ge(f, r_add(r_mul(self$R, self$per), self$per)))) 1 else Fmt$min(1, r_div((r_sub(f, r_mul(T, self$per))), (r_mul(self$per, 0.6)))))
+    go <- r_mul(r_mul(u, u), (r_sub(3, r_mul(2, u))))
+    if (truthy(eq(T, 0))) {
+      .w("go", 1)
+    }
+    three <- eq(self$D, 3)
+    yaw <- (if (truthy(three)) r_add(r_div(r_mul((2 * pi), f), self$n), 0.55) else 0)
+    pitch <- (if (truthy(three)) 0.42 else 0)
+    far <- m_reduce(m_last(self$shells), 1, function(m = NULL, p = NULL, ...) {
+      return(Fmt$max(m, p$at$norm))
+      NULL
+    })
+    cell <- r_mul(r_div((r_sub(r_div(Fmt$min(W, H), 2), 34)), far), ((if (truthy(three)) 0.9 else 1)))
+    at3 <- function(v = NULL, ...) {
+      return((if (truthy(three)) lst(elem(v$components, 0), elem(v$components, 2), elem(v$components, 1)) else lst(elem(v$components, 0), elem(v$components, 1), 0)))
+      NULL
+    }
+    pt <- function(v = NULL, ...) {
+      return(Video$seen((at3)(v), yaw, pitch, r_div(W, 2), r_div(H, 2), cell))
+      NULL
+    }
+    near <- function(P = NULL, ...) {
+      return((if (truthy(three)) r_add(0.35, r_mul(0.65, Fmt$min(1, Fmt$max(0, r_div((r_sub(elem(P, 2), 0.9)), 0.2))))) else 1))
+      NULL
+    }
+    s$line_width(1)
+    .r <- for_range(r_add(T, 1), function(r) {
+      .r <- for_each(elem(self$shells, r), function(p) {
+        if (!truthy(eq(r, 0))) {
+          A <- (pt)(p$came_from)
+          k <- (if (truthy(eq(r, T))) go else 1)
+          B <- (pt)(r_add(p$came_from, r_mul((r_sub(p$at, p$came_from)), k)))
+          s$stroke_style("rgba(" %+% text_of(Ink$NEUTRAL) %+% "," %+% text_of(r_mul(0.16, (near)(A))) %+% ")")
+          s$begin_path
+          s$move_to(elem(A, 0), elem(A, 1))
+          s$line_to(elem(B, 0), elem(B, 1))
+          s$stroke
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .r <- for_range(r_add(T, 1), function(r) {
+      .r <- for_each(elem(self$shells, r), function(p) {
+        if (truthy((if (truthy(.x <- lt(r, T))) .x else ge(go, 1)))) {
+          P <- (pt)(p$at)
+          s$fill_style("rgba(" %+% text_of(Ink$NEUTRAL) %+% "," %+% text_of(r_mul(0.6, (near)(P))) %+% ")")
+          s$begin_path
+          s$arc(elem(P, 0), elem(P, 1), r_mul(2.6, elem(P, 2)), 0, (2 * pi))
+          s$fill
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    O <- (pt)(elem(elem(self$shells, 0), 0)$at)
+    half <- Fmt$max(7, Fmt$min(14, r_mul(cell, 0.28)))
+    s$fill_style("rgba(" %+% text_of(Ink$SOURCE) %+% ",0.14)")
+    s$fill_rect(r_sub(elem(O, 0), half), r_sub(elem(O, 1), half), r_mul(2, half), r_mul(2, half))
+    s$stroke_style("rgba(" %+% text_of(Ink$SOURCE) %+% ",0.9)")
+    s$line_width(1.5)
+    s$stroke_rect(r_sub(elem(O, 0), half), r_sub(elem(O, 1), half), r_mul(2, half), r_mul(2, half))
+    if (!truthy(eq(T, 0))) {
+      .r <- for_each(elem(self$shells, T), function(p) {
+        step <- r_sub(p$at, p$came_from)
+        head <- r_add(p$came_from, r_mul(step, go))
+        P <- (pt)(head)
+        Q <- (pt)(r_add(head, r_mul(step, 0.25)))
+        len <- Fmt$hypot(r_sub(elem(Q, 0), elem(P, 0)), r_sub(elem(Q, 1), elem(P, 1)))
+        if (truthy(gt(len, 0.01))) {
+          Video$arrow(s, elem(P, 0), elem(P, 1), r_div((r_sub(elem(Q, 0), elem(P, 0))), len), r_div((r_sub(elem(Q, 1), elem(P, 1))), len), r_mul(r_mul(cell, Fmt$min(1, step$norm)), 0.9), (near)(P))
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+    }
+    self$shown_frames <- r_add(self$shown_frames, 1)
     NULL
   })
 })
@@ -18715,7 +19794,7 @@ Formed <- ray_class("Formed", Node, function(cl) {
 
 Model <- ray_class("Model", Node, function(cl) {
   field(cl, "theory", NULL)
-  static_field(cl, "NAMES", function() lst("\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi"))
+  static_field(cl, "NAMES", function() lst("\\xi", "\\eta", "h", "\\mu", "\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi"))
   static_field(cl, "RD", function() 30)
   field(cl, "store", function() Prover$new(theory = self$theory)$closure)
   field(cl, "cache", function() Node$new())
@@ -18857,7 +19936,8 @@ Model <- ray_class("Model", Node, function(cl) {
     .set(base, key_("l.DEG"), deg)
     .set(base, key_("\\nu"), 1)
     .set(base, key_("\\sigma"), 1)
-    .set(base, key_("F"), 0.5)
+    fF <- self$fact("F")
+    .set(base, key_("F"), (if (truthy(eq(fF, NULL))) NaN else self$at(fF$to, base)))
     .set(base, key_("\\bar{c}"), 1)
     .set(base, key_("m'"), 1)
     .set(base, key_("A'"), 1)
@@ -18872,6 +19952,11 @@ Model <- ray_class("Model", Node, function(cl) {
     law <- Aggregate$of(self$theory, deg, self$theory$lattice$D)
     .set(base, key_("\\rho"), law$rho_inf)
     .set(base, key_("\\rho_{\\infty}"), law$rho_inf)
+    st <- law$standing
+    .set(base, key_("\\xi"), st$xi)
+    .set(base, key_("\\eta"), st$eta)
+    .set(base, key_("h"), st$h)
+    .set(base, key_("\\mu"), st$mu)
     .set(base, key_("DEG_{0}"), deg)
     om <- self$fact("\\omega")
     if (truthy((!eq(om, NULL)))) {
@@ -21602,18 +22687,15 @@ GTheory <- ray_class("G", Theory, function(cl) {
     return(g_BCC8())
     NULL
   })
+  method(cl, "beside", function(step = NULL, ...) {
+    return((if (truthy(eq(step, "is(l.ball\\paren{\\bar{R}}.count)"))) lst("lattice.ball.2d", "lattice.ball.3d") else lst()))
+    NULL
+  })
   static_field(cl, "rule 1", function() Rule$new(`id` = "/1", `name` = "Annihilation", `rate` = "σ", `over` = "Edge", `single` = true, `where` = function(it = NULL, ...) {
     return(it$active)
     NULL
   }, `source` = "\"rule /1 \\\"Annihilation\\\" | σ (x: 1 Edge{active}) => x.ANNIHILATE\"", `body` = function(x = NULL, ...) {
     return(x$ANNIHILATE)
-    NULL
-  }))
-  static_field(cl, "rule 2", function() Rule$new(`id` = "/2", `name` = "Creation", `rate` = "ν", `over` = "Vertex", `single` = true, `where` = function(it = NULL, ...) {
-    return(it$neutral)
-    NULL
-  }, `source` = "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"", `body` = function(x = NULL, ...) {
-    return(x$CREATE)
     NULL
   }))
   static_field(cl, "rule c", function() Rule$new(`id` = "/c", `name` = "Movement", `rate` = "σ", `over` = "Ray", `single` = false, `where` = function(it = NULL, ...) {
@@ -21625,6 +22707,13 @@ GTheory <- ray_class("G", Theory, function(cl) {
   }))
   static_field(cl, "rule 4", function() Rule$new(`id` = "/4", `name` = "Arrival", `rate` = NULL, `over` = "Ray", `single` = false, `where` = NULL, `source` = "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\"", `body` = function(x = NULL, ...) {
     return(x$SETTLE)
+    NULL
+  }))
+  static_field(cl, "rule 2", function() Rule$new(`id` = "/2", `name` = "Creation", `rate` = "ν", `over` = "Vertex", `single` = true, `where` = function(it = NULL, ...) {
+    return(it$neutral)
+    NULL
+  }, `source` = "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"", `body` = function(x = NULL, ...) {
+    return(x$CREATE)
     NULL
   }))
   static_field(cl, "rule S.1", function() Rule$new(`id` = "/S.1", `name` = "Emission", `rate` = NULL, `over` = "Boundary", `single` = true, `where` = function(it = NULL, ...) {
@@ -21662,6 +22751,81 @@ GTheory <- ray_class("G", Theory, function(cl) {
       NULL
     }))
     return(Strip$tell("rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes, ink))
+    NULL
+  })
+  getter(cl, "annihilation_film", function() {
+    ink <- Ink$new()
+    .set(ink, "every", TRUE)
+    .set(ink, "even", TRUE)
+    w <- Strip$line(self, 10)
+    Strip$light(w, 1, 1)
+    Strip$light(w, 8, r_sub(0, 1))
+    lanes <- m_concat(lst(Strip$lane(w, ink)), m_map(rng(6), function(t = NULL, ...) {
+      Strip$begin(w)
+      Strip$run(w, lst("/1", "/c", "/4"))
+      return(Strip$lane(w, ink))
+      NULL
+    }))
+    .set(ink, "centre", 0)
+    .set(ink, "span", 5.2)
+    return(Strip$tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes, ink))
+    NULL
+  })
+  getter(cl, "creation_film", function() {
+    ink <- Ink$new()
+    .set(ink, "every", TRUE)
+    .set(ink, "middle", TRUE)
+    w <- self$seed(g_LINE2(), 2, 2, 250000, 16)
+    lanes <- lst()
+    hold <- function(l = NULL, n = NULL, ...) {
+      .r <- for_range(n, function(i) {
+        m_push(lanes, l)
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      NULL
+    }
+    (hold)(Strip$lane(w, ink), 20)
+    .r <- for_range(5, function(t) {
+      Strip$begin(w)
+      Strip$run(w, lst("/1", "/c", "/4"))
+      if (truthy(m_some(w$vertices, function(v = NULL, ...) {
+        return((!truthy(v$alive)))
+        NULL
+      }))) {
+        .r <- for_range(8, function(i) {
+          m_push(lanes, Strip$lane(w, ink, r_div(i, 8)))
+          CONTINUE
+        })
+        if (!is.null(.r)) return(.r[[1]])
+        (hold)(Strip$lane(w, ink), 14)
+        .r <- for_range(8, function(i) {
+          m_push(lanes, Strip$lane(w, ink, r_sub(1, r_div((r_add(i, 1)), 8))))
+          CONTINUE
+        })
+        if (!is.null(.r)) return(.r[[1]])
+        (hold)(Strip$lane(w, ink, 0), 6)
+      }
+      stood <- m_map(w$vertices, function(v = NULL, ...) {
+        return(elem(v$at$components, 0))
+        NULL
+      })
+      Strip$run(w, lst("/2"))
+      lit <- Strip$lane(w, ink)
+      .set(lit, "points", filt(lit$points, function(p = NULL, ...) {
+        return(m_some(stood, function(o = NULL, ...) {
+          return(eq(o, p))
+          NULL
+        }))
+        NULL
+      }))
+      (hold)(lit, 20)
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .set(ink, "centre", 0.5)
+    .set(ink, "span", 5.2)
+    return(Strip$tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes, ink, 2))
     NULL
   })
   getter(cl, "emission_film", function() {
@@ -22011,7 +23175,11 @@ GTheory <- ray_class("G", Theory, function(cl) {
     NULL
   }))
   static_field(cl, "theorem vacuum.space", function() Theorem$new(`id` = "vacuum.space", `body` = function(...) {
-    return(Asked$new(asks = "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?", about = "\\Delta \\narrow{\\forall}{@ == l}", leads = "THE SPACE AT A LOCAL: half a point for every meeting seen from l's end, since a meeting folds one of its two points into the other, and one point handed back by every creation."))
+    return(Asked$new(asks = "and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?", about = "\\Delta \\narrow{\\forall}{@ == l}", leads = "THE SPACE AT A LOCAL: a point for every swallow the settle takes - a meeting of two standing points, taken by both - and a point handed back by every creation that has one to hand back."))
+    NULL
+  }))
+  static_field(cl, "theorem vacuum.standing", function() Theorem$new(`id` = "vacuum.standing", `body` = function(...) {
+    return(Asked$new(asks = "a meeting swallows only two points that still stand, and a creation hands back only what is there to hand back. How many points stand in the settled vacuum, and what do they hold?", about = "\\eta", leads = "WHAT STANDS: the chain of swallows and hand-backs the rules run, settled."))
     NULL
   }))
   static_field(cl, "theorem vacuum.creation", function() Theorem$new(`id` = "vacuum.creation", `body` = function(...) {
@@ -22202,6 +23370,10 @@ GTheory <- ray_class("G", Theory, function(cl) {
     return(Asked$new(asks = "a body has a size, so the same counting that says how far away something is has to say how big it is. What are the two counts?", about = "l.ball\\paren{\\bar{R}}.count"))
     NULL
   }))
+  static_field(cl, "theorem vacuum.since", function() Theorem$new(`id` = "vacuum.since", `body` = function(...) {
+    return(Asked$new(asks = "the line at a local reads every body as if it had always been sending - an infinite past. Put the time in instead: t ticks on, each body having begun to send at its own tick, what is at a local?", about = "\\rho_{l}\\paren{t} \\aside{from a start}", leads = "THE LOCAL LINE WITH THE TIME IN IT: a body is in the sum only once what it sent has had the ticks to get there - one step a tick - and in full from then on; every start pushed back to the infinite past, it is the line as read before."))
+    NULL
+  }))
   static_field(cl, "theorem gravity.mass", function() Theorem$new(`id` = "gravity.mass", `body` = function(...) {
     return(Asked$new(asks = "a source says how often it announces itself and how big it is, and nothing else. What is it worth, per unit of the face it announces through, to everything around it?", about = "\\bar{m}\\paren{\\bar{R}}"))
     NULL
@@ -22351,18 +23523,19 @@ GTheory <- ray_class("G", Theory, function(cl) {
 })
 G <- theory(GTheory)
 
-.set(G, "equation", Node$new(latex = "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega", terms = lst(
-    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("2", function(s) 2), draws = NULL, needs = 2, outside = false, settles = false, share = at("s.F", function(s) s$F), asked = at("s.F", function(s) s$F), around = at("1", function(s) 1), rays = at("-2", function(s) neg(2)), space = at("-1", function(s) neg(1)), folds = at("1", function(s) 1))),
-    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 2, outside = false, settles = false, share = at("0", function(s) 0), asked = at("s.F", function(s) s$F), around = at("0", function(s) 0), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 2, outside = false, settles = false, share = at("0", function(s) 0), asked = at("s.F", function(s) s$F), around = at("0", function(s) 0), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = true, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), asked = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), around = at("1", function(s) 1), rays = at("s.DEG", function(s) s$DEG), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("1 - s.ω", function(s) r_sub(1, s$ω)), draws = NULL, needs = 0, outside = false, settles = false, share = at("s.n_f / s.DEG * (1 - s.ρ)", function(s) r_mul(r_div(s$n_f, s$DEG), (r_sub(1, s$ρ)))), asked = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), around = at("s.n_f / s.DEG", function(s) r_div(s$n_f, s$DEG)), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("-s.DEG", function(s) neg(s$DEG)))),
-    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("s.n_f * (1 - s.ρ)", function(s) r_mul(s$n_f, (r_sub(1, s$ρ)))), asked = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), around = at("s.n_f", function(s) s$n_f), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
+.set(G, "equation", Node$new(latex = "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", terms = lst(
+    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("2", function(s) 2), draws = NULL, needs = 2, outside = false, settles = false, share = at("s.F", function(s) s$F), asked = at("s.F", function(s) s$F), around = at("1", function(s) 1), rays = at("-2", function(s) neg(2)), space = at("0", function(s) 0), folds = at("1", function(s) 1))),
+    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 2, outside = false, settles = false, share = at("(1 - s.ρ) * s.F", function(s) r_mul((r_sub(1, s$ρ)), s$F)), asked = at("s.F", function(s) s$F), around = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("1 - s.ω", function(s) r_sub(1, s$ω)), draws = NULL, needs = 2, outside = false, settles = false, share = at("(1 - s.ρ) * s.F", function(s) r_mul((r_sub(1, s$ρ)), s$F)), asked = at("s.F", function(s) s$F), around = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 2, outside = false, settles = false, share = at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", function(s) r_mul((r_mul(s$μ, (r_sub(1, (r_sub(1, r_mul(s$ξ, s$ξ))))))), s$F)), asked = at("s.F", function(s) s$F), around = at("s.μ * (1 - (1 - s.ξ * s.ξ))", function(s) r_mul(s$μ, (r_sub(1, (r_sub(1, r_mul(s$ξ, s$ξ))))))), rays = at("0", function(s) 0), space = at("-1", function(s) neg(1)), folds = at("0", function(s) 0))),
     Node$new(rule = Node$new(id = "/c", rate = "σ", name = "Movement", over = "Ray", where = Node$new(source = "active"), source = "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = "σ", degree = 1, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = true, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 1, outside = false, settles = false, share = at("1 - s.ω", function(s) r_sub(1, s$ω)), asked = at("1", function(s) 1), around = at("1 - s.ω", function(s) r_sub(1, s$ω)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/c", rate = "σ", name = "Movement", over = "Ray", where = Node$new(source = "active"), source = "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = "σ", degree = 1, outside = false, settles = false, transport = true, leans = "S_f", turned = "way", doing = Node$new(carries = true, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 1, outside = false, settles = false, share = at("0", function(s) 0), asked = at("1", function(s) 1), around = at("0", function(s) 0), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/c", rate = "σ", name = "Movement", over = "Ray", where = Node$new(source = "active"), source = "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = "σ", degree = 1, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = true, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 1, outside = false, settles = false, share = at("s.ω", function(s) s$ω), asked = at("1", function(s) 1), around = at("s.ω", function(s) s$ω), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
     Node$new(rule = Node$new(id = "/c", rate = "σ", name = "Movement", over = "Ray", where = Node$new(source = "active"), source = "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = "σ", degree = 1, outside = false, settles = false, transport = true, leans = "S_f", turned = "way", doing = Node$new(carries = true, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 1, outside = false, settles = false, share = at("s.ω", function(s) s$ω), asked = at("1", function(s) 1), around = at("s.ω", function(s) s$ω), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
     Node$new(rule = Node$new(id = "/4", rate = NULL, name = "Arrival", over = "Ray", where = NULL, source = "rule /4 \"Arrival\" (x: Ray) => x.SETTLE"), rate = NULL, degree = 0, outside = false, settles = true, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = true, share = at("1", function(s) 1), asked = at("1", function(s) 1), around = at("1", function(s) 1), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = true, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("1", function(s) 1), rays = at("s.DEG", function(s) s$DEG), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", function(s) r_mul(s$DEG, (r_mul((r_sub(1, s$ω)), (r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))))))), draws = NULL, needs = 0, outside = false, settles = false, share = at("s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", function(s) r_mul(r_div(s$n_f, s$DEG), (r_pow((r_sub(1, s$ρ)), s$DEG)))), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("s.n_f / s.DEG", function(s) r_div(s$n_f, s$DEG)), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("-s.DEG", function(s) neg(s$DEG)))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("1 - (s.η * s.h + 1 - s.η)", function(s) r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))), draws = NULL, needs = 0, outside = false, settles = false, share = at("(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", function(s) r_mul((r_sub(r_add(r_mul(s$η, s$h), 1), s$η)), (r_pow((r_sub(1, s$ρ)), s$DEG)))), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("s.η * s.h + 1 - s.η", function(s) r_sub(r_add(r_mul(s$η, s$h), 1), s$η)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("s.DEG", function(s) s$DEG), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", function(s) r_mul((r_mul((r_sub(1, s$ω)), (r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))))), (r_pow((r_sub(1, s$ρ)), s$DEG)))), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", function(s) r_mul((r_sub(1, s$ω)), (r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))))), rays = at("0", function(s) 0), space = at("s.DEG", function(s) s$DEG), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", function(s) r_mul((r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))), (r_pow((r_sub(1, s$ρ)), s$DEG)))), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("1 - (s.η * s.h + 1 - s.η)", function(s) r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
     Node$new(rule = Node$new(id = "/S.1", rate = NULL, name = "Emission", over = "Boundary", where = Node$new(source = "emits & vertex.source.spare"), source = "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"), rate = NULL, degree = 0, outside = true, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = true, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = true, settles = false, share = at("s.ω * (1 - s.β)", function(s) r_mul(s$ω, (r_sub(1, s$β)))), asked = at("1 - s.β", function(s) r_sub(1, s$β)), around = at("s.ω", function(s) s$ω), rays = at("1", function(s) 1), space = at("0", function(s) 0), folds = at("0", function(s) 0)))
 )))
 
@@ -22378,7 +23551,7 @@ g_sep2 <- lazy_constant(function() ", ")
 g_plus <- lazy_constant(function() " + ")
 g_ind2 <- lazy_constant(function() "  ")
 g_nl0 <- lazy_constant(function() "\n")
-g_METHOD_SOURCES <- lazy_constant(function() "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)")
+g_METHOD_SOURCES <- lazy_constant(function() "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)")
 
 })
 .onLoad <- function(libname, pkgname) eval(.physics, asNamespace(pkgname))

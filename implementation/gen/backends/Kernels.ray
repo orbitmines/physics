@@ -68,7 +68,7 @@ Kernels := class {
       rule := theory.rules[k]
       mine := Array.range(meets.length).filter(i => meets[i].rule != None & meets[i].rule.id == rule.id)
       pts := Array.range(point.length).filter(i => point[i].rule != None & point[i].rule.id == rule.id)
-      out.concat(mine.empty ? [] : [Kernels.kernel(d, "MEET{k}", "cells", Kernels.meet(d, mine))]).concat(pts.empty ? [] : [Kernels.kernel(d, "CREATE{k}", "cells", Kernels.create(d, point, pts))])
+      out.concat(mine.empty ? [] : [Kernels.kernel(d, "MEET{k}", "cells", Kernels.meet(d, mine))]).concat(pts.empty ? [] : [Kernels.kernel(d, "CREATE{k}", "cells", Kernels.create(d, point, pts, Kernels.moved_before(theory, eq.terms, k)))])
     })
     kernels := [
       Kernels.kernel(d, "SNAP", "cells*A", Kernels.snap(d)),
@@ -132,9 +132,12 @@ Kernels := class {
     ].join("\n\n")
   }
 
-  static medium_fns (d: Language, name: String, t: *): String => {
+  static medium_fns (d: Language, name: String, t: *, law: Aggregate): String => {
     rho_ := d.arg("rho", "f32")
     nf_ := d.arg("nf", "f32")
+    x_ := d.arg("x", "f32")
+    read := t.rule == None ? None : law.read_expr(t.rule.id)
+    reads := read == None ? "x" : Shaded.wgsl(read, [], "\\rho")
     params := "{rho_}, {nf_}"
     sym := "let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);\nlet omega: f32 = xc(8u);\nlet beta: f32 = 0.0;\nlet DEG: f32 = P.DEG;\nlet xi: f32 = xc(24u);\nlet eta: f32 = xc(25u);\nlet hold: f32 = xc(26u);\nlet mu: f32 = xc(27u);"
     share := t.doing.share.as(d)
@@ -145,7 +148,8 @@ Kernels := class {
     sets := t.doing.sets ? "true" : "false"
     flag := name.upper
     [
-      d.func("{name}_share", params, "f32", "{sym}\nreturn clamp({share}, 0.0, 1.0);"),
+      /* the share at the density the term's own pass reads, off the tick's, x (Medium.share) */
+      d.func("{name}_share", "{x_}, {nf_}", "f32", "{sym}\nlet rho: f32 = {reads};\nreturn clamp({share}, 0.0, 1.0);"),
       d.func("{name}_rays", params, "f32", "{sym}\nreturn {rays};"),
       d.func("{name}_folds", params, "f32", "{sym}\nreturn {folds};"),
       d.func("{name}_space", params, "f32", "{sym}\nreturn {space};"),
@@ -166,9 +170,9 @@ Kernels := class {
     meets := Kernels.medium_terms(theory, 2)
     points := Kernels.medium_terms(theory, 0)
     singles := Kernels.medium_terms(theory, 1)
-    fm := Array.range(meets.length).map(k => Kernels.medium_fns(d, "mmeet{k}", meets[k]))
-    fp := Array.range(points.length).map(k => Kernels.medium_fns(d, "mpoint{k}", points[k]))
-    fs := Array.range(singles.length).map(k => Kernels.medium_fns(d, "msingle{k}", singles[k]))
+    fm := Array.range(meets.length).map(k => Kernels.medium_fns(d, "mmeet{k}", meets[k], law))
+    fp := Array.range(points.length).map(k => Kernels.medium_fns(d, "mpoint{k}", points[k], law))
+    fs := Array.range(singles.length).map(k => Kernels.medium_fns(d, "msingle{k}", singles[k], law))
     sources := theory.equation.terms.filter(t => t.outside)
     fo := Array.range(sources.length).map(k => Kernels.medium_source_fns(d, "msource{k}", sources[k]))
     way_code := Array.range(sources.length).map(k => "got = got * msource{k}_share(b_) * msource{k}_rays(b_);").join("\n")
@@ -519,8 +523,8 @@ Kernels := class {
       Kernels.kernel(d, "MOPEN", "cells", "let c: u32 = i;\nif (i >= P.cells) {{ return; }}\nlet x: f32 = f32(c % P.N);\nlet y: f32 = f32(c / P.N);\nvar got: f32 = 0.0;\n/* held where they are, what stands at a point is what its ways hold (Medium.held_at) */\nif (mlocal()) {{ got = mheldat(c); }}\nfor (var z: u32 = 1u; z < select(mplanes(), 1u, mlocal()); z = z + 1u) {{\n  let way: vec3<f32> = mout(z, x, y);\n  if (way.z <= 0.0) {{ continue; }}\n  got = got + msent(z, way.z);\n}}\ncel[c] = min(1.0, mact(got) + xc(4u) * mvac(c));\ncel[1u * P.cells + c] = st[at_plane(FOLD(), c)] + xc(4u) * xc(0u);\ncel[6u * P.cells + c] = 0.0;\ncel[(7u + mledger()) * P.cells + c] = 0.0;"),
       /* MEET: one body's rays against another's, as much as their ways overlap (Medium.meet) */
       Kernels.kernel(d, "MMEET", "cells", "let c: u32 = i;\nif (i >= P.cells) {{ return; }}\nlet x: f32 = f32(c % P.N);\nlet y: f32 = f32(c / P.N);\nlet rho: f32 = cel[c];\nlet nf: f32 = cel[1u * P.cells + c];\nvar fold: f32 = 0.0;\nvar grew: f32 = 0.0;\nvar gone: f32 = 0.0;\n/* EVERY BODY APART: what arrives gathered by the way it comes from, bundle meeting facing bundle (Medium.meet_gathered) */\nif (mapart()) {{\n  var sums: array<f32, {gather}>;\n  var wxs: array<f32, {gather}>;\n  var wys: array<f32, {gather}>;\n  for (var b: u32 = 0u; b < MGATHER; b = b + 1u) {{ sums[b] = 0.0; wxs[b] = 0.0; wys[b] = 0.0; }}\n  /* held where they are, the bins are what the point's own ways hold, and what goes no way out on the way whose angle is nought (Medium.meet_local) */\n  if (mlocal()) {{\n    for (var b: u32 = 0u; b < MGATHER; b = b + 1u) {{\n      if (!mhas(c, b)) {{ continue; }}\n      for (var s: u32 = 0u; s < mslots(); s = s + 1u) {{\n        let k: u32 = mslot(c, b, s);\n        if (!(hn[k] > 0.0)) {{ continue; }}\n        let got: vec3<f32> = mreads(mheld(k), x, y);\n        sums[b] = sums[b] + got.x;\n        wxs[b] = wxs[b] + got.x * got.y;\n        wys[b] = wys[b] + got.x * got.z;\n      }}\n    }}\n    sums[0] = sums[0] + hn[mmid(c)];\n  }}\n  for (var z: u32 = 1u; z < select(mplanes(), 1u, mlocal()); z = z + 1u) {{\n    let way: vec3<f32> = mout(z, x, y);\n    if (way.z <= 0.0) {{ continue; }}\n    let got: f32 = msent(z, way.z);\n    if (got <= 0.0) {{ continue; }}\n    let b: u32 = mbin(way.x, way.y);\n    sums[b] = sums[b] + got;\n    wxs[b] = wxs[b] + got * way.x;\n    wys[b] = wys[b] + got * way.y;\n  }}\n  for (var a: u32 = 0u; a < MGATHER; a = a + 1u) {{\n    if (sums[a] <= 0.0) {{ continue; }}\n    let na: f32 = sqrt(wxs[a] * wxs[a] + wys[a] * wys[a]);\n    /* rays with no way out of them (at a body's own middle) face nothing, but still meet the vacuum's own */\n    let ax: f32 = select(0.0, wxs[a] / na, na > 0.0);\n    let ay: f32 = select(0.0, wys[a] / na, na > 0.0);\n    let mine: f32 = sums[a];\n    /* a bundle meets only what comes within a turn of the lattice's own of head on, and each bundle's way lies inside its own bin: so only the bins that near the opposite one are looked at - the rest would each be skipped below */\n    let span: u32 = u32(ceil(f32(MGATHER) / P.DEG)) + 1u;\n    let many: u32 = min(MGATHER, 2u * span + 1u);\n    let first: u32 = (a + MGATHER / 2u + MGATHER - min(span, MGATHER / 2u)) % MGATHER;\n    for (var s: u32 = 0u; s < many; s = s + 1u) {{\n      let b: u32 = (first + s) % MGATHER;\n      if (b == a || sums[b] <= 0.0 || na <= 0.0) {{ continue; }}\n      let nb: f32 = sqrt(wxs[b] * wxs[b] + wys[b] * wys[b]);\n      if (nb <= 0.0) {{ continue; }}\n      let bx: f32 = wxs[b] / nb;\n      let by: f32 = wys[b] / nb;\n      if (-(ax * bx + ay * by) <= cos(6.283185307179586 / P.DEG)) {{ continue; }}\n      let over: f32 = mfacing(ax, ay, bx, by);\n      if (over <= 0.0) {{ continue; }}\n      let theirs: f32 = sums[b];\n{meet_code}\n    }}\n    if (xc(4u) > 0.5) {{\n      let theirs: f32 = xc(1u);\n      let over: f32 = 1.0 / P.DEG;\n{meet_code}\n    }}\n  }}\n}}\nfor (var z: u32 = 1u; z < select(mplanes(), 1u, mapart()); z = z + 1u) {{\n  let way: vec3<f32> = mout(z, x, y);\n  if (way.z <= 0.0) {{ continue; }}\n  let mine: f32 = msent(z, way.z);\n  if (mine <= 0.0) {{ continue; }}\n  for (var yy: u32 = 1u; yy < mplanes(); yy = yy + 1u) {{\n    if (yy == z) {{ continue; }}\n    let their: vec3<f32> = mout(yy, x, y);\n    if (their.z <= 0.0) {{ continue; }}\n    let theirs: f32 = msent(yy, their.z);\n    if (theirs <= 0.0) {{ continue; }}\n    /* the two only meet where their ways have something in common, which is a turn of the lattice's own at most: the rest of the box is skipped before any of it is worked out */\n    if (-(way.x * their.x + way.y * their.y) <= cos(6.283185307179586 / P.DEG)) {{ continue; }}\n    let over: f32 = mfacing(way.x, way.y, their.x, their.y);\n    if (over <= 0.0) {{ continue; }}\n{meet_code}\n  }}\n  /* and against the vacuum's own rays, which stand on every way there is (Medium.meet) */\n  if (xc(4u) > 0.5) {{\n    let theirs: f32 = xc(1u);\n    let over: f32 = 1.0 / P.DEG;\n{meet_code}\n  }}\n}}\nst[at_plane(FOLD(), c)] = max(0.0, st[at_plane(FOLD(), c)] + fold);\ncel[6u * P.cells + c] = gone;\ncel[(7u + mledger()) * P.cells + c] = grew;"),
-      /* UNFOLD: in a dark half creation hands back the folds a point holds (Medium.unfold) */
-      Kernels.kernel(d, "MUNFOLD", "cells", "let c: u32 = i;\nif (i >= P.cells) {{ return; }}\nlet rho: f32 = cel[c];\n/* the excess above the settled vacuum's own record, which is all the fold plane holds: the vacuum's own is not carried and neither is its clearing (Medium.unfold) */\nlet nf: f32 = cel[1u * P.cells + c] - xc(4u) * xc(0u);\nvar h: f32 = 0.0;\nif (P.tick % 2u == 1u) {{\n{unfold_code}\n}}\nst[at_plane(FOLD(), c)] = max(0.0, st[at_plane(FOLD(), c)] + h);\nst[at_plane(STAND(), c)] = max(0.0, nf + h);"),
+      /* UNFOLD: creation hands back the folds a point holds - every tick on the settled vacuum, in a dark half on the bare beat (Medium.unfold) */
+      Kernels.kernel(d, "MUNFOLD", "cells", "let c: u32 = i;\nif (i >= P.cells) {{ return; }}\nlet rho: f32 = cel[c];\n/* the excess above the settled vacuum's own record, which is all the fold plane holds: the vacuum's own is not carried and neither is its clearing (Medium.unfold) */\nlet nf: f32 = cel[1u * P.cells + c] - xc(4u) * xc(0u);\nvar h: f32 = 0.0;\nif (P.tick % 2u == 1u || xc(4u) > 0.5) {{\n{unfold_code}\n}}\nst[at_plane(FOLD(), c)] = max(0.0, st[at_plane(FOLD(), c)] + h);\nst[at_plane(STAND(), c)] = max(0.0, nf + h);"),
       /* what is to be carried, kept as it stands (Medium.stream) */
       /* STREAM: one c-bar on, the way out from the body it came from, thinned over the shell it crosses (Medium.stream) */
       /* MAKE: what the point terms grow, per local (Medium.make) */
@@ -741,9 +745,13 @@ Kernels := class {
 
   /* the point terms: on the cell, against rho^degree; rays over every way, space to the ledger, folds to every way */
   /* the point terms: on the cell, against rho^degree; rays over every way - SET where the term sets, so a way gains what it lacked -, space to the ledger, folds to every way. What is made stands where it is made */
-  static create (d: Language, point: Array, which: N[]): String => {
+  /* whether the tick has already moved its rays when rule k runs: a transport term stands on a rule before it */
+  static moved_before (theory: Theory, terms: Array, k: N): boolean => Array.range(k).some(i => terms.some(t => t.transport & t.rule != None & t.rule.id == theory.rules[i].id))
+  /* `moved`: what stands on a way is what arrived, else what opened the tick less what was taken (Field.standing_now) */
+  static create (d: Language, point: Array, which: N[], moved: boolean): String => {
     ca := d.ctx_args
     ind := Kernels.IND
+    stands := moved ? "st[nA({ca}a, c)]" : "st[wA({ca}a, c)] + st[tA({ca}a, c)] + st[aA({ca}a, c)]"
     lines := which.map(k => {
       t := point[k]
       share := t.doing.share.as(d)
@@ -753,7 +761,7 @@ Kernels := class {
       power := t.degree == 0 ? "1.0" : (t.degree == 1 ? "rho" : "rho * rho")
       fires := d.fix("fires{k}", "f32", "clampf({share}, 0.0, 1.0) * {power}")
       /* a term that sets a way is read AT the way: its share with rho the way's own activity - one factor, the way's room (Field.create) */
-      made := t.doing.sets ? "clampf(point{k}_gate({ca}clampf(st[wA({ca}a, c)], 0.0, 1.0), nf), 0.0, 1.0) * {power}" : "fires{k}"
+      made := t.doing.sets ? "clampf(point{k}_gate({ca}clampf({stands}, 0.0, 1.0), nf), 0.0, 1.0) * {power}" : "fires{k}"
       spread := d.loop("a", "P.A", "st[dA({ca}a, c)] = st[dA({ca}a, c)] + {made} * ({rays}) / DEG;").indent(ind)
       df := d.fix("df{k}", "f32", "fires{k} * ({folds}) / DEG")
       bend := d.loop("a", "P.A", "st[fA({ca}a, c)] = maxf(0.0, st[fA({ca}a, c)] + df{k});").indent(ind)
@@ -764,7 +772,10 @@ Kernels := class {
     [
       d.fix("c", "u32", "i"),
       Kernels.guard("P.cells"),
-      d.fix("rho", "f32", Kernels.slot(Kernels.SLOT_RHO, "c")),
+      /* the density as the passes so far have left it (Field.sweep_now) */
+      d.mut("s", "f32", "0.0"),
+      d.loop("a", "P.A", "s = s + clampf({stands}, 0.0, 1.0);"),
+      d.fix("rho", "f32", "s / f32_of_u(P.A)"),
       d.fix("nf", "f32", Kernels.slot(Kernels.SLOT_FOLDS, "c")),
       Kernels.symbols(d),
       d.mut("dSpace", "f32", "0.0"),

@@ -7,16 +7,70 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Pane
-ray_impl_field "name" : String := do
+namespace Fmt
+ray_impl_static "log10" (x_0 : Float) : Float := do
+  if true then return (← ωdiv (← dot! (← x_0.get) rln ()) (← dot! (10 : Float) rln ()))
   return ωnull
-ray_impl_field "width" : Float := do
+ray_impl_static "finite" (x_0 : Float) : Bool := do
+  if true then return (← ωandV (← ωeqv (← x_0.get) (← x_0.get)) (do pure (← ωlt (← dot! (← x_0.get) rabs ()) (← ωpow (10 : Float) (300 : Float)))))
   return ωnull
-ray_impl_field "height" : Float := do
+ray_impl_static "fixed" (x_0 : Float) (d_0 : Float) : String := do
+  if ωtruthy (← ωnev (← x_0.get) (← x_0.get)) then
+    if true then return ("NaN" : String)
+    pure ()
+  let scale_0 ← IO.mkRef (← ωpow (10 : Float) (← d_0.get))
+  let r_0 ← IO.mkRef (← dot! ((← ωmul (← dot! (← x_0.get) rabs ()) (← scale_0.get))) rround ())
+  let whole_0 ← IO.mkRef (← dot! ((← ωdiv (← r_0.get) (← scale_0.get))) rfloor ())
+  let frac_0 ← IO.mkRef (← ωsub (← r_0.get) (← ωmul (← whole_0.get) (← scale_0.get)))
+  let sign_0 ← IO.mkRef (← ωtern (ωtruthy (← ωandV (← ωlt (← x_0.get) (0 : Float)) (do pure (← ωgt (← r_0.get) (0 : Float))))) (do pure ("-" : String)) (do pure ("" : String)))
+  if ωtruthy (← ωeqv (← d_0.get) (0 : Float)) then
+    if true then return ("" ++ (← ωtoStr (← sign_0.get)) ++ "" ++ (← ωtoStr (← whole_0.get)) ++ "" : String)
+    pure ()
+  let digits_0 ← IO.mkRef ("" ++ (← ωtoStr (← frac_0.get)) ++ "" : String)
+  while ωtruthy (← ωlt (← dot! (← digits_0.get) rlength ()) (← d_0.get)) do
+    (← ωwr digits_0 ("0" ++ (← ωtoStr (← digits_0.get)) ++ "" : String)) |> ωsink
+    pure ()
+  if true then return ("" ++ (← ωtoStr (← sign_0.get)) ++ "" ++ (← ωtoStr (← whole_0.get)) ++ "." ++ (← ωtoStr (← digits_0.get)) ++ "" : String)
   return ωnull
-ray_impl_field "paints" : Value := do
+ray_impl_static "exponential" (x_0 : Float) (d_0 : Float) : String := do
+  if ωtruthy (← ωnev (← x_0.get) (← x_0.get)) then
+    if true then return ("NaN" : String)
+    pure ()
+  let zeros_0 ← IO.mkRef (← call! ("0" : String) "repeat" ((← d_0.get)))
+  if ωtruthy (← ωeqv (← x_0.get) (0 : Float)) then
+    if true then return (← ωtern (ωtruthy (← ωgt (← d_0.get) (0 : Float))) (do pure ("0." ++ (← ωtoStr (← zeros_0.get)) ++ "e+0" : String)) (do pure ("0e+0" : String)))
+    pure ()
+  let e_0 ← IO.mkRef (← dot! (← call! (← cls% Fmt) "log10" ((← dot! (← x_0.get) rabs ()))) rfloor ())
+  let m_0 ← IO.mkRef (← ωdiv (← dot! (← x_0.get) rabs ()) (← ωpow (10 : Float) (← e_0.get)))
+  if ωtruthy (← ωge (← dot! ((← ωmul (← m_0.get) (← ωpow (10 : Float) (← d_0.get)))) rround ()) (← ωpow (10 : Float) ((← ωadd (← d_0.get) (1 : Float))))) then
+    (← ωwr m_0 (← ωdiv (← m_0.get) (10 : Float))) |> ωsink
+    (← ωwr e_0 (← ωadd (← e_0.get) (1 : Float))) |> ωsink
+    pure ()
+  if ωtruthy (← ωlt (← m_0.get) (1 : Float)) then
+    (← ωwr m_0 (← ωmul (← m_0.get) (10 : Float))) |> ωsink
+    (← ωwr e_0 (← ωsub (← e_0.get) (1 : Float))) |> ωsink
+    pure ()
+  let sign_0 ← IO.mkRef (← ωtern (ωtruthy (← ωlt (← x_0.get) (0 : Float))) (do pure ("-" : String)) (do pure ("" : String)))
+  let mant_0 ← IO.mkRef (← call! (← cls% Fmt) "fixed" ((← m_0.get), (← d_0.get)))
+  if true then return (← ωtern (ωtruthy (← ωge (← e_0.get) (0 : Float))) (do pure ("" ++ (← ωtoStr (← sign_0.get)) ++ "" ++ (← ωtoStr (← mant_0.get)) ++ "e+" ++ (← ωtoStr (← e_0.get)) ++ "" : String)) (do pure ("" ++ (← ωtoStr (← sign_0.get)) ++ "" ++ (← ωtoStr (← mant_0.get)) ++ "e-" ++ (← ωtoStr (← dot! (← e_0.get) rabs ())) ++ "" : String)))
   return ωnull
-end Pane
+ray_impl_static "min" (p_0 : Float) (q_0 : Float) : Float := do
+  if true then return (← ωtern (ωtruthy (← ωlt (← p_0.get) (← q_0.get))) (do pure (← p_0.get)) (do pure (← q_0.get)))
+  return ωnull
+ray_impl_static "max" (p_0 : Float) (q_0 : Float) : Float := do
+  if true then return (← ωtern (ωtruthy (← ωgt (← p_0.get) (← q_0.get))) (do pure (← p_0.get)) (do pure (← q_0.get)))
+  return ωnull
+ray_impl_static "hypot" (x_0 : Float) (y_0 : Float) : Float := do
+  if true then return (← dot! ((← ωadd (← ωmul (← x_0.get) (← x_0.get)) (← ωmul (← y_0.get) (← y_0.get)))) rsqrt ())
+  return ωnull
+ray_impl_static "median" (xs__0 : (RList Float)) : Float := do
+  if ωtruthy (← dot! (← xs__0.get) rempty ()) then
+    if true then return (0.0 / 0.0 : Float)
+    pure ()
+  let s_0 ← IO.mkRef (← call! (← cls% Expr) "sorted" ((← xs__0.get)))
+  if true then return (← ωelem (← s_0.get) (← dot! ((← ωdiv (← dot! (← s_0.get) rlength ()) (2 : Float))) rfloor ()))
+  return ωnull
+end Fmt
 
 
 

@@ -8,11 +8,11 @@ Proof{theory == "G"} += {
   dynamically assert has("vacuum.equation")
   dynamically assert standing("vacuum.occupancy")
   dynamically assert standing("force.range")
-  dynamically assert concluded("vacuum.facing") == "F = \\frac{{1}}{{2}}"
-  dynamically assert concluded("force.range") == "\\lambda = \\frac{{2}}{{\\rho}}"
+  dynamically assert concluded("vacuum.facing") == "F = 1"
+  dynamically assert concluded("force.range") == "\\lambda = \\frac{{1}}{{\\rho}}"
   dynamically assert standing("gravity.falloff")
   dynamically assert standing("gravity.horizon")
-  dynamically assert ids.length == 75
+  dynamically assert ids.length == 77
   dynamically assert standing("gravity.made")
   /* the held metric is Schwarzschild's, so its shadow is general relativity's 3 sqrt 3 */
   dynamically assert standing("gravity.shadow")

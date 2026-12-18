@@ -73,23 +73,87 @@ end
   function ahead(self::__class__)
     return outward(vertex(self), exit(self))
   end
+  @field incoming::List = Any[]
+  @field going::Ray = nothing
   function facing(self::__class__)
     return (let q_ = across(terminal(self)); q_ === nothing ? nothing : ray(q_) end)
   end
   function steps(self::__class__)
-    return getat((let q_ = ahead(self); q_ === nothing ? nothing : rays(q_) end), exit(self))
+    there_0 = (let q_ = across(terminal(self)); q_ === nothing ? nothing : vertex(q_) end)
+    return (truthy((there_0 == nothing)) ? (nothing) : (getat(rays(there_0), exit(self))))
   end
   function turns(self::__class__)
     return draw(world(vertex(self)), Any[1.0, worth(vertex(self))], Any[steps(self), (function (d_1 = nothing, _...)
-      return getat((let q_ = outward(vertex(self), d_1); q_ === nothing ? nothing : rays(q_) end), d_1)
+      return getat(rays((let q_ = across(terminal(getat(rays(vertex(self)), d_1))); q_ === nothing ? nothing : vertex(q_) end)), d_1)
     end)])
   end
+  @field bound::Ray = nothing
+  function exchange(self::__class__, to_0 = nothing, _...)
+    if truthy((bound(self) != nothing))
+      given_0 = bound(self)
+      self.bound = nothing
+      return given_0
+    end
+    straight_0 = steps(self)
+    if truthy((truthy((truthy((to_0 == self)) || truthy((straight_0 == nothing)))) || truthy((to_0 == straight_0))))
+      return to_0
+    end
+    if truthy(some(rays(vertex(self)), (function (r_2 = nothing, _...)
+      return (bound(r_2) == to_0)
+    end)))
+      return straight_0
+    end
+    partner_0 = first(filter(rays(vertex(self)), (function (r_2 = nothing, _...)
+      return (truthy((r_2 != self)) && truthy((steps(r_2) == to_0)))
+    end)))
+    if truthy((partner_0 == nothing))
+      return straight_0
+    end
+    if truthy(empty(incoming(to_0)))
+      moved_0 = (truthy((going(partner_0) != nothing)) && truthy(some(incoming(going(partner_0)), (function (x_2 = nothing, _...)
+        return (x_2 == partner_0)
+      end))))
+      if truthy((truthy(active(partner_0)) && truthy(!(moved_0))))
+        partner_0.bound = straight_0
+      end
+      return to_0
+    end
+    if truthy((truthy((length(incoming(to_0)) == 1.0)) && truthy((getat(incoming(to_0), 0.0) == partner_0))))
+      to_0.incoming = Any[]
+      initial(to_0).arriving = false
+      terminal(to_0).arriving = false
+      land(partner_0, straight_0)
+      return to_0
+    end
+    return straight_0
+  end
   function hand(self::__class__, to_0 = nothing, _...)
+    return land(self, exchange(self, to_0))
+  end
+  function land(self::__class__, to_0 = nothing, _...)
+    push(incoming(to_0), self)
+    self.going = to_0
     initial(to_0).arriving = true
     terminal(to_0).arriving = true
     for name_1 in items(carried(theory(world(vertex(self)))))
       setat!(to_0, name_1, getat(self, name_1))
     end
+  end
+  function stay(self::__class__)
+    if truthy((going(self) == self))
+      return nothing
+    end
+    if truthy((going(self) != nothing))
+      left_0 = going(self)
+      left_0.incoming = filter(incoming(left_0), (function (x_2 = nothing, _...)
+        return (x_2 != self)
+      end))
+      if truthy(empty(incoming(left_0)))
+        initial(left_0).arriving = false
+        terminal(left_0).arriving = false
+      end
+    end
+    return land(self, self)
   end
   function settle(self::__class__)
     initial(self).active = arriving(initial(self))
@@ -107,14 +171,7 @@ end
       end
       return nothing
     end
-    here_0 = vertex(self)
-    there_0 = vertex(to_0)
-    if truthy((truthy(!(vacuum(there_0))) || truthy(!(vacuum(here_0)))))
-      hand(self, to_0)
-      return nothing
-    end
-    swap(here_0, there_0)
-    return hand(self, getat(rays(here_0), exit(to_0)))
+    return hand(self, to_0)
   end
   function SETTLE(self::__class__)
     return settle(self)
@@ -147,7 +204,7 @@ end
     if truthy(!(expands(world(vertex(self)))))
       return nothing
     end
-    return make(world(vertex(self)), vertex(self), exit(ray(self)))
+    return grow(world(vertex(self)), self)
   end
 end
 
@@ -189,6 +246,7 @@ const Boundary_Terminal = Terminal
   function active(self::__class__)
     return (truthy((truthy((truthy((initial(self) != nothing)) && truthy((terminal(self) != nothing)))) && truthy(active(initial(self))))) && truthy(active(terminal(self))))
   end
+  @field coin::Float64 = 0.0
   function ANNIHILATE(self::__class__)
     deactivate(ray(initial(self)))
     deactivate(ray(terminal(self)))
@@ -201,10 +259,10 @@ const Boundary_Terminal = Terminal
     a_0 = ray(initial(self))
     b_0 = ray(terminal(self))
     if !truthy(active(getat(rays(here_0), opposite(g_0, exit(a_0)))))
-      grow(world(here_0), (at(here_0) - getat(offsets(g_0), exit(a_0))))
+      grow(world(here_0), terminal(getat(rays(here_0), opposite(g_0, exit(a_0)))))
     end
     if !truthy(active(getat(rays(there_0), opposite(g_0, exit(b_0)))))
-      grow(world(there_0), (at(there_0) - getat(offsets(g_0), exit(b_0))))
+      grow(world(there_0), terminal(getat(rays(there_0), opposite(g_0, exit(b_0)))))
     end
     return fold(here_0, there_0)
   end
@@ -231,9 +289,13 @@ end
     return 0.0
   end
   function worth(self::__class__)
-    return map(folds(self), (function (f_2 = nothing, _...)
+    return (truthy(spreads_record(world(self))) ? (map(folds(self), (function (__2 = nothing, _...)
+      return ((WORTH(Vertex) * reduce(folds(self), 0.0, (function (a_4 = nothing, f_4 = nothing, _...)
+        return (a_4 + f_4)
+      end))) / length(folds(self)))
+    end))) : (map(folds(self), (function (f_2 = nothing, _...)
       return (WORTH(Vertex) * f_2)
-    end))
+    end))))
   end
   @field held::List = Any[]
   @field folded_into::Vertex = nothing
@@ -256,13 +318,16 @@ end
   end
   function outward(self::__class__, d_0 = nothing, _...)
     there_0 = (let q_ = across(terminal(getat(rays(self), d_0))); q_ === nothing ? nothing : vertex(q_) end)
-    if truthy((there_0 == nothing))
+    if truthy((truthy((there_0 == nothing)) || truthy((there_0 == self))))
       return nothing
     end
-    if truthy(alive(there_0))
-      return there_0
+    if truthy(!(alive(there_0)))
+      there_0 = folded_into(there_0)
     end
-    return (truthy((folded_into(there_0) == self)) ? (outward(there_0, d_0)) : (folded_into(there_0)))
+    if truthy((there_0 == self))
+      there_0 = (let q_ = across(terminal(getat(rays(there_0), d_0))); q_ === nothing ? nothing : vertex(q_) end)
+    end
+    return (truthy(((truthy((there_0 == nothing)) || truthy((there_0 == self))))) ? (nothing) : (there_0))
   end
   function drift(self::__class__, d_0 = nothing, _...)
     return (truthy((folded_into(self) == nothing)) ? (zero(Vector, length(components(at(self))))) : ((at(folded_into(self)) - at(self))))
@@ -271,18 +336,29 @@ end
     return (truthy((folded_into(self) == nothing)) ? (zero(Vector, length(components(at(self))))) : ((at(folded_into(self)) - at(self))))
   end
   function fold(self::__class__, b_0 = nothing, _...)
-    if truthy((b_0 == self))
-      return nothing
-    end
     d_0 = index_of(rays(self), first(filter(rays(self), (function (r_2 = nothing, _...)
-      return (outward(self, exit(r_2)) == b_0)
+      return ((let q_ = across(terminal(r_2)); q_ === nothing ? nothing : vertex(q_) end) == b_0)
     end))))
     if truthy((d_0 != nothing))
       setat!(folds(self), d_0, (getat(folds(self), d_0) + 1.0))
     end
-    hold(self, b_0)
-    world(self).folded = (folded(world(self)) + 1.0)
+    if truthy((truthy(!(alive(self))) || truthy(!(alive(b_0)))))
+      return nothing
+    end
+    push(offers(self), b_0)
+    return push(offered(b_0), self)
   end
+  @field offers::List = Any[]
+  @field offered::List = Any[]
+  function choice(self::__class__)
+    best_0 = most(concat(offers(self), offered(self)), (function (c_2 = nothing, _...)
+      return coin(edge(terminal(first(filter(rays(self), (function (r_4 = nothing, _...)
+        return ((let q_ = across(terminal(r_4)); q_ === nothing ? nothing : vertex(q_) end) == c_2)
+      end))))))
+    end))
+    return (truthy((best_0 == nothing)) ? (nothing) : (getat(best_0, 0.0)))
+  end
+  @field chose::Vertex = nothing
   function hold(self::__class__, b_0 = nothing, _...)
     self.density = (density(self) + density(b_0))
     b_0.folded_into = self
@@ -332,35 +408,38 @@ end
   end
   function unfold(self::__class__)
     for r_1 in items(rays(self))
-      if truthy((getat(folds(self), exit(r_1)) > 0.0))
-        setat!(folds(self), exit(r_1), (getat(folds(self), exit(r_1)) - 1.0))
-      end
+      setat!(folds(self), exit(r_1), 0.0)
     end
-    back_0 = last(held(self))
-    if truthy((truthy((back_0 != nothing)) && truthy((at(world(self), at(back_0)) != nothing))))
-      return nothing
-    end
+    back_0 = (truthy(alive(self)) ? (last(held(self))) : (self))
     if truthy((back_0 != nothing))
-      self.held = take(held(self), (length(held(self)) - 1.0))
-      back_0.folded_into = nothing
-      push(living(world(self)), back_0)
-      if truthy((density(self) > 1.0))
-        self.density = (density(self) - 1.0)
-      end
+      back_0.returning = true
       return back_0
     end
-    if truthy(!(expands(world(self))))
-      return nothing
-    end
-    for r_1 in items(rays(self))
-      if truthy((outward(self, exit(r_1)) == nothing))
-        made_1 = make(world(self), self, exit(r_1))
-        if truthy((made_1 != nothing))
-          return made_1
+    if truthy(expands(world(self)))
+      for r_1 in items(rays(self))
+        if truthy((outward(self, exit(r_1)) == nothing))
+          made_1 = make(world(self), self, exit(r_1))
+          if truthy((made_1 != nothing))
+            return made_1
+          end
         end
       end
     end
-    return nothing
+    return grow(self)
+  end
+  @field returning::Bool = false
+  function stand_again(self::__class__)
+    back_0 = self
+    keeper_0 = folded_into(back_0)
+    keeper_0.held = filter(held(keeper_0), (function (h_2 = nothing, _...)
+      return (h_2 != back_0)
+    end))
+    back_0.folded_into = nothing
+    push(living(world(self)), back_0)
+    keeper_0.density = (density(keeper_0) - density(back_0))
+  end
+  function grow(self::__class__)
+    return split(world(self), self)
   end
   function CREATE(self::__class__)
     unfold(self)
@@ -542,6 +621,9 @@ end
   @field rules::List = Any[]
   @field visuals::List = Any[]
   @field theorems::List = Any[]
+  function beside(self::__class__, step_0 = nothing, _...)
+    return Any[]
+  end
   @field carried::List = Any[]
   function lattice(self::__class__)
     return nothing
@@ -603,6 +685,24 @@ end
       return nothing
     end
     standing_0 = at(self, at_0)
+    v_0 = fresh(self, at_0)
+    if truthy((standing_0 != nothing))
+      hold(standing_0, v_0)
+    end
+    if truthy((standing_0 != nothing))
+      return v_0
+    end
+    g_0 = geometry(self)
+    for i1 in 0:(ceil(Int, Rt.num(DEG(g_0))) - 1)
+      d_1 = Float64(i1)
+      q_1 = at(self, (at_0 + getat(offsets(g_0), d_1)))
+      if truthy((truthy((truthy((q_1 != nothing)) && truthy((q_1 != v_0)))) && truthy((across(terminal(getat(rays(q_1), opposite(g_0, d_1)))) == nothing))))
+        link(Edge(), terminal(getat(rays(v_0), d_1)), terminal(getat(rays(q_1), opposite(g_0, d_1))))
+      end
+    end
+    return v_0
+  end
+  function fresh(self::__class__, at_0 = nothing, _...)
     v_0 = Vertex(world = self, at = at_0, ordinal = length(vertices(self)))
     for i1 in 0:(ceil(Int, Rt.num(DEG(geometry(self)))) - 1)
       d_1 = Float64(i1)
@@ -616,9 +716,6 @@ end
     v_0.folds = map(rays(v_0), (function (__2 = nothing, _...)
       return 0.0
     end))
-    if truthy((standing_0 != nothing))
-      hold(standing_0, v_0)
-    end
     push(vertices(self), v_0)
     if truthy(alive(v_0))
       push(living(self), v_0)
@@ -626,17 +723,58 @@ end
     if truthy(alive(v_0))
       setat!(positions_index(self), key(at(v_0)), v_0)
     end
-    if truthy((standing_0 != nothing))
-      return v_0
+    return v_0
+  end
+  function grow(self::__class__, boundary_0 = nothing, _...)
+    beyond_0 = across(boundary_0)
+    if truthy((beyond_0 != nothing))
+      hub_0 = (truthy(alive(vertex(beyond_0))) ? (vertex(beyond_0)) : (folded_into(vertex(beyond_0))))
+      hub_0.density = (density(hub_0) + 1.0)
+      return hub_0
     end
-    for i1 in 0:(ceil(Int, Rt.num(DEG(geometry(self)))) - 1)
-      d_1 = Float64(i1)
-      there_1 = at(self, (at_0 + getat(offsets(geometry(self)), d_1)))
-      if truthy((there_1 != nothing))
-        link(Edge(), terminal(getat(rays(v_0), d_1)), terminal(getat(rays(there_1), opposite(geometry(self), d_1))))
+    return put_on(self, boundary_0)
+  end
+  function put_on(self::__class__, boundary_0 = nothing, _...)
+    g_0 = geometry(self)
+    d_0 = exit(ray(boundary_0))
+    at_0 = (at(vertex(boundary_0)) + getat(offsets(g_0), d_0))
+    if truthy((length(vertices(self)) >= bound(self)))
+      return nothing
+    end
+    if truthy(!(within_margin(self, at_0)))
+      return nothing
+    end
+    beyond_0 = across(boundary_0)
+    v_0 = fresh(self, at_0)
+    link(Edge(), terminal(getat(rays(v_0), opposite(g_0, d_0))), boundary_0)
+    if truthy((truthy((beyond_0 != nothing)) && truthy(alive(vertex(beyond_0)))))
+      link(Edge(), terminal(getat(rays(v_0), d_0)), beyond_0)
+    end
+    here_0 = vertex(boundary_0)
+    for e_1 in items(filter(rng(DEG(g_0)), (function (e_3 = nothing, _...)
+      return (truthy((e_3 != d_0)) && truthy((e_3 != opposite(g_0, d_0))))
+    end)))
+      side_1 = outward(here_0, e_1)
+      t_1 = (truthy((side_1 == nothing)) ? (nothing) : (outward(side_1, d_0)))
+      back_1 = (truthy((t_1 == nothing)) ? (nothing) : (terminal(getat(rays(t_1), opposite(g_0, e_1)))))
+      if truthy((truthy((truthy((back_1 != nothing)) && truthy((t_1 != v_0)))) && truthy((across(back_1) == nothing))))
+        link(Edge(), terminal(getat(rays(v_0), e_1)), back_1)
       end
     end
     return v_0
+  end
+  function split(self::__class__, v_0 = nothing, _...)
+    v_0.density = (density(v_0) + 1.0)
+    return v_0
+  end
+  function join(self::__class__, a_0 = nothing, b_0 = nothing, _...)
+    for x_1 in items(Any[a_0, b_0])
+      old_1 = across(x_1)
+      if truthy((truthy((truthy((old_1 != nothing)) && truthy((across(old_1) == x_1)))) && truthy(alive(vertex(old_1)))))
+        old_1.edge = Edge(initial = old_1)
+      end
+    end
+    return link(Edge(), a_0, b_0)
   end
   function within_margin(self::__class__, at_0 = nothing, _...)
     return every(components(at_0), (function (c_2 = nothing, _...)
@@ -644,10 +782,7 @@ end
     end))
   end
   function make(self::__class__, here_0 = nothing, d_0 = nothing, _...)
-    return place(self, (at(here_0) + getat(offsets(geometry(self)), d_0)))
-  end
-  function grow(self::__class__, at_0 = nothing, _...)
-    return place(self, at_0)
+    return grow(self, terminal(getat(rays(here_0), d_0)))
   end
   function relocate(self::__class__, v_0 = nothing, position_0 = nothing, _...)
     v_0.at = position_0
@@ -667,17 +802,17 @@ end
       return Any[self]
     end
     if truthy((kind_0 == Base.string(j"Vertex")))
-      return live(self)
+      return vertices(self)
     end
     if truthy((kind_0 == Base.string(j"Source")))
       return sources(self)
     end
     if truthy((kind_0 == Base.string(j"Ray")))
-      return map(live(self), (function (v_2 = nothing, _...)
+      return map(vertices(self), (function (v_2 = nothing, _...)
         return Many(items(rays(v_2)))
       end))
     end
-    rays_0 = reduce(live(self), Any[], (function (out_2 = nothing, v_2 = nothing, _...)
+    rays_0 = reduce(vertices(self), Any[], (function (out_2 = nothing, v_2 = nothing, _...)
       return reduce(rays(v_2), out_2, (function (o_4 = nothing, r_4 = nothing, _...)
         return push(o_4, r_4)
       end))
@@ -689,9 +824,11 @@ end
     end
     if truthy((kind_0 == Base.string(j"Edge")))
       return map(filter(rays_0, (function (r_3 = nothing, _...)
-        return (truthy((ahead(r_3) != nothing)) && truthy((ordinal(vertex(r_3)) < ordinal(ahead(r_3)))))
+        return (truthy((across(terminal(r_3)) != nothing)) && truthy((ordinal(vertex(r_3)) < ordinal(vertex(across(terminal(r_3)))))))
       end)), (function (r_2 = nothing, _...)
-        return edge(terminal(r_2))
+        e_2 = edge(terminal(r_2))
+        e_2.coin = next(random(self))
+        return draw(self, Any[1.0, 1.0], Any[e_2, Edge(initial = terminal(e_2), terminal = initial(e_2))])
       end))
     end
     return Any[]
@@ -703,9 +840,134 @@ end
       s_1.moved_along = nothing
     end
     for rule_1 in items(rules(theory(self)))
-      for x_2 in items(matches(rule_1, self))
-        apply(rule_1, x_2)
+      one_pass(self, rule_1)
+    end
+  end
+  function one_pass(self::__class__, rule_0 = nothing, _...)
+    dark_0 = Any[]
+    for x_1 in items(matches(rule_0, self))
+      ends_1 = ends_of(World, x_1)
+      was_1 = map(ends_1, (function (b_3 = nothing, _...)
+        return active(b_3)
+      end))
+      pts_1 = points_of(World, x_1)
+      apply(rule_0, x_1)
+      for i2 in 0:(ceil(Int, Rt.num(length(ends_1))) - 1)
+        i_2 = Float64(i2)
+        if truthy((truthy(getat(was_1, i_2)) && truthy(!(active(getat(ends_1, i_2))))))
+          push(dark_0, getat(ends_1, i_2))
+          getat(ends_1, i_2).active = true
+        end
       end
+    end
+    untangle(self)
+    settle(self)
+    if truthy((truthy(meets_at_points(self)) && truthy((id(rule_0) == Base.string(j"/c")))))
+      meet_at_points(self)
+    end
+    return commit(self, dark_0)
+  end
+  @field meets_at_points::Bool = false
+  @field spreads_record::Bool = true
+  function meet_at_points(self::__class__)
+    g_0 = geometry(self)
+    for v_1 in items(vertices(self))
+      for d_2 in items(filter(rng(DEG(g_0)), (function (d_4 = nothing, _...)
+        return (d_4 < opposite(g_0, d_4))
+      end)))
+        a_2 = getat(rays(v_1), d_2)
+        b_2 = getat(rays(v_1), opposite(g_0, d_2))
+        if truthy((truthy((truthy((truthy(arriving(a_2)) && truthy(arriving(b_2)))) && truthy(some(incoming(a_2), (function (x_4 = nothing, _...)
+          return (vertex(x_4) != v_1)
+        end))))) && truthy(some(incoming(b_2), (function (x_4 = nothing, _...)
+          return (vertex(x_4) != v_1)
+        end)))))
+          for r_3 in items(Any[a_2, b_2])
+            initial(r_3).arriving = false
+            terminal(r_3).arriving = false
+            r_3.incoming = Any[]
+          end
+          self.annihilations = (annihilations(self) + 1.0)
+        end
+      end
+    end
+  end
+  function untangle(self::__class__)
+    again_0 = true
+    while truthy(again_0)
+      again_0 = false
+      for v_1 in items(vertices(self))
+        for r_2 in items(rays(v_1))
+          others_2 = filter(incoming(r_2), (function (x_4 = nothing, _...)
+            return (x_4 != r_2)
+          end))
+          if truthy((truthy((length(incoming(r_2)) > 1.0)) && truthy(!(empty(others_2)))))
+            for x_3 in items(others_2)
+              stay(x_3)
+            end
+            again_0 = true
+          end
+        end
+      end
+    end
+    for v_1 in items(vertices(self))
+      for r_2 in items(rays(v_1))
+        if truthy(!(arriving(r_2)))
+          r_2.incoming = Any[]
+        end
+      end
+    end
+  end
+  function settle(self::__class__)
+    for v_1 in items(vertices(self))
+      if truthy(returning(v_1))
+        stand_again(v_1)
+        v_1.returning = false
+      end
+    end
+    for v_1 in items(vertices(self))
+      v_1.chose = choice(v_1)
+    end
+    for v_1 in items(vertices(self))
+      for b_2 in items(offers(v_1))
+        if truthy((truthy((chose(v_1) == b_2)) && truthy((chose(b_2) == v_1))))
+          hold(v_1, b_2)
+          self.folded = (folded(self) + 1.0)
+        end
+      end
+    end
+    for v_1 in items(vertices(self))
+      v_1.offers = Any[]
+      v_1.offered = Any[]
+      v_1.chose = nothing
+    end
+  end
+  function points_of(self::Type{<:__class__}, x_0 = nothing, _...)
+    return (truthy(isray(x_0, Edge)) ? (Any[vertex(initial(x_0)), vertex(terminal(x_0))]) : (((truthy(isray(x_0, Vertex)) ? (Any[x_0]) : (((truthy(isray(x_0, Boundary)) ? (Any[vertex(x_0)]) : (((truthy(isray(x_0, Array)) ? (map(x_0, (function (r_2 = nothing, _...)
+      return vertex(r_2)
+    end))) : (Any[])))))))))))
+  end
+  function ends_of(self::Type{<:__class__}, x_0 = nothing, _...)
+    return reduce(points_of(World, x_0), Any[], (function (out_2 = nothing, v_2 = nothing, _...)
+      return reduce(rays(v_2), out_2, (function (o_4 = nothing, r_4 = nothing, _...)
+        return push(push(o_4, initial(r_4)), terminal(r_4))
+      end))
+    end))
+  end
+  function commit(self::__class__, dark_0 = nothing, _...)
+    for b_1 in items(dark_0)
+      b_1.active = false
+    end
+    for v_1 in items(filter(vertices(self), (function (v_3 = nothing, _...)
+      return (truthy(!(alive(v_3))) && truthy((source(v_3) != nothing)))
+    end)))
+      hub_1 = folded_into(v_1)
+      src_1 = source(v_1)
+      src_1.cells = map(cells(src_1), (function (c_3 = nothing, _...)
+        return (truthy((c_3 == v_1)) ? (hub_1) : (c_3))
+      end))
+      hub_1.source = src_1
+      v_1.source = nothing
     end
   end
   function draw(self::__class__, weights_0 = nothing, outcomes_0 = nothing, _...)
@@ -1130,6 +1392,13 @@ end
       return transport(t_2)
     end)))
   end
+  @field standing::Standing = nothing
+  function standing_shares(self::__class__)
+    if truthy((standing(self) == nothing))
+      self.standing = standing(of(Aggregate, theory(self), DEG(self)))
+    end
+    return standing(self)
+  end
   function activity(self::__class__, x_0 = nothing, _...)
     return (truthy((x_0 < 0.0)) ? (0.0) : (((truthy((x_0 > 1.0)) ? (1.0) : (x_0)))))
   end
@@ -1140,6 +1409,7 @@ end
     setat!(s_0, Base.string(j"DEG"), DEG(self))
     setat!(s_0, Base.string(j"F"), 1.0)
     setat!(s_0, Base.string(j"ω"), 1.0)
+    put_in(standing_shares(self), s_0)
     src_0 = source_at(self, c_0)
     setat!(s_0, Base.string(j"m_l"), (truthy((src_0 == nothing)) ? (0.0) : (((truthy(stepped(src_0)) ? (0.0) : (mass(src_0)))))))
     setat!(s_0, Base.string(j"β"), (truthy((src_0 == nothing)) ? (0.0) : (((truthy(stepped(src_0)) ? (1.0) : (0.0))))))
@@ -1156,7 +1426,7 @@ end
   end
   function share_at(self::__class__, t_0 = nothing, c_0 = nothing, i_0 = nothing, _...)
     s_0 = symbols(self, c_0)
-    setat!(s_0, Base.string(j"ρ"), activity(self, getat(was(self), i_0)))
+    setat!(s_0, Base.string(j"ρ"), activity(self, standing_now(self, i_0)))
     v_0 = at(share(doing(t_0)), s_0)
     return (truthy((v_0 < 0.0)) ? (0.0) : (((truthy((v_0 > 1.0)) ? (1.0) : (v_0)))))
   end
@@ -1259,7 +1529,22 @@ end
     s_0 = (getat(fold_was(self), ((a_0 * cells(self)) + c_0)) * edge(self))
     return (truthy((s_0 > 1.0)) ? (1.0) : (s_0))
   end
+  function standing_now(self::__class__, i_0 = nothing, _...)
+    return (truthy(moved(self)) ? (getat(out(self), i_0)) : (view(self, i_0)))
+  end
+  function sweep_now(self::__class__)
+    for i1 in 0:(ceil(Int, Rt.num(cells(self))) - 1)
+      c_1 = Float64(i1)
+      total_1 = 0.0
+      for i2 in 0:(ceil(Int, Rt.num(A(self))) - 1)
+        a_2 = Float64(i2)
+        total_1 = (total_1 + activity(self, standing_now(self, ((a_2 * cells(self)) + c_1))))
+      end
+      setat!(rho(self), c_1, (total_1 / A(self)))
+    end
+  end
   function create(self::__class__, terms_0 = nothing, _...)
+    sweep_now(self)
     for t_1 in items(terms_0)
       for i2 in 0:(ceil(Int, Rt.num(cells(self))) - 1)
         c_2 = Float64(i2)
@@ -1628,6 +1913,10 @@ end
     end
     return (truthy((count_0 == 0.0)) ? (0.0) : ((total_0 / count_0)))
   end
+  function filled(self::__class__, rho_0 = nothing, _...)
+    self.n = filled((cells(self) * A(self)), rho_0)
+    return self
+  end
   function thrown(self::__class__, x_0 = nothing, y_0 = nothing, mx_0 = nothing, ways_0 = nothing, px_0 = nothing, py_0 = nothing, tag_0 = nothing, _...)
     h_0 = Hole(x = x_0, y = y_0, mx = mx_0, ways = ways_0)
     h_0.tag = tag_0
@@ -1745,35 +2034,7 @@ end
   end
 end
 
-@class Rates <: Node begin
-  @field nu::Float64
-  @field sigma::Float64
-  @field F::Float64
-  @field DEG::Float64
-  @field D::Float64
-  @field g::Float64 = 0.0
-end
-
-@class Grid <: Node begin
-  @field L::Float64
-  @field n::List
-  @field s::List
-  @field rho::Float64
-  @field passes::Float64
-  @field settled::Bool
-  @field imbalance::List
-end
-
 @class Solve <: Node begin
-  function settles(self::Type{<:__class__}, R_0 = nothing, _...)
-    a_0 = (sigma(R_0) * F(R_0))
-    b_0 = nu(R_0)
-    c_0 = negated(nu(R_0))
-    if truthy((a_0 == 0.0))
-      return 1.0
-    end
-    return (((negated(b_0) + sqrt((((b_0 * b_0) - ((4.0 * a_0) * c_0)))))) / ((2.0 * a_0)))
-  end
   function root(self::Type{<:__class__}, s_0 = nothing, name_0 = nothing, f_0 = nothing, _...)
     had_0 = getat(s_0, name_0)
     at_0 = (function (x_1 = nothing, _...)
@@ -1802,112 +2063,6 @@ end
     end
     setat!(s_0, name_0, had_0)
     return (((lo_0 + hi_0)) / 2.0)
-  end
-  function sweep(self::Type{<:__class__}, R_0 = nothing, geometry_0 = nothing, radius_0 = nothing, size_0 = 41.0, passes_0 = 400.0, tol_0 = 0.000000000001, _...)
-    L_0 = size_0
-    D_0 = D(geometry_0)
-    rho_0 = settles(Solve, R_0)
-    c_0 = ((L_0 - 1.0) / 2.0)
-    cells_0 = (L_0 ^ D_0)
-    stride_0 = map(rng(D_0), (function (i_2 = nothing, _...)
-      return (L_0 ^ i_2)
-    end))
-    step_0 = map(offsets(geometry_0), (function (v_2 = nothing, _...)
-      return map(components(v_2), (function (x_4 = nothing, _...)
-        return round(x_4)
-      end))
-    end))
-    M_0 = length(step_0)
-    shift_0 = map(step_0, (function (v_2 = nothing, _...)
-      return sum(map(rng(D_0), (function (i_4 = nothing, _...)
-        return (getat(v_2, i_4) * getat(stride_0, i_4))
-      end)))
-    end))
-    opp_0 = map(step_0, (function (v_2 = nothing, _...)
-      return (let q_ = index_of(step_0, map(v_2, (function (x_4 = nothing, _...)
-        return (0.0 - x_4)
-      end))); q_ === nothing ? ((-1.0)) : q_ end)
-    end))
-    coord_0 = (function (k_1 = nothing, _...)
-      return map(rng(D_0), (function (i_3 = nothing, _...)
-        return (floor(((k_1 / getat(stride_0, i_3)))) % L_0)
-      end))
-    end)
-    is_matter_0 = map(rng(cells_0), (function (k_2 = nothing, _...)
-      p_2 = coord_0(k_2)
-      return (sqrt((sum(map(rng(D_0), (function (i_4 = nothing, _...)
-        return (((getat(p_2, i_4) - c_0)) ^ 2.0)
-      end))))) <= radius_0)
-    end))
-    n_0 = filled((cells_0 * M_0), (rho_0 / M_0))
-    next_0 = filled((cells_0 * M_0), 0.0)
-    s_0 = filled(cells_0, 1.0)
-    settled_0 = false
-    done_0 = 0.0
-    while truthy((truthy((done_0 < passes_0)) && truthy(!(settled_0))))
-      for i1 in 0:(ceil(Int, Rt.num((cells_0 * M_0))) - 1)
-        i_1 = Float64(i1)
-        setat!(next_0, i_1, 0.0)
-      end
-      moved_0 = 0.0
-      for i1 in 0:(ceil(Int, Rt.num(cells_0)) - 1)
-        k_1 = Float64(i1)
-        tot_1 = sum(map(rng(M_0), (function (d_3 = nothing, _...)
-          return getat(n_0, ((k_1 * M_0) + d_3))
-        end)))
-        made_1 = (truthy(getat(is_matter_0, k_1)) ? (0.0) : ((nu(R_0) * ((truthy(((1.0 - tot_1) > 0.0)) ? ((1.0 - tot_1)) : (0.0))))))
-        sp_1 = (1.0 / getat(s_0, k_1))
-        for i2 in 0:(ceil(Int, Rt.num(M_0)) - 1)
-          d_2 = Float64(i2)
-          here_2 = getat(n_0, ((k_1 * M_0) + d_2))
-          facing_2 = getat(n_0, ((k_1 * M_0) + ((truthy((getat(opp_0, d_2) < 0.0)) ? (d_2) : (getat(opp_0, d_2))))))
-          killed_2 = ((((sigma(R_0) * ((1.0 - g(R_0)))) * here_2) * facing_2) * F(R_0))
-          left_2 = (((here_2 + (made_1 / M_0)) - killed_2) - ((truthy(getat(is_matter_0, k_1)) ? (here_2) : (0.0))))
-          left_2 = (truthy((left_2 < 0.0)) ? (0.0) : (left_2))
-          p_2 = coord_0(k_1)
-          inside_2 = every(rng(D_0), (function (i_4 = nothing, _...)
-            return (truthy(((getat(p_2, i_4) + getat(getat(step_0, d_2), i_4)) >= 0.0)) && truthy(((getat(p_2, i_4) + getat(getat(step_0, d_2), i_4)) < L_0)))
-          end))
-          if truthy(inside_2)
-            setat!(next_0, ((((k_1 + getat(shift_0, d_2))) * M_0) + d_2), (getat(next_0, ((((k_1 + getat(shift_0, d_2))) * M_0) + d_2)) + (left_2 * sp_1)))
-            setat!(next_0, ((k_1 * M_0) + d_2), (getat(next_0, ((k_1 * M_0) + d_2)) + (left_2 * ((1.0 - sp_1)))))
-          end
-        end
-      end
-      for i1 in 0:(ceil(Int, Rt.num((cells_0 * M_0))) - 1)
-        i_1 = Float64(i1)
-        delta_1 = abs(((getat(next_0, i_1) - getat(n_0, i_1))))
-        if truthy((delta_1 > moved_0))
-          moved_0 = delta_1
-        end
-        setat!(n_0, i_1, getat(next_0, i_1))
-      end
-      settled_0 = (moved_0 < tol_0)
-      done_0 = (done_0 + 1.0)
-    end
-    dens_0 = map(rng(cells_0), (function (k_2 = nothing, _...)
-      return sum(map(rng(M_0), (function (d_4 = nothing, _...)
-        return getat(n_0, ((k_2 * M_0) + d_4))
-      end)))
-    end))
-    imbalance_0 = map(rng(cells_0), (function (k_2 = nothing, _...)
-      p_2 = coord_0(k_2)
-      f_2 = map(rng(D_0), (function (i_4 = nothing, _...)
-        return sum(map(rng(M_0), (function (d_6 = nothing, _...)
-          return (getat(n_0, ((k_2 * M_0) + d_6)) * getat(getat(step_0, d_6), i_4))
-        end)))
-      end))
-      r_2 = map(rng(D_0), (function (i_4 = nothing, _...)
-        return (c_0 - getat(p_2, i_4))
-      end))
-      norm_2 = sqrt((sum(map(r_2, (function (x_4 = nothing, _...)
-        return (x_4 * x_4)
-      end)))))
-      return ((sum(map(rng(D_0), (function (i_4 = nothing, _...)
-        return (getat(f_2, i_4) * getat(r_2, i_4))
-      end)))) / ((truthy((norm_2 > 0.0)) ? (norm_2) : (1.0))))
-    end))
-    return Grid(L = L_0, n = dens_0, s = s_0, rho = rho_0, passes = done_0, settled = settled_0, imbalance = imbalance_0)
   end
 end
 
@@ -2545,8 +2700,8 @@ end
 
 @class Expr <: Node begin
   @field kind::String
-  @static_field SYMBOLS = Any[Base.string(j"ρ"), Base.string(j"β"), Base.string(j"ω"), Base.string(j"ν"), Base.string(j"σ"), Base.string(j"m_l"), Base.string(j"n_f"), Base.string(j"DEG"), Base.string(j"F"), Base.string(j"n"), Base.string(j"δ"), Base.string(j"λ"), Base.string(j"Φ"), Base.string(j"D"), Base.string(j"L"), Base.string(j"r"), Base.string(j"S"), Base.string(j"v"), Base.string(j"c"), Base.string(j"Rb"), Base.string(j"sigma_tr"), Base.string(j"rho_inf"), Base.string(j"infty")]
-  @static_field NAMES = Any[Base.string(j"\\rho"), Base.string(j"\\beta"), Base.string(j"\\omega"), Base.string(j"\\nu"), Base.string(j"\\sigma"), Base.string(j"l.\\bar{m}"), Base.string(j"n_{f}"), Base.string(j"DEG"), Base.string(j"F"), Base.string(j"\\rho"), Base.string(j"\\delta"), Base.string(j"\\lambda"), Base.string(j"\\Phi"), Base.string(j"D"), Base.string(j"L"), Base.string(j"r"), Base.string(j"S"), Base.string(j"v"), Base.string(j"\\bar{c}"), Base.string(j"\\bar{R}"), Base.string(j"\\sigma_{tr}"), Base.string(j"\\rho_{\\infty}"), Base.string(j"\\infty")]
+  @static_field SYMBOLS = Any[Base.string(j"ρ"), Base.string(j"β"), Base.string(j"ω"), Base.string(j"ν"), Base.string(j"σ"), Base.string(j"m_l"), Base.string(j"n_f"), Base.string(j"DEG"), Base.string(j"F"), Base.string(j"n"), Base.string(j"δ"), Base.string(j"λ"), Base.string(j"Φ"), Base.string(j"D"), Base.string(j"L"), Base.string(j"r"), Base.string(j"S"), Base.string(j"v"), Base.string(j"c"), Base.string(j"Rb"), Base.string(j"sigma_tr"), Base.string(j"rho_inf"), Base.string(j"infty"), Base.string(j"ξ"), Base.string(j"η"), Base.string(j"h"), Base.string(j"μ")]
+  @static_field NAMES = Any[Base.string(j"\\rho"), Base.string(j"\\beta"), Base.string(j"\\omega"), Base.string(j"\\nu"), Base.string(j"\\sigma"), Base.string(j"l.\\bar{m}"), Base.string(j"n_{f}"), Base.string(j"DEG"), Base.string(j"F"), Base.string(j"\\rho"), Base.string(j"\\delta"), Base.string(j"\\lambda"), Base.string(j"\\Phi"), Base.string(j"D"), Base.string(j"L"), Base.string(j"r"), Base.string(j"S"), Base.string(j"v"), Base.string(j"\\bar{c}"), Base.string(j"\\bar{R}"), Base.string(j"\\sigma_{tr}"), Base.string(j"\\rho_{\\infty}"), Base.string(j"\\infty"), Base.string(j"\\xi"), Base.string(j"\\eta"), Base.string(j"h"), Base.string(j"\\mu")]
   @field value::Float64 = 0.0
   @field label::String = Base.string(j"")
   @field of::List = Any[]
@@ -4071,9 +4226,17 @@ end
         return expand(Expr, x_2)
       end))))
     end
-    if truthy((kind(t_0) == Base.string(j"mul")))
-      out_0 = reduce(map(of(t_0), (function (x_3 = nothing, _...)
-        return expand(Expr, x_3)
+    whole_0 = (function (x_1 = nothing, _...)
+      return (truthy((truthy((truthy((truthy((kind(x_1) == Base.string(j"pow"))) && truthy((kind(base(x_1)) == Base.string(j"add"))))) && truthy((kind(power(x_1)) == Base.string(j"num"))))) && truthy((value(power(x_1)) > 1.0)))) && truthy(is_integer(Expr, value(power(x_1)))))
+    end)
+    brackets_0 = (function (x_1 = nothing, _...)
+      return (truthy(whole_0(x_1)) ? (map(rng(value(power(x_1))), (function (i_3 = nothing, _...)
+        return expand(Expr, base(x_1))
+      end))) : (Any[expand(Expr, x_1)]))
+    end)
+    if truthy((truthy((kind(t_0) == Base.string(j"mul"))) || truthy(whole_0(t_0))))
+      out_0 = reduce(reduce(((truthy((kind(t_0) == Base.string(j"mul"))) ? (of(t_0)) : (Any[t_0]))), Any[], (function (acc_3 = nothing, x_3 = nothing, _...)
+        return concat(acc_3, brackets_0(x_3))
       end)), Any[num(Expr, 1.0)], (function (out_2 = nothing, p_2 = nothing, _...)
         return reduce(out_2, Any[], (function (next_4 = nothing, a_4 = nothing, _...)
           return reduce(((truthy((kind(p_2) == Base.string(j"add"))) ? (of(p_2)) : (Any[p_2]))), next_4, (function (n_6 = nothing, b_6 = nothing, _...)
@@ -4388,6 +4551,9 @@ end
     if truthy((kind(self) == Base.string(j"isotropic")))
       return Base.string(j"", str(of(self)), j" goes every way alike")
     end
+    if truthy((kind(self) == Base.string(j"averaged")))
+      return Base.string(j"", str(of(self)), j" is read on the shell's average")
+    end
     if truthy((kind(self) == Base.string(j"grows")))
       return Base.string(j"", str(of(self)), j" grows as ", str(show(Expr, to(self))), j"")
     end
@@ -4510,12 +4676,15 @@ end
     end)), sep_0)), j"]")))
     return Base.string(j"{\"id\": ", str(quoted(id(self))), j", \"kind\": ", str(quoted(kind(self))), j", \"via\": ", str(quoted(via(self))), j", \"line\": ", str(quoted(line(self))), j", \"working\": [", str(working_0), j"], \"because\": ", str(quoted(because(self))), j", \"from\": [", str(upon_0), j"], \"measured\": []", str(rule_0), j"", str(deriv_0), j"}")
   end
-  function registry(self::__class__)
+  function registry(self::__class__, theory_0 = nothing, _...)
     sep_0 = Base.string(j", ")
     working_0 = join(map(working(self), (function (w_2 = nothing, _...)
       return quoted(w_2)
     end)), sep_0)
-    return Base.string(j"{\"kind\": ", str(quoted(kind(self))), j", \"via\": ", str(quoted(via(self))), j", \"line\": ", str(quoted(line(self))), j", \"working\": [", str(working_0), j"], \"because\": ", str(quoted(because(self))), j"}")
+    films_0 = join(map(beside(theory_0, id(self)), (function (f_2 = nothing, _...)
+      return quoted(f_2)
+    end)), sep_0)
+    return Base.string(j"{\"kind\": ", str(quoted(kind(self))), j", \"via\": ", str(quoted(via(self))), j", \"line\": ", str(quoted(line(self))), j", \"working\": [", str(working_0), j"], \"because\": ", str(quoted(because(self))), j", \"films\": [", str(films_0), j"]}")
   end
   function opens(self::__class__)
     return (truthy(!(empty(derivation(self)))) || truthy((rule(self) != nothing)))
@@ -4523,9 +4692,120 @@ end
 end
 
 @class Standing <: Node begin
-  @field name::String
-  @field stands::String
-  @field because::String
+  @field rho::Float64
+  @field nu::Float64
+  @field DEG::Float64
+  @static_field CACHE = Node()
+  @field CAP::Float64 = 40.0
+  function kept(self::__class__)
+    return (((rho(self) - nu(self))) / ((1.0 - nu(self))))
+  end
+  function lit_standing(self::__class__, s_0 = nothing, _...)
+    return (nu(self) + (((s_0 - nu(self))) * kept(self)))
+  end
+  function binomial(self::Type{<:__class__}, n_0 = nothing, p_0 = nothing, _...)
+    return reduce(rng(n_0), Any[1.0], (function (out_2 = nothing, i_2 = nothing, _...)
+      return map(rng((length(out_2) + 1.0)), (function (j_4 = nothing, _...)
+        return (((truthy((j_4 < length(out_2))) ? ((getat(out_2, j_4) * ((1.0 - p_0)))) : (0.0))) + ((truthy((j_4 > 0.0)) ? ((getat(out_2, (j_4 - 1.0)) * p_0)) : (0.0))))
+      end))
+    end))
+  end
+  function at(self::Type{<:__class__}, xs_0 = nothing, i_0 = nothing, _...)
+    return (truthy((truthy(((i_0 >= 0.0))) && truthy(((i_0 < length(xs_0)))))) ? (getat(xs_0, i_0)) : (0.0))
+  end
+  function added(self::Type{<:__class__}, x_0 = nothing, y_0 = nothing, _...)
+    return map(rng(((length(x_0) + length(y_0)) - 1.0)), (function (m_2 = nothing, _...)
+      return reduce(rng(length(x_0)), 0.0, (function (acc_4 = nothing, i_4 = nothing, _...)
+        return (acc_4 + ((truthy((truthy((((m_2 - i_4) >= 0.0))) && truthy((((m_2 - i_4) < length(y_0)))))) ? ((getat(x_0, i_4) * getat(y_0, (m_2 - i_4)))) : (0.0))))
+      end))
+    end))
+  end
+  function others(self::__class__, s_0 = nothing, _...)
+    across_0 = lit_standing(self, s_0)
+    created_0 = (nu(self) / across_0)
+    full_0 = binomial(Standing, (DEG(self) - 1.0), across_0)
+    part_0 = binomial(Standing, (DEG(self) - 1.0), (kept(self) * across_0))
+    return map(rng(DEG(self)), (function (m_2 = nothing, _...)
+      return ((created_0 * getat(full_0, m_2)) + (((1.0 - created_0)) * getat(part_0, m_2)))
+    end))
+  end
+  function taken_at(self::__class__, s_0 = nothing, _...)
+    ends_0 = others(self, s_0)
+    both_0 = added(Standing, ends_0, ends_0)
+    return reduce(rng(length(both_0)), 0.0, (function (acc_2 = nothing, m_2 = nothing, _...)
+      return (acc_2 + (getat(both_0, m_2) / ((1.0 + m_2))))
+    end))
+  end
+  function swallows(self::__class__, s_0 = nothing, _...)
+    across_0 = lit_standing(self, s_0)
+    return ((((DEG(self) / 2.0) * across_0) * across_0) * taken_at(self, s_0))
+  end
+  @field opened::Float64 = 1.0
+  @field xi::Float64 = 1.0
+  @field eta::Float64 = 1.0
+  @field h::Float64 = 0.0
+  @field mu::Float64 = 1.0
+  function settle(self::__class__)
+    cap_0 = CAP(self)
+    nu_0 = nu(self)
+    leave_0 = map(rng(cap_0), (function (j_2 = nothing, _...)
+      return binomial(Standing, j_2, nu_0)
+    end))
+    also_0 = (nu_0 * ((2.0 - nu_0)))
+    up_0 = filled(cap_0, 0.0)
+    down_0 = filled(cap_0, 0.0)
+    setat!(up_0, 0.0, 1.0)
+    for i1 in 0:(ceil(Int, Rt.num(400.0)) - 1)
+      t_1 = Float64(i1)
+      s_1 = sum(up_0)
+      g_1 = (swallows(self, s_1) / s_1)
+      mid_1 = map(rng(cap_0), (function (j_3 = nothing, _...)
+        return ((getat(up_0, j_3) * ((1.0 - (2.0 * g_1)))) + ((truthy((j_3 > 0.0)) ? ((getat(up_0, (j_3 - 1.0)) * g_1)) : (0.0))))
+      end))
+      gone_1 = map(rng(cap_0), (function (j_3 = nothing, _...)
+        return (getat(down_0, j_3) + (getat(up_0, j_3) * g_1))
+      end))
+      kept_down_1 = map(rng(cap_0), (function (m_3 = nothing, _...)
+        return reduce(rng(cap_0), 0.0, (function (acc_5 = nothing, j_5 = nothing, _...)
+          return (acc_5 + (getat(gone_1, j_5) * at(Standing, getat(leave_0, j_5), (j_5 - m_3))))
+        end))
+      end))
+      kept_up_1 = map(rng(cap_0), (function (m_3 = nothing, _...)
+        return ((getat(mid_1, m_3) * ((truthy((m_3 == 0.0)) ? (1.0) : (0.0)))) + reduce(rng(cap_0), 0.0, (function (acc_5 = nothing, j_5 = nothing, _...)
+          return (acc_5 + ((truthy((j_5 >= 1.0)) ? ((getat(mid_1, j_5) * (((((1.0 - also_0)) * at(Standing, getat(leave_0, (j_5 - 1.0)), (j_5 - m_3))) + (also_0 * at(Standing, getat(leave_0, (j_5 - 1.0)), ((j_5 - 1.0) - m_3))))))) : (0.0))))
+        end)))
+      end))
+      handed_1 = ((nu_0 * ((1.0 - nu_0))) * ((sum(mid_1) - getat(mid_1, 0.0))))
+      idle_1 = (((1.0 - nu_0)) * sum(kept_down_1))
+      e_1 = (truthy((idle_1 > 0.0)) ? (((truthy(((handed_1 / idle_1) > 1.0)) ? (1.0) : ((handed_1 / idle_1))))) : (0.0))
+      up_0 = map(rng(cap_0), (function (m_3 = nothing, _...)
+        return (getat(kept_up_1, m_3) + (((nu_0 + (((1.0 - nu_0)) * e_1))) * getat(kept_down_1, m_3)))
+      end))
+      down_0 = map(rng(cap_0), (function (m_3 = nothing, _...)
+        return ((((1.0 - nu_0)) * ((1.0 - e_1))) * getat(kept_down_1, m_3))
+      end))
+      self.opened = s_1
+      self.xi = (lit_standing(self, s_1) / rho(self))
+      self.mu = taken_at(self, s_1)
+      self.eta = sum(mid_1)
+      self.h = (1.0 - (getat(mid_1, 0.0) / sum(mid_1)))
+    end
+    return self
+  end
+  function of(self::Type{<:__class__}, rho_0 = nothing, nu_0 = nothing, DEG_0 = nothing, _...)
+    key_0 = Base.string(j"", str(rho_0), j"/", str(nu_0), j"/", str(DEG_0), j"")
+    if truthy((getat(CACHE(Standing), key_0) == nothing))
+      setat!(CACHE(Standing), key_0, settle(Standing(rho = rho_0, nu = nu_0, DEG = DEG_0)))
+    end
+    return getat(CACHE(Standing), key_0)
+  end
+  function put_in(self::__class__, symbols_0 = nothing, _...)
+    setat!(symbols_0, Base.string(j"ξ"), xi(self))
+    setat!(symbols_0, Base.string(j"η"), eta(self))
+    setat!(symbols_0, Base.string(j"h"), h(self))
+    setat!(symbols_0, Base.string(j"μ"), mu(self))
+    return symbols_0
+  end
 end
 
 @class Part <: Node begin
@@ -4612,8 +4892,11 @@ end
   end
   function registry(self::__class__)
     sep_0 = Base.string(j", ")
+    theory_0 = first(filter(theories(Gen), (function (t_2 = nothing, _...)
+      return (name(t_2) == theory(self))
+    end)))
     steps_0 = join(map(steps(self), (function (l_2 = nothing, _...)
-      return registry(l_2)
+      return registry(l_2, theory_0)
     end)), sep_0)
     parts_0 = join(map(parts(self), (function (p_2 = nothing, _...)
       return Base.string(j"{\"part\": ", str(quoted(part(p_2))), j", \"is\": ", str(quoted(stands(p_2))), j", \"because\": ", str(quoted(because(p_2))), j"}")
@@ -4844,7 +5127,7 @@ end
   @static_field MARK = Base.string(j"\n@@ ")
   @static_field BODY = Any[Base.string(j"this.momentum.norm"), Base.string(j"p"), Base.string(j"this.mass"), Base.string(j"m"), Base.string(j"this.clock_at(u)"), Base.string(j"A")]
   @static_field RAYS_SAY = Base.string(j"l is a point and its rays at once, so every rule's pattern narrows l to what the rule fires on, and the line counts those narrowings in l's rays: what one firing lights or takes, over how many of l's rays one match is. Creation fires on a point - all its ways at once, which is why `neutral` is the point's and counts every ray of it. A meeting fires on an edge, which l sees from its own end as a lit ray whose next ray is lit too, and it takes that one ray. A source lights the ways it emits on, which already says it is not moving. And Δ is the movement: following a ray a step and a tick, through the space standing where it goes - the rule that settles each tick is what makes it a difference at all.")
-  @static_field SPACE_SAY = Base.string(j"the same narrowings, counted in the points that stand at l. A meeting folds one of its two ends into the other, so l, seen from one end, gains half a point a meeting; and a creation hands one point back, whatever l holds - a firing is one event on one point. What the world grows behind a meeting or ahead of a ray is a new local, not a point standing here.")
+  @static_field SPACE_SAY = Base.string(j"the same narrowings, counted in the points that stand at l. A meeting offers a swallow of one of its two ends into the other, taken where both stand and the settle takes it - \\xi^{2}\\mu of the meetings (vacuum.standing) - so l, seen from one end, gains half a point a swallow; and a creation hands one point back where there is one to hand back, 1 - \\eta + \\eta h of them - a firing is one event on one point. What the world grows behind a meeting, ahead of a ray, or where a creation has nothing to hand back is a new point, not one standing here.")
   @static_field LIGHTS = Base.string(j"lights")
   @static_field TAKES = Base.string(j"takes")
   @static_field RAYS_PER_WAY = Base.string(j"the rays at a local, per way")
@@ -4903,6 +5186,30 @@ end
     end
     return simplify(Expr, mul(Expr, parts_0))
   end
+  function density_read(self::__class__, t_0 = nothing, _...)
+    if truthy((truthy(outside(t_0)) || truthy((rule_id(t_0) == nothing))))
+      return rho(Prover)
+    end
+    order_0 = map(rules(theory(self)), (function (r_2 = nothing, _...)
+      return id(r_2)
+    end))
+    at_0 = index_of(order_0, rule_id(t_0))
+    moved_0 = Any[rho(Prover)]
+    for x_1 in items(filter(filter(acting(self), (function (x_4 = nothing, _...)
+      return (truthy((truthy((rays(x_4) != Base.string(j"0"))) && truthy(!(outside(x_4))))) && truthy((rule_id(x_4) != nothing)))
+    end)), (function (x_3 = nothing, _...)
+      return (index_of(order_0, rule_id(x_3)) < at_0)
+    end)))
+      w_1 = per_member(Prover, ray_count(x_1), members_of(Prover, x_1, true))
+      if truthy((w_1 != nothing))
+        push(moved_0, mul(Expr, Any[num(Expr, w_1), acts(self, x_1)]))
+      end
+    end
+    return simplify(Expr, add(Expr, moved_0))
+  end
+  function acts(self::__class__, t_0 = nothing, _...)
+    return simplify(Expr, replace(Expr, body_of(Prover, t_0), Base.string(j"\\rho"), density_read(self, t_0)))
+  end
   function premises(self::__class__)
     out_0 = Any[]
     equation_0 = equation(self)
@@ -4911,7 +5218,7 @@ end
     a_0 = num(Expr, 0.0)
     steps_0 = Any[]
     for t_1 in items(acting_0)
-      body_1 = body_of(Prover, t_1)
+      body_1 = acts(self, t_1)
       slope_1 = simplify(Expr, d(Expr, body_1, Base.string(j"\\rho")))
       signed_1 = simplify(Expr, mul(Expr, Any[num(Expr, (truthy((sign(t_1) == (-1.0))) ? (1.0) : ((-1.0)))), slope_1]))
       a_0 = simplify(Expr, add(Expr, Any[a_0, signed_1]))
@@ -4937,7 +5244,11 @@ end
       count_0 = length(filter(infos_0, (function (t_2 = nothing, _...)
         return !(empty(rules(t_2)))
       end)))
-      push(out_0, of(Step, Fact(kind = Base.string(j"conserved"), of = Base.string(j"\\delta")), Base.string(j"every rule is a function of its own match"), Any[], Base.string(j"a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants"), Any[Base.string(j"every one of the ", str(count_0), j" terms the line carries is a rule acting on the match it was handed"), Base.string(j"none of them consults anything outside it, so agreement is carried and disagreement is only moved"), Base.string(j"the DENSITY is pushed back at a = ", str(show(Expr, a_0)), j", which is a different quantity")]))
+      moved_0 = carried_by(self, infos_0)
+      if truthy((moved_0 != nothing))
+        push(out_0, moved_0)
+      end
+      push(out_0, of(Step, Fact(kind = Base.string(j"conserved"), of = Base.string(j"\\delta")), Base.string(j"every rule is a function of its own match"), (truthy((moved_0 == nothing)) ? (Any[]) : (Any[key(fact(moved_0))])), Base.string(j"a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants"), Any[Base.string(j"every one of the ", str(count_0), j" terms the line carries is a rule acting on the match it was handed"), Base.string(j"none of them consults anything outside it, so agreement is carried and disagreement is only moved"), Base.string(j"the DENSITY is pushed back at a = ", str(show(Expr, a_0)), j", which is a different quantity")]))
     end
     turning_0 = first(filter(infos_0, (function (t_2 = nothing, _...)
       return kernel(t_2)
@@ -4971,7 +5282,7 @@ end
     end
     for ledger_1 in items(Any[Base.string(j"rays"), Base.string(j"space"), Base.string(j"folds")])
       parts_1 = map(acting_0, (function (t_3 = nothing, _...)
-        return simplify(Expr, mul(Expr, Any[body_of(Prover, t_3), (truthy((ledger_1 == Base.string(j"rays"))) ? (ray_count(t_3)) : (((truthy((ledger_1 == Base.string(j"space"))) ? (space_count(t_3)) : (fold_count(t_3))))))]))
+        return simplify(Expr, mul(Expr, Any[acts(self, t_3), (truthy((ledger_1 == Base.string(j"rays"))) ? (ray_count(t_3)) : (((truthy((ledger_1 == Base.string(j"space"))) ? (space_count(t_3)) : (fold_count(t_3))))))]))
       end))
       if !truthy(empty(parts_1))
         push(out_0, of(Step, stands(Fact, Base.string(j"the ", str(ledger_1), j" line nets"), simplify(Expr, add(Expr, parts_1))), Base.string(j"the line"), Any[], Base.string(j"every term of the line does something to the ", str(ledger_1), j" ledger - its rate, times what its gates let through, times the count one firing puts in - and what the ledger does per point per tick is those added up. Nothing is left out and nothing is counted twice, which is the whole reason for reading it off the line rather than assembling it again wherever it is wanted"), map(acting_0, (function (t_3 = nothing, _...)
@@ -4988,18 +5299,28 @@ end
       grown_0 = simplify(Expr, add(Expr, map(meetings_0, (function (t_2 = nothing, _...)
         return grew_apart_count(t_2)
       end))))
-      push(out_0, of(Step, stands(Fact, Base.string(j"what bodies' rays grow where they meet"), grown_0), named_0, Any[], Base.string(j"", str(named_0), j" read on two bodies' rays: each still leaves the point behind it where the way behind is dark, and behind a body's ray - lit by a source, not by CREATE, and met in the vacuum's dark half - nothing stands, so both gates are open"), Any[Base.string(j"behind a vacuum ray: the ray CREATE lit with it, so nothing is grown"), Base.string(j"behind a body's ray in the dark half: nothing, so a point is grown"), Base.string(j"grown a meeting = ", str(show(Expr, grown_0)), j"")]))
+      push(out_0, of(Step, stands(Fact, Base.string(j"what bodies' rays grow where they meet"), grown_0), named_0, Any[], Base.string(j"", str(named_0), j" read on two bodies' rays: each leaves the point behind it where the way behind is dark - and behind a body's ray, met where no vacuum stands, nothing does, so both gates are open"), Any[Base.string(j"behind a ray: dark at 1 - \\rho in the vacuum, nothing at all behind a body's"), Base.string(j"grown a meeting = ", str(show(Expr, grown_0)), j"")]))
       rho__0 = rho(Prover)
       push(out_0, of(Step, stands(Fact, Base.string(j"\\bar{n}"), num(Expr, 0.0)), Base.string(j"the world"), Any[], Base.string(j"how much of a way carries some body's ray, on the world's mean - a fact about what the world holds, not about its rules, so it is put in; in the settled vacuum, with no body in it, it is nought"), Any[Base.string(j"\\bar{n} = 0 in the empty vacuum, an input where a world is asked about")]))
       ends_n_0 = length(edge_ends(Prover))
       edge_src_0 = source_of(Prover, Base.string(j"Edge.active"))
       eps_0 = simplify(Expr, mul(Expr, Any[num(Expr, ends_n_0), field(Expr, Base.string(j"\\sigma")), field(Expr, Base.string(j"F")), sub(Expr, num(Expr, 1.0), rho__0), pown(Expr, rho__0, 2.0)]))
       push(out_0, of(Step, stands(Fact, Base.string(j"\\varepsilon"), eps_0), Base.string(j"the vacuum"), Any[], Base.string(j"what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing"), Any[Base.string(j"Edge.active = ", str(edge_src_0), j": ", str(ends_n_0), j" ends to a meeting"), Base.string(j"\\varepsilon = ", str(show(Expr, eps_0)), j": \\sigma F\\rho^{2} meetings, ", str(ends_n_0), j" ends, dark behind at 1 - \\rho")]))
+      carried__0 = simplify(Expr, add(Expr, map(meetings_0, (function (t_2 = nothing, _...)
+        return mul(Expr, Any[acts(self, t_2), grew_count(t_2)])
+      end))))
+      in_line_0 = of(Step, stands(Fact, Base.string(j"what the space line grows where rays meet"), carried__0), named_0, Any[], Base.string(j"the points the meetings of the line's own rays leave behind their two ends - the part of the vacuum's growth that already stands on the space line"), map(filter(meetings_0, (function (t_3 = nothing, _...)
+        return (grows(t_3) != Base.string(j"0"))
+      end)), (function (t_2 = nothing, _...)
+        return Base.string(j"", str(symbol(t_2)), j": ", str(grows(t_2)), j" grown")
+      end)))
+      in_line_0.rule = named_0
+      push(out_0, in_line_0)
       matter_0 = simplify(Expr, mul(Expr, Any[field(Expr, Base.string(j"\\sigma")), field(Expr, Base.string(j"F")), pown(Expr, field(Expr, Base.string(j"\\bar{n}")), 2.0), grown_0]))
       push(out_0, of(Step, stands(Fact, Base.string(j"the world's matter grows"), matter_0), named_0, Any[key_of(Fact, Base.string(j"is"), Base.string(j"what bodies' rays grow where they meet")), key_of(Fact, Base.string(j"is"), Base.string(j"\\bar{n}"))], Base.string(j"two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows"), Any[Base.string(j"\\sigma F \\bar{n}^{2}: two bodies' rays facing on a way"), Base.string(j"times ", str(show(Expr, grown_0)), j" grown a meeting"), Base.string(j"= ", str(show(Expr, matter_0)), j"")]))
     end
     for t_1 in items(acting_0)
-      body_1 = body_of(Prover, t_1)
+      body_1 = acts(self, t_1)
       which_1 = (truthy((sign(t_1) < 0.0)) ? (Base.string(j"taken")) : (Base.string(j"made")))
       nm_1 = join(rules(t_1), Base.string(j", "))
       verb_1 = (truthy((sign(t_1) < 0.0)) ? (Base.string(j"takes")) : (Base.string(j"makes")))
@@ -5030,6 +5351,32 @@ end
         push(out_0, c_1)
       end
     end
+    order_0 = map(rules(theory(self)), (function (r_2 = nothing, _...)
+      return id(r_2)
+    end))
+    maker__0 = first(filter(acting_0, (function (t_2 = nothing, _...)
+      return (truthy((truthy((sign(t_2) > 0.0)) && truthy((rays(t_2) != Base.string(j"0"))))) && truthy(!(outside(t_2))))
+    end)))
+    if truthy((truthy((maker__0 != nothing)) && truthy((rule_id(maker__0) != nothing))))
+      at_0 = index_of(order_0, rule_id(maker__0))
+      ahead_0 = filter(filter(acting_0, (function (t_3 = nothing, _...)
+        return (truthy((truthy((truthy((t_3 != maker__0)) && truthy((rays(t_3) != Base.string(j"0"))))) && truthy(!(outside(t_3))))) && truthy((rule_id(t_3) != nothing)))
+      end)), (function (t_2 = nothing, _...)
+        return (index_of(order_0, rule_id(t_2)) < at_0)
+      end))
+      reads_0 = density_read(self, maker__0)
+      names_0 = join(map(ahead_0, (function (t_2 = nothing, _...)
+        return join(rules(t_2), g_sep2())
+      end)), g_sep2())
+      after_0 = (truthy(empty(names_0)) ? (Base.string(j"nothing that moves rays")) : (names_0))
+      listed_0 = (truthy(empty(names_0)) ? (Base.string(j"none")) : (names_0))
+      r_0 = of(Step, stands(Fact, Base.string(j"the density the making reads"), reads_0), getat(rules(maker__0), 0.0), Any[], Base.string(j"a tick runs the rules in the theory's order, each over what the ones before it left. ", str(join(rules(maker__0), g_sep2())), j" runs after ", str(after_0), j", so the density it reads is the one the tick began with, moved by what those took and made on a way"), Any[Base.string(j"the order: ", str(join(order_0, g_sep2())), j""), Base.string(j"before ", str(getat(rules(maker__0), 0.0)), j", moving rays: ", str(listed_0), j""), Base.string(j"the making reads ", str(show(Expr, reads_0)), j"")])
+      r_0.rule = getat(rules(maker__0), 0.0)
+      push(out_0, r_0)
+      own_0 = of(Step, stands(Fact, Base.string(j"the density ", str(rule_id(maker__0)), j" reads"), reads_0), getat(rules(maker__0), 0.0), Any[], Base.string(j"the same density, named by the rule that reads it"), Any[])
+      own_0.rule = getat(rules(maker__0), 0.0)
+      push(out_0, own_0)
+    end
     maker_0 = first(filter(acting_0, (function (t_2 = nothing, _...)
       return (sign(t_2) > 0.0)
     end)))
@@ -5038,7 +5385,7 @@ end
       if truthy((share(maker_0) != nothing))
         push(parts_0, share(maker_0))
       end
-      s_0 = of(Step, stands(Fact, Base.string(j"S"), simplify(Expr, mul(Expr, parts_0))), getat(rules(maker_0), 0.0), Any[], Base.string(j"", str(join(rules(maker_0), g_sep2())), j" fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own"), Any[])
+      s_0 = of(Step, stands(Fact, Base.string(j"S"), simplify(Expr, replace(Expr, mul(Expr, parts_0), Base.string(j"\\rho"), density_read(self, maker_0)))), getat(rules(maker_0), 0.0), Any[], Base.string(j"", str(join(rules(maker_0), g_sep2())), j" fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own"), Any[])
       s_0.rule = getat(rules(maker_0), 0.0)
       push(out_0, s_0)
     end
@@ -5054,20 +5401,30 @@ end
       return outside(t_2)
     end)))
     if truthy((source_0 != nothing))
-      chosen_0 = Any[field(Expr, Base.string(j"\\bar{m}_{x}")), field(Expr, Base.string(j"l.DEG"))]
+      over_0 = (truthy((rule(term(source_0)) == nothing)) ? (Base.string(j"")) : (over(rule(term(source_0)))))
+      over_s_0 = (truthy((over_0 == Base.string(j"Boundary"))) ? (Base.string(j"EMISSION is over a Boundary: one way of a point, so the choice is over l.DEG of them")) : (Base.string(j"EMISSION is over a ", str(over_0), j"")))
+      where_s_0 = (truthy(((truthy((rule(term(source_0)) == nothing)) || truthy((where_(rule(term(source_0))) == nothing))))) ? (Base.string(j"it is matched")) : (source(where_(rule(term(source_0))))))
+      chosen_0 = (truthy((over_0 == Base.string(j"Boundary"))) ? (Any[field(Expr, Base.string(j"\\bar{m}_{x}")), field(Expr, Base.string(j"l.DEG"))]) : (Any[field(Expr, Base.string(j"\\bar{m}_{x}"))]))
       if truthy((asked(source_0) != nothing))
         push(chosen_0, asked(source_0))
       end
       mass_0 = call(Expr, Base.string(j"l.choose"), simplify(Expr, mul(Expr, chosen_0)))
-      push(out_0, of(Step, stands(Fact, Base.string(j"l.\\bar{m}"), mass_0), Base.string(j"put in from outside"), Any[], Base.string(j"the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this"), Any[Base.string(j"the term is ", str(symbol(source_0)), j""), Base.string(j"l.\\bar{m} = ", str(show(Expr, mass_0)), j"")]))
+      push(out_0, of(Step, stands(Fact, Base.string(j"l.\\bar{m}"), mass_0), Base.string(j"put in from outside"), Any[], Base.string(j"the line is written at a local, l, and what a source puts in there is its mass - a choice over that local's ways out: which of its l.DEG exits it lights, at \\bar{m}_{x} apiece, on the ticks its own rule leaves it. The gate the rule asked of the source is inside the choice because it is a statement about which exits, and the line carries nothing of the source but this"), Any[Base.string(j"the term is ", str(symbol(source_0)), j""), over_s_0, Base.string(j"it fires where ", str(where_s_0), j" - which ways emit is the source's own to decide"), Base.string(j"l.\\bar{m} = ", str(show(Expr, mass_0)), j"")]))
       parts_0 = Any[mass_0]
       if truthy((around(source_0) != nothing))
         push(parts_0, around(source_0))
       end
       sigma_0 = simplify(Expr, mul(Expr, parts_0))
       push(out_0, of(Step, stands(Fact, Base.string(j"what a body puts out"), sigma_0), Base.string(j"put in from outside"), Any[], Base.string(j"what a body puts out is the term no rewrite puts there, scaled by what its gates let through - and a body going somewhere has spent that share of its ticks moving rather than shining, which is the whole of why a moving source is shifted. AND IT IS NAMED \\bar{m}_{x} BECAUSE THAT IS ITS NAME - how often per tick a source activates one direction, a fraction of \\bar{c} whose period is 1/\\bar{m}_{x}. Calling the same number \\Sigma_{0} here made the medium's ledger and the source's own rate look like two quantities, and every law that touched both then carried the seam between them"), Any[Base.string(j"the term is ", str(symbol(source_0)), j"")]))
-      push(out_0, of(Step, Fact(kind = Base.string(j"conserved"), of = Base.string(j"what a body puts out")), Base.string(j"the kernel"), Any[], Base.string(j"what a source puts out survives its own transport for the same reason a shortfall does - a turn that keeps the heading loses none of it"), Any[]))
-      push(out_0, of(Step, Fact(kind = Base.string(j"isotropic"), of = Base.string(j"what a body puts out")), Base.string(j"put in from outside"), Any[], Base.string(j"a body lights its exits alike, so what leaves it goes every way alike"), Any[]))
+      carried_0 = carried_by(self, infos_0)
+      if truthy((carried_0 != nothing))
+        if truthy(!(some(out_0, (function (x_2 = nothing, _...)
+          return (key(fact(x_2)) == key(fact(carried_0)))
+        end))))
+          push(out_0, carried_0)
+        end
+        push(out_0, of(Step, Fact(kind = Base.string(j"conserved"), of = Base.string(j"what a body puts out")), Base.string(j"carried, never made or taken"), Any[key(fact(carried_0))], Base.string(j"what a source puts out leaves it as lit rays, and the rule that carries a lit ray moves it without making or taking one - its body moves nothing on the ray ledger. So what was put out is all still there however far it has gone, only further out"), Any[Base.string(j"", str(via(carried_0)), j": ", str(show(Expr, to(fact(carried_0)))), j" rays"), Base.string(j"so what a body puts out is conserved on its way out")]))
+      end
       movers_0 = filter(rules(theory(self)), (function (r_2 = nothing, _...)
         return contains(source(r_2), Base.string(j"momentum = "))
       end))
@@ -5165,8 +5522,52 @@ end
     if truthy((abs(((power_0 - (dim_n_0 - 1.0)))) < 0.15))
       push(out_0, of(Step, Fact(kind = Base.string(j"grows"), of = Base.string(j"shell"), to = to_power(Expr, sym(Expr, Base.string(j"r")), sub(Expr, field(Expr, Base.string(j"D")), num(Expr, 1.0)))), Base.string(j"how many places are r steps out"), Any[], Base.string(j"the rules give a point, its exits, and where each leads - so how far is how many steps, and how many places are that far is a count of walks. Counted on the theory's own exits, the places first reached at r grow as a power of r, and that power is one less than how many components an exit has"), Any[Base.string(j"", str(name(geo_0)), j": ", str(DEG(geo_0)), j" exits in ", str(dim_n_0), j" components"), Base.string(j"first reached at r = 1 .. 10: ", str(counts_s_0), j""), Base.string(j"the power, off r = 6 to 10: ", str(fixed(Fmt, power_0, 4.0)), j" - the dimension less one, ", str((dim_n_0 - 1.0)), j""), Base.string(j"shell(r) \\propto r^{D - 1}")]))
     end
-    push(out_0, of(Step, Fact(kind = Base.string(j"isotropic"), of = Base.string(j"\\delta")), Base.string(j"the lattice"), Any[], Base.string(j"the tiling has no preferred direction, so what spreads through it goes every way alike"), Any[]))
+    facing_s_0 = source_of(Prover, Base.string(j"Ray.facing"))
+    back_n_0 = length(filter(rng(DEG(geo_0)), (function (d_2 = nothing, _...)
+      return ((dot(getat(offsets(geo_0), opposite(geo_0, d_2)), getat(offsets(geo_0), d_2))) < 0.0)
+    end)))
+    F__0 = (back_n_0 / DEG(geo_0))
+    push(out_0, of(Step, stands(Fact, Base.string(j"F"), num(Expr, F__0)), Base.string(j"the share of the ray across that is coming back"), Any[], Base.string(j"a meeting needs both ends of an edge lit, and the end across is the ray `facing` reads: the ray on the far point's OPPOSITE way. A ray's heading is its own way's offset, so the ray across heads along the opposite offset - straight back across the edge. Counted on the lattice's own ways: every one of them has its opposite pointing back, so all of the ray across that is lit is coming back"), Any[Base.string(j"Ray.facing = ", str(facing_s_0), j": the ray on the far point's opposite way"), Base.string(j"", str(name(geo_0)), j": of ", str(DEG(geo_0)), j" ways, the opposite offset points back across the edge on ", str(back_n_0), j""), Base.string(j"F = ", str(fixed(Fmt, F__0, 6.0)), j"")]))
+    offs_0 = offsets(geo_0)
+    drift_0 = reduce(offs_0, zero(Vector, dim_n_0), (function (a_2 = nothing, o_2 = nothing, _...)
+      return (a_2 + o_2)
+    end))
+    moment_0 = (function (i_1 = nothing, j_1 = nothing, _...)
+      return reduce(offs_0, 0.0, (function (a_3 = nothing, o_3 = nothing, _...)
+        return (a_3 + (getat(components(o_3), i_1) * getat(components(o_3), j_1)))
+      end))
+    end)
+    diag_0 = map(rng(dim_n_0), (function (i_2 = nothing, _...)
+      return moment_0(i_2, i_2)
+    end))
+    across_0 = reduce(rng(dim_n_0), 0.0, (function (a_2 = nothing, i_2 = nothing, _...)
+      return reduce(filter(rng(dim_n_0), (function (j_5 = nothing, _...)
+        return (j_5 != i_2)
+      end)), a_2, (function (b_4 = nothing, j_4 = nothing, _...)
+        return max(Fmt, b_4, abs(moment_0(i_2, j_4)))
+      end))
+    end))
+    even_0 = every(diag_0, (function (x_2 = nothing, _...)
+      return (abs(((x_2 - getat(diag_0, 0.0)))) < 0.000001)
+    end))
+    diag_s_0 = join(map(diag_0, (function (x_2 = nothing, _...)
+      return fixed(Fmt, x_2, 4.0)
+    end)), Base.string(j", "))
+    if truthy((truthy((truthy((norm(drift_0) < 0.000001)) && truthy(even_0))) && truthy((across_0 < 0.000001))))
+      push(out_0, of(Step, Fact(kind = Base.string(j"isotropic"), of = Base.string(j"\\delta")), Base.string(j"the lattice"), Any[], Base.string(j"what spreads through the tiling is moved by its offsets: it drifts by their sum and spreads by their second moment. Counted on the theory's own offsets, the sum is nought and the moment is the same along every axis and nothing across two - so nothing picks a direction out, and what spreads through it goes every way alike"), Any[Base.string(j"", str(name(geo_0)), j": ", str(DEG(geo_0)), j" offsets in ", str(dim_n_0), j" components"), Base.string(j"their sum: (", str(key(drift_0)), j") - no drift"), Base.string(j"second moment along each axis: ", str(diag_s_0), j""), Base.string(j"largest across two axes: ", str(fixed(Fmt, across_0, 4.0)), j""), Base.string(j"so \\delta goes every way alike")]))
+    end
     return out_0
+  end
+  function carried_by(self::__class__, infos_0 = nothing, _...)
+    mover_0 = first(filter(infos_0, (function (t_2 = nothing, _...)
+      return (truthy(transport(t_2)) && truthy(!(empty(rules(t_2)))))
+    end)))
+    if truthy((truthy((mover_0 == nothing)) || truthy((rays(mover_0) != Base.string(j"0")))))
+      return nothing
+    end
+    st_0 = of(Step, stands(Fact, Base.string(j"what ", str(getat(rules(mover_0), 0.0)), j" does to the rays"), num(Expr, 0.0)), getat(rules(mover_0), 0.0), Any[], Base.string(j"", str(says(mover_0)), j" - the body moves a lit ray on and switches none on or off, so its ledger on the rays is nought"), Any[Base.string(j"rays: ", str(rays(mover_0)), j"")])
+    st_0.rule = getat(rules(mover_0), 0.0)
+    return st_0
   end
   function from_rule(self::__class__, t_0 = nothing, _...)
     s_0 = Store()
@@ -5441,7 +5842,22 @@ end
   function POPULATION(self::Type{<:__class__})
     return field(Expr, Base.string(j"\\rho"))
   end
-  function isotropic_population(self::__class__)
+  function isotropic_population(self::__class__, s_0 = nothing, _...)
+    medium_0 = get(s_0, Base.string(j"isotropic"), Base.string(j"\\delta"))
+    create_0 = source_of(Prover, Base.string(j"Vertex.CREATE"))
+    lit_0 = source_of(Prover, Base.string(j"Boundary.activate"))
+    every_way_0 = (truthy(contains(create_0, Base.string(j"rays.each.activate"))) || truthy(contains(create_0, Base.string(j"rays.for("))))
+    one_a_way_0 = (truthy(contains(lit_0, Base.string(j"= true"))) && truthy(!(contains(lit_0, Base.string(j"+")))))
+    if truthy(!(((truthy((truthy(every_way_0) && truthy(one_a_way_0))) && truthy((medium_0 != nothing))))))
+      fail(Base.string(j"the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: ", str(create_0), j") and a way holds one ray (Boundary.activate: ", str(lit_0), j")"))
+    end
+    st_0 = population_said(self)
+    st_0.upon = Any[key(fact(medium_0))]
+    create_s_0 = join(split(create_0, Base.string(j"\n")), Base.string(j"; "))
+    st_0.working = concat(Any[Base.string(j"Vertex.CREATE: ", str(create_s_0), j" - every way of a point lit alike"), Base.string(j"\\delta goes every way alike: counted on the lattice's offsets"), Base.string(j"Boundary.activate: ", str(lit_0), j" - a way is lit or not, it holds no count")], working(st_0))
+    return st_0
+  end
+  function population_said(self::__class__)
     return of(Step, stands(Fact, Base.string(j"n"), POPULATION(Prover)), Base.string(j"the density is the share of ways lit"), Any[], Base.string(j"\\rho is not a second population: it is the lit ways of a point over all DEG of them, each way's count clamped to one before it is counted and the whole averaged over the headings - which is what the field computes at every cell. The line's n is the count on one heading. So the two are one name on two conditions. ISOTROPIC: the rules light every exit of a point alike and turn a heading by a record that is the same from every side, so nothing picks a heading out and the average over the headings is the count on any one. DILUTE: a way holds at most one ray, so clamping it to one changes nothing. Both hold in the vacuum the line is about; where a way carries more than one ray, \\rho saturates at one while n keeps counting, and the meeting term the reading writes as n^{2} is the field's \\rho^{2} - one pair per edge per tick. Read per point rather than per heading, n would be the rays over all the ways and the same statement is \\rho = n/DEG, the lattice's count of ways being exactly the factor that stands in l.choose and in front of the creation term"), Any[Base.string(j"\\rho = \\langle \\min(1, n_{d}) \\rangle_{d} - the lit ways over all DEG of them"), Base.string(j"isotropic: every heading alike, so \\langle n_{d} \\rangle_{d} = n"), Base.string(j"dilute: at most one ray a way, so \\min(1, n) = n"), Base.string(j"so \\rho = n on a heading, and \\rho = n/DEG per point")])
   end
   function tidy(self::Type{<:__class__}, e_0 = nothing, _...)
@@ -5451,7 +5867,9 @@ end
     return deep_factored(Expr, simplify(Expr, e_0))
   end
   function filled_term(self::__class__, t_0 = nothing, fill_0 = nothing, _...)
-    return neat(Prover, replace(Expr, evaluate(Expr, expr(t_0), fill_0), Base.string(j"n"), POPULATION(Prover)))
+    got_0 = neat(Prover, replace(Expr, evaluate(Expr, expr(t_0), fill_0), Base.string(j"n"), POPULATION(Prover)))
+    reads_0 = (truthy((rule_id(t_0) == nothing)) ? (nothing) : (fact(store(self), Base.string(j"is"), Base.string(j"the density ", str(rule_id(t_0)), j" reads"))))
+    return (truthy((reads_0 == nothing)) ? (got_0) : (neat(Prover, replace(Expr, got_0, label(POPULATION(Prover)), replace(Expr, to(reads_0), Base.string(j"\\rho"), POPULATION(Prover))))))
   end
   function operators_on(self::__class__, name_0 = nothing, _...)
     left_0 = left_operators(self)
@@ -5501,8 +5919,22 @@ end
     counted_0 = (function (t_1 = nothing, _...)
       return (truthy((ledger_0 == Base.string(j"space"))) ? (neg(Expr, held_count(t_1))) : (fold_count(t_1)))
     end)
+    fold_src_0 = source_of(Prover, Base.string(j"Vertex.fold"))
+    guarded_0 = (truthy((truthy((truthy((ledger_0 == Base.string(j"folds"))) && truthy(contains(fold_src_0, Base.string(j"!b.alive"))))) && truthy(contains(fold_src_0, Base.string(j"hold"))))) && truthy((index_of(fold_src_0, Base.string(j"return if")) < index_of(fold_src_0, Base.string(j"folds[")))))
+    sign_of_0 = (function (e_1 = nothing, _...)
+      return numeric(Expr, evaluate(Expr, e_1, fill_0), fill_0)
+    end)
+    backs_0 = filter(infos(self), (function (t_2 = nothing, _...)
+      return (truthy((truthy((truthy((truthy((rule(term(t_2)) != nothing)) && truthy(!(transport(t_2))))) && truthy(!(settles(t_2))))) && truthy((held(t_2) != Base.string(j"0"))))) && truthy((sign_of_0(held_count(t_2)) > 0.0)))
+    end))
+    term_of_0 = (function (t_1 = nothing, _...)
+      swallows_1 = (truthy((truthy((truthy((truthy(guarded_0) && truthy((held(t_1) != Base.string(j"0"))))) && truthy((sign_of_0(held_count(t_1)) < 0.0)))) && truthy((sign_of_0(fold_count(t_1)) > 0.0)))) && truthy(!(empty(backs_0))))
+      return (truthy(swallows_1) ? (neat(Prover, add(Expr, map(backs_0, (function (b_3 = nothing, _...)
+        return neat(Prover, mul(Expr, Any[held_count(b_3), filled_term(self, b_3, fill_0)]))
+      end))))) : (neat(Prover, mul(Expr, Any[counted_0(t_1), filled_term(self, t_1, fill_0)]))))
+    end)
     rhs_0 = (truthy(empty(moving_0)) ? (num(Expr, 0.0)) : (add(Expr, map(moving_0, (function (t_2 = nothing, _...)
-      return neat(Prover, mul(Expr, Any[counted_0(t_2), filled_term(self, t_2, fill_0)]))
+      return term_of_0(t_2)
     end)))))
     lhs_0 = (truthy((ledger_0 == Base.string(j"space"))) ? (Base.string(j"\\partial_{t}s")) : (Base.string(j"\\partial_{t}n_{f}")))
     what_0 = (truthy((ledger_0 == Base.string(j"space"))) ? (Base.string(j"a point held at the local - the world's count read from the hub's side, so a swallow is one more here and a hand-back one fewer, and a point the world grows is a new local rather than one held here")) : (Base.string(j"a fold of the record")))
@@ -5531,7 +5963,7 @@ end
   function ledgers_are_one(self::__class__, s_0 = nothing, folds_0 = nothing, space_0 = nothing, _...)
     together_0 = collected(Expr, gather(Expr, expand(Expr, sub(Expr, to(fact(space_0)), to(fact(folds_0))))))
     lhs_0 = Base.string(j"\\partial_{t}s - \\partial_{t}n_{f}")
-    return of(Step, stands(Fact, lhs_0, together_0), Base.string(j"the record is the space held"), Any[key(fact(folds_0)), key(fact(space_0))], Base.string(j"the same firings move both ledgers, and nothing is handed back by decree. ANNIHILATION folds a point into the hub and writes one fold on the way it came by: one held, one written. CREATION lights every exit and unfolds - and unfolding is gated twice on the same record: a fold comes off a way only `if folds[d] > 0`, and a point comes back only `if held.last != None`, and a hub holds one point per fold it wrote. Read as the shares they are, the ways that lose a fold number n_{f} in expectation and so do the points that come back: the hand-back is what the gates come to on aggregate, not a line in the rule. So the space a local holds and the record it keeps move together, tick for tick, and their difference does not move at all. Integrated, s - n_{f} is a constant, and it is one: a local holds itself and one point per fold. THAT IS WHERE THE POPULATION'S LINE STANDS ON THE SPACE: it never names s, but its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there - both are the space, read through the record"), Any[Base.string(j"\\partial_{t}n_{f} = ", str(show(Expr, to(fact(folds_0)))), j""), Base.string(j"\\partial_{t}s = ", str(show(Expr, to(fact(space_0)))), j""), Base.string(j"", str(lhs_0), j" = ", str(show(Expr, together_0)), j""), Base.string(j"a meeting: one point held, one fold written"), Base.string(j"a creation: `if folds[d] > 0` on each of DEG ways is n_{f} folds off; `if held.last != None` is n_{f} points back - the same record, twice"), Base.string(j"so s - n_{f} does not move: s = 1 + n_{f}, a local holds itself and one point per fold"), Base.string(j"the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by that record")])
+    return of(Step, stands(Fact, lhs_0, together_0), Base.string(j"the record is not the space held"), Any[key(fact(folds_0)), key(fact(space_0))], Base.string(j"the same firings move both ledgers, but not by the same counts, and nothing is handed back by decree. ANNIHILATION writes a fold on every meeting, but folds a point only where both of its points stand and the settle takes the swallow - \\xi^{2}\\mu of the meetings. CREATION takes the folds off the ways it clears, but hands back a point only where there is one to hand back - the point itself where it was folded away, its last held point where it stands and holds any: 1 - \\eta + \\eta h of the creations (vacuum.standing). So the space a local holds is not its record, and what the two lines differ by is printed here rather than asserted. THE POPULATION'S LINE STANDS ON THE RECORD, NOT ON THE SPACE: it never names s - its transport leans on \\nabla n_{f} and keeps 1/(1 + n_{f}) of a heading, and its room ahead \\omega is the share of ways whose far point is still there"), Any[Base.string(j"\\partial_{t}n_{f} = ", str(show(Expr, to(fact(folds_0)))), j""), Base.string(j"\\partial_{t}s = ", str(show(Expr, to(fact(space_0)))), j""), Base.string(j"", str(lhs_0), j" = ", str(show(Expr, together_0)), j""), Base.string(j"a meeting: one fold written always, one point held at \\xi^{2}\\mu"), Base.string(j"a creation: the folds off every way it clears, one point back at 1 - \\eta + \\eta h"), Base.string(j"so s - n_{f} moves: the record is what steers a heading, the space is what stands"), Base.string(j"the population's transport, \\paren{\\nabla n_{f}}·\\nabla_{\\hat{d}} with 1/(1+n_{f}) kept, is steered by the record")])
   end
   function fold_weight(self::__class__)
     meet_0 = first(filter(infos(self), (function (t_2 = nothing, _...)
@@ -5575,8 +6007,12 @@ end
     end)
     same_0 = (truthy((kind(to(inf_0)) == Base.string(j"root"))) && truthy(((truthy((flat_0(balance_0) == flat_0(base(to(inf_0))))) || truthy((flat_0(balance_0) == flat_0(neg(Expr, base(to(inf_0))))))))))
     if !truthy(same_0)
+      geo_0 = lattice(theory(self))
+      if truthy((geo_0 == nothing))
+        return nothing
+      end
       env_0 = copy(Model, fill_0)
-      setat!(env_0, Base.string(j"DEG"), 8.0)
+      setat!(env_0, Base.string(j"DEG"), DEG(geo_0))
       at_0 = numeric(Expr, evaluate(Expr, to(inf_0), env_0), env_0)
       setat!(env_0, Base.string(j"\\rho"), at_0)
       v_0 = numeric(Expr, evaluate(Expr, balance_0, env_0), env_0)
@@ -5617,6 +6053,36 @@ end
     end
     return of(Step, stands(Fact, lhs_0, rhs_0), Base.string(j"the record written as the density"), upon_0, Base.string(j"with the record settled it is a function of the density, so \\partial_{t}n_{f} is nought and \\nabla n_{f} is the record's slope times \\nabla\\rho - the chain rule, on the line above. Every n_{f} on the right is the same function. What is left is one equation in the density alone, and the term the growth left behind is the vacuum's own restoring term: the making against the taking, which is nought exactly where the vacuum has settled, \\rho = \\rho_{\\infty}, and pushes back everywhere else. Near a body the record is steep and that slope is what bends a heading; far from everything it is flat and the line is a ray carried at \\bar{c}, sourced by the masses"), concat(Any[Base.string(j"n_{f} = ", str(show(Expr, nf_0)), j""), Base.string(j"\\nabla n_{f} = ", str(show(Expr, slope_0)), j"·\\nabla\\rho"), Base.string(j"", str(lhs_0), j" = ", str(show(Expr, rhs_0)), j"")], (truthy((inf_0 == nothing)) ? (Any[]) : (Any[Base.string(j"the making against the taking is nought at \\rho_{\\infty} = ", str(show(Expr, to(inf_0))), j"")]))))
   end
+  function at_settled(self::Type{<:__class__}, s_0 = nothing, e_0 = nothing, _...)
+    sq_0 = to_power(Expr, POPULATION(Prover), num(Expr, 2.0))
+    inf_0 = fact(s_0, Base.string(j"is"), Base.string(j"\\rho_{\\infty}"))
+    if truthy((truthy((truthy((inf_0 == nothing)) || truthy((kind(to(inf_0)) != Base.string(j"root"))))) || truthy((base(to(inf_0)) == nothing))))
+      return e_0
+    end
+    base_0 = base(to(inf_0))
+    terms_0 = (truthy((kind(base_0) == Base.string(j"add"))) ? (of(base_0)) : (Any[base_0]))
+    taking_0 = first(filter(terms_0, (function (t_2 = nothing, _...)
+      return (truthy((show(Expr, t_2) == show(Expr, neg(Expr, sq_0)))) || truthy((show(Expr, t_2) == Base.string(j"-", str(show(Expr, sq_0)), j""))))
+    end)))
+    if truthy((taking_0 == nothing))
+      return e_0
+    end
+    making_0 = add(Expr, filter(terms_0, (function (t_2 = nothing, _...)
+      return (t_2 != taking_0)
+    end)))
+    at_0 = evaluate(Expr, e_0, settled(Prover, s_0))
+    same_0 = (function (x_1 = nothing, _...)
+      return (show(Expr, x_1) == show(Expr, sq_0))
+    end)
+    top_0 = (function (x_1 = nothing, _...)
+      return (truthy(same_0(x_1)) ? (making_0) : (((truthy((kind(x_1) == Base.string(j"mul"))) ? (mul(Expr, map(of(x_1), (function (f_3 = nothing, _...)
+        return (truthy(same_0(f_3)) ? (making_0) : (f_3))
+      end)))) : (((truthy((kind(x_1) == Base.string(j"add"))) ? (add(Expr, map(of(x_1), (function (f_3 = nothing, _...)
+        return top_0(f_3)
+      end)))) : (x_1))))))))
+    end)
+    return neat(Prover, top_0(at_0))
+  end
   function reach(self::Type{<:__class__}, r_0 = nothing, _...)
     return field(Expr, Base.string(j"l.reach\\paren{", str(r_0), j"}"))
   end
@@ -5639,7 +6105,7 @@ end
   end
   function forgotten(self::__class__, s_0 = nothing, each_0 = nothing, settled_0 = nothing, _...)
     rho_inf_0 = field(Expr, Base.string(j"\\rho_{\\infty}"))
-    nf_0 = swap(Expr, to(fact(settled_0)), to_power(Expr, POPULATION(Prover), num(Expr, 2.0)), mul(Expr, Any[field(Expr, Base.string(j"DEG")), sub(Expr, num(Expr, 1.0), POPULATION(Prover))]))
+    nf_0 = at_settled(Prover, store(self), to(fact(settled_0)))
     nf_0 = tidy(Prover, nf_0)
     reach_0 = fact(s_0, Base.string(j"is"), Base.string(j"l.reach\\paren{\\bar{R}}"))
     at_0 = (truthy((reach_0 == nothing)) ? (reach(Prover, Base.string(j"\\bar{R}"))) : (neat(Prover, evaluate(Expr, to(reach_0), settled(Prover, s_0)))))
@@ -5647,8 +6113,18 @@ end
     rhs_0 = add(Expr, Any[rho_inf_0, call(Expr, Base.string(j"\\sum_{x = x_{@t}}"), term_0)])
     return of(Step, stands(Fact, Base.string(j"\\rho_{l}\\paren{t}"), rhs_0), Base.string(j"ignorant of what came before"), Any[key(fact(each_0)), key(fact(settled_0))], Base.string(j"nothing is known of the dynamics before the tick the line is read at, and an infinite past is assumed: every body's field has propagated as far as it ever will, so no transient is left in the sum and along every path the vacuum is the settled one - what survives a step is the same at every step: the settled density, and the settled record, which at that density is DEG/2, one fold for every two ways, the record at which a creation takes off exactly what the meetings write. WHAT IS NOT FORGOTTEN IS THE LIGHT'S OWN TRAVEL: a step is a tick, so what reaches the local from body x left it x.\\bar{R} ticks ago, and the body xs read where it WAS then and at the mass it HAD then - its \\beta inside its choice included. The distance is to that place, and is implicit in itself, as a retarded distance is. That is the field of any number of bodies at a local, each from its own distance through whatever space lies between - the distance is the lattice's own walk"), Any[Base.string(j"the past is infinite and unknown: every field has arrived, no transient - but t stays, in the retardation"), Base.string(j"x = x_{@t}: every body at its own time, bound once in the sum - when the rays left it, t less x.\\bar{R}; x.\\bar{R} = l.distance\\paren{x.l}, from the local now to the body then"), Base.string(j"along the path the vacuum is settled: \\rho = \\rho_{\\infty}, n_{f} = ", str(show(Expr, nf_0)), j""), Base.string(j"so l.reach\\paren{\\bar{R}} = ", str(show(Expr, at_0)), j" along every path"), Base.string(j"x.\\bar{m}: each body's mass as it was when the rays left - its own line, never put in here"), Base.string(j"\\rho_{l}\\paren{t} = ", str(show(Expr, rhs_0)), j"")])
   end
+  function started(self::__class__, s_0 = nothing, each_0 = nothing, known_0 = nothing, _...)
+    c_0 = get(s_0, Base.string(j"is"), Base.string(j"\\bar{c}"))
+    if truthy((c_0 == nothing))
+      return nothing
+    end
+    arrived_0 = field(Expr, Base.string(j"\\left[x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}\\right]"))
+    term_0 = mul(Expr, Any[reach(Prover, Base.string(j"x.\\bar{R}")), field(Expr, Base.string(j"x.\\bar{m}")), arrived_0])
+    rhs_0 = add(Expr, Any[field(Expr, Base.string(j"\\rho_{\\infty}")), call(Expr, Base.string(j"\\sum_{x = x_{@t}}"), term_0)])
+    return of(Step, stands(Fact, Base.string(j"\\rho_{l}\\paren{t} \\aside{from a start}"), rhs_0), Base.string(j"the time put in"), Any[key(fact(each_0)), key(fact(known_0)), key(fact(c_0))], Base.string(j"the line read with an infinite past has every body's field already arrived. Put the time in instead: each body began to send at its own tick, x.t_{0}, and what it sends goes ", str(show(Expr, to(fact(c_0)))), j" step a tick - so at t it has got as far as \\bar{c}·\\paren{t - x.t_{0}} and no further. A body further from the local than that is not in the sum yet; one nearer is there in full, at the reach and the mass it had when its rays left. The bracket is one or nought, and with every start pushed back to the infinite past it is one for every body, which is the line before. What is still taken as settled is the vacuum along the path - its own past"), Any[Base.string(j"\\bar{c} = ", str(show(Expr, to(fact(c_0)))), j": a step a tick (", str(via(c_0)), j")"), Base.string(j"x.t_{0}: the tick body x began to send - put in, like the mass"), Base.string(j"what left x has got \\bar{c}·\\paren{t - x.t_{0}} out by t, so its term stands only where x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}"), Base.string(j"x.t_{0} \\to -\\infty: every bracket is one, and this is \\rho_{l}\\paren{t} as read with an infinite past"), Base.string(j"\\rho_{l}\\paren{t} \\aside{from a start} = ", str(show(Expr, rhs_0)), j"")])
+  end
   function felt(self::__class__, s_0 = nothing, known_0 = nothing, settled_0 = nothing, _...)
-    nf_0 = swap(Expr, to(fact(settled_0)), to_power(Expr, POPULATION(Prover), num(Expr, 2.0)), mul(Expr, Any[field(Expr, Base.string(j"DEG")), sub(Expr, num(Expr, 1.0), POPULATION(Prover))]))
+    nf_0 = at_settled(Prover, store(self), to(fact(settled_0)))
     nf_0 = tidy(Prover, nf_0)
     k_0 = fold_weight(self)
     base_0 = neat(Prover, add(Expr, Any[field(Expr, Base.string(j"\\rho_{\\infty}")), mul(Expr, Any[k_0, nf_0])]))
@@ -5669,7 +6145,7 @@ end
   end
   function record_of_all(self::__class__, known_0 = nothing, pull_0 = nothing, settled_0 = nothing, _...)
     k_0 = fold_weight(self)
-    nf_0 = swap(Expr, to(fact(settled_0)), to_power(Expr, POPULATION(Prover), num(Expr, 2.0)), mul(Expr, Any[field(Expr, Base.string(j"DEG")), sub(Expr, num(Expr, 1.0), POPULATION(Prover))]))
+    nf_0 = at_settled(Prover, store(self), to(fact(settled_0)))
     nf_0 = tidy(Prover, nf_0)
     both_sum_0 = sum_in(Prover, to(fact(pull_0)))
     rays_sum_0 = sum_in(Prover, to(fact(known_0)))
@@ -5681,7 +6157,7 @@ end
   end
   function every_local(self::__class__, rec_0 = nothing, settled_0 = nothing, _...)
     k_0 = fold_weight(self)
-    nf_0 = swap(Expr, to(fact(settled_0)), to_power(Expr, POPULATION(Prover), num(Expr, 2.0)), mul(Expr, Any[field(Expr, Base.string(j"DEG")), sub(Expr, num(Expr, 1.0), POPULATION(Prover))]))
+    nf_0 = at_settled(Prover, store(self), to(fact(settled_0)))
     nf_0 = tidy(Prover, nf_0)
     each__0 = sum_in(Prover, to(fact(rec_0)))
     per_0 = (truthy((each__0 == nothing)) ? (field(Expr, Base.string(j"?"))) : (replace(Expr, replace(Expr, replace(Expr, replace(Expr, base(each__0), Base.string(j"x.\\bar{m}"), field(Expr, Base.string(j"l'_{@t}.\\bar{m}"))), Base.string(j"l.shell\\paren{x.\\bar{R}}"), field(Expr, Base.string(j"l.shell\\paren{l.distance\\paren{l'}}"))), Base.string(j"l.reach\\paren{x.\\bar{R}}"), reach(Prover, Base.string(j"l.distance\\paren{l'}"))), Base.string(j"x.\\bar{R}"), field(Expr, Base.string(j"l.distance\\paren{l'}")))))
@@ -5692,7 +6168,7 @@ end
     return of(Step, stands(Fact, Base.string(j"\\Delta_{v}f"), field(Expr, Base.string(j"f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}"))), Base.string(j"following"), Any[key(fact(rec_0))], Base.string(j"the difference taken following something: the change per tick seen by whatever moves along v. On the lattice it is exact and it is one step - the value one local along v, a tick later, less the value here now. It is the material derivative, D/Dt, with the velocity marked, since two different velocities stand on the line. Three differences are on the line and they are not the same move: \\Delta_{v} follows v through the lattice, a step and a tick; \\nabla is the difference along a way at one tick, the neighbour less here; \\partial_{\\hat{d}} is the difference across the headings at one local, the next way's density less this one's - no move through space at all"), Any[Base.string(j"\\Delta_{v}f = f_{l + v}\\paren{t + 1} - f_{l}\\paren{t}: one step along v, one tick"), Base.string(j"\\nabla f: along a way, at one tick"), Base.string(j"\\partial_{\\hat{d}}\\rho: across the headings, at one local")])
   end
   function sources_read(self::Type{<:__class__})
-    return join(map(Any[Any[Base.string(j"Edge.active"), source(method(Edge, Base.string(j"active")))], Any[Base.string(j"Ray.facing"), source(method(Ray, Base.string(j"facing")))], Any[Base.string(j"Ray.turns"), source(method(Ray, Base.string(j"turns")))], Any[Base.string(j"Vertex.fold"), source(method(Vertex, Base.string(j"fold")))], Any[Base.string(j"Vertex.alive"), source(method(Vertex, Base.string(j"alive")))], Any[Base.string(j"Vertex.sinks"), source(method(Vertex, Base.string(j"sinks")))], Any[Base.string(j"Source.spare"), source(method(Source, Base.string(j"spare")))], Any[Base.string(j"Source.clock_at"), source(method(Source, Base.string(j"clock_at")))], Any[Base.string(j"Source.standing"), source(method(Source, Base.string(j"standing")))], Any[Base.string(j"Source.velocity"), source(method(Source, Base.string(j"velocity")))]], (function (p_2 = nothing, _...)
+    return join(map(Any[Any[Base.string(j"Edge.active"), source(method(Edge, Base.string(j"active")))], Any[Base.string(j"Ray.facing"), source(method(Ray, Base.string(j"facing")))], Any[Base.string(j"Ray.turns"), source(method(Ray, Base.string(j"turns")))], Any[Base.string(j"Vertex.fold"), source(method(Vertex, Base.string(j"fold")))], Any[Base.string(j"Vertex.alive"), source(method(Vertex, Base.string(j"alive")))], Any[Base.string(j"Vertex.sinks"), source(method(Vertex, Base.string(j"sinks")))], Any[Base.string(j"Vertex.hold"), source(method(Vertex, Base.string(j"hold")))], Any[Base.string(j"Vertex.CREATE"), source(method(Vertex, Base.string(j"CREATE")))], Any[Base.string(j"Boundary.activate"), source(method(Boundary, Base.string(j"activate")))], Any[Base.string(j"Source.spare"), source(method(Source, Base.string(j"spare")))], Any[Base.string(j"Source.clock_at"), source(method(Source, Base.string(j"clock_at")))], Any[Base.string(j"Source.standing"), source(method(Source, Base.string(j"standing")))], Any[Base.string(j"Source.velocity"), source(method(Source, Base.string(j"velocity")))]], (function (p_2 = nothing, _...)
       return Base.string(j"", str(MARK(Prover)), j"", str(getat(p_2, 0.0)), j"\n", str(getat(p_2, 1.0)), j"")
     end)), Base.string(j""))
   end
@@ -5757,7 +6233,12 @@ end
   function standing_at(self::__class__)
     alive_0 = source_of(Prover, Base.string(j"Vertex.alive"))
     sinks_0 = source_of(Prover, Base.string(j"Vertex.sinks"))
-    return of(Step, stands(Fact, Base.string(j"\\narrow{\\forall}{@ == l}"), add(Expr, Any[num(Expr, 1.0), field(Expr, Base.string(j"\\narrow{\\forall}{folded_into == l}"))])), Base.string(j"what stands at a local"), Any[], Base.string(j"the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here."), Any[Base.string(j"Vertex.alive = ", str(alive_0), j""), Base.string(j"Vertex.sinks = ", str(sinks_0), j""), Base.string(j"\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}")])
+    link_0 = first(split(last(split(alive_0, Base.string(j"this."))), Base.string(j" ")))
+    held_0 = source_of(Prover, Base.string(j"Vertex.hold"))
+    if truthy(!(contains(held_0, Base.string(j"", str(link_0), j" = this"))))
+      fail(Base.string(j"what stands at a local: Vertex.alive (", str(alive_0), j") asks about ", str(link_0), j", but Vertex.hold (", str(held_0), j") does not set it to the holder"))
+    end
+    return of(Step, stands(Fact, Base.string(j"\\narrow{\\forall}{@ == l}"), add(Expr, Any[num(Expr, 1.0), field(Expr, Base.string(j"\\narrow{\\forall}{", str(link_0), j" == l}"))])), Base.string(j"what stands at a local"), Any[], Base.string(j"the points that stand at l: l itself, and every point folded into it - `held`, each with `folded_into` set to l. A folded point is not alive and it sinks into the point that holds it, so its place is l's, and @ == l is the one narrowing for both. The space a firing moves at a local is this count, a swallow one more and a hand-back one fewer; what the world grows is a new local, not a point standing here."), Any[Base.string(j"Vertex.alive = ", str(alive_0), j""), Base.string(j"Vertex.sinks = ", str(sinks_0), j""), Base.string(j"\\narrow{\\forall}{@ == l} = 1 + \\narrow{\\forall}{folded_into == l}")])
   end
   function members_of(self::Type{<:__class__}, t_0 = nothing, rays_0 = nothing, _...)
     over_0 = over(rule(term(t_0)))
@@ -5801,11 +6282,12 @@ end
     if truthy((w_0 == 0.0))
       return nothing
     end
-    got_0 = weighed(Prover, w_0, at_0)
+    through_0 = (truthy((around(t_0) == nothing)) ? (num(Expr, 1.0)) : (neat(Prover, around(t_0))))
+    got_0 = neat(Prover, mul(Expr, Any[weighed(Prover, w_0, at_0), through_0]))
     moved_0 = show(Expr, simplify(Expr, count_0))
     ledger_0 = (truthy(rays_0) ? (Base.string(j"on the rays")) : (Base.string(j"on the space")))
     fires_0 = (truthy((over(r_0) == Base.string(j"Vertex"))) ? (Base.string(j"a point")) : (((truthy((over(r_0) == Base.string(j"Edge"))) ? (Base.string(j"an edge")) : (((truthy((over(r_0) == Base.string(j"Boundary"))) ? (Base.string(j"a way")) : (over(r_0)))))))))
-    st_0 = of(Step, stands(Fact, Base.string(j"\\text{", str(name(r_0)), j"} \\aside{", str(ledger_0), j"}"), got_0), upper(name(r_0)), (truthy((over(r_0) == Base.string(j"Edge"))) ? (Any[key(fact(edge_0))]) : (Any[])), Base.string(j"the rule fires on ", str(fires_0), j": its pattern, as a narrowing of l, is ", str(show(Expr, at_0)), j". One firing moves ", str(moved_0), j" ", str(ledger_0), j", and one match is ", str(show(Expr, members_0)), j" of l's members, so each member of the narrowing moves ", str(show(Expr, num(Expr, w_0))), j"."), Any[Base.string(j"pattern: ", str(over(r_0)), j"\\{", str(p_0), j"\\} - of l: ", str(show(Expr, at_0)), j""), Base.string(j"one firing moves ", str(moved_0), j""), Base.string(j"one match is ", str(show(Expr, members_0)), j" of l"), Base.string(j"so: ", str(show(Expr, got_0)), j"")])
+    st_0 = of(Step, stands(Fact, Base.string(j"\\text{", str(name(r_0)), j"} \\aside{", str(ledger_0), j"}"), got_0), upper(name(r_0)), (truthy((over(r_0) == Base.string(j"Edge"))) ? (Any[key(fact(edge_0))]) : (Any[])), Base.string(j"the rule fires on ", str(fires_0), j": its pattern, as a narrowing of l, is ", str(show(Expr, at_0)), j". One firing moves ", str(moved_0), j" ", str(ledger_0), j", and one match is ", str(show(Expr, members_0)), j" of l's members, so each member of the narrowing moves ", str(show(Expr, num(Expr, w_0))), j", as often as the body's own gates let it through: ", str(show(Expr, through_0)), j"."), Any[Base.string(j"pattern: ", str(over(r_0)), j"\\{", str(p_0), j"\\} - of l: ", str(show(Expr, at_0)), j""), Base.string(j"one firing moves ", str(moved_0), j""), Base.string(j"one match is ", str(show(Expr, members_0)), j" of l"), Base.string(j"so: ", str(show(Expr, got_0)), j"")])
     st_0.rule = upper(name(r_0))
     return st_0
   end
@@ -5881,7 +6363,9 @@ end
     if truthy((degree(t_0) > 1.0))
       push(parts_0, pown(Expr, ACROSS(Prover), (degree(t_0) - 1.0)))
     end
-    return at_l_0((truthy(empty(parts_0)) ? (num(Expr, 1.0)) : (mul(Expr, parts_0))))
+    got_0 = at_l_0((truthy(empty(parts_0)) ? (num(Expr, 1.0)) : (mul(Expr, parts_0))))
+    reads_0 = (truthy((rule_id(t_0) == nothing)) ? (nothing) : (fact(store(self), Base.string(j"is"), Base.string(j"the density ", str(rule_id(t_0)), j" reads"))))
+    return (truthy((reads_0 == nothing)) ? (got_0) : (neat(Prover, replace(Expr, got_0, label(HERE(Prover)), at_l_0(to(reads_0))))))
   end
   function members_at(self::Type{<:__class__}, t_0 = nothing, rays_0 = nothing, _...)
     return (truthy(((truthy(outside(t_0)) || truthy(((truthy((over(rule(term(t_0))) == Base.string(j"Vertex"))) && truthy(!(rays_0)))))))) ? (num(Expr, 1.0)) : (WAYS(Prover)))
@@ -6047,6 +6531,21 @@ end
     parts_0 = Any[]
     said_0 = Any[]
     folds_of_0 = sub(Expr, to(fact(ways_0)), LATTICE(Prover))
+    named_at_0 = (function (t_1 = nothing, _...)
+      share_1 = share_at(self, t_1, fill_0)
+      named_1 = first(filter(pieces_0, (function (x_3 = nothing, _...)
+        return (truthy((via(x_3) == upper(name(rule(term(t_1)))))) && truthy((show(Expr, neat(Prover, div(Expr, to(fact(x_3)), share_1))) == Base.string(j"1"))))
+      end)))
+      return (truthy((named_1 == nothing)) ? (share_1) : (field(Expr, of(fact(named_1)))))
+    end)
+    fold_src_0 = source_of(Prover, Base.string(j"Vertex.fold"))
+    guarded_0 = (truthy((truthy(contains(fold_src_0, Base.string(j"!b.alive"))) && truthy(contains(fold_src_0, Base.string(j"hold"))))) && truthy((index_of(fold_src_0, Base.string(j"return if")) < index_of(fold_src_0, Base.string(j"folds[")))))
+    backs_0 = filter(infos(self), (function (t_2 = nothing, _...)
+      return (truthy((truthy((truthy((truthy((rule(term(t_2)) != nothing)) && truthy(!(transport(t_2))))) && truthy(!(settles(t_2))))) && truthy((held(t_2) != Base.string(j"0"))))) && truthy((numeric(Expr, evaluate(Expr, held_count(t_2), fill_0), fill_0) > 0.0)))
+    end))
+    handed_0 = (truthy(empty(backs_0)) ? (nothing) : (neat(Prover, add(Expr, map(backs_0, (function (t_2 = nothing, _...)
+      return neat(Prover, mul(Expr, Any[held_count(t_2), named_at_0(t_2)]))
+    end))))))
     for t_1 in items(filter(infos(self), (function (t_3 = nothing, _...)
       return (truthy((truthy((truthy((rule(term(t_3)) != nothing)) && truthy(!(transport(t_3))))) && truthy(!(settles(t_3))))) && truthy((folds(t_3) != Base.string(j"0"))))
     end)))
@@ -6061,6 +6560,11 @@ end
           gate_1 = (truthy((around(t_1) == nothing)) ? (num(Expr, 1.0)) : (neat(Prover, replace(Expr, replace(Expr, around(t_1), Base.string(j"n_{f}"), neat(Prover, sub(Expr, WAYS(Prover), LATTICE(Prover)))), Base.string(j"DEG"), WAYS(Prover)))))
           over_1 = (truthy((around(t_1) == nothing)) ? (LATTICE(Prover)) : (WAYS(Prover)))
           got_1 = neat(Prover, mul(Expr, Any[num(Expr, w_1), over_1, gate_1, at_1]))
+          swallows_1 = (truthy((held(t_1) != Base.string(j"0"))) && truthy((numeric(Expr, evaluate(Expr, held_count(t_1), fill_0), fill_0) < 0.0)))
+          if truthy((truthy((truthy((truthy(guarded_0) && truthy(swallows_1))) && truthy((w_1 > 0.0)))) && truthy((handed_0 != nothing))))
+            push(said_0, Base.string(j"", str(upper(name(rule(term(t_1))))), j" would write ", str(show(Expr, got_1)), j", but `fold` writes only onto a far point still standing, and holds it as it writes: the folds written are the points swallowed, and with the share standing settled those are the hand-backs, ", str(show(Expr, handed_0)), j""))
+            got_1 = handed_0
+          end
           push(parts_0, got_1)
           push(said_0, Base.string(j"", str(upper(name(rule(term(t_1))))), j": ", str(show(Expr, num(Expr, w_1))), j" a fold on each of ", str(show(Expr, over_1)), j" of l's ways, ", str(show(Expr, gate_1)), j" of them, at ", str(show(Expr, at_1)), j" - ", str(show(Expr, got_1)), j""))
         end
@@ -6078,10 +6582,11 @@ end
   end
   function in_record(self::__class__, ways_c_0 = nothing, ways_0 = nothing, pieces_0 = nothing, _...)
     e_0 = to(fact(ways_c_0))
+    e_0 = replace(Expr, e_0, Base.string(j"DEG"), to(fact(ways_0)))
     for x_1 in items(pieces_0)
-      e_0 = replace(Expr, e_0, of(fact(x_1)), to(fact(x_1)))
+      e_0 = replace(Expr, e_0, of(fact(x_1)), replace(Expr, to(fact(x_1)), Base.string(j"DEG"), LATTICE(Prover)))
     end
-    e_0 = replace(Expr, replace(Expr, e_0, label(ACROSS(Prover)), HERE(Prover)), Base.string(j"DEG"), to(fact(ways_0)))
+    e_0 = replace(Expr, e_0, label(ACROSS(Prover)), HERE(Prover))
     return tidy(Prover, replace(Expr, e_0, Base.string(j"n_{f,l}"), field(Expr, Base.string(j"n_{f}"))))
   end
   function record_moves(self::__class__, ways_c_0 = nothing, ways_0 = nothing, pieces_0 = nothing, _...)
@@ -6392,7 +6897,7 @@ end
       return (truthy((rule(term(t_2)) != nothing)) && truthy(carries(t_2)))
     end)))
     moved_0 = (truthy((mover_0 == nothing)) ? (Base.string(j"MOVEMENT")) : (upper(name(rule(term(mover_0))))))
-    straight_0 = of(Step, stands(Fact, Base.string(j"v \\aside{straight}"), v_0), Base.string(j"what a heading keeps straight"), Any[key(fact(settles_0))], Base.string(j"", str(moved_0), j" draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is what a parity sent along it is carried by"), Any[Base.string(j"the draw: 1 straight on against the folded ways, each at what it holds"), Base.string(j"kept on its heading: straight on, and the folded way along its own exit - ", str(show(Expr, (truthy((drawn_0 == nothing)) ? (num(Expr, 0.0)) : (stays(drawn_0))))), j""), Base.string(j"n_{f} at \\rho_{\\infty} = ", str(show(Expr, nf_0)), j""), Base.string(j"v = ", str(show(Expr, v_0)), j"")])
+    straight_0 = of(Step, stands(Fact, Base.string(j"v \\aside{straight}"), v_0), Base.string(j"what a heading keeps straight"), Any[key(fact(settles_0))], Base.string(j"", str(moved_0), j" draws a ray straight on at one against every folded way its place holds, each at what it holds - and a ray that takes a folded way goes on ALONG that way, so the one along its own exit leaves it on the heading it had. What a heading keeps of itself a step is straight on and that way together, over one and every folded way: with the folds alike on every way, the record's share of one way is n_{f}/DEG. Far from every body the record is the settled one, half the lattice's ways. This is not the mean advance a carrier makes outward (transport.speed), where the way opposite reverses a heading and cancels its own: it is how long a heading is the same heading, which is how long what a body meets is counted against what it met when the heading began"), Any[Base.string(j"the draw: 1 straight on against the folded ways, each at what it holds"), Base.string(j"kept on its heading: straight on, and the folded way along its own exit - ", str(show(Expr, (truthy((drawn_0 == nothing)) ? (num(Expr, 0.0)) : (stays(drawn_0))))), j""), Base.string(j"n_{f} at \\rho_{\\infty} = ", str(show(Expr, nf_0)), j""), Base.string(j"v = ", str(show(Expr, v_0)), j"")])
     straight_0.derivation = Any[settles_0]
     lights_0 = relights(self)
     lit_0 = (truthy((lights_0 == nothing)) ? (Base.string(j"CREATION")) : (upper(name(rule(term(lights_0))))))
@@ -6429,20 +6934,59 @@ end
       return Any[straight_0, potential_0, lam_0]
     end
     lasts_0 = neat(Prover, div(Expr, neg(Expr, getat(life_parts_0, 1.0)), getat(life_parts_0, 0.0)))
+    out__0 = outside(Prover, felt_0, lasts_0)
+    if truthy((out__0 == nothing))
+      return Any[straight_0, potential_0, lam_0]
+    end
+    closes_0 = getat(out__0, 0.0)
+    s0_0 = getat(out__0, 1.0)
+    s1_0 = getat(out__0, 2.0)
+    s2_0 = getat(out__0, 3.0)
+    met_share_0 = getat(out__0, 4.0)
+    more_b_0 = getat(out__0, 5.0)
+    excess_b_0 = getat(out__0, 6.0)
+    excess_0 = getat(out__0, 7.0)
+    drift_0 = getat(out__0, 8.0)
+    steady_0 = getat(out__0, 9.0)
+    more_0 = getat(out__0, 10.0)
+    meeting_0 = of(Step, stands(Fact, Base.string(j"\\text{met at }\\beta"), met_share_0), Base.string(j"a moving body meets more of the outside"), Any[key(fact(straight_0))], Base.string(j"", str(moved_0), j" carries a ray at one along its way; a body going at \\beta closes on a ray along u at |u - \\beta e| = \\sqrt{1 - 2\\beta c + \\beta^{2}}, c the cosine between them. Over the ways both along every one of the D axes, to second order in \\beta: the first order is the fore against the aft and cancels, and what is left is the rays that cross its path from the side, which a body meets faster whichever way it goes. So the faster it goes, the more of the outside it meets"), Any[Base.string(j"closing speed: ", str(show(Expr, closes_0)), j""), Base.string(j"at rest: ", str(show(Expr, s0_0)), j""), Base.string(j"first order, over the axes: ", str(show(Expr, s1_0)), j" - fore against aft"), Base.string(j"second order, over the axes: ", str(show(Expr, s2_0)), j" - the rays from the side"), Base.string(j"met at \\beta, as a share of at rest: ", str(show(Expr, met_share_0)), j"")])
+    meeting_0.derivation = Any[straight_0]
+    steady_more_0 = neat(Prover, simplify(Expr, replace(Expr, more_0, Base.string(j"g"), num(Expr, 0.0))))
+    at_m_0 = Node()
+    names_l_0 = names_in(Prover, lasts_0)
+    for i1 in 0:(ceil(Int, Rt.num(length(names_l_0))) - 1)
+      i_1 = Float64(i1)
+      setat!(at_m_0, getat(names_l_0, i_1), (0.3 + (0.17 * i_1)))
+    end
+    setat!(at_m_0, Base.string(j"g"), 0.3)
+    setat!(at_m_0, Base.string(j"D"), 3.0)
+    life_n_0 = numeric(Expr, lasts_0, at_m_0)
+    probes_0 = map(Any[0.25, 0.5, 1.0], (function (k_2 = nothing, _...)
+      return numeric(Expr, replace(Expr, more_0, Base.string(j"\\tau"), num(Expr, (k_2 * life_n_0))), at_m_0)
+    end))
+    stale_0 = (truthy((truthy((kind(steady_more_0) == Base.string(j"num"))) && truthy((value(steady_more_0) == 0.0)))) && truthy(every(probes_0, (function (x_2 = nothing, _...)
+      return (x_2 > 0.0)
+    end))))
+    if truthy(!(stale_0))
+      return Any[straight_0, potential_0, lam_0, meeting_0]
+    end
     grown_0 = integrate(Expr, own_0, Base.string(j"\\tau"))
     if truthy((grown_0 == nothing))
-      return Any[straight_0, potential_0, lam_0]
+      return Any[straight_0, potential_0, lam_0, meeting_0]
     end
     room_0 = neat(Prover, simplify(Expr, sub(Expr, replace(Expr, grown_0, Base.string(j"\\tau"), lasts_0), replace(Expr, grown_0, Base.string(j"\\tau"), num(Expr, 0.0)))))
     a0_0 = neat(Prover, simplify(Expr, reduced(Expr, mul(Expr, Any[room_0, felt_0]))))
-    scale_0 = of(Step, stands(Fact, Base.string(j"a_{0}"), a0_0), Base.string(j"the scale is the vacuum's own growth"), Any[key(fact(straight_0)), key(fact(lam_0))], Base.string(j"", str(lit_0), j" fires only at a free point and lights every way of it, so the vacuum pulses: a point fires, its rays leave, and it is free again the tick after. ", str(sent_0), j" sends only on the ticks a source stands - it moves or it emits - so whether what it sends meets the vacuum's lit half or its dark half is a parity, and every tick it moves flips it, the opposite way fore and aft. At a steady speed the flips cancel; while it accelerates they do not, and what cuts them off is the vacuum making room where they are: the rate it would grow at, carried at what a heading keeps straight. That is the scale an acceleration is measured against, the same at every place and every epoch"), Any[Base.string(j"", str(lit_0), j": fires at a free point, lights every way - the vacuum pulses, every other tick"), Base.string(j"", str(sent_0), j": a source moves or emits, so each move flips the parity, fore against aft"), Base.string(j"steady: the flips cancel; accelerating: they pile up until the room the vacuum makes cuts them off"), Base.string(j"H_{\\Lambda} = ", str(show(Expr, own_0)), j""), Base.string(j"a_{0} = vH_{\\Lambda} = ", str(show(Expr, a0_0)), j"")])
-    scale_0.derivation = Any[straight_0, lam_0]
+    probes_t_0 = join(map(probes_0, (function (x_2 = nothing, _...)
+      return fixed(Fmt, x_2, 6.0)
+    end)), Base.string(j", "))
+    scale_0 = of(Step, stands(Fact, Base.string(j"a_{0}"), a0_0), Base.string(j"the scale is the vacuum's own growth, through a stale heading"), Any[key(fact(meeting_0)), key(fact(lam_0))], Base.string(j"a body meets more of the outside the faster it goes. Steady, it meets what it met when its heading began, all along: nothing about its heading is stale, and nothing is added. Accelerating, it meets more at every moment of the heading's life, so the heading is stale through all of it, and what is added is the room the vacuum makes meanwhile: H_{\\Lambda} a tick, its own growth (", str(met_0), j" at every meeting). The mismatch says when; the vacuum's growth says how much. Times what is felt, that room holds no g: it is the scale an acceleration is measured against, the same at every place and every epoch"), Any[Base.string(j"met at \\beta: ", str(show(Expr, met_share_0)), j""), Base.string(j"beyond what was met, a tick, \\beta = \\beta_{0} + g\\tau: ", str(show(Expr, more_b_0)), j""), Base.string(j"steady, g = 0: ", str(show(Expr, steady_more_0)), j" - never stale"), Base.string(j"accelerating, from rest, at a quarter, a half and the whole of a heading's life: ", str(probes_t_0), j" - stale all through"), Base.string(j"H_{\\Lambda} = ", str(show(Expr, own_0)), j""), Base.string(j"a_{0} = vH_{\\Lambda} = ", str(show(Expr, a0_0)), j"")])
+    scale_0.derivation = Any[meeting_0, lam_0]
     g_0 = field(Expr, Base.string(j"g_{N}"))
     a_0 = field(Expr, Base.string(j"a_{0}"))
-    lasting_0 = of(Step, stands(Fact, Base.string(j"\\tau \\aside{a heading}"), lasts_0), Base.string(j"how long a heading lasts"), Any[key(fact(straight_0))], Base.string(j"", str(moved_0), j" keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. Steady, it never turns and the flips ", str(sent_0), j" sends with cancel fore and aft; accelerating, they pile up for that long"), Any[Base.string(j"what a heading keeps: v = ", str(show(Expr, v_0)), j""), Base.string(j"turned by what is felt: \\int_{0}^{\\tau} g = ", str(show(Expr, turned_0)), j""), Base.string(j"", str(show(Expr, turned_0)), j" = v: \\tau = ", str(show(Expr, lasts_0)), j"")])
+    lasting_0 = of(Step, stands(Fact, Base.string(j"\\tau \\aside{a heading}"), lasts_0), Base.string(j"how long a heading lasts"), Any[key(fact(straight_0))], Base.string(j"", str(moved_0), j" keeps v of a heading a step, so a body's rays go where its motion goes only until its speed has turned by v - at an acceleration g, a time v/g. That is how long what it meets is counted against what it met when its heading began"), Any[Base.string(j"what a heading keeps: v = ", str(show(Expr, v_0)), j""), Base.string(j"turned by what is felt: \\int_{0}^{\\tau} g = ", str(show(Expr, turned_0)), j""), Base.string(j"", str(show(Expr, turned_0)), j" = v: \\tau = ", str(show(Expr, lasts_0)), j"")])
     lasting_0.derivation = Any[straight_0]
-    roomed_0 = of(Step, stands(Fact, Base.string(j"the room made in a heading"), room_0), Base.string(j"the room the vacuum makes meanwhile"), Any[key(fact(lasting_0)), key(fact(lam_0))], Base.string(j"what settles the mismatch is the room the vacuum makes while it piles up: H_{\\Lambda} a tick, the growth it would have had no mass been there (", str(met_0), j" at every meeting). Over a heading's time that is H_{\\Lambda}v/g - which is a_{0}/g, the scale over what is felt"), Any[Base.string(j"H_{\\Lambda} = ", str(show(Expr, own_0)), j""), Base.string(j"\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = ", str(show(Expr, grown_0)), j" at \\tau = v/g: ", str(show(Expr, room_0)), j""), Base.string(j"per unit of 1/g, room times g: a_{0} = ", str(show(Expr, a0_0)), j"")])
-    roomed_0.derivation = Any[lasting_0, lam_0]
+    roomed_0 = of(Step, stands(Fact, Base.string(j"the room made in a heading"), room_0), Base.string(j"the room the vacuum makes through a stale heading"), Any[key(fact(lasting_0)), key(fact(meeting_0)), key(fact(lam_0))], Base.string(j"through the whole of an accelerating heading's life what the body meets is not what its heading began with, and the vacuum makes room meanwhile at its own growth, H_{\\Lambda} a tick (", str(met_0), j" at every meeting). Over the life v/g that is H_{\\Lambda}v/g - a_{0}/g, the scale over what is felt. How much more it meets does not enter: it says that the heading is stale, not how much room is made"), Any[Base.string(j"stale from \\tau = 0 to v/g: beyond what was met, ", str(show(Expr, more_0)), j", more than nought all through"), Base.string(j"\\int_{0}^{\\tau} H_{\\Lambda} d\\tau' = ", str(show(Expr, grown_0)), j", at \\tau = v/g: ", str(show(Expr, room_0)), j""), Base.string(j"per unit of 1/g, room times g: a_{0} = ", str(show(Expr, a0_0)), j"")])
+    roomed_0.derivation = Any[lasting_0, meeting_0, lam_0]
     ratio_e_0 = mul(Expr, Any[room_0, felt_0, pown(Expr, a0_0, (-1.0))])
     probe_g_0 = Node()
     names_r_0 = names_in(Prover, ratio_e_0)
@@ -6474,7 +7018,7 @@ end
     setat!(strong__0, Base.string(j"g_{N}"), 100000000.0)
     setat!(strong__0, Base.string(j"a_{0}"), 1.0)
     strong_0 = (numeric(Expr, got_0, strong__0) / 100000000.0)
-    closing_0 = of(Step, stands(Fact, Base.string(j"F_{g} \\aside{closing}"), got_0), Base.string(j"what is felt, with the mismatch closed"), Any[key(fact(roomed_0)), key(fact(scale_0))], Base.string(j"what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling"), Any[Base.string(j"a radius grows at H_{\\Lambda}: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = ", str(widened_s_0), j""), Base.string(j"g = g_{N}·R/R_{0} = g_{N}\\paren{1 + H_{\\Lambda}\\tau}, H_{\\Lambda}\\tau = ", str(show(Expr, room_0)), j""), Base.string(j"H_{\\Lambda}\\tau·g/a_{0} = ", str(fixed(Fmt, per_scale_0, 9.0)), j" at any value of every name in it: the room is a_{0}/g"), Base.string(j"times g: ", str(show(Expr, getat(solved_0, 0.0))), j" = 0, so F_{g} = ", str(show(Expr, got_0)), j""), Base.string(j"checked at g_{N} = 0.37, a_{0} = 0.91: the residual is ", str(fixed(Fmt, residual_0, 12.0)), j""), Base.string(j"weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = ", str(fixed(Fmt, weak_0, 6.0)), j"; strong, 10^{8}a_{0}: F_{g}/g_{N} = ", str(fixed(Fmt, strong_0, 6.0)), j""), Base.string(j"on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law")])
+    closing_0 = of(Step, stands(Fact, Base.string(j"F_{g} \\aside{closing}"), got_0), Base.string(j"what is felt, with the mismatch closed"), Any[key(fact(roomed_0)), key(fact(scale_0))], Base.string(j"what is felt is what arrives, g_{N}, landed on the room made in a heading on top of itself: g = g_{N}\\paren{1 + a_{0}/g} - g on both sides, because what a body accelerates at is what it feels. Solved, it is the root that gives the arrival back where the scale is nothing: a strong field gives g_{N}, a weak one the geometric mean \\sqrt{g_{N}a_{0}}, and with g_{N} falling as the shell a speed on a circle stops falling"), Any[Base.string(j"a radius grows at H_{\\Lambda} through the stale heading: R = R_{0} + \\int_{0}^{\\tau} H_{\\Lambda}R_{0}, so R/R_{0} = ", str(widened_s_0), j""), Base.string(j"g = g_{N}·R/R_{0} = g_{N}\\paren{1 + room}, room = ", str(show(Expr, room_0)), j""), Base.string(j"room·g/a_{0} = ", str(fixed(Fmt, per_scale_0, 9.0)), j" at any value of every name in it: the room is a_{0}/g"), Base.string(j"times g: ", str(show(Expr, getat(solved_0, 0.0))), j" = 0, so F_{g} = ", str(show(Expr, got_0)), j""), Base.string(j"checked at g_{N} = 0.37, a_{0} = 0.91: the residual is ", str(fixed(Fmt, residual_0, 12.0)), j""), Base.string(j"weak, g_{N} = 10^{-8}a_{0}: F_{g}/\\sqrt{g_{N}a_{0}} = ", str(fixed(Fmt, weak_0, 6.0)), j"; strong, 10^{8}a_{0}: F_{g}/g_{N} = ", str(fixed(Fmt, strong_0, 6.0)), j""), Base.string(j"on a circle at D = 3, v^{2}/r = \\sqrt{GMa_{0}}/r, so v^{4} = GMa_{0}: flat, and the Tully-Fisher law")])
     closing_0.derivation = Any[roomed_0, scale_0]
     psi_0 = field(Expr, Base.string(j"\\psi"))
     w_0 = neat(Prover, sub(Expr, got_0, g_0))
@@ -6500,9 +7044,42 @@ end
     field_0 = of(Step, stands(Fact, Base.string(j"g \\aside{field}"), neat(Prover, sub(Expr, g_0, field(Expr, Base.string(j"\\nabla\\psi"))))), Base.string(j"what is felt, solved over the whole field"), Any[key(fact(made_0)), key(fact(closing_0))], Base.string(j"what is felt is a record's slope, so it is what arrives and the slope of the record of the space made - not the closing read at a place, which would have curl wherever the field is not round. Round a single body the made space is a shell, its record is w itself, and the closing comes back exactly; round a disc it does not, and two places that receive the same arrival can feel differently. That is a galaxy's own curve"), Any[Base.string(j"g = g_{N} - \\nabla\\psi, -\\nabla^{2}\\psi = \\nabla\\cdot w"), Base.string(j"no curl: \\nabla\\times g = 0, as a record's slope"), Base.string(j"a sphere: \\nabla\\psi = -w, so g = F_{g}"), Base.string(j"a disc: \\nabla\\psi \\neq -w - solved over the field (Felt)")])
     field_0.derivation = Any[made_0]
     ratio_0 = neat(Prover, div(Expr, a0_0, own_0))
-    against_0 = of(Step, stands(Fact, Base.string(j"\\frac{a_{0}}{cH}"), ratio_0), Base.string(j"the scale against the vacuum's growth"), Any[key(fact(scale_0)), key(fact(lam_0))], Base.string(j"a_{0} is v times the rate the vacuum would grow at, so against c-bar times that rate it is v alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183"), Any[Base.string(j"a_{0} = vH_{vac}, cH_{vac} = \\bar{c}H_{vac}"), Base.string(j"\\frac{a_{0}}{cH_{vac}} = ", str(show(Expr, neat(Prover, ratio_0))), j""), Base.string(j"against what is measured: a_{0}/cH_{0} = v\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}")])
+    against_0 = of(Step, stands(Fact, Base.string(j"\\frac{a_{0}}{cH}"), ratio_0), Base.string(j"the scale against the vacuum's growth"), Any[key(fact(scale_0)), key(fact(lam_0))], Base.string(j"a_{0} is the rate the vacuum would grow at through a heading's life, v/g times g, so against c-bar times that rate it is ", str(show(Expr, ratio_0)), j" alone - a count of the tiling, the same at every epoch. What is measured is against H_{0}, the rate the world is seen to grow at with its matter in it: the vacuum's own growth, had the mass not been there, is \\sqrt{\\Omega_{\\Lambda}} of it - so a_{0}/cH_{0} = ", str(show(Expr, ratio_0)), j"\\sqrt{\\Omega_{\\Lambda}}. Measured it is 0.155 to 0.183"), Any[Base.string(j"a_{0} = ", str(show(Expr, ratio_0)), j"·H_{vac}, cH_{vac} = \\bar{c}H_{vac}"), Base.string(j"\\frac{a_{0}}{cH_{vac}} = ", str(show(Expr, neat(Prover, ratio_0))), j""), Base.string(j"against what is measured: a_{0}/cH_{0} = ", str(show(Expr, ratio_0)), j"\\sqrt{\\Omega_{\\Lambda}}, \\Omega_{\\Lambda} = \\paren{H_{vac}/H_{0}}^{2}")])
     against_0.derivation = Any[scale_0]
-    return Any[straight_0, potential_0, lam_0, scale_0, lasting_0, roomed_0, closing_0, made_0, field_0, against_0]
+    return Any[straight_0, potential_0, lam_0, meeting_0, scale_0, lasting_0, roomed_0, closing_0, made_0, field_0, against_0]
+  end
+  function outside(self::Type{<:__class__}, felt_0 = nothing, lasts_0 = nothing, _...)
+    bv_0 = field(Expr, Base.string(j"\\beta"))
+    closes_0 = pown(Expr, add(Expr, Any[num(Expr, 1.0), mul(Expr, Any[num(Expr, (-2.0)), bv_0, field(Expr, Base.string(j"c"))]), pown(Expr, bv_0, 2.0)]), 0.5)
+    dims_0 = field(Expr, Base.string(j"D"))
+    over_axes_0 = (function (e_1 = nothing, _...)
+      return neat(Prover, simplify(Expr, div(Expr, add(Expr, Any[replace(Expr, e_1, Base.string(j"c"), num(Expr, 1.0)), replace(Expr, e_1, Base.string(j"c"), num(Expr, (-1.0))), mul(Expr, Any[num(Expr, 2.0), sub(Expr, dims_0, num(Expr, 1.0)), replace(Expr, e_1, Base.string(j"c"), num(Expr, 0.0))])]), mul(Expr, Any[num(Expr, 2.0), dims_0]))))
+    end)
+    at_rest_0 = (function (e_1 = nothing, _...)
+      return simplify(Expr, replace(Expr, e_1, Base.string(j"\\beta"), num(Expr, 0.0)))
+    end)
+    d1_0 = d(Expr, closes_0, Base.string(j"\\beta"))
+    d2_0 = d(Expr, d1_0, Base.string(j"\\beta"))
+    s0_0 = over_axes_0(at_rest_0(closes_0))
+    s1_0 = over_axes_0(at_rest_0(d1_0))
+    s2_0 = over_axes_0(mul(Expr, Any[num(Expr, 0.5), at_rest_0(d2_0)]))
+    share_0 = (function (b_1 = nothing, _...)
+      return add(Expr, Any[s0_0, mul(Expr, Any[s1_0, b_1]), mul(Expr, Any[s2_0, pown(Expr, b_1, 2.0)])])
+    end)
+    met_share_0 = neat(Prover, simplify(Expr, share_0(bv_0)))
+    b0_0 = field(Expr, Base.string(j"\\beta_{0}"))
+    tau_s_0 = sym(Expr, Base.string(j"\\tau"))
+    more_b_0 = simplify(Expr, expand(Expr, sub(Expr, share_0(add(Expr, Any[b0_0, mul(Expr, Any[felt_0, tau_s_0])])), share_0(b0_0))))
+    piled_b_0 = integrate(Expr, more_b_0, Base.string(j"\\tau"))
+    if truthy((piled_b_0 == nothing))
+      return nothing
+    end
+    excess_b_0 = neat(Prover, simplify(Expr, sub(Expr, replace(Expr, piled_b_0, Base.string(j"\\tau"), lasts_0), replace(Expr, piled_b_0, Base.string(j"\\tau"), num(Expr, 0.0)))))
+    excess_0 = neat(Prover, simplify(Expr, replace(Expr, excess_b_0, Base.string(j"\\beta_{0}"), num(Expr, 0.0))))
+    drift_0 = neat(Prover, reduced(Expr, simplify(Expr, expand(Expr, div(Expr, excess_b_0, excess_0)))))
+    steady_0 = neat(Prover, simplify(Expr, sub(Expr, share_0(b0_0), share_0(b0_0))))
+    more_0 = simplify(Expr, replace(Expr, more_b_0, Base.string(j"\\beta_{0}"), num(Expr, 0.0)))
+    return Any[closes_0, s0_0, s1_0, s2_0, met_share_0, more_b_0, excess_b_0, excess_0, drift_0, steady_0, more_0]
   end
   function at_rm(self::Type{<:__class__}, x_0 = nothing, _...)
     e_0 = Node()
@@ -6577,29 +7154,85 @@ end
   function at_time(self::__class__, rec_0 = nothing, _...)
     return of(Step, stands(Fact, Base.string(j"l'_{@t}"), field(Expr, Base.string(j"l' \\aside{at} @t"))), Base.string(j"at a particular time"), Any[key(fact(rec_0))], Base.string(j"the local source l', read at a particular point in time, @t: its mass then - what it lit then, its \\beta then - and nothing about it now. The mark is on the source, not on the equation: a source is a thing with a history, and @t picks one tick of it. What is read at that tick is the source's own line - the choice it makes over its ways. In the record every mass leaves at a local, each source is read at the tick the rays that reach the local left it, which is l.distance\\paren{l'} ticks before now; that is where the sum uses the mark, and it is the only place a tick is picked for it"), Any[Base.string(j"l'_{@t}: the source at l', as it was at the tick @t"), Base.string(j"l'_{@t}.\\bar{m}: its mass then - its choice at that tick, \\beta inside it"), Base.string(j"in the sum over the locals, @t is the tick the rays that reach l left l'")])
   end
+  function rule_at(self::__class__, name_0 = nothing, rho_0 = nothing, _...)
+    fill_0 = settled(Prover, store(self))
+    lights_0 = (name_0 == GAIN(Prover))
+    got_0 = Any[]
+    for t_1 in items(filter(infos(self), (function (t_3 = nothing, _...)
+      return (truthy((truthy((truthy((truthy((rule(term(t_3)) != nothing)) && truthy(!(transport(t_3))))) && truthy(!(settles(t_3))))) && truthy((rays(t_3) != Base.string(j"0"))))) && truthy(!(outside(t_3))))
+    end)))
+      w_1 = per_member(Prover, ray_count(t_1), members_of(Prover, t_1, true))
+      if truthy((truthy((truthy((w_1 != nothing)) && truthy((w_1 != 0.0)))) && truthy((((w_1 > 0.0)) == lights_0))))
+        push(got_0, neat(Prover, mul(Expr, Any[num(Expr, abs(w_1)), share_at(self, t_1, fill_0)])))
+      end
+    end
+    if truthy(empty(got_0))
+      return nothing
+    end
+    f_0 = stands(Fact, name_0, add(Expr, got_0))
+    rates_0 = Node()
+    for r_1 in items(Any[Base.string(j"\\nu"), Base.string(j"\\sigma"), Base.string(j"F")])
+      if truthy((getat(fill_0, r_1) != nothing))
+        setat!(rates_0, r_1, getat(fill_0, r_1))
+      end
+    end
+    e_0 = replace(Expr, replace(Expr, to(f_0), Base.string(j"\\tilde{\\rho}"), rho_0), Base.string(j"\\rho"), rho_0)
+    return neat(Prover, evaluate(Expr, e_0, rates_0))
+  end
   function balance(self::__class__, rec_0 = nothing, s_0 = nothing, _...)
     inf_0 = fact(s_0, Base.string(j"is"), Base.string(j"\\rho_{\\infty}"))
     if truthy((inf_0 == nothing))
       return nothing
     end
-    F_0 = simplify(Expr, evaluate(Expr, field(Expr, Base.string(j"F")), settled(Prover, s_0)))
-    if truthy((kind(F_0) != Base.string(j"num")))
+    rho_0 = field(Expr, Base.string(j"\\rho_{l}"))
+    making_0 = rule_at(self, GAIN(Prover), rho_0)
+    taking_0 = rule_at(self, LOSS(Prover), rho_0)
+    if truthy((truthy((making_0 == nothing)) || truthy((taking_0 == nothing))))
       return nothing
     end
-    rho_0 = field(Expr, Base.string(j"\\rho_{l}"))
-    inf__0 = field(Expr, Base.string(j"\\rho_{\\infty}"))
-    got_0 = mul(Expr, Any[F_0, sub(Expr, inf__0, rho_0), add(Expr, Any[rho_0, inf__0, num(Expr, (1.0 / value(F_0)))])])
-    raw_0 = sub(Expr, sub(Expr, num(Expr, 1.0), rho_0), mul(Expr, Any[F_0, to_power(Expr, rho_0, num(Expr, 2.0))]))
-    diff_0 = simplify(Expr, expand(Expr, sub(Expr, got_0, raw_0)))
-    diff_0 = gather(Expr, expand(Expr, swap(Expr, diff_0, to_power(Expr, inf__0, num(Expr, 2.0)), mul(Expr, Any[num(Expr, (1.0 / value(F_0))), sub(Expr, num(Expr, 1.0), inf__0)]))))
-    exact_0 = (truthy((kind(diff_0) == Base.string(j"num"))) && truthy((value(diff_0) == 0.0)))
-    check_0 = (truthy(exact_0) ? (Base.string(j" - checked exact")) : (Base.string(j"")))
-    return of(Step, stands(Fact, Base.string(j"l.balance"), got_0), Base.string(j"where the making pays for the taking"), Any[key(fact(rec_0)), key(inf_0)], Base.string(j"the vacuum's balance at the local, on one way: the making, creation lighting this way of a point whose ways are dark, less the taking, a meeting on this way's edge. It is a quadratic in the density, and the settled density is its root - that is what vacuum.occupancy says rho_infty is - so it factors: how far the density here is from settled, times the rate the vacuum pulls it back at, which is the density plus the settled one plus the one over the facing share. Positive below the settled density, negative above it: a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record"), Any[Base.string(j"\\paren{1 - \\rho_{l}} - ", str(show(Expr, F_0)), j"\\rho_{l}^{2} = ", str(show(Expr, got_0)), j", since ", str(show(Expr, F_0)), j"\\rho_{\\infty}^{2} = 1 - \\rho_{\\infty}", str(check_0), j""), Base.string(j"l.balance = ", str(show(Expr, got_0)), j""), Base.string(j"nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere")])
+    got_0 = neat(Prover, sub(Expr, making_0, taking_0))
+    fill_0 = settled(Prover, s_0)
+    at_0 = Node()
+    setat!(at_0, Base.string(j"\\rho_{l}"), getat(fill_0, Base.string(j"\\rho_{\\infty}")))
+    setat!(at_0, Base.string(j"DEG"), getat(fill_0, Base.string(j"DEG")))
+    inf_v_0 = getat(fill_0, Base.string(j"\\rho_{\\infty}"))
+    left_0 = (truthy((inf_v_0 == nothing)) ? (nothing) : (simplify(Expr, evaluate(Expr, got_0, at_0))))
+    inf_s_0 = (truthy((inf_v_0 == nothing)) ? (Base.string(j"")) : (fixed(Fmt, inf_v_0, 6.0)))
+    check_0 = (truthy(((truthy((truthy((left_0 != nothing)) && truthy((kind(left_0) == Base.string(j"num"))))) && truthy((abs(value(left_0)) < 0.000001))))) ? (Base.string(j" - checked: nought at \\rho_{\\infty} = ", str(inf_s_0), j"")) : (Base.string(j"")))
+    held_0 = Any[]
+    if truthy((truthy((inf_v_0 != nothing)) && truthy((getat(at_0, Base.string(j"DEG")) == nothing))))
+      setat!(at_0, Base.string(j"DEG"), DEG(lattice(theory(self))))
+    end
+    if truthy((inf_v_0 != nothing))
+      slope_0 = d(Expr, got_0, Base.string(j"\\rho_{l}"))
+      pushed_0 = numeric(Expr, evaluate(Expr, slope_0, at_0), at_0)
+      full_0 = Node()
+      setat!(full_0, Base.string(j"\\rho_{l}"), 1.0)
+      setat!(full_0, Base.string(j"DEG"), getat(at_0, Base.string(j"DEG")))
+      nought_0 = numeric(Expr, evaluate(Expr, got_0, full_0), full_0)
+      away_0 = numeric(Expr, evaluate(Expr, slope_0, full_0), full_0)
+      push(held_0, Base.string(j"its slope at \\rho_{\\infty}: ", str(fixed(Fmt, pushed_0, 4.0)), j" - a density off it is pushed back"))
+      if truthy((truthy((abs(nought_0) < 0.000001)) && truthy((away_0 > 0.0))))
+        push(held_0, Base.string(j"at \\rho_{l} = 1, every way lit, it is ", str(fixed(Fmt, nought_0, 4.0)), j" too, and its slope there is ", str(fixed(Fmt, away_0, 4.0)), j" - a density off it is pushed away, so that one does not hold"))
+      end
+    end
+    return of(Step, stands(Fact, Base.string(j"l.balance"), got_0), Base.string(j"where the making pays for the taking"), Any[key(fact(rec_0)), key(inf_0)], Base.string(j"the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, ", str(GAIN(Prover)), j" - less the taking - a meeting on this way's edge, ", str(LOSS(Prover)), j" - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record"), concat(Any[Base.string(j"", str(GAIN(Prover)), j" at \\rho_{l}: ", str(show(Expr, making_0)), j""), Base.string(j"", str(LOSS(Prover)), j" at \\rho_{l}: ", str(show(Expr, taking_0)), j""), Base.string(j"l.balance = ", str(show(Expr, got_0)), j"", str(check_0), j""), Base.string(j"nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere")], held_0))
   end
   function record_S(self::__class__, rec_0 = nothing, folded_0 = nothing, _...)
     rho_0 = field(Expr, Base.string(j"\\rho_{l}"))
     k_0 = fold_weight(self)
-    worth_0 = add(Expr, Any[mul(Expr, Any[sub(Expr, field(Expr, Base.string(j"DEG")), field(Expr, Base.string(j"S"))), sub(Expr, num(Expr, 1.0), rho_0)]), neg(Expr, mul(Expr, Any[field(Expr, Base.string(j"DEG")), field(Expr, Base.string(j"l.balance"))]))])
+    clears_0 = (let q_ = rule_at(self, GAIN(Prover), rho_0); q_ === nothing ? (sub(Expr, num(Expr, 1.0), rho_0)) : q_ end)
+    fold_src_0 = source_of(Prover, Base.string(j"Vertex.fold"))
+    guarded_0 = (truthy((truthy(contains(fold_src_0, Base.string(j"!b.alive"))) && truthy(contains(fold_src_0, Base.string(j"hold"))))) && truthy((index_of(fold_src_0, Base.string(j"return if")) < index_of(fold_src_0, Base.string(j"folds[")))))
+    fill_0 = settled(Prover, store(self))
+    backs_0 = filter(infos(self), (function (t_2 = nothing, _...)
+      return (truthy((truthy((truthy((truthy((truthy((rule(term(t_2)) != nothing)) && truthy(!(transport(t_2))))) && truthy(!(settles(t_2))))) && truthy((held(t_2) != Base.string(j"0"))))) && truthy((rays(t_2) != Base.string(j"0"))))) && truthy((numeric(Expr, evaluate(Expr, held_count(t_2), fill_0), fill_0) > 0.0)))
+    end))
+    handed_0 = neat(Prover, add(Expr, map(backs_0, (function (t_2 = nothing, _...)
+      return held_count(t_2)
+    end))))
+    writes_0 = (truthy(((truthy(guarded_0) && truthy(!(empty(backs_0)))))) ? (mul(Expr, Any[k_0, handed_0, clears_0])) : (sub(Expr, mul(Expr, Any[field(Expr, Base.string(j"DEG")), clears_0]), mul(Expr, Any[field(Expr, Base.string(j"DEG")), field(Expr, Base.string(j"l.balance"))]))))
+    worth_0 = add(Expr, Any[writes_0, neg(Expr, mul(Expr, Any[field(Expr, Base.string(j"S")), clears_0]))])
     rhs_0 = neat(Prover, expand(Expr, div(Expr, replace(Expr, worth_0, Base.string(j"S"), mul(Expr, Any[k_0, field(Expr, Base.string(j"n_{f}"))])), k_0)))
     return of(Step, stands(Fact, Base.string(j"\\Delta_{t}n_{f}"), rhs_0), Base.string(j"the folds, written and cleared"), Any[key(fact(rec_0))], Base.string(j"the folded ways at a local: every meeting folds two points into one, so the meetings write them, at the rate rays meet on a point's ways; creation unfolds them, at its rate times how many stand above the lattice's own. A fold holds ", str(show(Expr, k_0)), j" rays, so in folds the meetings' share is the balance's taking over ", str(show(Expr, k_0)), j""), Any[Base.string(j"a meeting: ", str(show(Expr, k_0)), j" rays in, one fold out"), Base.string(j"\\Delta_{t}n_{f} = ", str(show(Expr, rhs_0)), j"")])
   end
@@ -6916,6 +7549,22 @@ end
     root_0 = (truthy((numeric(Expr, plus_0, at_0) > 0.0)) ? (plus_0) : (minus_0))
     return Any[law_0, c2_0, c1_0, c0_0, root_0]
   end
+  function standing_step(self::__class__, s_0 = nothing, _...)
+    inf_0 = fact(s_0, Base.string(j"is"), Base.string(j"\\rho_{\\infty}"))
+    if truthy((inf_0 == nothing))
+      return nothing
+    end
+    deg_0 = DEG(lattice(theory(self)))
+    at_0 = Node()
+    setat!(at_0, Base.string(j"DEG"), deg_0)
+    rho_0 = numeric(Expr, evaluate(Expr, to(inf_0), at_0), at_0)
+    if truthy(!(finite(Fmt, rho_0)))
+      return nothing
+    end
+    nu_0 = (rho_0 * rho_0)
+    st_0 = of(Standing, rho_0, nu_0, deg_0)
+    return of(Step, stands(Fact, Base.string(j"\\eta"), num(Expr, eta(st_0))), Base.string(j"what stands in the settled vacuum"), Any[key(inf_0)], Base.string(j"a meeting OFFERS a swallow of two standing points (Vertex.fold) and the pass takes it where each of the two went with the other, by the coin on their edge - one in 1 + K, K the other swallows either was offered (World.settle). A creation hands back the point itself where it was folded away, and its last held point where it stands, each point once a pass (Vertex.unfold). So which points stand, and what they hold, is a chain the rules run: here it is run tick by tick in their own order, ANNIHILATION before CREATION, at the settled density and at \\nu = \\rho_{\\infty}^{2}, the share that creates where the making pays for the meetings. The rays at a meeting stand where the tick before left them: a point created then has every way lit and stands; any other is lit on a way at what a way keeps past creation, (\\rho - \\nu)/(1 - \\nu). What it settles to is the four shares the gates are read at: \\xi, a meeting's end standing; \\eta, a creating point standing; h, a standing point holding any; \\mu, an offered swallow taken. A creation hands a point back at 1 - \\eta + \\eta h, and grows one where it has none, at \\eta(1 - h)"), Any[Base.string(j"on the theory's lattice: DEG = ", str(deg_0), j", \\rho_{\\infty} = ", str(fixed(Fmt, rho_0, 4.0)), j", \\nu = ", str(fixed(Fmt, nu_0, 4.0)), j""), Base.string(j"standing as a tick opens: ", str(fixed(Fmt, opened(st_0), 4.0)), j""), Base.string(j"\\xi = ", str(fixed(Fmt, xi(st_0), 4.0)), j""), Base.string(j"\\mu = ", str(fixed(Fmt, mu(st_0), 4.0)), j""), Base.string(j"h = ", str(fixed(Fmt, h(st_0), 4.0)), j""), Base.string(j"a point handed back a creation: 1 - \\eta + \\eta h = ", str(fixed(Fmt, ((1.0 - eta(st_0)) + (eta(st_0) * h(st_0))), 4.0)), j""), Base.string(j"\\eta = ", str(fixed(Fmt, eta(st_0), 4.0)), j"")])
+  end
   function is_root(self::Type{<:__class__}, st_0 = nothing, _...)
     return (via(st_0) == Base.string(j"the reading"))
   end
@@ -6945,6 +7594,7 @@ end
     back_0 = (truthy((agg_0 == nothing)) ? (nothing) : (remembered(self, s_0, agg_0)))
     each_0 = (truthy((back_0 == nothing)) ? (nothing) : (from_each(self, s_0, back_0)))
     known_0 = (truthy((each_0 == nothing)) ? (nothing) : (forgotten(self, s_0, each_0, settled_0)))
+    since_0 = (truthy((known_0 == nothing)) ? (nothing) : (started(self, s_0, each_0, known_0)))
     pull_0 = (truthy((known_0 == nothing)) ? (nothing) : (felt(self, s_0, known_0, settled_0)))
     one__0 = (truthy((pull_0 == nothing)) ? (nothing) : (one_body(self, s_0, pull_0)))
     rec_0 = (truthy((pull_0 == nothing)) ? (nothing) : (record_of_all(self, known_0, pull_0, settled_0)))
@@ -6964,12 +7614,16 @@ end
     bent_far_0 = (truthy(((truthy((bent_0 == nothing)) || truthy((known_0 == nothing))))) ? (nothing) : (bent_far(self, bent_0, known_0, quiet_0)))
     here_0 = (truthy(((truthy((big_s_0 == nothing)) || truthy((bal_0 == nothing))))) ? (nothing) : (record_here(self, big_s_0, bal_0)))
     slope_0 = (truthy((here_0 == nothing)) ? (nothing) : (record_slope(self, here_0, s_0)))
-    solved_0 = filter(Any[back_0, each_0, known_0, pull_0, one__0, rec_0, locals_0, at__0, follow_0, lean__0, bal_0, big_s_0, bent_0, whole_line_0, quiet_0, as_gravity_0, bent_far_0, here_0, slope_0], (function (x_2 = nothing, _...)
+    solved_0 = filter(Any[back_0, each_0, known_0, since_0, pull_0, one__0, rec_0, locals_0, at__0, follow_0, lean__0, bal_0, big_s_0, bent_0, whole_line_0, quiet_0, as_gravity_0, bent_far_0, here_0, slope_0], (function (x_2 = nothing, _...)
       return (x_2 != nothing)
     end))
-    chain_0 = concat(concat(concat(concat(line_0, Any[isotropic_population(self), filled_0, spaced_0, folded_0, one_0, whole_0]), (truthy((settled_0 == nothing)) ? (Any[]) : (Any[settled_0, short_0]))), (truthy((agg_0 == nothing)) ? (Any[]) : (Any[agg_0]))), solved_0)
+    chain_0 = concat(concat(concat(concat(line_0, Any[isotropic_population(self, s_0), filled_0, spaced_0, folded_0, one_0, whole_0]), (truthy((settled_0 == nothing)) ? (Any[]) : (Any[settled_0, short_0]))), (truthy((agg_0 == nothing)) ? (Any[]) : (Any[agg_0]))), solved_0)
+    stood_0 = standing_step(self, s_0)
     named_0 = Keyed()
-    for st_1 in items(filter(Any[rays_l_0, space_l_0, at__0, follow_0, lean__0, bal_0, big_s_0, bent_0, whole_line_0, quiet_0, as_gravity_0, bent_far_0, here_0, slope_0], (function (x_3 = nothing, _...)
+    if truthy((stood_0 != nothing))
+      set(named_0, of(fact(stood_0)), stood_0)
+    end
+    for st_1 in items(filter(Any[rays_l_0, space_l_0, since_0, at__0, follow_0, lean__0, bal_0, big_s_0, bent_0, whole_line_0, quiet_0, as_gravity_0, bent_far_0, here_0, slope_0], (function (x_3 = nothing, _...)
       return (x_3 != nothing)
     end)))
       set(named_0, of(fact(st_1)), st_1)
@@ -7669,9 +8323,24 @@ end
     end), e_0)
   end
   function RULES(self::Type{<:__class__})
-    return concat(concat(Any[room_balance(Inferences), ehrhart(Inferences), counting(Inferences), reaching(Inferences), mass_of(Inferences), saturating(Inferences), spreading(Inferences), screening(Inferences), refracting(Inferences), accumulating(Inferences), substituting(Inferences), metric_of(Inferences), relativity(Inferences), balancing(Inferences), unbiased(Inferences), free_path(Inferences), summing(Inferences), horizon(Inferences), bending(Inferences), crossing(Inferences), near_field(Inferences), shadowing(Inferences), receiving(Inferences), moved(Inferences), receding(Inferences), shortfall(Inferences), keeping(Inferences), transporting(Inferences), assembling(Inferences), channelling(Inferences), closing(Inferences), arrangement(Inferences), scale_crossed(Inferences), orbiting(Inferences), curve_ends(Inferences), curves_of_each(Inferences), crowding_of_arrivals(Inferences), making_rate(Inferences), hubble_rate(Inferences), expansion_scale(Inferences), coincidence(Inferences), crowding(Inferences), at_that_density(Inferences), in_motion(Inferences)], map(IN_FULL(Inferences), (function (of_2 = nothing, _...)
+    return concat(concat(Any[room_balance(Inferences), ehrhart(Inferences), counting(Inferences), reaching(Inferences), mass_of(Inferences), saturating(Inferences), forgetting(Inferences), spreading(Inferences), screening(Inferences), refracting(Inferences), accumulating(Inferences), substituting(Inferences), metric_of(Inferences), relativity(Inferences), balancing(Inferences), free_path(Inferences), summing(Inferences), horizon(Inferences), bending(Inferences), crossing(Inferences), near_field(Inferences), shadowing(Inferences), receiving(Inferences), moved(Inferences), receding(Inferences), shortfall(Inferences), keeping(Inferences), transporting(Inferences), assembling(Inferences), channelling(Inferences), closing(Inferences), arrangement(Inferences), scale_crossed(Inferences), orbiting(Inferences), curve_ends(Inferences), curves_of_each(Inferences), crowding_of_arrivals(Inferences), making_rate(Inferences), hubble_rate(Inferences), expansion_scale(Inferences), coincidence(Inferences), crowding(Inferences), at_that_density(Inferences), in_motion(Inferences)], map(IN_FULL(Inferences), (function (of_2 = nothing, _...)
       return writing_out(Inferences, of_2)
     end))), Any[can_it_push(Inferences), in_three(Inferences)])
+  end
+  function forgetting(self::Type{<:__class__})
+    return Inference(name = Base.string(j"a choice, read on the shell's average"), because = Base.string(j"a source decides which of its ways to light; what it put out is conserved, so all of it crosses every shell whatever it chose, and the line reads what is at a site on the shell's average"), fire = (function (s_2 = nothing, _...)
+      out_2 = Any[]
+      medium_2 = get(s_2, Base.string(j"isotropic"), Base.string(j"\\delta"))
+      if truthy((medium_2 == nothing))
+        return Any[]
+      end
+      for c_3 in items(all(s_2, Base.string(j"conserved")))
+        if truthy((truthy(!(has(s_2, Base.string(j"isotropic"), of(c_3)))) && truthy(!(has(s_2, Base.string(j"averaged"), of(c_3))))))
+          push(out_2, of(Step, Fact(kind = Base.string(j"averaged"), of = of(c_3)), Base.string(j"a choice, read on the shell's average"), Any[key(c_3), key(fact(medium_2))], Base.string(j"a source is free to choose which of its ways it lights, so ", str(of(c_3)), j" can favour any of them, and nothing here says it does not. But it is conserved on its way out, so all of it crosses every shell whatever was chosen - and the shell, in a medium that goes every way alike, is the same however it is turned. So what is at a site averaged over the shell is the whole over the shell's sites, exactly; where on the shell it is, is the choice, and the choice stays inside l.choose"), Any[Base.string(j"the choice is the source's: l.choose over its ways"), Base.string(j"", str(of(c_3)), j" is conserved: all of it crosses every shell"), Base.string(j"\\delta goes every way alike, so a shell has no side the medium favours"), Base.string(j"so ", str(of(c_3)), j" per site is read on the shell's average")]))
+        end
+      end
+      return out_2
+    end))
   end
   function spreading(self::Type{<:__class__})
     return Inference(name = Base.string(j"spreading"), because = Base.string(j"count what crosses a shell in a tick: the sites on it, times what is at each, times how many of those step outward - and MOVEMENT neither makes nor destroys, so that count is the same at every distance"), fire = (function (s_2 = nothing, _...)
@@ -7681,14 +8350,15 @@ end
         return Any[]
       end
       for c_3 in items(all(s_2, Base.string(j"conserved")))
-        if truthy(has(s_2, Base.string(j"isotropic"), of(c_3)))
+        if truthy((truthy(has(s_2, Base.string(j"isotropic"), of(c_3))) || truthy(has(s_2, Base.string(j"averaged"), of(c_3)))))
+          spread_by_3 = (truthy(has(s_2, Base.string(j"isotropic"), of(c_3))) ? (key_of(Fact, Base.string(j"isotropic"), of(c_3))) : (key_of(Fact, Base.string(j"averaged"), of(c_3))))
           shell_3 = fact(s_2, Base.string(j"grows"), Base.string(j"shell"))
           if truthy((truthy((shell_3 != nothing)) && truthy(!(has(s_2, Base.string(j"is"), Base.string(j"", str(of(c_3)), j" per site"))))))
             crossing_3 = sub(Expr, mul(Expr, Any[to(shell_3), field(Expr, Base.string(j"x")), v_2]), sym(Expr, of(c_3)))
             parts__3 = split(Expr, simplify(Expr, expand(Expr, crossing_3)), Base.string(j"x"))
             flux_3 = simplify(Expr, mul(Expr, Any[sym(Expr, of(c_3)), pown(Expr, to(shell_3), (-1.0))]))
             per_3 = (truthy((parts__3 == nothing)) ? (simplify(Expr, mul(Expr, Any[flux_3, pown(Expr, v_2, (-1.0))]))) : (simplify(Expr, reduced(Expr, div(Expr, neg(Expr, getat(parts__3, 1.0)), getat(parts__3, 0.0))))))
-            push(out_2, step(Inferences, Base.string(j"", str(of(c_3)), j" per site"), per_3, Base.string(j"spreading"), Any[key(c_3), key_of(Fact, Base.string(j"isotropic"), of(c_3)), key(shell_3)], Base.string(j"count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not"), Any[Base.string(j"what crosses one site: ", str(of(c_3)), j"/shell = ", str(show(Expr, flux_3)), j""), Base.string(j"and it dwells 1/v there, with v = ", str(show(Expr, v_2)), j" off turns's own draw"), Base.string(j"", str(of(c_3)), j" per site = ", str(show(Expr, per_3)), j"")]))
+            push(out_2, step(Inferences, Base.string(j"", str(of(c_3)), j" per site"), per_3, Base.string(j"spreading"), Any[key(c_3), spread_by_3, key(shell_3)], Base.string(j"count what crosses a shell in one tick - the sites on it, times what is at each, times the share of a step that went outward - and MOVEMENT neither makes nor destroys, so that count is carried outward unchanged. So what CROSSES one site is the whole of it over the number of sites there are at that distance. What IS at one site is that again over how fast a share gets across, and how fast a share gets across is not a constant: a carrier with nowhere to step makes the room instead and does not move, so it dwells longer exactly where the medium is thin. Solving the conservation with that speed in it is one quadratic with one root that is not negative - the old line where the medium is dense, and a square root where it is not"), Any[Base.string(j"what crosses one site: ", str(of(c_3)), j"/shell = ", str(show(Expr, flux_3)), j""), Base.string(j"and it dwells 1/v there, with v = ", str(show(Expr, v_2)), j" off turns's own draw"), Base.string(j"", str(of(c_3)), j" per site = ", str(show(Expr, per_3)), j"")]))
           end
         end
       end
@@ -8234,7 +8904,7 @@ end
         return Any[]
       end
       grows_2 = (truthy((mat_2 == nothing)) ? (to(rec_2)) : (add(Expr, Any[to(rec_2), to(mat_2)])))
-      grows_2 = (truthy((eps_2 == nothing)) ? (grows_2) : (add(Expr, Any[grows_2, to(eps_2)])))
+      grows_2 = (truthy((eps_2 == nothing)) ? (grows_2) : (add(Expr, Any[grows_2, growth_beside(Inferences, s_2)])))
       H_2 = simplify(Expr, mul(Expr, Any[grows_2, pown(Expr, D(Inferences), (-1.0))]))
       own_2 = (truthy((eps_2 == nothing)) ? (Any[]) : (Any[step(Inferences, Base.string(j"H_{\\Lambda}"), simplify(Expr, mul(Expr, Any[to(eps_2), pown(Expr, D(Inferences), (-1.0))])), Base.string(j"the rate the empty vacuum expands at"), Any[key(eps_2)], Base.string(j"of what the world grows by, the part the empty vacuum grows on its own: it does not thin as the matter does, so it is the same rate at every epoch - a cosmological constant, and the one rate a scale can be set by"), Any[Base.string(j"H_{\\Lambda} = \\varepsilon/D")])]))
       return concat(own_2, Any[step(Inferences, Base.string(j"H"), H_2, Base.string(j"the rate the whole of it expands at"), (truthy((mat_2 == nothing)) ? (Any[key(rec_2), key(a0_2)]) : (Any[key(rec_2), key(a0_2), key(mat_2)])), Base.string(j"every point makes a_{0} of room a tick, so what is inside a radius grows at that times how many points there are - which ehrhart counted as R^{D}. Turning a growth in ROOM into a growth in RADIUS goes through that count, and it leaves a_{0}/D rather than a_{0}. Reading recession/R instead gives the rate along a LINE, which is what receding is about and is not what a Hubble rate stands: the line has R points in it and the ball has R^{D}, and the difference is a count of the tiling"), Any[Base.string(j"every point makes a_{0} = ", str(show(Expr, to(a0_2))), j" a tick"), Base.string(j"inside R there are R^{D} of them, so \\dot{V} = a_{0}V with V \\propto R^{D}"), Base.string(j"DR^{D-1}\\dot{R} = a_{0}R^{D}"), Base.string(j"H = (what the space line nets + what the world's matter grows + what the empty vacuum grows)/D = ", str(show(Expr, H_2)), j"")])])
@@ -8295,7 +8965,7 @@ end
     end))
   end
   function closing(self::Type{<:__class__})
-    return Inference(name = Base.string(j"the phase between the two pulses, which the body's own acceleration keeps from cancelling"), because = Base.string(j"the vacuum pulses every other tick and a source moves or pulses and never both, so moving shifts the phase between them - and an accelerating body keeps changing that shift, so it accumulates instead of averaging away"), fire = (function (s_2 = nothing, _...)
+    return Inference(name = Base.string(j"the outside a body meets, which its own acceleration makes stale"), because = Base.string(j"a body meets the vacuum's rays at the speed it closes on them, and the ones crossing its path from the side faster whichever way it goes - so the faster it goes the more of the outside it meets. Steady, that never changes; accelerating, it meets more than its heading began with all through the heading's life, and the room the vacuum makes meanwhile is what is added"), fire = (function (s_2 = nothing, _...)
       gN_2 = fact(s_2, Base.string(j"is"), Base.string(j"g_{N}"))
       lam_2 = fact(s_2, Base.string(j"is"), Base.string(j"\\lambda"))
       spd_2 = fact(s_2, Base.string(j"is"), Base.string(j"v"))
@@ -8315,6 +8985,14 @@ end
         return Any[]
       end
       life_2 = neat(Prover, div(Expr, neg(Expr, getat(life_p_2, 1.0)), getat(life_p_2, 0.0)))
+      out__2 = outside(Prover, felt__2, life_2)
+      if truthy((out__2 == nothing))
+        return Any[]
+      end
+      steady__2 = simplify(Expr, replace(Expr, getat(out__2, 10.0), Base.string(j"g"), num(Expr, 0.0)))
+      if truthy((truthy((kind(steady__2) != Base.string(j"num"))) || truthy((value(steady__2) != 0.0))))
+        return Any[]
+      end
       grown_2 = integrate(Expr, to(rate_2), Base.string(j"\\tau"))
       if truthy((grown_2 == nothing))
         return Any[]
@@ -8345,8 +9023,8 @@ end
       setat!(check_2, Base.string(j"a_{0}"), 0.11)
       g_v_2 = numeric(Expr, got_2, check_2)
       residual_2 = abs(((g_v_2 - (0.37 * ((1.0 + (0.11 / g_v_2)))))))
-      via_2 = Base.string(j"the phase between the two pulses, which the body's own acceleration keeps from cancelling")
-      return Any[step(Inferences, Base.string(j"a_{0}"), scale_2, via_2, Any[key(rate_2), key(spd_2)], Base.string(j"THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH, v H_{\\Lambda}, and it is the same at every place and every epoch. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows unless the world's matter is too thin to lift anything; read as the age, or as the whole world's growth rate, a_{0} was three to four times larger at z = 2 and Genzel's six discs would carry dark fractions of 0.3 where they carry at most 0.2 - so neither. What does not change with the matter or the age is the vacuum's own growth, the rate at which its beat, left to itself, grows points: that is H_{\\Lambda}, and a_{0} = v H_{\\Lambda}. Measured, a_{0}/cH_{0} = v \\sqrt{\\Omega_{\\Lambda}}, a coincidence of this epoch. It was read before as: WHAT ENDS THE ACCUMULATION IS THE BEGINNING, not a meeting. A meeting ends a CARRIER, and the mean free path is how far one gets - but nothing of a body's rays is ended by the vacuum it rides through: what is sent at a distance is what was sent, spread, and the medium carries it as far as there is medium (`Medium` streams a body's rays with no absorption at all, and the pull it gives falls as the shell does and no faster). The phase, though, is counted in TICKS against the vacuum's own beat, and there have only ever been so many of them: the frontier grows one cell a tick, so the age is t_{0} = 1/H and the longest a mismatch can have been piling up is that. So the scale is v over the age, which is vH - and a_{0}/cH comes out as v itself, a count of the tiling and nothing else"), Any[Base.string(j"the scale is set by what does not change: the empty vacuum's own growth"), Base.string(j"v = ", str(show(Expr, to(spd_2))), j""), Base.string(j"H_{\\Lambda} = ", str(show(Expr, to(rate_2))), j""), Base.string(j"a heading lives v/g = ", str(show(Expr, life_2)), j""), Base.string(j"the room grown through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ", str(show(Expr, room_2)), j""), Base.string(j"per unit of 1/g: a_{0} = ", str(show(Expr, scale_2)), j"")]), step(Inferences, Base.string(j"F_{g} as one equation"), one_2, via_2, Any[key(gN_2), key(lam_2)], Base.string(j"what is felt is what arrives, enhanced by the mismatch that accumulated over one mean free path - and that mismatch is measured against the only rate the vacuum has, which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold"), Any[Base.string(j"a heading lasts v/g, and the vacuum grows ", str(show(Expr, to(rate_2))), j" a tick through it: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ", str(show(Expr, room_2)), j""), Base.string(j"that over a_{0}/g is ", str(fixed(Fmt, per_scale_2, 9.0)), j" at any value of every name in it"), Base.string(j"g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}"), Base.string(j"times g: ", str(show(Expr, c2_2)), j"g^{2} + \\paren{", str(show(Expr, c1_2)), j"}g + ", str(show(Expr, c0_2)), j" = 0"), Base.string(j"the positive root: ", str(show(Expr, got_2)), j""), Base.string(j"put back at g_{N} = 0.37, a_{0} = 0.11: off by ", str(fixed(Fmt, residual_2, 12.0)), j"")]), step(Inferences, Base.string(j"F_{g}"), got_2, via_2, Any[key(gN_2), key(lam_2)], Base.string(j"CREATION fires only where nothing is going on and lights every exit, so a point fires, fills, drains and fires - the vacuum pulses every other tick. And a source moves or pulses and never both, which is what puts (1-\\beta) on the line. So there are two pulses and moving shifts the phase between them: an emission reaches a place r cells away after r ticks, and whether it arrives while the vacuum there is lit - and is doused by the meeting rule - is a parity. Each move flips it, and moving toward a place shortens the path where moving away lengthens it, so the flip goes opposite ways fore and aft. AT A CONSTANT SPEED THOSE CANCEL; under an acceleration they accumulate, because the rate of flipping keeps changing - and what a body accelerates at is g itself. That is what puts g on the right-hand side. Measured against the only rate the vacuum has it is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole"), Any[Base.string(j"CREATION: fires at a free point, lights every exit -> the vacuum pulses, period two"), Base.string(j"propel + EMISSION: a source moves or pulses, never both -> the second pulse"), Base.string(j"an emission r cells out arrives r ticks later, so meeting the vacuum's rays is a parity"), Base.string(j"each move flips it, opposite ways fore and aft"), Base.string(j"constant speed: the flips cancel.  accelerating: they accumulate, at g"), Base.string(j"a flip counts only while the carrier lasts, which is one mean free path"), Base.string(j"\\lambda = 1/(\\sigma\\omega\\rho), and the time to cross it is \\lambda/v"), Base.string(j"an accelerating source displaces \\frac{1}{2}g\\lambda^{2} over it - that many flips"), Base.string(j"g\\lambda is the only dimensionless combination; g\\lambda diverges, 1/(g\\lambda) turns over"), Base.string(j"g = g_{N}(1 + 1/(g\\lambda)),  and a_{0} = 1/\\lambda"), Base.string(j"g^{2} - g_{N}g - g_{N}a_{0} = 0"), Base.string(j"F_{g} = ", str(show(Expr, got_2)), j"")])]
+      via_2 = Base.string(j"the outside a body meets, which its own acceleration makes stale")
+      return Any[step(Inferences, Base.string(j"a_{0}"), scale_2, via_2, Any[key(rate_2), key(spd_2)], Base.string(j"THE SCALE IS THE EMPTY VACUUM'S OWN GROWTH THROUGH A STALE HEADING, v H_{\\Lambda}, and it is the same at every place and every epoch. A body meets more of the outside the faster it goes: the rays crossing its path from the side close on it faster whichever way it goes. Steady, it meets what its heading began with all along; accelerating, it meets more all through the heading's life v/g, so the heading is stale, and what is added is the room the vacuum makes meanwhile. Read at the place, as the growth the matter there makes, it would change gravity where it is best measured (a planet's orbit) by far more than it allows; read as the age, a_{0} was three to four times larger at z = 2 - so neither. What does not change with the matter or the age is the vacuum's own growth, H_{\\Lambda}"), Any[Base.string(j"the scale is set by what does not change: the empty vacuum's own growth"), Base.string(j"v = ", str(show(Expr, to(spd_2))), j""), Base.string(j"H_{\\Lambda} = ", str(show(Expr, to(rate_2))), j""), Base.string(j"a heading lives v/g = ", str(show(Expr, life_2)), j""), Base.string(j"met at \\beta: ", str(show(Expr, getat(out__2, 4.0))), j""), Base.string(j"beyond what it met, a tick, from rest: ", str(show(Expr, getat(out__2, 10.0))), j""), Base.string(j"steady: ", str(show(Expr, steady__2)), j" - never stale"), Base.string(j"the room through a stale heading: \\int_{0}^{v/g} H_{\\Lambda} d\\tau = ", str(show(Expr, room_2)), j""), Base.string(j"per unit of 1/g: a_{0} = ", str(show(Expr, scale_2)), j"")]), step(Inferences, Base.string(j"F_{g} as one equation"), one_2, via_2, Any[key(gN_2), key(lam_2)], Base.string(j"what is felt is what arrives, on the room the vacuum makes while an accelerating body's heading is stale - which is a_{0}/g. So g = g_{N}(1 + a_{0}/g), with the arrival written ONCE. Solving it is a quadratic and the answer is the line below; this is the line the rules give, and it is the one a reader can hold"), Any[Base.string(j"a heading lasts v/g and is stale all through it; the vacuum grows ", str(show(Expr, to(rate_2))), j" a tick: ", str(show(Expr, room_2)), j""), Base.string(j"that over a_{0}/g is ", str(fixed(Fmt, per_scale_2, 9.0)), j" at any value of every name in it"), Base.string(j"g = g_{N}\\paren{1 + \\frac{a_{0}}{g}}"), Base.string(j"times g: ", str(show(Expr, c2_2)), j"g^{2} + \\paren{", str(show(Expr, c1_2)), j"}g + ", str(show(Expr, c0_2)), j" = 0"), Base.string(j"the positive root: ", str(show(Expr, got_2)), j""), Base.string(j"put back at g_{N} = 0.37, a_{0} = 0.11: off by ", str(fixed(Fmt, residual_2, 12.0)), j"")]), step(Inferences, Base.string(j"F_{g}"), got_2, via_2, Any[key(gN_2), key(lam_2)], Base.string(j"a vacuum ray goes at one; a body going at \\beta closes on it at |u - \\beta e|, and over every way the fore and the aft cancel and the rays from the side are left, which it meets faster whichever way it goes. So a faster body meets more of the outside. AT A CONSTANT SPEED NOTHING IS NEW against what it met when its heading began; under an acceleration it meets more than that all through the heading's life, v/g, so the heading is stale, and the vacuum makes room meanwhile at its own growth - the mismatch says when, the growth how much. That is what puts g on the right-hand side: the room is a_{0}/g, and solving is the one place here where anything is solved rather than assembled: strong field gives back g_{N} exactly, weak field the GEOMETRIC MEAN of what arrives and the rate space is made - so g carries the ROOT of the mass g_{N} carries whole"), Any[Base.string(j"closing speed: ", str(show(Expr, getat(out__2, 0.0))), j""), Base.string(j"over the D axes, first order: ", str(show(Expr, getat(out__2, 2.0))), j" - fore against aft"), Base.string(j"second order: ", str(show(Expr, getat(out__2, 3.0))), j" - the rays from the side"), Base.string(j"steady: beyond what was met, ", str(show(Expr, getat(out__2, 9.0))), j""), Base.string(j"accelerating: more than nought all through v/g - stale"), Base.string(j"the room: a_{0}/g, a_{0} = ", str(show(Expr, scale_2)), j""), Base.string(j"g^{2} - g_{N}g - g_{N}a_{0} = 0"), Base.string(j"F_{g} = ", str(show(Expr, got_2)), j"")])]
     end))
   end
   function thick(self::Type{<:__class__})
@@ -8706,6 +9384,14 @@ end
       return Any[step(Inferences, Base.string(j"the sign of the force"), num(Expr, (truthy((least_2 >= 0.0)) ? (1.0) : ((-1.0)))), Base.string(j"whether any of it can turn negative"), Any[key(F_2), key(motion_2)], Base.string(j"every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen"), Any[Base.string(j"motion contributes ", str(show(Expr, to(motion_2))), j""), Base.string(j"\\beta is a share of ticks, so 0 <= \\beta <= 1"), Base.string(j"motion's factor at \\beta = 0, 0.01, .., 1: never below ", str(least_s_2), j""), Base.string(j"and every other factor is a rate, a count or an exponential"), Base.string(j"so F_{g} > 0 always - it weakens with motion and never reverses")])]
     end))
   end
+  function growth_beside(self::Type{<:__class__}, s_0 = nothing, _...)
+    eps_0 = fact(s_0, Base.string(j"is"), Base.string(j"\\varepsilon"))
+    if truthy((eps_0 == nothing))
+      return nothing
+    end
+    own_0 = fact(s_0, Base.string(j"is"), Base.string(j"what the space line grows where rays meet"))
+    return (truthy((own_0 == nothing)) ? (to(eps_0)) : (simplify(Expr, expand(Expr, sub(Expr, to(eps_0), to(own_0))))))
+  end
   function receding(self::Type{<:__class__})
     return Inference(name = Base.string(j"space is made between them, and there is more of it the further apart they are"), because = Base.string(j"every neutral point between two bodies makes space, so the room between them grows at the net rate times how many points there are - which is how far apart they are"), fire = (function (s_2 = nothing, _...)
       line_2 = fact(s_2, Base.string(j"is"), Base.string(j"the space line nets"))
@@ -8716,7 +9402,7 @@ end
       end
       net_2 = to(line_2)
       net_2 = (truthy((mat_2 == nothing)) ? (net_2) : (add(Expr, Any[net_2, to(mat_2)])))
-      net_2 = (truthy((eps_2 == nothing)) ? (net_2) : (add(Expr, Any[net_2, to(eps_2)])))
+      net_2 = (truthy((eps_2 == nothing)) ? (net_2) : (add(Expr, Any[net_2, growth_beside(Inferences, s_2)])))
       rec_2 = simplify(Expr, mul(Expr, Any[net_2, rbar(Inferences)]))
       return Any[step(Inferences, Base.string(j"recession"), rec_2, Base.string(j"space is made between them, and there is more of it the further apart they are"), Any[key(line_2)], Base.string(j"the space line says every neutral point makes space at the net of what the splitting makes and the meetings take. Between two bodies there are as many such points as there is distance, so the room between them grows at that rate times that distance - nothing is pushing them and they are carried apart anyway, faster the further apart they already are"), Any[Base.string(j"\\partial_{t}s = ", str(show(Expr, net_2)), j", every term of the space line"), Base.string(j"points between two bodies R apart: R of them"), Base.string(j"recession = ", str(show(Expr, rec_2)), j"")])]
     end))
@@ -8817,6 +9503,30 @@ end
     setat!(e_0, label(HERE(Prover)), rho_0)
     return numeric_of(Aggregate, net(self), e_0)
   end
+  function read_expr(self::__class__, id_0 = nothing, _...)
+    f_0 = (truthy((id_0 == nothing)) ? (nothing) : (fact(store(self), Base.string(j"is"), Base.string(j"the density ", str(id_0), j" reads"))))
+    return (truthy((f_0 == nothing)) ? (nothing) : (simplify(Expr, evaluate(Expr, to(f_0), rates(self)))))
+  end
+  function rates(self::__class__)
+    e_0 = Node()
+    for n_1 in items(Any[Base.string(j"\\sigma"), Base.string(j"\\nu"), Base.string(j"F")])
+      v_1 = fact(store(self), Base.string(j"is"), n_1)
+      if truthy((truthy((v_1 != nothing)) && truthy((kind(simplify(Expr, to(v_1))) == Base.string(j"num")))))
+        setat!(e_0, n_1, value(simplify(Expr, to(v_1))))
+      end
+    end
+    return e_0
+  end
+  @field reads_for::object = Node()
+  function density_read(self::__class__, id_0 = nothing, rho_0 = nothing, _...)
+    key_0 = (let q_ = id_0; q_ === nothing ? (Base.string(j"")) : q_ end)
+    if truthy((getat(reads_for(self), key_0) == nothing))
+      setat!(reads_for(self), key_0, (let q_ = read_expr(self, id_0); q_ === nothing ? (field(Expr, Base.string(j"\\rho"))) : q_ end))
+    end
+    at_0 = Node()
+    setat!(at_0, Base.string(j"\\rho"), rho_0)
+    return numeric(Expr, getat(reads_for(self), key_0), at_0)
+  end
   function root_of_net(self::__class__)
     lo_0 = 0.0
     hi_0 = 1.0
@@ -8872,7 +9582,15 @@ end
     e_0 = env(self)
     setat!(e_0, Base.string(j"\\rho"), rho_inf(self))
     setat!(e_0, Base.string(j"\\rho_{\\infty}"), rho_inf(self))
+    st_0 = standing(self)
+    setat!(e_0, Base.string(j"\\xi"), xi(st_0))
+    setat!(e_0, Base.string(j"\\eta"), eta(st_0))
+    setat!(e_0, Base.string(j"h"), h(st_0))
+    setat!(e_0, Base.string(j"\\mu"), mu(st_0))
     return e_0
+  end
+  function standing(self::__class__)
+    return of(Standing, rho_inf(self), (rho_inf(self) * rho_inf(self)), DEG(self))
   end
   function nf_inf(self::__class__)
     st_0 = step(self, Base.string(j"settled"))
@@ -9630,6 +10348,7 @@ end
     setat!(s_0, Base.string(j"ω"), (truthy((om_0 == nothing)) ? (1.0) : (om_0)))
     setat!(s_0, Base.string(j"β"), 0.0)
     setat!(s_0, Base.string(j"m_l"), 0.0)
+    put_in(standing(aggregate(self)), s_0)
     for t_1 in items(terms(self))
       if truthy((truthy((rate(t_1) != nothing)) && truthy((getat(s_0, rate(t_1)) == nothing))))
         setat!(s_0, rate(t_1), 1.0)
@@ -9638,7 +10357,10 @@ end
     return s_0
   end
   function share(self::__class__, t_0 = nothing, s_0 = nothing, _...)
+    was_0 = getat(s_0, Base.string(j"ρ"))
+    setat!(s_0, Base.string(j"ρ"), density_read(aggregate(self), (truthy((rule(t_0) == nothing)) ? (nothing) : (id(rule(t_0)))), was_0))
     v_0 = at(share(doing(t_0)), s_0)
+    setat!(s_0, Base.string(j"ρ"), was_0)
     return (truthy((v_0 < 0.0)) ? (0.0) : (((truthy((v_0 > 1.0)) ? (1.0) : (v_0)))))
   end
   function activity(self::__class__, x_0 = nothing, _...)
@@ -10473,7 +11195,7 @@ end
     self.stand = map(rng(cells_0), (function (c_2 = nothing, _...)
       return getat(nf_was(self), c_2)
     end))
-    if !truthy(lit(self))
+    if !truthy((truthy(lit(self)) && truthy(!(vacuum(self)))))
       for i1 in 0:(ceil(Int, Rt.num(cells_0)) - 1)
         c_1 = Float64(i1)
         s_1 = symbols(self, getat(rho_was(self), c_1), getat(nf_was(self), c_1))
@@ -11955,6 +12677,9 @@ end
   @field every::Bool = false
   @field top::Float64 = 0.0
   @field centre::Float64 = nothing
+  @field span::Float64 = nothing
+  @field even::Bool = false
+  @field middle::Bool = false
 end
 
 @class Side <: Node begin
@@ -12009,15 +12734,18 @@ end
   end
   function run(self::Type{<:__class__}, w_0 = nothing, ids_0 = nothing, _...)
     for rid_1 in items(ids_0)
-      rule_1 = first(filter(rules(theory(w_0)), (function (r_3 = nothing, _...)
+      if truthy(!(some(rules(theory(w_0)), (function (r_3 = nothing, _...)
         return (id(r_3) == rid_1)
-      end)))
-      if truthy((rule_1 == nothing))
+      end))))
         fail(Base.string(j"", str(name(theory(w_0))), j" has no rule ", str(rid_1), j""))
       end
-      for x_2 in items(matches(rule_1, w_0))
-        apply(rule_1, x_2)
-      end
+    end
+    for rule_1 in items(filter(rules(theory(w_0)), (function (r_3 = nothing, _...)
+      return some(ids_0, (function (rid_5 = nothing, _...)
+        return (rid_5 == id(r_3))
+      end))
+    end)))
+      one_pass(w_0, rule_1)
     end
   end
   function begin_(self::Type{<:__class__}, w_0 = nothing, _...)
@@ -12053,15 +12781,29 @@ end
     end
     return Base.string(j"")
   end
-  function lane(self::Type{<:__class__}, w_0 = nothing, ink_0 = nothing, _...)
-    pts_0 = map(live(w_0), (function (v_2 = nothing, _...)
-      return getat(components(at(v_2)), 0.0)
+  function lane(self::Type{<:__class__}, w_0 = nothing, ink_0 = nothing, closed_0 = 1.0, _...)
+    place_0 = (function (v_1 = nothing, _...)
+      root_1 = v_1
+      while truthy(!(alive(root_1)))
+        root_1 = folded_into(root_1)
+      end
+      if truthy(!(middle(ink_0)))
+        return getat(components(at(root_1)), 0.0)
+      end
+      own_1 = getat(components(at(v_1)), 0.0)
+      mid_1 = (reduce(held(root_1), getat(components(at(root_1)), 0.0), (function (sum_3 = nothing, h_3 = nothing, _...)
+        return (sum_3 + getat(components(at(h_3)), 0.0))
+      end)) / ((length(held(root_1)) + 1.0)))
+      return (own_1 + (((mid_1 - own_1)) * closed_0))
+    end)
+    pts_0 = map(((truthy((closed_0 == 1.0)) ? (live(w_0)) : (vertices(w_0)))), (function (v_2 = nothing, _...)
+      return place_0(v_2)
     end))
-    sides_0 = reduce(live(w_0), Any[], (function (out_2 = nothing, v_2 = nothing, _...)
+    sides_0 = reduce(vertices(w_0), Any[], (function (out_2 = nothing, v_2 = nothing, _...)
       return reduce(filter(rays(v_2), (function (r_5 = nothing, _...)
         return active(r_5)
       end)), out_2, (function (o_4 = nothing, r_4 = nothing, _...)
-        return push(o_4, Side(at = getat(components(at(v_2)), 0.0), sign = getat(components(along(r_4)), 0.0), ink = ink_of(ink_0, r_4)))
+        return push(o_4, Side(at = place_0(v_2), sign = getat(components(along(r_4)), 0.0), ink = ink_of(ink_0, r_4)))
       end))
     end))
     l_0 = Lane(points = pts_0, sides = sides_0)
@@ -12109,9 +12851,11 @@ end
       return Unrolling(lanes = lanes_0, ink = ink_0, per = PER_0)
     end))
   end
-  function tell(self::Type{<:__class__}, id_0 = nothing, what_0 = nothing, lanes_0 = nothing, ink_0 = nothing, _...)
-    ink_0.centre = centre_of(Strip, lanes_0)
-    PER_0 = 40.0
+  function tell(self::Type{<:__class__}, id_0 = nothing, what_0 = nothing, lanes_0 = nothing, ink_0 = nothing, per_0 = 40.0, _...)
+    if truthy((centre(ink_0) == nothing))
+      ink_0.centre = centre_of(Strip, lanes_0)
+    end
+    PER_0 = per_0
     HOLD_0 = 1.0
     return Picture(id = id_0, what = what_0, width = 900.0, height = 110.0, frames = (((length(lanes_0) + HOLD_0)) * PER_0), paint = (function (played_2 = nothing, _...)
       return Unrolling(lanes = lanes_0, ink = ink_0, per = PER_0)
@@ -12231,6 +12975,9 @@ end
     if truthy((centre(ink_0) != nothing))
       EXT_0 = (max(Fmt, (centre(ink_0) - lo_0), (hi_0 - centre(ink_0))) + 0.4)
     end
+    if truthy((span(ink_0) != nothing))
+      EXT_0 = span(ink_0)
+    end
     HEAD_0 = top(ink_0)
     PAD_0 = PAD(Strip)
     MID_0 = MID(Strip)
@@ -12277,6 +13024,12 @@ end
             return max(Fmt, a__4, b__4)
           end)))) / 2.0)))
         end
+        order_2 = sorted_by(points(l_2), (function (p_4 = nothing, _...)
+          return p_4
+        end))
+        at_2 = (function (p_3 = nothing, _...)
+          return (truthy(even(ink_0)) ? (X_0(k__2, (((let q_ = index_of(order_2, p_3); q_ === nothing ? (0.0) : q_ end)) - (((length(order_2) - 1.0)) / 2.0)))) : (X_0(k__2, p_3)))
+        end)
         stroke_style(s_0, Base.string(j"rgba(", str(NEUTRAL(Ink)), j",", str(line(ink_0)), j")"))
         line_width(s_0, 1.0)
         begin_path(s_0)
@@ -12287,7 +13040,7 @@ end
           if truthy((truthy(every(ink_0)) || truthy((getat(rel_1, Base.string(j"", str(p_3), j"")) != nothing))))
             fill_style(s_0, Base.string(j"rgba(", str(NEUTRAL(Ink)), j",", str(dot(ink_0)), j")"))
             begin_path(s_0)
-            arc(s_0, X_0(k__2, p_3), y_1, 2.6, 0.0, (2.0 * 3.141592653589793))
+            arc(s_0, at_2(p_3), y_1, 2.6, 0.0, (2.0 * 3.141592653589793))
             fill(s_0)
           end
         end
@@ -12320,9 +13073,14 @@ end
         TIP_2 = (HEADW_2 * 0.55)
         LEN_2 = (REACH_2 - BASE_2)
         SEEN_2 = (TIP_2 - (BAR_2 / 0.84))
+        apart_2 = (function (sd_3 = nothing, _...)
+          return (truthy(some(sides(l_2), (function (o_5 = nothing, _...)
+            return (truthy((at(o_5) == at(sd_3))) && truthy((sign(o_5) != sign(sd_3))))
+          end))) ? (((sign(sd_3) * HEADW_2) * 1.05)) : (0.0))
+        end)
         for sd_3 in items(sides(l_2))
-          px_3 = X_0(k__2, at(sd_3))
-          stroke_style(s_0, Base.string(j"rgba(", str(ink(sd_3)), j",", str(behind(ink_0)), j")"))
+          px_3 = (at_2(at(sd_3)) + apart_2(sd_3))
+          stroke_style(s_0, Base.string(j"rgba(", str(ink(sd_3)), j",", str((truthy((apart_2(sd_3) == 0.0)) ? (behind(ink_0)) : (0.0))), j")"))
           line_width(s_0, BAR_2)
           begin_path(s_0)
           move_to(s_0, (px_3 - (sign(sd_3) * ((BASE_2 + LEN_2)))), y_1)
@@ -12335,7 +13093,7 @@ end
           stroke(s_0)
         end
         for sd_3 in items(sides(l_2))
-          px_3 = X_0(k__2, at(sd_3))
+          px_3 = (at_2(at(sd_3)) + apart_2(sd_3))
           fill_style(s_0, Base.string(j"rgba(", str(ink(sd_3)), j",", str(head(ink_0)), j")"))
           begin_path(s_0)
           move_to(s_0, (px_3 + (sign(sd_3) * TIP_2)), y_1)
@@ -12369,6 +13127,142 @@ end
   end
   function choose_mass(self::__class__, _...)
     return weight(self)
+  end
+end
+
+@class Reached <: Node begin
+  @field at::Vector
+  @field came_from::Vector
+end
+
+@class Ball <: Node begin
+  function seen_in(self::Type{<:__class__}, g_0 = nothing, D_0 = nothing, _...)
+    seen_0 = Node()
+    return reduce(offsets(g_0), Any[], (function (out_2 = nothing, o_2 = nothing, _...)
+      v_2 = Vector(components = take(components(o_2), D_0))
+      if !truthy((truthy((norm(v_2) == 0.0)) || truthy((getat(seen_0, key(v_2)) == true))))
+        setat!(seen_0, key(v_2), true)
+        push(out_2, v_2)
+      end
+      return out_2
+    end))
+  end
+  function walk(self::Type{<:__class__}, offsets_0 = nothing, R_0 = nothing, _...)
+    D_0 = length(components(getat(offsets_0, 0.0)))
+    o_0 = zero(Vector, D_0)
+    seen_0 = Node()
+    setat!(seen_0, key(o_0), true)
+    shells_0 = Any[Any[Reached(at = o_0, came_from = o_0)]]
+    for i1 in 0:(ceil(Int, Rt.num(R_0)) - 1)
+      __1 = Float64(i1)
+      next__1 = Any[]
+      for p_2 in items(last(shells_0))
+        for d_3 in items(offsets_0)
+          q_3 = (at(p_2) + d_3)
+          if !truthy((getat(seen_0, key(q_3)) == true))
+            setat!(seen_0, key(q_3), true)
+            push(next__1, Reached(at = q_3, came_from = at(p_2)))
+          end
+        end
+      end
+      push(shells_0, next__1)
+    end
+    return shells_0
+  end
+  function film(self::Type{<:__class__}, id_0 = nothing, what_0 = nothing, theory_0 = nothing, D_0 = nothing, R_0 = nothing, _...)
+    shells_0 = walk(Ball, seen_in(Ball, lattice(theory_0), D_0), R_0)
+    PER_0 = 40.0
+    HOLD_0 = 2.0
+    return Picture(id = id_0, what = what_0, width = 540.0, height = 540.0, frames = ((((R_0 + 1.0) + HOLD_0)) * PER_0), paint = (function (played_2 = nothing, _...)
+      return Walking(shells = shells_0, D = D_0, R = R_0, per = PER_0, n = ((((R_0 + 1.0) + HOLD_0)) * PER_0))
+    end))
+  end
+end
+
+@class Walking <: Painter begin
+  @field shells::List
+  @field D::Float64
+  @field R::Float64
+  @field per::Float64
+  @field n::Float64
+  @field shown_frames::Float64 = 0.0
+  function frame(self::__class__, s_0 = nothing, dt_0 = nothing, _...)
+    W_0 = width(s_0)
+    H_0 = height(s_0)
+    clear_rect(s_0, 0.0, 0.0, W_0, H_0)
+    fill_style(s_0, BACK(Ink))
+    fill_rect(s_0, 0.0, 0.0, W_0, H_0)
+    f_0 = shown_frames(self)
+    T_0 = min(Fmt, R(self), floor(((f_0 / per(self)))))
+    u_0 = (truthy((f_0 >= ((R(self) * per(self)) + per(self)))) ? (1.0) : (min(Fmt, 1.0, (((f_0 - (T_0 * per(self)))) / ((per(self) * 0.6))))))
+    go_0 = ((u_0 * u_0) * ((3.0 - (2.0 * u_0))))
+    if truthy((T_0 == 0.0))
+      go_0 = 1.0
+    end
+    three_0 = (D(self) == 3.0)
+    yaw_0 = (truthy(three_0) ? ((((6.283185307179586 * f_0) / n(self)) + 0.55)) : (0.0))
+    pitch_0 = (truthy(three_0) ? (0.42) : (0.0))
+    far_0 = reduce(last(shells(self)), 1.0, (function (m_2 = nothing, p_2 = nothing, _...)
+      return max(Fmt, m_2, norm(at(p_2)))
+    end))
+    cell_0 = (((((min(Fmt, W_0, H_0) / 2.0) - 34.0)) / far_0) * ((truthy(three_0) ? (0.9) : (1.0))))
+    at3_0 = (function (v_1 = nothing, _...)
+      return (truthy(three_0) ? (Any[getat(components(v_1), 0.0), getat(components(v_1), 2.0), getat(components(v_1), 1.0)]) : (Any[getat(components(v_1), 0.0), getat(components(v_1), 1.0), 0.0]))
+    end)
+    pt_0 = (function (v_1 = nothing, _...)
+      return seen(Video, at3_0(v_1), yaw_0, pitch_0, (W_0 / 2.0), (H_0 / 2.0), cell_0)
+    end)
+    near_0 = (function (P_1 = nothing, _...)
+      return (truthy(three_0) ? ((0.35 + (0.65 * min(Fmt, 1.0, max(Fmt, 0.0, (((getat(P_1, 2.0) - 0.9)) / 0.2)))))) : (1.0))
+    end)
+    line_width(s_0, 1.0)
+    for i1 in 0:(ceil(Int, Rt.num((T_0 + 1.0))) - 1)
+      r_1 = Float64(i1)
+      for p_2 in items(getat(shells(self), r_1))
+        if !truthy((r_1 == 0.0))
+          A_2 = pt_0(came_from(p_2))
+          k_2 = (truthy((r_1 == T_0)) ? (go_0) : (1.0))
+          B_2 = pt_0((came_from(p_2) + (((at(p_2) - came_from(p_2))) * k_2)))
+          stroke_style(s_0, Base.string(j"rgba(", str(NEUTRAL(Ink)), j",", str((0.16 * near_0(A_2))), j")"))
+          begin_path(s_0)
+          move_to(s_0, getat(A_2, 0.0), getat(A_2, 1.0))
+          line_to(s_0, getat(B_2, 0.0), getat(B_2, 1.0))
+          stroke(s_0)
+        end
+      end
+    end
+    for i1 in 0:(ceil(Int, Rt.num((T_0 + 1.0))) - 1)
+      r_1 = Float64(i1)
+      for p_2 in items(getat(shells(self), r_1))
+        if truthy((truthy((r_1 < T_0)) || truthy((go_0 >= 1.0))))
+          P_2 = pt_0(at(p_2))
+          fill_style(s_0, Base.string(j"rgba(", str(NEUTRAL(Ink)), j",", str((0.6 * near_0(P_2))), j")"))
+          begin_path(s_0)
+          arc(s_0, getat(P_2, 0.0), getat(P_2, 1.0), (2.6 * getat(P_2, 2.0)), 0.0, 6.283185307179586)
+          fill(s_0)
+        end
+      end
+    end
+    O_0 = pt_0(at(getat(getat(shells(self), 0.0), 0.0)))
+    half_0 = max(Fmt, 7.0, min(Fmt, 14.0, (cell_0 * 0.28)))
+    fill_style(s_0, Base.string(j"rgba(", str(SOURCE(Ink)), j",0.14)"))
+    fill_rect(s_0, (getat(O_0, 0.0) - half_0), (getat(O_0, 1.0) - half_0), (2.0 * half_0), (2.0 * half_0))
+    stroke_style(s_0, Base.string(j"rgba(", str(SOURCE(Ink)), j",0.9)"))
+    line_width(s_0, 1.5)
+    stroke_rect(s_0, (getat(O_0, 0.0) - half_0), (getat(O_0, 1.0) - half_0), (2.0 * half_0), (2.0 * half_0))
+    if !truthy((T_0 == 0.0))
+      for p_1 in items(getat(shells(self), T_0))
+        step_1 = (at(p_1) - came_from(p_1))
+        head_1 = (came_from(p_1) + (step_1 * go_0))
+        P_1 = pt_0(head_1)
+        Q_1 = pt_0((head_1 + (step_1 * 0.25)))
+        len_1 = hypot(Fmt, (getat(Q_1, 0.0) - getat(P_1, 0.0)), (getat(Q_1, 1.0) - getat(P_1, 1.0)))
+        if truthy((len_1 > 0.01))
+          arrow(Video, s_0, getat(P_1, 0.0), getat(P_1, 1.0), (((getat(Q_1, 0.0) - getat(P_1, 0.0))) / len_1), (((getat(Q_1, 1.0) - getat(P_1, 1.0))) / len_1), ((cell_0 * min(Fmt, 1.0, norm(step_1))) * 0.9), near_0(P_1))
+        end
+      end
+    end
+    self.shown_frames = (shown_frames(self) + 1.0)
   end
 end
 
@@ -16074,7 +16968,7 @@ end
 
 @class Model <: Node begin
   @field theory::Theory
-  @static_field NAMES = Any[Base.string(j"\\langle\\rho\\rangle"), Base.string(j"D"), Base.string(j"DEG"), Base.string(j"l.DEG"), Base.string(j"\\nu"), Base.string(j"\\sigma"), Base.string(j"F"), Base.string(j"\\bar{c}"), Base.string(j"m'"), Base.string(j"A'"), Base.string(j"\\bar{R}'"), Base.string(j"m_{\\Sigma}"), Base.string(j"m_{\\Sigma}'"), Base.string(j"\\mathcal{D}"), Base.string(j"\\mathcal{D}'"), Base.string(j"\\beta'"), Base.string(j"\\beta\\cdot\\hat{d}"), Base.string(j"\\beta'\\cdot\\hat{d}"), Base.string(j"\\rho"), Base.string(j"\\rho_{\\infty}"), Base.string(j"DEG_{0}"), Base.string(j"\\omega"), Base.string(j"R"), Base.string(j"r"), Base.string(j"\\bar{r}"), Base.string(j"\\bar{m}_{x}"), Base.string(j"A"), Base.string(j"\\bar{R}"), Base.string(j"\\beta"), Base.string(j"n_{f}"), Base.string(j"\\sigma_{tr}"), Base.string(j"L"), Base.string(j"m"), Base.string(j"\\delta"), Base.string(j"g_{N}"), Base.string(j"a_{0}"), Base.string(j"\\Phi")]
+  @static_field NAMES = Any[Base.string(j"\\xi"), Base.string(j"\\eta"), Base.string(j"h"), Base.string(j"\\mu"), Base.string(j"\\langle\\rho\\rangle"), Base.string(j"D"), Base.string(j"DEG"), Base.string(j"l.DEG"), Base.string(j"\\nu"), Base.string(j"\\sigma"), Base.string(j"F"), Base.string(j"\\bar{c}"), Base.string(j"m'"), Base.string(j"A'"), Base.string(j"\\bar{R}'"), Base.string(j"m_{\\Sigma}"), Base.string(j"m_{\\Sigma}'"), Base.string(j"\\mathcal{D}"), Base.string(j"\\mathcal{D}'"), Base.string(j"\\beta'"), Base.string(j"\\beta\\cdot\\hat{d}"), Base.string(j"\\beta'\\cdot\\hat{d}"), Base.string(j"\\rho"), Base.string(j"\\rho_{\\infty}"), Base.string(j"DEG_{0}"), Base.string(j"\\omega"), Base.string(j"R"), Base.string(j"r"), Base.string(j"\\bar{r}"), Base.string(j"\\bar{m}_{x}"), Base.string(j"A"), Base.string(j"\\bar{R}"), Base.string(j"\\beta"), Base.string(j"n_{f}"), Base.string(j"\\sigma_{tr}"), Base.string(j"L"), Base.string(j"m"), Base.string(j"\\delta"), Base.string(j"g_{N}"), Base.string(j"a_{0}"), Base.string(j"\\Phi")]
   @static_field RD = 30.0
   @field store::Store = closure(Prover(theory = theory(self)))
   @field cache::object = Node()
@@ -16193,7 +17087,8 @@ end
     setat!(base_0, Base.string(j"l.DEG"), deg_0)
     setat!(base_0, Base.string(j"\\nu"), 1.0)
     setat!(base_0, Base.string(j"\\sigma"), 1.0)
-    setat!(base_0, Base.string(j"F"), 0.5)
+    fF_0 = fact(self, Base.string(j"F"))
+    setat!(base_0, Base.string(j"F"), (truthy((fF_0 == nothing)) ? (NaN) : (at(self, to(fF_0), base_0))))
     setat!(base_0, Base.string(j"\\bar{c}"), 1.0)
     setat!(base_0, Base.string(j"m'"), 1.0)
     setat!(base_0, Base.string(j"A'"), 1.0)
@@ -16208,6 +17103,11 @@ end
     law_0 = of(Aggregate, theory(self), deg_0, D(lattice(theory(self))))
     setat!(base_0, Base.string(j"\\rho"), rho_inf(law_0))
     setat!(base_0, Base.string(j"\\rho_{\\infty}"), rho_inf(law_0))
+    st_0 = standing(law_0)
+    setat!(base_0, Base.string(j"\\xi"), xi(st_0))
+    setat!(base_0, Base.string(j"\\eta"), eta(st_0))
+    setat!(base_0, Base.string(j"h"), h(st_0))
+    setat!(base_0, Base.string(j"\\mu"), mu(st_0))
     setat!(base_0, Base.string(j"DEG_{0}"), deg_0)
     om_0 = fact(self, Base.string(j"\\omega"))
     if truthy((om_0 != nothing))
@@ -18591,15 +19491,13 @@ end
   function lattice(self::__class__)
     return g_BCC8()
   end
+  function beside(self::__class__, step_0 = nothing, _...)
+    return (truthy((step_0 == Base.string(j"is(l.ball\\paren{\\bar{R}}.count)"))) ? (Any[Base.string(j"lattice.ball.2d"), Base.string(j"lattice.ball.3d")]) : (Any[]))
+  end
   @rule Edge true Rule(id = "/1", name = j"Annihilation", rate = j"σ", over = j"Edge", single = true, where_ = (function (it_1 = nothing, _...)
     return active(it_1)
   end), source = Base.string(j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), body = (function (x_0 = nothing, _...)
     return ANNIHILATE(x_0)
-  end))
-  @rule Vertex true Rule(id = "/2", name = j"Creation", rate = j"ν", over = j"Vertex", single = true, where_ = (function (it_1 = nothing, _...)
-    return neutral(it_1)
-  end), source = Base.string(j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), body = (function (x_0 = nothing, _...)
-    return CREATE(x_0)
   end))
   @rule Ray false Rule(id = "/c", name = j"Movement", rate = j"σ", over = j"Ray", single = false, where_ = (function (it_1 = nothing, _...)
     return active(it_1)
@@ -18608,6 +19506,11 @@ end
   end))
   @rule Ray false Rule(id = "/4", name = j"Arrival", rate = nothing, over = j"Ray", single = false, where_ = nothing, source = Base.string(j"rule /4 \"Arrival\" (x: Ray) => x.SETTLE"), body = (function (x_0 = nothing, _...)
     return SETTLE(x_0)
+  end))
+  @rule Vertex true Rule(id = "/2", name = j"Creation", rate = j"ν", over = j"Vertex", single = true, where_ = (function (it_1 = nothing, _...)
+    return neutral(it_1)
+  end), source = Base.string(j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), body = (function (x_0 = nothing, _...)
+    return CREATE(x_0)
   end))
   @rule Boundary true Rule(id = "/S.1", name = j"Emission", rate = nothing, over = j"Boundary", single = true, where_ = (function (it_1 = nothing, _...)
     return (truthy(emits(it_1)) && truthy(spare(source(vertex(it_1)))))
@@ -18639,6 +19542,69 @@ end
       return lane(Strip, w_0, ink_0)
     end)))
     return tell(Strip, Base.string(j"rule.movement"), Base.string(j"every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)"), lanes_0, ink_0)
+  end
+  function annihilation_film(self::__class__)
+    ink_0 = Ink()
+    ink_0.every = true
+    ink_0.even = true
+    w_0 = line(Strip, self, 10.0)
+    light(Strip, w_0, 1.0, 1.0)
+    light(Strip, w_0, 8.0, (0.0 - 1.0))
+    lanes_0 = concat(Any[lane(Strip, w_0, ink_0)], map(rng(6.0), (function (t_2 = nothing, _...)
+      begin_(Strip, w_0)
+      run(Strip, w_0, Any[Base.string(j"/1"), Base.string(j"/c"), Base.string(j"/4")])
+      return lane(Strip, w_0, ink_0)
+    end)))
+    ink_0.centre = 0.0
+    ink_0.span = 5.2
+    return tell(Strip, Base.string(j"rule.annihilation"), Base.string(j"two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)"), lanes_0, ink_0)
+  end
+  function creation_film(self::__class__)
+    ink_0 = Ink()
+    ink_0.every = true
+    ink_0.middle = true
+    w_0 = seed(self, g_LINE2(), 2.0, 2.0, 250000.0, 16.0)
+    lanes_0 = Any[]
+    hold_0 = (function (l_1 = nothing, n_1 = nothing, _...)
+      for i2 in 0:(ceil(Int, Rt.num(n_1)) - 1)
+        i_2 = Float64(i2)
+        push(lanes_0, l_1)
+      end
+    end)
+    hold_0(lane(Strip, w_0, ink_0), 20.0)
+    for i1 in 0:(ceil(Int, Rt.num(5.0)) - 1)
+      t_1 = Float64(i1)
+      begin_(Strip, w_0)
+      run(Strip, w_0, Any[Base.string(j"/1"), Base.string(j"/c"), Base.string(j"/4")])
+      if truthy(some(vertices(w_0), (function (v_3 = nothing, _...)
+        return !(alive(v_3))
+      end)))
+        for i2 in 0:(ceil(Int, Rt.num(8.0)) - 1)
+          i_2 = Float64(i2)
+          push(lanes_0, lane(Strip, w_0, ink_0, (i_2 / 8.0)))
+        end
+        hold_0(lane(Strip, w_0, ink_0), 14.0)
+        for i2 in 0:(ceil(Int, Rt.num(8.0)) - 1)
+          i_2 = Float64(i2)
+          push(lanes_0, lane(Strip, w_0, ink_0, (1.0 - (((i_2 + 1.0)) / 8.0))))
+        end
+        hold_0(lane(Strip, w_0, ink_0, 0.0), 6.0)
+      end
+      stood_1 = map(vertices(w_0), (function (v_3 = nothing, _...)
+        return getat(components(at(v_3)), 0.0)
+      end))
+      run(Strip, w_0, Any[Base.string(j"/2")])
+      lit_1 = lane(Strip, w_0, ink_0)
+      lit_1.points = filter(points(lit_1), (function (p_3 = nothing, _...)
+        return some(stood_1, (function (o_5 = nothing, _...)
+          return (o_5 == p_3)
+        end))
+      end))
+      hold_0(lit_1, 20.0)
+    end
+    ink_0.centre = 0.5
+    ink_0.span = 5.2
+    return tell(Strip, Base.string(j"rule.creation"), Base.string(j"two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)"), lanes_0, ink_0, 2.0)
   end
   function emission_film(self::__class__)
     ink_0 = Ink()
@@ -18950,7 +19916,10 @@ end
     return Asked(asks = Base.string(j"a local is a point and its rays at once, and every rule's pattern narrows it to what the rule fires on. Counted that way, in l's own rays, what do the rules do to the rays standing at a local?"), about = Base.string(j"\\Delta \\narrow{l}{active}"), leads = Base.string(j"THE RAYS AT A LOCAL, followed a step and a tick: lit by creation on every way of a point nothing stands on, taken one apiece where a lit ray's next ray is lit, and lit by a source on the ways it emits."))
   end))
   @theorem Theorem(id = j"vacuum.space", body = (function (_...)
-    return Asked(asks = Base.string(j"and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?"), about = Base.string(j"\\Delta \\narrow{\\forall}{@ == l}"), leads = Base.string(j"THE SPACE AT A LOCAL: half a point for every meeting seen from l's end, since a meeting folds one of its two points into the other, and one point handed back by every creation."))
+    return Asked(asks = Base.string(j"and the same narrowings counted in the points that stand at a local - the point and everything folded into it. What do the rules do to the space at a local?"), about = Base.string(j"\\Delta \\narrow{\\forall}{@ == l}"), leads = Base.string(j"THE SPACE AT A LOCAL: a point for every swallow the settle takes - a meeting of two standing points, taken by both - and a point handed back by every creation that has one to hand back."))
+  end))
+  @theorem Theorem(id = j"vacuum.standing", body = (function (_...)
+    return Asked(asks = Base.string(j"a meeting swallows only two points that still stand, and a creation hands back only what is there to hand back. How many points stand in the settled vacuum, and what do they hold?"), about = Base.string(j"\\eta"), leads = Base.string(j"WHAT STANDS: the chain of swallows and hand-backs the rules run, settled."))
   end))
   @theorem Theorem(id = j"vacuum.creation", body = (function (_...)
     return Asked(asks = Base.string(j"creation, at a local: what share of l's ways does it light a tick?"), about = Base.string(j"S^{+}"), leads = Base.string(j"CREATION AT A LOCAL (G/2), per way: a rule, written S, marked + for putting rays in - every way of a point nothing stands on, lit at once."))
@@ -19093,6 +20062,9 @@ end
   @theorem Theorem(id = j"lattice.counting", body = (function (_...)
     return Asked(asks = Base.string(j"a body has a size, so the same counting that says how far away something is has to say how big it is. What are the two counts?"), about = Base.string(j"l.ball\\paren{\\bar{R}}.count"))
   end))
+  @theorem Theorem(id = j"vacuum.since", body = (function (_...)
+    return Asked(asks = Base.string(j"the line at a local reads every body as if it had always been sending - an infinite past. Put the time in instead: t ticks on, each body having begun to send at its own tick, what is at a local?"), about = Base.string(j"\\rho_{l}\\paren{t} \\aside{from a start}"), leads = Base.string(j"THE LOCAL LINE WITH THE TIME IN IT: a body is in the sum only once what it sent has had the ticks to get there - one step a tick - and in full from then on; every start pushed back to the infinite past, it is the line as read before."))
+  end))
   @theorem Theorem(id = j"gravity.mass", body = (function (_...)
     return Asked(asks = Base.string(j"a source says how often it announces itself and how big it is, and nothing else. What is it worth, per unit of the face it announces through, to everything around it?"), about = Base.string(j"\\bar{m}\\paren{\\bar{R}}"))
   end))
@@ -19206,18 +20178,19 @@ end
   end))
 end
 
-@dynamic_names const G_EQUATION = Node(latex = j"\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega", terms = Any[
-    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"2", at = s -> 2.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"s.F", at = s -> F(s)), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"-2", at = s -> (-2.0)), space = Node(source = j"-1", at = s -> (-1.0)), folds = Node(source = j"1", at = s -> 1.0))),
-    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"0", at = s -> 0.0), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"0", at = s -> 0.0), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"0", at = s -> 0.0), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"0", at = s -> 0.0), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = true, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), asked = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"s.DEG", at = s -> DEG(s)), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"1 - s.ω", at = s -> (1.0 - ω(s))), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"s.n_f / s.DEG * (1 - s.ρ)", at = s -> ((n_f(s) / DEG(s)) * ((1.0 - ρ(s))))), asked = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), around = Node(source = j"s.n_f / s.DEG", at = s -> (n_f(s) / DEG(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"-s.DEG", at = s -> (-DEG(s))))),
-    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"s.n_f * (1 - s.ρ)", at = s -> (n_f(s) * ((1.0 - ρ(s))))), asked = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), around = Node(source = j"s.n_f", at = s -> n_f(s)), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
+@dynamic_names const G_EQUATION = Node(latex = j"\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", terms = Any[
+    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"2", at = s -> 2.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"s.F", at = s -> F(s)), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"-2", at = s -> (-2.0)), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"1", at = s -> 1.0))),
+    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"(1 - s.ρ) * s.F", at = s -> (((1.0 - ρ(s))) * F(s))), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"1 - s.ω", at = s -> (1.0 - ω(s))), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"(1 - s.ρ) * s.F", at = s -> (((1.0 - ρ(s))) * F(s))), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", at = s -> (((μ(s) * ((1.0 - ((1.0 - (ξ(s) * ξ(s)))))))) * F(s))), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"s.μ * (1 - (1 - s.ξ * s.ξ))", at = s -> (μ(s) * ((1.0 - ((1.0 - (ξ(s) * ξ(s)))))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"-1", at = s -> (-1.0)), folds = Node(source = j"0", at = s -> 0.0))),
     Node(rule = Node(id = j"/c", rate = j"σ", name = j"Movement", over = j"Ray", where_ = Node(source = j"active"), source = j"rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = j"σ", degree = 1.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = true, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 1.0, outside = false, settles = false, share = Node(source = j"1 - s.ω", at = s -> (1.0 - ω(s))), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"1 - s.ω", at = s -> (1.0 - ω(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/c", rate = j"σ", name = j"Movement", over = j"Ray", where_ = Node(source = j"active"), source = j"rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = j"σ", degree = 1.0, outside = false, settles = false, transport = true, leans = j"S_f", turned = j"way", doing = Node(carries = true, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 1.0, outside = false, settles = false, share = Node(source = j"0", at = s -> 0.0), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"0", at = s -> 0.0), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/c", rate = j"σ", name = j"Movement", over = j"Ray", where_ = Node(source = j"active"), source = j"rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = j"σ", degree = 1.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = true, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 1.0, outside = false, settles = false, share = Node(source = j"s.ω", at = s -> ω(s)), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"s.ω", at = s -> ω(s)), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
     Node(rule = Node(id = j"/c", rate = j"σ", name = j"Movement", over = j"Ray", where_ = Node(source = j"active"), source = j"rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = j"σ", degree = 1.0, outside = false, settles = false, transport = true, leans = j"S_f", turned = j"way", doing = Node(carries = true, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 1.0, outside = false, settles = false, share = Node(source = j"s.ω", at = s -> ω(s)), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"s.ω", at = s -> ω(s)), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
     Node(rule = Node(id = j"/4", rate = nothing, name = j"Arrival", over = j"Ray", where_ = nothing, source = j"rule /4 \"Arrival\" (x: Ray) => x.SETTLE"), rate = nothing, degree = 0.0, outside = false, settles = true, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = true, share = Node(source = j"1", at = s -> 1.0), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = true, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"s.DEG", at = s -> DEG(s)), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", at = s -> (DEG(s) * ((((1.0 - ω(s))) * ((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))))))), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", at = s -> ((n_f(s) / DEG(s)) * ((((1.0 - ρ(s))) ^ DEG(s))))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"s.n_f / s.DEG", at = s -> (n_f(s) / DEG(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"-s.DEG", at = s -> (-DEG(s))))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"1 - (s.η * s.h + 1 - s.η)", at = s -> (1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", at = s -> (((((η(s) * h(s)) + 1.0) - η(s))) * ((((1.0 - ρ(s))) ^ DEG(s))))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"s.η * s.h + 1 - s.η", at = s -> (((η(s) * h(s)) + 1.0) - η(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"s.DEG", at = s -> DEG(s)), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", at = s -> (((((1.0 - ω(s))) * ((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))))) * ((((1.0 - ρ(s))) ^ DEG(s))))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", at = s -> (((1.0 - ω(s))) * ((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"s.DEG", at = s -> DEG(s)), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", at = s -> (((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))) * ((((1.0 - ρ(s))) ^ DEG(s))))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"1 - (s.η * s.h + 1 - s.η)", at = s -> (1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
     Node(rule = Node(id = j"/S.1", rate = nothing, name = j"Emission", over = j"Boundary", where_ = Node(source = j"emits & vertex.source.spare"), source = j"rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"), rate = nothing, degree = 0.0, outside = true, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = true, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = true, settles = false, share = Node(source = j"s.ω * (1 - s.β)", at = s -> (ω(s) * ((1.0 - β(s))))), asked = Node(source = j"1 - s.β", at = s -> (1.0 - β(s))), around = Node(source = j"s.ω", at = s -> ω(s)), rays = Node(source = j"1", at = s -> 1.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0)))
 ])
 equation(self::typeof(G)) = G_EQUATION
@@ -19335,7 +20308,7 @@ const _METHOD_SOURCES_made = Ref(false)
 function g_METHOD_SOURCES()
   if !_METHOD_SOURCES_made[]
     _METHOD_SOURCES_made[] = true
-    _METHOD_SOURCES_cell[] = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.outward(d).rays[d]])\n@@ Vertex.fold\nreturn if b == this\nd := this.rays.index_of(this.rays.filter((r) => this.outward(r.exit) == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nthis.hold(b)\nthis.world.folded = this.world.folded + 1\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
+    _METHOD_SOURCES_cell[] = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
   end
   _METHOD_SOURCES_cell[]
 end

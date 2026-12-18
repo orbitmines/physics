@@ -303,7 +303,7 @@ Field := class < theory: Theory, N: N, A: N, K: N {
   /* the same share read AT A WAY: rho is that way's own activity - what a term that sets the way asks of it */
   share_at (t: *, c: N, i: N): Real => {
     s := this.symbols(c)
-    s["ρ"] = this.activity(this.was[i])
+    s["ρ"] = this.activity(this.standing_now(i))
     v := t.doing.share.at(s)
     v < 0 ? 0 : (v > 1 ? 1 : v)
   }
@@ -407,8 +407,22 @@ Field := class < theory: Theory, N: N, A: N, K: N {
     s > 1 ? 1 : s
   }
 
+  /*
+   * what stands on the way at i as the passes so far have left it: what arrived, once the tick has moved its rays, and
+   * before that what opened the tick less what was taken. A rule reads the world as the rules before it left it (World.pass)
+   */
+  standing_now (i: N): Real => this.moved ? this.out[i] : this.view(i)
+  /* the density at every cell as the passes so far have left it */
+  sweep_now () => {
+    Array.range(this.cells).for(c => {
+      total := 0
+      Array.range(this.A).for(a => { total = total + this.activity(this.standing_now(a * this.cells + c)) })
+      this.rho[c] = total / Real.of(this.A)
+    })
+  }
   /* the point terms: on every cell that is not a source's, against the symbols there; what is made stands where it is made */
   create (terms: Array) => {
+    this.sweep_now
     terms.for(t => {
       Array.range(this.cells).for(c => {
         /* a source is transparent: its cells are space like any other, met on and made at */
@@ -734,6 +748,11 @@ Field := class < theory: Theory, N: N, A: N, K: N {
       }
     })
     count == 0 ? 0 : total / Real.of(count)
+  }
+  /* every way of every cell lit alike, at rho: an even vacuum to start from */
+  filled (rho: Real): Field => {
+    this.n = Array.filled(this.cells * this.A, rho)
+    this
   }
   /* a body put in and thrown, for a fixture: the line itself, so bodies chain */
   thrown (x: Real, y: Real, mx: Real, ways: N, px: Real, py: Real, tag: N): Field => {

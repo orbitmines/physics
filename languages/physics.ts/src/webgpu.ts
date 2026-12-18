@@ -932,7 +932,7 @@ const CN: u32 = 7u;
 
 fn xc(k: u32) -> f32 { return dir[P.A + 2u * MAXH + k / 4u][k % 4u]; }
 
-fn mmeet0_share(rho: f32, nf: f32) -> f32 {
+fn mmeet0_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -941,6 +941,7 @@ fn mmeet0_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = x;
   return clamp(F, 0.0, 1.0);
 }
 
@@ -994,7 +995,7 @@ fn mmeet0_grew(rho: f32, nf: f32) -> f32 {
 
 const MMEET0_SETS: bool = false;
 
-fn mmeet1_share(rho: f32, nf: f32) -> f32 {
+fn mmeet1_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -1003,6 +1004,7 @@ fn mmeet1_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = x;
   return clamp((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
@@ -1056,7 +1058,7 @@ fn mmeet1_grew(rho: f32, nf: f32) -> f32 {
 
 const MMEET1_SETS: bool = false;
 
-fn mmeet2_share(rho: f32, nf: f32) -> f32 {
+fn mmeet2_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -1065,6 +1067,7 @@ fn mmeet2_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = x;
   return clamp((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
@@ -1118,7 +1121,7 @@ fn mmeet2_grew(rho: f32, nf: f32) -> f32 {
 
 const MMEET2_SETS: bool = false;
 
-fn mmeet3_share(rho: f32, nf: f32) -> f32 {
+fn mmeet3_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -1127,6 +1130,7 @@ fn mmeet3_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = x;
   return clamp((((xi * ((1.0 - ((1.0 - (xi * xi))))))) * F), 0.0, 1.0);
 }
 
@@ -1180,7 +1184,7 @@ fn mmeet3_grew(rho: f32, nf: f32) -> f32 {
 
 const MMEET3_SETS: bool = false;
 
-fn mpoint0_share(rho: f32, nf: f32) -> f32 {
+fn mpoint0_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -1189,6 +1193,7 @@ fn mpoint0_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
   return clamp(pow(((1.0 - rho)), DEG), 0.0, 1.0);
 }
 
@@ -1242,7 +1247,7 @@ fn mpoint0_grew(rho: f32, nf: f32) -> f32 {
 
 const MPOINT0_SETS: bool = true;
 
-fn mpoint1_share(rho: f32, nf: f32) -> f32 {
+fn mpoint1_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -1251,6 +1256,7 @@ fn mpoint1_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
   return clamp(((nf / DEG) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
@@ -1304,7 +1310,7 @@ fn mpoint1_grew(rho: f32, nf: f32) -> f32 {
 
 const MPOINT1_SETS: bool = false;
 
-fn mpoint2_share(rho: f32, nf: f32) -> f32 {
+fn mpoint2_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -1313,6 +1319,7 @@ fn mpoint2_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
   return clamp((((((xi * hold) + 1.0) - xi)) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
@@ -1366,7 +1373,7 @@ fn mpoint2_grew(rho: f32, nf: f32) -> f32 {
 
 const MPOINT2_SETS: bool = false;
 
-fn mpoint3_share(rho: f32, nf: f32) -> f32 {
+fn mpoint3_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -1375,6 +1382,7 @@ fn mpoint3_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
   return clamp((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
@@ -1428,7 +1436,7 @@ fn mpoint3_grew(rho: f32, nf: f32) -> f32 {
 
 const MPOINT3_SETS: bool = false;
 
-fn mpoint4_share(rho: f32, nf: f32) -> f32 {
+fn mpoint4_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -1437,6 +1445,7 @@ fn mpoint4_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
   return clamp((((1.0 - ((((xi * hold) + 1.0) - xi)))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
@@ -1490,7 +1499,7 @@ fn mpoint4_grew(rho: f32, nf: f32) -> f32 {
 
 const MPOINT4_SETS: bool = false;
 
-fn msingle0_share(rho: f32, nf: f32) -> f32 {
+fn msingle0_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
@@ -1499,6 +1508,7 @@ fn msingle0_share(rho: f32, nf: f32) -> f32 {
   let eta: f32 = xc(25u);
   let hold: f32 = xc(26u);
   let mu: f32 = xc(27u);
+  let rho: f32 = x;
   return clamp((1.0 - omega), 0.0, 1.0);
 }
 
@@ -2075,7 +2085,11 @@ fn munder(h: u32, k: u32) -> i32 {
   let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
   let c: u32 = i;
   if (i >= P.cells) { return; }
-  let rho: f32 = cel[0u * P.cells + c];
+  var s: f32 = 0.0;
+  for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+    s = s + clampf(st[wA(a, c)] + st[tA(a, c)] + st[aA(a, c)], 0.0, 1.0);
+  }
+  let rho: f32 = s / f32_of_u(P.A);
   let nf: f32 = cel[1u * P.cells + c];
   let F: f32 = 1.0;
   let omega: f32 = 1.0;
@@ -2106,7 +2120,11 @@ fn munder(h: u32, k: u32) -> i32 {
   let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
   let c: u32 = i;
   if (i >= P.cells) { return; }
-  let rho: f32 = cel[0u * P.cells + c];
+  var s: f32 = 0.0;
+  for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+    s = s + clampf(st[nA(a, c)], 0.0, 1.0);
+  }
+  let rho: f32 = s / f32_of_u(P.A);
   let nf: f32 = cel[1u * P.cells + c];
   let F: f32 = 1.0;
   let omega: f32 = 1.0;
@@ -2120,7 +2138,7 @@ fn munder(h: u32, k: u32) -> i32 {
   let fires1: f32 = clampf(pow(((1.0 - rho)), DEG), 0.0, 1.0) * 1.0;
   if (fires1 > 0.0) {
     for (var a: u32 = 0u; a < P.A; a = a + 1u) {
-      st[dA(a, c)] = st[dA(a, c)] + clampf(point1_gate(clampf(st[wA(a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
+      st[dA(a, c)] = st[dA(a, c)] + clampf(point1_gate(clampf(st[nA(a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
     }
     dSpace = dSpace + fires1 * (0.0);
     let df1: f32 = fires1 * (0.0) / DEG;
@@ -3494,7 +3512,7 @@ fn munder(h: u32, k: u32) -> i32 {
   /* the excess above the settled vacuum's own record, which is all the fold plane holds: the vacuum's own is not carried and neither is its clearing (Medium.unfold) */
   let nf: f32 = cel[1u * P.cells + c] - xc(4u) * xc(0u);
   var h: f32 = 0.0;
-  if (P.tick % 2u == 1u) {
+  if (P.tick % 2u == 1u || xc(4u) > 0.5) {
   {
     let back: f32 = mpoint0_folds(rho, nf);
     if (back != 0.0) { h = h + mpoint0_share(rho, nf) * back; }

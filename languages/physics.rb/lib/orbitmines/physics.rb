@@ -1216,32 +1216,32 @@ class World < Node
     end
     return v
   end
-  def grow(from)
-    beyond = from.across
+  def grow(boundary)
+    beyond = boundary.across
     if !Ops.eq(beyond, nil)
       hub = (beyond.vertex.alive ? beyond.vertex : beyond.vertex.folded_into)
       hub.density = Ops.add(hub.density, 1)
       return hub
     end
-    return self.put_on(from)
+    return self.put_on(boundary)
   end
-  def put_on(from)
+  def put_on(boundary)
     g = self.geometry
-    d = from.ray.exit
-    at = Ops.add(from.vertex.at, Ops.elem(g.offsets, d))
+    d = boundary.ray.exit
+    at = Ops.add(boundary.vertex.at, Ops.elem(g.offsets, d))
     if Ops.ge(self.vertices.length, self.bound)
       return nil
     end
     if !(self.within_margin(at))
       return nil
     end
-    beyond = from.across
+    beyond = boundary.across
     v = self.fresh(at)
-    Edge.new().link(Ops.elem(v.rays, g.opposite(d)).terminal, from)
+    Edge.new().link(Ops.elem(v.rays, g.opposite(d)).terminal, boundary)
     if (!Ops.eq(beyond, nil) && beyond.vertex.alive)
       Edge.new().link(Ops.elem(v.rays, d).terminal, beyond)
     end
-    here = from.vertex
+    here = boundary.vertex
     Ops.list(Ops.filt(Ops.rng(g.DEG), ->(e) {
       return (!Ops.eq(e, d) && !Ops.eq(e, g.opposite(d)))
     })).each do |e|
@@ -1331,10 +1331,10 @@ class World < Node
       s.moved_along = nil
     end
     Ops.list(self.theory.rules).each do |rule|
-      self.pass(rule)
+      self.one_pass(rule)
     end
   end
-  def pass(rule)
+  def one_pass(rule)
     dark = []
     Ops.list(rule.matches(self)).each do |x|
       ends = World.ends_of(x)
@@ -2205,7 +2205,7 @@ class Field < Node
   end
   def share_at(t, c, i)
     s = self.symbols(c)
-    Ops.setattr(s, "ρ", self.activity(Ops.elem(self.was, i)))
+    Ops.setattr(s, "ρ", self.activity(self.standing_now(i)))
     v = t.doing.share.at(s)
     return (Ops.lt(v, 0) ? 0 : ((Ops.gt(v, 1) ? 1 : v)))
   end
@@ -2297,7 +2297,20 @@ class Field < Node
     s = Ops.mul(Ops.elem(self.fold_was, Ops.add(Ops.mul(a, self.cells), c)), self.edge)
     return (Ops.gt(s, 1) ? 1 : s)
   end
+  def standing_now(i)
+    return (self.moved ? Ops.elem(self.out, i) : self.view(i))
+  end
+  def sweep_now
+    self.cells.times do |c|
+      total = 0
+      self.A.times do |a|
+        total = Ops.add(total, self.activity(self.standing_now(Ops.add(Ops.mul(a, self.cells), c))))
+      end
+      Ops.set_at(self.rho, c, Ops.div(total, self.A))
+    end
+  end
   def create(terms)
+    self.sweep_now
     Ops.list(terms).each do |t|
       self.cells.times do |c|
         fires = Ops.mul(self.share(t, c), ((Ops.gt(t.degree, 0) ? Ops.power(Ops.elem(self.rho, c), t.degree) : 1)))
@@ -2656,6 +2669,10 @@ class Field < Node
     end
     return (Ops.eq(count, 0) ? 0 : Ops.div(total, count))
   end
+  def filled(rho)
+    self.n = Ops.filled(Ops.mul(self.cells, self.A), rho)
+    return self
+  end
   def thrown(x, y, mx, ways, px, py, tag)
     h = Hole.new(x: x, y: y, mx: mx, ways: ways)
     h.tag = tag
@@ -2764,77 +2781,7 @@ class Field < Node
   __exposed
 end
 
-class Rates < Node
-  def nu(*args_)
-    args_.empty? ? @nu : @nu.(*args_)
-  end
-  attr_writer :nu
-  def sigma(*args_)
-    args_.empty? ? @sigma : @sigma.(*args_)
-  end
-  attr_writer :sigma
-  def F(*args_)
-    args_.empty? ? @F : @F.(*args_)
-  end
-  attr_writer :F
-  def DEG(*args_)
-    args_.empty? ? @DEG : @DEG.(*args_)
-  end
-  attr_writer :DEG
-  def D(*args_)
-    args_.empty? ? @D : @D.(*args_)
-  end
-  attr_writer :D
-  def g(*args_)
-    @g = (0) unless instance_variable_defined?(:@g)
-    args_.empty? ? @g : @g.(*args_)
-  end
-  attr_writer :g
-  __exposed
-end
-
-class Grid < Node
-  def L(*args_)
-    args_.empty? ? @L : @L.(*args_)
-  end
-  attr_writer :L
-  def n(*args_)
-    args_.empty? ? @n : @n.(*args_)
-  end
-  attr_writer :n
-  def s(*args_)
-    args_.empty? ? @s : @s.(*args_)
-  end
-  attr_writer :s
-  def rho(*args_)
-    args_.empty? ? @rho : @rho.(*args_)
-  end
-  attr_writer :rho
-  def passes(*args_)
-    args_.empty? ? @passes : @passes.(*args_)
-  end
-  attr_writer :passes
-  def settled(*args_)
-    args_.empty? ? @settled : @settled.(*args_)
-  end
-  attr_writer :settled
-  def imbalance(*args_)
-    args_.empty? ? @imbalance : @imbalance.(*args_)
-  end
-  attr_writer :imbalance
-  __exposed
-end
-
 class Solve < Node
-  def self.settles(_R)
-    a = Ops.mul(_R.sigma, _R.F)
-    b = _R.nu
-    c = Ops.neg(_R.nu)
-    if Ops.eq(a, 0)
-      return 1
-    end
-    return Ops.div((Ops.add(Ops.neg(b), Ops.m_sqrt((Ops.sub(Ops.mul(b, b), Ops.mul(Ops.mul(4, a), c)))))), (Ops.mul(2, a)))
-  end
   def self.root(s, name, f)
     had = Ops.elem(s, name)
     at = ->(x) {
@@ -2863,108 +2810,6 @@ class Solve < Node
     end
     Ops.set_at(s, name, had)
     return Ops.div((Ops.add(lo, hi)), 2)
-  end
-  def self.sweep(_R, geometry, radius, size = 41, passes = 400, tol = 0.000000000001)
-    _L = size
-    _D = geometry.D
-    rho = Solve.settles(_R)
-    c = Ops.div(Ops.sub(_L, 1), 2)
-    cells = Ops.power(_L, _D)
-    stride = Ops.m_map(Ops.rng(_D), ->(i) {
-      return Ops.power(_L, i)
-    })
-    step = Ops.m_map(geometry.offsets, ->(v) {
-      return Ops.m_map(v.components, ->(x) {
-        return Ops.m_round(x)
-      })
-    })
-    _M = step.length
-    shift = Ops.m_map(step, ->(v) {
-      return Ops.m_sum(Ops.m_map(Ops.rng(_D), ->(i) {
-        return Ops.mul(Ops.elem(v, i), Ops.elem(stride, i))
-      }))
-    })
-    opp = Ops.m_map(step, ->(v) {
-      return Ops.or_else(Ops.m_index_of(step, Ops.m_map(v, ->(x) {
-        return Ops.sub(0, x)
-      }))) { (-1) }
-    })
-    coord = ->(k) {
-      return Ops.m_map(Ops.rng(_D), ->(i) {
-        return Ops.mod(Ops.m_floor((Ops.div(k, Ops.elem(stride, i)))), _L)
-      })
-    }
-    is_matter = Ops.m_map(Ops.rng(cells), ->(k) {
-      p = coord.(k)
-      return Ops.le(Ops.m_sqrt((Ops.m_sum(Ops.m_map(Ops.rng(_D), ->(i) {
-        return Ops.power((Ops.sub(Ops.elem(p, i), c)), 2)
-      })))), radius)
-    })
-    n = Ops.filled(Ops.mul(cells, _M), Ops.div(rho, _M))
-    _next = Ops.filled(Ops.mul(cells, _M), 0)
-    s = Ops.filled(cells, 1)
-    settled = false
-    done = 0
-    while (Ops.lt(done, passes) && !(settled))
-      Ops.mul(cells, _M).times do |i|
-        Ops.set_at(_next, i, 0)
-      end
-      moved = 0
-      cells.times do |k|
-        tot = Ops.m_sum(Ops.m_map(Ops.rng(_M), ->(d) {
-          return Ops.elem(n, Ops.add(Ops.mul(k, _M), d))
-        }))
-        made = (Ops.elem(is_matter, k) ? 0 : Ops.mul(_R.nu, ((Ops.gt(Ops.sub(1, tot), 0) ? Ops.sub(1, tot) : 0))))
-        sp = Ops.div(1, Ops.elem(s, k))
-        _M.times do |d|
-          here = Ops.elem(n, Ops.add(Ops.mul(k, _M), d))
-          facing = Ops.elem(n, Ops.add(Ops.mul(k, _M), ((Ops.lt(Ops.elem(opp, d), 0) ? d : Ops.elem(opp, d)))))
-          killed = Ops.mul(Ops.mul(Ops.mul(Ops.mul(_R.sigma, (Ops.sub(1, _R.g))), here), facing), _R.F)
-          left = Ops.sub(Ops.sub(Ops.add(here, Ops.div(made, _M)), killed), ((Ops.elem(is_matter, k) ? here : 0)))
-          left = (Ops.lt(left, 0) ? 0 : left)
-          p = coord.(k)
-          inside = Ops.m_every(Ops.rng(_D), ->(i) {
-            return (Ops.ge(Ops.add(Ops.elem(p, i), Ops.elem(Ops.elem(step, d), i)), 0) && Ops.lt(Ops.add(Ops.elem(p, i), Ops.elem(Ops.elem(step, d), i)), _L))
-          })
-          if inside
-            Ops.set_at(_next, Ops.add(Ops.mul((Ops.add(k, Ops.elem(shift, d))), _M), d), Ops.add(Ops.elem(_next, Ops.add(Ops.mul((Ops.add(k, Ops.elem(shift, d))), _M), d)), Ops.mul(left, sp)))
-            Ops.set_at(_next, Ops.add(Ops.mul(k, _M), d), Ops.add(Ops.elem(_next, Ops.add(Ops.mul(k, _M), d)), Ops.mul(left, (Ops.sub(1, sp)))))
-          end
-        end
-      end
-      Ops.mul(cells, _M).times do |i|
-        delta = Ops.m_abs((Ops.sub(Ops.elem(_next, i), Ops.elem(n, i))))
-        if Ops.gt(delta, moved)
-          moved = delta
-        end
-        Ops.set_at(n, i, Ops.elem(_next, i))
-      end
-      settled = Ops.lt(moved, tol)
-      done = Ops.add(done, 1)
-    end
-    dens = Ops.m_map(Ops.rng(cells), ->(k) {
-      return Ops.m_sum(Ops.m_map(Ops.rng(_M), ->(d) {
-        return Ops.elem(n, Ops.add(Ops.mul(k, _M), d))
-      }))
-    })
-    imbalance = Ops.m_map(Ops.rng(cells), ->(k) {
-      p = coord.(k)
-      f = Ops.m_map(Ops.rng(_D), ->(i) {
-        return Ops.m_sum(Ops.m_map(Ops.rng(_M), ->(d) {
-          return Ops.mul(Ops.elem(n, Ops.add(Ops.mul(k, _M), d)), Ops.elem(Ops.elem(step, d), i))
-        }))
-      })
-      r = Ops.m_map(Ops.rng(_D), ->(i) {
-        return Ops.sub(c, Ops.elem(p, i))
-      })
-      norm = Ops.m_sqrt((Ops.m_sum(Ops.m_map(r, ->(x) {
-        return Ops.mul(x, x)
-      }))))
-      return Ops.div((Ops.m_sum(Ops.m_map(Ops.rng(_D), ->(i) {
-        return Ops.mul(Ops.elem(f, i), Ops.elem(r, i))
-      }))), ((Ops.gt(norm, 0) ? norm : 1)))
-    })
-    return Grid.new(L: _L, n: dens, s: s, rho: rho, passes: done, settled: settled, imbalance: imbalance)
   end
   __exposed
 end
@@ -6828,6 +6673,30 @@ class Prover < Node
     end
     return Expr.simplify(Expr.mul(parts))
   end
+  def density_read(t)
+    if (t.outside || Ops.eq(t.rule_id, nil))
+      return Prover.rho
+    end
+    order = Ops.m_map(self.theory.rules, ->(r) {
+      return r.id
+    })
+    at = Ops.m_index_of(order, t.rule_id)
+    moved = [Prover.rho]
+    Ops.list(Ops.filt(Ops.filt(self.acting, ->(x) {
+      return ((!Ops.eq(x.rays, "0") && !(x.outside)) && !Ops.eq(x.rule_id, nil))
+    }), ->(x) {
+      return Ops.lt(Ops.m_index_of(order, x.rule_id), at)
+    })).each do |x|
+      w = Prover.per_member(x.ray_count, Prover.members_of(x, true))
+      if !Ops.eq(w, nil)
+        Ops.m_push(moved, Expr.mul([Expr.num(w), self.acts(x)]))
+      end
+    end
+    return Expr.simplify(Expr.add(moved))
+  end
+  def acts(t)
+    return Expr.simplify(Expr.replace(Prover.body_of(t), "\\rho", self.density_read(t)))
+  end
   def premises
     out = []
     equation = self.equation
@@ -6836,7 +6705,7 @@ class Prover < Node
     a = Expr.num(0)
     steps = []
     Ops.list(acting).each do |t|
-      body = Prover.body_of(t)
+      body = self.acts(t)
       slope = Expr.simplify(Expr.d(body, "\\rho"))
       signed = Expr.simplify(Expr.mul([Expr.num((Ops.eq(t.sign, (-1)) ? 1 : (-1))), slope]))
       a = Expr.simplify(Expr.add([a, signed]))
@@ -6900,7 +6769,7 @@ class Prover < Node
     end
     Ops.list(["rays", "space", "folds"]).each do |ledger|
       parts = Ops.m_map(acting, ->(t) {
-        return Expr.simplify(Expr.mul([Prover.body_of(t), (Ops.eq(ledger, "rays") ? t.ray_count : ((Ops.eq(ledger, "space") ? t.space_count : t.fold_count)))]))
+        return Expr.simplify(Expr.mul([self.acts(t), (Ops.eq(ledger, "rays") ? t.ray_count : ((Ops.eq(ledger, "space") ? t.space_count : t.fold_count)))]))
       })
       unless Ops.m_empty(parts)
         Ops.m_push(out, Step.of(Fact.stands("the #{ledger} line nets", Expr.simplify(Expr.add(parts))), "the line", [], "every term of the line does something to the #{ledger} ledger - its rate, times what its gates let through, times the count one firing puts in - and what the ledger does per point per tick is those added up. Nothing is left out and nothing is counted twice, which is the whole reason for reading it off the line rather than assembling it again wherever it is wanted", Ops.m_map(acting, ->(t) {
@@ -6924,11 +6793,21 @@ class Prover < Node
       edge_src = Prover.source_of("Edge.active")
       eps = Expr.simplify(Expr.mul([Expr.num(ends_n), Expr.field("\\sigma"), Expr.field("F"), Expr.sub(Expr.num(1), rho_), Expr.pown(rho_, 2)]))
       Ops.m_push(out, Step.of(Fact.stands("\\varepsilon", eps), "the vacuum", [], "what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing", ["Edge.active = #{edge_src}: #{ends_n} ends to a meeting", "\\varepsilon = #{Expr.show(eps)}: \\sigma F\\rho^{2} meetings, #{ends_n} ends, dark behind at 1 - \\rho"]))
+      carried_ = Expr.simplify(Expr.add(Ops.m_map(meetings, ->(t) {
+        return Expr.mul([self.acts(t), t.grew_count])
+      })))
+      in_line = Step.of(Fact.stands("what the space line grows where rays meet", carried_), named, [], "the points the meetings of the line's own rays leave behind their two ends - the part of the vacuum's growth that already stands on the space line", Ops.m_map(Ops.filt(meetings, ->(t) {
+        return !Ops.eq(t.grows, "0")
+      }), ->(t) {
+        return "#{t.symbol}: #{t.grows} grown"
+      }))
+      in_line.rule = named
+      Ops.m_push(out, in_line)
       matter = Expr.simplify(Expr.mul([Expr.field("\\sigma"), Expr.field("F"), Expr.pown(Expr.field("\\bar{n}"), 2), grown]))
       Ops.m_push(out, Step.of(Fact.stands("the world's matter grows", matter), named, [Fact.key_of("is", "what bodies' rays grow where they meet"), Fact.key_of("is", "\\bar{n}")], "two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows", ["\\sigma F \\bar{n}^{2}: two bodies' rays facing on a way", "times #{Expr.show(grown)} grown a meeting", "= #{Expr.show(matter)}"]))
     end
     Ops.list(acting).each do |t|
-      body = Prover.body_of(t)
+      body = self.acts(t)
       which = (Ops.lt(t.sign, 0) ? "taken" : "made")
       nm = Ops.m_join(t.rules, ", ")
       verb = (Ops.lt(t.sign, 0) ? "takes" : "makes")
@@ -6972,14 +6851,7 @@ class Prover < Node
       }), ->(t) {
         return Ops.lt(Ops.m_index_of(order, t.rule_id), at)
       })
-      moved = []
-      Ops.list(ahead).each do |t|
-        w = Prover.per_member(t.ray_count, Prover.members_of(t, true))
-        if !Ops.eq(w, nil)
-          Ops.m_push(moved, Expr.mul([Expr.num(w), Prover.body_of(t)]))
-        end
-      end
-      reads = Expr.simplify(Expr.add(Ops.m_concat([Expr.field("\\rho")], moved)))
+      reads = self.density_read(maker_)
       names = Ops.m_join(Ops.m_map(ahead, ->(t) {
         return Ops.m_join(t.rules, Physics.sep2)
       }), Physics.sep2)
@@ -7000,7 +6872,7 @@ class Prover < Node
       if !Ops.eq(maker.share, nil)
         Ops.m_push(parts, maker.share)
       end
-      s = Step.of(Fact.stands("S", Expr.simplify(Expr.mul(parts))), Ops.elem(maker.rules, 0), [], "#{Ops.m_join(maker.rules, Physics.sep2)} fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", [])
+      s = Step.of(Fact.stands("S", Expr.simplify(Expr.replace(Expr.mul(parts), "\\rho", self.density_read(maker)))), Ops.elem(maker.rules, 0), [], "#{Ops.m_join(maker.rules, Physics.sep2)} fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own", [])
       s.rule = Ops.elem(maker.rules, 0)
       Ops.m_push(out, s)
     end
@@ -8804,7 +8676,24 @@ class Prover < Node
     left = (Ops.eq(inf_v, nil) ? nil : Expr.simplify(Expr.evaluate(got, at)))
     inf_s = (Ops.eq(inf_v, nil) ? "" : Fmt.fixed(inf_v, 6))
     check = ((((!Ops.eq(left, nil) && Ops.eq(left.kind, "num")) && Ops.lt(Ops.m_abs(left.value), 0.000001))) ? " - checked: nought at \\rho_{\\infty} = #{inf_s}" : "")
-    return Step.of(Fact.stands("l.balance", got), "where the making pays for the taking", [rec.fact.key, inf.key], "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, #{Prover.GAIN} - less the taking - a meeting on this way's edge, #{Prover.LOSS} - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", ["#{Prover.GAIN} at \\rho_{l}: #{Expr.show(making)}", "#{Prover.LOSS} at \\rho_{l}: #{Expr.show(taking)}", "l.balance = #{Expr.show(got)}#{check}", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"])
+    held = []
+    if (!Ops.eq(inf_v, nil) && Ops.eq(Ops.getattr(at, "DEG"), nil))
+      Ops.setattr(at, "DEG", self.theory.lattice.DEG)
+    end
+    if !Ops.eq(inf_v, nil)
+      slope = Expr.d(got, "\\rho_{l}")
+      pushed = Expr.numeric(Expr.evaluate(slope, at), at)
+      full = Node.new
+      Ops.setattr(full, "\\rho_{l}", 1)
+      Ops.setattr(full, "DEG", Ops.getattr(at, "DEG"))
+      nought = Expr.numeric(Expr.evaluate(got, full), full)
+      away = Expr.numeric(Expr.evaluate(slope, full), full)
+      Ops.m_push(held, "its slope at \\rho_{\\infty}: #{Fmt.fixed(pushed, 4)} - a density off it is pushed back")
+      if (Ops.lt(Ops.m_abs(nought), 0.000001) && Ops.gt(away, 0))
+        Ops.m_push(held, "at \\rho_{l} = 1, every way lit, it is #{Fmt.fixed(nought, 4)} too, and its slope there is #{Fmt.fixed(away, 4)} - a density off it is pushed away, so that one does not hold")
+      end
+    end
+    return Step.of(Fact.stands("l.balance", got), "where the making pays for the taking", [rec.fact.key, inf.key], "the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, #{Prover.GAIN} - less the taking - a meeting on this way's edge, #{Prover.LOSS} - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record", Ops.m_concat(["#{Prover.GAIN} at \\rho_{l}: #{Expr.show(making)}", "#{Prover.LOSS} at \\rho_{l}: #{Expr.show(taking)}", "l.balance = #{Expr.show(got)}#{check}", "nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"], held))
   end
   def record_S(rec, folded = nil)
     rho = Expr.field("\\rho_{l}")
@@ -10180,9 +10069,7 @@ class Inferences < Node
       if ((((Ops.eq(mkC, nil) || Ops.eq(tkC, nil)) || Ops.eq(made, nil)) || Ops.eq(took, nil)) || s.has("is", "\\rho_{\\infty}"))
         return []
       end
-      reads = s.fact("is", "the density the making reads")
-      made_at = (Ops.eq(reads, nil) ? made.to : Expr.replace(made.to, "\\rho", reads.to))
-      body = Expr.simplify(Expr.add([Expr.mul([mkC.to, made_at]), Expr.mul([tkC.to, took.to])]))
+      body = Expr.simplify(Expr.add([Expr.mul([mkC.to, made.to]), Expr.mul([tkC.to, took.to])]))
       Ops.list(s.all("is")).each do |f|
         if ((!Ops.eq(f.of, "\\rho") && !(Expr.mentions(f.to, f.of))) && Expr.mentions(body, f.of))
           body = Expr.simplify(Expr.replace(body, f.of, f.to))
@@ -10478,7 +10365,7 @@ class Inferences < Node
         return []
       end
       grows = (Ops.eq(mat, nil) ? rec.to : Expr.add([rec.to, mat.to]))
-      grows = (Ops.eq(eps, nil) ? grows : Expr.add([grows, eps.to]))
+      grows = (Ops.eq(eps, nil) ? grows : Expr.add([grows, Inferences.growth_beside(s)]))
       _H = Expr.simplify(Expr.mul([grows, Expr.pown(Inferences.D, (-1))]))
       own = (Ops.eq(eps, nil) ? [] : [Inferences.step("H_{\\Lambda}", Expr.simplify(Expr.mul([eps.to, Expr.pown(Inferences.D, (-1))])), "the rate the empty vacuum expands at", [eps.key], "of what the world grows by, the part the empty vacuum grows on its own: it does not thin as the matter does, so it is the same rate at every epoch - a cosmological constant, and the one rate a scale can be set by", ["H_{\\Lambda} = \\varepsilon/D"])])
       return Ops.m_concat(own, [Inferences.step("H", _H, "the rate the whole of it expands at", (Ops.eq(mat, nil) ? [rec.key, a0.key] : [rec.key, a0.key, mat.key]), "every point makes a_{0} of room a tick, so what is inside a radius grows at that times how many points there are - which ehrhart counted as R^{D}. Turning a growth in ROOM into a growth in RADIUS goes through that count, and it leaves a_{0}/D rather than a_{0}. Reading recession/R instead gives the rate along a LINE, which is what receding is about and is not what a Hubble rate stands: the line has R points in it and the ball has R^{D}, and the difference is a count of the tiling", ["every point makes a_{0} = #{Expr.show(a0.to)} a tick", "inside R there are R^{D} of them, so \\dot{V} = a_{0}V with V \\propto R^{D}", "DR^{D-1}\\dot{R} = a_{0}R^{D}", "H = (what the space line nets + what the world's matter grows + what the empty vacuum grows)/D = #{Expr.show(_H)}"])])
@@ -10957,6 +10844,14 @@ class Inferences < Node
       return [Inferences.step("the sign of the force", Expr.num((Ops.ge(least, 0) ? 1 : (-1))), "whether any of it can turn negative", [_F.key, motion.key], "every factor of the assembled law is a rate, a count, a square, or an exponential, and none of those is ever below nothing. In particular the one thing motion contributes is a SHARE OF TICKS - how often a body spent its action crossing a cell rather than shining - which lies between nothing and all, so `(1-\\beta)` is never negative and its square is never negative. THE RULE THAT PRODUCES IT ASKS WHETHER A BODY STEPPED, AND A STEP IS A STEP WHICHEVER WAY IT WENT: nothing in it distinguishes toward from away. So the force is attractive always, and a body moving off is pulled LESS rather than pushed - which is a thing that could be looked for, and a thing this theory would be wrong about if a repulsion were ever seen", ["motion contributes #{Expr.show(motion.to)}", "\\beta is a share of ticks, so 0 <= \\beta <= 1", "motion's factor at \\beta = 0, 0.01, .., 1: never below #{least_s}", "and every other factor is a rate, a count or an exponential", "so F_{g} > 0 always - it weakens with motion and never reverses"])]
     })
   end
+  def self.growth_beside(s)
+    eps = s.fact("is", "\\varepsilon")
+    if Ops.eq(eps, nil)
+      return nil
+    end
+    own = s.fact("is", "what the space line grows where rays meet")
+    return (Ops.eq(own, nil) ? eps.to : Expr.simplify(Expr.expand(Expr.sub(eps.to, own.to))))
+  end
   def self.receding
     return Inference.new(name: "space is made between them, and there is more of it the further apart they are", because: "every neutral point between two bodies makes space, so the room between them grows at the net rate times how many points there are - which is how far apart they are", fire: ->(s) {
       line = s.fact("is", "the space line nets")
@@ -10967,7 +10862,7 @@ class Inferences < Node
       end
       net = line.to
       net = (Ops.eq(mat, nil) ? net : Expr.add([net, mat.to]))
-      net = (Ops.eq(eps, nil) ? net : Expr.add([net, eps.to]))
+      net = (Ops.eq(eps, nil) ? net : Expr.add([net, Inferences.growth_beside(s)]))
       rec = Expr.simplify(Expr.mul([net, Inferences.rbar]))
       return [Inferences.step("recession", rec, "space is made between them, and there is more of it the further apart they are", [line.key], "the space line says every neutral point makes space at the net of what the splitting makes and the meetings take. Between two bodies there are as many such points as there is distance, so the room between them grows at that rate times that distance - nothing is pushing them and they are carried apart anyway, faster the further apart they already are", ["\\partial_{t}s = #{Expr.show(net)}, every term of the space line", "points between two bodies R apart: R of them", "recession = #{Expr.show(rec)}"])]
     })
@@ -11113,6 +11008,34 @@ class Aggregate < Node
     e = self.env
     Ops.set_at(e, Prover.HERE.label, rho)
     return Aggregate.numeric_of(self.net, e)
+  end
+  def read_expr(id)
+    f = (Ops.eq(id, nil) ? nil : self.store.fact("is", "the density #{id} reads"))
+    return (Ops.eq(f, nil) ? nil : Expr.simplify(Expr.evaluate(f.to, self.rates)))
+  end
+  def rates
+    e = Node.new
+    Ops.list(["\\sigma", "\\nu", "F"]).each do |n|
+      v = self.store.fact("is", n)
+      if (!Ops.eq(v, nil) && Ops.eq(Expr.simplify(v.to).kind, "num"))
+        Ops.set_at(e, n, Expr.simplify(v.to).value)
+      end
+    end
+    return e
+  end
+  def reads_for(*args_)
+    @reads_for = (Node.new) unless instance_variable_defined?(:@reads_for)
+    args_.empty? ? @reads_for : @reads_for.(*args_)
+  end
+  attr_writer :reads_for
+  def density_read(id, rho)
+    key = Ops.or_else(id) { "" }
+    if Ops.eq(Ops.elem(self.reads_for, key), nil)
+      Ops.set_at(self.reads_for, key, Ops.or_else(self.read_expr(id)) { Expr.field("\\rho") })
+    end
+    at = Node.new
+    Ops.setattr(at, "\\rho", rho)
+    return Expr.numeric(Ops.elem(self.reads_for, key), at)
   end
   def root_of_net
     lo = 0
@@ -12149,7 +12072,10 @@ class Medium < Node
     return s
   end
   def share(t, s)
+    was = Ops.getattr(s, "ρ")
+    Ops.setattr(s, "ρ", self.aggregate.density_read((Ops.eq(t.rule, nil) ? nil : t.rule.id), was))
     v = t.doing.share.at(s)
+    Ops.setattr(s, "ρ", was)
     return (Ops.lt(v, 0) ? 0 : ((Ops.gt(v, 1) ? 1 : v)))
   end
   def activity(x)
@@ -13008,7 +12934,7 @@ class Medium < Node
     self.stand = Ops.m_map(Ops.rng(cells), ->(c) {
       return Ops.elem(self.nf_was, c)
     })
-    unless self.lit
+    unless (self.lit && !(self.vacuum))
       cells.times do |c|
         s = self.symbols(Ops.elem(self.rho_was, c), Ops.elem(self.nf_was, c))
         Ops.setattr(s, "n_f", Ops.elem(self.nf_was, c))
@@ -14984,6 +14910,11 @@ class Ink < Node
     args_.empty? ? @even : @even.(*args_)
   end
   attr_writer :even
+  def middle(*args_)
+    @middle = (false) unless instance_variable_defined?(:@middle)
+    args_.empty? ? @middle : @middle.(*args_)
+  end
+  attr_writer :middle
   __exposed
 end
 
@@ -15022,11 +14953,6 @@ class Lane < Node
     args_.empty? ? @says : @says.(*args_)
   end
   attr_writer :says
-  def ways(*args_)
-    @ways = ([]) unless instance_variable_defined?(:@ways)
-    args_.empty? ? @ways : @ways.(*args_)
-  end
-  attr_writer :ways
   __exposed
 end
 
@@ -15098,7 +15024,7 @@ class Strip < Node
         return Ops.eq(rid, r.id)
       })
     })).each do |rule|
-      w.pass(rule)
+      w.one_pass(rule)
     end
   end
   def self.begin(w)
@@ -15134,15 +15060,29 @@ class Strip < Node
     end
     return ""
   end
-  def self.lane(w, ink)
-    pts = Ops.m_map(w.live, ->(v) {
-      return Ops.elem(v.at.components, 0)
+  def self.lane(w, ink, closed = 1)
+    place = ->(v) {
+      root = v
+      while !(root.alive)
+        root = root.folded_into
+      end
+      if !(ink.middle)
+        return Ops.elem(root.at.components, 0)
+      end
+      own = Ops.elem(v.at.components, 0)
+      mid = Ops.div(Ops.m_reduce(root.held, Ops.elem(root.at.components, 0), ->(sum, h) {
+        return Ops.add(sum, Ops.elem(h.at.components, 0))
+      }), (Ops.add(root.held.length, 1)))
+      return Ops.add(own, Ops.mul((Ops.sub(mid, own)), closed))
+    }
+    pts = Ops.m_map(((Ops.eq(closed, 1) ? w.live : w.vertices)), ->(v) {
+      return place.(v)
     })
-    sides = Ops.m_reduce(w.live, [], ->(out, v) {
+    sides = Ops.m_reduce(w.vertices, [], ->(out, v) {
       return Ops.m_reduce(Ops.filt(v.rays, ->(r) {
         return r.active
       }), out, ->(o, r) {
-        return Ops.m_push(o, Side.new(at: Ops.elem(v.at.components, 0), sign: Ops.elem(r.along.components, 0), ink: ink.ink_of(r)))
+        return Ops.m_push(o, Side.new(at: place.(v), sign: Ops.elem(r.along.components, 0), ink: ink.ink_of(r)))
       })
     })
     l = Lane.new(points: pts, sides: sides)
@@ -15151,11 +15091,6 @@ class Strip < Node
         Ops.m_push(l.sources, Ops.elem(c.at.components, 0))
       end
     end
-    up = Strip.exit_toward(w, 1)
-    down = Strip.exit_toward(w, Ops.sub(0, 1))
-    l.ways = Ops.m_map(w.live, ->(v) {
-      return [Ops.elem(v.folds, up), Ops.elem(v.folds, down)]
-    })
     return l
   end
   def self.of(id, what, theory, ids, seeds, ink)
@@ -15194,9 +15129,11 @@ class Strip < Node
       return Unrolling.new(lanes: lanes, ink: ink, per: _PER)
     })
   end
-  def self.tell(id, what, lanes, ink)
-    ink.centre = Strip.centre_of(lanes)
-    _PER = 40
+  def self.tell(id, what, lanes, ink, per = 40)
+    if Ops.eq(ink.centre, nil)
+      ink.centre = Strip.centre_of(lanes)
+    end
+    _PER = per
     _HOLD = 1
     return Picture.new(id: id, what: what, width: 900, height: 110, frames: Ops.mul((Ops.add(lanes.length, _HOLD)), _PER), paint: ->(played) {
       return Unrolling.new(lanes: lanes, ink: ink, per: _PER)
@@ -15375,31 +15312,6 @@ class Strip < Node
         s.move_to(ox, y)
         s.line_to(Ops.add(ox, lanew), y)
         s.stroke
-        folded = ->(p, i) {
-          return Ops.elem((Ops.or_else(Ops.elem(l.ways, Ops.m_index_of(l.points, p))) { [0, 0] }), i)
-        }
-        Fmt.max(0, Ops.sub(order.length, 1)).times do |i|
-          a_ = Ops.elem(order, i)
-          b_ = Ops.elem(order, Ops.add(i, 1))
-          n = Ops.add(1, Fmt.max(folded.(a_, 0), folded.(b_, 1)))
-          if Ops.gt(n, 1)
-            xa = at.(a_)
-            xb = at.(b_)
-            _SPREAD = Fmt.min(14, Ops.mul((Ops.sub(xb, xa)), 0.32))
-            s.stroke_style("rgba(#{Ink.NEUTRAL},#{ink.dot})")
-            s.line_width(1.3)
-            n.times do |j|
-              h = Ops.div(Ops.mul(Ops.mul((Ops.sub(j, Ops.div((Ops.sub(n, 1)), 2))), 2), _SPREAD), (Ops.sub(n, 1)))
-              s.begin_path
-              s.move_to(xa, y)
-              24.times do |q|
-                t = Ops.div((Ops.add(q, 1)), 24)
-                s.line_to(Ops.add(xa, Ops.mul((Ops.sub(xb, xa)), t)), Ops.add(y, Ops.mul(Ops.mul(Ops.mul(4, h), t), (Ops.sub(1, t)))))
-              end
-              s.stroke
-            end
-          end
-        end
         Ops.list(l.points).each do |p|
           if (ink.every || !Ops.eq(Ops.getattr(rel, "#{p}"), nil))
             s.fill_style("rgba(#{Ink.NEUTRAL},#{ink.dot})")
@@ -15440,7 +15352,7 @@ class Strip < Node
         apart = ->(sd) {
           return (Ops.m_some(l.sides, ->(o) {
             return (Ops.eq(o.at, sd.at) && !Ops.eq(o.sign, sd.sign))
-          }) ? Ops.mul(Ops.mul(sd.sign, _HEADW), 0.7) : 0)
+          }) ? Ops.mul(Ops.mul(sd.sign, _HEADW), 1.05) : 0)
         }
         Ops.list(l.sides).each do |sd|
           px = Ops.add(at.(sd.at), apart.(sd))
@@ -15521,10 +15433,10 @@ class Reached < Node
     args_.empty? ? @at : @at.(*args_)
   end
   attr_writer :at
-  def from(*args_)
-    args_.empty? ? @from : @from.(*args_)
+  def came_from(*args_)
+    args_.empty? ? @came_from : @came_from.(*args_)
   end
-  attr_writer :from
+  attr_writer :came_from
   __exposed
 end
 
@@ -15545,7 +15457,7 @@ class Ball < Node
     o = Vector.zero(_D)
     seen = Node.new
     Ops.set_at(seen, o.key, true)
-    shells = [[Reached.new(at: o, from: o)]]
+    shells = [[Reached.new(at: o, came_from: o)]]
     _R.times do |_|
       next_ = []
       Ops.list(Ops.m_last(shells)).each do |p|
@@ -15553,7 +15465,7 @@ class Ball < Node
           q = Ops.add(p.at, d)
           unless Ops.eq(Ops.elem(seen, q.key), true)
             Ops.set_at(seen, q.key, true)
-            Ops.m_push(next_, Reached.new(at: q, from: p.at))
+            Ops.m_push(next_, Reached.new(at: q, came_from: p.at))
           end
         end
       end
@@ -15631,9 +15543,9 @@ class Walking < Painter
     Ops.add(_T, 1).times do |r|
       Ops.list(Ops.elem(self.shells, r)).each do |p|
         unless Ops.eq(r, 0)
-          _A = pt.(p.from)
+          _A = pt.(p.came_from)
           k = (Ops.eq(r, _T) ? go : 1)
-          _B = pt.(Ops.add(p.from, Ops.mul((Ops.sub(p.at, p.from)), k)))
+          _B = pt.(Ops.add(p.came_from, Ops.mul((Ops.sub(p.at, p.came_from)), k)))
           s.stroke_style("rgba(#{Ink.NEUTRAL},#{Ops.mul(0.16, near.(_A))})")
           s.begin_path
           s.move_to(Ops.elem(_A, 0), Ops.elem(_A, 1))
@@ -15662,8 +15574,8 @@ class Walking < Painter
     s.stroke_rect(Ops.sub(Ops.elem(_O, 0), half), Ops.sub(Ops.elem(_O, 1), half), Ops.mul(2, half), Ops.mul(2, half))
     unless Ops.eq(_T, 0)
       Ops.list(Ops.elem(self.shells, _T)).each do |p|
-        step = Ops.sub(p.at, p.from)
-        head = Ops.add(p.from, Ops.mul(step, go))
+        step = Ops.sub(p.at, p.came_from)
+        head = Ops.add(p.came_from, Ops.mul(step, go))
         _P = pt.(head)
         _Q = pt.(Ops.add(head, Ops.mul(step, 0.25)))
         len = Fmt.hypot(Ops.sub(Ops.elem(_Q, 0), Ops.elem(_P, 0)), Ops.sub(Ops.elem(_Q, 1), Ops.elem(_P, 1)))
@@ -20279,7 +20191,7 @@ class Model < Node
   end
   attr_writer :theory
   def self.NAMES
-    @NAMES = (["\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi"]) unless instance_variable_defined?(:@NAMES)
+    @NAMES = (["\\xi", "\\eta", "h", "\\mu", "\\langle\\rho\\rangle", "D", "DEG", "l.DEG", "\\nu", "\\sigma", "F", "\\bar{c}", "m'", "A'", "\\bar{R}'", "m_{\\Sigma}", "m_{\\Sigma}'", "\\mathcal{D}", "\\mathcal{D}'", "\\beta'", "\\beta\\cdot\\hat{d}", "\\beta'\\cdot\\hat{d}", "\\rho", "\\rho_{\\infty}", "DEG_{0}", "\\omega", "R", "r", "\\bar{r}", "\\bar{m}_{x}", "A", "\\bar{R}", "\\beta", "n_{f}", "\\sigma_{tr}", "L", "m", "\\delta", "g_{N}", "a_{0}", "\\Phi"]) unless instance_variable_defined?(:@NAMES)
     @NAMES
   end
   def self.NAMES=(v)
@@ -20437,6 +20349,11 @@ class Model < Node
     law = Aggregate.of(self.theory, deg, self.theory.lattice.D)
     Ops.setattr(base, "\\rho", law.rho_inf)
     Ops.setattr(base, "\\rho_{\\infty}", law.rho_inf)
+    st = law.standing
+    Ops.setattr(base, "\\xi", st.xi)
+    Ops.setattr(base, "\\eta", st.eta)
+    Ops.setattr(base, "h", st.h)
+    Ops.setattr(base, "\\mu", st.mu)
     Ops.setattr(base, "DEG_{0}", deg)
     om = self.fact("\\omega")
     if !Ops.eq(om, nil)
@@ -23455,29 +23372,45 @@ class GTheory < Theory
   def creation_film
     ink = Ink.new()
     ink.every = true
-    ink.even = true
-    w = self.seed(Physics.LINE2, 6, 0, 250000, 16)
-    sig = ->(l) {
-      pts = Ops.m_join(l.points, " ")
-      rays = Ops.m_join(Ops.m_map(l.sides, ->(sd) {
-        return "#{sd.at}:#{sd.sign}"
-      }), " ")
-      return "#{pts}|#{rays}"
-    }
-    lanes = [Strip.lane(w, ink)]
-    4.times do |t|
-      Strip.begin(w)
-      Ops.list([["/1"], ["/c", "/4"], ["/2"]]).each do |ids|
-        Strip.run(w, ids)
-        now = Strip.lane(w, ink)
-        if !Ops.eq(sig.(now), sig.(Ops.m_last(lanes)))
-          Ops.m_push(lanes, now)
-        end
+    ink.middle = true
+    w = self.seed(Physics.LINE2, 2, 2, 250000, 16)
+    lanes = []
+    hold = ->(l, n) {
+      n.times do |i|
+        Ops.m_push(lanes, l)
       end
+    }
+    hold.(Strip.lane(w, ink), 20)
+    5.times do |t|
+      Strip.begin(w)
+      Strip.run(w, ["/1", "/c", "/4"])
+      if Ops.m_some(w.vertices, ->(v) {
+        return !(v.alive)
+      })
+        8.times do |i|
+          Ops.m_push(lanes, Strip.lane(w, ink, Ops.div(i, 8)))
+        end
+        hold.(Strip.lane(w, ink), 14)
+        8.times do |i|
+          Ops.m_push(lanes, Strip.lane(w, ink, Ops.sub(1, Ops.div((Ops.add(i, 1)), 8))))
+        end
+        hold.(Strip.lane(w, ink, 0), 6)
+      end
+      stood = Ops.m_map(w.vertices, ->(v) {
+        return Ops.elem(v.at.components, 0)
+      })
+      Strip.run(w, ["/2"])
+      lit = Strip.lane(w, ink)
+      lit.points = Ops.filt(lit.points, ->(p) {
+        return Ops.m_some(stood, ->(o) {
+          return Ops.eq(o, p)
+        })
+      })
+      hold.(lit, 20)
     end
-    ink.centre = 0
-    ink.span = 8.6
-    return Strip.tell("rule.creation", "a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)", lanes, ink)
+    ink.centre = 0.5
+    ink.span = 5.2
+    return Strip.tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes, ink, 2)
   end
   def emission_film
     ink = Ink.new()

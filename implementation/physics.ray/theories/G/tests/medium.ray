@@ -19,6 +19,13 @@ Aggregate{DEG == 8} += {
   dynamically assert circling(1, 12, 6) < 1
 }
 
+/* ONE VACUUM ON EVERY LEVEL: the medium's own terms, at the settled density, light as much as they take and clear the record at the rate the derivation's line does */
+Medium{holes.length == 1 & vacuum & ticks == 1} += {
+  dynamically assert (points.filter(t => t.doing.rays.source != "0").map(t => share(t, symbols(rho_inf, 0))).sum - rho_inf ^ 2).abs < 0.000001
+  dynamically assert (aggregate.folds_rate(rho_inf, nf_inf)).abs < 0.000001
+  dynamically assert (aggregate.folds_rate(rho_inf, nf_inf + 1) + rho_inf ^ 2).abs < 0.000001
+}
+
 /* one body alone, free to move, on a five c-bar box: nothing pulls it and it stays where it was put */
 /* named apart from motion.ray's `alone` and `pair`: a later definition of the same name shadows an earlier one, and these two never ran while they shared them */
 alone_medium := G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
@@ -50,15 +57,15 @@ Medium{holes.length == 2 & ticks == 24} += {
 
 /*
  * THE RECORD A BODY LEAVES ON THE SETTLED VACUUM. With the vacuum under it a held body's rays meet the vacuum's own
- * and write folds at every cell they reach; creation clears what stands ABOVE the vacuum's at its own share, (1 - rho)
- * a dark tick, and the excess settles where the two balance - it STANDS to an even tick, it is small against the
+ * and write folds at every cell they reach; creation clears what stands ABOVE the vacuum's at the share of points that
+ * create, a tick, and the excess settles where the two balance - it STANDS, it is small against the
  * vacuum's own DEG/2, and it falls outward with what the body sends. It was wiped to nought every dark tick while the
  * clearing was read at the vacuum's own record, and nothing a body wrote ever stood
  */
 standing := G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
 
 Medium{holes.length == 1 & vacuum & ticks == 40} += {
-  /* an even tick, after a dark half has cleared: the excess stands */
+  /* the excess stands */
   dynamically assert record_above(at(24, 18)) > 0
   dynamically assert record_above(at(30, 18)) > 0
   /* small against the vacuum's own, and falling outward */

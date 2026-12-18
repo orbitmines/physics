@@ -351,7 +351,10 @@ static void C_Medium(Cls& c) {
   });
   c.method("share", [](Value self, const Args& a1) -> Value {
     auto t_0 = cell(arg(a1, 0)); auto s_0 = cell(arg(a1, 1));
+    auto was_0 = cell(); was_0->v = get(s_0->v, Sym(str("ρ")));
+    set(s_0->v, Sym(str("ρ")), call(get(self, S<"aggregate">()), S<"density_read">(), { (truthy(eq(get(t_0->v, S<"rule">()), null)) ? Value(null) : Value(get(get(t_0->v, S<"rule">()), S<"id">()))), was_0->v }));
     auto v_0 = cell(); v_0->v = call(get(get(t_0->v, S<"doing">()), S<"share">()), S<"at">(), { s_0->v });
+    set(s_0->v, Sym(str("ρ")), was_0->v);
     return (truthy(lt(v_0->v, 0.0)) ? Value(0.0) : Value(((truthy(gt(v_0->v, 1.0)) ? Value(1.0) : Value(v_0->v)))));
     return null;
   });
@@ -1332,7 +1335,7 @@ static void C_Medium(Cls& c) {
       return elem(get(self, S<"nf_was">()), c__2->v);
       return null;
     })));
-    if (!truthy(get(self, S<"lit">()))) {
+    if (!truthy((truthy(get(self, S<"lit">())) && truthy((!truthy(get(self, S<"vacuum">()))))))) {
       for (double i1 = 0, n1 = num(cells_0->v); i1 < n1; i1++) {
         auto c__1 = cell(i1);
         auto s_1 = cell(); s_1->v = call(self, S<"symbols">(), { elem(get(self, S<"rho_was">()), c__1->v), elem(get(self, S<"nf_was">()), c__1->v) });

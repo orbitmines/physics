@@ -60,6 +60,36 @@ static void C_Aggregate(Cls& c) {
     return call(K(S<"Aggregate">()), S<"numeric_of">(), { get(self, S<"net">()), e_0->v });
     return null;
   });
+  c.method("read_expr", [](Value self, const Args& a1) -> Value {
+    auto id_0 = cell(arg(a1, 0));
+    auto f_0 = cell(); f_0->v = (truthy(eq(id_0->v, null)) ? Value(null) : Value(call(get(self, S<"store">()), S<"fact">(), { "is", "the density " + str(id_0->v) + " reads" })));
+    return (truthy(eq(f_0->v, null)) ? Value(null) : Value(call(K(S<"Expr">()), S<"simplify">(), { call(K(S<"Expr">()), S<"evaluate">(), { get(f_0->v, S<"to">()), get(self, S<"rates">()) }) })));
+    return null;
+  });
+  c.getter("rates", [](Value self, const Args& a1) -> Value {
+    auto e_0 = cell(); e_0->v = make(S<"Node">(), { });
+    for (const Value& e1 : Each(list({ "\\sigma", "\\nu", "F" }))) {
+      auto n_1 = cell(e1);
+      auto v_1 = cell(); v_1->v = call(get(self, S<"store">()), S<"fact">(), { "is", n_1->v });
+      if (truthy((truthy((!eq(v_1->v, null))) && truthy(eq(get(call(K(S<"Expr">()), S<"simplify">(), { get(v_1->v, S<"to">()) }), S<"kind">()), "num"))))) {
+        setAt(e_0->v, n_1->v, get(call(K(S<"Expr">()), S<"simplify">(), { get(v_1->v, S<"to">()) }), S<"value">()));
+      }
+    };
+    return e_0->v;
+    return null;
+  });
+  c.field("reads_for", [](const Value& self) -> Value { return make(S<"Node">(), { }); });
+  c.method("density_read", [](Value self, const Args& a1) -> Value {
+    auto id_0 = cell(arg(a1, 0)); auto rho_0 = cell(arg(a1, 1));
+    auto key_0 = cell(); key_0->v = orElse(id_0->v, [&]() -> Value { return ""; });
+    if (truthy(eq(elem(get(self, S<"reads_for">()), key_0->v), null))) {
+      setAt(get(self, S<"reads_for">()), key_0->v, orElse(call(self, S<"read_expr">(), { id_0->v }), [&]() -> Value { return call(K(S<"Expr">()), S<"field">(), { "\\rho" }); }));
+    }
+    auto at_0 = cell(); at_0->v = make(S<"Node">(), { });
+    set(at_0->v, Sym(str("\\rho")), rho_0->v);
+    return call(K(S<"Expr">()), S<"numeric">(), { elem(get(self, S<"reads_for">()), key_0->v), at_0->v });
+    return null;
+  });
   c.getter("root_of_net", [](Value self, const Args& a1) -> Value {
     auto lo_0 = cell(); lo_0->v = 0.0;
     auto hi_0 = cell(); hi_0->v = 1.0;

@@ -139,7 +139,7 @@ int main(int argc, char** argv) {
     return truthy(lt(call(it, S<"off_law">(), { call(it, S<"shape">(), { 0.02, 0.0, 0.0, 1.0 }), 100.0 }), 0.01)) ? std::string(PASS) : std::string("failed: ") + "lt(call(it, S<\"off_law\">(), { call(it, S<\"shape\">(), { 0.02, 0.0, 0.0, 1.0 }), 100.0 }), 0.01)";
   });
 
-  t("tests/field.ray:10 on line", [&]() -> std::string {
+  t("tests/field.ray:13 on line", [&]() -> std::string {
     Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -153,7 +153,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"n\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:10 on alone", [&]() -> std::string {
+  t("tests/field.ray:13 on alone", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"field">(), { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), S<"thrown">(), { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -167,7 +167,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"n\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:10 on pair", [&]() -> std::string {
+  t("tests/field.ray:13 on pair", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), S<"thrown">(), { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -181,7 +181,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"n\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:10 on orbit", [&]() -> std::string {
+  t("tests/field.ray:13 on orbit", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -195,7 +195,35 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"n\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:11 on line", [&]() -> std::string {
+  t("tests/field.ray:13 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
+      if (++guard > 7 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(m_every(get(it, S<"n">()), fn([=](const Args& a2) -> Value {
+  auto v_1 = cell(arg(a2, 0));
+  return ge(v_1->v, 0.0);
+  return null;
+}))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"n\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
+  });
+
+  t("tests/field.ray:13 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
+      if (++guard > 7 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(m_every(get(it, S<"n">()), fn([=](const Args& a2) -> Value {
+  auto v_1 = cell(arg(a2, 0));
+  return ge(v_1->v, 0.0);
+  return null;
+}))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"n\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
+  });
+
+  t("tests/field.ray:14 on line", [&]() -> std::string {
     Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -205,7 +233,7 @@ int main(int argc, char** argv) {
     return truthy(gt(get(it, S<"mean">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(it, S<\"mean\">()), 0.0)";
   });
 
-  t("tests/field.ray:11 on alone", [&]() -> std::string {
+  t("tests/field.ray:14 on alone", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"field">(), { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), S<"thrown">(), { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -215,7 +243,7 @@ int main(int argc, char** argv) {
     return truthy(gt(get(it, S<"mean">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(it, S<\"mean\">()), 0.0)";
   });
 
-  t("tests/field.ray:11 on pair", [&]() -> std::string {
+  t("tests/field.ray:14 on pair", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), S<"thrown">(), { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -225,7 +253,7 @@ int main(int argc, char** argv) {
     return truthy(gt(get(it, S<"mean">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(it, S<\"mean\">()), 0.0)";
   });
 
-  t("tests/field.ray:11 on orbit", [&]() -> std::string {
+  t("tests/field.ray:14 on orbit", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -235,7 +263,27 @@ int main(int argc, char** argv) {
     return truthy(gt(get(it, S<"mean">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(it, S<\"mean\">()), 0.0)";
   });
 
-  t("tests/field.ray:12 on line", [&]() -> std::string {
+  t("tests/field.ray:14 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
+      if (++guard > 7 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(get(it, S<"mean">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(it, S<\"mean\">()), 0.0)";
+  });
+
+  t("tests/field.ray:14 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
+      if (++guard > 7 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(get(it, S<"mean">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(it, S<\"mean\">()), 0.0)";
+  });
+
+  t("tests/field.ray:15 on line", [&]() -> std::string {
     Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -249,7 +297,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"rho\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:12 on alone", [&]() -> std::string {
+  t("tests/field.ray:15 on alone", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"field">(), { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), S<"thrown">(), { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -263,7 +311,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"rho\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:12 on pair", [&]() -> std::string {
+  t("tests/field.ray:15 on pair", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), S<"thrown">(), { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -277,7 +325,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"rho\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:12 on orbit", [&]() -> std::string {
+  t("tests/field.ray:15 on orbit", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
     int guard = 0;
     while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
@@ -291,34 +339,152 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"rho\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:17 on vacuum", [&]() -> std::string {
-    Value it = make(S<"Rates">(), { kw(S<"nu">(), 1.0), kw(S<"sigma">(), 1.0), kw(S<"F">(), 0.5), kw(S<"DEG">(), 8.0), kw(S<"D">(), 2.0) });
+  t("tests/field.ray:15 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
     int guard = 0;
-    while (!truthy(eq(get(it, S<"nu">()), 1.0))) {
-      if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
+    while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
+      if (++guard > 7 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(lt(m_abs((sub(call(K(S<"Solve">()), S<"settles">(), { it }), 0.7320508075688772))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(call(K(S<\"Solve\">()), S<\"settles\">(), { it }), 0.7320508075688772))), 0.000001)";
+    return truthy(m_every(get(it, S<"rho">()), fn([=](const Args& a2) -> Value {
+  auto v_1 = cell(arg(a2, 0));
+  return ge(v_1->v, 0.0);
+  return null;
+}))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"rho\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:18 on vacuum", [&]() -> std::string {
-    Value it = make(S<"Rates">(), { kw(S<"nu">(), 1.0), kw(S<"sigma">(), 1.0), kw(S<"F">(), 0.5), kw(S<"DEG">(), 8.0), kw(S<"D">(), 2.0) });
+  t("tests/field.ray:15 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
     int guard = 0;
-    while (!truthy(eq(get(it, S<"nu">()), 1.0))) {
-      if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
+    while (!truthy(eq(get(it, S<"ticks">()), 5.0))) {
+      if (++guard > 7 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(gt(call(K(S<"Solve">()), S<"settles">(), { it }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(K(S<\"Solve\">()), S<\"settles\">(), { it }), 0.0)";
+    return truthy(m_every(get(it, S<"rho">()), fn([=](const Args& a2) -> Value {
+  auto v_1 = cell(arg(a2, 0));
+  return ge(v_1->v, 0.0);
+  return null;
+}))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"rho\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/field.ray:19 on vacuum", [&]() -> std::string {
-    Value it = make(S<"Rates">(), { kw(S<"nu">(), 1.0), kw(S<"sigma">(), 1.0), kw(S<"F">(), 0.5), kw(S<"DEG">(), 8.0), kw(S<"D">(), 2.0) });
+  t("tests/field.ray:20 on line", [&]() -> std::string {
+    Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
-    while (!truthy(eq(get(it, S<"nu">()), 1.0))) {
-      if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(lt(call(K(S<"Solve">()), S<"settles">(), { it }), 1.0)) ? std::string(PASS) : std::string("failed: ") + "lt(call(K(S<\"Solve\">()), S<\"settles\">(), { it }), 1.0)";
+    return truthy(lt(m_abs((sub(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())))), 0.000001)";
+  });
+
+  t("tests/field.ray:20 on alone", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), S<"thrown">(), { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())))), 0.000001)";
+  });
+
+  t("tests/field.ray:20 on pair", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"field">(), { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), S<"thrown">(), { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())))), 0.000001)";
+  });
+
+  t("tests/field.ray:20 on orbit", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())))), 0.000001)";
+  });
+
+  t("tests/field.ray:20 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())))), 0.000001)";
+  });
+
+  t("tests/field.ray:20 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())))), 0.000001)";
+  });
+
+  t("tests/field.ray:23 on line", [&]() -> std::string {
+    Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 2.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(div(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())), 1.0))), 0.05)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(div(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())), 1.0))), 0.05)";
+  });
+
+  t("tests/field.ray:23 on alone", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), S<"thrown">(), { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 2.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(div(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())), 1.0))), 0.05)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(div(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())), 1.0))), 0.05)";
+  });
+
+  t("tests/field.ray:23 on pair", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"field">(), { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), S<"thrown">(), { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 2.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(div(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())), 1.0))), 0.05)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(div(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())), 1.0))), 0.05)";
+  });
+
+  t("tests/field.ray:23 on orbit", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 2.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(div(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())), 1.0))), 0.05)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(div(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())), 1.0))), 0.05)";
+  });
+
+  t("tests/field.ray:23 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 2.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(div(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())), 1.0))), 0.05)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(div(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())), 1.0))), 0.05)";
+  });
+
+  t("tests/field.ray:23 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(get(it, S<"cells">()), 81.0)) && truthy(eq(get(it, S<"seed">()), 2.0)))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(div(elem(get(it, S<"rho">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">())), 1.0))), 0.05)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(div(elem(get(it, S<\"rho\">()), add(mul(4.0, 9.0), 4.0)), get(call(K(S<\"Aggregate\">()), S<\"of\">(), { K(S<\"G\">()) }), S<\"rho_inf\">())), 1.0))), 0.05)";
   });
 
   t("tests/galaxy.ray:10 on ring", [&]() -> std::string {
@@ -445,7 +611,121 @@ int main(int argc, char** argv) {
     return truthy(lt(call(it, S<"circling">(), { 1.0, 12.0, 6.0 }), 1.0)) ? std::string(PASS) : std::string("failed: ") + "lt(call(it, S<\"circling\">(), { 1.0, 12.0, 6.0 }), 1.0)";
   });
 
-  t("tests/medium.ray:27 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:24 on alone_medium", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(m_sum(m_map(filt(get(it, S<"points">()), fn([=](const Args& a3) -> Value {
+  auto t_2 = cell(arg(a3, 0));
+  return (!eq(get(get(get(t_2->v, S<"doing">()), S<"rays">()), S<"source">()), "0"));
+  return null;
+})), fn([=](const Args& a2) -> Value {
+  auto t_1 = cell(arg(a2, 0));
+  return call(it, S<"share">(), { t_1->v, call(it, S<"symbols">(), { get(it, S<"rho_inf">()), 0.0 }) });
+  return null;
+}))), power(get(it, S<"rho_inf">()), 2.0)))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(m_sum(m_map(filt(get(it, S<\"points\">()), fn([=](const Args& a3) -> Value {\n  auto t_2 = cell(arg(a3, 0));\n  return (!eq(get(get(get(t_2->v, S<\"doing\">()), S<\"rays\">()), S<\"source\">()), \"0\"));\n  return null;\n})), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return call(it, S<\"share\">(), { t_1->v, call(it, S<\"symbols\">(), { get(it, S<\"rho_inf\">()), 0.0 }) });\n  return null;\n}))), power(get(it, S<\"rho_inf\">()), 2.0)))), 0.000001)";
+  });
+
+  t("tests/medium.ray:24 on pair_medium", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(m_sum(m_map(filt(get(it, S<"points">()), fn([=](const Args& a3) -> Value {
+  auto t_2 = cell(arg(a3, 0));
+  return (!eq(get(get(get(t_2->v, S<"doing">()), S<"rays">()), S<"source">()), "0"));
+  return null;
+})), fn([=](const Args& a2) -> Value {
+  auto t_1 = cell(arg(a2, 0));
+  return call(it, S<"share">(), { t_1->v, call(it, S<"symbols">(), { get(it, S<"rho_inf">()), 0.0 }) });
+  return null;
+}))), power(get(it, S<"rho_inf">()), 2.0)))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(m_sum(m_map(filt(get(it, S<\"points\">()), fn([=](const Args& a3) -> Value {\n  auto t_2 = cell(arg(a3, 0));\n  return (!eq(get(get(get(t_2->v, S<\"doing\">()), S<\"rays\">()), S<\"source\">()), \"0\"));\n  return null;\n})), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return call(it, S<\"share\">(), { t_1->v, call(it, S<\"symbols\">(), { get(it, S<\"rho_inf\">()), 0.0 }) });\n  return null;\n}))), power(get(it, S<\"rho_inf\">()), 2.0)))), 0.000001)";
+  });
+
+  t("tests/medium.ray:24 on standing", [&]() -> std::string {
+    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((sub(m_sum(m_map(filt(get(it, S<"points">()), fn([=](const Args& a3) -> Value {
+  auto t_2 = cell(arg(a3, 0));
+  return (!eq(get(get(get(t_2->v, S<"doing">()), S<"rays">()), S<"source">()), "0"));
+  return null;
+})), fn([=](const Args& a2) -> Value {
+  auto t_1 = cell(arg(a2, 0));
+  return call(it, S<"share">(), { t_1->v, call(it, S<"symbols">(), { get(it, S<"rho_inf">()), 0.0 }) });
+  return null;
+}))), power(get(it, S<"rho_inf">()), 2.0)))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((sub(m_sum(m_map(filt(get(it, S<\"points\">()), fn([=](const Args& a3) -> Value {\n  auto t_2 = cell(arg(a3, 0));\n  return (!eq(get(get(get(t_2->v, S<\"doing\">()), S<\"rays\">()), S<\"source\">()), \"0\"));\n  return null;\n})), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return call(it, S<\"share\">(), { t_1->v, call(it, S<\"symbols\">(), { get(it, S<\"rho_inf\">()), 0.0 }) });\n  return null;\n}))), power(get(it, S<\"rho_inf\">()), 2.0)))), 0.000001)";
+  });
+
+  t("tests/medium.ray:25 on alone_medium", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((call(get(it, S<"aggregate">()), S<"folds_rate">(), { get(it, S<"rho_inf">()), get(it, S<"nf_inf">()) }))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((call(get(it, S<\"aggregate\">()), S<\"folds_rate\">(), { get(it, S<\"rho_inf\">()), get(it, S<\"nf_inf\">()) }))), 0.000001)";
+  });
+
+  t("tests/medium.ray:25 on pair_medium", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((call(get(it, S<"aggregate">()), S<"folds_rate">(), { get(it, S<"rho_inf">()), get(it, S<"nf_inf">()) }))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((call(get(it, S<\"aggregate\">()), S<\"folds_rate\">(), { get(it, S<\"rho_inf\">()), get(it, S<\"nf_inf\">()) }))), 0.000001)";
+  });
+
+  t("tests/medium.ray:25 on standing", [&]() -> std::string {
+    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((call(get(it, S<"aggregate">()), S<"folds_rate">(), { get(it, S<"rho_inf">()), get(it, S<"nf_inf">()) }))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((call(get(it, S<\"aggregate\">()), S<\"folds_rate\">(), { get(it, S<\"rho_inf\">()), get(it, S<\"nf_inf\">()) }))), 0.000001)";
+  });
+
+  t("tests/medium.ray:26 on alone_medium", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((add(call(get(it, S<"aggregate">()), S<"folds_rate">(), { get(it, S<"rho_inf">()), add(get(it, S<"nf_inf">()), 1.0) }), power(get(it, S<"rho_inf">()), 2.0)))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((add(call(get(it, S<\"aggregate\">()), S<\"folds_rate\">(), { get(it, S<\"rho_inf\">()), add(get(it, S<\"nf_inf\">()), 1.0) }), power(get(it, S<\"rho_inf\">()), 2.0)))), 0.000001)";
+  });
+
+  t("tests/medium.ray:26 on pair_medium", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((add(call(get(it, S<"aggregate">()), S<"folds_rate">(), { get(it, S<"rho_inf">()), add(get(it, S<"nf_inf">()), 1.0) }), power(get(it, S<"rho_inf">()), 2.0)))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((add(call(get(it, S<\"aggregate\">()), S<\"folds_rate\">(), { get(it, S<\"rho_inf\">()), add(get(it, S<\"nf_inf\">()), 1.0) }), power(get(it, S<\"rho_inf\">()), 2.0)))), 0.000001)";
+  });
+
+  t("tests/medium.ray:26 on standing", [&]() -> std::string {
+    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 1.0))))) {
+      if (++guard > 3 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs((add(call(get(it, S<"aggregate">()), S<"folds_rate">(), { get(it, S<"rho_inf">()), add(get(it, S<"nf_inf">()), 1.0) }), power(get(it, S<"rho_inf">()), 2.0)))), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs((add(call(get(it, S<\"aggregate\">()), S<\"folds_rate\">(), { get(it, S<\"rho_inf\">()), add(get(it, S<\"nf_inf\">()), 1.0) }), power(get(it, S<\"rho_inf\">()), 2.0)))), 0.000001)";
+  });
+
+  t("tests/medium.ray:34 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -455,7 +735,7 @@ int main(int argc, char** argv) {
     return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 7.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 7.0)";
   });
 
-  t("tests/medium.ray:27 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:34 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -465,7 +745,7 @@ int main(int argc, char** argv) {
     return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 7.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 7.0)";
   });
 
-  t("tests/medium.ray:27 on standing", [&]() -> std::string {
+  t("tests/medium.ray:34 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -475,7 +755,7 @@ int main(int argc, char** argv) {
     return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 7.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 7.0)";
   });
 
-  t("tests/medium.ray:28 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:35 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -485,7 +765,7 @@ int main(int argc, char** argv) {
     return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"y">()), 7.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()), 7.0)";
   });
 
-  t("tests/medium.ray:28 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:35 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -495,7 +775,7 @@ int main(int argc, char** argv) {
     return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"y">()), 7.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()), 7.0)";
   });
 
-  t("tests/medium.ray:28 on standing", [&]() -> std::string {
+  t("tests/medium.ray:35 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -505,7 +785,7 @@ int main(int argc, char** argv) {
     return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"y">()), 7.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()), 7.0)";
   });
 
-  t("tests/medium.ray:29 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:36 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -515,7 +795,7 @@ int main(int argc, char** argv) {
     return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 0.0)";
   });
 
-  t("tests/medium.ray:29 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:36 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -525,7 +805,7 @@ int main(int argc, char** argv) {
     return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 0.0)";
   });
 
-  t("tests/medium.ray:29 on standing", [&]() -> std::string {
+  t("tests/medium.ray:36 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -535,7 +815,7 @@ int main(int argc, char** argv) {
     return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 0.0)";
   });
 
-  t("tests/medium.ray:31 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:38 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -545,7 +825,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"arrived">(), { 1.0, call(it, S<"at">(), { 10.0, 7.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"arrived\">(), { 1.0, call(it, S<\"at\">(), { 10.0, 7.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:31 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:38 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -555,7 +835,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"arrived">(), { 1.0, call(it, S<"at">(), { 10.0, 7.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"arrived\">(), { 1.0, call(it, S<\"at\">(), { 10.0, 7.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:31 on standing", [&]() -> std::string {
+  t("tests/medium.ray:38 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -565,7 +845,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"arrived">(), { 1.0, call(it, S<"at">(), { 10.0, 7.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"arrived\">(), { 1.0, call(it, S<\"at\">(), { 10.0, 7.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:32 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:39 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -579,7 +859,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"rho\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/medium.ray:32 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:39 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -593,7 +873,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"rho\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/medium.ray:32 on standing", [&]() -> std::string {
+  t("tests/medium.ray:39 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -607,7 +887,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(get(it, S<\"rho\">()), fn([=](const Args& a2) -> Value {\n  auto v_1 = cell(arg(a2, 0));\n  return ge(v_1->v, 0.0);\n  return null;\n}))";
   });
 
-  t("tests/medium.ray:33 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:40 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -617,7 +897,7 @@ int main(int argc, char** argv) {
     return truthy(gt(elem(get(it, S<"rho">()), call(it, S<"at">(), { 7.0, 7.0 })), elem(get(it, S<"rho">()), call(it, S<"at">(), { 12.0, 7.0 })))) ? std::string(PASS) : std::string("failed: ") + "gt(elem(get(it, S<\"rho\">()), call(it, S<\"at\">(), { 7.0, 7.0 })), elem(get(it, S<\"rho\">()), call(it, S<\"at\">(), { 12.0, 7.0 })))";
   });
 
-  t("tests/medium.ray:33 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:40 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -627,7 +907,7 @@ int main(int argc, char** argv) {
     return truthy(gt(elem(get(it, S<"rho">()), call(it, S<"at">(), { 7.0, 7.0 })), elem(get(it, S<"rho">()), call(it, S<"at">(), { 12.0, 7.0 })))) ? std::string(PASS) : std::string("failed: ") + "gt(elem(get(it, S<\"rho\">()), call(it, S<\"at\">(), { 7.0, 7.0 })), elem(get(it, S<\"rho\">()), call(it, S<\"at\">(), { 12.0, 7.0 })))";
   });
 
-  t("tests/medium.ray:33 on standing", [&]() -> std::string {
+  t("tests/medium.ray:40 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"N">()), 16.0)))) && truthy(eq(get(it, S<"ticks">()), 12.0))))) {
@@ -635,186 +915,6 @@ int main(int argc, char** argv) {
       get(it, S<"tick">());
     }
     return truthy(gt(elem(get(it, S<"rho">()), call(it, S<"at">(), { 7.0, 7.0 })), elem(get(it, S<"rho">()), call(it, S<"at">(), { 12.0, 7.0 })))) ? std::string(PASS) : std::string("failed: ") + "gt(elem(get(it, S<\"rho\">()), call(it, S<\"at\">(), { 7.0, 7.0 })), elem(get(it, S<\"rho\">()), call(it, S<\"at\">(), { 12.0, 7.0 })))";
-  });
-
-  t("tests/medium.ray:41 on alone_medium", [&]() -> std::string {
-    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 0.0)";
-  });
-
-  t("tests/medium.ray:41 on pair_medium", [&]() -> std::string {
-    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 0.0)";
-  });
-
-  t("tests/medium.ray:41 on standing", [&]() -> std::string {
-    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 0.0)";
-  });
-
-  t("tests/medium.ray:42 on alone_medium", [&]() -> std::string {
-    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"px_now\">()), 0.0)";
-  });
-
-  t("tests/medium.ray:42 on pair_medium", [&]() -> std::string {
-    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"px_now\">()), 0.0)";
-  });
-
-  t("tests/medium.ray:42 on standing", [&]() -> std::string {
-    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"px_now\">()), 0.0)";
-  });
-
-  t("tests/medium.ray:43 on alone_medium", [&]() -> std::string {
-    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(lt(m_abs(get(elem(get(it, S<"holes">()), 0.0), S<"py_now">())), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs(get(elem(get(it, S<\"holes\">()), 0.0), S<\"py_now\">())), 0.000001)";
-  });
-
-  t("tests/medium.ray:43 on pair_medium", [&]() -> std::string {
-    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(lt(m_abs(get(elem(get(it, S<"holes">()), 0.0), S<"py_now">())), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs(get(elem(get(it, S<\"holes\">()), 0.0), S<\"py_now\">())), 0.000001)";
-  });
-
-  t("tests/medium.ray:43 on standing", [&]() -> std::string {
-    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(lt(m_abs(get(elem(get(it, S<"holes">()), 0.0), S<"py_now">())), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs(get(elem(get(it, S<\"holes\">()), 0.0), S<\"py_now\">())), 0.000001)";
-  });
-
-  t("tests/medium.ray:44 on alone_medium", [&]() -> std::string {
-    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 6.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 6.0)";
-  });
-
-  t("tests/medium.ray:44 on pair_medium", [&]() -> std::string {
-    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 6.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 6.0)";
-  });
-
-  t("tests/medium.ray:44 on standing", [&]() -> std::string {
-    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 6.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 6.0)";
-  });
-
-  t("tests/medium.ray:45 on alone_medium", [&]() -> std::string {
-    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), 42.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), 42.0)";
-  });
-
-  t("tests/medium.ray:45 on pair_medium", [&]() -> std::string {
-    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), 42.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), 42.0)";
-  });
-
-  t("tests/medium.ray:45 on standing", [&]() -> std::string {
-    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), 42.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), 42.0)";
-  });
-
-  t("tests/medium.ray:47 on alone_medium", [&]() -> std::string {
-    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 7.0, 24.0 }) }), call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 24.0 }) }))) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 7.0, 24.0 }) }), call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }))";
-  });
-
-  t("tests/medium.ray:47 on pair_medium", [&]() -> std::string {
-    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 7.0, 24.0 }) }), call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 24.0 }) }))) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 7.0, 24.0 }) }), call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }))";
-  });
-
-  t("tests/medium.ray:47 on standing", [&]() -> std::string {
-    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
-    int guard = 0;
-    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
-      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 7.0, 24.0 }) }), call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 24.0 }) }))) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 7.0, 24.0 }) }), call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }))";
   });
 
   t("tests/medium.ray:48 on alone_medium", [&]() -> std::string {
@@ -824,7 +924,7 @@ int main(int argc, char** argv) {
       if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(gt(call(it, S<"crossed">(), { call(it, S<"at">(), { 24.0, 24.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"crossed\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }), 0.0)";
+    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 0.0)";
   });
 
   t("tests/medium.ray:48 on pair_medium", [&]() -> std::string {
@@ -834,7 +934,7 @@ int main(int argc, char** argv) {
       if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(gt(call(it, S<"crossed">(), { call(it, S<"at">(), { 24.0, 24.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"crossed\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }), 0.0)";
+    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 0.0)";
   });
 
   t("tests/medium.ray:48 on standing", [&]() -> std::string {
@@ -844,10 +944,190 @@ int main(int argc, char** argv) {
       if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
+    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 0.0)";
+  });
+
+  t("tests/medium.ray:49 on alone_medium", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"px_now\">()), 0.0)";
+  });
+
+  t("tests/medium.ray:49 on pair_medium", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"px_now\">()), 0.0)";
+  });
+
+  t("tests/medium.ray:49 on standing", [&]() -> std::string {
+    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"px_now">()), 0.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"px_now\">()), 0.0)";
+  });
+
+  t("tests/medium.ray:50 on alone_medium", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs(get(elem(get(it, S<"holes">()), 0.0), S<"py_now">())), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs(get(elem(get(it, S<\"holes\">()), 0.0), S<\"py_now\">())), 0.000001)";
+  });
+
+  t("tests/medium.ray:50 on pair_medium", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs(get(elem(get(it, S<"holes">()), 0.0), S<"py_now">())), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs(get(elem(get(it, S<\"holes\">()), 0.0), S<\"py_now\">())), 0.000001)";
+  });
+
+  t("tests/medium.ray:50 on standing", [&]() -> std::string {
+    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs(get(elem(get(it, S<"holes">()), 0.0), S<"py_now">())), 0.000001)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs(get(elem(get(it, S<\"holes\">()), 0.0), S<\"py_now\">())), 0.000001)";
+  });
+
+  t("tests/medium.ray:51 on alone_medium", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 6.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 6.0)";
+  });
+
+  t("tests/medium.ray:51 on pair_medium", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 6.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 6.0)";
+  });
+
+  t("tests/medium.ray:51 on standing", [&]() -> std::string {
+    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 6.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 6.0)";
+  });
+
+  t("tests/medium.ray:52 on alone_medium", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), 42.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), 42.0)";
+  });
+
+  t("tests/medium.ray:52 on pair_medium", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), 42.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), 42.0)";
+  });
+
+  t("tests/medium.ray:52 on standing", [&]() -> std::string {
+    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), 42.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), 42.0)";
+  });
+
+  t("tests/medium.ray:54 on alone_medium", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 7.0, 24.0 }) }), call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 24.0 }) }))) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 7.0, 24.0 }) }), call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }))";
+  });
+
+  t("tests/medium.ray:54 on pair_medium", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 7.0, 24.0 }) }), call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 24.0 }) }))) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 7.0, 24.0 }) }), call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }))";
+  });
+
+  t("tests/medium.ray:54 on standing", [&]() -> std::string {
+    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 7.0, 24.0 }) }), call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 24.0 }) }))) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 7.0, 24.0 }) }), call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }))";
+  });
+
+  t("tests/medium.ray:55 on alone_medium", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
     return truthy(gt(call(it, S<"crossed">(), { call(it, S<"at">(), { 24.0, 24.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"crossed\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:62 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:55 on pair_medium", [&]() -> std::string {
+    Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(call(it, S<"crossed">(), { call(it, S<"at">(), { 24.0, 24.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"crossed\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }), 0.0)";
+  });
+
+  t("tests/medium.ray:55 on standing", [&]() -> std::string {
+    Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(call(it, S<"crossed">(), { call(it, S<"at">(), { 24.0, 24.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"crossed\">(), { call(it, S<\"at\">(), { 24.0, 24.0 }) }), 0.0)";
+  });
+
+  t("tests/medium.ray:69 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -857,7 +1137,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 18.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 18.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:62 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:69 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -867,7 +1147,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 18.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 18.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:62 on standing", [&]() -> std::string {
+  t("tests/medium.ray:69 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -877,7 +1157,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 18.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 18.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:63 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:70 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -887,7 +1167,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 30.0, 18.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 30.0, 18.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:63 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:70 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -897,7 +1177,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 30.0, 18.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 30.0, 18.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:63 on standing", [&]() -> std::string {
+  t("tests/medium.ray:70 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -907,7 +1187,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 30.0, 18.0 }) }), 0.0)) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 30.0, 18.0 }) }), 0.0)";
   });
 
-  t("tests/medium.ray:65 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:72 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -917,7 +1197,7 @@ int main(int argc, char** argv) {
     return truthy(lt(call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 18.0 }) }), div(get(it, S<"nf_inf">()), 100.0))) ? std::string(PASS) : std::string("failed: ") + "lt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 18.0 }) }), div(get(it, S<\"nf_inf\">()), 100.0))";
   });
 
-  t("tests/medium.ray:65 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:72 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -927,7 +1207,7 @@ int main(int argc, char** argv) {
     return truthy(lt(call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 18.0 }) }), div(get(it, S<"nf_inf">()), 100.0))) ? std::string(PASS) : std::string("failed: ") + "lt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 18.0 }) }), div(get(it, S<\"nf_inf\">()), 100.0))";
   });
 
-  t("tests/medium.ray:65 on standing", [&]() -> std::string {
+  t("tests/medium.ray:72 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -937,7 +1217,7 @@ int main(int argc, char** argv) {
     return truthy(lt(call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 18.0 }) }), div(get(it, S<"nf_inf">()), 100.0))) ? std::string(PASS) : std::string("failed: ") + "lt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 18.0 }) }), div(get(it, S<\"nf_inf\">()), 100.0))";
   });
 
-  t("tests/medium.ray:66 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:73 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -947,7 +1227,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 18.0 }) }), call(it, S<"record_above">(), { call(it, S<"at">(), { 30.0, 18.0 }) }))) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 18.0 }) }), call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 30.0, 18.0 }) }))";
   });
 
-  t("tests/medium.ray:66 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:73 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -957,7 +1237,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 18.0 }) }), call(it, S<"record_above">(), { call(it, S<"at">(), { 30.0, 18.0 }) }))) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 18.0 }) }), call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 30.0, 18.0 }) }))";
   });
 
-  t("tests/medium.ray:66 on standing", [&]() -> std::string {
+  t("tests/medium.ray:73 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -967,7 +1247,7 @@ int main(int argc, char** argv) {
     return truthy(gt(call(it, S<"record_above">(), { call(it, S<"at">(), { 24.0, 18.0 }) }), call(it, S<"record_above">(), { call(it, S<"at">(), { 30.0, 18.0 }) }))) ? std::string(PASS) : std::string("failed: ") + "gt(call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 24.0, 18.0 }) }), call(it, S<\"record_above\">(), { call(it, S<\"at\">(), { 30.0, 18.0 }) }))";
   });
 
-  t("tests/medium.ray:68 on alone_medium", [&]() -> std::string {
+  t("tests/medium.ray:75 on alone_medium", [&]() -> std::string {
     Value it = call(call(K(S<"G">()), S<"medium">(), { 16.0, 8.0, 3.0, 18.0, 2.0 }), S<"thrown">(), { 7.0, 7.0, 1.0, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -981,7 +1261,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(rng(get(it, S<\"cells\">())), fn([=](const Args& a2) -> Value {\n  auto c__1 = cell(arg(a2, 0));\n  return ge(add(elem(get(it, S<\"rho\">()), c__1->v), elem(get(it, S<\"vac\">()), c__1->v)), sub(get(it, S<\"rho_inf\">()), 0.000001));\n  return null;\n}))";
   });
 
-  t("tests/medium.ray:68 on pair_medium", [&]() -> std::string {
+  t("tests/medium.ray:75 on pair_medium", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"medium">(), { 49.0, 8.0, 3.0, 18.0, 3.0 }), S<"thrown">(), { 6.0, 24.0, 1.0, 100.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 42.0, 24.0, 1.0, 100.0, 0.0, 0.0, 2.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -995,7 +1275,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_every(rng(get(it, S<\"cells\">())), fn([=](const Args& a2) -> Value {\n  auto c__1 = cell(arg(a2, 0));\n  return ge(add(elem(get(it, S<\"rho\">()), c__1->v), elem(get(it, S<\"vac\">()), c__1->v)), sub(get(it, S<\"rho_inf\">()), 0.000001));\n  return null;\n}))";
   });
 
-  t("tests/medium.ray:68 on standing", [&]() -> std::string {
+  t("tests/medium.ray:75 on standing", [&]() -> std::string {
     Value it = call(get(call(K(S<"G">()), S<"medium">(), { 37.0, 8.0, 3.0, 18.0, 2.0 }), S<"under_vacuum">()), S<"thrown">(), { 18.0, 18.0, 0.01, 100.0, 0.0, 0.0, 1.0 });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(get(it, S<"vacuum">())))) && truthy(eq(get(it, S<"ticks">()), 40.0))))) {
@@ -1049,6 +1329,26 @@ int main(int argc, char** argv) {
     return truthy(ge(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 400.0)) ? std::string(PASS) : std::string("failed: ") + "ge(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 400.0)";
   });
 
+  t("tests/motion.ray:13 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(ge(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 400.0)) ? std::string(PASS) : std::string("failed: ") + "ge(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 400.0)";
+  });
+
+  t("tests/motion.ray:13 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(ge(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 400.0)) ? std::string(PASS) : std::string("failed: ") + "ge(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 400.0)";
+  });
+
   t("tests/motion.ray:14 on line", [&]() -> std::string {
     Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
@@ -1081,6 +1381,26 @@ int main(int argc, char** argv) {
 
   t("tests/motion.ray:14 on orbit", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 440.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 440.0)";
+  });
+
+  t("tests/motion.ray:14 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 440.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 440.0)";
+  });
+
+  t("tests/motion.ray:14 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
     int guard = 0;
     while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
       if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
@@ -1129,6 +1449,26 @@ int main(int argc, char** argv) {
     return truthy(lt(m_abs(get(elem(get(it, S<"holes">()), 0.0), S<"py_now">())), 1.0)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs(get(elem(get(it, S<\"holes\">()), 0.0), S<\"py_now\">())), 1.0)";
   });
 
+  t("tests/motion.ray:15 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs(get(elem(get(it, S<"holes">()), 0.0), S<"py_now">())), 1.0)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs(get(elem(get(it, S<\"holes\">()), 0.0), S<\"py_now\">())), 1.0)";
+  });
+
+  t("tests/motion.ray:15 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(m_abs(get(elem(get(it, S<"holes">()), 0.0), S<"py_now">())), 1.0)) ? std::string(PASS) : std::string("failed: ") + "lt(m_abs(get(elem(get(it, S<\"holes\">()), 0.0), S<\"py_now\">())), 1.0)";
+  });
+
   t("tests/motion.ray:16 on line", [&]() -> std::string {
     Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
@@ -1161,6 +1501,26 @@ int main(int argc, char** argv) {
 
   t("tests/motion.ray:16 on orbit", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"y">()), 12.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()), 12.0)";
+  });
+
+  t("tests/motion.ray:16 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"y">()), 12.0)) ? std::string(PASS) : std::string("failed: ") + "eq(get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()), 12.0)";
+  });
+
+  t("tests/motion.ray:16 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
     int guard = 0;
     while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
       if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
@@ -1209,6 +1569,26 @@ int main(int argc, char** argv) {
     return truthy(ge(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 15.0)) ? std::string(PASS) : std::string("failed: ") + "ge(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 15.0)";
   });
 
+  t("tests/motion.ray:17 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(ge(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 15.0)) ? std::string(PASS) : std::string("failed: ") + "ge(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 15.0)";
+  });
+
+  t("tests/motion.ray:17 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy((truthy(eq(len(get(it, S<"holes">())), 1.0)) && truthy(eq(get(it, S<"ticks">()), 20.0))))) {
+      if (++guard > 22 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(ge(get(elem(get(it, S<"holes">()), 0.0), S<"x">()), 15.0)) ? std::string(PASS) : std::string("failed: ") + "ge(get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()), 15.0)";
+  });
+
   t("tests/motion.ray:25 on line", [&]() -> std::string {
     Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
@@ -1241,6 +1621,26 @@ int main(int argc, char** argv) {
 
   t("tests/motion.ray:25 on orbit", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"y">()), 18.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()), 18.0)";
+  });
+
+  t("tests/motion.ray:25 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(gt(get(elem(get(it, S<"holes">()), 0.0), S<"y">()), 18.0)) ? std::string(PASS) : std::string("failed: ") + "gt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()), 18.0)";
+  });
+
+  t("tests/motion.ray:25 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
       if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
@@ -1289,6 +1689,26 @@ int main(int argc, char** argv) {
     return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"y">()), 24.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"y\">()), 24.0)";
   });
 
+  t("tests/motion.ray:26 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"y">()), 24.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"y\">()), 24.0)";
+  });
+
+  t("tests/motion.ray:26 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 1.0), S<"y">()), 24.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 1.0), S<\"y\">()), 24.0)";
+  });
+
   t("tests/motion.ray:27 on line", [&]() -> std::string {
     Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
@@ -1321,6 +1741,26 @@ int main(int argc, char** argv) {
 
   t("tests/motion.ray:27 on orbit", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(ge(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 600.0)) ? std::string(PASS) : std::string("failed: ") + "ge(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 600.0)";
+  });
+
+  t("tests/motion.ray:27 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(ge(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 600.0)) ? std::string(PASS) : std::string("failed: ") + "ge(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 600.0)";
+  });
+
+  t("tests/motion.ray:27 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
       if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
@@ -1369,6 +1809,26 @@ int main(int argc, char** argv) {
     return truthy(lt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 660.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 660.0)";
   });
 
+  t("tests/motion.ray:28 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 660.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 660.0)";
+  });
+
+  t("tests/motion.ray:28 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 1.0)))) && truthy(eq(get(it, S<"ticks">()), 24.0))))) {
+      if (++guard > 26 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(lt(get(elem(get(it, S<"holes">()), 0.0), S<"px_now">()), 660.0)) ? std::string(PASS) : std::string("failed: ") + "lt(get(elem(get(it, S<\"holes\">()), 0.0), S<\"px_now\">()), 660.0)";
+  });
+
   t("tests/motion.ray:36 on line", [&]() -> std::string {
     Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
@@ -1409,6 +1869,26 @@ int main(int argc, char** argv) {
     return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), get(elem(get(it, S<"holes">()), 0.0), S<"x">()))), 2.0), power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"y">()), get(elem(get(it, S<"holes">()), 0.0), S<"y">()))), 2.0)))), 18.0)) ? std::string(PASS) : std::string("failed: ") + "le(m_sqrt((add(power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()))), 2.0), power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"y\">()), get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()))), 2.0)))), 18.0)";
   });
 
+  t("tests/motion.ray:36 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 0.25)))) && truthy(eq(get(it, S<"ticks">()), 60.0))))) {
+      if (++guard > 62 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), get(elem(get(it, S<"holes">()), 0.0), S<"x">()))), 2.0), power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"y">()), get(elem(get(it, S<"holes">()), 0.0), S<"y">()))), 2.0)))), 18.0)) ? std::string(PASS) : std::string("failed: ") + "le(m_sqrt((add(power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()))), 2.0), power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"y\">()), get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()))), 2.0)))), 18.0)";
+  });
+
+  t("tests/motion.ray:36 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 0.25)))) && truthy(eq(get(it, S<"ticks">()), 60.0))))) {
+      if (++guard > 62 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), get(elem(get(it, S<"holes">()), 0.0), S<"x">()))), 2.0), power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"y">()), get(elem(get(it, S<"holes">()), 0.0), S<"y">()))), 2.0)))), 18.0)) ? std::string(PASS) : std::string("failed: ") + "le(m_sqrt((add(power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), get(elem(get(it, S<\"holes\">()), 0.0), S<\"x\">()))), 2.0), power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"y\">()), get(elem(get(it, S<\"holes\">()), 0.0), S<\"y\">()))), 2.0)))), 18.0)";
+  });
+
   t("tests/motion.ray:37 on line", [&]() -> std::string {
     Value it = call(K(S<"G">()), S<"field">(), { 6.0, 8.0, 1.0, 1.0 });
     int guard = 0;
@@ -1441,6 +1921,26 @@ int main(int argc, char** argv) {
 
   t("tests/motion.ray:37 on orbit", [&]() -> std::string {
     Value it = call(call(call(K(S<"G">()), S<"field">(), { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), S<"thrown">(), { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), S<"thrown">(), { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 0.25)))) && truthy(eq(get(it, S<"ticks">()), 60.0))))) {
+      if (++guard > 62 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(ge(m_sqrt((add(power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), 27.0)), 2.0), power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"y">()), 18.0)), 2.0)))), 6.0)) ? std::string(PASS) : std::string("failed: ") + "ge(m_sqrt((add(power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), 27.0)), 2.0), power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"y\">()), 18.0)), 2.0)))), 6.0)";
+  });
+
+  t("tests/motion.ray:37 on even_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 1.0 }), S<"filled">(), { get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()) });
+    int guard = 0;
+    while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 0.25)))) && truthy(eq(get(it, S<"ticks">()), 60.0))))) {
+      if (++guard > 62 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(ge(m_sqrt((add(power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"x">()), 27.0)), 2.0), power((sub(get(elem(get(it, S<"holes">()), 1.0), S<"y">()), 18.0)), 2.0)))), 6.0)) ? std::string(PASS) : std::string("failed: ") + "ge(m_sqrt((add(power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"x\">()), 27.0)), 2.0), power((sub(get(elem(get(it, S<\"holes\">()), 1.0), S<\"y\">()), 18.0)), 2.0)))), 6.0)";
+  });
+
+  t("tests/motion.ray:37 on thin_vacuum", [&]() -> std::string {
+    Value it = call(call(K(S<"G">()), S<"field">(), { 9.0, 8.0, 1.0, 2.0 }), S<"filled">(), { mul(get(call(K(S<"Aggregate">()), S<"of">(), { K(S<"G">()) }), S<"rho_inf">()), 0.9) });
     int guard = 0;
     while (!truthy((truthy((truthy(eq(len(get(it, S<"holes">())), 2.0)) && truthy(eq(get(elem(get(it, S<"holes">()), 0.0), S<"mx">()), 0.25)))) && truthy(eq(get(it, S<"ticks">()), 60.0))))) {
       if (++guard > 62 || !has(it, S<"tick">())) return SKIP;
@@ -1576,7 +2076,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(eq(get(get(it, S<"equation">()), S<"latex">()), "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{1 - \\rho} + l.\\bar{m} \\omega")) ? std::string(PASS) : std::string("failed: ") + "eq(get(get(it, S<\"equation\">()), S<\"latex\">()), \"\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{1 - \\\\rho} + l.\\\\bar{m} \\\\omega\")";
+    return truthy(eq(get(get(it, S<"equation">()), S<"latex">()), "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega")) ? std::string(PASS) : std::string("failed: ") + "eq(get(get(it, S<\"equation\">()), S<\"latex\">()), \"\\\\partial_{t} n + \\\\hat{d} \\\\cdot \\\\nabla_{l} n + \\\\paren{\\\\nabla n_{f}} \\\\cdot \\\\nabla_{\\\\hat{d}} n = - 2 \\\\sigma F n^{2} + \\\\bar{DEG} \\\\nu \\\\paren{\\\\paren{1 - \\\\rho}^{\\\\bar{DEG}}} + l.\\\\bar{m} \\\\omega\")";
   });
 
   t("tests/reading.ray:11 on read", [&]() -> std::string {
@@ -1588,12 +2088,26 @@ int main(int argc, char** argv) {
     }
     return truthy(m_some(get(get(it, S<"equation">()), S<"terms">()), fn([=](const Args& a2) -> Value {
   auto t_1 = cell(arg(a2, 0));
-  return (truthy((truthy((truthy((truthy((!eq(get(t_1->v, S<"rule">()), null))) && truthy(eq(get(get(t_1->v, S<"rule">()), S<"id">()), "/1")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"rays">()), S<"source">()), "-2")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"space">()), S<"source">()), "-1")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"folds">()), S<"source">()), "1")));
+  return (truthy((truthy((truthy((!eq(get(t_1->v, S<"rule">()), null))) && truthy(eq(get(get(t_1->v, S<"rule">()), S<"id">()), "/1")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"rays">()), S<"source">()), "-2")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"folds">()), S<"source">()), "1")));
   return null;
-}))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/1\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"rays\">()), S<\"source\">()), \"-2\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"space\">()), S<\"source\">()), \"-1\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"folds\">()), S<\"source\">()), \"1\")));\n  return null;\n}))";
+}))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/1\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"rays\">()), S<\"source\">()), \"-2\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"folds\">()), S<\"source\">()), \"1\")));\n  return null;\n}))";
   });
 
-  t("tests/reading.ray:13 on read", [&]() -> std::string {
+  t("tests/reading.ray:12 on read", [&]() -> std::string {
+    Value it = K(S<"G">());
+    int guard = 0;
+    while (!truthy(eq(get(it, S<"name">()), "G"))) {
+      if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(m_some(get(get(it, S<"equation">()), S<"terms">()), fn([=](const Args& a2) -> Value {
+  auto t_1 = cell(arg(a2, 0));
+  return (truthy((truthy((truthy((!eq(get(t_1->v, S<"rule">()), null))) && truthy(eq(get(get(t_1->v, S<"rule">()), S<"id">()), "/1")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"space">()), S<"source">()), "-1")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"share">()), S<"source">()), "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F")));
+  return null;
+}))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/1\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"space\">()), S<\"source\">()), \"-1\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"share\">()), S<\"source\">()), \"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F\")));\n  return null;\n}))";
+  });
+
+  t("tests/reading.ray:14 on read", [&]() -> std::string {
     Value it = K(S<"G">());
     int guard = 0;
     while (!truthy(eq(get(it, S<"name">()), "G"))) {
@@ -1607,7 +2121,7 @@ int main(int argc, char** argv) {
 }))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/1\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"share\">()), S<\"source\">()), \"(1 - s.ρ) * s.F\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"space\">()), S<\"source\">()), \"1\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"grew\">()), S<\"source\">()), \"1\")));\n  return null;\n}))";
   });
 
-  t("tests/reading.ray:15 on read", [&]() -> std::string {
+  t("tests/reading.ray:16 on read", [&]() -> std::string {
     Value it = K(S<"G">());
     int guard = 0;
     while (!truthy(eq(get(it, S<"name">()), "G"))) {
@@ -1616,23 +2130,9 @@ int main(int argc, char** argv) {
     }
     return truthy(m_some(get(get(it, S<"equation">()), S<"terms">()), fn([=](const Args& a2) -> Value {
   auto t_1 = cell(arg(a2, 0));
-  return (truthy((truthy((truthy((!eq(get(t_1->v, S<"rule">()), null))) && truthy(eq(get(get(t_1->v, S<"rule">()), S<"id">()), "/2")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"rays">()), S<"source">()), "s.DEG")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"share">()), S<"source">()), "1 - s.ρ")));
+  return (truthy((truthy((truthy((!eq(get(t_1->v, S<"rule">()), null))) && truthy(eq(get(get(t_1->v, S<"rule">()), S<"id">()), "/2")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"rays">()), S<"source">()), "s.DEG")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"share">()), S<"source">()), "(1 - s.ρ) ^ s.DEG")));
   return null;
-}))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/2\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"rays\">()), S<\"source\">()), \"s.DEG\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"share\">()), S<\"source\">()), \"1 - s.ρ\")));\n  return null;\n}))";
-  });
-
-  t("tests/reading.ray:17 on read", [&]() -> std::string {
-    Value it = K(S<"G">());
-    int guard = 0;
-    while (!truthy(eq(get(it, S<"name">()), "G"))) {
-      if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
-      get(it, S<"tick">());
-    }
-    return truthy(m_some(get(get(it, S<"equation">()), S<"terms">()), fn([=](const Args& a2) -> Value {
-  auto t_1 = cell(arg(a2, 0));
-  return (truthy((truthy((truthy((!eq(get(t_1->v, S<"rule">()), null))) && truthy(eq(get(get(t_1->v, S<"rule">()), S<"id">()), "/2")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"folds">()), S<"source">()), "-s.DEG")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"share">()), S<"source">()), "s.n_f / s.DEG * (1 - s.ρ)")));
-  return null;
-}))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/2\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"folds\">()), S<\"source\">()), \"-s.DEG\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"share\">()), S<\"source\">()), \"s.n_f / s.DEG * (1 - s.ρ)\")));\n  return null;\n}))";
+}))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/2\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"rays\">()), S<\"source\">()), \"s.DEG\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"share\">()), S<\"source\">()), \"(1 - s.ρ) ^ s.DEG\")));\n  return null;\n}))";
   });
 
   t("tests/reading.ray:18 on read", [&]() -> std::string {
@@ -1644,9 +2144,23 @@ int main(int argc, char** argv) {
     }
     return truthy(m_some(get(get(it, S<"equation">()), S<"terms">()), fn([=](const Args& a2) -> Value {
   auto t_1 = cell(arg(a2, 0));
-  return (truthy((truthy((truthy((!eq(get(t_1->v, S<"rule">()), null))) && truthy(eq(get(get(t_1->v, S<"rule">()), S<"id">()), "/2")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"space">()), S<"source">()), "1")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"share">()), S<"source">()), "s.n_f * (1 - s.ρ)")));
+  return (truthy((truthy((truthy((!eq(get(t_1->v, S<"rule">()), null))) && truthy(eq(get(get(t_1->v, S<"rule">()), S<"id">()), "/2")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"folds">()), S<"source">()), "-s.DEG")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"share">()), S<"source">()), "s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)")));
   return null;
-}))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/2\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"space\">()), S<\"source\">()), \"1\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"share\">()), S<\"source\">()), \"s.n_f * (1 - s.ρ)\")));\n  return null;\n}))";
+}))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/2\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"folds\">()), S<\"source\">()), \"-s.DEG\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"share\">()), S<\"source\">()), \"s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)\")));\n  return null;\n}))";
+  });
+
+  t("tests/reading.ray:19 on read", [&]() -> std::string {
+    Value it = K(S<"G">());
+    int guard = 0;
+    while (!truthy(eq(get(it, S<"name">()), "G"))) {
+      if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
+      get(it, S<"tick">());
+    }
+    return truthy(m_some(get(get(it, S<"equation">()), S<"terms">()), fn([=](const Args& a2) -> Value {
+  auto t_1 = cell(arg(a2, 0));
+  return (truthy((truthy((truthy((!eq(get(t_1->v, S<"rule">()), null))) && truthy(eq(get(get(t_1->v, S<"rule">()), S<"id">()), "/2")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"space">()), S<"source">()), "1")))) && truthy(eq(get(get(get(t_1->v, S<"doing">()), S<"share">()), S<"source">()), "(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)")));
+  return null;
+}))) ? std::string(PASS) : std::string("failed: ") + "m_some(get(get(it, S<\"equation\">()), S<\"terms\">()), fn([=](const Args& a2) -> Value {\n  auto t_1 = cell(arg(a2, 0));\n  return (truthy((truthy((truthy((!eq(get(t_1->v, S<\"rule\">()), null))) && truthy(eq(get(get(t_1->v, S<\"rule\">()), S<\"id\">()), \"/2\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"space\">()), S<\"source\">()), \"1\")))) && truthy(eq(get(get(get(t_1->v, S<\"doing\">()), S<\"share\">()), S<\"source\">()), \"(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)\")));\n  return null;\n}))";
   });
 
   t("tests/theorems.ray:8 on closure", [&]() -> std::string {
@@ -1686,7 +2200,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(eq(call(it, S<"concluded">(), { "vacuum.facing" }), "F = \\frac{1}{2}")) ? std::string(PASS) : std::string("failed: ") + "eq(call(it, S<\"concluded\">(), { \"vacuum.facing\" }), \"F = \\\\frac{1}{2}\")";
+    return truthy(eq(call(it, S<"concluded">(), { "vacuum.facing" }), "F = 1")) ? std::string(PASS) : std::string("failed: ") + "eq(call(it, S<\"concluded\">(), { \"vacuum.facing\" }), \"F = 1\")";
   });
 
   t("tests/theorems.ray:12 on closure", [&]() -> std::string {
@@ -1696,7 +2210,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(eq(call(it, S<"concluded">(), { "force.range" }), "\\lambda = \\frac{2}{\\rho}")) ? std::string(PASS) : std::string("failed: ") + "eq(call(it, S<\"concluded\">(), { \"force.range\" }), \"\\\\lambda = \\\\frac{2}{\\\\rho}\")";
+    return truthy(eq(call(it, S<"concluded">(), { "force.range" }), "\\lambda = \\frac{1}{\\rho}")) ? std::string(PASS) : std::string("failed: ") + "eq(call(it, S<\"concluded\">(), { \"force.range\" }), \"\\\\lambda = \\\\frac{1}{\\\\rho}\")";
   });
 
   t("tests/theorems.ray:13 on closure", [&]() -> std::string {
@@ -1726,7 +2240,7 @@ int main(int argc, char** argv) {
       if (++guard > 8 || !has(it, S<"tick">())) return SKIP;
       get(it, S<"tick">());
     }
-    return truthy(eq(len(get(it, S<"ids">())), 75.0)) ? std::string(PASS) : std::string("failed: ") + "eq(len(get(it, S<\"ids\">())), 75.0)";
+    return truthy(eq(len(get(it, S<"ids">())), 77.0)) ? std::string(PASS) : std::string("failed: ") + "eq(len(get(it, S<\"ids\">())), 77.0)";
   });
 
   t("tests/theorems.ray:16 on closure", [&]() -> std::string {

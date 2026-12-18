@@ -694,7 +694,11 @@ void main() {
   u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
   u32 c = i;
   if (i >= P.cells) { return; }
-  f32 rho = cel[0u * P.cells + c];
+  f32 s = 0.0;
+  for (u32 a = 0u; a < P.A; a++) {
+    s = s + clampf(st[wA(a, c)] + st[tA(a, c)] + st[aA(a, c)], 0.0, 1.0);
+  }
+  f32 rho = s / f32_of_u(P.A);
   f32 nf = cel[1u * P.cells + c];
   f32 F = 1.0;
   f32 omega = 1.0;
@@ -725,7 +729,11 @@ void main() {
   u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
   u32 c = i;
   if (i >= P.cells) { return; }
-  f32 rho = cel[0u * P.cells + c];
+  f32 s = 0.0;
+  for (u32 a = 0u; a < P.A; a++) {
+    s = s + clampf(st[nA(a, c)], 0.0, 1.0);
+  }
+  f32 rho = s / f32_of_u(P.A);
   f32 nf = cel[1u * P.cells + c];
   f32 F = 1.0;
   f32 omega = 1.0;
@@ -739,7 +747,7 @@ void main() {
   f32 fires1 = clampf(pow(((1.0 - rho)), DEG), 0.0, 1.0) * 1.0;
   if (fires1 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
-      st[dA(a, c)] = st[dA(a, c)] + clampf(point1_gate(clampf(st[wA(a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
+      st[dA(a, c)] = st[dA(a, c)] + clampf(point1_gate(clampf(st[nA(a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
     }
     dSpace = dSpace + fires1 * (0.0);
     f32 df1 = fires1 * (0.0) / DEG;

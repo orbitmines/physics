@@ -34,9 +34,9 @@ READ OFF THE CONTINUOUS MODEL - the term + \sigma \paren{1 - \omega}n of the con
 <sub>theorem · every rule is a function of its own match</sub>  
 
 ```
-every one of the 11 terms the line carries is a rule acting on the match it was handed
+every one of the 12 terms the line carries is a rule acting on the match it was handed
 none of them consults anything outside it, so agreement is carried and disagreement is only moved
-the DENSITY is pushed back at a = 2·\rho·\sigma·F + \nu + \frac{\nu·n_f}{DEG} + \nu·n_f - \sigma·\paren{1 - \omega} - \sigma·\omega, which is a different quantity
+the DENSITY is pushed back at a = 2·\rho·\sigma·F + 2·\sigma·F·\rho^(2) - 4·\rho·\sigma·\paren{1 - \rho}·F - 2·\rho·\sigma·\mu·\xi^(2)·F - \paren{1 - 2·\rho·\sigma·F}·\sigma·\paren{1 - \omega} - DEG·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu - \paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu·n_f - DEG·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu·\paren{\eta·h + 1 - \eta} - DEG·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu·\paren{1 - \omega}·\paren{\eta - \eta·h} - DEG·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG - 1)·\paren{2·\rho·\sigma·F - 1}·\nu·\paren{\eta - \eta·h}, which is a different quantity
 ```
 
 a rule reads the refs its match handed over and nothing else, so two worlds that agree about a match agree after it - a difference between them can be moved and cannot be made or unmade. What a meeting takes from the disturbed world it leaves as a hole in the undisturbed one, and the difference is the same size. So as much of the shortfall crosses a far shell as a near one, which is what the dilution argument wants
@@ -88,7 +88,7 @@ nothing restores \delta, so survives(r) = 1
 
 nothing in the line pushes \delta back, so the chance of surviving one step is one and the chance of surviving r of them is one. What is left at r is what spread there, and the dilution is the whole of the law
 
-**S = 0**  
+**S = \sigma·\paren{1 - \rho}·F**  
 <sub>theorem · read off the continuous model</sub>  
 
 ```
@@ -229,7 +229,7 @@ READ OFF THE CONTINUOUS MODEL - not one term of it but all of them, since this i
 
 ```
 the vacuum's channel - what the near body prevents, CARRIED as the \delta that spreads rather than multiplied onto it afterwards, over what the far one is open to:
-  S = 0,  thinned \frac{\delta·r̄^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega},  open to m̄'
+  S = \sigma·\paren{1 - \rho}·F,  thinned \frac{\delta·r̄^{-\paren{D - 1}}·\paren{2·n_f + 1}}{\omega},  open to m̄'
   = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·r̄^{-\paren{D - 1}}·\paren{2·n_{f} + 1}·m̄'}{\sigma·F·\rho}
 the meetings' channel - the two bodies' own radiation, meeting:
   = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·\omega·A·\paren{1 - \paren{1 - \sigma·F·\rho}^(R̄)}·\paren{\frac{2·\sigma·F·r̄^{-\paren{D - 1}}·c̄^{2 - D}·\mathcal{D}·\mathcal{D}'}{D - 2} + 2·\binom{2·\paren{D - 2}}{D - 2}·r̄^{3 - 2·D}·\ln\paren{\frac{r̄}{c̄}}·\mathcal{D}·\mathcal{D}'}·m̄'}{\sigma·F·\rho}
@@ -239,23 +239,23 @@ g_N = \frac{l.choose\paren{m̄_{x·l.DEG·\paren{1 - \beta}}}·A·\paren{1 - \pa
 
 TWO CHANNELS, and they are not the same thing counted over. The vacuum's needs neither body to emit anything: the near one prevents an expansion, that shortfall spreads, and the far one is pushed into it because fewer rays arrive from that side. The meetings' needs both: it is the cross piece of the quadratic, one body's radiation meeting the other's, and it carries both masses. What a body feels is everything that arrives at it, and things that arrive add. AND THE EXPANSION IS NOT A THIRD: a body prevents the splitting around it, and that one missing making is read as room that never appeared where there is nothing in the way, and as something arriving where there is. Asking what force a body feels puts a body in the way, so it is the second reading - counting both would count one shortfall twice
 
-**what is made = \nu·\paren{1 - \rho}**  
+**what is made = \nu·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG)**  
 <sub>theorem · read off the continuous model</sub>  
 
 ```
-read off the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density
+read off the term + \nu \paren{1 - \rho}^(DEG) of the continuous model: DEG rays a firing, at rate \nu, on the share \paren{1 - \rho}^(DEG) of the matches, of degree 0 in the density
 ```
 
-READ OFF THE CONTINUOUS MODEL - the term + \nu \paren{1 - \rho} of the continuous model: DEG rays a firing, at rate \nu, on the share 1 - \rho of the matches, of degree 0 in the density; what this fact takes from it is below. CREATION makes at \nu·\paren{1 - \rho} - its rate, times what its gates let through, times the density to the power its quantifier gives
+READ OFF THE CONTINUOUS MODEL - the term + \nu \paren{1 - \rho}^(DEG) of the continuous model: DEG rays a firing, at rate \nu, on the share \paren{1 - \rho}^(DEG) of the matches, of degree 0 in the density; what this fact takes from it is below. CREATION makes at \nu·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG) - its rate, times what its gates let through, times the density to the power its quantifier gives
 
-**\rho_\infty = \text{the } \rho \text{ where } \rho = 1 - F·\rho^(2)**  
+**\rho_\infty = \text{the } \rho \text{ where } \paren{\rho^(2) + 1 - \rho}^(DEG) - \rho^(2) = 0**  
 <sub>theorem · where the making pays for the taking</sub>  
 
 ```
-\nu·\paren{1 - \rho} = \sigma·F·\rho^(2)
+\nu·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG) = \sigma·F·\rho^(2)
 rays a way made by a firing: 1,  taken by a meeting: -1
-1·\nu·\paren{1 - \rho} + -1·\sigma·F·\rho^(2) = 1 - \rho - F·\rho^(2) = 0
-\rho_\infty = \text{the } \rho \text{ where } \rho = 1 - F·\rho^(2)
+1·\nu·\paren{\sigma·F·\rho^(2) + 1 - \rho}^(DEG) + -1·\sigma·F·\rho^(2) = \paren{\rho^(2) + 1 - \rho}^(DEG) - \rho^(2) = 0
+\rho_\infty = \text{the } \rho \text{ where } \paren{\rho^(2) + 1 - \rho}^(DEG) - \rho^(2) = 0
 ```
 
 the vacuum settles where a neutral point's splitting exactly pays for what the meetings take, counted on ONE WAY: a firing lights every way of its point, one ray each, and a meeting takes the one ray on each of the two ways its edge is. Counted per firing instead, a creation's DEG would stand against a meeting's two, and that is wrong by the ways a point has over the ends an edge has - a point has DEG ways but only DEG/2 edges of its own. On one way the lattice's count is gone: one equation in one unknown, one root that is not negative, so the density is FIXED by the rules rather than chosen, and it is the same on every lattice

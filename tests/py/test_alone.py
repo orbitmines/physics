@@ -57,29 +57,45 @@ def _outcome(fixture, label):
 
 
 class TestG(unittest.TestCase):
-    _want("alone", lambda: G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1), "tests/field.ray:10 on alone", lambda it: eq(it.ticks, 5), 7, lambda it: all(ge(v, 0) for v in it.n))
+    _want("alone", lambda: G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1), "tests/field.ray:13 on alone", lambda it: eq(it.ticks, 5), 7, lambda it: all(ge(v, 0) for v in it.n))
 
-    def test_tests_field_ray_10_on_alone(self):
-        got = _outcome("alone", "tests/field.ray:10 on alone")
+    def test_tests_field_ray_13_on_alone(self):
+        got = _outcome("alone", "tests/field.ray:13 on alone")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "all(ge(v, 0) for v in it.n)")
 
-    _want("alone", lambda: G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1), "tests/field.ray:11 on alone", lambda it: eq(it.ticks, 5), 7, lambda it: gt(it.mean, 0))
+    _want("alone", lambda: G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1), "tests/field.ray:14 on alone", lambda it: eq(it.ticks, 5), 7, lambda it: gt(it.mean, 0))
 
-    def test_tests_field_ray_11_on_alone(self):
-        got = _outcome("alone", "tests/field.ray:11 on alone")
+    def test_tests_field_ray_14_on_alone(self):
+        got = _outcome("alone", "tests/field.ray:14 on alone")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "gt(it.mean, 0)")
 
-    _want("alone", lambda: G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1), "tests/field.ray:12 on alone", lambda it: eq(it.ticks, 5), 7, lambda it: all(ge(v, 0) for v in it.rho))
+    _want("alone", lambda: G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1), "tests/field.ray:15 on alone", lambda it: eq(it.ticks, 5), 7, lambda it: all(ge(v, 0) for v in it.rho))
 
-    def test_tests_field_ray_12_on_alone(self):
-        got = _outcome("alone", "tests/field.ray:12 on alone")
+    def test_tests_field_ray_15_on_alone(self):
+        got = _outcome("alone", "tests/field.ray:15 on alone")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "all(ge(v, 0) for v in it.rho)")
+
+    _want("alone", lambda: G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1), "tests/field.ray:20 on alone", lambda it: ((eq(it.cells, 81) and eq(it.seed, 1)) and eq(it.ticks, 1)), 3, lambda it: lt(abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001))
+
+    def test_tests_field_ray_20_on_alone(self):
+        got = _outcome("alone", "tests/field.ray:20 on alone")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)")
+
+    _want("alone", lambda: G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1), "tests/field.ray:23 on alone", lambda it: ((eq(it.cells, 81) and eq(it.seed, 2)) and eq(it.ticks, 1)), 3, lambda it: lt(abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05))
+
+    def test_tests_field_ray_23_on_alone(self):
+        got = _outcome("alone", "tests/field.ray:23 on alone")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)")
 
     _want("alone", lambda: G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1), "tests/motion.ray:13 on alone", lambda it: (eq(len(it.holes), 1) and eq(it.ticks, 20)), 22, lambda it: ge(elem(it.holes, 0).px_now, 400))
 

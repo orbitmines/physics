@@ -7,15 +7,10 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Measured
-ray_impl_field "header" : object := do
+namespace Played
+ray_impl_field "cached" : Bool := do
   return ωnull
-ray_impl_field "columns" : object := do
-  return ωnull
-ray_impl_getter "rows" : Float := do
-  if true then return (← ωelem (← ωget self "header") ("rows" : String))
-  return ωnull
-end Measured
+end Played
 
 
 

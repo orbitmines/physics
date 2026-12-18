@@ -7,54 +7,18 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Ball
-ray_impl_static "seen_in" (g_0 : Geometry) (D_0 : Float) : (RList Vector) := do
-  let seen_0 ← IO.mkRef (← RMap.new)
-  if true then return (← dot! (← ωget (← g_0.get) "offsets") rreduce ((← ωlst #[]), (fn! [out_2 o_2] do
-    let v_2 ← IO.mkRef (← new! Vector («components» := (← dot! (← ωget (← o_2.get) "components") rtake ((← D_0.get)))))
-    if !ωtruthy (← ωorV (← ωeqv (← ωget (← v_2.get) "norm") (0 : Float)) (do pure (← ωeqv (← ωelem (← seen_0.get) (← ωget (← v_2.get) "key")) true))) then
-      (ωatSetter (← seen_0.get) (← ωget (← v_2.get) "key")) true
-      (← dot! (← out_2.get) rpush ((← v_2.get))) |> ωsink
-      pure ()
-    if true then return (← out_2.get)
-    return ωnull)))
+namespace RarPoint
+ray_impl_field "gbar" : Float := do
   return ωnull
-ray_impl_static "walk" (offsets_0 : (RList Vector)) (R_0 : Float) : (RList Value) := do
-  let D_0 ← IO.mkRef (← dot! (← ωget (← ωelem (← offsets_0.get) (0 : Float)) "components") rlength ())
-  let o_0 ← IO.mkRef (← call! (← cls% Vector) "zero" ((← D_0.get)))
-  let seen_0 ← IO.mkRef (← RMap.new)
-  (ωatSetter (← seen_0.get) (← ωget (← o_0.get) "key")) true
-  let shells_0 ← IO.mkRef (← ωlst #[(← ωlst #[(← new! Reached («at» := (← o_0.get), «from» := (← o_0.get)))])])
-  for i1 in [0:ωrangeN (← R_0.get)] do
-    let __1 ← IO.mkRef (ωnatF i1)
-    let next__1 ← IO.mkRef (← ωlst #[])
-    for e2 in (← ωitems (← dot! (← shells_0.get) rlast ())) do
-      let p_2 ← IO.mkRef e2
-      for e3 in (← ωitems (← offsets_0.get)) do
-        let d_3 ← IO.mkRef e3
-        let q_3 ← IO.mkRef (← ωadd (← ωget (← p_2.get) "at") (← d_3.get))
-        if !ωtruthy (← ωeqv (← ωelem (← seen_0.get) (← ωget (← q_3.get) "key")) true) then
-          (ωatSetter (← seen_0.get) (← ωget (← q_3.get) "key")) true
-          (← dot! (← next__1.get) rpush ((← new! Reached («at» := (← q_3.get), «from» := (← ωget (← p_2.get) "at"))))) |> ωsink
-          pure ()
-        pure ()
-      Value.null |> ωsink
-      pure ()
-    Value.null |> ωsink
-    (← dot! (← shells_0.get) rpush ((← next__1.get))) |> ωsink
-    pure ()
-  Value.null |> ωsink
-  if true then return (← shells_0.get)
+ray_impl_field "gobs" : Float := do
   return ωnull
-ray_impl_static "film" (id_0 : String) (what_0 : String) (theory_0 : Theory) (D_0 : Float) (R_0 : Float) : Picture := do
-  let shells_0 ← IO.mkRef (← call! (← cls% Ball) "walk" ((← call! (← cls% Ball) "seen_in" ((← ωget (← theory_0.get) "lattice"), (← D_0.get))), (← R_0.get)))
-  let PER_0 ← IO.mkRef (40 : Float)
-  let HOLD_0 ← IO.mkRef (2 : Float)
-  if true then return (← new! Picture («id» := (← id_0.get), «what» := (← what_0.get), «width» := (540 : Float), «height» := (540 : Float), «frames» := (← ωmul ((← ωadd (← ωadd (← R_0.get) (1 : Float)) (← HOLD_0.get))) (← PER_0.get)), «paint» := (fn! [(played_2 : Played)] do
-    if true then return (← new! Walking («shells» := (← shells_0.get), «D» := (← D_0.get), «R» := (← R_0.get), «per» := (← PER_0.get), «n» := (← ωmul ((← ωadd (← ωadd (← R_0.get) (1 : Float)) (← HOLD_0.get))) (← PER_0.get))))
-    return ωnull)))
+ray_impl_field "galaxy" : Float := do
   return ωnull
-end Ball
+ray_impl_field "R" : Float := do
+  return ωnull
+ray_impl_field "name" : String := do
+  return ("" : String)
+end RarPoint
 
 
 

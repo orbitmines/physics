@@ -52,8 +52,6 @@ pub(crate) fn load() {
   cls("Bodies", "Node", c_Bodies::define);
   cls("Hole", "Source", c_Hole::define);
   cls("Field", "Node", c_Field::define);
-  cls("Rates", "Node", c_Rates::define);
-  cls("Grid", "Node", c_Grid::define);
   cls("Solve", "Node", c_Solve::define);
   cls("Piece", "Node", c_Piece::define);
   cls("Braced", "Node", c_Braced::define);
@@ -1573,37 +1571,37 @@ pub mod c_World {
   pub mod m_grow {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let from_0 = cell(&arg(a1, 0));
-      let beyond_0 = cell(&Value::Null); wr(&beyond_0, &get(&rd(&from_0), "across"));
+    let boundary_0 = cell(&arg(a1, 0));
+      let beyond_0 = cell(&Value::Null); wr(&beyond_0, &get(&rd(&boundary_0), "across"));
       if truthy(&(!eq(&rd(&beyond_0), &Value::Null))) {
         let hub_0 = cell(&Value::Null); wr(&hub_0, &(if truthy(&get(&get(&rd(&beyond_0), "vertex"), "alive")) { own(&get(&rd(&beyond_0), "vertex")) } else { own(&get(&get(&rd(&beyond_0), "vertex"), "folded_into")) }));
         set(&rd(&hub_0), "density", &add(&get(&rd(&hub_0), "density"), &1.0));
         return own(&rd(&hub_0));
       }
-      return own(&call(&self_, "put_on", args![rd(&from_0)]));
+      return own(&call(&self_, "put_on", args![rd(&boundary_0)]));
       Value::Null
     }
   }
   pub mod m_put_on {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let from_0 = cell(&arg(a1, 0));
+    let boundary_0 = cell(&arg(a1, 0));
       let g_0 = cell(&Value::Null); wr(&g_0, &get(&self_, "geometry"));
-      let d_0 = cell(&Value::Null); wr(&d_0, &get(&get(&rd(&from_0), "ray"), "exit"));
-      let at_0 = cell(&Value::Null); wr(&at_0, &add(&get(&get(&rd(&from_0), "vertex"), "at"), &elem(&get(&rd(&g_0), "offsets"), &rd(&d_0))));
+      let d_0 = cell(&Value::Null); wr(&d_0, &get(&get(&rd(&boundary_0), "ray"), "exit"));
+      let at_0 = cell(&Value::Null); wr(&at_0, &add(&get(&get(&rd(&boundary_0), "vertex"), "at"), &elem(&get(&rd(&g_0), "offsets"), &rd(&d_0))));
       if truthy(&ge(&len(&get(&self_, "vertices")), &get(&self_, "bound"))) {
         return own(&Value::Null);
       }
       if truthy(&(!truthy(&call(&self_, "within_margin", args![rd(&at_0)])))) {
         return own(&Value::Null);
       }
-      let beyond_0 = cell(&Value::Null); wr(&beyond_0, &get(&rd(&from_0), "across"));
+      let beyond_0 = cell(&Value::Null); wr(&beyond_0, &get(&rd(&boundary_0), "across"));
       let v_0 = cell(&Value::Null); wr(&v_0, &call(&self_, "fresh", args![rd(&at_0)]));
-      call(&make_k(&k!("Edge"), args![]), "link", args![get(&elem(&get(&rd(&v_0), "rays"), &call(&rd(&g_0), "opposite", args![rd(&d_0)])), "terminal"), rd(&from_0)]);
+      call(&make_k(&k!("Edge"), args![]), "link", args![get(&elem(&get(&rd(&v_0), "rays"), &call(&rd(&g_0), "opposite", args![rd(&d_0)])), "terminal"), rd(&boundary_0)]);
       if truthy(&(truthy(&(!eq(&rd(&beyond_0), &Value::Null))) && truthy(&get(&get(&rd(&beyond_0), "vertex"), "alive")))) {
         call(&make_k(&k!("Edge"), args![]), "link", args![get(&elem(&get(&rd(&v_0), "rays"), &rd(&d_0)), "terminal"), rd(&beyond_0)]);
       }
-      let here_0 = cell(&Value::Null); wr(&here_0, &get(&rd(&from_0), "vertex"));
+      let here_0 = cell(&Value::Null); wr(&here_0, &get(&rd(&boundary_0), "vertex"));
       for e1 in items(&filt(&rng(&get(&rd(&g_0), "DEG")), &{ let self_: Value = self_.clone(); cl!(d_0, g_0); fnv(move |a4: &[&Value]| -> Value {
         let self_: &Value = &self_;
         let e_3 = cell(&arg(a4, 0));
@@ -1770,12 +1768,12 @@ pub mod c_World {
       };
       for e1 in items(&get(&get(&self_, "theory"), "rules")) {
         let rule_1 = cell(&e1);
-        call(&self_, "pass", args![rd(&rule_1)]);
+        call(&self_, "one_pass", args![rd(&rule_1)]);
       };
       Value::Null
     }
   }
-  pub mod m_pass {
+  pub mod m_one_pass {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let rule_0 = cell(&arg(a1, 0));
@@ -2139,7 +2137,7 @@ pub mod c_World {
     c.getter("live", g_live::f);//<
     c.method("all", m_all::f);//<
     c.getter("tick", g_tick::f);//<
-    c.method("pass", m_pass::f);//<
+    c.method("one_pass", m_one_pass::f);//<
     c.field("meets_at_points", |self_: &Value| -> Value { own(&false) });//<
     c.field("spreads_record", |self_: &Value| -> Value { own(&true) });//<
     c.getter("meet_at_points", g_meet_at_points::f);//<
@@ -2822,7 +2820,7 @@ pub mod c_Field {
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let t_0 = cell(&arg(a1, 0)); let c__0 = cell(&arg(a1, 1)); let i_0 = cell(&arg(a1, 2));
       let s_0 = cell(&Value::Null); wr(&s_0, &call(&self_, "symbols", args![rd(&c__0)]));
-      set(&rd(&s_0), &tos(&sv!["ρ"]), &call(&self_, "activity", args![elem(&get(&self_, "was"), &rd(&i_0))]));
+      set(&rd(&s_0), &tos(&sv!["ρ"]), &call(&self_, "activity", args![call(&self_, "standing_now", args![rd(&i_0)])]));
       let v_0 = cell(&Value::Null); wr(&v_0, &call(&get(&get(&rd(&t_0), "doing"), "share"), "at", args![rd(&s_0)]));
       return own(&(if truthy(&lt(&rd(&v_0), &0.0)) { own(&0.0) } else { own(&((if truthy(&gt(&rd(&v_0), &1.0)) { own(&1.0) } else { own(&rd(&v_0)) }))) }));
       Value::Null
@@ -2964,10 +2962,34 @@ pub mod c_Field {
       Value::Null
     }
   }
+  pub mod m_standing_now {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let i_0 = cell(&arg(a1, 0));
+      return own(&(if truthy(&get(&self_, "moved")) { own(&elem(&get(&self_, "out"), &rd(&i_0))) } else { own(&call(&self_, "view", args![rd(&i_0)])) }));
+      Value::Null
+    }
+  }
+  pub mod g_sweep_now {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      for i1 in 0..(num(&get(&self_, "cells")).ceil() as i64) {
+        let c__1 = cell(&(i1 as f64));
+        let total_1 = cell(&Value::Null); wr(&total_1, &0.0);
+        for i2 in 0..(num(&get(&self_, "A")).ceil() as i64) {
+          let a_2 = cell(&(i2 as f64));
+          wr(&total_1, &add(&rd(&total_1), &call(&self_, "activity", args![call(&self_, "standing_now", args![add(&mul(&rd(&a_2), &get(&self_, "cells")), &rd(&c__1))])])));
+        };
+        set_at(&get(&self_, "rho"), &rd(&c__1), &div(&rd(&total_1), &get(&self_, "A")));
+      };
+      Value::Null
+    }
+  }
   pub mod m_create {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let terms_0 = cell(&arg(a1, 0));
+      get(&self_, "sweep_now");
       for e1 in items(&rd(&terms_0)) {
         let t_1 = cell(&e1);
         for i2 in 0..(num(&get(&self_, "cells")).ceil() as i64) {
@@ -3515,6 +3537,15 @@ pub mod c_Field {
       Value::Null
     }
   }
+  pub mod m_filled {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let rho_0 = cell(&arg(a1, 0));
+      set(&self_, "n", &filled(&mul(&get(&self_, "cells"), &get(&self_, "A")), &rd(&rho_0)));
+      return own(&self_);
+      Value::Null
+    }
+  }
   pub mod m_thrown {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
@@ -3756,6 +3787,8 @@ pub mod c_Field {
     c.method("sinks_at", m_sinks_at::f);//<
     c.method("drift_from", m_drift_from::f);//<
     c.method("owns", m_owns::f);//<
+    c.method("standing_now", m_standing_now::f);//<
+    c.getter("sweep_now", g_sweep_now::f);//<
     c.method("create", m_create::f);//<
     c.method("bodily", m_bodily::f);//<
     c.method("crossing", m_crossing::f);//<
@@ -3804,6 +3837,7 @@ pub mod c_Field {
     c.getter("block", g_block::f);//<
     c.method("mass", m_mass::f);//<
     c.method("lean_toward", m_lean_toward::f);//<
+    c.method("filled", m_filled::f);//<
     c.method("thrown", m_thrown::f);//<
     c.getter("tick", g_tick::f);//<
     c.getter("sweep_n", g_sweep_n::f);//<
@@ -3813,47 +3847,8 @@ pub mod c_Field {
   }
 }
 
-pub mod c_Rates {
-  use crate::rt::*;
-  pub fn define(c: &mut Cls) {
-    c.field_none("nu");//<
-    c.field_none("sigma");//<
-    c.field_none("F");//<
-    c.field_none("DEG");//<
-    c.field_none("D");//<
-    c.field("g", |self_: &Value| -> Value { own(&0.0) });//<
-  }
-}
-
-pub mod c_Grid {
-  use crate::rt::*;
-  pub fn define(c: &mut Cls) {
-    c.field_none("L");//<
-    c.field_none("n");//<
-    c.field_none("s");//<
-    c.field_none("rho");//<
-    c.field_none("passes");//<
-    c.field_none("settled");//<
-    c.field_none("imbalance");//<
-  }
-}
-
 pub mod c_Solve {
   use crate::rt::*;
-  pub mod s_settles {
-    use crate::rt::*;
-    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let R_0 = cell(&arg(a1, 0));
-      let a_0 = cell(&Value::Null); wr(&a_0, &mul(&get(&rd(&R_0), "sigma"), &get(&rd(&R_0), "F")));
-      let b_0 = cell(&Value::Null); wr(&b_0, &get(&rd(&R_0), "nu"));
-      let c__0 = cell(&Value::Null); wr(&c__0, &neg(&get(&rd(&R_0), "nu")));
-      if truthy(&eq(&rd(&a_0), &0.0)) {
-        return own(&1.0);
-      }
-      return own(&div(&(add(&neg(&rd(&b_0)), &m_sqrt(&(sub(&mul(&rd(&b_0), &rd(&b_0)), &mul(&mul(&4.0, &rd(&a_0)), &rd(&c__0))))))), &(mul(&2.0, &rd(&a_0)))));
-      Value::Null
-    }
-  }
   pub mod s_root {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
@@ -3891,193 +3886,8 @@ pub mod c_Solve {
       Value::Null
     }
   }
-  pub mod s_sweep {
-    use crate::rt::*;
-    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let R_0 = cell(&arg(a1, 0)); let geometry_0 = cell(&arg(a1, 1)); let radius_0 = cell(&arg(a1, 2)); let size_0 = cell(&arg(a1, 3)); let passes_0 = cell(&arg(a1, 4)); let tol_0 = cell(&arg(a1, 5));
-      if truthy(&eq(&rd(&size_0), &Value::Null)) {
-        wr(&size_0, &41.0);
-      }
-      if truthy(&eq(&rd(&passes_0), &Value::Null)) {
-        wr(&passes_0, &400.0);
-      }
-      if truthy(&eq(&rd(&tol_0), &Value::Null)) {
-        wr(&tol_0, &0.000000000001);
-      }
-      let L_0 = cell(&Value::Null); wr(&L_0, &rd(&size_0));
-      let D_0 = cell(&Value::Null); wr(&D_0, &get(&rd(&geometry_0), "D"));
-      let rho_0 = cell(&Value::Null); wr(&rho_0, &call(&k!("Solve"), "settles", args![rd(&R_0)]));
-      let c__0 = cell(&Value::Null); wr(&c__0, &div(&sub(&rd(&L_0), &1.0), &2.0));
-      let cells_0 = cell(&Value::Null); wr(&cells_0, &power(&rd(&L_0), &rd(&D_0)));
-      let stride_0 = cell(&Value::Null); wr(&stride_0, &m_map(&rng(&rd(&D_0)), args![{ let self_: Value = self_.clone(); cl!(L_0); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let i_2 = cell(&arg(a3, 0));
-        return own(&power(&rd(&L_0), &rd(&i_2)));
-        Value::Null
-      }) }]));
-      let step_0 = cell(&Value::Null); wr(&step_0, &m_map(&get(&rd(&geometry_0), "offsets"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let v_2 = cell(&arg(a3, 0));
-        return own(&m_map(&get(&rd(&v_2), "components"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a5: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let x_4 = cell(&arg(a5, 0));
-          return own(&m_round(&rd(&x_4)));
-          Value::Null
-        }) }]));
-        Value::Null
-      }) }]));
-      let M_0 = cell(&Value::Null); wr(&M_0, &len(&rd(&step_0)));
-      let shift_0 = cell(&Value::Null); wr(&shift_0, &m_map(&rd(&step_0), args![{ let self_: Value = self_.clone(); cl!(D_0, stride_0); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let v_2 = cell(&arg(a3, 0));
-        return own(&m_sum(&m_map(&rng(&rd(&D_0)), args![{ let self_: Value = self_.clone(); cl!(v_2, stride_0); fnv(move |a5: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let i_4 = cell(&arg(a5, 0));
-          return own(&mul(&elem(&rd(&v_2), &rd(&i_4)), &elem(&rd(&stride_0), &rd(&i_4))));
-          Value::Null
-        }) }])));
-        Value::Null
-      }) }]));
-      let opp_0 = cell(&Value::Null); wr(&opp_0, &m_map(&rd(&step_0), args![{ let self_: Value = self_.clone(); cl!(step_0); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let v_2 = cell(&arg(a3, 0));
-        return own(&or_else(&m_index_of(&rd(&step_0), args![m_map(&rd(&v_2), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a5: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let x_4 = cell(&arg(a5, 0));
-          return own(&sub(&0.0, &rd(&x_4)));
-          Value::Null
-        }) }])]), || own(&neg(&1.0))));
-        Value::Null
-      }) }]));
-      let coord_0 = cell(&Value::Null); wr(&coord_0, &{ let self_: Value = self_.clone(); cl!(D_0, stride_0, L_0); fnv(move |a2: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let k_1 = cell(&arg(a2, 0));
-        return own(&m_map(&rng(&rd(&D_0)), args![{ let self_: Value = self_.clone(); cl!(k_1, stride_0, L_0); fnv(move |a4: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let i_3 = cell(&arg(a4, 0));
-          return own(&modulo(&m_floor(&(div(&rd(&k_1), &elem(&rd(&stride_0), &rd(&i_3))))), &rd(&L_0)));
-          Value::Null
-        }) }]));
-        Value::Null
-      }) });
-      let is_matter_0 = cell(&Value::Null); wr(&is_matter_0, &m_map(&rng(&rd(&cells_0)), args![{ let self_: Value = self_.clone(); cl!(coord_0, D_0, c__0, radius_0); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let k_2 = cell(&arg(a3, 0));
-        let p_2 = cell(&Value::Null); wr(&p_2, &invoke(&rd(&coord_0), args![rd(&k_2)]));
-        return own(&le(&m_sqrt(&(m_sum(&m_map(&rng(&rd(&D_0)), args![{ let self_: Value = self_.clone(); cl!(p_2, c__0); fnv(move |a5: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let i_4 = cell(&arg(a5, 0));
-          return own(&power(&(sub(&elem(&rd(&p_2), &rd(&i_4)), &rd(&c__0))), &2.0));
-          Value::Null
-        }) }])))), &rd(&radius_0)));
-        Value::Null
-      }) }]));
-      let n_0 = cell(&Value::Null); wr(&n_0, &filled(&mul(&rd(&cells_0), &rd(&M_0)), &div(&rd(&rho_0), &rd(&M_0))));
-      let next_0 = cell(&Value::Null); wr(&next_0, &filled(&mul(&rd(&cells_0), &rd(&M_0)), &0.0));
-      let s_0 = cell(&Value::Null); wr(&s_0, &filled(&rd(&cells_0), &1.0));
-      let settled_0 = cell(&Value::Null); wr(&settled_0, &false);
-      let done_0 = cell(&Value::Null); wr(&done_0, &0.0);
-      while truthy(&(truthy(&lt(&rd(&done_0), &rd(&passes_0))) && truthy(&(!truthy(&rd(&settled_0)))))) {
-        for i1 in 0..(num(&mul(&rd(&cells_0), &rd(&M_0))).ceil() as i64) {
-          let i_1 = cell(&(i1 as f64));
-          set_at(&rd(&next_0), &rd(&i_1), &0.0);
-        };
-        let moved_0 = cell(&Value::Null); wr(&moved_0, &0.0);
-        for i1 in 0..(num(&rd(&cells_0)).ceil() as i64) {
-          let k_1 = cell(&(i1 as f64));
-          let tot_1 = cell(&Value::Null); wr(&tot_1, &m_sum(&m_map(&rng(&rd(&M_0)), args![{ let self_: Value = self_.clone(); cl!(n_0, k_1, M_0); fnv(move |a4: &[&Value]| -> Value {
-            let self_: &Value = &self_;
-            let d_3 = cell(&arg(a4, 0));
-            return own(&elem(&rd(&n_0), &add(&mul(&rd(&k_1), &rd(&M_0)), &rd(&d_3))));
-            Value::Null
-          }) }])));
-          let made_1 = cell(&Value::Null); wr(&made_1, &(if truthy(&elem(&rd(&is_matter_0), &rd(&k_1))) { own(&0.0) } else { own(&mul(&get(&rd(&R_0), "nu"), &((if truthy(&gt(&sub(&1.0, &rd(&tot_1)), &0.0)) { own(&sub(&1.0, &rd(&tot_1))) } else { own(&0.0) })))) }));
-          let sp_1 = cell(&Value::Null); wr(&sp_1, &div(&1.0, &elem(&rd(&s_0), &rd(&k_1))));
-          for i2 in 0..(num(&rd(&M_0)).ceil() as i64) {
-            let d_2 = cell(&(i2 as f64));
-            let here_2 = cell(&Value::Null); wr(&here_2, &elem(&rd(&n_0), &add(&mul(&rd(&k_1), &rd(&M_0)), &rd(&d_2))));
-            let facing_2 = cell(&Value::Null); wr(&facing_2, &elem(&rd(&n_0), &add(&mul(&rd(&k_1), &rd(&M_0)), &((if truthy(&lt(&elem(&rd(&opp_0), &rd(&d_2)), &0.0)) { own(&rd(&d_2)) } else { own(&elem(&rd(&opp_0), &rd(&d_2))) })))));
-            let killed_2 = cell(&Value::Null); wr(&killed_2, &mul(&mul(&mul(&mul(&get(&rd(&R_0), "sigma"), &(sub(&1.0, &get(&rd(&R_0), "g")))), &rd(&here_2)), &rd(&facing_2)), &get(&rd(&R_0), "F")));
-            let left_2 = cell(&Value::Null); wr(&left_2, &sub(&sub(&add(&rd(&here_2), &div(&rd(&made_1), &rd(&M_0))), &rd(&killed_2)), &((if truthy(&elem(&rd(&is_matter_0), &rd(&k_1))) { own(&rd(&here_2)) } else { own(&0.0) }))));
-            wr(&left_2, &(if truthy(&lt(&rd(&left_2), &0.0)) { own(&0.0) } else { own(&rd(&left_2)) }));
-            let p_2 = cell(&Value::Null); wr(&p_2, &invoke(&rd(&coord_0), args![rd(&k_1)]));
-            let inside_2 = cell(&Value::Null); wr(&inside_2, &m_every(&rng(&rd(&D_0)), args![{ let self_: Value = self_.clone(); cl!(p_2, step_0, d_2, L_0); fnv(move |a5: &[&Value]| -> Value {
-              let self_: &Value = &self_;
-              let i_4 = cell(&arg(a5, 0));
-              return own(&(truthy(&ge(&add(&elem(&rd(&p_2), &rd(&i_4)), &elem(&elem(&rd(&step_0), &rd(&d_2)), &rd(&i_4))), &0.0)) && truthy(&lt(&add(&elem(&rd(&p_2), &rd(&i_4)), &elem(&elem(&rd(&step_0), &rd(&d_2)), &rd(&i_4))), &rd(&L_0)))));
-              Value::Null
-            }) }]));
-            if truthy(&rd(&inside_2)) {
-              set_at(&rd(&next_0), &add(&mul(&(add(&rd(&k_1), &elem(&rd(&shift_0), &rd(&d_2)))), &rd(&M_0)), &rd(&d_2)), &add(&elem(&rd(&next_0), &add(&mul(&(add(&rd(&k_1), &elem(&rd(&shift_0), &rd(&d_2)))), &rd(&M_0)), &rd(&d_2))), &mul(&rd(&left_2), &rd(&sp_1))));
-              set_at(&rd(&next_0), &add(&mul(&rd(&k_1), &rd(&M_0)), &rd(&d_2)), &add(&elem(&rd(&next_0), &add(&mul(&rd(&k_1), &rd(&M_0)), &rd(&d_2))), &mul(&rd(&left_2), &(sub(&1.0, &rd(&sp_1))))));
-            }
-          };
-        };
-        for i1 in 0..(num(&mul(&rd(&cells_0), &rd(&M_0))).ceil() as i64) {
-          let i_1 = cell(&(i1 as f64));
-          let delta_1 = cell(&Value::Null); wr(&delta_1, &m_abs(&(sub(&elem(&rd(&next_0), &rd(&i_1)), &elem(&rd(&n_0), &rd(&i_1))))));
-          if truthy(&gt(&rd(&delta_1), &rd(&moved_0))) {
-            wr(&moved_0, &rd(&delta_1));
-          }
-          set_at(&rd(&n_0), &rd(&i_1), &elem(&rd(&next_0), &rd(&i_1)));
-        };
-        wr(&settled_0, &lt(&rd(&moved_0), &rd(&tol_0)));
-        wr(&done_0, &add(&rd(&done_0), &1.0));
-      }
-      let dens_0 = cell(&Value::Null); wr(&dens_0, &m_map(&rng(&rd(&cells_0)), args![{ let self_: Value = self_.clone(); cl!(M_0, n_0); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let k_2 = cell(&arg(a3, 0));
-        return own(&m_sum(&m_map(&rng(&rd(&M_0)), args![{ let self_: Value = self_.clone(); cl!(n_0, k_2, M_0); fnv(move |a5: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let d_4 = cell(&arg(a5, 0));
-          return own(&elem(&rd(&n_0), &add(&mul(&rd(&k_2), &rd(&M_0)), &rd(&d_4))));
-          Value::Null
-        }) }])));
-        Value::Null
-      }) }]));
-      let imbalance_0 = cell(&Value::Null); wr(&imbalance_0, &m_map(&rng(&rd(&cells_0)), args![{ let self_: Value = self_.clone(); cl!(coord_0, D_0, M_0, n_0, step_0, c__0); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let k_2 = cell(&arg(a3, 0));
-        let p_2 = cell(&Value::Null); wr(&p_2, &invoke(&rd(&coord_0), args![rd(&k_2)]));
-        let f_2 = cell(&Value::Null); wr(&f_2, &m_map(&rng(&rd(&D_0)), args![{ let self_: Value = self_.clone(); cl!(M_0, n_0, k_2, step_0); fnv(move |a5: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let i_4 = cell(&arg(a5, 0));
-          return own(&m_sum(&m_map(&rng(&rd(&M_0)), args![{ let self_: Value = self_.clone(); cl!(n_0, k_2, M_0, step_0, i_4); fnv(move |a7: &[&Value]| -> Value {
-            let self_: &Value = &self_;
-            let d_6 = cell(&arg(a7, 0));
-            return own(&mul(&elem(&rd(&n_0), &add(&mul(&rd(&k_2), &rd(&M_0)), &rd(&d_6))), &elem(&elem(&rd(&step_0), &rd(&d_6)), &rd(&i_4))));
-            Value::Null
-          }) }])));
-          Value::Null
-        }) }]));
-        let r_2 = cell(&Value::Null); wr(&r_2, &m_map(&rng(&rd(&D_0)), args![{ let self_: Value = self_.clone(); cl!(c__0, p_2); fnv(move |a5: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let i_4 = cell(&arg(a5, 0));
-          return own(&sub(&rd(&c__0), &elem(&rd(&p_2), &rd(&i_4))));
-          Value::Null
-        }) }]));
-        let norm_2 = cell(&Value::Null); wr(&norm_2, &m_sqrt(&(m_sum(&m_map(&rd(&r_2), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a5: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let x_4 = cell(&arg(a5, 0));
-          return own(&mul(&rd(&x_4), &rd(&x_4)));
-          Value::Null
-        }) }])))));
-        return own(&div(&(m_sum(&m_map(&rng(&rd(&D_0)), args![{ let self_: Value = self_.clone(); cl!(f_2, r_2); fnv(move |a5: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let i_4 = cell(&arg(a5, 0));
-          return own(&mul(&elem(&rd(&f_2), &rd(&i_4)), &elem(&rd(&r_2), &rd(&i_4))));
-          Value::Null
-        }) }]))), &((if truthy(&gt(&rd(&norm_2), &0.0)) { own(&rd(&norm_2)) } else { own(&1.0) }))));
-        Value::Null
-      }) }]));
-      return own(&make_k(&k!("Grid"), args![kw("L", &rd(&L_0)), kw("n", &rd(&dens_0)), kw("s", &rd(&s_0)), kw("rho", &rd(&rho_0)), kw("passes", &rd(&done_0)), kw("settled", &rd(&settled_0)), kw("imbalance", &rd(&imbalance_0))]));
-      Value::Null
-    }
-  }
   pub fn define(c: &mut Cls) {
-    c.statik("settles", s_settles::f);//<
     c.statik("root", s_root::f);//<
-    c.statik("sweep", s_sweep::f);//<
   }
 }
 
@@ -9072,6 +8882,50 @@ pub mod c_Prover {
       Value::Null
     }
   }
+  pub mod m_density_read {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let t_0 = cell(&arg(a1, 0));
+      if truthy(&(truthy(&get(&rd(&t_0), "outside")) || truthy(&eq(&get(&rd(&t_0), "rule_id"), &Value::Null)))) {
+        return own(&get(&k!("Prover"), "rho"));
+      }
+      let order_0 = cell(&Value::Null); wr(&order_0, &m_map(&get(&get(&self_, "theory"), "rules"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let r_2 = cell(&arg(a3, 0));
+        return own(&get(&rd(&r_2), "id"));
+        Value::Null
+      }) }]));
+      let at_0 = cell(&Value::Null); wr(&at_0, &m_index_of(&rd(&order_0), args![get(&rd(&t_0), "rule_id")]));
+      let moved_0 = cell(&Value::Null); wr(&moved_0, &list![get(&k!("Prover"), "rho")]);
+      for e1 in items(&filt(&filt(&get(&self_, "acting"), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a5: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let x_4 = cell(&arg(a5, 0));
+        return own(&(truthy(&(truthy(&(!eq(&get(&rd(&x_4), "rays"), &sv!["0"]))) && truthy(&(!truthy(&get(&rd(&x_4), "outside")))))) && truthy(&(!eq(&get(&rd(&x_4), "rule_id"), &Value::Null)))));
+        Value::Null
+      }) }), &{ let self_: Value = self_.clone(); cl!(order_0, at_0); fnv(move |a4: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let x_3 = cell(&arg(a4, 0));
+        return own(&lt(&m_index_of(&rd(&order_0), args![get(&rd(&x_3), "rule_id")]), &rd(&at_0)));
+        Value::Null
+      }) })) {
+        let x_1 = cell(&e1);
+        let w_1 = cell(&Value::Null); wr(&w_1, &call(&k!("Prover"), "per_member", args![get(&rd(&x_1), "ray_count"), call(&k!("Prover"), "members_of", args![rd(&x_1), true])]));
+        if truthy(&(!eq(&rd(&w_1), &Value::Null))) {
+          m_push(&rd(&moved_0), args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![rd(&w_1)]), call(&self_, "acts", args![rd(&x_1)])]])]);
+        }
+      };
+      return own(&call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "add", args![rd(&moved_0)])]));
+      Value::Null
+    }
+  }
+  pub mod m_acts {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let t_0 = cell(&arg(a1, 0));
+      return own(&call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "replace", args![call(&k!("Prover"), "body_of", args![rd(&t_0)]), sv!["\\rho"], call(&self_, "density_read", args![rd(&t_0)])])]));
+      Value::Null
+    }
+  }
   pub mod g_premises {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
@@ -9083,7 +8937,7 @@ pub mod c_Prover {
       let steps_0 = cell(&Value::Null); wr(&steps_0, &list![]);
       for e1 in items(&rd(&acting_0)) {
         let t_1 = cell(&e1);
-        let body_1 = cell(&Value::Null); wr(&body_1, &call(&k!("Prover"), "body_of", args![rd(&t_1)]));
+        let body_1 = cell(&Value::Null); wr(&body_1, &call(&self_, "acts", args![rd(&t_1)]));
         let slope_1 = cell(&Value::Null); wr(&slope_1, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "d", args![rd(&body_1), sv!["\\rho"]])]));
         let signed_1 = cell(&Value::Null); wr(&signed_1, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![(if truthy(&eq(&get(&rd(&t_1), "sign"), &neg(&1.0))) { own(&1.0) } else { own(&neg(&1.0)) })]), rd(&slope_1)]])]));
         wr(&a_0, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "add", args![list![rd(&a_0), rd(&signed_1)]])]));
@@ -9172,7 +9026,7 @@ pub mod c_Prover {
         let parts_1 = cell(&Value::Null); wr(&parts_1, &m_map(&rd(&acting_0), args![{ let self_: Value = self_.clone(); cl!(ledger_1); fnv(move |a4: &[&Value]| -> Value {
           let self_: &Value = &self_;
           let t_3 = cell(&arg(a4, 0));
-          return own(&call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![list![call(&k!("Prover"), "body_of", args![rd(&t_3)]), (if truthy(&eq(&rd(&ledger_1), &sv!["rays"])) { own(&get(&rd(&t_3), "ray_count")) } else { own(&((if truthy(&eq(&rd(&ledger_1), &sv!["space"])) { own(&get(&rd(&t_3), "space_count")) } else { own(&get(&rd(&t_3), "fold_count")) }))) })]])]));
+          return own(&call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![list![call(&self_, "acts", args![rd(&t_3)]), (if truthy(&eq(&rd(&ledger_1), &sv!["rays"])) { own(&get(&rd(&t_3), "ray_count")) } else { own(&((if truthy(&eq(&rd(&ledger_1), &sv!["space"])) { own(&get(&rd(&t_3), "space_count")) } else { own(&get(&rd(&t_3), "fold_count")) }))) })]])]));
           Value::Null
         }) }]));
         if !truthy(&m_empty(&rd(&parts_1))) {
@@ -9206,12 +9060,31 @@ pub mod c_Prover {
         let edge_src_0 = cell(&Value::Null); wr(&edge_src_0, &call(&k!("Prover"), "source_of", args![sv!["Edge.active"]]));
         let eps_0 = cell(&Value::Null); wr(&eps_0, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![rd(&ends_n_0)]), call(&k!("Expr"), "field", args![sv!["\\sigma"]]), call(&k!("Expr"), "field", args![sv!["F"]]), call(&k!("Expr"), "sub", args![call(&k!("Expr"), "num", args![1.0]), rd(&rho__0)]), call(&k!("Expr"), "pown", args![rd(&rho__0), 2.0])]])]));
         m_push(&rd(&out_0), args![call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["\\varepsilon"], rd(&eps_0)]), sv!["the vacuum"], list![], sv!["what the empty vacuum would grow on its own, per point per tick, had no mass been there: every meeting leaves the point behind each of its two ends where the way behind is dark, 1 - \\rho of the time (gravity.scale). Gross, not net - the fold took a point first - so it is what keeps the vacuum from collapsing"], list![sv!["Edge.active = ", &tos(&rd(&edge_src_0)), ": ", &tos(&rd(&ends_n_0)), " ends to a meeting"], sv!["\\varepsilon = ", &tos(&call(&k!("Expr"), "show", args![rd(&eps_0)])), ": \\sigma F\\rho^{2} meetings, ", &tos(&rd(&ends_n_0)), " ends, dark behind at 1 - \\rho"]]])]);
+        let carried__0 = cell(&Value::Null); wr(&carried__0, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "add", args![m_map(&rd(&meetings_0), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let t_2 = cell(&arg(a3, 0));
+          return own(&call(&k!("Expr"), "mul", args![list![call(&self_, "acts", args![rd(&t_2)]), get(&rd(&t_2), "grew_count")]]));
+          Value::Null
+        }) }])])]));
+        let in_line_0 = cell(&Value::Null); wr(&in_line_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["what the space line grows where rays meet"], rd(&carried__0)]), rd(&named_0), list![], sv!["the points the meetings of the line's own rays leave behind their two ends - the part of the vacuum's growth that already stands on the space line"], m_map(&filt(&rd(&meetings_0), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let t_3 = cell(&arg(a4, 0));
+          return own(&(!eq(&get(&rd(&t_3), "grows"), &sv!["0"])));
+          Value::Null
+        }) }), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let t_2 = cell(&arg(a3, 0));
+          return own(&sv!["", &tos(&get(&rd(&t_2), "symbol")), ": ", &tos(&get(&rd(&t_2), "grows")), " grown"]);
+          Value::Null
+        }) }])]));
+        set(&rd(&in_line_0), "rule", &rd(&named_0));
+        m_push(&rd(&out_0), args![rd(&in_line_0)]);
         let matter_0 = cell(&Value::Null); wr(&matter_0, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "field", args![sv!["\\sigma"]]), call(&k!("Expr"), "field", args![sv!["F"]]), call(&k!("Expr"), "pown", args![call(&k!("Expr"), "field", args![sv!["\\bar{n}"]]), 2.0]), rd(&grown_0)]])]));
         m_push(&rd(&out_0), args![call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["the world's matter grows"], rd(&matter_0)]), rd(&named_0), list![call(&k!("Fact"), "key_of", args![sv!["is"], sv!["what bodies' rays grow where they meet"]]), call(&k!("Fact"), "key_of", args![sv!["is"], sv!["\\bar{n}"]])], sv!["two bodies' rays meet as any two rays do - at the rate, facing, each end carrying - and each such meeting grows what the rule read on bodies' rays says: per point per tick, that is how much the world grows"], list![sv!["\\sigma F \\bar{n}^{2}: two bodies' rays facing on a way"], sv!["times ", &tos(&call(&k!("Expr"), "show", args![rd(&grown_0)])), " grown a meeting"], sv!["= ", &tos(&call(&k!("Expr"), "show", args![rd(&matter_0)])), ""]]])]);
       }
       for e1 in items(&rd(&acting_0)) {
         let t_1 = cell(&e1);
-        let body_1 = cell(&Value::Null); wr(&body_1, &call(&k!("Prover"), "body_of", args![rd(&t_1)]));
+        let body_1 = cell(&Value::Null); wr(&body_1, &call(&self_, "acts", args![rd(&t_1)]));
         let which_1 = cell(&Value::Null); wr(&which_1, &(if truthy(&lt(&get(&rd(&t_1), "sign"), &0.0)) { own(&sv!["taken"]) } else { own(&sv!["made"]) }));
         let nm_1 = cell(&Value::Null); wr(&nm_1, &m_join(&get(&rd(&t_1), "rules"), args![sv![", "]]));
         let verb_1 = cell(&Value::Null); wr(&verb_1, &(if truthy(&lt(&get(&rd(&t_1), "sign"), &0.0)) { own(&sv!["takes"]) } else { own(&sv!["makes"]) }));
@@ -9271,15 +9144,7 @@ pub mod c_Prover {
           return own(&lt(&m_index_of(&rd(&order_0), args![get(&rd(&t_2), "rule_id")]), &rd(&at_0)));
           Value::Null
         }) }));
-        let moved_0 = cell(&Value::Null); wr(&moved_0, &list![]);
-        for e1 in items(&rd(&ahead_0)) {
-          let t_1 = cell(&e1);
-          let w_1 = cell(&Value::Null); wr(&w_1, &call(&k!("Prover"), "per_member", args![get(&rd(&t_1), "ray_count"), call(&k!("Prover"), "members_of", args![rd(&t_1), true])]));
-          if truthy(&(!eq(&rd(&w_1), &Value::Null))) {
-            m_push(&rd(&moved_0), args![call(&k!("Expr"), "mul", args![list![call(&k!("Expr"), "num", args![rd(&w_1)]), call(&k!("Prover"), "body_of", args![rd(&t_1)])]])]);
-          }
-        };
-        let reads_0 = cell(&Value::Null); wr(&reads_0, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "add", args![m_concat(&list![call(&k!("Expr"), "field", args![sv!["\\rho"]])], args![rd(&moved_0)])])]));
+        let reads_0 = cell(&Value::Null); wr(&reads_0, &call(&self_, "density_read", args![rd(&maker__0)]));
         let names_0 = cell(&Value::Null); wr(&names_0, &m_join(&m_map(&rd(&ahead_0), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
           let self_: &Value = &self_;
           let t_2 = cell(&arg(a3, 0));
@@ -9306,7 +9171,7 @@ pub mod c_Prover {
         if truthy(&(!eq(&get(&rd(&maker_0), "share"), &Value::Null))) {
           m_push(&rd(&parts_0), args![get(&rd(&maker_0), "share")]);
         }
-        let s_0 = cell(&Value::Null); wr(&s_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["S"], call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![rd(&parts_0)])])]), elem(&get(&rd(&maker_0), "rules"), &0.0), list![], sv!["", &tos(&m_join(&get(&rd(&maker_0), "rules"), args![glob("sep2")])), " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own"], list![]]));
+        let s_0 = cell(&Value::Null); wr(&s_0, &call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["S"], call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "replace", args![call(&k!("Expr"), "mul", args![rd(&parts_0)]), sv!["\\rho"], call(&self_, "density_read", args![rd(&maker_0)])])])]), elem(&get(&rd(&maker_0), "rules"), &0.0), list![], sv!["", &tos(&m_join(&get(&rd(&maker_0), "rules"), args![glob("sep2")])), " fires because a point is neutral, and matter is not - so what a body puts into the medium is exactly the making that did not happen where it sits. Its strength is that term, and is not a quantity of its own"], list![]]));
         set(&rd(&s_0), "rule", &elem(&get(&rd(&maker_0), "rules"), &0.0));
         m_push(&rd(&out_0), args![rd(&s_0)]);
       }
@@ -11994,7 +11859,24 @@ pub mod c_Prover {
       let left_0 = cell(&Value::Null); wr(&left_0, &(if truthy(&eq(&rd(&inf_v_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "evaluate", args![rd(&got_0), rd(&at_0)])])) }));
       let inf_s_0 = cell(&Value::Null); wr(&inf_s_0, &(if truthy(&eq(&rd(&inf_v_0), &Value::Null)) { own(&sv![""]) } else { own(&call(&k!("Fmt"), "fixed", args![rd(&inf_v_0), 6.0])) }));
       let check_0 = cell(&Value::Null); wr(&check_0, &(if truthy(&((truthy(&(truthy(&(!eq(&rd(&left_0), &Value::Null))) && truthy(&eq(&get(&rd(&left_0), "kind"), &sv!["num"])))) && truthy(&lt(&m_abs(&get(&rd(&left_0), "value")), &0.000001))))) { own(&sv![" - checked: nought at \\rho_{\\infty} = ", &tos(&rd(&inf_s_0)), ""]) } else { own(&sv![""]) }));
-      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["l.balance"], rd(&got_0)]), sv!["where the making pays for the taking"], list![get(&get(&rd(&rec_0), "fact"), "key"), get(&rd(&inf_0), "key")], sv!["the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, ", &tos(&get(&k!("Prover"), "GAIN")), " - less the taking - a meeting on this way's edge, ", &tos(&get(&k!("Prover"), "LOSS")), " - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record"], list![sv!["", &tos(&get(&k!("Prover"), "GAIN")), " at \\rho_{l}: ", &tos(&call(&k!("Expr"), "show", args![rd(&making_0)])), ""], sv!["", &tos(&get(&k!("Prover"), "LOSS")), " at \\rho_{l}: ", &tos(&call(&k!("Expr"), "show", args![rd(&taking_0)])), ""], sv!["l.balance = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_0)])), "", &tos(&rd(&check_0)), ""], sv!["nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"]]]));
+      let held_0 = cell(&Value::Null); wr(&held_0, &list![]);
+      if truthy(&(truthy(&(!eq(&rd(&inf_v_0), &Value::Null))) && truthy(&eq(&get(&rd(&at_0), &tos(&sv!["DEG"])), &Value::Null)))) {
+        set(&rd(&at_0), &tos(&sv!["DEG"]), &get(&get(&get(&self_, "theory"), "lattice"), "DEG"));
+      }
+      if truthy(&(!eq(&rd(&inf_v_0), &Value::Null))) {
+        let slope_0 = cell(&Value::Null); wr(&slope_0, &call(&k!("Expr"), "d", args![rd(&got_0), sv!["\\rho_{l}"]]));
+        let pushed_0 = cell(&Value::Null); wr(&pushed_0, &call(&k!("Expr"), "numeric", args![call(&k!("Expr"), "evaluate", args![rd(&slope_0), rd(&at_0)]), rd(&at_0)]));
+        let full_0 = cell(&Value::Null); wr(&full_0, &node());
+        set(&rd(&full_0), &tos(&sv!["\\rho_{l}"]), &1.0);
+        set(&rd(&full_0), &tos(&sv!["DEG"]), &get(&rd(&at_0), &tos(&sv!["DEG"])));
+        let nought_0 = cell(&Value::Null); wr(&nought_0, &call(&k!("Expr"), "numeric", args![call(&k!("Expr"), "evaluate", args![rd(&got_0), rd(&full_0)]), rd(&full_0)]));
+        let away_0 = cell(&Value::Null); wr(&away_0, &call(&k!("Expr"), "numeric", args![call(&k!("Expr"), "evaluate", args![rd(&slope_0), rd(&full_0)]), rd(&full_0)]));
+        m_push(&rd(&held_0), args![sv!["its slope at \\rho_{\\infty}: ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&pushed_0), 4.0])), " - a density off it is pushed back"]]);
+        if truthy(&(truthy(&lt(&m_abs(&rd(&nought_0)), &0.000001)) && truthy(&gt(&rd(&away_0), &0.0)))) {
+          m_push(&rd(&held_0), args![sv!["at \\rho_{l} = 1, every way lit, it is ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&nought_0), 4.0])), " too, and its slope there is ", &tos(&call(&k!("Fmt"), "fixed", args![rd(&away_0), 4.0])), " - a density off it is pushed away, so that one does not hold"]]);
+        }
+      }
+      return own(&call(&k!("Step"), "of", args![call(&k!("Fact"), "stands", args![sv!["l.balance"], rd(&got_0)]), sv!["where the making pays for the taking"], list![get(&get(&rd(&rec_0), "fact"), "key"), get(&rd(&inf_0), "key")], sv!["the vacuum's balance at the local, on one way: the making - creation lighting this way of a point whose ways are all dark, ", &tos(&get(&k!("Prover"), "GAIN")), " - less the taking - a meeting on this way's edge, ", &tos(&get(&k!("Prover"), "LOSS")), " - both read at the local's own density. The settled density is where the two are equal, which is what vacuum.occupancy says rho_infty is: so the balance is nought there, positive below it and negative above it - a restoring term. It stands on the population's line as what the vacuum does to the rays on a way, and on the record's - which is kept per point - times the DEG ways a point has and with the opposite sign, as what the meetings write above what creation clears: one quantity in both, and its cancelling between them is the conservation of rays plus record"], m_concat(&list![sv!["", &tos(&get(&k!("Prover"), "GAIN")), " at \\rho_{l}: ", &tos(&call(&k!("Expr"), "show", args![rd(&making_0)])), ""], sv!["", &tos(&get(&k!("Prover"), "LOSS")), " at \\rho_{l}: ", &tos(&call(&k!("Expr"), "show", args![rd(&taking_0)])), ""], sv!["l.balance = ", &tos(&call(&k!("Expr"), "show", args![rd(&got_0)])), "", &tos(&rd(&check_0)), ""], sv!["nought where the vacuum has settled; a pull back toward \\rho_{\\infty} elsewhere"]], args![rd(&held_0)])]));
       Value::Null
     }
   }
@@ -13275,6 +13157,8 @@ pub mod c_Prover {
     c.statik("rho", s_rho::f);//<
     c.statik("text", s_text::f);//<
     c.statik("body_of", s_body_of::f);//<
+    c.method("density_read", m_density_read::f);//<
+    c.method("acts", m_acts::f);//<
     c.getter("premises", g_premises::f);//<
     c.method("carried_by", m_carried_by::f);//<
     c.method("from_rule", m_from_rule::f);//<
@@ -14209,9 +14093,7 @@ pub mod c_Inferences {
         if truthy(&(truthy(&(truthy(&(truthy(&(truthy(&eq(&rd(&mkC_2), &Value::Null)) || truthy(&eq(&rd(&tkC_2), &Value::Null)))) || truthy(&eq(&rd(&made_2), &Value::Null)))) || truthy(&eq(&rd(&took_2), &Value::Null)))) || truthy(&call(&rd(&s_2), "has", args![sv!["is"], sv!["\\rho_{\\infty}"]])))) {
           return own(&list![]);
         }
-        let reads_2 = cell(&Value::Null); wr(&reads_2, &call(&rd(&s_2), "fact", args![sv!["is"], sv!["the density the making reads"]]));
-        let made_at_2 = cell(&Value::Null); wr(&made_at_2, &(if truthy(&eq(&rd(&reads_2), &Value::Null)) { own(&get(&rd(&made_2), "to")) } else { own(&call(&k!("Expr"), "replace", args![get(&rd(&made_2), "to"), sv!["\\rho"], get(&rd(&reads_2), "to")])) }));
-        let body_2 = cell(&Value::Null); wr(&body_2, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "mul", args![list![get(&rd(&mkC_2), "to"), rd(&made_at_2)]]), call(&k!("Expr"), "mul", args![list![get(&rd(&tkC_2), "to"), get(&rd(&took_2), "to")]])]])]));
+        let body_2 = cell(&Value::Null); wr(&body_2, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "add", args![list![call(&k!("Expr"), "mul", args![list![get(&rd(&mkC_2), "to"), get(&rd(&made_2), "to")]]), call(&k!("Expr"), "mul", args![list![get(&rd(&tkC_2), "to"), get(&rd(&took_2), "to")]])]])]));
         for e3 in items(&call(&rd(&s_2), "all", args![sv!["is"]])) {
           let f_3 = cell(&e3);
           if truthy(&(truthy(&(truthy(&(!eq(&get(&rd(&f_3), "of"), &sv!["\\rho"]))) && truthy(&(!truthy(&call(&k!("Expr"), "mentions", args![get(&rd(&f_3), "to"), get(&rd(&f_3), "of")])))))) && truthy(&call(&k!("Expr"), "mentions", args![rd(&body_2), get(&rd(&f_3), "of")])))) {
@@ -14643,7 +14525,7 @@ pub mod c_Inferences {
           return own(&list![]);
         }
         let grows_2 = cell(&Value::Null); wr(&grows_2, &(if truthy(&eq(&rd(&mat_2), &Value::Null)) { own(&get(&rd(&rec_2), "to")) } else { own(&call(&k!("Expr"), "add", args![list![get(&rd(&rec_2), "to"), get(&rd(&mat_2), "to")]])) }));
-        wr(&grows_2, &(if truthy(&eq(&rd(&eps_2), &Value::Null)) { own(&rd(&grows_2)) } else { own(&call(&k!("Expr"), "add", args![list![rd(&grows_2), get(&rd(&eps_2), "to")]])) }));
+        wr(&grows_2, &(if truthy(&eq(&rd(&eps_2), &Value::Null)) { own(&rd(&grows_2)) } else { own(&call(&k!("Expr"), "add", args![list![rd(&grows_2), call(&k!("Inferences"), "growth_beside", args![rd(&s_2)])]])) }));
         let H_2 = cell(&Value::Null); wr(&H_2, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![list![rd(&grows_2), call(&k!("Expr"), "pown", args![get(&k!("Inferences"), "D"), neg(&1.0)])]])]));
         let own_2 = cell(&Value::Null); wr(&own_2, &(if truthy(&eq(&rd(&eps_2), &Value::Null)) { own(&list![]) } else { own(&list![call(&k!("Inferences"), "step", args![sv!["H_{\\Lambda}"], call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![list![get(&rd(&eps_2), "to"), call(&k!("Expr"), "pown", args![get(&k!("Inferences"), "D"), neg(&1.0)])]])]), sv!["the rate the empty vacuum expands at"], list![get(&rd(&eps_2), "key")], sv!["of what the world grows by, the part the empty vacuum grows on its own: it does not thin as the matter does, so it is the same rate at every epoch - a cosmological constant, and the one rate a scale can be set by"], list![sv!["H_{\\Lambda} = \\varepsilon/D"]]])]) }));
         return own(&m_concat(&rd(&own_2), args![list![call(&k!("Inferences"), "step", args![sv!["H"], rd(&H_2), sv!["the rate the whole of it expands at"], (if truthy(&eq(&rd(&mat_2), &Value::Null)) { own(&list![get(&rd(&rec_2), "key"), get(&rd(&a0_2), "key")]) } else { own(&list![get(&rd(&rec_2), "key"), get(&rd(&a0_2), "key"), get(&rd(&mat_2), "key")]) }), sv!["every point makes a_{0} of room a tick, so what is inside a radius grows at that times how many points there are - which ehrhart counted as R^{D}. Turning a growth in ROOM into a growth in RADIUS goes through that count, and it leaves a_{0}/D rather than a_{0}. Reading recession/R instead gives the rate along a LINE, which is what receding is about and is not what a Hubble rate stands: the line has R points in it and the ball has R^{D}, and the difference is a count of the tiling"], list![sv!["every point makes a_{0} = ", &tos(&call(&k!("Expr"), "show", args![get(&rd(&a0_2), "to")])), " a tick"], sv!["inside R there are R^{D} of them, so \\dot{V} = a_{0}V with V \\propto R^{D}"], sv!["DR^{D-1}\\dot{R} = a_{0}R^{D}"], sv!["H = (what the space line nets + what the world's matter grows + what the empty vacuum grows)/D = ", &tos(&call(&k!("Expr"), "show", args![rd(&H_2)])), ""]]])]]));
@@ -15330,6 +15212,19 @@ pub mod c_Inferences {
       Value::Null
     }
   }
+  pub mod s_growth_beside {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let s_0 = cell(&arg(a1, 0));
+      let eps_0 = cell(&Value::Null); wr(&eps_0, &call(&rd(&s_0), "fact", args![sv!["is"], sv!["\\varepsilon"]]));
+      if truthy(&eq(&rd(&eps_0), &Value::Null)) {
+        return own(&Value::Null);
+      }
+      let own_0 = cell(&Value::Null); wr(&own_0, &call(&rd(&s_0), "fact", args![sv!["is"], sv!["what the space line grows where rays meet"]]));
+      return own(&(if truthy(&eq(&rd(&own_0), &Value::Null)) { own(&get(&rd(&eps_0), "to")) } else { own(&call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "expand", args![call(&k!("Expr"), "sub", args![get(&rd(&eps_0), "to"), get(&rd(&own_0), "to")])])])) }));
+      Value::Null
+    }
+  }
   pub mod s_receding {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
@@ -15344,7 +15239,7 @@ pub mod c_Inferences {
         }
         let net_2 = cell(&Value::Null); wr(&net_2, &get(&rd(&line_2), "to"));
         wr(&net_2, &(if truthy(&eq(&rd(&mat_2), &Value::Null)) { own(&rd(&net_2)) } else { own(&call(&k!("Expr"), "add", args![list![rd(&net_2), get(&rd(&mat_2), "to")]])) }));
-        wr(&net_2, &(if truthy(&eq(&rd(&eps_2), &Value::Null)) { own(&rd(&net_2)) } else { own(&call(&k!("Expr"), "add", args![list![rd(&net_2), get(&rd(&eps_2), "to")]])) }));
+        wr(&net_2, &(if truthy(&eq(&rd(&eps_2), &Value::Null)) { own(&rd(&net_2)) } else { own(&call(&k!("Expr"), "add", args![list![rd(&net_2), call(&k!("Inferences"), "growth_beside", args![rd(&s_2)])]])) }));
         let rec_2 = cell(&Value::Null); wr(&rec_2, &call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "mul", args![list![rd(&net_2), get(&k!("Inferences"), "rbar")]])]));
         return own(&list![call(&k!("Inferences"), "step", args![sv!["recession"], rd(&rec_2), sv!["space is made between them, and there is more of it the further apart they are"], list![get(&rd(&line_2), "key")], sv!["the space line says every neutral point makes space at the net of what the splitting makes and the meetings take. Between two bodies there are as many such points as there is distance, so the room between them grows at that rate times that distance - nothing is pushing them and they are carried apart anyway, faster the further apart they already are"], list![sv!["\\partial_{t}s = ", &tos(&call(&k!("Expr"), "show", args![rd(&net_2)])), ", every term of the space line"], sv!["points between two bodies R apart: R of them"], sv!["recession = ", &tos(&call(&k!("Expr"), "show", args![rd(&rec_2)])), ""]]])]);
         Value::Null
@@ -15508,6 +15403,7 @@ pub mod c_Inferences {
     c.statik("in_motion", s_in_motion::f);//<
     c.statik("in_three", s_in_three::f);//<
     c.statik("can_it_push", s_can_it_push::f);//<
+    c.statik("growth_beside", s_growth_beside::f);//<
     c.statik("receding", s_receding::f);//<
     c.statik("shortfall", s_shortfall::f);//<
     c.statik("keeping", s_keeping::f);//<
@@ -15563,6 +15459,44 @@ pub mod c_Aggregate {
       let e_0 = cell(&Value::Null); wr(&e_0, &get(&self_, "env"));
       set_at(&rd(&e_0), &get(&get(&k!("Prover"), "HERE"), "label"), &rd(&rho_0));
       return own(&call(&k!("Aggregate"), "numeric_of", args![get(&self_, "net"), rd(&e_0)]));
+      Value::Null
+    }
+  }
+  pub mod m_read_expr {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let id_0 = cell(&arg(a1, 0));
+      let f_0 = cell(&Value::Null); wr(&f_0, &(if truthy(&eq(&rd(&id_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&get(&self_, "store"), "fact", args![sv!["is"], sv!["the density ", &tos(&rd(&id_0)), " reads"]])) }));
+      return own(&(if truthy(&eq(&rd(&f_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&k!("Expr"), "simplify", args![call(&k!("Expr"), "evaluate", args![get(&rd(&f_0), "to"), get(&self_, "rates")])])) }));
+      Value::Null
+    }
+  }
+  pub mod g_rates {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      let e_0 = cell(&Value::Null); wr(&e_0, &node());
+      for e1 in items(&list![sv!["\\sigma"], sv!["\\nu"], sv!["F"]]) {
+        let n_1 = cell(&e1);
+        let v_1 = cell(&Value::Null); wr(&v_1, &call(&get(&self_, "store"), "fact", args![sv!["is"], rd(&n_1)]));
+        if truthy(&(truthy(&(!eq(&rd(&v_1), &Value::Null))) && truthy(&eq(&get(&call(&k!("Expr"), "simplify", args![get(&rd(&v_1), "to")]), "kind"), &sv!["num"])))) {
+          set_at(&rd(&e_0), &rd(&n_1), &get(&call(&k!("Expr"), "simplify", args![get(&rd(&v_1), "to")]), "value"));
+        }
+      };
+      return own(&rd(&e_0));
+      Value::Null
+    }
+  }
+  pub mod m_density_read {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let id_0 = cell(&arg(a1, 0)); let rho_0 = cell(&arg(a1, 1));
+      let key_0 = cell(&Value::Null); wr(&key_0, &or_else(&rd(&id_0), || own(&sv![""])));
+      if truthy(&eq(&elem(&get(&self_, "reads_for"), &rd(&key_0)), &Value::Null)) {
+        set_at(&get(&self_, "reads_for"), &rd(&key_0), &or_else(&call(&self_, "read_expr", args![rd(&id_0)]), || own(&call(&k!("Expr"), "field", args![sv!["\\rho"]]))));
+      }
+      let at_0 = cell(&Value::Null); wr(&at_0, &node());
+      set(&rd(&at_0), &tos(&sv!["\\rho"]), &rd(&rho_0));
+      return own(&call(&k!("Expr"), "numeric", args![elem(&get(&self_, "reads_for"), &rd(&key_0)), rd(&at_0)]));
       Value::Null
     }
   }
@@ -16425,6 +16359,10 @@ pub mod c_Aggregate {
     c.field("net", |self_: &Value| -> Value { own(&get(&self_, "rays_net")) });//<
     c.getter("rays_net", g_rays_net::f);//<
     c.method("nets_at", m_nets_at::f);//<
+    c.method("read_expr", m_read_expr::f);//<
+    c.getter("rates", g_rates::f);//<
+    c.field("reads_for", |self_: &Value| -> Value { own(&node()) });//<
+    c.method("density_read", m_density_read::f);//<
     c.getter("root_of_net", g_root_of_net::f);//<
     c.field("settled_rho", |self_: &Value| -> Value { own(&(if truthy(&eq(&get(&self_, "net"), &Value::Null)) { own(&call(&self_, "fact_at", args![sv!["\\rho_{\\infty}"], get(&self_, "env")])) } else { own(&get(&self_, "root_of_net")) })) });//<
     c.field("NEAR", |self_: &Value| -> Value { own(&0.5) });//<
@@ -16868,7 +16806,10 @@ pub mod c_Medium {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let t_0 = cell(&arg(a1, 0)); let s_0 = cell(&arg(a1, 1));
+      let was_0 = cell(&Value::Null); wr(&was_0, &get(&rd(&s_0), &tos(&sv!["ρ"])));
+      set(&rd(&s_0), &tos(&sv!["ρ"]), &call(&get(&self_, "aggregate"), "density_read", args![(if truthy(&eq(&get(&rd(&t_0), "rule"), &Value::Null)) { own(&Value::Null) } else { own(&get(&get(&rd(&t_0), "rule"), "id")) }), rd(&was_0)]));
       let v_0 = cell(&Value::Null); wr(&v_0, &call(&get(&get(&rd(&t_0), "doing"), "share"), "at", args![rd(&s_0)]));
+      set(&rd(&s_0), &tos(&sv!["ρ"]), &rd(&was_0));
       return own(&(if truthy(&lt(&rd(&v_0), &0.0)) { own(&0.0) } else { own(&((if truthy(&gt(&rd(&v_0), &1.0)) { own(&1.0) } else { own(&rd(&v_0)) }))) }));
       Value::Null
     }
@@ -18028,7 +17969,7 @@ pub mod c_Medium {
         return own(&elem(&get(&self_, "nf_was"), &rd(&c__2)));
         Value::Null
       }) }]));
-      if !truthy(&get(&self_, "lit")) {
+      if !truthy(&(truthy(&get(&self_, "lit")) && truthy(&(!truthy(&get(&self_, "vacuum")))))) {
         for i1 in 0..(num(&rd(&cells_0)).ceil() as i64) {
           let c__1 = cell(&(i1 as f64));
           let s_1 = cell(&Value::Null); wr(&s_1, &call(&self_, "symbols", args![elem(&get(&self_, "rho_was"), &rd(&c__1)), elem(&get(&self_, "nf_was"), &rd(&c__1))]));
@@ -20305,6 +20246,7 @@ pub mod c_Ink {
     c.field("centre", |self_: &Value| -> Value { own(&Value::Null) });//<
     c.field("span", |self_: &Value| -> Value { own(&Value::Null) });//<
     c.field("even", |self_: &Value| -> Value { own(&false) });//<
+    c.field("middle", |self_: &Value| -> Value { own(&false) });//<
   }
 }
 
@@ -20324,7 +20266,6 @@ pub mod c_Lane {
     c.field_none("sides");//<
     c.field("sources", |self_: &Value| -> Value { own(&list![]) });//<
     c.field("says", |self_: &Value| -> Value { own(&sv![""]) });//<
-    c.field("ways", |self_: &Value| -> Value { own(&list![]) });//<
   }
 }
 
@@ -20433,7 +20374,7 @@ pub mod c_Strip {
         Value::Null
       }) })) {
         let rule_1 = cell(&e1);
-        call(&rd(&w_0), "pass", args![rd(&rule_1)]);
+        call(&rd(&w_0), "one_pass", args![rd(&rule_1)]);
       };
       Value::Null
     }
@@ -20502,14 +20443,37 @@ pub mod c_Strip {
   pub mod s_lane {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let w_0 = cell(&arg(a1, 0)); let ink_0 = cell(&arg(a1, 1));
-      let pts_0 = cell(&Value::Null); wr(&pts_0, &m_map(&get(&rd(&w_0), "live"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+    let w_0 = cell(&arg(a1, 0)); let ink_0 = cell(&arg(a1, 1)); let closed_0 = cell(&arg(a1, 2));
+      if truthy(&eq(&rd(&closed_0), &Value::Null)) {
+        wr(&closed_0, &1.0);
+      }
+      let place_0 = cell(&Value::Null); wr(&place_0, &{ let self_: Value = self_.clone(); cl!(ink_0, closed_0); fnv(move |a2: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let v_1 = cell(&arg(a2, 0));
+        let root_1 = cell(&Value::Null); wr(&root_1, &rd(&v_1));
+        while truthy(&(!truthy(&get(&rd(&root_1), "alive")))) {
+          wr(&root_1, &get(&rd(&root_1), "folded_into"));
+        }
+        if truthy(&(!truthy(&get(&rd(&ink_0), "middle")))) {
+          return own(&elem(&get(&get(&rd(&root_1), "at"), "components"), &0.0));
+        }
+        let own_1 = cell(&Value::Null); wr(&own_1, &elem(&get(&get(&rd(&v_1), "at"), "components"), &0.0));
+        let mid_1 = cell(&Value::Null); wr(&mid_1, &div(&m_reduce(&get(&rd(&root_1), "held"), args![elem(&get(&get(&rd(&root_1), "at"), "components"), &0.0), { let self_: Value = self_.clone(); cl!(); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let sum_3 = cell(&arg(a4, 0)); let h_3 = cell(&arg(a4, 1));
+          return own(&add(&rd(&sum_3), &elem(&get(&get(&rd(&h_3), "at"), "components"), &0.0)));
+          Value::Null
+        }) }]), &(add(&len(&get(&rd(&root_1), "held")), &1.0))));
+        return own(&add(&rd(&own_1), &mul(&(sub(&rd(&mid_1), &rd(&own_1))), &rd(&closed_0))));
+        Value::Null
+      }) });
+      let pts_0 = cell(&Value::Null); wr(&pts_0, &m_map(&((if truthy(&eq(&rd(&closed_0), &1.0)) { own(&get(&rd(&w_0), "live")) } else { own(&get(&rd(&w_0), "vertices")) })), args![{ let self_: Value = self_.clone(); cl!(place_0); fnv(move |a3: &[&Value]| -> Value {
         let self_: &Value = &self_;
         let v_2 = cell(&arg(a3, 0));
-        return own(&elem(&get(&get(&rd(&v_2), "at"), "components"), &0.0));
+        return own(&invoke(&rd(&place_0), args![rd(&v_2)]));
         Value::Null
       }) }]));
-      let sides_0 = cell(&Value::Null); wr(&sides_0, &m_reduce(&get(&rd(&w_0), "live"), args![list![], { let self_: Value = self_.clone(); cl!(ink_0); fnv(move |a3: &[&Value]| -> Value {
+      let sides_0 = cell(&Value::Null); wr(&sides_0, &m_reduce(&get(&rd(&w_0), "vertices"), args![list![], { let self_: Value = self_.clone(); cl!(place_0, ink_0); fnv(move |a3: &[&Value]| -> Value {
         let self_: &Value = &self_;
         let out_2 = cell(&arg(a3, 0)); let v_2 = cell(&arg(a3, 1));
         return own(&m_reduce(&filt(&get(&rd(&v_2), "rays"), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a6: &[&Value]| -> Value {
@@ -20517,10 +20481,10 @@ pub mod c_Strip {
           let r_5 = cell(&arg(a6, 0));
           return own(&get(&rd(&r_5), "active"));
           Value::Null
-        }) }), args![rd(&out_2), { let self_: Value = self_.clone(); cl!(v_2, ink_0); fnv(move |a5: &[&Value]| -> Value {
+        }) }), args![rd(&out_2), { let self_: Value = self_.clone(); cl!(place_0, v_2, ink_0); fnv(move |a5: &[&Value]| -> Value {
           let self_: &Value = &self_;
           let o_4 = cell(&arg(a5, 0)); let r_4 = cell(&arg(a5, 1));
-          return own(&m_push(&rd(&o_4), args![make_k(&k!("Side"), args![kw("at", &elem(&get(&get(&rd(&v_2), "at"), "components"), &0.0)), kw("sign", &elem(&get(&get(&rd(&r_4), "along"), "components"), &0.0)), kw("ink", &call(&rd(&ink_0), "ink_of", args![rd(&r_4)]))])]));
+          return own(&m_push(&rd(&o_4), args![make_k(&k!("Side"), args![kw("at", &invoke(&rd(&place_0), args![rd(&v_2)])), kw("sign", &elem(&get(&get(&rd(&r_4), "along"), "components"), &0.0)), kw("ink", &call(&rd(&ink_0), "ink_of", args![rd(&r_4)]))])]));
           Value::Null
         }) }]));
         Value::Null
@@ -20533,14 +20497,6 @@ pub mod c_Strip {
           m_push(&get(&rd(&l_0), "sources"), args![elem(&get(&get(&rd(&c__2), "at"), "components"), &0.0)]);
         };
       };
-      let up_0 = cell(&Value::Null); wr(&up_0, &call(&k!("Strip"), "exit_toward", args![rd(&w_0), 1.0]));
-      let down_0 = cell(&Value::Null); wr(&down_0, &call(&k!("Strip"), "exit_toward", args![rd(&w_0), sub(&0.0, &1.0)]));
-      set(&rd(&l_0), "ways", &m_map(&get(&rd(&w_0), "live"), args![{ let self_: Value = self_.clone(); cl!(up_0, down_0); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let v_2 = cell(&arg(a3, 0));
-        return own(&list![elem(&get(&rd(&v_2), "folds"), &rd(&up_0)), elem(&get(&rd(&v_2), "folds"), &rd(&down_0))]);
-        Value::Null
-      }) }]));
       return own(&rd(&l_0));
       Value::Null
     }
@@ -20615,9 +20571,14 @@ pub mod c_Strip {
   pub mod s_tell {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let id_0 = cell(&arg(a1, 0)); let what_0 = cell(&arg(a1, 1)); let lanes_0 = cell(&arg(a1, 2)); let ink_0 = cell(&arg(a1, 3));
-      set(&rd(&ink_0), "centre", &call(&k!("Strip"), "centre_of", args![rd(&lanes_0)]));
-      let PER_0 = cell(&Value::Null); wr(&PER_0, &40.0);
+    let id_0 = cell(&arg(a1, 0)); let what_0 = cell(&arg(a1, 1)); let lanes_0 = cell(&arg(a1, 2)); let ink_0 = cell(&arg(a1, 3)); let per_0 = cell(&arg(a1, 4));
+      if truthy(&eq(&rd(&per_0), &Value::Null)) {
+        wr(&per_0, &40.0);
+      }
+      if truthy(&eq(&get(&rd(&ink_0), "centre"), &Value::Null)) {
+        set(&rd(&ink_0), "centre", &call(&k!("Strip"), "centre_of", args![rd(&lanes_0)]));
+      }
+      let PER_0 = cell(&Value::Null); wr(&PER_0, &rd(&per_0));
       let HOLD_0 = cell(&Value::Null); wr(&HOLD_0, &1.0);
       return own(&make_k(&k!("Picture"), args![kw("id", &rd(&id_0)), kw("what", &rd(&what_0)), kw("width", &900.0), kw("height", &110.0), kw("frames", &mul(&(add(&len(&rd(&lanes_0)), &rd(&HOLD_0))), &rd(&PER_0))), kw("paint", &{ let self_: Value = self_.clone(); cl!(lanes_0, ink_0, PER_0); fnv(move |a3: &[&Value]| -> Value {
         let self_: &Value = &self_;
@@ -20866,37 +20827,6 @@ pub mod c_Strip {
           call(&rd(&s_0), "move_to", args![rd(&ox_2), rd(&y_1)]);
           call(&rd(&s_0), "line_to", args![add(&rd(&ox_2), &rd(&lanew_0)), rd(&y_1)]);
           get(&rd(&s_0), "stroke");
-          let folded_2 = cell(&Value::Null); wr(&folded_2, &{ let self_: Value = self_.clone(); cl!(l_2); fnv(move |a4: &[&Value]| -> Value {
-            let self_: &Value = &self_;
-            let p_3 = cell(&arg(a4, 0)); let i_3 = cell(&arg(a4, 1));
-            return own(&elem(&(or_else(&elem(&get(&rd(&l_2), "ways"), &m_index_of(&get(&rd(&l_2), "points"), args![rd(&p_3)])), || own(&list![0.0, 0.0]))), &rd(&i_3)));
-            Value::Null
-          }) });
-          for i3 in 0..(num(&call(&k!("Fmt"), "max", args![0.0, sub(&len(&rd(&order_2)), &1.0)])).ceil() as i64) {
-            let i_3 = cell(&(i3 as f64));
-            let a__3 = cell(&Value::Null); wr(&a__3, &elem(&rd(&order_2), &rd(&i_3)));
-            let b__3 = cell(&Value::Null); wr(&b__3, &elem(&rd(&order_2), &add(&rd(&i_3), &1.0)));
-            let n_3 = cell(&Value::Null); wr(&n_3, &add(&1.0, &call(&k!("Fmt"), "max", args![invoke(&rd(&folded_2), args![rd(&a__3), 0.0]), invoke(&rd(&folded_2), args![rd(&b__3), 1.0])])));
-            if truthy(&gt(&rd(&n_3), &1.0)) {
-              let xa_3 = cell(&Value::Null); wr(&xa_3, &invoke(&rd(&at_2), args![rd(&a__3)]));
-              let xb_3 = cell(&Value::Null); wr(&xb_3, &invoke(&rd(&at_2), args![rd(&b__3)]));
-              let SPREAD_3 = cell(&Value::Null); wr(&SPREAD_3, &call(&k!("Fmt"), "min", args![14.0, mul(&(sub(&rd(&xb_3), &rd(&xa_3))), &0.32)]));
-              call(&rd(&s_0), "stroke_style", args![sv!["rgba(", &tos(&get(&k!("Ink"), "NEUTRAL")), ",", &tos(&get(&rd(&ink_0), "dot")), ")"]]);
-              call(&rd(&s_0), "line_width", args![1.3]);
-              for i4 in 0..(num(&rd(&n_3)).ceil() as i64) {
-                let j_4 = cell(&(i4 as f64));
-                let h_4 = cell(&Value::Null); wr(&h_4, &div(&mul(&mul(&(sub(&rd(&j_4), &div(&(sub(&rd(&n_3), &1.0)), &2.0))), &2.0), &rd(&SPREAD_3)), &(sub(&rd(&n_3), &1.0))));
-                get(&rd(&s_0), "begin_path");
-                call(&rd(&s_0), "move_to", args![rd(&xa_3), rd(&y_1)]);
-                for i5 in 0..(num(&24.0).ceil() as i64) {
-                  let q_5 = cell(&(i5 as f64));
-                  let t_5 = cell(&Value::Null); wr(&t_5, &div(&(add(&rd(&q_5), &1.0)), &24.0));
-                  call(&rd(&s_0), "line_to", args![add(&rd(&xa_3), &mul(&(sub(&rd(&xb_3), &rd(&xa_3))), &rd(&t_5))), add(&rd(&y_1), &mul(&mul(&mul(&4.0, &rd(&h_4)), &rd(&t_5)), &(sub(&1.0, &rd(&t_5)))))]);
-                };
-                get(&rd(&s_0), "stroke");
-              };
-            }
-          };
           for e3 in items(&get(&rd(&l_2), "points")) {
             let p_3 = cell(&e3);
             if truthy(&(truthy(&get(&rd(&ink_0), "every")) || truthy(&(!eq(&get(&rd(&rel_1), &tos(&sv!["", &tos(&rd(&p_3)), ""])), &Value::Null))))) {
@@ -20944,7 +20874,7 @@ pub mod c_Strip {
               let o_5 = cell(&arg(a6, 0));
               return own(&(truthy(&eq(&get(&rd(&o_5), "at"), &get(&rd(&sd_3), "at"))) && truthy(&(!eq(&get(&rd(&o_5), "sign"), &get(&rd(&sd_3), "sign"))))));
               Value::Null
-            }) }])) { own(&mul(&mul(&get(&rd(&sd_3), "sign"), &rd(&HEADW_2)), &0.7)) } else { own(&0.0) }));
+            }) }])) { own(&mul(&mul(&get(&rd(&sd_3), "sign"), &rd(&HEADW_2)), &1.05)) } else { own(&0.0) }));
             Value::Null
           }) });
           for e3 in items(&get(&rd(&l_2), "sides")) {
@@ -21056,7 +20986,7 @@ pub mod c_Reached {
   use crate::rt::*;
   pub fn define(c: &mut Cls) {
     c.field_none("at");//<
-    c.field_none("from");//<
+    c.field_none("came_from");//<
   }
 }
 
@@ -21089,7 +21019,7 @@ pub mod c_Ball {
       let o_0 = cell(&Value::Null); wr(&o_0, &call(&k!("Vector"), "zero", args![rd(&D_0)]));
       let seen_0 = cell(&Value::Null); wr(&seen_0, &node());
       set_at(&rd(&seen_0), &get(&rd(&o_0), "key"), &true);
-      let shells_0 = cell(&Value::Null); wr(&shells_0, &list![list![make_k(&k!("Reached"), args![kw("at", &rd(&o_0)), kw("from", &rd(&o_0))])]]);
+      let shells_0 = cell(&Value::Null); wr(&shells_0, &list![list![make_k(&k!("Reached"), args![kw("at", &rd(&o_0)), kw("came_from", &rd(&o_0))])]]);
       for i1 in 0..(num(&rd(&R_0)).ceil() as i64) {
         let __1 = cell(&(i1 as f64));
         let next__1 = cell(&Value::Null); wr(&next__1, &list![]);
@@ -21100,7 +21030,7 @@ pub mod c_Ball {
             let q_3 = cell(&Value::Null); wr(&q_3, &add(&get(&rd(&p_2), "at"), &rd(&d_3)));
             if !truthy(&eq(&elem(&rd(&seen_0), &get(&rd(&q_3), "key")), &true)) {
               set_at(&rd(&seen_0), &get(&rd(&q_3), "key"), &true);
-              m_push(&rd(&next__1), args![make_k(&k!("Reached"), args![kw("at", &rd(&q_3)), kw("from", &get(&rd(&p_2), "at"))])]);
+              m_push(&rd(&next__1), args![make_k(&k!("Reached"), args![kw("at", &rd(&q_3)), kw("came_from", &get(&rd(&p_2), "at"))])]);
             }
           };
         };
@@ -21185,9 +21115,9 @@ pub mod c_Walking {
         for e2 in items(&elem(&get(&self_, "shells"), &rd(&r_1))) {
           let p_2 = cell(&e2);
           if !truthy(&eq(&rd(&r_1), &0.0)) {
-            let A_2 = cell(&Value::Null); wr(&A_2, &invoke(&rd(&pt_0), args![get(&rd(&p_2), "from")]));
+            let A_2 = cell(&Value::Null); wr(&A_2, &invoke(&rd(&pt_0), args![get(&rd(&p_2), "came_from")]));
             let k_2 = cell(&Value::Null); wr(&k_2, &(if truthy(&eq(&rd(&r_1), &rd(&T_0))) { own(&rd(&go_0)) } else { own(&1.0) }));
-            let B_2 = cell(&Value::Null); wr(&B_2, &invoke(&rd(&pt_0), args![add(&get(&rd(&p_2), "from"), &mul(&(sub(&get(&rd(&p_2), "at"), &get(&rd(&p_2), "from"))), &rd(&k_2)))]));
+            let B_2 = cell(&Value::Null); wr(&B_2, &invoke(&rd(&pt_0), args![add(&get(&rd(&p_2), "came_from"), &mul(&(sub(&get(&rd(&p_2), "at"), &get(&rd(&p_2), "came_from"))), &rd(&k_2)))]));
             call(&rd(&s_0), "stroke_style", args![sv!["rgba(", &tos(&get(&k!("Ink"), "NEUTRAL")), ",", &tos(&mul(&0.16, &invoke(&rd(&near_0), args![rd(&A_2)]))), ")"]]);
             get(&rd(&s_0), "begin_path");
             call(&rd(&s_0), "move_to", args![elem(&rd(&A_2), &0.0), elem(&rd(&A_2), &1.0)]);
@@ -21219,8 +21149,8 @@ pub mod c_Walking {
       if !truthy(&eq(&rd(&T_0), &0.0)) {
         for e1 in items(&elem(&get(&self_, "shells"), &rd(&T_0))) {
           let p_1 = cell(&e1);
-          let step_1 = cell(&Value::Null); wr(&step_1, &sub(&get(&rd(&p_1), "at"), &get(&rd(&p_1), "from")));
-          let head_1 = cell(&Value::Null); wr(&head_1, &add(&get(&rd(&p_1), "from"), &mul(&rd(&step_1), &rd(&go_0))));
+          let step_1 = cell(&Value::Null); wr(&step_1, &sub(&get(&rd(&p_1), "at"), &get(&rd(&p_1), "came_from")));
+          let head_1 = cell(&Value::Null); wr(&head_1, &add(&get(&rd(&p_1), "came_from"), &mul(&rd(&step_1), &rd(&go_0))));
           let P_1 = cell(&Value::Null); wr(&P_1, &invoke(&rd(&pt_0), args![rd(&head_1)]));
           let Q_1 = cell(&Value::Null); wr(&Q_1, &invoke(&rd(&pt_0), args![add(&rd(&head_1), &mul(&rd(&step_1), &0.25))]));
           let len_1 = cell(&Value::Null); wr(&len_1, &call(&k!("Fmt"), "hypot", args![sub(&elem(&rd(&Q_1), &0.0), &elem(&rd(&P_1), &0.0)), sub(&elem(&rd(&Q_1), &1.0), &elem(&rd(&P_1), &1.0))]));
@@ -26793,6 +26723,11 @@ pub mod c_Model {
       let law_0 = cell(&Value::Null); wr(&law_0, &call(&k!("Aggregate"), "of", args![get(&self_, "theory"), rd(&deg_0), get(&get(&get(&self_, "theory"), "lattice"), "D")]));
       set(&rd(&base_0), &tos(&sv!["\\rho"]), &get(&rd(&law_0), "rho_inf"));
       set(&rd(&base_0), &tos(&sv!["\\rho_{\\infty}"]), &get(&rd(&law_0), "rho_inf"));
+      let st_0 = cell(&Value::Null); wr(&st_0, &get(&rd(&law_0), "standing"));
+      set(&rd(&base_0), &tos(&sv!["\\xi"]), &get(&rd(&st_0), "xi"));
+      set(&rd(&base_0), &tos(&sv!["\\eta"]), &get(&rd(&st_0), "eta"));
+      set(&rd(&base_0), &tos(&sv!["h"]), &get(&rd(&st_0), "h"));
+      set(&rd(&base_0), &tos(&sv!["\\mu"]), &get(&rd(&st_0), "mu"));
       set(&rd(&base_0), &tos(&sv!["DEG_{0}"]), &rd(&deg_0));
       let om_0 = cell(&Value::Null); wr(&om_0, &call(&self_, "fact", args![sv!["\\omega"]]));
       if truthy(&(!eq(&rd(&om_0), &Value::Null))) {
@@ -26978,7 +26913,7 @@ pub mod c_Model {
   }
   pub fn define(c: &mut Cls) {
     c.field_none("theory");//<
-    c.static_field("NAMES", |self_: &Value| -> Value { own(&list![sv!["\\langle\\rho\\rangle"], sv!["D"], sv!["DEG"], sv!["l.DEG"], sv!["\\nu"], sv!["\\sigma"], sv!["F"], sv!["\\bar{c}"], sv!["m'"], sv!["A'"], sv!["\\bar{R}'"], sv!["m_{\\Sigma}"], sv!["m_{\\Sigma}'"], sv!["\\mathcal{D}"], sv!["\\mathcal{D}'"], sv!["\\beta'"], sv!["\\beta\\cdot\\hat{d}"], sv!["\\beta'\\cdot\\hat{d}"], sv!["\\rho"], sv!["\\rho_{\\infty}"], sv!["DEG_{0}"], sv!["\\omega"], sv!["R"], sv!["r"], sv!["\\bar{r}"], sv!["\\bar{m}_{x}"], sv!["A"], sv!["\\bar{R}"], sv!["\\beta"], sv!["n_{f}"], sv!["\\sigma_{tr}"], sv!["L"], sv!["m"], sv!["\\delta"], sv!["g_{N}"], sv!["a_{0}"], sv!["\\Phi"]]) });//<
+    c.static_field("NAMES", |self_: &Value| -> Value { own(&list![sv!["\\xi"], sv!["\\eta"], sv!["h"], sv!["\\mu"], sv!["\\langle\\rho\\rangle"], sv!["D"], sv!["DEG"], sv!["l.DEG"], sv!["\\nu"], sv!["\\sigma"], sv!["F"], sv!["\\bar{c}"], sv!["m'"], sv!["A'"], sv!["\\bar{R}'"], sv!["m_{\\Sigma}"], sv!["m_{\\Sigma}'"], sv!["\\mathcal{D}"], sv!["\\mathcal{D}'"], sv!["\\beta'"], sv!["\\beta\\cdot\\hat{d}"], sv!["\\beta'\\cdot\\hat{d}"], sv!["\\rho"], sv!["\\rho_{\\infty}"], sv!["DEG_{0}"], sv!["\\omega"], sv!["R"], sv!["r"], sv!["\\bar{r}"], sv!["\\bar{m}_{x}"], sv!["A"], sv!["\\bar{R}"], sv!["\\beta"], sv!["n_{f}"], sv!["\\sigma_{tr}"], sv!["L"], sv!["m"], sv!["\\delta"], sv!["g_{N}"], sv!["a_{0}"], sv!["\\Phi"]]) });//<
     c.static_field("RD", |self_: &Value| -> Value { own(&30.0) });//<
     c.field("store", |self_: &Value| -> Value { own(&get(&make_k(&k!("Prover"), args![kw("theory", &get(&self_, "theory"))]), "closure")) });//<
     c.field("cache", |self_: &Value| -> Value { own(&node()) });//<
@@ -30534,37 +30469,64 @@ pub mod c_G {
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
       let ink_0 = cell(&Value::Null); wr(&ink_0, &make_k(&k!("Ink"), args![]));
       set(&rd(&ink_0), "every", &true);
-      set(&rd(&ink_0), "even", &true);
-      let w_0 = cell(&Value::Null); wr(&w_0, &call(&self_, "seed", args![glob("LINE2"), 6.0, 0.0, 250000.0, 16.0]));
-      let sig_0 = cell(&Value::Null); wr(&sig_0, &{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+      set(&rd(&ink_0), "middle", &true);
+      let w_0 = cell(&Value::Null); wr(&w_0, &call(&self_, "seed", args![glob("LINE2"), 2.0, 2.0, 250000.0, 16.0]));
+      let lanes_0 = cell(&Value::Null); wr(&lanes_0, &list![]);
+      let hold_0 = cell(&Value::Null); wr(&hold_0, &{ let self_: Value = self_.clone(); cl!(lanes_0); fnv(move |a2: &[&Value]| -> Value {
         let self_: &Value = &self_;
-        let l_1 = cell(&arg(a2, 0));
-        let pts_1 = cell(&Value::Null); wr(&pts_1, &m_join(&get(&rd(&l_1), "points"), args![sv![" "]]));
-        let rays_1 = cell(&Value::Null); wr(&rays_1, &m_join(&m_map(&get(&rd(&l_1), "sides"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a4: &[&Value]| -> Value {
-          let self_: &Value = &self_;
-          let sd_3 = cell(&arg(a4, 0));
-          return own(&sv!["", &tos(&get(&rd(&sd_3), "at")), ":", &tos(&get(&rd(&sd_3), "sign")), ""]);
-          Value::Null
-        }) }]), args![sv![" "]]));
-        return own(&sv!["", &tos(&rd(&pts_1)), "|", &tos(&rd(&rays_1)), ""]);
+        let l_1 = cell(&arg(a2, 0)); let n_1 = cell(&arg(a2, 1));
+        for i2 in 0..(num(&rd(&n_1)).ceil() as i64) {
+          let i_2 = cell(&(i2 as f64));
+          m_push(&rd(&lanes_0), args![rd(&l_1)]);
+        };
         Value::Null
       }) });
-      let lanes_0 = cell(&Value::Null); wr(&lanes_0, &list![call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)])]);
-      for i1 in 0..(num(&4.0).ceil() as i64) {
+      invoke(&rd(&hold_0), args![call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)]), 20.0]);
+      for i1 in 0..(num(&5.0).ceil() as i64) {
         let t_1 = cell(&(i1 as f64));
         call(&k!("Strip"), "begin", args![rd(&w_0)]);
-        for e2 in items(&list![list![sv!["/1"]], list![sv!["/c"], sv!["/4"]], list![sv!["/2"]]]) {
-          let ids_2 = cell(&e2);
-          call(&k!("Strip"), "run", args![rd(&w_0), rd(&ids_2)]);
-          let now_2 = cell(&Value::Null); wr(&now_2, &call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)]));
-          if truthy(&(!eq(&invoke(&rd(&sig_0), args![rd(&now_2)]), &invoke(&rd(&sig_0), args![m_last(&rd(&lanes_0))])))) {
-            m_push(&rd(&lanes_0), args![rd(&now_2)]);
-          }
-        };
+        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/1"], sv!["/c"], sv!["/4"]]]);
+        if truthy(&m_some(&get(&rd(&w_0), "vertices"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let v_3 = cell(&arg(a4, 0));
+          return own(&(!truthy(&get(&rd(&v_3), "alive"))));
+          Value::Null
+        }) }])) {
+          for i2 in 0..(num(&8.0).ceil() as i64) {
+            let i_2 = cell(&(i2 as f64));
+            m_push(&rd(&lanes_0), args![call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0), div(&rd(&i_2), &8.0)])]);
+          };
+          invoke(&rd(&hold_0), args![call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)]), 14.0]);
+          for i2 in 0..(num(&8.0).ceil() as i64) {
+            let i_2 = cell(&(i2 as f64));
+            m_push(&rd(&lanes_0), args![call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0), sub(&1.0, &div(&(add(&rd(&i_2), &1.0)), &8.0))])]);
+          };
+          invoke(&rd(&hold_0), args![call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0), 0.0]), 6.0]);
+        }
+        let stood_1 = cell(&Value::Null); wr(&stood_1, &m_map(&get(&rd(&w_0), "vertices"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let v_3 = cell(&arg(a4, 0));
+          return own(&elem(&get(&get(&rd(&v_3), "at"), "components"), &0.0));
+          Value::Null
+        }) }]));
+        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/2"]]]);
+        let lit_1 = cell(&Value::Null); wr(&lit_1, &call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)]));
+        set(&rd(&lit_1), "points", &filt(&get(&rd(&lit_1), "points"), &{ let self_: Value = self_.clone(); cl!(stood_1); fnv(move |a4: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let p_3 = cell(&arg(a4, 0));
+          return own(&m_some(&rd(&stood_1), args![{ let self_: Value = self_.clone(); cl!(p_3); fnv(move |a6: &[&Value]| -> Value {
+            let self_: &Value = &self_;
+            let o_5 = cell(&arg(a6, 0));
+            return own(&eq(&rd(&o_5), &rd(&p_3)));
+            Value::Null
+          }) }]));
+          Value::Null
+        }) }));
+        invoke(&rd(&hold_0), args![rd(&lit_1), 20.0]);
       };
-      set(&rd(&ink_0), "centre", &0.0);
-      set(&rd(&ink_0), "span", &8.6);
-      return own(&call(&k!("Strip"), "tell", args![sv!["rule.creation"], sv!["a line of neutral points, the vacuum's rules a rule at a time: every neutral point creates - both its ways lit; every two rays facing across an edge annihilate and their points fold together, the line neutral again; the outermost rays have nothing to meet and step out, the line growing at its ends; and creation lights every neutral point again, handing back what was folded (G/2, with G/1, G/c and G/4)"], rd(&lanes_0), rd(&ink_0)]));
+      set(&rd(&ink_0), "centre", &0.5);
+      set(&rd(&ink_0), "span", &5.2);
+      return own(&call(&k!("Strip"), "tell", args![sv!["rule.creation"], sv!["two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)"], rd(&lanes_0), rd(&ink_0), 2.0]));
       Value::Null
     }
   }

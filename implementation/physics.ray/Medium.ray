@@ -324,8 +324,12 @@ Medium := class < theory: Theory, N: N, A: N, K: N {
     this.terms.for(t => { s[t.rate] = 1 if t.rate != None & s[t.rate] == None })
     s
   }
+  /* a term's share, at the density its rule's own pass reads (Aggregate.density_read): `s` holds the tick's */
   share (t: *, s: {}): Real => {
+    was := s["ρ"]
+    s["ρ"] = this.aggregate.density_read(t.rule == None ? None : t.rule.id, was)
     v := t.doing.share.at(s)
+    s["ρ"] = was
     v < 0 ? 0 : (v > 1 ? 1 : v)
   }
   activity (x: Real): Real => x < 0 ? 0 : (x > 1 ? 1 : x)
@@ -1231,13 +1235,14 @@ Medium := class < theory: Theory, N: N, A: N, K: N {
 
 
   /*
-   * UNFOLD: in a dark half every point splits that nothing out of the beat's phase stands on, and creation hands back
-   * the folds it holds, on the term's own share. A lit half hands nothing back: no point is neutral then
+   * UNFOLD: creation hands back the folds a neutral point holds, on the term's own share. Where the medium runs on the
+   * settled vacuum a point is neutral at that share every tick; where it runs on the bare beat - every way lit, then
+   * every way dark - in a dark half every point splits that nothing out of phase stands on, and a lit half hands nothing back
    */
   unfold () => {
     cells := this.cells
     this.stand = Array.range(cells).map(c => this.nf_was[c])
-    unless this.lit {
+    unless this.lit & !this.vacuum {
       Array.range(cells).for(c => {
         s := this.symbols(this.rho_was[c], this.nf_was[c])
         /*
@@ -1245,7 +1250,7 @@ Medium := class < theory: Theory, N: N, A: N, K: N {
          * and clears them a beat, which is what settled means, and the medium runs neither half of that: `fold` holds only
          * what stands ABOVE it. Creation hands back the share of what stands - n_f/DEG of the ways, one fold each - and
          * read at the vacuum's own n_f that share cleared the whole excess every dark tick, so nothing a body wrote ever
-         * stood to an even tick. Read at the excess alone it clears the excess at its own share, (1 - rho) a dark tick
+         * stood to an even tick. Read at the excess alone it clears the excess at the share of points that create, a tick
          */
         s["n_f"] = this.nf_was[c]
         this.points.for(t => {

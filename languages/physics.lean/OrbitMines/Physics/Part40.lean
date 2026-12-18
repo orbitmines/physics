@@ -7,133 +7,24 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Standing
-ray_impl_field "rho" : Float := do
+namespace TermRecord
+ray_impl_field "symbol" : String := do
   return ωnull
-ray_impl_field "nu" : Float := do
+ray_impl_field "sign" : Float := do
   return ωnull
-ray_impl_field "DEG" : Float := do
+ray_impl_field "degree" : Float := do
   return ωnull
-ray_impl_sfield "CACHE" : Value := do
-  return (← RMap.new)
-ray_impl_field "CAP" : Float := do
-  return (40 : Float)
-ray_impl_getter "kept" : Float := do
-  if true then return (← ωdiv ((← ωsub (← ωget self "rho") (← ωget self "nu"))) ((← ωsub (1 : Float) (← ωget self "nu"))))
+ray_impl_field "facing" : Bool := do
   return ωnull
-ray_impl_method "lit_standing" (s_0 : Float) : Float := do
-  if true then return (← ωadd (← ωget self "nu") (← ωmul ((← ωsub (← s_0.get) (← ωget self "nu"))) (← ωget self "kept")))
+ray_impl_field "rays" : String := do
   return ωnull
-ray_impl_static "binomial" (n_0 : Float) (p_0 : Float) : (RList Float) := do
-  if true then return (← dot! (← ωrrange (← n_0.get)) rreduce ((← ωlst #[(1 : Float)]), (fn! [out_2 i_2] do
-    if true then return (← dot! (← ωrrange (← ωadd (← dot! (← out_2.get) rlength ()) (1 : Float))) rmap ((fn! [j_4] do
-      if true then return (← ωadd ((← ωtern (ωtruthy (← ωlt (← j_4.get) (← dot! (← out_2.get) rlength ()))) (do pure (← ωmul (← ωelem (← out_2.get) (← j_4.get)) ((← ωsub (1 : Float) (← p_0.get))))) (do pure (0 : Float)))) ((← ωtern (ωtruthy (← ωgt (← j_4.get) (0 : Float))) (do pure (← ωmul (← ωelem (← out_2.get) (← ωsub (← j_4.get) (1 : Float))) (← p_0.get))) (do pure (0 : Float)))))
-      return ωnull)))
-    return ωnull)))
+ray_impl_field "space" : String := do
   return ωnull
-ray_impl_static "at" (xs_0 : (RList Float)) (i_0 : Float) : Float := do
-  if true then return (← ωtern (ωtruthy (← ωandV ((← ωge (← i_0.get) (0 : Float))) (do pure ((← ωlt (← i_0.get) (← dot! (← xs_0.get) rlength ())))))) (do pure (← ωelem (← xs_0.get) (← i_0.get))) (do pure (0 : Float)))
+ray_impl_field "rules" : (RList String) := do
   return ωnull
-ray_impl_static "added" (x_0 : (RList Float)) (y_0 : (RList Float)) : (RList Float) := do
-  if true then return (← dot! (← ωrrange (← ωsub (← ωadd (← dot! (← x_0.get) rlength ()) (← dot! (← y_0.get) rlength ())) (1 : Float))) rmap ((fn! [m_2] do
-    if true then return (← dot! (← ωrrange (← dot! (← x_0.get) rlength ())) rreduce ((0 : Float), (fn! [acc_4 i_4] do
-      if true then return (← ωadd (← acc_4.get) ((← ωtern (ωtruthy (← ωandV ((← ωge (← ωsub (← m_2.get) (← i_4.get)) (0 : Float))) (do pure ((← ωlt (← ωsub (← m_2.get) (← i_4.get)) (← dot! (← y_0.get) rlength ())))))) (do pure (← ωmul (← ωelem (← x_0.get) (← i_4.get)) (← ωelem (← y_0.get) (← ωsub (← m_2.get) (← i_4.get))))) (do pure (0 : Float)))))
-      return ωnull)))
-    return ωnull)))
+ray_impl_field "says" : String := do
   return ωnull
-ray_impl_method "others" (s_0 : Float) : (RList Float) := do
-  let across_0 ← IO.mkRef (← call! self "lit_standing" ((← s_0.get)))
-  let created_0 ← IO.mkRef (← ωdiv (← ωget self "nu") (← across_0.get))
-  let full_0 ← IO.mkRef (← call! (← cls% Standing) "binomial" ((← ωsub (← ωget self "DEG") (1 : Float)), (← across_0.get)))
-  let part_0 ← IO.mkRef (← call! (← cls% Standing) "binomial" ((← ωsub (← ωget self "DEG") (1 : Float)), (← ωmul (← ωget self "kept") (← across_0.get))))
-  if true then return (← dot! (← ωrrange (← ωget self "DEG")) rmap ((fn! [m_2] do
-    if true then return (← ωadd (← ωmul (← created_0.get) (← ωelem (← full_0.get) (← m_2.get))) (← ωmul ((← ωsub (1 : Float) (← created_0.get))) (← ωelem (← part_0.get) (← m_2.get))))
-    return ωnull)))
-  return ωnull
-ray_impl_method "taken_at" (s_0 : Float) : Float := do
-  let ends_0 ← IO.mkRef (← call! self "others" ((← s_0.get)))
-  let both_0 ← IO.mkRef (← call! (← cls% Standing) "added" ((← ends_0.get), (← ends_0.get)))
-  if true then return (← dot! (← ωrrange (← dot! (← both_0.get) rlength ())) rreduce ((0 : Float), (fn! [acc_2 m_2] do
-    if true then return (← ωadd (← acc_2.get) (← ωdiv (← ωelem (← both_0.get) (← m_2.get)) ((← ωadd (1 : Float) (← m_2.get)))))
-    return ωnull)))
-  return ωnull
-ray_impl_method "swallows" (s_0 : Float) : Float := do
-  let across_0 ← IO.mkRef (← call! self "lit_standing" ((← s_0.get)))
-  if true then return (← ωmul (← ωmul (← ωmul (← ωdiv (← ωget self "DEG") (2 : Float)) (← across_0.get)) (← across_0.get)) (← call! self "taken_at" ((← s_0.get))))
-  return ωnull
-ray_impl_field "opened" : Float := do
-  return (1 : Float)
-ray_impl_field "xi" : Float := do
-  return (1 : Float)
-ray_impl_field "eta" : Float := do
-  return (1 : Float)
-ray_impl_field "h" : Float := do
-  return (0 : Float)
-ray_impl_field "mu" : Float := do
-  return (1 : Float)
-ray_impl_getter "settle" : Standing := do
-  let cap_0 ← IO.mkRef (← ωget self "CAP")
-  let nu_0 ← IO.mkRef (← ωget self "nu")
-  let leave_0 ← IO.mkRef (← dot! (← ωrrange (← cap_0.get)) rmap ((fn! [j_2] do
-    if true then return (← call! (← cls% Standing) "binomial" ((← j_2.get), (← nu_0.get)))
-    return ωnull)))
-  let also_0 ← IO.mkRef (← ωmul (← nu_0.get) ((← ωsub (2 : Float) (← nu_0.get))))
-  let up_0 ← IO.mkRef (← ωrfilled (← cap_0.get) (0 : Float))
-  let down_0 ← IO.mkRef (← ωrfilled (← cap_0.get) (0 : Float))
-  (ωatSetter (← up_0.get) (0 : Float)) (1 : Float)
-  for i1 in [0:ωrangeN (400 : Float)] do
-    let t_1 ← IO.mkRef (ωnatF i1)
-    let s_1 ← IO.mkRef (← dot! (← up_0.get) rsum ())
-    let g_1 ← IO.mkRef (← ωdiv (← call! self "swallows" ((← s_1.get))) (← s_1.get))
-    let mid_1 ← IO.mkRef (← dot! (← ωrrange (← cap_0.get)) rmap ((fn! [j_3] do
-      if true then return (← ωadd (← ωmul (← ωelem (← up_0.get) (← j_3.get)) ((← ωsub (1 : Float) (← ωmul (2 : Float) (← g_1.get))))) ((← ωtern (ωtruthy (← ωgt (← j_3.get) (0 : Float))) (do pure (← ωmul (← ωelem (← up_0.get) (← ωsub (← j_3.get) (1 : Float))) (← g_1.get))) (do pure (0 : Float)))))
-      return ωnull)))
-    let gone_1 ← IO.mkRef (← dot! (← ωrrange (← cap_0.get)) rmap ((fn! [j_3] do
-      if true then return (← ωadd (← ωelem (← down_0.get) (← j_3.get)) (← ωmul (← ωelem (← up_0.get) (← j_3.get)) (← g_1.get)))
-      return ωnull)))
-    let kept_down_1 ← IO.mkRef (← dot! (← ωrrange (← cap_0.get)) rmap ((fn! [m_3] do
-      if true then return (← dot! (← ωrrange (← cap_0.get)) rreduce ((0 : Float), (fn! [acc_5 j_5] do
-        if true then return (← ωadd (← acc_5.get) (← ωmul (← ωelem (← gone_1.get) (← j_5.get)) (← call! (← cls% Standing) "at" ((← ωelem (← leave_0.get) (← j_5.get)), (← ωsub (← j_5.get) (← m_3.get))))))
-        return ωnull)))
-      return ωnull)))
-    let kept_up_1 ← IO.mkRef (← dot! (← ωrrange (← cap_0.get)) rmap ((fn! [m_3] do
-      if true then return (← ωadd (← ωmul (← ωelem (← mid_1.get) (← m_3.get)) ((← ωtern (ωtruthy (← ωeqv (← m_3.get) (0 : Float))) (do pure (1 : Float)) (do pure (0 : Float))))) (← dot! (← ωrrange (← cap_0.get)) rreduce ((0 : Float), (fn! [acc_5 j_5] do
-        if true then return (← ωadd (← acc_5.get) ((← ωtern (ωtruthy (← ωge (← j_5.get) (1 : Float))) (do pure (← ωmul (← ωelem (← mid_1.get) (← j_5.get)) ((← ωadd (← ωmul ((← ωsub (1 : Float) (← also_0.get))) (← call! (← cls% Standing) "at" ((← ωelem (← leave_0.get) (← ωsub (← j_5.get) (1 : Float))), (← ωsub (← j_5.get) (← m_3.get))))) (← ωmul (← also_0.get) (← call! (← cls% Standing) "at" ((← ωelem (← leave_0.get) (← ωsub (← j_5.get) (1 : Float))), (← ωsub (← ωsub (← j_5.get) (1 : Float)) (← m_3.get))))))))) (do pure (0 : Float)))))
-        return ωnull))))
-      return ωnull)))
-    let handed_1 ← IO.mkRef (← ωmul (← ωmul (← nu_0.get) ((← ωsub (1 : Float) (← nu_0.get)))) ((← ωsub (← dot! (← mid_1.get) rsum ()) (← ωelem (← mid_1.get) (0 : Float)))))
-    let idle_1 ← IO.mkRef (← ωmul ((← ωsub (1 : Float) (← nu_0.get))) (← dot! (← kept_down_1.get) rsum ()))
-    let e_1 ← IO.mkRef (← ωtern (ωtruthy (← ωgt (← idle_1.get) (0 : Float))) (do pure ((← ωtern (ωtruthy (← ωgt (← ωdiv (← handed_1.get) (← idle_1.get)) (1 : Float))) (do pure (1 : Float)) (do pure (← ωdiv (← handed_1.get) (← idle_1.get)))))) (do pure (0 : Float)))
-    (← ωwr up_0 (← dot! (← ωrrange (← cap_0.get)) rmap ((fn! [m_3] do
-      if true then return (← ωadd (← ωelem (← kept_up_1.get) (← m_3.get)) (← ωmul ((← ωadd (← nu_0.get) (← ωmul ((← ωsub (1 : Float) (← nu_0.get))) (← e_1.get)))) (← ωelem (← kept_down_1.get) (← m_3.get))))
-      return ωnull)))) |> ωsink
-    (← ωwr down_0 (← dot! (← ωrrange (← cap_0.get)) rmap ((fn! [m_3] do
-      if true then return (← ωmul (← ωmul ((← ωsub (1 : Float) (← nu_0.get))) ((← ωsub (1 : Float) (← e_1.get)))) (← ωelem (← kept_down_1.get) (← m_3.get)))
-      return ωnull)))) |> ωsink
-    (ωsetter self "opened") (← s_1.get)
-    (ωsetter self "xi") (← ωdiv (← call! self "lit_standing" ((← s_1.get))) (← ωget self "rho"))
-    (ωsetter self "mu") (← call! self "taken_at" ((← s_1.get)))
-    (ωsetter self "eta") (← dot! (← mid_1.get) rsum ())
-    (ωsetter self "h") (← ωsub (1 : Float) (← ωdiv (← ωelem (← mid_1.get) (0 : Float)) (← dot! (← mid_1.get) rsum ())))
-    pure ()
-  Value.null |> ωsink
-  if true then return self
-  return ωnull
-ray_impl_static "of" (rho_0 : Float) (nu_0 : Float) (DEG_0 : Float) : Standing := do
-  let key_0 ← IO.mkRef ("" ++ (← ωtoStr (← rho_0.get)) ++ "/" ++ (← ωtoStr (← nu_0.get)) ++ "/" ++ (← ωtoStr (← DEG_0.get)) ++ "" : String)
-  if ωtruthy (ωisNull (← ωelem (← ωget (← cls% Standing) "CACHE") (← key_0.get))) then
-    (ωatSetter (← ωget (← cls% Standing) "CACHE") (← key_0.get)) (← ωget (← new! Standing («rho» := (← rho_0.get), «nu» := (← nu_0.get), «DEG» := (← DEG_0.get))) "settle")
-    pure ()
-  if true then return (← ωelem (← ωget (← cls% Standing) "CACHE") (← key_0.get))
-  return ωnull
-ray_impl_method "put_in" (symbols_0 : object) : object := do
-  (← (ωatSetter (← symbols_0.get) ("ξ" : String)) (← ωget self "xi")) |> ωsink
-  (← (ωatSetter (← symbols_0.get) ("η" : String)) (← ωget self "eta")) |> ωsink
-  (← (ωatSetter (← symbols_0.get) ("h" : String)) (← ωget self "h")) |> ωsink
-  (← (ωatSetter (← symbols_0.get) ("μ" : String)) (← ωget self "mu")) |> ωsink
-  if true then return (← symbols_0.get)
-  return ωnull
-end Standing
+end TermRecord
 
 
 

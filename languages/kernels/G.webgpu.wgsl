@@ -1,4 +1,4 @@
-//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 CREATE2 LOCATE CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
+//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
 
 fn f32_of_u(x: u32) -> f32 { return f32(x); }
 fn i32_of_u(x: u32) -> i32 { return i32(x); }
@@ -171,6 +171,10 @@ fn meet0_gate(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   return clampf(F, 0.0, 1.0);
 }
 
@@ -179,6 +183,10 @@ fn meet0_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   return (-2.0);
 }
 
@@ -187,7 +195,11 @@ fn meet0_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return (-1.0);
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return 0.0;
 }
 
 fn meet0_folds(rho: f32, nf: f32) -> f32 {
@@ -195,6 +207,10 @@ fn meet0_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   return 1.0;
 }
 
@@ -203,7 +219,11 @@ fn meet1_gate(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clampf(0.0, 0.0, 1.0);
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return clampf((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
 fn meet1_rays(rho: f32, nf: f32) -> f32 {
@@ -211,6 +231,10 @@ fn meet1_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   return 0.0;
 }
 
@@ -219,6 +243,10 @@ fn meet1_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   return 1.0;
 }
 
@@ -227,6 +255,10 @@ fn meet1_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   return 0.0;
 }
 
@@ -235,7 +267,11 @@ fn meet2_gate(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clampf(0.0, 0.0, 1.0);
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return clampf((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
 fn meet2_rays(rho: f32, nf: f32) -> f32 {
@@ -243,6 +279,10 @@ fn meet2_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   return 0.0;
 }
 
@@ -251,6 +291,10 @@ fn meet2_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   return 1.0;
 }
 
@@ -259,6 +303,58 @@ fn meet2_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return 0.0;
+}
+
+fn meet3_gate(rho: f32, nf: f32) -> f32 {
+  let F: f32 = 1.0;
+  let omega: f32 = 1.0;
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return clampf((((xi * ((1.0 - ((1.0 - (xi * xi))))))) * F), 0.0, 1.0);
+}
+
+fn meet3_rays(rho: f32, nf: f32) -> f32 {
+  let F: f32 = 1.0;
+  let omega: f32 = 1.0;
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return 0.0;
+}
+
+fn meet3_space(rho: f32, nf: f32) -> f32 {
+  let F: f32 = 1.0;
+  let omega: f32 = 1.0;
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return (-1.0);
+}
+
+fn meet3_folds(rho: f32, nf: f32) -> f32 {
+  let F: f32 = 1.0;
+  let omega: f32 = 1.0;
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   return 0.0;
 }
 
@@ -267,7 +363,11 @@ fn point0_gate(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clampf((1.0 - rho), 0.0, 1.0);
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return clampf((1.0 - omega), 0.0, 1.0);
 }
 
 fn point1_gate(rho: f32, nf: f32) -> f32 {
@@ -275,7 +375,11 @@ fn point1_gate(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clampf(((nf / DEG) * ((1.0 - rho))), 0.0, 1.0);
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return clampf(pow(((1.0 - rho)), DEG), 0.0, 1.0);
 }
 
 fn point2_gate(rho: f32, nf: f32) -> f32 {
@@ -283,7 +387,11 @@ fn point2_gate(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clampf((nf * ((1.0 - rho))), 0.0, 1.0);
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return clampf(((nf / DEG) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
 fn point3_gate(rho: f32, nf: f32) -> f32 {
@@ -291,7 +399,11 @@ fn point3_gate(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clampf((1.0 - omega), 0.0, 1.0);
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return clampf((((((xi * hold) + 1.0) - xi)) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
 fn point4_gate(rho: f32, nf: f32) -> f32 {
@@ -299,7 +411,23 @@ fn point4_gate(rho: f32, nf: f32) -> f32 {
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clampf(omega, 0.0, 1.0);
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return clampf((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
+}
+
+fn point5_gate(rho: f32, nf: f32) -> f32 {
+  let F: f32 = 1.0;
+  let omega: f32 = 1.0;
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
+  return clampf((((1.0 - ((((xi * hold) + 1.0) - xi)))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
 //! medium MKEEP MCARRY MHWANT MHSTREAM MHSHINE MHJOIN MHFIELD MOPEN MMEET MUNFOLD MMAKE MSETTLE MMOVE MPULLC MPULLH MMOVEH MSTEP MSTEPH MSOURCE MHCLEAR MHLINK MHSCAN MHSCAN2 MHSCAN3 MHPLACE MHSRC1 MHSRC MBLOCK
@@ -783,15 +911,20 @@ fn marrive(px: f32, py: f32, zown: u32) -> vec3<f32> {
   return vec3<f32>(sum, gx, gy);
 }
 
-const CN: u32 = 6u;
+const CN: u32 = 7u;
 
 fn xc(k: u32) -> f32 { return dir[P.A + 2u * MAXH + k / 4u][k % 4u]; }
 
-fn mmeet0_share(rho: f32, nf: f32) -> f32 {
+fn mmeet0_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = x;
   return clamp(F, 0.0, 1.0);
 }
 
@@ -800,6 +933,10 @@ fn mmeet0_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return (-2.0);
 }
 
@@ -808,6 +945,10 @@ fn mmeet0_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 1.0;
 }
 
@@ -816,7 +957,11 @@ fn mmeet0_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return (-1.0);
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 0.0;
 }
 
 fn mmeet0_grew(rho: f32, nf: f32) -> f32 {
@@ -824,17 +969,26 @@ fn mmeet0_grew(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
 const MMEET0_SETS: bool = false;
 
-fn mmeet1_share(rho: f32, nf: f32) -> f32 {
+fn mmeet1_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clamp(0.0, 0.0, 1.0);
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = x;
+  return clamp((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
 fn mmeet1_rays(rho: f32, nf: f32) -> f32 {
@@ -842,6 +996,10 @@ fn mmeet1_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -850,6 +1008,10 @@ fn mmeet1_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -858,6 +1020,10 @@ fn mmeet1_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 1.0;
 }
 
@@ -866,17 +1032,26 @@ fn mmeet1_grew(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 1.0;
 }
 
 const MMEET1_SETS: bool = false;
 
-fn mmeet2_share(rho: f32, nf: f32) -> f32 {
+fn mmeet2_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clamp(0.0, 0.0, 1.0);
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = x;
+  return clamp((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
 fn mmeet2_rays(rho: f32, nf: f32) -> f32 {
@@ -884,6 +1059,10 @@ fn mmeet2_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -892,6 +1071,10 @@ fn mmeet2_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -900,6 +1083,10 @@ fn mmeet2_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 1.0;
 }
 
@@ -908,17 +1095,89 @@ fn mmeet2_grew(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 1.0;
 }
 
 const MMEET2_SETS: bool = false;
 
-fn mpoint0_share(rho: f32, nf: f32) -> f32 {
+fn mmeet3_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clamp((1.0 - rho), 0.0, 1.0);
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = x;
+  return clamp((((xi * ((1.0 - ((1.0 - (xi * xi))))))) * F), 0.0, 1.0);
+}
+
+fn mmeet3_rays(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 0.0;
+}
+
+fn mmeet3_folds(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 0.0;
+}
+
+fn mmeet3_space(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return (-1.0);
+}
+
+fn mmeet3_grew(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 0.0;
+}
+
+const MMEET3_SETS: bool = false;
+
+fn mpoint0_share(x: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
+  return clamp(pow(((1.0 - rho)), DEG), 0.0, 1.0);
 }
 
 fn mpoint0_rays(rho: f32, nf: f32) -> f32 {
@@ -926,6 +1185,10 @@ fn mpoint0_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return DEG;
 }
 
@@ -934,6 +1197,10 @@ fn mpoint0_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -942,6 +1209,10 @@ fn mpoint0_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -950,17 +1221,26 @@ fn mpoint0_grew(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
 const MPOINT0_SETS: bool = true;
 
-fn mpoint1_share(rho: f32, nf: f32) -> f32 {
+fn mpoint1_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clamp(((nf / DEG) * ((1.0 - rho))), 0.0, 1.0);
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
+  return clamp(((nf / DEG) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
 fn mpoint1_rays(rho: f32, nf: f32) -> f32 {
@@ -968,6 +1248,10 @@ fn mpoint1_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -976,6 +1260,10 @@ fn mpoint1_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return (-DEG);
 }
 
@@ -984,6 +1272,10 @@ fn mpoint1_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -992,17 +1284,26 @@ fn mpoint1_grew(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
 const MPOINT1_SETS: bool = false;
 
-fn mpoint2_share(rho: f32, nf: f32) -> f32 {
+fn mpoint2_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
-  return clamp((nf * ((1.0 - rho))), 0.0, 1.0);
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
+  return clamp((((((xi * hold) + 1.0) - xi)) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
 }
 
 fn mpoint2_rays(rho: f32, nf: f32) -> f32 {
@@ -1010,6 +1311,10 @@ fn mpoint2_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -1018,6 +1323,10 @@ fn mpoint2_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -1026,6 +1335,10 @@ fn mpoint2_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 1.0;
 }
 
@@ -1034,16 +1347,151 @@ fn mpoint2_grew(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
 const MPOINT2_SETS: bool = false;
 
-fn msingle0_share(rho: f32, nf: f32) -> f32 {
+fn mpoint3_share(x: f32, nf: f32) -> f32 {
   let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
+  return clamp((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
+}
+
+fn mpoint3_rays(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 0.0;
+}
+
+fn mpoint3_folds(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 0.0;
+}
+
+fn mpoint3_space(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return DEG;
+}
+
+fn mpoint3_grew(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return DEG;
+}
+
+const MPOINT3_SETS: bool = false;
+
+fn mpoint4_share(x: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = (x + ((-1.0) * powi(x, 2)));
+  return clamp((((1.0 - ((((xi * hold) + 1.0) - xi)))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0);
+}
+
+fn mpoint4_rays(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 0.0;
+}
+
+fn mpoint4_folds(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 0.0;
+}
+
+fn mpoint4_space(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 1.0;
+}
+
+fn mpoint4_grew(rho: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  return 1.0;
+}
+
+const MPOINT4_SETS: bool = false;
+
+fn msingle0_share(x: f32, nf: f32) -> f32 {
+  let F: f32 = select(1.0, xc(5u), xc(5u) > 0.0);
+  let omega: f32 = xc(8u);
+  let beta: f32 = 0.0;
+  let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
+  let rho: f32 = x;
   return clamp((1.0 - omega), 0.0, 1.0);
 }
 
@@ -1052,6 +1500,10 @@ fn msingle0_rays(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -1060,6 +1512,10 @@ fn msingle0_folds(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 0.0;
 }
 
@@ -1068,6 +1524,10 @@ fn msingle0_space(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 1.0;
 }
 
@@ -1076,6 +1536,10 @@ fn msingle0_grew(rho: f32, nf: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 1.0;
 }
 
@@ -1088,6 +1552,10 @@ fn msource0_share(b_: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = b_;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return clamp((omega * ((1.0 - beta))), 0.0, 1.0);
 }
 
@@ -1098,6 +1566,10 @@ fn msource0_rays(b_: f32) -> f32 {
   let omega: f32 = xc(8u);
   let beta: f32 = b_;
   let DEG: f32 = P.DEG;
+  let xi: f32 = xc(24u);
+  let eta: f32 = xc(25u);
+  let hold: f32 = xc(26u);
+  let mu: f32 = xc(27u);
   return 1.0;
 }
 
@@ -1111,14 +1583,14 @@ fn mnets(rho: f32, nf: f32) -> f32 {
   var e: array<f32, 2>;
   e[0] = rho;
   e[1] = P.DEG;
-  return (((-0.5) * powi(e[0], 2)) + ((-1.0) * e[0]) + (1.0));
+  return (((-1.0) * powi(e[0], 2)) + pow((((-1.0) * e[0] * (((-1.0) * e[0]) + (1.0))) + (1.0)), e[1]));
 }
 
 fn mscale(avg: f32) -> f32 {
   var e: array<f32, 2>;
   e[0] = avg;
   e[1] = xc(0u);
-  return ((0.04786451314966057) * powi((((2.0) * e[1]) + (1.0)), -1));
+  return ((0.05396074356156849) * powi((((2.0) * e[1]) + (1.0)), -1));
 }
 
 fn mcell(x: i32, y: i32) -> i32 { if (x < 0 || y < 0 || x >= i32(P.N) || y >= i32(P.N)) { return -1; } return y * i32(P.N) + x; }
@@ -1416,10 +1888,10 @@ fn munder(h: u32, k: u32) -> i32 {
   let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
   if (i >= 1u) { return; }
   for (var e: u32 = 0u; e < P.entries; e = e + 1u) {
-    let k: u32 = u32_of_i(i32_of_f(dir[P.A + 2u * 64u + 6u + e].x));
-    let amount: f32 = dir[P.A + 2u * 64u + 6u + e].y;
-    let tag: i32 = i32_of_f(dir[P.A + 2u * 64u + 6u + e].z);
-    let kind: f32 = dir[P.A + 2u * 64u + 6u + e].w;
+    let k: u32 = u32_of_i(i32_of_f(dir[P.A + 2u * 64u + 7u + e].x));
+    let amount: f32 = dir[P.A + 2u * 64u + 7u + e].y;
+    let tag: i32 = i32_of_f(dir[P.A + 2u * 64u + 7u + e].z);
+    let kind: f32 = dir[P.A + 2u * 64u + 7u + e].w;
     st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + amount;
     if (kind < 0.5) {
       st[5u * P.cells * P.A + k] = st[5u * P.cells * P.A + k] + amount;
@@ -1549,6 +2021,42 @@ fn munder(h: u32, k: u32) -> i32 {
         cross = cross + maxf(0.0, w * meet2_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
   }
+  for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+    let o: u32 = opp(a);
+    var facing: f32 = 0.0;
+    var mixed: f32 = 0.0;
+    var inside: f32 = 0.0;
+    var there_b: f32 = 0.0;
+    for (var q: u32 = 0u; q < 4u; q = q + 1u) {
+      let to: i32 = tap(c, a, 1.0, q);
+      let tw: f32 = tapw(c, a, 1.0, q);
+      if (to >= 0) {
+        inside = inside + tw;
+        let j: u32 = o * P.cells + u32_of_i(to);
+        let aj: f32 = clampf(st[P.cells * P.A + j], 0.0, 1.0);
+        facing = facing + tw * aj;
+        mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
+        there_b = there_b + tw * bodily(j);
+      }
+    }
+    if (inside < 1.0) {
+      let jm: u32 = o * P.cells + c;
+      let am: f32 = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
+      facing = facing + (1.0 - inside) * am;
+      mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
+      there_b = there_b + (1.0 - inside) * bodily(jm);
+    }
+      let w: f32 = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet3_gate(rho, nf);
+      if (w > 0.0) {
+        st[kA(a, c)] = st[kA(a, c)] + w * meet3_rays(rho, nf) / 2.0;
+        let ds: f32 = w * meet3_space(rho, nf) / 2.0;
+        dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
+        let mine: f32 = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet3_folds(rho, nf) * mine);
+        gone = gone + maxf(0.0, w * meet3_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
+        cross = cross + maxf(0.0, w * meet3_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
+      }
+  }
   cel[2u * P.cells + c] = cel[2u * P.cells + c] + dSpace;
   cel[3u * P.cells + c] = cel[3u * P.cells + c] + gone;
   cel[6u * P.cells + c] = cel[6u * P.cells + c] + cross;
@@ -1560,63 +2068,79 @@ fn munder(h: u32, k: u32) -> i32 {
   let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
   let c: u32 = i;
   if (i >= P.cells) { return; }
-  let rho: f32 = cel[0u * P.cells + c];
+  var s: f32 = 0.0;
+  for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+    s = s + clampf(st[wA(a, c)] + st[tA(a, c)] + st[aA(a, c)], 0.0, 1.0);
+  }
+  let rho: f32 = s / f32_of_u(P.A);
   let nf: f32 = cel[1u * P.cells + c];
   let F: f32 = 1.0;
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   var dSpace: f32 = 0.0;
-  let fires0: f32 = clampf((1.0 - rho), 0.0, 1.0) * 1.0;
+  let fires0: f32 = clampf((1.0 - omega), 0.0, 1.0) * rho;
   if (fires0 > 0.0) {
     for (var a: u32 = 0u; a < P.A; a = a + 1u) {
-      st[dA(a, c)] = st[dA(a, c)] + clampf(point0_gate(clampf(st[wA(a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
+      st[dA(a, c)] = st[dA(a, c)] + fires0 * (0.0) / DEG;
     }
-    dSpace = dSpace + fires0 * (0.0);
+    dSpace = dSpace + fires0 * (1.0);
     let df0: f32 = fires0 * (0.0) / DEG;
     for (var a: u32 = 0u; a < P.A; a = a + 1u) {
       st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df0);
     }
   }
-  let fires1: f32 = clampf(((nf / DEG) * ((1.0 - rho))), 0.0, 1.0) * 1.0;
-  if (fires1 > 0.0) {
-    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
-      st[dA(a, c)] = st[dA(a, c)] + fires1 * (0.0) / DEG;
-    }
-    dSpace = dSpace + fires1 * (0.0);
-    let df1: f32 = fires1 * ((-DEG)) / DEG;
-    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
-      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df1);
-    }
-  }
-  let fires2: f32 = clampf((nf * ((1.0 - rho))), 0.0, 1.0) * 1.0;
-  if (fires2 > 0.0) {
-    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
-      st[dA(a, c)] = st[dA(a, c)] + fires2 * (0.0) / DEG;
-    }
-    dSpace = dSpace + fires2 * (1.0);
-    let df2: f32 = fires2 * (0.0) / DEG;
-    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
-      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df2);
-    }
-  }
   cel[2u * P.cells + c] = cel[2u * P.cells + c] + dSpace;
 }
 
-//! kernel CREATE2 over cells
-@compute @workgroup_size(64) fn CREATE2(@builtin(global_invocation_id) gid: vec3<u32>) {
+//! kernel CREATE3 over cells
+@compute @workgroup_size(64) fn CREATE3(@builtin(global_invocation_id) gid: vec3<u32>) {
   if (P.fill > 0u && gid.y * 1024u * 64u + gid.x >= P.fill) { return; }
   let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
   let c: u32 = i;
   if (i >= P.cells) { return; }
-  let rho: f32 = cel[0u * P.cells + c];
+  var s: f32 = 0.0;
+  for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+    s = s + clampf(st[nA(a, c)], 0.0, 1.0);
+  }
+  let rho: f32 = s / f32_of_u(P.A);
   let nf: f32 = cel[1u * P.cells + c];
   let F: f32 = 1.0;
   let omega: f32 = 1.0;
   let beta: f32 = 0.0;
   let DEG: f32 = P.DEG;
+  let xi: f32 = 0.6678760955876097;
+  let eta: f32 = 0.45523925418423106;
+  let hold: f32 = 0.5376988813249446;
+  let mu: f32 = 0.42532210393463965;
   var dSpace: f32 = 0.0;
-  let fires3: f32 = clampf((1.0 - omega), 0.0, 1.0) * rho;
+  let fires1: f32 = clampf(pow(((1.0 - rho)), DEG), 0.0, 1.0) * 1.0;
+  if (fires1 > 0.0) {
+    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+      st[dA(a, c)] = st[dA(a, c)] + clampf(point1_gate(clampf(st[nA(a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
+    }
+    dSpace = dSpace + fires1 * (0.0);
+    let df1: f32 = fires1 * (0.0) / DEG;
+    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df1);
+    }
+  }
+  let fires2: f32 = clampf(((nf / DEG) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
+  if (fires2 > 0.0) {
+    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+      st[dA(a, c)] = st[dA(a, c)] + fires2 * (0.0) / DEG;
+    }
+    dSpace = dSpace + fires2 * (0.0);
+    let df2: f32 = fires2 * ((-DEG)) / DEG;
+    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df2);
+    }
+  }
+  let fires3: f32 = clampf((((((xi * hold) + 1.0) - xi)) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
   if (fires3 > 0.0) {
     for (var a: u32 = 0u; a < P.A; a = a + 1u) {
       st[dA(a, c)] = st[dA(a, c)] + fires3 * (0.0) / DEG;
@@ -1627,15 +2151,26 @@ fn munder(h: u32, k: u32) -> i32 {
       st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df3);
     }
   }
-  let fires4: f32 = clampf(omega, 0.0, 1.0) * rho;
+  let fires4: f32 = clampf((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
   if (fires4 > 0.0) {
     for (var a: u32 = 0u; a < P.A; a = a + 1u) {
       st[dA(a, c)] = st[dA(a, c)] + fires4 * (0.0) / DEG;
     }
-    dSpace = dSpace + fires4 * (0.0);
+    dSpace = dSpace + fires4 * (DEG);
     let df4: f32 = fires4 * (0.0) / DEG;
     for (var a: u32 = 0u; a < P.A; a = a + 1u) {
       st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df4);
+    }
+  }
+  let fires5: f32 = clampf((((1.0 - ((((xi * hold) + 1.0) - xi)))) * (pow(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
+  if (fires5 > 0.0) {
+    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+      st[dA(a, c)] = st[dA(a, c)] + fires5 * (0.0) / DEG;
+    }
+    dSpace = dSpace + fires5 * (1.0);
+    let df5: f32 = fires5 * (0.0) / DEG;
+    for (var a: u32 = 0u; a < P.A; a = a + 1u) {
+      st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + df5);
     }
   }
   cel[2u * P.cells + c] = cel[2u * P.cells + c] + dSpace;
@@ -2438,6 +2973,7 @@ fn munder(h: u32, k: u32) -> i32 {
   rate = rate + mmeet0_share(rho, nf) * mmeet0_folds(rho, nf) / 2.0;
   rate = rate + mmeet1_share(rho, nf) * mmeet1_folds(rho, nf) / 2.0;
   rate = rate + mmeet2_share(rho, nf) * mmeet2_folds(rho, nf) / 2.0;
+  rate = rate + mmeet3_share(rho, nf) * mmeet3_folds(rho, nf) / 2.0;
       let stood: f32 = mtap(STAND(), px, py, 0.0);
       let came: vec3<f32> = marrive(px, py, zown);
       let per: f32 = rate / select(1.0, 1.0 + stood, xc(20u) > 0.5);
@@ -2559,6 +3095,7 @@ fn munder(h: u32, k: u32) -> i32 {
   rate = rate + mmeet0_share(rho, nf) * mmeet0_folds(rho, nf) / 2.0;
   rate = rate + mmeet1_share(rho, nf) * mmeet1_folds(rho, nf) / 2.0;
   rate = rate + mmeet2_share(rho, nf) * mmeet2_folds(rho, nf) / 2.0;
+  rate = rate + mmeet3_share(rho, nf) * mmeet3_folds(rho, nf) / 2.0;
       let stood: f32 = mtap(STAND(), px, py, 0.0);
       let came: vec3<f32> = marrive(px, py, zown);
       let per: f32 = rate / select(1.0, 1.0 + stood, xc(20u) > 0.5);
@@ -2575,6 +3112,7 @@ fn munder(h: u32, k: u32) -> i32 {
   rate = rate + mmeet0_share(rho, nf) * mmeet0_folds(rho, nf) / 2.0;
   rate = rate + mmeet1_share(rho, nf) * mmeet1_folds(rho, nf) / 2.0;
   rate = rate + mmeet2_share(rho, nf) * mmeet2_folds(rho, nf) / 2.0;
+  rate = rate + mmeet3_share(rho, nf) * mmeet3_folds(rho, nf) / 2.0;
       let stood: f32 = mtap(STAND(), px, py, 0.0);
       for (var z: u32 = z0; z < z1; z = z + 1u) {
         if (z == zown) { continue; }
@@ -2835,6 +3373,12 @@ fn munder(h: u32, k: u32) -> i32 {
     grew = grew + w * mmeet2_space(rho, nf) / 2.0;
     gone = gone + w * abs(mmeet2_folds(rho, nf)) / 2.0;
   }
+  {
+    let w: f32 = mmeet3_share(rho, nf) * mact(mine) * mact(theirs) * over;
+    fold = fold + w * mmeet3_folds(rho, nf) / 2.0;
+    grew = grew + w * mmeet3_space(rho, nf) / 2.0;
+    gone = gone + w * abs(mmeet3_folds(rho, nf)) / 2.0;
+  }
       }
       if (xc(4u) > 0.5) {
         let theirs: f32 = xc(1u);
@@ -2856,6 +3400,12 @@ fn munder(h: u32, k: u32) -> i32 {
     fold = fold + w * mmeet2_folds(rho, nf) / 2.0;
     grew = grew + w * mmeet2_space(rho, nf) / 2.0;
     gone = gone + w * abs(mmeet2_folds(rho, nf)) / 2.0;
+  }
+  {
+    let w: f32 = mmeet3_share(rho, nf) * mact(mine) * mact(theirs) * over;
+    fold = fold + w * mmeet3_folds(rho, nf) / 2.0;
+    grew = grew + w * mmeet3_space(rho, nf) / 2.0;
+    gone = gone + w * abs(mmeet3_folds(rho, nf)) / 2.0;
   }
       }
     }
@@ -2893,6 +3443,12 @@ fn munder(h: u32, k: u32) -> i32 {
     grew = grew + w * mmeet2_space(rho, nf) / 2.0;
     gone = gone + w * abs(mmeet2_folds(rho, nf)) / 2.0;
   }
+  {
+    let w: f32 = mmeet3_share(rho, nf) * mact(mine) * mact(theirs) * over;
+    fold = fold + w * mmeet3_folds(rho, nf) / 2.0;
+    grew = grew + w * mmeet3_space(rho, nf) / 2.0;
+    gone = gone + w * abs(mmeet3_folds(rho, nf)) / 2.0;
+  }
     }
     /* and against the vacuum's own rays, which stand on every way there is (Medium.meet) */
     if (xc(4u) > 0.5) {
@@ -2916,6 +3472,12 @@ fn munder(h: u32, k: u32) -> i32 {
     grew = grew + w * mmeet2_space(rho, nf) / 2.0;
     gone = gone + w * abs(mmeet2_folds(rho, nf)) / 2.0;
   }
+  {
+    let w: f32 = mmeet3_share(rho, nf) * mact(mine) * mact(theirs) * over;
+    fold = fold + w * mmeet3_folds(rho, nf) / 2.0;
+    grew = grew + w * mmeet3_space(rho, nf) / 2.0;
+    gone = gone + w * abs(mmeet3_folds(rho, nf)) / 2.0;
+  }
     }
   }
   st[at_plane(FOLD(), c)] = max(0.0, st[at_plane(FOLD(), c)] + fold);
@@ -2933,7 +3495,7 @@ fn munder(h: u32, k: u32) -> i32 {
   /* the excess above the settled vacuum's own record, which is all the fold plane holds: the vacuum's own is not carried and neither is its clearing (Medium.unfold) */
   let nf: f32 = cel[1u * P.cells + c] - xc(4u) * xc(0u);
   var h: f32 = 0.0;
-  if (P.tick % 2u == 1u) {
+  if (P.tick % 2u == 1u || xc(4u) > 0.5) {
   {
     let back: f32 = mpoint0_folds(rho, nf);
     if (back != 0.0) { h = h + mpoint0_share(rho, nf) * back; }
@@ -2945,6 +3507,14 @@ fn munder(h: u32, k: u32) -> i32 {
   {
     let back: f32 = mpoint2_folds(rho, nf);
     if (back != 0.0) { h = h + mpoint2_share(rho, nf) * back; }
+  }
+  {
+    let back: f32 = mpoint3_folds(rho, nf);
+    if (back != 0.0) { h = h + mpoint3_share(rho, nf) * back; }
+  }
+  {
+    let back: f32 = mpoint4_folds(rho, nf);
+    if (back != 0.0) { h = h + mpoint4_share(rho, nf) * back; }
   }
   }
   st[at_plane(FOLD(), c)] = max(0.0, st[at_plane(FOLD(), c)] + h);
@@ -2981,6 +3551,8 @@ fn munder(h: u32, k: u32) -> i32 {
   grown = grown + mpoint0_share(rho, nf) * mpoint0_space(rho, nf);
   grown = grown + mpoint1_share(rho, nf) * mpoint1_space(rho, nf);
   grown = grown + mpoint2_share(rho, nf) * mpoint2_space(rho, nf);
+  grown = grown + mpoint3_share(rho, nf) * mpoint3_space(rho, nf);
+  grown = grown + mpoint4_share(rho, nf) * mpoint4_space(rho, nf);
   grown = grown + msingle0_share(rho, nf) * rho * msingle0_space(rho, nf);
   cel[(7u + mledger()) * P.cells + c] = grown;
 }
@@ -3000,6 +3572,7 @@ fn munder(h: u32, k: u32) -> i32 {
   rate = rate + mmeet0_share(rho, nf) * mmeet0_folds(rho, nf) / 2.0;
   rate = rate + mmeet1_share(rho, nf) * mmeet1_folds(rho, nf) / 2.0;
   rate = rate + mmeet2_share(rho, nf) * mmeet2_folds(rho, nf) / 2.0;
+  rate = rate + mmeet3_share(rho, nf) * mmeet3_folds(rho, nf) / 2.0;
   let stood: f32 = st[at_plane(STAND(), c)];
   var gx: f32 = 0.0;
   var gy: f32 = 0.0;
@@ -3046,6 +3619,7 @@ fn munder(h: u32, k: u32) -> i32 {
   rate = rate + mmeet0_share(rho, nf) * mmeet0_folds(rho, nf) / 2.0;
   rate = rate + mmeet1_share(rho, nf) * mmeet1_folds(rho, nf) / 2.0;
   rate = rate + mmeet2_share(rho, nf) * mmeet2_folds(rho, nf) / 2.0;
+  rate = rate + mmeet3_share(rho, nf) * mmeet3_folds(rho, nf) / 2.0;
       let stood: f32 = mtap(STAND(), px, py, 0.0);
       for (var z: u32 = z0; z < z1; z = z + 1u) {
         if (z == zown) { continue; }
@@ -3084,6 +3658,7 @@ fn munder(h: u32, k: u32) -> i32 {
   rate = rate + mmeet0_share(rho, nf) * mmeet0_folds(rho, nf) / 2.0;
   rate = rate + mmeet1_share(rho, nf) * mmeet1_folds(rho, nf) / 2.0;
   rate = rate + mmeet2_share(rho, nf) * mmeet2_folds(rho, nf) / 2.0;
+  rate = rate + mmeet3_share(rho, nf) * mmeet3_folds(rho, nf) / 2.0;
     let stood: f32 = mtap(STAND(), px, py, 0.0);
     if (mlocal()) {
       let came: vec3<f32> = marrive(px, py, zown);

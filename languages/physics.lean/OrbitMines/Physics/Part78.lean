@@ -7,18 +7,22 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace RarPoint
-ray_impl_field "gbar" : Float := do
-  return ωnull
-ray_impl_field "gobs" : Float := do
-  return ωnull
-ray_impl_field "galaxy" : Float := do
-  return ωnull
-ray_impl_field "R" : Float := do
-  return ωnull
+namespace HighZ
 ray_impl_field "name" : String := do
-  return ("" : String)
-end RarPoint
+  return ωnull
+ray_impl_field "redshift" : Float := do
+  return ωnull
+ray_impl_field "Mb" : Float := do
+  return ωnull
+ray_impl_field "Re" : Float := do
+  return ωnull
+ray_impl_field "fraction" : Float := do
+  return ωnull
+ray_impl_field "err" : Float := do
+  return ωnull
+ray_impl_field "limit" : Bool := do
+  return ωnull
+end HighZ
 
 
 

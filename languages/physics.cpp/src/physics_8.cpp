@@ -589,6 +589,7 @@ static void C_Ink(Cls& c) {
   c.field("centre", [](const Value& self) -> Value { return null; });
   c.field("span", [](const Value& self) -> Value { return null; });
   c.field("even", [](const Value& self) -> Value { return false; });
+  c.field("middle", [](const Value& self) -> Value { return false; });
 }
 static const bool R_Ink = define_class("Ink", "Node", &C_Ink);
 
@@ -604,7 +605,6 @@ static void C_Lane(Cls& c) {
   c.field("sides", nullptr);
   c.field("sources", [](const Value& self) -> Value { return list({  }); });
   c.field("says", [](const Value& self) -> Value { return ""; });
-  c.field("ways", [](const Value& self) -> Value { return list({  }); });
 }
 static const bool R_Lane = define_class("Lane", "Node", &C_Lane);
 
@@ -685,7 +685,7 @@ static void C_Strip(Cls& c) {
       return null;
     })))) {
       auto rule_1 = cell(e1);
-      call(w_0->v, S<"pass">(), { rule_1->v });
+      call(w_0->v, S<"one_pass">(), { rule_1->v });
     };
     return null;
   });
@@ -738,13 +738,34 @@ static void C_Strip(Cls& c) {
     return null;
   });
   c.statik("lane", [](Value self, const Args& a1) -> Value {
-    auto w_0 = cell(arg(a1, 0)); auto ink_0 = cell(arg(a1, 1));
-    auto pts_0 = cell(); pts_0->v = m_map(get(w_0->v, S<"live">()), fn([=](const Args& a3) -> Value {
+    auto w_0 = cell(arg(a1, 0)); auto ink_0 = cell(arg(a1, 1)); auto closed_0 = cell(arg(a1, 2));
+    if (truthy(eq(closed_0->v, null))) {
+      closed_0->v = 1.0;
+    }
+    auto place_0 = cell(); place_0->v = fn([=](const Args& a2) -> Value {
+      auto v_1 = cell(arg(a2, 0));
+      auto root_1 = cell(); root_1->v = v_1->v;
+      while (truthy((!truthy(get(root_1->v, S<"alive">()))))) {
+        root_1->v = get(root_1->v, S<"folded_into">());
+      }
+      if (truthy((!truthy(get(ink_0->v, S<"middle">()))))) {
+        return elem(get(get(root_1->v, S<"at">()), S<"components">()), 0.0);
+      }
+      auto own_1 = cell(); own_1->v = elem(get(get(v_1->v, S<"at">()), S<"components">()), 0.0);
+      auto mid_1 = cell(); mid_1->v = div(m_reduce(get(root_1->v, S<"held">()), elem(get(get(root_1->v, S<"at">()), S<"components">()), 0.0), fn([=](const Args& a4) -> Value {
+        auto sum_3 = cell(arg(a4, 0)); auto h_3 = cell(arg(a4, 1));
+        return add(sum_3->v, elem(get(get(h_3->v, S<"at">()), S<"components">()), 0.0));
+        return null;
+      })), (add(len(get(root_1->v, S<"held">())), 1.0)));
+      return add(own_1->v, mul((sub(mid_1->v, own_1->v)), closed_0->v));
+      return null;
+    });
+    auto pts_0 = cell(); pts_0->v = m_map(((truthy(eq(closed_0->v, 1.0)) ? Value(get(w_0->v, S<"live">())) : Value(get(w_0->v, S<"vertices">())))), fn([=](const Args& a3) -> Value {
       auto v_2 = cell(arg(a3, 0));
-      return elem(get(get(v_2->v, S<"at">()), S<"components">()), 0.0);
+      return invoke(place_0->v, { v_2->v });
       return null;
     }));
-    auto sides_0 = cell(); sides_0->v = m_reduce(get(w_0->v, S<"live">()), list({  }), fn([=](const Args& a3) -> Value {
+    auto sides_0 = cell(); sides_0->v = m_reduce(get(w_0->v, S<"vertices">()), list({  }), fn([=](const Args& a3) -> Value {
       auto out_2 = cell(arg(a3, 0)); auto v_2 = cell(arg(a3, 1));
       return m_reduce(filt(get(v_2->v, S<"rays">()), fn([=](const Args& a6) -> Value {
         auto r_5 = cell(arg(a6, 0));
@@ -752,7 +773,7 @@ static void C_Strip(Cls& c) {
         return null;
       })), out_2->v, fn([=](const Args& a5) -> Value {
         auto o_4 = cell(arg(a5, 0)); auto r_4 = cell(arg(a5, 1));
-        return m_push(o_4->v, make(S<"Side">(), { kw(S<"at">(), elem(get(get(v_2->v, S<"at">()), S<"components">()), 0.0)), kw(S<"sign">(), elem(get(get(r_4->v, S<"along">()), S<"components">()), 0.0)), kw(S<"ink">(), call(ink_0->v, S<"ink_of">(), { r_4->v })) }));
+        return m_push(o_4->v, make(S<"Side">(), { kw(S<"at">(), invoke(place_0->v, { v_2->v })), kw(S<"sign">(), elem(get(get(r_4->v, S<"along">()), S<"components">()), 0.0)), kw(S<"ink">(), call(ink_0->v, S<"ink_of">(), { r_4->v })) }));
         return null;
       }));
       return null;
@@ -765,13 +786,6 @@ static void C_Strip(Cls& c) {
         m_push(get(l_0->v, S<"sources">()), elem(get(get(c__2->v, S<"at">()), S<"components">()), 0.0));
       };
     };
-    auto up_0 = cell(); up_0->v = call(K(S<"Strip">()), S<"exit_toward">(), { w_0->v, 1.0 });
-    auto down_0 = cell(); down_0->v = call(K(S<"Strip">()), S<"exit_toward">(), { w_0->v, sub(0.0, 1.0) });
-    set(l_0->v, S<"ways">(), m_map(get(w_0->v, S<"live">()), fn([=](const Args& a3) -> Value {
-      auto v_2 = cell(arg(a3, 0));
-      return list({ elem(get(v_2->v, S<"folds">()), up_0->v), elem(get(v_2->v, S<"folds">()), down_0->v) });
-      return null;
-    })));
     return l_0->v;
     return null;
   });
@@ -829,9 +843,14 @@ static void C_Strip(Cls& c) {
     return null;
   });
   c.statik("tell", [](Value self, const Args& a1) -> Value {
-    auto id_0 = cell(arg(a1, 0)); auto what_0 = cell(arg(a1, 1)); auto lanes_0 = cell(arg(a1, 2)); auto ink_0 = cell(arg(a1, 3));
-    set(ink_0->v, S<"centre">(), call(K(S<"Strip">()), S<"centre_of">(), { lanes_0->v }));
-    auto PER_0 = cell(); PER_0->v = 40.0;
+    auto id_0 = cell(arg(a1, 0)); auto what_0 = cell(arg(a1, 1)); auto lanes_0 = cell(arg(a1, 2)); auto ink_0 = cell(arg(a1, 3)); auto per_0 = cell(arg(a1, 4));
+    if (truthy(eq(per_0->v, null))) {
+      per_0->v = 40.0;
+    }
+    if (truthy(eq(get(ink_0->v, S<"centre">()), null))) {
+      set(ink_0->v, S<"centre">(), call(K(S<"Strip">()), S<"centre_of">(), { lanes_0->v }));
+    }
+    auto PER_0 = cell(); PER_0->v = per_0->v;
     auto HOLD_0 = cell(); HOLD_0->v = 1.0;
     return make(S<"Picture">(), { kw(S<"id">(), id_0->v), kw(S<"what">(), what_0->v), kw(S<"width">(), 900.0), kw(S<"height">(), 110.0), kw(S<"frames">(), mul((add(len(lanes_0->v), HOLD_0->v)), PER_0->v)), kw(S<"paint">(), fn([=](const Args& a3) -> Value {
       auto played_2 = cell(arg(a3, 0));
@@ -1060,36 +1079,6 @@ static void C_Strip(Cls& c) {
         call(s_0->v, S<"move_to">(), { ox_2->v, y_1->v });
         call(s_0->v, S<"line_to">(), { add(ox_2->v, lanew_0->v), y_1->v });
         get(s_0->v, S<"stroke">());
-        auto folded_2 = cell(); folded_2->v = fn([=](const Args& a4) -> Value {
-          auto p_3 = cell(arg(a4, 0)); auto i_3 = cell(arg(a4, 1));
-          return elem((orElse(elem(get(l_2->v, S<"ways">()), m_index_of(get(l_2->v, S<"points">()), p_3->v)), [&]() -> Value { return list({ 0.0, 0.0 }); })), i_3->v);
-          return null;
-        });
-        for (double i3 = 0, n3 = num(call(K(S<"Fmt">()), S<"max">(), { 0.0, sub(len(order_2->v), 1.0) })); i3 < n3; i3++) {
-          auto i_3 = cell(i3);
-          auto a__3 = cell(); a__3->v = elem(order_2->v, i_3->v);
-          auto b__3 = cell(); b__3->v = elem(order_2->v, add(i_3->v, 1.0));
-          auto n_3 = cell(); n_3->v = add(1.0, call(K(S<"Fmt">()), S<"max">(), { invoke(folded_2->v, { a__3->v, 0.0 }), invoke(folded_2->v, { b__3->v, 1.0 }) }));
-          if (truthy(gt(n_3->v, 1.0))) {
-            auto xa_3 = cell(); xa_3->v = invoke(at_2->v, { a__3->v });
-            auto xb_3 = cell(); xb_3->v = invoke(at_2->v, { b__3->v });
-            auto SPREAD_3 = cell(); SPREAD_3->v = call(K(S<"Fmt">()), S<"min">(), { 14.0, mul((sub(xb_3->v, xa_3->v)), 0.32) });
-            call(s_0->v, S<"stroke_style">(), { "rgba(" + str(get(K(S<"Ink">()), S<"NEUTRAL">())) + "," + str(get(ink_0->v, S<"dot">())) + ")" });
-            call(s_0->v, S<"line_width">(), { 1.3 });
-            for (double i4 = 0, n4 = num(n_3->v); i4 < n4; i4++) {
-              auto j_4 = cell(i4);
-              auto h_4 = cell(); h_4->v = div(mul(mul((sub(j_4->v, div((sub(n_3->v, 1.0)), 2.0))), 2.0), SPREAD_3->v), (sub(n_3->v, 1.0)));
-              get(s_0->v, S<"begin_path">());
-              call(s_0->v, S<"move_to">(), { xa_3->v, y_1->v });
-              for (double i5 = 0, n5 = num(24.0); i5 < n5; i5++) {
-                auto q_5 = cell(i5);
-                auto t_5 = cell(); t_5->v = div((add(q_5->v, 1.0)), 24.0);
-                call(s_0->v, S<"line_to">(), { add(xa_3->v, mul((sub(xb_3->v, xa_3->v)), t_5->v)), add(y_1->v, mul(mul(mul(4.0, h_4->v), t_5->v), (sub(1.0, t_5->v)))) });
-              };
-              get(s_0->v, S<"stroke">());
-            };
-          }
-        };
         for (const Value& e3 : Each(get(l_2->v, S<"points">()))) {
           auto p_3 = cell(e3);
           if (truthy((truthy(get(ink_0->v, S<"every">())) || truthy((!eq(get(rel_1->v, Sym(str("" + str(p_3->v) + ""))), null)))))) {
@@ -1135,7 +1124,7 @@ static void C_Strip(Cls& c) {
             auto o_5 = cell(arg(a6, 0));
             return (truthy(eq(get(o_5->v, S<"at">()), get(sd_3->v, S<"at">()))) && truthy((!eq(get(o_5->v, S<"sign">()), get(sd_3->v, S<"sign">())))));
             return null;
-          }))) ? Value(mul(mul(get(sd_3->v, S<"sign">()), HEADW_2->v), 0.7)) : Value(0.0));
+          }))) ? Value(mul(mul(get(sd_3->v, S<"sign">()), HEADW_2->v), 1.05)) : Value(0.0));
           return null;
         });
         for (const Value& e3 : Each(get(l_2->v, S<"sides">()))) {
@@ -1204,7 +1193,7 @@ static const bool R_Scripted = define_class("Scripted", "Source", &C_Scripted);
 
 static void C_Reached(Cls& c) {
   c.field("at", nullptr);
-  c.field("from", nullptr);
+  c.field("came_from", nullptr);
 }
 static const bool R_Reached = define_class("Reached", "Node", &C_Reached);
 
@@ -1230,7 +1219,7 @@ static void C_Ball(Cls& c) {
     auto o_0 = cell(); o_0->v = call(K(S<"Vector">()), S<"zero">(), { D_0->v });
     auto seen_0 = cell(); seen_0->v = make(S<"Node">(), { });
     setAt(seen_0->v, get(o_0->v, S<"key">()), true);
-    auto shells_0 = cell(); shells_0->v = list({ list({ make(S<"Reached">(), { kw(S<"at">(), o_0->v), kw(S<"from">(), o_0->v) }) }) });
+    auto shells_0 = cell(); shells_0->v = list({ list({ make(S<"Reached">(), { kw(S<"at">(), o_0->v), kw(S<"came_from">(), o_0->v) }) }) });
     for (double i1 = 0, n1 = num(R_0->v); i1 < n1; i1++) {
       auto __1 = cell(i1);
       auto next__1 = cell(); next__1->v = list({  });
@@ -1241,7 +1230,7 @@ static void C_Ball(Cls& c) {
           auto q_3 = cell(); q_3->v = add(get(p_2->v, S<"at">()), d_3->v);
           if (!truthy(eq(elem(seen_0->v, get(q_3->v, S<"key">())), true))) {
             setAt(seen_0->v, get(q_3->v, S<"key">()), true);
-            m_push(next__1->v, make(S<"Reached">(), { kw(S<"at">(), q_3->v), kw(S<"from">(), get(p_2->v, S<"at">())) }));
+            m_push(next__1->v, make(S<"Reached">(), { kw(S<"at">(), q_3->v), kw(S<"came_from">(), get(p_2->v, S<"at">())) }));
           }
         };
       };
@@ -1316,9 +1305,9 @@ static void C_Walking(Cls& c) {
       for (const Value& e2 : Each(elem(get(self, S<"shells">()), r_1->v))) {
         auto p_2 = cell(e2);
         if (!truthy(eq(r_1->v, 0.0))) {
-          auto A_2 = cell(); A_2->v = invoke(pt_0->v, { get(p_2->v, S<"from">()) });
+          auto A_2 = cell(); A_2->v = invoke(pt_0->v, { get(p_2->v, S<"came_from">()) });
           auto k_2 = cell(); k_2->v = (truthy(eq(r_1->v, T_0->v)) ? Value(go_0->v) : Value(1.0));
-          auto B_2 = cell(); B_2->v = invoke(pt_0->v, { add(get(p_2->v, S<"from">()), mul((sub(get(p_2->v, S<"at">()), get(p_2->v, S<"from">()))), k_2->v)) });
+          auto B_2 = cell(); B_2->v = invoke(pt_0->v, { add(get(p_2->v, S<"came_from">()), mul((sub(get(p_2->v, S<"at">()), get(p_2->v, S<"came_from">()))), k_2->v)) });
           call(s_0->v, S<"stroke_style">(), { "rgba(" + str(get(K(S<"Ink">()), S<"NEUTRAL">())) + "," + str(mul(0.16, invoke(near_0->v, { A_2->v }))) + ")" });
           get(s_0->v, S<"begin_path">());
           call(s_0->v, S<"move_to">(), { elem(A_2->v, 0.0), elem(A_2->v, 1.0) });
@@ -1350,8 +1339,8 @@ static void C_Walking(Cls& c) {
     if (!truthy(eq(T_0->v, 0.0))) {
       for (const Value& e1 : Each(elem(get(self, S<"shells">()), T_0->v))) {
         auto p_1 = cell(e1);
-        auto step_1 = cell(); step_1->v = sub(get(p_1->v, S<"at">()), get(p_1->v, S<"from">()));
-        auto head_1 = cell(); head_1->v = add(get(p_1->v, S<"from">()), mul(step_1->v, go_0->v));
+        auto step_1 = cell(); step_1->v = sub(get(p_1->v, S<"at">()), get(p_1->v, S<"came_from">()));
+        auto head_1 = cell(); head_1->v = add(get(p_1->v, S<"came_from">()), mul(step_1->v, go_0->v));
         auto P_1 = cell(); P_1->v = invoke(pt_0->v, { head_1->v });
         auto Q_1 = cell(); Q_1->v = invoke(pt_0->v, { add(head_1->v, mul(step_1->v, 0.25)) });
         auto len_1 = cell(); len_1->v = call(K(S<"Fmt">()), S<"hypot">(), { sub(elem(Q_1->v, 0.0), elem(P_1->v, 0.0)), sub(elem(Q_1->v, 1.0), elem(P_1->v, 1.0)) });

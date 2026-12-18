@@ -7,21 +7,12 @@ set_option maxRecDepth 100000
 namespace OrbitMines.Physics
 
 
-namespace Unrolling
-ray_impl_field "lanes" : (RList Lane) := do
+namespace Reached
+ray_impl_field "at" : Vector := do
   return ωnull
-ray_impl_field "ink" : Ink := do
+ray_impl_field "came_from" : Vector := do
   return ωnull
-ray_impl_field "per" : Float := do
-  return ωnull
-ray_impl_field "at" : Float := do
-  return (0 : Float)
-ray_impl_method "frame" (s_0 : Surface) (dt_0 : Float) : Value := do
-  let k_0 ← IO.mkRef (← call! (← cls% Fmt) "min" ((← ωsub (← dot! (← ωget self "lanes") rlength ()) (1 : Float)), (← dot! ((← ωdiv (← ωget self "at") (← ωget self "per"))) rfloor ())))
-  (← call! (← cls% Strip) "paint" ((← s_0.get), (← ωlst #[(← ωlst #[(← ωelem (← ωget self "lanes") (← k_0.get)), (← dot! (← ωget self "lanes") rlast ())])]), (← ωget self "ink"), (← ωlst #[(0 : Float)]))) |> ωsink
-  (ωsetter self "at") (← ωadd (← ωget self "at") (1 : Float))
-  return ωnull
-end Unrolling
+end Reached
 
 
 
