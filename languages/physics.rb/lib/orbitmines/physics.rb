@@ -1712,7 +1712,7 @@ class Cell < Node
     return self.of.folds_at(self.index)
   end
   def drift(d)
-    return self.of.drift_from(self.index, d, self.source)
+    return self.of.drift_from(self.index, d)
   end
   def potential
     return 0
@@ -1837,6 +1837,29 @@ class Bodies < Node
     stood.fine = true
     h.cells = (Ops.lt(c, 0) ? [] : [stood])
   end
+  def self.further(h)
+    if !(h.stepped)
+      return
+    end
+    g = h.world.geometry
+    d = Ops.elem(Ops.m_most(Ops.rng(g.DEG), ->(e) {
+      return h.advance.along(g.V(e))
+    }), 1)
+    if Ops.lt(h.advance.along(g.V(d)), g.steps(d))
+      return
+    end
+    there = h.ahead(d)
+    if (!(Ops.m_every(there, ->(v) {
+      return !Ops.eq(v, nil)
+    })) || !(Ops.m_every(there, ->(v) {
+      return (v.vacuum || Ops.eq(v.source, h))
+    })))
+      return
+    end
+    h.cells = there
+    h.advance = Ops.sub(h.advance, Ops.mul(g.V(d), g.steps(d)))
+    return Bodies.further(h)
+  end
   def self.transport(of, rules, holes)
     about = Ops.filt(rules, ->(r) {
       return Ops.eq(r.over, "Source")
@@ -1846,6 +1869,7 @@ class Bodies < Node
         if (Ops.eq(rule.where, nil) || rule.where(h))
           rule.apply(h)
         end
+        Bodies.further(h)
         if h.stepped
           h.moved = Ops.add(h.moved, 1)
           first_ = Ops.elem(h.cells, 0)
@@ -2013,6 +2037,16 @@ class Field < Node
     args_.empty? ? @tags : @tags.(*args_)
   end
   attr_writer :tags
+  def lit(*args_)
+    @lit = (Ops.filled(Ops.mul(self.cells, self.A), 0)) unless instance_variable_defined?(:@lit)
+    args_.empty? ? @lit : @lit.(*args_)
+  end
+  attr_writer :lit
+  def lit_now(*args_)
+    @lit_now = (Ops.filled(Ops.mul(self.cells, self.A), 0)) unless instance_variable_defined?(:@lit_now)
+    args_.empty? ? @lit_now : @lit_now.(*args_)
+  end
+  attr_writer :lit_now
   def by(*args_)
     @by = (Ops.m_map(Ops.rng(Ops.sub(self.tags, 1)), ->(z) {
     return Ops.filled(Ops.mul(self.cells, self.A), 0)
@@ -2135,9 +2169,6 @@ class Field < Node
   end
   def back(c, a)
     return self.taps(Ops.sub(Ops.mod(c, self.N), Ops.mul(self.K, Ops.elem(self.ux, a))), Ops.sub(Ops.div((Ops.sub(c, Ops.mod(c, self.N))), self.N), Ops.mul(self.K, Ops.elem(self.uy, a))))
-  end
-  def back2(c, a)
-    return self.taps(Ops.sub(Ops.mod(c, self.N), Ops.mul(Ops.mul(2, self.K), Ops.elem(self.ux, a))), Ops.sub(Ops.div((Ops.sub(c, Ops.mod(c, self.N))), self.N), Ops.mul(Ops.mul(2, self.K), Ops.elem(self.uy, a))))
   end
   def inside(ts)
     total = 0
@@ -2278,94 +2309,21 @@ class Field < Node
       Ops.set_at(self.alive, c, Ops.sub(1, inside))
     end
   end
-  def led(*args_)
-    @led = (Node.new) unless instance_variable_defined?(:@led)
-    args_.empty? ? @led : @led.(*args_)
-  end
-  attr_writer :led
-  def lead
-    self.led = Node.new
-    self.holes.length.times do |k|
-      h = Ops.elem(self.holes, k)
-      Ops.list(h.cells).each do |cell|
-        spots = Ops.filt(Ops.m_concat([cell.index], Ops.m_map(Ops.rng(self.A), ->(d) {
-          return self.near_from(cell.index, d)
-        })), ->(c) {
-          return Ops.ge(c, 0)
-        })
-        Ops.list(spots).each do |c|
-          key = "#{k}:#{c}"
-          got = Ops.m_map(Ops.rng(self.A), ->(b) {
-            return self.others_fold(h.tag, c, b)
-          })
-          total = Ops.m_sum(got)
-          Ops.set_at(self.led, key, (Ops.gt(total, 1) ? Ops.m_map(got, ->(x) {
-            return Ops.div(x, total)
-          }) : got))
-        end
-      end
-    end
-  end
-  def others_fold(tag, c, b)
-    q = self.hop_from(c, b)
-    if Ops.lt(q, 0)
-      return 0
-    end
-    a = self.opposite(b)
-    i = Ops.add(Ops.mul(a, self.cells), q)
-    whole = Ops.elem(self.was, i)
-    if Ops.le(whole, 0)
-      return 0
-    end
-    mine = ((((Ops.eq(tag, nil) || Ops.lt(tag, 1)) || Ops.ge(tag, self.tags))) ? 0 : Ops.div(Ops.elem(Ops.elem(self.by, Ops.sub(tag, 1)), i), whole))
-    others = Ops.sub(self.bodily(i), mine)
-    written = Ops.mul((Ops.sub(Ops.elem(self.fold, i), Ops.elem(self.fold_was, i))), self.edge)
-    if (Ops.le(others, 0) || Ops.le(written, 0))
-      return 0
-    end
-    ts = self.hop(q, a)
-    there = 0
-    Ops.list(ts).each do |tp|
-      there = Ops.add(there, Ops.mul(Ops.elem(tp, 1), self.bodily(Ops.add(Ops.mul(b, self.cells), Ops.elem(tp, 0)))))
-    end
-    beyond = Ops.sub(1, self.inside(ts))
-    if Ops.gt(beyond, 0)
-      there = Ops.add(there, Ops.mul(beyond, self.bodily(Ops.add(Ops.mul(b, self.cells), q))))
-    end
-    return Ops.div(Ops.mul(Ops.mul(written, others), (Ops.sub(1, Ops.mul(0.5, there)))), (Ops.add(0.5, Ops.mul(0.5, (Ops.sub(self.bodily(i), there))))))
-  end
-  def led_at(who, c)
-    k = (Ops.eq(who, nil) ? (-1) : Ops.m_index_of(self.holes, who))
-    key = "#{k}:#{c}"
-    return Ops.or_else(Ops.elem(self.led, key)) { Ops.filled(self.A, 0) }
-  end
   def sinks_at(c)
     x = 0
     y = 0
-    led = self.led_at(self.source_at(c), c)
+    rate = Ops.mul(self.edge, Ops.m_sum(Ops.m_map(self.facing, ->(t) {
+      return Ops.div(Ops.mul(self.share(t, c), self.count(t, "folds", c)), 2)
+    })))
     self.A.times do |b|
-      s = Ops.elem(led, b)
+      s = Ops.mul(Ops.elem(self.lit, Ops.add(Ops.mul(self.opposite(b), self.cells), c)), rate)
       x = Ops.add(x, Ops.div(Ops.mul(s, self.hop_x(b)), self.K))
       y = Ops.add(y, Ops.div(Ops.mul(s, self.hop_y(b)), self.K))
     end
     return Vector.new(components: [x, y])
   end
-  def drift_from(c, d, who)
-    x = 0
-    y = 0
-    came = self.opposite(d)
-    led = self.led_at(who, c)
-    self.A.times do |b|
-      s = Ops.elem(led, b)
-      along = (Ops.eq(b, came) ? d : b)
-      x = Ops.add(x, Ops.div(Ops.mul(s, self.hop_x(along)), self.K))
-      y = Ops.add(y, Ops.div(Ops.mul(s, self.hop_y(along)), self.K))
-    end
-    return Vector.new(components: [x, y])
-  end
-  def owns(c, a)
-    s = Ops.mul(Ops.elem(self.fold_was, Ops.add(Ops.mul(a, self.cells), c)), self.edge)
-    return (Ops.gt(s, 1) ? 1 : s)
+  def drift_from(c, d)
+    return Vector.zero(2)
   end
   def standing_now(i)
     return (self.moved ? Ops.elem(self.out, i) : self.view(i))
@@ -2401,18 +2359,6 @@ class Field < Node
       end
     end
   end
-  def bodily(i)
-    whole = Ops.elem(self.was, i)
-    if Ops.le(whole, 0)
-      return 0
-    end
-    b = 0
-    Ops.sub(self.tags, 1).times do |z|
-      b = Ops.add(b, Ops.elem(Ops.elem(self.by, z), i))
-    end
-    b = Ops.div(b, whole)
-    return (Ops.lt(b, 0) ? 0 : ((Ops.gt(b, 1) ? 1 : b)))
-  end
   def crossing(i, j, found)
     if Ops.lt(self.tags, 3)
       return 0
@@ -2447,19 +2393,16 @@ class Field < Node
           ts = self.hop(c, a)
           facing = 0
           mixed = 0
-          there_b = 0
           Ops.list(ts).each do |tp|
             j = Ops.add(Ops.mul(o, self.cells), Ops.elem(tp, 0))
             facing = Ops.add(facing, Ops.mul(Ops.elem(tp, 1), Ops.elem(act, j)))
             mixed = Ops.add(mixed, Ops.mul(Ops.mul(Ops.elem(tp, 1), Ops.elem(act, j)), self.crossing(i, j, found)))
-            there_b = Ops.add(there_b, Ops.mul(Ops.elem(tp, 1), self.bodily(j)))
           end
           beyond = Ops.sub(1, self.inside(ts))
           if Ops.gt(beyond, 0)
             j = Ops.add(Ops.mul(o, self.cells), c)
             facing = Ops.add(facing, Ops.mul(beyond, Ops.elem(act, j)))
             mixed = Ops.add(mixed, Ops.mul(Ops.mul(beyond, Ops.elem(act, j)), self.crossing(i, j, found)))
-            there_b = Ops.add(there_b, Ops.mul(beyond, self.bodily(j)))
           end
           w = Ops.mul(Ops.mul(Ops.elem(act, i), facing), self.share(t, c))
           if Ops.gt(w, 0)
@@ -2467,8 +2410,7 @@ class Field < Node
             Ops.set_at(self.taken, i, Ops.add(Ops.elem(self.taken, i), rays))
             ds = Ops.div(Ops.mul(w, self.count(t, "space", c)), 2)
             Ops.set_at(self.space, c, Ops.add(Ops.elem(self.space, c), Ops.mul(ds, self.edge)))
-            mine = Ops.add(0.5, Ops.mul(0.5, (Ops.sub(self.bodily(i), there_b))))
-            f = Ops.add(Ops.elem(self.fold, i), Ops.mul(Ops.mul(w, self.count(t, "folds", c)), mine))
+            f = Ops.add(Ops.elem(self.fold, i), Ops.div(Ops.mul(w, self.count(t, "folds", c)), 2))
             Ops.set_at(self.fold, i, (Ops.lt(f, 0) ? 0 : f))
             folded = Ops.div(Ops.mul(w, self.count(t, "folds", c)), 2)
             lost = (Ops.gt(folded, 0) ? folded : 0)
@@ -2480,20 +2422,9 @@ class Field < Node
     end
   end
   def moving(a, c)
-    return self.view(Ops.add(Ops.mul(a, self.cells), c))
-  end
-  def moving_of(z, a, c)
     i = Ops.add(Ops.mul(a, self.cells), c)
-    had = Ops.elem(Ops.elem(self.by, z), i)
-    whole = Ops.elem(self.was, i)
-    if (Ops.le(had, 0) || Ops.le(whole, 0))
-      return 0
-    end
-    f = Ops.div((Ops.add(Ops.add(whole, Ops.elem(self.taken, i)), Ops.elem(self.absorbed, i))), whole)
-    if Ops.lt(f, 0)
-      f = 0
-    end
-    return Ops.mul(had, f)
+    m = Ops.sub(self.view(i), Ops.elem(self.lit, i))
+    return (Ops.lt(m, 0) ? 0 : m)
   end
   def turned
     t = self.transport_term
@@ -2502,79 +2433,60 @@ class Field < Node
   def carried(pop)
     out = Ops.filled(Ops.mul(self.cells, self.A), 0)
     onto_way = Ops.eq(self.turned, "way")
+    folded = Ops.m_map(Ops.rng(self.cells), ->(c) {
+      return Ops.mul(Ops.mul(Vertex.WORTH, self.edge), Ops.m_sum(Ops.m_map(Ops.rng(self.A), ->(b) {
+        return Ops.elem(self.fold, Ops.add(Ops.mul(b, self.cells), c))
+      })))
+    })
+    evenly = Ops.m_map(Ops.rng(self.cells), ->(c) {
+      return Ops.div(Ops.m_sum(Ops.m_map(Ops.rng(self.A), ->(b) {
+        return pop.(b, c)
+      })), self.A)
+    })
     self.A.times do |a|
       self.cells.times do |c|
         got = 0
         Ops.list(self.back(c, a)).each do |tp|
           src = Ops.elem(tp, 0)
-          got = Ops.add(got, Ops.mul(Ops.mul(Ops.mul(Ops.elem(tp, 1), pop.(a, src)), Ops.elem(self.keep, src)), (Ops.sub(1, self.owns(src, a)))))
-        end
-        Ops.list(self.back2(c, a)).each do |tp|
-          src = Ops.elem(tp, 0)
-          got = Ops.add(got, Ops.mul(Ops.mul(Ops.mul(Ops.elem(tp, 1), pop.(a, src)), Ops.elem(self.keep, src)), self.owns(src, a)))
-          if onto_way
-            fa = Ops.elem(self.fold_was, Ops.add(Ops.mul(a, self.cells), src))
-            if Ops.gt(fa, 0)
-              self.A.times do |b|
-                got = Ops.add(got, Ops.mul(Ops.mul(Ops.mul(Ops.mul(Ops.mul(Ops.elem(tp, 1), pop.(b, src)), Vertex.WORTH), fa), Ops.elem(self.keep, src)), self.edge))
-              end
-            end
-          end
+          turning = (onto_way ? Ops.mul(Ops.elem(folded, src), Ops.elem(evenly, src)) : 0)
+          got = Ops.add(got, Ops.div(Ops.mul(Ops.elem(tp, 1), (Ops.add(pop.(a, src), turning))), (Ops.add(1, Ops.elem(folded, src)))))
         end
         unless onto_way
           self.A.times do |d|
-            Ops.list(self.back2(c, d)).each do |tp|
+            Ops.list(self.back(c, d)).each do |tp|
               sd = Ops.elem(tp, 0)
-              fd = Ops.elem(self.fold_was, Ops.add(Ops.mul(d, self.cells), sd))
-              if Ops.gt(fd, 0)
-                got = Ops.add(got, Ops.mul(Ops.mul(Ops.mul(Ops.mul(Ops.mul(Ops.elem(tp, 1), pop.(a, sd)), Vertex.WORTH), fd), Ops.elem(self.keep, sd)), self.edge))
-              end
+              got = Ops.add(got, Ops.div(Ops.div(Ops.mul(Ops.mul(Ops.elem(tp, 1), pop.(a, sd)), Ops.elem(folded, sd)), (Ops.add(1, Ops.elem(folded, sd)))), self.A))
             end
           end
         end
         Ops.set_at(out, Ops.add(Ops.mul(a, self.cells), c), got)
       end
     end
-    return self.funnelled(out)
+    return out
   end
-  def funnelled(landed)
+  def straight(pop)
     out = Ops.filled(Ops.mul(self.cells, self.A), 0)
     self.A.times do |a|
       self.cells.times do |c|
-        x = Ops.elem(landed, Ops.add(Ops.mul(a, self.cells), c))
-        if Ops.gt(x, 0)
-          total = 0
-          self.A.times do |b|
-            if (!Ops.eq(b, self.opposite(a)) && Ops.ge(self.hop_from(c, b), 0))
-              total = Ops.add(total, Ops.elem(self.swallow, Ops.add(Ops.mul(b, self.cells), c)))
-            end
-          end
-          scale = (Ops.gt(total, 1) ? Ops.div(1, total) : 1)
-          stays = 1
-          self.A.times do |b|
-            s = Ops.mul(Ops.elem(self.swallow, Ops.add(Ops.mul(b, self.cells), c)), scale)
-            if (Ops.gt(s, 0) && !Ops.eq(b, self.opposite(a)))
-              h = self.hop_from(c, b)
-              if Ops.ge(h, 0)
-                Ops.set_at(out, Ops.add(Ops.mul(a, self.cells), h), Ops.add(Ops.elem(out, Ops.add(Ops.mul(a, self.cells), h)), Ops.mul(x, s)))
-                stays = Ops.sub(stays, s)
-              end
-            end
-          end
-          Ops.set_at(out, Ops.add(Ops.mul(a, self.cells), c), Ops.add(Ops.elem(out, Ops.add(Ops.mul(a, self.cells), c)), Ops.mul(x, ((Ops.lt(stays, 0) ? 0 : stays)))))
+        got = 0
+        Ops.list(self.back(c, a)).each do |tp|
+          got = Ops.add(got, Ops.mul(Ops.elem(tp, 1), Ops.elem(pop, Ops.add(Ops.mul(a, self.cells), Ops.elem(tp, 0)))))
         end
+        Ops.set_at(out, Ops.add(Ops.mul(a, self.cells), c), got)
       end
     end
     return out
   end
   def carry
-    self.out = self.carried(->(a, c) {
+    own = self.carried(->(a, c) {
       return self.moving(a, c)
     })
+    self.lit = self.straight(self.lit)
+    self.out = Ops.m_map(Ops.rng(Ops.mul(self.cells, self.A)), ->(i) {
+      return Ops.add(Ops.elem(own, i), Ops.elem(self.lit, i))
+    })
     Ops.sub(self.tags, 1).times do |z|
-      Ops.set_at(self.by, z, self.carried(->(a, c) {
-        return self.moving_of(z, a, c)
-      }))
+      Ops.set_at(self.by, z, self.straight(Ops.elem(self.by, z)))
     end
     self.moved = true
   end
@@ -2584,6 +2496,7 @@ class Field < Node
     end
     Ops.mul(self.cells, self.A).times do |i|
       Ops.set_at(self.n, i, Ops.add(Ops.elem(self.out, i), Ops.elem(self.dN, i)))
+      Ops.set_at(self.lit, i, Ops.add(Ops.elem(self.lit, i), Ops.elem(self.lit_now, i)))
       Ops.sub(self.tags, 1).times do |z|
         Ops.set_at(Ops.elem(self.by, z), i, Ops.add(Ops.elem(Ops.elem(self.by, z), i), Ops.elem(Ops.elem(self.by_emitted, z), i)))
       end
@@ -2692,10 +2605,13 @@ class Field < Node
   def light(a, c, count, tag)
     Ops.list(self.point_of(c)).each do |cell|
       i = Ops.add(Ops.mul(a, self.cells), cell)
-      Ops.set_at(self.dN, i, Ops.add(Ops.elem(self.dN, i), count))
-      Ops.set_at(self.emitted, i, Ops.add(Ops.elem(self.emitted, i), count))
+      stood = self.activity(Ops.add(Ops.elem(self.out, i), Ops.elem(self.dN, i)))
+      was_lit = self.activity(Ops.add(Ops.elem(self.lit, i), Ops.elem(self.lit_now, i)))
+      Ops.set_at(self.dN, i, Ops.add(Ops.elem(self.dN, i), Ops.mul(count, (Ops.sub(1, stood)))))
+      Ops.set_at(self.emitted, i, Ops.add(Ops.elem(self.emitted, i), Ops.mul(count, (Ops.sub(1, stood)))))
+      Ops.set_at(self.lit_now, i, Ops.add(Ops.elem(self.lit_now, i), Ops.mul(count, (Ops.sub(1, was_lit)))))
       if ((!Ops.eq(tag, nil) && Ops.gt(tag, 0)) && Ops.lt(tag, self.tags))
-        Ops.set_at(Ops.elem(self.by_emitted, Ops.sub(tag, 1)), i, Ops.add(Ops.elem(Ops.elem(self.by_emitted, Ops.sub(tag, 1)), i), count))
+        Ops.set_at(Ops.elem(self.by_emitted, Ops.sub(tag, 1)), i, Ops.add(Ops.elem(Ops.elem(self.by_emitted, Ops.sub(tag, 1)), i), Ops.mul(count, (Ops.sub(1, was_lit)))))
       end
     end
   end
@@ -2760,6 +2676,7 @@ class Field < Node
       Ops.set_at(self.taken, i, 0)
       Ops.set_at(self.absorbed, i, 0)
       Ops.set_at(self.emitted, i, 0)
+      Ops.set_at(self.lit_now, i, 0)
     end
     Ops.sub(self.tags, 1).times do |z|
       Ops.mul(self.cells, self.A).times do |i|
@@ -2802,7 +2719,6 @@ class Field < Node
             return t.transport
           })
             self.locate
-            self.lead
             self.carry
           end
         end
@@ -13127,6 +13043,10 @@ class Medium < Node
     args_.empty? ? @crowd : @crowd.(*args_)
   end
   attr_writer :crowd
+  def stands_on(z, px, py)
+    h = self.body_of(z)
+    return (!Ops.eq(h, nil) && Ops.lt(Fmt.hypot(Ops.sub(px, h.x), Ops.sub(py, h.y)), self.K))
+  end
   def pull_at(x, y, zown, vx, vy)
     held = (self.local_rays ? self.pull_local(x, y, zown) : [0, 0])
     if self.local_rays
@@ -13147,12 +13067,10 @@ class Medium < Node
         stood = self.tap(self.stand, 0, px, py, 0)
         Ops.sub(self.planes, 1).times do |i|
           z = Ops.add(i, 1)
-          unless Ops.eq(z, zown)
-            came = self.sent_to(z, px, py)
-            share = Ops.div(Ops.mul(rate, self.activity(Ops.elem(came, 0))), ((self.crowd ? Ops.add(1, stood) : 1)))
-            gx = Ops.sub(gx, Ops.mul(share, Ops.elem(came, 1)))
-            gy = Ops.sub(gy, Ops.mul(share, Ops.elem(came, 2)))
-          end
+          came = (self.stands_on(z, px, py) ? [0, 0, 0] : self.sent_to(z, px, py))
+          share = Ops.div(Ops.mul(rate, self.activity(Ops.elem(came, 0))), ((self.crowd ? Ops.add(1, stood) : 1)))
+          gx = Ops.sub(gx, Ops.mul(share, Ops.elem(came, 1)))
+          gy = Ops.sub(gy, Ops.mul(share, Ops.elem(came, 2)))
         end
       end
     end

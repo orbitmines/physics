@@ -53,6 +53,29 @@ ray_impl_static "enter" (of_0 : Value) (h_0 : Hole) (c_0 : Float) : Value := do
   (ωsetter (← stood_0.get) "fine") true
   (ωsetter (← h_0.get) "cells") (← ωtern (ωtruthy (← ωlt (← c_0.get) (0 : Float))) (do pure (← ωlst #[])) (do pure (← ωlst #[(← stood_0.get)])))
   return ωnull
+ray_impl_static "further" (h_0 : Hole) : Value := do
+  if ωtruthy (ωnotV (← ωget (← h_0.get) "stepped")) then
+    if true then return ωnull
+    pure ()
+  let g_0 ← IO.mkRef (← ωget (← ωget (← h_0.get) "world") "geometry")
+  let d_0 ← IO.mkRef (← ωelem (← dot! (← ωrrange (← ωget (← g_0.get) "DEG")) rmost ((fn! [e_2] do
+    if true then return (← call! (← ωget (← h_0.get) "advance") "along" ((← call! (← g_0.get) "V" ((← e_2.get)))))
+    return ωnull))) (1 : Float))
+  if ωtruthy (← ωlt (← call! (← ωget (← h_0.get) "advance") "along" ((← call! (← g_0.get) "V" ((← d_0.get))))) (← call! (← g_0.get) "steps" ((← d_0.get)))) then
+    if true then return ωnull
+    pure ()
+  let there_0 ← IO.mkRef (← call! (← h_0.get) "ahead" ((← d_0.get)))
+  if ωtruthy (← ωorV (ωnotV (← dot! (← there_0.get) revery ((fn! [v_2] do
+    if true then return (!ωisNull (← v_2.get))
+    return ωnull)))) (do pure (ωnotV (← dot! (← there_0.get) revery ((fn! [v_2] do
+    if true then return (← ωorV (← ωget (← v_2.get) "vacuum") (do pure (← ωeqv (← ωget (← v_2.get) "source") (← h_0.get))))
+    return ωnull)))))) then
+    if true then return ωnull
+    pure ()
+  (ωsetter (← h_0.get) "cells") (← there_0.get)
+  (ωsetter (← h_0.get) "advance") (← ωsub (← ωget (← h_0.get) "advance") (← ωmul (← call! (← g_0.get) "V" ((← d_0.get))) (← call! (← g_0.get) "steps" ((← d_0.get)))))
+  if true then return (← call! (← cls% Bodies) "further" ((← h_0.get)))
+  return ωnull
 ray_impl_static "transport" (of_0 : Value) (rules_0 : (RList Rule)) (holes_0 : (RList Hole)) : Value := do
   let about_0 ← IO.mkRef (← dot! (← rules_0.get) rfilter ((fn! [r_2] do
     if true then return (← ωeqv (← ωget (← r_2.get) "over") ("Source" : String))
@@ -64,6 +87,7 @@ ray_impl_static "transport" (of_0 : Value) (rules_0 : (RList Rule)) (holes_0 : (
       if ωtruthy (← ωorV (ωisNull (← ωget (← rule_1.get) "where")) (do pure (← call! (← rule_1.get) "where" ((← h_2.get))))) then
         (← call! (← rule_1.get) "apply" ((← h_2.get))) |> ωsink
         pure ()
+      (← call! (← cls% Bodies) "further" ((← h_2.get))) |> ωsink
       if ωtruthy (← ωget (← h_2.get) "stepped") then
         (ωsetter (← h_2.get) "moved") (← ωadd (← ωget (← h_2.get) "moved") (1 : Float))
         let first__2 ← IO.mkRef (← ωelem (← ωget (← h_2.get) "cells") (0 : Float))

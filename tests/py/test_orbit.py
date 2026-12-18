@@ -57,7 +57,7 @@ def _outcome(fixture, label):
 
 
 class TestG(unittest.TestCase):
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/field.ray:13 on orbit", lambda it: eq(it.ticks, 5), 7, lambda it: all(ge(v, 0) for v in it.n))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/field.ray:13 on orbit", lambda it: eq(it.ticks, 5), 7, lambda it: all(ge(v, 0) for v in it.n))
 
     def test_tests_field_ray_13_on_orbit(self):
         got = _outcome("orbit", "tests/field.ray:13 on orbit")
@@ -65,7 +65,7 @@ class TestG(unittest.TestCase):
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "all(ge(v, 0) for v in it.n)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/field.ray:14 on orbit", lambda it: eq(it.ticks, 5), 7, lambda it: gt(it.mean, 0))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/field.ray:14 on orbit", lambda it: eq(it.ticks, 5), 7, lambda it: gt(it.mean, 0))
 
     def test_tests_field_ray_14_on_orbit(self):
         got = _outcome("orbit", "tests/field.ray:14 on orbit")
@@ -73,7 +73,7 @@ class TestG(unittest.TestCase):
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "gt(it.mean, 0)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/field.ray:15 on orbit", lambda it: eq(it.ticks, 5), 7, lambda it: all(ge(v, 0) for v in it.rho))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/field.ray:15 on orbit", lambda it: eq(it.ticks, 5), 7, lambda it: all(ge(v, 0) for v in it.rho))
 
     def test_tests_field_ray_15_on_orbit(self):
         got = _outcome("orbit", "tests/field.ray:15 on orbit")
@@ -81,7 +81,7 @@ class TestG(unittest.TestCase):
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "all(ge(v, 0) for v in it.rho)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/field.ray:20 on orbit", lambda it: ((eq(it.cells, 81) and eq(it.seed, 1)) and eq(it.ticks, 1)), 3, lambda it: lt(abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/field.ray:20 on orbit", lambda it: ((eq(it.cells, 81) and eq(it.seed, 1)) and eq(it.ticks, 1)), 3, lambda it: lt(abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001))
 
     def test_tests_field_ray_20_on_orbit(self):
         got = _outcome("orbit", "tests/field.ray:20 on orbit")
@@ -89,7 +89,7 @@ class TestG(unittest.TestCase):
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "lt(abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/field.ray:23 on orbit", lambda it: ((eq(it.cells, 81) and eq(it.seed, 2)) and eq(it.ticks, 1)), 3, lambda it: lt(abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/field.ray:23 on orbit", lambda it: ((eq(it.cells, 81) and eq(it.seed, 2)) and eq(it.ticks, 1)), 3, lambda it: lt(abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05))
 
     def test_tests_field_ray_23_on_orbit(self):
         got = _outcome("orbit", "tests/field.ray:23 on orbit")
@@ -97,101 +97,149 @@ class TestG(unittest.TestCase):
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "lt(abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:12 on orbit", lambda it: (eq(len(it.holes), 1) and eq(it.ticks, 20)), 22, lambda it: ge(elem(it.holes, 0).px_now, 400))
-
-    def test_tests_motion_ray_12_on_orbit(self):
-        got = _outcome("orbit", "tests/motion.ray:12 on orbit")
-        if got is _SKIP: self.skipTest("the refinement never held")
-        if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "ge(elem(it.holes, 0).px_now, 400)")
-
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:13 on orbit", lambda it: (eq(len(it.holes), 1) and eq(it.ticks, 20)), 22, lambda it: lt(elem(it.holes, 0).px_now, 440))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:13 on orbit", lambda it: ((eq(len(it.holes), 1) and eq(elem(it.holes, 0).ways, 2000)) and eq(it.ticks, 20)), 22, lambda it: ge(elem(it.holes, 0).px_now, 400))
 
     def test_tests_motion_ray_13_on_orbit(self):
         got = _outcome("orbit", "tests/motion.ray:13 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "lt(elem(it.holes, 0).px_now, 440)")
+        self.assertTrue(got, "ge(elem(it.holes, 0).px_now, 400)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:14 on orbit", lambda it: (eq(len(it.holes), 1) and eq(it.ticks, 20)), 22, lambda it: lt(abs(elem(it.holes, 0).py_now), 1))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:14 on orbit", lambda it: ((eq(len(it.holes), 1) and eq(elem(it.holes, 0).ways, 2000)) and eq(it.ticks, 20)), 22, lambda it: lt(elem(it.holes, 0).px_now, 440))
 
     def test_tests_motion_ray_14_on_orbit(self):
         got = _outcome("orbit", "tests/motion.ray:14 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "lt(abs(elem(it.holes, 0).py_now), 1)")
+        self.assertTrue(got, "lt(elem(it.holes, 0).px_now, 440)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:15 on orbit", lambda it: (eq(len(it.holes), 1) and eq(it.ticks, 20)), 22, lambda it: eq(elem(it.holes, 0).y, 12))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:15 on orbit", lambda it: ((eq(len(it.holes), 1) and eq(elem(it.holes, 0).ways, 2000)) and eq(it.ticks, 20)), 22, lambda it: lt(abs(elem(it.holes, 0).py_now), 1))
 
     def test_tests_motion_ray_15_on_orbit(self):
         got = _outcome("orbit", "tests/motion.ray:15 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "eq(elem(it.holes, 0).y, 12)")
+        self.assertTrue(got, "lt(abs(elem(it.holes, 0).py_now), 1)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:16 on orbit", lambda it: (eq(len(it.holes), 1) and eq(it.ticks, 20)), 22, lambda it: ge(elem(it.holes, 0).x, 15))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:16 on orbit", lambda it: ((eq(len(it.holes), 1) and eq(elem(it.holes, 0).ways, 2000)) and eq(it.ticks, 20)), 22, lambda it: eq(elem(it.holes, 0).y, 12))
 
     def test_tests_motion_ray_16_on_orbit(self):
         got = _outcome("orbit", "tests/motion.ray:16 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "eq(elem(it.holes, 0).y, 12)")
+
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:17 on orbit", lambda it: ((eq(len(it.holes), 1) and eq(elem(it.holes, 0).ways, 2000)) and eq(it.ticks, 20)), 22, lambda it: ge(elem(it.holes, 0).x, 15))
+
+    def test_tests_motion_ray_17_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:17 on orbit")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
         self.assertTrue(got, "ge(elem(it.holes, 0).x, 15)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:24 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 1)) and eq(it.ticks, 24)), 26, lambda it: gt(elem(it.holes, 0).y, 18))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:24 on orbit", lambda it: ((eq(len(it.holes), 1) and eq(elem(it.holes, 0).ways, 1000)) and eq(it.ticks, 15)), 17, lambda it: lt(abs((sub(elem(it.holes, 0).px_now, 1333.3333))), 0.001))
 
     def test_tests_motion_ray_24_on_orbit(self):
         got = _outcome("orbit", "tests/motion.ray:24 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "gt(elem(it.holes, 0).y, 18)")
+        self.assertTrue(got, "lt(abs((sub(elem(it.holes, 0).px_now, 1333.3333))), 0.001)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:25 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 1)) and eq(it.ticks, 24)), 26, lambda it: lt(elem(it.holes, 1).y, 24))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:25 on orbit", lambda it: ((eq(len(it.holes), 1) and eq(elem(it.holes, 0).ways, 1000)) and eq(it.ticks, 15)), 17, lambda it: eq(elem(it.holes, 0).y, 24))
 
     def test_tests_motion_ray_25_on_orbit(self):
         got = _outcome("orbit", "tests/motion.ray:25 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "lt(elem(it.holes, 1).y, 24)")
+        self.assertTrue(got, "eq(elem(it.holes, 0).y, 24)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:26 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 1)) and eq(it.ticks, 24)), 26, lambda it: lt(abs((add(elem(it.holes, 0).px_now, elem(it.holes, 1).px_now))), 1))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:26 on orbit", lambda it: ((eq(len(it.holes), 1) and eq(elem(it.holes, 0).ways, 1000)) and eq(it.ticks, 15)), 17, lambda it: le(abs((sub(elem(it.holes, 0).x, 42))), 2))
 
     def test_tests_motion_ray_26_on_orbit(self):
         got = _outcome("orbit", "tests/motion.ray:26 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "lt(abs((add(elem(it.holes, 0).px_now, elem(it.holes, 1).px_now))), 1)")
+        self.assertTrue(got, "le(abs((sub(elem(it.holes, 0).x, 42))), 2)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:27 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 1)) and eq(it.ticks, 24)), 26, lambda it: lt(abs((add(elem(it.holes, 0).py_now, elem(it.holes, 1).py_now))), 1))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:34 on orbit", lambda it: (eq(len(it.holes), 12) and eq(it.ticks, 10)), 12, lambda it: all(lt(add(mul(h.px_now, (sub(h.x, 20))), mul(h.py_now, (sub(h.y, 20)))), 0) for h in it.holes))
 
-    def test_tests_motion_ray_27_on_orbit(self):
-        got = _outcome("orbit", "tests/motion.ray:27 on orbit")
+    def test_tests_motion_ray_34_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:34 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "lt(abs((add(elem(it.holes, 0).py_now, elem(it.holes, 1).py_now))), 1)")
+        self.assertTrue(got, "all(lt(add(mul(h.px_now, (sub(h.x, 20))), mul(h.py_now, (sub(h.y, 20)))), 0) for h in it.holes)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:35 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 0.25)) and eq(it.ticks, 30)), 32, lambda it: lt(elem(it.holes, 1).x, elem(it.holes, 0).x))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:35 on orbit", lambda it: (eq(len(it.holes), 12) and eq(it.ticks, 10)), 12, lambda it: lt(abs(summed([h.px_now for h in it.holes])), 0.000001))
 
     def test_tests_motion_ray_35_on_orbit(self):
         got = _outcome("orbit", "tests/motion.ray:35 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs(summed([h.px_now for h in it.holes])), 0.000001)")
+
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:36 on orbit", lambda it: (eq(len(it.holes), 12) and eq(it.ticks, 10)), 12, lambda it: lt(abs(summed([h.py_now for h in it.holes])), 0.000001))
+
+    def test_tests_motion_ray_36_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:36 on orbit")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs(summed([h.py_now for h in it.holes])), 0.000001)")
+
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:44 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 1)) and eq(it.ticks, 24)), 26, lambda it: gt(elem(it.holes, 0).y, 18))
+
+    def test_tests_motion_ray_44_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:44 on orbit")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "gt(elem(it.holes, 0).y, 18)")
+
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:45 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 1)) and eq(it.ticks, 24)), 26, lambda it: lt(elem(it.holes, 1).y, 24))
+
+    def test_tests_motion_ray_45_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:45 on orbit")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(elem(it.holes, 1).y, 24)")
+
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:46 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 1)) and eq(it.ticks, 24)), 26, lambda it: lt(abs((add(elem(it.holes, 0).px_now, elem(it.holes, 1).px_now))), 1))
+
+    def test_tests_motion_ray_46_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:46 on orbit")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs((add(elem(it.holes, 0).px_now, elem(it.holes, 1).px_now))), 1)")
+
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:47 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 1)) and eq(it.ticks, 24)), 26, lambda it: lt(abs((add(elem(it.holes, 0).py_now, elem(it.holes, 1).py_now))), 1))
+
+    def test_tests_motion_ray_47_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:47 on orbit")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
+        self.assertTrue(got, "lt(abs((add(elem(it.holes, 0).py_now, elem(it.holes, 1).py_now))), 1)")
+
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:60 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 0.0625)) and eq(it.ticks, 30)), 32, lambda it: lt(elem(it.holes, 1).x, elem(it.holes, 0).x))
+
+    def test_tests_motion_ray_60_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:60 on orbit")
+        if got is _SKIP: self.skipTest("the refinement never held")
+        if isinstance(got, BaseException): raise got
         self.assertTrue(got, "lt(elem(it.holes, 1).x, elem(it.holes, 0).x)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:38 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 0.25)) and eq(it.ticks, 60)), 62, lambda it: le(math.sqrt((add(((sub(elem(it.holes, 1).x, elem(it.holes, 0).x)) ** 2), ((sub(elem(it.holes, 1).y, elem(it.holes, 0).y)) ** 2)))), 18))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:63 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 0.0625)) and eq(it.ticks, 60)), 62, lambda it: le(math.sqrt((add(((sub(elem(it.holes, 1).x, elem(it.holes, 0).x)) ** 2), ((sub(elem(it.holes, 1).y, elem(it.holes, 0).y)) ** 2)))), 18))
 
-    def test_tests_motion_ray_38_on_orbit(self):
-        got = _outcome("orbit", "tests/motion.ray:38 on orbit")
+    def test_tests_motion_ray_63_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:63 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
         self.assertTrue(got, "le(math.sqrt((add(((sub(elem(it.holes, 1).x, elem(it.holes, 0).x)) ** 2), ((sub(elem(it.holes, 1).y, elem(it.holes, 0).y)) ** 2)))), 18)")
 
-    _want("orbit", lambda: G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), "tests/motion.ray:40 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 0.25)) and eq(it.ticks, 60)), 62, lambda it: le(math.sqrt((add(((sub(elem(it.holes, 0).x, 18)) ** 2), ((sub(elem(it.holes, 0).y, 18)) ** 2)))), 2))
+    _want("orbit", lambda: G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, (-0.0436), 2), "tests/motion.ray:65 on orbit", lambda it: ((eq(len(it.holes), 2) and eq(elem(it.holes, 0).mx, 0.0625)) and eq(it.ticks, 60)), 62, lambda it: le(math.sqrt((add(((sub(elem(it.holes, 0).x, 21)) ** 2), ((sub(elem(it.holes, 0).y, 21)) ** 2)))), 2))
 
-    def test_tests_motion_ray_40_on_orbit(self):
-        got = _outcome("orbit", "tests/motion.ray:40 on orbit")
+    def test_tests_motion_ray_65_on_orbit(self):
+        got = _outcome("orbit", "tests/motion.ray:65 on orbit")
         if got is _SKIP: self.skipTest("the refinement never held")
         if isinstance(got, BaseException): raise got
-        self.assertTrue(got, "le(math.sqrt((add(((sub(elem(it.holes, 0).x, 18)) ** 2), ((sub(elem(it.holes, 0).y, 18)) ** 2)))), 2)")
+        self.assertTrue(got, "le(math.sqrt((add(((sub(elem(it.holes, 0).x, 21)) ** 2), ((sub(elem(it.holes, 0).y, 21)) ** 2)))), 2)")
 
 
 if __name__ == "__main__":

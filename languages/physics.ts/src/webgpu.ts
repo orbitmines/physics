@@ -15,7 +15,7 @@
  * (Transport) and the blocks follow the bodies' cells. A `|` in the manifest is where the host steps in.
  */
 
-export const KERNELS = `//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE LEAD CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
+export const KERNELS = `//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE CARRY LITCARRY LITPUT PUT TAGCARRY@z TAGPUT@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
 
 fn f32_of_u(x: u32) -> f32 { return f32(x); }
 fn i32_of_u(x: u32) -> i32 { return i32(x); }
@@ -95,8 +95,8 @@ fn sA(a: u32, c: u32) -> u32 {
   return (10u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;
 }
 
-fn lA(i: u32) -> u32 {
-  return (11u + 2u * (P.tags - 1u)) * P.cells * P.A + i;
+fn lA(a: u32, c: u32) -> u32 {
+  return (11u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;
 }
 
 fn tap(c: u32, a: u32, sign: f32, k: u32) -> i32 {
@@ -124,10 +124,6 @@ fn opp(a: u32) -> u32 {
   return (a + P.A / 2u) % P.A;
 }
 
-fn owns(c: u32, a: u32) -> f32 {
-  return clampf(st[gA(a, c)] * (P.DEG / f32_of_u(P.A)), 0.0, 1.0);
-}
-
 fn hopc(c: u32, a: u32) -> i32 {
   let hx: i32 = i32_of_f(select(-floor(0.5 - dir[a].z), floor(dir[a].z + 0.5), dir[a].z >= 0.0));
   let hy: i32 = i32_of_f(select(-floor(0.5 - dir[a].w), floor(dir[a].w + 0.5), dir[a].w >= 0.0));
@@ -144,19 +140,7 @@ fn view(a: u32, c: u32) -> f32 {
 }
 
 fn moving(a: u32, c: u32) -> f32 {
-  return view(a, c);
-}
-
-fn moving_of(z: u32, a: u32, c: u32) -> f32 {
-  var had: f32 = 0.0;
-  var whole: f32 = 0.0;
-  had = st[bA(z, a, c)];
-  whole = st[wA(a, c)];
-  if (had <= 0.0 || whole <= 0.0) { return 0.0; }
-  var f: f32 = 0.0;
-  f = (whole + st[tA(a, c)] + st[aA(a, c)]) / whole;
-  if (f < 0.0) { f = 0.0; }
-  return had * f;
+  return maxf(0.0, view(a, c) - st[lA(a, c)]);
 }
 
 fn crossing(i: u32, j: u32) -> f32 {
@@ -175,44 +159,6 @@ fn crossing(i: u32, j: u32) -> f32 {
   alli = alli / wi;
   allj = allj / wj;
   return f1i * (allj - f1j) + (alli - f1i) * f1j;
-}
-
-fn bodily(i: u32) -> f32 {
-  let w: f32 = st[P.cells * P.A + i];
-  if (w <= 0.0) { return 0.0; }
-  var b: f32 = 0.0;
-  for (var z: u32 = 0u; z < P.tags - 1u; z = z + 1u) {
-    b = b + st[(9u + 2u * z) * P.cells * P.A + i];
-  }
-  return clampf(b / w, 0.0, 1.0);
-}
-
-fn others_fold(tag: u32, c: u32, b: u32) -> f32 {
-  let q: i32 = hopc(c, b);
-  if (q < 0) { return 0.0; }
-  let qc: u32 = u32_of_i(q);
-  let a: u32 = opp(b);
-  let i: u32 = a * P.cells + qc;
-  let whole: f32 = st[P.cells * P.A + i];
-  if (whole <= 0.0) { return 0.0; }
-  var own: f32 = 0.0;
-  if (tag >= 1u && tag < P.tags) { own = st[(9u + 2u * (tag - 1u)) * P.cells * P.A + i] / whole; }
-  let body: f32 = bodily(i);
-  let others: f32 = body - own;
-  let written: f32 = (st[3u * P.cells * P.A + i] - st[8u * P.cells * P.A + i]) * (P.DEG / f32_of_u(P.A));
-  if (others <= 0.0 || written <= 0.0) { return 0.0; }
-  var there_b: f32 = 0.0;
-  var inside: f32 = 0.0;
-  for (var k: u32 = 0u; k < 4u; k = k + 1u) {
-    let to: i32 = tap(qc, a, 1.0, k);
-    let tw: f32 = tapw(qc, a, 1.0, k);
-    if (to >= 0) {
-      inside = inside + tw;
-      there_b = there_b + tw * bodily(b * P.cells + u32_of_i(to));
-    }
-  }
-  if (inside < 1.0) { there_b = there_b + (1.0 - inside) * bodily(b * P.cells + qc); }
-  return written * others * (1.0 - 0.5 * there_b) / (0.5 + 0.5 * (body - there_b));
 }
 
 fn meet0_gate(rho: f32, nf: f32) -> f32 {
@@ -1836,6 +1782,13 @@ fn mtapc(slot: u32, px: f32, py: f32, outside: f32) -> f32 {
   return got;
 }
 
+fn mon(z: u32, px: f32, py: f32) -> bool {
+  let h: i32 = whom(z);
+  if (h < 0) { return false; }
+  let o: vec4<f32> = bodat(u32(h));
+  return sqrt((px - o.x) * (px - o.x) + (py - o.y) * (py - o.y)) < f32(P.K);
+}
+
 fn mout(z: u32, px: f32, py: f32) -> vec3<f32> {
   let h: i32 = whom(z);
   if (h < 0) { return vec3<f32>(0.0, 0.0, 0.0); }
@@ -1925,10 +1878,9 @@ fn munder(h: u32, k: u32) -> i32 {
   for (var b: u32 = 0u; b < P.A; b = b + 1u) {
     st[sA(0u, 2u * P.holes * P.A + i * P.A + b)] = select(0.0, st[gA(b, nc)], inside == 1u);
   }
-  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    st[sA(0u, (2u + P.A) * P.holes * P.A + i * P.A + b)] = st[lA(P.holes * P.A + i * P.A + b)];
-  }
-  st[sA(0u, (2u + 2u * P.A) * P.holes * P.A + i)] = st[lA(i)];
+  let rho: f32 = cel[0u * P.cells + c];
+  let nf: f32 = cel[1u * P.cells + c];
+  st[sA(0u, (2u + P.A) * P.holes * P.A + i)] = st[lA(opp(a), c)] * (P.DEG / f32_of_u(P.A)) * (meet0_gate(rho, nf) * meet0_folds(rho, nf) / 2.0 + meet1_gate(rho, nf) * meet1_folds(rho, nf) / 2.0 + meet2_gate(rho, nf) * meet2_folds(rho, nf) / 2.0 + meet3_gate(rho, nf) * meet3_folds(rho, nf) / 2.0);
 }
 
 //! kernel APPLY over one
@@ -1941,12 +1893,17 @@ fn munder(h: u32, k: u32) -> i32 {
     let amount: f32 = dir[P.A + 2u * 64u + 7u + e].y;
     let tag: i32 = i32_of_f(dir[P.A + 2u * 64u + 7u + e].z);
     let kind: f32 = dir[P.A + 2u * 64u + 7u + e].w;
-    st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + amount;
     if (kind < 0.5) {
+      st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + amount;
       st[5u * P.cells * P.A + k] = st[5u * P.cells * P.A + k] + amount;
     } else {
-      st[6u * P.cells * P.A + k] = st[6u * P.cells * P.A + k] + amount;
-      if (tag > 0 && tag < i32_of_u(P.tags)) { st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] = st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] + amount; }
+    let room: f32 = amount * (1.0 - clampf(st[k] + st[2u * P.cells * P.A + k], 0.0, 1.0));
+    let L: u32 = (11u + 2u * (P.tags - 1u)) * P.cells * P.A + k;
+    let gain: f32 = amount * (1.0 - clampf(st[L], 0.0, 1.0));
+      st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + room;
+      st[6u * P.cells * P.A + k] = st[6u * P.cells * P.A + k] + room;
+      st[L] = st[L] + gain;
+      if (tag > 0 && tag < i32_of_u(P.tags)) { st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] = st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] + gain; }
     }
   }
 }
@@ -1967,7 +1924,6 @@ fn munder(h: u32, k: u32) -> i32 {
     var facing: f32 = 0.0;
     var mixed: f32 = 0.0;
     var inside: f32 = 0.0;
-    var there_b: f32 = 0.0;
     for (var q: u32 = 0u; q < 4u; q = q + 1u) {
       let to: i32 = tap(c, a, 1.0, q);
       let tw: f32 = tapw(c, a, 1.0, q);
@@ -1977,7 +1933,6 @@ fn munder(h: u32, k: u32) -> i32 {
         let aj: f32 = clampf(st[P.cells * P.A + j], 0.0, 1.0);
         facing = facing + tw * aj;
         mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
-        there_b = there_b + tw * bodily(j);
       }
     }
     if (inside < 1.0) {
@@ -1985,15 +1940,13 @@ fn munder(h: u32, k: u32) -> i32 {
       let am: f32 = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
       facing = facing + (1.0 - inside) * am;
       mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
-      there_b = there_b + (1.0 - inside) * bodily(jm);
     }
       let w: f32 = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet0_gate(rho, nf);
       if (w > 0.0) {
         st[kA(a, c)] = st[kA(a, c)] + w * meet0_rays(rho, nf) / 2.0;
         let ds: f32 = w * meet0_space(rho, nf) / 2.0;
         dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
-        let mine: f32 = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
-        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet0_folds(rho, nf) * mine);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet0_folds(rho, nf) / 2.0);
         gone = gone + maxf(0.0, w * meet0_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
         cross = cross + maxf(0.0, w * meet0_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
@@ -2003,7 +1956,6 @@ fn munder(h: u32, k: u32) -> i32 {
     var facing: f32 = 0.0;
     var mixed: f32 = 0.0;
     var inside: f32 = 0.0;
-    var there_b: f32 = 0.0;
     for (var q: u32 = 0u; q < 4u; q = q + 1u) {
       let to: i32 = tap(c, a, 1.0, q);
       let tw: f32 = tapw(c, a, 1.0, q);
@@ -2013,7 +1965,6 @@ fn munder(h: u32, k: u32) -> i32 {
         let aj: f32 = clampf(st[P.cells * P.A + j], 0.0, 1.0);
         facing = facing + tw * aj;
         mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
-        there_b = there_b + tw * bodily(j);
       }
     }
     if (inside < 1.0) {
@@ -2021,15 +1972,13 @@ fn munder(h: u32, k: u32) -> i32 {
       let am: f32 = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
       facing = facing + (1.0 - inside) * am;
       mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
-      there_b = there_b + (1.0 - inside) * bodily(jm);
     }
       let w: f32 = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet1_gate(rho, nf);
       if (w > 0.0) {
         st[kA(a, c)] = st[kA(a, c)] + w * meet1_rays(rho, nf) / 2.0;
         let ds: f32 = w * meet1_space(rho, nf) / 2.0;
         dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
-        let mine: f32 = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
-        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet1_folds(rho, nf) * mine);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet1_folds(rho, nf) / 2.0);
         gone = gone + maxf(0.0, w * meet1_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
         cross = cross + maxf(0.0, w * meet1_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
@@ -2039,7 +1988,6 @@ fn munder(h: u32, k: u32) -> i32 {
     var facing: f32 = 0.0;
     var mixed: f32 = 0.0;
     var inside: f32 = 0.0;
-    var there_b: f32 = 0.0;
     for (var q: u32 = 0u; q < 4u; q = q + 1u) {
       let to: i32 = tap(c, a, 1.0, q);
       let tw: f32 = tapw(c, a, 1.0, q);
@@ -2049,7 +1997,6 @@ fn munder(h: u32, k: u32) -> i32 {
         let aj: f32 = clampf(st[P.cells * P.A + j], 0.0, 1.0);
         facing = facing + tw * aj;
         mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
-        there_b = there_b + tw * bodily(j);
       }
     }
     if (inside < 1.0) {
@@ -2057,15 +2004,13 @@ fn munder(h: u32, k: u32) -> i32 {
       let am: f32 = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
       facing = facing + (1.0 - inside) * am;
       mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
-      there_b = there_b + (1.0 - inside) * bodily(jm);
     }
       let w: f32 = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet2_gate(rho, nf);
       if (w > 0.0) {
         st[kA(a, c)] = st[kA(a, c)] + w * meet2_rays(rho, nf) / 2.0;
         let ds: f32 = w * meet2_space(rho, nf) / 2.0;
         dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
-        let mine: f32 = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
-        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet2_folds(rho, nf) * mine);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet2_folds(rho, nf) / 2.0);
         gone = gone + maxf(0.0, w * meet2_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
         cross = cross + maxf(0.0, w * meet2_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
@@ -2075,7 +2020,6 @@ fn munder(h: u32, k: u32) -> i32 {
     var facing: f32 = 0.0;
     var mixed: f32 = 0.0;
     var inside: f32 = 0.0;
-    var there_b: f32 = 0.0;
     for (var q: u32 = 0u; q < 4u; q = q + 1u) {
       let to: i32 = tap(c, a, 1.0, q);
       let tw: f32 = tapw(c, a, 1.0, q);
@@ -2085,7 +2029,6 @@ fn munder(h: u32, k: u32) -> i32 {
         let aj: f32 = clampf(st[P.cells * P.A + j], 0.0, 1.0);
         facing = facing + tw * aj;
         mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
-        there_b = there_b + tw * bodily(j);
       }
     }
     if (inside < 1.0) {
@@ -2093,15 +2036,13 @@ fn munder(h: u32, k: u32) -> i32 {
       let am: f32 = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
       facing = facing + (1.0 - inside) * am;
       mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
-      there_b = there_b + (1.0 - inside) * bodily(jm);
     }
       let w: f32 = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet3_gate(rho, nf);
       if (w > 0.0) {
         st[kA(a, c)] = st[kA(a, c)] + w * meet3_rays(rho, nf) / 2.0;
         let ds: f32 = w * meet3_space(rho, nf) / 2.0;
         dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
-        let mine: f32 = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
-        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet3_folds(rho, nf) * mine);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet3_folds(rho, nf) / 2.0);
         gone = gone + maxf(0.0, w * meet3_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
         cross = cross + maxf(0.0, w * meet3_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
@@ -2276,50 +2217,6 @@ fn munder(h: u32, k: u32) -> i32 {
   cel[(7u + P.tags) * P.cells + c] = inside;
 }
 
-//! kernel LEAD over holes*A
-@compute @workgroup_size(64) fn LEAD(@builtin(global_invocation_id) gid: vec3<u32>) {
-  if (P.fill > 0u && gid.y * 1024u * 64u + gid.x >= P.fill) { return; }
-  let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
-  if (i >= P.holes * P.A) { return; }
-  let h: u32 = i / P.A;
-  let a: u32 = i % P.A;
-  let cx: i32 = i32_of_f(dir[P.A + h].x);
-  let cy: i32 = i32_of_f(dir[P.A + h].y);
-  let tag: u32 = u32_of_i(i32_of_f(dir[P.A + h].w));
-  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    st[lA(P.holes * P.A + i * P.A + b)] = 0.0;
-  }
-  if (a == 0u) {
-  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    st[lA(h * P.A + b)] = 0.0;
-  }
-  }
-  if (cx < 0 || cy < 0 || cx >= i32_of_u(P.N) || cy >= i32_of_u(P.N)) { return; }
-  let c: u32 = u32_of_i(cy) * P.N + u32_of_i(cx);
-  if (a == 0u) {
-  var total: f32 = 0.0;
-  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    total = total + others_fold(tag, c, b);
-  }
-  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    st[lA(h * P.A + b)] = others_fold(tag, c, b) / maxf(1.0, total);
-  }
-  }
-  let nx: i32 = cx + i32_of_f(select(-floor(0.5 - dir[a].x), floor(dir[a].x + 0.5), dir[a].x >= 0.0));
-  let ny: i32 = cy + i32_of_f(select(-floor(0.5 - dir[a].y), floor(dir[a].y + 0.5), dir[a].y >= 0.0));
-  if (nx < 0 || ny < 0 || nx >= i32_of_u(P.N) || ny >= i32_of_u(P.N)) { return; }
-  let nc: u32 = u32_of_i(ny) * P.N + u32_of_i(nx);
-  if (true) {
-  var total: f32 = 0.0;
-  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    total = total + others_fold(tag, nc, b);
-  }
-  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    st[lA(P.holes * P.A + i * P.A + b)] = others_fold(tag, nc, b) / maxf(1.0, total);
-  }
-  }
-}
-
 //! kernel CARRY over cells*A
 @compute @workgroup_size(64) fn CARRY(@builtin(global_invocation_id) gid: vec3<u32>) {
   if (P.fill > 0u && gid.y * 1024u * 64u + gid.x >= P.fill) { return; }
@@ -2332,51 +2229,54 @@ fn munder(h: u32, k: u32) -> i32 {
     let src: i32 = tap(c, a, -1.0, q);
     if (src >= 0) {
       let sw: f32 = tapw(c, a, -1.0, q);
-      got = got + sw * moving(a, u32_of_i(src)) * cel[4u * P.cells + u32_of_i(src)] * (1.0 - owns(u32_of_i(src), a));
-    }
-  }
-  for (var q: u32 = 0u; q < 4u; q = q + 1u) {
-    let src2: i32 = tap(c, a, -2.0, q);
-    if (src2 >= 0) {
-      let sw2: f32 = tapw(c, a, -2.0, q);
-      got = got + sw2 * moving(a, u32_of_i(src2)) * cel[4u * P.cells + u32_of_i(src2)] * owns(u32_of_i(src2), a);
-      let fa: f32 = st[gA(a, u32_of_i(src2))];
-      if (fa > 0.0) {
+      var folded: f32 = 0.0;
+      var evenly: f32 = 0.0;
       for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-        got = got + sw2 * moving(b, u32_of_i(src2)) * 2.0 * fa * cel[4u * P.cells + u32_of_i(src2)] * (P.DEG / f32_of_u(P.A));
+        folded = folded + st[fA(b, u32_of_i(src))] * 2.0 * (P.DEG / f32_of_u(P.A));
+        evenly = evenly + moving(b, u32_of_i(src)) / f32_of_u(P.A);
       }
-      }
+      got = got + sw * (moving(a, u32_of_i(src)) + folded * evenly) / (1.0 + folded);
     }
   }
-  st[sA(a, c)] = got;
+
+  st[nA(a, c)] = got;
 }
 
-//! kernel FUNNEL over cells*A
-@compute @workgroup_size(64) fn FUNNEL(@builtin(global_invocation_id) gid: vec3<u32>) {
+//! kernel LITCARRY over cells*A
+@compute @workgroup_size(64) fn LITCARRY(@builtin(global_invocation_id) gid: vec3<u32>) {
   if (P.fill > 0u && gid.y * 1024u * 64u + gid.x >= P.fill) { return; }
   let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
   if (i >= P.cells * P.A) { return; }
   let a: u32 = i / P.cells;
   let c: u32 = i % P.cells;
-  var stays: f32 = 1.0;
   var got: f32 = 0.0;
-  let own: f32 = select(0.0, st[swA(opp(a), c)], hopc(c, opp(a)) >= 0);
-  let mine_t: f32 = cel[(7u + P.tags) * P.cells + c] - own;
-  let mine_s: f32 = select(1.0, 1.0 / mine_t, mine_t > 1.0);
-  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    if (b != opp(a)) {
-      let h: i32 = hopc(c, b);
-      if (h >= 0) { stays = stays - st[swA(b, c)] * mine_s; }
-      let q: i32 = hopc(c, opp(b));
-      if (q >= 0) {
-        let q_own: f32 = select(0.0, st[swA(opp(a), u32_of_i(q))], hopc(u32_of_i(q), opp(a)) >= 0);
-        let q_t: f32 = cel[(7u + P.tags) * P.cells + u32_of_i(q)] - q_own;
-        let q_s: f32 = select(1.0, 1.0 / q_t, q_t > 1.0);
-        got = got + st[sA(a, u32_of_i(q))] * st[swA(b, u32_of_i(q))] * q_s;
-      }
+  for (var q: u32 = 0u; q < 4u; q = q + 1u) {
+    let src: i32 = tap(c, a, -1.0, q);
+    if (src >= 0) {
+      got = got + tapw(c, a, -1.0, q) * st[lA(a, u32_of_i(src))];
     }
   }
-  st[nA(a, c)] = got + st[sA(a, c)] * maxf(0.0, stays);
+  st[sA(a, c)] = got;
+}
+
+//! kernel LITPUT over cells*A
+@compute @workgroup_size(64) fn LITPUT(@builtin(global_invocation_id) gid: vec3<u32>) {
+  if (P.fill > 0u && gid.y * 1024u * 64u + gid.x >= P.fill) { return; }
+  let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
+  if (i >= P.cells * P.A) { return; }
+  let a: u32 = i / P.cells;
+  let c: u32 = i % P.cells;
+  st[lA(a, c)] = st[sA(a, c)];
+}
+
+//! kernel PUT over cells*A
+@compute @workgroup_size(64) fn PUT(@builtin(global_invocation_id) gid: vec3<u32>) {
+  if (P.fill > 0u && gid.y * 1024u * 64u + gid.x >= P.fill) { return; }
+  let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
+  if (i >= P.cells * P.A) { return; }
+  let a: u32 = i / P.cells;
+  let c: u32 = i % P.cells;
+  st[nA(a, c)] = st[nA(a, c)] + st[lA(a, c)];
 }
 
 //! kernel TAGCARRY over cells*A
@@ -2390,52 +2290,20 @@ fn munder(h: u32, k: u32) -> i32 {
   for (var q: u32 = 0u; q < 4u; q = q + 1u) {
     let src: i32 = tap(c, a, -1.0, q);
     if (src >= 0) {
-      let sw: f32 = tapw(c, a, -1.0, q);
-      got = got + sw * moving_of(P.z, a, u32_of_i(src)) * cel[4u * P.cells + u32_of_i(src)] * (1.0 - owns(u32_of_i(src), a));
-    }
-  }
-  for (var q: u32 = 0u; q < 4u; q = q + 1u) {
-    let src2: i32 = tap(c, a, -2.0, q);
-    if (src2 >= 0) {
-      let sw2: f32 = tapw(c, a, -2.0, q);
-      got = got + sw2 * moving_of(P.z, a, u32_of_i(src2)) * cel[4u * P.cells + u32_of_i(src2)] * owns(u32_of_i(src2), a);
-      let fa: f32 = st[gA(a, u32_of_i(src2))];
-      if (fa > 0.0) {
-      for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-        got = got + sw2 * moving_of(P.z, b, u32_of_i(src2)) * 2.0 * fa * cel[4u * P.cells + u32_of_i(src2)] * (P.DEG / f32_of_u(P.A));
-      }
-      }
+      got = got + tapw(c, a, -1.0, q) * st[bA(P.z, a, u32_of_i(src))];
     }
   }
   st[sA(a, c)] = got;
 }
 
-//! kernel TAGFUNNEL over cells*A
-@compute @workgroup_size(64) fn TAGFUNNEL(@builtin(global_invocation_id) gid: vec3<u32>) {
+//! kernel TAGPUT over cells*A
+@compute @workgroup_size(64) fn TAGPUT(@builtin(global_invocation_id) gid: vec3<u32>) {
   if (P.fill > 0u && gid.y * 1024u * 64u + gid.x >= P.fill) { return; }
   let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
   if (i >= P.cells * P.A) { return; }
   let a: u32 = i / P.cells;
   let c: u32 = i % P.cells;
-  var stays: f32 = 1.0;
-  var got: f32 = 0.0;
-  let own: f32 = select(0.0, st[swA(opp(a), c)], hopc(c, opp(a)) >= 0);
-  let mine_t: f32 = cel[(7u + P.tags) * P.cells + c] - own;
-  let mine_s: f32 = select(1.0, 1.0 / mine_t, mine_t > 1.0);
-  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    if (b != opp(a)) {
-      let h: i32 = hopc(c, b);
-      if (h >= 0) { stays = stays - st[swA(b, c)] * mine_s; }
-      let q: i32 = hopc(c, opp(b));
-      if (q >= 0) {
-        let q_own: f32 = select(0.0, st[swA(opp(a), u32_of_i(q))], hopc(u32_of_i(q), opp(a)) >= 0);
-        let q_t: f32 = cel[(7u + P.tags) * P.cells + u32_of_i(q)] - q_own;
-        let q_s: f32 = select(1.0, 1.0 / q_t, q_t > 1.0);
-        got = got + st[sA(a, u32_of_i(q))] * st[swA(b, u32_of_i(q))] * q_s;
-      }
-    }
-  }
-  st[bA(P.z, a, c)] = got + st[sA(a, c)] * maxf(0.0, stays);
+  st[bA(P.z, a, c)] = st[sA(a, c)];
 }
 
 //! kernel SETTLE over cells*A
@@ -3208,7 +3076,7 @@ fn munder(h: u32, k: u32) -> i32 {
   rate = rate + mmeet3_share(rho, nf) * mmeet3_folds(rho, nf) / 2.0;
       let stood: f32 = mtap(STAND(), px, py, 0.0);
       for (var z: u32 = z0; z < z1; z = z + 1u) {
-        if (z == zown) { continue; }
+        if (mon(z, px, py)) { continue; }
         let way: vec3<f32> = mout(z, px, py);
         if (way.z <= 0.0) { continue; }
         let tx: f32 = -way.x;
@@ -3676,7 +3544,7 @@ fn munder(h: u32, k: u32) -> i32 {
     gy = gy - per * came.z;
   }
   for (var z: u32 = 1u; z < select(mplanes(), 1u, mlocal()); z = z + 1u) {
-    if (z == zown) { continue; }
+    if (mon(z, x, y)) { continue; }
     let way: vec3<f32> = mout(z, x, y);
     if (way.z <= 0.0) { continue; }
     let share: f32 = rate * mact(msent(z, way.z)) / select(1.0, 1.0 + stood, xc(20u) > 0.5);
@@ -3715,7 +3583,7 @@ fn munder(h: u32, k: u32) -> i32 {
   rate = rate + mmeet3_share(rho, nf) * mmeet3_folds(rho, nf) / 2.0;
       let stood: f32 = mtap(STAND(), px, py, 0.0);
       for (var z: u32 = z0; z < z1; z = z + 1u) {
-        if (z == zown) { continue; }
+        if (mon(z, px, py)) { continue; }
         let way: vec3<f32> = mout(z, px, py);
         if (way.z <= 0.0) { continue; }
         let tx: f32 = -way.x;
@@ -3760,7 +3628,7 @@ fn munder(h: u32, k: u32) -> i32 {
       gy = gy - per * came.z;
     }
     for (var z: u32 = 1u; z < select(mplanes(), 1u, mlocal()); z = z + 1u) {
-      if (z == zown) { continue; }
+      if (mon(z, px, py)) { continue; }
       let way: vec3<f32> = mout(z, px, py);
       if (way.z <= 0.0) { continue; }
       let share: f32 = rate * mact(msent(z, way.z)) / select(1.0, 1.0 + stood, xc(20u) > 0.5);
@@ -3906,8 +3774,6 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
   let gathered = new Float32Array(0);
   /* where each body's neighbours' folds sit in `gathered`: cell -> offset of its block of A */
   const around = new Map<number, number>();
-  /* and what other bodies' rays folded of each cell a body may step onto (Field.led): body and cell -> offset of its block of A */
-  const swallowed = new Map<string, number>();
   const entries: number[] = [];
   const backing = {
     geometry,
@@ -3923,18 +3789,14 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
     source_at: (c: number) => blocks[c] > 0 ? holes[blocks[c] - 1] : null,
     was_at: (a: number, c: number) => { const h = blocks[c] - 1; return h >= 0 && h < MAXH ? gathered[h * A + a] : 0; },
     /* the folds at a body's cell as the tick opened, per heading, as folds of the lattice's ways (Field.folds_at) */
-    /* where a body's own cell is going (Field.sinks_at): into each hub that swallowed it, by that hub's share, off the block gathered for it */
+    /* where a body's own cell is going (Field.sinks_at): toward what sends the source rays arriving at it, off the block gathered for it */
     sinks_at: (c: number) => {
       const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1; let x = 0, y = 0;
-      if (h >= 0 && h < MAXH) { const off = (2 + 2 * A) * nh * A + h * A; for (let b = 0; b < A; b++) { const s = gathered[off + b] ?? 0; x += s * HX[b] / K; y += s * HY[b] / K; } }
+      if (h >= 0 && h < MAXH) { const off = (2 + A) * nh * A + h * A; for (let b = 0; b < A; b++) { const s = gathered[off + b] ?? 0; x += s * HX[b] / K; y += s * HY[b] / K; } }
       return new physics.Vector({ components: [x, y] });
     },
-    /* where a landing at c along d has gone (Field.drift_from): its sender's share leads through, a step further along d; other hubs' shares lead into them */
-    drift_from: (c: number, d: number, who: any) => {
-      const off = swallowed.get(`${holes.indexOf(who)}:${c}`); let x = 0, y = 0; const from = (d + A / 2) % A;
-      if (off !== undefined) for (let b = 0; b < A; b++) { const s = gathered[off + b] ?? 0; const along = b === from ? d : b; x += s * HX[along] / K; y += s * HY[along] / K; }
-      return new physics.Vector({ components: [x, y] });
-    },
+    /* where a landing has gone, against where it was made: nowhere, a step leads there already (Field.drift_from) */
+    drift_from: (_c: number, _d: number) => new physics.Vector({ components: [0, 0] }),
     folds_at: (c: number) => {
       const nh = Math.min(holes.length, MAXH), out = new Array(A).fill(0), h = blocks[c] - 1;
       const off = h >= 0 && h < MAXH ? nh * A + h * A : around.get(c);
@@ -4006,9 +3868,9 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
     /* the line as the rules see it, for a solve that wants to read where a body's cell is going (Field.sinks_at) */
     sinks_at: (c: number) => backing.sinks_at(c),
     /* the shares themselves, per heading: how much of a body's cell the neighbour across each heading swallowed this tick */
-    shares_at: (c: number) => { const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1, out = new Array(A).fill(0); if (h >= 0 && h < MAXH) { const off = (2 + 2 * A) * nh * A + h * A; for (let b = 0; b < A; b++) out[b] = gathered[off + b] ?? 0; } return out; },
+    shares_at: (c: number) => { const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1, out = new Array(A).fill(0); if (h >= 0 && h < MAXH) { const off = (2 + A) * nh * A + h * A; for (let b = 0; b < A; b++) out[b] = gathered[off + b] ?? 0; } return out; },
     /* and how much of that cell is inside hubs this tick: the sum of its swallowed shares (Field.locate's `inside`) */
-    inside_at: (c: number) => { const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1; let s = 0; if (h >= 0 && h < MAXH) { const off = (2 + 2 * A) * nh * A + h * A; for (let b = 0; b < A; b++) s += gathered[off + b] ?? 0; } return s; },
+    inside_at: (c: number) => { const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1; let s = 0; if (h >= 0 && h < MAXH) { const off = (2 + A) * nh * A + h * A; for (let b = 0; b < A; b++) s += gathered[off + b] ?? 0; } return s; },
     add(h: any) {
       holes.push(h);
       physics.Bodies.enter(backing, h, at(Math.round(h.x), Math.round(h.y)));
@@ -4025,9 +3887,9 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
       await submit(stages[0]);
       /* what stands at the bodies' cells, then the rules about an end of a ray, run on the line's proxies */
       const nh = Math.min(holes.length, MAXH);
-      gathered = nh ? await read(st, (3 + 2 * A) * nh * A, (10 + 2 * (tags - 1)) * cells * A * 4) : new Float32Array(0);
-      around.clear(); swallowed.clear();
-      holes.slice(0, nh).forEach((h, k) => { const cell = h.cells[0]; if (!cell) return; for (let a = 0; a < A; a++) { const nc = backing.hop_from(cell.index, a); if (nc >= 0) around.set(nc, 2 * nh * A + (k * A + a) * A); const on = backing.near_from(cell.index, a); if (on >= 0) swallowed.set(`${k}:${on}`, (2 + A) * nh * A + (k * A + a) * A); } });
+      gathered = nh ? await read(st, (3 + A) * nh * A, (10 + 2 * (tags - 1)) * cells * A * 4) : new Float32Array(0);
+      around.clear();
+      holes.slice(0, nh).forEach((h, k) => { const cell = h.cells[0]; if (!cell) return; for (let a = 0; a < A; a++) { const nc = backing.hop_from(cell.index, a); if (nc >= 0) { around.set(nc, 2 * nh * A + (k * A + a) * A); } } });
       entries.length = 0;
       physics.Bodies.radiate(backing, rules, holes);
       if (entries.length) device.queue.writeBuffer(dirb, (A + 2 * MAXH + CN) * 16, new Float32Array(entries.slice(0, ENTRIES * 4)));

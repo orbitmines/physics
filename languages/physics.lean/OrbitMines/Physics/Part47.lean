@@ -1391,6 +1391,10 @@ ray_impl_method "recur_at" (x_0 : Float) (y_0 : Float) (gn_0 : Float) : Float :=
   return ωnull
 ray_impl_field "crowd" : Bool := do
   return true
+ray_impl_method "stands_on" (z_0 : Float) (px_0 : Float) (py_0 : Float) : Bool := do
+  let h_0 ← IO.mkRef (← call! self "body_of" ((← z_0.get)))
+  if true then return (← ωandV (!ωisNull (← h_0.get)) (do pure (← ωlt (← call! (← cls% Fmt) "hypot" ((← ωsub (← px_0.get) (← ωget (← h_0.get) "x")), (← ωsub (← py_0.get) (← ωget (← h_0.get) "y")))) (← ωget self "K"))))
+  return ωnull
 ray_impl_method "pull_at" (x_0 : Float) (y_0 : Float) (zown_0 : Float) (vx_0 : Float) (vy_0 : Float) : (RList Float) := do
   let held_0 ← IO.mkRef (← ωtern (ωtruthy (← ωget self "local_rays")) (do pure (← call! self "pull_local" ((← x_0.get), (← y_0.get), (← zown_0.get)))) (do pure (← ωlst #[(0 : Float), (0 : Float)])))
   if ωtruthy (← ωget self "local_rays") then
@@ -1416,12 +1420,10 @@ ray_impl_method "pull_at" (x_0 : Float) (y_0 : Float) (zown_0 : Float) (vx_0 : F
       for i3 in [0:ωrangeN (← ωsub (← ωget self "planes") (1 : Float))] do
         let i_3 ← IO.mkRef (ωnatF i3)
         let z_3 ← IO.mkRef (← ωadd (← i_3.get) (1 : Float))
-        if !ωtruthy (← ωeqv (← z_3.get) (← zown_0.get)) then
-          let came_3 ← IO.mkRef (← call! self "sent_to" ((← z_3.get), (← px_2.get), (← py_2.get)))
-          let share_3 ← IO.mkRef (← ωdiv (← ωmul (← rate_2.get) (← call! self "activity" ((← ωelem (← came_3.get) (0 : Float))))) ((← ωtern (ωtruthy (← ωget self "crowd")) (do pure (← ωadd (1 : Float) (← stood_2.get))) (do pure (1 : Float)))))
-          (← ωwr gx_0 (← ωsub (← gx_0.get) (← ωmul (← share_3.get) (← ωelem (← came_3.get) (1 : Float))))) |> ωsink
-          (← ωwr gy_0 (← ωsub (← gy_0.get) (← ωmul (← share_3.get) (← ωelem (← came_3.get) (2 : Float))))) |> ωsink
-          pure ()
+        let came_3 ← IO.mkRef (← ωtern (ωtruthy (← call! self "stands_on" ((← z_3.get), (← px_2.get), (← py_2.get)))) (do pure (← ωlst #[(0 : Float), (0 : Float), (0 : Float)])) (do pure (← call! self "sent_to" ((← z_3.get), (← px_2.get), (← py_2.get)))))
+        let share_3 ← IO.mkRef (← ωdiv (← ωmul (← rate_2.get) (← call! self "activity" ((← ωelem (← came_3.get) (0 : Float))))) ((← ωtern (ωtruthy (← ωget self "crowd")) (do pure (← ωadd (1 : Float) (← stood_2.get))) (do pure (1 : Float)))))
+        (← ωwr gx_0 (← ωsub (← gx_0.get) (← ωmul (← share_3.get) (← ωelem (← came_3.get) (1 : Float))))) |> ωsink
+        (← ωwr gy_0 (← ωsub (← gy_0.get) (← ωmul (← share_3.get) (← ωelem (← came_3.get) (2 : Float))))) |> ωsink
         pure ()
       Value.null |> ωsink
       pure ()

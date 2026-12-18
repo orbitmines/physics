@@ -2178,7 +2178,7 @@ func init() {
     c.Method("drift", func(self any, a1 []any) any {
       var d_0 any = Arg(a1, 0); _ = d_0;
       if true {
-        return Call(Get(self, "of"), "drift_from", []any{ Get(self, "index"), d_0, Get(self, "source") })
+        return Call(Get(self, "of"), "drift_from", []any{ Get(self, "index"), d_0 })
       }
       return nil
     })
@@ -2362,6 +2362,57 @@ func init() {
       Set(h_0, "cells", Tern(Truthy(Lt(c__0, 0.0)), func() any { return Lst() }, func() any { return Lst(stood_0) }))
       return nil
     })
+    c.Static("further", func(self any, a1 []any) any {
+      var h_0 any = Arg(a1, 0); _ = h_0;
+      if Truthy(Not(Get(h_0, "stepped"))) {
+        if true {
+          return nil
+        }
+      }
+      var g_0 any
+      g_0 = Get(Get(h_0, "world"), "geometry")
+      _ = g_0
+      var d_0 any
+      d_0 = Elem(M_most(Rng(Get(g_0, "DEG")), Fn(func(a3 []any) any {
+        var e_2 any = Arg(a3, 0); _ = e_2;
+        if true {
+          return Call(Get(h_0, "advance"), "along", []any{ Call(g_0, "V", []any{ e_2 }) })
+        }
+        return nil
+      })), 1.0)
+      _ = d_0
+      if Truthy(Lt(Call(Get(h_0, "advance"), "along", []any{ Call(g_0, "V", []any{ d_0 }) }), Call(g_0, "steps", []any{ d_0 }))) {
+        if true {
+          return nil
+        }
+      }
+      var there_0 any
+      there_0 = Call(h_0, "ahead", []any{ d_0 })
+      _ = there_0
+      if Truthy((Truthy(Not(M_every(there_0, Fn(func(a3 []any) any {
+        var v_2 any = Arg(a3, 0); _ = v_2;
+        if true {
+          return !Eq(v_2, nil)
+        }
+        return nil
+      })))) || Truthy(Not(M_every(there_0, Fn(func(a3 []any) any {
+        var v_2 any = Arg(a3, 0); _ = v_2;
+        if true {
+          return (Truthy(Get(v_2, "vacuum")) || Truthy(Eq(Get(v_2, "source"), h_0)))
+        }
+        return nil
+      })))))) {
+        if true {
+          return nil
+        }
+      }
+      Set(h_0, "cells", there_0)
+      Set(h_0, "advance", Sub(Get(h_0, "advance"), Mul(Call(g_0, "V", []any{ d_0 }), Call(g_0, "steps", []any{ d_0 }))))
+      if true {
+        return Call(K("Bodies"), "further", []any{ h_0 })
+      }
+      return nil
+    })
     c.Static("transport", func(self any, a1 []any) any {
       var of_0 any = Arg(a1, 0); _ = of_0; var rules_0 any = Arg(a1, 1); _ = rules_0; var holes_0 any = Arg(a1, 2); _ = holes_0;
       var about_0 any
@@ -2382,6 +2433,7 @@ func init() {
           if Truthy((Truthy(Eq(Get(rule_1, "where"), nil)) || Truthy(Call(rule_1, "where", []any{ h_2 })))) {
             Call(rule_1, "apply", []any{ h_2 })
           }
+          Call(K("Bodies"), "further", []any{ h_2 })
           if Truthy(Get(h_2, "stepped")) {
             Set(h_2, "moved", Add(Get(h_2, "moved"), 1.0))
             var first__2 any
@@ -2485,6 +2537,8 @@ func init() {
     c.Field("emitted", func(self any) any { return Filled(Mul(Get(self, "cells"), Get(self, "A")), 0.0) })
     c.Field("out", func(self any) any { return Filled(Mul(Get(self, "cells"), Get(self, "A")), 0.0) })
     c.Field("tags", func(self any) any { return 1.0 })
+    c.Field("lit", func(self any) any { return Filled(Mul(Get(self, "cells"), Get(self, "A")), 0.0) })
+    c.Field("lit_now", func(self any) any { return Filled(Mul(Get(self, "cells"), Get(self, "A")), 0.0) })
     c.Field("by", func(self any) any { return M_map(Rng(Sub(Get(self, "tags"), 1.0)), Fn(func(a2 []any) any {
       var z_1 any = Arg(a2, 0); _ = z_1;
       if true {
@@ -2599,13 +2653,6 @@ func init() {
       var c__0 any = Arg(a1, 0); _ = c__0; var a_0 any = Arg(a1, 1); _ = a_0;
       if true {
         return Call(self, "taps", []any{ Sub(Mod(c__0, Get(self, "N")), Mul(Get(self, "K"), Elem(Get(self, "ux"), a_0))), Sub(Div((Sub(c__0, Mod(c__0, Get(self, "N")))), Get(self, "N")), Mul(Get(self, "K"), Elem(Get(self, "uy"), a_0))) })
-      }
-      return nil
-    })
-    c.Method("back2", func(self any, a1 []any) any {
-      var c__0 any = Arg(a1, 0); _ = c__0; var a_0 any = Arg(a1, 1); _ = a_0;
-      if true {
-        return Call(self, "taps", []any{ Sub(Mod(c__0, Get(self, "N")), Mul(Mul(2.0, Get(self, "K")), Elem(Get(self, "ux"), a_0))), Sub(Div((Sub(c__0, Mod(c__0, Get(self, "N")))), Get(self, "N")), Mul(Mul(2.0, Get(self, "K")), Elem(Get(self, "uy"), a_0))) })
       }
       return nil
     })
@@ -2876,136 +2923,6 @@ func init() {
       }
       return nil
     })
-    c.Field("led", func(self any) any { return Make(Node) })
-    c.Getter("lead", func(self any, a1 []any) any {
-      Set(self, "led", Make(Node))
-      for i1 := 0.0; i1 < Num(Len(Get(self, "holes"))); i1++ {
-        var k_1 any = Box(i1)
-        _ = k_1
-        var h_1 any
-        h_1 = Elem(Get(self, "holes"), k_1)
-        _ = h_1
-        for _, e2 := range Items(Get(h_1, "cells")) {
-          var cell_2 any = e2
-          _ = cell_2
-          var spots_2 any
-          spots_2 = Filt(M_concat(Lst(Get(cell_2, "index")), M_map(Rng(Get(self, "A")), Fn(func(a6 []any) any {
-            var d_5 any = Arg(a6, 0); _ = d_5;
-            if true {
-              return Call(self, "near_from", []any{ Get(cell_2, "index"), d_5 })
-            }
-            return nil
-          }))), Fn(func(a5 []any) any {
-            var c__4 any = Arg(a5, 0); _ = c__4;
-            if true {
-              return Ge(c__4, 0.0)
-            }
-            return nil
-          }))
-          _ = spots_2
-          for _, e3 := range Items(spots_2) {
-            var c__3 any = e3
-            _ = c__3
-            var key_3 any
-            key_3 = "" + Str(k_1) + ":" + Str(c__3) + ""
-            _ = key_3
-            var got_3 any
-            got_3 = M_map(Rng(Get(self, "A")), Fn(func(a6 []any) any {
-              var b_5 any = Arg(a6, 0); _ = b_5;
-              if true {
-                return Call(self, "others_fold", []any{ Get(h_1, "tag"), c__3, b_5 })
-              }
-              return nil
-            }))
-            _ = got_3
-            var total_3 any
-            total_3 = M_sum(got_3)
-            _ = total_3
-            SetAt(Get(self, "led"), key_3, Tern(Truthy(Gt(total_3, 1.0)), func() any { return M_map(got_3, Fn(func(a6 []any) any {
-              var x_5 any = Arg(a6, 0); _ = x_5;
-              if true {
-                return Div(x_5, total_3)
-              }
-              return nil
-            })) }, func() any { return got_3 }))
-          }
-        }
-      }
-      return nil
-    })
-    c.Method("others_fold", func(self any, a1 []any) any {
-      var tag_0 any = Arg(a1, 0); _ = tag_0; var c__0 any = Arg(a1, 1); _ = c__0; var b_0 any = Arg(a1, 2); _ = b_0;
-      var q_0 any
-      q_0 = Call(self, "hop_from", []any{ c__0, b_0 })
-      _ = q_0
-      if Truthy(Lt(q_0, 0.0)) {
-        if true {
-          return 0.0
-        }
-      }
-      var a_0 any
-      a_0 = Call(self, "opposite", []any{ b_0 })
-      _ = a_0
-      var i_0 any
-      i_0 = Add(Mul(a_0, Get(self, "cells")), q_0)
-      _ = i_0
-      var whole_0 any
-      whole_0 = Elem(Get(self, "was"), i_0)
-      _ = whole_0
-      if Truthy(Le(whole_0, 0.0)) {
-        if true {
-          return 0.0
-        }
-      }
-      var mine_0 any
-      mine_0 = Tern(Truthy(((Truthy((Truthy(Eq(tag_0, nil)) || Truthy(Lt(tag_0, 1.0)))) || Truthy(Ge(tag_0, Get(self, "tags")))))), func() any { return 0.0 }, func() any { return Div(Elem(Elem(Get(self, "by"), Sub(tag_0, 1.0)), i_0), whole_0) })
-      _ = mine_0
-      var others_0 any
-      others_0 = Sub(Call(self, "bodily", []any{ i_0 }), mine_0)
-      _ = others_0
-      var written_0 any
-      written_0 = Mul((Sub(Elem(Get(self, "fold"), i_0), Elem(Get(self, "fold_was"), i_0))), Get(self, "edge"))
-      _ = written_0
-      if Truthy((Truthy(Le(others_0, 0.0)) || Truthy(Le(written_0, 0.0)))) {
-        if true {
-          return 0.0
-        }
-      }
-      var ts_0 any
-      ts_0 = Call(self, "hop", []any{ q_0, a_0 })
-      _ = ts_0
-      var there_0 any
-      there_0 = 0.0
-      _ = there_0
-      for _, e1 := range Items(ts_0) {
-        var tp_1 any = e1
-        _ = tp_1
-        there_0 = Add(there_0, Mul(Elem(tp_1, 1.0), Call(self, "bodily", []any{ Add(Mul(b_0, Get(self, "cells")), Elem(tp_1, 0.0)) })))
-      }
-      var beyond_0 any
-      beyond_0 = Sub(1.0, Call(self, "inside", []any{ ts_0 }))
-      _ = beyond_0
-      if Truthy(Gt(beyond_0, 0.0)) {
-        there_0 = Add(there_0, Mul(beyond_0, Call(self, "bodily", []any{ Add(Mul(b_0, Get(self, "cells")), q_0) })))
-      }
-      if true {
-        return Div(Mul(Mul(written_0, others_0), (Sub(1.0, Mul(0.5, there_0)))), (Add(0.5, Mul(0.5, (Sub(Call(self, "bodily", []any{ i_0 }), there_0))))))
-      }
-      return nil
-    })
-    c.Method("led_at", func(self any, a1 []any) any {
-      var who_0 any = Arg(a1, 0); _ = who_0; var c__0 any = Arg(a1, 1); _ = c__0;
-      var k_0 any
-      k_0 = Tern(Truthy(Eq(who_0, nil)), func() any { return Neg(1.0) }, func() any { return M_index_of(Get(self, "holes"), who_0) })
-      _ = k_0
-      var key_0 any
-      key_0 = "" + Str(k_0) + ":" + Str(c__0) + ""
-      _ = key_0
-      if true {
-        return OrElse(Elem(Get(self, "led"), key_0), func() any { return Filled(Get(self, "A"), 0.0) })
-      }
-      return nil
-    })
     c.Method("sinks_at", func(self any, a1 []any) any {
       var c__0 any = Arg(a1, 0); _ = c__0;
       var x_0 any
@@ -3014,14 +2931,20 @@ func init() {
       var y_0 any
       y_0 = 0.0
       _ = y_0
-      var led_0 any
-      led_0 = Call(self, "led_at", []any{ Call(self, "source_at", []any{ c__0 }), c__0 })
-      _ = led_0
+      var rate_0 any
+      rate_0 = Mul(Get(self, "edge"), M_sum(M_map(Get(self, "facing"), Fn(func(a3 []any) any {
+        var t_2 any = Arg(a3, 0); _ = t_2;
+        if true {
+          return Div(Mul(Call(self, "share", []any{ t_2, c__0 }), Call(self, "count", []any{ t_2, "folds", c__0 })), 2.0)
+        }
+        return nil
+      }))))
+      _ = rate_0
       for i1 := 0.0; i1 < Num(Get(self, "A")); i1++ {
         var b_1 any = Box(i1)
         _ = b_1
         var s_1 any
-        s_1 = Elem(led_0, b_1)
+        s_1 = Mul(Elem(Get(self, "lit"), Add(Mul(Call(self, "opposite", []any{ b_1 }), Get(self, "cells")), c__0)), rate_0)
         _ = s_1
         x_0 = Add(x_0, Div(Mul(s_1, Call(self, "hop_x", []any{ b_1 })), Get(self, "K")))
         y_0 = Add(y_0, Div(Mul(s_1, Call(self, "hop_y", []any{ b_1 })), Get(self, "K")))
@@ -3032,43 +2955,9 @@ func init() {
       return nil
     })
     c.Method("drift_from", func(self any, a1 []any) any {
-      var c__0 any = Arg(a1, 0); _ = c__0; var d_0 any = Arg(a1, 1); _ = d_0; var who_0 any = Arg(a1, 2); _ = who_0;
-      var x_0 any
-      x_0 = 0.0
-      _ = x_0
-      var y_0 any
-      y_0 = 0.0
-      _ = y_0
-      var came_0 any
-      came_0 = Call(self, "opposite", []any{ d_0 })
-      _ = came_0
-      var led_0 any
-      led_0 = Call(self, "led_at", []any{ who_0, c__0 })
-      _ = led_0
-      for i1 := 0.0; i1 < Num(Get(self, "A")); i1++ {
-        var b_1 any = Box(i1)
-        _ = b_1
-        var s_1 any
-        s_1 = Elem(led_0, b_1)
-        _ = s_1
-        var along_1 any
-        along_1 = Tern(Truthy(Eq(b_1, came_0)), func() any { return d_0 }, func() any { return b_1 })
-        _ = along_1
-        x_0 = Add(x_0, Div(Mul(s_1, Call(self, "hop_x", []any{ along_1 })), Get(self, "K")))
-        y_0 = Add(y_0, Div(Mul(s_1, Call(self, "hop_y", []any{ along_1 })), Get(self, "K")))
-      }
+      var c__0 any = Arg(a1, 0); _ = c__0; var d_0 any = Arg(a1, 1); _ = d_0;
       if true {
-        return Make("Vector", []any{ Kw("components", Lst(x_0, y_0)) }...)
-      }
-      return nil
-    })
-    c.Method("owns", func(self any, a1 []any) any {
-      var c__0 any = Arg(a1, 0); _ = c__0; var a_0 any = Arg(a1, 1); _ = a_0;
-      var s_0 any
-      s_0 = Mul(Elem(Get(self, "fold_was"), Add(Mul(a_0, Get(self, "cells")), c__0)), Get(self, "edge"))
-      _ = s_0
-      if true {
-        return Tern(Truthy(Gt(s_0, 1.0)), func() any { return 1.0 }, func() any { return s_0 })
+        return Call(K("Vector"), "zero", []any{ 2.0 })
       }
       return nil
     })
@@ -3136,30 +3025,6 @@ func init() {
             }
           }
         }
-      }
-      return nil
-    })
-    c.Method("bodily", func(self any, a1 []any) any {
-      var i_0 any = Arg(a1, 0); _ = i_0;
-      var whole_0 any
-      whole_0 = Elem(Get(self, "was"), i_0)
-      _ = whole_0
-      if Truthy(Le(whole_0, 0.0)) {
-        if true {
-          return 0.0
-        }
-      }
-      var b_0 any
-      b_0 = 0.0
-      _ = b_0
-      for i1 := 0.0; i1 < Num(Sub(Get(self, "tags"), 1.0)); i1++ {
-        var z_1 any = Box(i1)
-        _ = z_1
-        b_0 = Add(b_0, Elem(Elem(Get(self, "by"), z_1), i_0))
-      }
-      b_0 = Div(b_0, whole_0)
-      if true {
-        return Tern(Truthy(Lt(b_0, 0.0)), func() any { return 0.0 }, func() any { return (Tern(Truthy(Gt(b_0, 1.0)), func() any { return 1.0 }, func() any { return b_0 })) })
       }
       return nil
     })
@@ -3244,9 +3109,6 @@ func init() {
             var mixed_3 any
             mixed_3 = 0.0
             _ = mixed_3
-            var there_b_3 any
-            there_b_3 = 0.0
-            _ = there_b_3
             for _, e4 := range Items(ts_3) {
               var tp_4 any = e4
               _ = tp_4
@@ -3255,7 +3117,6 @@ func init() {
               _ = j_4
               facing_3 = Add(facing_3, Mul(Elem(tp_4, 1.0), Elem(act_1, j_4)))
               mixed_3 = Add(mixed_3, Mul(Mul(Elem(tp_4, 1.0), Elem(act_1, j_4)), Call(self, "crossing", []any{ i_3, j_4, found_1 })))
-              there_b_3 = Add(there_b_3, Mul(Elem(tp_4, 1.0), Call(self, "bodily", []any{ j_4 })))
             }
             var beyond_3 any
             beyond_3 = Sub(1.0, Call(self, "inside", []any{ ts_3 }))
@@ -3266,7 +3127,6 @@ func init() {
               _ = j_3
               facing_3 = Add(facing_3, Mul(beyond_3, Elem(act_1, j_3)))
               mixed_3 = Add(mixed_3, Mul(Mul(beyond_3, Elem(act_1, j_3)), Call(self, "crossing", []any{ i_3, j_3, found_1 })))
-              there_b_3 = Add(there_b_3, Mul(beyond_3, Call(self, "bodily", []any{ j_3 })))
             }
             var w_3 any
             w_3 = Mul(Mul(Elem(act_1, i_3), facing_3), Call(self, "share", []any{ t_1, c__3 }))
@@ -3280,11 +3140,8 @@ func init() {
               ds_3 = Div(Mul(w_3, Call(self, "count", []any{ t_1, "space", c__3 })), 2.0)
               _ = ds_3
               SetAt(Get(self, "space"), c__3, Add(Elem(Get(self, "space"), c__3), Mul(ds_3, Get(self, "edge"))))
-              var mine_3 any
-              mine_3 = Add(0.5, Mul(0.5, (Sub(Call(self, "bodily", []any{ i_3 }), there_b_3))))
-              _ = mine_3
               var f_3 any
-              f_3 = Add(Elem(Get(self, "fold"), i_3), Mul(Mul(w_3, Call(self, "count", []any{ t_1, "folds", c__3 })), mine_3))
+              f_3 = Add(Elem(Get(self, "fold"), i_3), Div(Mul(w_3, Call(self, "count", []any{ t_1, "folds", c__3 })), 2.0))
               _ = f_3
               SetAt(Get(self, "fold"), i_3, Tern(Truthy(Lt(f_3, 0.0)), func() any { return 0.0 }, func() any { return f_3 }))
               var folded_3 any
@@ -3303,35 +3160,14 @@ func init() {
     })
     c.Method("moving", func(self any, a1 []any) any {
       var a_0 any = Arg(a1, 0); _ = a_0; var c__0 any = Arg(a1, 1); _ = c__0;
-      if true {
-        return Call(self, "view", []any{ Add(Mul(a_0, Get(self, "cells")), c__0) })
-      }
-      return nil
-    })
-    c.Method("moving_of", func(self any, a1 []any) any {
-      var z_0 any = Arg(a1, 0); _ = z_0; var a_0 any = Arg(a1, 1); _ = a_0; var c__0 any = Arg(a1, 2); _ = c__0;
       var i_0 any
       i_0 = Add(Mul(a_0, Get(self, "cells")), c__0)
       _ = i_0
-      var had_0 any
-      had_0 = Elem(Elem(Get(self, "by"), z_0), i_0)
-      _ = had_0
-      var whole_0 any
-      whole_0 = Elem(Get(self, "was"), i_0)
-      _ = whole_0
-      if Truthy((Truthy(Le(had_0, 0.0)) || Truthy(Le(whole_0, 0.0)))) {
-        if true {
-          return 0.0
-        }
-      }
-      var f_0 any
-      f_0 = Div((Add(Add(whole_0, Elem(Get(self, "taken"), i_0)), Elem(Get(self, "absorbed"), i_0))), whole_0)
-      _ = f_0
-      if Truthy(Lt(f_0, 0.0)) {
-        f_0 = 0.0
-      }
+      var m_0 any
+      m_0 = Sub(Call(self, "view", []any{ i_0 }), Elem(Get(self, "lit"), i_0))
+      _ = m_0
       if true {
-        return Mul(had_0, f_0)
+        return Tern(Truthy(Lt(m_0, 0.0)), func() any { return 0.0 }, func() any { return m_0 })
       }
       return nil
     })
@@ -3352,6 +3188,36 @@ func init() {
       var onto_way_0 any
       onto_way_0 = Eq(Get(self, "turned"), "way")
       _ = onto_way_0
+      var folded_0 any
+      folded_0 = M_map(Rng(Get(self, "cells")), Fn(func(a3 []any) any {
+        var c__2 any = Arg(a3, 0); _ = c__2;
+        if true {
+          return Mul(Mul(Get(K("Vertex"), "WORTH"), Get(self, "edge")), M_sum(M_map(Rng(Get(self, "A")), Fn(func(a5 []any) any {
+          var b_4 any = Arg(a5, 0); _ = b_4;
+          if true {
+            return Elem(Get(self, "fold"), Add(Mul(b_4, Get(self, "cells")), c__2))
+          }
+          return nil
+        }))))
+        }
+        return nil
+      }))
+      _ = folded_0
+      var evenly_0 any
+      evenly_0 = M_map(Rng(Get(self, "cells")), Fn(func(a3 []any) any {
+        var c__2 any = Arg(a3, 0); _ = c__2;
+        if true {
+          return Div(M_sum(M_map(Rng(Get(self, "A")), Fn(func(a5 []any) any {
+          var b_4 any = Arg(a5, 0); _ = b_4;
+          if true {
+            return Invoke(pop_0, []any{ b_4, c__2 })
+          }
+          return nil
+        }))), Get(self, "A"))
+        }
+        return nil
+      }))
+      _ = evenly_0
       for i1 := 0.0; i1 < Num(Get(self, "A")); i1++ {
         var a_1 any = Box(i1)
         _ = a_1
@@ -3367,44 +3233,22 @@ func init() {
             var src_3 any
             src_3 = Elem(tp_3, 0.0)
             _ = src_3
-            got_2 = Add(got_2, Mul(Mul(Mul(Elem(tp_3, 1.0), Invoke(pop_0, []any{ a_1, src_3 })), Elem(Get(self, "keep"), src_3)), (Sub(1.0, Call(self, "owns", []any{ src_3, a_1 })))))
-          }
-          for _, e3 := range Items(Call(self, "back2", []any{ c__2, a_1 })) {
-            var tp_3 any = e3
-            _ = tp_3
-            var src_3 any
-            src_3 = Elem(tp_3, 0.0)
-            _ = src_3
-            got_2 = Add(got_2, Mul(Mul(Mul(Elem(tp_3, 1.0), Invoke(pop_0, []any{ a_1, src_3 })), Elem(Get(self, "keep"), src_3)), Call(self, "owns", []any{ src_3, a_1 })))
-            if Truthy(onto_way_0) {
-              var fa_3 any
-              fa_3 = Elem(Get(self, "fold_was"), Add(Mul(a_1, Get(self, "cells")), src_3))
-              _ = fa_3
-              if Truthy(Gt(fa_3, 0.0)) {
-                for i4 := 0.0; i4 < Num(Get(self, "A")); i4++ {
-                  var b_4 any = Box(i4)
-                  _ = b_4
-                  got_2 = Add(got_2, Mul(Mul(Mul(Mul(Mul(Elem(tp_3, 1.0), Invoke(pop_0, []any{ b_4, src_3 })), Get(K("Vertex"), "WORTH")), fa_3), Elem(Get(self, "keep"), src_3)), Get(self, "edge")))
-                }
-              }
-            }
+            var turning_3 any
+            turning_3 = Tern(Truthy(onto_way_0), func() any { return Mul(Elem(folded_0, src_3), Elem(evenly_0, src_3)) }, func() any { return 0.0 })
+            _ = turning_3
+            got_2 = Add(got_2, Div(Mul(Elem(tp_3, 1.0), (Add(Invoke(pop_0, []any{ a_1, src_3 }), turning_3))), (Add(1.0, Elem(folded_0, src_3)))))
           }
           if !Truthy(onto_way_0) {
             for i3 := 0.0; i3 < Num(Get(self, "A")); i3++ {
               var d_3 any = Box(i3)
               _ = d_3
-              for _, e4 := range Items(Call(self, "back2", []any{ c__2, d_3 })) {
+              for _, e4 := range Items(Call(self, "back", []any{ c__2, d_3 })) {
                 var tp_4 any = e4
                 _ = tp_4
                 var sd_4 any
                 sd_4 = Elem(tp_4, 0.0)
                 _ = sd_4
-                var fd_4 any
-                fd_4 = Elem(Get(self, "fold_was"), Add(Mul(d_3, Get(self, "cells")), sd_4))
-                _ = fd_4
-                if Truthy(Gt(fd_4, 0.0)) {
-                  got_2 = Add(got_2, Mul(Mul(Mul(Mul(Mul(Elem(tp_4, 1.0), Invoke(pop_0, []any{ a_1, sd_4 })), Get(K("Vertex"), "WORTH")), fd_4), Elem(Get(self, "keep"), sd_4)), Get(self, "edge")))
-                }
+                got_2 = Add(got_2, Div(Div(Mul(Mul(Elem(tp_4, 1.0), Invoke(pop_0, []any{ a_1, sd_4 })), Elem(folded_0, sd_4)), (Add(1.0, Elem(folded_0, sd_4)))), Get(self, "A")))
               }
             }
           }
@@ -3412,12 +3256,12 @@ func init() {
         }
       }
       if true {
-        return Call(self, "funnelled", []any{ out_0 })
+        return out_0
       }
       return nil
     })
-    c.Method("funnelled", func(self any, a1 []any) any {
-      var landed_0 any = Arg(a1, 0); _ = landed_0;
+    c.Method("straight", func(self any, a1 []any) any {
+      var pop_0 any = Arg(a1, 0); _ = pop_0;
       var out_0 any
       out_0 = Filled(Mul(Get(self, "cells"), Get(self, "A")), 0.0)
       _ = out_0
@@ -3427,44 +3271,15 @@ func init() {
         for i2 := 0.0; i2 < Num(Get(self, "cells")); i2++ {
           var c__2 any = Box(i2)
           _ = c__2
-          var x_2 any
-          x_2 = Elem(landed_0, Add(Mul(a_1, Get(self, "cells")), c__2))
-          _ = x_2
-          if Truthy(Gt(x_2, 0.0)) {
-            var total_2 any
-            total_2 = 0.0
-            _ = total_2
-            for i3 := 0.0; i3 < Num(Get(self, "A")); i3++ {
-              var b_3 any = Box(i3)
-              _ = b_3
-              if Truthy((Truthy(!Eq(b_3, Call(self, "opposite", []any{ a_1 }))) && Truthy(Ge(Call(self, "hop_from", []any{ c__2, b_3 }), 0.0)))) {
-                total_2 = Add(total_2, Elem(Get(self, "swallow"), Add(Mul(b_3, Get(self, "cells")), c__2)))
-              }
-            }
-            var scale_2 any
-            scale_2 = Tern(Truthy(Gt(total_2, 1.0)), func() any { return Div(1.0, total_2) }, func() any { return 1.0 })
-            _ = scale_2
-            var stays_2 any
-            stays_2 = 1.0
-            _ = stays_2
-            for i3 := 0.0; i3 < Num(Get(self, "A")); i3++ {
-              var b_3 any = Box(i3)
-              _ = b_3
-              var s_3 any
-              s_3 = Mul(Elem(Get(self, "swallow"), Add(Mul(b_3, Get(self, "cells")), c__2)), scale_2)
-              _ = s_3
-              if Truthy((Truthy(Gt(s_3, 0.0)) && Truthy(!Eq(b_3, Call(self, "opposite", []any{ a_1 }))))) {
-                var h_3 any
-                h_3 = Call(self, "hop_from", []any{ c__2, b_3 })
-                _ = h_3
-                if Truthy(Ge(h_3, 0.0)) {
-                  SetAt(out_0, Add(Mul(a_1, Get(self, "cells")), h_3), Add(Elem(out_0, Add(Mul(a_1, Get(self, "cells")), h_3)), Mul(x_2, s_3)))
-                  stays_2 = Sub(stays_2, s_3)
-                }
-              }
-            }
-            SetAt(out_0, Add(Mul(a_1, Get(self, "cells")), c__2), Add(Elem(out_0, Add(Mul(a_1, Get(self, "cells")), c__2)), Mul(x_2, (Tern(Truthy(Lt(stays_2, 0.0)), func() any { return 0.0 }, func() any { return stays_2 })))))
+          var got_2 any
+          got_2 = 0.0
+          _ = got_2
+          for _, e3 := range Items(Call(self, "back", []any{ c__2, a_1 })) {
+            var tp_3 any = e3
+            _ = tp_3
+            got_2 = Add(got_2, Mul(Elem(tp_3, 1.0), Elem(pop_0, Add(Mul(a_1, Get(self, "cells")), Elem(tp_3, 0.0)))))
           }
+          SetAt(out_0, Add(Mul(a_1, Get(self, "cells")), c__2), got_2)
         }
       }
       if true {
@@ -3473,23 +3288,27 @@ func init() {
       return nil
     })
     c.Getter("carry", func(self any, a1 []any) any {
-      Set(self, "out", Call(self, "carried", []any{ Fn(func(a3 []any) any {
+      var own_0 any
+      own_0 = Call(self, "carried", []any{ Fn(func(a3 []any) any {
         var a_2 any = Arg(a3, 0); _ = a_2; var c__2 any = Arg(a3, 1); _ = c__2;
         if true {
           return Call(self, "moving", []any{ a_2, c__2 })
         }
         return nil
-      }) }))
+      }) })
+      _ = own_0
+      Set(self, "lit", Call(self, "straight", []any{ Get(self, "lit") }))
+      Set(self, "out", M_map(Rng(Mul(Get(self, "cells"), Get(self, "A"))), Fn(func(a3 []any) any {
+        var i_2 any = Arg(a3, 0); _ = i_2;
+        if true {
+          return Add(Elem(own_0, i_2), Elem(Get(self, "lit"), i_2))
+        }
+        return nil
+      })))
       for i1 := 0.0; i1 < Num(Sub(Get(self, "tags"), 1.0)); i1++ {
         var z_1 any = Box(i1)
         _ = z_1
-        SetAt(Get(self, "by"), z_1, Call(self, "carried", []any{ Fn(func(a4 []any) any {
-          var a_3 any = Arg(a4, 0); _ = a_3; var c__3 any = Arg(a4, 1); _ = c__3;
-          if true {
-            return Call(self, "moving_of", []any{ z_1, a_3, c__3 })
-          }
-          return nil
-        }) }))
+        SetAt(Get(self, "by"), z_1, Call(self, "straight", []any{ Elem(Get(self, "by"), z_1) }))
       }
       Set(self, "moved", true)
       return nil
@@ -3502,6 +3321,7 @@ func init() {
         var i_1 any = Box(i1)
         _ = i_1
         SetAt(Get(self, "n"), i_1, Add(Elem(Get(self, "out"), i_1), Elem(Get(self, "dN"), i_1)))
+        SetAt(Get(self, "lit"), i_1, Add(Elem(Get(self, "lit"), i_1), Elem(Get(self, "lit_now"), i_1)))
         for i2 := 0.0; i2 < Num(Sub(Get(self, "tags"), 1.0)); i2++ {
           var z_2 any = Box(i2)
           _ = z_2
@@ -3700,10 +3520,17 @@ func init() {
         var i_1 any
         i_1 = Add(Mul(a_0, Get(self, "cells")), cell_1)
         _ = i_1
-        SetAt(Get(self, "dN"), i_1, Add(Elem(Get(self, "dN"), i_1), count_0))
-        SetAt(Get(self, "emitted"), i_1, Add(Elem(Get(self, "emitted"), i_1), count_0))
+        var stood_1 any
+        stood_1 = Call(self, "activity", []any{ Add(Elem(Get(self, "out"), i_1), Elem(Get(self, "dN"), i_1)) })
+        _ = stood_1
+        var was_lit_1 any
+        was_lit_1 = Call(self, "activity", []any{ Add(Elem(Get(self, "lit"), i_1), Elem(Get(self, "lit_now"), i_1)) })
+        _ = was_lit_1
+        SetAt(Get(self, "dN"), i_1, Add(Elem(Get(self, "dN"), i_1), Mul(count_0, (Sub(1.0, stood_1)))))
+        SetAt(Get(self, "emitted"), i_1, Add(Elem(Get(self, "emitted"), i_1), Mul(count_0, (Sub(1.0, stood_1)))))
+        SetAt(Get(self, "lit_now"), i_1, Add(Elem(Get(self, "lit_now"), i_1), Mul(count_0, (Sub(1.0, was_lit_1)))))
         if Truthy((Truthy((Truthy(!Eq(tag_0, nil)) && Truthy(Gt(tag_0, 0.0)))) && Truthy(Lt(tag_0, Get(self, "tags"))))) {
-          SetAt(Elem(Get(self, "by_emitted"), Sub(tag_0, 1.0)), i_1, Add(Elem(Elem(Get(self, "by_emitted"), Sub(tag_0, 1.0)), i_1), count_0))
+          SetAt(Elem(Get(self, "by_emitted"), Sub(tag_0, 1.0)), i_1, Add(Elem(Elem(Get(self, "by_emitted"), Sub(tag_0, 1.0)), i_1), Mul(count_0, (Sub(1.0, was_lit_1)))))
         }
       }
       return nil
@@ -3828,6 +3655,7 @@ func init() {
         SetAt(Get(self, "taken"), i_1, 0.0)
         SetAt(Get(self, "absorbed"), i_1, 0.0)
         SetAt(Get(self, "emitted"), i_1, 0.0)
+        SetAt(Get(self, "lit_now"), i_1, 0.0)
       }
       for i1 := 0.0; i1 < Num(Sub(Get(self, "tags"), 1.0)); i1++ {
         var z_1 any = Box(i1)
@@ -3900,7 +3728,6 @@ func init() {
               return nil
             }))) {
               Get(self, "locate")
-              Get(self, "lead")
               Get(self, "carry")
             }
           }
@@ -23877,6 +23704,16 @@ func init() {
       return nil
     })
     c.Field("crowd", func(self any) any { return true })
+    c.Method("stands_on", func(self any, a1 []any) any {
+      var z_0 any = Arg(a1, 0); _ = z_0; var px_0 any = Arg(a1, 1); _ = px_0; var py_0 any = Arg(a1, 2); _ = py_0;
+      var h_0 any
+      h_0 = Call(self, "body_of", []any{ z_0 })
+      _ = h_0
+      if true {
+        return (Truthy(!Eq(h_0, nil)) && Truthy(Lt(Call(K("Fmt"), "hypot", []any{ Sub(px_0, Get(h_0, "x")), Sub(py_0, Get(h_0, "y")) }), Get(self, "K"))))
+      }
+      return nil
+    })
     c.Method("pull_at", func(self any, a1 []any) any {
       var x_0 any = Arg(a1, 0); _ = x_0; var y_0 any = Arg(a1, 1); _ = y_0; var zown_0 any = Arg(a1, 2); _ = zown_0; var vx_0 any = Arg(a1, 3); _ = vx_0; var vy_0 any = Arg(a1, 4); _ = vy_0;
       var held_0 any
@@ -23928,16 +23765,14 @@ func init() {
             var z_3 any
             z_3 = Add(i_3, 1.0)
             _ = z_3
-            if !Truthy(Eq(z_3, zown_0)) {
-              var came_3 any
-              came_3 = Call(self, "sent_to", []any{ z_3, px_2, py_2 })
-              _ = came_3
-              var share_3 any
-              share_3 = Div(Mul(rate_2, Call(self, "activity", []any{ Elem(came_3, 0.0) })), (Tern(Truthy(Get(self, "crowd")), func() any { return Add(1.0, stood_2) }, func() any { return 1.0 })))
-              _ = share_3
-              gx_0 = Sub(gx_0, Mul(share_3, Elem(came_3, 1.0)))
-              gy_0 = Sub(gy_0, Mul(share_3, Elem(came_3, 2.0)))
-            }
+            var came_3 any
+            came_3 = Tern(Truthy(Call(self, "stands_on", []any{ z_3, px_2, py_2 })), func() any { return Lst(0.0, 0.0, 0.0) }, func() any { return Call(self, "sent_to", []any{ z_3, px_2, py_2 }) })
+            _ = came_3
+            var share_3 any
+            share_3 = Div(Mul(rate_2, Call(self, "activity", []any{ Elem(came_3, 0.0) })), (Tern(Truthy(Get(self, "crowd")), func() any { return Add(1.0, stood_2) }, func() any { return 1.0 })))
+            _ = share_3
+            gx_0 = Sub(gx_0, Mul(share_3, Elem(came_3, 1.0)))
+            gy_0 = Sub(gy_0, Mul(share_3, Elem(came_3, 2.0)))
           }
         }
       }

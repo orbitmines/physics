@@ -1305,7 +1305,7 @@ export class Cell extends Node {
     return this.of.folds_at(this.index);
   }
   drift(d: number): Vector {
-    return this.of.drift_from(this.index, d, this.source);
+    return this.of.drift_from(this.index, d);
   }
   get potential(): number {
     return 0;
@@ -1411,6 +1411,29 @@ export class Bodies extends Node {
     stood.fine = true;
     h.cells = (lt(c, 0) ? [] : [stood]);
   }
+  static further(h: Hole) {
+    if (!(h.stepped)) {
+      return;
+    }
+    let g = h.world.geometry;
+    let d = elem(most(range(g.DEG), ((e: any) => {
+      return h.advance.along(g.V(e));
+    })), 1);
+    if (lt(h.advance.along(g.V(d)), g.steps(d))) {
+      return;
+    }
+    let there = h.ahead(d);
+    if ((!(there.every(((v: any) => {
+      return !eq(v, null);
+    }))) || !(there.every(((v: any) => {
+      return (v.vacuum || eq(v.source, h));
+    }))))) {
+      return;
+    }
+    h.cells = there;
+    h.advance = sub(h.advance, mul(g.V(d), g.steps(d)));
+    return Bodies.further(h);
+  }
   static transport(of: any, rules: Rule[], holes: Hole[]) {
     let about = rules.filter(((r: any) => {
       return eq(r.over, `Source`);
@@ -1420,6 +1443,7 @@ export class Bodies extends Node {
         if ((eq(rule.where, null) || rule.where(h))) {
           rule.apply(h);
         }
+        Bodies.further(h);
         if (h.stepped) {
           h.moved = add(h.moved, 1);
           let first_ = elem(h.cells, 0);
@@ -1512,6 +1536,10 @@ export class Field extends Node {
   set out(v: number[]) { this.write("out", v); }
   get tags(): number { return this.read("tags", () => 1); }
   set tags(v: number) { this.write("tags", v); }
+  get lit(): number[] { return this.read("lit", () => filled(mul(this.cells, this.A), 0)); }
+  set lit(v: number[]) { this.write("lit", v); }
+  get lit_now(): number[] { return this.read("lit_now", () => filled(mul(this.cells, this.A), 0)); }
+  set lit_now(v: number[]) { this.write("lit_now", v); }
   get by(): number[][] { return this.read("by", () => range(sub(this.tags, 1)).map(((z: any) => {
     return filled(mul(this.cells, this.A), 0);
   }))); }
@@ -1583,9 +1611,6 @@ export class Field extends Node {
   }
   back(c: number, a: number): any[] {
     return this.taps(sub(mod(c, this.N), mul(this.K, elem(this.ux, a))), sub(div((sub(c, mod(c, this.N))), this.N), mul(this.K, elem(this.uy, a))));
-  }
-  back2(c: number, a: number): any[] {
-    return this.taps(sub(mod(c, this.N), mul(mul(2, this.K), elem(this.ux, a))), sub(div((sub(c, mod(c, this.N))), this.N), mul(mul(2, this.K), elem(this.uy, a))));
   }
   inside(ts: any[]): number {
     let total = 0;
@@ -1723,91 +1748,21 @@ export class Field extends Node {
       this.alive[c] = sub(1, inside);
     };
   }
-  get led(): object { return this.read("led", () => ({})); }
-  set led(v: object) { this.write("led", v); }
-  get lead() {
-    this.led = ({});
-    for (let k = 0; k < this.holes.length; k++) {
-      let h = elem(this.holes, k);
-      for (const cell of [...h.cells]) {
-        let spots = [cell.index].concat(range(this.A).map(((d: any) => {
-          return this.near_from(cell.index, d);
-        }))).filter(((c: any) => {
-          return ge(c, 0);
-        }));
-        for (const c of [...spots]) {
-          let key = `${k}:${c}`;
-          let got = range(this.A).map(((b: any) => {
-            return this.others_fold(h.tag, c, b);
-          }));
-          let total = sum(got);
-          this.led[key] = (gt(total, 1) ? got.map(((x: any) => {
-            return div(x, total);
-          })) : got);
-        };
-      };
-    };
-  }
-  others_fold(tag: (number | null), c: number, b: number): number {
-    let q = this.hop_from(c, b);
-    if (lt(q, 0)) {
-      return 0;
-    }
-    let a = this.opposite(b);
-    let i = add(mul(a, this.cells), q);
-    let whole = elem(this.was, i);
-    if (le(whole, 0)) {
-      return 0;
-    }
-    let mine = ((((eq(tag, null) || lt(tag, 1)) || ge(tag, this.tags))) ? 0 : div(elem(elem(this.by, sub(tag, 1)), i), whole));
-    let others = sub(this.bodily(i), mine);
-    let written = mul((sub(elem(this.fold, i), elem(this.fold_was, i))), this.edge);
-    if ((le(others, 0) || le(written, 0))) {
-      return 0;
-    }
-    let ts = this.hop(q, a);
-    let there = 0;
-    for (const tp of [...ts]) {
-      there = add(there, mul(elem(tp, 1), this.bodily(add(mul(b, this.cells), elem(tp, 0)))));
-    };
-    let beyond = sub(1, this.inside(ts));
-    if (gt(beyond, 0)) {
-      there = add(there, mul(beyond, this.bodily(add(mul(b, this.cells), q))));
-    }
-    return div(mul(mul(written, others), (sub(1, mul(0.5, there)))), (add(0.5, mul(0.5, (sub(this.bodily(i), there))))));
-  }
-  led_at(who: (Source | null), c: number): number[] {
-    let k = (eq(who, null) ? (-1) : index_of(this.holes, who));
-    let key = `${k}:${c}`;
-    return (elem(this.led, key) ?? filled(this.A, 0));
-  }
   sinks_at(c: number): Vector {
     let x = 0;
     let y = 0;
-    let led = this.led_at(this.source_at(c), c);
+    let rate = mul(this.edge, sum(this.facing.map(((t: any) => {
+      return div(mul(this.share(t, c), this.count(t, `folds`, c)), 2);
+    }))));
     for (let b = 0; b < this.A; b++) {
-      let s = elem(led, b);
+      let s = mul(elem(this.lit, add(mul(this.opposite(b), this.cells), c)), rate);
       x = add(x, div(mul(s, this.hop_x(b)), this.K));
       y = add(y, div(mul(s, this.hop_y(b)), this.K));
     };
     return new Vector({ components: [x, y] });
   }
-  drift_from(c: number, d: number, who: (Source | null)): Vector {
-    let x = 0;
-    let y = 0;
-    let came = this.opposite(d);
-    let led = this.led_at(who, c);
-    for (let b = 0; b < this.A; b++) {
-      let s = elem(led, b);
-      let along = (eq(b, came) ? d : b);
-      x = add(x, div(mul(s, this.hop_x(along)), this.K));
-      y = add(y, div(mul(s, this.hop_y(along)), this.K));
-    };
-    return new Vector({ components: [x, y] });
-  }
-  owns(c: number, a: number): number {
-    let s = mul(elem(this.fold_was, add(mul(a, this.cells), c)), this.edge);
-    return (gt(s, 1) ? 1 : s);
+  drift_from(c: number, d: number): Vector {
+    return Vector.zero(2);
   }
   standing_now(i: number): number {
     return (this.moved ? elem(this.out, i) : this.view(i));
@@ -1843,18 +1798,6 @@ export class Field extends Node {
       };
     };
   }
-  bodily(i: number): number {
-    let whole = elem(this.was, i);
-    if (le(whole, 0)) {
-      return 0;
-    }
-    let b = 0;
-    for (let z = 0; z < sub(this.tags, 1); z++) {
-      b = add(b, elem(elem(this.by, z), i));
-    };
-    b = div(b, whole);
-    return (lt(b, 0) ? 0 : ((gt(b, 1) ? 1 : b)));
-  }
   crossing(i: number, j: number, found: number[]): number {
     if (lt(this.tags, 3)) {
       return 0;
@@ -1889,19 +1832,16 @@ export class Field extends Node {
           let ts = this.hop(c, a);
           let facing = 0;
           let mixed = 0;
-          let there_b = 0;
           for (const tp of [...ts]) {
             let j = add(mul(o, this.cells), elem(tp, 0));
             facing = add(facing, mul(elem(tp, 1), elem(act, j)));
             mixed = add(mixed, mul(mul(elem(tp, 1), elem(act, j)), this.crossing(i, j, found)));
-            there_b = add(there_b, mul(elem(tp, 1), this.bodily(j)));
           };
           let beyond = sub(1, this.inside(ts));
           if (gt(beyond, 0)) {
             let j = add(mul(o, this.cells), c);
             facing = add(facing, mul(beyond, elem(act, j)));
             mixed = add(mixed, mul(mul(beyond, elem(act, j)), this.crossing(i, j, found)));
-            there_b = add(there_b, mul(beyond, this.bodily(j)));
           }
           let w = mul(mul(elem(act, i), facing), this.share(t, c));
           if (gt(w, 0)) {
@@ -1909,8 +1849,7 @@ export class Field extends Node {
             this.taken[i] = add(elem(this.taken, i), rays);
             let ds = div(mul(w, this.count(t, `space`, c)), 2);
             this.space[c] = add(elem(this.space, c), mul(ds, this.edge));
-            let mine = add(0.5, mul(0.5, (sub(this.bodily(i), there_b))));
-            let f = add(elem(this.fold, i), mul(mul(w, this.count(t, `folds`, c)), mine));
+            let f = add(elem(this.fold, i), div(mul(w, this.count(t, `folds`, c)), 2));
             this.fold[i] = (lt(f, 0) ? 0 : f);
             let folded = div(mul(w, this.count(t, `folds`, c)), 2);
             let lost = (gt(folded, 0) ? folded : 0);
@@ -1922,20 +1861,9 @@ export class Field extends Node {
     };
   }
   moving(a: number, c: number): number {
-    return this.view(add(mul(a, this.cells), c));
-  }
-  moving_of(z: number, a: number, c: number): number {
     let i = add(mul(a, this.cells), c);
-    let had = elem(elem(this.by, z), i);
-    let whole = elem(this.was, i);
-    if ((le(had, 0) || le(whole, 0))) {
-      return 0;
-    }
-    let f = div((add(add(whole, elem(this.taken, i)), elem(this.absorbed, i))), whole);
-    if (lt(f, 0)) {
-      f = 0;
-    }
-    return mul(had, f);
+    let m = sub(this.view(i), elem(this.lit, i));
+    return (lt(m, 0) ? 0 : m);
   }
   get turned(): string {
     let t = this.transport_term;
@@ -1944,79 +1872,60 @@ export class Field extends Node {
   carried(pop: Program): number[] {
     let out = filled(mul(this.cells, this.A), 0);
     let onto_way = eq(this.turned, `way`);
+    let folded = range(this.cells).map(((c: any) => {
+      return mul(mul(Vertex.WORTH, this.edge), sum(range(this.A).map(((b: any) => {
+        return elem(this.fold, add(mul(b, this.cells), c));
+      }))));
+    }));
+    let evenly = range(this.cells).map(((c: any) => {
+      return div(sum(range(this.A).map(((b: any) => {
+        return pop(b, c);
+      }))), this.A);
+    }));
     for (let a = 0; a < this.A; a++) {
       for (let c = 0; c < this.cells; c++) {
         let got = 0;
         for (const tp of [...this.back(c, a)]) {
           let src = elem(tp, 0);
-          got = add(got, mul(mul(mul(elem(tp, 1), pop(a, src)), elem(this.keep, src)), (sub(1, this.owns(src, a)))));
-        };
-        for (const tp of [...this.back2(c, a)]) {
-          let src = elem(tp, 0);
-          got = add(got, mul(mul(mul(elem(tp, 1), pop(a, src)), elem(this.keep, src)), this.owns(src, a)));
-          if (onto_way) {
-            let fa = elem(this.fold_was, add(mul(a, this.cells), src));
-            if (gt(fa, 0)) {
-              for (let b = 0; b < this.A; b++) {
-                got = add(got, mul(mul(mul(mul(mul(elem(tp, 1), pop(b, src)), Vertex.WORTH), fa), elem(this.keep, src)), this.edge));
-              };
-            }
-          }
+          let turning = (onto_way ? mul(elem(folded, src), elem(evenly, src)) : 0);
+          got = add(got, div(mul(elem(tp, 1), (add(pop(a, src), turning))), (add(1, elem(folded, src)))));
         };
         if (!(onto_way)) {
           for (let d = 0; d < this.A; d++) {
-            for (const tp of [...this.back2(c, d)]) {
+            for (const tp of [...this.back(c, d)]) {
               let sd = elem(tp, 0);
-              let fd = elem(this.fold_was, add(mul(d, this.cells), sd));
-              if (gt(fd, 0)) {
-                got = add(got, mul(mul(mul(mul(mul(elem(tp, 1), pop(a, sd)), Vertex.WORTH), fd), elem(this.keep, sd)), this.edge));
-              }
+              got = add(got, div(div(mul(mul(elem(tp, 1), pop(a, sd)), elem(folded, sd)), (add(1, elem(folded, sd)))), this.A));
             };
           };
         }
         out[add(mul(a, this.cells), c)] = got;
       };
     };
-    return this.funnelled(out);
+    return out;
   }
-  funnelled(landed: number[]): number[] {
+  straight(pop: number[]): number[] {
     let out = filled(mul(this.cells, this.A), 0);
     for (let a = 0; a < this.A; a++) {
       for (let c = 0; c < this.cells; c++) {
-        let x = elem(landed, add(mul(a, this.cells), c));
-        if (gt(x, 0)) {
-          let total = 0;
-          for (let b = 0; b < this.A; b++) {
-            if ((!eq(b, this.opposite(a)) && ge(this.hop_from(c, b), 0))) {
-              total = add(total, elem(this.swallow, add(mul(b, this.cells), c)));
-            }
-          };
-          let scale = (gt(total, 1) ? div(1, total) : 1);
-          let stays = 1;
-          for (let b = 0; b < this.A; b++) {
-            let s = mul(elem(this.swallow, add(mul(b, this.cells), c)), scale);
-            if ((gt(s, 0) && !eq(b, this.opposite(a)))) {
-              let h = this.hop_from(c, b);
-              if (ge(h, 0)) {
-                out[add(mul(a, this.cells), h)] = add(elem(out, add(mul(a, this.cells), h)), mul(x, s));
-                stays = sub(stays, s);
-              }
-            }
-          };
-          out[add(mul(a, this.cells), c)] = add(elem(out, add(mul(a, this.cells), c)), mul(x, ((lt(stays, 0) ? 0 : stays))));
-        }
+        let got = 0;
+        for (const tp of [...this.back(c, a)]) {
+          got = add(got, mul(elem(tp, 1), elem(pop, add(mul(a, this.cells), elem(tp, 0)))));
+        };
+        out[add(mul(a, this.cells), c)] = got;
       };
     };
     return out;
   }
   get carry() {
-    this.out = this.carried(((a: number, c: number) => {
+    let own = this.carried(((a: number, c: number) => {
       return this.moving(a, c);
     }));
+    this.lit = this.straight(this.lit);
+    this.out = range(mul(this.cells, this.A)).map(((i: any) => {
+      return add(elem(own, i), elem(this.lit, i));
+    }));
     for (let z = 0; z < sub(this.tags, 1); z++) {
-      this.by[z] = this.carried(((a: number, c: number) => {
-        return this.moving_of(z, a, c);
-      }));
+      this.by[z] = this.straight(elem(this.by, z));
     };
     this.moved = true;
   }
@@ -2026,6 +1935,7 @@ export class Field extends Node {
     }
     for (let i = 0; i < mul(this.cells, this.A); i++) {
       this.n[i] = add(elem(this.out, i), elem(this.dN, i));
+      this.lit[i] = add(elem(this.lit, i), elem(this.lit_now, i));
       for (let z = 0; z < sub(this.tags, 1); z++) {
         elem(this.by, z)[i] = add(elem(elem(this.by, z), i), elem(elem(this.by_emitted, z), i));
       };
@@ -2122,10 +2032,13 @@ export class Field extends Node {
   light(a: number, c: number, count: number, tag: (number | null)) {
     for (const cell of [...this.point_of(c)]) {
       let i = add(mul(a, this.cells), cell);
-      this.dN[i] = add(elem(this.dN, i), count);
-      this.emitted[i] = add(elem(this.emitted, i), count);
+      let stood = this.activity(add(elem(this.out, i), elem(this.dN, i)));
+      let was_lit = this.activity(add(elem(this.lit, i), elem(this.lit_now, i)));
+      this.dN[i] = add(elem(this.dN, i), mul(count, (sub(1, stood))));
+      this.emitted[i] = add(elem(this.emitted, i), mul(count, (sub(1, stood))));
+      this.lit_now[i] = add(elem(this.lit_now, i), mul(count, (sub(1, was_lit))));
       if (((!eq(tag, null) && gt(tag, 0)) && lt(tag, this.tags))) {
-        elem(this.by_emitted, sub(tag, 1))[i] = add(elem(elem(this.by_emitted, sub(tag, 1)), i), count);
+        elem(this.by_emitted, sub(tag, 1))[i] = add(elem(elem(this.by_emitted, sub(tag, 1)), i), mul(count, (sub(1, was_lit))));
       }
     };
   }
@@ -2190,6 +2103,7 @@ export class Field extends Node {
       this.taken[i] = 0;
       this.absorbed[i] = 0;
       this.emitted[i] = 0;
+      this.lit_now[i] = 0;
     };
     for (let z = 0; z < sub(this.tags, 1); z++) {
       for (let i = 0; i < mul(this.cells, this.A); i++) {
@@ -2232,7 +2146,6 @@ export class Field extends Node {
             return t.transport;
           }))) {
             this.locate;
-            this.lead;
             this.carry;
           }
         }
@@ -11664,6 +11577,10 @@ export class Medium extends Node {
   }
   get crowd(): boolean { return this.read("crowd", () => true); }
   set crowd(v: boolean) { this.write("crowd", v); }
+  stands_on(z: number, px: number, py: number): boolean {
+    let h = this.body_of(z);
+    return (!eq(h, null) && lt(Fmt.hypot(sub(px, h.x), sub(py, h.y)), this.K));
+  }
   pull_at(x: number, y: number, zown: number, vx: number, vy: number): number[] {
     let held = (this.local_rays ? this.pull_local(x, y, zown) : [0, 0]);
     if (this.local_rays) {
@@ -11684,12 +11601,10 @@ export class Medium extends Node {
         let stood = this.tap(this.stand, 0, px, py, 0);
         for (let i = 0; i < sub(this.planes, 1); i++) {
           let z = add(i, 1);
-          if (!(eq(z, zown))) {
-            let came = this.sent_to(z, px, py);
-            let share = div(mul(rate, this.activity(elem(came, 0))), ((this.crowd ? add(1, stood) : 1)));
-            gx = sub(gx, mul(share, elem(came, 1)));
-            gy = sub(gy, mul(share, elem(came, 2)));
-          }
+          let came = (this.stands_on(z, px, py) ? [0, 0, 0] : this.sent_to(z, px, py));
+          let share = div(mul(rate, this.activity(elem(came, 0))), ((this.crowd ? add(1, stood) : 1)));
+          gx = sub(gx, mul(share, elem(came, 1)));
+          gy = sub(gy, mul(share, elem(came, 2)));
         };
       };
     };

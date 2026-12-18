@@ -122,8 +122,6 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
   let gathered = new Float32Array(0);
   /* where each body's neighbours' folds sit in `gathered`: cell -> offset of its block of A */
   const around = new Map<number, number>();
-  /* and what other bodies' rays folded of each cell a body may step onto (Field.led): body and cell -> offset of its block of A */
-  const swallowed = new Map<string, number>();
   const entries: number[] = [];
   const backing = {
     geometry,
@@ -139,18 +137,14 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
     source_at: (c: number) => blocks[c] > 0 ? holes[blocks[c] - 1] : null,
     was_at: (a: number, c: number) => { const h = blocks[c] - 1; return h >= 0 && h < MAXH ? gathered[h * A + a] : 0; },
     /* the folds at a body's cell as the tick opened, per heading, as folds of the lattice's ways (Field.folds_at) */
-    /* where a body's own cell is going (Field.sinks_at): into each hub that swallowed it, by that hub's share, off the block gathered for it */
+    /* where a body's own cell is going (Field.sinks_at): toward what sends the source rays arriving at it, off the block gathered for it */
     sinks_at: (c: number) => {
       const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1; let x = 0, y = 0;
-      if (h >= 0 && h < MAXH) { const off = (2 + 2 * A) * nh * A + h * A; for (let b = 0; b < A; b++) { const s = gathered[off + b] ?? 0; x += s * HX[b] / K; y += s * HY[b] / K; } }
+      if (h >= 0 && h < MAXH) { const off = (2 + A) * nh * A + h * A; for (let b = 0; b < A; b++) { const s = gathered[off + b] ?? 0; x += s * HX[b] / K; y += s * HY[b] / K; } }
       return new physics.Vector({ components: [x, y] });
     },
-    /* where a landing at c along d has gone (Field.drift_from): its sender's share leads through, a step further along d; other hubs' shares lead into them */
-    drift_from: (c: number, d: number, who: any) => {
-      const off = swallowed.get(`${holes.indexOf(who)}:${c}`); let x = 0, y = 0; const from = (d + A / 2) % A;
-      if (off !== undefined) for (let b = 0; b < A; b++) { const s = gathered[off + b] ?? 0; const along = b === from ? d : b; x += s * HX[along] / K; y += s * HY[along] / K; }
-      return new physics.Vector({ components: [x, y] });
-    },
+    /* where a landing has gone, against where it was made: nowhere, a step leads there already (Field.drift_from) */
+    drift_from: (_c: number, _d: number) => new physics.Vector({ components: [0, 0] }),
     folds_at: (c: number) => {
       const nh = Math.min(holes.length, MAXH), out = new Array(A).fill(0), h = blocks[c] - 1;
       const off = h >= 0 && h < MAXH ? nh * A + h * A : around.get(c);
@@ -222,9 +216,9 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
     /* the line as the rules see it, for a solve that wants to read where a body's cell is going (Field.sinks_at) */
     sinks_at: (c: number) => backing.sinks_at(c),
     /* the shares themselves, per heading: how much of a body's cell the neighbour across each heading swallowed this tick */
-    shares_at: (c: number) => { const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1, out = new Array(A).fill(0); if (h >= 0 && h < MAXH) { const off = (2 + 2 * A) * nh * A + h * A; for (let b = 0; b < A; b++) out[b] = gathered[off + b] ?? 0; } return out; },
+    shares_at: (c: number) => { const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1, out = new Array(A).fill(0); if (h >= 0 && h < MAXH) { const off = (2 + A) * nh * A + h * A; for (let b = 0; b < A; b++) out[b] = gathered[off + b] ?? 0; } return out; },
     /* and how much of that cell is inside hubs this tick: the sum of its swallowed shares (Field.locate's `inside`) */
-    inside_at: (c: number) => { const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1; let s = 0; if (h >= 0 && h < MAXH) { const off = (2 + 2 * A) * nh * A + h * A; for (let b = 0; b < A; b++) s += gathered[off + b] ?? 0; } return s; },
+    inside_at: (c: number) => { const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1; let s = 0; if (h >= 0 && h < MAXH) { const off = (2 + A) * nh * A + h * A; for (let b = 0; b < A; b++) s += gathered[off + b] ?? 0; } return s; },
     add(h: any) {
       holes.push(h);
       physics.Bodies.enter(backing, h, at(Math.round(h.x), Math.round(h.y)));
@@ -241,9 +235,9 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
       await submit(stages[0]);
       /* what stands at the bodies' cells, then the rules about an end of a ray, run on the line's proxies */
       const nh = Math.min(holes.length, MAXH);
-      gathered = nh ? await read(st, (3 + 2 * A) * nh * A, (10 + 2 * (tags - 1)) * cells * A * 4) : new Float32Array(0);
-      around.clear(); swallowed.clear();
-      holes.slice(0, nh).forEach((h, k) => { const cell = h.cells[0]; if (!cell) return; for (let a = 0; a < A; a++) { const nc = backing.hop_from(cell.index, a); if (nc >= 0) around.set(nc, 2 * nh * A + (k * A + a) * A); const on = backing.near_from(cell.index, a); if (on >= 0) swallowed.set(`${k}:${on}`, (2 + A) * nh * A + (k * A + a) * A); } });
+      gathered = nh ? await read(st, (3 + A) * nh * A, (10 + 2 * (tags - 1)) * cells * A * 4) : new Float32Array(0);
+      around.clear();
+      holes.slice(0, nh).forEach((h, k) => { const cell = h.cells[0]; if (!cell) return; for (let a = 0; a < A; a++) { const nc = backing.hop_from(cell.index, a); if (nc >= 0) { around.set(nc, 2 * nh * A + (k * A + a) * A); } } });
       entries.length = 0;
       physics.Bodies.radiate(backing, rules, holes);
       if (entries.length) device.queue.writeBuffer(dirb, (A + 2 * MAXH + CN) * 16, new Float32Array(entries.slice(0, ENTRIES * 4)));

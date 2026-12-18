@@ -26,7 +26,7 @@ ray_impl_getter "folds" : (RList Float) := do
   if true then return (← call! (← ωget self "of") "folds_at" ((← ωget self "index")))
   return ωnull
 ray_impl_method "drift" (d_0 : Float) : Vector := do
-  if true then return (← call! (← ωget self "of") "drift_from" ((← ωget self "index"), (← d_0.get), (← ωget self "source")))
+  if true then return (← call! (← ωget self "of") "drift_from" ((← ωget self "index"), (← d_0.get)))
   return ωnull
 ray_impl_getter "potential" : Float := do
   if true then return (0 : Float)

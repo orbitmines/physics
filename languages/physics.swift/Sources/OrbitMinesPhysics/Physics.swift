@@ -1598,7 +1598,7 @@ enum C_Cell {
     })
     c.method("drift", { (this_: V, a1: [V]) throws -> V in
       var d_0: V = arg(a1, 0);
-      return try call(try get(this_, "of"), "drift_from", [try get(this_, "index"), d_0, try get(this_, "source")])
+      return try call(try get(this_, "of"), "drift_from", [try get(this_, "index"), d_0])
       return V.null
     })
     c.getter("potential", { (this_: V, a1: [V]) throws -> V in
@@ -1738,6 +1738,37 @@ enum C_Bodies {
       try set(h_0, "cells", try sel(truthy(try lt(c_0, 0.0)), list(), list(stood_0)))
       return V.null
     })
+    c.statik("further", { (this_: V, a1: [V]) throws -> V in
+      var h_0: V = arg(a1, 0);
+      if truthy(not(try get(h_0, "stepped"))) {
+        return V.null
+      }
+      var g_0: V = V.null; g_0 = try get(try get(h_0, "world"), "geometry")
+      var d_0: V = V.null; d_0 = try elem(try m_most(rng(try get(g_0, "DEG")), V.fn({ (a3: [V]) throws -> V in
+        var e_2: V = arg(a3, 0);
+        return try call(try get(h_0, "advance"), "along", [try call(g_0, "V", [e_2])])
+        return V.null
+      })), 1.0)
+      if truthy(try lt(try call(try get(h_0, "advance"), "along", [try call(g_0, "V", [d_0])]), try call(g_0, "steps", [d_0]))) {
+        return V.null
+      }
+      var there_0: V = V.null; there_0 = try call(h_0, "ahead", [d_0])
+      if truthy(try or_(not(try m_every(there_0, V.fn({ (a3: [V]) throws -> V in
+        var v_2: V = arg(a3, 0);
+        return V.b(!(try eq(v_2, V.null)))
+        return V.null
+      }))), not(try m_every(there_0, V.fn({ (a3: [V]) throws -> V in
+        var v_2: V = arg(a3, 0);
+        return try or_(try get(v_2, "vacuum"), V.b(try eq(try get(v_2, "source"), h_0)))
+        return V.null
+      }))))) {
+        return V.null
+      }
+      try set(h_0, "cells", there_0)
+      try set(h_0, "advance", try sub(try get(h_0, "advance"), try mul(try call(g_0, "V", [d_0]), try call(g_0, "steps", [d_0]))))
+      return try call((try K("Bodies")), "further", [h_0])
+      return V.null
+    })
     c.statik("transport", { (this_: V, a1: [V]) throws -> V in
       var of_0: V = arg(a1, 0); var rules_0: V = arg(a1, 1); var holes_0: V = arg(a1, 2);
       var about_0: V = V.null; about_0 = try filt(rules_0, V.fn({ (a3: [V]) throws -> V in
@@ -1752,6 +1783,7 @@ enum C_Bodies {
           if truthy(try or_(V.b(try eq(try get(rule_1, "where"), V.null)), try call(rule_1, "where", [h_2]))) {
             try call(rule_1, "apply", [h_2])
           }
+          try call((try K("Bodies")), "further", [h_2])
           if truthy(try get(h_2, "stepped")) {
             try set(h_2, "moved", try add(try get(h_2, "moved"), 1.0))
             var first__2: V = V.null; first__2 = try elem(try get(h_2, "cells"), 0.0)
@@ -1835,6 +1867,8 @@ enum C_Field {
     c.field("emitted", { (this_: V) throws -> V in return filled(try mul(try get(this_, "cells"), try get(this_, "A")), 0.0) })
     c.field("out", { (this_: V) throws -> V in return filled(try mul(try get(this_, "cells"), try get(this_, "A")), 0.0) })
     c.field("tags", { (this_: V) throws -> V in return 1.0 })
+    c.field("lit", { (this_: V) throws -> V in return filled(try mul(try get(this_, "cells"), try get(this_, "A")), 0.0) })
+    c.field("lit_now", { (this_: V) throws -> V in return filled(try mul(try get(this_, "cells"), try get(this_, "A")), 0.0) })
     c.field("by", { (this_: V) throws -> V in return try m_map(rng(try sub(try get(this_, "tags"), 1.0)), V.fn({ (a2: [V]) throws -> V in
       var z_1: V = arg(a2, 0);
       return filled(try mul(try get(this_, "cells"), try get(this_, "A")), 0.0)
@@ -1914,11 +1948,6 @@ enum C_Field {
     c.method("back", { (this_: V, a1: [V]) throws -> V in
       var c_0: V = arg(a1, 0); var a_0: V = arg(a1, 1);
       return try call(this_, "taps", [try sub(try mod(c_0, try get(this_, "N")), try mul(try get(this_, "K"), try elem(try get(this_, "ux"), a_0))), try sub(try div((try sub(c_0, try mod(c_0, try get(this_, "N")))), try get(this_, "N")), try mul(try get(this_, "K"), try elem(try get(this_, "uy"), a_0)))])
-      return V.null
-    })
-    c.method("back2", { (this_: V, a1: [V]) throws -> V in
-      var c_0: V = arg(a1, 0); var a_0: V = arg(a1, 1);
-      return try call(this_, "taps", [try sub(try mod(c_0, try get(this_, "N")), try mul(try mul(2.0, try get(this_, "K")), try elem(try get(this_, "ux"), a_0))), try sub(try div((try sub(c_0, try mod(c_0, try get(this_, "N")))), try get(this_, "N")), try mul(try mul(2.0, try get(this_, "K")), try elem(try get(this_, "uy"), a_0)))])
       return V.null
     })
     c.method("inside", { (this_: V, a1: [V]) throws -> V in
@@ -2137,94 +2166,20 @@ enum C_Field {
       }
       return V.null
     })
-    c.field("led", { (this_: V) throws -> V in return makeNode() })
-    c.getter("lead", { (this_: V, a1: [V]) throws -> V in
-      try set(this_, "led", makeNode())
-      do {
-        var i1: Double = 0
-        while i1 < num(try len(try get(this_, "holes"))) {
-          var k_1: V = V.num(i1)
-          var h_1: V = V.null; h_1 = try elem(try get(this_, "holes"), k_1)
-          for e2 in try items(try get(h_1, "cells")) {
-            var cell_2: V = e2
-            var spots_2: V = V.null; spots_2 = try filt(try m_concat(list(try get(cell_2, "index")), try m_map(rng(try get(this_, "A")), V.fn({ (a6: [V]) throws -> V in
-              var d_5: V = arg(a6, 0);
-              return try call(this_, "near_from", [try get(cell_2, "index"), d_5])
-              return V.null
-            }))), V.fn({ (a5: [V]) throws -> V in
-              var c_4: V = arg(a5, 0);
-              return try ge(c_4, 0.0)
-              return V.null
-            }))
-            for e3 in try items(spots_2) {
-              var c_3: V = e3
-              var key_3: V = V.null; key_3 = V.s(cat("", try str(k_1), ":", try str(c_3), ""))
-              var got_3: V = V.null; got_3 = try m_map(rng(try get(this_, "A")), V.fn({ (a6: [V]) throws -> V in
-                var b_5: V = arg(a6, 0);
-                return try call(this_, "others_fold", [try get(h_1, "tag"), c_3, b_5])
-                return V.null
-              }))
-              var total_3: V = V.null; total_3 = try m_sum(got_3)
-              try setAt(try get(this_, "led"), key_3, try sel(truthy(try gt(total_3, 1.0)), try m_map(got_3, V.fn({ (a6: [V]) throws -> V in
-                var x_5: V = arg(a6, 0);
-                return try div(x_5, total_3)
-                return V.null
-              })), got_3))
-            }
-          }
-          i1 += 1
-        }
-      }
-      return V.null
-    })
-    c.method("others_fold", { (this_: V, a1: [V]) throws -> V in
-      var tag_0: V = arg(a1, 0); var c_0: V = arg(a1, 1); var b_0: V = arg(a1, 2);
-      var q_0: V = V.null; q_0 = try call(this_, "hop_from", [c_0, b_0])
-      if truthy(try lt(q_0, 0.0)) {
-        return 0.0
-      }
-      var a_0: V = V.null; a_0 = try call(this_, "opposite", [b_0])
-      var i_0: V = V.null; i_0 = try add(try mul(a_0, try get(this_, "cells")), q_0)
-      var whole_0: V = V.null; whole_0 = try elem(try get(this_, "was"), i_0)
-      if truthy(try le(whole_0, 0.0)) {
-        return 0.0
-      }
-      var mine_0: V = V.null; mine_0 = try sel(truthy((try or_(try or_(V.b(try eq(tag_0, V.null)), try lt(tag_0, 1.0)), try ge(tag_0, try get(this_, "tags"))))), 0.0, try div(try elem(try elem(try get(this_, "by"), try sub(tag_0, 1.0)), i_0), whole_0))
-      var others_0: V = V.null; others_0 = try sub(try call(this_, "bodily", [i_0]), mine_0)
-      var written_0: V = V.null; written_0 = try mul((try sub(try elem(try get(this_, "fold"), i_0), try elem(try get(this_, "fold_was"), i_0))), try get(this_, "edge"))
-      if truthy(try or_(try le(others_0, 0.0), try le(written_0, 0.0))) {
-        return 0.0
-      }
-      var ts_0: V = V.null; ts_0 = try call(this_, "hop", [q_0, a_0])
-      var there_0: V = V.null; there_0 = 0.0
-      for e1 in try items(ts_0) {
-        var tp_1: V = e1
-        there_0 = try add(there_0, try mul(try elem(tp_1, 1.0), try call(this_, "bodily", [try add(try mul(b_0, try get(this_, "cells")), try elem(tp_1, 0.0))])))
-      }
-      var beyond_0: V = V.null; beyond_0 = try sub(1.0, try call(this_, "inside", [ts_0]))
-      if truthy(try gt(beyond_0, 0.0)) {
-        there_0 = try add(there_0, try mul(beyond_0, try call(this_, "bodily", [try add(try mul(b_0, try get(this_, "cells")), q_0)])))
-      }
-      return try div(try mul(try mul(written_0, others_0), (try sub(1.0, try mul(0.5, there_0)))), (try add(0.5, try mul(0.5, (try sub(try call(this_, "bodily", [i_0]), there_0))))))
-      return V.null
-    })
-    c.method("led_at", { (this_: V, a1: [V]) throws -> V in
-      var who_0: V = arg(a1, 0); var c_0: V = arg(a1, 1);
-      var k_0: V = V.null; k_0 = try sel(truthy(V.b(try eq(who_0, V.null))), try neg(1.0), try m_index_of(try get(this_, "holes"), who_0))
-      var key_0: V = V.null; key_0 = V.s(cat("", try str(k_0), ":", try str(c_0), ""))
-      return try orElse(try elem(try get(this_, "led"), key_0), filled(try get(this_, "A"), 0.0))
-      return V.null
-    })
     c.method("sinks_at", { (this_: V, a1: [V]) throws -> V in
       var c_0: V = arg(a1, 0);
       var x_0: V = V.null; x_0 = 0.0
       var y_0: V = V.null; y_0 = 0.0
-      var led_0: V = V.null; led_0 = try call(this_, "led_at", [try call(this_, "source_at", [c_0]), c_0])
+      var rate_0: V = V.null; rate_0 = try mul(try get(this_, "edge"), try m_sum(try m_map(try get(this_, "facing"), V.fn({ (a3: [V]) throws -> V in
+        var t_2: V = arg(a3, 0);
+        return try div(try mul(try call(this_, "share", [t_2, c_0]), try call(this_, "count", [t_2, V.s(cat("folds")), c_0])), 2.0)
+        return V.null
+      }))))
       do {
         var i1: Double = 0
         while i1 < num(try get(this_, "A")) {
           var b_1: V = V.num(i1)
-          var s_1: V = V.null; s_1 = try elem(led_0, b_1)
+          var s_1: V = V.null; s_1 = try mul(try elem(try get(this_, "lit"), try add(try mul(try call(this_, "opposite", [b_1]), try get(this_, "cells")), c_0)), rate_0)
           x_0 = try add(x_0, try div(try mul(s_1, try call(this_, "hop_x", [b_1])), try get(this_, "K")))
           y_0 = try add(y_0, try div(try mul(s_1, try call(this_, "hop_y", [b_1])), try get(this_, "K")))
           i1 += 1
@@ -2234,29 +2189,8 @@ enum C_Field {
       return V.null
     })
     c.method("drift_from", { (this_: V, a1: [V]) throws -> V in
-      var c_0: V = arg(a1, 0); var d_0: V = arg(a1, 1); var who_0: V = arg(a1, 2);
-      var x_0: V = V.null; x_0 = 0.0
-      var y_0: V = V.null; y_0 = 0.0
-      var came_0: V = V.null; came_0 = try call(this_, "opposite", [d_0])
-      var led_0: V = V.null; led_0 = try call(this_, "led_at", [who_0, c_0])
-      do {
-        var i1: Double = 0
-        while i1 < num(try get(this_, "A")) {
-          var b_1: V = V.num(i1)
-          var s_1: V = V.null; s_1 = try elem(led_0, b_1)
-          var along_1: V = V.null; along_1 = try sel(truthy(V.b(try eq(b_1, came_0))), d_0, b_1)
-          x_0 = try add(x_0, try div(try mul(s_1, try call(this_, "hop_x", [along_1])), try get(this_, "K")))
-          y_0 = try add(y_0, try div(try mul(s_1, try call(this_, "hop_y", [along_1])), try get(this_, "K")))
-          i1 += 1
-        }
-      }
-      return try makeNamed("Vector", [kw("components", list(x_0, y_0))])
-      return V.null
-    })
-    c.method("owns", { (this_: V, a1: [V]) throws -> V in
-      var c_0: V = arg(a1, 0); var a_0: V = arg(a1, 1);
-      var s_0: V = V.null; s_0 = try mul(try elem(try get(this_, "fold_was"), try add(try mul(a_0, try get(this_, "cells")), c_0)), try get(this_, "edge"))
-      return try sel(truthy(try gt(s_0, 1.0)), 1.0, s_0)
+      var c_0: V = arg(a1, 0); var d_0: V = arg(a1, 1);
+      return try call((try K("Vector")), "zero", [2.0])
       return V.null
     })
     c.method("standing_now", { (this_: V, a1: [V]) throws -> V in
@@ -2324,25 +2258,6 @@ enum C_Field {
       }
       return V.null
     })
-    c.method("bodily", { (this_: V, a1: [V]) throws -> V in
-      var i_0: V = arg(a1, 0);
-      var whole_0: V = V.null; whole_0 = try elem(try get(this_, "was"), i_0)
-      if truthy(try le(whole_0, 0.0)) {
-        return 0.0
-      }
-      var b_0: V = V.null; b_0 = 0.0
-      do {
-        var i1: Double = 0
-        while i1 < num(try sub(try get(this_, "tags"), 1.0)) {
-          var z_1: V = V.num(i1)
-          b_0 = try add(b_0, try elem(try elem(try get(this_, "by"), z_1), i_0))
-          i1 += 1
-        }
-      }
-      b_0 = try div(b_0, whole_0)
-      return try sel(truthy(try lt(b_0, 0.0)), 0.0, (try sel(truthy(try gt(b_0, 1.0)), 1.0, b_0)))
-      return V.null
-    })
     c.method("crossing", { (this_: V, a1: [V]) throws -> V in
       var i_0: V = arg(a1, 0); var j_0: V = arg(a1, 1); var found_0: V = arg(a1, 2);
       if truthy(try lt(try get(this_, "tags"), 3.0)) {
@@ -2394,20 +2309,17 @@ enum C_Field {
                 var ts_3: V = V.null; ts_3 = try call(this_, "hop", [c_3, a_2])
                 var facing_3: V = V.null; facing_3 = 0.0
                 var mixed_3: V = V.null; mixed_3 = 0.0
-                var there_b_3: V = V.null; there_b_3 = 0.0
                 for e4 in try items(ts_3) {
                   var tp_4: V = e4
                   var j_4: V = V.null; j_4 = try add(try mul(o_2, try get(this_, "cells")), try elem(tp_4, 0.0))
                   facing_3 = try add(facing_3, try mul(try elem(tp_4, 1.0), try elem(act_1, j_4)))
                   mixed_3 = try add(mixed_3, try mul(try mul(try elem(tp_4, 1.0), try elem(act_1, j_4)), try call(this_, "crossing", [i_3, j_4, found_1])))
-                  there_b_3 = try add(there_b_3, try mul(try elem(tp_4, 1.0), try call(this_, "bodily", [j_4])))
                 }
                 var beyond_3: V = V.null; beyond_3 = try sub(1.0, try call(this_, "inside", [ts_3]))
                 if truthy(try gt(beyond_3, 0.0)) {
                   var j_3: V = V.null; j_3 = try add(try mul(o_2, try get(this_, "cells")), c_3)
                   facing_3 = try add(facing_3, try mul(beyond_3, try elem(act_1, j_3)))
                   mixed_3 = try add(mixed_3, try mul(try mul(beyond_3, try elem(act_1, j_3)), try call(this_, "crossing", [i_3, j_3, found_1])))
-                  there_b_3 = try add(there_b_3, try mul(beyond_3, try call(this_, "bodily", [j_3])))
                 }
                 var w_3: V = V.null; w_3 = try mul(try mul(try elem(act_1, i_3), facing_3), try call(this_, "share", [t_1, c_3]))
                 if truthy(try gt(w_3, 0.0)) {
@@ -2415,8 +2327,7 @@ enum C_Field {
                   try setAt(try get(this_, "taken"), i_3, try add(try elem(try get(this_, "taken"), i_3), rays_3))
                   var ds_3: V = V.null; ds_3 = try div(try mul(w_3, try call(this_, "count", [t_1, V.s(cat("space")), c_3])), 2.0)
                   try setAt(try get(this_, "space"), c_3, try add(try elem(try get(this_, "space"), c_3), try mul(ds_3, try get(this_, "edge"))))
-                  var mine_3: V = V.null; mine_3 = try add(0.5, try mul(0.5, (try sub(try call(this_, "bodily", [i_3]), there_b_3))))
-                  var f_3: V = V.null; f_3 = try add(try elem(try get(this_, "fold"), i_3), try mul(try mul(w_3, try call(this_, "count", [t_1, V.s(cat("folds")), c_3])), mine_3))
+                  var f_3: V = V.null; f_3 = try add(try elem(try get(this_, "fold"), i_3), try div(try mul(w_3, try call(this_, "count", [t_1, V.s(cat("folds")), c_3])), 2.0))
                   try setAt(try get(this_, "fold"), i_3, try sel(truthy(try lt(f_3, 0.0)), 0.0, f_3))
                   var folded_3: V = V.null; folded_3 = try div(try mul(w_3, try call(this_, "count", [t_1, V.s(cat("folds")), c_3])), 2.0)
                   var lost_3: V = V.null; lost_3 = try sel(truthy(try gt(folded_3, 0.0)), folded_3, 0.0)
@@ -2434,22 +2345,9 @@ enum C_Field {
     })
     c.method("moving", { (this_: V, a1: [V]) throws -> V in
       var a_0: V = arg(a1, 0); var c_0: V = arg(a1, 1);
-      return try call(this_, "view", [try add(try mul(a_0, try get(this_, "cells")), c_0)])
-      return V.null
-    })
-    c.method("moving_of", { (this_: V, a1: [V]) throws -> V in
-      var z_0: V = arg(a1, 0); var a_0: V = arg(a1, 1); var c_0: V = arg(a1, 2);
       var i_0: V = V.null; i_0 = try add(try mul(a_0, try get(this_, "cells")), c_0)
-      var had_0: V = V.null; had_0 = try elem(try elem(try get(this_, "by"), z_0), i_0)
-      var whole_0: V = V.null; whole_0 = try elem(try get(this_, "was"), i_0)
-      if truthy(try or_(try le(had_0, 0.0), try le(whole_0, 0.0))) {
-        return 0.0
-      }
-      var f_0: V = V.null; f_0 = try div((try add(try add(whole_0, try elem(try get(this_, "taken"), i_0)), try elem(try get(this_, "absorbed"), i_0))), whole_0)
-      if truthy(try lt(f_0, 0.0)) {
-        f_0 = 0.0
-      }
-      return try mul(had_0, f_0)
+      var m_0: V = V.null; m_0 = try sub(try call(this_, "view", [i_0]), try elem(try get(this_, "lit"), i_0))
+      return try sel(truthy(try lt(m_0, 0.0)), 0.0, m_0)
       return V.null
     })
     c.getter("turned", { (this_: V, a1: [V]) throws -> V in
@@ -2461,6 +2359,24 @@ enum C_Field {
       var pop_0: V = arg(a1, 0);
       var out_0: V = V.null; out_0 = filled(try mul(try get(this_, "cells"), try get(this_, "A")), 0.0)
       var onto_way_0: V = V.null; onto_way_0 = V.b(try eq(try get(this_, "turned"), V.s(cat("way"))))
+      var folded_0: V = V.null; folded_0 = try m_map(rng(try get(this_, "cells")), V.fn({ (a3: [V]) throws -> V in
+        var c_2: V = arg(a3, 0);
+        return try mul(try mul(try get((try K("Vertex")), "WORTH"), try get(this_, "edge")), try m_sum(try m_map(rng(try get(this_, "A")), V.fn({ (a5: [V]) throws -> V in
+          var b_4: V = arg(a5, 0);
+          return try elem(try get(this_, "fold"), try add(try mul(b_4, try get(this_, "cells")), c_2))
+          return V.null
+        }))))
+        return V.null
+      }))
+      var evenly_0: V = V.null; evenly_0 = try m_map(rng(try get(this_, "cells")), V.fn({ (a3: [V]) throws -> V in
+        var c_2: V = arg(a3, 0);
+        return try div(try m_sum(try m_map(rng(try get(this_, "A")), V.fn({ (a5: [V]) throws -> V in
+          var b_4: V = arg(a5, 0);
+          return try invoke(pop_0, [b_4, c_2])
+          return V.null
+        }))), try get(this_, "A"))
+        return V.null
+      }))
       do {
         var i1: Double = 0
         while i1 < num(try get(this_, "A")) {
@@ -2473,38 +2389,18 @@ enum C_Field {
               for e3 in try items(try call(this_, "back", [c_2, a_1])) {
                 var tp_3: V = e3
                 var src_3: V = V.null; src_3 = try elem(tp_3, 0.0)
-                got_2 = try add(got_2, try mul(try mul(try mul(try elem(tp_3, 1.0), try invoke(pop_0, [a_1, src_3])), try elem(try get(this_, "keep"), src_3)), (try sub(1.0, try call(this_, "owns", [src_3, a_1])))))
-              }
-              for e3 in try items(try call(this_, "back2", [c_2, a_1])) {
-                var tp_3: V = e3
-                var src_3: V = V.null; src_3 = try elem(tp_3, 0.0)
-                got_2 = try add(got_2, try mul(try mul(try mul(try elem(tp_3, 1.0), try invoke(pop_0, [a_1, src_3])), try elem(try get(this_, "keep"), src_3)), try call(this_, "owns", [src_3, a_1])))
-                if truthy(onto_way_0) {
-                  var fa_3: V = V.null; fa_3 = try elem(try get(this_, "fold_was"), try add(try mul(a_1, try get(this_, "cells")), src_3))
-                  if truthy(try gt(fa_3, 0.0)) {
-                    do {
-                      var i4: Double = 0
-                      while i4 < num(try get(this_, "A")) {
-                        var b_4: V = V.num(i4)
-                        got_2 = try add(got_2, try mul(try mul(try mul(try mul(try mul(try elem(tp_3, 1.0), try invoke(pop_0, [b_4, src_3])), try get((try K("Vertex")), "WORTH")), fa_3), try elem(try get(this_, "keep"), src_3)), try get(this_, "edge")))
-                        i4 += 1
-                      }
-                    }
-                  }
-                }
+                var turning_3: V = V.null; turning_3 = try sel(truthy(onto_way_0), try mul(try elem(folded_0, src_3), try elem(evenly_0, src_3)), 0.0)
+                got_2 = try add(got_2, try div(try mul(try elem(tp_3, 1.0), (try add(try invoke(pop_0, [a_1, src_3]), turning_3))), (try add(1.0, try elem(folded_0, src_3)))))
               }
               if !truthy(onto_way_0) {
                 do {
                   var i3: Double = 0
                   while i3 < num(try get(this_, "A")) {
                     var d_3: V = V.num(i3)
-                    for e4 in try items(try call(this_, "back2", [c_2, d_3])) {
+                    for e4 in try items(try call(this_, "back", [c_2, d_3])) {
                       var tp_4: V = e4
                       var sd_4: V = V.null; sd_4 = try elem(tp_4, 0.0)
-                      var fd_4: V = V.null; fd_4 = try elem(try get(this_, "fold_was"), try add(try mul(d_3, try get(this_, "cells")), sd_4))
-                      if truthy(try gt(fd_4, 0.0)) {
-                        got_2 = try add(got_2, try mul(try mul(try mul(try mul(try mul(try elem(tp_4, 1.0), try invoke(pop_0, [a_1, sd_4])), try get((try K("Vertex")), "WORTH")), fd_4), try elem(try get(this_, "keep"), sd_4)), try get(this_, "edge")))
-                      }
+                      got_2 = try add(got_2, try div(try div(try mul(try mul(try elem(tp_4, 1.0), try invoke(pop_0, [a_1, sd_4])), try elem(folded_0, sd_4)), (try add(1.0, try elem(folded_0, sd_4)))), try get(this_, "A")))
                     }
                     i3 += 1
                   }
@@ -2517,11 +2413,11 @@ enum C_Field {
           i1 += 1
         }
       }
-      return try call(this_, "funnelled", [out_0])
+      return out_0
       return V.null
     })
-    c.method("funnelled", { (this_: V, a1: [V]) throws -> V in
-      var landed_0: V = arg(a1, 0);
+    c.method("straight", { (this_: V, a1: [V]) throws -> V in
+      var pop_0: V = arg(a1, 0);
       var out_0: V = V.null; out_0 = filled(try mul(try get(this_, "cells"), try get(this_, "A")), 0.0)
       do {
         var i1: Double = 0
@@ -2531,38 +2427,12 @@ enum C_Field {
             var i2: Double = 0
             while i2 < num(try get(this_, "cells")) {
               var c_2: V = V.num(i2)
-              var x_2: V = V.null; x_2 = try elem(landed_0, try add(try mul(a_1, try get(this_, "cells")), c_2))
-              if truthy(try gt(x_2, 0.0)) {
-                var total_2: V = V.null; total_2 = 0.0
-                do {
-                  var i3: Double = 0
-                  while i3 < num(try get(this_, "A")) {
-                    var b_3: V = V.num(i3)
-                    if truthy(try and_(V.b(!(try eq(b_3, try call(this_, "opposite", [a_1])))), try ge(try call(this_, "hop_from", [c_2, b_3]), 0.0))) {
-                      total_2 = try add(total_2, try elem(try get(this_, "swallow"), try add(try mul(b_3, try get(this_, "cells")), c_2)))
-                    }
-                    i3 += 1
-                  }
-                }
-                var scale_2: V = V.null; scale_2 = try sel(truthy(try gt(total_2, 1.0)), try div(1.0, total_2), 1.0)
-                var stays_2: V = V.null; stays_2 = 1.0
-                do {
-                  var i3: Double = 0
-                  while i3 < num(try get(this_, "A")) {
-                    var b_3: V = V.num(i3)
-                    var s_3: V = V.null; s_3 = try mul(try elem(try get(this_, "swallow"), try add(try mul(b_3, try get(this_, "cells")), c_2)), scale_2)
-                    if truthy(try and_(try gt(s_3, 0.0), V.b(!(try eq(b_3, try call(this_, "opposite", [a_1])))))) {
-                      var h_3: V = V.null; h_3 = try call(this_, "hop_from", [c_2, b_3])
-                      if truthy(try ge(h_3, 0.0)) {
-                        try setAt(out_0, try add(try mul(a_1, try get(this_, "cells")), h_3), try add(try elem(out_0, try add(try mul(a_1, try get(this_, "cells")), h_3)), try mul(x_2, s_3)))
-                        stays_2 = try sub(stays_2, s_3)
-                      }
-                    }
-                    i3 += 1
-                  }
-                }
-                try setAt(out_0, try add(try mul(a_1, try get(this_, "cells")), c_2), try add(try elem(out_0, try add(try mul(a_1, try get(this_, "cells")), c_2)), try mul(x_2, (try sel(truthy(try lt(stays_2, 0.0)), 0.0, stays_2)))))
+              var got_2: V = V.null; got_2 = 0.0
+              for e3 in try items(try call(this_, "back", [c_2, a_1])) {
+                var tp_3: V = e3
+                got_2 = try add(got_2, try mul(try elem(tp_3, 1.0), try elem(pop_0, try add(try mul(a_1, try get(this_, "cells")), try elem(tp_3, 0.0)))))
               }
+              try setAt(out_0, try add(try mul(a_1, try get(this_, "cells")), c_2), got_2)
               i2 += 1
             }
           }
@@ -2573,20 +2443,22 @@ enum C_Field {
       return V.null
     })
     c.getter("carry", { (this_: V, a1: [V]) throws -> V in
-      try set(this_, "out", try call(this_, "carried", [V.fn({ (a3: [V]) throws -> V in
+      var own_0: V = V.null; own_0 = try call(this_, "carried", [V.fn({ (a3: [V]) throws -> V in
         var a_2: V = arg(a3, 0); var c_2: V = arg(a3, 1);
         return try call(this_, "moving", [a_2, c_2])
         return V.null
-      })]))
+      })])
+      try set(this_, "lit", try call(this_, "straight", [try get(this_, "lit")]))
+      try set(this_, "out", try m_map(rng(try mul(try get(this_, "cells"), try get(this_, "A"))), V.fn({ (a3: [V]) throws -> V in
+        var i_2: V = arg(a3, 0);
+        return try add(try elem(own_0, i_2), try elem(try get(this_, "lit"), i_2))
+        return V.null
+      })))
       do {
         var i1: Double = 0
         while i1 < num(try sub(try get(this_, "tags"), 1.0)) {
           var z_1: V = V.num(i1)
-          try setAt(try get(this_, "by"), z_1, try call(this_, "carried", [V.fn({ (a4: [V]) throws -> V in
-            var a_3: V = arg(a4, 0); var c_3: V = arg(a4, 1);
-            return try call(this_, "moving_of", [z_1, a_3, c_3])
-            return V.null
-          })]))
+          try setAt(try get(this_, "by"), z_1, try call(this_, "straight", [try elem(try get(this_, "by"), z_1)]))
           i1 += 1
         }
       }
@@ -2602,6 +2474,7 @@ enum C_Field {
         while i1 < num(try mul(try get(this_, "cells"), try get(this_, "A"))) {
           var i_1: V = V.num(i1)
           try setAt(try get(this_, "n"), i_1, try add(try elem(try get(this_, "out"), i_1), try elem(try get(this_, "dN"), i_1)))
+          try setAt(try get(this_, "lit"), i_1, try add(try elem(try get(this_, "lit"), i_1), try elem(try get(this_, "lit_now"), i_1)))
           do {
             var i2: Double = 0
             while i2 < num(try sub(try get(this_, "tags"), 1.0)) {
@@ -2764,10 +2637,13 @@ enum C_Field {
       for e1 in try items(try call(this_, "point_of", [c_0])) {
         var cell_1: V = e1
         var i_1: V = V.null; i_1 = try add(try mul(a_0, try get(this_, "cells")), cell_1)
-        try setAt(try get(this_, "dN"), i_1, try add(try elem(try get(this_, "dN"), i_1), count_0))
-        try setAt(try get(this_, "emitted"), i_1, try add(try elem(try get(this_, "emitted"), i_1), count_0))
+        var stood_1: V = V.null; stood_1 = try call(this_, "activity", [try add(try elem(try get(this_, "out"), i_1), try elem(try get(this_, "dN"), i_1))])
+        var was_lit_1: V = V.null; was_lit_1 = try call(this_, "activity", [try add(try elem(try get(this_, "lit"), i_1), try elem(try get(this_, "lit_now"), i_1))])
+        try setAt(try get(this_, "dN"), i_1, try add(try elem(try get(this_, "dN"), i_1), try mul(count_0, (try sub(1.0, stood_1)))))
+        try setAt(try get(this_, "emitted"), i_1, try add(try elem(try get(this_, "emitted"), i_1), try mul(count_0, (try sub(1.0, stood_1)))))
+        try setAt(try get(this_, "lit_now"), i_1, try add(try elem(try get(this_, "lit_now"), i_1), try mul(count_0, (try sub(1.0, was_lit_1)))))
         if truthy(try and_(try and_(V.b(!(try eq(tag_0, V.null))), try gt(tag_0, 0.0)), try lt(tag_0, try get(this_, "tags")))) {
-          try setAt(try elem(try get(this_, "by_emitted"), try sub(tag_0, 1.0)), i_1, try add(try elem(try elem(try get(this_, "by_emitted"), try sub(tag_0, 1.0)), i_1), count_0))
+          try setAt(try elem(try get(this_, "by_emitted"), try sub(tag_0, 1.0)), i_1, try add(try elem(try elem(try get(this_, "by_emitted"), try sub(tag_0, 1.0)), i_1), try mul(count_0, (try sub(1.0, was_lit_1)))))
         }
       }
       return V.null
@@ -2872,6 +2748,7 @@ enum C_Field {
           try setAt(try get(this_, "taken"), i_1, 0.0)
           try setAt(try get(this_, "absorbed"), i_1, 0.0)
           try setAt(try get(this_, "emitted"), i_1, 0.0)
+          try setAt(try get(this_, "lit_now"), i_1, 0.0)
           i1 += 1
         }
       }
@@ -2940,7 +2817,6 @@ enum C_Field {
               return V.null
             }))) {
               try get(this_, "locate")
-              try get(this_, "lead")
               try get(this_, "carry")
             }
           }
@@ -15007,6 +14883,12 @@ enum C_Medium {
       return V.null
     })
     c.field("crowd", { (this_: V) throws -> V in return V.b(true) })
+    c.method("stands_on", { (this_: V, a1: [V]) throws -> V in
+      var z_0: V = arg(a1, 0); var px_0: V = arg(a1, 1); var py_0: V = arg(a1, 2);
+      var h_0: V = V.null; h_0 = try call(this_, "body_of", [z_0])
+      return try and_(V.b(!(try eq(h_0, V.null))), try lt(try call((try K("Fmt")), "hypot", [try sub(px_0, try get(h_0, "x")), try sub(py_0, try get(h_0, "y"))]), try get(this_, "K")))
+      return V.null
+    })
     c.method("pull_at", { (this_: V, a1: [V]) throws -> V in
       var x_0: V = arg(a1, 0); var y_0: V = arg(a1, 1); var zown_0: V = arg(a1, 2); var vx_0: V = arg(a1, 3); var vy_0: V = arg(a1, 4);
       var held_0: V = V.null; held_0 = try sel(truthy(try get(this_, "local_rays")), try call(this_, "pull_local", [x_0, y_0, zown_0]), list(0.0, 0.0))
@@ -15038,12 +14920,10 @@ enum C_Medium {
                 while i3 < num(try sub(try get(this_, "planes"), 1.0)) {
                   var i_3: V = V.num(i3)
                   var z_3: V = V.null; z_3 = try add(i_3, 1.0)
-                  if !truthy(V.b(try eq(z_3, zown_0))) {
-                    var came_3: V = V.null; came_3 = try call(this_, "sent_to", [z_3, px_2, py_2])
-                    var share_3: V = V.null; share_3 = try div(try mul(rate_2, try call(this_, "activity", [try elem(came_3, 0.0)])), (try sel(truthy(try get(this_, "crowd")), try add(1.0, stood_2), 1.0)))
-                    gx_0 = try sub(gx_0, try mul(share_3, try elem(came_3, 1.0)))
-                    gy_0 = try sub(gy_0, try mul(share_3, try elem(came_3, 2.0)))
-                  }
+                  var came_3: V = V.null; came_3 = try sel(truthy(try call(this_, "stands_on", [z_3, px_2, py_2])), list(0.0, 0.0, 0.0), try call(this_, "sent_to", [z_3, px_2, py_2]))
+                  var share_3: V = V.null; share_3 = try div(try mul(rate_2, try call(this_, "activity", [try elem(came_3, 0.0)])), (try sel(truthy(try get(this_, "crowd")), try add(1.0, stood_2), 1.0)))
+                  gx_0 = try sub(gx_0, try mul(share_3, try elem(came_3, 1.0)))
+                  gy_0 = try sub(gy_0, try mul(share_3, try elem(came_3, 2.0)))
                   i3 += 1
                 }
               }

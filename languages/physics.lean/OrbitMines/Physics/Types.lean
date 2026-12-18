@@ -433,6 +433,7 @@ namespace Bodies
 ray_static "begin" (holes_0 : (RList Hole)) : Value
 ray_static "radiate" (of_0 : Value) (rules_0 : (RList Rule)) (holes_0 : (RList Hole)) : Value
 ray_static "enter" (of_0 : Value) (h_0 : Hole) (c_0 : Float) : Value
+ray_static "further" (h_0 : Hole) : Value
 ray_static "transport" (of_0 : Value) (rules_0 : (RList Rule)) (holes_0 : (RList Hole)) : Value
 end Bodies
 
@@ -474,6 +475,8 @@ ray_field "absorbed" : (RList Float)
 ray_field "emitted" : (RList Float)
 ray_field "out" : (RList Float)
 ray_field "tags" : Float
+ray_field "lit" : (RList Float)
+ray_field "lit_now" : (RList Float)
 ray_field "by" : (RList (RList Float))
 ray_field "by_emitted" : (RList (RList Float))
 ray_field "fold" : (RList Float)
@@ -498,7 +501,6 @@ ray_method "index" (a_0 : Float) (c_0 : Float) : Float
 ray_method "taps" (px_0 : Float) (py_0 : Float) : (RList Value)
 ray_method "hop" (c_0 : Float) (a_0 : Float) : (RList Value)
 ray_method "back" (c_0 : Float) (a_0 : Float) : (RList Value)
-ray_method "back2" (c_0 : Float) (a_0 : Float) : (RList Value)
 ray_method "inside" (ts_0 : (RList Value)) : Float
 ray_getter "terms" : (RList Value)
 ray_getter "acting" : (RList Value)
@@ -517,24 +519,17 @@ ray_method "view" (i_0 : Float) : Float
 ray_getter "sweep" : Value
 ray_getter "tally" : Value
 ray_getter "locate" : Value
-ray_field "led" : object
-ray_getter "lead" : Value
-ray_method "others_fold" (tag_0 : Float) (c_0 : Float) (b_0 : Float) : Float
-ray_method "led_at" (who_0 : Source) (c_0 : Float) : (RList Float)
 ray_method "sinks_at" (c_0 : Float) : Vector
-ray_method "drift_from" (c_0 : Float) (d_0 : Float) (who_0 : Source) : Vector
-ray_method "owns" (c_0 : Float) (a_0 : Float) : Float
+ray_method "drift_from" (c_0 : Float) (d_0 : Float) : Vector
 ray_method "standing_now" (i_0 : Float) : Float
 ray_getter "sweep_now" : Value
 ray_method "create" (terms_0 : (RList Value)) : Value
-ray_method "bodily" (i_0 : Float) : Float
 ray_method "crossing" (i_0 : Float) (j_0 : Float) (found_0 : (RList Float)) : Float
 ray_method "meet" (terms_0 : (RList Value)) : Value
 ray_method "moving" (a_0 : Float) (c_0 : Float) : Float
-ray_method "moving_of" (z_0 : Float) (a_0 : Float) (c_0 : Float) : Float
 ray_getter "turned" : String
 ray_method "carried" (pop_0 : Value) : (RList Float)
-ray_method "funnelled" (landed_0 : (RList Float)) : (RList Float)
+ray_method "straight" (pop_0 : (RList Float)) : (RList Float)
 ray_getter "carry" : Value
 ray_getter "settle" : Value
 ray_field "moved" : Bool
@@ -1487,6 +1482,7 @@ ray_method "lit_at" (x_0 : Float) (y_0 : Float) : Bool
 ray_getter "shine" : Value
 ray_method "recur_at" (x_0 : Float) (y_0 : Float) (gn_0 : Float) : Float
 ray_field "crowd" : Bool
+ray_method "stands_on" (z_0 : Float) (px_0 : Float) (py_0 : Float) : Bool
 ray_method "pull_at" (x_0 : Float) (y_0 : Float) (zown_0 : Float) (vx_0 : Float) (vy_0 : Float) : (RList Float)
 ray_field "cell_pull" : Bool
 ray_method "own_gathering" (h_0 : Hole) : (RList Float)

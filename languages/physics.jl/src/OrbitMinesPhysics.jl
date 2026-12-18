@@ -1128,7 +1128,7 @@ end
     return folds_at(of(self), index(self))
   end
   function drift(self::__class__, d_0 = nothing, _...)
-    return drift_from(of(self), index(self), d_0, source(self))
+    return drift_from(of(self), index(self), d_0)
   end
   function potential(self::__class__)
     return 0.0
@@ -1228,6 +1228,29 @@ end
     stood_0.fine = true
     h_0.cells = (truthy((c_0 < 0.0)) ? (Any[]) : (Any[stood_0]))
   end
+  function further(self::Type{<:__class__}, h_0 = nothing, _...)
+    if truthy(!(stepped(h_0)))
+      return nothing
+    end
+    g_0 = geometry(world(h_0))
+    d_0 = getat(most(rng(DEG(g_0)), (function (e_2 = nothing, _...)
+      return along(advance(h_0), V(g_0, e_2))
+    end)), 1.0)
+    if truthy((along(advance(h_0), V(g_0, d_0)) < steps(g_0, d_0)))
+      return nothing
+    end
+    there_0 = ahead(h_0, d_0)
+    if truthy((truthy(!(every(there_0, (function (v_2 = nothing, _...)
+      return (v_2 != nothing)
+    end)))) || truthy(!(every(there_0, (function (v_2 = nothing, _...)
+      return (truthy(vacuum(v_2)) || truthy((source(v_2) == h_0)))
+    end))))))
+      return nothing
+    end
+    h_0.cells = there_0
+    h_0.advance = (advance(h_0) - (V(g_0, d_0) * steps(g_0, d_0)))
+    return further(Bodies, h_0)
+  end
   function transport(self::Type{<:__class__}, of_0 = nothing, rules_0 = nothing, holes_0 = nothing, _...)
     about_0 = filter(rules_0, (function (r_2 = nothing, _...)
       return (over(r_2) == Base.string(j"Source"))
@@ -1237,6 +1260,7 @@ end
         if truthy((truthy((where_(rule_1) == nothing)) || truthy(where_(rule_1, h_2))))
           apply(rule_1, h_2)
         end
+        further(Bodies, h_2)
         if truthy(stepped(h_2))
           h_2.moved = (moved(h_2) + 1.0)
           first__2 = getat(cells(h_2), 0.0)
@@ -1302,6 +1326,8 @@ end
   @field emitted::List = filled((cells(self) * A(self)), 0.0)
   @field out::List = filled((cells(self) * A(self)), 0.0)
   @field tags::Float64 = 1.0
+  @field lit::List = filled((cells(self) * A(self)), 0.0)
+  @field lit_now::List = filled((cells(self) * A(self)), 0.0)
   @field by::List = map(rng((tags(self) - 1.0)), (function (z_1 = nothing, _...)
     return filled((cells(self) * A(self)), 0.0)
   end))
@@ -1356,9 +1382,6 @@ end
   end
   function back(self::__class__, c_0 = nothing, a_0 = nothing, _...)
     return taps(self, ((c_0 % N(self)) - (K(self) * getat(ux(self), a_0))), ((((c_0 - (c_0 % N(self)))) / N(self)) - (K(self) * getat(uy(self), a_0))))
-  end
-  function back2(self::__class__, c_0 = nothing, a_0 = nothing, _...)
-    return taps(self, ((c_0 % N(self)) - ((2.0 * K(self)) * getat(ux(self), a_0))), ((((c_0 - (c_0 % N(self)))) / N(self)) - ((2.0 * K(self)) * getat(uy(self), a_0))))
   end
   function inside(self::__class__, ts_0 = nothing, _...)
     total_0 = 0.0
@@ -1504,93 +1527,22 @@ end
       setat!(alive(self), c_1, (1.0 - inside_1))
     end
   end
-  @field led::object = Node()
-  function lead(self::__class__)
-    self.led = Node()
-    for i1 in 0:(ceil(Int, Rt.num(length(holes(self)))) - 1)
-      k_1 = Float64(i1)
-      h_1 = getat(holes(self), k_1)
-      for cell_2 in items(cells(h_1))
-        spots_2 = filter(concat(Any[index(cell_2)], map(rng(A(self)), (function (d_5 = nothing, _...)
-          return near_from(self, index(cell_2), d_5)
-        end))), (function (c_4 = nothing, _...)
-          return (c_4 >= 0.0)
-        end))
-        for c_3 in items(spots_2)
-          key_3 = Base.string(j"", str(k_1), j":", str(c_3), j"")
-          got_3 = map(rng(A(self)), (function (b_5 = nothing, _...)
-            return others_fold(self, tag(h_1), c_3, b_5)
-          end))
-          total_3 = sum(got_3)
-          setat!(led(self), key_3, (truthy((total_3 > 1.0)) ? (map(got_3, (function (x_5 = nothing, _...)
-            return (x_5 / total_3)
-          end))) : (got_3)))
-        end
-      end
-    end
-  end
-  function others_fold(self::__class__, tag_0 = nothing, c_0 = nothing, b_0 = nothing, _...)
-    q_0 = hop_from(self, c_0, b_0)
-    if truthy((q_0 < 0.0))
-      return 0.0
-    end
-    a_0 = opposite(self, b_0)
-    i_0 = ((a_0 * cells(self)) + q_0)
-    whole_0 = getat(was(self), i_0)
-    if truthy((whole_0 <= 0.0))
-      return 0.0
-    end
-    mine_0 = (truthy(((truthy((truthy((tag_0 == nothing)) || truthy((tag_0 < 1.0)))) || truthy((tag_0 >= tags(self)))))) ? (0.0) : ((getat(getat(by(self), (tag_0 - 1.0)), i_0) / whole_0)))
-    others_0 = (bodily(self, i_0) - mine_0)
-    written_0 = (((getat(fold(self), i_0) - getat(fold_was(self), i_0))) * edge(self))
-    if truthy((truthy((others_0 <= 0.0)) || truthy((written_0 <= 0.0))))
-      return 0.0
-    end
-    ts_0 = hop(self, q_0, a_0)
-    there_0 = 0.0
-    for tp_1 in items(ts_0)
-      there_0 = (there_0 + (getat(tp_1, 1.0) * bodily(self, ((b_0 * cells(self)) + getat(tp_1, 0.0)))))
-    end
-    beyond_0 = (1.0 - inside(self, ts_0))
-    if truthy((beyond_0 > 0.0))
-      there_0 = (there_0 + (beyond_0 * bodily(self, ((b_0 * cells(self)) + q_0))))
-    end
-    return (((written_0 * others_0) * ((1.0 - (0.5 * there_0)))) / ((0.5 + (0.5 * ((bodily(self, i_0) - there_0))))))
-  end
-  function led_at(self::__class__, who_0 = nothing, c_0 = nothing, _...)
-    k_0 = (truthy((who_0 == nothing)) ? ((-1.0)) : (index_of(holes(self), who_0)))
-    key_0 = Base.string(j"", str(k_0), j":", str(c_0), j"")
-    return (let q_ = getat(led(self), key_0); q_ === nothing ? (filled(A(self), 0.0)) : q_ end)
-  end
   function sinks_at(self::__class__, c_0 = nothing, _...)
     x_0 = 0.0
     y_0 = 0.0
-    led_0 = led_at(self, source_at(self, c_0), c_0)
+    rate_0 = (edge(self) * sum(map(facing(self), (function (t_2 = nothing, _...)
+      return ((share(self, t_2, c_0) * count(self, t_2, Base.string(j"folds"), c_0)) / 2.0)
+    end))))
     for i1 in 0:(ceil(Int, Rt.num(A(self))) - 1)
       b_1 = Float64(i1)
-      s_1 = getat(led_0, b_1)
+      s_1 = (getat(lit(self), ((opposite(self, b_1) * cells(self)) + c_0)) * rate_0)
       x_0 = (x_0 + ((s_1 * hop_x(self, b_1)) / K(self)))
       y_0 = (y_0 + ((s_1 * hop_y(self, b_1)) / K(self)))
     end
     return Vector(components = Any[x_0, y_0])
   end
-  function drift_from(self::__class__, c_0 = nothing, d_0 = nothing, who_0 = nothing, _...)
-    x_0 = 0.0
-    y_0 = 0.0
-    came_0 = opposite(self, d_0)
-    led_0 = led_at(self, who_0, c_0)
-    for i1 in 0:(ceil(Int, Rt.num(A(self))) - 1)
-      b_1 = Float64(i1)
-      s_1 = getat(led_0, b_1)
-      along_1 = (truthy((b_1 == came_0)) ? (d_0) : (b_1))
-      x_0 = (x_0 + ((s_1 * hop_x(self, along_1)) / K(self)))
-      y_0 = (y_0 + ((s_1 * hop_y(self, along_1)) / K(self)))
-    end
-    return Vector(components = Any[x_0, y_0])
-  end
-  function owns(self::__class__, c_0 = nothing, a_0 = nothing, _...)
-    s_0 = (getat(fold_was(self), ((a_0 * cells(self)) + c_0)) * edge(self))
-    return (truthy((s_0 > 1.0)) ? (1.0) : (s_0))
+  function drift_from(self::__class__, c_0 = nothing, d_0 = nothing, _...)
+    return zero(Vector, 2.0)
   end
   function standing_now(self::__class__, i_0 = nothing, _...)
     return (truthy(moved(self)) ? (getat(out(self), i_0)) : (view(self, i_0)))
@@ -1631,19 +1583,6 @@ end
       end
     end
   end
-  function bodily(self::__class__, i_0 = nothing, _...)
-    whole_0 = getat(was(self), i_0)
-    if truthy((whole_0 <= 0.0))
-      return 0.0
-    end
-    b_0 = 0.0
-    for i1 in 0:(ceil(Int, Rt.num((tags(self) - 1.0))) - 1)
-      z_1 = Float64(i1)
-      b_0 = (b_0 + getat(getat(by(self), z_1), i_0))
-    end
-    b_0 = (b_0 / whole_0)
-    return (truthy((b_0 < 0.0)) ? (0.0) : (((truthy((b_0 > 1.0)) ? (1.0) : (b_0)))))
-  end
   function crossing(self::__class__, i_0 = nothing, j_0 = nothing, found_0 = nothing, _...)
     if truthy((tags(self) < 3.0))
       return 0.0
@@ -1681,19 +1620,16 @@ end
           ts_3 = hop(self, c_3, a_2)
           facing_3 = 0.0
           mixed_3 = 0.0
-          there_b_3 = 0.0
           for tp_4 in items(ts_3)
             j_4 = ((o_2 * cells(self)) + getat(tp_4, 0.0))
             facing_3 = (facing_3 + (getat(tp_4, 1.0) * getat(act_1, j_4)))
             mixed_3 = (mixed_3 + ((getat(tp_4, 1.0) * getat(act_1, j_4)) * crossing(self, i_3, j_4, found_1)))
-            there_b_3 = (there_b_3 + (getat(tp_4, 1.0) * bodily(self, j_4)))
           end
           beyond_3 = (1.0 - inside(self, ts_3))
           if truthy((beyond_3 > 0.0))
             j_3 = ((o_2 * cells(self)) + c_3)
             facing_3 = (facing_3 + (beyond_3 * getat(act_1, j_3)))
             mixed_3 = (mixed_3 + ((beyond_3 * getat(act_1, j_3)) * crossing(self, i_3, j_3, found_1)))
-            there_b_3 = (there_b_3 + (beyond_3 * bodily(self, j_3)))
           end
           w_3 = ((getat(act_1, i_3) * facing_3) * share(self, t_1, c_3))
           if truthy((w_3 > 0.0))
@@ -1701,8 +1637,7 @@ end
             setat!(taken(self), i_3, (getat(taken(self), i_3) + rays_3))
             ds_3 = ((w_3 * count(self, t_1, Base.string(j"space"), c_3)) / 2.0)
             setat!(space(self), c_3, (getat(space(self), c_3) + (ds_3 * edge(self))))
-            mine_3 = (0.5 + (0.5 * ((bodily(self, i_3) - there_b_3))))
-            f_3 = (getat(fold(self), i_3) + ((w_3 * count(self, t_1, Base.string(j"folds"), c_3)) * mine_3))
+            f_3 = (getat(fold(self), i_3) + ((w_3 * count(self, t_1, Base.string(j"folds"), c_3)) / 2.0))
             setat!(fold(self), i_3, (truthy((f_3 < 0.0)) ? (0.0) : (f_3)))
             folded_3 = ((w_3 * count(self, t_1, Base.string(j"folds"), c_3)) / 2.0)
             lost_3 = (truthy((folded_3 > 0.0)) ? (folded_3) : (0.0))
@@ -1714,20 +1649,9 @@ end
     end
   end
   function moving(self::__class__, a_0 = nothing, c_0 = nothing, _...)
-    return view(self, ((a_0 * cells(self)) + c_0))
-  end
-  function moving_of(self::__class__, z_0 = nothing, a_0 = nothing, c_0 = nothing, _...)
     i_0 = ((a_0 * cells(self)) + c_0)
-    had_0 = getat(getat(by(self), z_0), i_0)
-    whole_0 = getat(was(self), i_0)
-    if truthy((truthy((had_0 <= 0.0)) || truthy((whole_0 <= 0.0))))
-      return 0.0
-    end
-    f_0 = ((((whole_0 + getat(taken(self), i_0)) + getat(absorbed(self), i_0))) / whole_0)
-    if truthy((f_0 < 0.0))
-      f_0 = 0.0
-    end
-    return (had_0 * f_0)
+    m_0 = (view(self, i_0) - getat(lit(self), i_0))
+    return (truthy((m_0 < 0.0)) ? (0.0) : (m_0))
   end
   function turned(self::__class__)
     t_0 = transport_term(self)
@@ -1736,6 +1660,16 @@ end
   function carried(self::__class__, pop_0 = nothing, _...)
     out_0 = filled((cells(self) * A(self)), 0.0)
     onto_way_0 = (turned(self) == Base.string(j"way"))
+    folded_0 = map(rng(cells(self)), (function (c_2 = nothing, _...)
+      return ((WORTH(Vertex) * edge(self)) * sum(map(rng(A(self)), (function (b_4 = nothing, _...)
+        return getat(fold(self), ((b_4 * cells(self)) + c_2))
+      end))))
+    end))
+    evenly_0 = map(rng(cells(self)), (function (c_2 = nothing, _...)
+      return (sum(map(rng(A(self)), (function (b_4 = nothing, _...)
+        return pop_0(b_4, c_2)
+      end))) / A(self))
+    end))
     for i1 in 0:(ceil(Int, Rt.num(A(self))) - 1)
       a_1 = Float64(i1)
       for i2 in 0:(ceil(Int, Rt.num(cells(self))) - 1)
@@ -1743,81 +1677,49 @@ end
         got_2 = 0.0
         for tp_3 in items(back(self, c_2, a_1))
           src_3 = getat(tp_3, 0.0)
-          got_2 = (got_2 + (((getat(tp_3, 1.0) * pop_0(a_1, src_3)) * getat(keep(self), src_3)) * ((1.0 - owns(self, src_3, a_1)))))
-        end
-        for tp_3 in items(back2(self, c_2, a_1))
-          src_3 = getat(tp_3, 0.0)
-          got_2 = (got_2 + (((getat(tp_3, 1.0) * pop_0(a_1, src_3)) * getat(keep(self), src_3)) * owns(self, src_3, a_1)))
-          if truthy(onto_way_0)
-            fa_3 = getat(fold_was(self), ((a_1 * cells(self)) + src_3))
-            if truthy((fa_3 > 0.0))
-              for i4 in 0:(ceil(Int, Rt.num(A(self))) - 1)
-                b_4 = Float64(i4)
-                got_2 = (got_2 + (((((getat(tp_3, 1.0) * pop_0(b_4, src_3)) * WORTH(Vertex)) * fa_3) * getat(keep(self), src_3)) * edge(self)))
-              end
-            end
-          end
+          turning_3 = (truthy(onto_way_0) ? ((getat(folded_0, src_3) * getat(evenly_0, src_3))) : (0.0))
+          got_2 = (got_2 + ((getat(tp_3, 1.0) * ((pop_0(a_1, src_3) + turning_3))) / ((1.0 + getat(folded_0, src_3)))))
         end
         if !truthy(onto_way_0)
           for i3 in 0:(ceil(Int, Rt.num(A(self))) - 1)
             d_3 = Float64(i3)
-            for tp_4 in items(back2(self, c_2, d_3))
+            for tp_4 in items(back(self, c_2, d_3))
               sd_4 = getat(tp_4, 0.0)
-              fd_4 = getat(fold_was(self), ((d_3 * cells(self)) + sd_4))
-              if truthy((fd_4 > 0.0))
-                got_2 = (got_2 + (((((getat(tp_4, 1.0) * pop_0(a_1, sd_4)) * WORTH(Vertex)) * fd_4) * getat(keep(self), sd_4)) * edge(self)))
-              end
+              got_2 = (got_2 + ((((getat(tp_4, 1.0) * pop_0(a_1, sd_4)) * getat(folded_0, sd_4)) / ((1.0 + getat(folded_0, sd_4)))) / A(self)))
             end
           end
         end
         setat!(out_0, ((a_1 * cells(self)) + c_2), got_2)
       end
     end
-    return funnelled(self, out_0)
+    return out_0
   end
-  function funnelled(self::__class__, landed_0 = nothing, _...)
+  function straight(self::__class__, pop_0 = nothing, _...)
     out_0 = filled((cells(self) * A(self)), 0.0)
     for i1 in 0:(ceil(Int, Rt.num(A(self))) - 1)
       a_1 = Float64(i1)
       for i2 in 0:(ceil(Int, Rt.num(cells(self))) - 1)
         c_2 = Float64(i2)
-        x_2 = getat(landed_0, ((a_1 * cells(self)) + c_2))
-        if truthy((x_2 > 0.0))
-          total_2 = 0.0
-          for i3 in 0:(ceil(Int, Rt.num(A(self))) - 1)
-            b_3 = Float64(i3)
-            if truthy((truthy((b_3 != opposite(self, a_1))) && truthy((hop_from(self, c_2, b_3) >= 0.0))))
-              total_2 = (total_2 + getat(swallow(self), ((b_3 * cells(self)) + c_2)))
-            end
-          end
-          scale_2 = (truthy((total_2 > 1.0)) ? ((1.0 / total_2)) : (1.0))
-          stays_2 = 1.0
-          for i3 in 0:(ceil(Int, Rt.num(A(self))) - 1)
-            b_3 = Float64(i3)
-            s_3 = (getat(swallow(self), ((b_3 * cells(self)) + c_2)) * scale_2)
-            if truthy((truthy((s_3 > 0.0)) && truthy((b_3 != opposite(self, a_1)))))
-              h_3 = hop_from(self, c_2, b_3)
-              if truthy((h_3 >= 0.0))
-                setat!(out_0, ((a_1 * cells(self)) + h_3), (getat(out_0, ((a_1 * cells(self)) + h_3)) + (x_2 * s_3)))
-                stays_2 = (stays_2 - s_3)
-              end
-            end
-          end
-          setat!(out_0, ((a_1 * cells(self)) + c_2), (getat(out_0, ((a_1 * cells(self)) + c_2)) + (x_2 * ((truthy((stays_2 < 0.0)) ? (0.0) : (stays_2))))))
+        got_2 = 0.0
+        for tp_3 in items(back(self, c_2, a_1))
+          got_2 = (got_2 + (getat(tp_3, 1.0) * getat(pop_0, ((a_1 * cells(self)) + getat(tp_3, 0.0)))))
         end
+        setat!(out_0, ((a_1 * cells(self)) + c_2), got_2)
       end
     end
     return out_0
   end
   function carry(self::__class__)
-    self.out = carried(self, (function (a_2 = nothing, c_2 = nothing, _...)
+    own_0 = carried(self, (function (a_2 = nothing, c_2 = nothing, _...)
       return moving(self, a_2, c_2)
+    end))
+    self.lit = straight(self, lit(self))
+    self.out = map(rng((cells(self) * A(self))), (function (i_2 = nothing, _...)
+      return (getat(own_0, i_2) + getat(lit(self), i_2))
     end))
     for i1 in 0:(ceil(Int, Rt.num((tags(self) - 1.0))) - 1)
       z_1 = Float64(i1)
-      setat!(by(self), z_1, carried(self, (function (a_3 = nothing, c_3 = nothing, _...)
-        return moving_of(self, z_1, a_3, c_3)
-      end)))
+      setat!(by(self), z_1, straight(self, getat(by(self), z_1)))
     end
     self.moved = true
   end
@@ -1828,6 +1730,7 @@ end
     for i1 in 0:(ceil(Int, Rt.num((cells(self) * A(self)))) - 1)
       i_1 = Float64(i1)
       setat!(n(self), i_1, (getat(out(self), i_1) + getat(dN(self), i_1)))
+      setat!(lit(self), i_1, (getat(lit(self), i_1) + getat(lit_now(self), i_1)))
       for i2 in 0:(ceil(Int, Rt.num((tags(self) - 1.0))) - 1)
         z_2 = Float64(i2)
         setat!(getat(by(self), z_2), i_1, (getat(getat(by(self), z_2), i_1) + getat(getat(by_emitted(self), z_2), i_1)))
@@ -1925,10 +1828,13 @@ end
   function light(self::__class__, a_0 = nothing, c_0 = nothing, count_0 = nothing, tag_0 = nothing, _...)
     for cell_1 in items(point_of(self, c_0))
       i_1 = ((a_0 * cells(self)) + cell_1)
-      setat!(dN(self), i_1, (getat(dN(self), i_1) + count_0))
-      setat!(emitted(self), i_1, (getat(emitted(self), i_1) + count_0))
+      stood_1 = activity(self, (getat(out(self), i_1) + getat(dN(self), i_1)))
+      was_lit_1 = activity(self, (getat(lit(self), i_1) + getat(lit_now(self), i_1)))
+      setat!(dN(self), i_1, (getat(dN(self), i_1) + (count_0 * ((1.0 - stood_1)))))
+      setat!(emitted(self), i_1, (getat(emitted(self), i_1) + (count_0 * ((1.0 - stood_1)))))
+      setat!(lit_now(self), i_1, (getat(lit_now(self), i_1) + (count_0 * ((1.0 - was_lit_1)))))
       if truthy((truthy((truthy((tag_0 != nothing)) && truthy((tag_0 > 0.0)))) && truthy((tag_0 < tags(self)))))
-        setat!(getat(by_emitted(self), (tag_0 - 1.0)), i_1, (getat(getat(by_emitted(self), (tag_0 - 1.0)), i_1) + count_0))
+        setat!(getat(by_emitted(self), (tag_0 - 1.0)), i_1, (getat(getat(by_emitted(self), (tag_0 - 1.0)), i_1) + (count_0 * ((1.0 - was_lit_1)))))
       end
     end
   end
@@ -1998,6 +1904,7 @@ end
       setat!(taken(self), i_1, 0.0)
       setat!(absorbed(self), i_1, 0.0)
       setat!(emitted(self), i_1, 0.0)
+      setat!(lit_now(self), i_1, 0.0)
     end
     for i1 in 0:(ceil(Int, Rt.num((tags(self) - 1.0))) - 1)
       z_1 = Float64(i1)
@@ -2043,7 +1950,6 @@ end
             return transport(t_3)
           end)))
             locate(self)
-            lead(self)
             carry(self)
           end
         end
@@ -11377,6 +11283,10 @@ end
     return ((((gn_0 * ((was_0 + a0_0)))) ^ 0.5) / gn_0)
   end
   @field crowd::Bool = true
+  function stands_on(self::__class__, z_0 = nothing, px_0 = nothing, py_0 = nothing, _...)
+    h_0 = body_of(self, z_0)
+    return (truthy((h_0 != nothing)) && truthy((hypot(Fmt, (px_0 - x(h_0)), (py_0 - y(h_0))) < K(self))))
+  end
   function pull_at(self::__class__, x_0 = nothing, y_0 = nothing, zown_0 = nothing, vx_0 = nothing, vy_0 = nothing, _...)
     held_0 = (truthy(local_rays(self)) ? (pull_local(self, x_0, y_0, zown_0)) : (Any[0.0, 0.0]))
     if truthy(local_rays(self))
@@ -11400,12 +11310,10 @@ end
         for i3 in 0:(ceil(Int, Rt.num((planes(self) - 1.0))) - 1)
           i_3 = Float64(i3)
           z_3 = (i_3 + 1.0)
-          if !truthy((z_3 == zown_0))
-            came_3 = sent_to(self, z_3, px_2, py_2)
-            share_3 = ((rate_2 * activity(self, getat(came_3, 0.0))) / ((truthy(crowd(self)) ? ((1.0 + stood_2)) : (1.0))))
-            gx_0 = (gx_0 - (share_3 * getat(came_3, 1.0)))
-            gy_0 = (gy_0 - (share_3 * getat(came_3, 2.0)))
-          end
+          came_3 = (truthy(stands_on(self, z_3, px_2, py_2)) ? (Any[0.0, 0.0, 0.0]) : (sent_to(self, z_3, px_2, py_2)))
+          share_3 = ((rate_2 * activity(self, getat(came_3, 0.0))) / ((truthy(crowd(self)) ? ((1.0 + stood_2)) : (1.0))))
+          gx_0 = (gx_0 - (share_3 * getat(came_3, 1.0)))
+          gy_0 = (gy_0 - (share_3 * getat(came_3, 2.0)))
         end
       end
     end

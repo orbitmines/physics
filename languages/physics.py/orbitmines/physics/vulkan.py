@@ -17,7 +17,7 @@ import sys
 if "WGPU_BACKEND_TYPE" not in os.environ:
     os.environ["WGPU_BACKEND_TYPE"] = "Metal" if sys.platform == "darwin" else ("D3D12" if sys.platform == "win32" else "Vulkan")
 
-KERNELS = r"""//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE LEAD CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
+KERNELS = r"""//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE CARRY LITCARRY LITPUT PUT TAGCARRY@z TAGPUT@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
 #version 450
 #define f32 float
 #define u32 uint
@@ -89,8 +89,8 @@ u32 sA(u32 a, u32 c) {
   return (10u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;
 }
 
-u32 lA(u32 i) {
-  return (11u + 2u * (P.tags - 1u)) * P.cells * P.A + i;
+u32 lA(u32 a, u32 c) {
+  return (11u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;
 }
 
 i32 tap(u32 c, u32 a, f32 sign, u32 k) {
@@ -118,10 +118,6 @@ u32 opp(u32 a) {
   return (a + P.A / 2u) % P.A;
 }
 
-f32 owns(u32 c, u32 a) {
-  return clampf(st[gA(a, c)] * (P.DEG / f32_of_u(P.A)), 0.0, 1.0);
-}
-
 i32 hopc(u32 c, u32 a) {
   i32 hx = i32_of_f(select(-floor(0.5 - dir[a].z), floor(dir[a].z + 0.5), dir[a].z >= 0.0));
   i32 hy = i32_of_f(select(-floor(0.5 - dir[a].w), floor(dir[a].w + 0.5), dir[a].w >= 0.0));
@@ -138,19 +134,7 @@ f32 view(u32 a, u32 c) {
 }
 
 f32 moving(u32 a, u32 c) {
-  return view(a, c);
-}
-
-f32 moving_of(u32 z, u32 a, u32 c) {
-  f32 had = 0.0;
-  f32 whole = 0.0;
-  had = st[bA(z, a, c)];
-  whole = st[wA(a, c)];
-  if (had <= 0.0 || whole <= 0.0) { return 0.0; }
-  f32 f = 0.0;
-  f = (whole + st[tA(a, c)] + st[aA(a, c)]) / whole;
-  if (f < 0.0) { f = 0.0; }
-  return had * f;
+  return maxf(0.0, view(a, c) - st[lA(a, c)]);
 }
 
 f32 crossing(u32 i, u32 j) {
@@ -169,44 +153,6 @@ f32 crossing(u32 i, u32 j) {
   alli = alli / wi;
   allj = allj / wj;
   return f1i * (allj - f1j) + (alli - f1i) * f1j;
-}
-
-f32 bodily(u32 i) {
-  f32 w = st[P.cells * P.A + i];
-  if (w <= 0.0) { return 0.0; }
-  f32 b = 0.0;
-  for (u32 z = 0u; z < P.tags - 1u; z++) {
-    b = b + st[(9u + 2u * z) * P.cells * P.A + i];
-  }
-  return clampf(b / w, 0.0, 1.0);
-}
-
-f32 others_fold(u32 tag, u32 c, u32 b) {
-  i32 q = hopc(c, b);
-  if (q < 0) { return 0.0; }
-  u32 qc = u32_of_i(q);
-  u32 a = opp(b);
-  u32 i = a * P.cells + qc;
-  f32 whole = st[P.cells * P.A + i];
-  if (whole <= 0.0) { return 0.0; }
-  f32 own = 0.0;
-  if (tag >= 1u && tag < P.tags) { own = st[(9u + 2u * (tag - 1u)) * P.cells * P.A + i] / whole; }
-  f32 body = bodily(i);
-  f32 others = body - own;
-  f32 written = (st[3u * P.cells * P.A + i] - st[8u * P.cells * P.A + i]) * (P.DEG / f32_of_u(P.A));
-  if (others <= 0.0 || written <= 0.0) { return 0.0; }
-  f32 there_b = 0.0;
-  f32 inside = 0.0;
-  for (u32 k = 0u; k < 4u; k++) {
-    i32 to = tap(qc, a, 1.0, k);
-    f32 tw = tapw(qc, a, 1.0, k);
-    if (to >= 0) {
-      inside = inside + tw;
-      there_b = there_b + tw * bodily(b * P.cells + u32_of_i(to));
-    }
-  }
-  if (inside < 1.0) { there_b = there_b + (1.0 - inside) * bodily(b * P.cells + qc); }
-  return written * others * (1.0 - 0.5 * there_b) / (0.5 + 0.5 * (body - there_b));
 }
 
 f32 meet0_gate(f32 rho, f32 nf) {
@@ -534,10 +480,9 @@ void main() {
   for (u32 b = 0u; b < P.A; b++) {
     st[sA(0u, 2u * P.holes * P.A + i * P.A + b)] = select(0.0, st[gA(b, nc)], inside == 1u);
   }
-  for (u32 b = 0u; b < P.A; b++) {
-    st[sA(0u, (2u + P.A) * P.holes * P.A + i * P.A + b)] = st[lA(P.holes * P.A + i * P.A + b)];
-  }
-  st[sA(0u, (2u + 2u * P.A) * P.holes * P.A + i)] = st[lA(i)];
+  f32 rho = cel[0u * P.cells + c];
+  f32 nf = cel[1u * P.cells + c];
+  st[sA(0u, (2u + P.A) * P.holes * P.A + i)] = st[lA(opp(a), c)] * (P.DEG / f32_of_u(P.A)) * (meet0_gate(rho, nf) * meet0_folds(rho, nf) / 2.0 + meet1_gate(rho, nf) * meet1_folds(rho, nf) / 2.0 + meet2_gate(rho, nf) * meet2_folds(rho, nf) / 2.0 + meet3_gate(rho, nf) * meet3_folds(rho, nf) / 2.0);
 }
 
 //! kernel APPLY over one
@@ -550,12 +495,17 @@ void main() {
     f32 amount = dir[P.A + 2u * 64u + 7u + e].y;
     i32 tag = i32_of_f(dir[P.A + 2u * 64u + 7u + e].z);
     f32 kind = dir[P.A + 2u * 64u + 7u + e].w;
-    st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + amount;
     if (kind < 0.5) {
+      st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + amount;
       st[5u * P.cells * P.A + k] = st[5u * P.cells * P.A + k] + amount;
     } else {
-      st[6u * P.cells * P.A + k] = st[6u * P.cells * P.A + k] + amount;
-      if (tag > 0 && tag < i32_of_u(P.tags)) { st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] = st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] + amount; }
+    f32 room = amount * (1.0 - clampf(st[k] + st[2u * P.cells * P.A + k], 0.0, 1.0));
+    u32 L = (11u + 2u * (P.tags - 1u)) * P.cells * P.A + k;
+    f32 gain = amount * (1.0 - clampf(st[L], 0.0, 1.0));
+      st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + room;
+      st[6u * P.cells * P.A + k] = st[6u * P.cells * P.A + k] + room;
+      st[L] = st[L] + gain;
+      if (tag > 0 && tag < i32_of_u(P.tags)) { st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] = st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] + gain; }
     }
   }
 }
@@ -576,7 +526,6 @@ void main() {
     f32 facing = 0.0;
     f32 mixed = 0.0;
     f32 inside = 0.0;
-    f32 there_b = 0.0;
     for (u32 q = 0u; q < 4u; q++) {
       i32 to = tap(c, a, 1.0, q);
       f32 tw = tapw(c, a, 1.0, q);
@@ -586,7 +535,6 @@ void main() {
         f32 aj = clampf(st[P.cells * P.A + j], 0.0, 1.0);
         facing = facing + tw * aj;
         mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
-        there_b = there_b + tw * bodily(j);
       }
     }
     if (inside < 1.0) {
@@ -594,15 +542,13 @@ void main() {
       f32 am = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
       facing = facing + (1.0 - inside) * am;
       mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
-      there_b = there_b + (1.0 - inside) * bodily(jm);
     }
       f32 w = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet0_gate(rho, nf);
       if (w > 0.0) {
         st[kA(a, c)] = st[kA(a, c)] + w * meet0_rays(rho, nf) / 2.0;
         f32 ds = w * meet0_space(rho, nf) / 2.0;
         dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
-        f32 mine = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
-        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet0_folds(rho, nf) * mine);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet0_folds(rho, nf) / 2.0);
         gone = gone + maxf(0.0, w * meet0_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
         cross = cross + maxf(0.0, w * meet0_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
@@ -612,7 +558,6 @@ void main() {
     f32 facing = 0.0;
     f32 mixed = 0.0;
     f32 inside = 0.0;
-    f32 there_b = 0.0;
     for (u32 q = 0u; q < 4u; q++) {
       i32 to = tap(c, a, 1.0, q);
       f32 tw = tapw(c, a, 1.0, q);
@@ -622,7 +567,6 @@ void main() {
         f32 aj = clampf(st[P.cells * P.A + j], 0.0, 1.0);
         facing = facing + tw * aj;
         mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
-        there_b = there_b + tw * bodily(j);
       }
     }
     if (inside < 1.0) {
@@ -630,15 +574,13 @@ void main() {
       f32 am = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
       facing = facing + (1.0 - inside) * am;
       mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
-      there_b = there_b + (1.0 - inside) * bodily(jm);
     }
       f32 w = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet1_gate(rho, nf);
       if (w > 0.0) {
         st[kA(a, c)] = st[kA(a, c)] + w * meet1_rays(rho, nf) / 2.0;
         f32 ds = w * meet1_space(rho, nf) / 2.0;
         dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
-        f32 mine = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
-        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet1_folds(rho, nf) * mine);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet1_folds(rho, nf) / 2.0);
         gone = gone + maxf(0.0, w * meet1_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
         cross = cross + maxf(0.0, w * meet1_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
@@ -648,7 +590,6 @@ void main() {
     f32 facing = 0.0;
     f32 mixed = 0.0;
     f32 inside = 0.0;
-    f32 there_b = 0.0;
     for (u32 q = 0u; q < 4u; q++) {
       i32 to = tap(c, a, 1.0, q);
       f32 tw = tapw(c, a, 1.0, q);
@@ -658,7 +599,6 @@ void main() {
         f32 aj = clampf(st[P.cells * P.A + j], 0.0, 1.0);
         facing = facing + tw * aj;
         mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
-        there_b = there_b + tw * bodily(j);
       }
     }
     if (inside < 1.0) {
@@ -666,15 +606,13 @@ void main() {
       f32 am = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
       facing = facing + (1.0 - inside) * am;
       mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
-      there_b = there_b + (1.0 - inside) * bodily(jm);
     }
       f32 w = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet2_gate(rho, nf);
       if (w > 0.0) {
         st[kA(a, c)] = st[kA(a, c)] + w * meet2_rays(rho, nf) / 2.0;
         f32 ds = w * meet2_space(rho, nf) / 2.0;
         dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
-        f32 mine = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
-        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet2_folds(rho, nf) * mine);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet2_folds(rho, nf) / 2.0);
         gone = gone + maxf(0.0, w * meet2_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
         cross = cross + maxf(0.0, w * meet2_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
@@ -684,7 +622,6 @@ void main() {
     f32 facing = 0.0;
     f32 mixed = 0.0;
     f32 inside = 0.0;
-    f32 there_b = 0.0;
     for (u32 q = 0u; q < 4u; q++) {
       i32 to = tap(c, a, 1.0, q);
       f32 tw = tapw(c, a, 1.0, q);
@@ -694,7 +631,6 @@ void main() {
         f32 aj = clampf(st[P.cells * P.A + j], 0.0, 1.0);
         facing = facing + tw * aj;
         mixed = mixed + tw * aj * crossing(a * P.cells + c, j);
-        there_b = there_b + tw * bodily(j);
       }
     }
     if (inside < 1.0) {
@@ -702,15 +638,13 @@ void main() {
       f32 am = clampf(st[P.cells * P.A + jm], 0.0, 1.0);
       facing = facing + (1.0 - inside) * am;
       mixed = mixed + (1.0 - inside) * am * crossing(a * P.cells + c, jm);
-      there_b = there_b + (1.0 - inside) * bodily(jm);
     }
       f32 w = clampf(st[wA(a, c)], 0.0, 1.0) * facing * meet3_gate(rho, nf);
       if (w > 0.0) {
         st[kA(a, c)] = st[kA(a, c)] + w * meet3_rays(rho, nf) / 2.0;
         f32 ds = w * meet3_space(rho, nf) / 2.0;
         dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));
-        f32 mine = 0.5 + 0.5 * (bodily(a * P.cells + c) - there_b);
-        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet3_folds(rho, nf) * mine);
+        st[fA(a, c)] = maxf(0.0, st[fA(a, c)] + w * meet3_folds(rho, nf) / 2.0);
         gone = gone + maxf(0.0, w * meet3_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));
         cross = cross + maxf(0.0, w * meet3_folds(rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);
       }
@@ -885,50 +819,6 @@ void main() {
   cel[(7u + P.tags) * P.cells + c] = inside;
 }
 
-//! kernel LEAD over holes*A
-layout(local_size_x = 64) in;
-void main() {
-  u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
-  if (i >= P.holes * P.A) { return; }
-  u32 h = i / P.A;
-  u32 a = i % P.A;
-  i32 cx = i32_of_f(dir[P.A + h].x);
-  i32 cy = i32_of_f(dir[P.A + h].y);
-  u32 tag = u32_of_i(i32_of_f(dir[P.A + h].w));
-  for (u32 b = 0u; b < P.A; b++) {
-    st[lA(P.holes * P.A + i * P.A + b)] = 0.0;
-  }
-  if (a == 0u) {
-  for (u32 b = 0u; b < P.A; b++) {
-    st[lA(h * P.A + b)] = 0.0;
-  }
-  }
-  if (cx < 0 || cy < 0 || cx >= i32_of_u(P.N) || cy >= i32_of_u(P.N)) { return; }
-  u32 c = u32_of_i(cy) * P.N + u32_of_i(cx);
-  if (a == 0u) {
-  f32 total = 0.0;
-  for (u32 b = 0u; b < P.A; b++) {
-    total = total + others_fold(tag, c, b);
-  }
-  for (u32 b = 0u; b < P.A; b++) {
-    st[lA(h * P.A + b)] = others_fold(tag, c, b) / maxf(1.0, total);
-  }
-  }
-  i32 nx = cx + i32_of_f(select(-floor(0.5 - dir[a].x), floor(dir[a].x + 0.5), dir[a].x >= 0.0));
-  i32 ny = cy + i32_of_f(select(-floor(0.5 - dir[a].y), floor(dir[a].y + 0.5), dir[a].y >= 0.0));
-  if (nx < 0 || ny < 0 || nx >= i32_of_u(P.N) || ny >= i32_of_u(P.N)) { return; }
-  u32 nc = u32_of_i(ny) * P.N + u32_of_i(nx);
-  if (true) {
-  f32 total = 0.0;
-  for (u32 b = 0u; b < P.A; b++) {
-    total = total + others_fold(tag, nc, b);
-  }
-  for (u32 b = 0u; b < P.A; b++) {
-    st[lA(P.holes * P.A + i * P.A + b)] = others_fold(tag, nc, b) / maxf(1.0, total);
-  }
-  }
-}
-
 //! kernel CARRY over cells*A
 layout(local_size_x = 64) in;
 void main() {
@@ -941,51 +831,54 @@ void main() {
     i32 src = tap(c, a, -1.0, q);
     if (src >= 0) {
       f32 sw = tapw(c, a, -1.0, q);
-      got = got + sw * moving(a, u32_of_i(src)) * cel[4u * P.cells + u32_of_i(src)] * (1.0 - owns(u32_of_i(src), a));
-    }
-  }
-  for (u32 q = 0u; q < 4u; q++) {
-    i32 src2 = tap(c, a, -2.0, q);
-    if (src2 >= 0) {
-      f32 sw2 = tapw(c, a, -2.0, q);
-      got = got + sw2 * moving(a, u32_of_i(src2)) * cel[4u * P.cells + u32_of_i(src2)] * owns(u32_of_i(src2), a);
-      f32 fa = st[gA(a, u32_of_i(src2))];
-      if (fa > 0.0) {
+      f32 folded = 0.0;
+      f32 evenly = 0.0;
       for (u32 b = 0u; b < P.A; b++) {
-        got = got + sw2 * moving(b, u32_of_i(src2)) * 2.0 * fa * cel[4u * P.cells + u32_of_i(src2)] * (P.DEG / f32_of_u(P.A));
+        folded = folded + st[fA(b, u32_of_i(src))] * 2.0 * (P.DEG / f32_of_u(P.A));
+        evenly = evenly + moving(b, u32_of_i(src)) / f32_of_u(P.A);
       }
-      }
+      got = got + sw * (moving(a, u32_of_i(src)) + folded * evenly) / (1.0 + folded);
     }
   }
-  st[sA(a, c)] = got;
+
+  st[nA(a, c)] = got;
 }
 
-//! kernel FUNNEL over cells*A
+//! kernel LITCARRY over cells*A
 layout(local_size_x = 64) in;
 void main() {
   u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
   if (i >= P.cells * P.A) { return; }
   u32 a = i / P.cells;
   u32 c = i % P.cells;
-  f32 stays = 1.0;
   f32 got = 0.0;
-  f32 own = select(0.0, st[swA(opp(a), c)], hopc(c, opp(a)) >= 0);
-  f32 mine_t = cel[(7u + P.tags) * P.cells + c] - own;
-  f32 mine_s = select(1.0, 1.0 / mine_t, mine_t > 1.0);
-  for (u32 b = 0u; b < P.A; b++) {
-    if (b != opp(a)) {
-      i32 h = hopc(c, b);
-      if (h >= 0) { stays = stays - st[swA(b, c)] * mine_s; }
-      i32 q = hopc(c, opp(b));
-      if (q >= 0) {
-        f32 q_own = select(0.0, st[swA(opp(a), u32_of_i(q))], hopc(u32_of_i(q), opp(a)) >= 0);
-        f32 q_t = cel[(7u + P.tags) * P.cells + u32_of_i(q)] - q_own;
-        f32 q_s = select(1.0, 1.0 / q_t, q_t > 1.0);
-        got = got + st[sA(a, u32_of_i(q))] * st[swA(b, u32_of_i(q))] * q_s;
-      }
+  for (u32 q = 0u; q < 4u; q++) {
+    i32 src = tap(c, a, -1.0, q);
+    if (src >= 0) {
+      got = got + tapw(c, a, -1.0, q) * st[lA(a, u32_of_i(src))];
     }
   }
-  st[nA(a, c)] = got + st[sA(a, c)] * maxf(0.0, stays);
+  st[sA(a, c)] = got;
+}
+
+//! kernel LITPUT over cells*A
+layout(local_size_x = 64) in;
+void main() {
+  u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
+  if (i >= P.cells * P.A) { return; }
+  u32 a = i / P.cells;
+  u32 c = i % P.cells;
+  st[lA(a, c)] = st[sA(a, c)];
+}
+
+//! kernel PUT over cells*A
+layout(local_size_x = 64) in;
+void main() {
+  u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
+  if (i >= P.cells * P.A) { return; }
+  u32 a = i / P.cells;
+  u32 c = i % P.cells;
+  st[nA(a, c)] = st[nA(a, c)] + st[lA(a, c)];
 }
 
 //! kernel TAGCARRY over cells*A
@@ -999,52 +892,20 @@ void main() {
   for (u32 q = 0u; q < 4u; q++) {
     i32 src = tap(c, a, -1.0, q);
     if (src >= 0) {
-      f32 sw = tapw(c, a, -1.0, q);
-      got = got + sw * moving_of(P.z, a, u32_of_i(src)) * cel[4u * P.cells + u32_of_i(src)] * (1.0 - owns(u32_of_i(src), a));
-    }
-  }
-  for (u32 q = 0u; q < 4u; q++) {
-    i32 src2 = tap(c, a, -2.0, q);
-    if (src2 >= 0) {
-      f32 sw2 = tapw(c, a, -2.0, q);
-      got = got + sw2 * moving_of(P.z, a, u32_of_i(src2)) * cel[4u * P.cells + u32_of_i(src2)] * owns(u32_of_i(src2), a);
-      f32 fa = st[gA(a, u32_of_i(src2))];
-      if (fa > 0.0) {
-      for (u32 b = 0u; b < P.A; b++) {
-        got = got + sw2 * moving_of(P.z, b, u32_of_i(src2)) * 2.0 * fa * cel[4u * P.cells + u32_of_i(src2)] * (P.DEG / f32_of_u(P.A));
-      }
-      }
+      got = got + tapw(c, a, -1.0, q) * st[bA(P.z, a, u32_of_i(src))];
     }
   }
   st[sA(a, c)] = got;
 }
 
-//! kernel TAGFUNNEL over cells*A
+//! kernel TAGPUT over cells*A
 layout(local_size_x = 64) in;
 void main() {
   u32 i = gl_GlobalInvocationID.y * 1024u * 64u + gl_GlobalInvocationID.x;
   if (i >= P.cells * P.A) { return; }
   u32 a = i / P.cells;
   u32 c = i % P.cells;
-  f32 stays = 1.0;
-  f32 got = 0.0;
-  f32 own = select(0.0, st[swA(opp(a), c)], hopc(c, opp(a)) >= 0);
-  f32 mine_t = cel[(7u + P.tags) * P.cells + c] - own;
-  f32 mine_s = select(1.0, 1.0 / mine_t, mine_t > 1.0);
-  for (u32 b = 0u; b < P.A; b++) {
-    if (b != opp(a)) {
-      i32 h = hopc(c, b);
-      if (h >= 0) { stays = stays - st[swA(b, c)] * mine_s; }
-      i32 q = hopc(c, opp(b));
-      if (q >= 0) {
-        f32 q_own = select(0.0, st[swA(opp(a), u32_of_i(q))], hopc(u32_of_i(q), opp(a)) >= 0);
-        f32 q_t = cel[(7u + P.tags) * P.cells + u32_of_i(q)] - q_own;
-        f32 q_s = select(1.0, 1.0 / q_t, q_t > 1.0);
-        got = got + st[sA(a, u32_of_i(q))] * st[swA(b, u32_of_i(q))] * q_s;
-      }
-    }
-  }
-  st[bA(P.z, a, c)] = got + st[sA(a, c)] * maxf(0.0, stays);
+  st[bA(P.z, a, c)] = st[sA(a, c)];
 }
 
 //! kernel SETTLE over cells*A
@@ -1144,8 +1005,6 @@ class _Line:
         self.gathered = []
         # where each body's neighbours' folds sit in `gathered`: cell -> offset of its block of A
         self.around = {}
-        # and what other bodies' rays folded of each cell a body may step onto (Field.led): (body, cell) -> offset of its block of A
-        self.swallowed = {}
         self.entries = []
 
     def column_of(self, c):
@@ -1172,34 +1031,24 @@ class _Line:
         return float(self.gathered[h * self.f.A + a]) if 0 <= h < MAXH and len(self.gathered) > h * self.f.A + a else 0.0
 
     def sinks_at(self, c):
-        """where a body's own cell is going (Field.sinks_at): into each hub that swallowed it, by that hub's share, off the block gathered for it"""
+        """where a body's own cell is going (Field.sinks_at): toward what sends the source rays arriving at it, off the block gathered for it"""
         from . import Vector
         A = self.f.A
         nh = min(len(self.f.holes), MAXH)
         h = int(self.f.blocks[c]) - 1
         x = y = 0.0
         if 0 <= h < MAXH:
-            off = (2 + 2 * A) * nh * A + h * A
+            off = (2 + A) * nh * A + h * A
             for b in range(A):
                 s = float(self.gathered[off + b]) if len(self.gathered) > off + b else 0.0
                 x += s * self.hx[b] / self.f.K
                 y += s * self.hy[b] / self.f.K
         return Vector(components=[x, y])
 
-    def drift_from(self, c, d, who=None):
-        """where a landing at c along d has gone (Field.drift_from): its sender's share leads through, a step further along d; other hubs' shares lead into them"""
+    def drift_from(self, c, d):
+        """where a landing has gone, against where it was made: nowhere, a step leads there already (Field.drift_from)"""
         from . import Vector
-        off = self.swallowed.get((next((k for k, h in enumerate(self.f.holes) if h is who), -1), c))
-        x = y = 0.0
-        A = self.f.A
-        src = (d + A // 2) % A
-        if off is not None:
-            for b in range(A):
-                s = float(self.gathered[off + b]) if len(self.gathered) > off + b else 0.0
-                along = d if b == src else b
-                x += s * self.hx[along] / self.f.K
-                y += s * self.hy[along] / self.f.K
-        return Vector(components=[x, y])
+        return Vector(components=[0.0, 0.0])
 
     def folds_at(self, c):
         """the folds at a cell as the tick opened, per heading, as folds of the lattice's ways (Field.folds_at): a body's own cell, or a cell one step across any heading from one"""
@@ -1368,18 +1217,14 @@ class GPUField:
         stages = self._stages()
         self._submit(stages[0])
         nh = min(len(self.holes), MAXH)
-        self.line.gathered = self._read(self.st, (3 + 2 * self.A) * nh * self.A, (10 + 2 * (self.tags - 1)) * self.cells * self.A * 4) if nh else []
+        self.line.gathered = self._read(self.st, (3 + self.A) * nh * self.A, (10 + 2 * (self.tags - 1)) * self.cells * self.A * 4) if nh else []
         self.line.around = {}
-        self.line.swallowed = {}
         for k, h in enumerate(self.holes[:nh]):
             if h.cells:
                 for a in range(self.A):
                     nc = self.line.hop_from(h.cells[0].index, a)
                     if nc >= 0:
                         self.line.around[nc] = 2 * nh * self.A + (k * self.A + a) * self.A
-                    on = self.line.near_from(h.cells[0].index, a)
-                    if on >= 0:
-                        self.line.swallowed[(k, on)] = (2 + self.A) * nh * self.A + (k * self.A + a) * self.A
         self.line.entries = []
         Bodies.radiate(self.line, self.rules, self.holes)
         if self.line.entries:

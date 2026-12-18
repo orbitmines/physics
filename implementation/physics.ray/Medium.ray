@@ -1370,7 +1370,7 @@ Medium := class < theory: Theory, N: N, A: N, K: N {
   /*
    * WHERE A POINT AT (x, y) IS GOING (Transport: `sinks`): into the point that folds it. A ray of it is met, and the
    * point folded that way, at the meeting term's share times what faces it from that way - a body's rays, come from
-   * that body - against the draw's own straight on. Rays of plane `zown` are its own and face it never. A point that
+   * that body - against the draw's own straight on - whoever sent them; only the source standing on the point itself sends it nothing (`stands_on`). A point that
    * is going somewhere meets what faces it the sooner for going at it, the later for going away
    */
   /*
@@ -1398,6 +1398,11 @@ Medium := class < theory: Theory, N: N, A: N, K: N {
    * differ in sign exactly where the record is deepest, which is where a field is strong, so it is a knob and measured
    */
   crowd: boolean = true
+  /* whether the source of plane z stands on the point at (px, py), nearer than one step: it lights its neighbours' rays and none at its own point, so that point never faces it */
+  stands_on (z: N, px: Real, py: Real): boolean => {
+    h := this.body_of(z)
+    h != None & Fmt.hypot(px - h.x, py - h.y) < Real.of(this.K)
+  }
   pull_at (x: Real, y: Real, zown: N, vx: Real, vy: Real): Real[] => {
     held := this.local_rays ? this.pull_local(x, y, zown) : [0, 0]
     return this.recurred(x, y, held) if this.local_rays
@@ -1414,13 +1419,11 @@ Medium := class < theory: Theory, N: N, A: N, K: N {
         stood := this.tap(this.stand, 0, px, py, 0)
         Array.range(this.planes - 1).for(i => {
           z := i + 1
-          unless z == zown {
-            came := this.sent_to(z, px, py)
-            /* what comes at this point comes the way out from that body, so the point is folded toward it */
-            share := rate * this.activity(came[0]) / (this.crowd ? 1 + stood : 1)
-            gx = gx - share * came[1]
-            gy = gy - share * came[2]
-          }
+          came := this.stands_on(z, px, py) ? [0, 0, 0] : this.sent_to(z, px, py)
+          /* what comes at this point comes the way out from that body, so the point is folded toward it */
+          share := rate * this.activity(came[0]) / (this.crowd ? 1 + stood : 1)
+          gx = gx - share * came[1]
+          gy = gy - share * came[2]
         })
       })
     })

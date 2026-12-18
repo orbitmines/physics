@@ -1406,7 +1406,7 @@ Cell <- ray_class("Cell", Node, function(cl) {
     NULL
   })
   method(cl, "drift", function(d = NULL, ...) {
-    return(self$of$drift_from(self$index, d, self$source))
+    return(self$of$drift_from(self$index, d))
     NULL
   })
   getter(cl, "potential", function() {
@@ -1530,6 +1530,33 @@ Bodies <- ray_class("Bodies", Node, function(cl) {
     .set(h, "cells", (if (truthy(lt(c, 0))) lst() else lst(stood)))
     NULL
   })
+  statik(cl, "further", function(h = NULL, ...) {
+    if (truthy((!truthy(h$stepped)))) {
+      return(NULL)
+    }
+    g <- h$world$geometry
+    d <- elem(m_most(rng(g$DEG), function(e = NULL, ...) {
+      return(h$advance$along(g$V(e)))
+      NULL
+    }), 1)
+    if (truthy(lt(h$advance$along(g$V(d)), g$steps(d)))) {
+      return(NULL)
+    }
+    there <- h$ahead(d)
+    if (truthy((if (truthy(.x <- (!truthy(m_every(there, function(v = NULL, ...) {
+      return((!eq(v, NULL)))
+      NULL
+    }))))) .x else (!truthy(m_every(there, function(v = NULL, ...) {
+      return((if (truthy(.x <- v$vacuum)) .x else eq(v$source, h)))
+      NULL
+    })))))) {
+      return(NULL)
+    }
+    .set(h, "cells", there)
+    .set(h, "advance", r_sub(h$advance, r_mul(g$V(d), g$steps(d))))
+    return(Bodies$further(h))
+    NULL
+  })
   statik(cl, "transport", function(of = NULL, rules = NULL, holes = NULL, ...) {
     about <- filt(rules, function(r = NULL, ...) {
       return(eq(r$over, "Source"))
@@ -1540,6 +1567,7 @@ Bodies <- ray_class("Bodies", Node, function(cl) {
         if (truthy((if (truthy(.x <- eq(rule$where, NULL))) .x else rule$where(h)))) {
           rule$apply(h)
         }
+        Bodies$further(h)
         if (truthy(h$stepped)) {
           .set(h, "moved", r_add(h$moved, 1))
           first_ <- elem(h$cells, 0)
@@ -1617,6 +1645,8 @@ Field <- ray_class("Field", Node, function(cl) {
   field(cl, "emitted", function() filled(r_mul(self$cells, self$A), 0))
   field(cl, "out", function() filled(r_mul(self$cells, self$A), 0))
   field(cl, "tags", function() 1)
+  field(cl, "lit", function() filled(r_mul(self$cells, self$A), 0))
+  field(cl, "lit_now", function() filled(r_mul(self$cells, self$A), 0))
   field(cl, "by", function() m_map(rng(r_sub(self$tags, 1)), function(z = NULL, ...) {
     return(filled(r_mul(self$cells, self$A), 0))
     NULL
@@ -1683,10 +1713,6 @@ Field <- ray_class("Field", Node, function(cl) {
   })
   method(cl, "back", function(c = NULL, a = NULL, ...) {
     return(self$taps(r_sub(r_mod(c, self$N), r_mul(self$K, elem(self$ux, a))), r_sub(r_div((r_sub(c, r_mod(c, self$N))), self$N), r_mul(self$K, elem(self$uy, a)))))
-    NULL
-  })
-  method(cl, "back2", function(c = NULL, a = NULL, ...) {
-    return(self$taps(r_sub(r_mod(c, self$N), r_mul(r_mul(2, self$K), elem(self$ux, a))), r_sub(r_div((r_sub(c, r_mod(c, self$N))), self$N), r_mul(r_mul(2, self$K), elem(self$uy, a)))))
     NULL
   })
   method(cl, "inside", function(ts = NULL, ...) {
@@ -1868,84 +1894,15 @@ Field <- ray_class("Field", Node, function(cl) {
     if (!is.null(.r)) return(.r[[1]])
     NULL
   })
-  field(cl, "led", function() Node$new())
-  getter(cl, "lead", function() {
-    self$led <- Node$new()
-    .r <- for_range(len(self$holes), function(k) {
-      h <- elem(self$holes, k)
-      .r <- for_each(h$cells, function(cell) {
-        spots <- filt(m_concat(lst(cell$index), m_map(rng(self$A), function(d = NULL, ...) {
-          return(self$near_from(cell$index, d))
-          NULL
-        })), function(c = NULL, ...) {
-          return(ge(c, 0))
-          NULL
-        })
-        .r <- for_each(spots, function(c) {
-          key <- "" %+% text_of(k) %+% ":" %+% text_of(c) %+% ""
-          got <- m_map(rng(self$A), function(b = NULL, ...) {
-            return(self$others_fold(h$tag, c, b))
-            NULL
-          })
-          total <- m_sum(got)
-          set_at(self$led, key, (if (truthy(gt(total, 1))) m_map(got, function(x = NULL, ...) {
-            return(r_div(x, total))
-            NULL
-          }) else got))
-          CONTINUE
-        })
-        if (!is.null(.r)) return(.r[[1]])
-        CONTINUE
-      })
-      if (!is.null(.r)) return(.r[[1]])
-      CONTINUE
-    })
-    if (!is.null(.r)) return(.r[[1]])
-    NULL
-  })
-  method(cl, "others_fold", function(tag = NULL, c = NULL, b = NULL, ...) {
-    q <- self$hop_from(c, b)
-    if (truthy(lt(q, 0))) {
-      return(0)
-    }
-    a <- self$opposite(b)
-    i <- r_add(r_mul(a, self$cells), q)
-    whole <- elem(self$was, i)
-    if (truthy(le(whole, 0))) {
-      return(0)
-    }
-    mine <- (if (truthy(((if (truthy(.x <- (if (truthy(.x <- eq(tag, NULL))) .x else lt(tag, 1)))) .x else ge(tag, self$tags))))) 0 else r_div(elem(elem(self$by, r_sub(tag, 1)), i), whole))
-    others <- r_sub(self$bodily(i), mine)
-    written <- r_mul((r_sub(elem(self$fold, i), elem(self$fold_was, i))), self$edge)
-    if (truthy((if (truthy(.x <- le(others, 0))) .x else le(written, 0)))) {
-      return(0)
-    }
-    ts <- self$hop(q, a)
-    there <- 0
-    .r <- for_each(ts, function(tp) {
-      .w("there", r_add(there, r_mul(elem(tp, 1), self$bodily(r_add(r_mul(b, self$cells), elem(tp, 0))))))
-      CONTINUE
-    })
-    if (!is.null(.r)) return(.r[[1]])
-    beyond <- r_sub(1, self$inside(ts))
-    if (truthy(gt(beyond, 0))) {
-      .w("there", r_add(there, r_mul(beyond, self$bodily(r_add(r_mul(b, self$cells), q)))))
-    }
-    return(r_div(r_mul(r_mul(written, others), (r_sub(1, r_mul(0.5, there)))), (r_add(0.5, r_mul(0.5, (r_sub(self$bodily(i), there)))))))
-    NULL
-  })
-  method(cl, "led_at", function(who = NULL, c = NULL, ...) {
-    k <- (if (truthy(eq(who, NULL))) neg(1) else m_index_of(self$holes, who))
-    key <- "" %+% text_of(k) %+% ":" %+% text_of(c) %+% ""
-    return(or_else(elem(self$led, key), filled(self$A, 0)))
-    NULL
-  })
   method(cl, "sinks_at", function(c = NULL, ...) {
     x <- 0
     y <- 0
-    led <- self$led_at(self$source_at(c), c)
+    rate <- r_mul(self$edge, m_sum(m_map(self$facing, function(t = NULL, ...) {
+      return(r_div(r_mul(self$share(t, c), self$count(t, "folds", c)), 2))
+      NULL
+    })))
     .r <- for_range(self$A, function(b) {
-      s <- elem(led, b)
+      s <- r_mul(elem(self$lit, r_add(r_mul(self$opposite(b), self$cells), c)), rate)
       .w("x", r_add(x, r_div(r_mul(s, self$hop_x(b)), self$K)))
       .w("y", r_add(y, r_div(r_mul(s, self$hop_y(b)), self$K)))
       CONTINUE
@@ -1954,25 +1911,8 @@ Field <- ray_class("Field", Node, function(cl) {
     return(Vector$new(components = lst(x, y)))
     NULL
   })
-  method(cl, "drift_from", function(c = NULL, d = NULL, who = NULL, ...) {
-    x <- 0
-    y <- 0
-    came <- self$opposite(d)
-    led <- self$led_at(who, c)
-    .r <- for_range(self$A, function(b) {
-      s <- elem(led, b)
-      along <- (if (truthy(eq(b, came))) d else b)
-      .w("x", r_add(x, r_div(r_mul(s, self$hop_x(along)), self$K)))
-      .w("y", r_add(y, r_div(r_mul(s, self$hop_y(along)), self$K)))
-      CONTINUE
-    })
-    if (!is.null(.r)) return(.r[[1]])
-    return(Vector$new(components = lst(x, y)))
-    NULL
-  })
-  method(cl, "owns", function(c = NULL, a = NULL, ...) {
-    s <- r_mul(elem(self$fold_was, r_add(r_mul(a, self$cells), c)), self$edge)
-    return((if (truthy(gt(s, 1))) 1 else s))
+  method(cl, "drift_from", function(c = NULL, d = NULL, ...) {
+    return(Vector$zero(2))
     NULL
   })
   method(cl, "standing_now", function(i = NULL, ...) {
@@ -2024,21 +1964,6 @@ Field <- ray_class("Field", Node, function(cl) {
     if (!is.null(.r)) return(.r[[1]])
     NULL
   })
-  method(cl, "bodily", function(i = NULL, ...) {
-    whole <- elem(self$was, i)
-    if (truthy(le(whole, 0))) {
-      return(0)
-    }
-    b <- 0
-    .r <- for_range(r_sub(self$tags, 1), function(z) {
-      .w("b", r_add(b, elem(elem(self$by, z), i)))
-      CONTINUE
-    })
-    if (!is.null(.r)) return(.r[[1]])
-    .w("b", r_div(b, whole))
-    return((if (truthy(lt(b, 0))) 0 else ((if (truthy(gt(b, 1))) 1 else b))))
-    NULL
-  })
   method(cl, "crossing", function(i = NULL, j = NULL, found = NULL, ...) {
     if (truthy(lt(self$tags, 3))) {
       return(0)
@@ -2077,12 +2002,10 @@ Field <- ray_class("Field", Node, function(cl) {
           ts <- self$hop(c, a)
           facing <- 0
           mixed <- 0
-          there_b <- 0
           .r <- for_each(ts, function(tp) {
             j <- r_add(r_mul(o, self$cells), elem(tp, 0))
             .w("facing", r_add(facing, r_mul(elem(tp, 1), elem(act, j))))
             .w("mixed", r_add(mixed, r_mul(r_mul(elem(tp, 1), elem(act, j)), self$crossing(i, j, found))))
-            .w("there_b", r_add(there_b, r_mul(elem(tp, 1), self$bodily(j))))
             CONTINUE
           })
           if (!is.null(.r)) return(.r[[1]])
@@ -2091,7 +2014,6 @@ Field <- ray_class("Field", Node, function(cl) {
             j <- r_add(r_mul(o, self$cells), c)
             .w("facing", r_add(facing, r_mul(beyond, elem(act, j))))
             .w("mixed", r_add(mixed, r_mul(r_mul(beyond, elem(act, j)), self$crossing(i, j, found))))
-            .w("there_b", r_add(there_b, r_mul(beyond, self$bodily(j))))
           }
           w <- r_mul(r_mul(elem(act, i), facing), self$share(t, c))
           if (truthy(gt(w, 0))) {
@@ -2099,8 +2021,7 @@ Field <- ray_class("Field", Node, function(cl) {
             set_at(self$taken, i, r_add(elem(self$taken, i), rays))
             ds <- r_div(r_mul(w, self$count(t, "space", c)), 2)
             set_at(self$space, c, r_add(elem(self$space, c), r_mul(ds, self$edge)))
-            mine <- r_add(0.5, r_mul(0.5, (r_sub(self$bodily(i), there_b))))
-            f <- r_add(elem(self$fold, i), r_mul(r_mul(w, self$count(t, "folds", c)), mine))
+            f <- r_add(elem(self$fold, i), r_div(r_mul(w, self$count(t, "folds", c)), 2))
             set_at(self$fold, i, (if (truthy(lt(f, 0))) 0 else f))
             folded <- r_div(r_mul(w, self$count(t, "folds", c)), 2)
             lost <- (if (truthy(gt(folded, 0))) folded else 0)
@@ -2119,21 +2040,9 @@ Field <- ray_class("Field", Node, function(cl) {
     NULL
   })
   method(cl, "moving", function(a = NULL, c = NULL, ...) {
-    return(self$view(r_add(r_mul(a, self$cells), c)))
-    NULL
-  })
-  method(cl, "moving_of", function(z = NULL, a = NULL, c = NULL, ...) {
     i <- r_add(r_mul(a, self$cells), c)
-    had <- elem(elem(self$by, z), i)
-    whole <- elem(self$was, i)
-    if (truthy((if (truthy(.x <- le(had, 0))) .x else le(whole, 0)))) {
-      return(0)
-    }
-    f <- r_div((r_add(r_add(whole, elem(self$taken, i)), elem(self$absorbed, i))), whole)
-    if (truthy(lt(f, 0))) {
-      .w("f", 0)
-    }
-    return(r_mul(had, f))
+    m <- r_sub(self$view(i), elem(self$lit, i))
+    return((if (truthy(lt(m, 0))) 0 else m))
     NULL
   })
   getter(cl, "turned", function() {
@@ -2144,39 +2053,35 @@ Field <- ray_class("Field", Node, function(cl) {
   method(cl, "carried", function(pop = NULL, ...) {
     out <- filled(r_mul(self$cells, self$A), 0)
     onto_way <- eq(self$turned, "way")
+    folded <- m_map(rng(self$cells), function(c = NULL, ...) {
+      return(r_mul(r_mul(Vertex$WORTH, self$edge), m_sum(m_map(rng(self$A), function(b = NULL, ...) {
+        return(elem(self$fold, r_add(r_mul(b, self$cells), c)))
+        NULL
+      }))))
+      NULL
+    })
+    evenly <- m_map(rng(self$cells), function(c = NULL, ...) {
+      return(r_div(m_sum(m_map(rng(self$A), function(b = NULL, ...) {
+        return((pop)(b, c))
+        NULL
+      })), self$A))
+      NULL
+    })
     .r <- for_range(self$A, function(a) {
       .r <- for_range(self$cells, function(c) {
         got <- 0
         .r <- for_each(self$back(c, a), function(tp) {
           src <- elem(tp, 0)
-          .w("got", r_add(got, r_mul(r_mul(r_mul(elem(tp, 1), (pop)(a, src)), elem(self$keep, src)), (r_sub(1, self$owns(src, a))))))
-          CONTINUE
-        })
-        if (!is.null(.r)) return(.r[[1]])
-        .r <- for_each(self$back2(c, a), function(tp) {
-          src <- elem(tp, 0)
-          .w("got", r_add(got, r_mul(r_mul(r_mul(elem(tp, 1), (pop)(a, src)), elem(self$keep, src)), self$owns(src, a))))
-          if (truthy(onto_way)) {
-            fa <- elem(self$fold_was, r_add(r_mul(a, self$cells), src))
-            if (truthy(gt(fa, 0))) {
-              .r <- for_range(self$A, function(b) {
-                .w("got", r_add(got, r_mul(r_mul(r_mul(r_mul(r_mul(elem(tp, 1), (pop)(b, src)), Vertex$WORTH), fa), elem(self$keep, src)), self$edge)))
-                CONTINUE
-              })
-              if (!is.null(.r)) return(.r[[1]])
-            }
-          }
+          turning <- (if (truthy(onto_way)) r_mul(elem(folded, src), elem(evenly, src)) else 0)
+          .w("got", r_add(got, r_div(r_mul(elem(tp, 1), (r_add((pop)(a, src), turning))), (r_add(1, elem(folded, src))))))
           CONTINUE
         })
         if (!is.null(.r)) return(.r[[1]])
         if (!truthy(onto_way)) {
           .r <- for_range(self$A, function(d) {
-            .r <- for_each(self$back2(c, d), function(tp) {
+            .r <- for_each(self$back(c, d), function(tp) {
               sd <- elem(tp, 0)
-              fd <- elem(self$fold_was, r_add(r_mul(d, self$cells), sd))
-              if (truthy(gt(fd, 0))) {
-                .w("got", r_add(got, r_mul(r_mul(r_mul(r_mul(r_mul(elem(tp, 1), (pop)(a, sd)), Vertex$WORTH), fd), elem(self$keep, sd)), self$edge)))
-              }
+              .w("got", r_add(got, r_div(r_div(r_mul(r_mul(elem(tp, 1), (pop)(a, sd)), elem(folded, sd)), (r_add(1, elem(folded, sd)))), self$A)))
               CONTINUE
             })
             if (!is.null(.r)) return(.r[[1]])
@@ -2191,39 +2096,20 @@ Field <- ray_class("Field", Node, function(cl) {
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
-    return(self$funnelled(out))
+    return(out)
     NULL
   })
-  method(cl, "funnelled", function(landed = NULL, ...) {
+  method(cl, "straight", function(pop = NULL, ...) {
     out <- filled(r_mul(self$cells, self$A), 0)
     .r <- for_range(self$A, function(a) {
       .r <- for_range(self$cells, function(c) {
-        x <- elem(landed, r_add(r_mul(a, self$cells), c))
-        if (truthy(gt(x, 0))) {
-          total <- 0
-          .r <- for_range(self$A, function(b) {
-            if (truthy((if (truthy(.x <- (!eq(b, self$opposite(a))))) ge(self$hop_from(c, b), 0) else .x))) {
-              .w("total", r_add(total, elem(self$swallow, r_add(r_mul(b, self$cells), c))))
-            }
-            CONTINUE
-          })
-          if (!is.null(.r)) return(.r[[1]])
-          scale <- (if (truthy(gt(total, 1))) r_div(1, total) else 1)
-          stays <- 1
-          .r <- for_range(self$A, function(b) {
-            s <- r_mul(elem(self$swallow, r_add(r_mul(b, self$cells), c)), scale)
-            if (truthy((if (truthy(.x <- gt(s, 0))) (!eq(b, self$opposite(a))) else .x))) {
-              h <- self$hop_from(c, b)
-              if (truthy(ge(h, 0))) {
-                set_at(out, r_add(r_mul(a, self$cells), h), r_add(elem(out, r_add(r_mul(a, self$cells), h)), r_mul(x, s)))
-                .w("stays", r_sub(stays, s))
-              }
-            }
-            CONTINUE
-          })
-          if (!is.null(.r)) return(.r[[1]])
-          set_at(out, r_add(r_mul(a, self$cells), c), r_add(elem(out, r_add(r_mul(a, self$cells), c)), r_mul(x, ((if (truthy(lt(stays, 0))) 0 else stays)))))
-        }
+        got <- 0
+        .r <- for_each(self$back(c, a), function(tp) {
+          .w("got", r_add(got, r_mul(elem(tp, 1), elem(pop, r_add(r_mul(a, self$cells), elem(tp, 0))))))
+          CONTINUE
+        })
+        if (!is.null(.r)) return(.r[[1]])
+        set_at(out, r_add(r_mul(a, self$cells), c), got)
         CONTINUE
       })
       if (!is.null(.r)) return(.r[[1]])
@@ -2234,15 +2120,17 @@ Field <- ray_class("Field", Node, function(cl) {
     NULL
   })
   getter(cl, "carry", function() {
-    self$out <- self$carried(function(a = NULL, c = NULL, ...) {
+    own <- self$carried(function(a = NULL, c = NULL, ...) {
       return(self$moving(a, c))
       NULL
     })
+    self$lit <- self$straight(self$lit)
+    self$out <- m_map(rng(r_mul(self$cells, self$A)), function(i = NULL, ...) {
+      return(r_add(elem(own, i), elem(self$lit, i)))
+      NULL
+    })
     .r <- for_range(r_sub(self$tags, 1), function(z) {
-      set_at(self$by, z, self$carried(function(a = NULL, c = NULL, ...) {
-        return(self$moving_of(z, a, c))
-        NULL
-      }))
+      set_at(self$by, z, self$straight(elem(self$by, z)))
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
@@ -2255,6 +2143,7 @@ Field <- ray_class("Field", Node, function(cl) {
     }
     .r <- for_range(r_mul(self$cells, self$A), function(i) {
       set_at(self$n, i, r_add(elem(self$out, i), elem(self$dN, i)))
+      set_at(self$lit, i, r_add(elem(self$lit, i), elem(self$lit_now, i)))
       .r <- for_range(r_sub(self$tags, 1), function(z) {
         set_at(elem(self$by, z), i, r_add(elem(elem(self$by, z), i), elem(elem(self$by_emitted, z), i)))
         CONTINUE
@@ -2381,10 +2270,13 @@ Field <- ray_class("Field", Node, function(cl) {
   method(cl, "light", function(a = NULL, c = NULL, count = NULL, tag = NULL, ...) {
     .r <- for_each(self$point_of(c), function(cell) {
       i <- r_add(r_mul(a, self$cells), cell)
-      set_at(self$dN, i, r_add(elem(self$dN, i), count))
-      set_at(self$emitted, i, r_add(elem(self$emitted, i), count))
+      stood <- self$activity(r_add(elem(self$out, i), elem(self$dN, i)))
+      was_lit <- self$activity(r_add(elem(self$lit, i), elem(self$lit_now, i)))
+      set_at(self$dN, i, r_add(elem(self$dN, i), r_mul(count, (r_sub(1, stood)))))
+      set_at(self$emitted, i, r_add(elem(self$emitted, i), r_mul(count, (r_sub(1, stood)))))
+      set_at(self$lit_now, i, r_add(elem(self$lit_now, i), r_mul(count, (r_sub(1, was_lit)))))
       if (truthy((if (truthy(.x <- (if (truthy(.x <- (!eq(tag, NULL)))) gt(tag, 0) else .x))) lt(tag, self$tags) else .x))) {
-        set_at(elem(self$by_emitted, r_sub(tag, 1)), i, r_add(elem(elem(self$by_emitted, r_sub(tag, 1)), i), count))
+        set_at(elem(self$by_emitted, r_sub(tag, 1)), i, r_add(elem(elem(self$by_emitted, r_sub(tag, 1)), i), r_mul(count, (r_sub(1, was_lit)))))
       }
       CONTINUE
     })
@@ -2470,6 +2362,7 @@ Field <- ray_class("Field", Node, function(cl) {
       set_at(self$taken, i, 0)
       set_at(self$absorbed, i, 0)
       set_at(self$emitted, i, 0)
+      set_at(self$lit_now, i, 0)
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
@@ -2524,7 +2417,6 @@ Field <- ray_class("Field", Node, function(cl) {
             NULL
           }))) {
             self$locate
-            self$lead
             self$carry
           }
         }
@@ -13356,6 +13248,11 @@ Medium <- ray_class("Medium", Node, function(cl) {
     NULL
   })
   field(cl, "crowd", function() TRUE)
+  method(cl, "stands_on", function(z = NULL, px = NULL, py = NULL, ...) {
+    h <- self$body_of(z)
+    return((if (truthy(.x <- (!eq(h, NULL)))) lt(Fmt$hypot(r_sub(px, h$x), r_sub(py, h$y)), self$K) else .x))
+    NULL
+  })
   method(cl, "pull_at", function(x = NULL, y = NULL, zown = NULL, vx = NULL, vy = NULL, ...) {
     held <- (if (truthy(self$local_rays)) self$pull_local(x, y, zown) else lst(0, 0))
     if (truthy(self$local_rays)) {
@@ -13378,12 +13275,10 @@ Medium <- ray_class("Medium", Node, function(cl) {
         stood <- self$tap(self$stand, 0, px, py, 0)
         .r <- for_range(r_sub(self$planes, 1), function(i) {
           z <- r_add(i, 1)
-          if (!truthy(eq(z, zown))) {
-            came <- self$sent_to(z, px, py)
-            share <- r_div(r_mul(rate, self$activity(elem(came, 0))), ((if (truthy(self$crowd)) r_add(1, stood) else 1)))
-            .w("gx", r_sub(gx, r_mul(share, elem(came, 1))))
-            .w("gy", r_sub(gy, r_mul(share, elem(came, 2))))
-          }
+          came <- (if (truthy(self$stands_on(z, px, py))) lst(0, 0, 0) else self$sent_to(z, px, py))
+          share <- r_div(r_mul(rate, self$activity(elem(came, 0))), ((if (truthy(self$crowd)) r_add(1, stood) else 1)))
+          .w("gx", r_sub(gx, r_mul(share, elem(came, 1))))
+          .w("gy", r_sub(gy, r_mul(share, elem(came, 2))))
           CONTINUE
         })
         if (!is.null(.r)) return(.r[[1]])

@@ -42,7 +42,7 @@ Kernels := class {
     ts := terms.filter(t => t.rule != None & t.rule.id == rule.id)
     meet := ts.some(t => !t.settles & !t.transport & t.degree == 2) ? ["MEET{k}", "TAKE"] : []
     create := ts.some(t => !t.settles & !t.transport & t.degree != 2 & !t.outside) ? ["CREATE{k}"] : []
-    carry := ts.some(t => t.transport) ? ["LOCATE", "LEAD", "CARRY", "FUNNEL", "TAGCARRY@z", "TAGFUNNEL@z"] : []
+    carry := ts.some(t => t.transport) ? ["LOCATE", "CARRY", "LITCARRY", "LITPUT", "PUT", "TAGCARRY@z", "TAGPUT@z"] : []
     meet.concat(create).concat(carry)
   }
 
@@ -74,17 +74,18 @@ Kernels := class {
       Kernels.kernel(d, "SNAP", "cells*A", Kernels.snap(d)),
       Kernels.kernel(d, "CLEAR", "cells", Kernels.clear(d)),
       Kernels.kernel(d, "SWEEP", "cells", Kernels.sweep(d)),
-      Kernels.kernel(d, "GATHER", "holes*A", Kernels.gather(d)),
+      Kernels.kernel(d, "GATHER", "holes*A", Kernels.gather(d, meets.length)),
       Kernels.kernel(d, "APPLY", "one", Kernels.apply(d)),
       per_rule.join("\n\n"),
       Kernels.kernel(d, "TAKE", "cells*A", Kernels.take(d)),
       Kernels.kernel(d, "TOTAL", "cells", Kernels.total(d)),
       Kernels.kernel(d, "LOCATE", "cells", Kernels.locate(d)),
-      Kernels.kernel(d, "LEAD", "holes*A", Kernels.lead(d)),
       Kernels.kernel(d, "CARRY", "cells*A", Kernels.carry(d, turned)),
-      Kernels.kernel(d, "FUNNEL", "cells*A", Kernels.funnel(d)),
-      Kernels.kernel(d, "TAGCARRY", "cells*A", Kernels.tagcarry(d, turned)),
-      Kernels.kernel(d, "TAGFUNNEL", "cells*A", Kernels.tagfunnel(d)),
+      Kernels.kernel(d, "LITCARRY", "cells*A", Kernels.straight(d, "lA({d.ctx_args}a, SRC)")),
+      Kernels.kernel(d, "LITPUT", "cells*A", Kernels.put(d, "lA({d.ctx_args}a, c)")),
+      Kernels.kernel(d, "PUT", "cells*A", Kernels.together(d)),
+      Kernels.kernel(d, "TAGCARRY", "cells*A", Kernels.straight(d, "bA({d.ctx_args}P.z, a, SRC)")),
+      Kernels.kernel(d, "TAGPUT", "cells*A", Kernels.put(d, "bA({d.ctx_args}P.z, a, c)")),
       Kernels.kernel(d, "SETTLE", "cells*A", Kernels.settle(d)),
       Kernels.kernel(d, "ARRIVED", "cells", Kernels.arrived(d))
     ].join("\n\n")
@@ -393,6 +394,8 @@ Kernels := class {
       /* a ledger of cel read by area */
       "fn mtapc(slot: u32, px: f32, py: f32, outside: f32) -> f32 {{\n  let x0: i32 = i32(floor(px));\n  let y0: i32 = i32(floor(py));\n  let fx: f32 = px - floor(px);\n  let fy: f32 = py - floor(py);\n  let base: u32 = slot * P.cells;\n  var got: f32 = 0.0;\n  let c00: i32 = mcell(x0, y0);\n  let c10: i32 = mcell(x0 + 1, y0);\n  let c01: i32 = mcell(x0, y0 + 1);\n  let c11: i32 = mcell(x0 + 1, y0 + 1);\n  got = got + (1.0 - fx) * (1.0 - fy) * select(outside, cel[base + u32(max(c00, 0))], c00 >= 0);\n  got = got + fx * (1.0 - fy) * select(outside, cel[base + u32(max(c10, 0))], c10 >= 0);\n  got = got + (1.0 - fx) * fy * select(outside, cel[base + u32(max(c01, 0))], c01 >= 0);\n  got = got + fx * fy * select(outside, cel[base + u32(max(c11, 0))], c11 >= 0);\n  return got;\n}}",
       /* the way out from the body whose rays are on plane z, at a place, and how far the place stands from it (Medium.out_from) */
+      /* whether the source of plane z stands on the point, nearer than one step (Medium.stands_on) */
+      "fn mon(z: u32, px: f32, py: f32) -> bool {{\n  let h: i32 = whom(z);\n  if (h < 0) {{ return false; }}\n  let o: vec4<f32> = bodat(u32(h));\n  return sqrt((px - o.x) * (px - o.x) + (py - o.y) * (py - o.y)) < f32(P.K);\n}}",
       "fn mout(z: u32, px: f32, py: f32) -> vec3<f32> {{\n  let h: i32 = whom(z);\n  if (h < 0) {{ return vec3<f32>(0.0, 0.0, 0.0); }}\n  let o: vec4<f32> = bodat(u32(h));\n  let dx: f32 = px - o.x;\n  let dy: f32 = py - o.y;\n  let d: f32 = sqrt(dx * dx + dy * dy);\n  let face: f32 = max({near}, bodface(u32(h)));\n  if (d <= 0.0) {{ return vec3<f32>(0.0, 0.0, face); }}\n  return vec3<f32>(dx / d, dy / d, max(face, d / f32(P.K)));\n}}",
       /* how much two bundles of rays face each other: what their ways have in common, one met head on by the other (Medium.facing_share) */
       "fn mfacing(ax: f32, ay: f32, bx: f32, by: f32) -> f32 {{\n  let wide: f32 = 6.283185307179586 / P.DEG;\n  let ux: f32 = -bx;\n  let uy: f32 = -by;\n  let angle: f32 = abs(atan2(ax * uy - ay * ux, ax * ux + ay * uy));\n  return max(0.0, 1.0 - angle / wide);\n}}",
@@ -418,7 +421,7 @@ Kernels := class {
      */
     step_one := "let g: vec4<f32> = bodgo(h);\n  let o: vec4<f32> = bodat(h);\n  var nx: f32 = o.x;\n  var ny: f32 = o.y;\n  var npx: f32 = g.x;\n  var npy: f32 = g.y;\n  if (g.z >= 0.5) {{\n    var px: f32 = g.x + pulled.x * o.z;\n    var py: f32 = g.y + pulled.y * o.z;\n    let m: f32 = sqrt(px * px + py * py);\n    if (m > o.z) {{ px = px * o.z / m; py = py * o.z / m; }}\n    npx = px;\n    npy = py;\n    nx = o.x + px / o.z * f32(P.K);\n    ny = o.y + py / o.z * f32(P.K);\n    msetgo(h, px, py);\n    msetat(h, nx, ny);\n  }}\n  /* and where that leaves it is kept, this tick's own place on the track - for the bodies an orbit is read off */\n  if (h < TRACKB) {{\n    let tr: u32 = TRACK(P.tick, h);\n    cel[tr] = nx;\n    cel[tr + 1u] = ny;\n    cel[tr + 2u] = npx;\n    cel[tr + 3u] = npy;\n  }}"
     /* what one of the K by K points round a body is pulled by, from the planes z0 up to z1: written once, read by the whole pull and by its pieces */
-    pull_at_k := "let px: f32 = o.x - half + f32(k % P.K);\n    let py: f32 = o.y - half + f32(k / P.K);\n    let rho: f32 = mtapc(0u, px, py, 0.0);\n    let nf: f32 = mtapc(1u, px, py, 0.0);\n    var rate: f32 = 0.0;\n{rate_code}\n    let stood: f32 = mtap(STAND(), px, py, 0.0);\n    for (var z: u32 = z0; z < z1; z = z + 1u) {{\n      if (z == zown) {{ continue; }}\n      let way: vec3<f32> = mout(z, px, py);\n      if (way.z <= 0.0) {{ continue; }}\n      let tx: f32 = -way.x;\n      let ty: f32 = -way.y;\n      let share: f32 = rate * mact(msent(z, way.z)) / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n      gx = gx + share * tx;\n      gy = gy + share * ty;\n    }}"
+    pull_at_k := "let px: f32 = o.x - half + f32(k % P.K);\n    let py: f32 = o.y - half + f32(k / P.K);\n    let rho: f32 = mtapc(0u, px, py, 0.0);\n    let nf: f32 = mtapc(1u, px, py, 0.0);\n    var rate: f32 = 0.0;\n{rate_code}\n    let stood: f32 = mtap(STAND(), px, py, 0.0);\n    for (var z: u32 = z0; z < z1; z = z + 1u) {{\n      if (mon(z, px, py)) {{ continue; }}\n      let way: vec3<f32> = mout(z, px, py);\n      if (way.z <= 0.0) {{ continue; }}\n      let tx: f32 = -way.x;\n      let ty: f32 = -way.y;\n      let share: f32 = rate * mact(msent(z, way.z)) / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n      gx = gx + share * tx;\n      gy = gy + share * ty;\n    }}"
     pull_one := "let o: vec4<f32> = bodat(h);\n  let zown: u32 = u32(o.w);\n  var gx: f32 = 0.0;\n  var gy: f32 = 0.0;\n  for (var k: u32 = 0u; k < P.K * P.K; k = k + 1u) {{\n    let z0: u32 = 1u;\n    let z1: u32 = mplanes();\n    {pull_at_k}\n  }}\n  let n: f32 = f32(P.K * P.K);\n  let f: f32 = mrecur(o.x, o.y, sqrt(gx * gx + gy * gy) / n);\n  cel[out + 4u * h] = gx / n * f;\n  cel[out + 4u * h + 1u] = gy / n * f;"
     /*
      * AND WITH EVERY BODY APART, IN PIECES: a body's pull is the sum over its K by K points and over every other body's
@@ -535,11 +538,11 @@ Kernels := class {
       /* SOURCE: what a body announces stands where it truly is (Medium.shine) */
       /* a way holds at most one ray out of the beat's phase (Medium.shine) */
       /* where a point at each cell is going, for what a panel draws (Medium.lean) */
-      Kernels.kernel(d, "MLEAN", "cells", "let c: u32 = i;\nif (i >= P.cells) {{ return; }}\nlet x: f32 = f32(c % P.N);\nlet y: f32 = f32(c / P.N);\nlet zown: u32 = u32(cel[(8u + mledger()) * P.cells + c]);\nlet rho: f32 = cel[c];\nlet nf: f32 = cel[1u * P.cells + c];\nvar rate: f32 = 0.0;\n{rate_code}\nlet stood: f32 = st[at_plane(STAND(), c)];\nvar gx: f32 = 0.0;\nvar gy: f32 = 0.0;\nif (mlocal()) {{\n  let came: vec3<f32> = marrive(x, y, zown);\n  let per: f32 = rate / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n  gx = gx - per * came.y;\n  gy = gy - per * came.z;\n}}\nfor (var z: u32 = 1u; z < select(mplanes(), 1u, mlocal()); z = z + 1u) {{\n  if (z == zown) {{ continue; }}\n  let way: vec3<f32> = mout(z, x, y);\n  if (way.z <= 0.0) {{ continue; }}\n  let share: f32 = rate * mact(msent(z, way.z)) / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n  gx = gx - share * way.x;\n  gy = gy - share * way.y;\n}}\nlet f: f32 = mrecur(x, y, sqrt(gx * gx + gy * gy));\ncel[2u * P.cells + c] = gx * f;\ncel[3u * P.cells + c] = gy * f;\ncel[4u * P.cells + c] = st[at_plane(FOLD(), c)];"),
+      Kernels.kernel(d, "MLEAN", "cells", "let c: u32 = i;\nif (i >= P.cells) {{ return; }}\nlet x: f32 = f32(c % P.N);\nlet y: f32 = f32(c / P.N);\nlet zown: u32 = u32(cel[(8u + mledger()) * P.cells + c]);\nlet rho: f32 = cel[c];\nlet nf: f32 = cel[1u * P.cells + c];\nvar rate: f32 = 0.0;\n{rate_code}\nlet stood: f32 = st[at_plane(STAND(), c)];\nvar gx: f32 = 0.0;\nvar gy: f32 = 0.0;\nif (mlocal()) {{\n  let came: vec3<f32> = marrive(x, y, zown);\n  let per: f32 = rate / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n  gx = gx - per * came.y;\n  gy = gy - per * came.z;\n}}\nfor (var z: u32 = 1u; z < select(mplanes(), 1u, mlocal()); z = z + 1u) {{\n  if (mon(z, x, y)) {{ continue; }}\n  let way: vec3<f32> = mout(z, x, y);\n  if (way.z <= 0.0) {{ continue; }}\n  let share: f32 = rate * mact(msent(z, way.z)) / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n  gx = gx - share * way.x;\n  gy = gy - share * way.y;\n}}\nlet f: f32 = mrecur(x, y, sqrt(gx * gx + gy * gy));\ncel[2u * P.cells + c] = gx * f;\ncel[3u * P.cells + c] = gy * f;\ncel[4u * P.cells + c] = st[at_plane(FOLD(), c)];"),
       /* MOVE: where each body's point is going, read where it truly stands (Medium.pull_at) */
       Kernels.kernel(d, "MMOVE", "one", "if (i >= 1u || mapart()) {{ return; }}\nlet out: u32 = P.outs;\nlet half: f32 = f32(P.K - 1u) / 2.0;\nfor (var h: u32 = 0u; h < P.holes; h = h + 1u) {{\n  {pull_one}\n}}"),
       /* the same where the host asks, with the named plane left out (Medium.pull_at) */
-      Kernels.kernel(d, "MPROBE", "entries", "if (i >= P.entries) {{ return; }}\nlet ask: vec4<f32> = dir[P.A + 2u * MAXH + CN + i];\nlet zown: u32 = u32(ask.z);\nlet half: f32 = f32(P.K - 1u) / 2.0;\nvar gx: f32 = 0.0;\nvar gy: f32 = 0.0;\nfor (var k: u32 = 0u; k < P.K * P.K; k = k + 1u) {{\n  let px: f32 = ask.x - half + f32(k % P.K);\n  let py: f32 = ask.y - half + f32(k / P.K);\n  let rho: f32 = mtapc(0u, px, py, 0.0);\n  let nf: f32 = mtapc(1u, px, py, 0.0);\n  var rate: f32 = 0.0;\n{rate_code}\n  let stood: f32 = mtap(STAND(), px, py, 0.0);\n  if (mlocal()) {{\n    let came: vec3<f32> = marrive(px, py, zown);\n    let per: f32 = rate / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n    gx = gx - per * came.y;\n    gy = gy - per * came.z;\n  }}\n  for (var z: u32 = 1u; z < select(mplanes(), 1u, mlocal()); z = z + 1u) {{\n    if (z == zown) {{ continue; }}\n    let way: vec3<f32> = mout(z, px, py);\n    if (way.z <= 0.0) {{ continue; }}\n    let share: f32 = rate * mact(msent(z, way.z)) / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n    gx = gx - share * way.x;\n    gy = gy - share * way.y;\n  }}\n}}\nlet n: f32 = f32(P.K * P.K);\nlet f: f32 = mrecur(ask.x, ask.y, sqrt(gx * gx + gy * gy) / n);\nlet out: u32 = P.outs + select(4u * P.holes, 0u, MCOMPACT);\ncel[out + 2u * i] = gx / n * f;\ncel[out + 2u * i + 1u] = gy / n * f;"),
+      Kernels.kernel(d, "MPROBE", "entries", "if (i >= P.entries) {{ return; }}\nlet ask: vec4<f32> = dir[P.A + 2u * MAXH + CN + i];\nlet zown: u32 = u32(ask.z);\nlet half: f32 = f32(P.K - 1u) / 2.0;\nvar gx: f32 = 0.0;\nvar gy: f32 = 0.0;\nfor (var k: u32 = 0u; k < P.K * P.K; k = k + 1u) {{\n  let px: f32 = ask.x - half + f32(k % P.K);\n  let py: f32 = ask.y - half + f32(k / P.K);\n  let rho: f32 = mtapc(0u, px, py, 0.0);\n  let nf: f32 = mtapc(1u, px, py, 0.0);\n  var rate: f32 = 0.0;\n{rate_code}\n  let stood: f32 = mtap(STAND(), px, py, 0.0);\n  if (mlocal()) {{\n    let came: vec3<f32> = marrive(px, py, zown);\n    let per: f32 = rate / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n    gx = gx - per * came.y;\n    gy = gy - per * came.z;\n  }}\n  for (var z: u32 = 1u; z < select(mplanes(), 1u, mlocal()); z = z + 1u) {{\n    if (mon(z, px, py)) {{ continue; }}\n    let way: vec3<f32> = mout(z, px, py);\n    if (way.z <= 0.0) {{ continue; }}\n    let share: f32 = rate * mact(msent(z, way.z)) / select(1.0, 1.0 + stood, xc(20u) > 0.5);\n    gx = gx - share * way.x;\n    gy = gy - share * way.y;\n  }}\n}}\nlet n: f32 = f32(P.K * P.K);\nlet f: f32 = mrecur(ask.x, ask.y, sqrt(gx * gx + gy * gy) / n);\nlet out: u32 = P.outs + select(4u * P.holes, 0u, MCOMPACT);\ncel[out + 2u * i] = gx / n * f;\ncel[out + 2u * i + 1u] = gy / n * f;"),
       /* what a panel reads: what each body has sent, at each cell */
       Kernels.kernel(d, "MSWEEP", "cells", "let c: u32 = i;\nif (i >= P.cells) {{ return; }}\nlet x: f32 = f32(c % P.N);\nlet y: f32 = f32(c / P.N);\ncel[7u * P.cells + c] = 0.0;\n/* every body apart: all the bodies' rays together on one ledger (Medium.apart) */\nif (mapart()) {{\n  var summed: f32 = select(0.0, mheldat(c), mlocal());\n  for (var z: u32 = 1u; z < select(mplanes(), 1u, mlocal()); z = z + 1u) {{\n    let way: vec3<f32> = mout(z, x, y);\n    summed = summed + select(0.0, msent(z, way.z), way.z > 0.0);\n  }}\n  cel[8u * P.cells + c] = summed;\n  return;\n}}\nfor (var z: u32 = 1u; z < mplanes(); z = z + 1u) {{\n  let way: vec3<f32> = mout(z, x, y);\n  cel[(7u + z) * P.cells + c] = select(0.0, msent(z, way.z), way.z > 0.0);\n}}")
     ].join("\n\n")
@@ -566,8 +569,6 @@ Kernels := class {
     ac := "{cp}{a_}, {c_}"
     ca_ := "{cp}{c_}, {a_}"
     zac := "{cp}{z_}, {a_}, {c_}"
-    lead_at := d.arg("i", "u32")
-    lead_arg := "{cp}{lead_at}"
     index := [
       d.func("nA", ac, "u32", "return a * P.cells + c;"),
       d.func("wA", ac, "u32", "return P.cells * P.A + a * P.cells + c;"),
@@ -583,8 +584,8 @@ Kernels := class {
       /* how much of cell c its neighbour across a has swallowed (Field.swallow), and the scratch plane after it */
       d.func("swA", ac, "u32", "return (9u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;"),
       d.func("sA", ac, "u32", "return (10u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;"),
-      /* what carries each body (Field.led): a plane of its own, since it is read off the meetings before the rays move and asked for after */
-      d.func("lA", lead_arg, "u32", "return (11u + 2u * (P.tags - 1u)) * P.cells * P.A + i;")
+      /* every source's rays together, by their phase (Field.lit) */
+      d.func("lA", ac, "u32", "return (11u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;")
     ]
     /* one step, on the grid: a step lands by area on the four cells around its true position - `tap(c, a, sign, k)` is the k-th of them, or -1, and `tapw` its weight; past the window's edge a tap is left out */
     k_ := d.arg("k", "u32")
@@ -603,8 +604,6 @@ Kernels := class {
     wy := d.fix("wy", "f32", "select(1.0 - fy, fy, (k / 2u) == 1u)")
     tapw := d.func("tapw", "{cp}{c_}, {a_}, {sign_}, {k_}", "f32", "{px}\n{py}\n{fx}\n{fy}\n{wx}\n{wy}\nreturn wx * wy;")
     opp := d.func("opp", "{cp}{a_}", "u32", "return (a + P.A / 2u) % P.A;")
-    /* how far the way across a from c leads into space c has swallowed: its fold there as a share of one point (Field.owns) */
-    owns := d.func("owns", "{cp}{c_}, {a_}", "f32", "return clampf(st[gA({ca}a, c)] * (P.DEG / f32_of_u(P.A)), 0.0, 1.0);")
     /* the cell one whole step across a from c, hops rounded away from nought (Field.hop_from), or -1 past the window */
     hx := d.fix("hx", "i32", "i32_of_f(select(-floor(0.5 - dir[a].z), floor(dir[a].z + 0.5), dir[a].z >= 0.0))")
     hy := d.fix("hy", "i32", "i32_of_f(select(-floor(0.5 - dir[a].w), floor(dir[a].w + 0.5), dir[a].w >= 0.0))")
@@ -614,13 +613,7 @@ Kernels := class {
     /* what stands at (a, c) as the rules so far have left it: what opened the tick, less what was taken - by meetings, and by sources */
     m0 := d.mut("m", "f32", "0.0")
     view := d.func("view", ac, "f32", "{m0}\nm = st[wA({ca}a, c)] + st[tA({ca}a, c)] + st[aA({ca}a, c)];\nreturn maxf(0.0, m);")
-    moving := d.func("moving", ac, "f32", "return view({ca}a, c);")
-    /* one tag's share of that */
-    had0 := d.mut("had", "f32", "0.0")
-    whole0 := d.mut("whole", "f32", "0.0")
-    f0 := d.mut("f", "f32", "0.0")
-    of_tag := "{had0}\n{whole0}\nhad = st[bA({ca}z, a, c)];\nwhole = st[wA({ca}a, c)];\nif (had <= 0.0 || whole <= 0.0) {{ return 0.0; }}\n{f0}\nf = (whole + st[tA({ca}a, c)] + st[aA({ca}a, c)]) / whole;\nif (f < 0.0) {{ f = 0.0; }}\nreturn had * f;"
-    moving_of := d.func("moving_of", zac, "f32", of_tag)
+    moving := d.func("moving", ac, "f32", "return maxf(0.0, view({ca}a, c) - st[lA({ca}a, c)]);")
     /* how much of a meeting between the rays at i and j is the first body against another */
     i_ := d.arg("i", "u32")
     j_ := d.arg("j", "u32")
@@ -633,30 +626,7 @@ Kernels := class {
     f1j := d.fix("f1j", "f32", "st[9u * P.cells * P.A + j] / wj")
     crossing_body := "if (P.tags < 3u) {{ return 0.0; }}\n{wi}\n{wj}\nif (wi <= 0.0 || wj <= 0.0) {{ return 0.0; }}\n{f1i}\n{f1j}\n{alli0}\n{allj0}\n{each_z}\nalli = alli / wi;\nallj = allj / wj;\nreturn f1i * (allj - f1j) + (alli - f1i) * f1j;"
     crossing := d.func("crossing", "{cp}{i_}, {j_}", "f32", crossing_body)
-    /* how much of what stood at i as the tick opened a source put there: the bodies' share of the way (Field.bodily) */
-    bw := d.fix("w", "f32", "st[P.cells * P.A + i]")
-    bsum0 := d.mut("b", "f32", "0.0")
-    bsum := d.loop("z", "P.tags - 1u", "b = b + st[(9u + 2u * z) * P.cells * P.A + i];")
-    bodily := d.func("bodily", "{cp}{i_}", "f32", "{bw}\nif (w <= 0.0) {{ return 0.0; }}\n{bsum0}\n{bsum}\nreturn clampf(b / w, 0.0, 1.0);")
-    /* how much of c the cell across b swallowed this tick by rays another body than `tag` sent (Field.others_fold) */
-    tag_ := d.arg("tag", "u32")
-    b_ := d.arg("b", "u32")
-    q0 := d.fix("q", "i32", "hopc({ca}c, b)")
-    qc := d.fix("qc", "u32", "u32_of_i(q)")
-    oa := d.fix("a", "u32", "opp({ca}b)")
-    oi := d.fix("i", "u32", "a * P.cells + qc")
-    ow := d.fix("whole", "f32", "st[P.cells * P.A + i]")
-    own0 := d.mut("own", "f32", "0.0")
-    body_ := d.fix("body", "f32", "bodily({ca}i)")
-    others_ := d.fix("others", "f32", "body - own")
-    written_ := d.fix("written", "f32", "(st[3u * P.cells * P.A + i] - st[8u * P.cells * P.A + i]) * (P.DEG / f32_of_u(P.A))")
-    there0 := d.mut("there_b", "f32", "0.0")
-    ins0 := d.mut("inside", "f32", "0.0")
-    to_ := d.fix("to", "i32", "tap({ca}qc, a, 1.0, k)")
-    tw_ := d.fix("tw", "f32", "tapw({ca}qc, a, 1.0, k)")
-    reach_ := d.loop("k", "4u", "{to_}\n{tw_}\nif (to >= 0) {{\n  inside = inside + tw;\n  there_b = there_b + tw * bodily({ca}b * P.cells + u32_of_i(to));\n}}")
-    others_fold := d.func("others_fold", "{cp}{tag_}, {c_}, {b_}", "f32", "{q0}\nif (q < 0) {{ return 0.0; }}\n{qc}\n{oa}\n{oi}\n{ow}\nif (whole <= 0.0) {{ return 0.0; }}\n{own0}\nif (tag >= 1u && tag < P.tags) {{ own = st[(9u + 2u * (tag - 1u)) * P.cells * P.A + i] / whole; }}\n{body_}\n{others_}\n{written_}\nif (others <= 0.0 || written <= 0.0) {{ return 0.0; }}\n{there0}\n{ins0}\n{reach_}\nif (inside < 1.0) {{ there_b = there_b + (1.0 - inside) * bodily({ca}b * P.cells + qc); }}\nreturn written * others * (1.0 - 0.5 * there_b) / (0.5 + 0.5 * (body - there_b));")
-    index.concat([tap, tapw, opp, owns, hopc, view, moving, moving_of, crossing, bodily, others_fold]).join("\n\n")
+    index.concat([tap, tapw, opp, hopc, view, moving, crossing]).join("\n\n")
   }
 
   /* the symbols a term is read against, at a cell whose density and folds are given */
@@ -714,8 +684,10 @@ Kernels := class {
   }
 
   /* what stands on every heading at each body's cell, laid out per body for the host: the source rules run there */
-  static gather (d: Language): String => {
+  static gather (d: Language, meets: N): String => {
     ca := d.ctx_args
+    /* the share a meeting folds, at the cell: what each source ray arriving carries a body by (Field.sinks_at) */
+    rate := Array.range(meets).map(k => "meet{k}_gate({ca}rho, nf) * meet{k}_folds({ca}rho, nf) / 2.0").join(" + ")
     lines := [
       Kernels.guard("P.holes * P.A"),
       d.fix("h", "u32", "i / P.A"),
@@ -735,49 +707,10 @@ Kernels := class {
       d.fix("inside", "u32", "select(0u, 1u, nx >= 0 && ny >= 0 && nx < i32_of_u(P.N) && ny < i32_of_u(P.N))"),
       d.fix("nc", "u32", "select(0u, u32_of_i(ny) * P.N + u32_of_i(nx), inside == 1u)"),
       d.loop("b", "P.A", "st[sA({ca}0u, 2u * P.holes * P.A + i * P.A + b)] = select(0.0, st[gA({ca}b, nc)], inside == 1u);"),
-      /* and how much of the cell one along that heading other bodies' rays folded into each of its neighbours: where a body landing there has gone (Field.drift_from) */
-      d.loop("b", "P.A", "st[sA({ca}0u, (2u + P.A) * P.holes * P.A + i * P.A + b)] = st[lA({ca}P.holes * P.A + i * P.A + b)];"),
-      /* and how much of the body's own cell they folded into each of its neighbours: where the cell it stands on is going (Field.sinks_at) */
-      "st[sA({ca}0u, (2u + 2u * P.A) * P.holes * P.A + i)] = st[lA({ca}i)];"
-    ]
-    lines.join("\n")
-  }
-
-  /*
-   * WHAT CARRIES EACH BODY (Field.lead): how much of its own cell, and of each cell it may step onto, each neighbour
-   * swallowed by rays another body sent - one point at most. Read here, after the meetings and before the rays move,
-   * and kept on a plane of its own until the bodies are asked (GATHER)
-   */
-  static lead (d: Language): String => {
-    ca := d.ctx_args
-    whole := (x: String): String => "i32_of_f(select(-floor(0.5 - {x}), floor({x} + 0.5), {x} >= 0.0))"
-    put := (at: String, cell: String, guard: String): String => {
-      sum0 := d.mut("total", "f32", "0.0")
-      each := d.loop("b", "P.A", "total = total + others_fold({ca}tag, {cell}, b);")
-      write := d.loop("b", "P.A", "st[lA({ca}{at} + b)] = others_fold({ca}tag, {cell}, b) / maxf(1.0, total);")
-      "if ({guard}) {{\n{sum0}\n{each}\n{write}\n}}"
-    }
-    blank := d.loop("b", "P.A", "st[lA({ca}h * P.A + b)] = 0.0;")
-    to_x := whole("dir[a].x")
-    to_y := whole("dir[a].y")
-    lines := [
-      Kernels.guard("P.holes * P.A"),
-      d.fix("h", "u32", "i / P.A"),
-      d.fix("a", "u32", "i % P.A"),
-      d.fix("cx", "i32", "i32_of_f(dir[P.A + h].x)"),
-      d.fix("cy", "i32", "i32_of_f(dir[P.A + h].y)"),
-      d.fix("tag", "u32", "u32_of_i(i32_of_f(dir[P.A + h].w))"),
-      d.loop("b", "P.A", "st[lA({ca}P.holes * P.A + i * P.A + b)] = 0.0;"),
-      "if (a == 0u) {{\n{blank}\n}}",
-      "if (cx < 0 || cy < 0 || cx >= i32_of_u(P.N) || cy >= i32_of_u(P.N)) {{ return; }}",
-      d.fix("c", "u32", "u32_of_i(cy) * P.N + u32_of_i(cx)"),
-      put("h * P.A", "c", "a == 0u"),
-      /* one CELL along the heading, where a body's fine step lands (Field.near_from) */
-      d.fix("nx", "i32", "cx + {to_x}"),
-      d.fix("ny", "i32", "cy + {to_y}"),
-      "if (nx < 0 || ny < 0 || nx >= i32_of_u(P.N) || ny >= i32_of_u(P.N)) {{ return; }}",
-      d.fix("nc", "u32", "u32_of_i(ny) * P.N + u32_of_i(nx)"),
-      put("P.holes * P.A + i * P.A", "nc", "true")
+      /* and what of the body's point goes toward each way: what source rays come from there, at that share */
+      d.fix("rho", "f32", Kernels.slot(Kernels.SLOT_RHO, "c")),
+      d.fix("nf", "f32", Kernels.slot(Kernels.SLOT_FOLDS, "c")),
+      "st[sA({ca}0u, (2u + P.A) * P.holes * P.A + i)] = st[lA({ca}opp({ca}a), c)] * (P.DEG / f32_of_u(P.A)) * ({rate});"
     ]
     lines.join("\n")
   }
@@ -792,12 +725,18 @@ Kernels := class {
       d.fix("amount", "f32", "dir[P.A + 2u * {maxh}u + {cn}u + e].y"),
       d.fix("tag", "i32", "i32_of_f(dir[P.A + 2u * {maxh}u + {cn}u + e].z)"),
       d.fix("kind", "f32", "dir[P.A + 2u * {maxh}u + {cn}u + e].w"),
-      "st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + amount;",
       "if (kind < 0.5) {{",
+      "  st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + amount;",
       "  st[5u * P.cells * P.A + k] = st[5u * P.cells * P.A + k] + amount;",
       "}} else {{",
-      "  st[6u * P.cells * P.A + k] = st[6u * P.cells * P.A + k] + amount;",
-      "  if (tag > 0 && tag < i32_of_u(P.tags)) {{ st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] = st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] + amount; }}",
+      /* a way is lit, not added to (Field.light) */
+      d.fix("room", "f32", "amount * (1.0 - clampf(st[k] + st[2u * P.cells * P.A + k], 0.0, 1.0))"),
+      d.fix("L", "u32", "(11u + 2u * (P.tags - 1u)) * P.cells * P.A + k"),
+      d.fix("gain", "f32", "amount * (1.0 - clampf(st[L], 0.0, 1.0))"),
+      "  st[2u * P.cells * P.A + k] = st[2u * P.cells * P.A + k] + room;",
+      "  st[6u * P.cells * P.A + k] = st[6u * P.cells * P.A + k] + room;",
+      "  st[L] = st[L] + gain;",
+      "  if (tag > 0 && tag < i32_of_u(P.tags)) {{ st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] = st[(10u + 2u * u32_of_i(tag - 1)) * P.cells * P.A + k] + gain; }}",
       "}}"
     ].join("\n")
     guard := Kernels.guard("1u")
@@ -891,9 +830,8 @@ Kernels := class {
     per := which.map(k => {
       w := d.fix("w", "f32", "clampf(st[wA({ca}a, c)], 0.0, 1.0) * facing * meet{k}_gate({ca}rho, nf)")
       ds := d.fix("ds", "f32", "w * meet{k}_space({ca}rho, nf) / 2.0")
-      /* which end swallows: the point whose ray a source lit keeps the space - a property of the ray, not of whose source; two of a kind fold evenly (Field.meet); a point folds once */
-      mine := d.fix("mine", "f32", "0.5 + 0.5 * (bodily({ca}a * P.cells + c) - there_b)")
-      inner := "{w}\nif (w > 0.0) {{\n  st[kA({ca}a, c)] = st[kA({ca}a, c)] + w * meet{k}_rays({ca}rho, nf) / 2.0;\n  {ds}\n  dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));\n  {mine}\n  st[fA({ca}a, c)] = maxf(0.0, st[fA({ca}a, c)] + w * meet{k}_folds({ca}rho, nf) * mine);\n  gone = gone + maxf(0.0, w * meet{k}_folds({ca}rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));\n  cross = cross + maxf(0.0, w * meet{k}_folds({ca}rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);\n}}".indent(ind)
+      /* which end swallows is the edge's coin, so each end has half (Field.meet) */
+      inner := "{w}\nif (w > 0.0) {{\n  st[kA({ca}a, c)] = st[kA({ca}a, c)] + w * meet{k}_rays({ca}rho, nf) / 2.0;\n  {ds}\n  dSpace = dSpace + ds * (P.DEG / f32_of_u(P.A));\n  st[fA({ca}a, c)] = maxf(0.0, st[fA({ca}a, c)] + w * meet{k}_folds({ca}rho, nf) / 2.0);\n  gone = gone + maxf(0.0, w * meet{k}_folds({ca}rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A));\n  cross = cross + maxf(0.0, w * meet{k}_folds({ca}rho, nf) / 2.0) * (P.DEG / f32_of_u(P.A)) * mixed / maxf(facing, 0.000000000001);\n}}".indent(ind)
       o := d.fix("o", "u32", "opp({ca}a)")
       facing0 := d.mut("facing", "f32", "0.0")
       mixed0 := d.mut("mixed", "f32", "0.0")
@@ -903,13 +841,12 @@ Kernels := class {
       j := d.fix("j", "u32", "o * P.cells + u32_of_i(to)")
       aj := d.fix("aj", "f32", "clampf(st[P.cells * P.A + j], 0.0, 1.0)")
       blocks_to := Kernels.slot(Kernels.SLOT_BLOCKS, "u32_of_i(to)")
-      there0 := d.mut("there_b", "f32", "0.0")
       /* a source is transparent: its cells are met on like any other */
-      taps := d.loop("q", "4u", "{to}\n{tw}\nif (to >= 0) {{\n  inside = inside + tw;\n  {j}\n  {aj}\n  facing = facing + tw * aj;\n  mixed = mixed + tw * aj * crossing({ca}a * P.cells + c, j);\n  there_b = there_b + tw * bodily({ca}j);\n}}")
+      taps := d.loop("q", "4u", "{to}\n{tw}\nif (to >= 0) {{\n  inside = inside + tw;\n  {j}\n  {aj}\n  facing = facing + tw * aj;\n  mixed = mixed + tw * aj * crossing({ca}a * P.cells + c, j);\n}}")
       jm := d.fix("jm", "u32", "o * P.cells + c")
       am := d.fix("am", "f32", "clampf(st[P.cells * P.A + jm], 0.0, 1.0)")
-      mirror := "if (inside < 1.0) {{\n  {jm}\n  {am}\n  facing = facing + (1.0 - inside) * am;\n  mixed = mixed + (1.0 - inside) * am * crossing({ca}a * P.cells + c, jm);\n  there_b = there_b + (1.0 - inside) * bodily({ca}jm);\n}}"
-      d.loop("a", "P.A", "{o}\n{facing0}\n{mixed0}\n{inside0}\n{there0}\n{taps}\n{mirror}\n{inner}")
+      mirror := "if (inside < 1.0) {{\n  {jm}\n  {am}\n  facing = facing + (1.0 - inside) * am;\n  mixed = mixed + (1.0 - inside) * am * crossing({ca}a * P.cells + c, jm);\n}}"
+      d.loop("a", "P.A", "{o}\n{facing0}\n{mixed0}\n{inside0}\n{taps}\n{mirror}\n{inner}")
     }).join("\n")
     blocks := Kernels.slot(Kernels.SLOT_BLOCKS, "c")
     space := Kernels.slot(Kernels.SLOT_SPACE, "c")
@@ -944,78 +881,55 @@ Kernels := class {
     "{guard}\nst[4u * P.cells * P.A + i] = st[4u * P.cells * P.A + i] + st[7u * P.cells * P.A + i];\nst[7u * P.cells * P.A + i] = 0.0;"
   }
 
-  /* the transport rule's own draw, gathered: from one step back along the heading what was kept straight on, and from one step back across each way what was turned along it - the heading kept */
-  static gathering (d: Language, pop: String, turned: String): String => {
-    ca := d.ctx_args
-    keep_src := Kernels.slot(Kernels.SLOT_KEEP, "u32_of_i(src)")
-    src := d.fix("src", "i32", "tap({ca}c, a, -1.0, q)")
-    sw := d.fix("sw", "f32", "tapw({ca}c, a, -1.0, q)")
-    from_src := pop.replace("SRC", "u32_of_i(src)").replace("HEAD", "a")
-    /* straight on from one step back, for the share of that way that leads to the point across and not through it */
-    straight := d.loop("q", "4u", "{src}\nif (src >= 0) {{\n  {sw}\n  got = got + sw * {from_src} * {keep_src} * (1.0 - owns({ca}u32_of_i(src), a));\n}}")
-    /* and from two steps back, THROUGH the point that cell swallowed on this heading: straight on, and what was turned onto this way there */
-    keep_src2 := Kernels.slot(Kernels.SLOT_KEEP, "u32_of_i(src2)")
-    src2 := d.fix("src2", "i32", "tap({ca}c, a, -2.0, q)")
-    sw2 := d.fix("sw2", "f32", "tapw({ca}c, a, -2.0, q)")
-    from_src2 := pop.replace("SRC", "u32_of_i(src2)").replace("HEAD", "a")
-    if turned == "way" {
-      fa := d.fix("fa", "f32", "st[gA({ca}a, u32_of_i(src2))]")
-      from_b := pop.replace("SRC", "u32_of_i(src2)").replace("HEAD", "b")
-      every := d.loop("b", "P.A", "got = got + sw2 * {from_b} * {Vertex.WORTH}.0 * fa * {keep_src2} * (P.DEG / f32_of_u(P.A));")
-      through := d.loop("q", "4u", "{src2}\nif (src2 >= 0) {{\n  {sw2}\n  got = got + sw2 * {from_src2} * {keep_src2} * owns({ca}u32_of_i(src2), a);\n  {fa}\n  if (fa > 0.0) {{\n{every.indent(Kernels.IND)}\n  }}\n}}")
-      return "{straight}\n{through}"
-    }
-    through := d.loop("q", "4u", "{src2}\nif (src2 >= 0) {{\n  {sw2}\n  got = got + sw2 * {from_src2} * {keep_src2} * owns({ca}u32_of_i(src2), a);\n}}")
-    sd := d.fix("sd", "i32", "tap({ca}c, w, -2.0, q)")
-    dw := d.fix("dw", "f32", "tapw({ca}c, w, -2.0, q)")
-    fd := d.fix("fd", "f32", "st[gA({ca}w, u32_of_i(sd))]")
-    keep_sd := Kernels.slot(Kernels.SLOT_KEEP, "u32_of_i(sd)")
-    from_sd := pop.replace("SRC", "u32_of_i(sd)").replace("HEAD", "a")
-    across := d.loop("q", "4u", "{sd}\nif (sd >= 0) {{\n  {fd}\n  if (fd > 0.0) {{\n    {dw}\n    got = got + dw * {from_sd} * {Vertex.WORTH}.0 * fd * {keep_sd} * (P.DEG / f32_of_u(P.A));\n  }}\n}}")
-    turned_ := d.loop("w", "P.A", across)
-    "{straight}\n{through}\n{turned_}"
-  }
+  /* the transport rule's own draw, gathered: one step, straight on at one or onto a folded way at what the point's record holds, spread over its ways alike, as the meetings left it (Field.carried) */
   static carry (d: Language, turned: String): String => {
     ca := d.ctx_args
     guard := Kernels.guard("P.cells * P.A")
     a_ := d.fix("a", "u32", "i / P.cells")
     c_ := d.fix("c", "u32", "i % P.cells")
     got0 := d.mut("got", "f32", "0.0")
-    gather := Kernels.gathering(d, "moving({ca}HEAD, SRC)", turned)
-    "{guard}\n{a_}\n{c_}\n{got0}\n{gather}\nst[sA({ca}a, c)] = got;"
+    folded0 := d.mut("folded", "f32", "0.0")
+    evenly0 := d.mut("evenly", "f32", "0.0")
+    src := d.fix("src", "i32", "tap({ca}c, a, -1.0, q)")
+    sw := d.fix("sw", "f32", "tapw({ca}c, a, -1.0, q)")
+    sums := d.loop("b", "P.A", "folded = folded + st[fA({ca}b, u32_of_i(src))] * {Vertex.WORTH}.0 * (P.DEG / f32_of_u(P.A));\nevenly = evenly + moving({ca}b, u32_of_i(src)) / f32_of_u(P.A);")
+    turning := turned == "way" ? " + folded * evenly" : ""
+    gather := d.loop("q", "4u", "{src}\nif (src >= 0) {{\n  {sw}\n  {folded0}\n  {evenly0}\n{sums.indent(Kernels.IND)}\n  got = got + sw * (moving({ca}a, u32_of_i(src)){turning}) / (1.0 + folded);\n}}")
+    sd := d.fix("sd", "i32", "tap({ca}c, w, -1.0, q)")
+    dw := d.fix("dw", "f32", "tapw({ca}c, w, -1.0, q)")
+    held0 := d.mut("held", "f32", "0.0")
+    held := d.loop("b", "P.A", "held = held + st[fA({ca}b, u32_of_i(sd))] * {Vertex.WORTH}.0 * (P.DEG / f32_of_u(P.A));")
+    each := d.loop("q", "4u", "{sd}\nif (sd >= 0) {{\n  {dw}\n  {held0}\n{held.indent(Kernels.IND)}\n  got = got + dw * moving({ca}a, u32_of_i(sd)) * held / (1.0 + held) / f32_of_u(P.A);\n}}")
+    kept := turned == "way" ? "" : d.loop("w", "P.A", each)
+    "{guard}\n{a_}\n{c_}\n{got0}\n{gather}\n{kept}\nst[nA({ca}a, c)] = got;"
   }
-  static tagcarry (d: Language, turned: String): String => {
+  /* a source's rays go straight and whole, by their phase (Field.straight): from a plane to the scratch, and back once the pass is over */
+  static straight (d: Language, plane: String): String => {
     ca := d.ctx_args
     guard := Kernels.guard("P.cells * P.A")
     a_ := d.fix("a", "u32", "i / P.cells")
     c_ := d.fix("c", "u32", "i % P.cells")
     got0 := d.mut("got", "f32", "0.0")
-    gather := Kernels.gathering(d, "moving_of({ca}P.z, HEAD, SRC)", turned)
+    src := d.fix("src", "i32", "tap({ca}c, a, -1.0, q)")
+    from := plane.replace("SRC", "u32_of_i(src)")
+    gather := d.loop("q", "4u", "{src}\nif (src >= 0) {{\n  got = got + tapw({ca}c, a, -1.0, q) * st[{from}];\n}}")
     "{guard}\n{a_}\n{c_}\n{got0}\n{gather}\nst[sA({ca}a, c)] = got;"
   }
-  /* and back into its own plane - after the pass, since the pass reads the plane it is replacing */
-  /* what landed on a swallowed cell landed in the hub that swallowed it, keeping its heading - not back to the one it came through (Field.funnelled): from the scratch, where a carry left what landed, to where it stands */
-  static funnelling (d: Language, into: String): String => {
+  static put (d: Language, plane: String): String => {
     ca := d.ctx_args
     guard := Kernels.guard("P.cells * P.A")
     a_ := d.fix("a", "u32", "i / P.cells")
     c_ := d.fix("c", "u32", "i % P.cells")
-    stays0 := d.mut("stays", "f32", "1.0")
-    got0 := d.mut("got", "f32", "0.0")
-    h_ := d.fix("h", "i32", "hopc({ca}c, b)")
-    q_ := d.fix("q", "i32", "hopc({ca}c, opp({ca}b))")
-    /* a cell inside several hubs splits one ray among them: its shares, less the one it came through, scaled to one where they add past one (Field.funnelled) */
-    own := d.fix("own", "f32", "select(0.0, st[swA({ca}opp({ca}a), c)], hopc({ca}c, opp({ca}a)) >= 0)")
-    mine_t := d.fix("mine_t", "f32", "cel[(7u + P.tags) * P.cells + c] - own")
-    mine_s := d.fix("mine_s", "f32", "select(1.0, 1.0 / mine_t, mine_t > 1.0)")
-    q_own := d.fix("q_own", "f32", "select(0.0, st[swA({ca}opp({ca}a), u32_of_i(q))], hopc({ca}u32_of_i(q), opp({ca}a)) >= 0)")
-    q_t := d.fix("q_t", "f32", "cel[(7u + P.tags) * P.cells + u32_of_i(q)] - q_own")
-    q_s := d.fix("q_s", "f32", "select(1.0, 1.0 / q_t, q_t > 1.0)")
-    each := d.loop("b", "P.A", "if (b != opp({ca}a)) {{\n  {h_}\n  if (h >= 0) {{ stays = stays - st[swA({ca}b, c)] * mine_s; }}\n  {q_}\n  if (q >= 0) {{\n    {q_own}\n    {q_t}\n    {q_s}\n    got = got + st[sA({ca}a, u32_of_i(q))] * st[swA({ca}b, u32_of_i(q))] * q_s;\n  }}\n}}")
-    "{guard}\n{a_}\n{c_}\n{stays0}\n{got0}\n{own}\n{mine_t}\n{mine_s}\n{each}\n{into} = got + st[sA({ca}a, c)] * maxf(0.0, stays);"
+    "{guard}\n{a_}\n{c_}\nst[{plane}] = st[sA({ca}a, c)];"
   }
-  static funnel (d: Language): String => Kernels.funnelling(d, "st[nA({d.ctx_args}a, c)]")
-  static tagfunnel (d: Language): String => Kernels.funnelling(d, "st[bA({d.ctx_args}P.z, a, c)]")
+  /* and all that arrived, the vacuum's own and the sources', standing together */
+  static together (d: Language): String => {
+    ca := d.ctx_args
+    guard := Kernels.guard("P.cells * P.A")
+    a_ := d.fix("a", "u32", "i / P.cells")
+    c_ := d.fix("c", "u32", "i % P.cells")
+    "{guard}\n{a_}\n{c_}\nst[nA({ca}a, c)] = st[nA({ca}a, c)] + st[lA({ca}a, c)];"
+  }
 
   /* what the tick made stands where it was made, beside what arrived: rays are counted, a way holds many */
   static settle (d: Language): String => {

@@ -1473,6 +1473,12 @@ static void C_Medium(Cls& c) {
     return null;
   });
   c.field("crowd", [](const Value& self) -> Value { return true; });
+  c.method("stands_on", [](Value self, const Args& a1) -> Value {
+    auto z_0 = cell(arg(a1, 0)); auto px_0 = cell(arg(a1, 1)); auto py_0 = cell(arg(a1, 2));
+    auto h_0 = cell(); h_0->v = call(self, S<"body_of">(), { z_0->v });
+    return (truthy((!eq(h_0->v, null))) && truthy(lt(call(K(S<"Fmt">()), S<"hypot">(), { sub(px_0->v, get(h_0->v, S<"x">())), sub(py_0->v, get(h_0->v, S<"y">())) }), get(self, S<"K">()))));
+    return null;
+  });
   c.method("pull_at", [](Value self, const Args& a1) -> Value {
     auto x_0 = cell(arg(a1, 0)); auto y_0 = cell(arg(a1, 1)); auto zown_0 = cell(arg(a1, 2)); auto vx_0 = cell(arg(a1, 3)); auto vy_0 = cell(arg(a1, 4));
     auto held_0 = cell(); held_0->v = (truthy(get(self, S<"local_rays">())) ? Value(call(self, S<"pull_local">(), { x_0->v, y_0->v, zown_0->v })) : Value(list({ 0.0, 0.0 })));
@@ -1498,12 +1504,10 @@ static void C_Medium(Cls& c) {
         for (double i3 = 0, n3 = num(sub(get(self, S<"planes">()), 1.0)); i3 < n3; i3++) {
           auto i_3 = cell(i3);
           auto z_3 = cell(); z_3->v = add(i_3->v, 1.0);
-          if (!truthy(eq(z_3->v, zown_0->v))) {
-            auto came_3 = cell(); came_3->v = call(self, S<"sent_to">(), { z_3->v, px_2->v, py_2->v });
-            auto share_3 = cell(); share_3->v = div(mul(rate_2->v, call(self, S<"activity">(), { elem(came_3->v, 0.0) })), ((truthy(get(self, S<"crowd">())) ? Value(add(1.0, stood_2->v)) : Value(1.0))));
-            gx_0->v = sub(gx_0->v, mul(share_3->v, elem(came_3->v, 1.0)));
-            gy_0->v = sub(gy_0->v, mul(share_3->v, elem(came_3->v, 2.0)));
-          }
+          auto came_3 = cell(); came_3->v = (truthy(call(self, S<"stands_on">(), { z_3->v, px_2->v, py_2->v })) ? Value(list({ 0.0, 0.0, 0.0 })) : Value(call(self, S<"sent_to">(), { z_3->v, px_2->v, py_2->v })));
+          auto share_3 = cell(); share_3->v = div(mul(rate_2->v, call(self, S<"activity">(), { elem(came_3->v, 0.0) })), ((truthy(get(self, S<"crowd">())) ? Value(add(1.0, stood_2->v)) : Value(1.0))));
+          gx_0->v = sub(gx_0->v, mul(share_3->v, elem(came_3->v, 1.0)));
+          gy_0->v = sub(gy_0->v, mul(share_3->v, elem(came_3->v, 2.0)));
         };
       };
     };

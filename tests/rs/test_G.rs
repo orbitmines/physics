@@ -187,6 +187,40 @@ fn run(only: Option<String>) -> bool {
 }) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"n\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let v_1 = cell(&arg(a2, 0));\n  return own(&ge(&rd(&v_1), &0.0));\n  Value::Null\n}) }])") }
     });
 
+    t(s, "tests/field.ray:13 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&eq(&get(&it, "ticks"), &5.0)) {
+        guard += 1;
+        if guard > 7 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "n"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let v_1 = cell(&arg(a2, 0));
+  return own(&ge(&rd(&v_1), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"n\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let v_1 = cell(&arg(a2, 0));\n  return own(&ge(&rd(&v_1), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/field.ray:13 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&eq(&get(&it, "ticks"), &5.0)) {
+        guard += 1;
+        if guard > 7 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "n"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let v_1 = cell(&arg(a2, 0));
+  return own(&ge(&rd(&v_1), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"n\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let v_1 = cell(&arg(a2, 0));\n  return own(&ge(&rd(&v_1), &0.0));\n  Value::Null\n}) }])") }
+    });
+
     t(s, "tests/field.ray:13 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
@@ -206,7 +240,7 @@ fn run(only: Option<String>) -> bool {
 
     t(s, "tests/field.ray:13 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
       while !truthy(&eq(&get(&it, "ticks"), &5.0)) {
         guard += 1;
@@ -279,6 +313,30 @@ fn run(only: Option<String>) -> bool {
       if truthy(&gt(&get(&it, "mean"), &0.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&it, \"mean\"), &0.0)") }
     });
 
+    t(s, "tests/field.ray:14 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&eq(&get(&it, "ticks"), &5.0)) {
+        guard += 1;
+        if guard > 7 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&gt(&get(&it, "mean"), &0.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&it, \"mean\"), &0.0)") }
+    });
+
+    t(s, "tests/field.ray:14 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&eq(&get(&it, "ticks"), &5.0)) {
+        guard += 1;
+        if guard > 7 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&gt(&get(&it, "mean"), &0.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&it, \"mean\"), &0.0)") }
+    });
+
     t(s, "tests/field.ray:14 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
@@ -293,7 +351,7 @@ fn run(only: Option<String>) -> bool {
 
     t(s, "tests/field.ray:14 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
       while !truthy(&eq(&get(&it, "ticks"), &5.0)) {
         guard += 1;
@@ -361,6 +419,40 @@ fn run(only: Option<String>) -> bool {
 }) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"rho\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let v_1 = cell(&arg(a2, 0));\n  return own(&ge(&rd(&v_1), &0.0));\n  Value::Null\n}) }])") }
     });
 
+    t(s, "tests/field.ray:15 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&eq(&get(&it, "ticks"), &5.0)) {
+        guard += 1;
+        if guard > 7 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "rho"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let v_1 = cell(&arg(a2, 0));
+  return own(&ge(&rd(&v_1), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"rho\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let v_1 = cell(&arg(a2, 0));\n  return own(&ge(&rd(&v_1), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/field.ray:15 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&eq(&get(&it, "ticks"), &5.0)) {
+        guard += 1;
+        if guard > 7 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "rho"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let v_1 = cell(&arg(a2, 0));
+  return own(&ge(&rd(&v_1), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"rho\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let v_1 = cell(&arg(a2, 0));\n  return own(&ge(&rd(&v_1), &0.0));\n  Value::Null\n}) }])") }
+    });
+
     t(s, "tests/field.ray:15 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
@@ -380,7 +472,7 @@ fn run(only: Option<String>) -> bool {
 
     t(s, "tests/field.ray:15 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
       while !truthy(&eq(&get(&it, "ticks"), &5.0)) {
         guard += 1;
@@ -453,6 +545,30 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(sub(&elem(&get(&it, "rho"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&elem(&get(&it, \"rho\"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!(\"Aggregate\"), \"of\", args![k!(\"G\")]), \"rho_inf\")))), &0.000001)") }
     });
 
+    t(s, "tests/field.ray:20 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&get(&it, "cells"), &81.0)) && truthy(&eq(&get(&it, "seed"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &1.0)))) {
+        guard += 1;
+        if guard > 3 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(sub(&elem(&get(&it, "rho"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&elem(&get(&it, \"rho\"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!(\"Aggregate\"), \"of\", args![k!(\"G\")]), \"rho_inf\")))), &0.000001)") }
+    });
+
+    t(s, "tests/field.ray:20 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&get(&it, "cells"), &81.0)) && truthy(&eq(&get(&it, "seed"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &1.0)))) {
+        guard += 1;
+        if guard > 3 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(sub(&elem(&get(&it, "rho"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&elem(&get(&it, \"rho\"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!(\"Aggregate\"), \"of\", args![k!(\"G\")]), \"rho_inf\")))), &0.000001)") }
+    });
+
     t(s, "tests/field.ray:20 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
@@ -467,7 +583,7 @@ fn run(only: Option<String>) -> bool {
 
     t(s, "tests/field.ray:20 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
       while !truthy(&(truthy(&(truthy(&eq(&get(&it, "cells"), &81.0)) && truthy(&eq(&get(&it, "seed"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &1.0)))) {
         guard += 1;
@@ -525,6 +641,30 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(sub(&div(&elem(&get(&it, "rho"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")), &1.0))), &0.05)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&div(&elem(&get(&it, \"rho\"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!(\"Aggregate\"), \"of\", args![k!(\"G\")]), \"rho_inf\")), &1.0))), &0.05)") }
     });
 
+    t(s, "tests/field.ray:23 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&get(&it, "cells"), &81.0)) && truthy(&eq(&get(&it, "seed"), &2.0)))) && truthy(&eq(&get(&it, "ticks"), &1.0)))) {
+        guard += 1;
+        if guard > 3 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(sub(&div(&elem(&get(&it, "rho"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")), &1.0))), &0.05)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&div(&elem(&get(&it, \"rho\"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!(\"Aggregate\"), \"of\", args![k!(\"G\")]), \"rho_inf\")), &1.0))), &0.05)") }
+    });
+
+    t(s, "tests/field.ray:23 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&get(&it, "cells"), &81.0)) && truthy(&eq(&get(&it, "seed"), &2.0)))) && truthy(&eq(&get(&it, "ticks"), &1.0)))) {
+        guard += 1;
+        if guard > 3 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(sub(&div(&elem(&get(&it, "rho"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")), &1.0))), &0.05)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&div(&elem(&get(&it, \"rho\"), &add(&mul(&4.0, &9.0), &4.0)), &get(&call(&k!(\"Aggregate\"), \"of\", args![k!(\"G\")]), \"rho_inf\")), &1.0))), &0.05)") }
+    });
+
     t(s, "tests/field.ray:23 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
@@ -539,7 +679,7 @@ fn run(only: Option<String>) -> bool {
 
     t(s, "tests/field.ray:23 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
       while !truthy(&(truthy(&(truthy(&eq(&get(&it, "cells"), &81.0)) && truthy(&eq(&get(&it, "seed"), &2.0)))) && truthy(&eq(&get(&it, "ticks"), &1.0)))) {
         guard += 1;
@@ -1538,143 +1678,107 @@ fn run(only: Option<String>) -> bool {
 }) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&rng(&get(&it, \"cells\")), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let c__1 = cell(&arg(a2, 0));\n  return own(&ge(&add(&elem(&get(&it, \"rho\"), &rd(&c__1)), &elem(&get(&it, \"vac\"), &rd(&c__1))), &sub(&get(&it, \"rho_inf\"), &0.000001)));\n  Value::Null\n}) }])") }
     });
 
-    t(s, "tests/motion.ray:12 on line", || {
-      let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
-      let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
-        guard += 1;
-        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
-        get(it, "tick");
-      }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
-    });
-
-    t(s, "tests/motion.ray:12 on alone", || {
-      let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
-      let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
-        guard += 1;
-        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
-        get(it, "tick");
-      }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
-    });
-
-    t(s, "tests/motion.ray:12 on pair", || {
-      let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
-      let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
-        guard += 1;
-        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
-        get(it, "tick");
-      }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
-    });
-
-    t(s, "tests/motion.ray:12 on orbit", || {
-      let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
-      let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
-        guard += 1;
-        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
-        get(it, "tick");
-      }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
-    });
-
-    t(s, "tests/motion.ray:12 on even_vacuum", || {
-      let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
-      let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
-        guard += 1;
-        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
-        get(it, "tick");
-      }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
-    });
-
-    t(s, "tests/motion.ray:12 on thin_vacuum", || {
-      let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
-      let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
-        guard += 1;
-        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
-        get(it, "tick");
-      }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
-    });
-
     t(s, "tests/motion.ray:13 on line", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
     });
 
     t(s, "tests/motion.ray:13 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
+    });
+
+    t(s, "tests/motion.ray:13 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
+    });
+
+    t(s, "tests/motion.ray:13 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
     });
 
     t(s, "tests/motion.ray:13 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
     });
 
     t(s, "tests/motion.ray:13 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
     });
 
     t(s, "tests/motion.ray:13 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
     });
 
     t(s, "tests/motion.ray:13 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &400.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &400.0)") }
+    });
+
+    t(s, "tests/motion.ray:14 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -1682,71 +1786,95 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
     });
 
-    t(s, "tests/motion.ray:14 on line", || {
-      let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
-      let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
-        guard += 1;
-        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
-        get(it, "tick");
-      }
-      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
-    });
-
     t(s, "tests/motion.ray:14 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
+    });
+
+    t(s, "tests/motion.ray:14 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
+    });
+
+    t(s, "tests/motion.ray:14 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
     });
 
     t(s, "tests/motion.ray:14 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
     });
 
     t(s, "tests/motion.ray:14 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
     });
 
     t(s, "tests/motion.ray:14 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
     });
 
     t(s, "tests/motion.ray:14 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &440.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &440.0)") }
+    });
+
+    t(s, "tests/motion.ray:15 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -1754,71 +1882,95 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:15 on line", || {
-      let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
-      let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
-        guard += 1;
-        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
-        get(it, "tick");
-      }
-      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
-    });
-
     t(s, "tests/motion.ray:15 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
+      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
+    });
+
+    t(s, "tests/motion.ray:15 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
+    });
+
+    t(s, "tests/motion.ray:15 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
     });
 
     t(s, "tests/motion.ray:15 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
+      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
     });
 
     t(s, "tests/motion.ray:15 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
+      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
     });
 
     t(s, "tests/motion.ray:15 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
+      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
     });
 
     t(s, "tests/motion.ray:15 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&get(&elem(&get(&it, "holes"), &0.0), "py_now")), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\")), &1.0)") }
+    });
+
+    t(s, "tests/motion.ray:16 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -1826,59 +1978,95 @@ fn run(only: Option<String>) -> bool {
       if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
     });
 
-    t(s, "tests/motion.ray:16 on line", || {
-      let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
-      let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
-        guard += 1;
-        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
-        get(it, "tick");
-      }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
-    });
-
     t(s, "tests/motion.ray:16 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
+    });
+
+    t(s, "tests/motion.ray:16 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
+    });
+
+    t(s, "tests/motion.ray:16 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
     });
 
     t(s, "tests/motion.ray:16 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
     });
 
     t(s, "tests/motion.ray:16 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
     });
 
     t(s, "tests/motion.ray:16 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
+    });
+
+    t(s, "tests/motion.ray:16 on thin_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &12.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &12.0)") }
+    });
+
+    t(s, "tests/motion.ray:17 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -1886,11 +2074,83 @@ fn run(only: Option<String>) -> bool {
       if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
     });
 
-    t(s, "tests/motion.ray:16 on thin_vacuum", || {
+    t(s, "tests/motion.ray:17 on alone", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
+    });
+
+    t(s, "tests/motion.ray:17 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
+    });
+
+    t(s, "tests/motion.ray:17 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
+    });
+
+    t(s, "tests/motion.ray:17 on pair", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
+    });
+
+    t(s, "tests/motion.ray:17 on orbit", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
+    });
+
+    t(s, "tests/motion.ray:17 on even_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+        guard += 1;
+        if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&ge(&get(&elem(&get(&it, "holes"), &0.0), "x"), &15.0)) { PASS.to_string() } else { format!("failed: {}", "ge(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &15.0)") }
+    });
+
+    t(s, "tests/motion.ray:17 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &2000.0)))) && truthy(&eq(&get(&it, "ticks"), &20.0)))) {
         guard += 1;
         if guard > 22 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -1902,66 +2162,702 @@ fn run(only: Option<String>) -> bool {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
         guard += 1;
-        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+      if truthy(&lt(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &1333.3333))), &0.001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &1333.3333))), &0.001)") }
     });
 
     t(s, "tests/motion.ray:24 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
         guard += 1;
-        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+      if truthy(&lt(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &1333.3333))), &0.001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &1333.3333))), &0.001)") }
+    });
+
+    t(s, "tests/motion.ray:24 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &1333.3333))), &0.001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &1333.3333))), &0.001)") }
+    });
+
+    t(s, "tests/motion.ray:24 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &1333.3333))), &0.001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &1333.3333))), &0.001)") }
     });
 
     t(s, "tests/motion.ray:24 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
         guard += 1;
-        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+      if truthy(&lt(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &1333.3333))), &0.001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &1333.3333))), &0.001)") }
     });
 
     t(s, "tests/motion.ray:24 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
         guard += 1;
-        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+      if truthy(&lt(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &1333.3333))), &0.001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &1333.3333))), &0.001)") }
     });
 
     t(s, "tests/motion.ray:24 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
         guard += 1;
-        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+      if truthy(&lt(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &1333.3333))), &0.001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &1333.3333))), &0.001)") }
     });
 
     t(s, "tests/motion.ray:24 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &1333.3333))), &0.001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &1333.3333))), &0.001)") }
+    });
+
+    t(s, "tests/motion.ray:25 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:25 on alone", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:25 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:25 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:25 on pair", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:25 on orbit", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:25 on even_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:25 on thin_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "eq(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:26 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &42.0))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &42.0))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:26 on alone", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &42.0))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &42.0))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:26 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &42.0))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &42.0))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:26 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &42.0))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &42.0))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:26 on pair", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &42.0))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &42.0))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:26 on orbit", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &42.0))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &42.0))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:26 on even_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &42.0))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &42.0))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:26 on thin_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &1.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "ways"), &1000.0)))) && truthy(&eq(&get(&it, "ticks"), &15.0)))) {
+        guard += 1;
+        if guard > 17 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_abs(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &42.0))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_abs(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &42.0))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:34 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&lt(&add(&mul(&get(&rd(&h_1), "px_now"), &(sub(&get(&rd(&h_1), "x"), &20.0))), &mul(&get(&rd(&h_1), "py_now"), &(sub(&get(&rd(&h_1), "y"), &20.0)))), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&lt(&add(&mul(&get(&rd(&h_1), \"px_now\"), &(sub(&get(&rd(&h_1), \"x\"), &20.0))), &mul(&get(&rd(&h_1), \"py_now\"), &(sub(&get(&rd(&h_1), \"y\"), &20.0)))), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/motion.ray:34 on alone", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&lt(&add(&mul(&get(&rd(&h_1), "px_now"), &(sub(&get(&rd(&h_1), "x"), &20.0))), &mul(&get(&rd(&h_1), "py_now"), &(sub(&get(&rd(&h_1), "y"), &20.0)))), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&lt(&add(&mul(&get(&rd(&h_1), \"px_now\"), &(sub(&get(&rd(&h_1), \"x\"), &20.0))), &mul(&get(&rd(&h_1), \"py_now\"), &(sub(&get(&rd(&h_1), \"y\"), &20.0)))), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/motion.ray:34 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&lt(&add(&mul(&get(&rd(&h_1), "px_now"), &(sub(&get(&rd(&h_1), "x"), &20.0))), &mul(&get(&rd(&h_1), "py_now"), &(sub(&get(&rd(&h_1), "y"), &20.0)))), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&lt(&add(&mul(&get(&rd(&h_1), \"px_now\"), &(sub(&get(&rd(&h_1), \"x\"), &20.0))), &mul(&get(&rd(&h_1), \"py_now\"), &(sub(&get(&rd(&h_1), \"y\"), &20.0)))), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/motion.ray:34 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&lt(&add(&mul(&get(&rd(&h_1), "px_now"), &(sub(&get(&rd(&h_1), "x"), &20.0))), &mul(&get(&rd(&h_1), "py_now"), &(sub(&get(&rd(&h_1), "y"), &20.0)))), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&lt(&add(&mul(&get(&rd(&h_1), \"px_now\"), &(sub(&get(&rd(&h_1), \"x\"), &20.0))), &mul(&get(&rd(&h_1), \"py_now\"), &(sub(&get(&rd(&h_1), \"y\"), &20.0)))), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/motion.ray:34 on pair", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&lt(&add(&mul(&get(&rd(&h_1), "px_now"), &(sub(&get(&rd(&h_1), "x"), &20.0))), &mul(&get(&rd(&h_1), "py_now"), &(sub(&get(&rd(&h_1), "y"), &20.0)))), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&lt(&add(&mul(&get(&rd(&h_1), \"px_now\"), &(sub(&get(&rd(&h_1), \"x\"), &20.0))), &mul(&get(&rd(&h_1), \"py_now\"), &(sub(&get(&rd(&h_1), \"y\"), &20.0)))), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/motion.ray:34 on orbit", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&lt(&add(&mul(&get(&rd(&h_1), "px_now"), &(sub(&get(&rd(&h_1), "x"), &20.0))), &mul(&get(&rd(&h_1), "py_now"), &(sub(&get(&rd(&h_1), "y"), &20.0)))), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&lt(&add(&mul(&get(&rd(&h_1), \"px_now\"), &(sub(&get(&rd(&h_1), \"x\"), &20.0))), &mul(&get(&rd(&h_1), \"py_now\"), &(sub(&get(&rd(&h_1), \"y\"), &20.0)))), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/motion.ray:34 on even_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&lt(&add(&mul(&get(&rd(&h_1), "px_now"), &(sub(&get(&rd(&h_1), "x"), &20.0))), &mul(&get(&rd(&h_1), "py_now"), &(sub(&get(&rd(&h_1), "y"), &20.0)))), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&lt(&add(&mul(&get(&rd(&h_1), \"px_now\"), &(sub(&get(&rd(&h_1), \"x\"), &20.0))), &mul(&get(&rd(&h_1), \"py_now\"), &(sub(&get(&rd(&h_1), \"y\"), &20.0)))), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/motion.ray:34 on thin_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&m_every(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&lt(&add(&mul(&get(&rd(&h_1), "px_now"), &(sub(&get(&rd(&h_1), "x"), &20.0))), &mul(&get(&rd(&h_1), "py_now"), &(sub(&get(&rd(&h_1), "y"), &20.0)))), &0.0));
+  Value::Null
+}) }])) { PASS.to_string() } else { format!("failed: {}", "m_every(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&lt(&add(&mul(&get(&rd(&h_1), \"px_now\"), &(sub(&get(&rd(&h_1), \"x\"), &20.0))), &mul(&get(&rd(&h_1), \"py_now\"), &(sub(&get(&rd(&h_1), \"y\"), &20.0)))), &0.0));\n  Value::Null\n}) }])") }
+    });
+
+    t(s, "tests/motion.ray:35 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "px_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"px_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:35 on alone", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "px_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"px_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:35 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "px_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"px_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:35 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "px_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"px_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:35 on pair", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "px_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"px_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:35 on orbit", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "px_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"px_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:35 on even_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "px_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"px_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:35 on thin_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "px_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"px_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:36 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "py_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"py_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:36 on alone", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "py_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"py_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:36 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "py_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"py_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:36 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "py_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"py_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:36 on pair", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "py_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"py_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:36 on orbit", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "py_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"py_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:36 on even_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "py_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"py_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:36 on thin_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&eq(&len(&get(&it, "holes")), &12.0)) && truthy(&eq(&get(&it, "ticks"), &10.0)))) {
+        guard += 1;
+        if guard > 12 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&m_sum(&m_map(&get(&it, "holes"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+  let self_: &Value = &self_;
+  let h_1 = cell(&arg(a2, 0));
+  return own(&get(&rd(&h_1), "py_now"));
+  Value::Null
+}) }]))), &0.000001)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&m_sum(&m_map(&get(&it, \"holes\"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {\n  let self_: &Value = &self_;\n  let h_1 = cell(&arg(a2, 0));\n  return own(&get(&rd(&h_1), \"py_now\"));\n  Value::Null\n}) }]))), &0.000001)") }
+    });
+
+    t(s, "tests/motion.ray:44 on line", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
+      let mut guard = 0;
       while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
         guard += 1;
         if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
@@ -1970,7 +2866,91 @@ fn run(only: Option<String>) -> bool {
       if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
     });
 
-    t(s, "tests/motion.ray:25 on line", || {
+    t(s, "tests/motion.ray:44 on alone", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+    });
+
+    t(s, "tests/motion.ray:44 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+    });
+
+    t(s, "tests/motion.ray:44 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+    });
+
+    t(s, "tests/motion.ray:44 on pair", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+    });
+
+    t(s, "tests/motion.ray:44 on orbit", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+    });
+
+    t(s, "tests/motion.ray:44 on even_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+    });
+
+    t(s, "tests/motion.ray:44 on thin_vacuum", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&gt(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)) { PASS.to_string() } else { format!("failed: {}", "gt(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)") }
+    });
+
+    t(s, "tests/motion.ray:45 on line", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
       let mut guard = 0;
@@ -1982,7 +2962,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &24.0)") }
     });
 
-    t(s, "tests/motion.ray:25 on alone", || {
+    t(s, "tests/motion.ray:45 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
@@ -1994,7 +2974,31 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &24.0)") }
     });
 
-    t(s, "tests/motion.ray:25 on pair", || {
+    t(s, "tests/motion.ray:45 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:45 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &24.0)") }
+    });
+
+    t(s, "tests/motion.ray:45 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
@@ -2006,9 +3010,9 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &24.0)") }
     });
 
-    t(s, "tests/motion.ray:25 on orbit", || {
+    t(s, "tests/motion.ray:45 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
       while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
         guard += 1;
@@ -2018,7 +3022,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &24.0)") }
     });
 
-    t(s, "tests/motion.ray:25 on even_vacuum", || {
+    t(s, "tests/motion.ray:45 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
@@ -2030,7 +3034,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &24.0)") }
     });
 
-    t(s, "tests/motion.ray:25 on thin_vacuum", || {
+    t(s, "tests/motion.ray:45 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
@@ -2042,7 +3046,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "y"), &24.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &24.0)") }
     });
 
-    t(s, "tests/motion.ray:26 on line", || {
+    t(s, "tests/motion.ray:46 on line", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
       let mut guard = 0;
@@ -2054,7 +3058,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &get(&elem(&get(&it, "holes"), &1.0), "px_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"px_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:26 on alone", || {
+    t(s, "tests/motion.ray:46 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
@@ -2066,7 +3070,31 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &get(&elem(&get(&it, "holes"), &1.0), "px_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"px_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:26 on pair", || {
+    t(s, "tests/motion.ray:46 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &get(&elem(&get(&it, "holes"), &1.0), "px_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"px_now\")))), &1.0)") }
+    });
+
+    t(s, "tests/motion.ray:46 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &get(&elem(&get(&it, "holes"), &1.0), "px_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"px_now\")))), &1.0)") }
+    });
+
+    t(s, "tests/motion.ray:46 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
@@ -2078,9 +3106,9 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &get(&elem(&get(&it, "holes"), &1.0), "px_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"px_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:26 on orbit", || {
+    t(s, "tests/motion.ray:46 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
       while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
         guard += 1;
@@ -2090,7 +3118,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &get(&elem(&get(&it, "holes"), &1.0), "px_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"px_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:26 on even_vacuum", || {
+    t(s, "tests/motion.ray:46 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
@@ -2102,7 +3130,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &get(&elem(&get(&it, "holes"), &1.0), "px_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"px_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:26 on thin_vacuum", || {
+    t(s, "tests/motion.ray:46 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
@@ -2114,7 +3142,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "px_now"), &get(&elem(&get(&it, "holes"), &1.0), "px_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"px_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"px_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:27 on line", || {
+    t(s, "tests/motion.ray:47 on line", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
       let mut guard = 0;
@@ -2126,7 +3154,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "py_now"), &get(&elem(&get(&it, "holes"), &1.0), "py_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"py_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:27 on alone", || {
+    t(s, "tests/motion.ray:47 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
@@ -2138,7 +3166,31 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "py_now"), &get(&elem(&get(&it, "holes"), &1.0), "py_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"py_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:27 on pair", || {
+    t(s, "tests/motion.ray:47 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "py_now"), &get(&elem(&get(&it, "holes"), &1.0), "py_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"py_now\")))), &1.0)") }
+    });
+
+    t(s, "tests/motion.ray:47 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
+        guard += 1;
+        if guard > 26 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "py_now"), &get(&elem(&get(&it, "holes"), &1.0), "py_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"py_now\")))), &1.0)") }
+    });
+
+    t(s, "tests/motion.ray:47 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
@@ -2150,9 +3202,9 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "py_now"), &get(&elem(&get(&it, "holes"), &1.0), "py_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"py_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:27 on orbit", || {
+    t(s, "tests/motion.ray:47 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
       while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &1.0)))) && truthy(&eq(&get(&it, "ticks"), &24.0)))) {
         guard += 1;
@@ -2162,7 +3214,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "py_now"), &get(&elem(&get(&it, "holes"), &1.0), "py_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"py_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:27 on even_vacuum", || {
+    t(s, "tests/motion.ray:47 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
@@ -2174,7 +3226,7 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "py_now"), &get(&elem(&get(&it, "holes"), &1.0), "py_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"py_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:27 on thin_vacuum", || {
+    t(s, "tests/motion.ray:47 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
@@ -2186,11 +3238,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&m_abs(&(add(&get(&elem(&get(&it, "holes"), &0.0), "py_now"), &get(&elem(&get(&it, "holes"), &1.0), "py_now")))), &1.0)) { PASS.to_string() } else { format!("failed: {}", "lt(&m_abs(&(add(&get(&elem(&get(&it, \"holes\"), &0.0), \"py_now\"), &get(&elem(&get(&it, \"holes\"), &1.0), \"py_now\")))), &1.0)") }
     });
 
-    t(s, "tests/motion.ray:35 on line", || {
+    t(s, "tests/motion.ray:60 on line", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
         guard += 1;
         if guard > 32 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2198,11 +3250,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))") }
     });
 
-    t(s, "tests/motion.ray:35 on alone", || {
+    t(s, "tests/motion.ray:60 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
         guard += 1;
         if guard > 32 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2210,11 +3262,35 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))") }
     });
 
-    t(s, "tests/motion.ray:35 on pair", || {
+    t(s, "tests/motion.ray:60 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
+        guard += 1;
+        if guard > 32 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))") }
+    });
+
+    t(s, "tests/motion.ray:60 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
+        guard += 1;
+        if guard > 32 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))") }
+    });
+
+    t(s, "tests/motion.ray:60 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
         guard += 1;
         if guard > 32 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2222,11 +3298,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))") }
     });
 
-    t(s, "tests/motion.ray:35 on orbit", || {
+    t(s, "tests/motion.ray:60 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
         guard += 1;
         if guard > 32 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2234,11 +3310,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))") }
     });
 
-    t(s, "tests/motion.ray:35 on even_vacuum", || {
+    t(s, "tests/motion.ray:60 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
         guard += 1;
         if guard > 32 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2246,11 +3322,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))") }
     });
 
-    t(s, "tests/motion.ray:35 on thin_vacuum", || {
+    t(s, "tests/motion.ray:60 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &30.0)))) {
         guard += 1;
         if guard > 32 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2258,11 +3334,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&lt(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))) { PASS.to_string() } else { format!("failed: {}", "lt(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))") }
     });
 
-    t(s, "tests/motion.ray:38 on line", || {
+    t(s, "tests/motion.ray:63 on line", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2270,11 +3346,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "y"), &get(&elem(&get(&it, "holes"), &0.0), "y"))), &2.0)))), &18.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"y\"))), &2.0)))), &18.0)") }
     });
 
-    t(s, "tests/motion.ray:38 on alone", || {
+    t(s, "tests/motion.ray:63 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2282,11 +3358,35 @@ fn run(only: Option<String>) -> bool {
       if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "y"), &get(&elem(&get(&it, "holes"), &0.0), "y"))), &2.0)))), &18.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"y\"))), &2.0)))), &18.0)") }
     });
 
-    t(s, "tests/motion.ray:38 on pair", || {
+    t(s, "tests/motion.ray:63 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+        guard += 1;
+        if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "y"), &get(&elem(&get(&it, "holes"), &0.0), "y"))), &2.0)))), &18.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"y\"))), &2.0)))), &18.0)") }
+    });
+
+    t(s, "tests/motion.ray:63 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+        guard += 1;
+        if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "y"), &get(&elem(&get(&it, "holes"), &0.0), "y"))), &2.0)))), &18.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"y\"))), &2.0)))), &18.0)") }
+    });
+
+    t(s, "tests/motion.ray:63 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2294,11 +3394,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "y"), &get(&elem(&get(&it, "holes"), &0.0), "y"))), &2.0)))), &18.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"y\"))), &2.0)))), &18.0)") }
     });
 
-    t(s, "tests/motion.ray:38 on orbit", || {
+    t(s, "tests/motion.ray:63 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2306,11 +3406,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "y"), &get(&elem(&get(&it, "holes"), &0.0), "y"))), &2.0)))), &18.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"y\"))), &2.0)))), &18.0)") }
     });
 
-    t(s, "tests/motion.ray:38 on even_vacuum", || {
+    t(s, "tests/motion.ray:63 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2318,11 +3418,11 @@ fn run(only: Option<String>) -> bool {
       if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "y"), &get(&elem(&get(&it, "holes"), &0.0), "y"))), &2.0)))), &18.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"y\"))), &2.0)))), &18.0)") }
     });
 
-    t(s, "tests/motion.ray:38 on thin_vacuum", || {
+    t(s, "tests/motion.ray:63 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
@@ -2330,76 +3430,100 @@ fn run(only: Option<String>) -> bool {
       if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "x"), &get(&elem(&get(&it, "holes"), &0.0), "x"))), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &1.0), "y"), &get(&elem(&get(&it, "holes"), &0.0), "y"))), &2.0)))), &18.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"x\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"x\"))), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &1.0), \"y\"), &get(&elem(&get(&it, \"holes\"), &0.0), \"y\"))), &2.0)))), &18.0)") }
     });
 
-    t(s, "tests/motion.ray:40 on line", || {
+    t(s, "tests/motion.ray:65 on line", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&k!("G"), "field", args![6.0, 8.0, 1.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)), &2.0)))), &2.0)") }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &21.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &21.0)), &2.0)))), &2.0)") }
     });
 
-    t(s, "tests/motion.ray:40 on alone", || {
+    t(s, "tests/motion.ray:65 on alone", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![25.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)), &2.0)))), &2.0)") }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &21.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &21.0)), &2.0)))), &2.0)") }
     });
 
-    t(s, "tests/motion.ray:40 on pair", || {
+    t(s, "tests/motion.ray:65 on swift", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![49.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+        guard += 1;
+        if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &21.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &21.0)), &2.0)))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:65 on hoop", || {
+      let self_: &'static Value = &Value::Null;
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&call(&k!("G"), "field", args![41.0, 8.0, 3.0, 1.0, 8.0, 2.0]), "thrown", args![32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0]), "thrown", args![30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0]))));
+      let mut guard = 0;
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+        guard += 1;
+        if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
+        get(it, "tick");
+      }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &21.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &21.0)), &2.0)))), &2.0)") }
+    });
+
+    t(s, "tests/motion.ray:65 on pair", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0]), "thrown", args![33.0, 24.0, 1.0, 2000.0, neg(&600.0), 0.0, 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)), &2.0)))), &2.0)") }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &21.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &21.0)), &2.0)))), &2.0)") }
     });
 
-    t(s, "tests/motion.ray:40 on orbit", || {
+    t(s, "tests/motion.ray:65 on orbit", || {
       let self_: &'static Value = &Value::Null;
-      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![37.0, 8.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0]), "thrown", args![27.0, 18.0, 0.5, 1.0, 0.0, neg(&0.2182), 2.0]))));
+      let it: &'static Value = Box::leak(Box::new(own(&call(&call(&call(&k!("G"), "field", args![43.0, 16.0, 3.0, 1.0, 8.0, 3.0]), "thrown", args![21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0]), "thrown", args![30.0, 21.0, 0.1, 1.0, 0.0, neg(&0.0436), 2.0]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)), &2.0)))), &2.0)") }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &21.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &21.0)), &2.0)))), &2.0)") }
     });
 
-    t(s, "tests/motion.ray:40 on even_vacuum", || {
+    t(s, "tests/motion.ray:65 on even_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 1.0]), "filled", args![get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf")]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)), &2.0)))), &2.0)") }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &21.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &21.0)), &2.0)))), &2.0)") }
     });
 
-    t(s, "tests/motion.ray:40 on thin_vacuum", || {
+    t(s, "tests/motion.ray:65 on thin_vacuum", || {
       let self_: &'static Value = &Value::Null;
       let it: &'static Value = Box::leak(Box::new(own(&call(&call(&k!("G"), "field", args![9.0, 8.0, 1.0, 2.0]), "filled", args![mul(&get(&call(&k!("Aggregate"), "of", args![k!("G")]), "rho_inf"), &0.9)]))));
       let mut guard = 0;
-      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.25)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
+      while !truthy(&(truthy(&(truthy(&eq(&len(&get(&it, "holes")), &2.0)) && truthy(&eq(&get(&elem(&get(&it, "holes"), &0.0), "mx"), &0.0625)))) && truthy(&eq(&get(&it, "ticks"), &60.0)))) {
         guard += 1;
         if guard > 62 || !has(it, "tick") { return SKIP.to_string(); }
         get(it, "tick");
       }
-      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &18.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &18.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &18.0)), &2.0)))), &2.0)") }
+      if truthy(&le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "x"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, "holes"), &0.0), "y"), &21.0)), &2.0)))), &2.0)) { PASS.to_string() } else { format!("failed: {}", "le(&m_sqrt(&(add(&power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"x\"), &21.0)), &2.0), &power(&(sub(&get(&elem(&get(&it, \"holes\"), &0.0), \"y\"), &21.0)), &2.0)))), &2.0)") }
     });
 
     t(s, "tests/notation.ray:8 on rbar", || {

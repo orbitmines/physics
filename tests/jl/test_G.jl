@@ -193,6 +193,34 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(n(it), (function (v_1 = nothing
 end))
 
 
+run_case(j"tests/field.ray:13 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(n(it), (function (v_1 = nothing, _...)
+  return (v_1 >= 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(n(it), (function (v_1 = nothing, _...)\n  return (v_1 >= 0.0)\nend))")
+end))
+
+
+run_case(j"tests/field.ray:13 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(n(it), (function (v_1 = nothing, _...)
+  return (v_1 >= 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(n(it), (function (v_1 = nothing, _...)\n  return (v_1 >= 0.0)\nend))")
+end))
+
+
 run_case(j"tests/field.ray:13 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
@@ -208,7 +236,7 @@ end))
 
 
 run_case(j"tests/field.ray:13 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
     guard = Base.:+(guard, 1)
@@ -273,6 +301,30 @@ run_case(j"tests/field.ray:14 on alone", @dynamic_names(() -> begin
 end))
 
 
+run_case(j"tests/field.ray:14 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((mean(it) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(mean(it) > 0.0)")
+end))
+
+
+run_case(j"tests/field.ray:14 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((mean(it) > 0.0)) ? TEST_PASS : Base.:*("failed: ", j"(mean(it) > 0.0)")
+end))
+
+
 run_case(j"tests/field.ray:14 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
@@ -286,7 +338,7 @@ end))
 
 
 run_case(j"tests/field.ray:14 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
     guard = Base.:+(guard, 1)
@@ -349,6 +401,34 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothi
 end))
 
 
+run_case(j"tests/field.ray:15 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(rho(it), (function (v_1 = nothing, _...)
+  return (v_1 >= 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothing, _...)\n  return (v_1 >= 0.0)\nend))")
+end))
+
+
+run_case(j"tests/field.ray:15 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((ticks(it) == 5.0))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 7) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(rho(it), (function (v_1 = nothing, _...)
+  return (v_1 >= 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(rho(it), (function (v_1 = nothing, _...)\n  return (v_1 >= 0.0)\nend))")
+end))
+
+
 run_case(j"tests/field.ray:15 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
@@ -364,7 +444,7 @@ end))
 
 
 run_case(j"tests/field.ray:15 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
   while !truthy((ticks(it) == 5.0))
     guard = Base.:+(guard, 1)
@@ -429,6 +509,30 @@ run_case(j"tests/field.ray:20 on alone", @dynamic_names(() -> begin
 end))
 
 
+run_case(j"tests/field.ray:20 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 1.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)")
+end))
+
+
+run_case(j"tests/field.ray:20 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 1.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((getat(rho(it), ((4.0 * 9.0) + 4.0)) - rho_inf(of(Aggregate, G))))) < 0.000001)")
+end))
+
+
 run_case(j"tests/field.ray:20 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
@@ -442,7 +546,7 @@ end))
 
 
 run_case(j"tests/field.ray:20 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
   while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 1.0)))) && truthy((ticks(it) == 1.0))))
     guard = Base.:+(guard, 1)
@@ -501,6 +605,30 @@ run_case(j"tests/field.ray:23 on alone", @dynamic_names(() -> begin
 end))
 
 
+run_case(j"tests/field.ray:23 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 2.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)) ? TEST_PASS : Base.:*("failed: ", j"(abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)")
+end))
+
+
+run_case(j"tests/field.ray:23 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 2.0)))) && truthy((ticks(it) == 1.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 3) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)) ? TEST_PASS : Base.:*("failed: ", j"(abs((((getat(rho(it), ((4.0 * 9.0) + 4.0)) / rho_inf(of(Aggregate, G))) - 1.0))) < 0.05)")
+end))
+
+
 run_case(j"tests/field.ray:23 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
@@ -514,7 +642,7 @@ end))
 
 
 run_case(j"tests/field.ray:23 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
   while !truthy((truthy((truthy((cells(it) == 81.0)) && truthy((seed(it) == 2.0)))) && truthy((ticks(it) == 1.0))))
     guard = Base.:+(guard, 1)
@@ -1475,142 +1603,106 @@ end))) ? TEST_PASS : Base.:*("failed: ", j"every(rng(cells(it)), (function (c_1 
 end))
 
 
-run_case(j"tests/motion.ray:12 on line", @dynamic_names(() -> begin
-  it = field(G, 6.0, 8.0, 1.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
-end))
-
-
-run_case(j"tests/motion.ray:12 on alone", @dynamic_names(() -> begin
-  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
-end))
-
-
-run_case(j"tests/motion.ray:12 on pair", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
-end))
-
-
-run_case(j"tests/motion.ray:12 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
-end))
-
-
-run_case(j"tests/motion.ray:12 on even_vacuum", @dynamic_names(() -> begin
-  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
-end))
-
-
-run_case(j"tests/motion.ray:12 on thin_vacuum", @dynamic_names(() -> begin
-  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
-end))
-
-
 run_case(j"tests/motion.ray:13 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
 end))
 
 
 run_case(j"tests/motion.ray:13 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
+end))
+
+
+run_case(j"tests/motion.ray:13 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
+end))
+
+
+run_case(j"tests/motion.ray:13 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
 end))
 
 
 run_case(j"tests/motion.ray:13 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
 end))
 
 
 run_case(j"tests/motion.ray:13 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
 end))
 
 
 run_case(j"tests/motion.ray:13 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
 end))
 
 
 run_case(j"tests/motion.ray:13 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) >= 400.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) >= 400.0)")
+end))
+
+
+run_case(j"tests/motion.ray:14 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -1619,70 +1711,94 @@ run_case(j"tests/motion.ray:13 on thin_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:14 on line", @dynamic_names(() -> begin
-  it = field(G, 6.0, 8.0, 1.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
-end))
-
-
 run_case(j"tests/motion.ray:14 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
+  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+end))
+
+
+run_case(j"tests/motion.ray:14 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+end))
+
+
+run_case(j"tests/motion.ray:14 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
 end))
 
 
 run_case(j"tests/motion.ray:14 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
+  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
 end))
 
 
 run_case(j"tests/motion.ray:14 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
+  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
 end))
 
 
 run_case(j"tests/motion.ray:14 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
+  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
 end))
 
 
 run_case(j"tests/motion.ray:14 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((px_now(getat(holes(it), 0.0)) < 440.0)) ? TEST_PASS : Base.:*("failed: ", j"(px_now(getat(holes(it), 0.0)) < 440.0)")
+end))
+
+
+run_case(j"tests/motion.ray:15 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -1691,70 +1807,94 @@ run_case(j"tests/motion.ray:14 on thin_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:15 on line", @dynamic_names(() -> begin
-  it = field(G, 6.0, 8.0, 1.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
-end))
-
-
 run_case(j"tests/motion.ray:15 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
+end))
+
+
+run_case(j"tests/motion.ray:15 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
+end))
+
+
+run_case(j"tests/motion.ray:15 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
 end))
 
 
 run_case(j"tests/motion.ray:15 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
 end))
 
 
 run_case(j"tests/motion.ray:15 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
 end))
 
 
 run_case(j"tests/motion.ray:15 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
 end))
 
 
 run_case(j"tests/motion.ray:15 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(py_now(getat(holes(it), 0.0))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(py_now(getat(holes(it), 0.0))) < 1.0)")
+end))
+
+
+run_case(j"tests/motion.ray:16 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -1763,58 +1903,94 @@ run_case(j"tests/motion.ray:15 on thin_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:16 on line", @dynamic_names(() -> begin
-  it = field(G, 6.0, 8.0, 1.0, 1.0)
-  guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
-    guard = Base.:+(guard, 1)
-    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
-    tick(it)
-  end
-  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
-end))
-
-
 run_case(j"tests/motion.ray:16 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+end))
+
+
+run_case(j"tests/motion.ray:16 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+end))
+
+
+run_case(j"tests/motion.ray:16 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
 end))
 
 
 run_case(j"tests/motion.ray:16 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
 end))
 
 
 run_case(j"tests/motion.ray:16 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
 end))
 
 
 run_case(j"tests/motion.ray:16 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+end))
+
+
+run_case(j"tests/motion.ray:16 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 12.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 12.0)")
+end))
+
+
+run_case(j"tests/motion.ray:17 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -1823,10 +1999,82 @@ run_case(j"tests/motion.ray:16 on even_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:16 on thin_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:17 on alone", @dynamic_names(() -> begin
+  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+end))
+
+
+run_case(j"tests/motion.ray:17 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+end))
+
+
+run_case(j"tests/motion.ray:17 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+end))
+
+
+run_case(j"tests/motion.ray:17 on pair", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+end))
+
+
+run_case(j"tests/motion.ray:17 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+end))
+
+
+run_case(j"tests/motion.ray:17 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 0.0)) >= 15.0)) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 0.0)) >= 15.0)")
+end))
+
+
+run_case(j"tests/motion.ray:17 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
-  while !truthy((truthy((length(holes(it)) == 1.0)) && truthy((ticks(it) == 20.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 2000.0)))) && truthy((ticks(it) == 20.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 22) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -1838,66 +2086,630 @@ end))
 run_case(j"tests/motion.ray:24 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
     guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+  truthy((abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)")
 end))
 
 
 run_case(j"tests/motion.ray:24 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
     guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+  truthy((abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)")
+end))
+
+
+run_case(j"tests/motion.ray:24 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)")
+end))
+
+
+run_case(j"tests/motion.ray:24 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)")
 end))
 
 
 run_case(j"tests/motion.ray:24 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
     guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+  truthy((abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)")
 end))
 
 
 run_case(j"tests/motion.ray:24 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
     guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+  truthy((abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)")
 end))
 
 
 run_case(j"tests/motion.ray:24 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
     guard = Base.:+(guard, 1)
-    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+  truthy((abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)")
 end))
 
 
 run_case(j"tests/motion.ray:24 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) - 1333.3333))) < 0.001)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on alone", @dynamic_names(() -> begin
+  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on pair", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:25 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) == 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) == 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:26 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:26 on alone", @dynamic_names(() -> begin
+  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:26 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:26 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:26 on pair", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:26 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:26 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:26 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 1.0)) && truthy((ways(getat(holes(it), 0.0)) == 1000.0)))) && truthy((ticks(it) == 15.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 17) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((x(getat(holes(it), 0.0)) - 42.0))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:34 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(holes(it), (function (h_1 = nothing, _...)
+  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(holes(it), (function (h_1 = nothing, _...)\n  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)\nend))")
+end))
+
+
+run_case(j"tests/motion.ray:34 on alone", @dynamic_names(() -> begin
+  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(holes(it), (function (h_1 = nothing, _...)
+  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(holes(it), (function (h_1 = nothing, _...)\n  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)\nend))")
+end))
+
+
+run_case(j"tests/motion.ray:34 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(holes(it), (function (h_1 = nothing, _...)
+  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(holes(it), (function (h_1 = nothing, _...)\n  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)\nend))")
+end))
+
+
+run_case(j"tests/motion.ray:34 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(holes(it), (function (h_1 = nothing, _...)
+  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(holes(it), (function (h_1 = nothing, _...)\n  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)\nend))")
+end))
+
+
+run_case(j"tests/motion.ray:34 on pair", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(holes(it), (function (h_1 = nothing, _...)
+  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(holes(it), (function (h_1 = nothing, _...)\n  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)\nend))")
+end))
+
+
+run_case(j"tests/motion.ray:34 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(holes(it), (function (h_1 = nothing, _...)
+  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(holes(it), (function (h_1 = nothing, _...)\n  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)\nend))")
+end))
+
+
+run_case(j"tests/motion.ray:34 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(holes(it), (function (h_1 = nothing, _...)
+  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(holes(it), (function (h_1 = nothing, _...)\n  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)\nend))")
+end))
+
+
+run_case(j"tests/motion.ray:34 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy(every(holes(it), (function (h_1 = nothing, _...)
+  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)
+end))) ? TEST_PASS : Base.:*("failed: ", j"every(holes(it), (function (h_1 = nothing, _...)\n  return (((px_now(h_1) * ((x(h_1) - 20.0))) + (py_now(h_1) * ((y(h_1) - 20.0)))) < 0.0)\nend))")
+end))
+
+
+run_case(j"tests/motion.ray:35 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return px_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return px_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:35 on alone", @dynamic_names(() -> begin
+  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return px_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return px_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:35 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return px_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return px_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:35 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return px_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return px_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:35 on pair", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return px_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return px_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:35 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return px_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return px_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:35 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return px_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return px_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:35 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return px_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return px_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:36 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return py_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return py_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:36 on alone", @dynamic_names(() -> begin
+  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return py_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return py_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:36 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return py_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return py_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:36 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return py_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return py_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:36 on pair", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return py_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return py_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:36 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return py_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return py_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:36 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return py_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return py_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:36 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((length(holes(it)) == 12.0)) && truthy((ticks(it) == 10.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 12) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(sum(map(holes(it), (function (h_1 = nothing, _...)
+  return py_now(h_1)
+end)))) < 0.000001)) ? TEST_PASS : Base.:*("failed: ", j"(abs(sum(map(holes(it), (function (h_1 = nothing, _...)\n  return py_now(h_1)\nend)))) < 0.000001)")
+end))
+
+
+run_case(j"tests/motion.ray:44 on line", @dynamic_names(() -> begin
+  it = field(G, 6.0, 8.0, 1.0, 1.0)
+  guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
@@ -1907,7 +2719,91 @@ run_case(j"tests/motion.ray:24 on thin_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:25 on line", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:44 on alone", @dynamic_names(() -> begin
+  it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:44 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:44 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:44 on pair", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:44 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:44 on even_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:44 on thin_vacuum", @dynamic_names(() -> begin
+  it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 0.0)) > 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 0.0)) > 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:45 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -1919,7 +2815,7 @@ run_case(j"tests/motion.ray:25 on line", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:25 on alone", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:45 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -1931,7 +2827,31 @@ run_case(j"tests/motion.ray:25 on alone", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:25 on pair", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:45 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 1.0)) < 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 1.0)) < 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:45 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((y(getat(holes(it), 1.0)) < 24.0)) ? TEST_PASS : Base.:*("failed: ", j"(y(getat(holes(it), 1.0)) < 24.0)")
+end))
+
+
+run_case(j"tests/motion.ray:45 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -1943,8 +2863,8 @@ run_case(j"tests/motion.ray:25 on pair", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:25 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+run_case(j"tests/motion.ray:45 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
     guard = Base.:+(guard, 1)
@@ -1955,7 +2875,7 @@ run_case(j"tests/motion.ray:25 on orbit", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:25 on even_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:45 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -1967,7 +2887,7 @@ run_case(j"tests/motion.ray:25 on even_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:25 on thin_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:45 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -1979,7 +2899,7 @@ run_case(j"tests/motion.ray:25 on thin_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:26 on line", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:46 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -1991,7 +2911,7 @@ run_case(j"tests/motion.ray:26 on line", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:26 on alone", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:46 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -2003,7 +2923,31 @@ run_case(j"tests/motion.ray:26 on alone", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:26 on pair", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:46 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((px_now(getat(holes(it), 0.0)) + px_now(getat(holes(it), 1.0))))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) + px_now(getat(holes(it), 1.0))))) < 1.0)")
+end))
+
+
+run_case(j"tests/motion.ray:46 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((px_now(getat(holes(it), 0.0)) + px_now(getat(holes(it), 1.0))))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((px_now(getat(holes(it), 0.0)) + px_now(getat(holes(it), 1.0))))) < 1.0)")
+end))
+
+
+run_case(j"tests/motion.ray:46 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -2015,8 +2959,8 @@ run_case(j"tests/motion.ray:26 on pair", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:26 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+run_case(j"tests/motion.ray:46 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
     guard = Base.:+(guard, 1)
@@ -2027,7 +2971,7 @@ run_case(j"tests/motion.ray:26 on orbit", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:26 on even_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:46 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -2039,7 +2983,7 @@ run_case(j"tests/motion.ray:26 on even_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:26 on thin_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:46 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -2051,7 +2995,7 @@ run_case(j"tests/motion.ray:26 on thin_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:27 on line", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:47 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -2063,7 +3007,7 @@ run_case(j"tests/motion.ray:27 on line", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:27 on alone", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:47 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -2075,7 +3019,31 @@ run_case(j"tests/motion.ray:27 on alone", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:27 on pair", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:47 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((py_now(getat(holes(it), 0.0)) + py_now(getat(holes(it), 1.0))))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((py_now(getat(holes(it), 0.0)) + py_now(getat(holes(it), 1.0))))) < 1.0)")
+end))
+
+
+run_case(j"tests/motion.ray:47 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 26) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((abs(((py_now(getat(holes(it), 0.0)) + py_now(getat(holes(it), 1.0))))) < 1.0)) ? TEST_PASS : Base.:*("failed: ", j"(abs(((py_now(getat(holes(it), 0.0)) + py_now(getat(holes(it), 1.0))))) < 1.0)")
+end))
+
+
+run_case(j"tests/motion.ray:47 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -2087,8 +3055,8 @@ run_case(j"tests/motion.ray:27 on pair", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:27 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+run_case(j"tests/motion.ray:47 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
     guard = Base.:+(guard, 1)
@@ -2099,7 +3067,7 @@ run_case(j"tests/motion.ray:27 on orbit", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:27 on even_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:47 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -2111,7 +3079,7 @@ run_case(j"tests/motion.ray:27 on even_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:27 on thin_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:47 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
   while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 1.0)))) && truthy((ticks(it) == 24.0))))
@@ -2123,10 +3091,10 @@ run_case(j"tests/motion.ray:27 on thin_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:35 on line", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:60 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 30.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 30.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 32) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2135,10 +3103,10 @@ run_case(j"tests/motion.ray:35 on line", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:35 on alone", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:60 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 30.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 30.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 32) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2147,10 +3115,34 @@ run_case(j"tests/motion.ray:35 on alone", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:35 on pair", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:60 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 30.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 32) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 1.0)) < x(getat(holes(it), 0.0)))) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 1.0)) < x(getat(holes(it), 0.0)))")
+end))
+
+
+run_case(j"tests/motion.ray:60 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 30.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 32) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((x(getat(holes(it), 1.0)) < x(getat(holes(it), 0.0)))) ? TEST_PASS : Base.:*("failed: ", j"(x(getat(holes(it), 1.0)) < x(getat(holes(it), 0.0)))")
+end))
+
+
+run_case(j"tests/motion.ray:60 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 30.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 30.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 32) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2159,10 +3151,10 @@ run_case(j"tests/motion.ray:35 on pair", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:35 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+run_case(j"tests/motion.ray:60 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 30.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 30.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 32) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2171,10 +3163,10 @@ run_case(j"tests/motion.ray:35 on orbit", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:35 on even_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:60 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 30.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 30.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 32) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2183,10 +3175,10 @@ run_case(j"tests/motion.ray:35 on even_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:35 on thin_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:60 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 30.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 30.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 32) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2195,10 +3187,10 @@ run_case(j"tests/motion.ray:35 on thin_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:38 on line", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:63 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2207,10 +3199,10 @@ run_case(j"tests/motion.ray:38 on line", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:38 on alone", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:63 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2219,10 +3211,34 @@ run_case(j"tests/motion.ray:38 on alone", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:38 on pair", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:63 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((sqrt((((((x(getat(holes(it), 1.0)) - x(getat(holes(it), 0.0)))) ^ 2.0) + (((y(getat(holes(it), 1.0)) - y(getat(holes(it), 0.0)))) ^ 2.0)))) <= 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 1.0)) - x(getat(holes(it), 0.0)))) ^ 2.0) + (((y(getat(holes(it), 1.0)) - y(getat(holes(it), 0.0)))) ^ 2.0)))) <= 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:63 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((sqrt((((((x(getat(holes(it), 1.0)) - x(getat(holes(it), 0.0)))) ^ 2.0) + (((y(getat(holes(it), 1.0)) - y(getat(holes(it), 0.0)))) ^ 2.0)))) <= 18.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 1.0)) - x(getat(holes(it), 0.0)))) ^ 2.0) + (((y(getat(holes(it), 1.0)) - y(getat(holes(it), 0.0)))) ^ 2.0)))) <= 18.0)")
+end))
+
+
+run_case(j"tests/motion.ray:63 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2231,10 +3247,10 @@ run_case(j"tests/motion.ray:38 on pair", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:38 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+run_case(j"tests/motion.ray:63 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2243,10 +3259,10 @@ run_case(j"tests/motion.ray:38 on orbit", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:38 on even_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:63 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2255,10 +3271,10 @@ run_case(j"tests/motion.ray:38 on even_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:38 on thin_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:63 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
@@ -2267,75 +3283,99 @@ run_case(j"tests/motion.ray:38 on thin_vacuum", @dynamic_names(() -> begin
 end))
 
 
-run_case(j"tests/motion.ray:40 on line", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:65 on line", @dynamic_names(() -> begin
   it = field(G, 6.0, 8.0, 1.0, 1.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)")
+  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)")
 end))
 
 
-run_case(j"tests/motion.ray:40 on alone", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:65 on alone", @dynamic_names(() -> begin
   it = thrown(field(G, 25.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)")
+  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)")
 end))
 
 
-run_case(j"tests/motion.ray:40 on pair", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:65 on swift", @dynamic_names(() -> begin
+  it = thrown(field(G, 49.0, 8.0, 3.0, 1.0, 8.0, 2.0), 6.0, 24.0, 1.0, 1000.0, 1333.3333, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:65 on hoop", @dynamic_names(() -> begin
+  it = thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(thrown(field(G, 41.0, 8.0, 3.0, 1.0, 8.0, 2.0), 32.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 32.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 30.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 26.0, 0.1, 8.0, 0.0, 0.0, 1.0), 8.0, 20.0, 0.1, 8.0, 0.0, 0.0, 1.0), 10.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0), 14.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 20.0, 8.0, 0.1, 8.0, 0.0, 0.0, 1.0), 26.0, 10.0, 0.1, 8.0, 0.0, 0.0, 1.0), 30.0, 14.0, 0.1, 8.0, 0.0, 0.0, 1.0)
+  guard = 0
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
+    guard = Base.:+(guard, 1)
+    (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
+    tick(it)
+  end
+  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)")
+end))
+
+
+run_case(j"tests/motion.ray:65 on pair", @dynamic_names(() -> begin
   it = thrown(thrown(field(G, 43.0, 8.0, 3.0, 1.0, 8.0, 3.0), 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0), 33.0, 24.0, 1.0, 2000.0, (-600.0), 0.0, 2.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)")
+  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)")
 end))
 
 
-run_case(j"tests/motion.ray:40 on orbit", @dynamic_names(() -> begin
-  it = thrown(thrown(field(G, 37.0, 8.0, 3.0, 1.0, 8.0, 3.0), 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0), 27.0, 18.0, 0.5, 1.0, 0.0, (-0.2182), 2.0)
+run_case(j"tests/motion.ray:65 on orbit", @dynamic_names(() -> begin
+  it = thrown(thrown(field(G, 43.0, 16.0, 3.0, 1.0, 8.0, 3.0), 21.0, 21.0, 0.0625, 32.0, 0.0, 0.0436, 1.0), 30.0, 21.0, 0.1, 1.0, 0.0, (-0.0436), 2.0)
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)")
+  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)")
 end))
 
 
-run_case(j"tests/motion.ray:40 on even_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:65 on even_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 1.0), rho_inf(of(Aggregate, G)))
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)")
+  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)")
 end))
 
 
-run_case(j"tests/motion.ray:40 on thin_vacuum", @dynamic_names(() -> begin
+run_case(j"tests/motion.ray:65 on thin_vacuum", @dynamic_names(() -> begin
   it = filled(field(G, 9.0, 8.0, 1.0, 2.0), (rho_inf(of(Aggregate, G)) * 0.9))
   guard = 0
-  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.25)))) && truthy((ticks(it) == 60.0))))
+  while !truthy((truthy((truthy((length(holes(it)) == 2.0)) && truthy((mx(getat(holes(it), 0.0)) == 0.0625)))) && truthy((ticks(it) == 60.0))))
     guard = Base.:+(guard, 1)
     (Base.:>(guard, 62) || !hasmember(it, :tick)) && return TEST_SKIP
     tick(it)
   end
-  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 18.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 18.0)) ^ 2.0)))) <= 2.0)")
+  truthy((sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)) ? TEST_PASS : Base.:*("failed: ", j"(sqrt((((((x(getat(holes(it), 0.0)) - 21.0)) ^ 2.0) + (((y(getat(holes(it), 0.0)) - 21.0)) ^ 2.0)))) <= 2.0)")
 end))
 
 

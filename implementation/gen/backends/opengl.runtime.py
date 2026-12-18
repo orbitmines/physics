@@ -73,8 +73,6 @@ class _Line:
         self.gathered = []
         # where each body's neighbours' folds sit in `gathered`: cell -> offset of its block of A
         self.around = {}
-        # and what other bodies' rays folded of each cell a body may step onto (Field.led): (body, cell) -> offset of its block of A
-        self.swallowed = {}
         self.entries = []
 
     def column_of(self, c):
@@ -101,34 +99,24 @@ class _Line:
         return float(self.gathered[h * self.f.A + a]) if 0 <= h < MAXH and len(self.gathered) > h * self.f.A + a else 0.0
 
     def sinks_at(self, c):
-        """where a body's own cell is going (Field.sinks_at): into each hub that swallowed it, by that hub's share, off the block gathered for it"""
+        """where a body's own cell is going (Field.sinks_at): toward what sends the source rays arriving at it, off the block gathered for it"""
         from . import Vector
         A = self.f.A
         nh = min(len(self.f.holes), MAXH)
         h = int(self.f.blocks[c]) - 1
         x = y = 0.0
         if 0 <= h < MAXH:
-            off = (2 + 2 * A) * nh * A + h * A
+            off = (2 + A) * nh * A + h * A
             for b in range(A):
                 s = float(self.gathered[off + b]) if len(self.gathered) > off + b else 0.0
                 x += s * self.hx[b] / self.f.K
                 y += s * self.hy[b] / self.f.K
         return Vector(components=[x, y])
 
-    def drift_from(self, c, d, who=None):
-        """where a landing at c along d has gone (Field.drift_from): its sender's share leads through, a step further along d; other hubs' shares lead into them"""
+    def drift_from(self, c, d):
+        """where a landing has gone, against where it was made: nowhere, a step leads there already (Field.drift_from)"""
         from . import Vector
-        off = self.swallowed.get((next((k for k, h in enumerate(self.f.holes) if h is who), -1), c))
-        x = y = 0.0
-        A = self.f.A
-        src = (d + A // 2) % A
-        if off is not None:
-            for b in range(A):
-                s = float(self.gathered[off + b]) if len(self.gathered) > off + b else 0.0
-                along = d if b == src else b
-                x += s * self.hx[along] / self.f.K
-                y += s * self.hy[along] / self.f.K
-        return Vector(components=[x, y])
+        return Vector(components=[0.0, 0.0])
 
     def folds_at(self, c):
         """the folds at a cell as the tick opened, per heading, as folds of the lattice's ways (Field.folds_at): a body's own cell, or a cell one step across any heading from one"""
@@ -272,18 +260,14 @@ class GLField:
         stages = self._stages()
         self._submit(stages[0])
         nh = min(len(self.holes), MAXH)
-        self.line.gathered = self._read(self.st, (3 + 2 * self.A) * nh * self.A, (10 + 2 * (self.tags - 1)) * self.cells * self.A * 4) if nh else []
+        self.line.gathered = self._read(self.st, (3 + self.A) * nh * self.A, (10 + 2 * (self.tags - 1)) * self.cells * self.A * 4) if nh else []
         self.line.around = {}
-        self.line.swallowed = {}
         for k, h in enumerate(self.holes[:nh]):
             if h.cells:
                 for a in range(self.A):
                     nc = self.line.hop_from(h.cells[0].index, a)
                     if nc >= 0:
                         self.line.around[nc] = 2 * nh * self.A + (k * self.A + a) * self.A
-                    on = self.line.near_from(h.cells[0].index, a)
-                    if on >= 0:
-                        self.line.swallowed[(k, on)] = (2 + self.A) * nh * self.A + (k * self.A + a) * self.A
         self.line.entries = []
         Bodies.radiate(self.line, self.rules, self.holes)
         if self.line.entries:
