@@ -13,6 +13,7 @@ ray_impl_static "begin" (holes_0 : (RList Hole)) : Value := do
     let h_1 ← IO.mkRef e1
     (ωsetter (← h_1.get) "stepped") false
     (ωsetter (← h_1.get) "moved_along") ωnull
+    (ωsetter (← h_1.get) "per_way") (← ωget (← h_1.get) "sends")
     pure ()
   Value.null |> ωsink
   return ωnull

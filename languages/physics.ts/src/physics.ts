@@ -1305,7 +1305,7 @@ export class Cell extends Node {
     return this.of.folds_at(this.index);
   }
   drift(d: number): Vector {
-    return this.of.drift_from(this.index, d);
+    return this.of.drift_from(this.index, d, this.source);
   }
   get potential(): number {
     return 0;
@@ -1380,6 +1380,7 @@ export class Bodies extends Node {
     for (const h of [...holes]) {
       h.stepped = false;
       h.moved_along = null;
+      h.per_way = h.sends;
     };
   }
   static radiate(of: any, rules: Rule[], holes: Hole[]) {
@@ -1456,8 +1457,11 @@ export class Hole extends Source {
   "choose emit?"(exit: number): boolean {
     return true;
   }
-  get per_way(): number {
-    return div(this.mass, this.world.DEG);
+  get per_way(): number { return this.read("per_way", () => 0); }
+  set per_way(v: number) { this.write("per_way", v); }
+  get sends(): number {
+    let sent = mul(div(this.mass, this.world.DEG), (sub(1, this.velocity(0).norm)));
+    return (gt(sent, 1) ? 1 : sent);
   }
   get px_now(): number {
     return elem(this.momentum.components, 0);
@@ -1719,22 +1723,82 @@ export class Field extends Node {
       this.alive[c] = sub(1, inside);
     };
   }
+  get led(): object { return this.read("led", () => ({})); }
+  set led(v: object) { this.write("led", v); }
+  get lead() {
+    this.led = ({});
+    for (let k = 0; k < this.holes.length; k++) {
+      let h = elem(this.holes, k);
+      for (const cell of [...h.cells]) {
+        let spots = [cell.index].concat(range(this.A).map(((d: any) => {
+          return this.near_from(cell.index, d);
+        }))).filter(((c: any) => {
+          return ge(c, 0);
+        }));
+        for (const c of [...spots]) {
+          let key = `${k}:${c}`;
+          let got = range(this.A).map(((b: any) => {
+            return this.others_fold(h.tag, c, b);
+          }));
+          let total = sum(got);
+          this.led[key] = (gt(total, 1) ? got.map(((x: any) => {
+            return div(x, total);
+          })) : got);
+        };
+      };
+    };
+  }
+  others_fold(tag: (number | null), c: number, b: number): number {
+    let q = this.hop_from(c, b);
+    if (lt(q, 0)) {
+      return 0;
+    }
+    let a = this.opposite(b);
+    let i = add(mul(a, this.cells), q);
+    let whole = elem(this.was, i);
+    if (le(whole, 0)) {
+      return 0;
+    }
+    let mine = ((((eq(tag, null) || lt(tag, 1)) || ge(tag, this.tags))) ? 0 : div(elem(elem(this.by, sub(tag, 1)), i), whole));
+    let others = sub(this.bodily(i), mine);
+    let written = mul((sub(elem(this.fold, i), elem(this.fold_was, i))), this.edge);
+    if ((le(others, 0) || le(written, 0))) {
+      return 0;
+    }
+    let ts = this.hop(q, a);
+    let there = 0;
+    for (const tp of [...ts]) {
+      there = add(there, mul(elem(tp, 1), this.bodily(add(mul(b, this.cells), elem(tp, 0)))));
+    };
+    let beyond = sub(1, this.inside(ts));
+    if (gt(beyond, 0)) {
+      there = add(there, mul(beyond, this.bodily(add(mul(b, this.cells), q))));
+    }
+    return div(mul(mul(written, others), (sub(1, mul(0.5, there)))), (add(0.5, mul(0.5, (sub(this.bodily(i), there))))));
+  }
+  led_at(who: (Source | null), c: number): number[] {
+    let k = (eq(who, null) ? (-1) : index_of(this.holes, who));
+    let key = `${k}:${c}`;
+    return (elem(this.led, key) ?? filled(this.A, 0));
+  }
   sinks_at(c: number): Vector {
     let x = 0;
     let y = 0;
+    let led = this.led_at(this.source_at(c), c);
     for (let b = 0; b < this.A; b++) {
-      let s = elem(this.swallow, add(mul(b, this.cells), c));
+      let s = elem(led, b);
       x = add(x, div(mul(s, this.hop_x(b)), this.K));
       y = add(y, div(mul(s, this.hop_y(b)), this.K));
     };
     return new Vector({ components: [x, y] });
   }
-  drift_from(c: number, d: number): Vector {
+  drift_from(c: number, d: number, who: (Source | null)): Vector {
     let x = 0;
     let y = 0;
     let came = this.opposite(d);
+    let led = this.led_at(who, c);
     for (let b = 0; b < this.A; b++) {
-      let s = elem(this.swallow, add(mul(b, this.cells), c));
+      let s = elem(led, b);
       let along = (eq(b, came) ? d : b);
       x = add(x, div(mul(s, this.hop_x(along)), this.K));
       y = add(y, div(mul(s, this.hop_y(along)), this.K));
@@ -2168,6 +2232,7 @@ export class Field extends Node {
             return t.transport;
           }))) {
             this.locate;
+            this.lead;
             this.carry;
           }
         }

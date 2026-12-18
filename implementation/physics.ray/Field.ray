@@ -48,7 +48,16 @@ Hole := class < Source, x: Real, y: Real, mx: Real, ways: N {
   }
   choose "emit?" (exit: N): boolean => true
   /* what one lit heading carries PER EDGE: the hole's ways over the lattice's DEG ways, each lit at m-bar_x - so many rays' worth; a heading of the line stands for DEG/A edges (`edge`), and holds many */
-  per_way (): Real => this.mass / Real.of(this.world.DEG)
+  /*
+   * a way is lit or it is not, so it holds one ray at most however much stands behind it; and a body moves or sends, never both,
+   * so it sends on the ticks it stands, 1 - beta of them - as the medium's does (Medium.per_way, its beam at most one a way).
+   * Read once, as the tick opens (Bodies.begin): what it sends one way recoils on it, and must not change what it sends the next
+   */
+  per_way: Real = 0
+  sends (): Real => {
+    sent := this.mass / Real.of(this.world.DEG) * (1 - this.velocity(0).norm)
+    sent > 1 ? 1 : sent
+  }
   /* the whole of the momentum, for a reading */
   px_now (): Real => this.momentum.components[0]
   py_now (): Real => this.momentum.components[1]
@@ -80,7 +89,7 @@ Cell := class < of: *, index: N {
   /* the folds here as the tick opened, one count per heading - as a Vertex holds them, per way of the lattice */
   folds (): Real[] => this.of.folds_at(this.index)
   /* where a landing here along d has gone, in c-bar: through, for the share its sender swallowed; into the hub, for the rest (Vertex.drift) */
-  drift (d: N): Vector => this.of.drift_from(this.index, d)
+  drift (d: N): Vector => this.of.drift_from(this.index, d, this.source)
   /* the potential a held clock reads here (Vertex.potential): a box is two-dimensional and has none that vanishes far off */
   potential (): Real => 0
   /* where this cell itself is going this tick, in c-bar: the mean of its swallowed shares' hubs (Vertex.sinks) */
@@ -128,7 +137,7 @@ Port := class < vertex: Cell, ray: Beam {
 /* the theory's source rules, run on the holes of a line - the same programs the discrete world runs on a Source */
 Bodies := class {
   /* what a tick does to every source before any rule: nothing spent yet (World.tick) */
-  static begin (holes: Hole[]) => { holes.for(h => { h.stepped = false; h.moved_along = None }) }
+  static begin (holes: Hole[]) => { holes.for(h => { h.stepped = false; h.moved_along = None; h.per_way = h.sends }) }
   /* the rules about an end of a ray (Emission): one port per hole per heading, the rule's own match and body */
   static radiate (of: *, rules: Rule[], holes: Hole[]) => {
     about := rules.filter(r => r.over == "Boundary")
@@ -374,27 +383,78 @@ Field := class < theory: Theory, N: N, A: N, K: N {
       this.alive[c] = 1 - inside
     })
   }
-  /* where the cell c itself is going, in c-bar: into each hub that swallowed it, by that hub's share - what stands on it goes with it, every tick */
+  /*
+   * WHAT CARRIES A BODY: the folding OTHER bodies' rays do at its own point, and nothing else. Its own rays fold the
+   * vacuum into it and never it into the vacuum, and they have no way to carry it: at the point they leave from they go
+   * every way alike. What the vacuum folds against itself is even, and only looks uneven to a body through the wake its
+   * own rays left - so counting it, or the body's own rays turned back on it, has a body alone push itself. Read off the
+   * tick's meetings before anything moves, at the body's cell and at each it may step onto
+   */
+  led: {} = { }
+  lead () => {
+    this.led = { }
+    Array.range(this.holes.length).for(k => {
+      h := this.holes[k]
+      h.cells.for(cell => {
+        spots := [cell.index].concat(Array.range(this.A).map(d => this.near_from(cell.index, d))).filter(c => c >= 0)
+        spots.for(c => {
+          key := "{k}:{c}"
+          got := Array.range(this.A).map(b => this.others_fold(h.tag, c, b))
+          total := got.sum
+          this.led[key] = total > 1 ? got.map(x => x / total) : got
+        })
+      })
+    })
+  }
+  /* how much of c the cell across b swallowed this tick by rays another body sent: of what was folded there, the share of the meetings whose hub's ray is another's */
+  others_fold (tag: N?, c: N, b: N): Real => {
+    q := this.hop_from(c, b)
+    return 0 if q < 0
+    a := this.opposite(b)
+    i := a * this.cells + q
+    whole := this.was[i]
+    return 0 if whole <= 0
+    mine := (tag == None | tag < 1 | tag >= this.tags) ? 0 : this.by[tag - 1][i] / whole
+    others := this.bodily(i) - mine
+    written := (this.fold[i] - this.fold_was[i]) * this.edge
+    return 0 if others <= 0 | written <= 0
+    ts := this.hop(q, a)
+    there := 0
+    ts.for(tp => { there = there + tp[1] * this.bodily(b * this.cells + tp[0]) })
+    beyond := 1 - this.inside(ts)
+    there = there + beyond * this.bodily(b * this.cells + q) if beyond > 0
+    /* a lit ray keeps the whole of a fold against the vacuum's and half against another lit one (`meet`) */
+    written * others * (1 - 0.5 * there) / (0.5 + 0.5 * (this.bodily(i) - there))
+  }
+  /* those shares for one body at one cell, per heading */
+  led_at (who: Source?, c: N): Real[] => {
+    k := who == None ? -1 : this.holes.index_of(who)
+    key := "{k}:{c}"
+    this.led[key] ?? Array.filled(this.A, 0)
+  }
+  /* where the body standing on c is going, in c-bar: into each hub another body's rays folded its point into, by that hub's share, every tick */
   sinks_at (c: N): Vector => {
     x := 0
     y := 0
+    led := this.led_at(this.source_at(c), c)
     Array.range(this.A).for(b => {
-      s := this.swallow[b * this.cells + c]
+      s := led[b]
       x = x + s * Real.of(this.hop_x(b)) / Real.of(this.K)
       y = y + s * Real.of(this.hop_y(b)) / Real.of(this.K)
     })
     Vector(components: [x, y])
   }
   /*
-   * where a landing at c along d has gone, in c-bar: the share of c swallowed by the cell it was entered from is
+   * where a body landing at c along d has gone, in c-bar: the share of c swallowed by the cell it was entered from is
    * that cell's own - the way leads THROUGH c, one step further along d; the shares other hubs swallowed lead into them
    */
-  drift_from (c: N, d: N): Vector => {
+  drift_from (c: N, d: N, who: Source?): Vector => {
     x := 0
     y := 0
     came := this.opposite(d)
+    led := this.led_at(who, c)
     Array.range(this.A).for(b => {
-      s := this.swallow[b * this.cells + c]
+      s := led[b]
       along := b == came ? d : b
       x = x + s * Real.of(this.hop_x(along)) / Real.of(this.K)
       y = y + s * Real.of(this.hop_y(along)) / Real.of(this.K)
@@ -787,7 +847,7 @@ Field := class < theory: Theory, N: N, A: N, K: N {
         points := ts.filter(t => !t.settles & !t.transport & t.degree != 2 & !t.outside)
         this.meet(meetings) if !meetings.empty
         this.create(points) if !points.empty
-        if ts.some(t => t.transport) { this.locate; this.carry }
+        if ts.some(t => t.transport) { this.locate; this.lead; this.carry }
       }
     })
     /* what was arriving is now what is here, with everything the tick made - the tick's output, all at once */

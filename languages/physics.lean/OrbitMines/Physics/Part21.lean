@@ -281,25 +281,93 @@ ray_impl_getter "locate" : Value := do
     pure ()
   Value.null |> ωsink
   return ωnull
+ray_impl_field "led" : object := do
+  return (← RMap.new)
+ray_impl_getter "lead" : Value := do
+  (ωsetter self "led") (← RMap.new)
+  for i1 in [0:ωrangeN (← dot! (← ωget self "holes") rlength ())] do
+    let k_1 ← IO.mkRef (ωnatF i1)
+    let h_1 ← IO.mkRef (← ωelem (← ωget self "holes") (← k_1.get))
+    for e2 in (← ωitems (← ωget (← h_1.get) "cells")) do
+      let cell_2 ← IO.mkRef e2
+      let spots_2 ← IO.mkRef (← dot! (← dot! (← ωlst #[(← ωget (← cell_2.get) "index")]) rconcat ((← dot! (← ωrrange (← ωget self "A")) rmap ((fn! [d_5] do
+        if true then return (← call! self "near_from" ((← ωget (← cell_2.get) "index"), (← d_5.get)))
+        return ωnull))))) rfilter ((fn! [c_4] do
+        if true then return (← ωge (← c_4.get) (0 : Float))
+        return ωnull)))
+      for e3 in (← ωitems (← spots_2.get)) do
+        let c_3 ← IO.mkRef e3
+        let key_3 ← IO.mkRef ("" ++ (← ωtoStr (← k_1.get)) ++ ":" ++ (← ωtoStr (← c_3.get)) ++ "" : String)
+        let got_3 ← IO.mkRef (← dot! (← ωrrange (← ωget self "A")) rmap ((fn! [b_5] do
+          if true then return (← call! self "others_fold" ((← ωget (← h_1.get) "tag"), (← c_3.get), (← b_5.get)))
+          return ωnull)))
+        let total_3 ← IO.mkRef (← dot! (← got_3.get) rsum ())
+        (ωatSetter (← ωget self "led") (← key_3.get)) (← ωtern (ωtruthy (← ωgt (← total_3.get) (1 : Float))) (do pure (← dot! (← got_3.get) rmap ((fn! [x_5] do
+          if true then return (← ωdiv (← x_5.get) (← total_3.get))
+          return ωnull)))) (do pure (← got_3.get)))
+        pure ()
+      Value.null |> ωsink
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  return ωnull
+ray_impl_method "others_fold" (tag_0 : Float) (c_0 : Float) (b_0 : Float) : Float := do
+  let q_0 ← IO.mkRef (← call! self "hop_from" ((← c_0.get), (← b_0.get)))
+  if ωtruthy (← ωlt (← q_0.get) (0 : Float)) then
+    if true then return (0 : Float)
+    pure ()
+  let a_0 ← IO.mkRef (← call! self "opposite" ((← b_0.get)))
+  let i_0 ← IO.mkRef (← ωadd (← ωmul (← a_0.get) (← ωget self "cells")) (← q_0.get))
+  let whole_0 ← IO.mkRef (← ωelem (← ωget self "was") (← i_0.get))
+  if ωtruthy (← ωle (← whole_0.get) (0 : Float)) then
+    if true then return (0 : Float)
+    pure ()
+  let mine_0 ← IO.mkRef (← ωtern (ωtruthy ((← ωorV (← ωorV (ωisNull (← tag_0.get)) (do pure (← ωlt (← tag_0.get) (1 : Float)))) (do pure (← ωge (← tag_0.get) (← ωget self "tags")))))) (do pure (0 : Float)) (do pure (← ωdiv (← ωelem (← ωelem (← ωget self "by") (← ωsub (← tag_0.get) (1 : Float))) (← i_0.get)) (← whole_0.get))))
+  let others_0 ← IO.mkRef (← ωsub (← call! self "bodily" ((← i_0.get))) (← mine_0.get))
+  let written_0 ← IO.mkRef (← ωmul ((← ωsub (← ωelem (← ωget self "fold") (← i_0.get)) (← ωelem (← ωget self "fold_was") (← i_0.get)))) (← ωget self "edge"))
+  if ωtruthy (← ωorV (← ωle (← others_0.get) (0 : Float)) (do pure (← ωle (← written_0.get) (0 : Float)))) then
+    if true then return (0 : Float)
+    pure ()
+  let ts_0 ← IO.mkRef (← call! self "hop" ((← q_0.get), (← a_0.get)))
+  let there_0 ← IO.mkRef (0 : Float)
+  for e1 in (← ωitems (← ts_0.get)) do
+    let tp_1 ← IO.mkRef e1
+    (← ωwr there_0 (← ωadd (← there_0.get) (← ωmul (← ωelem (← tp_1.get) (1 : Float)) (← call! self "bodily" ((← ωadd (← ωmul (← b_0.get) (← ωget self "cells")) (← ωelem (← tp_1.get) (0 : Float)))))))) |> ωsink
+    pure ()
+  Value.null |> ωsink
+  let beyond_0 ← IO.mkRef (← ωsub (1 : Float) (← call! self "inside" ((← ts_0.get))))
+  if ωtruthy (← ωgt (← beyond_0.get) (0 : Float)) then
+    (← ωwr there_0 (← ωadd (← there_0.get) (← ωmul (← beyond_0.get) (← call! self "bodily" ((← ωadd (← ωmul (← b_0.get) (← ωget self "cells")) (← q_0.get))))))) |> ωsink
+    pure ()
+  if true then return (← ωdiv (← ωmul (← ωmul (← written_0.get) (← others_0.get)) ((← ωsub (1 : Float) (← ωmul 0.5 (← there_0.get))))) ((← ωadd 0.5 (← ωmul 0.5 ((← ωsub (← call! self "bodily" ((← i_0.get))) (← there_0.get)))))))
+  return ωnull
+ray_impl_method "led_at" (who_0 : Source) (c_0 : Float) : (RList Float) := do
+  let k_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← who_0.get))) (do pure (← ωneg (1 : Float))) (do pure (← dot! (← ωget self "holes") rindex_of ((← who_0.get)))))
+  let key_0 ← IO.mkRef ("" ++ (← ωtoStr (← k_0.get)) ++ ":" ++ (← ωtoStr (← c_0.get)) ++ "" : String)
+  if true then return (← ωorElse (← ωelem (← ωget self "led") (← key_0.get)) (do pure (← ωrfilled (← ωget self "A") (0 : Float))))
+  return ωnull
 ray_impl_method "sinks_at" (c_0 : Float) : Vector := do
   let x_0 ← IO.mkRef (0 : Float)
   let y_0 ← IO.mkRef (0 : Float)
+  let led_0 ← IO.mkRef (← call! self "led_at" ((← call! self "source_at" ((← c_0.get))), (← c_0.get)))
   for i1 in [0:ωrangeN (← ωget self "A")] do
     let b_1 ← IO.mkRef (ωnatF i1)
-    let s_1 ← IO.mkRef (← ωelem (← ωget self "swallow") (← ωadd (← ωmul (← b_1.get) (← ωget self "cells")) (← c_0.get)))
+    let s_1 ← IO.mkRef (← ωelem (← led_0.get) (← b_1.get))
     (← ωwr x_0 (← ωadd (← x_0.get) (← ωdiv (← ωmul (← s_1.get) (← call! self "hop_x" ((← b_1.get)))) (← ωget self "K")))) |> ωsink
     (← ωwr y_0 (← ωadd (← y_0.get) (← ωdiv (← ωmul (← s_1.get) (← call! self "hop_y" ((← b_1.get)))) (← ωget self "K")))) |> ωsink
     pure ()
   Value.null |> ωsink
   if true then return (← new! Vector («components» := (← ωlst #[(← x_0.get), (← y_0.get)])))
   return ωnull
-ray_impl_method "drift_from" (c_0 : Float) (d_0 : Float) : Vector := do
+ray_impl_method "drift_from" (c_0 : Float) (d_0 : Float) (who_0 : Source) : Vector := do
   let x_0 ← IO.mkRef (0 : Float)
   let y_0 ← IO.mkRef (0 : Float)
   let came_0 ← IO.mkRef (← call! self "opposite" ((← d_0.get)))
+  let led_0 ← IO.mkRef (← call! self "led_at" ((← who_0.get), (← c_0.get)))
   for i1 in [0:ωrangeN (← ωget self "A")] do
     let b_1 ← IO.mkRef (ωnatF i1)
-    let s_1 ← IO.mkRef (← ωelem (← ωget self "swallow") (← ωadd (← ωmul (← b_1.get) (← ωget self "cells")) (← c_0.get)))
+    let s_1 ← IO.mkRef (← ωelem (← led_0.get) (← b_1.get))
     let along_1 ← IO.mkRef (← ωtern (ωtruthy (← ωeqv (← b_1.get) (← came_0.get))) (do pure (← d_0.get)) (do pure (← b_1.get)))
     (← ωwr x_0 (← ωadd (← x_0.get) (← ωdiv (← ωmul (← s_1.get) (← call! self "hop_x" ((← along_1.get)))) (← ωget self "K")))) |> ωsink
     (← ωwr y_0 (← ωadd (← y_0.get) (← ωdiv (← ωmul (← s_1.get) (← call! self "hop_y" ((← along_1.get)))) (← ωget self "K")))) |> ωsink
@@ -817,6 +885,7 @@ ray_impl_getter "tick" : Value := do
           if true then return (← ωget (← t_3.get) "transport")
           return ωnull))) then
           (← ωget self "locate") |> ωsink
+          (← ωget self "lead") |> ωsink
           (← ωget self "carry") |> ωsink
           pure ()
         pure ()

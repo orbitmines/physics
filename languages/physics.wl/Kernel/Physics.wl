@@ -1387,7 +1387,7 @@ DefineClass[RayCell, "Cell", Node, Function[{klass},
   getter[klass, "folds", mfn[1,
     Throw[self["of"]["folds_at", self["index"]], ret]]];
   method[klass, "drift", mfn[1, { env0["d"] = arg[args1, 0] };
-    Throw[self["of"]["drift_from", self["index"], env0["d"]], ret]]];
+    Throw[self["of"]["drift_from", self["index"], env0["d"], self["source"]], ret]]];
   getter[klass, "potential", mfn[1,
     Throw[0., ret]]];
   getter[klass, "sinks", mfn[1,
@@ -1437,7 +1437,8 @@ DefineClass[Bodies, "Bodies", Node, Function[{klass},
   statik[klass, "begin", mfn[1, { env0["holes"] = arg[args1, 0] };
     Do[loopScope[1, env1["h"] = iter1;
       env1["h"]["stepped" -> False];
-      env1["h"]["moved_along" -> Null]], {iter1, items[env0["holes"]]}]]];
+      env1["h"]["moved_along" -> Null];
+      env1["h"]["per_way" -> env1["h"]["sends"]]], {iter1, items[env0["holes"]]}]]];
   statik[klass, "radiate", mfn[1, { env0["of"] = arg[args1, 0], env0["rules"] = arg[args1, 1], env0["holes"] = arg[args1, 2] };
     env0["about"] = filt[env0["rules"], lfn[3, { env2["r"] = arg[args3, 0] };
       Throw[eq[env2["r"]["over"], "Boundary"], ret]]];
@@ -1486,8 +1487,10 @@ DefineClass[Hole, "Hole", Source, Function[{klass},
     Throw[If[truthy[lt[env0["weight"], 0.000000000001]], 0.000000000001, env0["weight"]], ret]]];
   method[klass, "choose emit?", mfn[1, { env0["exit"] = arg[args1, 0] };
     Throw[True, ret]]];
-  getter[klass, "per_way", mfn[1,
-    Throw[div[self["mass"], self["world"]["DEG"]], ret]]];
+  field[klass, "per_way", dfn[0.]];
+  getter[klass, "sends", mfn[1,
+    env0["sent"] = mul[div[self["mass"], self["world"]["DEG"]], (sub[1., self["velocity", 0.]["norm"]])];
+    Throw[If[truthy[gt[env0["sent"], 1.]], 1., env0["sent"]], ret]]];
   getter[klass, "px_now", mfn[1,
     Throw[elem[self["momentum"]["components"], 0.], ret]]];
   getter[klass, "py_now", mfn[1,
@@ -1656,20 +1659,64 @@ DefineClass[Field, "Field", Node, Function[{klass},
       Do[loopScope[2, env2["b"] = iter2;
         setAt[self["swallow"], add[mul[env2["b"], self["cells"]], env1["c"]], If[truthy[gt[env1["now"], 0.]], div[mul[env1["inside"], elem[self["swallow"], add[mul[env2["b"], self["cells"]], env1["c"]]]], env1["now"]], 0.]]], {iter2, 0., num[self["A"]] - 1.}];
       setAt[self["alive"], env1["c"], sub[1., env1["inside"]]]], {iter1, 0., num[self["cells"]] - 1.}]]];
+  field[klass, "led", dfn[Node[{}]]];
+  getter[klass, "lead", mfn[1,
+    self["led" -> Node[{}]];
+    Do[loopScope[1, env1["k"] = iter1;
+      env1["h"] = elem[self["holes"], env1["k"]];
+      Do[loopScope[2, env2["cell"] = iter2;
+        env2["spots"] = filt[mConcat[list[env2["cell"]["index"]], mMap[rng[self["A"]], lfn[6, { env5["d"] = arg[args6, 0] };
+          Throw[self["near_from", env2["cell"]["index"], env5["d"]], ret]]]], lfn[5, { env4["c"] = arg[args5, 0] };
+          Throw[ge[env4["c"], 0.], ret]]];
+        Do[loopScope[3, env3["c"] = iter3;
+          env3["key"] = "" <> str[env1["k"]] <> ":" <> str[env3["c"]] <> "";
+          env3["got"] = mMap[rng[self["A"]], lfn[6, { env5["b"] = arg[args6, 0] };
+            Throw[self["others_fold", env1["h"]["tag"], env3["c"], env5["b"]], ret]]];
+          env3["total"] = mSum[env3["got"]];
+          setAt[self["led"], env3["key"], If[truthy[gt[env3["total"], 1.]], mMap[env3["got"], lfn[6, { env5["x"] = arg[args6, 0] };
+            Throw[div[env5["x"], env3["total"]], ret]]], env3["got"]]]], {iter3, items[env2["spots"]]}]], {iter2, items[env1["h"]["cells"]]}]], {iter1, 0., num[len[self["holes"]]] - 1.}]]];
+  method[klass, "others_fold", mfn[1, { env0["tag"] = arg[args1, 0], env0["c"] = arg[args1, 1], env0["b"] = arg[args1, 2] };
+    env0["q"] = self["hop_from", env0["c"], env0["b"]];
+    If[truthy[lt[env0["q"], 0.]],
+      Throw[0., ret]];
+    env0["a"] = self["opposite", env0["b"]];
+    env0["i"] = add[mul[env0["a"], self["cells"]], env0["q"]];
+    env0["whole"] = elem[self["was"], env0["i"]];
+    If[truthy[le[env0["whole"], 0.]],
+      Throw[0., ret]];
+    env0["mine"] = If[truthy[(orV[orV[eq[env0["tag"], Null], lt[env0["tag"], 1.]], ge[env0["tag"], self["tags"]]])], 0., div[elem[elem[self["by"], sub[env0["tag"], 1.]], env0["i"]], env0["whole"]]];
+    env0["others"] = sub[self["bodily", env0["i"]], env0["mine"]];
+    env0["written"] = mul[(sub[elem[self["fold"], env0["i"]], elem[self["fold_was"], env0["i"]]]), self["edge"]];
+    If[truthy[orV[le[env0["others"], 0.], le[env0["written"], 0.]]],
+      Throw[0., ret]];
+    env0["ts"] = self["hop", env0["q"], env0["a"]];
+    env0["there"] = 0.;
+    Do[loopScope[1, env1["tp"] = iter1;
+      env0["there"] = add[env0["there"], mul[elem[env1["tp"], 1.], self["bodily", add[mul[env0["b"], self["cells"]], elem[env1["tp"], 0.]]]]]], {iter1, items[env0["ts"]]}];
+    env0["beyond"] = sub[1., self["inside", env0["ts"]]];
+    If[truthy[gt[env0["beyond"], 0.]],
+      env0["there"] = add[env0["there"], mul[env0["beyond"], self["bodily", add[mul[env0["b"], self["cells"]], env0["q"]]]]]];
+    Throw[div[mul[mul[env0["written"], env0["others"]], (sub[1., mul[0.5, env0["there"]]])], (add[0.5, mul[0.5, (sub[self["bodily", env0["i"]], env0["there"]])]])], ret]]];
+  method[klass, "led_at", mfn[1, { env0["who"] = arg[args1, 0], env0["c"] = arg[args1, 1] };
+    env0["k"] = If[truthy[eq[env0["who"], Null]], neg[1.], mIndexOf[self["holes"], env0["who"]]];
+    env0["key"] = "" <> str[env0["k"]] <> ":" <> str[env0["c"]] <> "";
+    Throw[orElse[elem[self["led"], env0["key"]], filled[self["A"], 0.]], ret]]];
   method[klass, "sinks_at", mfn[1, { env0["c"] = arg[args1, 0] };
     env0["x"] = 0.;
     env0["y"] = 0.;
+    env0["led"] = self["led_at", self["source_at", env0["c"]], env0["c"]];
     Do[loopScope[1, env1["b"] = iter1;
-      env1["s"] = elem[self["swallow"], add[mul[env1["b"], self["cells"]], env0["c"]]];
+      env1["s"] = elem[env0["led"], env1["b"]];
       env0["x"] = add[env0["x"], div[mul[env1["s"], self["hop_x", env1["b"]]], self["K"]]];
       env0["y"] = add[env0["y"], div[mul[env1["s"], self["hop_y", env1["b"]]], self["K"]]]], {iter1, 0., num[self["A"]] - 1.}];
     Throw[Vector[{ "components" -> list[env0["x"], env0["y"]] }], ret]]];
-  method[klass, "drift_from", mfn[1, { env0["c"] = arg[args1, 0], env0["d"] = arg[args1, 1] };
+  method[klass, "drift_from", mfn[1, { env0["c"] = arg[args1, 0], env0["d"] = arg[args1, 1], env0["who"] = arg[args1, 2] };
     env0["x"] = 0.;
     env0["y"] = 0.;
     env0["came"] = self["opposite", env0["d"]];
+    env0["led"] = self["led_at", env0["who"], env0["c"]];
     Do[loopScope[1, env1["b"] = iter1;
-      env1["s"] = elem[self["swallow"], add[mul[env1["b"], self["cells"]], env0["c"]]];
+      env1["s"] = elem[env0["led"], env1["b"]];
       env1["along"] = If[truthy[eq[env1["b"], env0["came"]]], env0["d"], env1["b"]];
       env0["x"] = add[env0["x"], div[mul[env1["s"], self["hop_x", env1["along"]]], self["K"]]];
       env0["y"] = add[env0["y"], div[mul[env1["s"], self["hop_y", env1["along"]]], self["K"]]]], {iter1, 0., num[self["A"]] - 1.}];
@@ -1982,6 +2029,7 @@ DefineClass[Field, "Field", Node, Function[{klass},
           If[truthy[mSome[env1["ts"], lfn[4, { env3["t"] = arg[args4, 0] };
             Throw[env3["t"]["transport"], ret]]]],
             self["locate"];
+            self["lead"];
             self["carry"]]]]], {iter1, items[self["theory"]["rules"]]}];
     self["settle"];
     self["sweep_n"];

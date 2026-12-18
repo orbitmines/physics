@@ -1128,7 +1128,7 @@ end
     return folds_at(of(self), index(self))
   end
   function drift(self::__class__, d_0 = nothing, _...)
-    return drift_from(of(self), index(self), d_0)
+    return drift_from(of(self), index(self), d_0, source(self))
   end
   function potential(self::__class__)
     return 0.0
@@ -1196,6 +1196,7 @@ end
     for h_1 in items(holes_0)
       h_1.stepped = false
       h_1.moved_along = nothing
+      h_1.per_way = sends(h_1)
     end
   end
   function radiate(self::Type{<:__class__}, of_0 = nothing, rules_0 = nothing, holes_0 = nothing, _...)
@@ -1264,8 +1265,10 @@ end
   function choose_emit_(self::__class__, exit_0 = nothing, _...)
     return true
   end
-  function per_way(self::__class__)
-    return (mass(self) / DEG(world(self)))
+  @field per_way::Float64 = 0.0
+  function sends(self::__class__)
+    sent_0 = ((mass(self) / DEG(world(self))) * ((1.0 - norm(velocity(self, 0.0)))))
+    return (truthy((sent_0 > 1.0)) ? (1.0) : (sent_0))
   end
   function px_now(self::__class__)
     return getat(components(momentum(self)), 0.0)
@@ -1501,24 +1504,84 @@ end
       setat!(alive(self), c_1, (1.0 - inside_1))
     end
   end
+  @field led::object = Node()
+  function lead(self::__class__)
+    self.led = Node()
+    for i1 in 0:(ceil(Int, Rt.num(length(holes(self)))) - 1)
+      k_1 = Float64(i1)
+      h_1 = getat(holes(self), k_1)
+      for cell_2 in items(cells(h_1))
+        spots_2 = filter(concat(Any[index(cell_2)], map(rng(A(self)), (function (d_5 = nothing, _...)
+          return near_from(self, index(cell_2), d_5)
+        end))), (function (c_4 = nothing, _...)
+          return (c_4 >= 0.0)
+        end))
+        for c_3 in items(spots_2)
+          key_3 = Base.string(j"", str(k_1), j":", str(c_3), j"")
+          got_3 = map(rng(A(self)), (function (b_5 = nothing, _...)
+            return others_fold(self, tag(h_1), c_3, b_5)
+          end))
+          total_3 = sum(got_3)
+          setat!(led(self), key_3, (truthy((total_3 > 1.0)) ? (map(got_3, (function (x_5 = nothing, _...)
+            return (x_5 / total_3)
+          end))) : (got_3)))
+        end
+      end
+    end
+  end
+  function others_fold(self::__class__, tag_0 = nothing, c_0 = nothing, b_0 = nothing, _...)
+    q_0 = hop_from(self, c_0, b_0)
+    if truthy((q_0 < 0.0))
+      return 0.0
+    end
+    a_0 = opposite(self, b_0)
+    i_0 = ((a_0 * cells(self)) + q_0)
+    whole_0 = getat(was(self), i_0)
+    if truthy((whole_0 <= 0.0))
+      return 0.0
+    end
+    mine_0 = (truthy(((truthy((truthy((tag_0 == nothing)) || truthy((tag_0 < 1.0)))) || truthy((tag_0 >= tags(self)))))) ? (0.0) : ((getat(getat(by(self), (tag_0 - 1.0)), i_0) / whole_0)))
+    others_0 = (bodily(self, i_0) - mine_0)
+    written_0 = (((getat(fold(self), i_0) - getat(fold_was(self), i_0))) * edge(self))
+    if truthy((truthy((others_0 <= 0.0)) || truthy((written_0 <= 0.0))))
+      return 0.0
+    end
+    ts_0 = hop(self, q_0, a_0)
+    there_0 = 0.0
+    for tp_1 in items(ts_0)
+      there_0 = (there_0 + (getat(tp_1, 1.0) * bodily(self, ((b_0 * cells(self)) + getat(tp_1, 0.0)))))
+    end
+    beyond_0 = (1.0 - inside(self, ts_0))
+    if truthy((beyond_0 > 0.0))
+      there_0 = (there_0 + (beyond_0 * bodily(self, ((b_0 * cells(self)) + q_0))))
+    end
+    return (((written_0 * others_0) * ((1.0 - (0.5 * there_0)))) / ((0.5 + (0.5 * ((bodily(self, i_0) - there_0))))))
+  end
+  function led_at(self::__class__, who_0 = nothing, c_0 = nothing, _...)
+    k_0 = (truthy((who_0 == nothing)) ? ((-1.0)) : (index_of(holes(self), who_0)))
+    key_0 = Base.string(j"", str(k_0), j":", str(c_0), j"")
+    return (let q_ = getat(led(self), key_0); q_ === nothing ? (filled(A(self), 0.0)) : q_ end)
+  end
   function sinks_at(self::__class__, c_0 = nothing, _...)
     x_0 = 0.0
     y_0 = 0.0
+    led_0 = led_at(self, source_at(self, c_0), c_0)
     for i1 in 0:(ceil(Int, Rt.num(A(self))) - 1)
       b_1 = Float64(i1)
-      s_1 = getat(swallow(self), ((b_1 * cells(self)) + c_0))
+      s_1 = getat(led_0, b_1)
       x_0 = (x_0 + ((s_1 * hop_x(self, b_1)) / K(self)))
       y_0 = (y_0 + ((s_1 * hop_y(self, b_1)) / K(self)))
     end
     return Vector(components = Any[x_0, y_0])
   end
-  function drift_from(self::__class__, c_0 = nothing, d_0 = nothing, _...)
+  function drift_from(self::__class__, c_0 = nothing, d_0 = nothing, who_0 = nothing, _...)
     x_0 = 0.0
     y_0 = 0.0
     came_0 = opposite(self, d_0)
+    led_0 = led_at(self, who_0, c_0)
     for i1 in 0:(ceil(Int, Rt.num(A(self))) - 1)
       b_1 = Float64(i1)
-      s_1 = getat(swallow(self), ((b_1 * cells(self)) + c_0))
+      s_1 = getat(led_0, b_1)
       along_1 = (truthy((b_1 == came_0)) ? (d_0) : (b_1))
       x_0 = (x_0 + ((s_1 * hop_x(self, along_1)) / K(self)))
       y_0 = (y_0 + ((s_1 * hop_y(self, along_1)) / K(self)))
@@ -1980,6 +2043,7 @@ end
             return transport(t_3)
           end)))
             locate(self)
+            lead(self)
             carry(self)
           end
         end

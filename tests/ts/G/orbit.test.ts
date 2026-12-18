@@ -37,7 +37,7 @@ const walk = (fixture: string) => {
 };
 const outcome = (fixture: string, label: string): any => { if (!outcomes.has(label)) walk(fixture); return outcomes.get(label); };
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/field.ray:13 on orbit", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => it.n.every(((v: any) => {
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/field.ray:13 on orbit", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => it.n.every(((v: any) => {
   return ge(v, 0);
 })) });
 test("tests/field.ray:13 on orbit", (t) => {
@@ -47,7 +47,7 @@ test("tests/field.ray:13 on orbit", (t) => {
   assert.ok(got, "it.n.every(((v: any) => {\n  return ge(v, 0);\n}))");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/field.ray:14 on orbit", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => gt(it.mean, 0) });
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/field.ray:14 on orbit", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => gt(it.mean, 0) });
 test("tests/field.ray:14 on orbit", (t) => {
   const got = outcome("orbit", "tests/field.ray:14 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
@@ -55,7 +55,7 @@ test("tests/field.ray:14 on orbit", (t) => {
   assert.ok(got, "gt(it.mean, 0)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/field.ray:15 on orbit", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => it.rho.every(((v: any) => {
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/field.ray:15 on orbit", holds: (it) => eq(it.ticks, 5), until: 7, requirement: (it) => it.rho.every(((v: any) => {
   return ge(v, 0);
 })) });
 test("tests/field.ray:15 on orbit", (t) => {
@@ -65,7 +65,7 @@ test("tests/field.ray:15 on orbit", (t) => {
   assert.ok(got, "it.rho.every(((v: any) => {\n  return ge(v, 0);\n}))");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/field.ray:20 on orbit", holds: (it) => ((eq(it.cells, 81) && eq(it.seed, 1)) && eq(it.ticks, 1)), until: 3, requirement: (it) => lt(Math.abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001) });
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/field.ray:20 on orbit", holds: (it) => ((eq(it.cells, 81) && eq(it.seed, 1)) && eq(it.ticks, 1)), until: 3, requirement: (it) => lt(Math.abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001) });
 test("tests/field.ray:20 on orbit", (t) => {
   const got = outcome("orbit", "tests/field.ray:20 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
@@ -73,7 +73,7 @@ test("tests/field.ray:20 on orbit", (t) => {
   assert.ok(got, "lt(Math.abs((sub(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf))), 0.000001)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/field.ray:23 on orbit", holds: (it) => ((eq(it.cells, 81) && eq(it.seed, 2)) && eq(it.ticks, 1)), until: 3, requirement: (it) => lt(Math.abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05) });
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/field.ray:23 on orbit", holds: (it) => ((eq(it.cells, 81) && eq(it.seed, 2)) && eq(it.ticks, 1)), until: 3, requirement: (it) => lt(Math.abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05) });
 test("tests/field.ray:23 on orbit", (t) => {
   const got = outcome("orbit", "tests/field.ray:23 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
@@ -81,90 +81,98 @@ test("tests/field.ray:23 on orbit", (t) => {
   assert.ok(got, "lt(Math.abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:13 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => ge(elem(it.holes, 0).px_now, 400) });
-test("tests/motion.ray:13 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:13 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:12 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => ge(elem(it.holes, 0).px_now, 400) });
+test("tests/motion.ray:12 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:12 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "ge(elem(it.holes, 0).px_now, 400)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:14 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => lt(elem(it.holes, 0).px_now, 440) });
-test("tests/motion.ray:14 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:14 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:13 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => lt(elem(it.holes, 0).px_now, 440) });
+test("tests/motion.ray:13 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:13 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(elem(it.holes, 0).px_now, 440)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:15 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => lt(Math.abs(elem(it.holes, 0).py_now), 1) });
-test("tests/motion.ray:15 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:15 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:14 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => lt(Math.abs(elem(it.holes, 0).py_now), 1) });
+test("tests/motion.ray:14 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:14 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(Math.abs(elem(it.holes, 0).py_now), 1)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:16 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => eq(elem(it.holes, 0).y, 12) });
-test("tests/motion.ray:16 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:16 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:15 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => eq(elem(it.holes, 0).y, 12) });
+test("tests/motion.ray:15 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:15 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "eq(elem(it.holes, 0).y, 12)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:17 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => ge(elem(it.holes, 0).x, 15) });
-test("tests/motion.ray:17 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:17 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:16 on orbit", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => ge(elem(it.holes, 0).x, 15) });
+test("tests/motion.ray:16 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:16 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "ge(elem(it.holes, 0).x, 15)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:25 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(elem(it.holes, 0).y, 18) });
-test("tests/motion.ray:25 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:25 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:24 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(elem(it.holes, 0).y, 18) });
+test("tests/motion.ray:24 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:24 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(elem(it.holes, 0).y, 18)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:26 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 1).y, 24) });
-test("tests/motion.ray:26 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:26 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:25 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 1).y, 24) });
+test("tests/motion.ray:25 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:25 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(elem(it.holes, 1).y, 24)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:27 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => ge(elem(it.holes, 0).px_now, 600) });
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:26 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(Math.abs((add(elem(it.holes, 0).px_now, elem(it.holes, 1).px_now))), 1) });
+test("tests/motion.ray:26 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:26 on orbit");
+  if (got === SKIP) return t.skip("the refinement never held");
+  if (got instanceof Error) throw got;
+  assert.ok(got, "lt(Math.abs((add(elem(it.holes, 0).px_now, elem(it.holes, 1).px_now))), 1)");
+});
+
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:27 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(Math.abs((add(elem(it.holes, 0).py_now, elem(it.holes, 1).py_now))), 1) });
 test("tests/motion.ray:27 on orbit", (t) => {
   const got = outcome("orbit", "tests/motion.ray:27 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "ge(elem(it.holes, 0).px_now, 600)");
+  assert.ok(got, "lt(Math.abs((add(elem(it.holes, 0).py_now, elem(it.holes, 1).py_now))), 1)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:28 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 0).px_now, 660) });
-test("tests/motion.ray:28 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:28 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:35 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 30)), until: 32, requirement: (it) => lt(elem(it.holes, 1).x, elem(it.holes, 0).x) });
+test("tests/motion.ray:35 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:35 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "lt(elem(it.holes, 0).px_now, 660)");
+  assert.ok(got, "lt(elem(it.holes, 1).x, elem(it.holes, 0).x)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:36 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 60)), until: 62, requirement: (it) => le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, elem(it.holes, 0).x)), 2), Math.pow((sub(elem(it.holes, 1).y, elem(it.holes, 0).y)), 2)))), 18) });
-test("tests/motion.ray:36 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:36 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:38 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 60)), until: 62, requirement: (it) => le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, elem(it.holes, 0).x)), 2), Math.pow((sub(elem(it.holes, 1).y, elem(it.holes, 0).y)), 2)))), 18) });
+test("tests/motion.ray:38 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:38 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, elem(it.holes, 0).x)), 2), Math.pow((sub(elem(it.holes, 1).y, elem(it.holes, 0).y)), 2)))), 18)");
 });
 
-want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 4096, 0, 0, 1).thrown(27, 18, 1, 64, 0, (-19.2), 2), { label: "tests/motion.ray:37 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 60)), until: 62, requirement: (it) => ge(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, 27)), 2), Math.pow((sub(elem(it.holes, 1).y, 18)), 2)))), 6) });
-test("tests/motion.ray:37 on orbit", (t) => {
-  const got = outcome("orbit", "tests/motion.ray:37 on orbit");
+want("orbit", () => G.field(37, 8, 3, 1, 8, 3).thrown(18, 18, 0.25, 32, 0, 0, 1).thrown(27, 18, 0.5, 1, 0, (-0.2182), 2), { label: "tests/motion.ray:40 on orbit", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 60)), until: 62, requirement: (it) => le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 0).x, 18)), 2), Math.pow((sub(elem(it.holes, 0).y, 18)), 2)))), 2) });
+test("tests/motion.ray:40 on orbit", (t) => {
+  const got = outcome("orbit", "tests/motion.ray:40 on orbit");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "ge(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, 27)), 2), Math.pow((sub(elem(it.holes, 1).y, 18)), 2)))), 6)");
+  assert.ok(got, "le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 0).x, 18)), 2), Math.pow((sub(elem(it.holes, 0).y, 18)), 2)))), 2)");
 });

@@ -174,7 +174,7 @@ public static class TestG {
     });
 
     t("tests/field.ray:13 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy(eq(get(it, "ticks"), 5.0))) {
         if (++guard > 7 || !has(it, "tick")) return SKIP;
@@ -246,7 +246,7 @@ public static class TestG {
     });
 
     t("tests/field.ray:14 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy(eq(get(it, "ticks"), 5.0))) {
         if (++guard > 7 || !has(it, "tick")) return SKIP;
@@ -318,7 +318,7 @@ public static class TestG {
     });
 
     t("tests/field.ray:15 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy(eq(get(it, "ticks"), 5.0))) {
         if (++guard > 7 || !has(it, "tick")) return SKIP;
@@ -390,7 +390,7 @@ public static class TestG {
     });
 
     t("tests/field.ray:20 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(get(it, "cells"), 81.0)) && truthy(eq(get(it, "seed"), 1.0)))) && truthy(eq(get(it, "ticks"), 1.0))))) {
         if (++guard > 3 || !has(it, "tick")) return SKIP;
@@ -450,7 +450,7 @@ public static class TestG {
     });
 
     t("tests/field.ray:23 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(get(it, "cells"), 81.0)) && truthy(eq(get(it, "seed"), 2.0)))) && truthy(eq(get(it, "ticks"), 1.0))))) {
         if (++guard > 3 || !has(it, "tick")) return SKIP;
@@ -1281,7 +1281,7 @@ public static class TestG {
 }))) ? PASS : "failed: " + "m_every(rng(get(it, \"cells\")), new Fn((a2) => {\n  object c__1 = arg(a2, 0);\n  return ge(add(elem(get(it, \"rho\"), c__1), elem(get(it, \"vac\"), c__1)), sub(get(it, \"rho_inf\"), 0.000001));\n  return null;\n}))";
     });
 
-    t("tests/motion.ray:13 on line", () => {
+    t("tests/motion.ray:12 on line", () => {
       object it = call(K("G"), "field", new object[] { 6.0, 8.0, 1.0, 1.0 });
       int guard = 0;
       while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
@@ -1289,6 +1289,66 @@ public static class TestG {
         get(it, "tick");
       }
       return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+    });
+
+    t("tests/motion.ray:12 on alone", () => {
+      object it = call(call(K("G"), "field", new object[] { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", new object[] { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
+      int guard = 0;
+      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
+        if (++guard > 22 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+    });
+
+    t("tests/motion.ray:12 on pair", () => {
+      object it = call(call(call(K("G"), "field", new object[] { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", new object[] { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
+      int guard = 0;
+      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
+        if (++guard > 22 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+    });
+
+    t("tests/motion.ray:12 on orbit", () => {
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
+      int guard = 0;
+      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
+        if (++guard > 22 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+    });
+
+    t("tests/motion.ray:12 on even_vacuum", () => {
+      object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 1.0 }), "filled", new object[] { get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf") });
+      int guard = 0;
+      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
+        if (++guard > 22 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+    });
+
+    t("tests/motion.ray:12 on thin_vacuum", () => {
+      object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 2.0 }), "filled", new object[] { mul(get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf"), 0.9) });
+      int guard = 0;
+      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
+        if (++guard > 22 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+    });
+
+    t("tests/motion.ray:13 on line", () => {
+      object it = call(K("G"), "field", new object[] { 6.0, 8.0, 1.0, 1.0 });
+      int guard = 0;
+      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
+        if (++guard > 22 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
     });
 
     t("tests/motion.ray:13 on alone", () => {
@@ -1298,7 +1358,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
     });
 
     t("tests/motion.ray:13 on pair", () => {
@@ -1308,17 +1368,17 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
     });
 
     t("tests/motion.ray:13 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
     });
 
     t("tests/motion.ray:13 on even_vacuum", () => {
@@ -1328,7 +1388,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
     });
 
     t("tests/motion.ray:13 on thin_vacuum", () => {
@@ -1338,7 +1398,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 400.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 400.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
     });
 
     t("tests/motion.ray:14 on line", () => {
@@ -1348,7 +1408,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
+      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
     });
 
     t("tests/motion.ray:14 on alone", () => {
@@ -1358,7 +1418,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
+      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
     });
 
     t("tests/motion.ray:14 on pair", () => {
@@ -1368,17 +1428,17 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
+      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
     });
 
     t("tests/motion.ray:14 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
+      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
     });
 
     t("tests/motion.ray:14 on even_vacuum", () => {
@@ -1388,7 +1448,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
+      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
     });
 
     t("tests/motion.ray:14 on thin_vacuum", () => {
@@ -1398,7 +1458,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 440.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 440.0)";
+      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
     });
 
     t("tests/motion.ray:15 on line", () => {
@@ -1408,7 +1468,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
+      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
     });
 
     t("tests/motion.ray:15 on alone", () => {
@@ -1418,7 +1478,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
+      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
     });
 
     t("tests/motion.ray:15 on pair", () => {
@@ -1428,17 +1488,17 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
+      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
     });
 
     t("tests/motion.ray:15 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
+      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
     });
 
     t("tests/motion.ray:15 on even_vacuum", () => {
@@ -1448,7 +1508,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
+      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
     });
 
     t("tests/motion.ray:15 on thin_vacuum", () => {
@@ -1458,7 +1518,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(m_abs(get(elem(get(it, "holes"), 0.0), "py_now")), 1.0)) ? PASS : "failed: " + "lt(m_abs(get(elem(get(it, \"holes\"), 0.0), \"py_now\")), 1.0)";
+      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
     });
 
     t("tests/motion.ray:16 on line", () => {
@@ -1468,7 +1528,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
     });
 
     t("tests/motion.ray:16 on alone", () => {
@@ -1478,7 +1538,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
     });
 
     t("tests/motion.ray:16 on pair", () => {
@@ -1488,17 +1548,17 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
     });
 
     t("tests/motion.ray:16 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
     });
 
     t("tests/motion.ray:16 on even_vacuum", () => {
@@ -1508,7 +1568,7 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
     });
 
     t("tests/motion.ray:16 on thin_vacuum", () => {
@@ -1518,67 +1578,67 @@ public static class TestG {
         if (++guard > 22 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(eq(get(elem(get(it, "holes"), 0.0), "y"), 12.0)) ? PASS : "failed: " + "eq(get(elem(get(it, \"holes\"), 0.0), \"y\"), 12.0)";
+      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
     });
 
-    t("tests/motion.ray:17 on line", () => {
+    t("tests/motion.ray:24 on line", () => {
       object it = call(K("G"), "field", new object[] { 6.0, 8.0, 1.0, 1.0 });
       int guard = 0;
-      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
-        if (++guard > 22 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
+        if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
+      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
     });
 
-    t("tests/motion.ray:17 on alone", () => {
+    t("tests/motion.ray:24 on alone", () => {
       object it = call(call(K("G"), "field", new object[] { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", new object[] { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
       int guard = 0;
-      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
-        if (++guard > 22 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
+        if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
+      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
     });
 
-    t("tests/motion.ray:17 on pair", () => {
+    t("tests/motion.ray:24 on pair", () => {
       object it = call(call(call(K("G"), "field", new object[] { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", new object[] { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
       int guard = 0;
-      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
-        if (++guard > 22 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
+        if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
+      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
     });
 
-    t("tests/motion.ray:17 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    t("tests/motion.ray:24 on orbit", () => {
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
-      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
-        if (++guard > 22 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
+        if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
+      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
     });
 
-    t("tests/motion.ray:17 on even_vacuum", () => {
+    t("tests/motion.ray:24 on even_vacuum", () => {
       object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 1.0 }), "filled", new object[] { get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf") });
       int guard = 0;
-      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
-        if (++guard > 22 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
+        if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
+      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
     });
 
-    t("tests/motion.ray:17 on thin_vacuum", () => {
+    t("tests/motion.ray:24 on thin_vacuum", () => {
       object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 2.0 }), "filled", new object[] { mul(get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf"), 0.9) });
       int guard = 0;
-      while (!truthy((truthy(eq(len(get(it, "holes")), 1.0)) && truthy(eq(get(it, "ticks"), 20.0))))) {
-        if (++guard > 22 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
+        if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "x"), 15.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"x\"), 15.0)";
+      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
     });
 
     t("tests/motion.ray:25 on line", () => {
@@ -1588,7 +1648,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
     });
 
     t("tests/motion.ray:25 on alone", () => {
@@ -1598,7 +1658,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
     });
 
     t("tests/motion.ray:25 on pair", () => {
@@ -1608,17 +1668,17 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
     });
 
     t("tests/motion.ray:25 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
     });
 
     t("tests/motion.ray:25 on even_vacuum", () => {
@@ -1628,7 +1688,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
     });
 
     t("tests/motion.ray:25 on thin_vacuum", () => {
@@ -1638,7 +1698,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(gt(get(elem(get(it, "holes"), 0.0), "y"), 18.0)) ? PASS : "failed: " + "gt(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
     });
 
     t("tests/motion.ray:26 on line", () => {
@@ -1648,7 +1708,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "px_now"), get(elem(get(it, "holes"), 1.0), "px_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), get(elem(get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:26 on alone", () => {
@@ -1658,7 +1718,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "px_now"), get(elem(get(it, "holes"), 1.0), "px_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), get(elem(get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:26 on pair", () => {
@@ -1668,17 +1728,17 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "px_now"), get(elem(get(it, "holes"), 1.0), "px_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), get(elem(get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:26 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "px_now"), get(elem(get(it, "holes"), 1.0), "px_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), get(elem(get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:26 on even_vacuum", () => {
@@ -1688,7 +1748,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "px_now"), get(elem(get(it, "holes"), 1.0), "px_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), get(elem(get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:26 on thin_vacuum", () => {
@@ -1698,7 +1758,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 1.0), "y"), 24.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"y\"), 24.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "px_now"), get(elem(get(it, "holes"), 1.0), "px_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), get(elem(get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:27 on line", () => {
@@ -1708,7 +1768,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 600.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 600.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "py_now"), get(elem(get(it, "holes"), 1.0), "py_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"py_now\"), get(elem(get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:27 on alone", () => {
@@ -1718,7 +1778,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 600.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 600.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "py_now"), get(elem(get(it, "holes"), 1.0), "py_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"py_now\"), get(elem(get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:27 on pair", () => {
@@ -1728,17 +1788,17 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 600.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 600.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "py_now"), get(elem(get(it, "holes"), 1.0), "py_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"py_now\"), get(elem(get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:27 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 600.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 600.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "py_now"), get(elem(get(it, "holes"), 1.0), "py_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"py_now\"), get(elem(get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:27 on even_vacuum", () => {
@@ -1748,7 +1808,7 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 600.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 600.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "py_now"), get(elem(get(it, "holes"), 1.0), "py_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"py_now\"), get(elem(get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)";
     });
 
     t("tests/motion.ray:27 on thin_vacuum", () => {
@@ -1758,187 +1818,187 @@ public static class TestG {
         if (++guard > 26 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(get(elem(get(it, "holes"), 0.0), "px_now"), 600.0)) ? PASS : "failed: " + "ge(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 600.0)";
+      return truthy(lt(m_abs((add(get(elem(get(it, "holes"), 0.0), "py_now"), get(elem(get(it, "holes"), 1.0), "py_now")))), 1.0)) ? PASS : "failed: " + "lt(m_abs((add(get(elem(get(it, \"holes\"), 0.0), \"py_now\"), get(elem(get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)";
     });
 
-    t("tests/motion.ray:28 on line", () => {
+    t("tests/motion.ray:35 on line", () => {
       object it = call(K("G"), "field", new object[] { 6.0, 8.0, 1.0, 1.0 });
       int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
-        if (++guard > 26 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 30.0))))) {
+        if (++guard > 32 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 660.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 660.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))";
     });
 
-    t("tests/motion.ray:28 on alone", () => {
+    t("tests/motion.ray:35 on alone", () => {
       object it = call(call(K("G"), "field", new object[] { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", new object[] { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
       int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
-        if (++guard > 26 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 30.0))))) {
+        if (++guard > 32 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 660.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 660.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))";
     });
 
-    t("tests/motion.ray:28 on pair", () => {
+    t("tests/motion.ray:35 on pair", () => {
       object it = call(call(call(K("G"), "field", new object[] { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", new object[] { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
       int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
-        if (++guard > 26 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 30.0))))) {
+        if (++guard > 32 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 660.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 660.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))";
     });
 
-    t("tests/motion.ray:28 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    t("tests/motion.ray:35 on orbit", () => {
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
-        if (++guard > 26 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 30.0))))) {
+        if (++guard > 32 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 660.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 660.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))";
     });
 
-    t("tests/motion.ray:28 on even_vacuum", () => {
+    t("tests/motion.ray:35 on even_vacuum", () => {
       object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 1.0 }), "filled", new object[] { get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf") });
       int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
-        if (++guard > 26 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 30.0))))) {
+        if (++guard > 32 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 660.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 660.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))";
     });
 
-    t("tests/motion.ray:28 on thin_vacuum", () => {
+    t("tests/motion.ray:35 on thin_vacuum", () => {
       object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 2.0 }), "filled", new object[] { mul(get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf"), 0.9) });
       int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 1.0)))) && truthy(eq(get(it, "ticks"), 24.0))))) {
-        if (++guard > 26 || !has(it, "tick")) return SKIP;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 30.0))))) {
+        if (++guard > 32 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(lt(get(elem(get(it, "holes"), 0.0), "px_now"), 660.0)) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 0.0), \"px_now\"), 660.0)";
+      return truthy(lt(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))) ? PASS : "failed: " + "lt(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))";
     });
 
-    t("tests/motion.ray:36 on line", () => {
-      object it = call(K("G"), "field", new object[] { 6.0, 8.0, 1.0, 1.0 });
-      int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
-        if (++guard > 62 || !has(it, "tick")) return SKIP;
-        get(it, "tick");
-      }
-      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
-    });
-
-    t("tests/motion.ray:36 on alone", () => {
-      object it = call(call(K("G"), "field", new object[] { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", new object[] { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
-      int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
-        if (++guard > 62 || !has(it, "tick")) return SKIP;
-        get(it, "tick");
-      }
-      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
-    });
-
-    t("tests/motion.ray:36 on pair", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", new object[] { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
-      int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
-        if (++guard > 62 || !has(it, "tick")) return SKIP;
-        get(it, "tick");
-      }
-      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
-    });
-
-    t("tests/motion.ray:36 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
-      int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
-        if (++guard > 62 || !has(it, "tick")) return SKIP;
-        get(it, "tick");
-      }
-      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
-    });
-
-    t("tests/motion.ray:36 on even_vacuum", () => {
-      object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 1.0 }), "filled", new object[] { get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf") });
-      int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
-        if (++guard > 62 || !has(it, "tick")) return SKIP;
-        get(it, "tick");
-      }
-      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
-    });
-
-    t("tests/motion.ray:36 on thin_vacuum", () => {
-      object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 2.0 }), "filled", new object[] { mul(get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf"), 0.9) });
-      int guard = 0;
-      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
-        if (++guard > 62 || !has(it, "tick")) return SKIP;
-        get(it, "tick");
-      }
-      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
-    });
-
-    t("tests/motion.ray:37 on line", () => {
+    t("tests/motion.ray:38 on line", () => {
       object it = call(K("G"), "field", new object[] { 6.0, 8.0, 1.0, 1.0 });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
         if (++guard > 62 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), 27.0)), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) ? PASS : "failed: " + "ge(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)";
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
     });
 
-    t("tests/motion.ray:37 on alone", () => {
+    t("tests/motion.ray:38 on alone", () => {
       object it = call(call(K("G"), "field", new object[] { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", new object[] { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
         if (++guard > 62 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), 27.0)), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) ? PASS : "failed: " + "ge(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)";
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
     });
 
-    t("tests/motion.ray:37 on pair", () => {
+    t("tests/motion.ray:38 on pair", () => {
       object it = call(call(call(K("G"), "field", new object[] { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", new object[] { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
         if (++guard > 62 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), 27.0)), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) ? PASS : "failed: " + "ge(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)";
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
     });
 
-    t("tests/motion.ray:37 on orbit", () => {
-      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 1.0, 64.0, 0.0, neg(19.2), 2.0 });
+    t("tests/motion.ray:38 on orbit", () => {
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
         if (++guard > 62 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), 27.0)), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) ? PASS : "failed: " + "ge(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)";
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
     });
 
-    t("tests/motion.ray:37 on even_vacuum", () => {
+    t("tests/motion.ray:38 on even_vacuum", () => {
       object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 1.0 }), "filled", new object[] { get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf") });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
         if (++guard > 62 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), 27.0)), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) ? PASS : "failed: " + "ge(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)";
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
     });
 
-    t("tests/motion.ray:37 on thin_vacuum", () => {
+    t("tests/motion.ray:38 on thin_vacuum", () => {
       object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 2.0 }), "filled", new object[] { mul(get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf"), 0.9) });
       int guard = 0;
       while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
         if (++guard > 62 || !has(it, "tick")) return SKIP;
         get(it, "tick");
       }
-      return truthy(ge(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), 27.0)), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) ? PASS : "failed: " + "ge(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)";
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 1.0), "x"), get(elem(get(it, "holes"), 0.0), "x"))), 2.0), power((sub(get(elem(get(it, "holes"), 1.0), "y"), get(elem(get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 1.0), \"x\"), get(elem(get(it, \"holes\"), 0.0), \"x\"))), 2.0), power((sub(get(elem(get(it, \"holes\"), 1.0), \"y\"), get(elem(get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)";
+    });
+
+    t("tests/motion.ray:40 on line", () => {
+      object it = call(K("G"), "field", new object[] { 6.0, 8.0, 1.0, 1.0 });
+      int guard = 0;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
+        if (++guard > 62 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 0.0), "x"), 18.0)), 2.0), power((sub(get(elem(get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)";
+    });
+
+    t("tests/motion.ray:40 on alone", () => {
+      object it = call(call(K("G"), "field", new object[] { 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", new object[] { 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 });
+      int guard = 0;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
+        if (++guard > 62 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 0.0), "x"), 18.0)), 2.0), power((sub(get(elem(get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)";
+    });
+
+    t("tests/motion.ray:40 on pair", () => {
+      object it = call(call(call(K("G"), "field", new object[] { 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", new object[] { 33.0, 24.0, 1.0, 2000.0, neg(600.0), 0.0, 2.0 });
+      int guard = 0;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
+        if (++guard > 62 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 0.0), "x"), 18.0)), 2.0), power((sub(get(elem(get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)";
+    });
+
+    t("tests/motion.ray:40 on orbit", () => {
+      object it = call(call(call(K("G"), "field", new object[] { 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", new object[] { 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", new object[] { 27.0, 18.0, 0.5, 1.0, 0.0, neg(0.2182), 2.0 });
+      int guard = 0;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
+        if (++guard > 62 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 0.0), "x"), 18.0)), 2.0), power((sub(get(elem(get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)";
+    });
+
+    t("tests/motion.ray:40 on even_vacuum", () => {
+      object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 1.0 }), "filled", new object[] { get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf") });
+      int guard = 0;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
+        if (++guard > 62 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 0.0), "x"), 18.0)), 2.0), power((sub(get(elem(get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)";
+    });
+
+    t("tests/motion.ray:40 on thin_vacuum", () => {
+      object it = call(call(K("G"), "field", new object[] { 9.0, 8.0, 1.0, 2.0 }), "filled", new object[] { mul(get(call(K("Aggregate"), "of", new object[] { K("G") }), "rho_inf"), 0.9) });
+      int guard = 0;
+      while (!truthy((truthy((truthy(eq(len(get(it, "holes")), 2.0)) && truthy(eq(get(elem(get(it, "holes"), 0.0), "mx"), 0.25)))) && truthy(eq(get(it, "ticks"), 60.0))))) {
+        if (++guard > 62 || !has(it, "tick")) return SKIP;
+        get(it, "tick");
+      }
+      return truthy(le(m_sqrt((add(power((sub(get(elem(get(it, "holes"), 0.0), "x"), 18.0)), 2.0), power((sub(get(elem(get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) ? PASS : "failed: " + "le(m_sqrt((add(power((sub(get(elem(get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), power((sub(get(elem(get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)";
     });
 
     t("tests/notation.ray:8 on rbar", () => {

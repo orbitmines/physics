@@ -1555,7 +1555,7 @@ public static class C_Cell {
     });
     c.method("drift", (self, a1) => {
       object d_0 = arg(a1, 0);
-      return call(get(self, "of"), "drift_from", new object[] { get(self, "index"), d_0 });
+      return call(get(self, "of"), "drift_from", new object[] { get(self, "index"), d_0, get(self, "source") });
       return null;
     });
     c.getter("potential", (self, a1) => {
@@ -1646,6 +1646,7 @@ public static class C_Bodies {
         object h_1 = e1;
         set(h_1, "stepped", false);
         set(h_1, "moved_along", null);
+        set(h_1, "per_way", get(h_1, "sends"));
       };
       return null;
     });
@@ -1737,8 +1738,10 @@ public static class C_Hole {
       return true;
       return null;
     });
-    c.getter("per_way", (self, a1) => {
-      return div(get(self, "mass"), get(get(self, "world"), "DEG"));
+    c.field("per_way", self => 0.0);
+    c.getter("sends", (self, a1) => {
+      object sent_0 = null; sent_0 = mul(div(get(self, "mass"), get(get(self, "world"), "DEG")), (sub(1.0, get(call(self, "velocity", new object[] { 0.0 }), "norm"))));
+      return (truthy(gt(sent_0, 1.0)) ? (object) 1.0 : (object) sent_0);
       return null;
     });
     c.getter("px_now", (self, a1) => {
@@ -2046,13 +2049,88 @@ public static class C_Field {
       };
       return null;
     });
+    c.field("led", self => make(NODE));
+    c.getter("lead", (self, a1) => {
+      set(self, "led", make(NODE));
+      for (double i1 = 0; i1 < num(len(get(self, "holes"))); i1++) {
+        object k_1 = i1;
+        object h_1 = null; h_1 = elem(get(self, "holes"), k_1);
+        foreach (object e2 in each_of(get(h_1, "cells"))) {
+          object cell_2 = e2;
+          object spots_2 = null; spots_2 = filt(m_concat(list(get(cell_2, "index")), m_map(rng(get(self, "A")), new Fn((a6) => {
+            object d_5 = arg(a6, 0);
+            return call(self, "near_from", new object[] { get(cell_2, "index"), d_5 });
+            return null;
+          }))), new Fn((a5) => {
+            object c__4 = arg(a5, 0);
+            return ge(c__4, 0.0);
+            return null;
+          }));
+          foreach (object e3 in each_of(spots_2)) {
+            object c__3 = e3;
+            object key_3 = null; key_3 = "" + str(k_1) + ":" + str(c__3) + "";
+            object got_3 = null; got_3 = m_map(rng(get(self, "A")), new Fn((a6) => {
+              object b_5 = arg(a6, 0);
+              return call(self, "others_fold", new object[] { get(h_1, "tag"), c__3, b_5 });
+              return null;
+            }));
+            object total_3 = null; total_3 = m_sum(got_3);
+            setAt(get(self, "led"), key_3, (truthy(gt(total_3, 1.0)) ? (object) m_map(got_3, new Fn((a6) => {
+              object x_5 = arg(a6, 0);
+              return div(x_5, total_3);
+              return null;
+            })) : (object) got_3));
+          };
+        };
+      };
+      return null;
+    });
+    c.method("others_fold", (self, a1) => {
+      object tag_0 = arg(a1, 0); object c__0 = arg(a1, 1); object b_0 = arg(a1, 2);
+      object q_0 = null; q_0 = call(self, "hop_from", new object[] { c__0, b_0 });
+      if (truthy(lt(q_0, 0.0))) {
+        return 0.0;
+      }
+      object a_0 = null; a_0 = call(self, "opposite", new object[] { b_0 });
+      object i_0 = null; i_0 = add(mul(a_0, get(self, "cells")), q_0);
+      object whole_0 = null; whole_0 = elem(get(self, "was"), i_0);
+      if (truthy(le(whole_0, 0.0))) {
+        return 0.0;
+      }
+      object mine_0 = null; mine_0 = (truthy(((truthy((truthy(eq(tag_0, null)) || truthy(lt(tag_0, 1.0)))) || truthy(ge(tag_0, get(self, "tags")))))) ? (object) 0.0 : (object) div(elem(elem(get(self, "by"), sub(tag_0, 1.0)), i_0), whole_0));
+      object others_0 = null; others_0 = sub(call(self, "bodily", new object[] { i_0 }), mine_0);
+      object written_0 = null; written_0 = mul((sub(elem(get(self, "fold"), i_0), elem(get(self, "fold_was"), i_0))), get(self, "edge"));
+      if (truthy((truthy(le(others_0, 0.0)) || truthy(le(written_0, 0.0))))) {
+        return 0.0;
+      }
+      object ts_0 = null; ts_0 = call(self, "hop", new object[] { q_0, a_0 });
+      object there_0 = null; there_0 = 0.0;
+      foreach (object e1 in each_of(ts_0)) {
+        object tp_1 = e1;
+        there_0 = add(there_0, mul(elem(tp_1, 1.0), call(self, "bodily", new object[] { add(mul(b_0, get(self, "cells")), elem(tp_1, 0.0)) })));
+      };
+      object beyond_0 = null; beyond_0 = sub(1.0, call(self, "inside", new object[] { ts_0 }));
+      if (truthy(gt(beyond_0, 0.0))) {
+        there_0 = add(there_0, mul(beyond_0, call(self, "bodily", new object[] { add(mul(b_0, get(self, "cells")), q_0) })));
+      }
+      return div(mul(mul(written_0, others_0), (sub(1.0, mul(0.5, there_0)))), (add(0.5, mul(0.5, (sub(call(self, "bodily", new object[] { i_0 }), there_0))))));
+      return null;
+    });
+    c.method("led_at", (self, a1) => {
+      object who_0 = arg(a1, 0); object c__0 = arg(a1, 1);
+      object k_0 = null; k_0 = (truthy(eq(who_0, null)) ? (object) neg(1.0) : (object) m_index_of(get(self, "holes"), who_0));
+      object key_0 = null; key_0 = "" + str(k_0) + ":" + str(c__0) + "";
+      return orElse(elem(get(self, "led"), key_0), () => filled(get(self, "A"), 0.0));
+      return null;
+    });
     c.method("sinks_at", (self, a1) => {
       object c__0 = arg(a1, 0);
       object x_0 = null; x_0 = 0.0;
       object y_0 = null; y_0 = 0.0;
+      object led_0 = null; led_0 = call(self, "led_at", new object[] { call(self, "source_at", new object[] { c__0 }), c__0 });
       for (double i1 = 0; i1 < num(get(self, "A")); i1++) {
         object b_1 = i1;
-        object s_1 = null; s_1 = elem(get(self, "swallow"), add(mul(b_1, get(self, "cells")), c__0));
+        object s_1 = null; s_1 = elem(led_0, b_1);
         x_0 = add(x_0, div(mul(s_1, call(self, "hop_x", new object[] { b_1 })), get(self, "K")));
         y_0 = add(y_0, div(mul(s_1, call(self, "hop_y", new object[] { b_1 })), get(self, "K")));
       };
@@ -2060,13 +2138,14 @@ public static class C_Field {
       return null;
     });
     c.method("drift_from", (self, a1) => {
-      object c__0 = arg(a1, 0); object d_0 = arg(a1, 1);
+      object c__0 = arg(a1, 0); object d_0 = arg(a1, 1); object who_0 = arg(a1, 2);
       object x_0 = null; x_0 = 0.0;
       object y_0 = null; y_0 = 0.0;
       object came_0 = null; came_0 = call(self, "opposite", new object[] { d_0 });
+      object led_0 = null; led_0 = call(self, "led_at", new object[] { who_0, c__0 });
       for (double i1 = 0; i1 < num(get(self, "A")); i1++) {
         object b_1 = i1;
-        object s_1 = null; s_1 = elem(get(self, "swallow"), add(mul(b_1, get(self, "cells")), c__0));
+        object s_1 = null; s_1 = elem(led_0, b_1);
         object along_1 = null; along_1 = (truthy(eq(b_1, came_0)) ? (object) d_0 : (object) b_1);
         x_0 = add(x_0, div(mul(s_1, call(self, "hop_x", new object[] { along_1 })), get(self, "K")));
         y_0 = add(y_0, div(mul(s_1, call(self, "hop_y", new object[] { along_1 })), get(self, "K")));
@@ -2633,6 +2712,7 @@ public static class C_Field {
               return null;
             })))) {
               get(self, "locate");
+              get(self, "lead");
               get(self, "carry");
             };
           };

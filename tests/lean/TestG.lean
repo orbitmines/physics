@@ -143,7 +143,7 @@ initialize addTest "tests/field.ray:13 on pair" (do
   return ωnull))) then "pass" else "failed: " ++ "(← dot! (← ωget it \"n\") revery ((fn! [v_1] do\n  if true then return (← ωge (← v_1.get) (0 : Float))\n  return ωnull)))"))
 
 initialize addTest "tests/field.ray:13 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωeqv (← ωget it "ticks") (5 : Float)) do
     guard := guard + 1
@@ -203,7 +203,7 @@ initialize addTest "tests/field.ray:14 on pair" (do
   return (if truthy (← ωgt (← ωget it "mean") (0 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget it \"mean\") (0 : Float))"))
 
 initialize addTest "tests/field.ray:14 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωeqv (← ωget it "ticks") (5 : Float)) do
     guard := guard + 1
@@ -263,7 +263,7 @@ initialize addTest "tests/field.ray:15 on pair" (do
   return ωnull))) then "pass" else "failed: " ++ "(← dot! (← ωget it \"rho\") revery ((fn! [v_1] do\n  if true then return (← ωge (← v_1.get) (0 : Float))\n  return ωnull)))"))
 
 initialize addTest "tests/field.ray:15 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωeqv (← ωget it "ticks") (5 : Float)) do
     guard := guard + 1
@@ -323,7 +323,7 @@ initialize addTest "tests/field.ray:20 on pair" (do
   return (if truthy (← ωlt (← dot! ((← ωsub (← ωelem (← ωget it "rho") (← ωadd (← ωmul (4 : Float) (9 : Float)) (4 : Float))) (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf"))) rabs ()) 0.000001) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωsub (← ωelem (← ωget it \"rho\") (← ωadd (← ωmul (4 : Float) (9 : Float)) (4 : Float))) (← ωget (← call! (← cls% Aggregate) \"of\" ((← cls% G))) \"rho_inf\"))) rabs ()) 0.000001)"))
 
 initialize addTest "tests/field.ray:20 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← ωget it "cells") (81 : Float)) (do pure (← ωeqv (← ωget it "seed") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (1 : Float)))) do
     guard := guard + 1
@@ -377,7 +377,7 @@ initialize addTest "tests/field.ray:23 on pair" (do
   return (if truthy (← ωlt (← dot! ((← ωsub (← ωdiv (← ωelem (← ωget it "rho") (← ωadd (← ωmul (4 : Float) (9 : Float)) (4 : Float))) (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")) (1 : Float))) rabs ()) 0.05) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωsub (← ωdiv (← ωelem (← ωget it \"rho\") (← ωadd (← ωmul (4 : Float) (9 : Float)) (4 : Float))) (← ωget (← call! (← cls% Aggregate) \"of\" ((← cls% G))) \"rho_inf\")) (1 : Float))) rabs ()) 0.05)"))
 
 initialize addTest "tests/field.ray:23 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← ωget it "cells") (81 : Float)) (do pure (← ωeqv (← ωget it "seed") (2 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (1 : Float)))) do
     guard := guard + 1
@@ -1104,7 +1104,7 @@ initialize addTest "tests/medium.ray:75 on standing" (do
   if true then return (← ωge (← ωadd (← ωelem (← ωget it "rho") (← c_1.get)) (← ωelem (← ωget it "vac") (← c_1.get))) (← ωsub (← ωget it "rho_inf") 0.000001))
   return ωnull))) then "pass" else "failed: " ++ "(← dot! (← ωrrange (← ωget it \"cells\")) revery ((fn! [c_1] do\n  if true then return (← ωge (← ωadd (← ωelem (← ωget it \"rho\") (← c_1.get)) (← ωelem (← ωget it \"vac\") (← c_1.get))) (← ωsub (← ωget it \"rho_inf\") 0.000001))\n  return ωnull)))"))
 
-initialize addTest "tests/motion.ray:13 on line" (do
+initialize addTest "tests/motion.ray:12 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
@@ -1112,6 +1112,60 @@ initialize addTest "tests/motion.ray:13 on line" (do
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
   return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+
+initialize addTest "tests/motion.ray:12 on alone" (do
+  let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+    guard := guard + 1
+    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+
+initialize addTest "tests/motion.ray:12 on pair" (do
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+    guard := guard + 1
+    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+
+initialize addTest "tests/motion.ray:12 on orbit" (do
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+    guard := guard + 1
+    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+
+initialize addTest "tests/motion.ray:12 on even_vacuum" (do
+  let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+    guard := guard + 1
+    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+
+initialize addTest "tests/motion.ray:12 on thin_vacuum" (do
+  let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+    guard := guard + 1
+    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+
+initialize addTest "tests/motion.ray:13 on line" (do
+  let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+    guard := guard + 1
+    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
 
 initialize addTest "tests/motion.ray:13 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
@@ -1120,7 +1174,7 @@ initialize addTest "tests/motion.ray:13 on alone" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
 
 initialize addTest "tests/motion.ray:13 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
@@ -1129,16 +1183,16 @@ initialize addTest "tests/motion.ray:13 on pair" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
 
 initialize addTest "tests/motion.ray:13 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
 
 initialize addTest "tests/motion.ray:13 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
@@ -1147,7 +1201,7 @@ initialize addTest "tests/motion.ray:13 on even_vacuum" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
 
 initialize addTest "tests/motion.ray:13 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
@@ -1156,7 +1210,7 @@ initialize addTest "tests/motion.ray:13 on thin_vacuum" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (400 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (400 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
 
 initialize addTest "tests/motion.ray:14 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
@@ -1165,7 +1219,7 @@ initialize addTest "tests/motion.ray:14 on line" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
+  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:14 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
@@ -1174,7 +1228,7 @@ initialize addTest "tests/motion.ray:14 on alone" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
+  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:14 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
@@ -1183,16 +1237,16 @@ initialize addTest "tests/motion.ray:14 on pair" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
+  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:14 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
+  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:14 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
@@ -1201,7 +1255,7 @@ initialize addTest "tests/motion.ray:14 on even_vacuum" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
+  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:14 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
@@ -1210,7 +1264,7 @@ initialize addTest "tests/motion.ray:14 on thin_vacuum" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (440 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (440 : Float))"))
+  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:15 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
@@ -1219,7 +1273,7 @@ initialize addTest "tests/motion.ray:15 on line" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
+  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
 
 initialize addTest "tests/motion.ray:15 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
@@ -1228,7 +1282,7 @@ initialize addTest "tests/motion.ray:15 on alone" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
+  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
 
 initialize addTest "tests/motion.ray:15 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
@@ -1237,16 +1291,16 @@ initialize addTest "tests/motion.ray:15 on pair" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
+  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
 
 initialize addTest "tests/motion.ray:15 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
+  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
 
 initialize addTest "tests/motion.ray:15 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
@@ -1255,7 +1309,7 @@ initialize addTest "tests/motion.ray:15 on even_vacuum" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
+  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
 
 initialize addTest "tests/motion.ray:15 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
@@ -1264,7 +1318,7 @@ initialize addTest "tests/motion.ray:15 on thin_vacuum" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← dot! (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") rabs ()) (1 : Float))"))
+  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
 
 initialize addTest "tests/motion.ray:16 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
@@ -1273,7 +1327,7 @@ initialize addTest "tests/motion.ray:16 on line" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
 
 initialize addTest "tests/motion.ray:16 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
@@ -1282,7 +1336,7 @@ initialize addTest "tests/motion.ray:16 on alone" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
 
 initialize addTest "tests/motion.ray:16 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
@@ -1291,16 +1345,16 @@ initialize addTest "tests/motion.ray:16 on pair" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
 
 initialize addTest "tests/motion.ray:16 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
 
 initialize addTest "tests/motion.ray:16 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
@@ -1309,7 +1363,7 @@ initialize addTest "tests/motion.ray:16 on even_vacuum" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
 
 initialize addTest "tests/motion.ray:16 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
@@ -1318,61 +1372,61 @@ initialize addTest "tests/motion.ray:16 on thin_vacuum" (do
     guard := guard + 1
     if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (12 : Float)) then "pass" else "failed: " ++ "(← ωeqv (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (12 : Float))"))
+  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
 
-initialize addTest "tests/motion.ray:17 on line" (do
+initialize addTest "tests/motion.ray:24 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
     guard := guard + 1
-    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
+  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
 
-initialize addTest "tests/motion.ray:17 on alone" (do
+initialize addTest "tests/motion.ray:24 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
     guard := guard + 1
-    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
+  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
 
-initialize addTest "tests/motion.ray:17 on pair" (do
+initialize addTest "tests/motion.ray:24 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
     guard := guard + 1
-    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
+  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
 
-initialize addTest "tests/motion.ray:17 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+initialize addTest "tests/motion.ray:24 on orbit" (do
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
     guard := guard + 1
-    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
+  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
 
-initialize addTest "tests/motion.ray:17 on even_vacuum" (do
+initialize addTest "tests/motion.ray:24 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
   let mut guard := 0
-  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
     guard := guard + 1
-    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
+  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
 
-initialize addTest "tests/motion.ray:17 on thin_vacuum" (do
+initialize addTest "tests/motion.ray:24 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (1 : Float)) (do pure (← ωeqv (← ωget it "ticks") (20 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
     guard := guard + 1
-    if guard > 22 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (15 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (15 : Float))"))
+  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
 
 initialize addTest "tests/motion.ray:25 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
@@ -1381,7 +1435,7 @@ initialize addTest "tests/motion.ray:25 on line" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
 
 initialize addTest "tests/motion.ray:25 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
@@ -1390,7 +1444,7 @@ initialize addTest "tests/motion.ray:25 on alone" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
 
 initialize addTest "tests/motion.ray:25 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
@@ -1399,16 +1453,16 @@ initialize addTest "tests/motion.ray:25 on pair" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
 
 initialize addTest "tests/motion.ray:25 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
 
 initialize addTest "tests/motion.ray:25 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
@@ -1417,7 +1471,7 @@ initialize addTest "tests/motion.ray:25 on even_vacuum" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
 
 initialize addTest "tests/motion.ray:25 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
@@ -1426,7 +1480,7 @@ initialize addTest "tests/motion.ray:25 on thin_vacuum" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωgt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float)) then "pass" else "failed: " ++ "(← ωgt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
 
 initialize addTest "tests/motion.ray:26 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
@@ -1435,7 +1489,7 @@ initialize addTest "tests/motion.ray:26 on line" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "px_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"px_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:26 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
@@ -1444,7 +1498,7 @@ initialize addTest "tests/motion.ray:26 on alone" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "px_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"px_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:26 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
@@ -1453,16 +1507,16 @@ initialize addTest "tests/motion.ray:26 on pair" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "px_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"px_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:26 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "px_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"px_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:26 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
@@ -1471,7 +1525,7 @@ initialize addTest "tests/motion.ray:26 on even_vacuum" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "px_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"px_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:26 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
@@ -1480,7 +1534,7 @@ initialize addTest "tests/motion.ray:26 on thin_vacuum" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (24 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (24 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "px_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"px_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:27 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
@@ -1489,7 +1543,7 @@ initialize addTest "tests/motion.ray:27 on line" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (600 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (600 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "py_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"py_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:27 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
@@ -1498,7 +1552,7 @@ initialize addTest "tests/motion.ray:27 on alone" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (600 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (600 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "py_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"py_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:27 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
@@ -1507,16 +1561,16 @@ initialize addTest "tests/motion.ray:27 on pair" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (600 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (600 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "py_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"py_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:27 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (600 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (600 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "py_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"py_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:27 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
@@ -1525,7 +1579,7 @@ initialize addTest "tests/motion.ray:27 on even_vacuum" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (600 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (600 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "py_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"py_now\"))) rabs ()) (1 : Float))"))
 
 initialize addTest "tests/motion.ray:27 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
@@ -1534,169 +1588,169 @@ initialize addTest "tests/motion.ray:27 on thin_vacuum" (do
     guard := guard + 1
     if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (600 : Float)) then "pass" else "failed: " ++ "(← ωge (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (600 : Float))"))
+  return (if truthy (← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "py_now") (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "py_now"))) rabs ()) (1 : Float)) then "pass" else "failed: " ++ "(← ωlt (← dot! ((← ωadd (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"py_now\") (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"py_now\"))) rabs ()) (1 : Float))"))
 
-initialize addTest "tests/motion.ray:28 on line" (do
+initialize addTest "tests/motion.ray:35 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (30 : Float)))) do
     guard := guard + 1
-    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 32 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (660 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (660 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x")) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))"))
 
-initialize addTest "tests/motion.ray:28 on alone" (do
+initialize addTest "tests/motion.ray:35 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (30 : Float)))) do
     guard := guard + 1
-    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 32 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (660 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (660 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x")) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))"))
 
-initialize addTest "tests/motion.ray:28 on pair" (do
+initialize addTest "tests/motion.ray:35 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (30 : Float)))) do
     guard := guard + 1
-    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 32 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (660 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (660 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x")) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))"))
 
-initialize addTest "tests/motion.ray:28 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+initialize addTest "tests/motion.ray:35 on orbit" (do
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (30 : Float)))) do
     guard := guard + 1
-    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 32 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (660 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (660 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x")) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))"))
 
-initialize addTest "tests/motion.ray:28 on even_vacuum" (do
+initialize addTest "tests/motion.ray:35 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
   let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (30 : Float)))) do
     guard := guard + 1
-    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 32 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (660 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (660 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x")) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))"))
 
-initialize addTest "tests/motion.ray:28 on thin_vacuum" (do
+initialize addTest "tests/motion.ray:35 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
   let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") (1 : Float)))) (do pure (← ωeqv (← ωget it "ticks") (24 : Float)))) do
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (30 : Float)))) do
     guard := guard + 1
-    if guard > 26 || !(← ωhas (toValue it) "tick") then return "skip"
+    if guard > 32 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "px_now") (660 : Float)) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"px_now\") (660 : Float))"))
+  return (if truthy (← ωlt (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x")) then "pass" else "failed: " ++ "(← ωlt (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))"))
 
-initialize addTest "tests/motion.ray:36 on line" (do
-  let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
-  let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
-    guard := guard + 1
-    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
-    sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
-
-initialize addTest "tests/motion.ray:36 on alone" (do
-  let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
-  let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
-    guard := guard + 1
-    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
-    sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
-
-initialize addTest "tests/motion.ray:36 on pair" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
-  let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
-    guard := guard + 1
-    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
-    sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
-
-initialize addTest "tests/motion.ray:36 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
-  let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
-    guard := guard + 1
-    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
-    sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
-
-initialize addTest "tests/motion.ray:36 on even_vacuum" (do
-  let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
-  let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
-    guard := guard + 1
-    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
-    sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
-
-initialize addTest "tests/motion.ray:36 on thin_vacuum" (do
-  let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
-  let mut guard := 0
-  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
-    guard := guard + 1
-    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
-    sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
-
-initialize addTest "tests/motion.ray:37 on line" (do
+initialize addTest "tests/motion.ray:38 on line" (do
   let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
     guard := guard + 1
     if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float)) then "pass" else "failed: " ++ "(← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float))"))
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
 
-initialize addTest "tests/motion.ray:37 on alone" (do
+initialize addTest "tests/motion.ray:38 on alone" (do
   let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
     guard := guard + 1
     if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float)) then "pass" else "failed: " ++ "(← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float))"))
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
 
-initialize addTest "tests/motion.ray:37 on pair" (do
+initialize addTest "tests/motion.ray:38 on pair" (do
   let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
     guard := guard + 1
     if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float)) then "pass" else "failed: " ++ "(← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float))"))
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
 
-initialize addTest "tests/motion.ray:37 on orbit" (do
-  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (4096 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), (1 : Float), (64 : Float), (0 : Float), (← ωneg 19.2), (2 : Float)))
+initialize addTest "tests/motion.ray:38 on orbit" (do
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
     guard := guard + 1
     if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float)) then "pass" else "failed: " ++ "(← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float))"))
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
 
-initialize addTest "tests/motion.ray:37 on even_vacuum" (do
+initialize addTest "tests/motion.ray:38 on even_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
     guard := guard + 1
     if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float)) then "pass" else "failed: " ++ "(← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float))"))
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
 
-initialize addTest "tests/motion.ray:37 on thin_vacuum" (do
+initialize addTest "tests/motion.ray:38 on thin_vacuum" (do
   let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
   let mut guard := 0
   while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
     guard := guard + 1
     if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
     sink (← (toValue it).dynGet "tick")
-  return (if truthy (← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float)) then "pass" else "failed: " ++ "(← ωge (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (27 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (6 : Float))"))
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "x") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (1 : Float)) "y") (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y"))) (2 : Float)))) rsqrt ()) (18 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"x\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\"))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (1 : Float)) \"y\") (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\"))) (2 : Float)))) rsqrt ()) (18 : Float))"))
+
+initialize addTest "tests/motion.ray:40 on line" (do
+  let it := (← call! (← cls% G) "field" ((6 : Float), (8 : Float), (1 : Float), (1 : Float)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
+    guard := guard + 1
+    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float))"))
+
+initialize addTest "tests/motion.ray:40 on alone" (do
+  let it := (← call! (← call! (← cls% G) "field" ((25 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (2 : Float))) "thrown" ((6 : Float), (12 : Float), (1 : Float), (2000 : Float), (400 : Float), (0 : Float), (1 : Float)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
+    guard := guard + 1
+    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float))"))
+
+initialize addTest "tests/motion.ray:40 on pair" (do
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((43 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((9 : Float), (18 : Float), (1 : Float), (2000 : Float), (600 : Float), (0 : Float), (1 : Float))) "thrown" ((33 : Float), (24 : Float), (1 : Float), (2000 : Float), (← ωneg (600 : Float)), (0 : Float), (2 : Float)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
+    guard := guard + 1
+    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float))"))
+
+initialize addTest "tests/motion.ray:40 on orbit" (do
+  let it := (← call! (← call! (← call! (← cls% G) "field" ((37 : Float), (8 : Float), (3 : Float), (1 : Float), (8 : Float), (3 : Float))) "thrown" ((18 : Float), (18 : Float), 0.25, (32 : Float), (0 : Float), (0 : Float), (1 : Float))) "thrown" ((27 : Float), (18 : Float), 0.5, (1 : Float), (0 : Float), (← ωneg 0.2182), (2 : Float)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
+    guard := guard + 1
+    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float))"))
+
+initialize addTest "tests/motion.ray:40 on even_vacuum" (do
+  let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (1 : Float))) "filled" ((← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf")))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
+    guard := guard + 1
+    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float))"))
+
+initialize addTest "tests/motion.ray:40 on thin_vacuum" (do
+  let it := (← call! (← call! (← cls% G) "field" ((9 : Float), (8 : Float), (1 : Float), (2 : Float))) "filled" ((← ωmul (← ωget (← call! (← cls% Aggregate) "of" ((← cls% G))) "rho_inf") 0.9)))
+  let mut guard := 0
+  while !truthy (← ωandV (← ωandV (← ωeqv (← dot! (← ωget it "holes") rlength ()) (2 : Float)) (do pure (← ωeqv (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "mx") 0.25))) (do pure (← ωeqv (← ωget it "ticks") (60 : Float)))) do
+    guard := guard + 1
+    if guard > 62 || !(← ωhas (toValue it) "tick") then return "skip"
+    sink (← (toValue it).dynGet "tick")
+  return (if truthy (← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "x") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it "holes") (0 : Float)) "y") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float)) then "pass" else "failed: " ++ "(← ωle (← dot! ((← ωadd (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"x\") (18 : Float))) (2 : Float)) (← ωpow ((← ωsub (← ωget (← ωelem (← ωget it \"holes\") (0 : Float)) \"y\") (18 : Float))) (2 : Float)))) rsqrt ()) (2 : Float))"))
 
 initialize addTest "tests/notation.ray:8 on rbar" (do
   let it := (← dot! (← call! (← cls% Notation) "parse" (("\\bar{r}^{D-1}" : String))) rfirst ())

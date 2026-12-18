@@ -33,8 +33,11 @@ ray_impl_method "choose mass"  : Float := do
 ray_impl_method "choose emit?" (exit_0 : Float) : Bool := do
   if true then return true
   return ωnull
-ray_impl_getter "per_way" : Float := do
-  if true then return (← ωdiv (← ωget self "mass") (← ωget (← ωget self "world") "DEG"))
+ray_impl_field "per_way" : Float := do
+  return (0 : Float)
+ray_impl_getter "sends" : Float := do
+  let sent_0 ← IO.mkRef (← ωmul (← ωdiv (← ωget self "mass") (← ωget (← ωget self "world") "DEG")) ((← ωsub (1 : Float) (← ωget (← call! self "velocity" ((0 : Float))) "norm"))))
+  if true then return (← ωtern (ωtruthy (← ωgt (← sent_0.get) (1 : Float))) (do pure (1 : Float)) (do pure (← sent_0.get)))
   return ωnull
 ray_impl_getter "px_now" : Float := do
   if true then return (← ωelem (← ωget (← ωget self "momentum") "components") (0 : Float))

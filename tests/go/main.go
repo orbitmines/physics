@@ -310,7 +310,7 @@ func main() {
   })
 
   t("tests/field.ray:13 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy(Eq(Get(it, "ticks"), 5.0)) {
@@ -430,7 +430,7 @@ func main() {
   })
 
   t("tests/field.ray:14 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy(Eq(Get(it, "ticks"), 5.0)) {
@@ -550,7 +550,7 @@ func main() {
   })
 
   t("tests/field.ray:15 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy(Eq(Get(it, "ticks"), 5.0)) {
@@ -670,7 +670,7 @@ func main() {
   })
 
   t("tests/field.ray:20 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy((Truthy(Eq(Get(it, "cells"), 81.0)) && Truthy(Eq(Get(it, "seed"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 1.0)))) {
@@ -772,7 +772,7 @@ func main() {
   })
 
   t("tests/field.ray:23 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy((Truthy(Eq(Get(it, "cells"), 81.0)) && Truthy(Eq(Get(it, "seed"), 2.0)))) && Truthy(Eq(Get(it, "ticks"), 1.0)))) {
@@ -2175,7 +2175,7 @@ func main() {
     return "failed: " + "M_every(Rng(Get(it, \"cells\")), Fn(func(a2 []any) any {\n  var c__1 any = Arg(a2, 0); _ = c__1;\n  if true {\n    return Ge(Add(Elem(Get(it, \"rho\"), c__1), Elem(Get(it, \"vac\"), c__1)), Sub(Get(it, \"rho_inf\"), 0.000001))\n  }\n  return nil\n}))"
   })
 
-  t("tests/motion.ray:13 on line", func() any {
+  t("tests/motion.ray:12 on line", func() any {
     var it any = Call(K("G"), "field", []any{ 6.0, 8.0, 1.0, 1.0 })
     _ = it
     guard := 0.0
@@ -2190,6 +2190,108 @@ func main() {
       return pass_
     }
     return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+  })
+
+  t("tests/motion.ray:12 on alone", func() any {
+    var it any = Call(Call(K("G"), "field", []any{ 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", []any{ 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+      guard++
+      if guard > 22 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+      return pass_
+    }
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+  })
+
+  t("tests/motion.ray:12 on pair", func() any {
+    var it any = Call(Call(Call(K("G"), "field", []any{ 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", []any{ 33.0, 24.0, 1.0, 2000.0, Neg(600.0), 0.0, 2.0 })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+      guard++
+      if guard > 22 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+      return pass_
+    }
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+  })
+
+  t("tests/motion.ray:12 on orbit", func() any {
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+      guard++
+      if guard > 22 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+      return pass_
+    }
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+  })
+
+  t("tests/motion.ray:12 on even_vacuum", func() any {
+    var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 1.0 }), "filled", []any{ Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf") })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+      guard++
+      if guard > 22 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+      return pass_
+    }
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+  })
+
+  t("tests/motion.ray:12 on thin_vacuum", func() any {
+    var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 2.0 }), "filled", []any{ Mul(Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf"), 0.9) })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+      guard++
+      if guard > 22 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+      return pass_
+    }
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+  })
+
+  t("tests/motion.ray:13 on line", func() any {
+    var it any = Call(K("G"), "field", []any{ 6.0, 8.0, 1.0, 1.0 })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+      guard++
+      if guard > 22 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
+      return pass_
+    }
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
   })
 
   t("tests/motion.ray:13 on alone", func() any {
@@ -2203,10 +2305,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
   })
 
   t("tests/motion.ray:13 on pair", func() any {
@@ -2220,14 +2322,14 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
   })
 
   t("tests/motion.ray:13 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
@@ -2237,10 +2339,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
   })
 
   t("tests/motion.ray:13 on even_vacuum", func() any {
@@ -2254,10 +2356,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
   })
 
   t("tests/motion.ray:13 on thin_vacuum", func() any {
@@ -2271,10 +2373,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 400.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 400.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
   })
 
   t("tests/motion.ray:14 on line", func() any {
@@ -2288,10 +2390,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
+    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
+    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
   })
 
   t("tests/motion.ray:14 on alone", func() any {
@@ -2305,10 +2407,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
+    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
+    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
   })
 
   t("tests/motion.ray:14 on pair", func() any {
@@ -2322,14 +2424,14 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
+    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
+    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
   })
 
   t("tests/motion.ray:14 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
@@ -2339,10 +2441,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
+    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
+    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
   })
 
   t("tests/motion.ray:14 on even_vacuum", func() any {
@@ -2356,10 +2458,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
+    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
+    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
   })
 
   t("tests/motion.ray:14 on thin_vacuum", func() any {
@@ -2373,10 +2475,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 440.0)) {
+    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 440.0)"
+    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
   })
 
   t("tests/motion.ray:15 on line", func() any {
@@ -2390,10 +2492,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
+    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
       return pass_
     }
-    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
+    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
   })
 
   t("tests/motion.ray:15 on alone", func() any {
@@ -2407,10 +2509,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
+    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
       return pass_
     }
-    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
+    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
   })
 
   t("tests/motion.ray:15 on pair", func() any {
@@ -2424,14 +2526,14 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
+    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
       return pass_
     }
-    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
+    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
   })
 
   t("tests/motion.ray:15 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
@@ -2441,10 +2543,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
+    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
       return pass_
     }
-    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
+    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
   })
 
   t("tests/motion.ray:15 on even_vacuum", func() any {
@@ -2458,10 +2560,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
+    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
       return pass_
     }
-    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
+    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
   })
 
   t("tests/motion.ray:15 on thin_vacuum", func() any {
@@ -2475,10 +2577,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(M_abs(Get(Elem(Get(it, "holes"), 0.0), "py_now")), 1.0)) {
+    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
       return pass_
     }
-    return "failed: " + "Lt(M_abs(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\")), 1.0)"
+    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
   })
 
   t("tests/motion.ray:16 on line", func() any {
@@ -2492,10 +2594,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
       return pass_
     }
-    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
   })
 
   t("tests/motion.ray:16 on alone", func() any {
@@ -2509,10 +2611,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
       return pass_
     }
-    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
   })
 
   t("tests/motion.ray:16 on pair", func() any {
@@ -2526,14 +2628,14 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
       return pass_
     }
-    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
   })
 
   t("tests/motion.ray:16 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
@@ -2543,10 +2645,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
       return pass_
     }
-    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
   })
 
   t("tests/motion.ray:16 on even_vacuum", func() any {
@@ -2560,10 +2662,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
       return pass_
     }
-    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
   })
 
   t("tests/motion.ray:16 on thin_vacuum", func() any {
@@ -2577,112 +2679,112 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "y"), 12.0)) {
+    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
       return pass_
     }
-    return "failed: " + "Eq(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 12.0)"
+    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
   })
 
-  t("tests/motion.ray:17 on line", func() any {
+  t("tests/motion.ray:24 on line", func() any {
     var it any = Call(K("G"), "field", []any{ 6.0, 8.0, 1.0, 1.0 })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
       guard++
-      if guard > 22 || !Has(it, "tick") {
+      if guard > 26 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
+    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
+    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
   })
 
-  t("tests/motion.ray:17 on alone", func() any {
+  t("tests/motion.ray:24 on alone", func() any {
     var it any = Call(Call(K("G"), "field", []any{ 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", []any{ 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
       guard++
-      if guard > 22 || !Has(it, "tick") {
+      if guard > 26 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
+    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
+    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
   })
 
-  t("tests/motion.ray:17 on pair", func() any {
+  t("tests/motion.ray:24 on pair", func() any {
     var it any = Call(Call(Call(K("G"), "field", []any{ 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", []any{ 33.0, 24.0, 1.0, 2000.0, Neg(600.0), 0.0, 2.0 })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
       guard++
-      if guard > 22 || !Has(it, "tick") {
+      if guard > 26 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
+    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
+    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
   })
 
-  t("tests/motion.ray:17 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+  t("tests/motion.ray:24 on orbit", func() any {
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
       guard++
-      if guard > 22 || !Has(it, "tick") {
+      if guard > 26 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
+    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
+    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
   })
 
-  t("tests/motion.ray:17 on even_vacuum", func() any {
+  t("tests/motion.ray:24 on even_vacuum", func() any {
     var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 1.0 }), "filled", []any{ Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf") })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
       guard++
-      if guard > 22 || !Has(it, "tick") {
+      if guard > 26 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
+    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
+    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
   })
 
-  t("tests/motion.ray:17 on thin_vacuum", func() any {
+  t("tests/motion.ray:24 on thin_vacuum", func() any {
     var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 2.0 }), "filled", []any{ Mul(Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf"), 0.9) })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy(Eq(Len(Get(it, "holes")), 1.0)) && Truthy(Eq(Get(it, "ticks"), 20.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
       guard++
-      if guard > 22 || !Has(it, "tick") {
+      if guard > 26 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "x"), 15.0)) {
+    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 15.0)"
+    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
   })
 
   t("tests/motion.ray:25 on line", func() any {
@@ -2696,10 +2798,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
       return pass_
     }
-    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
   })
 
   t("tests/motion.ray:25 on alone", func() any {
@@ -2713,10 +2815,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
       return pass_
     }
-    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
   })
 
   t("tests/motion.ray:25 on pair", func() any {
@@ -2730,14 +2832,14 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
       return pass_
     }
-    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
   })
 
   t("tests/motion.ray:25 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
@@ -2747,10 +2849,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
       return pass_
     }
-    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
   })
 
   t("tests/motion.ray:25 on even_vacuum", func() any {
@@ -2764,10 +2866,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
       return pass_
     }
-    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
   })
 
   t("tests/motion.ray:25 on thin_vacuum", func() any {
@@ -2781,10 +2883,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Gt(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
       return pass_
     }
-    return "failed: " + "Gt(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
   })
 
   t("tests/motion.ray:26 on line", func() any {
@@ -2798,10 +2900,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "px_now"), Get(Elem(Get(it, "holes"), 1.0), "px_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:26 on alone", func() any {
@@ -2815,10 +2917,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "px_now"), Get(Elem(Get(it, "holes"), 1.0), "px_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:26 on pair", func() any {
@@ -2832,14 +2934,14 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "px_now"), Get(Elem(Get(it, "holes"), 1.0), "px_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:26 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
@@ -2849,10 +2951,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "px_now"), Get(Elem(Get(it, "holes"), 1.0), "px_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:26 on even_vacuum", func() any {
@@ -2866,10 +2968,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "px_now"), Get(Elem(Get(it, "holes"), 1.0), "px_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:26 on thin_vacuum", func() any {
@@ -2883,10 +2985,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "y"), 24.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "px_now"), Get(Elem(Get(it, "holes"), 1.0), "px_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 24.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"px_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:27 on line", func() any {
@@ -2900,10 +3002,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 600.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "py_now"), Get(Elem(Get(it, "holes"), 1.0), "py_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 600.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:27 on alone", func() any {
@@ -2917,10 +3019,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 600.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "py_now"), Get(Elem(Get(it, "holes"), 1.0), "py_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 600.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:27 on pair", func() any {
@@ -2934,14 +3036,14 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 600.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "py_now"), Get(Elem(Get(it, "holes"), 1.0), "py_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 600.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:27 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
@@ -2951,10 +3053,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 600.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "py_now"), Get(Elem(Get(it, "holes"), 1.0), "py_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 600.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:27 on even_vacuum", func() any {
@@ -2968,10 +3070,10 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 600.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "py_now"), Get(Elem(Get(it, "holes"), 1.0), "py_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 600.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)"
   })
 
   t("tests/motion.ray:27 on thin_vacuum", func() any {
@@ -2985,217 +3087,115 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 600.0)) {
+    if Truthy(Lt(M_abs((Add(Get(Elem(Get(it, "holes"), 0.0), "py_now"), Get(Elem(Get(it, "holes"), 1.0), "py_now")))), 1.0)) {
       return pass_
     }
-    return "failed: " + "Ge(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 600.0)"
+    return "failed: " + "Lt(M_abs((Add(Get(Elem(Get(it, \"holes\"), 0.0), \"py_now\"), Get(Elem(Get(it, \"holes\"), 1.0), \"py_now\")))), 1.0)"
   })
 
-  t("tests/motion.ray:28 on line", func() any {
+  t("tests/motion.ray:35 on line", func() any {
     var it any = Call(K("G"), "field", []any{ 6.0, 8.0, 1.0, 1.0 })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 30.0)))) {
       guard++
-      if guard > 26 || !Has(it, "tick") {
+      if guard > 32 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 660.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 660.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))"
   })
 
-  t("tests/motion.ray:28 on alone", func() any {
+  t("tests/motion.ray:35 on alone", func() any {
     var it any = Call(Call(K("G"), "field", []any{ 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", []any{ 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 30.0)))) {
       guard++
-      if guard > 26 || !Has(it, "tick") {
+      if guard > 32 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 660.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 660.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))"
   })
 
-  t("tests/motion.ray:28 on pair", func() any {
+  t("tests/motion.ray:35 on pair", func() any {
     var it any = Call(Call(Call(K("G"), "field", []any{ 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", []any{ 33.0, 24.0, 1.0, 2000.0, Neg(600.0), 0.0, 2.0 })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 30.0)))) {
       guard++
-      if guard > 26 || !Has(it, "tick") {
+      if guard > 32 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 660.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 660.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))"
   })
 
-  t("tests/motion.ray:28 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+  t("tests/motion.ray:35 on orbit", func() any {
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 30.0)))) {
       guard++
-      if guard > 26 || !Has(it, "tick") {
+      if guard > 32 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 660.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 660.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))"
   })
 
-  t("tests/motion.ray:28 on even_vacuum", func() any {
+  t("tests/motion.ray:35 on even_vacuum", func() any {
     var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 1.0 }), "filled", []any{ Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf") })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 30.0)))) {
       guard++
-      if guard > 26 || !Has(it, "tick") {
+      if guard > 32 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 660.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 660.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))"
   })
 
-  t("tests/motion.ray:28 on thin_vacuum", func() any {
+  t("tests/motion.ray:35 on thin_vacuum", func() any {
     var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 2.0 }), "filled", []any{ Mul(Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf"), 0.9) })
     _ = it
     guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 1.0)))) && Truthy(Eq(Get(it, "ticks"), 24.0)))) {
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 30.0)))) {
       guard++
-      if guard > 26 || !Has(it, "tick") {
+      if guard > 32 || !Has(it, "tick") {
         return skip_
       }
       Get(it, "tick")
     }
-    if Truthy(Lt(Get(Elem(Get(it, "holes"), 0.0), "px_now"), 660.0)) {
+    if Truthy(Lt(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))) {
       return pass_
     }
-    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 0.0), \"px_now\"), 660.0)"
+    return "failed: " + "Lt(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))"
   })
 
-  t("tests/motion.ray:36 on line", func() any {
-    var it any = Call(K("G"), "field", []any{ 6.0, 8.0, 1.0, 1.0 })
-    _ = it
-    guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
-      guard++
-      if guard > 62 || !Has(it, "tick") {
-        return skip_
-      }
-      Get(it, "tick")
-    }
-    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
-      return pass_
-    }
-    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
-  })
-
-  t("tests/motion.ray:36 on alone", func() any {
-    var it any = Call(Call(K("G"), "field", []any{ 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", []any{ 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 })
-    _ = it
-    guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
-      guard++
-      if guard > 62 || !Has(it, "tick") {
-        return skip_
-      }
-      Get(it, "tick")
-    }
-    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
-      return pass_
-    }
-    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
-  })
-
-  t("tests/motion.ray:36 on pair", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", []any{ 33.0, 24.0, 1.0, 2000.0, Neg(600.0), 0.0, 2.0 })
-    _ = it
-    guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
-      guard++
-      if guard > 62 || !Has(it, "tick") {
-        return skip_
-      }
-      Get(it, "tick")
-    }
-    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
-      return pass_
-    }
-    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
-  })
-
-  t("tests/motion.ray:36 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
-    _ = it
-    guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
-      guard++
-      if guard > 62 || !Has(it, "tick") {
-        return skip_
-      }
-      Get(it, "tick")
-    }
-    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
-      return pass_
-    }
-    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
-  })
-
-  t("tests/motion.ray:36 on even_vacuum", func() any {
-    var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 1.0 }), "filled", []any{ Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf") })
-    _ = it
-    guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
-      guard++
-      if guard > 62 || !Has(it, "tick") {
-        return skip_
-      }
-      Get(it, "tick")
-    }
-    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
-      return pass_
-    }
-    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
-  })
-
-  t("tests/motion.ray:36 on thin_vacuum", func() any {
-    var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 2.0 }), "filled", []any{ Mul(Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf"), 0.9) })
-    _ = it
-    guard := 0.0
-    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
-      guard++
-      if guard > 62 || !Has(it, "tick") {
-        return skip_
-      }
-      Get(it, "tick")
-    }
-    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
-      return pass_
-    }
-    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
-  })
-
-  t("tests/motion.ray:37 on line", func() any {
+  t("tests/motion.ray:38 on line", func() any {
     var it any = Call(K("G"), "field", []any{ 6.0, 8.0, 1.0, 1.0 })
     _ = it
     guard := 0.0
@@ -3206,13 +3206,13 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) {
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)"
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
   })
 
-  t("tests/motion.ray:37 on alone", func() any {
+  t("tests/motion.ray:38 on alone", func() any {
     var it any = Call(Call(K("G"), "field", []any{ 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", []any{ 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 })
     _ = it
     guard := 0.0
@@ -3223,13 +3223,13 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) {
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)"
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
   })
 
-  t("tests/motion.ray:37 on pair", func() any {
+  t("tests/motion.ray:38 on pair", func() any {
     var it any = Call(Call(Call(K("G"), "field", []any{ 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", []any{ 33.0, 24.0, 1.0, 2000.0, Neg(600.0), 0.0, 2.0 })
     _ = it
     guard := 0.0
@@ -3240,14 +3240,14 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) {
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)"
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
   })
 
-  t("tests/motion.ray:37 on orbit", func() any {
-    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 4096.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 1.0, 64.0, 0.0, Neg(19.2), 2.0 })
+  t("tests/motion.ray:38 on orbit", func() any {
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
     _ = it
     guard := 0.0
     for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
@@ -3257,13 +3257,13 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) {
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)"
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
   })
 
-  t("tests/motion.ray:37 on even_vacuum", func() any {
+  t("tests/motion.ray:38 on even_vacuum", func() any {
     var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 1.0 }), "filled", []any{ Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf") })
     _ = it
     guard := 0.0
@@ -3274,13 +3274,13 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) {
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)"
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
   })
 
-  t("tests/motion.ray:37 on thin_vacuum", func() any {
+  t("tests/motion.ray:38 on thin_vacuum", func() any {
     var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 2.0 }), "filled", []any{ Mul(Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf"), 0.9) })
     _ = it
     guard := 0.0
@@ -3291,10 +3291,112 @@ func main() {
       }
       Get(it, "tick")
     }
-    if Truthy(Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), 18.0)), 2.0)))), 6.0)) {
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "x"), Get(Elem(Get(it, "holes"), 0.0), "x"))), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 1.0), "y"), Get(Elem(Get(it, "holes"), 0.0), "y"))), 2.0)))), 18.0)) {
       return pass_
     }
-    return "failed: " + "Ge(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), 27.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), 18.0)), 2.0)))), 6.0)"
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"x\"), Get(Elem(Get(it, \"holes\"), 0.0), \"x\"))), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 1.0), \"y\"), Get(Elem(Get(it, \"holes\"), 0.0), \"y\"))), 2.0)))), 18.0)"
+  })
+
+  t("tests/motion.ray:40 on line", func() any {
+    var it any = Call(K("G"), "field", []any{ 6.0, 8.0, 1.0, 1.0 })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
+      guard++
+      if guard > 62 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "x"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) {
+      return pass_
+    }
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)"
+  })
+
+  t("tests/motion.ray:40 on alone", func() any {
+    var it any = Call(Call(K("G"), "field", []any{ 25.0, 8.0, 3.0, 1.0, 8.0, 2.0 }), "thrown", []any{ 6.0, 12.0, 1.0, 2000.0, 400.0, 0.0, 1.0 })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
+      guard++
+      if guard > 62 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "x"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) {
+      return pass_
+    }
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)"
+  })
+
+  t("tests/motion.ray:40 on pair", func() any {
+    var it any = Call(Call(Call(K("G"), "field", []any{ 43.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 9.0, 18.0, 1.0, 2000.0, 600.0, 0.0, 1.0 }), "thrown", []any{ 33.0, 24.0, 1.0, 2000.0, Neg(600.0), 0.0, 2.0 })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
+      guard++
+      if guard > 62 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "x"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) {
+      return pass_
+    }
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)"
+  })
+
+  t("tests/motion.ray:40 on orbit", func() any {
+    var it any = Call(Call(Call(K("G"), "field", []any{ 37.0, 8.0, 3.0, 1.0, 8.0, 3.0 }), "thrown", []any{ 18.0, 18.0, 0.25, 32.0, 0.0, 0.0, 1.0 }), "thrown", []any{ 27.0, 18.0, 0.5, 1.0, 0.0, Neg(0.2182), 2.0 })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
+      guard++
+      if guard > 62 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "x"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) {
+      return pass_
+    }
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)"
+  })
+
+  t("tests/motion.ray:40 on even_vacuum", func() any {
+    var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 1.0 }), "filled", []any{ Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf") })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
+      guard++
+      if guard > 62 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "x"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) {
+      return pass_
+    }
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)"
+  })
+
+  t("tests/motion.ray:40 on thin_vacuum", func() any {
+    var it any = Call(Call(K("G"), "field", []any{ 9.0, 8.0, 1.0, 2.0 }), "filled", []any{ Mul(Get(Call(K("Aggregate"), "of", []any{ K("G") }), "rho_inf"), 0.9) })
+    _ = it
+    guard := 0.0
+    for !Truthy((Truthy((Truthy(Eq(Len(Get(it, "holes")), 2.0)) && Truthy(Eq(Get(Elem(Get(it, "holes"), 0.0), "mx"), 0.25)))) && Truthy(Eq(Get(it, "ticks"), 60.0)))) {
+      guard++
+      if guard > 62 || !Has(it, "tick") {
+        return skip_
+      }
+      Get(it, "tick")
+    }
+    if Truthy(Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "x"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, "holes"), 0.0), "y"), 18.0)), 2.0)))), 2.0)) {
+      return pass_
+    }
+    return "failed: " + "Le(M_sqrt((Add(Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"x\"), 18.0)), 2.0), Power((Sub(Get(Elem(Get(it, \"holes\"), 0.0), \"y\"), 18.0)), 2.0)))), 2.0)"
   })
 
   t("tests/notation.ray:8 on rbar", func() any {

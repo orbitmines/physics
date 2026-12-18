@@ -117,7 +117,7 @@ t["tests/field.ray:13 on pair", Module[{it, guard = 0},
     skip]]];
 
 t["tests/field.ray:13 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[eq[it["ticks"], 5.]], If[++guard > 7 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
     If[truthy[mEvery[it["n"], lfn[2, { env1["v"] = arg[args2, 0] };
@@ -162,7 +162,7 @@ t["tests/field.ray:14 on pair", Module[{it, guard = 0},
     skip]]];
 
 t["tests/field.ray:14 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[eq[it["ticks"], 5.]], If[++guard > 7 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
     If[truthy[gt[it["mean"], 0.]], "pass", "failed: " <> "gt[it[\"mean\"], 0.]"],
@@ -207,7 +207,7 @@ t["tests/field.ray:15 on pair", Module[{it, guard = 0},
     skip]]];
 
 t["tests/field.ray:15 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[eq[it["ticks"], 5.]], If[++guard > 7 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
     If[truthy[mEvery[it["rho"], lfn[2, { env1["v"] = arg[args2, 0] };
@@ -252,7 +252,7 @@ t["tests/field.ray:20 on pair", Module[{it, guard = 0},
     skip]]];
 
 t["tests/field.ray:20 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[andV[eq[it["cells"], 81.], eq[it["seed"], 1.]], eq[it["ticks"], 1.]]], If[++guard > 3 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
     If[truthy[lt[mAbs[(sub[elem[it["rho"], add[mul[4., 9.], 4.]], Aggregate["of", G]["rho_inf"]])], 0.000001]], "pass", "failed: " <> "lt[mAbs[(sub[elem[it[\"rho\"], add[mul[4., 9.], 4.]], Aggregate[\"of\", G][\"rho_inf\"]])], 0.000001]"],
@@ -294,7 +294,7 @@ t["tests/field.ray:23 on pair", Module[{it, guard = 0},
     skip]]];
 
 t["tests/field.ray:23 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[andV[eq[it["cells"], 81.], eq[it["seed"], 2.]], eq[it["ticks"], 1.]]], If[++guard > 3 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
     If[truthy[lt[mAbs[(sub[div[elem[it["rho"], add[mul[4., 9.], 4.]], Aggregate["of", G]["rho_inf"]], 1.])], 0.05]], "pass", "failed: " <> "lt[mAbs[(sub[div[elem[it[\"rho\"], add[mul[4., 9.], 4.]], Aggregate[\"of\", G][\"rho_inf\"]], 1.])], 0.05]"],
@@ -852,466 +852,508 @@ t["tests/medium.ray:75 on standing", Module[{it, guard = 0},
   Throw[ge[add[elem[it["rho"], env1["c"]], elem[it["vac"], env1["c"]]], sub[it["rho_inf"], 0.000001]], ret]]]], "pass", "failed: " <> "mEvery[rng[it[\"cells\"]], lfn[2, { env1[\"c\"] = arg[args2, 0] };\n  Throw[ge[add[elem[it[\"rho\"], env1[\"c\"]], elem[it[\"vac\"], env1[\"c\"]]], sub[it[\"rho_inf\"], 0.000001]], ret]]]"],
     skip]]];
 
-t["tests/motion.ray:13 on line", Module[{it, guard = 0},
+t["tests/motion.ray:12 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
     If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    skip]]];
+
+t["tests/motion.ray:12 on alone", Module[{it, guard = 0},
+  it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
+  Catch[
+    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    skip]]];
+
+t["tests/motion.ray:12 on pair", Module[{it, guard = 0},
+  it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
+  Catch[
+    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    skip]]];
+
+t["tests/motion.ray:12 on orbit", Module[{it, guard = 0},
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
+  Catch[
+    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    skip]]];
+
+t["tests/motion.ray:12 on even_vacuum", Module[{it, guard = 0},
+  it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
+  Catch[
+    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    skip]]];
+
+t["tests/motion.ray:12 on thin_vacuum", Module[{it, guard = 0},
+  it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
+  Catch[
+    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    skip]]];
+
+t["tests/motion.ray:13 on line", Module[{it, guard = 0},
+  it = G["field", 6., 8., 1., 1.];
+  Catch[
+    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
     skip]]];
 
 t["tests/motion.ray:13 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
     skip]]];
 
 t["tests/motion.ray:13 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
     skip]]];
 
 t["tests/motion.ray:13 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
     skip]]];
 
 t["tests/motion.ray:13 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
     skip]]];
 
 t["tests/motion.ray:13 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 400.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 400.]"],
+    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
     skip]]];
 
 t["tests/motion.ray:14 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
+    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
     skip]]];
 
 t["tests/motion.ray:14 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
+    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
     skip]]];
 
 t["tests/motion.ray:14 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
+    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
     skip]]];
 
 t["tests/motion.ray:14 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
+    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
     skip]]];
 
 t["tests/motion.ray:14 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
+    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
     skip]]];
 
 t["tests/motion.ray:14 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 440.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 440.]"],
+    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
     skip]]];
 
 t["tests/motion.ray:15 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
+    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
     skip]]];
 
 t["tests/motion.ray:15 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
+    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
     skip]]];
 
 t["tests/motion.ray:15 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
+    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
     skip]]];
 
 t["tests/motion.ray:15 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
+    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
     skip]]];
 
 t["tests/motion.ray:15 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
+    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
     skip]]];
 
 t["tests/motion.ray:15 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[mAbs[elem[it["holes"], 0.]["py_now"]], 1.]], "pass", "failed: " <> "lt[mAbs[elem[it[\"holes\"], 0.][\"py_now\"]], 1.]"],
+    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
     skip]]];
 
 t["tests/motion.ray:16 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
+    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
     skip]]];
 
 t["tests/motion.ray:16 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
+    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
     skip]]];
 
 t["tests/motion.ray:16 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
+    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
     skip]]];
 
 t["tests/motion.ray:16 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
+    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
     skip]]];
 
 t["tests/motion.ray:16 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
+    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
     skip]]];
 
 t["tests/motion.ray:16 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
     While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[eq[elem[it["holes"], 0.]["y"], 12.]], "pass", "failed: " <> "eq[elem[it[\"holes\"], 0.][\"y\"], 12.]"],
+    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
     skip]]];
 
-t["tests/motion.ray:17 on line", Module[{it, guard = 0},
+t["tests/motion.ray:24 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
-    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
     skip]]];
 
-t["tests/motion.ray:17 on alone", Module[{it, guard = 0},
+t["tests/motion.ray:24 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
-    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
     skip]]];
 
-t["tests/motion.ray:17 on pair", Module[{it, guard = 0},
+t["tests/motion.ray:24 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
-    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
     skip]]];
 
-t["tests/motion.ray:17 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+t["tests/motion.ray:24 on orbit", Module[{it, guard = 0},
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
-    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
     skip]]];
 
-t["tests/motion.ray:17 on even_vacuum", Module[{it, guard = 0},
+t["tests/motion.ray:24 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
-    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
     skip]]];
 
-t["tests/motion.ray:17 on thin_vacuum", Module[{it, guard = 0},
+t["tests/motion.ray:24 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
-    While[!truthy[andV[eq[len[it["holes"]], 1.], eq[it["ticks"], 20.]]], If[++guard > 22 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["x"], 15.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"x\"], 15.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
     skip]]];
 
 t["tests/motion.ray:25 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
+    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
     skip]]];
 
 t["tests/motion.ray:25 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
+    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
     skip]]];
 
 t["tests/motion.ray:25 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
+    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
     skip]]];
 
 t["tests/motion.ray:25 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
+    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
     skip]]];
 
 t["tests/motion.ray:25 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
+    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
     skip]]];
 
 t["tests/motion.ray:25 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[gt[elem[it["holes"], 0.]["y"], 18.]], "pass", "failed: " <> "gt[elem[it[\"holes\"], 0.][\"y\"], 18.]"],
+    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
     skip]]];
 
 t["tests/motion.ray:26 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["px_now"], elem[it["holes"], 1.]["px_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"px_now\"], elem[it[\"holes\"], 1.][\"px_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:26 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["px_now"], elem[it["holes"], 1.]["px_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"px_now\"], elem[it[\"holes\"], 1.][\"px_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:26 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["px_now"], elem[it["holes"], 1.]["px_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"px_now\"], elem[it[\"holes\"], 1.][\"px_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:26 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["px_now"], elem[it["holes"], 1.]["px_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"px_now\"], elem[it[\"holes\"], 1.][\"px_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:26 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["px_now"], elem[it["holes"], 1.]["px_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"px_now\"], elem[it[\"holes\"], 1.][\"px_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:26 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 1.]["y"], 24.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"y\"], 24.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["px_now"], elem[it["holes"], 1.]["px_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"px_now\"], elem[it[\"holes\"], 1.][\"px_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:27 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 600.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 600.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["py_now"], elem[it["holes"], 1.]["py_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"py_now\"], elem[it[\"holes\"], 1.][\"py_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:27 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 600.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 600.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["py_now"], elem[it["holes"], 1.]["py_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"py_now\"], elem[it[\"holes\"], 1.][\"py_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:27 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 600.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 600.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["py_now"], elem[it["holes"], 1.]["py_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"py_now\"], elem[it[\"holes\"], 1.][\"py_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:27 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 600.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 600.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["py_now"], elem[it["holes"], 1.]["py_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"py_now\"], elem[it[\"holes\"], 1.][\"py_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:27 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 600.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 600.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["py_now"], elem[it["holes"], 1.]["py_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"py_now\"], elem[it[\"holes\"], 1.][\"py_now\"]])], 1.]"],
     skip]]];
 
 t["tests/motion.ray:27 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[elem[it["holes"], 0.]["px_now"], 600.]], "pass", "failed: " <> "ge[elem[it[\"holes\"], 0.][\"px_now\"], 600.]"],
+    If[truthy[lt[mAbs[(add[elem[it["holes"], 0.]["py_now"], elem[it["holes"], 1.]["py_now"]])], 1.]], "pass", "failed: " <> "lt[mAbs[(add[elem[it[\"holes\"], 0.][\"py_now\"], elem[it[\"holes\"], 1.][\"py_now\"]])], 1.]"],
     skip]]];
 
-t["tests/motion.ray:28 on line", Module[{it, guard = 0},
+t["tests/motion.ray:35 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 660.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 660.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 30.]]], If[++guard > 32 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[lt[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]"],
     skip]]];
 
-t["tests/motion.ray:28 on alone", Module[{it, guard = 0},
+t["tests/motion.ray:35 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 660.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 660.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 30.]]], If[++guard > 32 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[lt[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]"],
     skip]]];
 
-t["tests/motion.ray:28 on pair", Module[{it, guard = 0},
+t["tests/motion.ray:35 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 660.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 660.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 30.]]], If[++guard > 32 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[lt[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]"],
     skip]]];
 
-t["tests/motion.ray:28 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+t["tests/motion.ray:35 on orbit", Module[{it, guard = 0},
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 660.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 660.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 30.]]], If[++guard > 32 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[lt[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]"],
     skip]]];
 
-t["tests/motion.ray:28 on even_vacuum", Module[{it, guard = 0},
+t["tests/motion.ray:35 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 660.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 660.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 30.]]], If[++guard > 32 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[lt[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]"],
     skip]]];
 
-t["tests/motion.ray:28 on thin_vacuum", Module[{it, guard = 0},
+t["tests/motion.ray:35 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 1.]], eq[it["ticks"], 24.]]], If[++guard > 26 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[lt[elem[it["holes"], 0.]["px_now"], 660.]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 0.][\"px_now\"], 660.]"],
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 30.]]], If[++guard > 32 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[lt[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]], "pass", "failed: " <> "lt[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]"],
     skip]]];
 
-t["tests/motion.ray:36 on line", Module[{it, guard = 0},
-  it = G["field", 6., 8., 1., 1.];
-  Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
-    skip]]];
-
-t["tests/motion.ray:36 on alone", Module[{it, guard = 0},
-  it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
-  Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
-    skip]]];
-
-t["tests/motion.ray:36 on pair", Module[{it, guard = 0},
-  it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
-  Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
-    skip]]];
-
-t["tests/motion.ray:36 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
-  Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
-    skip]]];
-
-t["tests/motion.ray:36 on even_vacuum", Module[{it, guard = 0},
-  it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
-  Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
-    skip]]];
-
-t["tests/motion.ray:36 on thin_vacuum", Module[{it, guard = 0},
-  it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
-  Catch[
-    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
-    skip]]];
-
-t["tests/motion.ray:37 on line", Module[{it, guard = 0},
+t["tests/motion.ray:38 on line", Module[{it, guard = 0},
   it = G["field", 6., 8., 1., 1.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], 27.]), 2.], power[(sub[elem[it["holes"], 1.]["y"], 18.]), 2.]])], 6.]], "pass", "failed: " <> "ge[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], 27.]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], 18.]), 2.]])], 6.]"],
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
     skip]]];
 
-t["tests/motion.ray:37 on alone", Module[{it, guard = 0},
+t["tests/motion.ray:38 on alone", Module[{it, guard = 0},
   it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], 27.]), 2.], power[(sub[elem[it["holes"], 1.]["y"], 18.]), 2.]])], 6.]], "pass", "failed: " <> "ge[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], 27.]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], 18.]), 2.]])], 6.]"],
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
     skip]]];
 
-t["tests/motion.ray:37 on pair", Module[{it, guard = 0},
+t["tests/motion.ray:38 on pair", Module[{it, guard = 0},
   it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], 27.]), 2.], power[(sub[elem[it["holes"], 1.]["y"], 18.]), 2.]])], 6.]], "pass", "failed: " <> "ge[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], 27.]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], 18.]), 2.]])], 6.]"],
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
     skip]]];
 
-t["tests/motion.ray:37 on orbit", Module[{it, guard = 0},
-  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 4096., 0., 0., 1.]["thrown", 27., 18., 1., 64., 0., neg[19.2], 2.];
+t["tests/motion.ray:38 on orbit", Module[{it, guard = 0},
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], 27.]), 2.], power[(sub[elem[it["holes"], 1.]["y"], 18.]), 2.]])], 6.]], "pass", "failed: " <> "ge[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], 27.]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], 18.]), 2.]])], 6.]"],
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
     skip]]];
 
-t["tests/motion.ray:37 on even_vacuum", Module[{it, guard = 0},
+t["tests/motion.ray:38 on even_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], 27.]), 2.], power[(sub[elem[it["holes"], 1.]["y"], 18.]), 2.]])], 6.]], "pass", "failed: " <> "ge[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], 27.]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], 18.]), 2.]])], 6.]"],
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
     skip]]];
 
-t["tests/motion.ray:37 on thin_vacuum", Module[{it, guard = 0},
+t["tests/motion.ray:38 on thin_vacuum", Module[{it, guard = 0},
   it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
   Catch[
     While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
-    If[truthy[ge[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], 27.]), 2.], power[(sub[elem[it["holes"], 1.]["y"], 18.]), 2.]])], 6.]], "pass", "failed: " <> "ge[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], 27.]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], 18.]), 2.]])], 6.]"],
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 1.]["x"], elem[it["holes"], 0.]["x"]]), 2.], power[(sub[elem[it["holes"], 1.]["y"], elem[it["holes"], 0.]["y"]]), 2.]])], 18.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 1.][\"x\"], elem[it[\"holes\"], 0.][\"x\"]]), 2.], power[(sub[elem[it[\"holes\"], 1.][\"y\"], elem[it[\"holes\"], 0.][\"y\"]]), 2.]])], 18.]"],
+    skip]]];
+
+t["tests/motion.ray:40 on line", Module[{it, guard = 0},
+  it = G["field", 6., 8., 1., 1.];
+  Catch[
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 0.]["x"], 18.]), 2.], power[(sub[elem[it["holes"], 0.]["y"], 18.]), 2.]])], 2.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 0.][\"x\"], 18.]), 2.], power[(sub[elem[it[\"holes\"], 0.][\"y\"], 18.]), 2.]])], 2.]"],
+    skip]]];
+
+t["tests/motion.ray:40 on alone", Module[{it, guard = 0},
+  it = G["field", 25., 8., 3., 1., 8., 2.]["thrown", 6., 12., 1., 2000., 400., 0., 1.];
+  Catch[
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 0.]["x"], 18.]), 2.], power[(sub[elem[it["holes"], 0.]["y"], 18.]), 2.]])], 2.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 0.][\"x\"], 18.]), 2.], power[(sub[elem[it[\"holes\"], 0.][\"y\"], 18.]), 2.]])], 2.]"],
+    skip]]];
+
+t["tests/motion.ray:40 on pair", Module[{it, guard = 0},
+  it = G["field", 43., 8., 3., 1., 8., 3.]["thrown", 9., 18., 1., 2000., 600., 0., 1.]["thrown", 33., 24., 1., 2000., neg[600.], 0., 2.];
+  Catch[
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 0.]["x"], 18.]), 2.], power[(sub[elem[it["holes"], 0.]["y"], 18.]), 2.]])], 2.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 0.][\"x\"], 18.]), 2.], power[(sub[elem[it[\"holes\"], 0.][\"y\"], 18.]), 2.]])], 2.]"],
+    skip]]];
+
+t["tests/motion.ray:40 on orbit", Module[{it, guard = 0},
+  it = G["field", 37., 8., 3., 1., 8., 3.]["thrown", 18., 18., 0.25, 32., 0., 0., 1.]["thrown", 27., 18., 0.5, 1., 0., neg[0.2182], 2.];
+  Catch[
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 0.]["x"], 18.]), 2.], power[(sub[elem[it["holes"], 0.]["y"], 18.]), 2.]])], 2.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 0.][\"x\"], 18.]), 2.], power[(sub[elem[it[\"holes\"], 0.][\"y\"], 18.]), 2.]])], 2.]"],
+    skip]]];
+
+t["tests/motion.ray:40 on even_vacuum", Module[{it, guard = 0},
+  it = G["field", 9., 8., 1., 1.]["filled", Aggregate["of", G]["rho_inf"]];
+  Catch[
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 0.]["x"], 18.]), 2.], power[(sub[elem[it["holes"], 0.]["y"], 18.]), 2.]])], 2.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 0.][\"x\"], 18.]), 2.], power[(sub[elem[it[\"holes\"], 0.][\"y\"], 18.]), 2.]])], 2.]"],
+    skip]]];
+
+t["tests/motion.ray:40 on thin_vacuum", Module[{it, guard = 0},
+  it = G["field", 9., 8., 1., 2.]["filled", mul[Aggregate["of", G]["rho_inf"], 0.9]];
+  Catch[
+    While[!truthy[andV[andV[eq[len[it["holes"]], 2.], eq[elem[it["holes"], 0.]["mx"], 0.25]], eq[it["ticks"], 60.]]], If[++guard > 62 || !has[it, "tick"], Throw["skip", skip]]; it["tick"]];
+    If[truthy[le[mSqrt[(add[power[(sub[elem[it["holes"], 0.]["x"], 18.]), 2.], power[(sub[elem[it["holes"], 0.]["y"], 18.]), 2.]])], 2.]], "pass", "failed: " <> "le[mSqrt[(add[power[(sub[elem[it[\"holes\"], 0.][\"x\"], 18.]), 2.], power[(sub[elem[it[\"holes\"], 0.][\"y\"], 18.]), 2.]])], 2.]"],
     skip]]];
 
 t["tests/notation.ray:8 on rbar", Module[{it, guard = 0},

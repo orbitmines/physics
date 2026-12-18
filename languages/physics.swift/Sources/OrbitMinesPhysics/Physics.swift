@@ -1598,7 +1598,7 @@ enum C_Cell {
     })
     c.method("drift", { (this_: V, a1: [V]) throws -> V in
       var d_0: V = arg(a1, 0);
-      return try call(try get(this_, "of"), "drift_from", [try get(this_, "index"), d_0])
+      return try call(try get(this_, "of"), "drift_from", [try get(this_, "index"), d_0, try get(this_, "source")])
       return V.null
     })
     c.getter("potential", { (this_: V, a1: [V]) throws -> V in
@@ -1692,6 +1692,7 @@ enum C_Bodies {
         var h_1: V = e1
         try set(h_1, "stepped", V.b(false))
         try set(h_1, "moved_along", V.null)
+        try set(h_1, "per_way", try get(h_1, "sends"))
       }
       return V.null
     })
@@ -1788,8 +1789,10 @@ enum C_Hole {
       return V.b(true)
       return V.null
     })
-    c.getter("per_way", { (this_: V, a1: [V]) throws -> V in
-      return try div(try get(this_, "mass"), try get(try get(this_, "world"), "DEG"))
+    c.field("per_way", { (this_: V) throws -> V in return 0.0 })
+    c.getter("sends", { (this_: V, a1: [V]) throws -> V in
+      var sent_0: V = V.null; sent_0 = try mul(try div(try get(this_, "mass"), try get(try get(this_, "world"), "DEG")), (try sub(1.0, try get(try call(this_, "velocity", [0.0]), "norm"))))
+      return try sel(truthy(try gt(sent_0, 1.0)), 1.0, sent_0)
       return V.null
     })
     c.getter("px_now", { (this_: V, a1: [V]) throws -> V in
@@ -2134,15 +2137,94 @@ enum C_Field {
       }
       return V.null
     })
+    c.field("led", { (this_: V) throws -> V in return makeNode() })
+    c.getter("lead", { (this_: V, a1: [V]) throws -> V in
+      try set(this_, "led", makeNode())
+      do {
+        var i1: Double = 0
+        while i1 < num(try len(try get(this_, "holes"))) {
+          var k_1: V = V.num(i1)
+          var h_1: V = V.null; h_1 = try elem(try get(this_, "holes"), k_1)
+          for e2 in try items(try get(h_1, "cells")) {
+            var cell_2: V = e2
+            var spots_2: V = V.null; spots_2 = try filt(try m_concat(list(try get(cell_2, "index")), try m_map(rng(try get(this_, "A")), V.fn({ (a6: [V]) throws -> V in
+              var d_5: V = arg(a6, 0);
+              return try call(this_, "near_from", [try get(cell_2, "index"), d_5])
+              return V.null
+            }))), V.fn({ (a5: [V]) throws -> V in
+              var c_4: V = arg(a5, 0);
+              return try ge(c_4, 0.0)
+              return V.null
+            }))
+            for e3 in try items(spots_2) {
+              var c_3: V = e3
+              var key_3: V = V.null; key_3 = V.s(cat("", try str(k_1), ":", try str(c_3), ""))
+              var got_3: V = V.null; got_3 = try m_map(rng(try get(this_, "A")), V.fn({ (a6: [V]) throws -> V in
+                var b_5: V = arg(a6, 0);
+                return try call(this_, "others_fold", [try get(h_1, "tag"), c_3, b_5])
+                return V.null
+              }))
+              var total_3: V = V.null; total_3 = try m_sum(got_3)
+              try setAt(try get(this_, "led"), key_3, try sel(truthy(try gt(total_3, 1.0)), try m_map(got_3, V.fn({ (a6: [V]) throws -> V in
+                var x_5: V = arg(a6, 0);
+                return try div(x_5, total_3)
+                return V.null
+              })), got_3))
+            }
+          }
+          i1 += 1
+        }
+      }
+      return V.null
+    })
+    c.method("others_fold", { (this_: V, a1: [V]) throws -> V in
+      var tag_0: V = arg(a1, 0); var c_0: V = arg(a1, 1); var b_0: V = arg(a1, 2);
+      var q_0: V = V.null; q_0 = try call(this_, "hop_from", [c_0, b_0])
+      if truthy(try lt(q_0, 0.0)) {
+        return 0.0
+      }
+      var a_0: V = V.null; a_0 = try call(this_, "opposite", [b_0])
+      var i_0: V = V.null; i_0 = try add(try mul(a_0, try get(this_, "cells")), q_0)
+      var whole_0: V = V.null; whole_0 = try elem(try get(this_, "was"), i_0)
+      if truthy(try le(whole_0, 0.0)) {
+        return 0.0
+      }
+      var mine_0: V = V.null; mine_0 = try sel(truthy((try or_(try or_(V.b(try eq(tag_0, V.null)), try lt(tag_0, 1.0)), try ge(tag_0, try get(this_, "tags"))))), 0.0, try div(try elem(try elem(try get(this_, "by"), try sub(tag_0, 1.0)), i_0), whole_0))
+      var others_0: V = V.null; others_0 = try sub(try call(this_, "bodily", [i_0]), mine_0)
+      var written_0: V = V.null; written_0 = try mul((try sub(try elem(try get(this_, "fold"), i_0), try elem(try get(this_, "fold_was"), i_0))), try get(this_, "edge"))
+      if truthy(try or_(try le(others_0, 0.0), try le(written_0, 0.0))) {
+        return 0.0
+      }
+      var ts_0: V = V.null; ts_0 = try call(this_, "hop", [q_0, a_0])
+      var there_0: V = V.null; there_0 = 0.0
+      for e1 in try items(ts_0) {
+        var tp_1: V = e1
+        there_0 = try add(there_0, try mul(try elem(tp_1, 1.0), try call(this_, "bodily", [try add(try mul(b_0, try get(this_, "cells")), try elem(tp_1, 0.0))])))
+      }
+      var beyond_0: V = V.null; beyond_0 = try sub(1.0, try call(this_, "inside", [ts_0]))
+      if truthy(try gt(beyond_0, 0.0)) {
+        there_0 = try add(there_0, try mul(beyond_0, try call(this_, "bodily", [try add(try mul(b_0, try get(this_, "cells")), q_0)])))
+      }
+      return try div(try mul(try mul(written_0, others_0), (try sub(1.0, try mul(0.5, there_0)))), (try add(0.5, try mul(0.5, (try sub(try call(this_, "bodily", [i_0]), there_0))))))
+      return V.null
+    })
+    c.method("led_at", { (this_: V, a1: [V]) throws -> V in
+      var who_0: V = arg(a1, 0); var c_0: V = arg(a1, 1);
+      var k_0: V = V.null; k_0 = try sel(truthy(V.b(try eq(who_0, V.null))), try neg(1.0), try m_index_of(try get(this_, "holes"), who_0))
+      var key_0: V = V.null; key_0 = V.s(cat("", try str(k_0), ":", try str(c_0), ""))
+      return try orElse(try elem(try get(this_, "led"), key_0), filled(try get(this_, "A"), 0.0))
+      return V.null
+    })
     c.method("sinks_at", { (this_: V, a1: [V]) throws -> V in
       var c_0: V = arg(a1, 0);
       var x_0: V = V.null; x_0 = 0.0
       var y_0: V = V.null; y_0 = 0.0
+      var led_0: V = V.null; led_0 = try call(this_, "led_at", [try call(this_, "source_at", [c_0]), c_0])
       do {
         var i1: Double = 0
         while i1 < num(try get(this_, "A")) {
           var b_1: V = V.num(i1)
-          var s_1: V = V.null; s_1 = try elem(try get(this_, "swallow"), try add(try mul(b_1, try get(this_, "cells")), c_0))
+          var s_1: V = V.null; s_1 = try elem(led_0, b_1)
           x_0 = try add(x_0, try div(try mul(s_1, try call(this_, "hop_x", [b_1])), try get(this_, "K")))
           y_0 = try add(y_0, try div(try mul(s_1, try call(this_, "hop_y", [b_1])), try get(this_, "K")))
           i1 += 1
@@ -2152,15 +2234,16 @@ enum C_Field {
       return V.null
     })
     c.method("drift_from", { (this_: V, a1: [V]) throws -> V in
-      var c_0: V = arg(a1, 0); var d_0: V = arg(a1, 1);
+      var c_0: V = arg(a1, 0); var d_0: V = arg(a1, 1); var who_0: V = arg(a1, 2);
       var x_0: V = V.null; x_0 = 0.0
       var y_0: V = V.null; y_0 = 0.0
       var came_0: V = V.null; came_0 = try call(this_, "opposite", [d_0])
+      var led_0: V = V.null; led_0 = try call(this_, "led_at", [who_0, c_0])
       do {
         var i1: Double = 0
         while i1 < num(try get(this_, "A")) {
           var b_1: V = V.num(i1)
-          var s_1: V = V.null; s_1 = try elem(try get(this_, "swallow"), try add(try mul(b_1, try get(this_, "cells")), c_0))
+          var s_1: V = V.null; s_1 = try elem(led_0, b_1)
           var along_1: V = V.null; along_1 = try sel(truthy(V.b(try eq(b_1, came_0))), d_0, b_1)
           x_0 = try add(x_0, try div(try mul(s_1, try call(this_, "hop_x", [along_1])), try get(this_, "K")))
           y_0 = try add(y_0, try div(try mul(s_1, try call(this_, "hop_y", [along_1])), try get(this_, "K")))
@@ -2857,6 +2940,7 @@ enum C_Field {
               return V.null
             }))) {
               try get(this_, "locate")
+              try get(this_, "lead")
               try get(this_, "carry")
             }
           }

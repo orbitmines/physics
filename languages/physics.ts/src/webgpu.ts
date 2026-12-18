@@ -15,7 +15,7 @@
  * (Transport) and the blocks follow the bodies' cells. A `|` in the manifest is where the host steps in.
  */
 
-export const KERNELS = `//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
+export const KERNELS = `//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE LEAD CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
 
 fn f32_of_u(x: u32) -> f32 { return f32(x); }
 fn i32_of_u(x: u32) -> i32 { return i32(x); }
@@ -93,6 +93,10 @@ fn swA(a: u32, c: u32) -> u32 {
 
 fn sA(a: u32, c: u32) -> u32 {
   return (10u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;
+}
+
+fn lA(i: u32) -> u32 {
+  return (11u + 2u * (P.tags - 1u)) * P.cells * P.A + i;
 }
 
 fn tap(c: u32, a: u32, sign: f32, k: u32) -> i32 {
@@ -181,6 +185,34 @@ fn bodily(i: u32) -> f32 {
     b = b + st[(9u + 2u * z) * P.cells * P.A + i];
   }
   return clampf(b / w, 0.0, 1.0);
+}
+
+fn others_fold(tag: u32, c: u32, b: u32) -> f32 {
+  let q: i32 = hopc(c, b);
+  if (q < 0) { return 0.0; }
+  let qc: u32 = u32_of_i(q);
+  let a: u32 = opp(b);
+  let i: u32 = a * P.cells + qc;
+  let whole: f32 = st[P.cells * P.A + i];
+  if (whole <= 0.0) { return 0.0; }
+  var own: f32 = 0.0;
+  if (tag >= 1u && tag < P.tags) { own = st[(9u + 2u * (tag - 1u)) * P.cells * P.A + i] / whole; }
+  let body: f32 = bodily(i);
+  let others: f32 = body - own;
+  let written: f32 = (st[3u * P.cells * P.A + i] - st[8u * P.cells * P.A + i]) * (P.DEG / f32_of_u(P.A));
+  if (others <= 0.0 || written <= 0.0) { return 0.0; }
+  var there_b: f32 = 0.0;
+  var inside: f32 = 0.0;
+  for (var k: u32 = 0u; k < 4u; k = k + 1u) {
+    let to: i32 = tap(qc, a, 1.0, k);
+    let tw: f32 = tapw(qc, a, 1.0, k);
+    if (to >= 0) {
+      inside = inside + tw;
+      there_b = there_b + tw * bodily(b * P.cells + u32_of_i(to));
+    }
+  }
+  if (inside < 1.0) { there_b = there_b + (1.0 - inside) * bodily(b * P.cells + qc); }
+  return written * others * (1.0 - 0.5 * there_b) / (0.5 + 0.5 * (body - there_b));
 }
 
 fn meet0_gate(rho: f32, nf: f32) -> f32 {
@@ -1894,9 +1926,9 @@ fn munder(h: u32, k: u32) -> i32 {
     st[sA(0u, 2u * P.holes * P.A + i * P.A + b)] = select(0.0, st[gA(b, nc)], inside == 1u);
   }
   for (var b: u32 = 0u; b < P.A; b = b + 1u) {
-    st[sA(0u, (2u + P.A) * P.holes * P.A + i * P.A + b)] = select(0.0, st[swA(b, nc)], inside == 1u);
+    st[sA(0u, (2u + P.A) * P.holes * P.A + i * P.A + b)] = st[lA(P.holes * P.A + i * P.A + b)];
   }
-  st[sA(0u, (2u + 2u * P.A) * P.holes * P.A + i)] = st[swA(a, c)];
+  st[sA(0u, (2u + 2u * P.A) * P.holes * P.A + i)] = st[lA(i)];
 }
 
 //! kernel APPLY over one
@@ -2242,6 +2274,50 @@ fn munder(h: u32, k: u32) -> i32 {
     st[swA(b, c)] = select(0.0, inside * r / now, now > 0.0);
   }
   cel[(7u + P.tags) * P.cells + c] = inside;
+}
+
+//! kernel LEAD over holes*A
+@compute @workgroup_size(64) fn LEAD(@builtin(global_invocation_id) gid: vec3<u32>) {
+  if (P.fill > 0u && gid.y * 1024u * 64u + gid.x >= P.fill) { return; }
+  let i: u32 = P.first + gid.y * 1024u * 64u + gid.x;
+  if (i >= P.holes * P.A) { return; }
+  let h: u32 = i / P.A;
+  let a: u32 = i % P.A;
+  let cx: i32 = i32_of_f(dir[P.A + h].x);
+  let cy: i32 = i32_of_f(dir[P.A + h].y);
+  let tag: u32 = u32_of_i(i32_of_f(dir[P.A + h].w));
+  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
+    st[lA(P.holes * P.A + i * P.A + b)] = 0.0;
+  }
+  if (a == 0u) {
+  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
+    st[lA(h * P.A + b)] = 0.0;
+  }
+  }
+  if (cx < 0 || cy < 0 || cx >= i32_of_u(P.N) || cy >= i32_of_u(P.N)) { return; }
+  let c: u32 = u32_of_i(cy) * P.N + u32_of_i(cx);
+  if (a == 0u) {
+  var total: f32 = 0.0;
+  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
+    total = total + others_fold(tag, c, b);
+  }
+  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
+    st[lA(h * P.A + b)] = others_fold(tag, c, b) / maxf(1.0, total);
+  }
+  }
+  let nx: i32 = cx + i32_of_f(select(-floor(0.5 - dir[a].x), floor(dir[a].x + 0.5), dir[a].x >= 0.0));
+  let ny: i32 = cy + i32_of_f(select(-floor(0.5 - dir[a].y), floor(dir[a].y + 0.5), dir[a].y >= 0.0));
+  if (nx < 0 || ny < 0 || nx >= i32_of_u(P.N) || ny >= i32_of_u(P.N)) { return; }
+  let nc: u32 = u32_of_i(ny) * P.N + u32_of_i(nx);
+  if (true) {
+  var total: f32 = 0.0;
+  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
+    total = total + others_fold(tag, nc, b);
+  }
+  for (var b: u32 = 0u; b < P.A; b = b + 1u) {
+    st[lA(P.holes * P.A + i * P.A + b)] = others_fold(tag, nc, b) / maxf(1.0, total);
+  }
+  }
 }
 
 //! kernel CARRY over cells*A
@@ -3757,7 +3833,7 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
   A = Math.max(8, A & ~1);
   tags = Math.max(1, tags);
   const cells = N * N;
-  const planes = 11 + 2 * (tags - 1);
+  const planes = 12 + 2 * (tags - 1);
   const slots = 8 + tags;
   const ENTRIES = (1 + K * K) * MAXH * A;
 
@@ -3830,8 +3906,8 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
   let gathered = new Float32Array(0);
   /* where each body's neighbours' folds sit in `gathered`: cell -> offset of its block of A */
   const around = new Map<number, number>();
-  /* and how much of each of those neighbours its own neighbours swallowed: cell -> offset of its block of A */
-  const swallowed = new Map<number, number>();
+  /* and what other bodies' rays folded of each cell a body may step onto (Field.led): body and cell -> offset of its block of A */
+  const swallowed = new Map<string, number>();
   const entries: number[] = [];
   const backing = {
     geometry,
@@ -3847,8 +3923,6 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
     source_at: (c: number) => blocks[c] > 0 ? holes[blocks[c] - 1] : null,
     was_at: (a: number, c: number) => { const h = blocks[c] - 1; return h >= 0 && h < MAXH ? gathered[h * A + a] : 0; },
     /* the folds at a body's cell as the tick opened, per heading, as folds of the lattice's ways (Field.folds_at) */
-    /* where a cell has gone (Field.drift_at): the mean of its swallowed shares, off the folds gathered around the bodies - a neighbour of a neighbour that was not gathered counts as standing */
-    /* where a cell has gone (Field.drift_at): the mean of its swallowed shares, off the swallow gathered at the bodies' neighbours; a body's own cell stands */
     /* where a body's own cell is going (Field.sinks_at): into each hub that swallowed it, by that hub's share, off the block gathered for it */
     sinks_at: (c: number) => {
       const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1; let x = 0, y = 0;
@@ -3856,8 +3930,8 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
       return new physics.Vector({ components: [x, y] });
     },
     /* where a landing at c along d has gone (Field.drift_from): its sender's share leads through, a step further along d; other hubs' shares lead into them */
-    drift_from: (c: number, d: number) => {
-      const off = swallowed.get(c); let x = 0, y = 0; const from = (d + A / 2) % A;
+    drift_from: (c: number, d: number, who: any) => {
+      const off = swallowed.get(`${holes.indexOf(who)}:${c}`); let x = 0, y = 0; const from = (d + A / 2) % A;
       if (off !== undefined) for (let b = 0; b < A; b++) { const s = gathered[off + b] ?? 0; const along = b === from ? d : b; x += s * HX[along] / K; y += s * HY[along] / K; }
       return new physics.Vector({ components: [x, y] });
     },
@@ -3953,7 +4027,7 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
       const nh = Math.min(holes.length, MAXH);
       gathered = nh ? await read(st, (3 + 2 * A) * nh * A, (10 + 2 * (tags - 1)) * cells * A * 4) : new Float32Array(0);
       around.clear(); swallowed.clear();
-      holes.slice(0, nh).forEach((h, k) => { const cell = h.cells[0]; if (!cell) return; for (let a = 0; a < A; a++) { const nc = backing.hop_from(cell.index, a); if (nc >= 0) { around.set(nc, 2 * nh * A + (k * A + a) * A); swallowed.set(nc, (2 + A) * nh * A + (k * A + a) * A); } } });
+      holes.slice(0, nh).forEach((h, k) => { const cell = h.cells[0]; if (!cell) return; for (let a = 0; a < A; a++) { const nc = backing.hop_from(cell.index, a); if (nc >= 0) around.set(nc, 2 * nh * A + (k * A + a) * A); const on = backing.near_from(cell.index, a); if (on >= 0) swallowed.set(`${k}:${on}`, (2 + A) * nh * A + (k * A + a) * A); } });
       entries.length = 0;
       physics.Bodies.radiate(backing, rules, holes);
       if (entries.length) device.queue.writeBuffer(dirb, (A + 2 * MAXH + CN) * 16, new Float32Array(entries.slice(0, ENTRIES * 4)));

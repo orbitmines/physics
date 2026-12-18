@@ -1406,7 +1406,7 @@ Cell <- ray_class("Cell", Node, function(cl) {
     NULL
   })
   method(cl, "drift", function(d = NULL, ...) {
-    return(self$of$drift_from(self$index, d))
+    return(self$of$drift_from(self$index, d, self$source))
     NULL
   })
   getter(cl, "potential", function() {
@@ -1485,6 +1485,7 @@ Bodies <- ray_class("Bodies", Node, function(cl) {
     .r <- for_each(holes, function(h) {
       .set(h, "stepped", FALSE)
       .set(h, "moved_along", NULL)
+      .set(h, "per_way", h$sends)
       CONTINUE
     })
     if (!is.null(.r)) return(.r[[1]])
@@ -1574,8 +1575,10 @@ Hole <- ray_class("Hole", Source, function(cl) {
     return(TRUE)
     NULL
   })
-  getter(cl, "per_way", function() {
-    return(r_div(self$mass, self$world$DEG))
+  field(cl, "per_way", function() 0)
+  getter(cl, "sends", function() {
+    sent <- r_mul(r_div(self$mass, self$world$DEG), (r_sub(1, self$velocity(0)$norm)))
+    return((if (truthy(gt(sent, 1))) 1 else sent))
     NULL
   })
   getter(cl, "px_now", function() {
@@ -1865,11 +1868,84 @@ Field <- ray_class("Field", Node, function(cl) {
     if (!is.null(.r)) return(.r[[1]])
     NULL
   })
+  field(cl, "led", function() Node$new())
+  getter(cl, "lead", function() {
+    self$led <- Node$new()
+    .r <- for_range(len(self$holes), function(k) {
+      h <- elem(self$holes, k)
+      .r <- for_each(h$cells, function(cell) {
+        spots <- filt(m_concat(lst(cell$index), m_map(rng(self$A), function(d = NULL, ...) {
+          return(self$near_from(cell$index, d))
+          NULL
+        })), function(c = NULL, ...) {
+          return(ge(c, 0))
+          NULL
+        })
+        .r <- for_each(spots, function(c) {
+          key <- "" %+% text_of(k) %+% ":" %+% text_of(c) %+% ""
+          got <- m_map(rng(self$A), function(b = NULL, ...) {
+            return(self$others_fold(h$tag, c, b))
+            NULL
+          })
+          total <- m_sum(got)
+          set_at(self$led, key, (if (truthy(gt(total, 1))) m_map(got, function(x = NULL, ...) {
+            return(r_div(x, total))
+            NULL
+          }) else got))
+          CONTINUE
+        })
+        if (!is.null(.r)) return(.r[[1]])
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    NULL
+  })
+  method(cl, "others_fold", function(tag = NULL, c = NULL, b = NULL, ...) {
+    q <- self$hop_from(c, b)
+    if (truthy(lt(q, 0))) {
+      return(0)
+    }
+    a <- self$opposite(b)
+    i <- r_add(r_mul(a, self$cells), q)
+    whole <- elem(self$was, i)
+    if (truthy(le(whole, 0))) {
+      return(0)
+    }
+    mine <- (if (truthy(((if (truthy(.x <- (if (truthy(.x <- eq(tag, NULL))) .x else lt(tag, 1)))) .x else ge(tag, self$tags))))) 0 else r_div(elem(elem(self$by, r_sub(tag, 1)), i), whole))
+    others <- r_sub(self$bodily(i), mine)
+    written <- r_mul((r_sub(elem(self$fold, i), elem(self$fold_was, i))), self$edge)
+    if (truthy((if (truthy(.x <- le(others, 0))) .x else le(written, 0)))) {
+      return(0)
+    }
+    ts <- self$hop(q, a)
+    there <- 0
+    .r <- for_each(ts, function(tp) {
+      .w("there", r_add(there, r_mul(elem(tp, 1), self$bodily(r_add(r_mul(b, self$cells), elem(tp, 0))))))
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    beyond <- r_sub(1, self$inside(ts))
+    if (truthy(gt(beyond, 0))) {
+      .w("there", r_add(there, r_mul(beyond, self$bodily(r_add(r_mul(b, self$cells), q)))))
+    }
+    return(r_div(r_mul(r_mul(written, others), (r_sub(1, r_mul(0.5, there)))), (r_add(0.5, r_mul(0.5, (r_sub(self$bodily(i), there)))))))
+    NULL
+  })
+  method(cl, "led_at", function(who = NULL, c = NULL, ...) {
+    k <- (if (truthy(eq(who, NULL))) neg(1) else m_index_of(self$holes, who))
+    key <- "" %+% text_of(k) %+% ":" %+% text_of(c) %+% ""
+    return(or_else(elem(self$led, key), filled(self$A, 0)))
+    NULL
+  })
   method(cl, "sinks_at", function(c = NULL, ...) {
     x <- 0
     y <- 0
+    led <- self$led_at(self$source_at(c), c)
     .r <- for_range(self$A, function(b) {
-      s <- elem(self$swallow, r_add(r_mul(b, self$cells), c))
+      s <- elem(led, b)
       .w("x", r_add(x, r_div(r_mul(s, self$hop_x(b)), self$K)))
       .w("y", r_add(y, r_div(r_mul(s, self$hop_y(b)), self$K)))
       CONTINUE
@@ -1878,12 +1954,13 @@ Field <- ray_class("Field", Node, function(cl) {
     return(Vector$new(components = lst(x, y)))
     NULL
   })
-  method(cl, "drift_from", function(c = NULL, d = NULL, ...) {
+  method(cl, "drift_from", function(c = NULL, d = NULL, who = NULL, ...) {
     x <- 0
     y <- 0
     came <- self$opposite(d)
+    led <- self$led_at(who, c)
     .r <- for_range(self$A, function(b) {
-      s <- elem(self$swallow, r_add(r_mul(b, self$cells), c))
+      s <- elem(led, b)
       along <- (if (truthy(eq(b, came))) d else b)
       .w("x", r_add(x, r_div(r_mul(s, self$hop_x(along)), self$K)))
       .w("y", r_add(y, r_div(r_mul(s, self$hop_y(along)), self$K)))
@@ -2447,6 +2524,7 @@ Field <- ray_class("Field", Node, function(cl) {
             NULL
           }))) {
             self$locate
+            self$lead
             self$carry
           }
         }

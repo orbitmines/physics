@@ -188,7 +188,7 @@ t_case("tests/field.ray:13 on pair", function() {
 })
 
 t_case("tests/field.ray:13 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy(eq(it$ticks, 5))) {
     guard <- guard + 1
@@ -263,7 +263,7 @@ t_case("tests/field.ray:14 on pair", function() {
 })
 
 t_case("tests/field.ray:14 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy(eq(it$ticks, 5))) {
     guard <- guard + 1
@@ -338,7 +338,7 @@ t_case("tests/field.ray:15 on pair", function() {
 })
 
 t_case("tests/field.ray:15 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy(eq(it$ticks, 5))) {
     guard <- guard + 1
@@ -413,7 +413,7 @@ t_case("tests/field.ray:20 on pair", function() {
 })
 
 t_case("tests/field.ray:20 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(it$cells, 81))) eq(it$seed, 1) else .x))) eq(it$ticks, 1) else .x))) {
     guard <- guard + 1
@@ -479,7 +479,7 @@ t_case("tests/field.ray:23 on pair", function() {
 })
 
 t_case("tests/field.ray:23 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(it$cells, 81))) eq(it$seed, 2) else .x))) eq(it$ticks, 1) else .x))) {
     guard <- guard + 1
@@ -1375,7 +1375,7 @@ t_case("tests/medium.ray:75 on standing", function() {
 }))) "pass" else paste0("failed: ", "m_every(rng(it$cells), function(c = NULL, ...) {\n  return(ge(r_add(elem(it$rho, c), elem(it$vac, c)), r_sub(it$rho_inf, 0.000001)))\n  NULL\n})")
 })
 
-t_case("tests/motion.ray:13 on line", function() {
+t_case("tests/motion.ray:12 on line", function() {
   it <- G$field(6, 8, 1, 1)
   guard <- 0
   while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
@@ -1384,6 +1384,72 @@ t_case("tests/motion.ray:13 on line", function() {
     it$tick
   }
   if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+})
+
+t_case("tests/motion.ray:12 on alone", function() {
+  it <- G$field(25, 8, 3, 1, 8, 2)$thrown(6, 12, 1, 2000, 400, 0, 1)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+    guard <- guard + 1
+    if (guard > 22 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+})
+
+t_case("tests/motion.ray:12 on pair", function() {
+  it <- G$field(43, 8, 3, 1, 8, 3)$thrown(9, 18, 1, 2000, 600, 0, 1)$thrown(33, 24, 1, 2000, neg(600), 0, 2)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+    guard <- guard + 1
+    if (guard > 22 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+})
+
+t_case("tests/motion.ray:12 on orbit", function() {
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+    guard <- guard + 1
+    if (guard > 22 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+})
+
+t_case("tests/motion.ray:12 on even_vacuum", function() {
+  it <- G$field(9, 8, 1, 1)$filled(Aggregate$of(G)$rho_inf)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+    guard <- guard + 1
+    if (guard > 22 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+})
+
+t_case("tests/motion.ray:12 on thin_vacuum", function() {
+  it <- G$field(9, 8, 1, 2)$filled(r_mul(Aggregate$of(G)$rho_inf, 0.9))
+  guard <- 0
+  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+    guard <- guard + 1
+    if (guard > 22 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+})
+
+t_case("tests/motion.ray:13 on line", function() {
+  it <- G$field(6, 8, 1, 1)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+    guard <- guard + 1
+    if (guard > 22 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
 })
 
 t_case("tests/motion.ray:13 on alone", function() {
@@ -1394,7 +1460,7 @@ t_case("tests/motion.ray:13 on alone", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
 })
 
 t_case("tests/motion.ray:13 on pair", function() {
@@ -1405,18 +1471,18 @@ t_case("tests/motion.ray:13 on pair", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
 })
 
 t_case("tests/motion.ray:13 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
     guard <- guard + 1
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
 })
 
 t_case("tests/motion.ray:13 on even_vacuum", function() {
@@ -1427,7 +1493,7 @@ t_case("tests/motion.ray:13 on even_vacuum", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
 })
 
 t_case("tests/motion.ray:13 on thin_vacuum", function() {
@@ -1438,7 +1504,7 @@ t_case("tests/motion.ray:13 on thin_vacuum", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 400))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 400)")
+  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
 })
 
 t_case("tests/motion.ray:14 on line", function() {
@@ -1449,7 +1515,7 @@ t_case("tests/motion.ray:14 on line", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
+  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
 })
 
 t_case("tests/motion.ray:14 on alone", function() {
@@ -1460,7 +1526,7 @@ t_case("tests/motion.ray:14 on alone", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
+  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
 })
 
 t_case("tests/motion.ray:14 on pair", function() {
@@ -1471,18 +1537,18 @@ t_case("tests/motion.ray:14 on pair", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
+  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
 })
 
 t_case("tests/motion.ray:14 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
     guard <- guard + 1
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
+  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
 })
 
 t_case("tests/motion.ray:14 on even_vacuum", function() {
@@ -1493,7 +1559,7 @@ t_case("tests/motion.ray:14 on even_vacuum", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
+  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
 })
 
 t_case("tests/motion.ray:14 on thin_vacuum", function() {
@@ -1504,7 +1570,7 @@ t_case("tests/motion.ray:14 on thin_vacuum", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 440))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 440)")
+  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
 })
 
 t_case("tests/motion.ray:15 on line", function() {
@@ -1515,7 +1581,7 @@ t_case("tests/motion.ray:15 on line", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
+  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
 })
 
 t_case("tests/motion.ray:15 on alone", function() {
@@ -1526,7 +1592,7 @@ t_case("tests/motion.ray:15 on alone", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
+  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
 })
 
 t_case("tests/motion.ray:15 on pair", function() {
@@ -1537,18 +1603,18 @@ t_case("tests/motion.ray:15 on pair", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
+  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
 })
 
 t_case("tests/motion.ray:15 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
     guard <- guard + 1
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
+  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
 })
 
 t_case("tests/motion.ray:15 on even_vacuum", function() {
@@ -1559,7 +1625,7 @@ t_case("tests/motion.ray:15 on even_vacuum", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
+  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
 })
 
 t_case("tests/motion.ray:15 on thin_vacuum", function() {
@@ -1570,7 +1636,7 @@ t_case("tests/motion.ray:15 on thin_vacuum", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(m_abs(elem(it$holes, 0)$py_now), 1))) "pass" else paste0("failed: ", "lt(m_abs(elem(it$holes, 0)$py_now), 1)")
+  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
 })
 
 t_case("tests/motion.ray:16 on line", function() {
@@ -1581,7 +1647,7 @@ t_case("tests/motion.ray:16 on line", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
+  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
 })
 
 t_case("tests/motion.ray:16 on alone", function() {
@@ -1592,7 +1658,7 @@ t_case("tests/motion.ray:16 on alone", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
+  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
 })
 
 t_case("tests/motion.ray:16 on pair", function() {
@@ -1603,18 +1669,18 @@ t_case("tests/motion.ray:16 on pair", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
+  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
 })
 
 t_case("tests/motion.ray:16 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
     guard <- guard + 1
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
+  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
 })
 
 t_case("tests/motion.ray:16 on even_vacuum", function() {
@@ -1625,7 +1691,7 @@ t_case("tests/motion.ray:16 on even_vacuum", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
+  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
 })
 
 t_case("tests/motion.ray:16 on thin_vacuum", function() {
@@ -1636,73 +1702,73 @@ t_case("tests/motion.ray:16 on thin_vacuum", function() {
     if (guard > 22 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(eq(elem(it$holes, 0)$y, 12))) "pass" else paste0("failed: ", "eq(elem(it$holes, 0)$y, 12)")
+  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
 })
 
-t_case("tests/motion.ray:17 on line", function() {
+t_case("tests/motion.ray:24 on line", function() {
   it <- G$field(6, 8, 1, 1)
   guard <- 0
-  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
     guard <- guard + 1
-    if (guard > 22 || !has(it, "tick")) return("skip")
+    if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
+  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
 })
 
-t_case("tests/motion.ray:17 on alone", function() {
+t_case("tests/motion.ray:24 on alone", function() {
   it <- G$field(25, 8, 3, 1, 8, 2)$thrown(6, 12, 1, 2000, 400, 0, 1)
   guard <- 0
-  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
     guard <- guard + 1
-    if (guard > 22 || !has(it, "tick")) return("skip")
+    if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
+  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
 })
 
-t_case("tests/motion.ray:17 on pair", function() {
+t_case("tests/motion.ray:24 on pair", function() {
   it <- G$field(43, 8, 3, 1, 8, 3)$thrown(9, 18, 1, 2000, 600, 0, 1)$thrown(33, 24, 1, 2000, neg(600), 0, 2)
   guard <- 0
-  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
     guard <- guard + 1
-    if (guard > 22 || !has(it, "tick")) return("skip")
+    if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
+  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
 })
 
-t_case("tests/motion.ray:17 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+t_case("tests/motion.ray:24 on orbit", function() {
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
-  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
     guard <- guard + 1
-    if (guard > 22 || !has(it, "tick")) return("skip")
+    if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
+  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
 })
 
-t_case("tests/motion.ray:17 on even_vacuum", function() {
+t_case("tests/motion.ray:24 on even_vacuum", function() {
   it <- G$field(9, 8, 1, 1)$filled(Aggregate$of(G)$rho_inf)
   guard <- 0
-  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
     guard <- guard + 1
-    if (guard > 22 || !has(it, "tick")) return("skip")
+    if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
+  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
 })
 
-t_case("tests/motion.ray:17 on thin_vacuum", function() {
+t_case("tests/motion.ray:24 on thin_vacuum", function() {
   it <- G$field(9, 8, 1, 2)$filled(r_mul(Aggregate$of(G)$rho_inf, 0.9))
   guard <- 0
-  while (!truthy((if (truthy(.x <- eq(len(it$holes), 1))) eq(it$ticks, 20) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
     guard <- guard + 1
-    if (guard > 22 || !has(it, "tick")) return("skip")
+    if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$x, 15))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$x, 15)")
+  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
 })
 
 t_case("tests/motion.ray:25 on line", function() {
@@ -1713,7 +1779,7 @@ t_case("tests/motion.ray:25 on line", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
+  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
 })
 
 t_case("tests/motion.ray:25 on alone", function() {
@@ -1724,7 +1790,7 @@ t_case("tests/motion.ray:25 on alone", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
+  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
 })
 
 t_case("tests/motion.ray:25 on pair", function() {
@@ -1735,18 +1801,18 @@ t_case("tests/motion.ray:25 on pair", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
+  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
 })
 
 t_case("tests/motion.ray:25 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
     guard <- guard + 1
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
+  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
 })
 
 t_case("tests/motion.ray:25 on even_vacuum", function() {
@@ -1757,7 +1823,7 @@ t_case("tests/motion.ray:25 on even_vacuum", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
+  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
 })
 
 t_case("tests/motion.ray:25 on thin_vacuum", function() {
@@ -1768,7 +1834,7 @@ t_case("tests/motion.ray:25 on thin_vacuum", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(gt(elem(it$holes, 0)$y, 18))) "pass" else paste0("failed: ", "gt(elem(it$holes, 0)$y, 18)")
+  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
 })
 
 t_case("tests/motion.ray:26 on line", function() {
@@ -1779,7 +1845,7 @@ t_case("tests/motion.ray:26 on line", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1)")
 })
 
 t_case("tests/motion.ray:26 on alone", function() {
@@ -1790,7 +1856,7 @@ t_case("tests/motion.ray:26 on alone", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1)")
 })
 
 t_case("tests/motion.ray:26 on pair", function() {
@@ -1801,18 +1867,18 @@ t_case("tests/motion.ray:26 on pair", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1)")
 })
 
 t_case("tests/motion.ray:26 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
     guard <- guard + 1
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1)")
 })
 
 t_case("tests/motion.ray:26 on even_vacuum", function() {
@@ -1823,7 +1889,7 @@ t_case("tests/motion.ray:26 on even_vacuum", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1)")
 })
 
 t_case("tests/motion.ray:26 on thin_vacuum", function() {
@@ -1834,7 +1900,7 @@ t_case("tests/motion.ray:26 on thin_vacuum", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 1)$y, 24))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$y, 24)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$px_now, elem(it$holes, 1)$px_now))), 1)")
 })
 
 t_case("tests/motion.ray:27 on line", function() {
@@ -1845,7 +1911,7 @@ t_case("tests/motion.ray:27 on line", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 600))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 600)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1)")
 })
 
 t_case("tests/motion.ray:27 on alone", function() {
@@ -1856,7 +1922,7 @@ t_case("tests/motion.ray:27 on alone", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 600))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 600)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1)")
 })
 
 t_case("tests/motion.ray:27 on pair", function() {
@@ -1867,18 +1933,18 @@ t_case("tests/motion.ray:27 on pair", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 600))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 600)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1)")
 })
 
 t_case("tests/motion.ray:27 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
     guard <- guard + 1
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 600))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 600)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1)")
 })
 
 t_case("tests/motion.ray:27 on even_vacuum", function() {
@@ -1889,7 +1955,7 @@ t_case("tests/motion.ray:27 on even_vacuum", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 600))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 600)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1)")
 })
 
 t_case("tests/motion.ray:27 on thin_vacuum", function() {
@@ -1900,142 +1966,76 @@ t_case("tests/motion.ray:27 on thin_vacuum", function() {
     if (guard > 26 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(elem(it$holes, 0)$px_now, 600))) "pass" else paste0("failed: ", "ge(elem(it$holes, 0)$px_now, 600)")
+  if (truthy(lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1))) "pass" else paste0("failed: ", "lt(m_abs((r_add(elem(it$holes, 0)$py_now, elem(it$holes, 1)$py_now))), 1)")
 })
 
-t_case("tests/motion.ray:28 on line", function() {
+t_case("tests/motion.ray:35 on line", function() {
   it <- G$field(6, 8, 1, 1)
   guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 30) else .x))) {
     guard <- guard + 1
-    if (guard > 26 || !has(it, "tick")) return("skip")
+    if (guard > 32 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 660))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 660)")
+  if (truthy(lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x)")
 })
 
-t_case("tests/motion.ray:28 on alone", function() {
+t_case("tests/motion.ray:35 on alone", function() {
   it <- G$field(25, 8, 3, 1, 8, 2)$thrown(6, 12, 1, 2000, 400, 0, 1)
   guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 30) else .x))) {
     guard <- guard + 1
-    if (guard > 26 || !has(it, "tick")) return("skip")
+    if (guard > 32 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 660))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 660)")
+  if (truthy(lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x)")
 })
 
-t_case("tests/motion.ray:28 on pair", function() {
+t_case("tests/motion.ray:35 on pair", function() {
   it <- G$field(43, 8, 3, 1, 8, 3)$thrown(9, 18, 1, 2000, 600, 0, 1)$thrown(33, 24, 1, 2000, neg(600), 0, 2)
   guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 30) else .x))) {
     guard <- guard + 1
-    if (guard > 26 || !has(it, "tick")) return("skip")
+    if (guard > 32 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 660))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 660)")
+  if (truthy(lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x)")
 })
 
-t_case("tests/motion.ray:28 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+t_case("tests/motion.ray:35 on orbit", function() {
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 30) else .x))) {
     guard <- guard + 1
-    if (guard > 26 || !has(it, "tick")) return("skip")
+    if (guard > 32 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 660))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 660)")
+  if (truthy(lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x)")
 })
 
-t_case("tests/motion.ray:28 on even_vacuum", function() {
+t_case("tests/motion.ray:35 on even_vacuum", function() {
   it <- G$field(9, 8, 1, 1)$filled(Aggregate$of(G)$rho_inf)
   guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 30) else .x))) {
     guard <- guard + 1
-    if (guard > 26 || !has(it, "tick")) return("skip")
+    if (guard > 32 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 660))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 660)")
+  if (truthy(lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x)")
 })
 
-t_case("tests/motion.ray:28 on thin_vacuum", function() {
+t_case("tests/motion.ray:35 on thin_vacuum", function() {
   it <- G$field(9, 8, 1, 2)$filled(r_mul(Aggregate$of(G)$rho_inf, 0.9))
   guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 1) else .x))) eq(it$ticks, 24) else .x))) {
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 30) else .x))) {
     guard <- guard + 1
-    if (guard > 26 || !has(it, "tick")) return("skip")
+    if (guard > 32 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(lt(elem(it$holes, 0)$px_now, 660))) "pass" else paste0("failed: ", "lt(elem(it$holes, 0)$px_now, 660)")
+  if (truthy(lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x))) "pass" else paste0("failed: ", "lt(elem(it$holes, 1)$x, elem(it$holes, 0)$x)")
 })
 
-t_case("tests/motion.ray:36 on line", function() {
-  it <- G$field(6, 8, 1, 1)
-  guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
-    guard <- guard + 1
-    if (guard > 62 || !has(it, "tick")) return("skip")
-    it$tick
-  }
-  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
-})
-
-t_case("tests/motion.ray:36 on alone", function() {
-  it <- G$field(25, 8, 3, 1, 8, 2)$thrown(6, 12, 1, 2000, 400, 0, 1)
-  guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
-    guard <- guard + 1
-    if (guard > 62 || !has(it, "tick")) return("skip")
-    it$tick
-  }
-  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
-})
-
-t_case("tests/motion.ray:36 on pair", function() {
-  it <- G$field(43, 8, 3, 1, 8, 3)$thrown(9, 18, 1, 2000, 600, 0, 1)$thrown(33, 24, 1, 2000, neg(600), 0, 2)
-  guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
-    guard <- guard + 1
-    if (guard > 62 || !has(it, "tick")) return("skip")
-    it$tick
-  }
-  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
-})
-
-t_case("tests/motion.ray:36 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
-  guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
-    guard <- guard + 1
-    if (guard > 62 || !has(it, "tick")) return("skip")
-    it$tick
-  }
-  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
-})
-
-t_case("tests/motion.ray:36 on even_vacuum", function() {
-  it <- G$field(9, 8, 1, 1)$filled(Aggregate$of(G)$rho_inf)
-  guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
-    guard <- guard + 1
-    if (guard > 62 || !has(it, "tick")) return("skip")
-    it$tick
-  }
-  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
-})
-
-t_case("tests/motion.ray:36 on thin_vacuum", function() {
-  it <- G$field(9, 8, 1, 2)$filled(r_mul(Aggregate$of(G)$rho_inf, 0.9))
-  guard <- 0
-  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
-    guard <- guard + 1
-    if (guard > 62 || !has(it, "tick")) return("skip")
-    it$tick
-  }
-  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
-})
-
-t_case("tests/motion.ray:37 on line", function() {
+t_case("tests/motion.ray:38 on line", function() {
   it <- G$field(6, 8, 1, 1)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
@@ -2043,10 +2043,10 @@ t_case("tests/motion.ray:37 on line", function() {
     if (guard > 62 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6))) "pass" else paste0("failed: ", "ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6)")
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
 })
 
-t_case("tests/motion.ray:37 on alone", function() {
+t_case("tests/motion.ray:38 on alone", function() {
   it <- G$field(25, 8, 3, 1, 8, 2)$thrown(6, 12, 1, 2000, 400, 0, 1)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
@@ -2054,10 +2054,10 @@ t_case("tests/motion.ray:37 on alone", function() {
     if (guard > 62 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6))) "pass" else paste0("failed: ", "ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6)")
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
 })
 
-t_case("tests/motion.ray:37 on pair", function() {
+t_case("tests/motion.ray:38 on pair", function() {
   it <- G$field(43, 8, 3, 1, 8, 3)$thrown(9, 18, 1, 2000, 600, 0, 1)$thrown(33, 24, 1, 2000, neg(600), 0, 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
@@ -2065,21 +2065,21 @@ t_case("tests/motion.ray:37 on pair", function() {
     if (guard > 62 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6))) "pass" else paste0("failed: ", "ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6)")
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
 })
 
-t_case("tests/motion.ray:37 on orbit", function() {
-  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 4096, 0, 0, 1)$thrown(27, 18, 1, 64, 0, neg(19.2), 2)
+t_case("tests/motion.ray:38 on orbit", function() {
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
     guard <- guard + 1
     if (guard > 62 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6))) "pass" else paste0("failed: ", "ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6)")
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
 })
 
-t_case("tests/motion.ray:37 on even_vacuum", function() {
+t_case("tests/motion.ray:38 on even_vacuum", function() {
   it <- G$field(9, 8, 1, 1)$filled(Aggregate$of(G)$rho_inf)
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
@@ -2087,10 +2087,10 @@ t_case("tests/motion.ray:37 on even_vacuum", function() {
     if (guard > 62 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6))) "pass" else paste0("failed: ", "ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6)")
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
 })
 
-t_case("tests/motion.ray:37 on thin_vacuum", function() {
+t_case("tests/motion.ray:38 on thin_vacuum", function() {
   it <- G$field(9, 8, 1, 2)$filled(r_mul(Aggregate$of(G)$rho_inf, 0.9))
   guard <- 0
   while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
@@ -2098,7 +2098,73 @@ t_case("tests/motion.ray:37 on thin_vacuum", function() {
     if (guard > 62 || !has(it, "tick")) return("skip")
     it$tick
   }
-  if (truthy(ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6))) "pass" else paste0("failed: ", "ge(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, 27)), 2), r_pow((r_sub(elem(it$holes, 1)$y, 18)), 2)))), 6)")
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 1)$x, elem(it$holes, 0)$x)), 2), r_pow((r_sub(elem(it$holes, 1)$y, elem(it$holes, 0)$y)), 2)))), 18)")
+})
+
+t_case("tests/motion.ray:40 on line", function() {
+  it <- G$field(6, 8, 1, 1)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
+    guard <- guard + 1
+    if (guard > 62 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2)")
+})
+
+t_case("tests/motion.ray:40 on alone", function() {
+  it <- G$field(25, 8, 3, 1, 8, 2)$thrown(6, 12, 1, 2000, 400, 0, 1)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
+    guard <- guard + 1
+    if (guard > 62 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2)")
+})
+
+t_case("tests/motion.ray:40 on pair", function() {
+  it <- G$field(43, 8, 3, 1, 8, 3)$thrown(9, 18, 1, 2000, 600, 0, 1)$thrown(33, 24, 1, 2000, neg(600), 0, 2)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
+    guard <- guard + 1
+    if (guard > 62 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2)")
+})
+
+t_case("tests/motion.ray:40 on orbit", function() {
+  it <- G$field(37, 8, 3, 1, 8, 3)$thrown(18, 18, 0.25, 32, 0, 0, 1)$thrown(27, 18, 0.5, 1, 0, neg(0.2182), 2)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
+    guard <- guard + 1
+    if (guard > 62 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2)")
+})
+
+t_case("tests/motion.ray:40 on even_vacuum", function() {
+  it <- G$field(9, 8, 1, 1)$filled(Aggregate$of(G)$rho_inf)
+  guard <- 0
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
+    guard <- guard + 1
+    if (guard > 62 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2)")
+})
+
+t_case("tests/motion.ray:40 on thin_vacuum", function() {
+  it <- G$field(9, 8, 1, 2)$filled(r_mul(Aggregate$of(G)$rho_inf, 0.9))
+  guard <- 0
+  while (!truthy((if (truthy(.x <- (if (truthy(.x <- eq(len(it$holes), 2))) eq(elem(it$holes, 0)$mx, 0.25) else .x))) eq(it$ticks, 60) else .x))) {
+    guard <- guard + 1
+    if (guard > 62 || !has(it, "tick")) return("skip")
+    it$tick
+  }
+  if (truthy(le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2))) "pass" else paste0("failed: ", "le(m_sqrt((r_add(r_pow((r_sub(elem(it$holes, 0)$x, 18)), 2), r_pow((r_sub(elem(it$holes, 0)$y, 18)), 2)))), 2)")
 })
 
 t_case("tests/notation.ray:8 on rbar", function() {

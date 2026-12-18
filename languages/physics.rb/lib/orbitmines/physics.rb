@@ -1712,7 +1712,7 @@ class Cell < Node
     return self.of.folds_at(self.index)
   end
   def drift(d)
-    return self.of.drift_from(self.index, d)
+    return self.of.drift_from(self.index, d, self.source)
   end
   def potential
     return 0
@@ -1806,6 +1806,7 @@ class Bodies < Node
     Ops.list(holes).each do |h|
       h.stepped = false
       h.moved_along = nil
+      h.per_way = h.sends
     end
   end
   def self.radiate(of, rules, holes)
@@ -1906,8 +1907,14 @@ class Hole < Source
   def choose_emit_(exit)
     return true
   end
-  def per_way
-    return Ops.div(self.mass, self.world.DEG)
+  def per_way(*args_)
+    @per_way = (0) unless instance_variable_defined?(:@per_way)
+    args_.empty? ? @per_way : @per_way.(*args_)
+  end
+  attr_writer :per_way
+  def sends
+    sent = Ops.mul(Ops.div(self.mass, self.world.DEG), (Ops.sub(1, self.velocity(0).norm)))
+    return (Ops.gt(sent, 1) ? 1 : sent)
   end
   def px_now
     return Ops.elem(self.momentum.components, 0)
@@ -2271,22 +2278,85 @@ class Field < Node
       Ops.set_at(self.alive, c, Ops.sub(1, inside))
     end
   end
+  def led(*args_)
+    @led = (Node.new) unless instance_variable_defined?(:@led)
+    args_.empty? ? @led : @led.(*args_)
+  end
+  attr_writer :led
+  def lead
+    self.led = Node.new
+    self.holes.length.times do |k|
+      h = Ops.elem(self.holes, k)
+      Ops.list(h.cells).each do |cell|
+        spots = Ops.filt(Ops.m_concat([cell.index], Ops.m_map(Ops.rng(self.A), ->(d) {
+          return self.near_from(cell.index, d)
+        })), ->(c) {
+          return Ops.ge(c, 0)
+        })
+        Ops.list(spots).each do |c|
+          key = "#{k}:#{c}"
+          got = Ops.m_map(Ops.rng(self.A), ->(b) {
+            return self.others_fold(h.tag, c, b)
+          })
+          total = Ops.m_sum(got)
+          Ops.set_at(self.led, key, (Ops.gt(total, 1) ? Ops.m_map(got, ->(x) {
+            return Ops.div(x, total)
+          }) : got))
+        end
+      end
+    end
+  end
+  def others_fold(tag, c, b)
+    q = self.hop_from(c, b)
+    if Ops.lt(q, 0)
+      return 0
+    end
+    a = self.opposite(b)
+    i = Ops.add(Ops.mul(a, self.cells), q)
+    whole = Ops.elem(self.was, i)
+    if Ops.le(whole, 0)
+      return 0
+    end
+    mine = ((((Ops.eq(tag, nil) || Ops.lt(tag, 1)) || Ops.ge(tag, self.tags))) ? 0 : Ops.div(Ops.elem(Ops.elem(self.by, Ops.sub(tag, 1)), i), whole))
+    others = Ops.sub(self.bodily(i), mine)
+    written = Ops.mul((Ops.sub(Ops.elem(self.fold, i), Ops.elem(self.fold_was, i))), self.edge)
+    if (Ops.le(others, 0) || Ops.le(written, 0))
+      return 0
+    end
+    ts = self.hop(q, a)
+    there = 0
+    Ops.list(ts).each do |tp|
+      there = Ops.add(there, Ops.mul(Ops.elem(tp, 1), self.bodily(Ops.add(Ops.mul(b, self.cells), Ops.elem(tp, 0)))))
+    end
+    beyond = Ops.sub(1, self.inside(ts))
+    if Ops.gt(beyond, 0)
+      there = Ops.add(there, Ops.mul(beyond, self.bodily(Ops.add(Ops.mul(b, self.cells), q))))
+    end
+    return Ops.div(Ops.mul(Ops.mul(written, others), (Ops.sub(1, Ops.mul(0.5, there)))), (Ops.add(0.5, Ops.mul(0.5, (Ops.sub(self.bodily(i), there))))))
+  end
+  def led_at(who, c)
+    k = (Ops.eq(who, nil) ? (-1) : Ops.m_index_of(self.holes, who))
+    key = "#{k}:#{c}"
+    return Ops.or_else(Ops.elem(self.led, key)) { Ops.filled(self.A, 0) }
+  end
   def sinks_at(c)
     x = 0
     y = 0
+    led = self.led_at(self.source_at(c), c)
     self.A.times do |b|
-      s = Ops.elem(self.swallow, Ops.add(Ops.mul(b, self.cells), c))
+      s = Ops.elem(led, b)
       x = Ops.add(x, Ops.div(Ops.mul(s, self.hop_x(b)), self.K))
       y = Ops.add(y, Ops.div(Ops.mul(s, self.hop_y(b)), self.K))
     end
     return Vector.new(components: [x, y])
   end
-  def drift_from(c, d)
+  def drift_from(c, d, who)
     x = 0
     y = 0
     came = self.opposite(d)
+    led = self.led_at(who, c)
     self.A.times do |b|
-      s = Ops.elem(self.swallow, Ops.add(Ops.mul(b, self.cells), c))
+      s = Ops.elem(led, b)
       along = (Ops.eq(b, came) ? d : b)
       x = Ops.add(x, Ops.div(Ops.mul(s, self.hop_x(along)), self.K))
       y = Ops.add(y, Ops.div(Ops.mul(s, self.hop_y(along)), self.K))
@@ -2732,6 +2802,7 @@ class Field < Node
             return t.transport
           })
             self.locate
+            self.lead
             self.carry
           end
         end

@@ -9,7 +9,7 @@ the binding and a device are here.
 import math
 import struct
 
-KERNELS = r"""//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
+KERNELS = r"""//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE LEAD CARRY FUNNEL TAGCARRY@z TAGFUNNEL@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
 
 #define f32 float
 #define u32 uint
@@ -76,6 +76,10 @@ u32 swA(__global f32* st, __global f32* cel, __global const float4* dir, __const
 
 u32 sA(__global f32* st, __global f32* cel, __global const float4* dir, __constant Par* Pp, u32 a, u32 c) {
   return (10u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;
+}
+
+u32 lA(__global f32* st, __global f32* cel, __global const float4* dir, __constant Par* Pp, u32 i) {
+  return (11u + 2u * (P.tags - 1u)) * P.cells * P.A + i;
 }
 
 i32 tap(__global f32* st, __global f32* cel, __global const float4* dir, __constant Par* Pp, u32 c, u32 a, f32 sign, u32 k) {
@@ -164,6 +168,34 @@ f32 bodily(__global f32* st, __global f32* cel, __global const float4* dir, __co
     b = b + st[(9u + 2u * z) * P.cells * P.A + i];
   }
   return clampf(b / w, 0.0, 1.0);
+}
+
+f32 others_fold(__global f32* st, __global f32* cel, __global const float4* dir, __constant Par* Pp, u32 tag, u32 c, u32 b) {
+  i32 q = hopc(st, cel, dir, Pp, c, b);
+  if (q < 0) { return 0.0; }
+  u32 qc = u32_of_i(q);
+  u32 a = opp(st, cel, dir, Pp, b);
+  u32 i = a * P.cells + qc;
+  f32 whole = st[P.cells * P.A + i];
+  if (whole <= 0.0) { return 0.0; }
+  f32 own = 0.0;
+  if (tag >= 1u && tag < P.tags) { own = st[(9u + 2u * (tag - 1u)) * P.cells * P.A + i] / whole; }
+  f32 body = bodily(st, cel, dir, Pp, i);
+  f32 others = body - own;
+  f32 written = (st[3u * P.cells * P.A + i] - st[8u * P.cells * P.A + i]) * (P.DEG / f32_of_u(P.A));
+  if (others <= 0.0 || written <= 0.0) { return 0.0; }
+  f32 there_b = 0.0;
+  f32 inside = 0.0;
+  for (u32 k = 0u; k < 4u; k++) {
+    i32 to = tap(st, cel, dir, Pp, qc, a, 1.0, k);
+    f32 tw = tapw(st, cel, dir, Pp, qc, a, 1.0, k);
+    if (to >= 0) {
+      inside = inside + tw;
+      there_b = there_b + tw * bodily(st, cel, dir, Pp, b * P.cells + u32_of_i(to));
+    }
+  }
+  if (inside < 1.0) { there_b = there_b + (1.0 - inside) * bodily(st, cel, dir, Pp, b * P.cells + qc); }
+  return written * others * (1.0 - 0.5 * there_b) / (0.5 + 0.5 * (body - there_b));
 }
 
 f32 meet0_gate(__global f32* st, __global f32* cel, __global const float4* dir, __constant Par* Pp, f32 rho, f32 nf) {
@@ -488,9 +520,9 @@ __kernel void GATHER(__global f32* st, __global f32* cel, __global const float4*
     st[sA(st, cel, dir, Pp, 0u, 2u * P.holes * P.A + i * P.A + b)] = select(0.0, st[gA(st, cel, dir, Pp, b, nc)], inside == 1u);
   }
   for (u32 b = 0u; b < P.A; b++) {
-    st[sA(st, cel, dir, Pp, 0u, (2u + P.A) * P.holes * P.A + i * P.A + b)] = select(0.0, st[swA(st, cel, dir, Pp, b, nc)], inside == 1u);
+    st[sA(st, cel, dir, Pp, 0u, (2u + P.A) * P.holes * P.A + i * P.A + b)] = st[lA(st, cel, dir, Pp, P.holes * P.A + i * P.A + b)];
   }
-  st[sA(st, cel, dir, Pp, 0u, (2u + 2u * P.A) * P.holes * P.A + i)] = st[swA(st, cel, dir, Pp, a, c)];
+  st[sA(st, cel, dir, Pp, 0u, (2u + 2u * P.A) * P.holes * P.A + i)] = st[lA(st, cel, dir, Pp, i)];
 }
 
 //! kernel APPLY over one
@@ -831,6 +863,49 @@ __kernel void LOCATE(__global f32* st, __global f32* cel, __global const float4*
   cel[(7u + P.tags) * P.cells + c] = inside;
 }
 
+//! kernel LEAD over holes*A
+__kernel void LEAD(__global f32* st, __global f32* cel, __global const float4* dir, __constant Par* Pp) {
+  u32 i = (u32) get_global_id(0);
+  if (i >= P.holes * P.A) { return; }
+  u32 h = i / P.A;
+  u32 a = i % P.A;
+  i32 cx = i32_of_f(dir[P.A + h].x);
+  i32 cy = i32_of_f(dir[P.A + h].y);
+  u32 tag = u32_of_i(i32_of_f(dir[P.A + h].w));
+  for (u32 b = 0u; b < P.A; b++) {
+    st[lA(st, cel, dir, Pp, P.holes * P.A + i * P.A + b)] = 0.0;
+  }
+  if (a == 0u) {
+  for (u32 b = 0u; b < P.A; b++) {
+    st[lA(st, cel, dir, Pp, h * P.A + b)] = 0.0;
+  }
+  }
+  if (cx < 0 || cy < 0 || cx >= i32_of_u(P.N) || cy >= i32_of_u(P.N)) { return; }
+  u32 c = u32_of_i(cy) * P.N + u32_of_i(cx);
+  if (a == 0u) {
+  f32 total = 0.0;
+  for (u32 b = 0u; b < P.A; b++) {
+    total = total + others_fold(st, cel, dir, Pp, tag, c, b);
+  }
+  for (u32 b = 0u; b < P.A; b++) {
+    st[lA(st, cel, dir, Pp, h * P.A + b)] = others_fold(st, cel, dir, Pp, tag, c, b) / maxf(1.0, total);
+  }
+  }
+  i32 nx = cx + i32_of_f(select(-floor(0.5 - dir[a].x), floor(dir[a].x + 0.5), dir[a].x >= 0.0));
+  i32 ny = cy + i32_of_f(select(-floor(0.5 - dir[a].y), floor(dir[a].y + 0.5), dir[a].y >= 0.0));
+  if (nx < 0 || ny < 0 || nx >= i32_of_u(P.N) || ny >= i32_of_u(P.N)) { return; }
+  u32 nc = u32_of_i(ny) * P.N + u32_of_i(nx);
+  if (true) {
+  f32 total = 0.0;
+  for (u32 b = 0u; b < P.A; b++) {
+    total = total + others_fold(st, cel, dir, Pp, tag, nc, b);
+  }
+  for (u32 b = 0u; b < P.A; b++) {
+    st[lA(st, cel, dir, Pp, P.holes * P.A + i * P.A + b)] = others_fold(st, cel, dir, Pp, tag, nc, b) / maxf(1.0, total);
+  }
+  }
+}
+
 //! kernel CARRY over cells*A
 __kernel void CARRY(__global f32* st, __global f32* cel, __global const float4* dir, __constant Par* Pp) {
   u32 i = (u32) get_global_id(0);
@@ -1029,7 +1104,7 @@ class _Line:
         self.gathered = []
         # where each body's neighbours' folds sit in `gathered`: cell -> offset of its block of A
         self.around = {}
-        # and how much of each of those neighbours its own neighbours swallowed: cell -> offset of its block of A
+        # and what other bodies' rays folded of each cell a body may step onto (Field.led): (body, cell) -> offset of its block of A
         self.swallowed = {}
         self.entries = []
 
@@ -1071,10 +1146,10 @@ class _Line:
                 y += s * self.hy[b] / self.f.K
         return Vector(components=[x, y])
 
-    def drift_from(self, c, d):
+    def drift_from(self, c, d, who=None):
         """where a landing at c along d has gone (Field.drift_from): its sender's share leads through, a step further along d; other hubs' shares lead into them"""
         from . import Vector
-        off = self.swallowed.get(c)
+        off = self.swallowed.get((next((k for k, h in enumerate(self.f.holes) if h is who), -1), c))
         x = y = 0.0
         A = self.f.A
         src = (d + A // 2) % A
@@ -1123,7 +1198,7 @@ class CLField:
         self.cells = N * N
         cells = self.cells
         self.tags = max(1, tags)
-        planes = 11 + 2 * (self.tags - 1)
+        planes = 12 + 2 * (self.tags - 1)
         SLOTS = 8 + self.tags
         self.slots = SLOTS
         platform = next(p for p in cl.get_platforms() if p.get_devices())
@@ -1236,7 +1311,9 @@ class CLField:
                     nc = self.line.hop_from(h.cells[0].index, a)
                     if nc >= 0:
                         self.line.around[nc] = 2 * nh * self.A + (k * self.A + a) * self.A
-                self.line.swallowed[nc] = (2 + self.A) * nh * self.A + (k * self.A + a) * self.A
+                    on = self.line.near_from(h.cells[0].index, a)
+                    if on >= 0:
+                        self.line.swallowed[(k, on)] = (2 + self.A) * nh * self.A + (k * self.A + a) * self.A
         self.line.entries = []
         Bodies.radiate(self.line, self.rules, self.holes)
         if self.line.entries:

@@ -81,90 +81,98 @@ test("tests/field.ray:23 on line", (t) => {
   assert.ok(got, "lt(Math.abs((sub(div(elem(it.rho, add(mul(4, 9), 4)), Aggregate.of(G).rho_inf), 1))), 0.05)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:13 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => ge(elem(it.holes, 0).px_now, 400) });
-test("tests/motion.ray:13 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:13 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:12 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => ge(elem(it.holes, 0).px_now, 400) });
+test("tests/motion.ray:12 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:12 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "ge(elem(it.holes, 0).px_now, 400)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:14 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => lt(elem(it.holes, 0).px_now, 440) });
-test("tests/motion.ray:14 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:14 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:13 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => lt(elem(it.holes, 0).px_now, 440) });
+test("tests/motion.ray:13 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:13 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(elem(it.holes, 0).px_now, 440)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:15 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => lt(Math.abs(elem(it.holes, 0).py_now), 1) });
-test("tests/motion.ray:15 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:15 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:14 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => lt(Math.abs(elem(it.holes, 0).py_now), 1) });
+test("tests/motion.ray:14 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:14 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(Math.abs(elem(it.holes, 0).py_now), 1)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:16 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => eq(elem(it.holes, 0).y, 12) });
-test("tests/motion.ray:16 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:16 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:15 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => eq(elem(it.holes, 0).y, 12) });
+test("tests/motion.ray:15 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:15 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "eq(elem(it.holes, 0).y, 12)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:17 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => ge(elem(it.holes, 0).x, 15) });
-test("tests/motion.ray:17 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:17 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:16 on line", holds: (it) => (eq(it.holes.length, 1) && eq(it.ticks, 20)), until: 22, requirement: (it) => ge(elem(it.holes, 0).x, 15) });
+test("tests/motion.ray:16 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:16 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "ge(elem(it.holes, 0).x, 15)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:25 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(elem(it.holes, 0).y, 18) });
-test("tests/motion.ray:25 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:25 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:24 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => gt(elem(it.holes, 0).y, 18) });
+test("tests/motion.ray:24 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:24 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "gt(elem(it.holes, 0).y, 18)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:26 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 1).y, 24) });
-test("tests/motion.ray:26 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:26 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:25 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 1).y, 24) });
+test("tests/motion.ray:25 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:25 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "lt(elem(it.holes, 1).y, 24)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:27 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => ge(elem(it.holes, 0).px_now, 600) });
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:26 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(Math.abs((add(elem(it.holes, 0).px_now, elem(it.holes, 1).px_now))), 1) });
+test("tests/motion.ray:26 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:26 on line");
+  if (got === SKIP) return t.skip("the refinement never held");
+  if (got instanceof Error) throw got;
+  assert.ok(got, "lt(Math.abs((add(elem(it.holes, 0).px_now, elem(it.holes, 1).px_now))), 1)");
+});
+
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:27 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(Math.abs((add(elem(it.holes, 0).py_now, elem(it.holes, 1).py_now))), 1) });
 test("tests/motion.ray:27 on line", (t) => {
   const got = outcome("line", "tests/motion.ray:27 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "ge(elem(it.holes, 0).px_now, 600)");
+  assert.ok(got, "lt(Math.abs((add(elem(it.holes, 0).py_now, elem(it.holes, 1).py_now))), 1)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:28 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 1)) && eq(it.ticks, 24)), until: 26, requirement: (it) => lt(elem(it.holes, 0).px_now, 660) });
-test("tests/motion.ray:28 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:28 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:35 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 30)), until: 32, requirement: (it) => lt(elem(it.holes, 1).x, elem(it.holes, 0).x) });
+test("tests/motion.ray:35 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:35 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "lt(elem(it.holes, 0).px_now, 660)");
+  assert.ok(got, "lt(elem(it.holes, 1).x, elem(it.holes, 0).x)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:36 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 60)), until: 62, requirement: (it) => le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, elem(it.holes, 0).x)), 2), Math.pow((sub(elem(it.holes, 1).y, elem(it.holes, 0).y)), 2)))), 18) });
-test("tests/motion.ray:36 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:36 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:38 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 60)), until: 62, requirement: (it) => le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, elem(it.holes, 0).x)), 2), Math.pow((sub(elem(it.holes, 1).y, elem(it.holes, 0).y)), 2)))), 18) });
+test("tests/motion.ray:38 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:38 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
   assert.ok(got, "le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, elem(it.holes, 0).x)), 2), Math.pow((sub(elem(it.holes, 1).y, elem(it.holes, 0).y)), 2)))), 18)");
 });
 
-want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:37 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 60)), until: 62, requirement: (it) => ge(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, 27)), 2), Math.pow((sub(elem(it.holes, 1).y, 18)), 2)))), 6) });
-test("tests/motion.ray:37 on line", (t) => {
-  const got = outcome("line", "tests/motion.ray:37 on line");
+want("line", () => G.field(6, 8, 1, 1), { label: "tests/motion.ray:40 on line", holds: (it) => ((eq(it.holes.length, 2) && eq(elem(it.holes, 0).mx, 0.25)) && eq(it.ticks, 60)), until: 62, requirement: (it) => le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 0).x, 18)), 2), Math.pow((sub(elem(it.holes, 0).y, 18)), 2)))), 2) });
+test("tests/motion.ray:40 on line", (t) => {
+  const got = outcome("line", "tests/motion.ray:40 on line");
   if (got === SKIP) return t.skip("the refinement never held");
   if (got instanceof Error) throw got;
-  assert.ok(got, "ge(Math.sqrt((add(Math.pow((sub(elem(it.holes, 1).x, 27)), 2), Math.pow((sub(elem(it.holes, 1).y, 18)), 2)))), 6)");
+  assert.ok(got, "le(Math.sqrt((add(Math.pow((sub(elem(it.holes, 0).x, 18)), 2), Math.pow((sub(elem(it.holes, 0).y, 18)), 2)))), 2)");
 });

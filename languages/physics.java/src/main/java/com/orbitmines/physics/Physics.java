@@ -1557,7 +1557,7 @@ static final class C_Cell {
     });
     c.method("drift", (self, a1) -> {
       Object[] d_0 = { arg(a1, 0) };
-      if (true) return call(get(self, "of"), "drift_from", new Object[] { get(self, "index"), d_0[0] });
+      if (true) return call(get(self, "of"), "drift_from", new Object[] { get(self, "index"), d_0[0], get(self, "source") });
       return null;
     });
     c.getter("potential", (self, a1) -> {
@@ -1648,6 +1648,7 @@ static final class C_Bodies {
         Object[] h_1 = { e1 };
         set(h_1[0], "stepped", false);
         set(h_1[0], "moved_along", null);
+        set(h_1[0], "per_way", get(h_1[0], "sends"));
       };
       return null;
     });
@@ -1739,8 +1740,10 @@ static final class C_Hole {
       if (true) return true;
       return null;
     });
-    c.getter("per_way", (self, a1) -> {
-      if (true) return div(get(self, "mass"), get(get(self, "world"), "DEG"));
+    c.field("per_way", self -> 0.0);
+    c.getter("sends", (self, a1) -> {
+      Object[] sent_0 = new Object[1]; sent_0[0] = mul(div(get(self, "mass"), get(get(self, "world"), "DEG")), (sub(1.0, get(call(self, "velocity", new Object[] { 0.0 }), "norm"))));
+      if (true) return (truthy(gt(sent_0[0], 1.0)) ? (Object) 1.0 : (Object) sent_0[0]);
       return null;
     });
     c.getter("px_now", (self, a1) -> {
@@ -2048,13 +2051,88 @@ static final class C_Field {
       };
       return null;
     });
+    c.field("led", self -> make(NODE));
+    c.getter("lead", (self, a1) -> {
+      set(self, "led", make(NODE));
+      for (double i1 = 0; i1 < num(len(get(self, "holes"))); i1++) {
+        Object[] k_1 = { i1 };
+        Object[] h_1 = new Object[1]; h_1[0] = elem(get(self, "holes"), k_1[0]);
+        for (Object e2 : items(get(h_1[0], "cells"))) {
+          Object[] cell_2 = { e2 };
+          Object[] spots_2 = new Object[1]; spots_2[0] = filt(m_concat(list(get(cell_2[0], "index")), m_map(rng(get(self, "A")), (Fn) (a6) -> {
+            Object[] d_5 = { arg(a6, 0) };
+            if (true) return call(self, "near_from", new Object[] { get(cell_2[0], "index"), d_5[0] });
+            return null;
+          })), (Fn) (a5) -> {
+            Object[] c__4 = { arg(a5, 0) };
+            if (true) return ge(c__4[0], 0.0);
+            return null;
+          });
+          for (Object e3 : items(spots_2[0])) {
+            Object[] c__3 = { e3 };
+            Object[] key_3 = new Object[1]; key_3[0] = "" + str(k_1[0]) + ":" + str(c__3[0]) + "";
+            Object[] got_3 = new Object[1]; got_3[0] = m_map(rng(get(self, "A")), (Fn) (a6) -> {
+              Object[] b_5 = { arg(a6, 0) };
+              if (true) return call(self, "others_fold", new Object[] { get(h_1[0], "tag"), c__3[0], b_5[0] });
+              return null;
+            });
+            Object[] total_3 = new Object[1]; total_3[0] = m_sum(got_3[0]);
+            setAt(get(self, "led"), key_3[0], (truthy(gt(total_3[0], 1.0)) ? (Object) m_map(got_3[0], (Fn) (a6) -> {
+              Object[] x_5 = { arg(a6, 0) };
+              if (true) return div(x_5[0], total_3[0]);
+              return null;
+            }) : (Object) got_3[0]));
+          };
+        };
+      };
+      return null;
+    });
+    c.method("others_fold", (self, a1) -> {
+      Object[] tag_0 = { arg(a1, 0) }; Object[] c__0 = { arg(a1, 1) }; Object[] b_0 = { arg(a1, 2) };
+      Object[] q_0 = new Object[1]; q_0[0] = call(self, "hop_from", new Object[] { c__0[0], b_0[0] });
+      if (truthy(lt(q_0[0], 0.0))) {
+        if (true) return 0.0;
+      }
+      Object[] a_0 = new Object[1]; a_0[0] = call(self, "opposite", new Object[] { b_0[0] });
+      Object[] i_0 = new Object[1]; i_0[0] = add(mul(a_0[0], get(self, "cells")), q_0[0]);
+      Object[] whole_0 = new Object[1]; whole_0[0] = elem(get(self, "was"), i_0[0]);
+      if (truthy(le(whole_0[0], 0.0))) {
+        if (true) return 0.0;
+      }
+      Object[] mine_0 = new Object[1]; mine_0[0] = (truthy(((truthy((truthy(eq(tag_0[0], null)) || truthy(lt(tag_0[0], 1.0)))) || truthy(ge(tag_0[0], get(self, "tags")))))) ? (Object) 0.0 : (Object) div(elem(elem(get(self, "by"), sub(tag_0[0], 1.0)), i_0[0]), whole_0[0]));
+      Object[] others_0 = new Object[1]; others_0[0] = sub(call(self, "bodily", new Object[] { i_0[0] }), mine_0[0]);
+      Object[] written_0 = new Object[1]; written_0[0] = mul((sub(elem(get(self, "fold"), i_0[0]), elem(get(self, "fold_was"), i_0[0]))), get(self, "edge"));
+      if (truthy((truthy(le(others_0[0], 0.0)) || truthy(le(written_0[0], 0.0))))) {
+        if (true) return 0.0;
+      }
+      Object[] ts_0 = new Object[1]; ts_0[0] = call(self, "hop", new Object[] { q_0[0], a_0[0] });
+      Object[] there_0 = new Object[1]; there_0[0] = 0.0;
+      for (Object e1 : items(ts_0[0])) {
+        Object[] tp_1 = { e1 };
+        there_0[0] = add(there_0[0], mul(elem(tp_1[0], 1.0), call(self, "bodily", new Object[] { add(mul(b_0[0], get(self, "cells")), elem(tp_1[0], 0.0)) })));
+      };
+      Object[] beyond_0 = new Object[1]; beyond_0[0] = sub(1.0, call(self, "inside", new Object[] { ts_0[0] }));
+      if (truthy(gt(beyond_0[0], 0.0))) {
+        there_0[0] = add(there_0[0], mul(beyond_0[0], call(self, "bodily", new Object[] { add(mul(b_0[0], get(self, "cells")), q_0[0]) })));
+      }
+      if (true) return div(mul(mul(written_0[0], others_0[0]), (sub(1.0, mul(0.5, there_0[0])))), (add(0.5, mul(0.5, (sub(call(self, "bodily", new Object[] { i_0[0] }), there_0[0]))))));
+      return null;
+    });
+    c.method("led_at", (self, a1) -> {
+      Object[] who_0 = { arg(a1, 0) }; Object[] c__0 = { arg(a1, 1) };
+      Object[] k_0 = new Object[1]; k_0[0] = (truthy(eq(who_0[0], null)) ? (Object) neg(1.0) : (Object) m_index_of(get(self, "holes"), who_0[0]));
+      Object[] key_0 = new Object[1]; key_0[0] = "" + str(k_0[0]) + ":" + str(c__0[0]) + "";
+      if (true) return orElse(elem(get(self, "led"), key_0[0]), () -> filled(get(self, "A"), 0.0));
+      return null;
+    });
     c.method("sinks_at", (self, a1) -> {
       Object[] c__0 = { arg(a1, 0) };
       Object[] x_0 = new Object[1]; x_0[0] = 0.0;
       Object[] y_0 = new Object[1]; y_0[0] = 0.0;
+      Object[] led_0 = new Object[1]; led_0[0] = call(self, "led_at", new Object[] { call(self, "source_at", new Object[] { c__0[0] }), c__0[0] });
       for (double i1 = 0; i1 < num(get(self, "A")); i1++) {
         Object[] b_1 = { i1 };
-        Object[] s_1 = new Object[1]; s_1[0] = elem(get(self, "swallow"), add(mul(b_1[0], get(self, "cells")), c__0[0]));
+        Object[] s_1 = new Object[1]; s_1[0] = elem(led_0[0], b_1[0]);
         x_0[0] = add(x_0[0], div(mul(s_1[0], call(self, "hop_x", new Object[] { b_1[0] })), get(self, "K")));
         y_0[0] = add(y_0[0], div(mul(s_1[0], call(self, "hop_y", new Object[] { b_1[0] })), get(self, "K")));
       };
@@ -2062,13 +2140,14 @@ static final class C_Field {
       return null;
     });
     c.method("drift_from", (self, a1) -> {
-      Object[] c__0 = { arg(a1, 0) }; Object[] d_0 = { arg(a1, 1) };
+      Object[] c__0 = { arg(a1, 0) }; Object[] d_0 = { arg(a1, 1) }; Object[] who_0 = { arg(a1, 2) };
       Object[] x_0 = new Object[1]; x_0[0] = 0.0;
       Object[] y_0 = new Object[1]; y_0[0] = 0.0;
       Object[] came_0 = new Object[1]; came_0[0] = call(self, "opposite", new Object[] { d_0[0] });
+      Object[] led_0 = new Object[1]; led_0[0] = call(self, "led_at", new Object[] { who_0[0], c__0[0] });
       for (double i1 = 0; i1 < num(get(self, "A")); i1++) {
         Object[] b_1 = { i1 };
-        Object[] s_1 = new Object[1]; s_1[0] = elem(get(self, "swallow"), add(mul(b_1[0], get(self, "cells")), c__0[0]));
+        Object[] s_1 = new Object[1]; s_1[0] = elem(led_0[0], b_1[0]);
         Object[] along_1 = new Object[1]; along_1[0] = (truthy(eq(b_1[0], came_0[0])) ? (Object) d_0[0] : (Object) b_1[0]);
         x_0[0] = add(x_0[0], div(mul(s_1[0], call(self, "hop_x", new Object[] { along_1[0] })), get(self, "K")));
         y_0[0] = add(y_0[0], div(mul(s_1[0], call(self, "hop_y", new Object[] { along_1[0] })), get(self, "K")));
@@ -2635,6 +2714,7 @@ static final class C_Field {
               return null;
             }))) {
               get(self, "locate");
+              get(self, "lead");
               get(self, "carry");
             }
           }

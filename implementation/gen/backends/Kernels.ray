@@ -42,7 +42,7 @@ Kernels := class {
     ts := terms.filter(t => t.rule != None & t.rule.id == rule.id)
     meet := ts.some(t => !t.settles & !t.transport & t.degree == 2) ? ["MEET{k}", "TAKE"] : []
     create := ts.some(t => !t.settles & !t.transport & t.degree != 2 & !t.outside) ? ["CREATE{k}"] : []
-    carry := ts.some(t => t.transport) ? ["LOCATE", "CARRY", "FUNNEL", "TAGCARRY@z", "TAGFUNNEL@z"] : []
+    carry := ts.some(t => t.transport) ? ["LOCATE", "LEAD", "CARRY", "FUNNEL", "TAGCARRY@z", "TAGFUNNEL@z"] : []
     meet.concat(create).concat(carry)
   }
 
@@ -80,6 +80,7 @@ Kernels := class {
       Kernels.kernel(d, "TAKE", "cells*A", Kernels.take(d)),
       Kernels.kernel(d, "TOTAL", "cells", Kernels.total(d)),
       Kernels.kernel(d, "LOCATE", "cells", Kernels.locate(d)),
+      Kernels.kernel(d, "LEAD", "holes*A", Kernels.lead(d)),
       Kernels.kernel(d, "CARRY", "cells*A", Kernels.carry(d, turned)),
       Kernels.kernel(d, "FUNNEL", "cells*A", Kernels.funnel(d)),
       Kernels.kernel(d, "TAGCARRY", "cells*A", Kernels.tagcarry(d, turned)),
@@ -565,6 +566,8 @@ Kernels := class {
     ac := "{cp}{a_}, {c_}"
     ca_ := "{cp}{c_}, {a_}"
     zac := "{cp}{z_}, {a_}, {c_}"
+    lead_at := d.arg("i", "u32")
+    lead_arg := "{cp}{lead_at}"
     index := [
       d.func("nA", ac, "u32", "return a * P.cells + c;"),
       d.func("wA", ac, "u32", "return P.cells * P.A + a * P.cells + c;"),
@@ -579,7 +582,9 @@ Kernels := class {
       d.func("beA", zac, "u32", "return (10u + 2u * z) * P.cells * P.A + a * P.cells + c;"),
       /* how much of cell c its neighbour across a has swallowed (Field.swallow), and the scratch plane after it */
       d.func("swA", ac, "u32", "return (9u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;"),
-      d.func("sA", ac, "u32", "return (10u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;")
+      d.func("sA", ac, "u32", "return (10u + 2u * (P.tags - 1u)) * P.cells * P.A + a * P.cells + c;"),
+      /* what carries each body (Field.led): a plane of its own, since it is read off the meetings before the rays move and asked for after */
+      d.func("lA", lead_arg, "u32", "return (11u + 2u * (P.tags - 1u)) * P.cells * P.A + i;")
     ]
     /* one step, on the grid: a step lands by area on the four cells around its true position - `tap(c, a, sign, k)` is the k-th of them, or -1, and `tapw` its weight; past the window's edge a tap is left out */
     k_ := d.arg("k", "u32")
@@ -633,7 +638,25 @@ Kernels := class {
     bsum0 := d.mut("b", "f32", "0.0")
     bsum := d.loop("z", "P.tags - 1u", "b = b + st[(9u + 2u * z) * P.cells * P.A + i];")
     bodily := d.func("bodily", "{cp}{i_}", "f32", "{bw}\nif (w <= 0.0) {{ return 0.0; }}\n{bsum0}\n{bsum}\nreturn clampf(b / w, 0.0, 1.0);")
-    index.concat([tap, tapw, opp, owns, hopc, view, moving, moving_of, crossing, bodily]).join("\n\n")
+    /* how much of c the cell across b swallowed this tick by rays another body than `tag` sent (Field.others_fold) */
+    tag_ := d.arg("tag", "u32")
+    b_ := d.arg("b", "u32")
+    q0 := d.fix("q", "i32", "hopc({ca}c, b)")
+    qc := d.fix("qc", "u32", "u32_of_i(q)")
+    oa := d.fix("a", "u32", "opp({ca}b)")
+    oi := d.fix("i", "u32", "a * P.cells + qc")
+    ow := d.fix("whole", "f32", "st[P.cells * P.A + i]")
+    own0 := d.mut("own", "f32", "0.0")
+    body_ := d.fix("body", "f32", "bodily({ca}i)")
+    others_ := d.fix("others", "f32", "body - own")
+    written_ := d.fix("written", "f32", "(st[3u * P.cells * P.A + i] - st[8u * P.cells * P.A + i]) * (P.DEG / f32_of_u(P.A))")
+    there0 := d.mut("there_b", "f32", "0.0")
+    ins0 := d.mut("inside", "f32", "0.0")
+    to_ := d.fix("to", "i32", "tap({ca}qc, a, 1.0, k)")
+    tw_ := d.fix("tw", "f32", "tapw({ca}qc, a, 1.0, k)")
+    reach_ := d.loop("k", "4u", "{to_}\n{tw_}\nif (to >= 0) {{\n  inside = inside + tw;\n  there_b = there_b + tw * bodily({ca}b * P.cells + u32_of_i(to));\n}}")
+    others_fold := d.func("others_fold", "{cp}{tag_}, {c_}, {b_}", "f32", "{q0}\nif (q < 0) {{ return 0.0; }}\n{qc}\n{oa}\n{oi}\n{ow}\nif (whole <= 0.0) {{ return 0.0; }}\n{own0}\nif (tag >= 1u && tag < P.tags) {{ own = st[(9u + 2u * (tag - 1u)) * P.cells * P.A + i] / whole; }}\n{body_}\n{others_}\n{written_}\nif (others <= 0.0 || written <= 0.0) {{ return 0.0; }}\n{there0}\n{ins0}\n{reach_}\nif (inside < 1.0) {{ there_b = there_b + (1.0 - inside) * bodily({ca}b * P.cells + qc); }}\nreturn written * others * (1.0 - 0.5 * there_b) / (0.5 + 0.5 * (body - there_b));")
+    index.concat([tap, tapw, opp, owns, hopc, view, moving, moving_of, crossing, bodily, others_fold]).join("\n\n")
   }
 
   /* the symbols a term is read against, at a cell whose density and folds are given */
@@ -712,10 +735,49 @@ Kernels := class {
       d.fix("inside", "u32", "select(0u, 1u, nx >= 0 && ny >= 0 && nx < i32_of_u(P.N) && ny < i32_of_u(P.N))"),
       d.fix("nc", "u32", "select(0u, u32_of_i(ny) * P.N + u32_of_i(nx), inside == 1u)"),
       d.loop("b", "P.A", "st[sA({ca}0u, 2u * P.holes * P.A + i * P.A + b)] = select(0.0, st[gA({ca}b, nc)], inside == 1u);"),
-      /* and how much of that neighbour its own neighbours have swallowed, per heading: where a landing there is a landing in (Field.drift_at) */
-      d.loop("b", "P.A", "st[sA({ca}0u, (2u + P.A) * P.holes * P.A + i * P.A + b)] = select(0.0, st[swA({ca}b, nc)], inside == 1u);"),
-      /* and how much of the body's own cell each of its neighbours has swallowed: where the cell it stands on is going (Field.sinks_at) */
-      "st[sA({ca}0u, (2u + 2u * P.A) * P.holes * P.A + i)] = st[swA({ca}a, c)];"
+      /* and how much of the cell one along that heading other bodies' rays folded into each of its neighbours: where a body landing there has gone (Field.drift_from) */
+      d.loop("b", "P.A", "st[sA({ca}0u, (2u + P.A) * P.holes * P.A + i * P.A + b)] = st[lA({ca}P.holes * P.A + i * P.A + b)];"),
+      /* and how much of the body's own cell they folded into each of its neighbours: where the cell it stands on is going (Field.sinks_at) */
+      "st[sA({ca}0u, (2u + 2u * P.A) * P.holes * P.A + i)] = st[lA({ca}i)];"
+    ]
+    lines.join("\n")
+  }
+
+  /*
+   * WHAT CARRIES EACH BODY (Field.lead): how much of its own cell, and of each cell it may step onto, each neighbour
+   * swallowed by rays another body sent - one point at most. Read here, after the meetings and before the rays move,
+   * and kept on a plane of its own until the bodies are asked (GATHER)
+   */
+  static lead (d: Language): String => {
+    ca := d.ctx_args
+    whole := (x: String): String => "i32_of_f(select(-floor(0.5 - {x}), floor({x} + 0.5), {x} >= 0.0))"
+    put := (at: String, cell: String, guard: String): String => {
+      sum0 := d.mut("total", "f32", "0.0")
+      each := d.loop("b", "P.A", "total = total + others_fold({ca}tag, {cell}, b);")
+      write := d.loop("b", "P.A", "st[lA({ca}{at} + b)] = others_fold({ca}tag, {cell}, b) / maxf(1.0, total);")
+      "if ({guard}) {{\n{sum0}\n{each}\n{write}\n}}"
+    }
+    blank := d.loop("b", "P.A", "st[lA({ca}h * P.A + b)] = 0.0;")
+    to_x := whole("dir[a].x")
+    to_y := whole("dir[a].y")
+    lines := [
+      Kernels.guard("P.holes * P.A"),
+      d.fix("h", "u32", "i / P.A"),
+      d.fix("a", "u32", "i % P.A"),
+      d.fix("cx", "i32", "i32_of_f(dir[P.A + h].x)"),
+      d.fix("cy", "i32", "i32_of_f(dir[P.A + h].y)"),
+      d.fix("tag", "u32", "u32_of_i(i32_of_f(dir[P.A + h].w))"),
+      d.loop("b", "P.A", "st[lA({ca}P.holes * P.A + i * P.A + b)] = 0.0;"),
+      "if (a == 0u) {{\n{blank}\n}}",
+      "if (cx < 0 || cy < 0 || cx >= i32_of_u(P.N) || cy >= i32_of_u(P.N)) {{ return; }}",
+      d.fix("c", "u32", "u32_of_i(cy) * P.N + u32_of_i(cx)"),
+      put("h * P.A", "c", "a == 0u"),
+      /* one CELL along the heading, where a body's fine step lands (Field.near_from) */
+      d.fix("nx", "i32", "cx + {to_x}"),
+      d.fix("ny", "i32", "cy + {to_y}"),
+      "if (nx < 0 || ny < 0 || nx >= i32_of_u(P.N) || ny >= i32_of_u(P.N)) {{ return; }}",
+      d.fix("nc", "u32", "u32_of_i(ny) * P.N + u32_of_i(nx)"),
+      put("P.holes * P.A + i * P.A", "nc", "true")
     ]
     lines.join("\n")
   }

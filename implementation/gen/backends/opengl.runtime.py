@@ -73,7 +73,7 @@ class _Line:
         self.gathered = []
         # where each body's neighbours' folds sit in `gathered`: cell -> offset of its block of A
         self.around = {}
-        # and how much of each of those neighbours its own neighbours swallowed: cell -> offset of its block of A
+        # and what other bodies' rays folded of each cell a body may step onto (Field.led): (body, cell) -> offset of its block of A
         self.swallowed = {}
         self.entries = []
 
@@ -115,10 +115,10 @@ class _Line:
                 y += s * self.hy[b] / self.f.K
         return Vector(components=[x, y])
 
-    def drift_from(self, c, d):
+    def drift_from(self, c, d, who=None):
         """where a landing at c along d has gone (Field.drift_from): its sender's share leads through, a step further along d; other hubs' shares lead into them"""
         from . import Vector
-        off = self.swallowed.get(c)
+        off = self.swallowed.get((next((k for k, h in enumerate(self.f.holes) if h is who), -1), c))
         x = y = 0.0
         A = self.f.A
         src = (d + A // 2) % A
@@ -166,7 +166,7 @@ class GLField:
         self.cells = N * N
         cells = self.cells
         self.tags = max(1, tags)
-        planes = 11 + 2 * (self.tags - 1)
+        planes = 12 + 2 * (self.tags - 1)
         SLOTS = 8 + self.tags
         self.slots = SLOTS
         self.ctx = moderngl.create_standalone_context(require=430)
@@ -281,7 +281,9 @@ class GLField:
                     nc = self.line.hop_from(h.cells[0].index, a)
                     if nc >= 0:
                         self.line.around[nc] = 2 * nh * self.A + (k * self.A + a) * self.A
-                self.line.swallowed[nc] = (2 + self.A) * nh * self.A + (k * self.A + a) * self.A
+                    on = self.line.near_from(h.cells[0].index, a)
+                    if on >= 0:
+                        self.line.swallowed[(k, on)] = (2 + self.A) * nh * self.A + (k * self.A + a) * self.A
         self.line.entries = []
         Bodies.radiate(self.line, self.rules, self.holes)
         if self.line.entries:

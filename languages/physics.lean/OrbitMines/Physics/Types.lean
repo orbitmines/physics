@@ -448,7 +448,8 @@ ray_field "py" : Float
 ray_field "moved" : Float
 ray_method "choose mass"  : Float
 ray_method "choose emit?" (exit_0 : Float) : Bool
-ray_getter "per_way" : Float
+ray_field "per_way" : Float
+ray_getter "sends" : Float
 ray_getter "px_now" : Float
 ray_getter "py_now" : Float
 end Hole
@@ -516,8 +517,12 @@ ray_method "view" (i_0 : Float) : Float
 ray_getter "sweep" : Value
 ray_getter "tally" : Value
 ray_getter "locate" : Value
+ray_field "led" : object
+ray_getter "lead" : Value
+ray_method "others_fold" (tag_0 : Float) (c_0 : Float) (b_0 : Float) : Float
+ray_method "led_at" (who_0 : Source) (c_0 : Float) : (RList Float)
 ray_method "sinks_at" (c_0 : Float) : Vector
-ray_method "drift_from" (c_0 : Float) (d_0 : Float) : Vector
+ray_method "drift_from" (c_0 : Float) (d_0 : Float) (who_0 : Source) : Vector
 ray_method "owns" (c_0 : Float) (a_0 : Float) : Float
 ray_method "standing_now" (i_0 : Float) : Float
 ray_getter "sweep_now" : Value

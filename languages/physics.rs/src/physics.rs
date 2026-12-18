@@ -2304,7 +2304,7 @@ pub mod c_Cell {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let d_0 = cell(&arg(a1, 0));
-      return own(&call(&get(&self_, "of"), "drift_from", args![get(&self_, "index"), rd(&d_0)]));
+      return own(&call(&get(&self_, "of"), "drift_from", args![get(&self_, "index"), rd(&d_0), get(&self_, "source")]));
       Value::Null
     }
   }
@@ -2446,6 +2446,7 @@ pub mod c_Bodies {
         let h_1 = cell(&e1);
         set(&rd(&h_1), "stepped", &false);
         set(&rd(&h_1), "moved_along", &Value::Null);
+        set(&rd(&h_1), "per_way", &get(&rd(&h_1), "sends"));
       };
       Value::Null
     }
@@ -2550,10 +2551,11 @@ pub mod c_Hole {
       Value::Null
     }
   }
-  pub mod g_per_way {
+  pub mod g_sends {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-      return own(&div(&get(&self_, "mass"), &get(&get(&self_, "world"), "DEG")));
+      let sent_0 = cell(&Value::Null); wr(&sent_0, &mul(&div(&get(&self_, "mass"), &get(&get(&self_, "world"), "DEG")), &(sub(&1.0, &get(&call(&self_, "velocity", args![0.0]), "norm")))));
+      return own(&(if truthy(&gt(&rd(&sent_0), &1.0)) { own(&1.0) } else { own(&rd(&sent_0)) }));
       Value::Null
     }
   }
@@ -2583,7 +2585,8 @@ pub mod c_Hole {
     c.field("moved", |self_: &Value| -> Value { own(&0.0) });//<
     c.method("choose mass", ch_mass::f);//<
     c.method("choose emit?", ch_emit_::f);//<
-    c.getter("per_way", g_per_way::f);//<
+    c.field("per_way", |self_: &Value| -> Value { own(&0.0) });//<
+    c.getter("sends", g_sends::f);//<
     c.getter("px_now", g_px_now::f);//<
     c.getter("py_now", g_py_now::f);//<
   }
@@ -2919,15 +2922,102 @@ pub mod c_Field {
       Value::Null
     }
   }
+  pub mod g_lead {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      set(&self_, "led", &node());
+      for i1 in 0..(num(&len(&get(&self_, "holes"))).ceil() as i64) {
+        let k_1 = cell(&(i1 as f64));
+        let h_1 = cell(&Value::Null); wr(&h_1, &elem(&get(&self_, "holes"), &rd(&k_1)));
+        for e2 in items(&get(&rd(&h_1), "cells")) {
+          let cell_2 = cell(&e2);
+          let spots_2 = cell(&Value::Null); wr(&spots_2, &filt(&m_concat(&list![get(&rd(&cell_2), "index")], args![m_map(&rng(&get(&self_, "A")), args![{ let self_: Value = self_.clone(); cl!(cell_2); fnv(move |a6: &[&Value]| -> Value {
+            let self_: &Value = &self_;
+            let d_5 = cell(&arg(a6, 0));
+            return own(&call(&self_, "near_from", args![get(&rd(&cell_2), "index"), rd(&d_5)]));
+            Value::Null
+          }) }])]), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a5: &[&Value]| -> Value {
+            let self_: &Value = &self_;
+            let c__4 = cell(&arg(a5, 0));
+            return own(&ge(&rd(&c__4), &0.0));
+            Value::Null
+          }) }));
+          for e3 in items(&rd(&spots_2)) {
+            let c__3 = cell(&e3);
+            let key_3 = cell(&Value::Null); wr(&key_3, &sv!["", &tos(&rd(&k_1)), ":", &tos(&rd(&c__3)), ""]);
+            let got_3 = cell(&Value::Null); wr(&got_3, &m_map(&rng(&get(&self_, "A")), args![{ let self_: Value = self_.clone(); cl!(h_1, c__3); fnv(move |a6: &[&Value]| -> Value {
+              let self_: &Value = &self_;
+              let b_5 = cell(&arg(a6, 0));
+              return own(&call(&self_, "others_fold", args![get(&rd(&h_1), "tag"), rd(&c__3), rd(&b_5)]));
+              Value::Null
+            }) }]));
+            let total_3 = cell(&Value::Null); wr(&total_3, &m_sum(&rd(&got_3)));
+            set_at(&get(&self_, "led"), &rd(&key_3), &(if truthy(&gt(&rd(&total_3), &1.0)) { own(&m_map(&rd(&got_3), args![{ let self_: Value = self_.clone(); cl!(total_3); fnv(move |a6: &[&Value]| -> Value {
+              let self_: &Value = &self_;
+              let x_5 = cell(&arg(a6, 0));
+              return own(&div(&rd(&x_5), &rd(&total_3)));
+              Value::Null
+            }) }])) } else { own(&rd(&got_3)) }));
+          };
+        };
+      };
+      Value::Null
+    }
+  }
+  pub mod m_others_fold {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let tag_0 = cell(&arg(a1, 0)); let c__0 = cell(&arg(a1, 1)); let b_0 = cell(&arg(a1, 2));
+      let q_0 = cell(&Value::Null); wr(&q_0, &call(&self_, "hop_from", args![rd(&c__0), rd(&b_0)]));
+      if truthy(&lt(&rd(&q_0), &0.0)) {
+        return own(&0.0);
+      }
+      let a_0 = cell(&Value::Null); wr(&a_0, &call(&self_, "opposite", args![rd(&b_0)]));
+      let i_0 = cell(&Value::Null); wr(&i_0, &add(&mul(&rd(&a_0), &get(&self_, "cells")), &rd(&q_0)));
+      let whole_0 = cell(&Value::Null); wr(&whole_0, &elem(&get(&self_, "was"), &rd(&i_0)));
+      if truthy(&le(&rd(&whole_0), &0.0)) {
+        return own(&0.0);
+      }
+      let mine_0 = cell(&Value::Null); wr(&mine_0, &(if truthy(&((truthy(&(truthy(&eq(&rd(&tag_0), &Value::Null)) || truthy(&lt(&rd(&tag_0), &1.0)))) || truthy(&ge(&rd(&tag_0), &get(&self_, "tags")))))) { own(&0.0) } else { own(&div(&elem(&elem(&get(&self_, "by"), &sub(&rd(&tag_0), &1.0)), &rd(&i_0)), &rd(&whole_0))) }));
+      let others_0 = cell(&Value::Null); wr(&others_0, &sub(&call(&self_, "bodily", args![rd(&i_0)]), &rd(&mine_0)));
+      let written_0 = cell(&Value::Null); wr(&written_0, &mul(&(sub(&elem(&get(&self_, "fold"), &rd(&i_0)), &elem(&get(&self_, "fold_was"), &rd(&i_0)))), &get(&self_, "edge")));
+      if truthy(&(truthy(&le(&rd(&others_0), &0.0)) || truthy(&le(&rd(&written_0), &0.0)))) {
+        return own(&0.0);
+      }
+      let ts_0 = cell(&Value::Null); wr(&ts_0, &call(&self_, "hop", args![rd(&q_0), rd(&a_0)]));
+      let there_0 = cell(&Value::Null); wr(&there_0, &0.0);
+      for e1 in items(&rd(&ts_0)) {
+        let tp_1 = cell(&e1);
+        wr(&there_0, &add(&rd(&there_0), &mul(&elem(&rd(&tp_1), &1.0), &call(&self_, "bodily", args![add(&mul(&rd(&b_0), &get(&self_, "cells")), &elem(&rd(&tp_1), &0.0))]))));
+      };
+      let beyond_0 = cell(&Value::Null); wr(&beyond_0, &sub(&1.0, &call(&self_, "inside", args![rd(&ts_0)])));
+      if truthy(&gt(&rd(&beyond_0), &0.0)) {
+        wr(&there_0, &add(&rd(&there_0), &mul(&rd(&beyond_0), &call(&self_, "bodily", args![add(&mul(&rd(&b_0), &get(&self_, "cells")), &rd(&q_0))]))));
+      }
+      return own(&div(&mul(&mul(&rd(&written_0), &rd(&others_0)), &(sub(&1.0, &mul(&0.5, &rd(&there_0))))), &(add(&0.5, &mul(&0.5, &(sub(&call(&self_, "bodily", args![rd(&i_0)]), &rd(&there_0))))))));
+      Value::Null
+    }
+  }
+  pub mod m_led_at {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+    let who_0 = cell(&arg(a1, 0)); let c__0 = cell(&arg(a1, 1));
+      let k_0 = cell(&Value::Null); wr(&k_0, &(if truthy(&eq(&rd(&who_0), &Value::Null)) { own(&neg(&1.0)) } else { own(&m_index_of(&get(&self_, "holes"), args![rd(&who_0)])) }));
+      let key_0 = cell(&Value::Null); wr(&key_0, &sv!["", &tos(&rd(&k_0)), ":", &tos(&rd(&c__0)), ""]);
+      return own(&or_else(&elem(&get(&self_, "led"), &rd(&key_0)), || own(&filled(&get(&self_, "A"), &0.0))));
+      Value::Null
+    }
+  }
   pub mod m_sinks_at {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let c__0 = cell(&arg(a1, 0));
       let x_0 = cell(&Value::Null); wr(&x_0, &0.0);
       let y_0 = cell(&Value::Null); wr(&y_0, &0.0);
+      let led_0 = cell(&Value::Null); wr(&led_0, &call(&self_, "led_at", args![call(&self_, "source_at", args![rd(&c__0)]), rd(&c__0)]));
       for i1 in 0..(num(&get(&self_, "A")).ceil() as i64) {
         let b_1 = cell(&(i1 as f64));
-        let s_1 = cell(&Value::Null); wr(&s_1, &elem(&get(&self_, "swallow"), &add(&mul(&rd(&b_1), &get(&self_, "cells")), &rd(&c__0))));
+        let s_1 = cell(&Value::Null); wr(&s_1, &elem(&rd(&led_0), &rd(&b_1)));
         wr(&x_0, &add(&rd(&x_0), &div(&mul(&rd(&s_1), &call(&self_, "hop_x", args![rd(&b_1)])), &get(&self_, "K"))));
         wr(&y_0, &add(&rd(&y_0), &div(&mul(&rd(&s_1), &call(&self_, "hop_y", args![rd(&b_1)])), &get(&self_, "K"))));
       };
@@ -2938,13 +3028,14 @@ pub mod c_Field {
   pub mod m_drift_from {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-    let c__0 = cell(&arg(a1, 0)); let d_0 = cell(&arg(a1, 1));
+    let c__0 = cell(&arg(a1, 0)); let d_0 = cell(&arg(a1, 1)); let who_0 = cell(&arg(a1, 2));
       let x_0 = cell(&Value::Null); wr(&x_0, &0.0);
       let y_0 = cell(&Value::Null); wr(&y_0, &0.0);
       let came_0 = cell(&Value::Null); wr(&came_0, &call(&self_, "opposite", args![rd(&d_0)]));
+      let led_0 = cell(&Value::Null); wr(&led_0, &call(&self_, "led_at", args![rd(&who_0), rd(&c__0)]));
       for i1 in 0..(num(&get(&self_, "A")).ceil() as i64) {
         let b_1 = cell(&(i1 as f64));
-        let s_1 = cell(&Value::Null); wr(&s_1, &elem(&get(&self_, "swallow"), &add(&mul(&rd(&b_1), &get(&self_, "cells")), &rd(&c__0))));
+        let s_1 = cell(&Value::Null); wr(&s_1, &elem(&rd(&led_0), &rd(&b_1)));
         let along_1 = cell(&Value::Null); wr(&along_1, &(if truthy(&eq(&rd(&b_1), &rd(&came_0))) { own(&rd(&d_0)) } else { own(&rd(&b_1)) }));
         wr(&x_0, &add(&rd(&x_0), &div(&mul(&rd(&s_1), &call(&self_, "hop_x", args![rd(&along_1)])), &get(&self_, "K"))));
         wr(&y_0, &add(&rd(&y_0), &div(&mul(&rd(&s_1), &call(&self_, "hop_y", args![rd(&along_1)])), &get(&self_, "K"))));
@@ -3629,6 +3720,7 @@ pub mod c_Field {
               Value::Null
             }) }])) {
               get(&self_, "locate");
+              get(&self_, "lead");
               get(&self_, "carry");
             }
           }
@@ -3784,6 +3876,10 @@ pub mod c_Field {
     c.getter("sweep", g_sweep::f);//<
     c.getter("tally", g_tally::f);//<
     c.getter("locate", g_locate::f);//<
+    c.field("led", |self_: &Value| -> Value { own(&node()) });//<
+    c.getter("lead", g_lead::f);//<
+    c.method("others_fold", m_others_fold::f);//<
+    c.method("led_at", m_led_at::f);//<
     c.method("sinks_at", m_sinks_at::f);//<
     c.method("drift_from", m_drift_from::f);//<
     c.method("owns", m_owns::f);//<

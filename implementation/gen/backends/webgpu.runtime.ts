@@ -49,7 +49,7 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
   A = Math.max(8, A & ~1);
   tags = Math.max(1, tags);
   const cells = N * N;
-  const planes = 11 + 2 * (tags - 1);
+  const planes = 12 + 2 * (tags - 1);
   const slots = 8 + tags;
   const ENTRIES = (1 + K * K) * MAXH * A;
 
@@ -122,8 +122,8 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
   let gathered = new Float32Array(0);
   /* where each body's neighbours' folds sit in `gathered`: cell -> offset of its block of A */
   const around = new Map<number, number>();
-  /* and how much of each of those neighbours its own neighbours swallowed: cell -> offset of its block of A */
-  const swallowed = new Map<number, number>();
+  /* and what other bodies' rays folded of each cell a body may step onto (Field.led): body and cell -> offset of its block of A */
+  const swallowed = new Map<string, number>();
   const entries: number[] = [];
   const backing = {
     geometry,
@@ -139,8 +139,6 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
     source_at: (c: number) => blocks[c] > 0 ? holes[blocks[c] - 1] : null,
     was_at: (a: number, c: number) => { const h = blocks[c] - 1; return h >= 0 && h < MAXH ? gathered[h * A + a] : 0; },
     /* the folds at a body's cell as the tick opened, per heading, as folds of the lattice's ways (Field.folds_at) */
-    /* where a cell has gone (Field.drift_at): the mean of its swallowed shares, off the folds gathered around the bodies - a neighbour of a neighbour that was not gathered counts as standing */
-    /* where a cell has gone (Field.drift_at): the mean of its swallowed shares, off the swallow gathered at the bodies' neighbours; a body's own cell stands */
     /* where a body's own cell is going (Field.sinks_at): into each hub that swallowed it, by that hub's share, off the block gathered for it */
     sinks_at: (c: number) => {
       const nh = Math.min(holes.length, MAXH), h = blocks[c] - 1; let x = 0, y = 0;
@@ -148,8 +146,8 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
       return new physics.Vector({ components: [x, y] });
     },
     /* where a landing at c along d has gone (Field.drift_from): its sender's share leads through, a step further along d; other hubs' shares lead into them */
-    drift_from: (c: number, d: number) => {
-      const off = swallowed.get(c); let x = 0, y = 0; const from = (d + A / 2) % A;
+    drift_from: (c: number, d: number, who: any) => {
+      const off = swallowed.get(`${holes.indexOf(who)}:${c}`); let x = 0, y = 0; const from = (d + A / 2) % A;
       if (off !== undefined) for (let b = 0; b < A; b++) { const s = gathered[off + b] ?? 0; const along = b === from ? d : b; x += s * HX[along] / K; y += s * HY[along] / K; }
       return new physics.Vector({ components: [x, y] });
     },
@@ -245,7 +243,7 @@ export async function gpu(N: number, A = 96, K = 3, tags = 1, theory?: any, DEG 
       const nh = Math.min(holes.length, MAXH);
       gathered = nh ? await read(st, (3 + 2 * A) * nh * A, (10 + 2 * (tags - 1)) * cells * A * 4) : new Float32Array(0);
       around.clear(); swallowed.clear();
-      holes.slice(0, nh).forEach((h, k) => { const cell = h.cells[0]; if (!cell) return; for (let a = 0; a < A; a++) { const nc = backing.hop_from(cell.index, a); if (nc >= 0) { around.set(nc, 2 * nh * A + (k * A + a) * A); swallowed.set(nc, (2 + A) * nh * A + (k * A + a) * A); } } });
+      holes.slice(0, nh).forEach((h, k) => { const cell = h.cells[0]; if (!cell) return; for (let a = 0; a < A; a++) { const nc = backing.hop_from(cell.index, a); if (nc >= 0) around.set(nc, 2 * nh * A + (k * A + a) * A); const on = backing.near_from(cell.index, a); if (on >= 0) swallowed.set(`${k}:${on}`, (2 + A) * nh * A + (k * A + a) * A); } });
       entries.length = 0;
       physics.Bodies.radiate(backing, rules, holes);
       if (entries.length) device.queue.writeBuffer(dirb, (A + 2 * MAXH + CN) * 16, new Float32Array(entries.slice(0, ENTRIES * 4)));

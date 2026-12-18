@@ -1513,7 +1513,7 @@ static void C_Cell(Cls& c) {
   });
   c.method("drift", [](Value self, const Args& a1) -> Value {
     auto d_0 = cell(arg(a1, 0));
-    return call(get(self, S<"of">()), S<"drift_from">(), { get(self, S<"index">()), d_0->v });
+    return call(get(self, S<"of">()), S<"drift_from">(), { get(self, S<"index">()), d_0->v, get(self, S<"source">()) });
     return null;
   });
   c.getter("potential", [](Value self, const Args& a1) -> Value {
@@ -1598,6 +1598,7 @@ static void C_Bodies(Cls& c) {
       auto h_1 = cell(e1);
       set(h_1->v, S<"stepped">(), false);
       set(h_1->v, S<"moved_along">(), null);
+      set(h_1->v, S<"per_way">(), get(h_1->v, S<"sends">()));
     };
     return null;
   });
@@ -1687,8 +1688,10 @@ static void C_Hole(Cls& c) {
     return true;
     return null;
   });
-  c.getter("per_way", [](Value self, const Args& a1) -> Value {
-    return div(get(self, S<"mass">()), get(get(self, S<"world">()), S<"DEG">()));
+  c.field("per_way", [](const Value& self) -> Value { return 0.0; });
+  c.getter("sends", [](Value self, const Args& a1) -> Value {
+    auto sent_0 = cell(); sent_0->v = mul(div(get(self, S<"mass">()), get(get(self, S<"world">()), S<"DEG">())), (sub(1.0, get(call(self, S<"velocity">(), { 0.0 }), S<"norm">()))));
+    return (truthy(gt(sent_0->v, 1.0)) ? Value(1.0) : Value(sent_0->v));
     return null;
   });
   c.getter("px_now", [](Value self, const Args& a1) -> Value {
@@ -1994,13 +1997,88 @@ static void C_Field(Cls& c) {
     };
     return null;
   });
+  c.field("led", [](const Value& self) -> Value { return make(S<"Node">(), { }); });
+  c.getter("lead", [](Value self, const Args& a1) -> Value {
+    set(self, S<"led">(), make(S<"Node">(), { }));
+    for (double i1 = 0, n1 = num(len(get(self, S<"holes">()))); i1 < n1; i1++) {
+      auto k_1 = cell(i1);
+      auto h_1 = cell(); h_1->v = elem(get(self, S<"holes">()), k_1->v);
+      for (const Value& e2 : Each(get(h_1->v, S<"cells">()))) {
+        auto cell_2 = cell(e2);
+        auto spots_2 = cell(); spots_2->v = filt(m_concat(list({ get(cell_2->v, S<"index">()) }), m_map(rng(get(self, S<"A">())), fn([=](const Args& a6) -> Value {
+          auto d_5 = cell(arg(a6, 0));
+          return call(self, S<"near_from">(), { get(cell_2->v, S<"index">()), d_5->v });
+          return null;
+        }))), fn([=](const Args& a5) -> Value {
+          auto c__4 = cell(arg(a5, 0));
+          return ge(c__4->v, 0.0);
+          return null;
+        }));
+        for (const Value& e3 : Each(spots_2->v)) {
+          auto c__3 = cell(e3);
+          auto key_3 = cell(); key_3->v = "" + str(k_1->v) + ":" + str(c__3->v) + "";
+          auto got_3 = cell(); got_3->v = m_map(rng(get(self, S<"A">())), fn([=](const Args& a6) -> Value {
+            auto b_5 = cell(arg(a6, 0));
+            return call(self, S<"others_fold">(), { get(h_1->v, S<"tag">()), c__3->v, b_5->v });
+            return null;
+          }));
+          auto total_3 = cell(); total_3->v = m_sum(got_3->v);
+          setAt(get(self, S<"led">()), key_3->v, (truthy(gt(total_3->v, 1.0)) ? Value(m_map(got_3->v, fn([=](const Args& a6) -> Value {
+            auto x_5 = cell(arg(a6, 0));
+            return div(x_5->v, total_3->v);
+            return null;
+          }))) : Value(got_3->v)));
+        };
+      };
+    };
+    return null;
+  });
+  c.method("others_fold", [](Value self, const Args& a1) -> Value {
+    auto tag_0 = cell(arg(a1, 0)); auto c__0 = cell(arg(a1, 1)); auto b_0 = cell(arg(a1, 2));
+    auto q_0 = cell(); q_0->v = call(self, S<"hop_from">(), { c__0->v, b_0->v });
+    if (truthy(lt(q_0->v, 0.0))) {
+      return 0.0;
+    }
+    auto a_0 = cell(); a_0->v = call(self, S<"opposite">(), { b_0->v });
+    auto i_0 = cell(); i_0->v = add(mul(a_0->v, get(self, S<"cells">())), q_0->v);
+    auto whole_0 = cell(); whole_0->v = elem(get(self, S<"was">()), i_0->v);
+    if (truthy(le(whole_0->v, 0.0))) {
+      return 0.0;
+    }
+    auto mine_0 = cell(); mine_0->v = (truthy(((truthy((truthy(eq(tag_0->v, null)) || truthy(lt(tag_0->v, 1.0)))) || truthy(ge(tag_0->v, get(self, S<"tags">())))))) ? Value(0.0) : Value(div(elem(elem(get(self, S<"by">()), sub(tag_0->v, 1.0)), i_0->v), whole_0->v)));
+    auto others_0 = cell(); others_0->v = sub(call(self, S<"bodily">(), { i_0->v }), mine_0->v);
+    auto written_0 = cell(); written_0->v = mul((sub(elem(get(self, S<"fold">()), i_0->v), elem(get(self, S<"fold_was">()), i_0->v))), get(self, S<"edge">()));
+    if (truthy((truthy(le(others_0->v, 0.0)) || truthy(le(written_0->v, 0.0))))) {
+      return 0.0;
+    }
+    auto ts_0 = cell(); ts_0->v = call(self, S<"hop">(), { q_0->v, a_0->v });
+    auto there_0 = cell(); there_0->v = 0.0;
+    for (const Value& e1 : Each(ts_0->v)) {
+      auto tp_1 = cell(e1);
+      there_0->v = add(there_0->v, mul(elem(tp_1->v, 1.0), call(self, S<"bodily">(), { add(mul(b_0->v, get(self, S<"cells">())), elem(tp_1->v, 0.0)) })));
+    };
+    auto beyond_0 = cell(); beyond_0->v = sub(1.0, call(self, S<"inside">(), { ts_0->v }));
+    if (truthy(gt(beyond_0->v, 0.0))) {
+      there_0->v = add(there_0->v, mul(beyond_0->v, call(self, S<"bodily">(), { add(mul(b_0->v, get(self, S<"cells">())), q_0->v) })));
+    }
+    return div(mul(mul(written_0->v, others_0->v), (sub(1.0, mul(0.5, there_0->v)))), (add(0.5, mul(0.5, (sub(call(self, S<"bodily">(), { i_0->v }), there_0->v))))));
+    return null;
+  });
+  c.method("led_at", [](Value self, const Args& a1) -> Value {
+    auto who_0 = cell(arg(a1, 0)); auto c__0 = cell(arg(a1, 1));
+    auto k_0 = cell(); k_0->v = (truthy(eq(who_0->v, null)) ? Value(neg(1.0)) : Value(m_index_of(get(self, S<"holes">()), who_0->v)));
+    auto key_0 = cell(); key_0->v = "" + str(k_0->v) + ":" + str(c__0->v) + "";
+    return orElse(elem(get(self, S<"led">()), key_0->v), [&]() -> Value { return filled(get(self, S<"A">()), 0.0); });
+    return null;
+  });
   c.method("sinks_at", [](Value self, const Args& a1) -> Value {
     auto c__0 = cell(arg(a1, 0));
     auto x_0 = cell(); x_0->v = 0.0;
     auto y_0 = cell(); y_0->v = 0.0;
+    auto led_0 = cell(); led_0->v = call(self, S<"led_at">(), { call(self, S<"source_at">(), { c__0->v }), c__0->v });
     for (double i1 = 0, n1 = num(get(self, S<"A">())); i1 < n1; i1++) {
       auto b_1 = cell(i1);
-      auto s_1 = cell(); s_1->v = elem(get(self, S<"swallow">()), add(mul(b_1->v, get(self, S<"cells">())), c__0->v));
+      auto s_1 = cell(); s_1->v = elem(led_0->v, b_1->v);
       x_0->v = add(x_0->v, div(mul(s_1->v, call(self, S<"hop_x">(), { b_1->v })), get(self, S<"K">())));
       y_0->v = add(y_0->v, div(mul(s_1->v, call(self, S<"hop_y">(), { b_1->v })), get(self, S<"K">())));
     };
@@ -2008,13 +2086,14 @@ static void C_Field(Cls& c) {
     return null;
   });
   c.method("drift_from", [](Value self, const Args& a1) -> Value {
-    auto c__0 = cell(arg(a1, 0)); auto d_0 = cell(arg(a1, 1));
+    auto c__0 = cell(arg(a1, 0)); auto d_0 = cell(arg(a1, 1)); auto who_0 = cell(arg(a1, 2));
     auto x_0 = cell(); x_0->v = 0.0;
     auto y_0 = cell(); y_0->v = 0.0;
     auto came_0 = cell(); came_0->v = call(self, S<"opposite">(), { d_0->v });
+    auto led_0 = cell(); led_0->v = call(self, S<"led_at">(), { who_0->v, c__0->v });
     for (double i1 = 0, n1 = num(get(self, S<"A">())); i1 < n1; i1++) {
       auto b_1 = cell(i1);
-      auto s_1 = cell(); s_1->v = elem(get(self, S<"swallow">()), add(mul(b_1->v, get(self, S<"cells">())), c__0->v));
+      auto s_1 = cell(); s_1->v = elem(led_0->v, b_1->v);
       auto along_1 = cell(); along_1->v = (truthy(eq(b_1->v, came_0->v)) ? Value(d_0->v) : Value(b_1->v));
       x_0->v = add(x_0->v, div(mul(s_1->v, call(self, S<"hop_x">(), { along_1->v })), get(self, S<"K">())));
       y_0->v = add(y_0->v, div(mul(s_1->v, call(self, S<"hop_y">(), { along_1->v })), get(self, S<"K">())));
@@ -2581,6 +2660,7 @@ static void C_Field(Cls& c) {
             return null;
           })))) {
             get(self, S<"locate">());
+            get(self, S<"lead">());
             get(self, S<"carry">());
           }
         }
