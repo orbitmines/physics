@@ -35,6 +35,21 @@ Limits found:
 - An open box edge screens by itself (about 1/(1 + 2 rho X)); an even box puts the body off centre and fakes a push.
 - `ways-pull.mjs` continues the edge for a settled field only; it is wrong for a moving body.
 
-Not checked yet: an actual orbit; light bending with no turning (the held clock needs only the summed pull, but S.v's 1 - 2u has
-no local source); whether straight movement locks an exact, unaveraged vacuum into a cycle, as it did on 8 December on 10-wide
-eight ways; the a_0 chain, which reads the turn.
+## B on the Field's flat box (`flat-box.mjs`, a prototype beside the Field; G's rules and Field.ray are unchanged)
+Headings 32, 3 cells a c-bar, pull should fall as 1/R here. `job=net|coast|ring|path|orbit`, see the script's arguments.
+- Pull, less the same body run alone at the same spot, x R / both masses, 96 ways, shares .02/.02, R 2-6: 4.7 3.8 4.6 4.0 4.9 e-4,
+  the same on both. At share .4 it fails: 5.5 falls to 1.2 e-4 on the strong one. At 8 ways the sign is wrong (repels).
+- Ring: every part pulled in, net push 0.
+- Orbit, share .1 heavy (held), .005 light, start 4 c-bar, in 3000 ticks: 96 ways (light one .05) no lap; 1000 ways 2 laps, the
+  second out to 28 c-bar; 10000 ways 6 laps, distance 4.0-4.5 growing to 4.8-6.8; 30000 ways 7 laps, 4.0-4.5 to 4.5-5.2.
+  Both free, 10000 ways, 151 box: 3 laps in 1800 ticks, heavy one wandered 6.9 c-bar.
+Two things drive an orbit outward:
+1. Self-push: a moving body pushes itself on, per mass and speed 2.3e-3 a tick at 96 ways, 9.8e-5 at 10000 (light one 1.92 heavy).
+   At a fixed mass the pull shrinks with it, so more ways help only with the share per way kept.
+2. Standing behind: a body that waits and then jumps a whole c-bar stands half a step behind its motion, which tilts the pull
+   forward by about 1/(2R). Gone with the averaged step (`glide=1`: moves v a tick, emits 1 - v of them).
+Trap: the open box edge throws an off-centre heavy body out; hold it (`hold=1`) or use a bigger box.
+
+Not checked yet: light bending with no turning (the held clock needs only the summed pull, but S.v's 1 - 2u has no local source);
+whether straight movement locks an exact, unaveraged vacuum into a cycle, as it did on 8 December on 10-wide eight ways; the a_0
+chain, which reads the turn and the density at 8 ways.
