@@ -174,4 +174,14 @@ Response to n:
   and NOT changed by n beyond a percent or two. A first run (line picked whatever its length) piled rays up and is void.
 No power of 1/2 at the weak end in any of them, so no a_0. This is every reading run, not a proof for all readings.
 
+Why the response is proportional: points less rays is fixed, so 2 P - rays = C - n, and a settled vacuum holds f rays a point, so P = (C - n)/(2 - f).
+With f ~ .66 that is -.75 n; measured -.70 to -.74. A root could only come from f itself going as the root of n. None does.
+
+## Folding on one axis tying the others (`line-folding/merging.mjs`)
+A fold makes its two points one, with the axes of both (DEG changes by folding). Creation asks the whole point, then: two points / as many
+points as were folded in / stays one. Lines wired to points at random, 2 to 4 axes a point; not yet a wiring with neighbours in a real plane or space.
+- One point takes most of the vacuum in all of them: .66-.89 of all places, the same at 1, 4 and 16 times the size. Not a stable vacuum.
+- "Two" and "one": creation all but stops. "Handed back" goes on (made = folded = .04 a tick at 2 axes), still with the one big point.
+- Handed back, against n, 4 seeds: space 1.1278 1.1261 1.1214 1.1069 1.0566 .9040 at n 0 .003 .01 .03 .1 .3. In proportion (-.7 n). No root.
+
 Not every requirement is met; G's rules and Field.ray are unchanged.
