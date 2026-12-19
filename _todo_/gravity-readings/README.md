@@ -121,3 +121,25 @@ What it does (flat box, a source of fixed size, the share of its points that are
 What a reading that gives both has to have: a vacuum on a tipping point; the same pull for every body; proportional at the strong end.
 
 Not every requirement is met; G's rules and Field.ray are unchanged.
+
+## The vacuum as it pulses, with points really folding (`line-folding/`)
+Asked per axis, with straight rays, a line is a world of its own and runs exactly: no averaging. Create reads the tick as it opened, a
+ray on a point stops it creating; a run of meetings folds into one point, a neutral point becomes two. Mirror-symmetric, nothing drawn
+but the emission where a chance is given.
+Comes out of the rules, nothing added:
+- The empty line pulses (20 <-> 40 points between two marks) and grows only at its two ends.
+- A pair let go on one parity of tick does nothing; on the other it puts the vacuum round the body out of phase with the rest, and the
+  wall between the two spreads. Article fact (1), as a phase and not as a ray slipping through.
+- A wall goes at one speed, 4 ticks a point, whatever the emission and however far; lighting every tick is the one exception (body's point not creating).
+- Emission takes space away either side of a body, in proportion to how often it sends (~.75 a point a side for a pair, body's point not creating).
+Does not come out:
+- Pull. Body's point creating: once the walls have met, the distance between two bodies stays as it was, and the folds of a body's
+  point (Transport) come to nought either way, at every emission and gap run, within the spread. Not creating: the room between them
+  GROWS at a rate that does not go with the mass.
+- What stands at a body behind the wall is about a half plus half the rate sent: it hardly knows the mass.
+- A square root. On lines that do not touch each other what a body gets is the sum over its lines, so in proportion to the mass.
+
+So the two readings of Creation close: per axis, lines are apart and the pull is nought; whole point, the pulse does not last (averaged), the
+vacuum settles, and a settled vacuum answers in proportion. Neither gives a_0.
+Left open: folding on one axis changes the point's other axes too, which would tie the lines together. The rules do not say what a neutral point
+becomes in more than one dimension (how many points, joined how), so it has not been run.
