@@ -135,7 +135,7 @@ Comes out of the rules, nothing added:
   tick excepted). With it creating, the speed goes with the emission: 1 to 2 ticks a point (`arrival.mjs` is set to this one).
 - Emission takes space away either side of a body, in proportion to how often it sends (~.75 a point a side for a pair, body's point not creating).
 Does not come out:
-- Pull. Body's point creating: once the walls have met, the distance between two bodies stays as it was, and the folds of a body's
+- **WRONG for a settled vacuum, see "A pull, not averaged": this was run from the perfect pulse.** Pull. Body's point creating: once the walls have met, the distance between two bodies stays as it was, and the folds of a body's
   point (Transport) come to nought either way, at every emission and gap run, within the spread. Not creating: the room between them
   GROWS at a rate that does not go with the mass.
 - What stands at a body behind the wall is about a half plus half the rate sent: it hardly knows the mass.
@@ -162,7 +162,7 @@ bodies sending, 0 after counting the pairs sent, the pairs made on a body's own 
   conserved flux, with no separate kind of ray.
 - A settled vacuum has no net growth: made = folded. (Article: "not actual growth on net".)
 - It slips only where k > 1 pairs meet on one edge: 2k rays go, one point does. That is a real net growth.
-Not shown: that the missing space pulls. In one dimension the pull is still nought.
+That it pulls: see "A pull, not averaged" below.
 
 Response to n:
 - Pulse kept (per axis, one way, n up to .03): made = .5 - n.
@@ -183,5 +183,30 @@ points as were folded in / stays one. Lines wired to points at random, 2 to 4 ax
 - One point takes most of the vacuum in all of them: .66-.89 of all places, the same at 1, 4 and 16 times the size. Not a stable vacuum.
 - "Two" and "one": creation all but stops. "Handed back" goes on (made = folded = .04 a tick at 2 axes), still with the one big point.
 - Handed back, against n, 4 seeds: space 1.1278 1.1261 1.1214 1.1069 1.0566 .9040 at n 0 .003 .01 .03 .1 .3. In proportion (-.7 n). No root.
+- On a sphere of random great circles (real neighbours, no lattice, `merging-sphere.mjs`, 40 to 160 circles) the same: one point holds .72-.87.
+- One fold a point a tick instead of a whole run (extra meetings cancel without a fold, or wait): same swallowing, same proportional answer.
+
+## A pull, not averaged (`line-folding/pull.mjs`, `two-bodies.mjs`)
+Closed folding lines, vacuum settled from disorder, W axes having to be neutral together (the other axes drawn from other lines at random),
+a body's point creating as any other, rays straight, a body lighting its own point. Pull = folds on its two edges, one side less the other.
+A stream n with its source to the left, a body sending at s:
+- Toward the source, and turned round with the stream (n = -.2, .2: -.045, +.045 at W 1). Nought, within scatter, without a stream or for a silent body.
+- Weak end, power of the stream: W 1, n .0025-.02: .98 (.87-1.09), root misfit 27 on 3. W 4, n .01-.08: .91 +- .07.
+  Own sending, s .0125-.05: 1.17 +- .08 (W 1), .85 +- .08 (W 4). Both level off when strong.
+- Body's point NOT creating: a silent or light body is pushed away at W 2-8, a heavier one pulled. Bodies do not fall alike; out.
+Two bodies on a line, 300 points apart, W 1 (late mean on b / on a): sending .1,.2: .0316/.0317; .2,.1: .0318/.0312; .1,.1: .0205/.0219; .2,.2:
+.0475/.0511; silent: 0/0. Equal and opposite. At these strengths doubling one gives x1.5: levelling off and a line filling up, not the weak end.
+- At W 2 and 4 the two sides agree less well (W 4, .2,.1: .0084/.0030, each +-.0013): the arrival is late there and the window catches it. Not settled.
+- The space between them goes too: 293 to 157 points in 1000 ticks (.1,.1), against 298 to 259 silent. At W 2, 4 a silent pair also closes
+  (299 to 196, 247): a creating body's point makes rays without making a point.
+Not tested here: more than one dimension of real distance (1/R^2 is read off the conserved flux), motion, orbits, arrival at c-bar (the front takes
+longer with more axes: on b by ~450 ticks at W 1, ~550-650 at W 2 and 4, 300 points).
+
+## a_0 against the pull itself
+Power of the stream, n .01-.08, 8 seeds, misfit on 3 at power 1 and at 1/2:
+W1 extra cancels .85, 10.6, 56.6; W1 extra waits .83, 12.8, 69.0; W2 .88, 25, 260; W3 .93, 2.6, 123; W4 extra cancels 1.02, .3, 101; W4 extra waits
+1.14, 12.5, 165; W8 1.28, 6.5, 48. A root is out in each. Those off 1 were not followed down to weaker streams, as W 1 was (.81 there became .98).
+Everything in the rules a pull could come through is now covered: what rays carry and what space goes missing are fixed by the exact law, in proportion
+to what is sent; the folds are measured, in proportion. So in these readings a_0 is not there to be derived; it needs something that is not in them.
 
 Not every requirement is met; G's rules and Field.ray are unchanged.

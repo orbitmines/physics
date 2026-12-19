@@ -1,0 +1,26 @@
+// LINES TIED BY FOLDING. A place on a line belongs to a point; a point holds places on several lines (its axes). Folding an edge makes its two points one, axes of both. Creation asks the whole point.
+// back: two = becomes two points, every axis in both | hand = as many points as give each W axes again | one = lights every axis and stays one point
+const a=Object.fromEntries(process.argv.slice(2).map(q=>q.split("=")));const W=2,K=+(a.K??60),N=2*(K-1),T=+(a.T??1600),back=a.back??"two",mix=+(a.mix??.2),n=+(a.n??0),MAX=+(a.max??300000);
+let s=+(a.seed??1)*7919+13;const q=()=>{s=(s*48271)%2147483647;return s/2147483647};
+const PAIR=a.pair??"run";let id=0;const par=[];const find=x=>{while(par[x]!=x){par[x]=par[par[x]];x=par[x]}return x};const fresh=()=>{par.push(par.length);return par.length-1};
+const shuffle=v=>{for(let i=v.length-1;i>0;i--){const j=Math.floor(q()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};
+// K great circles at random on a sphere: every point a crossing of two, neighbours real, nothing open, no lattice
+const g3=()=>{for(;;){const v=[2*q()-1,2*q()-1,2*q()-1],d=Math.hypot(...v);if(d<1&&d>.1)return v.map(x=>x/d)}},cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],unit=v=>{const d=Math.hypot(...v);return v.map(x=>x/d)};
+const C=Array.from({length:K},g3),on=C.map(()=>[]);for(let u=0;u<K;u++)for(let v=u+1;v<K;v++){const x=unit(cr(C[u],C[v]));for(const y of[x,x.map(t=>-t)]){const p=fresh();on[u].push([y,p]);on[v].push([y,p])}}
+let X=on.map((v,k)=>{const e=unit(cr(C[k],g3())),f=cr(C[k],e);v.sort((x,y)=>Math.atan2(dot(x[0],f),dot(x[0],e))-Math.atan2(dot(y[0],f),dot(y[0],e)));return{r:v.map(()=>0),l:v.map(()=>0),p:v.map(x=>x[1]),w:v.map(x=>x[0])}});
+for(const x of X){for(let j=0;j<Math.round(mix*N);j++){x.r[Math.floor(q()*N)]++;x.l[Math.floor(q()*N)]++}const c=n*N,w=Math.floor(c)+(q()<c%1?1:0);for(let j=0;j<w;j++)x.r[Math.floor(q()*N)]++}
+const bal=()=>X.reduce((c,x)=>c+2*x.r.length-x.r.reduce((u,v)=>u+v,0)-x.l.reduce((u,v)=>u+v,0),0);const b0=bal(),h=[];let dead="";
+for(let t=0;t<T&&!dead;t++){const busy=new Uint8Array(par.length);for(const x of X)for(let i=0;i<x.r.length;i++)if(x.r[i]||x.l[i])busy[x.p[i]]=1;
+ let made=0,fold=0;const Y=[];for(const x of X){const z=x.r.length,m=new Int32Array(z),r=new Int32Array(z),l=new Int32Array(z);let b=-1;for(let i=0;i<z;i++)m[i]=z>1?Math.min(x.r[i],x.l[(i+1)%z]):0;const F=new Uint8Array(z);if(PAIR=="run"){for(let i=0;i<z;i++)F[i]=m[i]?1:0}else{const U=new Uint8Array(z),o=[];for(let i=0;i<z;i++)if(m[i])o.push(i);for(let i=o.length-1;i>0;i--){const j=Math.floor(q()*(i+1));[o[i],o[j]]=[o[j],o[i]]}for(const i of o){const j=(i+1)%z;if(!U[i]&&!U[j]){U[i]=U[j]=1;F[i]=1}else if(PAIR=="wait")m[i]=0}}for(let i=0;i<z;i++){r[(i+1)%z]+=x.r[i]-m[i];const p=(i+z-1)%z;l[p]+=x.l[i]-m[p];if(!F[p]&&b<0)b=i}
+  if(b<0){dead="a line folded whole";break}const y={r:[],l:[],p:[],w:[]};for(let c=0;c<z;){const i=(b+c)%z;let u=r[i],v=l[i],e=1,p=x.p[i];while(e<z-c&&F[(b+c+e-1)%z]){const j=(b+c+e)%z;u+=r[j];v+=l[j];const A=find(p),B=find(x.p[j]);if(A!=B)par[B]=A;busy[A]=1;p=A;e++}fold+=e-1;y.r.push(u);y.l.push(v);y.p.push(p);y.w.push(x.w[(b+c+(e>>1))%z]);c+=e}Y.push(y)}
+ if(dead)break;const pts=new Map();Y.forEach((y,k)=>{for(let i=0;i<y.r.length;i++){const p=find(y.p[i]);y.p[i]=p;let o=pts.get(p);if(!o)pts.set(p,o={busy:0,at:[]});if(y.r[i]||y.l[i])o.busy=1;o.at.push([k,i])}});
+ for(const[p,o]of pts){if(busy[p])o.busy=1}
+ const map=new Map(),nid=()=>{map.set(id,id);return id++};id=0;let deg2=0,slots=0,biggest=0;const L=new Map(),Rr=new Map();const named=new Map();
+ for(const[p,o]of pts){const d=o.at.length;deg2+=d*d;slots+=d;if(d>biggest)biggest=d;if(o.busy){named.set(p,nid());continue}
+  const key=([k,i])=>k*1e7+i;if(back=="one"){const c=nid();for(const e of o.at){L.set(key(e),c);Rr.set(key(e),c)}}
+  else if(back=="two"){const c=nid(),f=nid();for(const e of o.at){const g=q()<.5;L.set(key(e),g?c:f);Rr.set(key(e),g?f:c)}}
+  else{const half=shuffle(o.at.flatMap(e=>[[0,e],[1,e]]));const used=new Uint8Array(half.length);for(let i=0;i<half.length;i++){if(used[i])continue;used[i]=1;const c=nid(),A=half[i],pa=Y[A[1][0]].w[A[1][1]];let best=-1,bd=-9;for(let j=i+1;j<half.length;j++){if(used[j]||half[j][1][0]==A[1][0])continue;const B=half[j][1],d2=dot(pa,Y[B[0]].w[B[1]]);if(d2>bd){bd=d2;best=j}}(A[0]?Rr:L).set(key(A[1]),c);if(best>=0){used[best]=1;const B=half[best];(B[0]?Rr:L).set(key(B[1]),c)}}}}
+ X=Y.map((y,k)=>{const o={r:[],l:[],p:[],w:[]};for(let i=0;i<y.r.length;i++){const e=k*1e7+i;if(L.has(e)){o.r.push(0,1);o.l.push(1,0);o.p.push(L.get(e),Rr.get(e));o.w.push(y.w[i],y.w[i]);made++}else{o.r.push(y.r[i]);o.l.push(y.l[i]);o.p.push(named.get(y.p[i]));o.w.push(y.w[i])}}return o});
+ par.length=0;for(let i=0;i<id;i++)par.push(i);const P=X.reduce((c,x)=>c+x.r.length,0);h.push([P/(K*N),made/slots,fold/slots,slots/pts.size,deg2/slots,biggest/slots]);if(P>MAX)dead="ran away"}
+const Z=h.length,f=x=>+x.toPrecision(5);const win=(x,y)=>{const w=h.slice(Math.floor(Z*x),Math.max(Math.floor(Z*x)+1,Math.floor(Z*y)));return w[0]?h[0].map((_,j)=>f(w.reduce((c,v)=>c+v[j],0)/w.length)):[]};
+console.log(JSON.stringify({pair:PAIR,K,back,W,mix,n,seed:+(a.seed??1),ticks:Z,dead,kept:bal()-b0,early:win(.1,.2),mid:win(.4,.6),late:win(.8,1)}))
