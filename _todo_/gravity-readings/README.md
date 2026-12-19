@@ -324,3 +324,27 @@ Rules untouched. The factor 1 + a_0/g that Medium.recur_at holds is OFF (own = 0
   with the rules' own turn: straight on has weight 1 against 2 n_f = 8.8 folded, 1 in 9.8 a step. Field and Medium let source rays go straight and whole; the World
   has no such thing. The levels do not agree on this. (A body that sends nothing has points beside it lean in at R 1 only: nothing is made on its point.)
 Not shown: longer ranges, or a moving body in the World (its own noise a tick is far above such a pull).
+
+## Fixing the levels (`small/fast.mjs`, `vac-show.py`, `pair-world.ts`, `free-world.ts`)
+CORRECTION to the section above: world.ts read the pull off EMPTY points; /S.v acts on the point a body stands on. Its "no pull beyond R 2" is therefore not a
+measurement of the pull on a body. The loss of the current in two steps stands.
+CORRECTION to reading B (straight rays, whole-point creation), called the best so far: it fails in three dimensions, run exactly. The line runs drew a point's other axes
+at random and so hid it.
+- Straight, creation as written: a point that fires fires again next tick, .98 to 1.00 of the time (its own rays meet everything that comes in). The vacuum freezes:
+  rho .57 or .87 at 8 ways by how it started, derived .354; .30/.73 against .167 at 24; .18/.74 against .101 at 48; .09/.54 against .060 at 96.
+- Opposite rays landing on one point meeting too (`meets_at_points`): the same, .56/.85.
+- Creation lighting the NEIGHBOUR's ray, as /S.1 does: no freezing (0 to .29), but rho is still 1.3 to 2.6 times the derived and the body's current is gone after one step, or
+  fades over five, at 8 ways.
+Why they pull against each other: what reaches far is right less left along a line, and only straight motion keeps it; turning mixes the lines, which is
+what makes the vacuum settle at the derived density, and loses it (straight on 1 in 1 + 2 n_f). The continuum takes both at once - a turning vacuum and a body's rays "straight and
+whole" - and the discrete rules do not give both. No permutation run does, so /c, /2 and /S.1 are NOT changed and the levels still differ here.
+FIXED in the source (discrete World only; no theorem changed):
+- `Geometry.steps` was in cells, not c-bar: on BCC8 a step is 1.73 cells, so a body thrown at .5 went at .29. Now a step is 1 c-bar.
+- `Vertex.drift` counted a landing's shift a second time and turned the heading: a lone body did not coast (heading kept -.19 to .29 of 1 after 300 ticks). Now nought, as Field.drift_from
+  is. After both (`coast-world.ts`): thrown at .5 and .9, goes at .497 and .900, heading and size kept; at rest it stays.
+TRIED AND TAKEN OUT: the World never gives a body momentum for being carried: World.commit moves it to the hub before /S.v reads `sinks`, which is then nought. Keeping the
+carry (`Vertex.took`) gives it momentum, but at 8 ways one fold is a whole step: a body lighting every way, at rest before (0 steps in 600 ticks, 3 seeds), is past half c-bar within 9 ticks
+and steps on nearly every tick (`free-world.ts`; its count of mismatches was never settled, do not use it). It breaks "a standing body stays still". OPEN.
+STILL OPEN between the levels: (a) a body's rays, straight and whole in the continuum, scattered in the World; (b) the pull becomes motion in the continuum and not in
+the World. So there is no gravity on a body in the discrete World.
+ROTATION CURVES rechecked after the fixes, factor off: Medium mass^1.000, R^-2.01, circle speed .0090 at R 2 to .0051 at R 6 (mass .01). Not flat; same as before.

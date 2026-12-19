@@ -1,0 +1,5 @@
+{"v":0.5,"steps":"fixed","drift":"rules","seed":1,"speed_in_cbar":0.49666666666666665,"landings_shifted":0,"heading_kept":1,"size_kept":1}
+{"v":0.5,"steps":"fixed","drift":"rules","seed":3,"speed_in_cbar":0.49666666666666665,"landings_shifted":0,"heading_kept":1,"size_kept":1}
+{"v":0.5,"steps":"fixed","drift":"rules","seed":2,"speed_in_cbar":0.49666666666666665,"landings_shifted":0,"heading_kept":1,"size_kept":1}
+{"v":0.9,"steps":"fixed","drift":"rules","seed":1,"speed_in_cbar":0.9,"landings_shifted":0,"heading_kept":1.0000000000000002,"size_kept":1}
+{"v":0,"steps":"fixed","drift":"rules","seed":1,"speed_in_cbar":0,"landings_shifted":0,"heading_kept":0,"size_kept":null}

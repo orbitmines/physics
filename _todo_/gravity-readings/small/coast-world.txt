@@ -1,0 +1,10 @@
+{"v":0.5,"steps":"fixed","drift":"cbar","seed":1,"speed_in_cbar":0.7333333333333333,"landings_shifted":42,"heading_kept":0.9898445860842164,"size_kept":1}
+{"v":0.5,"steps":"fixed","drift":"cbar","seed":2,"speed_in_cbar":0.8466666666666667,"landings_shifted":70,"heading_kept":-0.3997283584161417,"size_kept":1.0000000000000022}
+{"v":0.5,"steps":"fixed","drift":"none","seed":1,"speed_in_cbar":0.49666666666666665,"landings_shifted":60,"heading_kept":1,"size_kept":1}
+{"v":0.5,"steps":"fixed","drift":"none","seed":2,"speed_in_cbar":0.49666666666666665,"landings_shifted":44,"heading_kept":1,"size_kept":1}
+{"v":0.5,"steps":"fixed","drift":"rules","seed":1,"speed_in_cbar":0.8366666666666667,"landings_shifted":52,"heading_kept":0.13276165533461132,"size_kept":1.000000000000007}
+{"v":0.5,"steps":"fixed","drift":"rules","seed":2,"speed_in_cbar":0.89,"landings_shifted":62,"heading_kept":0.37421855908241236,"size_kept":1.0000000000000056}
+{"v":0.5,"steps":"old","drift":"none","seed":1,"speed_in_cbar":0.2866666666666667,"landings_shifted":28,"heading_kept":1,"size_kept":1}
+{"v":0.5,"steps":"old","drift":"none","seed":2,"speed_in_cbar":0.2866666666666667,"landings_shifted":23,"heading_kept":1,"size_kept":1}
+{"v":0.5,"steps":"old","drift":"rules","seed":1,"speed_in_cbar":0.5533333333333333,"landings_shifted":44,"heading_kept":-0.19131139654712576,"size_kept":1.000000000000002}
+{"v":0.5,"steps":"old","drift":"rules","seed":2,"speed_in_cbar":0.5933333333333334,"landings_shifted":32,"heading_kept":0.2894154070435144,"size_kept":1.000000000000005}

@@ -1,0 +1,26 @@
+creation lights next points no  ways 8   start even  derived 0.3269 measured 0.4446 | a point that fired fires again next tick 0.000
+creation lights next points no  ways 8   start mixed derived 0.3269 measured 0.4446 | a point that fired fires again next tick 0.000
+creation lights next points no  ways 24  start even  derived 0.1618 measured 0.4197 | a point that fired fires again next tick 0.000
+creation lights next points no  ways 24  start mixed derived 0.1618 measured 0.3217 | a point that fired fires again next tick 0.002
+creation lights next points no  ways 48  start even  derived 0.0997 measured 0.1649 | a point that fired fires again next tick 0.150
+creation lights next points no  ways 48  start mixed derived 0.0997 measured 0.1767 | a point that fired fires again next tick 0.016
+creation lights next points yes ways 8   start even  derived 0.3259 measured 0.4188 | a point that fired fires again next tick 0.148
+creation lights next points yes ways 8   start mixed derived 0.3259 measured 0.4189 | a point that fired fires again next tick 0.148
+creation lights next points yes ways 24  start even  derived 0.1539 measured 0.3874 | a point that fired fires again next tick 0.110
+creation lights next points yes ways 24  start mixed derived 0.1539 measured 0.2425 | a point that fired fires again next tick 0.060
+creation lights next points yes ways 48  start even  derived 0.0937 measured 0.1601 | a point that fired fires again next tick 0.286
+creation lights next points yes ways 48  start mixed derived 0.0937 measured 0.1566 | a point that fired fires again next tick 0.279
+creation lights own  points no  ways 8   start even  derived 0.3540 measured 0.8737 | a point that fired fires again next tick 0.999
+creation lights own  points no  ways 8   start mixed derived 0.3540 measured 0.5739 | a point that fired fires again next tick 0.996
+creation lights own  points no  ways 24  start even  derived 0.1665 measured 0.7336 | a point that fired fires again next tick 1.000
+creation lights own  points no  ways 24  start mixed derived 0.1665 measured 0.3018 | a point that fired fires again next tick 0.978
+creation lights own  points no  ways 48  start even  derived 0.1013 measured 0.7391 | a point that fired fires again next tick 1.000
+creation lights own  points no  ways 48  start mixed derived 0.1013 measured 0.1807 | a point that fired fires again next tick 0.991
+8 ways, lights next points no  body 0.00 a way: net rays outward on its line at 1..5 steps [-0.5, 0, 0, 0, 0] again 0.011
+8 ways, lights next points no  body 0.25 a way: net rays outward on its line at 1..5 steps [0.0362, 0, 0, 0, 0] again 0.014
+8 ways, lights next points yes body 0.00 a way: net rays outward on its line at 1..5 steps [-0.6017, -0.2487, -0.1172, -0.0205, -0.0107] again 0.186
+8 ways, lights next points yes body 0.25 a way: net rays outward on its line at 1..5 steps [-0.3253, -0.1441, -0.0672, -0.0223, -0.0202] again 0.187
+8 ways, lights own  points no  body 0.00 a way: net rays outward on its line at 1..5 steps [1, 0, -1, -1, -1] again 0.997
+8 ways, lights own  points no  body 0.25 a way: net rays outward on its line at 1..5 steps [-0.131, -1, -1, -1, -1] again 0.997
+8 ways, lights own  points yes body 0.00 a way: net rays outward on its line at 1..5 steps [-1, -1, -1, -1, -1] again 0.994
+8 ways, lights own  points yes body 0.25 a way: net rays outward on its line at 1..5 steps [-0.1859, -1, -1, -1, -1] again 0.995
