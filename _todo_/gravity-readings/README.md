@@ -209,4 +209,15 @@ W1 extra cancels .85, 10.6, 56.6; W1 extra waits .83, 12.8, 69.0; W2 .88, 25, 26
 Everything in the rules a pull could come through is now covered: what rays carry and what space goes missing are fixed by the exact law, in proportion
 to what is sent; the folds are measured, in proportion. So in these readings a_0 is not there to be derived; it needs something that is not in them.
 
+## How it travels, and the two sides again (`front.mjs`, `two-bodies.mjs`)
+- W 1: what a source sends moves as a block with a sharp edge at ~.3 points a tick, the same shape from tick 100 to 1600. No spreading.
+- W 2, 4, 8: it stays near the source and piles up slower than it is sent (diffuses).
+- Pull taken while apart, sending .2 and .1, 16 runs: W 2 5.79 +- .47 / 6.51 +- .50 (equal); W 4 1.19 +- .29 / 3.17 +- .42 (NOT equal). W 4 is out.
+- Best reading so far: Creation asked per axis, vacuum settled (not the pulse), body's point creates, rays straight, body lights its own point.
+
+## Where to pick up
+1. `coast.mjs` with `coast.runs.txt`: a lone body moving at v, is there a drag? Started, result not read yet.
+2. Then for the same reading: orbit, ring, more than one dimension, whether ~.3 points a tick is the speed of every ray (light too).
+3. a_0: no root in any reading run; needs something not in these readings.
+
 Not every requirement is met; G's rules and Field.ray are unchanged.

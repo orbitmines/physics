@@ -1,0 +1,10 @@
+// HOW WHAT A SOURCE SENDS TRAVELS, unaveraged. One sending body a line, settled vacuum. surplus = right rays less left rays, right of the body, less the same on its left. its mean distance: ~t at a fixed speed, ~t^.5 if it diffuses
+const a=Object.fromEntries(process.argv.slice(2).map(q=>q.split("=")));const W=+(a.W??1),K=+(a.K??64),N=+(a.N??4000),warm=150,T=+(a.T??1600),s=+(a.s??.1),mix=+(a.mix??.2);let z0=+(a.seed??1)*7919+13;const q=()=>{z0=(z0*48271)%2147483647;return z0/2147483647};
+let X=Array.from({length:K},()=>{const r=new Array(N).fill(0),l=new Array(N).fill(0),b=new Array(N).fill(0);for(let j=0;j<mix*N;j++){r[Math.floor(q()*N)]++;l[Math.floor(q()*N)]++}return{r,l,b}});const out=[];let sent=0;
+for(let t=1;t<=warm+T;t++){if(t==warm+1)for(const x of X)x.b[Math.floor(x.r.length/2)]=1;const O=X;X=O.map(x=>{const z=x.r.length,m=new Array(z),r=new Array(z).fill(0),l=new Array(z).fill(0);for(let i=0;i<z;i++)m[i]=Math.min(x.r[i],x.l[(i+1)%z]);for(let i=0;i<z;i++){const p=(i+z-1)%z;r[(i+1)%z]+=x.r[i]-m[i];l[p]+=x.l[i]-m[p]}
+ let b=0;while(m[(b+z-1)%z])b++;const y={r:[],l:[],b:[]};for(let c=0;c<z;){const i=(b+c)%z;let u=r[i],v=l[i],e=1,Q=x.b[i];while(e<z-c&&m[(b+c+e-1)%z]){const j=(b+c+e)%z;u+=r[j];v+=l[j];Q|=x.b[j];e++}
+ let free=e==1&&!x.r[i]&&!x.l[i]&&!u&&!v;if(free)for(let w=1;w<W&&free;w++){const o=O[Math.floor(q()*K)],j=Math.floor(q()*o.r.length);if(o.r[j]||o.l[j])free=false}
+ if(free&&Q){y.r.push(1);y.l.push(1);y.b.push(1)}else if(free){y.r.push(0,1);y.l.push(1,0);y.b.push(0,0)}else{y.r.push(u);y.l.push(v);y.b.push(Q)}c+=e}
+ if(t>warm){const i=y.b.indexOf(1);if(q()<s){y.r[i]++;y.l[i]++;sent++}}return y});
+ const u=t-warm;if([100,200,400,800,1600].includes(u)){const L=Math.floor(Math.min(N*.45,u*1.3+30)),bins=new Array(13).fill(0);let S=0,M=0;for(const x of X){const z=x.r.length,i=x.b.indexOf(1);for(let d=1;d<=Math.min(L,z/2-1);d++){const j=(i+d)%z,k=(i-d+z)%z,v=x.r[j]-x.l[j]-(x.r[k]-x.l[k]);S+=v;M+=v*d;bins[Math.min(12,Math.floor(d/u*10))]+=v}}out.push({u,S:S/K/2,M:M/K/2,bins:bins.map(v=>v/K/2)})}}
+console.log(JSON.stringify({W,s,out}));
