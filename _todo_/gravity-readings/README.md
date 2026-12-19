@@ -248,8 +248,9 @@ a_0: not in any reading run, and the weak end goes the wrong way. Not in the rul
 What was found in the sessions, article and history: the root was never derived. It stands on two arguments. (1) Phase: the vacuum pulses every other tick, a
 body moves or sends, so speeding up makes the beats pile up; since 3 December in the form "the vacuum's growth over an accelerating heading's
 life v/g", a_0 = v H_Lambda. (2) The user, 25 November: space made at the edge of the region of influence pulls by itself ("probably 2, verify").
-New permutation needed to run either: OPPOSITE RAYS LANDING ON ONE POINT MEET TOO (`vac.mjs`, `pm`): "grow", the point stays; "keep", it goes with them.
-G's meeting is across an edge only.
+Needed to run either: OPPOSITE RAYS LANDING ON ONE POINT MEET TOO (`vac.mjs`, `pm`): "grow", the point stays; "keep", it goes with them. Raised on
+8 December (user: "that change is good"), built as the World switch `meets_at_points` with nothing folding (= "grow"), off. It was left off on mean density in
+a small box; its effect on the pulse and on growth was not looked at then.
 - With it the whole-point pulse lasts (2 and 4 axes, thin streams); without it one stray ends it. At 16 axes it ends either way.
 - "grow", settled: the vacuum grows by itself, a tick: .038 (4 axes), .0109 (16), .0018 (64). Every reading before gave 0.
 (1) run, `accel.mjs`. FAILS.
@@ -264,3 +265,5 @@ So there is a region round a mass where the vacuum does not grow, its edge at a 
 mass and the pull there is the same for every mass - a scale like a_0. Read off the local runs, not run in three dimensions. What is NOT there is a pull
 beyond the edge falling as 1/R: made space does not go as the root, and the pull a ray gives is smaller out there, not larger.
 Theorems: the closing g = g_N (1 + a_0/g) is therefore contradicted by these runs, not only underived. Nothing in the rules changed.
+With "grow" on, reading B keeps what was checked at 64 axes: a lone moving body coasts (-.00007 +- .00007) and a standing one is pulled (.00029 +- .00006, the stream
+thinned by the growth). Orbits, 1/R^2 and equal pulls were not rerun with it.
