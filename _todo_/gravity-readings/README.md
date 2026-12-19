@@ -310,3 +310,17 @@ acting on the speed, sqrt(M)/R^2. The only way to 1/R is summing it over the cro
 The table's flow rows were mixed kinds: volume and "fall speed x growth" were already multiplied by H, so accelerations; none changes to a fit.
 One reading does fit: the ball's LEVEL c r_e/R taken as the speed of an inflow that growth keeps up, a = H c r_e/R. Right powers, right size (c H
 put in). It fails: the inflow would be .17 c at 30 kpc for 1e11 suns, and its own change pulls ~1e5 times too hard (M/R^3). No rule makes that flow either.
+
+## G as it is, small scale, discrete and continuous (`small/`: world.ts, show.py, levels.ts, free.ts; *.results.jsonl, world.txt)
+Rules untouched. The factor 1 + a_0/g that Medium.recur_at holds is OFF (own = 0, its default), so nothing is put in.
+- Medium (3D): held body, mass .01 to 8 (per unit equal within .5%), R 2-6: pull goes as mass^1.000, R^-2.01. Circle speed falls .0090 to .0051. Newton, no root, although
+  a_0 there is .0120 and the weakest pull read is 4e-6: the closing asks for 35 times more at R 4, mass .01.
+- Medium, a light body let go: what it gains a tick over the held pull at its place is 1.0000 (mass .01), 1.0002 at most (mass 1), where the closing asks
+  35 and 4. Accelerating adds nothing: /S.v adds `sinks` and no more.
+- Medium with the factor switched on (own = 2): mass^.54, R^-1.03 to -1.17, near flat. So the flat curves come from that typed line, not from the rules run.
+- Field (a flat box): mass^1.000, R^-.93. Its circle speed is level because Newton in two dimensions is 1/R; v goes as M^1/2, not M^1/4. Not evidence.
+- World (BCC8, wrapped, 16 wide, 1024 points, 10 seeds x 500 ticks, a way lit at chance 0, 1/16, 1/4, 1): what the body sends is gone in two steps: net rays
+  outward .49, .047, -.002 +- .001 at R 1, 2, 3. Pull beyond R 2 is nought within .0014 at every strength, so no root AND no Newton there. Cause consistent
+  with the rules' own turn: straight on has weight 1 against 2 n_f = 8.8 folded, 1 in 9.8 a step. Field and Medium let source rays go straight and whole; the World
+  has no such thing. The levels do not agree on this. (A body that sends nothing has points beside it lean in at R 1 only: nothing is made on its point.)
+Not shown: longer ranges, or a moving body in the World (its own noise a tick is far above such a pull).
