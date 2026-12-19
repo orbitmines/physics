@@ -111,6 +111,7 @@ weak end at 8 and 96 ways, and it is 1 at 10^4. None has the root there.
 The exception is a vacuum on a tipping point. There is one in the article's words, "on all axis, a neutral point expands": Creation asked
 PER AXIS of a point instead of the whole point. Then 1 - rho + rho^2 = rho, (1 - rho)^2 = 0: a double root at rho = 1, whatever DEG is;
 nudged, it comes back as 1/(2t) and not exponentially. G.ray asks the whole point.
+**WRONG, see "The measures checked" below: the numbers in this list are the box's own smearing, not the rules.**
 What it does (flat box, a source of fixed size, the share of its points that are there varied 1e-4 to 1):
 - Straight rays, weightless test body, settled (5000 ticks): folds go as mass^.46-.55 up to a share of .1. A real square root.
 - But it bends the wrong way: .43 then .25 as the source gets stronger, never 1. There is no Newton end.
@@ -138,9 +139,39 @@ Does not come out:
   point (Transport) come to nought either way, at every emission and gap run, within the spread. Not creating: the room between them
   GROWS at a rate that does not go with the mass.
 - What stands at a body behind the wall is about a half plus half the rate sent: it hardly knows the mass.
-- A square root. On lines that do not touch each other what a body gets is the sum over its lines, so in proportion to the mass.
+- A square root. (The reason first given here, that separate lines only add up, is not enough: rays following each other on one line do
+  affect each other. Measured instead below.)
 
 So the two readings of Creation close: per axis, lines are apart and the pull is nought; whole point, the pulse does not last (averaged), the
 vacuum settles, and a settled vacuum answers in proportion. Neither gives a_0.
 Left open: folding on one axis changes the point's other axes too, which would tie the lines together. The rules do not say what a neutral point
 becomes in more than one dimension (how many points, joined how), so it has not been run.
+
+## The measures checked (`line-folding/response.mjs`, `conserve*.mjs`, `turning.mjs`, `settled.mjs`, `axis-check.mjs`)
+Wrong before:
+- The per-axis square root (`per-axis.mjs`). With fixed points and exact steps a disturbance never leaves its own point (`axis-check.mjs`);
+  the flat box spread it by interpolating between cells, and it had not settled. That list is void, both ways.
+- The flat box has no made or folded space in it, so a pull out of space was never counted there.
+New measure, no box, walls or bodies: closed lines with points really folding and a fixed density n of surplus rays going one way (what is
+far from a source). How much space is there, made, folded, against n?
+
+An exact law. On a line a creation adds a right ray, a left ray and a point; an annihilation takes one of each. So POINTS LESS RIGHT RAYS,
+and POINTS LESS LEFT RAYS, never change. Checked: moved by 0 from the pulsing start, with 1, 2 or 4 axes having to be neutral together; with two
+bodies sending, 0 after counting the pairs sent, the pairs made on a body's own point, and the open ends. Hence:
+- Each pair a body sends takes one point of space from the vacuum, and that is never made or lost after, only carried. Mass = emission, and a
+  conserved flux, with no separate kind of ray.
+- A settled vacuum has no net growth: made = folded. (Article: "not actual growth on net".)
+- It slips only where k > 1 pairs meet on one edge: 2k rays go, one point does. That is a real net growth.
+Not shown: that the missing space pulls. In one dimension the pull is still nought.
+
+Response to n:
+- Pulse kept (per axis, one way, n up to .03): made = .5 - n.
+- Pulse lost (opposite strays collide; or 2, 4 axes neutral together, where one stray ends it): settled. Space falls by ~.7 n, n .001 to .1.
+  Made does not settle to a trend at one axis: it differs more between seeds than with n below .03.
+- 3 and 8 axes were run from the pulse only: settled too, space in proportion to n there.
+- Whole point, averaged, 8 to 10^6 ways (`settled.mjs`): creation lost goes as n^2 while n is under the vacuum's own density, then up to n^1.
+- Unmet rays turning onto a random line at .003 to 1 a tick (`turning.mjs`, 3 seeds): net growth 0, 8.4e-5, .018, .134 a tick by turning rate,
+  and NOT changed by n beyond a percent or two. A first run (line picked whatever its length) piled rays up and is void.
+No power of 1/2 at the weak end in any of them, so no a_0. This is every reading run, not a proof for all readings.
+
+Not every requirement is met; G's rules and Field.ray are unchanged.

@@ -1,0 +1,5 @@
+// ONE AXIS, averaged, two ways r,l on a line: an independent check of the square root. body at 0..w has share f not creating; profile & flux of holes
+const run=(f,T,N=801,w=1,tf=0)=>{let r=new Float64Array(N).fill(1),l=new Float64Array(N).fill(1);const m=(N-1)/2,body=new Float64Array(N);for(let i=-w;i<=w;i++)body[m+i]=f;
+for(let t=0;t<T;t++){const L=new Float64Array(N+1);for(let i=0;i<N-1;i++)L[i+1]=r[i]*l[i+1];L[0]=l[0];L[N]=r[N-1];const R=new Float64Array(N),Q=new Float64Array(N);for(let i=0;i<N;i++){R[i]=i?r[i-1]-L[i]:0;Q[i]=i<N-1?l[i+1]-L[i+1]:0}for(let i=0;i<N;i++){const P=(1-R[i])*(1-Q[i])*(1-body[i]);r[i]=R[i]+P;l[i]=Q[i]+P}}
+return {r,l,m}};
+for(const f of [1e-5,1e-4,1e-3,1e-2,.1,.5,1]){const o=[];for(const T of [400,4000]){const {r,l,m}=run(f,T);const d=20;o.push(`T${T}: holes right ${(1-r[m+d]).toExponential(3)} left ${(1-l[m+d]).toExponential(3)} diff ${(r[m+d]-l[m+d]).toExponential(3)} folds R-L ${(r[m+d]*l[m+d+1]-r[m+d-1]*l[m+d]).toExponential(2)}`)}console.log(f,o.join(" | "))}

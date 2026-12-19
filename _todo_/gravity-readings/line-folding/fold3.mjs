@@ -2,7 +2,7 @@
 export const V={hold:true,one:false,emit:'all'};
 export function tick(P,st={}){const n=P.length,m=new Array(n).fill(0);for(let i=0;i<n-1;i++)m[i]=Math.min(P[i].r,P[i+1].l);const R=P.map((p,i)=>p.r-m[i]),L=P.map((p,i)=>p.l-(i?m[i-1]:0)),r=new Array(n).fill(0),l=new Array(n).fill(0);let oL=0,oR=0;for(let i=0;i<n;i++){if(i<n-1)r[i+1]+=R[i];else oR+=R[i];if(i)l[i-1]+=L[i];else oL+=L[i]}
  const Q=[];if(oL)Q.push({r:0,l:oL});let i=0;while(i<n){let j=i,a=r[i],b=l[i],bod=P[i].b;while(j<n-1&&m[j]>0){j++;a+=r[j];b+=l[j];if(P[j].b){if(bod)bod=[].concat(bod,P[j].b);else bod=P[j].b}}
-  if(bod&&!V.hold&&j==i&&!a&&!b&&!P[i].r&&!P[i].l)Q.push({r:1,l:1,b:bod});else if(j>i||bod||a||b||P[i].r||P[i].l)Q.push(bod?{r:a,l:b,b:bod}:{r:a,l:b});else Q.push({r:0,l:1},{r:1,l:0});
+  if(bod&&!V.hold&&j==i&&!a&&!b&&!P[i].r&&!P[i].l)(st.own=(st.own||0)+1,Q.push({r:1,l:1,b:bod}));else if(j>i||bod||a||b||P[i].r||P[i].l)Q.push(bod?{r:a,l:b,b:bod}:{r:a,l:b});else Q.push({r:0,l:1},{r:1,l:0});
   for(let k=i;k<=j;k++)if(P[k].b)for(const B of [].concat(P[k].b))st[B]=(m[k]||0)-(k?m[k-1]:0);i=j+1}
  if(oR)Q.push({r:oR,l:0});return Q}
 const N0=k=>Array.from({length:k},()=>({r:0,l:0}));export const at=(P,b)=>P.findIndex(p=>p.b&&[].concat(p.b).includes(b));
