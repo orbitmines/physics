@@ -1,0 +1,25 @@
+needed at 30 kpc, 1e11 suns: 4.3e-11 m/s^2 (Newton 1.5e-11)
+
+                                                                        M^    r^    size/needed
+ball: its volume holds back growth (H^2 x volume/r^2)                   1.50 -2.00    3.4e-07  
+ball: its surface sends                                                 1.00 -2.00    3.6e-01  
+ball: its radius sends (level fixed at its edge, then diffusing)        0.50 -2.00    3.8e+05  
+ball: the LEVEL of what diffuses out of it (no direction in it)         0.50 -1.00    2.1e+00  POWERS FIT
+ball: beyond its edge rays spread over one dimension less               0.50 -1.00    2.1e+00  POWERS FIT
+body: its surface at fixed stuff (M^2/3) sends                          0.67 -2.00    3.6e-01  
+growth held back where rays are, in proportion to them                  1.00 -1.00    2.0e-06  flat, v^2.0 ~ M
+growth held back as measured (rays^1.64)                                1.49 -1.99    5.9e-07  
+vacuum flowing in at fall speed, carried on by growth: H sqrt(2GM/r)    0.50 -0.50    7.1e-03  
+two flows crossing: fall speed x c / r                                  0.50 -1.50    1.3e+03  
+growth through the body's OWN turning time v/g                          0.67 -1.00    3.6e-01  flat, v^3.0 ~ M
+growth through ONE ORBIT's fraction, r/c (light crossing)               1.00 -1.95    3.6e-01  
+growth over the ball c^2/g a body can be reached from                   0.50 -1.00    2.3e+00  POWERS FIT
+constant feedback: pull meets more, pulls more (k=.5)                   1.00 -2.00    7.2e-01  
+chance: the spread in how many rays arrive, sqrt(count)                 0.50 -1.00    2.1e+00  POWERS FIT
+share: source rays over the pairs they themselves make                  0.50 -1.00    1.1e+00  POWERS FIT
+share: the same, over the vacuum's own pairs                            1.00 -2.00    1.8e-01  
+loose rays making loose rays, exactly at break-even                     0.50 -1.00    2.1e+00  POWERS FIT
+
+TIMES. what a window reason needs at g = a_0, against what a galaxy has
+   c/g 79 Gyr, v/g with v = .2c 16 Gyr ; age 13.8 Gyr ; an orbit at 8 kpc, 230 km/s 0.21 Gyr, its pull turns right round in that
+STARS. a root taken star by star: N sqrt(m) against sqrt(N m), 1e11 stars: 3e+05 times too much

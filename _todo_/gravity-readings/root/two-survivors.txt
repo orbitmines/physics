@@ -1,0 +1,15 @@
+share, power at the weak end (stream 1e-8 to 1e-6)
+   vacuum pairs 0     , pairs a stream ray makes 0.01 : power 0.50
+   vacuum pairs 0     , pairs a stream ray makes 0.66 : power 0.50
+   vacuum pairs 1e-12 , pairs a stream ray makes 0.01 : power 0.50
+   vacuum pairs 1e-12 , pairs a stream ray makes 0.66 : power 0.50
+   vacuum pairs 1e-06 , pairs a stream ray makes 0.01 : power 1.00
+   vacuum pairs 1e-06 , pairs a stream ray makes 0.66 : power 0.95
+   vacuum pairs 0.001 , pairs a stream ray makes 0.01 : power 1.00
+   vacuum pairs 0.001 , pairs a stream ray makes 0.66 : power 1.00
+loose rays, what the stream ADDS, power at the weak end
+   made by the vacuum 0      begets 1.00 : power 0.50
+   made by the vacuum 0      begets 0.99 : power 1.00
+   made by the vacuum 1e-06  begets 1.00 : power 1.00
+   made by the vacuum 0.001  begets 1.00 : power 1.00
+   made by the vacuum 0.001  begets 1.50 : power 1.00

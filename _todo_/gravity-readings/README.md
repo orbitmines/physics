@@ -283,3 +283,22 @@ Inferences.closing / Prover.outside, and so g = g_N (1 + a_0/g), rest on now. Ch
    Not an exact 3D run: local runs at 16 and 64 axes, weak end continued by its power. v^2 read as r H u.
 Also `stray.mjs`: in the pulse, rays knocked loose by a stream go as its square (2.0-2.8) until the pulse breaks. They do compound, the wrong way for a root.
 So the recursion is real as an argument but closes on a factor, not a root. G's rules and the theorems are unchanged; the closing is not derived.
+
+## Eighteen reasons for a root, each checked (`root/reasons.py`, `every.mjs`, `every-show.py`, `two-survivors.py`, `four-show.py`; outputs `*.txt`)
+Needed where the pull is weak: root of the mass, 1/R (v^4 ~ M). Each reason solved for its two powers; twelve go there:
+- The ball held clear of growth: volume M^1.5/R^2, surface M/R^2, radius M^.5/R^2 (the root, but 1/R^2). Surface of the body at fixed stuff: M^.67/R^2.
+- Growth held back in proportion to rays: 1/R but M, so v^2 ~ M; as measured (rays^1.64): M^1.5/R^2. Fall speed x growth: M^.5 R^-.5, 140 times too small.
+- Growth through the body's own turning time: 1/R, M^.67, so v^3 = GMH, and a third of the size. The rest: M/R^2 or R^-1.5.
+Six have the powers. Their size (about 2) is no support: c H_Lambda was put in as the scale. Against the rules:
+1. Level of what diffuses out of the ball: a level has no direction, its slope is 1/R^2.
+2. Rays spreading over one dimension less beyond the ball: right minus left is kept exactly, nothing confines rays; new space out there spreads them more.
+3. Growth over the ball c^2/g (and the heading life v/g the theorems use): at a_0 that takes 79 (16) Gyr; the universe has 13.8, an orbit .2.
+   Runs: no gain from accelerating (`accel.mjs`; they do not last c/g, so the times are the argument here).
+4. Chance, the spread in the count of arriving rays: the vacuum's own spread covers it (64 axes: .0093 with no stream, .0094 with .04), and it has no
+   direction; which side wins goes with the mean pull, no root.
+5. Share of source rays over pairs they make: 1/2 only with no pairs in the vacuum. With any, power 1 at the weak end; measured .98-1.00 there.
+6. Loose rays begetting loose rays at exact break-even: 1/2 only with the vacuum making none; with any, power 1.
+Pull itself at the weak end, standing body: 64 axes 1.4-1.55. 2 axes pulsing 1.06, but AWAY. 4 axes growing looked like .57+-.19 at first (a fit leaving out
+weak points); 2057 new runs, every point in: .90 (.80-1.00) over the weakest four, misfit 3.1 at 1, 22.6 at 1/2. Levels off when strong. Not a root.
+Common to 5 and 6, the two local ones: the root needs an outside that is EMPTY. A vacuum with its own rays makes any small push answer in proportion.
+Star by star a root would be 3e5 times too much for 1e11 stars: whatever does it has to act on the summed pull.
