@@ -267,3 +267,19 @@ beyond the edge falling as 1/R: made space does not go as the root, and the pull
 Theorems: the closing g = g_N (1 + a_0/g) is therefore contradicted by these runs, not only underived. Nothing in the rules changed.
 With "grow" on, reading B keeps what was checked at 64 axes: a lone moving body coasts (-.00007 +- .00007) and a standing one is pulled (.00029 +- .00006, the stream
 thinned by the growth). Orbits, 1/R^2 and equal pulls were not rerun with it.
+
+## The recursion: accelerating meets more of the outside, which accelerates more (`root/recursion.py`, output in `recursion.txt`)
+Source: session 891d8707, 3 December 10:37-10:48 (with 25 November 11:32 and 15:53, creation at the edge of a mass's field). It is what
+Inferences.closing / Prover.outside, and so g = g_N (1 + a_0/g), rest on now. Checked:
+1. THE WINDOW. The 1/g comes only from adding the excess up over a heading's life v/g. A tick, the excess is the same at every g (.004444, v = .2).
+   g_N acts through that same life, so against it the 1/g cancels and a constant factor is left: a changed G, not a root. The excess is
+   a count of rays, not a push; the net push is against the motion (already seen on 3 December).
+2. THE SIDE RAYS. The excess is for a ball. By the rules' steps a body is one point: from the side .20 a tick at every speed, ahead gains what
+   behind loses, total .30 at b 0 to .8 (independent rays counted, not the exact vacuum). So for a point body there is no excess.
+3. COMPOUNDING. Extra pull per unit of acceleration, off the exact whole-point runs: k = -.027 +- .036 (points go: no), +.021 +- .040 (grow). Any
+   constant k compounds to g = g_N/(1-k), in proportion at every strength. For the root the extra has to be g_N a_0/g: MORE the slower it accelerates.
+4. THE EDGE. Growth held back near a mass, measured growth law put round a mass in 3D, rays thinned by the inflow they cause: an inflow
+   falling as 1/R^2 outside the edge, and v^2 up 71-94 times for 100 times the mass at the same r/edge, where flat curves as measured need 10.
+   Not an exact 3D run: local runs at 16 and 64 axes, weak end continued by its power. v^2 read as r H u.
+Also `stray.mjs`: in the pulse, rays knocked loose by a stream go as its square (2.0-2.8) until the pulse breaks. They do compound, the wrong way for a root.
+So the recursion is real as an argument but closes on a factor, not a root. G's rules and the theorems are unchanged; the closing is not derived.

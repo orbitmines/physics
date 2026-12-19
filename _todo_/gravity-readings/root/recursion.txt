@@ -1,0 +1,30 @@
+1. THE WINDOW. excess met over a heading's life v/g, above what was met when it began
+   g        summed over the life   x g        A TICK     net push a tick
+   1e-01    0.0088888             0.00089   0.004444   -0.13387
+   1e-02    0.088888              0.00089   0.004444   -0.13387
+   1e-03    0.88888               0.00089   0.004444   -0.13387
+   1e-04    8.8888                0.00089   0.004444   -0.13387
+   1e-05    88.888                0.00089   0.004444   -0.13387
+2. A POINT BODY BY THE RULES' OWN STEPS, 3 axes, rays .05 a way, stepping +x with chance b: rays met a tick
+   b 0.0  side 0.1995  ahead 0.0498  behind 0.0499  total 0.2993  (a ball would give 0.3000)
+   b 0.2  side 0.2006  ahead 0.0604  behind 0.0403  total 0.3014  (a ball would give 0.3040)
+   b 0.5  side 0.2002  ahead 0.0745  behind 0.0246  total 0.2994  (a ball would give 0.3250)
+   b 0.8  side 0.2001  ahead 0.0904  behind 0.0101  total 0.3006  (a ball would give 0.3640)
+3. COMPOUNDING with the pull the exact runs give at each g (accel-growing-64: whole-point vacuum, 64 axes)
+   points no   extra pull per unit of acceleration k = -0.027 +- 0.036 ; compounded g = g_N/(1-k) = 0.974 g_N, at every g_N
+   points grow extra pull per unit of acceleration k = +0.021 +- 0.040 ; compounded g = g_N/(1-k) = 1.022 g_N, at every g_N
+4. THE EDGE, in three dimensions: growth a tick against rays a point as measured (made.results.jsonl), rays M/r^2, thinned by the flow they cause
+   axes 16, growth 0.0109, weak-end power 1.83
+     r/edge 0.1   inflow falls as r^1.00 ; same r/edge, mass x100: inflow x10.00, v^2 = r H u x100.0 (measured galaxies: x10)
+     r/edge 0.5   inflow falls as r^-0.86 ; same r/edge, mass x100: inflow x7.25, v^2 = r H u x72.5 (measured galaxies: x10)
+     r/edge 1     inflow falls as r^-1.52 ; same r/edge, mass x100: inflow x7.12, v^2 = r H u x71.2 (measured galaxies: x10)
+     r/edge 3     inflow falls as r^-1.83 ; same r/edge, mass x100: inflow x7.60, v^2 = r H u x76.0 (measured galaxies: x10)
+     r/edge 10    inflow falls as r^-1.93 ; same r/edge, mass x100: inflow x7.89, v^2 = r H u x78.9 (measured galaxies: x10)
+     r/edge 100   inflow falls as r^-1.99 ; same r/edge, mass x100: inflow x8.05, v^2 = r H u x80.5 (measured galaxies: x10)
+   axes 64, growth 0.0018, weak-end power 1.64
+     r/edge 0.1   inflow falls as r^1.00 ; same r/edge, mass x100: inflow x10.00, v^2 = r H u x100.0 (measured galaxies: x10)
+     r/edge 0.5   inflow falls as r^0.06 ; same r/edge, mass x100: inflow x9.43, v^2 = r H u x94.3 (measured galaxies: x10)
+     r/edge 1     inflow falls as r^-1.21 ; same r/edge, mass x100: inflow x8.77, v^2 = r H u x87.7 (measured galaxies: x10)
+     r/edge 3     inflow falls as r^-1.67 ; same r/edge, mass x100: inflow x8.99, v^2 = r H u x89.9 (measured galaxies: x10)
+     r/edge 10    inflow falls as r^-1.82 ; same r/edge, mass x100: inflow x9.21, v^2 = r H u x92.1 (measured galaxies: x10)
+     r/edge 100   inflow falls as r^-1.93 ; same r/edge, mass x100: inflow x9.40, v^2 = r H u x94.0 (measured galaxies: x10)
