@@ -215,9 +215,31 @@ to what is sent; the folds are measured, in proportion. So in these readings a_0
 - Pull taken while apart, sending .2 and .1, 16 runs: W 2 5.79 +- .47 / 6.51 +- .50 (equal); W 4 1.19 +- .29 / 3.17 +- .42 (NOT equal). W 4 is out.
 - Best reading so far: Creation asked per axis, vacuum settled (not the pulse), body's point creates, rays straight, body lights its own point.
 
-## Where to pick up
-1. `coast.mjs` with `coast.runs.txt`: a lone body moving at v, is there a drag? Started, result not read yet.
-2. Then for the same reading: orbit, ring, more than one dimension, whether ~.3 points a tick is the speed of every ray (light too).
-3. a_0: no root in any reading run; needs something not in these readings.
+## Coasting, Creation per axis (`coast.mjs`, `coast2.runs.txt`, `coast2.results.jsonl`): FAILS, so per axis is out
+A lone body moving at v = .05 or .1 on settled lines, 4 seeds. Folds behind less folds ahead (+ = held back):
+- Body's point creates as before (rays, no new point), steps onto the next point, no sending on a step: sending 0: -.062 -.084; .05: -.031 -.047;
+  .1: -.011 -.020; .2: +.023 +.035. Light bodies are pushed on, heavy ones held back.
+- Same turn of sign, or a push at every strength, in all 8: body's point creating as before / splitting in two like any other; stepping onto the
+  next point / the next point passing behind it; sending on a step or not.
+- Splitting like any other also pushes a light standing body away from a source (-.031 at sending 0, +.023 at .2, stream .1). Out by itself.
+Why it cannot be saved by more lines: the push is there on every line through the body, a far source is on few of them.
 
-Not every requirement is met; G's rules and Field.ray are unchanged.
+## The whole-point reading B, now without averaging (`coast.mjs`, `two-bodies.mjs`, `front.mjs`; `many.*`, `whole.*`, `thin.*`, `*-show.py`)
+Creation asks the whole point, W axes (2 W ways), settled, rays straight, body lights its own point, its point creates as any other. 64 lines, the
+other axes of a point drawn from them at random. This is reading B above, which passed the averaged box; here exact on the lines.
+- Coasting, v = .1, folds behind less ahead: W 64 +.00018 +- .00013 silent, +.00009 +- .00004 sending .05, against a pull of .00103 +- .00005 at
+  stream .05. W 16: -.00016 +- .00026, +.00040 +- .00016. W 4: nought within .0007. Passes to within these errors, which at W 16 are a
+  fifth of the pull; the last of them (2 to 2.5 errors) is in line with the small self-push of the averaged runs.
+- A silent body feels no pull when its point creates (W 64 -.00009 +- .00004). When it does not create it is pushed away at W 4 and 16. So: creates.
+- Two bodies, W 64, sending s and s/2, difference over mean: s .05: gap 3 +.11 +- .10, gap 8 -.12 +- .13. s .1: gap 3 -.14 +- .04, gap 8
+  -.19 +- .05, gap 20 -.51 +- .04. Equal once the rays are thin; on one shared line thick streams use each other up on the way.
+- Pull over both strengths, s .05 and .1: gap 3 .82 .78, gap 8 .73 .66. In proportion to both, nearly.
+- Travels at ONE POINT A TICK (W 256: edge at distance = t at 100, 200, 400), weakening with distance; less so at 256 axes than at 64. The limit by
+  the free path (item 1 under "What the box cannot show") stands.
+- Stream below the vacuum's own density: the pull per unit of stream is 2 to 4 times SMALLER than above it. a_0 needs it larger there.
+
+## Where it stands
+Reading B meets everything tested but a_0: averaged (1/R and 1/R^2, orbit, ring, coasting, all fall alike) and exact on lines (above). Conditions: very many
+ways, the count of ways in the free path (one pair or DEG/2), and light bending by the held clock with one step of the proof reworded.
+Exact runs in two or three dimensions, with orbits: not done.
+a_0: not in any reading run, and the weak end goes the wrong way. Not in the rules yet, as not every requirement is met; G's rules and Field.ray are unchanged.

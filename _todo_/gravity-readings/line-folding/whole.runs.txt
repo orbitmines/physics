@@ -1,0 +1,76 @@
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=1 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=1 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=2 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=2 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=3 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=3 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=4 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=4 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=5 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=5 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=6 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=6 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=7 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=7 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=8 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=8 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=9 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=9 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=10 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=10 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=11 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=11 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=12 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=12 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=13 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=13 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=14 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=14 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=15 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=15 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=16 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=16 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=17 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=17 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=18 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=18 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=19 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=19 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.1 sb=.05 seed=20 N=600 K=64 warm=500 T=300 bin=50
+two-bodies.mjs W=64 d=20 sa=.05 sb=.1 seed=20 N=600 K=64 warm=500 T=300 bin=50
+coast.mjs W=64 makes=yes n=.0125 s=.05 v=0 seed=1 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.025 s=.05 v=0 seed=1 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.1 s=.05 v=0 seed=1 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.2 s=.05 v=0 seed=1 N=600 K=64 warm=500 T=1000
+front.mjs W=64 s=.1 seed=1 N=1000 K=64 warm=500 T=400
+front.mjs W=256 s=.1 seed=1 N=1000 K=64 warm=500 T=400
+coast.mjs W=64 makes=yes n=.0125 s=.05 v=0 seed=2 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.025 s=.05 v=0 seed=2 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.1 s=.05 v=0 seed=2 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.2 s=.05 v=0 seed=2 N=600 K=64 warm=500 T=1000
+front.mjs W=64 s=.1 seed=2 N=1000 K=64 warm=500 T=400
+front.mjs W=256 s=.1 seed=2 N=1000 K=64 warm=500 T=400
+coast.mjs W=64 makes=yes n=.0125 s=.05 v=0 seed=3 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.025 s=.05 v=0 seed=3 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.1 s=.05 v=0 seed=3 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.2 s=.05 v=0 seed=3 N=600 K=64 warm=500 T=1000
+front.mjs W=64 s=.1 seed=3 N=1000 K=64 warm=500 T=400
+front.mjs W=256 s=.1 seed=3 N=1000 K=64 warm=500 T=400
+coast.mjs W=64 makes=yes n=.0125 s=.05 v=0 seed=4 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.025 s=.05 v=0 seed=4 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.1 s=.05 v=0 seed=4 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.2 s=.05 v=0 seed=4 N=600 K=64 warm=500 T=1000
+front.mjs W=64 s=.1 seed=4 N=1000 K=64 warm=500 T=400
+front.mjs W=256 s=.1 seed=4 N=1000 K=64 warm=500 T=400
+coast.mjs W=64 makes=yes n=.0125 s=.05 v=0 seed=5 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.025 s=.05 v=0 seed=5 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.1 s=.05 v=0 seed=5 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.2 s=.05 v=0 seed=5 N=600 K=64 warm=500 T=1000
+front.mjs W=64 s=.1 seed=5 N=1000 K=64 warm=500 T=400
+front.mjs W=256 s=.1 seed=5 N=1000 K=64 warm=500 T=400
+coast.mjs W=64 makes=yes n=.0125 s=.05 v=0 seed=6 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.025 s=.05 v=0 seed=6 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.1 s=.05 v=0 seed=6 N=600 K=64 warm=500 T=1000
+coast.mjs W=64 makes=yes n=.2 s=.05 v=0 seed=6 N=600 K=64 warm=500 T=1000
+front.mjs W=64 s=.1 seed=6 N=1000 K=64 warm=500 T=400
+front.mjs W=256 s=.1 seed=6 N=1000 K=64 warm=500 T=400

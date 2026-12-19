@@ -1,0 +1,352 @@
+W=1 makes=yes move=onto skip=yes n=0 s=0 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=0 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.05 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.05 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.1 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.1 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.2 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.2 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=0 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=0 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.05 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.05 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.1 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.1 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.2 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.2 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=0 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=0 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.05 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.05 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.1 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.1 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.2 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.2 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=0 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=0 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.05 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.05 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.1 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.1 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.2 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.2 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=0 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.05 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.1 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.2 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=0 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.05 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.1 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.2 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=0 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.05 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.1 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.2 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=0 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=0 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.05 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.05 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.1 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.1 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.2 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.2 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=0 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=0 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.05 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.05 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.1 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.1 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.2 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.2 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=0 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=0 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.05 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.05 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.1 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.1 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.2 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.2 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=0 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=0 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.05 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.05 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.1 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.1 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.2 v=.05 seed=1 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.2 v=.1 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=0 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.05 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.1 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.2 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=0 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.05 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.1 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.2 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=0 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.05 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.1 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.2 v=0 seed=1 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=0 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=0 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.05 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.05 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.1 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.1 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.2 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.2 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=0 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=0 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.05 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.05 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.1 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.1 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.2 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.2 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=0 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=0 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.05 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.05 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.1 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.1 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.2 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.2 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=0 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=0 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.05 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.05 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.1 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.1 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.2 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.2 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=0 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.05 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.1 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.2 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=0 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.05 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.1 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.2 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=0 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.05 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.1 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.2 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=0 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=0 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.05 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.05 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.1 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.1 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.2 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.2 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=0 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=0 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.05 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.05 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.1 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.1 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.2 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.2 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=0 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=0 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.05 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.05 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.1 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.1 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.2 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.2 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=0 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=0 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.05 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.05 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.1 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.1 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.2 v=.05 seed=2 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.2 v=.1 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=0 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.05 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.1 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.2 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=0 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.05 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.1 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.2 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=0 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.05 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.1 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.2 v=0 seed=2 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=0 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=0 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.05 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.05 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.1 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.1 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.2 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.2 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=0 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=0 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.05 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.05 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.1 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.1 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.2 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.2 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=0 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=0 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.05 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.05 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.1 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.1 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.2 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.2 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=0 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=0 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.05 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.05 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.1 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.1 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.2 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.2 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=0 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.05 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.1 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.2 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=0 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.05 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.1 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.2 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=0 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.05 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.1 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.2 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=0 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=0 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.05 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.05 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.1 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.1 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.2 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.2 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=0 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=0 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.05 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.05 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.1 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.1 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.2 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.2 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=0 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=0 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.05 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.05 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.1 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.1 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.2 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.2 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=0 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=0 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.05 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.05 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.1 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.1 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.2 v=.05 seed=3 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.2 v=.1 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=0 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.05 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.1 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.2 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=0 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.05 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.1 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.2 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=0 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.05 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.1 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.2 v=0 seed=3 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=0 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=0 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.05 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.05 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.1 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.1 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.2 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=yes n=0 s=.2 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=0 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=0 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.05 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.05 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.1 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.1 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.2 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=onto skip=no n=0 s=.2 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=0 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=0 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.05 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.05 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.1 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.1 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.2 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=yes n=0 s=.2 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=0 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=0 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.05 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.05 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.1 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.1 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.2 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes move=hop skip=no n=0 s=.2 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=0 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.05 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.1 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=0 s=.2 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=0 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.05 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.1 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=.1 s=.2 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=0 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.05 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.1 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=yes n=-.1 s=.2 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=0 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=0 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.05 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.05 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.1 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.1 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.2 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=yes n=0 s=.2 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=0 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=0 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.05 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.05 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.1 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.1 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.2 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=onto skip=no n=0 s=.2 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=0 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=0 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.05 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.05 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.1 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.1 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.2 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=yes n=0 s=.2 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=0 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=0 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.05 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.05 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.1 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.1 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.2 v=.05 seed=4 N=1000 K=64 T=1000
+W=1 makes=split move=hop skip=no n=0 s=.2 v=.1 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=0 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.05 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.1 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=0 s=.2 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=0 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.05 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.1 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=.1 s=.2 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=0 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.05 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.1 v=0 seed=4 N=1000 K=64 T=1000
+W=1 makes=split n=-.1 s=.2 v=0 seed=4 N=1000 K=64 T=1000
