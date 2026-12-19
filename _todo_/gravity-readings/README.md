@@ -100,3 +100,24 @@ rules, so none is taken.
 The growth count (item 1) was settled earlier as "per meeting"; left as it is.
 
 So not every requirement is met, and G's rules and Field.ray are unchanged.
+
+## The search for Newton and a_0 together (`answer.mjs`, `per-axis.mjs`): not found
+Why most readings cannot: a vacuum that settles at a stable density answers a weak source in proportion to it, however the body reads
+its pull. Flat curves need the root at the WEAK end. `answer.mjs`: Creation asking the whole point, straight/turning x own/next point
+x creating on a body's point or not x 8/96/10^4 ways, read as folds, share of the body's folds, arrivals, slope of the record.
+With creation also on the body's point, the weak-end power is 1 (.96-1.00) in all; with none there, the body's own hole hides the
+weak end at 8 and 96 ways, and it is 1 at 10^4. None has the root there.
+
+The exception is a vacuum on a tipping point. There is one in the article's words, "on all axis, a neutral point expands": Creation asked
+PER AXIS of a point instead of the whole point. Then 1 - rho + rho^2 = rho, (1 - rho)^2 = 0: a double root at rho = 1, whatever DEG is;
+nudged, it comes back as 1/(2t) and not exponentially. G.ray asks the whole point.
+What it does (flat box, a source of fixed size, the share of its points that are there varied 1e-4 to 1):
+- Straight rays, weightless test body, settled (5000 ticks): folds go as mass^.46-.55 up to a share of .1. A real square root.
+- But it bends the wrong way: .43 then .25 as the source gets stronger, never 1. There is no Newton end.
+- It pushes a light body away (test share 1e-7, 1e-3) and pulls a heavier one in (.01, .1): bodies do not fall alike.
+- The vacuum is full (rho = 1), so epsilon = 2 rho^2 (1 - rho) = 0: no growth, so no H_Lambda for a_0 to be tied to.
+- With turning: mass^.49 falling to .09, and distance^-2.6 to -4.8.
+
+What a reading that gives both has to have: a vacuum on a tipping point; the same pull for every body; proportional at the strong end.
+
+Not every requirement is met; G's rules and Field.ray are unchanged.
