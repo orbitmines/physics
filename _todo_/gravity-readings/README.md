@@ -243,3 +243,24 @@ Reading B meets everything tested but a_0: averaged (1/R and 1/R^2, orbit, ring,
 ways, the count of ways in the free path (one pair or DEG/2), and light bending by the held clock with one step of the proof reworded.
 Exact runs in two or three dimensions, with orbits: not done.
 a_0: not in any reading run, and the weak end goes the wrong way. Not in the rules yet, as not every requirement is met; G's rules and Field.ray are unchanged.
+
+## The root, as the past sessions had it, run (`root/`)
+What was found in the sessions, article and history: the root was never derived. It stands on two arguments. (1) Phase: the vacuum pulses every other tick, a
+body moves or sends, so speeding up makes the beats pile up; since 3 December in the form "the vacuum's growth over an accelerating heading's
+life v/g", a_0 = v H_Lambda. (2) The user, 25 November: space made at the edge of the region of influence pulls by itself ("probably 2, verify").
+New permutation needed to run either: OPPOSITE RAYS LANDING ON ONE POINT MEET TOO (`vac.mjs`, `pm`): "grow", the point stays; "keep", it goes with them.
+G's meeting is across an edge only.
+- With it the whole-point pulse lasts (2 and 4 axes, thin streams); without it one stray ends it. At 16 axes it ends either way.
+- "grow", settled: the vacuum grows by itself, a tick: .038 (4 axes), .0109 (16), .0018 (64). Every reading before gave 0.
+(1) run, `accel.mjs`. FAILS.
+- In the pulse: a steady body is held back too, even stepping irregularly (-.020), and what speeding up adds falls with g (2 axes, even steps: -.041 at
+  g .002, -.029 at .0005) where a_0/g has to rise. Pull on a standing body weak and levelling off. (Control runs 180 of 576, cut by time.)
+- In the growing vacuum, 4 axes (8 ways), g .002: the closing asks for ~3-4 times the steady pull; .00102 +- .00025 against .00122 +- .00023.
+  64 axes: .00021 +- .00006 (g .0005), .00027 +- .00006 (g .002), steady .00024 +- .00006. No gain.
+(2) run, `made.mjs`: space made against rays a point.
+- Pulse: .66 a ray (2 axes), 2.0 (4 axes): power 1.00.
+- Growing vacuum: rays hold the growth back, power 1.4 to 1.8 at the thin end; at 64 axes it is OFF from .2 rays a point up.
+So there is a region round a mass where the vacuum does not grow, its edge at a fixed ray density: by the 1/R^2 of the rays its radius goes as the ROOT of the
+mass and the pull there is the same for every mass - a scale like a_0. Read off the local runs, not run in three dimensions. What is NOT there is a pull
+beyond the edge falling as 1/R: made space does not go as the root, and the pull a ray gives is smaller out there, not larger.
+Theorems: the closing g = g_N (1 + a_0/g) is therefore contradicted by these runs, not only underived. Nothing in the rules changed.
