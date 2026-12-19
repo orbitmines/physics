@@ -76,8 +76,27 @@ What the box cannot show:
    - one pair of ways: free path 2e-5 m. Fails.
    - every way of the point: ~3e65 ways, free path ~48 c/H. Passes.
    If the second is right, epsilon and H_Lambda in the theorems are short by DEG/2 (4 at eight ways). Not changed.
-2. a_0: a_0/cH_Lambda = v, what a heading keeps. Measured .22. Straight rays keep all of it: v = 1, 4.6 times too much. With turning
-   it is 1/(1 + DEG): .11 at eight ways, nothing at many. FAILS either way with many ways.
-3. Light bending: a straight ray never turns; not derived. 4. An unaveraged vacuum: not tested. 5. Three dimensions at 10^6 ways: not run.
+2. a_0: does not come out, and cannot in this family. See below.
+3. Light bending: not blocked. The held clock and ruler (Prove.ray, relativity_of) need only the pull summed in from far off, never a
+   ray's turn. The step "the potential is the record" has to be reworded; not done.
+4. An unaveraged vacuum: not tested.
+5. Three dimensions (`three-d.mjs`), 10^6 ways, share .01/.002, 128 headings: pull x R^2 / both masses x ways at R 2-6:
+   .0214 .0254 .0236 .0267 .0234, equal both ways within about 1%, no trend with R. Coasting: 3.9e-6 and 2.1e-6 of its speed a tick at .1 and .3.
+
+## Why there is no a_0 (`a0.mjs`)
+What makes the pull 1/R^2 - a way less its opposite is never made or taken - makes it proportional to the source's mass at EVERY
+strength. A flat rotation curve needs the root of the mass where the pull is weak. Run, flat box:
+- Pull over both masses x R, source's share 1e-5 to 1e-1: 10^6 ways .0862 .0862 .0862 .0862 .0860; 10^4 ways .0728 .0818 .0834 .0844
+  .0808. The second crosses the edge of the source's region, where its rays stop holding creation back: weaker there, not stronger.
+- A body speeding up, against one going steadily at the same speed and place, g 1e-4 to 3e-3 a tick: at most .7% apart.
+- The same with the box growing at epsilon/D, every way counted (5.9e-3 a tick at 10^4 ways, 1.5e-4 at 10^6): no gain; 5% weaker at 10^4.
+  The closing g = g_N(1 + a_0/g) asks for a factor of 2 to 60 there at 10^4 ways (a_0 = H_Lambda).
+Not only here: in Field.ray the pull is `lit` times a rate (sinks_at), in proportion to the source as well. The (1 + a_0/g) is written in
+by the closing (Inferences.closing, Prove scale_of); no rule run on any level here shows it.
+
+Reading the closing's factor other ways with v = 1 gives 1/3, 1/6, 1/9 of cH_Lambda, against .22 measured. None is forced by the
+rules, so none is taken.
+
+The growth count (item 1) was settled earlier as "per meeting"; left as it is.
 
 So not every requirement is met, and G's rules and Field.ray are unchanged.
