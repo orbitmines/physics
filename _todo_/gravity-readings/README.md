@@ -348,3 +348,29 @@ and steps on nearly every tick (`free-world.ts`; its count of mismatches was nev
 STILL OPEN between the levels: (a) a body's rays, straight and whole in the continuum, scattered in the World; (b) the pull becomes motion in the continuum and not in
 the World. So there is no gravity on a body in the discrete World.
 ROTATION CURVES rechecked after the fixes, factor off: Medium mass^1.000, R^-2.01, circle speed .0090 at R 2 to .0051 at R 6 (mass .01). Not flat; same as before.
+
+## A turn that keeps the heading (`small/keep.c`, `keep256.c`, `keepbox.c`, `keepbox-*.py`)
+One kind of ray, no mark. G's turn trades the ways of rays at one point and so keeps their number, not their net heading; the heading is what a pull far off rests on. Here a trade is open only where it
+keeps both: two lit ways for two dark ones with the same sum. Crossed with every local creation (own or the neighbour's ray; whole point or line by line; what a lit way does). Exact, 8 ways, NO HUBS
+(rays do not land in folded points): a model of the rules, not the World.
+The one that holds up: that turn; a point lights the neighbours' rays along every line dark at it, all of them or - where one is taken - none; a body lights its own rays, and its point creates as any other does.
+This CHANGES three rules of G (/c turn, /2 creation, /S.1 which ray is lit). None of it is in the source.
+- Vacuum: one density from any start, .3599; the same rules with correlations shuffled out, .382 (6% off). Nothing freezes.
+- A body of brightness nought is vacuum: flux 0.0 at every distance. Net flux .4, 1.0, 4.2 at brightness .25, .5, 1, about even over distance.
+- Pull on a body's own point (the one fold a tick): nought on or from a body that lights nothing; equal and opposite to 5% but where one of two unequal bodies is fully lit (.019 against .027).
+  It goes as the product of the two fluxes when dim, less when bright (8 ways fill up).
+- Controls, same runs: G's turn, no pull; straight rays, frozen at .43.
+Caught on the way: a box with a border drives a current of its own (keep.c, keep256.c: do not read their flux without taking the empty box off); with a body's point barred from creating, a body
+of brightness .25 weighs nothing and a dark one pushes.
+NOTE for /S.v: the fold here already goes as BOTH masses. /S.v multiplies by the body's mass again, which would make heavy bodies fall faster; it would have to go.
+
+### More ways (`keepways.c`, `keepways-net.py`, `keepways-fin.py`)
+8 ways do NOT give Newton: the shells look right, but the pull hangs on direction - strong along a way, ~1/R along (1,1,0), none or a slight push along (1,0,0) and (20,8,4). Shell means hid it.
+- 24 ways (2,1,0): flux even over shells, but every step goes from an even place to an odd one, so the pull is there on odd places and gone on even ones. 48 ways (3,2,1): splits too.
+- 12 ways (1,1,0): no split, R^-2.02±.01 (from R 9: -1.96±.02), still next to nothing along (1,0,0).
+- What carries heading evenly every way: sum x^4 = 3 sum x^2 y^2 over the ways. The 12 ways (1,1,0) with the 6 ways (1,0,0) twice have it. Those 24:
+  vacuum .1910 from both starts; a lone body's field R^-2.02±.01 (from R 9: -2.04±.02), 4 seeds; place to place 141% at R 5 down to 22% at R 17, 15% of it noise.
+  Two bodies at R 7.5 to 8.1, six directions, even and odd places: all attract, the two pulls equal within noise; size still .05 to .27 of Newton's by direction, as the field there is.
+NOT MET: (a) arrival: half of it at tick 3, 6, 10, 16, 21, 29, 34 for R 3 to 15 - slower than c-bar and slowing; lit 60 ticks, far shells not settled. Fewer trades (8 ways): steady arrival, but the pull
+falls too fast. (b) the mass law at 24 ways: under the noise (.0004±.0002 on and from dim bodies, and the same with a dark one). (c) flat curves: the pull is 1/R^2 all the way, no root, no a0 in it.
+NOT TRIED: hubs (folded space), moving bodies, an orbit, light bending, the continuum equations of this turn, shuffled density at 24 ways. So it is a reading that gives Newton's field from local rules, not a theory yet.
