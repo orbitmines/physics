@@ -130,7 +130,8 @@ Comes out of the rules, nothing added:
 - The empty line pulses (20 <-> 40 points between two marks) and grows only at its two ends.
 - A pair let go on one parity of tick does nothing; on the other it puts the vacuum round the body out of phase with the rest, and the
   wall between the two spreads. Article fact (1), as a phase and not as a ray slipping through.
-- A wall goes at one speed, 4 ticks a point, whatever the emission and however far; lighting every tick is the one exception (body's point not creating).
+- With the body's point not creating, a wall goes at one speed, 4 ticks a point, whatever the emission and however far (lighting every
+  tick excepted). With it creating, the speed goes with the emission: 1 to 2 ticks a point (`arrival.mjs` is set to this one).
 - Emission takes space away either side of a body, in proportion to how often it sends (~.75 a point a side for a pair, body's point not creating).
 Does not come out:
 - Pull. Body's point creating: once the walls have met, the distance between two bodies stays as it was, and the folds of a body's
