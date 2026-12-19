@@ -671,7 +671,7 @@ class Vertex < Ray
     return (((Ops.eq(there, nil) || Ops.eq(there, self))) ? nil : there)
   end
   def drift(d)
-    return (Ops.eq(self.folded_into, nil) ? Vector.zero(self.at.components.length) : Ops.sub(self.folded_into.at, self.at))
+    return Vector.zero(self.at.components.length)
   end
   def sinks
     return (Ops.eq(self.folded_into, nil) ? Vector.zero(self.at.components.length) : Ops.sub(self.folded_into.at, self.at))
@@ -877,8 +877,13 @@ class Geometry < Node
   def V(d)
     return Ops.elem(self.offsets, d).unit
   end
+  def cbar(*args_)
+    @cbar = (1) unless instance_variable_defined?(:@cbar)
+    args_.empty? ? @cbar : @cbar.(*args_)
+  end
+  attr_writer :cbar
   def steps(d)
-    return Ops.elem(self.offsets, d).norm
+    return Ops.div(Ops.elem(self.offsets, d).norm, self.cbar)
   end
   def opposite(d)
     return Ops.m_index_of(self.offsets, Ops.neg(Ops.elem(self.offsets, d)))
@@ -900,7 +905,7 @@ class Geometry < Node
       }))
     })
     joined = Ops.m_join(squared, "+")
-    return Geometry.new(name: "shells-#{_D}-#{joined}", offsets: chosen)
+    return Geometry.new(name: "shells-#{_D}-#{joined}", offsets: chosen, cbar: Ops.elem(chosen, 0).norm)
   end
   def self.nearest(_D, _DEG)
     radius = 1
@@ -919,7 +924,7 @@ class Geometry < Node
       return Ops.le(v.norm, cut)
     })
     raise "Ops.eq(chosen.length, _DEG)" unless Ops.eq(chosen.length, _DEG)
-    return Geometry.new(name: "nearest-#{_D}-#{_DEG}", offsets: chosen)
+    return Geometry.new(name: "nearest-#{_D}-#{_DEG}", offsets: chosen, cbar: Ops.elem(chosen, 0).norm)
   end
   def self.grid(_D, low, count)
     return Ops.m_reduce(Ops.rng(_D), [Vector.new(components: [])], ->(points, _) {

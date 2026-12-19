@@ -457,7 +457,7 @@ export class Vertex extends Ray {
     return (((eq(there, null) || eq(there, this))) ? null : there);
   }
   drift(d: number): Vector {
-    return (eq(this.folded_into, null) ? Vector.zero(this.at.components.length) : sub(this.folded_into.at, this.at));
+    return Vector.zero(this.at.components.length);
   }
   get sinks(): Vector {
     return (eq(this.folded_into, null) ? Vector.zero(this.at.components.length) : sub(this.folded_into.at, this.at));
@@ -643,8 +643,10 @@ export class Geometry extends Node {
   V(d: number): Vector {
     return elem(this.offsets, d).unit;
   }
+  get cbar(): number { return this.read("cbar", () => 1); }
+  set cbar(v: number) { this.write("cbar", v); }
   steps(d: number): number {
-    return elem(this.offsets, d).norm;
+    return div(elem(this.offsets, d).norm, this.cbar);
   }
   opposite(d: number): number {
     return index_of(this.offsets, neg(elem(this.offsets, d)));
@@ -666,7 +668,7 @@ export class Geometry extends Node {
       })));
     }), []);
     let joined = squared.join(`+`);
-    return new Geometry({ name: `shells-${D}-${joined}`, offsets: chosen });
+    return new Geometry({ name: `shells-${D}-${joined}`, offsets: chosen, cbar: elem(chosen, 0).norm });
   }
   static nearest(D: number, DEG: number): Geometry {
     let radius = 1;
@@ -685,7 +687,7 @@ export class Geometry extends Node {
       return le(v.norm, cut);
     }));
     if (!eq(chosen.length, DEG)) throw new Error(`"chosen.length" == "DEG" — ${JSON.stringify(chosen.length)} against ${JSON.stringify(DEG)}`);
-    return new Geometry({ name: `nearest-${D}-${DEG}`, offsets: chosen });
+    return new Geometry({ name: `nearest-${D}-${DEG}`, offsets: chosen, cbar: elem(chosen, 0).norm });
   }
   static grid(D: number, low: number, count: number): Vector[] {
     return range(D).reduce(((points: any, _: any) => {

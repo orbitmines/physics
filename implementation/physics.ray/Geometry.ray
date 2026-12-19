@@ -30,8 +30,10 @@ Geometry := class < name: String, offsets: Vector[] {
 
   /* the unit vector of exit d */
   V (d: N): Vector => this.offsets[d].unit
-  /* the length of one step along exit d - one cell, c̄ = one step a tick */
-  steps (d: N): Real => this.offsets[d].norm
+  /* how long a c-bar is in the lattice's own coordinates: its shortest way out - a ray goes one step a tick, however many cells that is */
+  cbar: Real = 1
+  /* the length of one step along exit d, in c-bar: what a body has to earn to take it */
+  steps (d: N): Real => this.offsets[d].norm / this.cbar
 
   /* the exit pointing the other way */
   opposite (d: N): N => this.offsets.index_of(this.offsets[d].negated)
@@ -42,7 +44,7 @@ Geometry := class < name: String, offsets: Vector[] {
     all := Geometry.box(D, radius).filter(v => v.norm > Real.ZERO).sorted_by(v => v.norm)
     chosen := squared.reduce([], (out, s) => out.concat(all.filter(v => v.dot(v) == s)))
     joined := squared.join("+")
-    Geometry(name: "shells-{D}-{joined}", offsets: chosen)
+    Geometry(name: "shells-{D}-{joined}", offsets: chosen, cbar: chosen[0].norm)
   }
 
   /* the DEG nearest offsets in Z^D, by distance, whole shells only - where consecutive shells add up to DEG */
@@ -58,7 +60,7 @@ Geometry := class < name: String, offsets: Vector[] {
     cut := candidates[DEG - 1].norm
     chosen := candidates.filter(v => v.norm <= cut)
     dynamically assert chosen.length == DEG
-    Geometry(name: "nearest-{D}-{DEG}", offsets: chosen)
+    Geometry(name: "nearest-{D}-{DEG}", offsets: chosen, cbar: chosen[0].norm)
   }
 
   /* every integer position in [low, low + count)^D: one axis at a time, each point grown along it */

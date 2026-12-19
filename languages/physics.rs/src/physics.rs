@@ -740,7 +740,7 @@ pub mod c_Vertex {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let d_0 = cell(&arg(a1, 0));
-      return own(&(if truthy(&eq(&get(&self_, "folded_into"), &Value::Null)) { own(&call(&k!("Vector"), "zero", args![len(&get(&get(&self_, "at"), "components"))])) } else { own(&sub(&get(&get(&self_, "folded_into"), "at"), &get(&self_, "at"))) }));
+      return own(&call(&k!("Vector"), "zero", args![len(&get(&get(&self_, "at"), "components"))]));
       Value::Null
     }
   }
@@ -1140,7 +1140,7 @@ pub mod c_Geometry {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let d_0 = cell(&arg(a1, 0));
-      return own(&get(&elem(&get(&self_, "offsets"), &rd(&d_0)), "norm"));
+      return own(&div(&get(&elem(&get(&self_, "offsets"), &rd(&d_0)), "norm"), &get(&self_, "cbar")));
       Value::Null
     }
   }
@@ -1190,7 +1190,7 @@ pub mod c_Geometry {
         Value::Null
       }) }]));
       let joined_0 = cell(&Value::Null); wr(&joined_0, &m_join(&rd(&squared_0), args![sv!["+"]]));
-      return own(&make_k(&k!("Geometry"), args![kw("name", &sv!["shells-", &tos(&rd(&D_0)), "-", &tos(&rd(&joined_0)), ""]), kw("offsets", &rd(&chosen_0))]));
+      return own(&make_k(&k!("Geometry"), args![kw("name", &sv!["shells-", &tos(&rd(&D_0)), "-", &tos(&rd(&joined_0)), ""]), kw("offsets", &rd(&chosen_0)), kw("cbar", &get(&elem(&rd(&chosen_0), &0.0), "norm"))]));
       Value::Null
     }
   }
@@ -1223,7 +1223,7 @@ pub mod c_Geometry {
         Value::Null
       }) }));
       if !truthy(&eq(&len(&rd(&chosen_0)), &rd(&DEG_0))) { assert_fail("eq(&len(&rd(&chosen_0)), &rd(&DEG_0))"); }
-      return own(&make_k(&k!("Geometry"), args![kw("name", &sv!["nearest-", &tos(&rd(&D_0)), "-", &tos(&rd(&DEG_0)), ""]), kw("offsets", &rd(&chosen_0))]));
+      return own(&make_k(&k!("Geometry"), args![kw("name", &sv!["nearest-", &tos(&rd(&D_0)), "-", &tos(&rd(&DEG_0)), ""]), kw("offsets", &rd(&chosen_0)), kw("cbar", &get(&elem(&rd(&chosen_0), &0.0), "norm"))]));
       Value::Null
     }
   }
@@ -1264,6 +1264,7 @@ pub mod c_Geometry {
     c.getter("D", g_D::f);//<
     c.getter("DEG", g_DEG::f);//<
     c.method("V", m_V::f);//<
+    c.field("cbar", |self_: &Value| -> Value { own(&1.0) });//<
     c.method("steps", m_steps::f);//<
     c.method("opposite", m_opposite::f);//<
     c.statik("shells", s_shells::f);//<

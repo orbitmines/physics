@@ -330,7 +330,7 @@ end
     return (truthy(((truthy((there_0 == nothing)) || truthy((there_0 == self))))) ? (nothing) : (there_0))
   end
   function drift(self::__class__, d_0 = nothing, _...)
-    return (truthy((folded_into(self) == nothing)) ? (zero(Vector, length(components(at(self))))) : ((at(folded_into(self)) - at(self))))
+    return zero(Vector, length(components(at(self))))
   end
   function sinks(self::__class__)
     return (truthy((folded_into(self) == nothing)) ? (zero(Vector, length(components(at(self))))) : ((at(folded_into(self)) - at(self))))
@@ -510,8 +510,9 @@ end
   function V(self::__class__, d_0 = nothing, _...)
     return unit(getat(offsets(self), d_0))
   end
+  @field cbar::Float64 = 1.0
   function steps(self::__class__, d_0 = nothing, _...)
-    return norm(getat(offsets(self), d_0))
+    return (norm(getat(offsets(self), d_0)) / cbar(self))
   end
   function opposite(self::__class__, d_0 = nothing, _...)
     return index_of(offsets(self), negated(getat(offsets(self), d_0)))
@@ -533,7 +534,7 @@ end
       end)))
     end))
     joined_0 = join(squared_0, Base.string(j"+"))
-    return Geometry(name = Base.string(j"shells-", str(D_0), j"-", str(joined_0), j""), offsets = chosen_0)
+    return Geometry(name = Base.string(j"shells-", str(D_0), j"-", str(joined_0), j""), offsets = chosen_0, cbar = norm(getat(chosen_0, 0.0)))
   end
   function nearest(self::Type{<:__class__}, D_0 = nothing, DEG_0 = nothing, _...)
     radius_0 = 1.0
@@ -552,7 +553,7 @@ end
       return (norm(v_2) <= cut_0)
     end))
     truthy((length(chosen_0) == DEG_0)) || throw(AssertionError(j"(length(chosen_0) == DEG_0)"))
-    return Geometry(name = Base.string(j"nearest-", str(D_0), j"-", str(DEG_0), j""), offsets = chosen_0)
+    return Geometry(name = Base.string(j"nearest-", str(D_0), j"-", str(DEG_0), j""), offsets = chosen_0, cbar = norm(getat(chosen_0, 0.0)))
   end
   function grid(self::Type{<:__class__}, D_0 = nothing, low_0 = nothing, count_0 = nothing, _...)
     return reduce(rng(D_0), Any[Vector(components = Any[])], (function (points_2 = nothing, __2 = nothing, _...)

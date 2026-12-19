@@ -805,7 +805,7 @@ DefineClass[Vertex, "Vertex", Ray, Function[{klass},
       env0["there"] = getOpt[elem[env0["there"]["rays"], env0["d"]]["terminal"]["across"], "vertex"]];
     Throw[If[truthy[(orV[eq[env0["there"], Null], eq[env0["there"], self]])], Null, env0["there"]], ret]]];
   method[klass, "drift", mfn[1, { env0["d"] = arg[args1, 0] };
-    Throw[If[truthy[eq[self["folded_into"], Null]], Vector["zero", len[self["at"]["components"]]], sub[self["folded_into"]["at"], self["at"]]], ret]]];
+    Throw[Vector["zero", len[self["at"]["components"]]], ret]]];
   getter[klass, "sinks", mfn[1,
     Throw[If[truthy[eq[self["folded_into"], Null]], Vector["zero", len[self["at"]["components"]]], sub[self["folded_into"]["at"], self["at"]]], ret]]];
   method[klass, "fold", mfn[1, { env0["b"] = arg[args1, 0] };
@@ -931,8 +931,9 @@ DefineClass[Geometry, "Geometry", Node, Function[{klass},
     Throw[len[self["offsets"]], ret]]];
   method[klass, "V", mfn[1, { env0["d"] = arg[args1, 0] };
     Throw[elem[self["offsets"], env0["d"]]["unit"], ret]]];
+  field[klass, "cbar", dfn[1.]];
   method[klass, "steps", mfn[1, { env0["d"] = arg[args1, 0] };
-    Throw[elem[self["offsets"], env0["d"]]["norm"], ret]]];
+    Throw[div[elem[self["offsets"], env0["d"]]["norm"], self["cbar"]], ret]]];
   method[klass, "opposite", mfn[1, { env0["d"] = arg[args1, 0] };
     Throw[mIndexOf[self["offsets"], neg[elem[self["offsets"], env0["d"]]]], ret]]];
   statik[klass, "shells", mfn[1, { env0["D"] = arg[args1, 0], env0["squared"] = arg[args1, 1] };
@@ -946,7 +947,7 @@ DefineClass[Geometry, "Geometry", Node, Function[{klass},
       Throw[mConcat[env2["out"], filt[env0["all"], lfn[5, { env4["v"] = arg[args5, 0] };
         Throw[eq[env4["v"]["dot", env4["v"]], env2["s"]], ret]]]], ret]]];
     env0["joined"] = mJoin[env0["squared"], "+"];
-    Throw[Geometry[{ "name" -> "shells-" <> str[env0["D"]] <> "-" <> str[env0["joined"]] <> "", "offsets" -> env0["chosen"] }], ret]]];
+    Throw[Geometry[{ "name" -> "shells-" <> str[env0["D"]] <> "-" <> str[env0["joined"]] <> "", "offsets" -> env0["chosen"], "cbar" -> elem[env0["chosen"], 0.]["norm"] }], ret]]];
   statik[klass, "nearest", mfn[1, { env0["D"] = arg[args1, 0], env0["DEG"] = arg[args1, 1] };
     env0["radius"] = 1.;
     env0["candidates"] = list[];
@@ -960,7 +961,7 @@ DefineClass[Geometry, "Geometry", Node, Function[{klass},
     env0["chosen"] = filt[env0["candidates"], lfn[3, { env2["v"] = arg[args3, 0] };
       Throw[le[env2["v"]["norm"], env0["cut"]], ret]]];
     If[!truthy[eq[len[env0["chosen"]], env0["DEG"]]], fail["eq[len[env0[\"chosen\"]], env0[\"DEG\"]]"]];
-    Throw[Geometry[{ "name" -> "nearest-" <> str[env0["D"]] <> "-" <> str[env0["DEG"]] <> "", "offsets" -> env0["chosen"] }], ret]]];
+    Throw[Geometry[{ "name" -> "nearest-" <> str[env0["D"]] <> "-" <> str[env0["DEG"]] <> "", "offsets" -> env0["chosen"], "cbar" -> elem[env0["chosen"], 0.]["norm"] }], ret]]];
   statik[klass, "grid", mfn[1, { env0["D"] = arg[args1, 0], env0["low"] = arg[args1, 1], env0["count"] = arg[args1, 2] };
     Throw[mReduce[rng[env0["D"]], list[Vector[{ "components" -> list[] }]], lfn[3, { env2["points"] = arg[args3, 0], env2["_"] = arg[args3, 1] };
       Throw[mReduce[env2["points"], list[], lfn[5, { env4["grown"] = arg[args5, 0], env4["p"] = arg[args5, 1] };

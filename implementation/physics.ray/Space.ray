@@ -198,8 +198,12 @@ Vertex += {
     there = there.rays[d].terminal.across?.vertex if there == this
     (there == None | there == this) ? None : there
   }
-  /* where a landing here along d has gone, against where it was made: nought while the point stands - `outward` already led through or into a hub */
-  drift (d: N): Vector => this.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at
+  /*
+   * where a landing here along d has gone, against where it was made: nowhere - `outward` already led it to the point across,
+   * or into the hub that point was folded into, and a point folded since takes the body along as its pass ends (World.commit).
+   * Counted here as well it turned a lone body's heading at every such landing, and nothing coasted (Field.drift_from is the same)
+   */
+  drift (d: N): Vector => Vector.zero(this.at.components.length)
   /* where this point itself is going: into the hub it was folded into, every tick it is folded - what stands on it goes with it */
   sinks (): Vector => this.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at
 

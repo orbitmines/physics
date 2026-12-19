@@ -80,7 +80,7 @@ ray_impl_method "outward" (d_0 : Float) : Vertex := do
   if true then return (← ωtern (ωtruthy ((← ωorV (ωisNull (← there_0.get)) (do pure (← ωeqv (← there_0.get) self))))) (do pure ωnull) (do pure (← there_0.get)))
   return ωnull
 ray_impl_method "drift" (d_0 : Float) : Vector := do
-  if true then return (← ωtern (ωtruthy (ωisNull (← ωget self "folded_into"))) (do pure (← call! (← cls% Vector) "zero" ((← dot! (← ωget (← ωget self "at") "components") rlength ())))) (do pure (← ωsub (← ωget (← ωget self "folded_into") "at") (← ωget self "at"))))
+  if true then return (← call! (← cls% Vector) "zero" ((← dot! (← ωget (← ωget self "at") "components") rlength ())))
   return ωnull
 ray_impl_getter "sinks" : Vector := do
   if true then return (← ωtern (ωtruthy (ωisNull (← ωget self "folded_into"))) (do pure (← call! (← cls% Vector) "zero" ((← dot! (← ωget (← ωget self "at") "components") rlength ())))) (do pure (← ωsub (← ωget (← ωget self "folded_into") "at") (← ωget self "at"))))

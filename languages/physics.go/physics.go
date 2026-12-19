@@ -574,7 +574,7 @@ func init() {
     c.Method("drift", func(self any, a1 []any) any {
       var d_0 any = Arg(a1, 0); _ = d_0;
       if true {
-        return Tern(Truthy(Eq(Get(self, "folded_into"), nil)), func() any { return Call(K("Vector"), "zero", []any{ Len(Get(Get(self, "at"), "components")) }) }, func() any { return Sub(Get(Get(self, "folded_into"), "at"), Get(self, "at")) })
+        return Call(K("Vector"), "zero", []any{ Len(Get(Get(self, "at"), "components")) })
       }
       return nil
     })
@@ -927,10 +927,11 @@ func init() {
       }
       return nil
     })
+    c.Field("cbar", func(self any) any { return 1.0 })
     c.Method("steps", func(self any, a1 []any) any {
       var d_0 any = Arg(a1, 0); _ = d_0;
       if true {
-        return Get(Elem(Get(self, "offsets"), d_0), "norm")
+        return Div(Get(Elem(Get(self, "offsets"), d_0), "norm"), Get(self, "cbar"))
       }
       return nil
     })
@@ -992,7 +993,7 @@ func init() {
       joined_0 = M_join(squared_0, "+")
       _ = joined_0
       if true {
-        return Make("Geometry", []any{ Kw("name", "shells-" + Str(D_0) + "-" + Str(joined_0) + ""), Kw("offsets", chosen_0) }...)
+        return Make("Geometry", []any{ Kw("name", "shells-" + Str(D_0) + "-" + Str(joined_0) + ""), Kw("offsets", chosen_0), Kw("cbar", Get(Elem(chosen_0, 0.0), "norm")) }...)
       }
       return nil
     })
@@ -1037,7 +1038,7 @@ func init() {
         panic(Assertion("Eq(Len(chosen_0), DEG_0)"))
       }
       if true {
-        return Make("Geometry", []any{ Kw("name", "nearest-" + Str(D_0) + "-" + Str(DEG_0) + ""), Kw("offsets", chosen_0) }...)
+        return Make("Geometry", []any{ Kw("name", "nearest-" + Str(D_0) + "-" + Str(DEG_0) + ""), Kw("offsets", chosen_0), Kw("cbar", Get(Elem(chosen_0, 0.0), "norm")) }...)
       }
       return nil
     })

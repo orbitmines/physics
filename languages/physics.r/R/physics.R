@@ -374,7 +374,7 @@ Vertex <- ray_class("Vertex", Ray, function(cl) {
     NULL
   })
   method(cl, "drift", function(d = NULL, ...) {
-    return((if (truthy(eq(self$folded_into, NULL))) Vector$zero(len(self$at$components)) else r_sub(self$folded_into$at, self$at)))
+    return(Vector$zero(len(self$at$components)))
     NULL
   })
   getter(cl, "sinks", function() {
@@ -600,8 +600,9 @@ Geometry <- ray_class("Geometry", Node, function(cl) {
     return(elem(self$offsets, d)$unit)
     NULL
   })
+  field(cl, "cbar", function() 1)
   method(cl, "steps", function(d = NULL, ...) {
-    return(elem(self$offsets, d)$norm)
+    return(r_div(elem(self$offsets, d)$norm, self$cbar))
     NULL
   })
   method(cl, "opposite", function(d = NULL, ...) {
@@ -631,7 +632,7 @@ Geometry <- ray_class("Geometry", Node, function(cl) {
       NULL
     })
     joined <- m_join(squared, "+")
-    return(Geometry$new(name = "shells-" %+% text_of(D) %+% "-" %+% text_of(joined) %+% "", offsets = chosen))
+    return(Geometry$new(name = "shells-" %+% text_of(D) %+% "-" %+% text_of(joined) %+% "", offsets = chosen, cbar = elem(chosen, 0)$norm))
     NULL
   })
   statik(cl, "nearest", function(D = NULL, DEG = NULL, ...) {
@@ -654,7 +655,7 @@ Geometry <- ray_class("Geometry", Node, function(cl) {
       NULL
     })
     if (!truthy(eq(len(chosen), DEG))) stop("eq(len(chosen), DEG)")
-    return(Geometry$new(name = "nearest-" %+% text_of(D) %+% "-" %+% text_of(DEG) %+% "", offsets = chosen))
+    return(Geometry$new(name = "nearest-" %+% text_of(D) %+% "-" %+% text_of(DEG) %+% "", offsets = chosen, cbar = elem(chosen, 0)$norm))
     NULL
   })
   statik(cl, "grid", function(D = NULL, low = NULL, count = NULL, ...) {

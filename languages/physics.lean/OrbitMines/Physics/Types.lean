@@ -258,6 +258,7 @@ ray_field "offsets" : (RList Vector)
 ray_getter "D" : Float
 ray_getter "DEG" : Float
 ray_method "V" (d_0 : Float) : Vector
+ray_field "cbar" : Float
 ray_method "steps" (d_0 : Float) : Float
 ray_method "opposite" (d_0 : Float) : Float
 ray_static "shells" (D_0 : Float) (squared_0 : (RList Float)) : Geometry

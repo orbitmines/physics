@@ -21,8 +21,10 @@ ray_impl_getter "DEG" : Float := do
 ray_impl_method "V" (d_0 : Float) : Vector := do
   if true then return (← ωget (← ωelem (← ωget self "offsets") (← d_0.get)) "unit")
   return ωnull
+ray_impl_field "cbar" : Float := do
+  return (1 : Float)
 ray_impl_method "steps" (d_0 : Float) : Float := do
-  if true then return (← ωget (← ωelem (← ωget self "offsets") (← d_0.get)) "norm")
+  if true then return (← ωdiv (← ωget (← ωelem (← ωget self "offsets") (← d_0.get)) "norm") (← ωget self "cbar"))
   return ωnull
 ray_impl_method "opposite" (d_0 : Float) : Float := do
   if true then return (← dot! (← ωget self "offsets") rindex_of ((← ωneg (← ωelem (← ωget self "offsets") (← d_0.get)))))
@@ -44,7 +46,7 @@ ray_impl_static "shells" (D_0 : Float) (squared_0 : (RList Float)) : Geometry :=
       return ωnull)))))
     return ωnull)))
   let joined_0 ← IO.mkRef (← dot! (← squared_0.get) rjoin (("+" : String)))
-  if true then return (← new! Geometry («name» := ("shells-" ++ (← ωtoStr (← D_0.get)) ++ "-" ++ (← ωtoStr (← joined_0.get)) ++ "" : String), «offsets» := (← chosen_0.get)))
+  if true then return (← new! Geometry («name» := ("shells-" ++ (← ωtoStr (← D_0.get)) ++ "-" ++ (← ωtoStr (← joined_0.get)) ++ "" : String), «offsets» := (← chosen_0.get), «cbar» := (← ωget (← ωelem (← chosen_0.get) (0 : Float)) "norm")))
   return ωnull
 ray_impl_static "nearest" (D_0 : Float) (DEG_0 : Float) : Geometry := do
   let radius_0 ← IO.mkRef (1 : Float)
@@ -63,7 +65,7 @@ ray_impl_static "nearest" (D_0 : Float) (DEG_0 : Float) : Geometry := do
     if true then return (← ωle (← ωget (← v_2.get) "norm") (← cut_0.get))
     return ωnull)))
   if !ωtruthy (← ωeqv (← dot! (← chosen_0.get) rlength ()) (← DEG_0.get)) then throw (IO.userError "(← ωeqv (← dot! (← chosen_0.get) rlength ()) (← DEG_0.get))")
-  if true then return (← new! Geometry («name» := ("nearest-" ++ (← ωtoStr (← D_0.get)) ++ "-" ++ (← ωtoStr (← DEG_0.get)) ++ "" : String), «offsets» := (← chosen_0.get)))
+  if true then return (← new! Geometry («name» := ("nearest-" ++ (← ωtoStr (← D_0.get)) ++ "-" ++ (← ωtoStr (← DEG_0.get)) ++ "" : String), «offsets» := (← chosen_0.get), «cbar» := (← ωget (← ωelem (← chosen_0.get) (0 : Float)) "norm")))
   return ωnull
 ray_impl_static "grid" (D_0 : Float) (low_0 : Float) (count_0 : Float) : (RList Vector) := do
   if true then return (← dot! (← ωrrange (← D_0.get)) rreduce ((← ωlst #[(← new! Vector («components» := (← ωlst #[])))]), (fn! [points_2 __2] do

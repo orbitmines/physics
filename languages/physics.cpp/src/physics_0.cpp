@@ -392,7 +392,7 @@ static void C_Vertex(Cls& c) {
   });
   c.method("drift", [](Value self, const Args& a1) -> Value {
     auto d_0 = cell(arg(a1, 0));
-    return (truthy(eq(get(self, S<"folded_into">()), null)) ? Value(call(K(S<"Vector">()), S<"zero">(), { len(get(get(self, S<"at">()), S<"components">())) })) : Value(sub(get(get(self, S<"folded_into">()), S<"at">()), get(self, S<"at">()))));
+    return call(K(S<"Vector">()), S<"zero">(), { len(get(get(self, S<"at">()), S<"components">())) });
     return null;
   });
   c.getter("sinks", [](Value self, const Args& a1) -> Value {
@@ -640,9 +640,10 @@ static void C_Geometry(Cls& c) {
     return get(elem(get(self, S<"offsets">()), d_0->v), S<"unit">());
     return null;
   });
+  c.field("cbar", [](const Value& self) -> Value { return 1.0; });
   c.method("steps", [](Value self, const Args& a1) -> Value {
     auto d_0 = cell(arg(a1, 0));
-    return get(elem(get(self, S<"offsets">()), d_0->v), S<"norm">());
+    return div(get(elem(get(self, S<"offsets">()), d_0->v), S<"norm">()), get(self, S<"cbar">()));
     return null;
   });
   c.method("opposite", [](Value self, const Args& a1) -> Value {
@@ -680,7 +681,7 @@ static void C_Geometry(Cls& c) {
       return null;
     }));
     auto joined_0 = cell(); joined_0->v = m_join(squared_0->v, "+");
-    return make(S<"Geometry">(), { kw(S<"name">(), "shells-" + str(D_0->v) + "-" + str(joined_0->v) + ""), kw(S<"offsets">(), chosen_0->v) });
+    return make(S<"Geometry">(), { kw(S<"name">(), "shells-" + str(D_0->v) + "-" + str(joined_0->v) + ""), kw(S<"offsets">(), chosen_0->v), kw(S<"cbar">(), get(elem(chosen_0->v, 0.0), S<"norm">())) });
     return null;
   });
   c.statik("nearest", [](Value self, const Args& a1) -> Value {
@@ -707,7 +708,7 @@ static void C_Geometry(Cls& c) {
       return null;
     }));
     if (!truthy(eq(len(chosen_0->v), DEG_0->v))) throw std::runtime_error(std::string("assertion failed: ") + "eq(len(chosen_0->v), DEG_0->v)");
-    return make(S<"Geometry">(), { kw(S<"name">(), "nearest-" + str(D_0->v) + "-" + str(DEG_0->v) + ""), kw(S<"offsets">(), chosen_0->v) });
+    return make(S<"Geometry">(), { kw(S<"name">(), "nearest-" + str(D_0->v) + "-" + str(DEG_0->v) + ""), kw(S<"offsets">(), chosen_0->v), kw(S<"cbar">(), get(elem(chosen_0->v, 0.0), S<"norm">())) });
     return null;
   });
   c.statik("grid", [](Value self, const Args& a1) -> Value {

@@ -412,7 +412,7 @@ public static class C_Vertex {
     });
     c.method("drift", (self, a1) => {
       object d_0 = arg(a1, 0);
-      return (truthy(eq(get(self, "folded_into"), null)) ? (object) call(K("Vector"), "zero", new object[] { len(get(get(self, "at"), "components")) }) : (object) sub(get(get(self, "folded_into"), "at"), get(self, "at")));
+      return call(K("Vector"), "zero", new object[] { len(get(get(self, "at"), "components")) });
       return null;
     });
     c.getter("sinks", (self, a1) => {
@@ -664,9 +664,10 @@ public static class C_Geometry {
       return get(elem(get(self, "offsets"), d_0), "unit");
       return null;
     });
+    c.field("cbar", self => 1.0);
     c.method("steps", (self, a1) => {
       object d_0 = arg(a1, 0);
-      return get(elem(get(self, "offsets"), d_0), "norm");
+      return div(get(elem(get(self, "offsets"), d_0), "norm"), get(self, "cbar"));
       return null;
     });
     c.method("opposite", (self, a1) => {
@@ -704,7 +705,7 @@ public static class C_Geometry {
         return null;
       }));
       object joined_0 = null; joined_0 = m_join(squared_0, "+");
-      return make("Geometry", new object[] { kw("name", "shells-" + str(D_0) + "-" + str(joined_0) + ""), kw("offsets", chosen_0) });
+      return make("Geometry", new object[] { kw("name", "shells-" + str(D_0) + "-" + str(joined_0) + ""), kw("offsets", chosen_0), kw("cbar", get(elem(chosen_0, 0.0), "norm")) });
       return null;
     });
     c.statik("nearest", (self, a1) => {
@@ -731,7 +732,7 @@ public static class C_Geometry {
         return null;
       }));
       if (!truthy(eq(len(chosen_0), DEG_0))) throw new System.Exception("eq(len(chosen_0), DEG_0)");
-      return make("Geometry", new object[] { kw("name", "nearest-" + str(D_0) + "-" + str(DEG_0) + ""), kw("offsets", chosen_0) });
+      return make("Geometry", new object[] { kw("name", "nearest-" + str(D_0) + "-" + str(DEG_0) + ""), kw("offsets", chosen_0), kw("cbar", get(elem(chosen_0, 0.0), "norm")) });
       return null;
     });
     c.statik("grid", (self, a1) => {

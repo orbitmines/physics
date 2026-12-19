@@ -416,7 +416,7 @@ enum C_Vertex {
     })
     c.method("drift", { (this_: V, a1: [V]) throws -> V in
       var d_0: V = arg(a1, 0);
-      return try sel(truthy(V.b(try eq(try get(this_, "folded_into"), V.null))), try call((try K("Vector")), "zero", [try len(try get(try get(this_, "at"), "components"))]), try sub(try get(try get(this_, "folded_into"), "at"), try get(this_, "at")))
+      return try call((try K("Vector")), "zero", [try len(try get(try get(this_, "at"), "components"))])
       return V.null
     })
     c.getter("sinks", { (this_: V, a1: [V]) throws -> V in
@@ -674,9 +674,10 @@ enum C_Geometry {
       return try get(try elem(try get(this_, "offsets"), d_0), "unit")
       return V.null
     })
+    c.field("cbar", { (this_: V) throws -> V in return 1.0 })
     c.method("steps", { (this_: V, a1: [V]) throws -> V in
       var d_0: V = arg(a1, 0);
-      return try get(try elem(try get(this_, "offsets"), d_0), "norm")
+      return try div(try get(try elem(try get(this_, "offsets"), d_0), "norm"), try get(this_, "cbar"))
       return V.null
     })
     c.method("opposite", { (this_: V, a1: [V]) throws -> V in
@@ -714,7 +715,7 @@ enum C_Geometry {
         return V.null
       }))
       var joined_0: V = V.null; joined_0 = try m_join(squared_0, V.s(cat("+")))
-      return try makeNamed("Geometry", [kw("name", V.s(cat("shells-", try str(D_0), "-", try str(joined_0), ""))), kw("offsets", chosen_0)])
+      return try makeNamed("Geometry", [kw("name", V.s(cat("shells-", try str(D_0), "-", try str(joined_0), ""))), kw("offsets", chosen_0), kw("cbar", try get(try elem(chosen_0, 0.0), "norm"))])
       return V.null
     })
     c.statik("nearest", { (this_: V, a1: [V]) throws -> V in
@@ -741,7 +742,7 @@ enum C_Geometry {
         return V.null
       }))
       if !truthy(V.b(try eq(try len(chosen_0), DEG_0))) { throw RayError("V.b(try eq(try len(chosen_0), DEG_0))") }
-      return try makeNamed("Geometry", [kw("name", V.s(cat("nearest-", try str(D_0), "-", try str(DEG_0), ""))), kw("offsets", chosen_0)])
+      return try makeNamed("Geometry", [kw("name", V.s(cat("nearest-", try str(D_0), "-", try str(DEG_0), ""))), kw("offsets", chosen_0), kw("cbar", try get(try elem(chosen_0, 0.0), "norm"))])
       return V.null
     })
     c.statik("grid", { (this_: V, a1: [V]) throws -> V in

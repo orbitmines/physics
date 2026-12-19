@@ -414,7 +414,7 @@ static final class C_Vertex {
     });
     c.method("drift", (self, a1) -> {
       Object[] d_0 = { arg(a1, 0) };
-      if (true) return (truthy(eq(get(self, "folded_into"), null)) ? (Object) call(K("Vector"), "zero", new Object[] { len(get(get(self, "at"), "components")) }) : (Object) sub(get(get(self, "folded_into"), "at"), get(self, "at")));
+      if (true) return call(K("Vector"), "zero", new Object[] { len(get(get(self, "at"), "components")) });
       return null;
     });
     c.getter("sinks", (self, a1) -> {
@@ -666,9 +666,10 @@ static final class C_Geometry {
       if (true) return get(elem(get(self, "offsets"), d_0[0]), "unit");
       return null;
     });
+    c.field("cbar", self -> 1.0);
     c.method("steps", (self, a1) -> {
       Object[] d_0 = { arg(a1, 0) };
-      if (true) return get(elem(get(self, "offsets"), d_0[0]), "norm");
+      if (true) return div(get(elem(get(self, "offsets"), d_0[0]), "norm"), get(self, "cbar"));
       return null;
     });
     c.method("opposite", (self, a1) -> {
@@ -706,7 +707,7 @@ static final class C_Geometry {
         return null;
       });
       Object[] joined_0 = new Object[1]; joined_0[0] = m_join(squared_0[0], "+");
-      if (true) return make("Geometry", new Object[] { kw("name", "shells-" + str(D_0[0]) + "-" + str(joined_0[0]) + ""), kw("offsets", chosen_0[0]) });
+      if (true) return make("Geometry", new Object[] { kw("name", "shells-" + str(D_0[0]) + "-" + str(joined_0[0]) + ""), kw("offsets", chosen_0[0]), kw("cbar", get(elem(chosen_0[0], 0.0), "norm")) });
       return null;
     });
     c.statik("nearest", (self, a1) -> {
@@ -733,7 +734,7 @@ static final class C_Geometry {
         return null;
       });
       if (!truthy(eq(len(chosen_0[0]), DEG_0[0]))) throw new AssertionError("eq(len(chosen_0[0]), DEG_0[0])");
-      if (true) return make("Geometry", new Object[] { kw("name", "nearest-" + str(D_0[0]) + "-" + str(DEG_0[0]) + ""), kw("offsets", chosen_0[0]) });
+      if (true) return make("Geometry", new Object[] { kw("name", "nearest-" + str(D_0[0]) + "-" + str(DEG_0[0]) + ""), kw("offsets", chosen_0[0]), kw("cbar", get(elem(chosen_0[0], 0.0), "norm")) });
       return null;
     });
     c.statik("grid", (self, a1) -> {
