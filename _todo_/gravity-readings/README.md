@@ -53,3 +53,31 @@ Trap: the open box edge throws an off-centre heavy body out; hold it (`hold=1`) 
 Not checked yet: light bending with no turning (the held clock needs only the summed pull, but S.v's 1 - 2u has no local source);
 whether straight movement locks an exact, unaveraged vacuum into a cycle, as it did on 8 December on 10-wide eight ways; the a_0
 chain, which reads the turn and the density at 8 ways.
+
+## The pipeline: every reading against every requirement (`pipeline.mjs`)
+`xargs -P 10 -L1 deno run -A pipeline.mjs < sweep.txt`, then `python3 show.py <output>`. Mean field, flat box. A reading goes into
+the rules only when nothing fails. `sweep.results.jsonl` came from an earlier form of the script, with stricter gates on 1/R (one
+direction, 32 headings) and no orbit; `final.results.jsonl` is this script's: 1/R averaged over three directions, 64 headings, and
+an orbit passes when laps 2 to 6 repeat within 7%, circle or not.
+
+Swept, 128: straight/turning x lights next/own point x creates on a body's point or not x whole step/averaged step x momentum
+times mass or not x 8/96/1000/10000 ways. Then share per way .01-.1 at 10^4-10^6 ways.
+- Turning onto folds: fails at every setting. Lighting the next point: fails. Momentum times the mass: fails.
+- Creating on a body's point or not makes no difference from ~1000 ways.
+- All box requirements met by ONE run: straight, own point, averaged step, not times mass, 10^6 ways, share .01. Orbit 4.0-4.6, six
+  laps the same. Share .02 or 10^5 ways miss only the orbit gate, by a slow widening.
+
+What the box cannot show:
+1. AT c-bar, AT ANY DISTANCE (`far-front.mjs`). What a source sends survives as the difference of a way and its opposite, but the sum
+   is damped, so past the free path 1/(2 rho) it diffuses. Passed by the time light would, at 1, 2, 4 free paths: .61, .38, .15, the
+   same at 96 and 1000 ways. So the free path has to be longer than any distance gravity is seen to cross.
+   Growth and free path hang on the same rho. Prove.ray (~2040) calls sigma F rho^2 "meetings a point a tick" with F = 1, which is one
+   pair of ways; Reading.ray:728 counts DEG/2 edges a point. With a tick at the Planck time and H_Lambda as measured:
+   - one pair of ways: free path 2e-5 m. Fails.
+   - every way of the point: ~3e65 ways, free path ~48 c/H. Passes.
+   If the second is right, epsilon and H_Lambda in the theorems are short by DEG/2 (4 at eight ways). Not changed.
+2. a_0: a_0/cH_Lambda = v, what a heading keeps. Measured .22. Straight rays keep all of it: v = 1, 4.6 times too much. With turning
+   it is 1/(1 + DEG): .11 at eight ways, nothing at many. FAILS either way with many ways.
+3. Light bending: a straight ray never turns; not derived. 4. An unaveraged vacuum: not tested. 5. Three dimensions at 10^6 ways: not run.
+
+So not every requirement is met, and G's rules and Field.ray are unchanged.

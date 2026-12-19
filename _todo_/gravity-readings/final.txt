@@ -1,0 +1,11 @@
+move=straight emit=own dark=yes step=glide gain=one DEG=10000 S=.02 stage=2 A=64
+move=straight emit=own dark=yes step=glide gain=one DEG=10000 S=.01 stage=2 A=64
+move=straight emit=own dark=yes step=glide gain=one DEG=100000 S=.02 stage=2 A=64
+move=straight emit=own dark=yes step=glide gain=one DEG=100000 S=.01 stage=2 A=64
+move=straight emit=own dark=yes step=glide gain=one DEG=1000000 S=.02 stage=2 A=64
+move=straight emit=own dark=yes step=glide gain=one DEG=1000000 S=.01 stage=2 A=64
+move=straight emit=own dark=no step=glide gain=one DEG=100000 S=.02 stage=2 A=64
+move=straight emit=own dark=yes step=jump gain=one DEG=100000 S=.02 stage=2 A=64
+move=straight emit=own dark=yes step=glide gain=mass DEG=100000 S=.02 stage=2 A=64
+move=straight emit=next dark=yes step=glide gain=mass DEG=100000 S=.02 stage=2 A=64
+move=turn emit=own dark=yes step=glide gain=one DEG=100000 S=.02 stage=2 A=64
