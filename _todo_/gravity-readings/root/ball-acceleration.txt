@@ -1,0 +1,21 @@
+what the ball gives, and how it moves a body                               M^    R^
+  flux / slope,  | a push each tick, kept as momentum (the rules)           0.50 -2.00 
+  flux / slope,  | a flow carrying the body: speed = it, acceleration = its change  1.00 -5.00 
+  flux / slope,  | the same flow, with growth H acting on the speed         0.50 -2.00 
+  flux / slope,  | orbit at speed v = sqrt(a R): centripetal from the flow's turning, u v/R  1.00 -5.00 
+  flux / slope,  | summed over the crossing time R/c: a SPEED, not an acceleration  0.50 -1.00 <- 1/R, sqrt(M)
+  level, sqrt(M) | a push each tick, kept as momentum (the rules)           0.50 -1.00 <- 1/R, sqrt(M)
+  level, sqrt(M) | a flow carrying the body: speed = it, acceleration = its change  1.00 -3.00 
+  level, sqrt(M) | the same flow, with growth H acting on the speed         0.50 -1.00 <- 1/R, sqrt(M)
+  level, sqrt(M) | orbit at speed v = sqrt(a R): centripetal from the flow's turning, u v/R  1.00 -3.00 
+  level, sqrt(M) | summed over the crossing time R/c: a SPEED, not an acceleration  0.50  0.00 
+
+What a flow would have to be to give sqrt(M)/R as acceleration: u^2/2 = sqrt(M) ln(R/R0), so near R its powers:
+   u ~ M^0.25 R^-0.01
+
+Speed round a circle, v = sqrt(a R), for the push sqrt(M)/R^2 and for what is needed
+   a = sqrt(M)/R^2 : v ~ M^0.25 R^-0.50
+   a = sqrt(M)/R^1 : v ~ M^0.25 R^0.00
+
+The one flow that fits: inflow c r_e/R, kept up by growth: a = H c r_e/R. Size, 1e11 suns at 30 kpc
+   r_e 5.1 kpc; inflow 0.17 c; H u 9.2e-11, needed 4.3e-11; but the same flow's own change, u^2/R = 2.8e-06, 6e+04 times the needed

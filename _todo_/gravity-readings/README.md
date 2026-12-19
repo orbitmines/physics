@@ -302,3 +302,11 @@ Pull itself at the weak end, standing body: 64 axes 1.4-1.55. 2 axes pulsing 1.0
 weak points); 2057 new runs, every point in: .90 (.80-1.00) over the weakest four, misfit 3.1 at 1, 22.6 at 1/2. Levels off when strong. Not a root.
 Common to 5 and 6, the two local ones: the root needs an outside that is EMPTY. A vacuum with its own rays makes any small push answer in proportion.
 Star by star a root would be 3e5 times too much for 1e11 stars: whatever does it has to act on the summed pull.
+
+### The ball again, as acceleration and not as speed (`root/ball-acceleration.py`)
+Asked: is the ball radius's sqrt(M)/R^2 really 1/R once read as acceleration? No. By /S.v a pull is ADDED to the momentum each tick, so it is an
+acceleration already: sqrt(M)/R^2, v falling as R^-1/2. Read as a flow (a speed) that carries the body, its acceleration is u u', steeper: M/R^5; with growth
+acting on the speed, sqrt(M)/R^2. The only way to 1/R is summing it over the crossing time R/c, and that gives a speed, the other way round.
+The table's flow rows were mixed kinds: volume and "fall speed x growth" were already multiplied by H, so accelerations; none changes to a fit.
+One reading does fit: the ball's LEVEL c r_e/R taken as the speed of an inflow that growth keeps up, a = H c r_e/R. Right powers, right size (c H
+put in). It fails: the inflow would be .17 c at 30 kpc for 1e11 suns, and its own change pulls ~1e5 times too hard (M/R^3). No rule makes that flow either.
