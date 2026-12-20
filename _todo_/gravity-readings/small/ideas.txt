@@ -1,0 +1,13 @@
+537 ideas worked out
+  root of the mass: 29
+  falls as 1/R: 20
+  Newton when strong: 274
+  right size: 260
+  memory within the world's age: 456
+
+root and 1/R both:
+  the vacuum's growth | lasts till the next ray, 1/x | pulls each ray pulls so many more times | by what is felt: mass^0.52 R^-1.02, strong/Newton 1, size 2.2e+00, memory 2.7e+02 Gyr  -> fails: memory
+  growth held back by rays | lasts till the next ray, 1/x | pulls each ray pulls so many more times | by what is felt: mass^0.50 R^-1.00, strong/Newton 1, size 2.1e+00, memory 2.8e+02 Gyr  -> fails: memory
+  growth only where a ray is | lasts till two meet | pulls as rays do | by what arrives: mass^0.53 R^-1.03, strong/Newton 1, size 2.2e+00, memory 2.8e+02 Gyr  -> fails: memory
+  what arrives, lighting | lasts till two meet | pulls as rays do | by what arrives: mass^0.50 R^-1.00, strong/Newton 8.7e+27, size 6.1e+30, memory 9.6e-29 Gyr  -> fails: strong, size
+  a ray meeting the vacuum's | lasts till two meet | pulls as rays do | by what arrives: mass^0.50 R^-1.00, strong/Newton 3.9e+27, size 2.7e+30, memory 2.1e-28 Gyr  -> fails: strong, size

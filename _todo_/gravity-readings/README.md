@@ -447,3 +447,16 @@ CORRECTION to "COASTING FAILS" above: that body went on sending on the ticks it 
   Mass law: NO. 24 ways, four steps: .015, .061, .121 at .05, .1, .2 each: as the product, then only as its root. A body lit every tick gives no field at all. At 48 ways a DARK body two steps off is pushed away by .26.
   1/R^2 is not measured: with straight rays it has to come from many ways, and only single ways were run.
 - So the two vacua each hold half: settled has 1/R^2, both masses, coasting (dim, 48 ways up), no steady arrival; the pulse has steady arrival and nearly coasts, no mass law. Neither has the root.
+
+### Ideas for the rotation curves, permuted (`ideas.py`, `ideas.txt`, `ideas.results.json`)
+537 ideas = what is made near a mass (9) x how long it lasts (6) x how it pulls (5) x by what arrives or by what is felt, those that came out finite. In the model's own units (c, H, the step), no free constant. Asked of each: weak end root of the mass and 1/R,
+Newton when strong, size within 10, no memory longer than the world's age. Root 29, 1/R 20, both 5, all: NONE. The two that come nearest:
+- The closing as it is in Prover (growth through a life v/g, by what is felt): mass^.52 R^-1.02, size 2.2. Memory 270 Gyr.
+- NEW: growth H only where a ray is, lost when two meet, g = root(g_N c H): mass^.53 R^-1.03, strong end Newton, size 2.2, no recursion needed. Memory 280 Gyr; and rays it makes would make more (one kind of ray), and it has no direction of its own.
+WHY MEMORY: a fold or a ray a tick hands a place about one c-bar, so a pull g is about one event a place every c/g, 79 Gyr at a_0. And a_0 ~ c H compares that with growth, once a place in 1/H. Nothing that happens at one place can tell g from a_0 sooner.
+So a root with a_0 ~ c H cannot come from a place's own history. It needs something that is the same over many places at once, or the field's SHAPE.
+THE SHAPE, not run: a field that spreads in all directions up to r_e = root(GM/a_0) and beyond it only within a slab r_e thick gives M/(R r_e) = root(M a_0)/R: root and 1/R at once, heading kept, no memory. It is the way round step 1 of the section before
+(which took the field to be round). Against it: it is for discs; round galaxies and lensing (from memory, not looked up: flat to about a Mpc round single galaxies) ask the same of a round field.
+THE TICK: the rules give a_0 as a pure number, .0120 c-bar a tick in Medium. Set to 1.2e-10 m/s^2 a tick is .95 Gyr and a step .95 billion light years; 30 kpc is 1e-4 of a step. The RATIO a_0/cH agrees with what is measured, the scale does not leave room for a galaxy. OPEN, in the source as it is.
+CORRECTION, the pulse (`line-pulse.py`, `line-pulse.txt`: a line alone is exact, 1600 places, nothing comes round): bodies there push each other APART or do nothing steady, for all four variants; only the one asking the line opened and landed, no meeting on points,
+attracts, and only when dim (.003 to .01), not by mass. The attraction at brightness .1 above was in closed boxes 24 and 32 wide, where a line comes round. A pair lit together is not seen at all when creation asks the line as opened. The pulse is out as gravity as it stands.
