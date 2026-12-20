@@ -511,3 +511,9 @@ Reasoned, with the numbers worked out:
 WHAT IT NEEDS, none of it derived: (a) an amount that is KEPT, or it does not reach (the settled vacuum keeps only heading, its extra rays end in 5 steps); (b) that the level pulls, not its slope, which is Newton's 1/R^2 again;
 (c) an edge held at one level; (d) to get there at about c: by plain spreading, 20 kpc within the world's age needs steps of .3 light year or more.
 For (a) the user's own line of 2026-11-25: "this isnt actual growth on net, its just what keeps evertything from collapsing". If every folded point is made again next to it, points are kept. The rules as they are do not do that.
+
+### If an amount is kept: what it has to do (`kept.py`, `kept.txt`)
+Kept means the flow through a sphere round the mass is M/R^2, always. 576 ways for it to move (n^m slope^p) and to pull (n^i slope^j), solved on a grid: root of the mass and 1/R in 8, and in all 8 THE PULL IS THE ROOT OF WHAT FLOWS.
+- Keeping the points is needed for reach but not enough: with plain spreading the level is M/R, power 1 in the mass, and its slope is Newton. This also corrects (c) of the section before: a ball fed only by the mass grows as M, not root M.
+- Moves two together, pulls one by one (n^2, n): the right law, but at step l it takes R/(n c), n = g l/c^2, to stand: 5e15 yr over 20 kpc even at a step of a light year, and longer for smaller steps. Out.
+- Left: flow as the SLOPE SQUARED, pull as the slope, on top of a vacuum that is already full, so that it need not fill first. An ordinary settled vacuum gives a flow as the slope to the first power; the first power has to be exactly absent. Nothing in the rules shown to do that. Open.

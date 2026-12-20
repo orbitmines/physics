@@ -1,0 +1,17 @@
+  plain: moves as n^0 slope^1, pulls as n^0 slope^1: mass^1.00 R^-2.00
+  plain: moves as n^0 slope^1, pulls as n^1 slope^0: mass^1.00 R^-1.00
+  plain: moves as n^1 slope^0, pulls as n^0 slope^1: mass^1.00 R^-3.00
+  plain: moves as n^1 slope^0, pulls as n^1 slope^0: mass^1.00 R^-2.00
+576 ways worked out, root of the mass and 1/R: 8
+  moves as n^0 slope^1, pulls as n^0 slope^0.5: mass^0.50 R^-1.00   = the root of what flows
+  moves as n^0 slope^2, pulls as n^0 slope^1: mass^0.50 R^-1.00   = the root of what flows
+  moves as n^1 slope^0, pulls as n^0.5 slope^0: mass^0.50 R^-1.00   = the root of what flows
+  moves as n^1 slope^1, pulls as n^0.5 slope^0.5: mass^0.50 R^-1.00   = the root of what flows
+  moves as n^1 slope^2, pulls as n^0.5 slope^1: mass^0.50 R^-1.00   = the root of what flows
+  moves as n^2 slope^0, pulls as n^1 slope^0: mass^0.50 R^-1.00   = the root of what flows
+  moves as n^2 slope^1, pulls as n^1 slope^0.5: mass^0.50 R^-1.00   = the root of what flows
+  moves as n^2 slope^2, pulls as n^1 slope^1: mass^0.50 R^-1.00   = the root of what flows
+  step 1.6e-35 m: n 2.1e-62 at a0, time to cross 20 kpc R/(n c) = 3.1e+66 yr
+  step 1.0e-15 m: n 1.3e-42 at a0, time to cross 20 kpc R/(n c) = 4.9e+46 yr
+  step 1.0e+00 m: n 1.3e-27 at a0, time to cross 20 kpc R/(n c) = 4.9e+31 yr
+  step 9.5e+15 m: n 1.3e-11 at a0, time to cross 20 kpc R/(n c) = 5.2e+15 yr
