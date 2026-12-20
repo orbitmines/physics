@@ -488,4 +488,10 @@ ONE ROUTE, reasoned only: vacuum made at a mass at a rate k M and drifting out a
 - Creation asks opened and landed, landing rays pass: no extra rays at all, folds changed only one step off.
 - With 48 turns a tick, all four: the body puts out the pulse in the whole box (nearly the same everywhere, not 1/R^2).
 Whether more creations than folds pulls a body is NOT measured; and on long lines bodies in the first of these pushed each other apart (`line-pulse.txt`).
-So: the shape exists in the pulse, the root of the mass does not. Next: several bodies there, does the extra go as their number, its root, or less.
+So: the shape exists in the pulse, the root of the mass does not. Several bodies: next section.
+
+### Many bodies in the pulse (`many-pulse.c`, `many-pulse-show.py`, `covered-area.py`; `many-pulse.txt`, `many-pulse.raw.txt`, `covered-area.txt`)
+The variant with the far-reaching 1/R^2 change (GATE 0, PM 1, straight rays). 1 to 256 bodies of brightness .2 in a ball of radius 4, box 40, 300 ticks let go and 300 read, 3 placings.
+- The far change stays 1/R^2 and goes as (1 - exp(-n/57.5)), within 2%. Few bodies: power 1 in their number. All lines covered: power 0. Near 1/2 only in passing, between 64 and 128.
+- A ball of radius 4 has about 50 lines through it each way. So it counts COVERED LINES: the mass while see-through, the area once full (the user's surface area of the body). No root of the mass.
+- Against SPARC, as extra vacuum S/R^2 with S the covered area, two free constants: .270 at best (closing .149, as many as arrive .301). Out. Matter there is taken as if round, rough for discs.

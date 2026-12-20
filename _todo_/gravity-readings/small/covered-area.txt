@@ -1,0 +1,5 @@
+many-pulse: 1.000 (1 - exp(-n/57.5)), off by 1.9% ; lines through the ball each way about 50
+s0 1.0e+00 (a pull of 2.0e-13 m/s^2): rms 0.279, left over with mass -0.19
+s0 4.2e+01 (a pull of 8.6e-12 m/s^2): rms 0.270, left over with mass -0.22
+s0 1.0e+07 (a pull of 2.0e-06 m/s^2): rms 0.354, left over with mass -0.37
+to compare: closing .149, extra ~ root(arriving)/R .154, as many as arrive .301, Newton .517

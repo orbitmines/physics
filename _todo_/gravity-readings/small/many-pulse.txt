@@ -1,0 +1,22 @@
+
+rays a way, extra x R^2, mean of R 8 to 17 (spread over 3 placings); power against half as many; R^2 law: R 13-17 over R 8-12
+     1 bodies -0.0168 (0.0000)  power        0.99
+     2 bodies -0.0336 (0.0001)  power +0.99  0.98
+     4 bodies -0.0683 (0.0004)  power +1.02  0.99
+     8 bodies -0.1303 (0.0026)  power +0.93  0.97
+    16 bodies -0.2441 (0.0057)  power +0.91  0.97
+    32 bodies -0.4371 (0.0119)  power +0.84  0.97
+    64 bodies -0.6908 (0.0016)  power +0.66  0.97
+   128 bodies -0.8987 (0.0103)  power +0.38  0.97
+   256 bodies -0.9691 (0.0031)  power +0.11  0.98
+
+created less folds, extra x R^2, mean of R 8 to 17 (spread over 3 placings); power against half as many; R^2 law: R 13-17 over R 8-12
+     1 bodies +0.0067 (0.0000)  power        0.88
+     2 bodies +0.0134 (0.0000)  power +1.00  0.87
+     4 bodies +0.0274 (0.0001)  power +1.03  0.90
+     8 bodies +0.0522 (0.0011)  power +0.93  0.87
+    16 bodies +0.0986 (0.0025)  power +0.92  0.87
+    32 bodies +0.1761 (0.0048)  power +0.84  0.85
+    64 bodies +0.2783 (0.0010)  power +0.66  0.85
+   128 bodies +0.3601 (0.0042)  power +0.37  0.82
+   256 bodies +0.3933 (0.0013)  power +0.13  0.77
