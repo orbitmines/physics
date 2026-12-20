@@ -1,0 +1,9 @@
+radii measured reach 2.2 r_e in the middle, 6.4 for 95%, 12.0 at most
+edge at      0.3 r_e: rms 0.426 at a0 1.7e-11
+edge at        1 r_e: rms 0.296 at a0 4.2e-11
+edge at        2 r_e: rms 0.206 at a0 6.0e-11
+edge at        3 r_e: rms 0.170 at a0 6.7e-11
+edge at        5 r_e: rms 0.152 at a0 7.1e-11
+edge at       10 r_e: rms 0.149 at a0 7.5e-11
+edge at       30 r_e: rms 0.149 at a0 7.5e-11
+edge at    1e+09 r_e: rms 0.149 at a0 7.5e-11

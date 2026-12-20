@@ -517,3 +517,26 @@ Kept means the flow through a sphere round the mass is M/R^2, always. 576 ways f
 - Keeping the points is needed for reach but not enough: with plain spreading the level is M/R, power 1 in the mass, and its slope is Newton. This also corrects (c) of the section before: a ball fed only by the mass grows as M, not root M.
 - Moves two together, pulls one by one (n^2, n): the right law, but at step l it takes R/(n c), n = g l/c^2, to stand: 5e15 yr over 20 kpc even at a step of a light year, and longer for smaller steps. Out.
 - Left: flow as the SLOPE SQUARED, pull as the slope, on top of a vacuum that is already full, so that it need not fill first. An ordinary settled vacuum gives a flow as the slope to the first power; the first power has to be exactly absent. Nothing in the rules shown to do that. Open.
+
+### A source that spans what it has folded in (`spans.c`, `spans-show.py`, `reach.py`; `spans.txt`, `spans.results.jsonl`, `reach.txt`)
+The user: the boundary with a source is not right, a source may span several kinds of connection of nodes. In the source as it is: `Vertex.fold` says the hub takes the other point's edges over ("its ways are its hub's"),
+and `commit` hands a body on to the point that took it in, but `Source.emits` lights only the body's own point's exits, never the ways of the points it holds. Every run above had a body of ONE point that held nothing.
+Here the body folds in one point a tick where its rays meet others (highest coin both sides) and a held point is handed back. Settled vacuum, heading-keeping turn, 24 ways; folds between vacuum points are left out, the body stays put.
+Permuted: folds over its own point's edges or every edge it holds; lights its own ways, every way it holds, or one point's worth spread over them; handed back where it creates, or only where dark all over.
+- Own edges only: 6 to 19 points, all next to it. Outflow the same at every R: 1/R^2, as before.
+- Every edge, its own ways lit: 14 points out to ~4 steps; 1/R^2, as before.
+- One point's worth spread: less flow than one point, no gain.
+- Handed back only where dark all over: with every edge it goes on swallowing until the box is full (~900 points). Out.
+- EVERY EDGE IT HOLDS, EVERY WAY IT HOLDS LIT, HANDED BACK WHERE IT CREATES: THE OUTFLOW GROWS WITH R. Box 40, brightness .2: 16.2, 31.2, 44.7, 54.0 at R 3, 5, 7, 9, then level at ~61 from R 13. So the pull goes as about 1/R from R 3 to 7: the first
+  flat stretch from the rules' own moves in any run here. The span settles (41 points, root mean square 6.3 steps) and the reach is not the box's. From brightness ~.3 up it nearly runs away (84 points), at .4 it fills box 24.
+- But the far outflow goes as brightness^1.1 to ^3.5, not ^1/2, and past ~10 steps it is 1/R^2 again.
+WHAT THE GALAXIES ASK of it: outflow growing as R from a distance L: free fit gives L as mass^.50, .149 dex. One L for all, with an end to the growth: .278. So the onset has to move out as the root of the mass.
+
+### Many spanning bodies (`spans-many.c`, `spans-many-show.py`, `span-edge.py`, `edge.py`; `spans-many.txt`, `spans-many.results.jsonl`, `span-edge.txt`, `edge.txt`)
+1 to 110 of the last kind above in a ball of radius 2 (up to 32) or 3, brightness .05 and .0125, boxes 40 and 48, each folding in one point a tick, no point held twice.
+- Far out: near the number of bodies (power .8 to 1). Further in, R 3 to 9, from 8 to 110 bodies: power .38 to .58 (one .65-.75 stretch at 8), and it does not fall to 0 as the covered lines of the pulse did. Looks like the root, and is not:
+- the outflow there goes as R^1.2 to ^1.7, not R^1, and the edge moves as the number^.35 to ^.36 (three sets laid on one curve; 1/2 is far off). That is a BALL FILLED UP: every body holds 15 to 18 points whatever the number, so the volume goes as the number, the edge as its cube root.
+- Against the galaxies with K and L free: edge as mass^1/3 .185 to .188, as mass^1/2 .144 to .149. So the cube root is out, by this much only.
+- The flat stretch may end: from 5 r_e on (.152), 10 r_e loses nothing (.149).
+- The reach is in STEPS, about 10 for one body; bodies far apart in steps do not touch and then only add up. Nothing here makes it reach a galaxy.
+WHAT WOULD DO IT: what a source holds has to go as the AREA of its span (number ~ edge^2), not its volume: a skin, or points held as 1/R. Open.

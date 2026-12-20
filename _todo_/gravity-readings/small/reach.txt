@@ -1,0 +1,2 @@
+one reach for all: rms 0.278 at K 1.9, L 2.3 kpc, left over with mass -0.07 (closing .144-.149, Newton .517)
+growing as R/L without end, L as mass^q: rms 0.149 at q 0.50  -> what is asked of the distance at which the growth sets in

@@ -1,0 +1,11 @@
+brightness 0.05, box 48, bodies (32, 64, 110): one curve best at a = 0.35 (off 0.037); at 1/3 0.039, at 1/2 0.108
+   held a body 18.1 18.1 17.4 ; root mean square distance 10.2 11.8 12.7 ; power of it in number 0.20 0.14
+brightness 0.05, box 40, bodies (4, 8, 16, 32): one curve best at a = 0.36 (off 0.022); at 1/3 0.030, at 1/2 0.115
+   held a body 18.0 18.1 18.0 17.5 ; root mean square distance 6.8 8.0 9.7 11.2 ; power of it in number 0.23 0.28 0.20
+brightness 0.0125, box 40, bodies (8, 32, 110): one curve best at a = 0.36 (off 0.041); at 1/3 0.061, at 1/2 9.000
+   held a body 15.0 15.0 14.5 ; root mean square distance 6.8 10.2 13.2 ; power of it in number 0.29 0.21
+galaxies: extra = K M/R^2 (x/(1+x))^s, x = R/(L M^a), K and L free
+  edge mass^0.33, rising R^1.0: rms 0.188 (K 720, L 4062 kpc)
+  edge mass^0.33, rising R^1.45: rms 0.185 (K 24, L 50 kpc)
+  edge mass^0.50, rising R^1.0: rms 0.149 (K 8286, L 54844 kpc)
+  edge mass^0.50, rising R^1.45: rms 0.144 (K 24, L 61 kpc)
