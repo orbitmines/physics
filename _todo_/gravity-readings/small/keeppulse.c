@@ -16,7 +16,8 @@ int main(int c,char**v){int n2=atoi(v[1]),N=atoi(v[2]);long T=atol(v[3]),sd=atol
 
 u64 z=sd*0x9E3779B97F4A7C15ULL+77;for(int i=0;i<4;i++)for(int j=0;j<2;j++){z+=0x9E3779B97F4A7C15ULL;u64 x=z;x=(x^x>>30)*0xBF58476D1CE4E5B9ULL;x=(x^x>>27)*0x94D049BB133111EBULL;x^=x>>31;if(j)s1[i]=x;else s0[i]=x;}for(int i=0;i<50;i++)rv();
 int o[100][3],W=0,m=n2>100?0:sqrt(n2)+.01;for(int x=-m;x<=m;x++)for(int y=-m;y<=m;y++)for(int q=-m;q<=m;q++)if(x*x+y*y+q*q==n2){o[W][0]=x;o[W][1]=y;o[W][2]=q;W++;}if(n2==102){/* the 12 ways (1,1,0) and the 6 ways (1,0,0) twice: sum x^4 = 3 sum x^2 y^2, even in every direction; way W-1-d is the opposite of d */int u[12][3]={{1,1,0},{1,-1,0},{1,0,1},{1,0,-1},{0,1,1},{0,1,-1},{1,0,0},{1,0,0},{0,1,0},{0,1,0},{0,0,1},{0,0,1}};W=24;for(int d=0;d<12;d++)for(int j=0;j<3;j++){o[d][j]=u[d][j];o[23-d][j]=-u[d][j];}}
-int half=W/2;double un=sqrt(n2),dn=sqrt(D[0]*D[0]+D[1]*D[1]+D[2]*D[2]);int pair=dn>0;
+int half=W/2;int G=getenv("GATE")?atoi(getenv("GATE")):0,PM=getenv("PM")?atoi(getenv("PM")):0; /* GATE, creation asks: 0 the line, opened and landed; 1 the line, opened; 2 the line landed, the whole point opened; 3 the whole point, opened; 4 the whole point, both; 5 the line opened, the whole point landed. PM 1: opposite rays landing on one point meet too */
+double un=sqrt(n2),dn=sqrt(D[0]*D[0]+D[1]*D[1]+D[2]*D[2]);int pair=dn>0;
 int*id=malloc(4L*N*N*N),np=0;int(*X)[3]=malloc(12L*N*N*N);for(int q=0;q<N;q++)for(int y=0;y<N;y++)for(int x=0;x<N;x++){int ok=n2==3?!((x^y)&1)&&!((y^q)&1):n2%2==0&&n2<100?!((x+y+q)&1):1;if(ok){id[x+N*(y+N*q)]=np;X[np][0]=x;X[np][1]=y;X[np][2]=q;np++;}}
 int(*nb)[W]=malloc(4L*W*np);for(int n=0;n<np;n++)for(int d=0;d<W;d++)nb[n][d]=id[(X[n][0]+o[d][0]+N)%N+N*((X[n][1]+o[d][1]+N)%N+N*((X[n][2]+o[d][2]+N)%N))];
 int b[2]={id[0],id[(D[0]+N)%N+N*((D[1]+N)%N+N*((D[2]+N)%N))]};
@@ -24,7 +25,7 @@ V(*A)[W]=aligned_alloc(32,32L*W*np),(*B)[W]=aligned_alloc(32,32L*W*np),(*F)[half
 int(*tr)[4]=malloc(16*400000),nt=0;for(int a=0;a<W;a++)for(int q=a+1;q<W;q++)for(int e=a+1;e<W;e++)for(int f=e+1;f<W;f++)if(e!=q&&f!=q&&o[a][0]+o[q][0]==o[e][0]+o[f][0]&&o[a][1]+o[q][1]==o[e][1]+o[f][1]&&o[a][2]+o[q][2]==o[e][2]+o[f][2]){tr[nt][0]=a;tr[nt][1]=q;tr[nt][2]=e;tr[nt][3]=f;nt++;}if(TR>nt)TR=nt;
 double rho=c>12&&atof(v[12])>=0?atof(v[12]):.36;int hf=c>13?atoi(v[13]):0; // hf: the lone body lit for hf ticks, its ways not lit by it for hf, flux by phase
 for(int d=0;d<half;d++){int sh=1+rv()[0]%(np-1);for(int n=0;n<np;n++){(void)sh;A[n][d]=~(V){0};A[n][W-1-d]=~(V){0};}}
-long warm=0,BL=T/40;double g[2]={0},g2[2]={0},bl[2]={0},rs=0;long rc=0,nf=0;int nbk=0,M=N/4;double*fx=calloc(M,8),*ph=calloc((long)M*(hf?2*hf:1),8),*cn=calloc(M,8),*ra=calloc(M,8);int*sl=malloc(4L*np);double*ur=malloc(24L*np);int H=N/2+1,*cl=malloc(4L*np);double*cf=calloc(H*H*H,8);int*cc=calloc(H*H*H,4);
+long warm=getenv("WARM")?atol(getenv("WARM")):0,BL=T/40;double g[2]={0},g2[2]={0},bl[2]={0},rs=0;long rc=0,nf=0;int nbk=0,M=N/4;double*fx=calloc(M,8),*ph=calloc((long)M*(hf?2*hf:1),8),*cn=calloc(M,8),*ra=calloc(M,8);int*sl=malloc(4L*np);double*ur=malloc(24L*np);int H=N/2+1,*cl=malloc(4L*np);double*cf=calloc(H*H*H,8);int*cc=calloc(H*H*H,4);
 for(int n=0;n<np;n++){double r=0,q[3];for(int j=0;j<3;j++){q[j]=X[n][j];q[j]-=N*rint(q[j]/N);r+=q[j]*q[j];}r=sqrt(r);{int w[3];for(int j=0;j<3;j++)w[j]=fabs(q[j])+.5;for(int a=0;a<2;a++)for(int e=0;e<2;e++)if(w[e]<w[e+1]){int y=w[e];w[e]=w[e+1];w[e+1]=y;}cl[n]=w[0]+H*(w[1]+H*w[2]);cc[cl[n]]++;}sl[n]=r<.5||r>=2*M?-1:(int)(r/2);for(int j=0;j<3;j++)ur[3*n+j]=r?q[j]/r:0;if(sl[n]>=0){cn[sl[n]]++;ra[sl[n]]+=r;}}
 for(long t=0;t<warm+T;t++){
  if(pair&&t>=warm){for(int j=0;j<2;j++){int i=b[j];V me[6]={{0}};V mt[W];for(int d=0;d<W;d++){mt[d]=A[i][d]&A[nb[i][d]][W-1-d];add(me,mt[d]);}double f=0;
@@ -35,7 +36,8 @@ for(long t=0;t<warm+T;t++){
  for(int i=0;i<TR;i++){int q=i+rv()[0]%(nt-i);int y[4];memcpy(y,tr[i],16);memcpy(tr[i],tr[q],16);memcpy(tr[q],y,16);}
  for(int n=0;n<np;n++){V*a=B[n];for(int d=0;d<W;d++)a[d]=A[nb[n][W-1-d]][d]&~A[n][W-1-d];
   for(int i=0;i<TR;i++){int*q=tr[i];V x=a[q[0]],y=a[q[1]],e=a[q[2]],f=a[q[3]];V s=((x&y&~e&~f)|(~x&~y&e&f))&rv();a[q[0]]=x^s;a[q[1]]=y^s;a[q[2]]=e^s;a[q[3]]=f^s;}
-  for(int d=0;d<half;d++)F[n][d]=~(a[d]|a[W-1-d]|A[n][d]|A[n][W-1-d]);}
+  if(PM)for(int d=0;d<half;d++){V x=a[d]&a[W-1-d];a[d]^=x;a[W-1-d]^=x;}
+  {V op={0},la={0};for(int d=0;d<W;d++){op|=A[n][d];la|=a[d];}for(int d=0;d<half;d++){V l=a[d]|a[W-1-d],k=A[n][d]|A[n][W-1-d];F[n][d]=~(G==0?l|k:G==1?k:G==2?l|op:G==3?op:G==4?op|la:k|la);}}}
  // both of a line or neither: read off what landed, all at once
  for(int n=0;n<np;n++){V all={0};for(int d=0;d<half;d++){V x=F[n][d]&(B[nb[n][d]][d]|B[nb[n][W-1-d]][W-1-d]);F[n][d]&=~x;all|=x;}if(blk==2)for(int d=0;d<half;d++)F[n][d]&=~all;}
  for(int n=0;n<np;n++)for(int d=0;d<half;d++){B[nb[n][d]][d]|=F[n][d];B[nb[n][W-1-d]][W-1-d]|=F[n][d];}
@@ -43,7 +45,7 @@ for(long t=0;t<warm+T;t++){
  for(int j=0;j<2;j++)if(p[j]>0&&(j==0||pair)&&(!hf||(t-warm+1000L*hf)/hf%2==0))for(int d=0;d<W;d++)A[b[j]][d]|=bern(p[j]);
  {long q=0,u=0,nu=0;for(int n=0;n<np;n++){long k=0;for(int d=0;d<W;d++)k+=pc(A[n][d]);q+=k;if(sl[n]>=0&&sl[n]<3){u+=k;nu++;}}static double o1,o2;double r1=q/(256.*W*np),r2=u/(256.*W*nu);long y=t;while(y>=10&&y%10==0)y/=10;if(t&&(y==1||y==2||y==5||t==T-1))fprintf(stderr,"%ld:%.3f/%.3f(%.3f) ",t,fabs(r1-o1),fabs(r2-o2),(r1+o1)/2);o1=r1;o2=r2;}
  if(hf&&t>=warm){double*f=ph+(long)M*((t-warm)%(2*hf));for(int n=0;n<np;n++)if(sl[n]>=0){double q=0;for(int d=0;d<W;d++)q+=(o[d][0]*ur[3*n]+o[d][1]*ur[3*n+1]+o[d][2]*ur[3*n+2])*pc(A[n][d]);f[sl[n]]+=q;}}
- if(t>=warm&&t%10==0){long q=0;for(int n=0;n<np;n++)for(int d=0;d<W;d++)q+=pc(A[n][d]);rs+=q/(double)W/np/256;rc++;
+ if(t>=warm&&t%10<2){long q=0;for(int n=0;n<np;n++)for(int d=0;d<W;d++)q+=pc(A[n][d]);rs+=q/(double)W/np/256;rc++;
   if(!pair){nf++;for(int n=0;n<np;n++){double f=0;for(int d=0;d<W;d++)f+=(o[d][0]*ur[3*n]+o[d][1]*ur[3*n+1]+o[d][2]*ur[3*n+2])*pc(A[n][d]);cf[cl[n]]+=f;if(sl[n]>=0)fx[sl[n]]+=f;}}}}
 printf("{\"n2\":%d,\"ways\":%d,\"N\":%d,\"T\":%ld,\"seed\":%ld,\"p\":%g,\"s\":%g,\"d\":[%d,%d,%d],\"blk\":%d,\"trades\":[%d,%d],\"rho\":%.5f",n2,W,N,T,sd,p[0],p[1],D[0],D[1],D[2],blk,TR,nt,rs/rc);
 if(pair){printf(",\"folds\":[");for(int j=0;j<2;j++){double q=g[j]/nbk;printf("%s%.7f,%.7f",j?",":"",q,sqrt(fmax(0,g2[j]/nbk-q*q)/(nbk-1)));}printf("]");}

@@ -406,3 +406,23 @@ All in the shuffled rules except the pulse, which is exact (256 worlds, 24 wide)
   heading-keeping turn: the pulse is gone within 100 ticks at 24 ways, 200 at 8, from brightness .02 up, and the vacuum settles - the case above;
   straight rays: it lasts (swing .99), but the body alters only the few lines through it, and ends up altering them the same at brightness .02 and .3. No mass in it, nothing off the lines.
 So settled, growing and pulsing vacua are each run, and none gives a root. Root, steady arrival and coasting stay unmet. Not a proof for every rule one could write.
+
+### What a source's boundary has to be, worked back from the root (`boundary-law.py`, `cloud.c`, `cloud-show.py`, `keeppulse.c` GATE/PM; outputs `boundary-law.txt`, `cloud.txt`, `pulse-gates.txt`, `pulse-field.txt`)
+Asked (2026-12-20): a source has to be defined by what happens at its boundary with the vacuum, so that the root falls out. Deduced, step by step:
+1. NOT AT THE SENDING BODY ALONE. Heading is kept, so past any closed surface round the source the pull spreads over 4 pi R^2. An edge can make M into root M, never 1/R^2 into 1/R. One root taken where the flux
+   becomes motion gives both, root M / R. So it sits at the boundary of the body that is PULLED.
+2. NOT FROM ITS HISTORY. A vacuum ray arriving knows the body's place and speed, not that it speeds up; only its own rays do. It leaves its own cloud after 2c/g, which would give the 1/g unasked. Run (24 ways, noise-free, g .01 to
+   .00125 cells/tick^2): what a stream does to a body speeding up over a steady one at the same speeds is 1.000 +- .002 at the smallest. No growth in that run, but 2c/g is 158 Gyr at a_0 and 1583 at a tenth of it, against 13.8.
+   The heading life v/g in Prover.scale_of has the same trouble (2/9 of half of that: 18 Gyr at a_0, 176 at a tenth).
+3. WHAT IT IS. Put g = g_N + a_0 q. Then g = g_N (1 + a_0/g) IS q^2 = x (1 - q), x = g_N/a_0 (exact). Read: a store at the boundary, q full. Filled by what arrives, only where it is empty (1 - q); emptied only
+   two at a time (q^2), at the vacuum's own rate a_0. The shapes are the rules' own: lighting takes a dark way, a meeting takes two.
+   SPARC, 2804 radii, e_V/V < .1, nothing fitted, a_0 = 2/9 c H_Lambda = 1.204e-10: rms .144 dex (Newton .517; g^2 = g_N^2 + a_0 g_N .149).
+4. ITS CONDITIONS, against the same data: the vacuum's own rays may fill it at .001 a_0 (rms .146), not at .01 (.178); it may lose one at a time at .1 a_0 (.149), not at .3 (.193).
+   So it stands still (a ray leaves every tick) and the vacuum does not feed it: it is out of the vacuum's phase, fact (1) of the article.
+5. WHY RAYS CANNOT BE IT in a settled vacuum. Count them with their direction: then pairs undo nothing, as heading is kept. Count them without: then the vacuum's rays fill it. Both run before: power 1.
+6. SO THE PULSE HAS TO LAST. 96 runs: six local questions creation can ask, opposite rays on one point meeting or not, 1 or all turns, whole point or by line, 8 and 24 ways, brightness .1. At 8 ways it lasts 500 ticks
+   (swing .993) when opposite rays landing on one point meet, creation goes line by line and asks the line. Those two, longer: field off the body's own lines exactly nought, pull between bodies off a line nought; on a line one pushes apart, the
+   other attracts and stops at brightness .3. It lasts because nothing turns there. 24 ways: the last survivor loses it by 3600 ticks. So no field in 3D.
+NOT RUN, the one candidate left in G as written: the POINT LEFT BEHIND. ANNIHILATE leaves a point where the way behind the ray is dark: filled at x (1 - q), it stands still, a fold takes two, and in the pulse "behind a vacuum ray stands the
+vacuum's own ray, so nothing is left there". It has 3 and 4 - but only in a pulse; in a settled vacuum the way behind is dark at 1 - rho and the vacuum fills it itself. Its emptying at the rate a_0, and its direction, are not derived.
+The root is therefore NOT derived. What is: what it has to be.
