@@ -540,3 +540,10 @@ WHAT THE GALAXIES ASK of it: outflow growing as R from a distance L: free fit gi
 - The flat stretch may end: from 5 r_e on (.152), 10 r_e loses nothing (.149).
 - The reach is in STEPS, about 10 for one body; bodies far apart in steps do not touch and then only add up. Nothing here makes it reach a galaxy.
 WHAT WOULD DO IT: what a source holds has to go as the AREA of its span (number ~ edge^2), not its volume: a skin, or points held as 1/R. Open.
+
+### Does a spanning source attract? Yes (`spans-pull.c`, `spans-pull-show.py`; `spans-pull.txt`, `spans-pull.raw.txt`)
+Test bodies of ONE point, brightness .2, 24 at each of R 6, 10, 14, two placings; box 40; the same with a dark ball taken off. Folds a tick toward the ball.
+- Attracted at all nine, 3 spreads at the weakest (8 bodies, R 14), 13 to 56 at the others.
+- 32 bodies: pull x R = .0391, .0402, .0356 at R 6, 10, 14: A FLAT CURVE, read off bodies and not off the outflow. 8 bodies: falls off past 10. 110 bodies: .063, .073, .084, still rising.
+- Power in the number: .56, .71, 1.09 from 8 to 32 and .38, .48, .70 from 32 to 110 (R 6, 10, 14). Around the root, not the root: it drifts with R and number, as the filled ball has it.
+Not measured: the pull ON a spanning body, equal and opposite, coasting, arrival with the span, folds between vacuum points, more ways.
