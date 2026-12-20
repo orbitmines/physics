@@ -1,0 +1,15 @@
+dwarf      v 50 km/s at 5 kpc: meetings on the way out 2.8e-08; light crosses in 1.6e+04 yr, c/g is 5.9e+11 yr
+Milky Way  v 220 km/s at 20 kpc: meetings on the way out 5.4e-07; light crosses in 6.5e+04 yr, c/g is 1.2e+11 yr
+giant      v 300 km/s at 60 kpc: meetings on the way out 1.0e-06; light crosses in 2.0e+05 yr, c/g is 2.0e+11 yr
+
+a ball of radius r_e, far away:
+  covers lines (shadow, straight rays sent from its skin): r_e^2 -> mass^1.0
+  holds so much (volume): r_e^3 -> mass^1.5
+  sends by spreading from an edge held at one level (capacity, 4 pi D r_e): r_e^1 -> mass^0.5
+  vacuum piled 1/R^2 inside it, the amount of it: r_e^1 -> mass^0.5
+
+only the last two. Spreading needs an amount of something that is KEPT and a level held at the edge: level r_e/R, flow r_e/R^2.
+time for it to spread R at steps l a tick: R^2/(l c). For 20 kpc inside 13.8 Gyr a step has to be at least 3.08e-01 light years
+  1e+08 suns: r_e 0.34 kpc, flat speed 36 km/s
+  1e+10 suns: r_e 3.41 kpc, flat speed 112 km/s
+  1e+12 suns: r_e 34.09 kpc, flat speed 355 km/s

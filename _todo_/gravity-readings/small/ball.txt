@@ -1,0 +1,6 @@
+level r_e/R, outside only      : rms 0.160 at a0 1.78e-10, left over with mass +0.03; at the chain's 1.204e-10 0.174
+level r_e/R, added, a0 inside  : rms 0.144 at a0 7.94e-11, left over with mass +0.01; at the chain's 1.204e-10 0.159
+level r_e/R, everywhere        : rms 0.149 at a0 7.50e-11, left over with mass +0.01; at the chain's 1.204e-10 0.165
+level r_e/R, own edge          : rms 0.185 at a0 5.01e-11, left over with mass +0.03; at the chain's 1.204e-10 0.225
+level (half-mass radius)/R, one constant: rms 0.274, left over with mass +0.16
+to compare: closing .144 at the chain's a0, g_N + root .149, Newton .517

@@ -495,3 +495,19 @@ The variant with the far-reaching 1/R^2 change (GATE 0, PM 1, straight rays). 1 
 - The far change stays 1/R^2 and goes as (1 - exp(-n/57.5)), within 2%. Few bodies: power 1 in their number. All lines covered: power 0. Near 1/2 only in passing, between 64 and 128.
 - A ball of radius 4 has about 50 lines through it each way. So it counts COVERED LINES: the mass while see-through, the area once full (the user's surface area of the body). No root of the mass.
 - Against SPARC, as extra vacuum S/R^2 with S the covered area, two free constants: .270 at best (closing .149, as many as arrive .301). Out. Matter there is taken as if round, rough for discs.
+
+### Does the pulse's extra vacuum pull? No, it pushes (`test-pulse.c`, `test-pulse-show.py`; `test-pulse.txt`, `test-pulse.raw.txt`)
+Open space (the outer layer held as the empty pulse has it), 24 ways, straight rays, box 32, ball of radius 4 with 4, 16, 64 bodies, test bodies of brightness .2 at R 6, 9, 12, two placings, the same test bodies with no ball taken off.
+GATE 0 to 5, PM 0 and 1, blk 1 and 2: 24 variants, but blk changes nothing here, so 12 different ones.
+- 10 of 12: PUSHED AWAY at 64 bodies at R 6 and 9, past 3 spreads. GATE 0 PM 0: nothing beyond the noise. GATE 1 PM 1: toward it at R 6 only (+.034 +- .007), nothing at 9 and 12.
+- None attracts at a distance, so the pulse with straight rays is out as gravity, whatever its extra vacuum looks like.
+
+### What can go as the root of the mass (`radius.py`, `ball.py`; `radius.txt`, `ball.txt`)
+Reasoned, with the numbers worked out:
+- Rays in flight cannot thin each other: at pull g one meets g R/c^2 = (v/c)^2 others on its way to R, 1e-8 to 1e-6 in galaxies.
+- The root of the mass is the RADIUS r_e of the ball whose edge gets a fixed pull a_0. Covered lines go as r_e^2, the mass again; volume as r_e^3. What goes as r_e: a level held at the edge that evens out beyond it, r_e/R.
+- Read as a pull, that level is a_0 r_e/R = root(M a_0)/R: root and 1/R at once, and it belongs to the whole ball, not to each star.
+- SPARC: g_N + a_0 inside, + a_0 r_e/R outside: .144 at a fitted a_0 of 7.9e-11, .159 at the chain's 1.204e-10 (the closing has .144 there). Other ways of joining them .149 to .185. The galaxy's own half-mass radius instead of r_e: .274, out.
+WHAT IT NEEDS, none of it derived: (a) an amount that is KEPT, or it does not reach (the settled vacuum keeps only heading, its extra rays end in 5 steps); (b) that the level pulls, not its slope, which is Newton's 1/R^2 again;
+(c) an edge held at one level; (d) to get there at about c: by plain spreading, 20 kpc within the world's age needs steps of .3 light year or more.
+For (a) the user's own line of 2026-11-25: "this isnt actual growth on net, its just what keeps evertything from collapsing". If every folded point is made again next to it, points are kept. The rules as they are do not do that.
