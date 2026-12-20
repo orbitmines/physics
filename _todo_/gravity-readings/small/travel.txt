@@ -1,0 +1,147 @@
+share 1.0
+
+n2 3 ways 8 trades 12 rho 0.3838 gam 0.9814 modes kept at k=0: 3 step 1.73
+  wave     8 steps: |l| 0.70862 g/k2   0.558 speed 0.000 (share 0.89)  |l| 0.04103 g/k2   5.177 speed 0.005 (share 0.32)
+  wave    16 steps: |l| 0.91934 g/k2   0.545 speed 0.000 (share 0.96)
+  wave    32 steps: |l| 0.97927 g/k2   0.543 speed 0.000 (share 0.98)
+  wave    64 steps: |l| 0.99478 g/k2   0.543 speed 0.000 (share 0.99)
+  wave   128 steps: |l| 0.99869 g/k2   0.543 speed 0.000 (share 0.99)
+  wave   256 steps: |l| 0.99967 g/k2   0.543 speed 0.000 (share 0.99)
+  wave  1024 steps: |l| 0.99998 g/k2   0.543 speed 0.000 (share 0.99)
+
+n2 102 ways 24 trades 531 rho 0.1979 gam 0.7376 modes kept at k=0: 3 step 1.22
+  wave     8 steps: |l| 0.57722 g/k2   0.891 speed 0.000 (share 0.67)  |l| 0.41844 g/k2   1.412 speed 0.000 (share 0.48)
+  wave    16 steps: |l| 0.90654 g/k2   0.636 speed 0.000 (share 0.94)
+  wave    32 steps: |l| 0.97655 g/k2   0.615 speed 0.000 (share 0.99)
+  wave    64 steps: |l| 0.99413 g/k2   0.611 speed 0.000 (share 1.00)
+  wave   128 steps: |l| 0.99853 g/k2   0.610 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99963 g/k2   0.610 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99998 g/k2   0.610 speed 0.000 (share 1.00)
+
+n2 2 ways 12 trades 33 rho 0.3136 gam 0.9014 modes kept at k=0: 3 step 1.41
+  wave     8 steps: |l| 0.68894 g/k2   0.604 speed 0.000 (share 0.85)  |l| 0.14011 g/k2   3.186 speed 0.001 (share 0.32)
+  wave    16 steps: |l| 0.91627 g/k2   0.567 speed 0.000 (share 0.96)
+  wave    32 steps: |l| 0.97859 g/k2   0.561 speed 0.000 (share 0.99)
+  wave    64 steps: |l| 0.99462 g/k2   0.560 speed 0.000 (share 1.00)
+  wave   128 steps: |l| 0.99865 g/k2   0.560 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99966 g/k2   0.560 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99998 g/k2   0.560 speed 0.000 (share 1.00)
+
+n2 5 ways 24 trades 174 rho 0.1979 gam 0.7376 modes kept at k=0: 3 step 2.24
+  wave     8 steps: |l| 0.61033 g/k2   0.800 speed 0.001 (share 0.69)  |l| 0.38407 g/k2   1.551 speed 0.074 (share 0.35)
+  wave    16 steps: |l| 0.91170 g/k2   0.599 speed 0.000 (share 0.94)
+  wave    32 steps: |l| 0.97790 g/k2   0.580 speed 0.000 (share 0.99)
+  wave    64 steps: |l| 0.99447 g/k2   0.575 speed 0.000 (share 1.00)
+  wave   128 steps: |l| 0.99862 g/k2   0.574 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99965 g/k2   0.574 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99998 g/k2   0.574 speed 0.000 (share 1.00)
+
+n2 14 ways 48 trades 816 rho 0.1150 gam 0.5811 modes kept at k=0: 3 step 3.74
+  wave     8 steps: |l| 0.62448 g/k2   0.763 speed 0.442 (share 0.60)  |l| 0.62444 g/k2   0.763 speed 0.442 (share 0.60)
+  wave    16 steps: |l| 0.89496 g/k2   0.720 speed 0.000 (share 0.91)
+  wave    32 steps: |l| 0.97476 g/k2   0.663 speed 0.000 (share 0.98)
+  wave    64 steps: |l| 0.99374 g/k2   0.652 speed 0.000 (share 0.99)
+  wave   128 steps: |l| 0.99844 g/k2   0.649 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99961 g/k2   0.649 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99998 g/k2   0.649 speed 0.000 (share 1.00)
+
+n2 26 ways 72 trades 1998 rho 0.0828 gam 0.4898 modes kept at k=0: 3 step 5.10
+  wave     8 steps: |l| 0.69184 g/k2   0.597 speed 0.505 (share 0.62)  |l| 0.69184 g/k2   0.597 speed 0.505 (share 0.62)
+  wave    16 steps: |l| 0.87695 g/k2   0.851 speed 0.000 (share 0.86)  |l| 0.57049 g/k2   3.640 speed 0.000 (share 0.33)
+  wave    32 steps: |l| 0.97205 g/k2   0.735 speed 0.000 (share 0.97)
+  wave    64 steps: |l| 0.99312 g/k2   0.716 speed 0.000 (share 0.99)
+  wave   128 steps: |l| 0.99829 g/k2   0.711 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99957 g/k2   0.710 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99997 g/k2   0.710 speed 0.000 (share 1.00)
+
+n2 41 ways 96 trades 3738 rho 0.0656 gam 0.4277 modes kept at k=0: 3 step 6.40
+  wave     8 steps: |l| 0.73173 g/k2   0.506 speed 0.537 (share 0.64)  |l| 0.73170 g/k2   0.506 speed 0.536 (share 0.64)
+  wave    16 steps: |l| 0.84561 g/k2   1.087 speed 0.000 (share 0.80)  |l| 0.66360 g/k2   2.659 speed 0.000 (share 0.44)
+  wave    32 steps: |l| 0.96818 g/k2   0.839 speed 0.000 (share 0.96)
+  wave    64 steps: |l| 0.99225 g/k2   0.807 speed 0.000 (share 0.99)
+  wave   128 steps: |l| 0.99807 g/k2   0.800 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99952 g/k2   0.798 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99997 g/k2   0.798 speed 0.000 (share 1.00)
+
+n2 89 ways 144 trades 7722 rho 0.0471 gam 0.3471 modes kept at k=0: 3 step 9.43
+  wave     8 steps: |l| 0.77987 g/k2   0.403 speed 0.562 (share 0.65)  |l| 0.77985 g/k2   0.403 speed 0.562 (share 0.65)
+  wave    16 steps: |l| 0.79996 g/k2   1.447 speed 0.301 (share 0.65)  |l| 0.79995 g/k2   1.447 speed 0.301 (share 0.65)
+  wave    32 steps: |l| 0.96011 g/k2   1.056 speed 0.000 (share 0.94)
+  wave    64 steps: |l| 0.99054 g/k2   0.986 speed 0.000 (share 0.99)
+  wave   128 steps: |l| 0.99766 g/k2   0.972 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99942 g/k2   0.968 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99996 g/k2   0.967 speed 0.000 (share 1.00)
+
+share 0.05
+
+n2 3 ways 8 trades 12 rho 0.3838 gam 0.9814 modes kept at k=0: 3 step 1.73
+  wave     8 steps: |l| 0.71399 g/k2   0.546 speed 0.002 (share 0.83)
+  wave    16 steps: |l| 0.94656 g/k2   0.356 speed 0.001 (share 0.58)  |l| 0.92356 g/k2   0.516 speed 0.002 (share 0.79)
+  wave    32 steps: |l| 0.98299 g/k2   0.445 speed 0.000 (share 0.99)
+  wave    64 steps: |l| 0.99570 g/k2   0.448 speed 0.000 (share 0.99)
+  wave   128 steps: |l| 0.99892 g/k2   0.448 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99973 g/k2   0.448 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99998 g/k2   0.448 speed 0.000 (share 1.00)
+
+n2 102 ways 24 trades 531 rho 0.1979 gam 0.7376 modes kept at k=0: 3 step 1.22
+  wave     8 steps: |l| 0.71199 g/k2   0.551 speed 0.007 (share 0.43)  |l| 0.64343 g/k2   0.715 speed 0.023 (share 0.40)
+  wave    16 steps: |l| 0.88888 g/k2   0.764 speed 0.007 (share 0.92)
+  wave    32 steps: |l| 0.97103 g/k2   0.762 speed 0.002 (share 0.98)
+  wave    64 steps: |l| 0.99270 g/k2   0.760 speed 0.000 (share 1.00)
+  wave   128 steps: |l| 0.99817 g/k2   0.760 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99954 g/k2   0.760 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99997 g/k2   0.760 speed 0.000 (share 1.00)
+
+n2 2 ways 12 trades 33 rho 0.3136 gam 0.9014 modes kept at k=0: 3 step 1.41
+  wave     8 steps: |l| 0.74284 g/k2   0.482 speed 0.001 (share 0.42)  |l| 0.55171 g/k2   0.964 speed 0.006 (share 0.59)
+  wave    16 steps: |l| 0.93534 g/k2   0.433 speed 0.004 (share 0.52)  |l| 0.93192 g/k2   0.457 speed 0.005 (share 0.59)
+  wave    32 steps: |l| 0.97960 g/k2   0.535 speed 0.000 (share 0.98)
+  wave    64 steps: |l| 0.99480 g/k2   0.541 speed 0.000 (share 1.00)
+  wave   128 steps: |l| 0.99869 g/k2   0.542 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99967 g/k2   0.542 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99998 g/k2   0.542 speed 0.000 (share 1.00)
+
+n2 5 ways 24 trades 174 rho 0.1979 gam 0.7376 modes kept at k=0: 3 step 2.24
+  wave     8 steps: |l| 0.74561 g/k2   0.476 speed 0.005 (share 0.38)  |l| 0.66620 g/k2   0.658 speed 0.797 (share 0.31)
+  wave    16 steps: |l| 0.93527 g/k2   0.434 speed 0.003 (share 0.44)  |l| 0.88975 g/k2   0.758 speed 0.001 (share 0.39)
+  wave    32 steps: |l| 0.97994 g/k2   0.526 speed 0.001 (share 0.64)  |l| 0.96951 g/k2   0.803 speed 0.005 (share 0.49)
+  wave    64 steps: |l| 0.99328 g/k2   0.700 speed 0.001 (share 0.96)
+  wave   128 steps: |l| 0.99822 g/k2   0.740 speed 0.000 (share 0.99)
+  wave   256 steps: |l| 0.99955 g/k2   0.748 speed 0.000 (share 0.99)
+  wave  1024 steps: |l| 0.99997 g/k2   0.751 speed 0.000 (share 0.99)
+
+n2 14 ways 48 trades 816 rho 0.1150 gam 0.5811 modes kept at k=0: 3 step 3.74
+  wave     8 steps: 
+  wave    16 steps: |l| 0.89168 g/k2   0.743 speed 0.002 (share 0.45)  |l| 0.87566 g/k2   0.861 speed 0.003 (share 0.35)
+  wave    32 steps: |l| 0.96254 g/k2   0.990 speed 0.001 (share 0.92)
+  wave    64 steps: |l| 0.98990 g/k2   1.053 speed 0.000 (share 0.98)
+  wave   128 steps: |l| 0.99744 g/k2   1.064 speed 0.000 (share 0.99)
+  wave   256 steps: |l| 0.99936 g/k2   1.066 speed 0.000 (share 0.99)
+  wave  1024 steps: |l| 0.99996 g/k2   1.067 speed 0.000 (share 0.99)
+
+n2 26 ways 72 trades 1998 rho 0.0828 gam 0.4898 modes kept at k=0: 3 step 5.10
+  wave     8 steps: 
+  wave    16 steps: |l| 0.87919 g/k2   0.835 speed 0.005 (share 0.36)  |l| 0.74902 g/k2   1.874 speed 0.489 (share 0.35)
+  wave    32 steps: |l| 0.95757 g/k2   1.125 speed 0.001 (share 0.93)
+  wave    64 steps: |l| 0.98896 g/k2   1.152 speed 0.000 (share 0.99)
+  wave   128 steps: |l| 0.99722 g/k2   1.154 speed 0.000 (share 0.99)
+  wave   256 steps: |l| 0.99930 g/k2   1.154 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99996 g/k2   1.155 speed 0.000 (share 1.00)
+
+n2 41 ways 96 trades 3738 rho 0.0656 gam 0.4277 modes kept at k=0: 3 step 6.40
+  wave     8 steps: |l| 0.75821 g/k2   0.449 speed 0.887 (share 0.34)
+  wave    16 steps: |l| 0.83935 g/k2   1.136 speed 0.009 (share 0.40)  |l| 0.76717 g/k2   1.719 speed 0.143 (share 0.34)
+  wave    32 steps: |l| 0.95235 g/k2   1.266 speed 0.001 (share 0.93)
+  wave    64 steps: |l| 0.98786 g/k2   1.267 speed 0.000 (share 0.99)
+  wave   128 steps: |l| 0.99696 g/k2   1.264 speed 0.000 (share 1.00)
+  wave   256 steps: |l| 0.99924 g/k2   1.263 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99995 g/k2   1.263 speed 0.000 (share 1.00)
+
+n2 89 ways 144 trades 7722 rho 0.0471 gam 0.3471 modes kept at k=0: 3 step 9.43
+  wave     8 steps: 
+  wave    16 steps: 
+  wave    32 steps: |l| 0.94160 g/k2   1.561 speed 0.002 (share 0.87)
+  wave    64 steps: |l| 0.98527 g/k2   1.540 speed 0.000 (share 0.98)
+  wave   128 steps: |l| 0.99633 g/k2   1.527 speed 0.000 (share 0.99)
+  wave   256 steps: |l| 0.99908 g/k2   1.523 speed 0.000 (share 1.00)
+  wave  1024 steps: |l| 0.99994 g/k2   1.522 speed 0.000 (share 1.00)

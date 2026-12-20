@@ -374,3 +374,22 @@ NOTE for /S.v: the fold here already goes as BOTH masses. /S.v multiplies by the
 NOT MET: (a) arrival: half of it at tick 3, 6, 10, 16, 21, 29, 34 for R 3 to 15 - slower than c-bar and slowing; lit 60 ticks, far shells not settled. Fewer trades (8 ways): steady arrival, but the pull
 falls too fast. (b) the mass law at 24 ways: under the noise (.0004±.0002 on and from dim bodies, and the same with a dark one). (c) flat curves: the pull is 1/R^2 all the way, no root, no a0 in it.
 NOT TRIED: hubs (folded space), moving bodies, an orbit, light bending, the continuum equations of this turn, shuffled density at 24 ways. So it is a reading that gives Newton's field from local rules, not a theory yet.
+
+### Can it travel, can it give a root, does a body coast? (`travel.py`, `wave.c`, `wave-show.py`, `mean.c`, `root-law.py`; outputs `travel.txt`, `wave.txt`, `mean.results.jsonl`, `root-law.txt`)
+The continuous level of this turn: the same rules with correlations shuffled out (chances in place of rays). It agrees with the exact runs: density .1979 against .1990 (24 ways), .0828 / .0829 (72),
+.0471 / .0472 (144); waves of heading followed tick by tick, within .02 of the starting wave at 24 ways and .06 at worst (72); a pull of .00127 against .00121+-.00012 and .00109+-.00013 (24 ways, brightness 1, R 8).
+All with every trade tried each tick; with 1 in 20 the density is 6% off.
+1. TRAVEL. What the vacuum keeps is the heading and nothing else (3 modes at infinite wavelength, 8 sets of ways from 8 to 144, two trade rates). Rays are made good to one density within ticks, so no
+   pressure can build up to push a wave on: a long wave has speed 0 and only spreads, g = .5 to 1.5 k^2. So a pull that arrives at a steady speed at ANY distance is excluded for a vacuum
+   that settles and keeps only heading; by mirror symmetry the flow of heading cannot hold a term in the heading itself. It needs a second kept thing.
+   Short waves do travel at many ways (about .5 of a step a tick, 48 ways up; exact runs show the swing back at 72 and 144). Reach about c/gam: 2 steps at 144 ways, 29 at 1e4, 1100 at 1e6, 2e8 at 1e12 (extrapolated from
+   the shuffled density, not run).
+   Folded space was argued, not run: rays a point stay at one density whatever the number of points, so points less rays, the other kept count, gives no pressure either.
+2. ROOT. Heading against brightness: power 1.000 from 1e-6 to 1e-3 at every distance, vacuum making rays or empty. Brighter it goes ABOVE 1, not to 1/2. With an empty outside the NUMBER of rays goes as a root (.49-.51),
+   the heading still as 1. A settled vacuum answers a weak push in proportion, so no flat curves and no a_0 from this, at any size. (A layer, not a ball.)
+3. MASS, noise-free, 24 ways: a dark body feels and gives nothing (under 1e-5 of brightness 1 on it). Dim bodies: pull as the product. Bright points: NOT equal and opposite when unequal (.1 and .5: 1.8e-4 on the dim one, 6.9e-5
+   on the bright one; .1 and 1: 7 times). Equal ones are equal. The earlier "within noise" had hidden it.
+4. DIRECTION: with every trade tried, pull x R^2 is .15 to .21 in all directions from R 4 to R 8 (the box bends it down further out). The .05 to .27 above was at 48 trades a tick.
+5. COASTING FAILS. A lone body stepping along x every h ticks pushes itself FORWARD, .0145 x speed at brightness .2, in proportion to brightness: it would run away. Standing: 7e-7, nought. Read off the folds at its own
+   point; not turned into motion.
+So this version meets: one kind of ray, settled vacuum, 1/R^2, attraction in all directions, both masses when dim, standing body still, discrete = continuous. It cannot meet steady arrival or flat curves, and does not meet coasting.
