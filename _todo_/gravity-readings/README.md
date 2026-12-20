@@ -464,3 +464,17 @@ THE SHAPE, in the settled vacuum: OUT (`shape.py`, `shape.txt`; 24 ways, layers)
 does not confine itself, and it is the weak one that would have to.
 CORRECTION, the pulse (`line-pulse.py`, `line-pulse.txt`: a line alone is exact, 1600 places, nothing comes round): bodies there push each other APART or do nothing steady, for all four variants; only the one asking the line opened and landed, no meeting on points,
 attracts, and only when dim (.003 to .01), not by mass. The attraction at brightness .1 above was in closed boxes 24 and 32 wide, where a line comes round. A pair lit together is not seen at all when creation asks the line as opened. The pulse is out as gravity as it stands.
+
+### "There is more vacuum near mass" (the user's picture, the tick left open)
+WHAT THE CURVES ASK (`extra-vacuum.py`, `extra-vacuum.txt`; 2804 radii): extra vacuum ~ (what arrives)^a / R^c that pulls by how much of it lies inside R, one constant for all galaxies.
+Best a .25 to .5 with c 1: .150 and .154 dex, against .149 for the root as a pull and .517 for Newton. So the picture fits as well as the closing. Round one mass that is root(M)/R^2: most near the mass, thinning outward.
+Flat alone is easy: as many as arrive (a 1, c 0) is M/R^2 and flat too, but v^2 goes as M, and it is out at .354. The hard part is the root of the mass, not the flatness.
+It is the closing again by Gauss: root(M)/R^2 is what a pull root(M)/R has for a source. So it does not replace the root, it says what the root would be made of.
+WHAT THE RULES PUT THERE (`around.c`, `around-show.py`, `around.txt`, `around.raw.txt`; settled vacuum, heading-keeping turn, noise-free, empty run taken off):
+- Extra rays a way: 7e-4 one step off, 5e-5 at 3, nothing past ~5. What is left further out is the same everywhere and goes as 1/box^3 (2.87e-6 at 32, 8.50e-7 at 48): the box, zero in open space.
+- All of it goes as the brightness to the first power (.05 to .4), no root.
+- More folds than creations next to the body (R 1 and 2), not more creations: less space made there, not more.
+- Only the heading reaches far: 1/R^2, x R^2 = .095 at R 4 to 10 in box 48.
+- 48 ways: box 20 and 500 ticks only, uneven from step to step; not leaned on.
+So in the settled vacuum a body has no far-reaching extra vacuum; the few steps of it count as part of the body. The unturned G and the pulse were not measured for this.
+ONE ROUTE, reasoned only: vacuum made at a mass at a rate k M and drifting out at u stands as k M/(R^2 u). u = v^2/c gives v^4 = G k M c, the right law, with a_0 = k c. But crossing R then takes R/u = c/g, 79 Gyr at a_0 again, whatever the tick.
