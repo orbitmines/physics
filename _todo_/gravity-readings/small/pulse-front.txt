@@ -1,0 +1,4 @@
+24 ways, GATE 1, PM 1, straight, 56 wide; source lit from tick 0. Tick at which a place R along a way first differs from the empty pulse in any of 256 worlds, and reaches half of its late value
+brightness .05 R4: first 4, half 80 (late 0.0540) | R8: first 10, half 88 (late 0.0531) | R12: first 18, half 94 (late 0.0525) | R16: first 26, half 92 (late 0.0507) | R20: first 34, half 98 (late 0.0495)
+brightness .1 R4: first 4, half 40 (late 0.0816) | R8: first 10, half 48 (late 0.0812) | R12: first 18, half 56 (late 0.0811) | R16: first 26, half 62 (late 0.0801) | R20: first 34, half 66 (late 0.0790)
+brightness 1 R4: first None, half None (late 0.0000) | R8: first None, half None (late 0.0000) | R12: first None, half None (late 0.0000) | R16: first None, half None (late 0.0000) | R20: first None, half None (late 0.0000)

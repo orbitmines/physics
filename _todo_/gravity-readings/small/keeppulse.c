@@ -45,6 +45,7 @@ for(long t=0;t<warm+T;t++){
  {void*x=A;A=B;B=x;}
  int st=0;if(VEL>0&&t>=50){st=floor((t+1)*VEL)>floor(t*VEL);if(st){int*x=X[b[0]],e=id[(x[0]+D[0]+N)%N+N*((x[1]+D[1]+N)%N+N*((x[2]+D[2]+N)%N))];if(SW)for(int d=0;d<W;d++){V y=A[b[0]][d];A[b[0]][d]=A[e][d];A[e][d]=y;}b[0]=e;}}
  for(int j=0;j<2;j++)if(!(j==0&&st)&&p[j]>0&&(j==0||pair)&&(!hf||(t-warm+1000L*hf)/hf%2==0))for(int d=0;d<W;d++)A[b[j]][d]|=bern(p[j]);
+ if(getenv("FRONT")&&t<240){/* share of a place's ways that are not as the empty pulse has them, along (1,0,0), by distance */static V e;if(t==0)e=~(V){0};e=A[id[N/2+N*(N/2+N*(N/2))]][0];fprintf(stderr,"F %ld",t);for(int R=4;R<=20;R+=4){int n=id[R];long k=0;for(int d=0;d<W;d++)k+=pc(A[n][d]^e);fprintf(stderr," %.5f",k/256./W);}fprintf(stderr,"\n");}
  {long q=0,u=0,nu=0;for(int n=0;n<np;n++){long k=0;for(int d=0;d<W;d++)k+=pc(A[n][d]);q+=k;if(sl[n]>=0&&sl[n]<3){u+=k;nu++;}}static double o1,o2;double r1=q/(256.*W*np),r2=u/(256.*W*nu);long y=t;while(y>=10&&y%10==0)y/=10;if(t&&(y==1||y==2||y==5||t==T-1))fprintf(stderr,"%ld:%.3f/%.3f(%.3f) ",t,fabs(r1-o1),fabs(r2-o2),(r1+o1)/2);o1=r1;o2=r2;}
  if(hf&&t>=warm){double*f=ph+(long)M*((t-warm)%(2*hf));for(int n=0;n<np;n++)if(sl[n]>=0){double q=0;for(int d=0;d<W;d++)q+=(o[d][0]*ur[3*n]+o[d][1]*ur[3*n+1]+o[d][2]*ur[3*n+2])*pc(A[n][d]);f[sl[n]]+=q;}}
  if(t>=warm&&t%10<2){long q=0;for(int n=0;n<np;n++)for(int d=0;d<W;d++)q+=pc(A[n][d]);rs+=q/(double)W/np/256;rc++;

@@ -439,3 +439,11 @@ CORRECTION to "COASTING FAILS" above: that body went on sending on the ticks it 
   24 ways does not: it changes sign and stays (-.007 at .0125). That set has one kind of way twice. One direction only, and not turned into motion.
 - TWO BODIES IN THE PULSE (`pulse-pairs.txt`, 24 ways, straight rays, exact, gates 0 and 1, opposite rays on one point meeting or not): one attracts, equal and opposite, with nothing on a dark body: the line as opened, meeting on points.
   At brightness .1 each: .061, .0060, .0027 at R 4, 7.1, 8. But nothing at .02 each, unequal at .1 and .02, and it is among the ones that do not coast (.007 to .017). The other three push apart, pull unevenly, or pull on a dark body.
+- THAT PULSE (creation asks the line as opened, opposite rays meet on a point, straight rays) FURTHER (`pulse-48.txt`, `pulse-front.txt`, exact):
+  Arrival: steady. The edge goes one place in two ticks from R 8 to 20, at brightness .05 and .1 alike, and what arrives hardly weakens along a way (.0816 to .0790). First time arrival does not slow down here. Half the late value moves 16 places in 18 to 26 ticks,
+  after a build-up at the source of 40 to 80 ticks.
+  Coasting at 48 ways: -.0011+-.0007, +.0001+-.0004 along (1,0,0) at .1 and .3, -.0017+-.0004 along (1,1,0) (four errors off nought). At 24 it was up to .017.
+  Pull at 48 ways on a way: .0143/.0136 at two steps, .0257/.0252 at four; off a way nought. Equal and opposite at equal brightness.
+  Mass law: NO. 24 ways, four steps: .015, .061, .121 at .05, .1, .2 each: as the product, then only as its root. A body lit every tick gives no field at all. At 48 ways a DARK body two steps off is pushed away by .26.
+  1/R^2 is not measured: with straight rays it has to come from many ways, and only single ways were run.
+- So the two vacua each hold half: settled has 1/R^2, both masses, coasting (dim, 48 ways up), no steady arrival; the pulse has steady arrival and nearly coasts, no mass law. Neither has the root.
