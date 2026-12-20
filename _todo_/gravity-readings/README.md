@@ -427,3 +427,15 @@ THE LAST CANDIDATE IN G AS WRITTEN, the POINT LEFT BEHIND (worked out, not run).
 In a settled vacuum the vacuum leaves such points too, epsilon a point a tick, and a_0 = v epsilon/D is made of that same epsilon: so it feeds the store at D/v = 13.5 a_0 (8 ways), where .001 is allowed. Power 1.00, no root, whatever
 the size of epsilon. In a perfect pulse it feeds nothing ("behind a vacuum ray stands the vacuum's own ray"), but there no pulse with a field in 3D was found (6). Taking its feed as epsilon is the chain's own count.
 The root is therefore NOT derived. What is: what it has to be.
+
+### The moving body as the rules have it (`mover.c`, `keeppulse.c` VEL/SW; output `pulse-moving.txt`)
+CORRECTION to "COASTING FAILS" above: that body went on sending on the ticks it stepped. By `Source.spare` (= !stepped) and the article it sends nothing then. Recoil (/S.1) is taken for every ray sent, so an even sender has none.
+- Settled vacuum, 24 ways, noise-free, brightness .2, along (1,0,0), push on itself over speed (.05 to .4): as before .0145; sending nothing on a step .0137-.0152; trading places with the point ahead as well .0002-.0005.
+  Sending only not-ahead on a step leaves a large recoil (.3 to .7): out. The trade is `Vertex.swap`, which is in Space.ray but which a body's step does NOT use: using it is a change.
+- Pulse, straight rays, exact, 24 wide, brightness .1: the pulse outlasts a moving body (swing .96-.99 at 24 ways, .94-.97 at 8, 3000 ticks). No variant of the 8 coasts at both .1 and .3 in both directions within the noise.
+  Nearest: creation asks the line as opened, no meeting on points, trade: -.0004+-.0003 at .3 but .0053+-.0004 at .1.
+- MORE WAYS AND DIMMER (`mover.results.jsonl`; here over brightness AND speed, so .0145 above is .0725): sends nothing on a step, trades places, settled, along (1,0,0):
+  48 ways .0034-.0039 at brightness .5, .0024 at .2, .0007 at .05, .00001 at .0125; 84 ways .0022, .0009, .0003 at .2, .05, .0125. It goes to nought with the brightness, the same at v .1 and .3: a dim body coasts.
+  24 ways does not: it changes sign and stays (-.007 at .0125). That set has one kind of way twice. One direction only, and not turned into motion.
+- TWO BODIES IN THE PULSE (`pulse-pairs.txt`, 24 ways, straight rays, exact, gates 0 and 1, opposite rays on one point meeting or not): one attracts, equal and opposite, with nothing on a dark body: the line as opened, meeting on points.
+  At brightness .1 each: .061, .0060, .0027 at R 4, 7.1, 8. But nothing at .02 each, unequal at .1 and .02, and it is among the ones that do not coast (.007 to .017). The other three push apart, pull unevenly, or pull on a dark body.

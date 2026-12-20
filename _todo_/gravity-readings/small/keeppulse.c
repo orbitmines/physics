@@ -15,8 +15,9 @@ static inline void add(V*c,V x){for(int i=0;i<6;i++){V y=c[i]&x;c[i]^=x;x=y;}}
 int main(int c,char**v){int n2=atoi(v[1]),N=atoi(v[2]);long T=atol(v[3]),sd=atol(v[4]);double p[2]={atof(v[5]),atof(v[6])};int D[3]={atoi(v[7]),atoi(v[8]),atoi(v[9])},TR=atoi(v[10]),blk=c>11?atoi(v[11]):2; // blk 2: every dark line of the point together, only if all they would light is dark (keepbox.c); 1: each line by itself
 
 u64 z=sd*0x9E3779B97F4A7C15ULL+77;for(int i=0;i<4;i++)for(int j=0;j<2;j++){z+=0x9E3779B97F4A7C15ULL;u64 x=z;x=(x^x>>30)*0xBF58476D1CE4E5B9ULL;x=(x^x>>27)*0x94D049BB133111EBULL;x^=x>>31;if(j)s1[i]=x;else s0[i]=x;}for(int i=0;i<50;i++)rv();
-int o[100][3],W=0,m=n2>100?0:sqrt(n2)+.01;for(int x=-m;x<=m;x++)for(int y=-m;y<=m;y++)for(int q=-m;q<=m;q++)if(x*x+y*y+q*q==n2){o[W][0]=x;o[W][1]=y;o[W][2]=q;W++;}if(n2==102){/* the 12 ways (1,1,0) and the 6 ways (1,0,0) twice: sum x^4 = 3 sum x^2 y^2, even in every direction; way W-1-d is the opposite of d */int u[12][3]={{1,1,0},{1,-1,0},{1,0,1},{1,0,-1},{0,1,1},{0,1,-1},{1,0,0},{1,0,0},{0,1,0},{0,1,0},{0,0,1},{0,0,1}};W=24;for(int d=0;d<12;d++)for(int j=0;j<3;j++){o[d][j]=u[d][j];o[23-d][j]=-u[d][j];}}
-int half=W/2;int G=getenv("GATE")?atoi(getenv("GATE")):0,PM=getenv("PM")?atoi(getenv("PM")):0; /* GATE, creation asks: 0 the line, opened and landed; 1 the line, opened; 2 the line landed, the whole point opened; 3 the whole point, opened; 4 the whole point, both; 5 the line opened, the whole point landed. PM 1: opposite rays landing on one point meet too */
+int o[100][3],W=0,m=n2>1000?sqrt(n2-999)+.01:n2>100?0:sqrt(n2)+.01;for(int x=-m;x<=m;x++)for(int y=-m;y<=m;y++)for(int q=-m;q<=m;q++)if(n2>1000?(x*x+y*y+q*q==n2-1000||x*x+y*y+q*q==n2-999):x*x+y*y+q*q==n2){o[W][0]=x;o[W][1]=y;o[W][2]=q;W++;}if(n2==102){/* the 12 ways (1,1,0) and the 6 ways (1,0,0) twice: sum x^4 = 3 sum x^2 y^2, even in every direction; way W-1-d is the opposite of d */int u[12][3]={{1,1,0},{1,-1,0},{1,0,1},{1,0,-1},{0,1,1},{0,1,-1},{1,0,0},{1,0,0},{0,1,0},{0,1,0},{0,0,1},{0,0,1}};W=24;for(int d=0;d<12;d++)for(int j=0;j<3;j++){o[d][j]=u[d][j];o[23-d][j]=-u[d][j];}}
+int half=W/2;double VEL=getenv("VEL")?atof(getenv("VEL")):0;int SW=getenv("SW")?atoi(getenv("SW")):0; /* VEL: body 1 steps by dx dy dz that share of the ticks, evenly, and sends nothing on a tick it steps (Source.spare); SW 1: it trades places with the point ahead */
+int G=getenv("GATE")?atoi(getenv("GATE")):0,PM=getenv("PM")?atoi(getenv("PM")):0; /* GATE, creation asks: 0 the line, opened and landed; 1 the line, opened; 2 the line landed, the whole point opened; 3 the whole point, opened; 4 the whole point, both; 5 the line opened, the whole point landed. PM 1: opposite rays landing on one point meet too */
 double un=sqrt(n2),dn=sqrt(D[0]*D[0]+D[1]*D[1]+D[2]*D[2]);int pair=dn>0;
 int*id=malloc(4L*N*N*N),np=0;int(*X)[3]=malloc(12L*N*N*N);for(int q=0;q<N;q++)for(int y=0;y<N;y++)for(int x=0;x<N;x++){int ok=n2==3?!((x^y)&1)&&!((y^q)&1):n2%2==0&&n2<100?!((x+y+q)&1):1;if(ok){id[x+N*(y+N*q)]=np;X[np][0]=x;X[np][1]=y;X[np][2]=q;np++;}}
 int(*nb)[W]=malloc(4L*W*np);for(int n=0;n<np;n++)for(int d=0;d<W;d++)nb[n][d]=id[(X[n][0]+o[d][0]+N)%N+N*((X[n][1]+o[d][1]+N)%N+N*((X[n][2]+o[d][2]+N)%N))];
@@ -29,7 +30,7 @@ long warm=getenv("WARM")?atol(getenv("WARM")):0,BL=T/40;double g[2]={0},g2[2]={0
 for(int n=0;n<np;n++){double r=0,q[3];for(int j=0;j<3;j++){q[j]=X[n][j];q[j]-=N*rint(q[j]/N);r+=q[j]*q[j];}r=sqrt(r);{int w[3];for(int j=0;j<3;j++)w[j]=fabs(q[j])+.5;for(int a=0;a<2;a++)for(int e=0;e<2;e++)if(w[e]<w[e+1]){int y=w[e];w[e]=w[e+1];w[e+1]=y;}cl[n]=w[0]+H*(w[1]+H*w[2]);cc[cl[n]]++;}sl[n]=r<.5||r>=2*M?-1:(int)(r/2);for(int j=0;j<3;j++)ur[3*n+j]=r?q[j]/r:0;if(sl[n]>=0){cn[sl[n]]++;ra[sl[n]]+=r;}}
 for(long t=0;t<warm+T;t++){
  if(pair&&t>=warm){for(int j=0;j<2;j++){int i=b[j];V me[6]={{0}};V mt[W];for(int d=0;d<W;d++){mt[d]=A[i][d]&A[nb[i][d]][W-1-d];add(me,mt[d]);}double f=0;
-   for(int d=0;d<W;d++){double pr=(o[d][0]*D[0]+o[d][1]*D[1]+o[d][2]*D[2])/(dn*(n2==102?sqrt(o[d][0]*o[d][0]+o[d][1]*o[d][1]+o[d][2]*o[d][2]):un));int u=nb[i][d];V ot[6]={{0}};for(int e=0;e<W;e++)add(ot,A[u][e]&A[nb[u][e]][W-1-e]);
+   for(int d=0;d<W;d++){double pr=(o[d][0]*D[0]+o[d][1]*D[1]+o[d][2]*D[2])/(dn*(n2>100?sqrt(o[d][0]*o[d][0]+o[d][1]*o[d][1]+o[d][2]*o[d][2]):un));int u=nb[i][d];V ot[6]={{0}};for(int e=0;e<W;e++)add(ot,A[u][e]&A[nb[u][e]][W-1-e]);
     for(int q=0;q<4;q++){u64 x=mt[d][q];while(x){int l=__builtin_ctzll(x);x&=x-1;int k=0;for(int y=0;y<6;y++)k+=(int)((me[y][q]>>l&1)+(ot[y][q]>>l&1))<<y;f+=pr/(k-1);}}}
    bl[j]+=(j?-f:f)/256;}
   if((t-warm)%BL==BL-1){nbk++;for(int j=0;j<2;j++){double x=bl[j]/BL;g[j]+=x;g2[j]+=x*x;bl[j]=0;}}}
@@ -42,7 +43,8 @@ for(long t=0;t<warm+T;t++){
  for(int n=0;n<np;n++){V all={0};for(int d=0;d<half;d++){V x=F[n][d]&(B[nb[n][d]][d]|B[nb[n][W-1-d]][W-1-d]);F[n][d]&=~x;all|=x;}if(blk==2)for(int d=0;d<half;d++)F[n][d]&=~all;}
  for(int n=0;n<np;n++)for(int d=0;d<half;d++){B[nb[n][d]][d]|=F[n][d];B[nb[n][W-1-d]][W-1-d]|=F[n][d];}
  {void*x=A;A=B;B=x;}
- for(int j=0;j<2;j++)if(p[j]>0&&(j==0||pair)&&(!hf||(t-warm+1000L*hf)/hf%2==0))for(int d=0;d<W;d++)A[b[j]][d]|=bern(p[j]);
+ int st=0;if(VEL>0&&t>=50){st=floor((t+1)*VEL)>floor(t*VEL);if(st){int*x=X[b[0]],e=id[(x[0]+D[0]+N)%N+N*((x[1]+D[1]+N)%N+N*((x[2]+D[2]+N)%N))];if(SW)for(int d=0;d<W;d++){V y=A[b[0]][d];A[b[0]][d]=A[e][d];A[e][d]=y;}b[0]=e;}}
+ for(int j=0;j<2;j++)if(!(j==0&&st)&&p[j]>0&&(j==0||pair)&&(!hf||(t-warm+1000L*hf)/hf%2==0))for(int d=0;d<W;d++)A[b[j]][d]|=bern(p[j]);
  {long q=0,u=0,nu=0;for(int n=0;n<np;n++){long k=0;for(int d=0;d<W;d++)k+=pc(A[n][d]);q+=k;if(sl[n]>=0&&sl[n]<3){u+=k;nu++;}}static double o1,o2;double r1=q/(256.*W*np),r2=u/(256.*W*nu);long y=t;while(y>=10&&y%10==0)y/=10;if(t&&(y==1||y==2||y==5||t==T-1))fprintf(stderr,"%ld:%.3f/%.3f(%.3f) ",t,fabs(r1-o1),fabs(r2-o2),(r1+o1)/2);o1=r1;o2=r2;}
  if(hf&&t>=warm){double*f=ph+(long)M*((t-warm)%(2*hf));for(int n=0;n<np;n++)if(sl[n]>=0){double q=0;for(int d=0;d<W;d++)q+=(o[d][0]*ur[3*n]+o[d][1]*ur[3*n+1]+o[d][2]*ur[3*n+2])*pc(A[n][d]);f[sl[n]]+=q;}}
  if(t>=warm&&t%10<2){long q=0;for(int n=0;n<np;n++)for(int d=0;d<W;d++)q+=pc(A[n][d]);rs+=q/(double)W/np/256;rc++;
