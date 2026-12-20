@@ -1,0 +1,4 @@
+brightness 1e-05: field up to 3.6e-05, both together less the sum, as a share of it: 2.1e-05
+brightness 1e-04: field up to 3.6e-04, both together less the sum, as a share of it: 2.1e-04
+brightness 1e-03: field up to 3.6e-03, both together less the sum, as a share of it: 2.1e-03
+brightness 1e-02: field up to 3.6e-02, both together less the sum, as a share of it: 2.0e-02
