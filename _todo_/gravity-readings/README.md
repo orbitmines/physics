@@ -561,3 +561,10 @@ The two hand-backs above were not the rule: "any line creates" and "every line c
 WHAT THIS IS: the ball whose radius goes as root(M) (`radius.py`) comes out of the rules' own moves: a body lights every way it holds, a lit point is never neutral, so the span is handed back only at its skin
 at the vacuum's one rate. That rate plays the part of a_0. NOT YET: a pull a_0 r_e/R outside r_e; what the runs show outside is Newton's. And the reach is in steps.
 - Inside the core the outflow is nought (full, no heading); far out it goes as the skin. What this gives OUTSIDE the edge is the next thing to read: so far the flat stretch was inside the span.
+
+### Outside a settled span: Newton (`spans-pull.c`, `spans-outside-show.py`; `spans-outside.txt`, `spans-outside.raw.txt`)
+Hand-back where neutral, brightness .2; 16 test bodies of one point (brightness .2) at each distance, a dark span taken off. 8 bodies (edge 5.9): 1200 ticks let go, two placings; 16 bodies (edge 9.2): 2000 let go, one.
+- 8 bodies at R 8, 12, 16: pull x R^2 = 5.25, 5.80, 5.08. 16 bodies at R 11, 15, 20: 13.7, 15.5, 13.4. Power in R -1.6 to -2.5 between them. Attraction 20 to 90 spreads.
+- So outside the span it is Newton, with the span's outflow as the mass. The flat stretch measured earlier lay INSIDE dim, see-through spans.
+WHERE THIS LEAVES IT: the rules now give a ball with r_e ~ root(M) (the skin), Newton outside it, and flat stretches inside dim spans. The galaxies need the flat stretch OUTSIDE r_e (a_0 r_e/R). Missing still.
+Left out in every span run: folds between vacuum points (hubs out in the vacuum), the span's own motion, more ways. The vacuum's own hubs are the first thing to put in: they are what the source's skin would hand on outward.
