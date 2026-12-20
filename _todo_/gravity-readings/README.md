@@ -476,5 +476,16 @@ WHAT THE RULES PUT THERE (`around.c`, `around-show.py`, `around.txt`, `around.ra
 - More folds than creations next to the body (R 1 and 2), not more creations: less space made there, not more.
 - Only the heading reaches far: 1/R^2, x R^2 = .095 at R 4 to 10 in box 48.
 - 48 ways: box 20 and 500 ticks only, uneven from step to step; not leaned on.
-So in the settled vacuum a body has no far-reaching extra vacuum; the few steps of it count as part of the body. The unturned G and the pulse were not measured for this.
+So in the settled vacuum a body has no far-reaching extra vacuum; the few steps of it count as part of the body. The pulse: next section.
 ONE ROUTE, reasoned only: vacuum made at a mass at a rate k M and drifting out at u stands as k M/(R^2 u). u = v^2/c gives v^4 = G k M c, the right law, with a_0 = k c. But crossing R then takes R/u = c/g, 79 Gyr at a_0 again, whatever the tick.
+
+### Extra vacuum round a body in the PULSE (`around-pulse.c`, `around-pulse-show.py`; `around-pulse.txt`, `around-pulse.raw.txt`)
+24 ways, boxes 24 and 48, 1000 ticks let go and 1000 read, one seed, empty run taken off. Runs are named box_GATE_PM_brightness_turns.
+- Creation asks the line opened and landed, opposite landing rays meet, straight rays: FAR-REACHING. Fewer rays, x R^2 = -.018 to -.025 from R 3 to 18, the same in both boxes; more creations than folds, also about 1/R^2 but uneven (.004 to .014 at brightness .4, R 4 to 18).
+  That is the profile flat curves ask for. But the rays go as brightness to the power 0 (-.08 to +.03 from R 3 on): the body is there or not, how bright does not count. Not root, not mass. One body only: how many bodies add is not measured; if they just add it is M, which SPARC refuses (.354).
+- Creation asks the line as opened, landing rays pass: more creations than folds, flat x R^2 from R 4 to 18, power .7 to .95 between .1 and .4. But half as much in box 48 as in 24, so it is at least partly the box.
+- Creation asks the line as opened, landing rays meet: small, changes with the box, no clean power.
+- Creation asks opened and landed, landing rays pass: no extra rays at all, folds changed only one step off.
+- With 48 turns a tick, all four: the body puts out the pulse in the whole box (nearly the same everywhere, not 1/R^2).
+Whether more creations than folds pulls a body is NOT measured; and on long lines bodies in the first of these pushed each other apart (`line-pulse.txt`).
+So: the shape exists in the pulse, the root of the mass does not. Next: several bodies there, does the extra go as their number, its root, or less.
