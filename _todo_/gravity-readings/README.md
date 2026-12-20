@@ -423,6 +423,7 @@ Asked (2026-12-20): a source has to be defined by what happens at its boundary w
 6. SO THE PULSE HAS TO LAST. 96 runs: six local questions creation can ask, opposite rays on one point meeting or not, 1 or all turns, whole point or by line, 8 and 24 ways, brightness .1. At 8 ways it lasts 500 ticks
    (swing .993) when opposite rays landing on one point meet, creation goes line by line and asks the line. Those two, longer: field off the body's own lines exactly nought, pull between bodies off a line nought; on a line one pushes apart, the
    other attracts and stops at brightness .3. It lasts because nothing turns there. 24 ways: the last survivor loses it by 3600 ticks. So no field in 3D.
-NOT RUN, the one candidate left in G as written: the POINT LEFT BEHIND. ANNIHILATE leaves a point where the way behind the ray is dark: filled at x (1 - q), it stands still, a fold takes two, and in the pulse "behind a vacuum ray stands the
-vacuum's own ray, so nothing is left there". It has 3 and 4 - but only in a pulse; in a settled vacuum the way behind is dark at 1 - rho and the vacuum fills it itself. Its emptying at the rate a_0, and its direction, are not derived.
+THE LAST CANDIDATE IN G AS WRITTEN, the POINT LEFT BEHIND (worked out, not run). ANNIHILATE leaves a point where the way behind the ray is dark: filled at x (1 - q), it stands still, a fold takes two: the right shapes.
+In a settled vacuum the vacuum leaves such points too, epsilon a point a tick, and a_0 = v epsilon/D is made of that same epsilon: so it feeds the store at D/v = 13.5 a_0 (8 ways), where .001 is allowed. Power 1.00, no root, whatever
+the size of epsilon. In a perfect pulse it feeds nothing ("behind a vacuum ray stands the vacuum's own ray"), but there no pulse with a field in 3D was found (6). Taking its feed as epsilon is the chain's own count.
 The root is therefore NOT derived. What is: what it has to be.
