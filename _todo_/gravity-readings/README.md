@@ -568,3 +568,15 @@ Hand-back where neutral, brightness .2; 16 test bodies of one point (brightness 
 - So outside the span it is Newton, with the span's outflow as the mass. The flat stretch measured earlier lay INSIDE dim, see-through spans.
 WHERE THIS LEAVES IT: the rules now give a ball with r_e ~ root(M) (the skin), Newton outside it, and flat stretches inside dim spans. The galaxies need the flat stretch OUTSIDE r_e (a_0 r_e/R). Missing still.
 Left out in every span run: folds between vacuum points (hubs out in the vacuum), the span's own motion, more ways. The vacuum's own hubs are the first thing to put in: they are what the source's skin would hand on outward.
+
+### AUDIT: which of the span runs' choices fall out of the rules (user: none may be a new rule)
+Checked line by line against the source:
+- Handed back only where NEUTRAL: falls out. /2 matches Vertex{neutral}, busy = a source or an active ray; `unfold` hands back the point folded away itself (`back := this.alive ? this.held.last : this`).
+- One swallow a pass, highest coin both ways: falls out (World.settle, Vertex.choice).
+- Folding over EVERY EDGE IT HOLDS: DOES NOT. `Vertex.fold` returns `if !this.alive | !b.alive` (Space.ray:216), "a point folded away neither swallows nor is swallowed again". A meeting on a held point's edge only adds to the record.
+- Lighting EVERY WAY IT HOLDS: DOES NOT. `Vertex.emits` asks `this.source != None`; a held point has none, so /S.1 never matches its boundaries. The source also says a point folded away's ways are its hub's
+  (Theory.ray:184, Space.ray:59, Theory.ray:330), which would have it lit with the hub: the source says both. Not settled here.
+- The vacuum under every span run (heading-keeping turn, creation lighting the neighbours' rays, a body lighting its own): NOT IN THE SOURCE, the proposed change to /c, /2, /S.1 from earlier sections.
+So the flat stretch, the edge as root(M) and the attraction of spans all rest on two additions and on the proposed vacuum. They are not derived.
+AS THE SOURCE HAS IT (`spans-asis.results.jsonl`; EDGE 0, LIT 0, BACK 3, still in the proposed vacuum; box 32, 1 and 8 bodies, brightness .05, .2, .4): each body holds only its own neighbours, 12 to 15 points,
+edge 1.2 steps; outflow the same at every shell (1/R^2), power in the number .99 to 1.30. No root, nothing flat. And under G's own turn there is no field at all (earlier sections).
