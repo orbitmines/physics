@@ -526,7 +526,7 @@ Permuted: folds over its own point's edges or every edge it holds; lights its ow
 - Own edges only: 6 to 19 points, all next to it. Outflow the same at every R: 1/R^2, as before.
 - Every edge, its own ways lit: 14 points out to ~4 steps; 1/R^2, as before.
 - One point's worth spread: less flow than one point, no gain.
-- Handed back only where dark all over: with every edge it goes on swallowing until the box is full (~900 points). Out.
+- Handed back only where dark all over: with every edge it was still growing when the run ended (~900 points, at most one a tick for 1450 ticks). Not settled, so neither in nor out.
 - EVERY EDGE IT HOLDS, EVERY WAY IT HOLDS LIT, HANDED BACK WHERE IT CREATES: THE OUTFLOW GROWS WITH R. Box 40, brightness .2: 16.2, 31.2, 44.7, 54.0 at R 3, 5, 7, 9, then level at ~61 from R 13. So the pull goes as about 1/R from R 3 to 7: the first
   flat stretch from the rules' own moves in any run here. The span settles (41 points, root mean square 6.3 steps) and the reach is not the box's. From brightness ~.3 up it nearly runs away (84 points), at .4 it fills box 24.
 - But the far outflow goes as brightness^1.1 to ^3.5, not ^1/2, and past ~10 steps it is 1/R^2 again.
@@ -543,7 +543,21 @@ WHAT WOULD DO IT: what a source holds has to go as the AREA of its span (number 
 
 ### Does a spanning source attract? Yes (`spans-pull.c`, `spans-pull-show.py`; `spans-pull.txt`, `spans-pull.raw.txt`)
 Test bodies of ONE point, brightness .2, 24 at each of R 6, 10, 14, two placings; box 40; the same with a dark ball taken off. Folds a tick toward the ball.
-- Attracted at all nine, 3 spreads at the weakest (8 bodies, R 14), 13 to 56 at the others.
+- Attracted at all nine, 3 spreads at the weakest (8 bodies, R 14), 11 to 56 at the others.
 - 32 bodies: pull x R = .0391, .0402, .0356 at R 6, 10, 14: A FLAT CURVE, read off bodies and not off the outflow. 8 bodies: falls off past 10. 110 bodies: .063, .073, .084, still rising.
 - Power in the number: .56, .71, 1.09 from 8 to 32 and .38, .48, .70 from 32 to 110 (R 6, 10, 14). Around the root, not the root: it drifts with R and number, as the filled ball has it.
 Not measured: the pull ON a spanning body, equal and opposite, coasting, arrival with the span, folds between vacuum points, more ways.
+
+### Handed back only where NEUTRAL, as /2 has it (`spans-many.c` BACK 3, `spans-neutral-show.py`; `spans-neutral.txt`)
+The two hand-backs above were not the rule: "any line creates" and "every line creates" both ask about creation, /2 asks the point to be neutral, nothing landed on it. With that:
+- Dim (.05): as before, held as the number (1.01, 1.01), the edge hardly moves.
+- Bright (.2, .4): a lit core forms that is never handed back, and points go only at its SKIN, where the vacuum can still create. Held as the number^1.2 to ^2.8 while it grows; it had NOT settled by tick 1600 from 8 bodies up.
+- Points come in one a body a tick; from the growth between ticks 500 and 1000 the skin hands back .017, .015, .019 a place a tick for 8, 16, 32 bodies: about one rate. One rate means the edge settles where 4 pi r^2 (rate) = number:
+  r ~ root of the number. Predicted edges 6.2, 9.2, 11.6.
+- SETTLED (`spans-settle.txt`, `spans-settle.results.jsonl`; box 48, 3600 ticks, the share of each shell held at the end, edge where it falls through 1/2): edges 2.45, 5.89, 9.15, 12.74 for 4, 8, 16, 32 bodies.
+  Power of the edge in the number 1.26, .63, .48; of what is held 2.23, 1.70, 1.39. While the core forms it is steeper; once it stands, THE EDGE GOES AS THE ROOT OF THE MASS (.48 from 16 to 32, held near 1.5).
+  32 was still creeping (8005 at tick 2000, ~8600 at the end), so its edge may be a little short of settled.
+- Far out the outflow goes as the number (1.01 from 16 to 32): the mass, as Newton has it.
+WHAT THIS IS: the ball whose radius goes as root(M) (`radius.py`) comes out of the rules' own moves: a body lights every way it holds, a lit point is never neutral, so the span is handed back only at its skin
+at the vacuum's one rate. That rate plays the part of a_0. NOT YET: a pull a_0 r_e/R outside r_e; what the runs show outside is Newton's. And the reach is in steps.
+- Inside the core the outflow is nought (full, no heading); far out it goes as the skin. What this gives OUTSIDE the edge is the next thing to read: so far the flat stretch was inside the span.

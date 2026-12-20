@@ -27,10 +27,11 @@ double rho=c>12&&atof(v[12])>=0?atof(v[12]):.36;int hf=c>13?atoi(v[13]):0; // hf
 for(int d=0;d<half;d++){int sh=1+rv()[0]%(np-1);for(int n=0;n<np;n++){V q=bern(rho);A[n][d]=q;A[(n+sh)%np][W-1-d]=q;}}
 long warm=600,BL=T/40;double g[2]={0},g2[2]={0},bl[2]={0},rs=0;long rc=0,nf=0;int nbk=0,M=N/4;double*fx=calloc(M,8),*ph=calloc((long)M*(hf?2*hf:1),8),*cn=calloc(M,8),*ra=calloc(M,8);int*sl=malloc(4L*np);double*ur=malloc(24L*np);int H=N/2+1,*cl=malloc(4L*np);double*cf=calloc(H*H*H,8);int*cc=calloc(H*H*H,4);
 for(int n=0;n<np;n++){double r=0,q[3];for(int j=0;j<3;j++){q[j]=X[n][j];q[j]-=N*rint(q[j]/N);r+=q[j]*q[j];}r=sqrt(r);{int w[3];for(int j=0;j<3;j++)w[j]=fabs(q[j])+.5;for(int a=0;a<2;a++)for(int e=0;e<2;e++)if(w[e]<w[e+1]){int y=w[e];w[e]=w[e+1];w[e+1]=y;}cl[n]=w[0]+H*(w[1]+H*w[2]);cc[cl[n]]++;}sl[n]=r<.5||r>=2*M?-1:(int)(r/2);for(int j=0;j<3;j++)ur[3*n+j]=r?q[j]/r:0;if(sl[n]>=0){cn[sl[n]]++;ra[sl[n]]+=r;}}
-int EDGE=atoi(getenv("EDGE")),LIT=atoi(getenv("LIT")),BACK=atoi(getenv("BACK"));enum{HM=600};V*hold=aligned_alloc(32,32L*np);memset(hold,0,32L*np);int NB=atoi(getenv("MANY")),BR=atoi(getenv("BALL")),nin=0,*bs=malloc(4L*np);for(int n=0;n<np;n++){double r=0;for(int j=0;j<3;j++){double q=X[n][j];q-=N*rint(q/N);r+=q*q;}if(r<=BR*BR)bs[nin++]=n;}
+int EDGE=atoi(getenv("EDGE")),LIT=atoi(getenv("LIT")),BACK=atoi(getenv("BACK"));enum{HM=4000};V*hold=aligned_alloc(32,32L*np);memset(hold,0,32L*np);int NB=atoi(getenv("MANY")),BR=atoi(getenv("BALL")),nin=0,*bs=malloc(4L*np);for(int n=0;n<np;n++){double r=0;for(int j=0;j<3;j++){double q=X[n][j];q-=N*rint(q/N);r+=q*q;}if(r<=BR*BR)bs[nin++]=n;}
 for(int i=0;i<nin;i++){int q=i+rv()[0]%(nin-i),y=bs[i];bs[i]=bs[q];bs[q]=y;}if(NB>nin)NB=nin;if(NB==1)bs[0]=b[0];
 int(*HS)[256][HM+1]=malloc(4L*256*(HM+1)*NB),(*HN)[256]=malloc(4L*256*NB);for(int m=0;m<NB;m++){for(int l=0;l<256;l++){HS[m][l][0]=bs[m];HN[m][l]=1;}hold[bs[m]]=~(V){0};}double hb=0,hr=0;long hc=0;
 #define U() (((rv()[0]>>11)+.5)/9007199254740992.)
+V*dk=aligned_alloc(32,32L*np);
 for(long t=0;t<warm+T;t++){
  if(pair&&t>=warm){for(int j=0;j<2;j++){int i=b[j];V me[6]={{0}};V mt[W];for(int d=0;d<W;d++){mt[d]=A[i][d]&A[nb[i][d]][W-1-d];add(me,mt[d]);}double f=0;
    for(int d=0;d<W;d++){double pr=(o[d][0]*D[0]+o[d][1]*D[1]+o[d][2]*D[2])/(dn*(n2==102?sqrt(o[d][0]*o[d][0]+o[d][1]*o[d][1]+o[d][2]*o[d][2]):un));int u=nb[i][d];V ot[6]={{0}};for(int e=0;e<W;e++)add(ot,A[u][e]&A[nb[u][e]][W-1-e]);
@@ -45,12 +46,12 @@ for(long t=0;t<warm+T;t++){
  for(int i=0;i<TR;i++){int q=i+rv()[0]%(nt-i);int y[4];memcpy(y,tr[i],16);memcpy(tr[i],tr[q],16);memcpy(tr[q],y,16);}
  for(int n=0;n<np;n++){V*a=B[n];for(int d=0;d<W;d++)a[d]=A[nb[n][W-1-d]][d]&~A[n][W-1-d];
   for(int i=0;i<TR;i++){int*q=tr[i];V x=a[q[0]],y=a[q[1]],e=a[q[2]],f=a[q[3]];V s=((x&y&~e&~f)|(~x&~y&e&f))&rv();a[q[0]]=x^s;a[q[1]]=y^s;a[q[2]]=e^s;a[q[3]]=f^s;}
-  for(int d=0;d<half;d++)F[n][d]=~(a[d]|a[W-1-d]);}
+  for(int d=0;d<half;d++)F[n][d]=~(a[d]|a[W-1-d]);V q=~(V){0};for(int d=0;d<half;d++)q&=F[n][d];dk[n]=q;}
  // both of a line or neither: read off what landed, all at once
  for(int n=0;n<np;n++){V all={0};for(int d=0;d<half;d++){V x=F[n][d]&(B[nb[n][d]][d]|B[nb[n][W-1-d]][W-1-d]);F[n][d]&=~x;all|=x;}if(blk==2)for(int d=0;d<half;d++)F[n][d]&=~all;}
  for(int n=0;n<np;n++)for(int d=0;d<half;d++){B[nb[n][d]][d]|=F[n][d];B[nb[n][W-1-d]][W-1-d]|=F[n][d];}
- /* /2: a point held is handed back where it creates (BACK 1: any line of it; 2: only where it is dark all over) */
- if(!pair)for(int m=0;m<NB;m++)for(int l=0;l<256;l++){int(*hs)[HM+1]=HS[m],*hn=HN[m];int w=l>>6;u64 bit=1ULL<<(l&63);for(int i=1;i<hn[l];i++){int n=hs[l][i],k=0;for(int d=0;d<half;d++)if(F[n][d][w]&bit)k++;if(BACK==1?k>0:k==half){hold[n][w]&=~bit;hs[l][i--]=hs[l][--hn[l]];}}}
+ /* /2: a point held is handed back where it creates (BACK 1: any line of it; 2: only where every line of it creates; 3: where it is neutral, no ray landed on it, as /2 has it) */
+ if(!pair)for(int m=0;m<NB;m++)for(int l=0;l<256;l++){int(*hs)[HM+1]=HS[m],*hn=HN[m];int w=l>>6;u64 bit=1ULL<<(l&63);for(int i=1;i<hn[l];i++){int n=hs[l][i],k=0;for(int d=0;d<half;d++)if(F[n][d][w]&bit)k++;if(BACK==1?k>0:BACK==2?k==half:(int)(dk[n][w]>>(l&63)&1)){hold[n][w]&=~bit;hs[l][i--]=hs[l][--hn[l]];}}}
  {void*x=A;A=B;B=x;}
  for(int m=0;m<NB;m++){int(*hs)[HM+1]=HS[m],*hn=HN[m];if(LIT==0)for(int d=0;d<W;d++)A[bs[m]][d]|=bern(p[0]);
  else for(int l=0;l<256;l++){int w=l>>6;u64 bit=1ULL<<(l&63);if(LIT==1){for(int i=0;i<hn[l];i++)for(int d=0;d<W;d++)if(U()<p[0])A[hs[l][i]][d][w]|=bit;}else for(int d=0;d<W;d++)if(U()<p[0])A[hs[l][(int)(U()*hn[l])]][d][w]|=bit;}}
@@ -58,6 +59,8 @@ for(long t=0;t<warm+T;t++){
  if(hf&&t>=warm){double*f=ph+(long)M*((t-warm)%(2*hf));for(int n=0;n<np;n++)if(sl[n]>=0){double q=0;for(int d=0;d<W;d++)q+=(o[d][0]*ur[3*n]+o[d][1]*ur[3*n+1]+o[d][2]*ur[3*n+2])*pc(A[n][d]);f[sl[n]]+=q;}}
  if(t>=warm&&t%10==0){long q=0;for(int n=0;n<np;n++)for(int d=0;d<W;d++)q+=pc(A[n][d]);rs+=q/(double)W/np/256;rc++;
   if(!pair){nf++;for(int n=0;n<np;n++){double f=0;for(int d=0;d<W;d++)f+=(o[d][0]*ur[3*n]+o[d][1]*ur[3*n+1]+o[d][2]*ur[3*n+2])*pc(A[n][d]);cf[cl[n]]+=f;if(sl[n]>=0)fx[sl[n]]+=f;}}}}
+{int Z=N/2;double*hh=calloc(Z,8),*cn2=calloc(Z,8);for(int n=0;n<np;n++){double r=0;for(int j=0;j<3;j++){double q=X[n][j];q-=N*rint(q/N);r+=q*q;}int k=sqrt(r)+.5;if(k>=Z)continue;cn2[k]++;hh[k]+=pc(hold[n])/256.;}
+ fprintf(stderr,"\nSHELL");for(int k=0;k<Z;k++)fprintf(stderr," %.3f",cn2[k]?hh[k]/cn2[k]:0);fprintf(stderr,"\n");}
 printf("{\"many\":%d,\"EDGE\":%d,\"LIT\":%d,\"BACK\":%d,\"held\":%.3f,\"r2\":%.3f,\"n2\":%d,\"ways\":%d,\"N\":%d,\"T\":%ld,\"seed\":%ld,\"p\":%g,\"s\":%g,\"d\":[%d,%d,%d],\"blk\":%d,\"trades\":[%d,%d],\"rho\":%.5f",NB,EDGE,LIT,BACK,hb/hc,hr/hc,n2,W,N,T,sd,p[0],p[1],D[0],D[1],D[2],blk,TR,nt,rs/rc);
 if(pair){printf(",\"folds\":[");for(int j=0;j<2;j++){double q=g[j]/nbk;printf("%s%.7f,%.7f",j?",":"",q,sqrt(fmax(0,g2[j]/nbk-q*q)/(nbk-1)));}printf("]");}
 else{double vol=(double)np/N/N/N;printf(",\"F\":[");for(int q=1;q<M;q++){double r=ra[q]/cn[q];printf("%s[%.2f,%.4f]",q>1?",":"",r,fx[q]/cn[q]/256/nf*4*M_PI*r*r*vol/(1-4/3.*M_PI*r*r*r/N/N/N));}printf("],\"net\":[");int k=0;for(int i=1;i<H*H*H;i++){int x=i%H,y=i/H%H,q=i/H/H;if(cc[i]&&x*x+y*y+q*q<=(H-1)*(H-1))printf("%s[%d,%d,%d,%d,%.7f]",k++?",":"",x,y,q,cc[i],cf[i]/cc[i]/256/nf);}printf("]");}
