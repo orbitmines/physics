@@ -393,3 +393,16 @@ All with every trade tried each tick; with 1 in 20 the density is 6% off.
 5. COASTING FAILS. A lone body stepping along x every h ticks pushes itself FORWARD, .0145 x speed at brightness .2, in proportion to brightness: it would run away. Standing: 7e-7, nought. Read off the folds at its own
    point; not turned into motion.
 So this version meets: one kind of ray, settled vacuum, 1/R^2, attraction in all directions, both masses when dim, standing body still, discrete = continuous. It cannot meet steady arrival or flat curves, and does not meet coasting.
+
+### The vacuum as it moves: growing and pulsing (`horizon.py`, `growth-law.py`, `keeppulse.c`; `horizon.txt`, `growth-law.txt`, `pulse.txt`; runs with more ways added to `mean.results.jsonl`)
+Asked: the vacuum is always dynamic, so the no-go above may miss something. It had left out that a point which creates and holds no fold makes a NEW point (Space.ray `unfold`).
+CORRECTION to 1 above: "points less rays" is kept on a line only. In 3D a creation gives 1 point and all its ways, a meeting takes 1 point and 2 rays; what is kept is points + folds, but for that growth.
+All in the shuffled rules except the pulse, which is exact (256 worlds, 24 wide).
+- REACH AGAINST HORIZON. Growth H falls far faster with the number of ways than gam: gam/H 13 (8 ways), 1e4 (144), 6e7 (1e4), 5e11 (1e6). So the distance a pull travels at a steady speed is an ever smaller share of c/H,
+  not a fixed one. More ways do not give steady arrival out to the horizon.
+- GROWTH AROUND A BODY: what a body takes away from it goes as brightness^1.00 at every distance, 8 and 24 ways, s 1e-5 to 1e-2. No root. (The room of the new points is counted, not put back into the box.)
+- COASTING with more ways: push on itself over brightness x speed .078 (24 ways), -.007 (48), .0055-.0084 (84), .0057-.0076 (120). Ten times less, then it stays; the sign differs between sets. Still not nought.
+- PULSE (creation also asks the tick as it opened: lit, dark, lit, dark). An empty one lasts for ever. With a body:
+  heading-keeping turn: the pulse is gone within 100 ticks at 24 ways, 200 at 8, from brightness .02 up, and the vacuum settles - the case above;
+  straight rays: it lasts (swing .99), but the body alters only the few lines through it, and ends up altering them the same at brightness .02 and .3. No mass in it, nothing off the lines.
+So settled, growing and pulsing vacua are each run, and none gives a root. Root, steady arrival and coasting stay unmet. Not a proof for every rule one could write.

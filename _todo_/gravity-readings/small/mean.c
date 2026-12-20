@@ -1,5 +1,5 @@
 // keepways.c (blk 2) with correlations shuffled out, in three dimensions: chances in place of rays, so no noise. wave.c checks it against the exact runs. Box closed on itself, no hubs.
-// args: n2 N T p s dx dy dz hop(0: stands; else body 1 steps 1 along x every hop ticks) | pull: the one fold a tick of a body's own point, x y z, as in keepways.c, before each tick; mean over the last quarter
+// args: n2 N T p s dx dy dz hop(0: stands; else body 1 steps 1 along x every hop ticks) | pull: the one fold a tick of a body's own point, x y z, as in keepways.c, n2 over 1000: the two shells n2-1000 and n2-999 together (no even/odd places), before each tick; mean over the last quarter
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,7 +12,7 @@ static void pull(int i,double*f){static const double gx[8]={.0198550717512319,.1
   double l=sqrt(o[d][0]*o[d][0]+o[d][1]*o[d][1]+o[d][2]*o[d][2]);for(int j=0;j<3;j++)f[j]+=m[d]*e*o[d][j]/l;}}
 int main(int c,char**v){int n2=atoi(v[1]);N=atoi(v[2]);int T=atoi(v[3]);double p=atof(v[4]),s=atof(v[5]);int D[3]={atoi(v[6]),atoi(v[7]),atoi(v[8])},hop=atoi(v[9]),two=D[0]||D[1]||D[2];
  if(n2==102){int u[12][3]={{1,1,0},{1,-1,0},{1,0,1},{1,0,-1},{0,1,1},{0,1,-1},{1,0,0},{1,0,0},{0,1,0},{0,1,0},{0,0,1},{0,0,1}};W=24;for(int d=0;d<12;d++)for(int j=0;j<3;j++){o[d][j]=u[d][j];o[23-d][j]=-u[d][j];}}
- else{int m=sqrt(n2)+.01;for(int x=-m;x<=m;x++)for(int y=-m;y<=m;y++)for(int q=-m;q<=m;q++)if(x*x+y*y+q*q==n2){o[W][0]=x;o[W][1]=y;o[W][2]=q;W++;}}
+ else{int m=sqrt(n2>1000?n2-999:n2)+.01;for(int x=-m;x<=m;x++)for(int y=-m;y<=m;y++)for(int q=-m;q<=m;q++)if(n2>1000?(x*x+y*y+q*q==n2-1000||x*x+y*y+q*q==n2-999):x*x+y*y+q*q==n2){o[W][0]=x;o[W][1]=y;o[W][2]=q;W++;}}
  h=W/2;np=N*N*N;nb=malloc(4L*np*W);for(int z=0;z<N;z++)for(int y=0;y<N;y++)for(int x=0;x<N;x++)for(int d=0;d<W;d++)nb[I(x,y,z)*W+d]=I(x+o[d][0],y+o[d][1],z+o[d][2]);
  A=malloc(8L*np*W);B=malloc(8L*np*W);F=malloc(8L*np*h);
  int(*tr)[4]=malloc(16*400000),nt=0;for(int a=0;a<W;a++)for(int q=a+1;q<W;q++)for(int e=a+1;e<W;e++)for(int f=e+1;f<W;f++)if(e!=q&&f!=q&&o[a][0]+o[q][0]==o[e][0]+o[f][0]&&o[a][1]+o[q][1]==o[e][1]+o[f][1]&&o[a][2]+o[q][2]==o[e][2]+o[f][2]){int w[4]={a,q,e,f};memcpy(tr[nt++],w,16);}
