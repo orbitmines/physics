@@ -627,3 +627,14 @@ My C runs were not G (heading-keeping vacuum, no vacuum folds). Here G's World i
 - THE CONTINUUM DIFFERS EXACTLY THERE: Field.ray reads a way as a COUNT ("a body's rays land beside the ray the beat made, survive the meeting that takes one pair, and move
   on every tick"), and Field.straight declares source rays "straight and whole". That is where the continuum's Newton comes from; the World has neither.
 So discrete and continuous disagree at the root, before rotation curves: on whether a way holds one ray or many, and on whether a turned ray keeps its heading.
+
+### G as an AUTOMATON (user 2026-12-21: "local and decided based on the state of the current world, as if an automaton"; `small/automaton.c`, `automaton2.c`; `small/automaton.results.txt`)
+Every rule reads the tick's state; a way is lit next tick if anything lights it (one ray a way, no counts). BCC8, wrapped, N 24, one body lit at 1, a dark body as control.
+- THE MELT WAS THE PASS ORDER. The vacuum beats over two ticks (all lit; all meet, 26.7% of points folded away; all neutral, all made again) and no body breaks it, either turn.
+- Rays only (automaton.c): the body's rays stand out of phase at its neighbours (lit .5 on both ticks) and nowhere else: a ray lit on the dark tick steps on onto the lit tick,
+  where the next point's creation lights the same way; one ray, so it joins the beat. A dark body does nothing past itself.
+- With the swallow as written (automaton2.c): standing at R 1 .885 against .740 (dark body), the fold there pointing AWAY (-.082 against -.019), R 2 -.0046 against +.0021
+  (sd .0013), nothing from R 3. The turn's reading changes nothing (almost no ray crosses a folded way).
+- XOR (looked at only; user: the reading with actual dynamics, not the one for now): vacuum .26 lit, 94.5% standing. Turn onto the way's heading: standing .92-.93 against .944
+  out to R 11 (the whole box), pull mixed in sign past R 2. Turn keeping the heading: the change ends by R 3.
+So under the automaton reading, the body disturbs the vacuum only within two steps, and pushes there.
