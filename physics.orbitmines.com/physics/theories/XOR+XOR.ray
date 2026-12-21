@@ -1,0 +1,47 @@
+/*
+ * G^XOR+XOR: a polarity and a charge on the same ray. Polarity decides what happens when two rays meet, charge which way a
+ * ray turns in the field of the polarities around it. The vacuum's own rays have no charge.
+ */
+Boundary += {
+  polarity: -1 | 1
+  charge: -1 | 0 | 1
+  bounced: boolean
+}
+
+G_XOR_XOR: Theory = class {
+  name = "G^XOR+XOR"
+  carried = ["polarity", "charge"]
+
+  rule /M.1 "Annihilation and turning" | σ (x: 1 Edge{active}) => {
+    a := x.initial.ray
+    b := x.terminal.ray
+    if a.polarity == b.polarity {
+      a.bounced = 1
+      b.bounced = 1
+      a.leaving.grow
+    } else {
+      a.deactivate
+      b.deactivate
+      a.vertex.fold(b.vertex)
+    }
+  }
+
+  rule /c "Movement, steered" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steered.steps)
+
+  rule /4 "Arrival" (x: Ray) => x.settle
+
+  rule /M.2 "Creation" | ν (x: Vertex{neutral}) => {
+    sign := draw([1, 1], [1, -1])
+    x.unfold
+    x.rays.each.activate
+    x.rays.each.polarity = sign
+  }
+
+  rule /S.1 "Emission" (x: 1 Boundary{emits}) => {
+    x.ray.steps.activate
+    x.ray.steps.polarity = x.vertex.source.choose("polarity")(x.ray.exit)
+    x.ray.steps.charge = x.vertex.source.choose("charge")(x.ray.exit)
+  }
+
+  rule /S.v "Transport" (x: Source{moves}) => x.move
+}

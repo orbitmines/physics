@@ -1,0 +1,28 @@
+/* G, the gravity theory, as implementation/physics.ray/theories/G/G.ray has it, in the words the editor knows. */
+G: Theory = class {
+  name = "G"
+
+  rule /1 "Annihilation" | σ (x: 1 Edge{active}) => {
+    a := x.initial.ray
+    b := x.terminal.ray
+    a.deactivate
+    b.deactivate
+    /* each ray leaves the point behind it, where the way behind it is dark */
+    a.behind.leaving.grow unless a.behind.active
+    b.behind.leaving.grow unless b.behind.active
+    a.vertex.fold(b.vertex)
+  }
+
+  rule /c "Movement" | σ (x: Ray{active}) => x.hand(x.turns)
+
+  rule /4 "Arrival" (x: Ray) => x.settle
+
+  rule /2 "Creation" | ν (x: Vertex{neutral}) => {
+    x.unfold
+    x.rays.each.activate
+  }
+
+  rule /S.1 "Emission" (x: 1 Boundary{emits}) => x.ray.steps.activate
+
+  rule /S.v "Transport" (x: Source{moves}) => x.move
+}

@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2024", "lib": ["ES2024", "ESNext", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "bundler",
+    "strict": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true, "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true, "isolatedModules": true, "jsx": "react-jsx", "types": ["node", "react", "react-dom", "@webgpu/types"]
+  },
+  "include": ["**/*.ts", "**/*.tsx"], "exclude": ["node_modules", ".data", "test/gpu.ts", "interface/medium.worker.ts"]
+}

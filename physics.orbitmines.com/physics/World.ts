@@ -1,0 +1,169 @@
+// A world: a theory's rules running in a space, with what was put into it. The setup is all there is to say about one: the
+// same setup gives the same world at every tick, in every browser and every language, so a run can be left, taken over by
+// someone else's machine, gone back in, and picked up again.
+import { formula, place, counting } from './Formula.ts'
+import { space, selected, structural, type Edit, type Selection, type Space, type SpaceSetup } from './Space.ts'
+import { AS_WRITTEN, fixed, lists, lower, type Kernel, type Lowered, type Readings } from './Kernel.ts'
+import { JavaScript, COUNTING } from '../languages/JavaScript.ts'
+import type { Run } from '../languages/Language.ts'
+import { write, type Theory } from '../ray/Program.ts'
+
+/** A body: which points it is, and what it does. How bright, and with which signs, is said per way: x, y, z, θ and φ are the way's. */
+export type SourceSetup = {
+  name?: string, points: Selection, bright: string, polarity?: string, charge?: string
+  /** When it sends: `t % 4 < 2`. Always, where it isn't said. */
+  when?: string
+  mass?: number, moves?: boolean, momentum?: [number, number, number]
+}
+export type Event = { tick: number, edit: Edit }
+export type Setup = {
+  theory: Theory, space: SpaceSetup, sources: SourceSetup[], events: Event[], readings: Readings, seed: number
+  /** How likely each ray is there at the start, and with which signs: formulas over places. Dark, where it isn't said. */
+  start?: { lit?: string, polarity?: string, charge?: string }
+}
+export type State = { tick: number, pass: number, state: Int32Array }
+export type Layout = Record<string, { at: number, length: number }>
+
+const chance = (p: number) => Math.max(0, Math.min(2147483647, Math.round((Number.isFinite(p) ? p : 0) * 2147483648)))
+export class World {
+  readonly setup: Setup
+  readonly space: Space
+  readonly lowered: Lowered
+  readonly kernels: { kernel: Kernel, run: () => void, rule: number }[]
+  readonly state: Int32Array
+  readonly fixed: Int32Array
+  readonly layout: Layout = {}
+  readonly fixedLayout: Layout = {}
+  /** Each list by its name. */
+  readonly of: Record<string, Int32Array> = {}
+  readonly S: number
+  tick = 0
+  /** How many of the rules of this tick have run already. */
+  pass = 0
+  private setTick: (t: number) => void
+  private rnd: (k: number, i: number) => number
+  private events: Event[]
+
+  constructor(setup: Setup) {
+    this.setup = setup
+    this.space = space(setup.space, setup.events.filter(e => structural(e.edit)).map(e => e.edit))
+    this.events = setup.events.filter(e => !structural(e.edit)).sort((a, b) => a.tick - b.tick)
+    this.S = Math.max(1, setup.sources.length)
+    const { P, W, extra, D } = this.space, { theory } = setup
+    const when = setup.sources.map(s => s.when?.trim() ? counting(s.when) ?? (() => { throw new Error(`When "${s.name ?? 'a source'}" sends is a question about t in whole numbers: \`t % 4 < 2\``) })() : '')
+    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, when })
+
+    let at = 0; const each = { ray: P * W, point: P, source: this.S }
+    for (const [name, shape] of Object.entries(lists(theory))) { const length = each[shape.over] * shape.each; this.layout[name] = { at, length }; at += length }
+    this.state = new Int32Array(at)
+    at = 0; const sizes = { ray: P * W, way: (extra ? P * W : W) * 3, source: this.S, 'source way': this.S * W }
+    for (const [name, over] of Object.entries(fixed(theory))) { this.fixedLayout[name] = { at, length: sizes[over] }; at += sizes[over] }
+    this.fixed = new Int32Array(at)
+    for (const [name, l] of Object.entries(this.layout)) this.of[name] = this.state.subarray(l.at, l.at + l.length)
+    for (const [name, l] of Object.entries(this.fixedLayout)) this.of[name] = this.fixed.subarray(l.at, l.at + l.length)
+    this.of.across.set(this.space.across); this.of.opposite.set(this.space.opposite); this.of.unit.set(this.space.unit); this.of.offset.set(this.space.offset)
+
+    const js = new JavaScript(), all: { kernel: Kernel, rule: number }[] = [...this.lowered.begin.map(kernel => ({ kernel, rule: -1 })), ...this.lowered.passes.flatMap((p, rule) => p.kernels.map(kernel => ({ kernel, rule })))]
+    const names = Object.keys(this.of), code = `'use strict'; const P = ${P}, W = ${W}, S = ${this.S}, WAYS = ${this.space.WAYS}, seed = ${setup.seed | 0}; let tick = 0
+${names.map(n => `const ${n} = lists.${n}`).join('\n')}\n${COUNTING('')}\n${all.map(x => js.kernel(x.kernel)).join('\n')}
+return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', ')}] }`
+    const made = new Function('lists', code)(this.of) as { set: (t: number) => void, rnd: (k: number, i: number) => number, runs: (() => void)[] }
+    this.setTick = made.set; this.rnd = made.rnd; this.kernels = all.map((x, i) => ({ ...x, run: made.runs[i] }))
+    this.begin()
+  }
+
+  private begin() {
+    const { P, W, WAYS, at, D } = this.space, { of } = this, { theory, sources, start } = this.setup, flat = D < 3
+    of.into.fill(-1); of.source.fill(-1); of.density.fill(1)
+    const there = this.setup.space.there?.trim() ? selected(this.space, { where: this.setup.space.there }) : undefined
+    for (let n = 0; n < P; n++) of.there[n] = this.space.holes?.[n] ? 0 : there ? there[n] : 1
+    const least = (f: string) => Math.min(...theory.fields.find(x => x.name === f)!.values), most = (f: string) => Math.max(...theory.fields.find(x => x.name === f)!.values)
+    sources.forEach((s, k) => {
+      const on = selected(this.space, s.points); for (let n = 0; n < P; n++) if (on[n] && of.source[n] < 0 && !this.space.holes?.[n]) { of.source[n] = k; of.there[n] = 1 }
+      of.mass[k] = Math.max(1, Math.min(20000, Math.round(s.mass ?? 1))); of.moves[k] = s.moves ? 1 : 0
+      s.momentum?.forEach((p, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(p) || 0)) })
+      for (let d = 0; d < W; d++) {
+        const v = d < WAYS ? place(...[0, 1, 2].map(i => this.space.unit[d * 3 + i] / 256) as [number, number, number], flat, 0, d) : place(0, 0, 0, flat, 0, d)
+        of.bright[k * W + d] = chance(formula(s.bright || '0', undefined, 0.01).of(...v))
+        for (const f of theory.carried) of[`choose_${f}`][k * W + d] = Math.max(least(f), Math.min(most(f), Math.round(formula(s[f as 'polarity'] ?? (f === 'charge' ? '0' : '1'), undefined, 0.01).of(...v)) || (least(f) < 0 && !theory.fields.find(x => x.name === f)!.values.includes(0) ? 1 : 0)))
+      }
+    })
+    if (start?.lit?.trim()) {
+      const lit = formula(start.lit, undefined, this.space.step / 2), signs = theory.carried.map(f => ({ f, of: start[f as 'polarity']?.trim() ? formula(start[f as 'polarity']!, undefined, 0.01) : undefined }))
+      for (let n = 0; n < P; n++) if (of.there[n] && of.source[n] < 0) {
+        const p = place(at[n * 3], at[n * 3 + 1], at[n * 3 + 2], flat, 0, n), c = chance(lit.of(...p))
+        const one = this.rnd(3, n) & 1 ? 1 : -1
+        for (let d = 0; d < W; d++) if (this.rnd(1, n * W + d) < c) { of.active[n * W + d] = 1; for (const s of signs) of[s.f][n * W + d] = s.of ? Math.max(least(s.f), Math.min(most(s.f), Math.round(s.of.of(...p)))) : s.f === 'charge' ? 0 : one }
+      }
+    }
+    this.act()
+  }
+  /** What was done by hand at this tick. */
+  private act() { for (const e of this.events) if (e.tick === this.tick) this.edit(e.edit) }
+  edit(e: Edit) {
+    const { of } = this, { W, P, D, unit, extra } = this.space
+    if (e.do === 'add') selected(this.space, e.points, this.tick).forEach((on, n) => { if (on && !this.space.holes?.[n]) of.there[n] = 1 })
+    if (e.do === 'light' || e.do === 'darken') {
+      const ways = e.ways?.trim() ? formula(e.ways, undefined, 0.2) : undefined
+      selected(this.space, e.points, this.tick).forEach((on, n) => {
+        if (!on || !of.there[n]) return
+        for (let d = 0; d < W; d++) {
+          const r = n * W + d, u = (extra ? r : d) * 3
+          if (ways && !ways.of(...place(unit[u] / 256, unit[u + 1] / 256, unit[u + 2] / 256, D < 3, this.tick, d))) continue
+          of.active[r] = e.do === 'light' ? 1 : 0
+          for (const f of this.setup.theory.fields) of[f.name][r] = e.do === 'light' ? f.name === 'polarity' ? e.polarity ?? 1 : f.name === 'charge' ? e.charge ?? 0 : 0 : 0
+        }
+      })
+    }
+    if (e.do === 'fold' || e.do === 'unfold') {
+      const hub = e.do === 'fold' ? this.space.index(e.into) : -1
+      if (e.do === 'fold' && (hub < 0 || of.into[hub] >= 0)) return
+      selected(this.space, e.points, this.tick).forEach((on, n) => {
+        if (!on || n === hub || (e.do === 'fold') === of.into[n] >= 0) return
+        if (e.do === 'fold') { of.into[n] = hub; of.folded_at[n] = this.tick; of.density[hub] += of.density[n]; for (let b = 0; b < P; b++) if (of.into[b] === n) of.into[b] = hub }
+        else { of.density[of.into[n]] -= of.density[n]; of.into[n] = -1 }
+      })
+      of.last.fill(0); of.newest.fill(0)
+      for (let n = 0; n < P; n++) { const k = of.into[n]; if (k >= 0) of.newest[k] = Math.max(of.newest[k], of.folded_at[n] + 1) }
+      for (let n = 0; n < P; n++) { const k = of.into[n]; if (k >= 0 && of.newest[k] === of.folded_at[n] + 1) of.last[k] = Math.max(of.last[k], n + 1) }
+    }
+  }
+  get rules() { return this.lowered.passes.map(p => p.rule) }
+
+  /** The next rule, over all its matches. */
+  step() {
+    this.setTick(this.tick)
+    if (this.pass === 0) for (const k of this.kernels) if (k.rule < 0) k.run()
+    for (const k of this.kernels) if (k.rule === this.pass) k.run()
+    if (++this.pass >= this.lowered.passes.length) { this.pass = 0; this.tick++; this.act() }
+  }
+  run(ticks = 1) { for (const to = this.tick + ticks; this.tick < to;) this.step() }
+
+  save(): State { return { tick: this.tick, pass: this.pass, state: this.state.slice() } }
+  load(s: State) { if (s.state.length !== this.state.length) throw new Error('That is another world\'s'); this.state.set(s.state); this.tick = s.tick; this.pass = s.pass }
+  /** Two worlds are the same where these are. */
+  hash() {
+    let h = 0; const mix = (x: number) => { x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); return x ^ (x >>> 16) }
+    for (const name of HASHED) for (const v of this.of[name]) h = mix(h ^ Math.imul(v, 0x9e3779b1)) >>> 1
+    return h
+  }
+  count(name: string) { let a = 0; for (const x of this.of[name]) a += x; return a }
+
+  /** This run as something to be written in any language: from how it stands now, `ticks` further. */
+  written(ticks: number, title = 'A run'): Run {
+    if (this.pass) throw new Error('In the middle of a tick')
+    if (this.events.some(e => e.tick > this.tick)) throw new Error('What is still to be done by hand can\'t be written out yet: run past it first')
+    if (this.tick) throw new Error('A run is written out from its start')
+    const { P, W, WAYS } = this.space
+    const all = { ...this.layout, ...this.fixedLayout }
+    return {
+      title, source: write.theory(this.setup.theory), P, W, S: this.S, WAYS, seed: this.setup.seed | 0, ticks,
+      lists: Object.entries(all).map(([name, l]) => ({ name, length: l.length, ...(this.of[name].some(x => x) ? { values: this.of[name].slice() } : {}) })),
+      begin: this.lowered.begin, passes: this.lowered.passes.flatMap(p => p.kernels), hashed: HASHED, counted: ['active', 'folds', 'met', 'made'],
+    }
+  }
+}
+export const HASHED = ['active', 'folds', 'into', 'source']
+
+export const SPACE: SpaceSetup = { geometry: 'BCC8', size: [24, 24, 24], ends: ['closed', 'closed', 'closed'] }
+export { AS_WRITTEN }

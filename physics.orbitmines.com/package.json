@@ -1,0 +1,25 @@
+{
+  "name": "physics.orbitmines.com",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node server/main.ts --watch",
+    "start": "node server/main.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test 'test/*.test.ts'",
+    "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@webgpu/types": "^0.1.60",
+    "typescript": "^5.9.0"
+  }
+}
