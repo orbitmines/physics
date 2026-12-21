@@ -241,5 +241,5 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .theorem-stage .chain .step.rule::before { background: #ffa02a; } .theorem-stage .chain .step.rule { border-color: #ffa02a33; }
 .theorem-stage .because { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: #c6c9d4; } .theorem-stage .because .kind { font: 600 10px ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--soft, #8a8fa3); min-width: 56px; }
 .theorem-stage .chain .step .law { font-size: 16px; } .theorem-stage .work { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: #00000030; border-radius: 8px; } .theorem-stage .work .law { font-size: 13.5px; }
-.tile-law .law { font-size: 11px; line-height: 1.3; display: block; max-width: 44px; overflow: hidden; }
 .theorem-stage .concluded.small .law { font-size: 17px; } .theorem-stage pre.code { white-space: pre-wrap; }
+.top .crumbs { display: inline-flex; align-items: baseline; gap: 6px; color: var(--soft, #8a8fa3); font-size: 14px; white-space: nowrap; overflow: hidden; max-width: 46vw; } .top .crumbs b { color: #e6e7ee; overflow: hidden; text-overflow: ellipsis; } .top .crumbs .link { margin-left: 6px; }

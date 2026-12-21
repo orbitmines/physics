@@ -88,6 +88,6 @@ export function TheoremFlow({ link, id, openRule }: { link: Link, id: string, op
 export function RestsOnIt({ link, name, open }: { link: Link, name: string, open: (id: string) => void }) {
   const { list } = useTheorems(link), mine = (list ?? []).filter(t => t.rules.includes(cited(name))), [more, setMore] = useState(false)
   if (!list) return <p className="note">Reading<i className="dots" /></p>
-  return <>{!mine.length ? <p className="note">No theorem cites it.</p> : (more ? mine : mine.slice(0, 6)).map(t => { const a = t.answers.find(x => x.theory === 'G') ?? t.answers[0]; return <Tile key={t.id} icon="measure" name={t.id} sub={t.asks} on={false} act={() => open(t.id)} pic={a ? <span className="tile-law"><Law html={a.law} says={a.says} /></span> : undefined} /> })}
+  return <>{!mine.length ? <p className="note">No theorem cites it.</p> : (more ? mine : mine.slice(0, 6)).map(t => { return <Tile key={t.id} icon="measure" name={t.id} sub={t.asks} on={false} act={() => open(t.id)} /> })}
     {mine.length > 6 && <button type="button" className="link" onClick={() => setMore(!more)}>{more ? 'Fewer' : `All ${mine.length} that rest on it`}</button>}</>
 }
