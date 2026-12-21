@@ -605,3 +605,12 @@ Here the test bodies span, light and are handed back by the same rules (hub read
 - Dim probes (.02), box 40: 8 bodies R^-1.5 +- .3 between R 12 and 16; 16 bodies (4 seeds) push at R 8, .090 +- .016 at 12, .116 +- .007 at 16, rising: the box's
   wrapped copy and the span's thin tail, not a flat curve. One-point reading 50-100 times smaller. A probe holds extra as R^-2.8, mass^~2.
 - Box 56 running.
+
+### The continuous level of a span, derived from the discrete one (`small/spans-mean.c`, `spans-mean2.c`, `spans-mean3.c`, `spans-age.c`; `small/spans-levels.txt`)
+Every span run before was discrete only. Same steps, same order, each random event replaced by its chance (as mean.c is to keepways.c):
+- Correlations dropped (spans-mean.c): one body holds 75 points against 31 discrete. Wrong: a held point is lit in exactly the worlds it is held in.
+- Held and free carried apart (Ah, Af), neighbours nested: 349 and growing. Wrong the other way.
+- Measured in the discrete run (spans-age.c): a held point is neutral .033 a tick at every age, a vacuum point .018 (continuum .016): lighting a point DARKENS it after the
+  move (its rays meet what comes in). A held point's neighbour is held in the same world .183 of the time; independent would be .045.
+- So the PAIR is carried (spans-mean3.c): a fold makes a held pair over the edge it came by, a hand-back breaks its pairs. Held 33.8 against 30.7; shells .137 .063 .037 .023
+  against .166 .075 .040 .022; outflow 13.8 26.4 36.3 42.1 44.8 against 17.6 31.6 39.8 44.9 46.5 (R 3 to 11). Within 4-8% far out, 20% next to the body. Not yet total.
