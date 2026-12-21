@@ -15,7 +15,7 @@ import { make, named, plan, type Job } from './Making.ts'
 /** A colour as an input of colour takes it: #rrggbb. */
 const toHex = (c: string) => { if (/^#[0-9a-f]{6}$/i.test(c)) return c; if (/^#[0-9a-f]{3}$/i.test(c)) return '#' + [...c.slice(1)].map(x => x + x).join(''); const m = c.match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#000000' }
 export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { link: Link, of: Shown, film?: boolean, room: { left: number, right: number }, shown: boolean, tool: string, open: (panel: string) => void, toolBar: React.ReactNode }) {
-  const canvas = useRef<HTMLCanvasElement>(null), worker = useRef<Worker | null>(null), [about, setAbout] = useState<About | null>(null), [at, setAt] = useState({ at: 0, made: 0, seconds: 0 }), [says, setSays] = useState(''), [bad, setBad] = useState(''), [how, setHow] = useState<'kept' | 'run' | 'live' | ''>(''), [playing, setPlaying] = useState(true), [speed, setSpeed] = useState(24), [kept, setKept] = useState(false)
+  const canvas = useRef<HTMLCanvasElement>(null), worker = useRef<Worker | null>(null), [about, setAbout] = useState<About | null>(null), [at, setAt] = useState({ at: 0, made: 0, seconds: 0 }), [says, setSays] = useState(''), [slow, setSlow] = useState<'' | 'asks' | 'anyway'>(''), other = useRef<Worker | undefined>(undefined), [bad, setBad] = useState(''), [how, setHow] = useState<'kept' | 'run' | 'live' | ''>(''), [playing, setPlaying] = useState(true), [speed, setSpeed] = useState(24), [kept, setKept] = useState(false)
   const [round, setRound] = useState(0), [making, setMaking] = useState<{ jobs: Job[], at: number, says: string, failed?: string } | null>(null), needed = useRef<{ ids: string[], said: string } | null>(null)
   const [palette, setPalette] = useState<{ statics: Record<string, string>, colours: string[] } | null>(null), [inspected, setInspected] = useState<{ frame: number, hits: Hit[] } | null>(null)
   const params = older((of.params ?? {}) as never), plain = !Object.keys(params).length, send = (x: In, t: Transferable[] = []) => worker.current?.postMessage(x, t)
@@ -31,13 +31,14 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
     /** Not kept for these parameters: run on the graphics card by a worker of its own, each frame handed on to be drawn and to be kept. */
     // Begun at once, beside the one that draws: reading how a picture is set up can take a while (the inner planets' launches are
     // solved first), so both do it at the same time. Let go when the picture is drawn live, or was kept.
-    const r = runner = new Worker('/visual.js', { type: 'module' })
+    const r = runner = other.current = new Worker('/visual.js', { type: 'module' })
     const run = () => {
       setHow('run'); r.onerror = e => setBad((e.message || 'The run did not start').replace(/^Uncaught (Error: )?/, ''))
       r.onmessage = ({ data: m }: MessageEvent<Out>) => {
         if ('from' in m) { const a = latest.current!, copy = m.made.slice(0); send({ frames: copy, from: m.from }, [copy]); if (!piece.length) pieceFrom = m.from; piece.push(m.made); made = m.from + 1; const done = made >= a.frames
           if (piece.length * a.stride * 4 > 8e6 || done) { const body = new Blob(piece), from = pieceFrom; piece = []; sent = sent.then(() => fetch(`/kept/${encodeURIComponent(of.id)}/${a.key}?t=${link.ticket}`, { method: 'PUT', headers: { 'x-about': JSON.stringify({ stamp: a.stamp, params, width: a.stride, frames: a.frames, from, done }) }, body }).then(() => { }, () => { })); if (done) void sent.then(() => { setKept(true); send({ cached: 1 }) }) } }
         else if ('at' in m) setAt(x => ({ ...x, made: m.made, seconds: m.seconds }))
+        else if ('slow' in m) setSlow('asks')
         else if ('says' in m) setSays(m.says)
         else if ('failed' in m) setBad(m.failed)
         else if ('needs' in m) needs(m.needs)
@@ -54,11 +55,12 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
         void read(true)
       }
       else if ('at' in m) { setAt(x => ({ ...m, made: runner ? x.made : m.made, seconds: runner ? x.seconds : m.seconds })); const f = latest.current?.frames ?? 1; if (!thumbed && m.at >= Math.max(1, Math.min(f, Math.round(f * .6)))) { thumbed = true; send({ picture: 'thumb' }) } }
-      else if ('says' in m) setSays(m.says)
+      else if ('slow' in m) setSlow('asks')
+        else if ('says' in m) setSays(m.says)
       else if ('refill' in m) void read(false)
       else if ('palette' in m) setPalette(m.palette)
       else if ('inspected' in m) setInspected(m.inspected)
-      else if ('picture' in m) { if (!m.thumb) save(`${of.id}.png`, m.picture, 'image/png'); else if (link.may.edit) void fetch(`/thumbs/${link.id.slice(1)}.webp?t=${link.ticket}`, { method: 'PUT', body: m.picture }).catch(() => { }) }
+      else if ('picture' in m) { if (!m.thumb && shot.current) { const give = shot.current, f = new FileReader(); shot.current = null; f.onload = () => give(String(f.result)); f.readAsDataURL(m.picture) } else if (!m.thumb) save(`${of.id}.png`, m.picture, 'image/png'); else if (link.may.edit) void fetch(`/thumbs/${link.id.slice(1)}.webp?t=${link.ticket}`, { method: 'PUT', body: m.picture }).catch(() => { }) }
       else if ('failed' in m) setBad(m.failed)
       else if ('needs' in m) needs(m.needs)
     }
@@ -97,6 +99,13 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
   /** Coloured otherwise: drawn again at once, kept with the session, and undone as anything is. */
   const paint = (look: Look | undefined) => link.done(`coloured ${name}`, link.graph.set(`${link.id}/visual`, { id: of.id, seeded: of.seeded, params: clean(params), ...(look ? { look } : {}) } as unknown as Value))
   useEffect(() => { send({ look: of.look ?? {} }) }, [JSON.stringify(of.look)])
+  // What a model asks of it: how it is set up, once that is known, and what is seen.
+  const now = useRef({ says, bad, palette, docs, state: '' }), shot = useRef<((x: string) => void) | null>(null)
+  useEffect(() => {
+    if (!shown) return; const was = { about: link.about, picture: link.picture }
+    link.about = async () => { for (let i = 0; i < 100 && !latest.current; i++) await new Promise(r => setTimeout(r, 100)); const a = latest.current; if (!a) return null; const { seeds: _, ...rest } = a, n = now.current; return { ...rest, state: n.state, says: n.says, failed: n.bad, palette: n.palette, docs: n.docs } }
+    link.picture = () => new Promise(r => { shot.current?.(''); shot.current = r; send({ picture: 'png' }) }); return () => { Object.assign(link, was) }
+  }, [shown, link])
   // Its parts of the editor's own panels: looked for on every drawing, as a panel's place for them comes and goes with the panel.
   const [places, setPlaces] = useState<Record<string, Element | null>>({})
   useEffect(() => { const now = Object.fromEntries(['look', 'run', 'made'].map(k => [k, document.getElementById(`picture-${k}`)])); if (Object.keys(now).some(k => now[k] !== places[k])) setPlaces(now) })
@@ -147,7 +156,8 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
   }
   useEffect(() => { if (places.made && !source[`visual:${of.id}`]) ask(`visual:${of.id}`) }, [places.made])
 
-  const state = !about ? 'reading how it is set up' : how === 'live' ? 'drawn live' : how === 'kept' ? 'shown from what was kept' : how === 'run' ? `${at.made} of ${frames} frames made on the graphics card${at.seconds ? `, ${Math.round(at.seconds)} s` : ''}` : ''
+  const state = !about ? 'reading how it is set up' : how === 'live' ? 'drawn live' : how === 'kept' ? 'shown from what was kept' : how === 'run' && slow === 'asks' ? `needs the graphics card${film ? ': the repository\'s own film of it' : ''}` : how === 'run' ? `${at.made} of ${frames} frames made on the ${slow ? 'processor' : 'graphics card'}${at.seconds ? `, ${Math.round(at.seconds)} s` : ''}` : ''
+  now.current = { says, bad, palette, docs, state }
   const waiting = at.at === 0 && how !== 'live'
   const fields = (all: Field[], into: 'setup' | 'how' | 'painter') => <div className="fields">{all.map(f => { const now = params[into]?.[f.name] ?? f.value, changed = now !== f.given, put = (x: Value_) => set({ ...params, [into]: clean({ ...params[into], [f.name]: x === f.given ? undefined : x }) })
     return <label key={f.name} className={`row${changed ? ' changed' : ''}`} title={`${docs[f.name] ?? ''}${changed ? `\nThe repository has ${String(f.given)}` : ''}`}><span className="named"><span className="mono">{f.name}</span>{docs[f.name] && <small>{docs[f.name].length > 110 ? docs[f.name].slice(0, 108) + '…' : docs[f.name]}</small>}</span>{typeof f.given === 'boolean' ? <input type="checkbox" checked={!!now} disabled={!link.may.edit} onChange={e => put(e.target.checked)} /> : typeof f.given === 'number' ? <Num value={Number(now)} step={Number.isInteger(f.given) ? 1 : Math.abs(f.given) / 10 || .1} set={put} /> : <small className="mono">{String(now)}</small>}</label> })}</div>
@@ -156,7 +166,8 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
     {/* The world itself: what is drawn here is the picture, as it is rendered. */}
     <section className={`stage tool-${tool}`} hidden={!shown} style={{ left: room.left, right: room.right }} aria-label={`${name}, ${state}`} onWheel={wheel}>
       <canvas key={round} ref={canvas} aria-label={about?.what || name} style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.k})` }} onPointerDown={down} onPointerMove={moved} onPointerUp={up} onDoubleClick={() => setZoom({ k: 1, x: 0, y: 0 })} />
-      {waiting && !making && <span className="wait">{bad ? '' : !about ? `Setting up ${name}` : how === 'run' ? at.made ? '' : says || 'Laying it out on the graphics card' : how === 'kept' ? 'Reading what was kept' : 'Drawing'}<i className="dots" /></span>}
+      {slow === 'asks' && <>{film && <video className="film" src={`/recordings/${encodeURIComponent(of.id)}/animation.webm?t=${link.ticket}`} autoPlay loop muted playsInline controls aria-label={`${name}, as the repository filmed it`} />}<div className="no-run panel"><p>{film ? plain ? 'The repository\'s own film of this, as this browser gives no graphics card to run it on.' : 'The repository\'s own film of this. What was changed here is not in it: that has to be run, and this browser gives no graphics card for it.' : 'This has to be run, and this browser gives no graphics card for it.'}</p><Button small title="The same medium, on the processor: a frame of it can take a quarter of an hour" act={() => { setSlow('anyway'); other.current?.postMessage({ anyway: true } satisfies In) }}>Run it on the processor anyway</Button></div></>}
+      {waiting && !making && slow !== 'asks' && <span className="wait">{bad ? '' : !about ? `Setting up ${name}` : how === 'run' ? at.made ? '' : says || 'Laying it out on the graphics card' : how === 'kept' ? 'Reading what was kept' : 'Drawing'}<i className="dots" /></span>}
       {making ? <div className="wait making panel">
         <b>{name} reads what is not made yet</b>
         <ol>{making.jobs.map((j, i) => <li key={i} className={i < making.at ? 'done' : i === making.at ? 'now' : ''}>{named(j)}{i === making.at && !making.failed && link.may.edit ? <i className="dots" /> : null}</li>)}</ol>
@@ -170,7 +181,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
       <div className="line"><input type="range" min={0} max={Math.max(1, frames)} value={at.at} readOnly aria-label="Frame" />{how === 'run' && frames > 0 && <i className="made" style={{ width: `${at.made / frames * 100}%` }} title={`${at.made} of ${frames} frames made`} />}</div>
       <span className="now"><b>{at.at}</b><small>{frames > 1 ? `of ${frames}` : 'drawn'}</small></span>
       <label className="speed" title="Frames a second"><input type="range" min={2} max={60} value={speed} aria-label="Frames a second" onChange={e => { setSpeed(+e.target.value); send({ speed: +e.target.value }) }} /><small>{speed} a second</small></label>
-    </div><p className={`says${how === 'kept' ? ' good' : ''}`}><b>{name}</b> · {state}{how === 'run' && at.made < frames ? '. Kept once all of it is made, then shown at once' : ''}</p>{toolBar}</div>}
+    </div><p className={`says${how === 'kept' ? ' good' : ''}`}><b>{name}</b> · {state}{how === 'run' && slow !== 'asks' && at.made < frames ? '. Kept once all of it is made, then shown at once' : ''}</p>{toolBar}</div>}
 
     {places.look && createPortal(<><h3>The colours it is drawn with</h3>{!palette ? <p className="note">Read off the first frame it draws.</p> : <div className="fields">
       {Object.entries(palette.statics).map(([k, c]) => swatch(of.look?.statics?.[k] ?? c, c, x => paint({ ...of.look, statics: clean({ ...of.look?.statics, [k]: x }) as Record<string, string> }), k))}
@@ -189,7 +200,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
       <Code by={`visual:${of.id}`} source={source} ask={ask} />
       <div className="fields"><div className="row"><span>drawn by</span><button type="button" className="link mono" onClick={() => ask(`${about?.painter ?? 'FieldPainter'}.frame`)}>{about?.painter ?? '…'}</button></div>
         {source[`${about?.painter}.frame`] && <Code by={`${about?.painter}.frame`} source={source} ask={ask} shown />}
-        <div className="row"><span>how</span><small>{how === 'live' ? 'drawn as it goes, here' : how === 'kept' ? 'run before with the same, read from where it was kept' : how === 'run' ? 'run here, on the graphics card' : '…'}</small></div>
+        <div className="row"><span>how</span><small>{how === 'live' ? 'drawn as it goes, here' : how === 'kept' ? 'run before with the same, read from where it was kept' : how === 'run' ? `run here, on the ${slow ? 'processor' : 'graphics card'}` : '…'}</small></div>
         {about && <div className="row"><span>set up in</span><small>{about.seconds.toFixed(1)} s</small></div>}
         {about?.layers.length ? <div className="row"><span>each frame holds</span><small>{about.layers.map(l => `${l.name} (${l.size.toLocaleString('en')})`).join(', ')}</small></div> : null}</div>
       <h3>What is drawn where</h3>{!inspected ? <p className="note">Take <b>What is this</b> (below) and click anywhere on it: what was drawn there, in which colour, and which of the repository's methods drew it, each with its Ray.</p>

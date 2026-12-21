@@ -18,6 +18,7 @@ import { Describe, Offered } from './Describe.tsx'
 import { Played } from './Played.tsx'
 import { Visual } from './Visual.tsx'
 import { Data } from './Data.tsx'
+import { Card } from './Card.tsx'
 import { Project } from './Project.tsx'
 import { placed, type Shown as Pictured } from '../session/Picture.ts'
 
@@ -121,6 +122,7 @@ function World({ link, name, rename }: { link: Link, name: string, rename: (x: s
     {(link.notice || link.problem) && <div className={`notice panel${link.problem ? ' bad' : ''}`} role="status">{link.problem || link.notice}{link.problem && link.joined && <Button small title="Undo" act={() => link.undo()}>Undo my last</Button>}</div>}
     {note && at === 0 && !graph.at(`${id}/offer`).one?.value && point < 0 && tool === 'eye' && !chosen && !clock.playing && !record && !bare && !asField && <p className="about">{note}</p>}<Key look={look.points} rays={look.rays} fields={theory?.fields.map(f => f.name) ?? []} beside={!!look.beside.trim()} hidden={!!record || !!asField} part={look.where} all={() => link.commit(graph.set(`${id}/look`, { ...look, where: '' } as unknown as Value))} />
     {from && <div className="cover" onClick={e => { if (e.target === e.currentTarget) setFrom(false) }}><div className="panel sheet"><header><h2>Projects</h2><i /><Button icon="close" small title="Close" act={() => setFrom(false)} /></header><From link={link} talk={() => setTalk(true)} records={records} close={() => { setFrom(false); setChosen(null); setKnown(-1) }} /></div></div>}
+    <Card link={link} />
     {palette && <Palette close={() => setPalette(false)} of={[...TOOLS.map(([t, n, about]) => ({ name: n, about, act: () => setTool(t) })), ...PANELS.map(([p, says]) => ({ name: says, about: 'Panel', act: () => { setTalk(false); setPanel(p) } })), { name: 'Rules', about: 'Panel', act: () => setLeft(true) }, { name: 'Ask a model', about: 'Conversation', act: () => setTalk(true) }, { name: clock.playing ? 'Stop' : 'Play', about: 'Space', act: () => setClock({ playing: !clock.playing }) }, { name: 'To the start', about: '0', act: () => goto(0) }, { name: 'One rule', about: '/', act: () => setClock({ rule: key(), playing: false }) }, { name: 'All in view', about: 'F', act: () => view?.fit() }, { name: 'Only the world', about: 'H: hides everything on it, and again', act: () => setBare(true) }, { name: 'Undo', about: 'Ctrl Z', act: () => link.undo() }, { name: film.on ? 'Stop filming' : 'Film', about: 'What is seen', act: () => film.on ? film.stop() : film.start() }, ...(['rays', 'field', 'both'] as const).map(l => ({ name: { rays: 'Run as rays', field: 'Run as a field', both: 'Rays and field beside each other' }[l], about: 'Level', act: () => link.done(`ran it as ${l}`, graph.set(`${id}/level`, l)) })), ...PRESETS.map(p => ({ name: p.name, about: `${p.group}: ${p.about}`, act: () => link.done(`started from ${p.name}`, ...usePreset(graph, id, p)) })), ...(records ?? []).map(r => ({ name: r.id, about: `Recorded. ${r.about}`, act: () => link.done(`showed the recording ${r.id}`, graph.set(`${id}/recording`, r.id)) }))]} />}
   </main>
 }

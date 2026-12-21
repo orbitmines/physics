@@ -7,6 +7,7 @@ import { addresses, config, local, log, named, owner } from './config.ts'
 import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
+const { openPage } = await import('./Browser.ts')
 const repo_ = await import('./Repository.ts')
 const { meant } = await import('./Describing.ts')
 const { callerOf, connect, everyone, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts'), sets = await import('./Datasets.ts')
@@ -55,6 +56,7 @@ const asks: Asks = {
   repo_keep: async ({ caller }, { says, paths }) => { only(caller.names); return await repo_.keep(String(says), (paths as string[]).map(String)) as unknown as Value }, repo_back: async ({ caller }, { path }) => { only(caller.names); return await repo_.back(String(path)) },
   repo_start: ({ caller, name }, { what, names }) => { only(caller.names); return repo_.start(String(what), (Array.isArray(names) ? names : []).map(String), name) as unknown as Value }, repo_stop: ({ caller }, { id }) => { only(caller.names); return repo_.stop(Number(id)) },
   repo_jobs: ({ caller }) => { only(caller.names); return repo_.listed() as unknown as Value }, repo_printed: ({ caller }, { id, from }) => { only(caller.names); return repo_.printed(Number(id), Number(from) || 0) as unknown as Value },
+  open_browser: async ({ caller, stored }) => { only(caller.names); return await openPage(`/s/${stored.id.slice(1)}`) },
   theorems: () => repo_.theorems() as unknown as Value,
   theories: () => kept_.theories() as unknown as Value, keep_theory: ({ may, name }, { text }) => { if (!may.edit) throw new Error('This link only looks'); return kept_.keepTheory(String(text), name) as unknown as Value },
   recordings: () => recordings() as unknown as Value, pictures: () => pictures() as unknown as Value, projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],

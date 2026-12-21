@@ -20,7 +20,7 @@ export type Field = { name: string, value: Value, given: Value }
 /** What the page says to the picture's worker, and what it is told. */
 export type In =
   | { open: { id: string, /** None: this one only runs it, and another draws it. */ canvas?: OffscreenCanvas, params: Params, look?: Look, fetch: string, ticket: string } }
-  | { frames: ArrayBuffer, from: number } | { cached: number } | { play: boolean } | { again: true } | { speed: number } | { picture: 'png' | 'thumb' } | { look: Look }
+  | { frames: ArrayBuffer, from: number } | { cached: number } | { play: boolean } | { again: true } | { /** Run on the processor, though that is very slow. */ anyway: true } | { speed: number } | { picture: 'png' | 'thumb' } | { look: Look }
   | { inspect: { x: number, y: number } }
 import type { Strip } from './Strip.ts'
 /**
@@ -55,7 +55,7 @@ export type About = {
   /** The class of its painter, and how long it took to set up. */ painter: string, seconds: number
 }
 export type Out = { about: About } | { palette: { statics: Record<string, string>, colours: string[] } } | { inspected: { x: number, y: number, frame: number, hits: Hit[] } }
-  | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { says: string } | { failed: string } | { needs: { ids: string[], said: string } } | { done: true } | { picture: Blob, thumb?: boolean } | { refill: true }
+  | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { says: string } | { slow: string } | { failed: string } | { needs: { ids: string[], said: string } } | { done: true } | { picture: Blob, thumb?: boolean } | { refill: true }
 /** What is assigned at `@id/visual`. */
 export type Shown = { id: string, params: Params, look?: Look, /** How many bodies were laid as the session's own when it was opened. */ seeded?: number, /** Whether the world it lays was laid as the session's own: from then on that world is what is drawn. */ world?: boolean }
 /** Older sessions said some fields of the setup and the medium by name. */

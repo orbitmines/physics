@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "node --watch-path=server --watch-path=session --watch-path=ray --watch-path=physics --watch-preserve-output server/main.ts --watch",
     "start": "next build && node server/main.ts",
+    "open": "node server/Browser.ts",
     "share": "next build && HOST=0.0.0.0 node server/main.ts",
     "check": "tsc --noEmit",
     "test": "node --test 'test/*.test.ts'",

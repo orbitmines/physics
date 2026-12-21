@@ -181,6 +181,7 @@ onmessage = ({ data: m }: MessageEvent<In>) => {
     // Small, for a project's tile.
     else { const k = Math.min(1, 480 / c.width), t = new OffscreenCanvas(Math.round(c.width * k), Math.round(c.height * k)); t.getContext('2d')!.drawImage(c, 0, 0, t.width, t.height); void t.convertToBlob({ type: 'image/webp', quality: .8 }).then(picture => post({ picture, thumb: true })) }
   }
+  else if ('anyway' in m) { anyway = true; void opened.then(run).catch(failed) }
   else if ('again' in m) { painter = frames ? v.paint(frames) : v.painter; if (!frames) painter.start; shown = 0; playing = true; if (frames && !frames.all[0]) post({ refill: true }) }
 }
 
@@ -249,12 +250,16 @@ function drawing(now: number) {
 let tries = 0
 /** Gone wrong: where it read something that is not here, that is fetched and it is made again from the beginning; or said to be made. */
 function failed(e: unknown) {
+  if (e instanceof Slow) return post({ slow: e.message })
   if (e instanceof Needs) return post({ needs: { ids: e.ids, said: e.said } })
   const want = [...missing].filter(m => !(m in measured)); missing.clear()
   if (!want.length || tries++ > 8) return post({ failed: (e as Error)?.message ?? String(e) })
   stop = true; missing.clear(); want.forEach(m => missing.add(m)); post({ says: `Reading ${want.join(", ")}` })
   void fetchedAll(e as Error).then(() => { stop = false; opened = open(lastOpen!); void opened.then(() => { if (runner && !elsewhere) return run() }).catch(failed) }, failed)
 }
+/** There is no graphics card for it: said, and only run on the processor where someone asks for that. */
+class Slow extends Error {}
+let anyway = false
 // ---- The run, on the graphics card: Panel.lay and the frame loop of record.gpu.ts, without its diagnostics ----
 async function run() {
   const r = v.record, p = r.p, q = lastParams
@@ -262,7 +267,7 @@ async function run() {
   const how = { ...HOW, ...(q.how ?? {}) }
   // Where the browser gives no graphics card (no WebGPU, or no adapter for it), the same medium is run on the processor: slower, the same rules.
   const w: any = await medium(p.side, p.A, p.K, p.tags, P.G, p.DEG, p.D, how).catch((e: Error) => {
-    post({ says: `${e.message}: run on the processor instead, which is slower` })
+    if (!anyway) throw new Slow(e.message); post({ says: 'Running on the processor, where one frame can take a quarter of an hour' })
     const m: any = P.G.medium(p.side, p.A, p.K, p.DEG, p.tags, p.D); for (const [k, x] of Object.entries(how)) try { m.write?.(k, x) } catch { /* not one of its own */ } return m
   })
   const step = async () => { const g = typeof w.tick === 'function' ? w.tick() : w.tick; if (g?.then) await g }, snapshot = async () => typeof w.frame === 'function' ? await w.frame() : w
