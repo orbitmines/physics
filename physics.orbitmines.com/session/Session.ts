@@ -95,4 +95,5 @@ export type Step = { id: string, who: string, name: string, when: number, what: 
 export type Up =
   | { hello: string, key?: string, /** Known only to one browser: whose steps are whose, also after coming back. */ self?: string, name: string, kind?: 'page' } | { commit: Commit[], what?: string } | { undo?: string, redo?: string } | { view: number[] } | { ask: string, args?: Record<string, Value>, n: number } | { snapshot: true } | { takeover: true } | { answer: string, value: Value } | { seen: number } | { tick: number }
 export type Down =
+  | { data: string, by: string }
   | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean, ticket: string, tick: number } } | { commit: Commit[], who: string } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture', id: string } | { room: number }

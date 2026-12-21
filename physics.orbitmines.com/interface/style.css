@@ -57,3 +57,19 @@ button.link { background: none; border: 0; padding: 0 2px; color: var(--accent, 
 .stage .making { display: flex; flex-direction: column; gap: 6px; max-width: 520px; padding: 14px 18px; text-align: left; font-size: 13px }
 .stage .making ol { margin: 0; padding-left: 18px } .stage .making li.done { opacity: .5; text-decoration: line-through } .stage .making li.now { color: var(--accent, #9cf) }
 .stage .making .says { font-family: ui-monospace, monospace; font-size: 11px; opacity: .8; white-space: pre-wrap; word-break: break-word } .stage .making small { opacity: .6 }
+/* Data: every dataset, its numbers drawn and in a table */
+.data { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.data h2 { margin: 0 } .data .row { display: flex; gap: 6px; align-items: center } .data .row.wrap { flex-wrap: wrap } .data input:not(.cell), .data textarea { flex: 1; min-width: 0 }
+.data ul.sets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 62vh; overflow: auto }
+.data ul.sets button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 6px 8px; border-radius: 6px }
+.data ul.sets button:hover { background: rgba(255,255,255,.05) } .data small { opacity: .8 } .data .dim { opacity: .55 }
+.data .kind { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: rgba(255,255,255,.08); margin-left: 6px }
+.data .kind.borrowed { background: rgba(80,160,255,.2) } .data .kind.written-here { background: rgba(255,165,0,.25) } .data .kind.made-here { background: rgba(120,220,140,.2) }
+.data .table { max-height: 40vh; overflow: auto; border: 1px solid rgba(255,255,255,.08); border-radius: 6px }
+.data table { border-collapse: collapse; font-size: 11px; font-family: ui-monospace, monospace } .data th { position: sticky; top: 0; background: #15161b; text-align: left; padding: 3px 6px; font-weight: 600 }
+.data td { padding: 1px 4px; border-top: 1px solid rgba(255,255,255,.04) } .data input.cell { width: 86px; background: transparent; border: 1px solid transparent; color: inherit; font: inherit; padding: 1px 3px }
+.data input.cell:focus, .data input.cell:hover { border-color: rgba(255,165,0,.5); background: rgba(0,0,0,.3) }
+.data .plot canvas { width: 100%; background: rgba(0,0,0,.25); border-radius: 6px } .data .plot select { background: transparent; color: inherit }
+.data .new { display: flex; flex-direction: column; gap: 6px; padding: 8px } .data textarea { font-family: ui-monospace, monospace; font-size: 11px }
+.data .plot canvas { position: static !important; inset: auto !important; display: block; width: 100% !important; height: 180px !important; transform: none !important; pointer-events: auto }
+aside.right.panel:has(.data) { overflow: auto; max-height: calc(100vh - 140px); width: 420px }

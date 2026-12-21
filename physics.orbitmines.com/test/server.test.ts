@@ -149,3 +149,14 @@ test('what the package works out is remembered for a picture, and what made a pi
   assert.equal((await fetch(`${base}/source?class=Nothing&name=nowhere_at_all&t=${t}`)).status, 404)
   a.ws.close(); w.ws.close()
 })
+test('every dataset is read and changed the same way by a page and a model; a change is told to every page and taken back', async () => {
+  const s = await begin(), a = await dial(s.id, s.key), id = `points-${Date.now().toString(36)}`
+  const listed = await tool(s.id, 'datasets'); assert.ok(!listed.error, listed.text); assert.ok(JSON.parse(listed.text).some((d: { id: string }) => d.id === 'law'))
+  const told = a.next(m => m.data === id)
+  const made = await tool(s.id, 'change_dataset', { id, csv: 'r,v\n1,10\n2,20\n' }); assert.ok(!made.error, made.text); assert.equal((await told).by, '@model:A model')
+  assert.ok(!(await tool(s.id, 'change_dataset', { id, change: { do: 'set', row: 1, column: 'v', value: 21 } })).error)
+  const read = JSON.parse((await tool(s.id, 'dataset', { id })).text); assert.deepEqual(read.columns, { r: [1, 2], v: [10, 21] })
+  assert.equal((await tool(s.id, 'dataset', { id, csv: true })).text, 'r,v\n1,10\n2,21\n')
+  assert.ok(!(await tool(s.id, 'take_back_dataset', { id })).error); assert.deepEqual(JSON.parse((await tool(s.id, 'dataset', { id })).text).columns.v, [10, 20])
+  assert.ok((await tool(s.id, 'change_dataset', { id: '../x', csv: 'a\n1\n' })).error)
+})

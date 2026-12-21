@@ -8,7 +8,7 @@ import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
 const { meant } = await import('./Describing.ts')
-const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts')
+const { callerOf, connect, everyone, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts'), sets = await import('./Datasets.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
 type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
 
@@ -38,6 +38,12 @@ function serve(r: Room) {
 const only = (names: ReadonlySet<string>) => { if (!names.has(HERE)) throw new Error('Only who has this running can do that') }
 const asks: Asks = {
   links: ({ stored, may, caller }) => ({ look: viewing(stored.key), ...(may.edit ? { edit: stored.key } : {}), ...(caller.names.has(HERE) ? { addresses: config.url ? [config.url] : [`http://localhost:${config.port}`, ...(local ? [] : addresses().map(a => `http://${a}:${config.port}`))], local: local && !config.url } : {}) }),
+  // Every dataset, read and changed the same way by anyone who may edit (and by a model, server/Tools.ts).
+  datasets: () => sets.datasets() as unknown as Value,
+  dataset: (_, { id, from, count }) => sets.readDataset(String(id), Number(from) || 0, Math.min(5000, Number(count) || 200)) as unknown as Value,
+  change_dataset: ({ may, name }, { id, change }) => { if (!may.edit) throw new Error('This link only looks'); const d = sets.changeDataset(String(id), change as never, name); everyone({ data: String(id), by: name }); return d as unknown as Value },
+  take_back_dataset: ({ may }, { id }) => { if (!may.edit) throw new Error('This link only looks'); const t = sets.takeBack(String(id)); everyone({ data: String(id), by: '' }); return t },
+  dataset_rows: (_, { text }) => sets.rowsOf(String(text)) as unknown as Value,
   theories: () => kept_.theories() as unknown as Value, keep_theory: ({ may, name }, { text }) => { if (!may.edit) throw new Error('This link only looks'); return kept_.keepTheory(String(text), name) as unknown as Value },
   recordings: () => recordings() as unknown as Value, pictures: () => pictures() as unknown as Value, projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
   // Only a program made here from the session itself, never one that was sent.
@@ -146,9 +152,9 @@ const server = http.createServer(async (q, r) => {
     if ((q.method !== 'GET' && q.method !== 'HEAD') && !path.startsWith('/__nextjs')) return end(r, 405)
     const [, id, file] = /^\/recordings\/([^/]+)\/([^/]+)$/.exec(path) ?? []
     if (id) {
-      if (!tickets.has(url.searchParams.get('t') ?? '')) return end(r, 403); const at = recorded(decodeURIComponent(id), file); if (!at) return end(r, 404)
+      if (!tickets.has(url.searchParams.get('t') ?? '')) return end(r, 403); const at = recorded(decodeURIComponent(id), file); if (!at) return end(r, 404); const by = url.searchParams.get('for'); if (by && file === 'meta.json') sets.wasRead(decodeURIComponent(id), by)
       const size = statSync(at).size, part = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), start = part ? Math.min(+part[1], size - 1) : 0, last = part?.[2] ? Math.min(+part[2], size - 1) : size - 1; if (last < start) return end(r, 416)
-      r.writeHead(part ? 206 : 200, { 'content-type': TYPES[file.split('.').at(-1)!] ?? 'application/octet-stream', 'content-length': last - start + 1, 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=600', ...(part ? { 'content-range': `bytes ${start}-${last}/${size}` } : {}) }); return void createReadStream(at, { start, end: last }).pipe(r)
+      r.writeHead(part ? 206 : 200, { 'content-type': TYPES[file.split('.').at(-1)!] ?? 'application/octet-stream', 'content-length': last - start + 1, 'accept-ranges': 'bytes', 'cache-control': /\.(f32|json)$/.test(file) ? 'no-cache' : 'private, max-age=600', 'last-modified': statSync(at).mtime.toUTCString(), ...(part ? { 'content-range': `bytes ${start}-${last}/${size}` } : {}) }); return void createReadStream(at, { start, end: last }).pipe(r)
     }
     const got = app.file(path); if (got) return void r.writeHead(200, { 'content-type': TYPES[path.split('.').at(-1)!] ?? 'text/plain', 'cache-control': 'no-cache' }).end(got)
     if (path === '/' || /^\/s\/[a-z0-9]{6,20}$/.test(path) || path.startsWith('/_next/') || path.startsWith('/__nextjs')) { r.setHeader('content-security-policy', PAGE_POLICY); return void page(q, r) }

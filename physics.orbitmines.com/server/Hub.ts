@@ -37,6 +37,8 @@ export class Room {
   }
 }
 const rooms = new Map<string, Room>()
+/** Told to every page open here: a dataset changed, so whatever reads it is made again. */
+export function everyone(x: Down) { for (const r of rooms.values()) r.all(x) }
 export const room = (s: Stored) => { let r = rooms.get(s.id); if (!r) rooms.set(s.id, r = new Room(s)); return r }
 
 export const callerOf = (here: boolean, key?: string): Caller => ({ me: here ? HERE : 'guest', names: new Set([...(here || key === owner ? [HERE] : []), ...(key ? [hashed(key)] : [])]) })

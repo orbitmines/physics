@@ -93,7 +93,7 @@ async function fetched(id: string) {
     const at = (f: string) => `${base}/recordings/${encodeURIComponent(of)}/${f}?t=${ticket}`, h = await fetch(at('frames.json')); if (!h.ok) return false
     const b = await fetch(at('frames.f32')); if (!b.ok) return false; measured[id] = { header: await h.json(), bytes: new Uint8Array(await b.arrayBuffer()) }; return true
   }
-  const at = (f: string) => `${base}/recordings/${encodeURIComponent(id)}/${f}?t=${ticket}`, h = await fetch(at('meta.json')); if (!h.ok) return false
+  const at = (f: string) => `${base}/recordings/${encodeURIComponent(id)}/${f}?t=${ticket}${f === 'meta.json' && lastOpen ? `&for=${encodeURIComponent(lastOpen.id)}` : ''}`, h = await fetch(at('meta.json')); if (!h.ok) return false
   const b = await fetch(at('field.f32')); if (!b.ok) return false; measured[id] = { header: await h.json(), bytes: new Uint8Array(await b.arrayBuffer()) }; return true
 }
 /*
@@ -192,7 +192,7 @@ async function open(o: Extract<In, { open: unknown }>['open']) {
   o.canvas.width = v.width; o.canvas.height = v.height; surface = new Canvas(o.canvas.getContext('2d')!, v.width, v.height)
   givenColours = Array.isArray(p?.colours) ? p.colours.filter((c: unknown) => typeof c === 'string') : []; look = o.look ?? {}
   const painter_ = runs ? 'FieldPainter' : String(v.painter?.constructor?.name ?? 'its painter').replace(/^_+/, '')
-  post({ about: { what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup, how, bodies, layers: runs ? v.record.names.map((n: string, i: number) => ({ name: n, size: v.record.sizes[i] })) : [], painter: painter_, seconds: (performance.now() - t0) / 1000 } })
+  post({ about: { reads: Object.keys(measured), what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup, how, bodies, layers: runs ? v.record.names.map((n: string, i: number) => ({ name: n, size: v.record.sizes[i] })) : [], painter: painter_, seconds: (performance.now() - t0) / 1000 } })
   if (!runs) { painter = v.painter; painter.start; let warm = 0; while (warm < 1) { warm = painter.warm(80); post({ says: `Getting ready: ${Math.round(warm * 100)}%` }); await new Promise(r => setTimeout(r, 0)) } post({ says: '' }) }
   else { frames = new Frames(v.record.names, v.record.sizes); painter = v.paint(frames) }
   requestAnimationFrame(draw)

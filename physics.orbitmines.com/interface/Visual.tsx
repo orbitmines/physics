@@ -64,6 +64,9 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
     return () => { gone = true; w.terminate(); runner?.terminate() }
   }, [round])
   const latest = useRef<About | null>(null); latest.current = about
+  // A dataset it reads was changed (by anyone, by hand or by a model): it is made again with it.
+  const dataSeen = useRef(link.data)
+  useEffect(() => { const was = dataSeen.current; dataSeen.current = link.data; if ((latest.current?.reads ?? []).some(r => (link.data[r] ?? 0) !== (was[r] ?? 0))) { setAbout(null); setBad(''); setRound(x => x + 1) } }, [link.data])
   const meta = (id: string) => fetch(`/recordings/${encodeURIComponent(id)}/meta.json?t=${link.ticket}`).then(r => r.ok ? r.json() : undefined, () => undefined)
   const borrowed = (id: string) => fetch(`/borrowed?id=${encodeURIComponent(id)}&t=${link.ticket}`).then(r => r.ok, () => false)
   /** What it reads that is not made yet: made here, one after another, and then it is made again from the beginning. */

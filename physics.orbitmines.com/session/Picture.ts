@@ -19,6 +19,9 @@ export type In =
   | { frames: ArrayBuffer, from: number } | { cached: number } | { play: boolean } | { again: true } | { speed: number } | { picture: 'png' | 'thumb' } | { look: Look }
   | { inspect: { x: number, y: number } }
 export type About = {
+  /** The datasets it read: changed, it is made again. */
+  reads?: string[]
+ 
   what: string, frames: number, width: number, height: number, stamp: string, key: string, /** Numbers in a frame of its run. */ stride: number, live: boolean, runs: boolean,
   /** Every field of its setup, and every switch of the medium that runs it. */ setup: Field[], how: Field[],
   bodies?: Placed[], /** What each frame of the run records, and how many numbers each. */ layers: { name: string, size: number }[],

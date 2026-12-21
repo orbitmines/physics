@@ -41,6 +41,9 @@ export class Link implements Instance {
   private asked = new Map<number, [(x: any) => void, (e: Error) => void]>()
   private n = 0
   private listeners = new Set<() => void>()
+  /** How often each dataset was changed since this page opened, and by whom last: what reads it is made again. */
+  data: Record<string, number> = {}
+  dataBy = ''
   private version = 0
   private worker?: Worker
   private saved?: Uint8Array
@@ -81,6 +84,7 @@ export class Link implements Instance {
     else if ('commit' in m) { if (m.who !== this.me) for (const c of m.commit) this.graph.apply(c) }
     else if ('peers' in m) { this.peers = m.peers; this.host = m.host; for (const p of m.peers) if (p.view) this.views.set(p.id, p.view); this.decide() }
     else if ('steps' in m) this.steps = m.steps
+    else if ('data' in m) { this.data = { ...this.data, [m.data]: (this.data[m.data] ?? 0) + 1 }; this.dataBy = m.by }
     else if ('view' in m) this.views.set(m.of, m.view)
     else if ('answer' in m) { this.asked.get(m.n)?.[0](m.answer); this.asked.delete(m.n) }
     else if ('failed' in m) { if (m.n !== undefined) { this.asked.get(m.n)?.[1](new Error(m.failed)); this.asked.delete(m.n) } else if (!this.joined) { this.problem = m.failed; this.gone = true; this.socket?.close() } else { this.tell(m.failed); this.socket?.close() } }
