@@ -78,7 +78,7 @@ export class Store {
       .map(x => ({ ...x, name: String(this.get(x.id)?.graph.at(`${x.id}/name`).one?.value ?? 'Session') }))
   }
   latest() { const [first] = [...this.open.values()].sort((a, b) => b.used - a.used), [x] = this.list(); return first ?? (x && this.get(x.id)) }
-  drop(id: string) { const s = this.get(id); if (!s) return; this.open.delete(id); rmSync(s.file, { force: true }) }
+  drop(id: string) { const s = this.get(id); if (!s) return; this.open.delete(id); rmSync(s.file, { force: true }); /* and the picture of it on the projects' tile */ rmSync(join(config.data, 'thumbs', `${id.slice(1)}.webp`), { force: true }) }
   close() { for (const s of this.open.values()) s.now() }
 }
 export { WHO, type Value }
