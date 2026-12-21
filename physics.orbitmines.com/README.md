@@ -19,6 +19,18 @@ An editor for rules on rays: draw or describe a rule, shape a space, put bodies 
 | Below | Time: play, one tick (`.`), one rule (`/`), back (`,`), to any tick. |
 | `Ctrl K` | Everything by name. `H` hides all but the world, `Ctrl Z` takes back. |
 
+**One page, one world.** `/` is the editor, opened on the inner solar system. Everything else is under **Projects**: what is kept on this server (yours, and what others put under Projects), the repository's pictures, and things to start from, each with a picture of itself.
+
+**The repository's pictures are sessions.** Opening one lays its bodies as this session's own (Bodies), its space around them, and runs it:
+
+- *Run as field* (How it is seen) is the repository's medium on the graphics card, drawn by the repository's painter. That is the picture as `npx ray visuals` makes it.
+- *Run as rays* is the same bodies under the rules on the left.
+- Move a body, make it heavier, let it go or add one, and the field is run again with them. Its parameters are under How it begins, and its colours under How it is seen.
+- A run is kept on the server by what it was run with. The same again is shown at once. The first inner solar system takes about 12 minutes on an RTX 2070, and is then kept (540 MB).
+- Not yet: the rules written on the left are not carried into the field, which is G's medium. A picture drawn live (the rule films, the lattice balls) has nothing to run, so only its colours can be changed.
+
+**Theories of one's own.** Under the rules, Theories: begin an empty one, put in the repository's G, G^XOR or XOR+XOR, or one somebody kept here, and keep yours under its name for everyone on this server.
+
 **Describe it.** Every panel has a box to say in words what you want: a rule, a shape, a body, how it begins, which points, or a whole setup. The model is told what the box is about and what you have chosen in space. If your words can be read in several ways, it offers two to four versions, drawn small, and nothing changes until you pick one. Whatever it did can be taken back in one click.
 
 **Models.** "Ask" talks to this computer's own `claude`, started with only this session's tools; a switch lets it into the repository. Any model with the common chat interface (Ollama, LM Studio, a provider) works too. A Claude Code that is open elsewhere joins with
@@ -69,4 +81,4 @@ Each is easy to turn round; say so if it should be otherwise.
 5. Sessions are kept until you delete their file in `.data`.
 6. Rules see only their neighbours. Should a rule be able to ask for further away?
 7. Should several worlds be comparable side by side, beyond rays and field?
-8. Should a rule that is described also be handed to the prover in `theorems/`?
+8. A described rule should also go to the prover (decided: yes). The prover runs in the repository's Ray interpreter, which proves G's 77 theorems in about 6 minutes, after about a minute of loading. Not wired in yet. The editor's G is read by it into 10 of the repository's 13 terms: the editor's Movement leaves out the repository's "nowhere to step" branch, and its Transport rule is the editor's own.
