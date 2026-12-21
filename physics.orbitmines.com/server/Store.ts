@@ -25,7 +25,8 @@ export class Stored {
   /** Where it was when it was last run: the rest follows from the setup. */
   tick = 0
   timer?: NodeJS.Timeout; /** Removed: never written again. */ dropped = false
-  onchange: (commits: Commit[], who: string) => void = () => { }
+  /** `again`: made by undo or redo, so it is news to its author too. */
+  onchange: (commits: Commit[], who: string, again?: boolean) => void = () => { }
   onsteps: () => void = () => { }
   constructor(id: string, key: string) { this.id = id; this.key = key }
   get file() { return join(config.data, `${this.id.slice(1)}.json`) }
@@ -47,7 +48,7 @@ export class Stored {
     const own = this.steps.filter(x => by === undefined || (x.by ?? x.who) === by), s = id ? this.steps.find(x => x.id === id) : again ? own.find((x, i) => x.undone && own.slice(i).every(y => y.undone)) : own.filter(x => !x.undone).at(-1)
     if (!s || !!s.undone !== again) return false
     const commits = again ? s.commits : s.back, when = Date.now(); for (const c of commits) this.graph.apply({ ...c, when }); s.undone = !again
-    this.onchange(commits.map(c => ({ ...c, when })), s.who); this.onsteps(); this.save(); return s
+    this.onchange(commits.map(c => ({ ...c, when })), s.who, true); this.onsteps(); this.save(); return s
   }
   shown(): Step[] { return this.steps.slice(-100).map(({ commits: _, back: __, by: ___, ...s }) => s) }
   save() { this.used = Date.now(); this.timer ??= setTimeout(() => this.now(), 700) }

@@ -53,7 +53,7 @@ generating the pictures applies the edits on top of it.
 ### The rules (left)
 - [x] Clicking a rule's name puts it **on the stage**, large: its drawing changed by clicking a ray, a sign or the space between; one case shown going before → after; every case it can meet, each chosen to be shown; its name written in place; on/off; Esc is the world again.
 - [x] Right side for a rule: as Ray and in every language it runs in, where it stands among the others (scrubbed), twice, take it away.
-- [ ] New rules from the dial on the left (*a rule like this one*, *a new rule*), or by words.
+- [x] A dial on each rule (right click): open it on the stage, a rule like this one, run or not, earlier, later, as text, say what it should do, take it away; a new rule under them, or by words.
 - [x] On/off on the card and on the stage; its order scrubbed on the stage.
 
 ### What follows: theorems (left, under the rules)
@@ -85,5 +85,5 @@ generating the pictures applies the edits on top of it.
 
 ### Words (Claude), everywhere
 - [ ] Every tile has *say what it should be*; its examples made from what is there (D, fields, bodies, data), never fixed.
-- [ ] Ask about it from the dial carries what was chosen.
+- [x] Ask about it from the dial carries what is chosen, or the point it was asked on.
 - [x] Projects: a session renamed in its tile, and removed (asked once more) by whoever runs this.

@@ -187,3 +187,10 @@ test('a session is renamed and removed from the list of projects by whoever runs
   await here.ask('forget', { id: t.id }); assert.ok(!((await here.ask('projects')) as { id: string }[]).some(x => x.id === t.id))
   here.ws.close(); far.ws.close()
 })
+test('what one takes back is taken back on one\'s own page too, not only on the others\'', async () => {
+  const s = await begin(), a = await dial(s.id, s.key, false, 'A'), at = `${s.id}/seed`
+  a.send({ commit: [a.graph.set(at, 77)], what: 'drew another seed' }); await new Promise(r => setTimeout(r, 300))
+  const back = a.next(m => !!m.commit && m.commit.some((c: { at: string }) => c.at === at), 5000); a.send({ undo: '' }); const m = await back
+  assert.equal(m.who, a.me); assert.equal(m.again, true, 'marked, or its author skips it as already there')
+  a.ws.close()
+})

@@ -58,7 +58,7 @@ export function RuleFlow({ link, k, close, openTheorem }: { link: Link, k: strin
     </Stage>
     <Stage name="In the theory" icon="rules">
       <Tile icon="rules" name={`${i + 1} of ${entries.length}`} sub="where it stands: earlier rules act first" {...tile('order')}>
-        <p className="sentence">Run as rule <Scrub value={i + 1} min={1} max={entries.length} set={n => moveTo(Math.round(n) - 1)} /> of {entries.length} · <button type="button" className="link" disabled={!may} onClick={() => link.done(`copied ${rule.id}`, graph.set(`${id}/theory/rules/${key()}`, { ...r, order: i + .5, program: { ...rule, id: rule.id + "'" } } as unknown as Value))}>twice</button> · <button type="button" className="link" disabled={!may} onClick={() => { link.done(`took away ${rule.id}`, graph.drop(at)); close() }}>take it away</button></p>
+        <p className="sentence">Run as rule <Scrub value={i + 1} min={1} max={entries.length} set={n => moveTo(Math.round(n) - 1)} /> of {entries.length} · <button type="button" className="link" disabled={!may} onClick={() => { const ids = new Set(t.rules.map(x => x.id)); let n = 2; while (ids.has(`${rule.id}.${n}`)) n++; link.done(`copied ${rule.id}`, graph.set(`${id}/theory/rules/${key()}`, { ...r, order: i + .5, program: { ...rule, id: `${rule.id}.${n}` } } as unknown as Value)) }}>twice</button> · <button type="button" className="link" disabled={!may} onClick={() => { link.done(`took away ${rule.id}`, graph.drop(at)); close() }}>take it away</button></p>
       </Tile>
     </Stage>
     <Stage name="What rests on it" icon="measure"><RestsOnIt link={link} name={rule.name} open={openTheorem} /></Stage>

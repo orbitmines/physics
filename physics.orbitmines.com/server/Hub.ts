@@ -22,7 +22,7 @@ export class Room {
   readonly asked = new Map<string, (x: Value) => void>()
   constructor(stored: Stored) {
     this.stored = stored
-    stored.onchange = (commit, who) => { this.all({ commit: commit.filter(c => !c.at.split('/').includes(WHO)), who }); if (who.startsWith('@model:') && commit.some(c => under(c.at, `${stored.id}/theory`) || c.at === `${stored.id}/theory`)) described.forEach(f => f(this, who)) }; stored.onsteps = () => this.all({ steps: stored.shown() })
+    stored.onchange = (commit, who, again) => { this.all({ commit: commit.filter(c => !c.at.split('/').includes(WHO)), who, ...(again ? { again } : {}) }); if (who.startsWith('@model:') && commit.some(c => under(c.at, `${stored.id}/theory`) || c.at === `${stored.id}/theory`)) described.forEach(f => f(this, who)) }; stored.onsteps = () => this.all({ steps: stored.shown() })
   }
   all(x: Down, but?: One) { const text = JSON.stringify(x); for (const p of this.peers) if (p !== but) p.socket?.send(text) }
   bytes(kind: number, x: Uint8Array, but?: One) { const all = Buffer.concat([Buffer.from([kind]), x]); if (kind === 2) this.saved = all; for (const p of this.peers) if (p !== but && kind === 1) p.socket?.bytes(all) }

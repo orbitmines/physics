@@ -106,7 +106,7 @@ function World({ link, name, rename }: { link: Link, name: string, rename: (x: s
       gone ? { icon: 'add', name: 'Put it back', act: () => link.done('put a point back', graph.drop(`${id}/events/${gone[0]}`)) } : { icon: 'out', name: 'Take it out', act: () => hand({ do: 'remove', points: one }, 'took a point out') },
       ...round(n).map(([icon, name, at, f, what]) => ({ icon, name, act: () => { const v = graph.at(`${id}/${at[0]}`).one?.value as Record<string, unknown> | undefined; link.done(what, graph.set(`${id}/${at[0]}`, { ...(v ?? {}), [at[1]]: f } as unknown as Value)) } })),
       { icon: 'eye', name: 'What is it', act: () => setKnown(n) },
-      { icon: 'ask', name: 'Ask about it', act: () => { setBegun(`About the point ${k}: `); setTalk(true) } },
+      { icon: 'ask', name: chosen ? 'Ask about what is chosen' : 'Ask about it', act: () => { /* what is chosen goes along with what is said; else this point is chosen, so it goes along */ if (!chosen) setChosen(one); setBegun(chosen ? 'About what is chosen: ' : `About the point ${k}: `); setTalk(true) } },
     ]
   }
   const drag = useRef<{ x: number, y: number, far: number, by: Map<number, [number, number]>, gap: number } | null>(null)

@@ -13,6 +13,7 @@ import { THEORIES, key, readingsOf, rulesOf, theoryOf, useTheory, type Shape } f
 import { Button, Dot, Drawn, Icon, One, Ray, Text, copy } from './parts.tsx'
 import { Describe } from './Describe.tsx'
 import { Follows } from './Theorems.tsx'
+import { Dial, type DialItem } from './Flow.tsx'
 import type { Link } from './Link.ts'
 export type Entry = [string, Shape['theory']['rules'][string]]
 
@@ -47,10 +48,24 @@ function Card({ link, t, entry: [k, r], entries, i, readings, now, opened, onSta
   const d = useMemo(() => drawing(t, i), [text]), all = useMemo(() => { try { return cases(t, i, readings) } catch (e) { return (e as Error).message } }, [text, JSON.stringify(readings)])
   const change = (next: Drawing) => { try { const n = draw(t, i, next); tried(n); put(link, t, n, entries, `drew ${rule.id} ${rule.name}`) } catch (e) { link.tell((e as Error).message) } }
   const move = (by: number) => { const o = entries[i + by]; if (o) link.done(`moved ${rule.id}`, graph.set(at, { ...r, order: i + by } as unknown as Value), graph.set(`${id}/theory/rules/${o[0]}`, { ...o[1], order: i } as unknown as Value), ...entries.flatMap(([x, e], n) => n === i || n === i + by || e.order === n ? [] : [graph.set(`${id}/theory/rules/${x}`, { ...e, order: n } as unknown as Value)])) }
-  return <article className={`card${r.on === false ? ' off' : ''}${now ? ' next' : ''}${opened ? ' opened' : ''}`}>
+  const [dial, setDial] = useState<{ x: number, y: number } | null>(null), may = link.may.edit
+  /** The same rule once more, just after it, under the next name that is free: `/c.2`, `/c.3`… */
+  const twice = () => { const ids = new Set(t.rules.map(x => x.id)); let n = 2; while (ids.has(`${rule.id}.${n}`)) n++; const copy = { ...rule, id: `${rule.id}.${n}` }; try { tried({ ...t, rules: [...t.rules.slice(0, i + 1), copy, ...t.rules.slice(i + 1)] }) } catch (e) { return link.tell((e as Error).message) }
+    link.done(`copied ${rule.id}`, graph.set(`${id}/theory/rules/${key()}`, { ...r, order: i + .5, program: copy } as unknown as Value)) }
+  const items: DialItem[] = [
+    ...(onStage ? [{ icon: 'look', name: opened ? 'Back to the world' : 'Open it on the stage', act: onStage }] : []),
+    ...(may ? [{ icon: 'add', name: 'A rule like this one', act: () => twice() },
+      { icon: r.on === false ? 'see' : 'hide', name: r.on === false ? 'Run it again' : 'Do not run it', act: () => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, graph.set(at, { ...r, on: r.on === false } as unknown as Value)) },
+      ...(i ? [{ icon: 'up', name: 'Earlier', act: () => move(-1) }] : []), ...(i < entries.length - 1 ? [{ icon: 'down', name: 'Later', act: () => move(1) }] : []),
+      { icon: 'flip', name: 'As text', act: () => setSide('text') },
+      { icon: 'talk', name: 'Say what it should do', act: () => setOpen(true) },
+      { icon: 'out', name: 'Take it away', act: () => link.done(`took away ${rule.id}`, graph.drop(at)) }] : []),
+  ]
+  return <article className={`card${r.on === false ? ' off' : ''}${now ? ' next' : ''}${opened ? ' opened' : ''}`} onContextMenu={e => { if ((e.target as Element).closest('input,textarea')) return; e.preventDefault(); setDial({ x: e.clientX, y: e.clientY }) }}>
+    {dial && <Dial at={dial} title={`${rule.id} ${rule.name}`} items={items} close={() => setDial(null)} />}
     <header><button type="button" className="switch" title={r.on === false ? 'Off: it is not run' : 'On'} aria-pressed={r.on !== false} onClick={() => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, graph.set(at, { ...r, on: r.on === false } as unknown as Value))} /><button type="button" className="rule-name" title={opened ? 'Back to the world' : 'Open it on the stage: drawn large, every case it meets, changed there'} onClick={onStage}><b>{rule.id}</b><span>{rule.name}</span></button><i />
       <Button icon="flip" small title="Turn it round: the same rule as text, and in other languages" on={side !== 'drawn'} act={() => setSide(side === 'drawn' ? 'text' : 'drawn')} /><Button icon="more" small title="More: say what it should do, copy it, move it" on={open} act={() => setOpen(!open)} /></header>
-    {open && <div className="chips"><button type="button" className="chip" disabled={!i} onClick={() => move(-1)}>Earlier</button><button type="button" className="chip" disabled={i === entries.length - 1} onClick={() => move(1)}>Later</button><button type="button" className="chip" onClick={() => link.done(`copied ${rule.id}`, graph.set(`${id}/theory/rules/${key()}`, { ...r, order: i + .5, program: { ...rule, id: rule.id + "'" } } as unknown as Value))}>Twice</button><button type="button" className="chip" onClick={() => link.done(`took away ${rule.id}`, graph.drop(at))}>Take away</button></div>}
+    {open && <div className="chips"><button type="button" className="chip" disabled={!i} onClick={() => move(-1)}>Earlier</button><button type="button" className="chip" disabled={i === entries.length - 1} onClick={() => move(1)}>Later</button><button type="button" className="chip" onClick={() => twice()}>Twice</button><button type="button" className="chip" onClick={() => link.done(`took away ${rule.id}`, graph.drop(at))}>Take away</button></div>}
     {open && <Describe link={link} kind="rule" of={k} />}
     {side !== 'drawn' ? <Sides t={t} i={i} side={side} setSide={setSide} rule={rule} set={x => { const program = read.rule(x), n = { ...t, rules: t.rules.map((q, j) => j === i ? program : q) }; tried(n); link.done(`wrote ${program.id} ${program.name}`, graph.set(at, { ...r, program } as unknown as Value)) }} />
       : typeof all === 'string' ? <p className="bad">{all}</p> : d ? <Edit key={d.of} t={t} d={d} set={change} /> : <div className="cases">{all.map((c, n) => <div className="case" key={n}><Drawn of={c.before} scale={24} /><span className="to">→</span><div>{c.after.slice(0, 4).map((a, m) => <div key={m} className="after"><Drawn of={a.picture} scale={24} />{a.share < .999 && <small>{Math.round(a.share * 100)}%</small>}</div>)}{c.after.length > 4 && <small>and {c.after.length - 4} more</small>}</div>{c.note && <small className="note">{c.note}</small>}</div>)}{!all.length && <p className="note">Nothing changes in any case it can meet.</p>}</div>}

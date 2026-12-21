@@ -105,7 +105,7 @@ export type Up =
   | { hello: string, key?: string, /** Known only to one browser: whose steps are whose, also after coming back. */ self?: string, name: string, kind?: 'page' } | { commit: Commit[], what?: string } | { undo?: string, redo?: string } | { view: number[] } | { ask: string, args?: Record<string, Value>, n: number } | { snapshot: true } | { takeover: true } | { answer: string, value: Value } | { seen: number } | { tick: number }
 export type Down =
   | { data: string, by: string }
-  | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean, ticket: string, tick: number } } | { commit: Commit[], who: string } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture' | 'about', id: string } | { room: number }
+  | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean, ticket: string, tick: number } } | { commit: Commit[], who: string, /** Undone or done again: news to its author too. */ again?: boolean } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture' | 'about', id: string } | { room: number }
 
 /*
  * SPACE OF ANOTHER DIMENSION, AND WHAT WAS SAID OF IT. Space changed to `next`, with every formula of the session carried along
