@@ -46,3 +46,4 @@ main { position: fixed; inset: 0 } canvas { position: absolute; inset: 0; width:
 .time .line .made { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent, #f93); opacity: .5; border-radius: 2px; pointer-events: none }
 .bottom .says.good { color: var(--good, #7c7) }
 @media (max-width: 760px) { .stage { left: 0 !important; right: 0 !important; bottom: 150px } }
+.stage[hidden], main > canvas[hidden] { display: none !important }

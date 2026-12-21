@@ -21,3 +21,13 @@ test('a runner goes to a tick, back, and through one rule at a time; each time t
   const more = { ...setup, events: [{ tick: 21, edit: { do: 'light' as const, points: { where: 'x > 8' } } }] }; await r.load(more, 'rays'); await r.to(25)
   const v = new World(more); v.run(25); assert.equal((r.worlds[0] as World).hash(), v.hash()); assert.equal(failed, ''); r.stop()
 })
+
+test('a picture\'s bodies are the session\'s: as laid they are the picture as it is; moved, made heavier or let go, the run is of them', async () => {
+  const { seeded, placed } = await import('../session/Picture.ts')
+  const laid = [{ x: 0, y: 0, mx: 3e-4, ways: 4096, px: 0, py: 0, moves: false, tag: 1, launch: 'given', ecc: 0 }, { x: 10.4, y: -2.2, mx: 6e-5, ways: 4096, px: 0, py: 1e-5, moves: true, tag: 2, launch: 'orbit', ecc: .1 }]
+  const own = seeded(laid); assert.equal(own[1].points.at[0], '10,-2,0'); assert.equal(placed(own, 2), undefined)
+  const moved = own.map((s, i) => i ? { ...s, points: { at: ['12,-2,0'] } } : s), run = placed(moved, 2)!
+  assert.deepEqual([run[1].x, run[1].y, run[1].launch, run[1].mx], [12, -2, 'orbit', 6e-5]); assert.deepEqual(run[0], laid[0])
+  const heavier = placed(own.map((s, i) => i ? { ...s, mass: s.mass! * 2 } : s), 2)!; assert.ok(Math.abs(heavier[1].mx - 2 * own[1].mass! * 3e-4 / 20) < 1e-12)
+  const more = placed([...own, { name: 'new', points: { at: ['-5,5,0'] }, bright: '.1', order: 2, mass: 10 }], 2)!; assert.equal(more.length, 3); assert.deepEqual([more[2].x, more[2].y, more[2].mx], [-5, 5, 10 * 3e-4 / 20])
+})

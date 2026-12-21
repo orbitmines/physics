@@ -5,9 +5,20 @@ import { VISUALS } from '../../visuals/visuals.ts'
 import * as physics from '../../languages/physics.ts/index.ts'
 import { medium } from '../../languages/physics.ts/src/webgpu.ts'
 
-import type { In, Out, Params } from '../session/Picture.ts'
+import type { In, Out, Params, Placed, Look } from '../session/Picture.ts'
 const post = postMessage as (x: Out, t?: Transferable[]) => void
 const P = physics as any
+/*
+ * The painter reads a colour's digits again for every point of every frame. The same answers, remembered: a colour's character
+ * codes once, and the 256 two-digit spellings once. Nothing it draws changes; a frame of the inner solar system goes from
+ * about three seconds to a fraction of one.
+ */
+{
+  const codes = new Map<string, number[]>(), digit = (c: number) => c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48
+  P.Panel.hex = (c: string, at: number) => { let k = codes.get(c); if (!k) { if (codes.size > 4096) codes.clear(); codes.set(c, k = Array.from(c, ch => ch.codePointAt(0)!)) } return digit(k[at]) * 16 + digit(k[at + 1]) }
+  const two = P.Panel.hex2, spelt = Array.from({ length: 256 }, (_, v) => two(v) as string)
+  P.Panel.hex2 = (v: number) => Number.isInteger(v) && v >= 0 && v <= 255 ? spelt[v] : two(v)
+}
 
 // ---- The host's half of a Surface, as bootstrap/visuals.ts has it, on a canvas of this worker's own ----
 class Canvas extends P.Surface {
@@ -53,12 +64,17 @@ class Frames { names: string[]; sizes: number[]; width: number; all: Float32Arra
 let runner = false, elsewhere = false, made_ = 0, v: any, painter: any, surface: Canvas, frames: Frames | null = null, playing = true, shown = 0, speed = 24, total = 0, last = 0, stop = false, began = 0
 const hash = async (x: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('')
 
+// The painter's colours as the repository has them, and as the session has them now.
+const PANEL = ['back', 'seen', 'one', 'two', 'pair'] as const, given: Look = Object.fromEntries(PANEL.map(k => [k, P.Panel[k.toUpperCase()]]))
+let givenColours: string[] = []
+function colour(l: Look = {}) { for (const k of PANEL) P.Panel[k.toUpperCase()] = l[k] || given[k]; const p = v?.record?.p; if (p) p.colours = givenColours.map((c, i) => l.colours?.[i] || c) }
 let lastParams: Params = {}, opened: Promise<void> = Promise.resolve()
 onmessage = ({ data: m }: MessageEvent<In>) => {
   if ('open' in m) { lastParams = m.open.params; opened = open(m.open); void opened.catch(e => post({ failed: (e as Error).message })) }
   // Whether the page found it kept for these parameters: if not, it is run here.
   else if ('cached' in m) { elsewhere = !!m.cached; if (!m.cached) void opened.then(run).catch(e => post({ failed: (e as Error).message })) }
   else if ('frames' in m && frames) { const f = new Float32Array(m.frames); for (let i = 0; i * frames.width < f.length; i++) frames.all[m.from + i] = f.slice(i * frames.width, (i + 1) * frames.width); made_ = Math.max(made_, m.from + f.length / frames.width) }
+  else if ('look' in m) colour(m.look)
   else if ('play' in m) playing = m.play
   else if ('speed' in m) speed = m.speed
   else if ('picture' in m) {
@@ -74,13 +90,16 @@ async function open(o: Extract<In, { open: unknown }>['open']) {
   for (const src of v.images ?? []) { try { images[src] = await createImageBitmap(await (await fetch(`${base}/recordings/${encodeURIComponent(o.id)}/${src.split('/').at(-1)}?t=${ticket}`)).blob()) } catch { /* said when drawn */ } }
   const p = v.record?.p, q = o.params; if (p) { for (const k of ['DEG', 'A', 'TICKS'] as const) if (q[k]) p[k] = q[k]; if (q.frames) { p.RUN = q.frames; v.frames = q.frames } }
   total = v.frames
+  const runs = !!p, stamp = String(v.record?.stamp ?? ''), key = await hash(JSON.stringify([o.id, stamp, q]))
+  const setup = p ? Object.fromEntries(['DEG', 'D', 'A', 'K', 'TICKS', 'RUN', 'VIEW', 'side', 'bodies'].map(k => [k, p[k]])) : undefined
+  let bodies: Placed[] | undefined; try { bodies = p ? p.place(p).map((b: any) => ({ x: b.x, y: b.y, mx: b.mx, ways: b.ways, px: b.px ?? 0, py: b.py ?? 0, moves: !!b.moves, tag: b.tag ?? 0, launch: String(b.launch ?? 'given'), ecc: b.ecc ?? 0 })) : undefined } catch { /* laid only when it is run */ }
+  // The session's own bodies, where they are not the picture's as it was laid.
+  if (p && q.bodies) { const given = q.bodies; p.place = () => given.map(b => new P.Body({ ...b })) }
   // Only running it, beside the one that draws it: so that drawing never holds the run up.
   if (!o.canvas) { frames = new Frames(v.record.names, v.record.sizes); runner = true; return }
   o.canvas.width = v.width; o.canvas.height = v.height; surface = new Canvas(o.canvas.getContext('2d')!, v.width, v.height)
-  const runs = !!p, stamp = String(v.record?.stamp ?? ''), key = await hash(JSON.stringify([o.id, stamp, q]))
-  const setup = p ? Object.fromEntries(['DEG', 'D', 'A', 'K', 'TICKS', 'RUN', 'VIEW', 'side', 'bodies'].map(k => [k, p[k]])) : undefined
-  let bodies: { x: number, y: number, mx: number, ways: number, moves: boolean, orbit: boolean }[] | undefined; try { bodies = p ? p.place(p).map((b: any) => ({ x: b.x, y: b.y, mx: b.mx * (q.mass ?? 1), ways: b.ways, moves: !!b.moves, orbit: b.launch === 'orbit' })) : undefined } catch { /* not laid until it is run */ }
-  post({ about: { what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup, bodies } })
+  givenColours = [...(p?.colours ?? [])]; colour(o.look)
+  post({ about: { look: { ...given, colours: givenColours }, what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup, bodies } })
   if (!runs) { painter = v.painter; painter.start; let warm = 0; while (warm < 1) { warm = painter.warm(80); post({ says: `Getting ready: ${Math.round(warm * 100)}%` }); await new Promise(r => setTimeout(r, 0)) } post({ says: '' }) }
   else { frames = new Frames(v.record.names, v.record.sizes); painter = v.paint(frames) }
   requestAnimationFrame(draw)
