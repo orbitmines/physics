@@ -71,7 +71,8 @@ export class Store {
     return s
   }
   list() {
-    return readdirSync(config.data).filter(x => /^[a-z0-9]{6,20}\.json$/.test(x)).map(x => ({ id: `@${x.slice(0, -5)}`, when: statSync(join(config.data, x)).mtimeMs })).sort((a, b) => b.when - a.when).slice(0, 60)
+    const when = new Map(readdirSync(config.data).filter(x => /^[a-z0-9]{6,20}\.json$/.test(x)).map(x => [`@${x.slice(0, -5)}`, statSync(join(config.data, x)).mtimeMs])); for (const s of this.open.values()) when.set(s.id, Math.max(when.get(s.id) ?? 0, s.used)) // one just begun may not be written yet
+    return [...when].map(([id, when]) => ({ id, when })).sort((a, b) => b.when - a.when).slice(0, 60)
       .map(x => ({ ...x, name: String(this.get(x.id)?.graph.at(`${x.id}/name`).one?.value ?? 'Session') }))
   }
   latest() { const [first] = [...this.open.values()].sort((a, b) => b.used - a.used), [x] = this.list(); return first ?? (x && this.get(x.id)) }

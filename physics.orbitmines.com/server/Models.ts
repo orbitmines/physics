@@ -41,6 +41,10 @@ export const hush = (id: string) => open.get(id)?.stop()
 export const close = () => { for (const m of open.values()) m.end() }
 const said = (stored: Stored, name: string, text: string, kind: 'said' | 'failed' = 'said') => stored.commit([{ id: randomBytes(6).toString('hex'), at: `${stored.id}/talk/${Date.now()}${randomBytes(2).toString('hex')}`, add: [{ id: randomBytes(6).toString('hex'), value: { who: `@model:${name}`, name, text: text.slice(0, 50_000), when: Date.now(), kind } }] }], `@model:${name}`, name, '-')
 
+/** What it is started with: not what belongs to another Claude Code this server may itself have been started from. */
+const own = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDECODE|CLAUDE_PID|CLAUDE_EFFORT|CLAUDE_CODE_(CHILD|SESSION|MESSAGING|STARTER|ENTRYPOINT|EXECPATH|PERSONS)\w*)$/.test(k)))
+/** Which account it used, where that is why it did not answer. Changing that is for who runs this. */
+const why = (text: string) => process.env.ANTHROPIC_API_KEY && /credit|api key|authenticat|billing/i.test(text) ? `${text}\n\nThis was started where ANTHROPIC_API_KEY is set, and Claude Code uses that before your login. To use your login, start it with \`env -u ANTHROPIC_API_KEY npm start\`.` : text
 function claude(room: Room): Talking {
   const { stored } = room, name = 'Claude', key = randomBytes(24).toString('base64url'), file = join(config.data, `mcp.${randomBytes(6).toString('hex')}.settings`); lent.set(key, { id: stored.id, name })
   // In a file only we can read, not among the arguments, which everyone on this computer sees.
@@ -49,7 +53,7 @@ function claude(room: Room): Talking {
   const start = () => {
     const files = repository ? ['Read', 'Glob', 'Grep', 'Edit', 'Write'] : []
     const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--mcp-config', file, '--strict-mcp-config', '--setting-sources', '', '--tools', files.join(','), '--allowedTools', ['mcp__physics', ...files].join(','), '--append-system-prompt', SYSTEM, ...(model ? ['--model', model] : []), ...(id ? ['--resume', id] : [])]
-    const { CLAUDECODE: _, CLAUDE_CODE_ENTRYPOINT: __, ...env } = process.env, c = child = spawn(process.env.CLAUDE ?? 'claude', args, { cwd: repository ? config.repository : config.data, env, stdio: ['pipe', 'pipe', 'pipe'] }); let rest = ''
+    const env = own(), c = child = spawn(process.env.CLAUDE ?? 'claude', args, { cwd: repository ? config.repository : config.data, env, stdio: ['pipe', 'pipe', 'pipe'] }); let rest = ''
     c.on('error', e => { child = undefined; said(stored, name, (e as NodeJS.ErrnoException).code === 'ENOENT' ? 'Claude Code is not installed on the computer that serves this: `claude` was not found' : e.message, 'failed'); done() })
     c.stdin!.on('error', () => { }); c.stderr!.on('data', (x: Buffer) => { tail = (tail + x).slice(-1500) })
     c.stdout!.on('data', (x: Buffer) => { rest += x; for (let i; (i = rest.indexOf('\n')) >= 0; rest = rest.slice(i + 1)) try { read(JSON.parse(rest.slice(0, i))) } catch { /* not for us */ } })
@@ -61,7 +65,7 @@ function claude(room: Room): Talking {
     if (m.session_id) id = m.session_id
     if (m.type === 'stream_event') { const e = m.event; if (e?.type === 'content_block_delta' && e.delta?.type === 'text_delta') { text += e.delta.text; room.all({ say: { id: part, text, name } }) } else if (e?.type === 'content_block_start' && e.content_block?.type === 'text' && text) text += '\n\n' }
     if (m.type === 'assistant') for (const b of m.message?.content ?? []) if (b.type === 'tool_use') room.all({ say: { id: part, tool: String(b.name).replace(/^mcp__physics__/, ''), text, name } })
-    if (m.type === 'result') { const out = text.trim() || String(m.result ?? ''); if (out) said(stored, name, out, m.is_error ? 'failed' : 'said'); done() }
+    if (m.type === 'result') { const out = text.trim() || String(m.result ?? ''); if (out) said(stored, name, m.is_error ? why(out) : out, m.is_error ? 'failed' : 'said'); done() }
   }
   return {
     ask(x, from) { if (!child) start(); part = randomBytes(4).toString('hex'); text = ''; room.all({ say: { id: part, text: '', name } }); child?.stdin?.write(JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'text', text: `${from}: ${x}` }] } }) + '\n') },

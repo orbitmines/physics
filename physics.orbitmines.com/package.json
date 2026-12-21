@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node server/main.ts --watch",
     "start": "node server/main.ts",
+    "share": "HOST=0.0.0.0 node server/main.ts",
     "check": "tsc --noEmit",
     "test": "node --test 'test/*.test.ts'",
     "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts"

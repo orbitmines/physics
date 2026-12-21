@@ -1,0 +1,80 @@
+// Who may what, over the wire. A server of its own, on a port of its own, with nothing kept.
+import '../server/ray.ts'
+import { test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn, type ChildProcess } from 'node:child_process'
+import { createServer } from 'node:net'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { Graph, type Commit, type Value } from '../ray/Graph.ts'
+import { pack, unpack } from '../session/Pack.ts'
+const { setupOf } = await import('../session/Session.ts')
+import { World } from '../physics/World.ts'
+
+let server: ChildProcess, base = '', owner = ''; const data = mkdtempSync(join(tmpdir(), 'physics-test-')), open: WebSocket[] = []
+before(async () => {
+  const port = await new Promise<number>(r => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address() as { port: number }; s.close(() => r(port)) }) })
+  server = spawn(process.execPath, ['server/main.ts'], { cwd: join(import.meta.dirname, '..'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATA: data, PUBLIC_URL: '', CLAUDE: '/bin/false' }, stdio: 'pipe' }); base = `http://localhost:${port}`
+  await new Promise<void>((r, j) => { let t = ''; server.stdout!.on('data', x => { t += x; if (t.includes('Open ')) r() }); server.stderr!.on('data', x => { t += x }); server.on('exit', () => j(new Error(t))) }); owner = readFileSync(join(data, 'owner'), 'utf8').trim()
+})
+after(() => { for (const w of open) w.close(); server.kill(); rmSync(data, { recursive: true, force: true }) })
+
+const FAR = { 'x-forwarded-for': '203.0.113.7' }
+const begin = async (preset = 'gravity.rest', headers: Record<string, string> = {}) => { const r = await fetch(`${base}/sessions`, { method: 'POST', headers: { 'x-new': '1', ...headers }, body: JSON.stringify({ preset }) }); if (!r.ok) throw new Error(String(r.status)); return await r.json() as { id: string, key: string } }
+type Any = Record<string, any>
+async function dial(id: string, key?: string, far = true, name = 'One') {
+  const ws = new WebSocket(`${base.replace('http', 'ws')}/ray`, { headers: { origin: base, ...(far ? FAR : {}) } } as never), got: Any[] = [], graph = new Graph(), waits: [(m: Any) => boolean, (m: Any) => void][] = []; let n = 0; ws.binaryType = 'arraybuffer'; open.push(ws)
+  ws.onmessage = e => { const m: Any = typeof e.data === 'string' ? JSON.parse(e.data) : { bytes: new Uint8Array(e.data) }; got.push(m); if (m.commit) for (const c of m.commit) graph.apply(c); if (m.welcome) for (const [at, x] of m.welcome.entries) graph.apply({ id: `in${n++}`, at, add: [x] } as Commit); for (const w of [...waits]) if (w[0](m)) { waits.splice(waits.indexOf(w), 1); w[1](m) } }
+  const next = (is: (m: Any) => boolean, ms = 4000) => new Promise<Any>((r, j) => { const t = setTimeout(() => j(new Error(`Nothing came: ${is}`)), ms); waits.push([is, m => { clearTimeout(t); r(m) }]) }), send = (x: unknown) => ws.send(JSON.stringify(x))
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j }); const hello = next(m => m.welcome || m.failed), there = next(m => m.peers || m.failed); send({ hello: id, key, name }); const first = await hello; await there
+  return { ws, got, graph, next, send, first, me: first.welcome?.me as string, may: first.welcome?.may as Any, ask: async (ask: string, args: unknown = {}) => { const k = ++n, w = next(m => m.n === k, 20000); send({ ask, args, n: k }); const m = await w; if (m.failed) throw new Error(m.failed); return m.answer }, peers: () => got.findLast(m => m.peers) as { peers: Any[], host: string } }
+}
+const mcp = async (at: string, method: string, params: unknown = {}, headers: Record<string, string> = {}) => { const r = await fetch(`${base}/mcp${at}`, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }); return { status: r.status, m: r.ok ? await r.json() as Any : null } }
+const tool = async (id: string, name: string, args: unknown = {}, headers: Record<string, string> = {}) => { const { status, m } = await mcp(`?session=${id.slice(1)}`, 'tools/call', { name, arguments: args }, headers); return { status, error: m?.error || m?.result?.isError, text: m?.result?.content?.[0]?.text as string } }
+
+test('a link says what someone may', async () => {
+  const s = await begin(), one = await dial(s.id, s.key), { look } = await one.ask('links'); assert.ok(one.may.edit); assert.equal(one.first.welcome.here, false)
+  const watcher = await dial(s.id, look); assert.ok(watcher.may.look ?? true); assert.equal(watcher.may.edit, false); assert.equal((await watcher.ask('links')).edit, undefined)
+  for (const [k, id] of [[undefined, s.id], ['wrong', s.id], [s.key, (await begin()).id]] as const) assert.ok((await dial(id, k)).first.failed)
+  assert.equal(JSON.stringify(one.first).includes(s.key), false, 'nobody is told the key by the session itself'); assert.equal(JSON.stringify(watcher.got).includes(s.key), false)
+  const no = watcher.next(m => m.failed); watcher.send({ commit: [watcher.graph.set(`${s.id}/name`, 'Mine')] }); await no
+  for (const x of [{ undo: '' }]) { const no = watcher.next(m => m.failed); watcher.send(x); await no } assert.notEqual(one.graph.at(`${s.id}/name`).one?.value, 'Mine')
+  await assert.rejects(one.ask('serve', { on: true })); await assert.rejects(one.ask('drop')); await assert.rejects(one.ask('model', { use: 'chat' })); await assert.rejects(watcher.ask('run', { language: 'c', ticks: 1 }))
+})
+test('nobody writes outside their session, or who may what', async () => {
+  const s = await begin(), other = await begin(), one = await dial(s.id, s.key), add = (at: string): Commit => ({ id: crypto.randomUUID(), at, add: [{ id: crypto.randomUUID(), value: 'x' }] })
+  for (const c of [add(`${other.id}/name`), add('@here'), add(s.id), add(`${s.id}/.who`), add(`${s.id}/space/.who/read`), { id: crypto.randomUUID(), at: `${s.id}/.who`, drop: true } as Commit, { id: crypto.randomUUID(), at: s.id, drop: true } as Commit]) { const no = one.next(m => m.failed); one.send({ commit: [c] }); await no }
+  assert.ok((await dial(s.id, s.key)).may.edit)
+})
+test('what one does the other sees, and can take back', async () => {
+  const s = await begin(), [a, b] = await Promise.all([dial(s.id, s.key), dial(s.id, s.key)]), was = a.graph.at(`${s.id}/seed`).one?.value, is = (v: Value) => (m: Any) => m.commit?.some((c: Commit) => c.at === `${s.id}/seed` && c.add?.some(x => x.value === v)); let w = b.next(is(77)); a.send({ commit: [a.graph.set(`${s.id}/seed`, 77)], what: 'took another seed' }); await w; assert.equal(b.graph.at(`${s.id}/seed`).one?.value, 77)
+  w = a.next(is(was as Value)); b.send({ undo: '' }); await w; assert.equal(a.graph.at(`${s.id}/seed`).one?.value, was); w = a.next(is(77)); b.send({ redo: '' }); await w; assert.equal(a.graph.at(`${s.id}/seed`).one?.value, 77)
+})
+test('the first runs it; when that one leaves the next goes on with what it had', async () => {
+  const s = await begin(), a = await dial(s.id, s.key, true, 'A'), look = (await a.ask('links')).look, w = await dial(s.id, look, true, 'W'), b = await dial(s.id, s.key, true, 'B'); assert.equal(b.peers().host, a.me)
+  const state = await pack({ some: Int32Array.of(1, 2, 3) }), sent = Uint8Array.of(2, ...state); b.ws.send(Uint8Array.of(1, 9, 9, 9)); let seen = w.next(m => m.bytes); a.ws.send(Uint8Array.of(1, 5, 5)); assert.ok([...(await seen).bytes].includes(5), 'only from the one who runs it'); a.ws.send(sent)
+  await a.ask('links'); const given = b.next(m => m.peers && m.host === b.me); a.ws.close(); await given; const now = b.peers(); assert.equal(now.peers.length, 2); assert.equal(now.host, b.me, 'and never one who only looks'); assert.equal(w.got.some(m => m.failed), false)
+  const c = await dial(s.id, s.key, true, 'C'), taken = b.next(m => m.host === c.me); c.send({ takeover: true }); await taken
+})
+test('numbers come out of a pack as they went in', async () => {
+  const x = { a: [Int32Array.of(1, -2, 2 ** 31 - 1), { b: Float32Array.of(.5, NaN) }], c: Uint8Array.of(1, 2, 3), d: new Int8Array(0), e: 'é', f: null }; assert.deepEqual(await unpack(await pack(x)), x)
+})
+test('a model works in a session as anyone does', async () => {
+  const s = await begin(), a = await dial(s.id, s.key), list = (await mcp(`?session=${s.id.slice(1)}`, 'tools/list')).m!.result.tools as { name: string }[]; assert.ok(['look', 'rule', 'space', 'measure', 'undo'].every(n => list.some(t => t.name === n)))
+  const looked = await tool(s.id, 'look'); assert.ok(!looked.error && looked.text.length > 200); assert.equal(looked.text.includes(s.key), false)
+  const seen = a.next(m => m.steps?.length); const moved = await tool(s.id, 'settings', { seed: 5 }); assert.ok(!moved.error, moved.text); assert.equal((await seen).steps.at(-1).name, 'A model'); assert.equal(a.graph.at(`${s.id}/seed`).one?.value, 5)
+  const bad = await tool(s.id, 'rule', { text: 'nonsense {' }); assert.ok(bad.error); const m = await tool(s.id, 'measure', { ticks: 20 }); assert.ok(!m.error, m.text)
+  assert.equal((await tool(s.id, 'look', {}, FAR)).status, 401); const look = (await a.ask('links')).look as string, only = { ...FAR, authorization: `Bearer ${look}` }; assert.ok(!(await tool(s.id, 'look', {}, only)).error); assert.ok((await tool(s.id, 'settings', { seed: 6 }, only)).error)
+  assert.equal((await fetch(`${base}/mcp`, { method: 'POST', headers: { origin: base }, body: '{}' })).status, 403)
+})
+test('measuring and other languages run here, and give the same world', async () => {
+  const s = await begin(), a = await dial(s.id, s.key, false), w = new World(setupOf(a.graph, s.id)); w.run(12); const has = await a.ask('languages') as string[]; await Promise.all(has.filter(l => l !== 'wgsl').map(async language => assert.equal((await a.ask('run', { language, ticks: 12 })).hash, w.hash(), language)))
+  const m = await a.ask('measure', { ticks: 30, seeds: 2, around: true }); assert.equal(m.rows.at(-1).tick, 30); assert.ok(m.shells.length)
+})
+test('beginning and seeing sessions is for who has it running', async () => {
+  const s = await begin(); assert.ok((await (await fetch(`${base}/sessions`)).json() as Any).sessions.some((x: Any) => x.id === s.id)); assert.deepEqual((await (await fetch(`${base}/sessions`, { headers: FAR })).json() as Any).sessions, []); await assert.rejects(begin('vacuum', FAR), /403/); assert.ok(await begin('vacuum', { ...FAR, 'x-owner': owner }))
+  assert.equal((await fetch(`${base}/sessions`, { method: 'POST', body: '{}' })).status, 400); assert.equal((await fetch(`${base}/sessions`, { method: 'POST', headers: { 'x-new': '1', origin: 'https://example.com' }, body: '{}' })).status, 403)
+  for (const path of ['/recordings/gravity.rain/meta.json', '/recordings/..%2f..%2f/package.json?t=x', '/.data/owner', '/server/main.ts', '/%2e%2e/package.json']) assert.ok([400, 403, 404].includes((await fetch(base + path)).status), path)
+  const a = await dial(s.id, s.key), t = a.first.welcome.ticket; for (const p of ['..%2f..', '%2e%2e']) assert.equal((await fetch(`${base}/recordings/${p}/package.json?t=${t}`)).status, 404)
+})

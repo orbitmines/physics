@@ -59,11 +59,24 @@ export class View {
   private kinds: Kind[] = []
   private inside: Uint8Array | null = null
   private besides: Float32Array | null = null
-  private drawnAt: Float32Array | null = null
   private free: Extra | null = null
   private frame = 0
   dirty = true
   seen = 0
+  /** What is covered at each side of the canvas, in pixels: what is seen is fitted into the rest. */
+  room = { left: 0, right: 0, top: 0, bottom: 0 }
+  /** Whether someone turned it: until then it keeps itself in view. */
+  private own = false
+  private fitted: Float32Array | undefined
+  leave(room: View['room']) { if ((['left', 'right', 'top', 'bottom'] as const).every(k => this.room[k] === room[k])) return; this.room = room; this.dirty = true; if (!this.own) this.fit(this.space, this.fitted) }
+  /** Each part of the canvas that shows a world, from where to where, and the middle of what is not covered of it. */
+  areas(): { from: number, to: number, x: number, y: number, wide: number, high: number }[] {
+    const W = this.canvas.clientWidth, H = this.canvas.clientHeight, { left, right, top, bottom } = W - this.room.left - this.room.right > 240 && H - this.room.top - this.room.bottom > 160 ? this.room : { left: 0, right: 0, top: 0, bottom: 0 }, high = H - top - bottom, y = top + high / 2
+    if (!this.split) return [{ from: 0, to: W, x: left + (W - left - right) / 2, y, wide: W - left - right, high }]
+    const wide = (W - left - right) / 2, mid = left + wide; return [{ from: 0, to: mid, x: left + wide / 2, y, wide, high }, { from: mid, to: W, x: mid + wide / 2, y, wide, high }]
+  }
+  /** The camera, moved so that what it looks at is in the middle of an area. */
+  private onto(a: { from: number, to: number, x: number, y: number }) { const w = a.to - a.from, H = this.canvas.clientHeight, M = this.matrix(w / H), X = (a.x - (a.from + a.to) / 2) / (w / 2), Y = -(a.y - H / 2) / (H / 2); for (const c of [0, 4, 8, 12]) { M[c] += X * M[c + 3]; M[c + 1] += Y * M[c + 3] } return M }
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas; const gl = canvas.getContext('webgl2', { antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('This browser has no WebGL, which the picture is drawn with')
     this.gl = gl; this.programs = [POINTS, RAYS, LINES].map(([v, f]) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) ?? ''); gl.attachShader(p, x) } gl.linkProgram(p); return p })
@@ -73,9 +86,9 @@ export class View {
   /** Something else than a session's world: points and their colours, as they are. */
   draw(x: Extra | null) { this.free = x; this.dirty = true; if (x) this.fill(this.sides[0], x.points, x.colours, x.sizes, new Float32Array(0)) }
   fit(space: Space | null = this.space, from?: Float32Array) {
-    const at = from ?? space?.drawn; if (!at?.length) return; const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
+    const at = from ?? space?.drawn; if (!at?.length) return; this.own = false; this.fitted = from; const a = this.areas()[0], H = this.canvas.clientHeight || 1, k = Math.max(1, .8 * H / a.high, .8 * H / a.wide); const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
     for (let i = 0; i < at.length; i++) { low[i % 3] = Math.min(low[i % 3], at[i]); high[i % 3] = Math.max(high[i % 3], at[i]) }
-    const size = Math.max(2, Math.hypot(...low.map((l, i) => high[i] - l))), flat = high[2] - low[2] < .01; this.camera = { yaw: flat ? 0 : .7, pitch: flat ? Math.PI / 2 - .001 : .42, far: size * (flat ? .95 : 1.05), at: low.map((l, i) => (l + high[i]) / 2) as Camera['at'] }; this.dirty = true
+    const size = Math.max(2, Math.hypot(...low.map((l, i) => high[i] - l))), flat = high[2] - low[2] < .01; this.camera = { yaw: flat ? 0 : .7, pitch: flat ? Math.PI / 2 - .001 : .42, far: size * (flat ? .95 : 1.05) * k, at: low.map((l, i) => (l + high[i]) / 2) as Camera['at'] }; this.dirty = true
   }
   /** What there is now, and how it is to be seen. */
   dress(space: Space, theory: Theory, shown: Shown | null, look: Look) {
@@ -148,9 +161,9 @@ export class View {
     const { gl, canvas } = this, ratio = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; this.dirty = true }
     if (!this.dirty && this.phase >= 1 || !w || !h) return; this.dirty = false; this.frame++
     gl.viewport(0, 0, w, h); gl.clearColor(.027, .027, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-    const many = this.split ? 2 : 1
-    for (let i = 0; i < many; i++) {
-      const vw = Math.floor(w / many), M = this.matrix(vw / h), s = this.sides[i], [points, rays, lines] = this.programs; gl.viewport(i * vw, 0, vw, h); const u = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n)
+    const areas = this.areas()
+    for (let i = 0; i < areas.length; i++) {
+      const vx = Math.round(areas[i].from * ratio), vw = Math.round(areas[i].to * ratio) - vx, M = this.onto(areas[i]), s = this.sides[i], [points, rays, lines] = this.programs; gl.viewport(vx, 0, vw, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(vx, 0, vw, h); const u = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n)
       const line = (b: WebGLBuffer, n: number, c: [number, number, number, number]) => { gl.useProgram(lines); gl.uniformMatrix4fv(u(lines, 'M'), false, M); gl.uniform4f(u(lines, 'colour'), ...c); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); for (const k of [1, 2, 3]) { gl.disableVertexAttribArray(k) } for (const k of [0, 1, 2, 3]) gl.vertexAttribDivisor(k, 0); gl.drawArrays(gl.LINES, 0, n) }
       if (this.look?.links && !this.free) { this.edges(); line(this.links!, this.linked, [.5, .5, .65, Math.min(.5, 40 / Math.sqrt(this.linked + 1))]) }
       if (this.folded && i === 0 && !this.free) line(this.folds, this.folded, [...FOLD, .22])
@@ -167,11 +180,11 @@ export class View {
         gl.bindBuffer(gl.ARRAY_BUFFER, this.ring); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(xs), gl.DYNAMIC_DRAW); gl.vertexAttrib4f(1, c[0], c[1], c[2], c[3]); gl.vertexAttrib1f(2, 1.15 * this.space.step); put(this.ring, null, null, xs.length / 3, 1)
       }
     }
-    void this.drawnAt
+    gl.disable(gl.SCISSOR_TEST)
   }
   /** The point nearest to somewhere on the screen, or -1. */
   pick(x: number, y: number): number {
-    const { space, canvas } = this; if (!space || this.free) return -1; const W = canvas.clientWidth / (this.split ? 2 : 1), H = canvas.clientHeight, M = this.matrix(W / H), X = x % W; let best = -1, least = 20 * 20, depth = Infinity; const m = this.shown[0]
+    const { space, canvas } = this; if (!space || this.free) return -1; const area = this.areas().find(a => x < a.to); if (!area) return -1; const W = area.to - area.from, H = canvas.clientHeight, M = this.onto(area), X = x - area.from; let best = -1, least = 20 * 20, depth = Infinity; const m = this.shown[0]
     for (let n = 0; n < space.P; n++) {
       if ((this.inside && !this.inside[n]) || (m && !m.there[n]) || space.holes?.[n]) continue; const a = space.drawn[n * 3], b = space.drawn[n * 3 + 1], c = space.drawn[n * 3 + 2], w = M[3] * a + M[7] * b + M[11] * c + M[15]; if (w <= 0) continue
       const px = ((M[0] * a + M[4] * b + M[8] * c + M[12]) / w + 1) / 2 * W, py = (1 - (M[1] * a + M[5] * b + M[9] * c + M[13]) / w) / 2 * H, d = (px - X) ** 2 + (py - y) ** 2, close = Math.max(20, 160 / w * space.step) ** 2
@@ -179,9 +192,9 @@ export class View {
       if (d > Math.min(close, 900)) continue; if (d < least * .25 || (d < Math.max(least, 64) * 1.2 && w < depth)) { least = Math.max(d, 4); depth = w; best = n }
     } return best
   }
-  turn(dx: number, dy: number) { this.camera.yaw -= dx * .006; this.camera.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.camera.pitch + dy * .006)); this.dirty = true }
-  shift(dx: number, dy: number) { const { yaw, pitch, far } = this.camera, k = far * .9 / Math.max(1, this.canvas.clientHeight), R = [Math.cos(yaw), Math.sin(yaw), 0], U = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(yaw) * Math.sin(pitch), Math.cos(pitch)]; for (const i of [0, 1, 2] as const) this.camera.at[i] += -dx * k * R[i] + dy * k * U[i]; this.dirty = true }
-  zoom(by: number) { this.camera.far = Math.max(1, Math.min(5000, this.camera.far * by)); this.dirty = true }
+  turn(dx: number, dy: number) { this.own = true; this.camera.yaw -= dx * .006; this.camera.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.camera.pitch + dy * .006)); this.dirty = true }
+  shift(dx: number, dy: number) { this.own = true; const { yaw, pitch, far } = this.camera, k = far * .9 / Math.max(1, this.canvas.clientHeight), R = [Math.cos(yaw), Math.sin(yaw), 0], U = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(yaw) * Math.sin(pitch), Math.cos(pitch)]; for (const i of [0, 1, 2] as const) this.camera.at[i] += -dx * k * R[i] + dy * k * U[i]; this.dirty = true }
+  zoom(by: number) { this.own = true; this.camera.far = Math.max(1, Math.min(5000, this.camera.far * by)); this.dirty = true }
   get flat(): number[] { const { yaw, pitch, far, at } = this.camera; return [yaw, pitch, far, ...at] }
-  set flat(v: number[]) { this.camera = { yaw: v[0], pitch: v[1], far: v[2], at: [v[3], v[4], v[5]] }; this.dirty = true }
+  set flat(v: number[]) { this.own = true; this.camera = { yaw: v[0], pitch: v[1], far: v[2], at: [v[3], v[4], v[5]] }; this.dirty = true }
 }
