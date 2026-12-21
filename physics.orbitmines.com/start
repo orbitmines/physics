@@ -1,0 +1,11 @@
+#!/bin/sh
+# Starts it with a Node that is new enough, wherever that is. `./start` for this computer, `./start share` for your network.
+cd "$(dirname "$0")" || exit 1
+fits() { [ -x "$1" ] && "$1" -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 23 || (a === 23 && b >= 6) || (a === 22 && b >= 18) ? 0 : 1)' 2>/dev/null; }
+node=$(command -v node)
+if ! fits "$node"; then node=; for n in $(ls -d "$HOME"/.nvm/versions/node/*/bin/node 2>/dev/null | sort -rV); do if fits "$n"; then node=$n; break; fi; done; fi
+[ -n "$node" ] || { echo "This needs Node 22.18 or newer: nvm install 24"; exit 1; }
+PATH="$(dirname "$node"):$PATH"; export PATH
+[ -d node_modules/esbuild ] || npm install || exit 1
+[ "$1" = share ] && { HOST=0.0.0.0; export HOST; shift; }
+exec node server/main.ts "$@"

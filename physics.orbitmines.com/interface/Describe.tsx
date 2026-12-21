@@ -22,13 +22,13 @@ const ASKS: Record<Kind, [string, string[]]> = {
 }
 const DOES: Record<string, string> = { look: 'Looking at what there is', words: 'Reading how it is written', rule: 'Writing the rule', theory: 'Writing the rules', space: 'Shaping space', body: 'Placing a body', by_hand: 'Doing it in space', settings: 'Setting it up', show: 'Changing how it is seen', choose: 'Choosing points', offer: 'Trying what to offer', equation: 'Reading what it comes to', measure: 'Measuring', picture: 'Looking at the picture', presets: 'Finding something near', undo: 'Taking something back' }
 
-export function Describe({ link, kind, of, small, done }: { link: Link, kind: Kind, of?: string, small?: boolean, done?: () => void }) {
+export function Describe({ link, kind, of, small, done }: { link: Link, kind: Kind, of?: string, small?: boolean | string, done?: () => void }) {
   const [x, setX] = useState(''), [asked, setAsked] = useState(''), [open, setOpen] = useState(!small); if (!link.talks) return null
   const [hint, some] = ASKS[kind], { graph, id } = link, talk = (k: string) => graph.at(`${id}/talk/${k}`).one?.value as unknown as Talk | undefined, mine = asked ? talk(asked) : undefined
   const answer = mine && graph.children(`${id}/talk`).map(talk).filter((t): t is Talk => !!t?.who?.startsWith('@model') && t.when >= mine.when).sort((a, b) => a.when - b.when)[0]
   const busy = !!mine && !answer, steps = mine ? link.steps.filter(s => s.who.startsWith('@model') && s.when >= mine.when && (!answer || s.when <= answer.when + 1000) && !s.undone) : []
   const say = (text: string) => { if (!text.trim() || link.saying) return; if (!link.joined) return link.tell('Not connected'); setAsked(link.say(text, { kind, ...(of ? { key: of } : {}) })); setX(''); done?.() }
-  if (!open) return <button type="button" className="chip words" onClick={() => setOpen(true)}><Icon of="talk" size={13} />Say what it should do</button>
+  if (!open) return <button type="button" className="chip words" onClick={() => setOpen(true)}><Icon of="talk" size={13} />{typeof small === 'string' ? small : kind === 'points' ? 'Say which' : 'Say what it should do'}</button>
   return <div className="describe"><form onSubmit={e => { e.preventDefault(); say(x) }}><Icon of="talk" size={16} /><textarea rows={x.length > 44 ? 3 : 1} value={x} placeholder={answer ? 'What should be different?' : hint} aria-label={hint} onChange={e => setX(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); say(x) } }} />{link.saying ? <Button icon="stop" small title="Stop it" act={() => void link.ask('hush')} /> : x.trim() && <Button icon="light" small title="Make it" act={() => say(x)} />}</form>
     {!mine && <span className="chips tiny">{some.map(s => <button type="button" className="chip" key={s} onClick={() => setX(s)}>{s}</button>)}</span>}
     {busy && <p className="note doing">{link.saying?.tool ? DOES[link.saying.tool] ?? link.saying.tool : link.saying?.text || 'Thinking'}…</p>}
@@ -41,7 +41,7 @@ export function Offered({ link }: { link: Link }) {
   const { graph, id } = link, o = graph.at(`${id}/offer`).one?.value as unknown as Offer | null | undefined; if (!o?.options?.length) return null
   const close = () => link.commit(graph.set(`${id}/offer`, null))
   return <div className="offer panel"><header><div><b>{o.question || 'Which one do you mean?'}</b> <small>{o.name}</small></div><i /><Button icon="close" small title="None of these" act={close} /></header><div className="options">{o.options.map((x, i) => <One key={`${o.when}${i}`} link={link} x={x} take={() => { link.done(`took "${x.name}"`, ...does(graph, x), graph.set(`${id}/offer`, null)) }} />)}</div>
-    <Describe link={link} kind="setup" small done={close} /></div>
+    <Describe link={link} kind="setup" small="None of these: say it another way" done={close} /></div>
 }
 const does = (graph: Graph, x: Offer['options'][number]) => x.does.map(d => d.drop ? graph.drop(d.at) : graph.set(d.at, d.value as Value))
 function One({ link, x, take }: { link: Link, x: Offer['options'][number], take: () => void }) {

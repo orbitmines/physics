@@ -33,6 +33,9 @@ A discrete theory of physics (and the continuous theory derived from it), writte
 
 Projects are folders with a `.project.ray`; scope is directory-derived, there are no imports.
 
+`physics.orbitmines.com/` is an editor to draw, describe and run rules, in TypeScript that follows Ray so `.ray` can replace it: see its
+[README](physics.orbitmines.com/README.md). It is written by hand, not generated.
+
 ## Commands (from the repo root, after `npm install`)
 
 - `npx ray <file-or-project>` — run Ray

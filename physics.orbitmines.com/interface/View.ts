@@ -127,7 +127,7 @@ export class View {
       const v = values[n] / whole, body = m.source[n] >= 0, t = tones[n]
       if (body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(1, .72, .35, .95); size.push(.85 * near * look.size) }
       if (t && v > .004 && !(body && look.points !== 'density')) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...t, Math.min(1, v ** .8 * strength * dense)); size.push((flat ? 1.02 : .35 + .55 * Math.sqrt(v)) * near * look.size) }
-      else if (look.dark && !body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(.55, .55, .65, .28 * Math.max(.35, dense)); size.push(.09 * near * look.size) }
+      else if (look.dark && !body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(.55, .55, .65, .5 * Math.max(.35, dense)); size.push(.14 * near * look.size) }
       if (this.besides && this.besides[n] > .03) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...BESIDE, this.besides[n] * .55); size.push(.3 * near) }
     }
     const rays: number[] = []; let hidden = 0
