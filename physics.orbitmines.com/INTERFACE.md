@@ -38,7 +38,7 @@ generating the pictures applies the edits on top of it.
 
 ### Bodies (world: "From")
 - [x] **Each body its own tile**, its name written in place, with a picture of the ways it sends along, worked out from its formula over the ways a point of this space has (a line's 2, a plane's star, space's).
-- [x] Put in from the dial or the flow's body button (of what is chosen, or the middle); taken away on its tile. Dragged on the stage: still to do.
+- [x] Put in from the dial or the flow's body button (of what is chosen, or the middle); taken away on its tile; with its tile open, pressed on one of its points and dragged to another: its formula is written for where it is now (x, y, z, r and the angles), points named one by one go along.
 - [x] Where it sends: click a way in its picture to light it or not (written as a formula over the way, `i`); the formula under it, with offers from D.
 - [x] Polarity/charge only where the theory carries them, drawn on the ways (orange +, blue −); offers from D.
 - [x] When it sends: sixteen ticks to click on or off, the question about `t` under it.

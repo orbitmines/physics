@@ -32,3 +32,12 @@ test('every kind of thing that can be described has words offered for it, in eve
   const ABOUTS = ['rule', 'newrule', 'space', 'body', 'newbody', 'start', 'look', 'points', 'setup', 'hand', 'run', 'measure', 'theorem', 'picture', 'data']
   for (const t of spaces) for (const kind of ABOUTS) { const said = examples(kind, t); assert.ok(said.length, `${kind} in ${t.D}D`); if (t.D < 3) for (const s of said) assert.doesNotMatch(s, /\bball\b|\bshell\b|\bmagnets\b/, `${kind} in ${t.D}D: ${s}`) }
 })
+test('a shape moved holds where it held, moved', async () => {
+  const { moved } = await import('../session/Offers.ts'), { place } = await import('../physics/Formula.ts')
+  for (const [f, D] of [['r < 3', 3], ['abs(z) < .3 & r < 6', 3], ['abs(r - 8) < .7', 2], ['x > .5 & sign(y) > 0', 2], ['cos(θ) > .5', 3], ['sin(φ) > 0 & r < 5', 3], ['abs(x) < 2', 1], ['hypot(x, y) < 4 & max(x, y) > 1', 2]] as const) {
+    const d = [3, -2, 1.5].slice(0, D), was = formula(f), is = formula(moved(f, d, D))
+    for (let k = 0; k < 300; k++) { const p = [0, 1, 2].map(i => i < D ? Math.round((Math.sin(k * 7.3 + i * 2.1) * 9) * 2) / 2 : 0), q = p.map((v, i) => v + (d[i] ?? 0))
+      assert.equal(is.of(...place(q[0], q[1], q[2], D < 3)), was.of(...place(p[0], p[1], p[2], D < 3)), `${f} moved by ${d} at ${p}`) }
+  }
+  assert.equal(moved('max(x, 1)', [2, 0, 0], 3), 'max((x - 2), 1)'); assert.equal(moved('r < 3', [0, 0, 0], 3), 'r < 3')
+})

@@ -106,3 +106,15 @@ export function carry(f: string, from: number, to: number): string {
 }
 /** The axes a formula reads that a space of D has not: there they are always 0. */
 export const missing = (f: string | undefined, D: number) => [...new Set((f ?? '').match(/\b[yz]\b/g) ?? [])].filter(a => a === 'z' ? D < 3 : D < 2)
+/**
+ * The same shape, moved by `d` (in the numbers formulas read): every place name it reads is read from where the point was before
+ * the move. `x` becomes `(x - dx)`, `r` the distance from the new middle, and the angles round it. All at once, so nothing is
+ * moved twice.
+ */
+export function moved(f: string, d: number[], D: number): string {
+  if (!f.trim() || d.every(v => !v)) return f
+  const n = (v: number) => +v.toFixed(3), axis = (a: string, v: number) => v ? `(${a} ${v < 0 ? '+' : '-'} ${Math.abs(n(v))})` : a
+  const X = axis('x', d[0] ?? 0), Y = D > 1 ? axis('y', d[1] ?? 0) : 'y', Z = D > 2 ? axis('z', d[2] ?? 0) : 'z', R = `hypot(${[X, Y, Z].slice(0, D).join(', ')})`
+  const to: Record<string, string> = { x: X, y: Y, z: Z, r: R, φ: `atan2(${Y}, ${X})`, θ: D < 3 ? `atan2(${Y}, ${X})` : `acos(${Z} / max(${R}, 0.000000001))` }
+  return f.replace(/(?<![\p{L}\p{N}_.])([xyzrθφ])(?![\p{L}\p{N}_(])/gu, a => to[a])
+}

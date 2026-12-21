@@ -247,3 +247,4 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .numbers { display: flex; flex-direction: column; gap: 6px; } .numbers .sentence { line-height: 2; }
 .numbers .quantity > button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 1fr 84px 88px; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
 .numbers .quantity > button:hover, .numbers .quantity.on > button { background: #ffffff0c; } .numbers .quantity span { text-align: right; font-variant-numeric: tabular-nums; color: #d6d8e0; } .numbers .quantity b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carrying { position: fixed; left: 50%; bottom: 196px; transform: translateX(-50%); z-index: 7; background: #ffa02a22; border: 1px solid #ffa02a88; color: #ffd9a8; padding: 6px 12px; border-radius: 8px; font-size: 13px; pointer-events: none; }
