@@ -31,3 +31,8 @@ test('a picture\'s bodies are the session\'s: as laid they are the picture as it
   const heavier = placed(own.map((s, i) => i ? { ...s, mass: s.mass! * 2 } : s), 2)!; assert.ok(Math.abs(heavier[1].mx - 2 * own[1].mass! * 3e-4 / 20) < 1e-12)
   const more = placed([...own, { name: 'new', points: { at: ['-5,5,0'] }, bright: '.1', order: 2, mass: 10 }], 2)!; assert.equal(more.length, 3); assert.deepEqual([more[2].x, more[2].y, more[2].mx], [-5, 5, 10 * 3e-4 / 20])
 })
+
+test('a tile is not made of a picture that shows nothing', async () => {
+  const { blank } = await import('../session/Blank.ts'), n = 480 * 270, data = new Uint8ClampedArray(4 * n).fill(0); for (let i = 0; i < n; i++) data.set([8, 9, 13, 255], 4 * i)
+  assert.ok(blank({ data })); for (let i = 0; i < 60; i++) data.set([255, 160, 40, 255], 4 * (1000 + i)); assert.ok(!blank({ data }))
+})

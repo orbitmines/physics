@@ -32,15 +32,19 @@ export function home(): Stored {
   const s = made(`picture:${HOME}`); writeFileSync(at, JSON.stringify({ id: s.id })); return s
 }
 type Project = { kind: 'session' | 'picture' | 'preset', id: string, name: string, about: string, group: string, when?: number, thumb?: string, link?: string, mine?: boolean }
-const thumbOf = (id: string) => existsSync(join(thumbs, `${id.slice(1)}.webp`)) ? `/thumbs/${id.slice(1)}.webp` : undefined
+/** What a session looks like: as it last drew itself, or, of one that has not (or only black: a small file), the repository's still of its picture. */
+const thumbOf = (s: Stored) => {
+  const f = join(thumbs, `${s.id.slice(1)}.webp`); if (existsSync(f) && statSync(f).size > 1000) return `/thumbs/${s.id.slice(1)}.webp`
+  const of = (s.graph.at(`${s.id}/visual`).one?.value as { id?: string } | undefined)?.id; return of && pictures().some(x => x.id === of && x.snapshot) ? `/recordings/${encodeURIComponent(of)}/snapshot.png` : undefined
+}
 const published = (s: Stored) => s.graph.at(`${s.id}/published`).one?.value as { when: number } | null | undefined
 /** What there is to open, for whoever asks: their own only where they run this. */
 export function projects(here: boolean): Project[] {
   const out: Project[] = [], home_ = home().id
   for (const { id, when } of store.list()) {
     const s = store.get(id); if (!s) continue; const p = published(s), name = String(s.graph.at(`${id}/name`).one?.value ?? 'A session'), about = String(s.graph.at(`${id}/note`).one?.value ?? '')
-    if (here) out.push({ kind: 'session', id, name, about, group: id === home_ ? 'Home' : p ? 'Shared here' : 'Yours', when, thumb: thumbOf(id), link: `/s/${id.slice(1)}#${s.key}`, mine: true })
-    else if (p) out.push({ kind: 'session', id, name, about, group: 'Shared here', when: p.when, thumb: thumbOf(id), link: `/s/${id.slice(1)}#${viewing(s.key)}` })
+    if (here) out.push({ kind: 'session', id, name, about, group: id === home_ ? 'Home' : p ? 'Shared here' : 'Yours', when, thumb: thumbOf(s), link: `/s/${id.slice(1)}#${s.key}`, mine: true })
+    else if (p) out.push({ kind: 'session', id, name, about, group: 'Shared here', when: p.when, thumb: thumbOf(s), link: `/s/${id.slice(1)}#${viewing(s.key)}` })
   }
   for (const x of pictures()) { const p = picture(x.id, x.what); out.push({ kind: 'picture', id: p.id, name: p.name, about: x.what, group: p.group, thumb: x.snapshot ? `/recordings/${encodeURIComponent(x.id)}/snapshot.png` : undefined }) }
   for (const p of PRESETS) out.push({ kind: 'preset', id: p.id, name: p.name, about: p.about, group: p.group, thumb: existsSync(join(drawn, `${p.id}.webp`)) ? `/thumbs/preset/${p.id}.webp` : undefined })

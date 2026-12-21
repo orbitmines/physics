@@ -87,7 +87,7 @@ It can do what you can: rules, space, bodies, measuring, data (`datasets`, `data
 - It is only derived for rules that hold one ray a way.
 - Sizes and ticks are steps of the graph. Nothing here is in metres or seconds.
 - A formula laid beside the world is green, and marked as not made by the rules. The hydrogen presets impose no orbital.
-- The solver in `implementation/` for galaxies is not in here: those are played from their recordings. The large ones are not in git.
+- Galaxies are run by the repository's own solver, in the browser, on the graphics card. What a picture of them reads is made the first time it is asked for and kept: minutes for one galaxy, longer for all of them.
 
 ## Decided for now
 

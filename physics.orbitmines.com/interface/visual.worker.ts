@@ -1,6 +1,7 @@
 // One of this repository's pictures (visuals/visuals.ts, generated from Visual.ray), drawn live beside the page: its
 // painter on a canvas handed over, and where it is a run of the Medium, that run on the graphics card as record.gpu.ts
 // does it. What a run makes is sent back frame by frame, so that the server can keep it for the same parameters.
+import { blank } from '../session/Blank.ts'
 import { VISUALS } from '../../visuals/visuals.ts'
 import * as physics from '../../languages/physics.ts/index.ts'
 import { medium } from '../../languages/physics.ts/src/webgpu.ts'
@@ -218,7 +219,7 @@ onmessage = ({ data: m }: MessageEvent<In>) => {
   else if ('picture' in m) {
     const c = surface.ctx.canvas as OffscreenCanvas; if (m.picture === 'png') void c.convertToBlob({ type: 'image/png' }).then(picture => post({ picture }))
     // Small, for a project's tile.
-    else { const k = Math.min(1, 480 / c.width), t = new OffscreenCanvas(Math.round(c.width * k), Math.round(c.height * k)); t.getContext('2d')!.drawImage(c, 0, 0, t.width, t.height); void t.convertToBlob({ type: 'image/webp', quality: .8 }).then(picture => post({ picture, thumb: true })) }
+    else { const k = Math.min(1, 480 / c.width), t = new OffscreenCanvas(Math.round(c.width * k), Math.round(c.height * k)), tc = t.getContext('2d')!; tc.drawImage(c, 0, 0, t.width, t.height); if (!blank(tc.getImageData(0, 0, t.width, t.height))) void t.convertToBlob({ type: 'image/webp', quality: .8 }).then(picture => post({ picture, thumb: true })) }
   }
   else if ('anyway' in m) { anyway = true; void opened.then(run).catch(failed) }
   else if ('again' in m) { painter = frames ? v.paint(frames) : v.painter; if (!frames) painter.start; shown = 0; playing = true; if (frames && !frames.all[0]) post({ refill: true }) }
