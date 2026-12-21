@@ -1,12 +1,13 @@
 import './ray.ts'
 import http, { type IncomingMessage, type ServerResponse } from 'node:http'
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import { addresses, config, local, log, named, owner } from './config.ts'
 import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
+const repo_ = await import('./Repository.ts')
 const { meant } = await import('./Describing.ts')
 const { callerOf, connect, everyone, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts'), sets = await import('./Datasets.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
@@ -14,7 +15,7 @@ type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
 
 const TYPES: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webm: 'video/webm', json: 'application/json', f32: 'application/octet-stream', map: 'application/json' }
 // Rules are made into programs in the page, which is what `unsafe-eval` is for; nothing is loaded from anywhere else.
-const POLICY = `default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' ws: wss:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+const POLICY = `default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' ws: wss:; base-uri 'none'; form-action 'none'; frame-src 'self'; frame-ancestors 'none'`
 const end = (r: ServerResponse, status: number, text = '') => void r.writeHead(status, { 'content-type': 'text/plain; charset=utf-8' }).end(text)
 /** Whether this comes from the computer itself, and not through something that stands in front of it. */
 const here = (q: IncomingMessage) => !config.url && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(q.socket.remoteAddress ?? '') && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(q.headers.host ?? '') && !['x-forwarded-for', 'forwarded', 'x-real-ip', 'cf-connecting-ip', 'via'].some(h => q.headers[h])
@@ -45,6 +46,16 @@ const asks: Asks = {
   take_back_dataset: ({ may }, { id }) => { if (!may.edit) throw new Error('This link only looks'); const t = sets.takeBack(String(id)); everyone({ data: String(id), by: '' }); return t },
   doc: (_, { classes, names }) => memo_.doc((Array.isArray(classes) ? classes : []).map(String).slice(0, 8), (Array.isArray(names) ? names : []).map(String)) as unknown as Value,
   dataset_rows: (_, { text }) => sets.rowsOf(String(text)) as unknown as Value,
+  // The repository itself: only for who sits here, as it is their files and their computer that runs it.
+  repo: async ({ caller }) => { only(caller.names); return { root: basename(config.repository), ...await repo_.status(), sources: await repo_.sources(), commands: Object.entries(repo_.COMMANDS).map(([id, { name, about, names }]) => ({ id, name, about, names: names ?? '' })) } as unknown as Value },
+  repo_file: ({ caller }, { path }) => { only(caller.names); return repo_.file(String(path)) },
+  repo_write: async ({ caller }, { path, text, when }) => { only(caller.names); return await repo_.write(String(path), String(text), when === undefined || when === null ? undefined : Number(when)) },
+  repo_find: async ({ caller }, { text }) => { only(caller.names); return await repo_.find(String(text)) as unknown as Value },
+  repo_diff: async ({ caller }, { path, step }) => { only(caller.names); return step ? await repo_.show(String(step)) : await repo_.diff(String(path)) }, repo_log: async ({ caller }) => { only(caller.names); return await repo_.log() as unknown as Value },
+  repo_keep: async ({ caller }, { says, paths }) => { only(caller.names); return await repo_.keep(String(says), (paths as string[]).map(String)) as unknown as Value }, repo_back: async ({ caller }, { path }) => { only(caller.names); return await repo_.back(String(path)) },
+  repo_start: ({ caller, name }, { what, names }) => { only(caller.names); return repo_.start(String(what), (Array.isArray(names) ? names : []).map(String), name) as unknown as Value }, repo_stop: ({ caller }, { id }) => { only(caller.names); return repo_.stop(Number(id)) },
+  repo_jobs: ({ caller }) => { only(caller.names); return repo_.listed() as unknown as Value }, repo_printed: ({ caller }, { id, from }) => { only(caller.names); return repo_.printed(Number(id), Number(from) || 0) as unknown as Value },
+  theorems: () => repo_.theorems() as unknown as Value,
   theories: () => kept_.theories() as unknown as Value, keep_theory: ({ may, name }, { text }) => { if (!may.edit) throw new Error('This link only looks'); return kept_.keepTheory(String(text), name) as unknown as Value },
   recordings: () => recordings() as unknown as Value, pictures: () => pictures() as unknown as Value, projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
   // Only a program made here from the session itself, never one that was sent.
@@ -63,6 +74,9 @@ const said = (r: Room, text: string, name: string, may: { run: boolean, edit: bo
 const make = (preset?: string) => projects.made(preset); void usePreset; void PRESETS
 
 const app = await pages()
+repo_.lend(models.works)
+// What the pictures run was generated again: they are put together from it, and every one that is open is made anew.
+repo_.done(j => { if (!j.code && (j.what === 'gen' || j.what === 'pictures' || j.what === 'measure' || j.what === 'data')) void app.again().then(() => everyone({ data: '*', by: j.by }), e => log('The pictures could not be put together:', (e as Error).message)) })
 // The page itself: Next, which in development puts it together again whenever a part of it changes (and keeps what is open).
 // Without a build of it (`next build`, which `npm start` makes) it is put together as it is asked for, as in development.
 const built = existsSync(join(config.here, process.env.NEXT_DIST ?? '.next', 'BUILD_ID')); if (!config.watch && !built) log('No build of the page (npm start makes one): it is put together as it is asked for')
@@ -79,7 +93,7 @@ const server = http.createServer(async (q, r) => {
       const key = /^Bearer (.+)$/.exec(q.headers.authorization ?? '')?.[1]?.trim(), own = key ? models.lent.get(key) : undefined; if (q.headers.origin) return end(r, 403, 'Not for pages')
       if (q.method !== 'POST') return end(r, 405); const wants = url.searchParams.get('session') ?? '', s = own ? store.get(own.id) : wants ? store.get(wants.startsWith('@') ? wants : `@${wants}`) : me || key === owner ? store.latest() ?? make() : undefined
       const may = s?.may(callerOf(me && !key, key)), edit = !!own || !!may?.edit; if (!s || !(own || may?.look)) return end(r, 401, 'No session by that key')
-      const m = JSON.parse(await body(q)), o = { stored: s, room: room(s), name: own?.name ?? (String(url.searchParams.get('name') ?? q.headers['x-name'] ?? 'A model').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 40) || 'A model'), edit }
+      const m = JSON.parse(await body(q)), o = { stored: s, room: room(s), name: own?.name ?? (String(url.searchParams.get('name') ?? q.headers['x-name'] ?? 'A model').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 40) || 'A model'), edit, here: !!own || me }
       const out = Array.isArray(m) ? (await Promise.all(m.map(x => answer(x, o)))).filter(Boolean) : await answer(m, o); if (!out || (Array.isArray(out) && !out.length)) return void r.writeHead(202).end()
       return void r.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(out))
     }
@@ -143,6 +157,13 @@ const server = http.createServer(async (q, r) => {
       if (!ours(q)) return end(r, 403); const s = projects.home(), may = me || q.headers['x-owner'] === owner
       return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ id: s.id, key: may ? s.key : viewing(s.key), may: may || config.open }))
     }
+    // A theorem as the repository writes it: a page of its own, which may run nothing but itself and reach nothing.
+    const thm = /^\/theorem\/([\w.-]+)$/.exec(path)
+    if (thm) {
+      if (!tickets.has(url.searchParams.get('t') ?? '')) return end(r, 403); const got = repo_.page(thm[1]); if (!got) return end(r, 404)
+      r.setHeader('content-security-policy', `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'; sandbox allow-scripts`)
+      return void r.writeHead(200, { 'content-type': TYPES.html, 'cache-control': 'no-cache' }).end(got)
+    }
     const th = /^\/thumbs\/((?:preset\/)?[\w.-]+\.webp)$/.exec(path)
     if (th) {
       const t = tickets.get(url.searchParams.get('t') ?? '')
@@ -175,5 +196,5 @@ server.listen(config.port, config.host, () => {
   if (!local) for (const a of addresses()) log(`Others on this network: http://${a}:${config.port}, with a link you share`)
   log(`For Claude Code: claude mcp add --transport http physics http://localhost:${config.port}/mcp`)
 })
-for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { models.close(); store.close(); process.exit(0) })
+for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { models.close(); repo_.close(); store.close(); process.exit(0) })
 process.on('uncaughtException', e => log('uncaught:', e)); process.on('unhandledRejection', e => log('unhandled:', e))

@@ -11,6 +11,7 @@ import { LOOK, clockOf, eventsOf, key, levelOf, lookOf, setupOf, sourcesOf, useP
 import { PRESETS, picture } from '../session/Presets.ts'
 /** Something to open, as the server lists it (server/Projects.ts). */
 export type Project = { kind: 'session' | 'picture' | 'preset', id: string, name: string, about: string, group: string, when?: number, thumb?: string, link?: string, mine?: boolean }
+import { INKS, STRIP, onLine, type Strip } from '../session/Strip.ts'
 import { csv, type Measured } from '../session/Measure.ts'
 import { shownAs, type Recording } from '../session/Recording.ts'
 import { pack } from '../session/Pack.ts'
@@ -84,9 +85,26 @@ export function Start({ link, pick }: { link: Link, pick: Pick }) {
 }
 
 // ---- How it is seen ----
+const triplet = (c: string) => '#' + (c.match(/\d+/g) ?? ['0', '0', '0']).slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join(''), numbers = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')
+/** The ink of a strip, each part of it with what the repository says it is (Ink, Strip.ray), and what is read when in a tick. */
+function Inked({ link, strip, set }: { link: Link, strip: Strip, set: (s: Strip) => void }) {
+  const [docs, setDocs] = useState<Record<string, string>>({}), may = link.may.edit, carried = link.setup?.theory.carried.length, bodies = !!link.setup?.sources.length
+  useEffect(() => { void link.ask<Record<string, string>>('doc', { classes: ['Ink'], names: ['every', 'even', 'middle', 'top', 'centre', 'span', 'behind', 'front', 'head', 'dot', 'line'] }).then(setDocs).catch(() => { }) }, [])
+  const says = (k: string, own: string) => docs[k] ? docs[k][0].toUpperCase() + docs[k].slice(1) : own
+  const colours: [keyof typeof INKS, string][] = [['back', 'the ground'], ['neutral', carried ? 'a ray with no sign' : 'rays and points'], ...(carried ? [['plus', 'a ray +'], ['minus', 'a ray −']] as [keyof typeof INKS, string][] : []), ...(bodies ? [['source', 'a body']] as [keyof typeof INKS, string][] : [])]
+  const slide = (k: 'behind' | 'front' | 'head' | 'dot' | 'line', name: string, given: number) => <Slide key={k} label={name} value={strip[k] ?? given} min={0} max={1} step={.02} set={x => set({ ...strip, [k]: x })} />
+  return <><h3>Colours</h3><div className="fields">{colours.map(([k, name]) => { const now = strip[k] ?? INKS[k]; return <label key={k} className={`row swatched${now !== INKS[k] ? ' changed' : ''}`}><input type="color" value={k === 'back' ? now : triplet(now)} disabled={!may} onChange={e => set({ ...strip, [k]: k === 'back' ? e.target.value : numbers(e.target.value) })} /><span>{name}</span></label> })}</div>
+    <h3>How strongly each part is drawn</h3>{slide('front', 'Where a ray goes', 1)}{slide('behind', 'Where it came from', .32)}{slide('head', 'Its head', .97)}{slide('dot', 'A point', .6)}{slide('line', 'The line', .16)}
+    <h3>Its points</h3>{([['every', 'Every point, not only those a ray is at'], ['even', 'Evenly apart, so a fold closes the line up'], ['middle', 'A fold in the middle of what it holds']] as const).map(([k, name]) => <span key={k} title={says(k, name)}><Check value={!!strip[k]} set={v => set({ ...strip, [k]: v })}>{name}</Check></span>)}
+    <div className="fields"><label className="row" title={says('span', '')}><span>points shown to each side</span><Num value={strip.span ?? 0} min={0} max={200} step={.1} set={x => set({ ...strip, span: x || undefined })} /></label><label className="row" title={says('centre', '')}><span>the middle of it is at</span><Num value={strip.centre ?? 0} min={-2000} max={2000} step={.5} set={x => set({ ...strip, centre: x })} /></label><label className="row" title={says('top', '')}><span>room above, for what a body does</span><Num value={strip.top ?? 0} min={0} max={80} step={2} set={x => set({ ...strip, top: x })} /></label></div>
+    <h3>What a tick shows</h3><p className="note">When in a tick the world is read, and for how many frames that is held.</p><div className="fields">{strip.reads.map((r, i) => <label key={i} className="row"><span>{r.after ? `after ${r.after}` : 'when it is over'}{r.steps && r.steps > 1 ? r.closed[1] > r.closed[0] ? ', a fold sliding shut' : ', a fold sliding open' : r.folded ? r.closed[0] ? ', folded' : ', opened' : ''}</span><Num value={r.frames} min={1} max={400} set={x => set({ ...strip, reads: strip.reads.map((q, k) => k === i ? { ...q, frames: x } : q) })} /></label>)}</div></>
+}
 export function Seen({ link, view }: { link: Link, view: View }) {
   const { graph, id } = link, l = lookOf(graph, id), set = (x: Partial<Look>) => put(link, 'look', { ...l, ...x }, 'changed how it is seen'), carried = (graph.at(`${id}/theory/carried`).one?.value as string[] | undefined) ?? [], D = link.space?.D ?? 3
+  const line = link.setup && onLine(link.setup), as = line && <One label="Drawn as" value={l.strip ? 'strip' : 'space'} of={[['strip', 'a strip', 'One lane, as the repository draws a rule on a line: a head and two bars for a ray, a square for a body'], ['space', 'points in space', 'Every point and ray where it is']]} set={v => set({ strip: v === 'strip' ? l.strip ?? STRIP : undefined })} />
+  if (line && l.strip) return <><h2>How it is seen</h2><Describe link={link} kind="look" />{as}<Inked link={link} strip={l.strip} set={strip => set({ strip })} /><span className="chips"><Button small title="All of it in view" keys="F" act={() => view.fit()}>All in view</Button></span></>
   return <><h2>How it is seen</h2><Describe link={link} kind="look" />
+    {as}
     <One label="Run as" value={levelOf(graph, id)} of={[['rays', 'rays', 'Every ray there or not, by the rules themselves'], ['field', 'field', 'How likely each ray is: the continuous form, derived from the same rules'], ['both', 'beside each other']]} set={(v: Level) => put(link, 'level', v, v === 'both' ? 'put rays and field beside each other' : `ran it as ${v}`)} />
     <One label="Points show" value={l.points} of={[['lit', 'how much is lit'], ...(carried.includes('polarity') ? [['polarity', 'polarity']] as const : []), ...(carried.includes('charge') ? [['charge', 'charge']] as const : []), ['folds', 'folds'], ['density', 'points held'], ['met', 'space gone'], ['made', 'space made'], ['flow', 'which way it flows'], ['nothing', 'nothing']] as [Look['points'], string][]} set={points => set({ points })} />
     <One label="Rays" value={l.rays} of={[['yes', 'every one'], ['flow', 'where they go, on the whole'], ['no', 'none']]} set={rays => set({ rays })} />

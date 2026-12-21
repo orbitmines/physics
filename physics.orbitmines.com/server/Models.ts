@@ -75,7 +75,7 @@ function claude(room: Room): Talking {
 }
 
 function chat(room: Room): Talking {
-  const { stored } = room, { url, model, key, name } = settings.chat, o = { stored, room, name, edit: true }
+  const { stored } = room, { url, model, key, name } = settings.chat, o = { stored, room, name, edit: true, here: true }
   const messages: any[] = [{ role: 'system', content: SYSTEM }]; let stop: AbortController | undefined, turn = Promise.resolve()
   const go = async (text: string) => {
     const part = randomBytes(4).toString('hex'); stop = new AbortController(); messages.push({ role: 'user', content: text }); room.all({ say: { id: part, text: '', name } })

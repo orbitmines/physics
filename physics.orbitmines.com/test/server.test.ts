@@ -160,3 +160,9 @@ test('every dataset is read and changed the same way by a page and a model; a ch
   assert.ok(!(await tool(s.id, 'take_back_dataset', { id })).error); assert.deepEqual(JSON.parse((await tool(s.id, 'dataset', { id })).text).columns.v, [10, 20])
   assert.ok((await tool(s.id, 'change_dataset', { id: '../x', csv: 'a\n1\n' })).error)
 })
+test('the repository is only for who sits here, and for a model only where it is lent', async () => {
+  const s = await begin(), far = await dial(s.id, s.key), near = await dial(s.id, s.key, false); assert.ok((await near.ask('repo')).sources.length)
+  for (const [ask, args] of [['repo', {}], ['repo_file', { path: 'README.md' }], ['repo_write', { path: 'x.md', text: 'x' }], ['repo_find', { text: 'class' }], ['repo_diff', { path: 'x' }], ['repo_log', {}], ['repo_keep', { says: 'x', paths: [] }], ['repo_back', { path: 'x' }], ['repo_start', { what: 'test' }], ['repo_stop', { id: 1 }], ['repo_jobs', {}], ['repo_printed', { id: 1 }]] as const) await assert.rejects(far.ask(ask, args), ask)
+  const { m } = await mcp(`?session=${s.id.slice(1)}`, 'tools/list'); assert.equal(m!.result.tools.some((t: { name: string }) => t.name.startsWith('project')), false)
+  assert.equal((await fetch(`${base}/theorem/gravity.law`)).status, 403)
+})

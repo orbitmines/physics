@@ -22,6 +22,7 @@ export type In =
   | { open: { id: string, /** None: this one only runs it, and another draws it. */ canvas?: OffscreenCanvas, params: Params, look?: Look, fetch: string, ticket: string } }
   | { frames: ArrayBuffer, from: number } | { cached: number } | { play: boolean } | { again: true } | { speed: number } | { picture: 'png' | 'thumb' } | { look: Look }
   | { inspect: { x: number, y: number } }
+import type { Strip } from './Strip.ts'
 /**
  * A WORLD A PICTURE LAYS, as the repository's code laid it before running it: its lattice, its points, the rays lit on them,
  * its sources (with the plan of a scripted one), and which rules it runs, a tick at a time (all of them, or those named).
@@ -30,6 +31,10 @@ export type Seed = {
   geometry: string, seed: number, margin: number, ticks: number, rules: string[] | 'all'
   points: number[][], rays: { at: number[], way: number[] }[]
   sources: { at: number[], plan?: string[], weight?: number, moves: boolean, momentum: number[] }[]
+  /** How it is filmed, where it is a strip (Strip.ts). */
+  strip?: Strip
+  /** What it reads, lane by lane, and for how many frames each: which coins it threw is told from that (Laid.ts). */
+  lanes?: { points: number[], sides: number[][], sources: number[] }[], per?: number
 }
 export type About = {
   /** The worlds it lays, where it is drawn from a world of rays: what the session is made of, so it is edited as any world. */

@@ -231,14 +231,14 @@ class Lowering {
     }
     if (x.is === 'vertex') {
       if (name === 'unfold') {
-        this.touched.returns = true
+        this.touched.returns = this.makes = true
         this.loop(x.n, (_, r) => this.out.push(`folds[${r}] = 0`))
         const back = this.hold(`into[${x.n}] < 0 ? last[${x.n}] - 1 : ${x.n}`)
         const body = this.apart(() => {
           if (this.readings.grows === 'yes') {
             const way = this.fresh(); this.out.push(`${way} := -1`)
-            this.loop(x.n, (_, r) => { const q = this.hold(`across[${r}]`); this.when(`${way} < 0 & ${q} >= 0`, () => { const m = this.point(q); this.when(`there[${m}] == 0`, () => this.out.push(`${way} = ${m}`)) }) })
-            this.out.push(`if ${way} >= 0 {\nthere[${way}] = 1\n} else {\ndensity[${x.n}] = density[${x.n}] + 1\n}`)
+            this.loop(x.n, (_, r) => { const q = this.hold(`across[${r}]`); this.when(`${way} < 0 & ${q} >= 0`, () => { const m = this.point(q); this.when(`there[${m}] != 1`, () => this.out.push(`${way} = ${m}`)) }) })
+            this.out.push(`if ${way} >= 0 {\nthere[${way}] = 2\n} else {\ndensity[${x.n}] = density[${x.n}] + 1\n}`)
           } else this.out.push(`density[${x.n}] = density[${x.n}] + 1`)
         })
         this.out.push(`if ${back} >= 0 {\nreturning[${back}] = 1\n} else {\n${body}\n}`, `made[${x.n}] = made[${x.n}] + 1`, `made_at[${x.n}] = tick + 1`)
@@ -261,13 +261,16 @@ class Lowering {
     this.no(`"${name}" can't be done to a ${x.is}`)
   }
   turning = false
-  /** A point of space on the other side of a way: made where there is none yet, one more where there is. */
-  private room(m: string) { this.out.push(`if there[${m}] == 0 {\nthere[${m}] = 1\n} else {\ndensity[${m}] = density[${m}] + 1\n}`) }
+  /** Whether it can make a point of space stand. */
+  makes = false
+  /** A point of space on the other side of a way: made where there is none yet (2: it stands when the pass is over, so nothing in the pass sees it), one more where there is. */
+  private room(m: string) { this.makes = true; this.out.push(`if there[${m}] != 1 {\nthere[${m}] = 2\n} else {\ndensity[${m}] = density[${m}] + 1\n}`) }
   land(r: string, to: string) {
+    this.makes = true
     this.when(`${to} >= 0`, () => {
       this.out.push(`arriving[${to}] = arriving[${to}] + active[${r}]`, `came[${to}] = ${r} + 1`)
       for (const f of this.theory.carried) this.out.push(`arriving_${f}[${to}] = arriving_${f}[${to}] + ${f}[${r}]`)
-      const m = this.point(to); this.out.push(`if there[${m}] == 0 {\nthere[${m}] = 1\n}`)
+      const m = this.point(to); this.out.push(`if there[${m}] != 1 {\nthere[${m}] = 2\n}`)
     })
   }
   /** One step round the field beside it: `q v × B`, on what ways there are. In a plane the field is the net polarity, out of it. */
@@ -460,6 +463,7 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
   else out.push(K(name, rule.over === 'Vertex' ? 'points' : 'rays', `if there[${rule.over === 'Vertex' ? 'n' : 'quotient(r, W)'}] == 1 {\n${body}\n}`))
 
   // The pass is over: what it put aside is made so.
+  if (l.makes) out.push(K(`${name}_there`, 'points', 'if there[n] == 2 {\nthere[n] = 1\n}'))
   if (l.touched.light || l.touched.fields) {
     const lines: string[] = []
     if (l.touched.light) lines.push(`if took[r] > 0 | gave[r] > 0 {\nactive[r] = ${readings.holds === 'many' && !theory.carried.length ? 'max(0, active[r] - took[r]) + gave[r]' : readings.holds === 'xor' ? 'took[r] > 0 ? 0 : (active[r] + gave[r]) % 2' : 'took[r] > 0 ? 0 : 1'}\ntook[r] = 0\ngave[r] = 0\n}`)
@@ -591,7 +595,7 @@ ${l.out.join('\n')}
 }`
 }
 
-/** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). */
+/** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. */
 function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel): Kernel[] {
   return [
     K(name, 'sources', `going[s] = 0
@@ -600,11 +604,17 @@ if ${where} {
 px := momentum[s * 3]
 py := momentum[s * 3 + 1]
 pz := momentum[s * 3 + 2]
-size := max(1, root(mass[s] * mass[s] + px * px + py * py + pz * pz))
+most := max(max(mass[s], max(px, 0 - px)), max(max(py, 0 - py), max(pz, 0 - pz)))
+fine := max(1, quotient(20000, max(1, most)))
+m := mass[s] * fine
+px = px * fine
+py = py * fine
+pz = pz * fine
+size := max(1, root(m * m + px * px + py * py + pz * pz))
 advance[s * 3] = advance[s * 3] + quotient(px * 1024, size)
 advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * 1024, size)
 advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * 1024, size)
-most := 0
+most = 0
 Array.range(WAYS).for(d => {
 along := advance[s * 3] * offset[d * 3] + advance[s * 3 + 1] * offset[d * 3 + 1] + advance[s * 3 + 2] * offset[d * 3 + 2]
 if along > most & along >= 1024 * (offset[d * 3] * offset[d * 3] + offset[d * 3 + 1] * offset[d * 3 + 1] + offset[d * 3 + 2] * offset[d * 3 + 2]) {

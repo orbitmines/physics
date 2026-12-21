@@ -11,12 +11,15 @@ import THEORIES from './theories.ts'
 
 export { THEORIES }
 export type Level = 'rays' | 'field' | 'both'
+import type { Strip } from './Strip.ts'
 export type Look = {
   /** What a point is coloured by. */
   points: 'nothing' | 'lit' | 'polarity' | 'charge' | 'density' | 'folds' | 'met' | 'made' | 'space' | 'flow'
   rays: 'yes' | 'no' | 'flow'
   /** How many ticks before the one shown are drawn beside it, a row each: a world's history as one picture. */
   history?: number
+  /** A world on a line drawn as the repository's strips are, and how. */
+  strip?: Strip
   /** Averaged since this was put on: a long exposure. */
   exposure: boolean
   /** Only the points for which this holds are shown, so that one can look inside. */
@@ -26,7 +29,7 @@ export type Look = {
   beside: string
 }
 export const LOOK: Look = { points: 'lit', rays: 'yes', exposure: false, where: '', size: 1, strength: 1, links: false, folded: true, dark: true, beside: '' }
-export type Clock = { playing: boolean, speed: number, /** Somewhere to go to; `n` so that the same tick can be asked for twice. */ to?: { tick: number, n: string }, until?: number, /** One rule further, each time this is another. */ rule?: string }
+export type Clock = { playing: boolean, speed: number, /** Somewhere to go to; `n` so that the same tick can be asked for twice. */ to?: { tick: number, n: string }, until?: number, /** From the start again once it is there, after so many ticks' time. */ loop?: number, /** One rule further, each time this is another. */ rule?: string }
 export type Talk = { who: string, name: string, text: string, when: number, kind?: 'said' | 'did' | 'failed', about?: About }
 /** What something said is about: the part of the session it was said at, and the points that were chosen. */
 export const ABOUTS = ['rule', 'newrule', 'space', 'body', 'newbody', 'start', 'look', 'points', 'setup'] as const
@@ -98,4 +101,4 @@ export type Up =
   | { hello: string, key?: string, /** Known only to one browser: whose steps are whose, also after coming back. */ self?: string, name: string, kind?: 'page' } | { commit: Commit[], what?: string } | { undo?: string, redo?: string } | { view: number[] } | { ask: string, args?: Record<string, Value>, n: number } | { snapshot: true } | { takeover: true } | { answer: string, value: Value } | { seen: number } | { tick: number }
 export type Down =
   | { data: string, by: string }
-  | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean, ticket: string, tick: number } } | { commit: Commit[], who: string } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture', id: string } | { room: number }
+  | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean, ticket: string, tick: number } } | { commit: Commit[], who: string } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture' | 'about', id: string } | { room: number }

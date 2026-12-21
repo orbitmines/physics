@@ -14,8 +14,8 @@ G: Theory = class {
   }
 
   /*
-   * straight on, or turned onto a folded way by exchange. The repository's MOVE also says what a ray does with nowhere to
-   * step (on a growing world it makes the room and steps into it); the editor's exchange pass does not do that yet
+   * straight on, or turned onto a folded way by exchange. With nowhere to step it makes the room and steps into it, the same
+   * tick, as the repository's MOVE: a point handed a ray stands from then on. Past the last of the room it is gone
    */
   rule /c "Movement" | σ (x: Ray{active}) => x.hand(x.turns)
 

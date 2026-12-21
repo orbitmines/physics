@@ -80,3 +80,66 @@ aside.right.panel:has(.data) { overflow: auto; max-height: calc(100vh - 140px); 
 .stage .here .values { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; background: rgba(0,0,0,.25); border-radius: 6px } .stage .here .values b { font-family: ui-monospace, monospace }
 .stage .here .fields .row { display: grid; grid-template-columns: 1fr 110px; gap: 6px; align-items: center }
 .bottom .here-hint { opacity: .65; font-size: 12px; margin: 4px 0 0 }
+/* The project: sources, commands, theorems, changes */
+aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-height: calc(100vh - 200px); height: calc(100vh - 200px); overflow: hidden; display: flex; flex-direction: column }
+.project { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; flex: 1; overflow: auto } .project > * { flex: none } .project h2 small { color: var(--soft); font-weight: 400; font-size: 12px }
+.project .row { display: flex; gap: 6px; align-items: center } .project .row input:not([type=checkbox]) { flex: 1; min-width: 0 } .project .path { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 12px ui-monospace, monospace } .project .dim { opacity: .55 }
+.project ul { list-style: none; padding: 0 } .project li > button:not(.button) { width: 100%; text-align: left; padding: 4px 8px; border-radius: 6px } .project li > button:not(.button):hover, .project li.on > button { background: #ffffff0f }
+.project .files { display: flex; flex-direction: column; gap: 6px } .project .files section ul, .project .files > ul:first-child { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) } .project .files b { font-weight: 500; font-size: 12px } .project .files i { font-style: normal; color: var(--on); font-size: 11px; margin-left: 6px } .project .files h3 button { font: 11.5px ui-monospace, monospace; color: var(--soft) }
+.project .hits button { display: flex; flex-direction: column } .project .hits small { color: var(--soft) } .project .hits code { white-space: pre; overflow: hidden; text-overflow: ellipsis }
+.project .edit { flex: 1 1 300px; min-height: 260px; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #0000006b } .project .edit pre, .project .edit textarea { font: 12px/17px ui-monospace, "Cascadia Mono", monospace; padding: 8px; tab-size: 2 } .project .edit pre { overflow: hidden; text-align: right; color: #ffffff3d; padding-bottom: 40px; user-select: none } .project .edit textarea { flex: 1; min-width: 0; border: 0; background: none; resize: none; outline: none; border-radius: 0; white-space: pre; overflow: auto }
+.project .edit:focus-within { border-color: #ffa02a80 } .project .says { white-space: pre-wrap; font: 11px/1.5 ui-monospace, monospace; background: #ff54541a; padding: 8px; border-radius: 8px; max-height: 120px; overflow: auto }
+.project .commands li { display: flex; gap: 10px; align-items: center; padding: 6px 2px; border-bottom: 1px solid var(--line) } .project .commands li > div { flex: 1; display: flex; flex-direction: column } .project .commands small, .project .jobs small, .project .log small { color: var(--soft); font-size: 11.5px } .project .commands input { flex: 0 1 230px }
+.project .jobs { max-height: 150px; overflow: auto } .project .jobs li, .project .changed li { display: flex; align-items: center; gap: 6px } .project .jobs button:first-child { display: flex; justify-content: space-between; gap: 10px } .project .jobs small.bad { color: #ff9a8f }
+.project .printed, .project .diff { flex: 1 1 200px; min-height: 160px; overflow: auto; font: 11px/1.5 ui-monospace, monospace; background: #0000006b; border-radius: 8px; padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere }
+.project .theorems { display: flex; flex-direction: column; gap: 4px } .project .theorems button { display: flex; flex-direction: column; gap: 2px } .project .theorems button > span { color: var(--soft); font-size: 12px } .project .theorems code { white-space: pre-wrap; overflow-wrap: anywhere } .project iframe.theorem { flex: 1 1 400px; border: 0; border-radius: 8px; background: #fff }
+.project .changed { max-height: 34vh; overflow: auto } .project .changed button, .project .log button { display: flex; justify-content: space-between; gap: 10px; font-size: 12px } .project .changed span { overflow-wrap: anywhere } .project .changed i { font-style: normal; color: var(--soft) } .project .seen { display: flex; flex-direction: column; gap: 6px } .project .diff { max-height: 50vh } .project .diff .plus { color: #7be0a4 } .project .diff .minus { color: #ff9a8f } .project .diff .where { color: #8f96ff } .project .diff .head { color: var(--soft) }
+/* A law as the theorem pages set it: these are their own styles */
+.law { --ink:#c6c9d4; --dim:#8a8d99; --faint:#6c7080; --named:#e0a878; --derived:#7fb8d4; font: 15px/1.7 Georgia, 'Times New Roman', serif; overflow-x: auto; padding: 2px 0;
+  i { font-style:italic }
+  b.k { color:var(--named);font-style:normal;font-weight:400 }
+  .d { color:var(--derived) }
+  span.mu { color:var(--faint) }
+  .bar { position:relative;display:inline-block;line-height:1 }
+  .bar::before { content:"";position:absolute;left:0;right:0;bottom:1.06em; border-top:1px solid currentColor }
+  .acc { position:relative;display:inline-block;line-height:1 }
+  .acc::before { position:absolute;left:0;right:0;bottom:.42em;text-align:center; line-height:1;font-size:.92em;font-style:normal }
+  .hat::before { content:"\02C6" }
+  .tld::before { content:"\02DC" }
+  .tx { font-style:normal;white-space:pre-wrap }
+  .cal { font-style:italic;font-family:Georgia,"Times New Roman",serif; letter-spacing:.06em;font-size:1.08em;display:inline-block;transform:skewX(-9deg) }
+  .sqrt { display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em }
+  .sqrt .sign { font-size:1.15em;line-height:1.1;font-family:Georgia,"Times New Roman",serif }
+  .sqrt .of { border-top:1px solid currentColor;padding:0 .22em 0 .06em;margin-top:.16em }
+  sup, sub { font-size:.72em;font-style:italic }
+  sup:has(.frac), sup:has(.paren), sup:has(.binom) { font-size:.62em }
+  .big { display:inline-flex;align-items:center;vertical-align:middle;margin:0 .22em }
+  .big .sign { font-size:1.9em;line-height:1;font-family:Georgia,"Times New Roman",serif }
+  .big .lim { display:inline-flex;flex-direction:column;justify-content:space-between; align-self:stretch;font-size:.55em;line-height:1;margin-left:.1em }
+  .big .lim sup, .big .lim sub { font-size:1em;position:static;display:block; vertical-align:baseline;font-style:italic;margin:0 }
+  .frac { display:inline-flex;flex-direction:column;align-items:stretch; vertical-align:middle;line-height:1.15;margin:0 .3em;text-align:center }
+  .frac .o { padding:0 .42em .08em }
+  .frac .u { border-top:1px solid currentColor;padding:.1em .42em 0 }
+  sup .frac, sub .frac { margin:0 .12em;line-height:1.05 }
+  sup .frac .o, sub .frac .o { padding:0 .18em .04em }
+  sup .frac .u, sub .frac .u { padding:.04em .18em 0;border-top-width:.5px }
+  .paren { display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .12em }
+  .paren::before, .paren::after { content:"";width:.34em;flex:none; border:1px solid currentColor }
+  .paren::before { border-right:0;border-radius:.75em 0 0 .75em;margin-right:.24em }
+  .paren::after { border-left:0;border-radius:0 .75em .75em 0;margin-left:.24em }
+  .paren { display:inline-flex;align-items:center;vertical-align:middle;margin:0 .12em }
+  .paren::before, .paren::after { content:"";width:.3em;height:1.05em;flex:none;align-self:center; border:.08em solid currentColor;box-sizing:border-box }
+  .paren::before { border-right:0;border-radius:.6em 0 0 .6em;margin-right:.16em }
+  .paren::after { border-left:0;border-radius:0 .6em .6em 0;margin-left:.16em }
+  .paren:has(.frac)::before, .paren:has(.frac)::after, .paren:has(.sqrt)::before, .paren:has(.sqrt)::after { height:auto;align-self:stretch }
+  .scripted { display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap }
+  .scripted > .base { display:inline-flex;align-items:center }
+  .scripted > .scripts { display:inline-flex;flex-direction:column;justify-content:space-between; align-items:flex-start;margin-left:.06em }
+  .scripted > .scripts > sup { align-self:flex-start;margin-bottom:auto }
+  .scripted > .scripts > sub { align-self:flex-start;margin-top:auto }
+  .scripted > .scripts > sup, .scripted > .scripts > sub { position:static;vertical-align:baseline;line-height:1.05 }
+  .binom { display:inline-flex;flex-direction:column;align-items:center;line-height:1.1; padding:.1em .05em }
+  .binom > .o, .binom > .u { display:block;font-size:.92em }
+  .under { display:inline-flex;flex-direction:column;align-items:center; vertical-align:middle;line-height:1.1;margin:0 .22em }
+  .under > .cond { font-size:.66em;font-style:italic;padding-top:.05em;white-space:nowrap }
+}

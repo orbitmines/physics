@@ -45,6 +45,7 @@
     "node_modules",
     ".data",
     ".next",
+    ".next-test",
     "test/gpu.ts",
     "interface/medium.worker.ts",
     "interface/visual.worker.ts",

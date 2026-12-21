@@ -86,6 +86,7 @@ export class Runner {
       if (ran) { this.due = want === Infinity || ran < want ? performance.now() : this.due + ran * 1000 / this.clock.speed; this.rate = this.rate * .8 + .2 * ran * 1000 / Math.max(1, performance.now() - now); await this.get(); this.average(); this.look(this.tick >= (this.clock.until ?? Infinity)) }
     } catch (e) { this.clock = { ...this.clock, playing: false }; this.fail(e instanceof Error ? e.message : String(e)) }
     this.busy = false; clearTimeout(this.timer)
+    if (this.clock.playing && this.clock.loop !== undefined && this.clock.until && this.tick >= this.clock.until) this.timer = setTimeout(() => void this.to(0), Math.max(300, 1000 * (1 + this.clock.loop) / this.clock.speed))
     if (this.clock.playing && this.tick < (this.clock.until ?? Infinity)) this.timer = setTimeout(() => void this.beat(), Math.max(1, Math.min(250, this.clock.speed >= 1000 ? 1 : 1000 / this.clock.speed - (performance.now() - this.due))))
   }
   private async advance(n: number) {

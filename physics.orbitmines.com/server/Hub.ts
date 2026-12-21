@@ -28,8 +28,8 @@ export class Room {
   leave(p: One) { this.peers.delete(p); p.stop?.(); if (this.host === p.peer.id) this.give([...this.peers].find(x => x.may.edit)); else this.tell() }
   give(p?: One) { const was = this.host; this.host = p?.peer.id ?? ''; if (p && was !== this.host && this.saved) p.socket?.send(JSON.stringify({ room: 1 } satisfies Down)), p.socket?.bytes(this.saved); this.tell() }
   tell() { for (const p of this.peers) p.peer.host = p.peer.id === this.host; this.all({ peers: [...this.peers].map(p => p.peer), host: this.host }) }
-  /** Asked of a page, which alone can see: a picture. */
-  ask(what: 'picture'): Promise<Value> {
+  /** Asked of a page, which alone can see: a picture, or how what it shows is set up. */
+  ask(what: 'picture' | 'about'): Promise<Value> {
     const pages = [...this.peers].filter(p => p.socket), to = pages.find(p => p.peer.id === this.host) ?? pages[0]
     if (!to) return Promise.reject(new Error('Nobody has this session open, so there is no picture of it: open its address in a browser'))
     const id = uuid(); to.socket!.send(JSON.stringify({ wants: what, id } satisfies Down))

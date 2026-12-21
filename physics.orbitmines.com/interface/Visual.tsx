@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Value } from '../ray/Graph.ts'
 type Value_ = Val
-import { laid } from '../session/Laid.ts'
-import { LOOK, clockOf, rulesOf } from '../session/Session.ts'
+import { laid, thrown } from '../session/Laid.ts'
+import { LOOK, clockOf, rulesOf, theoryOf } from '../session/Session.ts'
 import { params as older, seeded, type Seed, type About, type Field, type Hit, type In, type Look, type Out, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
 import { createPortal } from 'react-dom'
 import { Button, Check, Num, save } from './parts.tsx'
@@ -71,6 +71,8 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
   useEffect(() => { if (!about?.classes) return; void link.ask<Record<string, string>>('doc', { classes: about.classes, names: [...about.setup.map(f => f.name), ...(about.painting ?? []).map(f => f.name), ...about.layers.map(l => l.name)] }).then(setDocs, () => { }) }, [about?.key, about?.classes?.join()])
   // A dataset it reads was changed (by anyone, by hand or by a model): it is made again with it.
   const dataSeen = useRef(link.data)
+  // What it is run by was generated again.
+  const anewSeen = useRef(link.anew); useEffect(() => { if (anewSeen.current !== link.anew) { anewSeen.current = link.anew; setAbout(null); setBad(''); setRound(x => x + 1) } }, [link.anew])
   useEffect(() => { const was = dataSeen.current; dataSeen.current = link.data; if ((latest.current?.reads ?? []).some(r => (link.data[r] ?? 0) !== (was[r] ?? 0))) { setAbout(null); setBad(''); setRound(x => x + 1) } }, [link.data])
   const meta = (id: string) => fetch(`/recordings/${encodeURIComponent(id)}/meta.json?t=${link.ticket}`).then(r => r.ok ? r.json() : undefined, () => undefined)
   const borrowed = (id: string) => fetch(`/borrowed?id=${encodeURIComponent(id)}&t=${link.ticket}`).then(r => r.ok, () => false)
@@ -114,7 +116,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
    * is then the editor's world with its history, run by the rules as they stand here. Laid once; laying it again is asked for.
    */
   const lay = (x: Seed) => {
-    const g = link.graph, id = link.id, w = laid(x), all = rulesOf(g, id)
+    const g = link.graph, id = link.id, w = laid(x), all = rulesOf(g, id); w.seed = thrown(x, w, theoryOf(g, id, true))
     link.done(`laid the world of ${name}`, ...g.children(`${id}/sources`).map(k => g.drop(`${id}/sources/${k}`)), ...g.children(`${id}/events`).map(k => g.drop(`${id}/events/${k}`)),
       g.set(`${id}/space`, w.space as unknown as Value), g.set(`${id}/seed`, w.seed), g.set(`${id}/level`, 'rays'), g.set(`${id}/start`, {} as Value),
       ...w.sources.map((x, i) => g.set(`${id}/sources/w${i}`, { ...x, order: i } as unknown as Value)), ...w.events.map((e, i) => g.set(`${id}/events/w${i}`, e as unknown as Value)),
