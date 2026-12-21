@@ -6,6 +6,7 @@ import { selected, type Space } from '../physics/Space.ts'
 import { spaceOf } from '../session/Runner.ts'
 import { readingsOf, setupOf, theoryOf, type About, type Offer, type Talk } from '../session/Session.ts'
 import { Button, Drawn, Icon } from './parts.tsx'
+import { examples } from '../session/Offers.ts'
 import type { Link } from './Link.ts'
 
 type Kind = NonNullable<About['kind']>
@@ -24,7 +25,7 @@ const DOES: Record<string, string> = { look: 'Looking at what there is', words: 
 
 export function Describe({ link, kind, of, small, done }: { link: Link, kind: Kind, of?: string, small?: boolean | string, done?: () => void }) {
   const [x, setX] = useState(''), [asked, setAsked] = useState(''), [open, setOpen] = useState(!small); if (!link.talks) return null
-  const [hint, some] = ASKS[kind], { graph, id } = link, talk = (k: string) => graph.at(`${id}/talk/${k}`).one?.value as unknown as Talk | undefined, mine = asked ? talk(asked) : undefined
+  const [hint, fixed] = ASKS[kind], made = examples(kind, link.there), some = made.length ? made : fixed, { graph, id } = link, talk = (k: string) => graph.at(`${id}/talk/${k}`).one?.value as unknown as Talk | undefined, mine = asked ? talk(asked) : undefined
   const answer = mine && graph.children(`${id}/talk`).map(talk).filter((t): t is Talk => !!t?.who?.startsWith('@model') && t.when >= mine.when).sort((a, b) => a.when - b.when)[0]
   const busy = !!mine && !answer, steps = mine ? link.steps.filter(s => s.who.startsWith('@model') && s.when >= mine.when && (!answer || s.when <= answer.when + 1000) && !s.undone) : []
   const say = (text: string) => { if (!text.trim() || link.saying) return; if (!link.joined) return link.tell('Not connected'); setAsked(link.say(text, { kind, ...(of ? { key: of } : {}) })); setX(''); done?.() }

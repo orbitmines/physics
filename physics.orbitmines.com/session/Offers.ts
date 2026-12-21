@@ -1,0 +1,89 @@
+/*
+ * WHAT IS OFFERED IS MADE FROM WHAT IS THERE. Every choice the editor offers in place of writing a formula, every example of
+ * what can be said to a model, every axis and handle, is made here from the space as it is now (its dimension, whether its
+ * ends are joined), the fields the theory carries and what is in it (bodies, data). Nothing speaks of z in a plane, of
+ * "upward" on a line, of polarity in a theory that carries none.
+ *
+ * In a formula of a body or of what is lit at the start, x, y, z are where a point is; in one of how a way is sent, they are the
+ * way, one long. "Up" is the last axis there is: y in a plane, z in space.
+ */
+export type There = { D: number, carried: string[], bodies: number, joined: boolean, data: number }
+export type Choice = [formula: string, says: string]
+
+export const axes = (D: number) => ['x', 'y', 'z'].slice(0, Math.max(1, Math.min(3, D)))
+const up = (D: number) => D >= 3 ? 'z' : D === 2 ? 'y' : ''
+
+/** How likely each way out of a body is lit, a tick: the shapes of sending there are in a space of D. */
+export function sending(t: There): Choice[] {
+  const u = up(t.D), out: Choice[] = [['.5', 'half'], ['1', 'always'], ['.05', 'dim'], ['0', 'dark'], ['x > .9', 'a beam']]
+  if (t.D === 1) out.push(['x > 0', 'only right'], ['x < 0', 'only left'])
+  if (u) out.push([`${u} > 0`, 'upward'], [`(1 + ${u}) / 2`, 'more upward'])
+  if (t.D === 2) out.push(['abs(y) < .4', 'sideways, both ways'], ['x > .5', 'a fan to the right'])
+  if (t.D >= 3) out.push(['abs(z) < .3', 'a disc'], ['x > .5', 'a cone'])
+  return out
+}
+/** The sign a body sends (polarity, charge): where it differs with the way, by the axes there are. */
+export function signs(t: There): Choice[] {
+  const out: Choice[] = [['1', '+'], ['-1', '−'], ['sign(x)', '+ right, − left']], u = up(t.D)
+  if (u) out.push([`sign(${u})`, '+ up, − down'])
+  if (t.D >= 2) out.push(['sign(x * y)', 'four quarters'])
+  if (t.D >= 3) out.push(['sign(x * y * z)', 'eight corners'])
+  return out
+}
+/** What is lit at the start, everywhere: by where a point is. */
+export function lighting(t: There): Choice[] {
+  const out: Choice[] = [['', 'dark'], ['.3', 'some'], ['1', 'all'], ['exp(0 - r / 5)', 'round the middle'], ['.3 + .2 * sin(x / 3)', 'waves along x']]
+  if (t.D >= 2) out.push(['.3 + .2 * sin(r / 2)', 'rings'], ['x < 0', 'the left half'])
+  out.push([`noise(${axes(t.D).map(a => `${a} / 5`).join(', ')}) > .2`, 'clouds'])
+  return out
+}
+/** The sign everywhere at the start, by where a point is. */
+export function placing(t: There): Choice[] {
+  const u = up(t.D), out: Choice[] = [['', 'by chance'], ['1', '+'], ['sign(x)', '+ right, − left']]
+  if (u) out.push([`sign(${u})`, '+ above, − below'])
+  if (t.D >= 2) out.push(['sign(r - 6)', '+ outside, − inside'])
+  return out
+}
+/** Where to look, inside what is there: slices only where there is something to slice. */
+export function looking(t: There): Choice[] {
+  const out: Choice[] = [['', 'everywhere'], ['r < 8', 'the middle'], ['x > 0', 'the right half']]
+  if (t.D === 2) out.push(['abs(y) < 1.1', 'a line through the middle'], ['y > 0', 'the upper half'])
+  if (t.D >= 3) out.push(['abs(z) < 1.1', 'a slice, from above'], ['abs(y) < 1.1', 'a slice, from the side'])
+  return out
+}
+/** Which points: by where they are. */
+export function where(t: There): Choice[] {
+  const out: Choice[] = [['r < 3', 'round the middle'], ['x < 0', 'the left half']]
+  if (t.D === 1) out.push(['abs(x) > 20', 'the two ends'])
+  if (t.D === 2) out.push(['abs(r - 8) < .7', 'a ring'], ['abs(y) < .5', 'the line through the middle'])
+  if (t.D >= 3) out.push(['abs(r - 6) < .7', 'a shell'], ['abs(z) < .5 & r < 6', 'a disc'], ['abs(x) < .5 & abs(y) < .5', 'a rod along z'])
+  return out
+}
+/** When a body sends: patterns in ticks, the same in any space. */
+export const timing: Choice[] = [['', 'always'], ['t % 2 == 0', 'every other tick'], ['t % 16 < 8', 'eight on, eight off'], ['t < 20', 'the first twenty']]
+
+/** What can be said to a model about each part, as examples: made from what is there, never from a space it isn't. */
+export function examples(kind: string, t: There): string[] {
+  const shape = t.D === 1 ? 'a stretch' : t.D === 2 ? 'a ring' : 'a ring', skin = t.D === 1 ? 'the two ends' : t.D === 2 ? 'the edge' : 'the outer skin'
+  const signed = t.carried.includes('polarity') || t.carried.includes('charge'), sign = signed ? (t.carried.includes('polarity') ? '+' : 'charge +') : ''
+  switch (kind) {
+    case 'space': return t.D === 1 ? ['A line whose ends are joined', 'A longer line, 200 points', 'Show me a few closed shapes'] : t.D === 2 ? ['A disc with a hole in the middle', 'Two discs joined by a thin strip', 'A sheet whose edges are joined', 'Show me a few closed shapes'] : ['A bowl with a hole in the bottom', 'Two balls joined by a thin tube', 'A sheet that folds back on itself', 'Show me a few closed shapes']
+    case 'body': return [`Shaped like ${shape}`, t.D === 1 ? 'Sends only to the right, one tick in four' : 'Sends only upward, one tick in four', 'Moves slowly to the right', ...(signed ? [`Sends ${sign} on one side, the opposite on the other`] : [])]
+    case 'newbody': return [t.D === 1 ? 'Two bodies at the two ends' : `A thin rod through the middle${signed ? `, ${sign} at one end, the opposite at the other` : ''}`, `${t.D === 1 ? 'A stretch' : t.D === 2 ? 'A ring' : 'A shell'} of points, all held in one`, 'A few small ones round a large one']
+    case 'start': return [`A wave coming from the left`, t.D === 1 ? 'All lit but for the middle' : `All lit but for a ${t.D === 2 ? 'disc' : 'ball'} in the middle`, ...(signed ? [`${t.D === 1 ? 'Clouds' : 'Clouds'}, + on one side, − on the other`] : ['Clouds'])]
+    case 'look': return [t.D >= 3 ? 'Only what flows, in a slice through the middle' : 'Only what flows', 'Where space disappears, averaged']
+    case 'points': return [skin.replace(/^./, c => c.toUpperCase()), 'Every other one along x', ...(t.bodies ? ['What is within two steps of a body'] : ['What is within three steps of the middle'])]
+    case 'rule': return ['Only when both are +', 'The other way round', 'Show me a few variants'].filter(x => signed || !x.includes('+'))
+    case 'newrule': return ['Two alike rays pass through each other', `A ray that meets a body turns back`, 'A point with nothing lit for a while disappears']
+    case 'setup': return t.D === 1 ? ['Two bodies on a line, sending at each other', 'A ray caught going back and forth', 'Space that grows from one point'] : [`Two ${t.D === 2 ? 'discs' : 'magnets'}, one turned over, near each other`, `A ray caught going round inside a ${t.D === 2 ? 'ring' : 'ball'}`, 'Space that grows from one point round a body']
+    default: return []
+  }
+}
+/** Which part of space to keep: shapes there are in a space of D, `r0` about half its smallest side. */
+export function shaping(t: There, r0: number): Choice[] {
+  const r = String(r0), out: Choice[] = [['', 'all of it']]
+  if (t.D === 1) out.push([`r < ${r}`, 'a stretch in the middle'], ['r > 4', 'a gap in the middle'], ['x < 0', 'the left half'])
+  if (t.D === 2) out.push([`r < ${r}`, 'a disc'], [`abs(r - ${r}) < .8`, 'a ring'], ['r > 4', 'a hole in it'], ['abs(y - 3 * sin(x / 4)) < 1', 'a wave'], ['abs(x) < 2 | abs(y) < 2', 'a cross'])
+  if (t.D >= 3) out.push([`r < ${r}`, 'a ball'], [`abs(torus(x, y, z, ${r} * .7, ${r} * .25)) < 1`, 'a ring\'s skin'], [`torus(x, y, z, ${r} * .7, ${r} * .25) < 0`, 'a ring'], [`abs(r - ${r}) < .8`, 'a shell'], ['abs(z - 3 * sin(x / 4) * cos(y / 4)) < 1', 'a wave'], ['r > 4', 'a hole in it'], [`helix(x, y, z, ${r} * .6, ${r}) < 2`, 'a coil'])
+  return out
+}

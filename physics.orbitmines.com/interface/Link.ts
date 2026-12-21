@@ -1,4 +1,5 @@
 // This page's end of a session: a mirror of its graph, who else is there, and the world, run here or sent by who runs it.
+import type { There } from '../session/Offers.ts'
 import { useSyncExternalStore } from 'react'
 import { Graph, type Commit, type Entry, type Value } from '../ray/Graph.ts'
 import { uuid } from '../ray/Location.ts'
@@ -37,6 +38,8 @@ export class Link implements Instance {
   space: Space | null = null
   views = new Map<string, number[]>()
   picture: () => Promise<string> = async () => ''
+  /** What is there now, for what is offered (session/Offers.ts): the space's dimension, the theory's fields, what is in it. */
+  get there(): There { const id = this.id, g = this.graph, s = g.at(`${id}/space`).one?.value as { ends?: string[] } | undefined; return { D: this.space?.D ?? 3, carried: (g.at(`${id}/theory/carried`).one?.value as string[] | undefined) ?? [], bodies: g.children(`${id}/sources`).length, joined: !!s?.ends?.some(e => e !== 'open'), data: 0 } }
   /** Where one of the repository's pictures is shown, what it shows: asked before the world's own (Visual.tsx). */
   pictured: (() => Promise<string>) | null = null
   /** How the repository's picture that is shown is set up, for a model: said by what draws it. */
