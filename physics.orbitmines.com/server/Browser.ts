@@ -1,6 +1,6 @@
 /*
- * A browser that gives the page the graphics card. On Linux, Chrome has WebGPU and yet finds no card with it (no adapter) unless it
- * draws through Vulkan, which is off as it comes; a page can't switch that on, and a Chrome that is open already takes no flags.
+ * A browser that gives the page the graphics card. On Linux, Chrome has WebGPU and yet finds no card with it (no adapter) unless
+ * Vulkan is switched on, which it isn't as it comes (its own drawing stays on OpenGL: through Vulkan too, it has no WebGL left); a page can't switch that on, and a Chrome that is open already takes no flags.
  * So this opens one more, with that switched on and a profile of its own (.data/browser): the one in use is left as it is.
  * By itself (`npm run open`) or from the page, where whoever sits at this computer asks for it.
  */
@@ -16,7 +16,7 @@ const PLACES: Partial<Record<NodeJS.Platform, string[]>> = {
 }
 const runs = (p: string) => { try { accessSync(p, constants.X_OK); return true } catch { return false } }
 export const browser = () => process.env.BROWSER_PATH || [...PLACES[process.platform] ?? [], ...(process.env.PATH ?? '').split(delimiter).filter(Boolean).flatMap(d => NAMES.map(n => join(d, n)))].find(runs)
-export const FLAGS = process.platform === 'linux' ? ['--use-angle=vulkan', '--enable-features=Vulkan'] : []
+export const FLAGS = process.platform === 'linux' ? ['--enable-features=Vulkan', '--use-angle=gl'] : []
 /** Opens a page of this server (`path`), and says where it could not. */
 export async function openPage(path = '/') {
   if (!/^\/(s\/[a-z0-9]{6,20})?$/.test(path)) throw new Error('Not a page of this'); const at = browser(); if (!at) throw new Error('No Chrome, Chromium or Edge was found here: set BROWSER_PATH to one')
