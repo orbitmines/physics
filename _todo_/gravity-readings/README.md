@@ -650,3 +650,9 @@ stood on the point as the tick opened AND none arrives (as G orders /c, /4 befor
 - Past the hole, a steady INFLOW of rays toward the body: flow x 4 pi R^2 constant from R7 to R16 (the box's face), i.e. a conserved current, 1/R^2.
   Inflow (R8-15, box 56): 1 point p 1: 53.3+-1.0, p .25: 33.2, dark: 3.8. Balls (p 1): 9 pts 111, 59 pts ~197, 169 pts ~288 (p .25: ~249, dark 24).
   Packed, inflow ~ points^(1/3) (the radius: inner points shaded). Spread 2.3-3.5 steps apart, 81 points draw ~9.5 each against 53 alone: holes overlap.
+- CORRECTION, same day: "a conserved current, 1/R^2" was too strong. The +- above are the spread BETWEEN SHELLS of one run, not errors. Box 56, one point, seeds 4, 5, 6 and
+  25,000 ticks of warm-up: 46-56 (p 1), 26-35 (p .25), flat R8-R16: holds. Box 96 after 5000 ticks: NOT flat, p 1 falls 68 -> 34 over R8-R26, p .25 rises 47 -> 75, so the
+  order in brightness flips far out. Unsettled or a box effect: rerun after 20,000 ticks. The box is closed and the ways lit are depleted at the point opposite the body
+  (.22 against .34), which may be what feeds the inflow; an open space has no such point.
+- Not shown: that an inflow of rays moves a body. The pull through folds (what /S.v reads) ends with the hole, by ~R11.
+- Not derived: the continuum of this automaton. Facts (1)-(3) are the user's; that /2 reads arrivals is a mix of the tick's state and the pass before it, not "the tick's state alone".

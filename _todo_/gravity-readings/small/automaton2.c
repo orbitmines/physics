@@ -30,7 +30,8 @@ int main(int c,char**v){XOR=getenv("XOR")?atoi(getenv("XOR")):0;ARR=getenv("ARR"
  double*fx[2][2];for(int w=0;w<2;w++)for(int q=0;q<2;q++)fx[w][q]=calloc(N,8);
  double*st[2][2],*pl[2][2],*pl2[2][2],*lt[2][2];long nt[2]={0};for(int w=0;w<2;w++)for(int q=0;q<2;q++){st[w][q]=calloc(B,8);pl[w][q]=calloc(B,8);pl2[w][q]=calloc(B,8);lt[w][q]=calloc(B,8);}
  unsigned char*A=calloc(np,1),*An=calloc(np,1);int*F=calloc(8L*np,4),*Fa=calloc(8L*np,4),*fi=malloc(4L*np),*top=malloc(4L*np),*nxh=malloc(4L*np),*pvh=malloc(4L*np),*ch=malloc(4L*np),*ret=malloc(4L*np);double*bc=malloc(8L*np),*coin=malloc(64L*np);
- for(int w=0;w<2;w++){uint64_t s[2]={seed*0x9E3779B97F4A7C15ULL+1,seed*7+12345},bs[2]={seed*31+7,seed*131+9};for(int i=0;i<20;i++){nx(s);nx(bs);}
+ /* ONLY=1: skip the control world (its numbers print as 0) */
+ for(int w=0;w<(getenv("ONLY")?1:2);w++){uint64_t s[2]={seed*0x9E3779B97F4A7C15ULL+1,seed*7+12345},bs[2]={seed*31+7,seed*131+9};for(int i=0;i<20;i++){nx(s);nx(bs);}
   memset(A,0,np);memset(F,0,32L*np);for(int n=0;n<np;n++){fi[n]=top[n]=nxh[n]=pvh[n]=-1;}
   if(INIT>0)for(int n=0;n<np;n++)for(int d=0;d<8;d++)if(U(s)<INIT)A[n]|=1<<d;
   for(int t=0;t<warm+T;t++){memset(An,0,np);int par=t&1;
