@@ -81,6 +81,17 @@ function World({ link, name, rename }: { link: Link, name: string, rename: (x: s
    * a tool first. Those that take two points (join, part, fold) take the second with the next click.
    */
   const [dial, setDial] = useState<{ x: number, y: number, n: number } | null>(null)
+  /** Shapes centred on the point that was clicked, written with the axes this space has: what is kept of space, what is lit at the start, a body, and a slice through it. */
+  const round = (n: number): [string, string, [string, string], string, string][] => {
+    const s = link.space; if (!s) return []; const D = s.D, near = (v: number) => +v.toFixed(2), at = [0, 1, 2].slice(0, D).map(i => near(s.at[n * 3 + i])), ax = ['x', 'y', 'z']
+    const less = (a: string, v: number) => v ? `${a} ${v < 0 ? '+' : '-'} ${Math.abs(v)}` : a, ball = (R: number) => `${at.map((v, i) => v ? `(${less(ax[i], v)})^2` : `${ax[i]}^2`).join(' + ')} < ${near(R * R)}`, size = (s.setup.size ?? [1, 1, 1]).slice(0, D), small = Math.max(2, Math.floor(Math.min(...size) / 4)) * s.step
+    const named = D === 1 ? ['a stretch', 'stretch'] : D === 2 ? ['a disc', 'disc'] : ['a ball', 'ball']
+    return [
+      ['out', `Keep only ${named[0]} round here`, ['space', 'keep'], ball(small * 2), 'kept only round a point'],
+      ['light', `Lit at the start: ${named[0]} round here`, ['start', 'lit'], ball(3 * s.step), 'lit round a point at the start'],
+      ...(D >= 3 ? [['look', 'Look inside, through here', ['look', 'where'], `abs(${less('z', at[2])}) < ${near(1.1 * s.step)}`, 'looked inside through a point'] as [string, string, [string, string], string, string]] : []),
+    ]
+  }
   const dialFor = (n: number): DialItem[] => {
     const s = link.space; if (!s || n < 0) return [{ icon: 'choose', name: 'Choose by a formula', act: () => setTool('choose') }, { icon: 'eye', name: 'All in view', act: () => view?.fit() }, { icon: 'ask', name: 'Ask about it', act: () => { setBegun('About this world: '); setTalk(true) } }]
     const k = s.key(n), one: Selection = { at: [k] }, gone = events.find(([, e]) => e.edit.do === 'remove' && e.edit.points.at?.includes(k)), signed = theory?.fields.some(f => f.name === 'polarity')
@@ -93,6 +104,7 @@ function World({ link, name, rename }: { link: Link, name: string, rename: (x: s
       { icon: 'join', name: 'Join it to…', act: two('join') }, { icon: 'part', name: 'Part it from…', act: two('part') },
       { icon: 'fold', name: chosen ? 'Fold what is chosen into it' : 'Fold it into…', act: chosen ? () => { hand({ do: 'fold', points: chosen, into: k }, 'folded points into one'); setChosen(null) } : two('fold') },
       gone ? { icon: 'add', name: 'Put it back', act: () => link.done('put a point back', graph.drop(`${id}/events/${gone[0]}`)) } : { icon: 'out', name: 'Take it out', act: () => hand({ do: 'remove', points: one }, 'took a point out') },
+      ...round(n).map(([icon, name, at, f, what]) => ({ icon, name, act: () => { const v = graph.at(`${id}/${at[0]}`).one?.value as Record<string, unknown> | undefined; link.done(what, graph.set(`${id}/${at[0]}`, { ...(v ?? {}), [at[1]]: f } as unknown as Value)) } })),
       { icon: 'eye', name: 'What is it', act: () => setKnown(n) },
       { icon: 'ask', name: 'Ask about it', act: () => { setBegun(`About the point ${k}: `); setTalk(true) } },
     ]
