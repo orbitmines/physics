@@ -638,3 +638,15 @@ Every rule reads the tick's state; a way is lit next tick if anything lights it 
 - XOR (looked at only; user: the reading with actual dynamics, not the one for now): vacuum .26 lit, 94.5% standing. Turn onto the way's heading: standing .92-.93 against .944
   out to R 11 (the whole box), pull mixed in sign past R 2. Turn keeping the heading: the change ends by R 3.
 So under the automaton reading, the body disturbs the vacuum only within two steps, and pushes there.
+
+### The facts of the dynamics, in the automaton (user 2026-11-20, "out of these dynamics fall a few important facts"; `small/automaton2.c`)
+(1) the vacuum beats, created all / annihilated all, and a source's rays fall in between; (2) a ray on a point stops its creation, so annihilated space stays
+annihilated and rays refract there; (3) together, a discrepancy in the vacuum spreads at c: gravity. In the automaton, (2) is `ARR=1`: /2 fires where no ray
+stood on the point as the tick opened AND none arrives (as G orders /c, /4 before /2). Turn onto the folded way's heading (Ray.turns as written). Wrapped BCC8.
+- The perfect beat is UNSTABLE: any ray out of phase (a body, or 2% noise) melts it into a DYNAMIC vacuum, settled by ~4000 ticks: .318 of ways lit, every
+  point standing. That is the vacuum (user, 12-21: "the presence of those rays will disturb that perfect vacuum").
+- A body holds a HOLE of annihilated space: folded share .78 at R1, .23 at R3, .02 at R7, 0 by R11 (one point); the hole's edge sits ~7-10 steps past the
+  body's surface, growing slowly with its size. Inside, folds point toward the body (R3-R9, all brightnesses, box 40 = box 56).
+- Past the hole, a steady INFLOW of rays toward the body: flow x 4 pi R^2 constant from R7 to R16 (the box's face), i.e. a conserved current, 1/R^2.
+  Inflow (R8-15, box 56): 1 point p 1: 53.3+-1.0, p .25: 33.2, dark: 3.8. Balls (p 1): 9 pts 111, 59 pts ~197, 169 pts ~288 (p .25: ~249, dark 24).
+  Packed, inflow ~ points^(1/3) (the radius: inner points shaded). Spread 2.3-3.5 steps apart, 81 points draw ~9.5 each against 53 alone: holes overlap.
