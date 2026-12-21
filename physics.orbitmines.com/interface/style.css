@@ -151,3 +151,4 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .opening p { margin: 0; max-width: 46ch; color: #a9adbd } .opening .late { opacity: 0; color: #7d8296; animation: late .4s 10s forwards } @keyframes late { to { opacity: 1 } }
 .stage .poster[hidden] { display: none }
 .stage .making .bad { position: static; transform: none }
+.stage .making video.film { position: static; width: 100%; height: auto; max-height: 50vh }

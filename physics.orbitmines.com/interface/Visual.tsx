@@ -87,7 +87,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
     const j = make(making.jobs[making.at], link, says => setMaking(x => x && { ...x, says }))
     void j.done.then(() => setMaking(x => x && { ...x, at: x.at + 1, says: '' }), async e => {
       // It read something else that is not made yet: that is made first, and this one again after it.
-      const said = (e as Error).message, ids = [...said.matchAll(/(?:no data\/|^)([\w.-]+)(?::| is not on disk)/g)].map(m => m[1]).filter(Boolean)
+      const said = (e as Error).message, ids = [...said.matchAll(/(?:no data\/|^)([\w.-]+)(?::| is not on disk)/g)].map(m => m[1]).filter(x => x && x !== "WebGPU")
       const more = ids.length ? await plan(ids, said, meta, borrowed) : [], known = new Set(making.jobs.map(x => JSON.stringify(x))), fresh = more.filter(x => !known.has(JSON.stringify(x)))
       setMaking(x => x && (fresh.length ? { ...x, jobs: [...x.jobs.slice(0, x.at), ...fresh, ...x.jobs.slice(x.at)], says: '' } : { ...x, failed: said }))
     })
@@ -174,7 +174,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
       {making ? <div className="wait making panel">
         <b>{name} reads what is not made yet</b>
         <ol>{making.jobs.map((j, i) => <li key={i} className={i < making.at ? 'done' : i === making.at ? 'now' : ''}>{named(j)}{i === making.at && !making.failed && link.may.edit ? <i className="dots" /> : null}</li>)}</ol>
-        {making.failed ? <p className="bad">{making.failed}</p> : !link.may.edit ? <p>Only someone who may edit this session can make it.</p> : <p className="says">{making.says || 'Starting'}</p>}
+        {making.failed && /WebGPU|no adapter/.test(making.failed) ? <><p>This is made on the graphics card, and this browser does not give the page one.</p>{film && <video className="film" src={`/recordings/${encodeURIComponent(of.id)}/animation.webm?t=${link.ticket}`} autoPlay loop muted playsInline controls aria-label={`${name}, as the repository filmed it`} />}<p className="note">{film ? 'Above, the repository\'s own film of it. ' : ''}Open it in a browser that has the card (Chrome with Vulkan switched on, or npm run open) to make it here.</p></> : making.failed ? <p className="bad">{making.failed}</p> : !link.may.edit ? <p>Only someone who may edit this session can make it.</p> : <p className="says">{making.says || 'Starting'}</p>}
         <small>Made in this browser and kept on the server, so it is made once.</small>
       </div> : bad && <p className="bad panel">{bad}</p>}
       {here && <Here docs={docs} at={here} close={() => setHere(null)} hits={inspected?.hits} frame={inspected?.frame} about={about} palette={palette} look={of.look} params={params} fields={fields} paint={paint} link={link} source={source} ask={ask} />}
