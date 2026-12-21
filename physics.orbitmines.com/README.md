@@ -5,7 +5,11 @@ An editor for rules on rays: draw or describe a rule, shape a space, put bodies 
 ```
 ./start            # http://localhost:4180
 ./start share      # also for others on your network, with a link you give them
+npm run dev        # the same, and the page changes as its code does
+npm run open       # opens it in a Chrome that gives it the graphics card (Linux)
 ```
+
+**The graphics card.** On Linux, Chrome has WebGPU and finds no card unless Vulkan is switched on. The page says so where that is the case, with a button that opens the same session in a Chrome window that has it (a profile of its own in `.data/browser`; the Chrome in use is left alone), or how to switch it on in the one you have: `chrome://flags/#enable-vulkan`, that one only. Without a card, worlds of rays run on the processor, and pictures that have to be run show the repository's film of them: on the processor one frame of those takes about a quarter of an hour.
 
 `start` finds a Node that is new enough (22.18+). On a server, behind https: `PUBLIC_URL=https://… ./start`. It then prints an owner's link, which is as good as sitting at it. Other settings: `PORT`, `DATA` (sessions, default `.data`), `RECORDINGS`, `REPOSITORY`, `CLAUDE` (which `claude`), `OPEN=1` (anyone may begin a session).
 
@@ -15,7 +19,7 @@ An editor for rules on rays: draw or describe a rule, shape a space, put bodies 
 |---|---|
 | Left | The rules, each as before → after. Click a ray, a sign or the space between to change it; turn a card round for its `.ray` text and the same rule in the other languages. "Equation" is what the rules come to, read off by running them. |
 | Middle | The world. `1`–`9` are the tools: look, choose, body, light, join, part, fold, take out, put in. |
-| Right | Space, bodies, how it begins, how it is seen, measuring, exports, what was done, who is here. |
+| Right | What made it, space, bodies, how it begins, how it is seen, measuring, data, the project, exports, what was done, who is here. |
 | Below | Time: play, one tick (`.`), one rule (`/`), back (`,`), to any tick. |
 | `Ctrl K` | Everything by name. `H` hides all but the world, `Ctrl Z` takes back. |
 
@@ -23,14 +27,26 @@ An editor for rules on rays: draw or describe a rule, shape a space, put bodies 
 
 **The repository's pictures are sessions.** Opening one lays its bodies as the session's own (Bodies), and from the first frame what is drawn is the picture itself: nothing else is shown first. Everything about it uses general mechanisms, the same for every picture:
 
-- **Run as** (How it is seen): *the picture*, its own run on the repository's medium drawn by its own painter, or *rays*, the same bodies under the rules on the left.
+- **Worlds on rays are worlds.** A picture of rays (the rules one by one, expansion) lays its world as the session's own: its points, rays, sources, which rules run and in which tick. It is drawn by the repository's own painter, so it is the film, frame for frame (`test/strip.test.ts` checks all six), and everything in it can be changed like any world.
 - **How it begins** lists every field of the Setup it is made with, the medium's switches, how many frames, and every mass times a number, all read off whatever makes it. A change runs it again. Whatever was run before with the same settings and bodies is shown at once from where it was kept.
 - **How it is seen** lists every colour constant of the classes that paint it, found by watching what draws the first frame, and each body's colour. Changes are drawn at once.
 - **What made it** shows its `visual "…"` line and the method it calls, as the repository's Ray writes them, the painter, and what each frame of its run holds.
-- **Tools.** *Look* drags and zooms it (double click shows all of it). *What is this* (`2`) tells what was drawn at a place: in which colour, how often, and by which of the repository's methods, innermost first. Click a method to read its Ray.
+- **Click to change.** Click anything in it: its colour, the body it belongs to, the settings and the values it is drawn from, each to be changed there, with what it means as the repository says it.
 - **Bodies.** Move a body, make it heavier, let it go or add one, and the picture is run again with them.
 - **Speed.** Answers of slow pure methods of the package (the planets' launches) are remembered on the server for this build of the package, so a picture is set up in seconds after its first opening. The first inner solar system run takes about 12 minutes on an RTX 2070, and is then kept (540 MB).
-- **Not yet.** The rules written on the left are not carried into the picture's run, which is G's medium.
+- **Its rules** are G's, as the repository's medium is generated from them. To run it by other rules, change them in the project and generate: every picture then follows.
+- **What is missing is made.** Where a picture reads something that isn't on this computer, it is made in the browser by the repository's own code, or fetched from whoever measured it, and kept.
+
+**Data.** Every dataset there is: seen, drawn against each other, changed number by number, pasted in, made new, and taken back. A change is this server's own copy and every picture reading it is made again.
+
+**The project.** The repository itself, managed from here, by whoever sits at the computer that runs this and nobody else:
+
+- *Sources*: every `.ray` and note, found by name or by anything in them, written, and read back by the repository's parser. What a file held is put aside in `.data/before` first. Generated folders are never written by hand.
+- *Run*: generate (what the pictures run, about six minutes; or everything), test, measure, fetch catalogues, record pictures. One at a time, with what they print, and stopped at any moment. After generating, every open picture is made anew.
+- *Theorems*: each, what it asks and what it comes to, with its derivation.
+- *Changes*: what was changed since it was last kept, line by line; keep some of it as a step (a commit), or put it back. Nothing is sent anywhere: `git push` is yours.
+
+**Proved.** Beside the equation of your rules: the repository's prover asks of them what it asks of G, all its theorems, and shows which come to something else. About seven minutes, once for each set of rules. A rule you described to a model goes there by itself.
 
 **Theories of one's own.** Under the rules, Theories: begin an empty one, put in the repository's G, G^XOR or XOR+XOR, or one somebody kept here, and keep yours under its name for everyone on this server.
 
@@ -42,7 +58,7 @@ An editor for rules on rays: draw or describe a rule, shape a space, put bodies 
 claude mcp add --transport http physics http://localhost:4180/mcp
 ```
 
-It then works in the session used last, or in one of its own with `?session=<id>`. If `ANTHROPIC_API_KEY` is set where this is started, `claude` uses that before your login.
+It can do what you can: rules, space, bodies, measuring, data (`datasets`, `dataset`, `change_dataset`), the pictures (`pictures`, `picture_settings`, `change_picture`, and `picture` to see), and, where the switch for the repository is on, the project (`project_*`, `theorems`, `prove`). It works in the session used last, or in one of its own with `?session=<id>`. If `ANTHROPIC_API_KEY` is set where this is started, `claude` uses that before your login.
 
 **Sharing.** One world, everyone their own camera. It runs on the device of whoever came first; when that one leaves, the next goes on from the same tick. There is a link to take part and a link that only looks. Others can talk to your model only if you allow it.
 
@@ -59,7 +75,7 @@ It then works in the session used last, or in one of its own with `?session=<id>
 | `physics/{Reading,Field}.ts` | A rule's cases, its equation, and its continuous form, found by running it on every small case | the prover |
 | `languages/` | Those loops written in each language | the generators in `implementation/` |
 | `session/` | What a session holds, presets, drawings ↔ rules, measuring, recordings | `.ray` classes |
-| `server/`, `interface/` | Serving, models, and the page | last of all |
+| `server/`, `interface/` | Serving, models, and the page (Next; the workers are put together by esbuild in `server/pages.ts`) | last of all |
 
 `session/Session.ts` is the whole shape of a session. Everything, by people and models alike, is an assignment somewhere under `@id/…`, so whatever writes there is seen by all at once. That is the place to hook in: over MCP, over the socket, or in code through `Graph` and `commits`.
 
@@ -84,4 +100,4 @@ Each is easy to turn round; say so if it should be otherwise.
 5. Sessions are kept until you delete their file in `.data`.
 6. Rules see only their neighbours. Should a rule be able to ask for further away?
 7. Should several worlds be comparable side by side, beyond rays and field?
-8. A described rule should also go to the prover (decided: yes). The prover runs in the repository's Ray interpreter, which proves G's 77 theorems in about 6 minutes, after about a minute of loading. Not wired in yet. The editor's G is read by it into 10 of the repository's 13 terms: the editor's Movement leaves out the repository's "nowhere to step" branch, and its Transport rule is the editor's own.
+8. A described rule also goes to the prover, twenty seconds after it was last changed. The editor's own Transport is left out of what is proved, as the repository's G has no such rule. A rule that is G's unchanged is given as the repository writes it, a changed one in the editor's words.

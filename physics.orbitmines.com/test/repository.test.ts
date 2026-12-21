@@ -13,6 +13,7 @@ const put = (p: string, t: string) => { mkdirSync(join(at, p, '..'), { recursive
 before(async () => {
   git('init', '-q', '-b', 'main'); git('config', 'user.name', 'Test'); git('config', 'user.email', 'test@example.org'); git('config', 'commit.gpgsign', 'false')
   put('implementation/One.ray', 'class One\n'); put('implementation/README.md', 'How it is written\n'); put('languages/x/x.ts', 'made\n'); put('theorems/a.law/index.html', '<p>a</p>'); put('theorems/a.law/README.md', '# a.law\n\n> What is it?\n'); put('theorems/a.law/proof.json', JSON.stringify({ theories: [{ theory: 'G', results: [{ signature: JSON.stringify({ concluded: 'a = b', standing: true, missing: [], steps: [1, 2] }) }] }] })); put('.env', 'secret')
+  put('implementation/physics.ray/G.ray', 'x\n')
   // A command line of its own, which says what it was given, and waits where it is told to.
   put('implementation/ray/bootstrap/cli.ts', `import { readFileSync } from 'node:fs'; const [what, ...rest] = process.argv.slice(2); if (what === 'check') { if (readFileSync(rest[0], 'utf8').includes('((')) { console.error('No end to that'); process.exit(1) } } else { console.log(what, ...rest); if (rest[0] === 'wait') setTimeout(() => {}, 60000); if (rest[0] === 'fail') process.exit(3) }`)
   git('add', '-A'); git('commit', '-q', '-m', 'first'); symlinkSync(outside, join(at, 'implementation/out')); writeFileSync(join(outside, 'x.md'), 'theirs')
@@ -21,7 +22,7 @@ before(async () => {
 after(() => { r.close(); for (const d of [at, data, outside]) rmSync(d, { recursive: true, force: true }) })
 const over = async (id: number) => { for (let i = 0; i < 200; i++) { const p = r.printed(id); if (p.to) return p; await new Promise(x => setTimeout(x, 50)) } throw new Error('It never ended') }
 
-test('sources are what is written by hand, and nothing generated', async () => { assert.deepEqual((await r.sources()).map(s => s.path), ['implementation/One.ray', 'implementation/README.md']) })
+test('sources are what is written by hand, and nothing generated', async () => { assert.deepEqual((await r.sources()).map(s => s.path), ['implementation/One.ray', 'implementation/README.md', 'implementation/physics.ray/G.ray']) })
 test('no path leads out, to a secret, or to what is generated', async () => {
   for (const p of ['../x.md', '/etc/passwd', 'implementation/../../x.md', '.env', '.git/config', 'implementation/out/x.md', '']) assert.throws(() => r.file(p), Error, p)
   for (const p of ['languages/x/x.md', 'theorems/a.law/README.md', 'implementation/ray/bootstrap/cli.ts', 'implementation/out/y.md', '../y.ray', '.git/y.md']) await assert.rejects(r.write(p, 'x'), Error, p)
@@ -45,3 +46,8 @@ test('commands run one after another, are followed and stopped', async () => {
   for (const n of ['--record', '-x', 'a;b', '../x']) assert.throws(() => r.start('test', [n], 'me')); assert.throws(() => r.start('constructor', [], 'me')); assert.equal((await over(r.start('gen', ['C++', 'C#'], 'me').id)).lines[0], 'gen C++ C#')
 })
 test('what was proved, and its page', () => { assert.deepEqual(r.theorems(), [{ id: 'a.law', asks: 'What is it?', answers: [{ theory: 'G', says: 'a = b', stands: true, missing: 0, steps: 2 }] }]); assert.ok(r.page('a.law')); assert.equal(r.page('..'), undefined); assert.ok(existsSync(at)) })
+test('a session\'s rules are asked what G is asked, once, and never by the name of the command', async () => {
+  // A prover of its own kind here would be the repository's; what is checked is that it is asked once and its answer kept.
+  assert.throws(() => r.start('prove', ['/etc/passwd'], 'me')); const theory = 'Mine: Theory = class {\n  name = "Mine"\n}\n', a = r.prove('Mine', theory, ['/1'], 'me'), b = r.prove('Mine', theory, ['/1'], 'me'); assert.equal(a.id, b.id); assert.equal(a.job, b.job); assert.notEqual(r.proof(`${theory} `, ['/1']).id, a.id)
+  await over(a.job!); writeFileSync(join(data, 'proofs', `${a.id}.json`), JSON.stringify({ terms: [], its: [], seconds: 1, answers: [{ id: 'a.law', says: 'a = c', stands: true }] })); assert.equal(r.proof(theory, ['/1']).proof!.answers[0].says, 'a = c')
+})

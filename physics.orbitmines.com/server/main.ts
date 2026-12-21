@@ -7,10 +7,11 @@ import { addresses, config, local, log, named, owner } from './config.ts'
 import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
+const { proving } = await import('./Proving.ts')
 const { openPage } = await import('./Browser.ts')
 const repo_ = await import('./Repository.ts')
 const { meant } = await import('./Describing.ts')
-const { callerOf, connect, everyone, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts'), sets = await import('./Datasets.ts')
+const { callerOf, connect, described, everyone, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts'), sets = await import('./Datasets.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
 type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
 
@@ -48,7 +49,7 @@ const asks: Asks = {
   doc: (_, { classes, names }) => memo_.doc((Array.isArray(classes) ? classes : []).map(String).slice(0, 8), (Array.isArray(names) ? names : []).map(String)) as unknown as Value,
   dataset_rows: (_, { text }) => sets.rowsOf(String(text)) as unknown as Value,
   // The repository itself: only for who sits here, as it is their files and their computer that runs it.
-  repo: async ({ caller }) => { only(caller.names); return { root: basename(config.repository), ...await repo_.status(), sources: await repo_.sources(), commands: Object.entries(repo_.COMMANDS).map(([id, { name, about, names }]) => ({ id, name, about, names: names ?? '' })) } as unknown as Value },
+  repo: async ({ caller }) => { only(caller.names); return { root: basename(config.repository), ...await repo_.status(), sources: await repo_.sources(), commands: Object.entries(repo_.COMMANDS).filter(([, c]) => !c.own).map(([id, { name, about, names }]) => ({ id, name, about, names: names ?? '' })) } as unknown as Value },
   repo_file: ({ caller }, { path }) => { only(caller.names); return repo_.file(String(path)) },
   repo_write: async ({ caller }, { path, text, when }) => { only(caller.names); return await repo_.write(String(path), String(text), when === undefined || when === null ? undefined : Number(when)) },
   repo_find: async ({ caller }, { text }) => { only(caller.names); return await repo_.find(String(text)) as unknown as Value },
@@ -56,6 +57,7 @@ const asks: Asks = {
   repo_keep: async ({ caller }, { says, paths }) => { only(caller.names); return await repo_.keep(String(says), (paths as string[]).map(String)) as unknown as Value }, repo_back: async ({ caller }, { path }) => { only(caller.names); return await repo_.back(String(path)) },
   repo_start: ({ caller, name }, { what, names }) => { only(caller.names); return repo_.start(String(what), (Array.isArray(names) ? names : []).map(String), name) as unknown as Value }, repo_stop: ({ caller }, { id }) => { only(caller.names); return repo_.stop(Number(id)) },
   repo_jobs: ({ caller }) => { only(caller.names); return repo_.listed() as unknown as Value }, repo_printed: ({ caller }, { id, from }) => { only(caller.names); return repo_.printed(Number(id), Number(from) || 0) as unknown as Value },
+  proof: ({ stored, caller, name }, { go }) => { if (go) only(caller.names); return proving(stored, name, !!go) },
   open_browser: async ({ caller, stored }) => { only(caller.names); return await openPage(`/s/${stored.id.slice(1)}`) },
   theorems: () => repo_.theorems() as unknown as Value,
   theories: () => kept_.theories() as unknown as Value, keep_theory: ({ may, name }, { text }) => { if (!may.edit) throw new Error('This link only looks'); return kept_.keepTheory(String(text), name) as unknown as Value },
@@ -77,6 +79,13 @@ const make = (preset?: string) => projects.made(preset); void usePreset; void PR
 
 const app = await pages()
 repo_.lend(models.works)
+// A rule that was described goes to the prover too, once it is left alone for a while: only where who has this running is there, as
+// it is minutes of their computer, and one proof a session, of the rules as they are now.
+const soon = new Map<string, NodeJS.Timeout>(), last = new Map<string, number>()
+described.add((r, who) => {
+  const { stored } = r; clearTimeout(soon.get(stored.id)); if (![...r.peers].some(p => p.socket && p.caller.names.has(HERE))) return
+  soon.set(stored.id, setTimeout(() => { try { const was = last.get(stored.id); if (was !== undefined) repo_.stop(was); const p = proving(stored, who, true) as { job?: number }; if (p.job !== undefined) last.set(stored.id, p.job); else last.delete(stored.id); r.all({ data: '@proof', by: who }) } catch (e) { log('It could not be given to the prover:', (e as Error).message) } }, 20_000).unref())
+})
 // What the pictures run was generated again: they are put together from it, and every one that is open is made anew.
 repo_.done(j => { if (!j.code && (j.what === 'gen' || j.what === 'pictures' || j.what === 'measure' || j.what === 'data')) void app.again().then(() => everyone({ data: '*', by: j.by }), e => log('The pictures could not be put together:', (e as Error).message)) })
 // The page itself: Next, which in development puts it together again whenever a part of it changes (and keeps what is open).

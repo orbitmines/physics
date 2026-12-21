@@ -11,6 +11,8 @@ import { log, owner } from './config.ts'
 
 export const store = new Store()
 type One = { socket?: Socket, peer: Peer, caller: Caller, by?: string, may: { look: boolean, edit: boolean, run: boolean }, stop?: () => void }
+/** Told when a model changed the rules of a session: what someone described became a rule. */
+export const described = new Set<(r: Room, who: string) => void>()
 export class Room {
   readonly peers = new Set<One>()
   host = ''
@@ -20,7 +22,7 @@ export class Room {
   readonly asked = new Map<string, (x: Value) => void>()
   constructor(stored: Stored) {
     this.stored = stored
-    stored.onchange = (commit, who) => this.all({ commit: commit.filter(c => !c.at.split('/').includes(WHO)), who }); stored.onsteps = () => this.all({ steps: stored.shown() })
+    stored.onchange = (commit, who) => { this.all({ commit: commit.filter(c => !c.at.split('/').includes(WHO)), who }); if (who.startsWith('@model:') && commit.some(c => under(c.at, `${stored.id}/theory`) || c.at === `${stored.id}/theory`)) described.forEach(f => f(this, who)) }; stored.onsteps = () => this.all({ steps: stored.shown() })
   }
   all(x: Down, but?: One) { const text = JSON.stringify(x); for (const p of this.peers) if (p !== but) p.socket?.send(text) }
   bytes(kind: number, x: Uint8Array, but?: One) { const all = Buffer.concat([Buffer.from([kind]), x]); if (kind === 2) this.saved = all; for (const p of this.peers) if (p !== but && kind === 1) p.socket?.bytes(all) }

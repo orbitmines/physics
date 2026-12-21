@@ -7,6 +7,7 @@
  * put aside before it is written over (.data/before), so it can be taken back though it was never kept in git.
  */
 import { spawn, execFile, type ChildProcess } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
@@ -94,16 +95,17 @@ export async function back(path: string) {
 
 // ---- Its commands ----
 export const LANGUAGES = ['TypeScript', 'Python', 'Ruby', 'Java', 'C#', 'Go', 'C++', 'Rust', 'Lean', 'Swift', 'Julia', 'R', 'Wolfram']
-type Command = { name: string, about: string, names?: string, args: (names: string[]) => string[] }
+type Command = { name: string, about: string, names?: string, args: (names: string[]) => string[], /** Not one to be started by its name. */ own?: true }
 export const COMMANDS: Record<string, Command> = {
   pictures: { name: 'Generate what the pictures run', about: 'The rules derived again and written as TypeScript, which is what every picture here is run and drawn by. Took about six minutes here', args: () => ['gen', 'TypeScript'] },
   gen: { name: 'Generate everything', about: 'Every language, test, theorem and kernel, from the sources', names: `only these languages: ${LANGUAGES.join(', ')}`, args: n => ['gen', ...n] },
   test: { name: 'Test', about: 'Every requirement the sources state, on every fixture of its kind', names: 'projects', args: n => ['test', ...n] },
   measure: { name: 'Measure', about: 'The model run on the generated package: densities, the law', names: 'names of measurements', args: n => ['measure', ...n] },
   data: { name: 'Fetch catalogues', about: 'What was measured by others, from those who did', names: 'names of catalogues', args: n => ['data', ...n] },
+  prove: { name: 'Prove a session\'s rules', about: 'The theorems asked of G, asked of the rules in a session', own: true, args: n => n },
   visuals: { name: 'Record pictures', about: 'The repository\'s own films and stills, in a browser of its own', names: 'names of pictures', args: n => ['visuals', ...n] },
 }
-export type Job = { id: number, what: string, names: string[], by: string, from: number, to?: number, code?: number | null, waits?: boolean, stopped?: boolean, lines: string[] }
+export type Job = { id: number, /** Of a proof: which. */ proof?: string, what: string, names: string[], by: string, from: number, to?: number, code?: number | null, waits?: boolean, stopped?: boolean, lines: string[] }
 const jobs: Job[] = []; let going: { job: Job, child: ChildProcess } | undefined, count = 0
 const after = new Set<(j: Job) => void>()
 /** Told when one of its commands is over. */
@@ -111,7 +113,7 @@ export const done = (f: (j: Job) => void) => { after.add(f) }
 const next = () => {
   const job = jobs.find(j => j.waits); if (going || !job) return
   job.waits = false; job.from = Date.now()
-  const child = spawn(process.execPath, ['--import', tsx!, cli, ...COMMANDS[job.what].args(job.names)], { cwd: repo, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --max-old-space-size=8192`.trim() } }); going = { job, child }
+  const child = spawn(process.execPath, ['--import', tsx!, ...(job.proof ? [join(config.here, 'server/prove.ts'), repo, join(proofs, `${job.proof}.ray`), join(proofs, `${job.proof}.json`), same.get(job.proof) ?? ''] : [cli, ...COMMANDS[job.what].args(job.names)])], { cwd: repo, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --max-old-space-size=8192`.trim() } }); going = { job, child }
   let part = ''; const line = (b: Buffer) => { part += b.toString('utf8'); const ls = part.split(/\r?\n|\r/); part = ls.pop()!; for (const l of ls) if (l.trim()) job.lines.push(l.slice(0, 600)); if (job.lines.length > 5000) job.lines.splice(0, job.lines.length - 4000) }
   child.stdout!.on('data', line); child.stderr!.on('data', line)
   const over = (code: number | null) => { if (job.to) return; if (part.trim()) job.lines.push(part.slice(0, 600)); job.to = Date.now(); job.code = code; going = undefined; after.forEach(f => f(job)); next() }
@@ -119,15 +121,35 @@ const next = () => {
 }
 /** One at a time, as they write to the same places: another waits for its turn. */
 export function start(what: string, names: string[], by: string): Job {
-  if (!Object.hasOwn(COMMANDS, what)) throw new Error(`There is no "${what}": ${Object.keys(COMMANDS).join(', ')}`); if (!tsx) throw new Error('The repository\'s tools are not installed here: `npm install` in it')
+  if (!Object.hasOwn(COMMANDS, what) || COMMANDS[what].own) throw new Error(`There is no "${what}": ${Object.keys(COMMANDS).join(', ')}`); if (!tsx) throw new Error('The repository\'s tools are not installed here: `npm install` in it')
   if (!names.every(n => /^[\w.+#-]{1,80}$/.test(n) && !n.startsWith('-'))) throw new Error('Names are letters, numbers and dots')
-  const job: Job = { id: ++count, what, names, by, from: Date.now(), waits: true, lines: [] }; jobs.push(job); while (jobs.length > 40) { const i = jobs.findIndex(j => j.to); if (i < 0) break; jobs.splice(i, 1) }
+  return queue({ id: ++count, what, names, by, from: Date.now(), waits: true, lines: [] })
+}
+function queue(job: Job) {
+  jobs.push(job); while (jobs.length > 40) { const i = jobs.findIndex(j => j.to); if (i < 0) break; jobs.splice(i, 1) }
   next(); return job
 }
 export function stop(id: number) { const j = jobs.find(x => x.id === id); if (!j || j.to) return false; j.stopped = true; if (j.waits) { j.waits = false; j.to = Date.now(); j.code = null } else if (going?.job === j) { const { pid } = going.child; try { process.kill(-pid!, 'SIGTERM') } catch { /* gone already */ } } return true }
 export const listed = () => jobs.map(({ lines, ...j }) => ({ ...j, said: lines.length, last: lines.at(-1) ?? '' })).reverse()
 export function printed(id: number, from = 0) { const j = jobs.find(x => x.id === id); if (!j) throw new Error('There is no such run'); const { lines, ...is } = j; return { ...is, lines: lines.slice(Math.max(0, from)), said: lines.length } }
 export const close = () => { if (going) try { process.kill(-going.child.pid!, 'SIGTERM') } catch { /* gone */ } }
+
+// ---- A session's own rules, given to the prover (prove.ts) ----
+const proofs = join(config.data, 'proofs'), same = new Map<string, string>()
+export type Proof = { terms: string[], its: string[], seconds: number, answers: { id: string, says: string, stands: boolean }[] }
+/** Which proof these rules have: by what they say, and by the sources they are proved with. */
+function proofOf(theory: string, unchanged: string[]) {
+  const h = createHash('sha256').update(JSON.stringify([theory, unchanged])), walk = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(ray|ts)$/.test(e.name)) h.update(e.name).update(readFileSync(p)) } }
+  walk(join(repo, 'implementation/physics.ray')); return h.digest('hex').slice(0, 24)
+}
+export function proof(theory: string, unchanged: string[]): { id: string, job?: number, proof?: Proof } {
+  const id = proofOf(theory, unchanged), at = join(proofs, `${id}.json`), j = jobs.findLast(j => j.proof === id && !j.to); return { id, ...(j ? { job: j.id } : {}), ...(existsSync(at) ? { proof: JSON.parse(readFileSync(at, 'utf8')) } : {}) }
+}
+export function prove(name: string, theory: string, unchanged: string[], by: string) {
+  const had = proof(theory, unchanged); if (had.proof || had.job) return had; if (!tsx) throw new Error('The repository\'s tools are not installed here: `npm install` in it')
+  mkdirSync(proofs, { recursive: true }); writeFileSync(join(proofs, `${had.id}.ray`), theory); same.set(had.id, unchanged.filter(x => /^\/[\w.]+$/.test(x)).join(','))
+  return { id: had.id, job: queue({ id: ++count, proof: had.id, what: 'prove', names: [name.slice(0, 60)], by, from: Date.now(), waits: true, lines: [] }).id }
+}
 
 // ---- What was proved ----
 export type Theorem = { id: string, asks: string, answers: { theory: string, says: string, /** As its page sets it: plain marks and nothing else. */ law?: string, stands: boolean, missing: number, steps: number }[] }
