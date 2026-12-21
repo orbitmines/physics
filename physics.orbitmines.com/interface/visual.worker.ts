@@ -83,9 +83,16 @@ function drawers(): string[] {
 
 // ---- What a picture reads that was measured before: asked of the server only when it is read ----
 const measured: Record<string, { header: unknown, bytes: Uint8Array }> = {}, missing = new Set<string>()
-;(globalThis as any).__measured = new Proxy(measured, { get: (t, k: string) => { if (typeof k === 'string' && !(k in t) && !k.endsWith('.frames')) missing.add(k); return t[k] } })
+;(globalThis as any).__measured = new Proxy(measured, { get: (t, k: string) => { if (typeof k === 'string' && !(k in t)) missing.add(k); return t[k] } })
 let base = '', ticket = ''
 async function fetched(id: string) {
+  // Another picture's run, frame by frame: as it was run here with nothing changed, or as the repository recorded it.
+  if (id.endsWith('.frames')) {
+    const of = id.slice(0, -7), k = (x = '') => `${base}/kept/${encodeURIComponent(of)}/plain?t=${ticket}${x}`, a = await fetch(k('&about=1'))
+    if (a.ok) { const x = await a.json(), b = await fetch(k()); if (b.ok) { measured[id] = { header: { what: `${of}, frame by frame`, columns: ['frames'], rows: x.width * x.frames, frames: x.frames, stamp: x.stamp }, bytes: new Uint8Array(await b.arrayBuffer()) }; return true } }
+    const at = (f: string) => `${base}/recordings/${encodeURIComponent(of)}/${f}?t=${ticket}`, h = await fetch(at('frames.json')); if (!h.ok) return false
+    const b = await fetch(at('frames.f32')); if (!b.ok) return false; measured[id] = { header: await h.json(), bytes: new Uint8Array(await b.arrayBuffer()) }; return true
+  }
   const at = (f: string) => `${base}/recordings/${encodeURIComponent(id)}/${f}?t=${ticket}`, h = await fetch(at('meta.json')); if (!h.ok) return false
   const b = await fetch(at('field.f32')); if (!b.ok) return false; measured[id] = { header: await h.json(), bytes: new Uint8Array(await b.arrayBuffer()) }; return true
 }
@@ -99,6 +106,15 @@ for (const [cls, name] of PURE) {
   const f = P[cls]?.prototype?.[name]; if (typeof f !== 'function') continue
   P[cls].prototype[name] = function (...a: unknown[]) { const k = `${cls}.${name}${JSON.stringify(a)}`; if (k in remembered) return structuredClone(remembered[k]); const x = f.apply(this, a); learnt[k] = remembered[k] = x; return structuredClone(x) }
 }
+/** What a picture reads that is not here yet: fetched where it was made before, or said to be made (it is then made in this browser). */
+export class Needs extends Error { ids: string[]; said: string; constructor(ids: string[], said: string) { super(`${ids.join(', ')} ${ids.length > 1 ? 'are' : 'is'} not made yet`); this.ids = ids; this.said = said } }
+async function fetchedAll(e: Error) {
+  const want = [...missing], none: string[] = []; for (const m of want) if (!(m in measured) && !await fetched(m)) none.push(m)
+  // Only what the failure names is needed: anything else it looked for and went on without is not made for it.
+  const named = none.filter(m => e.message.includes(m))
+  if (named.length) throw new Needs(named, e.message)
+  if (none.length && !want.some(m => e.message.includes(m))) throw new Needs(none, e.message)
+}
 /** The picture, made again until everything it reads is here. */
 async function made(id: string) {
   try { remembered = await (await fetch(`${base}/memo/${encodeURIComponent(id)}?t=${ticket}`)).json() } catch { remembered = {} }
@@ -106,7 +122,7 @@ async function made(id: string) {
 }
 async function making(id: string) {
   for (let i = 0; ; i++) {
-    missing.clear(); try { return VISUALS[id]() } catch (e) { if (!missing.size || i > 8) throw e; for (const m of missing) if (!await fetched(m)) throw new Error(`${id} reads ${m}, and that was not measured on this computer: make it with \`npx ray data ${m}\` or \`npx ray measure ${m}\` in the repository`) }
+    missing.clear(); try { return VISUALS[id]() } catch (e) { if (!missing.size || i > 8) throw e; await fetchedAll(e as Error) }
   }
 }
 
@@ -130,11 +146,11 @@ function colour(l: Look = {}) {
   look = l; for (const [k, c] of Object.entries(givenStatics)) { const [cls, name] = k.split('.'); P[cls][name] = l.statics?.[k] || c }
   const p = v?.record?.p; if (p && givenColours.length) p.colours = givenColours.map((c, i) => l.colours?.[i] || c)
 }
-let asked: { x: number, y: number } | null = null, lastParams: Params = {}, opened: Promise<void> = Promise.resolve()
+let lastOpen: Extract<In, { open: unknown }>['open'] | null = null, asked: { x: number, y: number } | null = null, lastParams: Params = {}, opened: Promise<void> = Promise.resolve()
 onmessage = ({ data: m }: MessageEvent<In>) => {
-  if ('open' in m) { lastParams = older(m.open.params as never); opened = open(m.open); void opened.catch(e => post({ failed: (e as Error).message })) }
+  if ('open' in m) { lastOpen = m.open; lastParams = older(m.open.params as never); opened = open(m.open); void opened.catch(failed) }
   // Whether the page found it kept for these parameters: if not, it is run here.
-  else if ('cached' in m) { elsewhere = !!m.cached; if (!m.cached) void opened.then(run).catch(e => post({ failed: (e as Error).message })) }
+  else if ('cached' in m) { elsewhere = !!m.cached; if (!m.cached) void opened.then(run).catch(failed) }
   else if ('frames' in m && frames) { const f = new Float32Array(m.frames); for (let i = 0; i * frames.width < f.length; i++) frames.all[m.from + i] = f.slice(i * frames.width, (i + 1) * frames.width); made_ = Math.max(made_, m.from + f.length / frames.width) }
   else if ('look' in m) colour(m.look)
   else if ('inspect' in m) asked = m.inspect
@@ -161,8 +177,8 @@ function fieldsOf(x: any): Record<string, Value> {
 const HOW: Record<string, Value> = { vacuum: false, facing: false, enhance: 0, a0_share: 1, own: 0, crowd: true, a0_from: 0 }
 
 async function open(o: Extract<In, { open: unknown }>['open']) {
-  const t0 = performance.now(); base = o.fetch; ticket = o.ticket; v = await made(o.id)
-  for (const src of v.images ?? []) { try { images[src] = await createImageBitmap(await (await fetch(`${base}/recordings/${encodeURIComponent(o.id)}/${src.split('/').at(-1)}?t=${ticket}`)).blob()) } catch { /* said when drawn */ } }
+  const t0 = performance.now(); base = o.fetch; ticket = o.ticket; shown = 0; last = 0; v = await made(o.id)
+  for (const src of v.images ?? []) { if (images[src]) continue; for (const at of [`${base}/recordings/${encodeURIComponent(o.id)}/${src.split('/').at(-1)}?t=${ticket}`, `${base}/asset?path=${encodeURIComponent(src)}&t=${ticket}`]) { try { const r = await fetch(at); if (!r.ok) continue; images[src] = await createImageBitmap(await r.blob()); break } catch { /* said when drawn */ } } }
   const p = v.record?.p, q = lastParams, given = p ? fieldsOf(p) : {}
   if (p) { for (const [k, x] of Object.entries(q.setup ?? {})) if (k in given && typeof x === typeof given[k]) p[k] = x; if (q.frames) { p.RUN = q.frames; v.frames = q.frames } }
   total = v.frames
@@ -172,7 +188,7 @@ async function open(o: Extract<In, { open: unknown }>['open']) {
   // The session's own bodies, where they are not the picture's as it was laid.
   if (p && q.bodies) { const placed = q.bodies; p.place = () => placed.map(b => new P.Body({ ...b })) }
   // Only running it, beside the one that draws it: so that drawing never holds the run up.
-  if (!o.canvas) { frames = new Frames(v.record.names, v.record.sizes); runner = true; return }
+  if (!o.canvas) { frames = new Frames(v.record.names, v.record.sizes); runner = true; post({ about: { what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: frames.width, live: false, runs: true, setup, how, layers: [], painter: 'FieldPainter', seconds: (performance.now() - t0) / 1000 } }); return }
   o.canvas.width = v.width; o.canvas.height = v.height; surface = new Canvas(o.canvas.getContext('2d')!, v.width, v.height)
   givenColours = Array.isArray(p?.colours) ? p.colours.filter((c: unknown) => typeof c === 'string') : []; look = o.look ?? {}
   const painter_ = runs ? 'FieldPainter' : String(v.painter?.constructor?.name ?? 'its painter').replace(/^_+/, '')
@@ -182,7 +198,8 @@ async function open(o: Extract<In, { open: unknown }>['open']) {
   requestAnimationFrame(draw)
 }
 
-function draw(now: number) {
+function draw(now: number) { try { drawing(now) } catch (e) { stop = true; failed(e) } }
+function drawing(now: number) {
   if (stop) return; requestAnimationFrame(draw)
   // At the end it begins again, once all of it is here: also when asked what is where, at the end.
   if (shown >= total && (playing || asked)) { if (frames && made_ >= total) { painter = v.paint(frames); shown = 0; if (!frames.all[0]) post({ refill: true }) } else return }
@@ -191,7 +208,9 @@ function draw(now: number) {
   if (!probing && (!playing || now - last < 1000 / speed)) return
   if (frames && !frames.all[shown]) return
   last = now; const first = !surface.classes.size; surface.sampling = first; if (probing) { surface.probe = asked!; surface.hits = [] }
-  painter.frame(surface, 1 / speed); shown++
+  missing.clear()
+  try { painter.frame(surface, 1 / speed) } catch (e) { stop = true; return failed(e) }
+  shown++
   if (probing) { post({ inspected: { ...asked!, frame: shown, hits: grouped(surface.hits) } }); surface.probe = undefined; asked = null }
   if (first) { surface.sampling = false; palette() }
   // A long run is not all held here: what was shown is let go, and read again from where it was kept when it is shown again.
@@ -199,6 +218,15 @@ function draw(now: number) {
   post({ at: shown, made: frames ? made_ : total, seconds: began ? (performance.now() - began) / 1000 : 0 })
 }
 
+let tries = 0
+/** Gone wrong: where it read something that is not here, that is fetched and it is made again from the beginning; or said to be made. */
+function failed(e: unknown) {
+  if (e instanceof Needs) return post({ needs: { ids: e.ids, said: e.said } })
+  const want = [...missing].filter(m => !(m in measured)); missing.clear()
+  if (!want.length || tries++ > 8) return post({ failed: (e as Error)?.message ?? String(e) })
+  stop = true; missing.clear(); want.forEach(m => missing.add(m)); post({ says: `Reading ${want.join(", ")}` })
+  void fetchedAll(e as Error).then(() => { stop = false; opened = open(lastOpen!); void opened.then(() => { if (runner && !elsewhere) return run() }).catch(failed) }, failed)
+}
 // ---- The run, on the graphics card: Panel.lay and the frame loop of record.gpu.ts, without its diagnostics ----
 async function run() {
   const r = v.record, p = r.p, q = lastParams

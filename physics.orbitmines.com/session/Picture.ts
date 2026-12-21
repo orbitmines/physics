@@ -25,7 +25,7 @@ export type About = {
   /** The class of its painter, and how long it took to set up. */ painter: string, seconds: number
 }
 export type Out = { about: About } | { palette: { statics: Record<string, string>, colours: string[] } } | { inspected: { x: number, y: number, frame: number, hits: Hit[] } }
-  | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { says: string } | { failed: string } | { done: true } | { picture: Blob, thumb?: boolean } | { refill: true }
+  | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { says: string } | { failed: string } | { needs: { ids: string[], said: string } } | { done: true } | { picture: Blob, thumb?: boolean } | { refill: true }
 /** What is assigned at `@id/visual`. */
 export type Shown = { id: string, params: Params, look?: Look, /** How many bodies were laid as the session's own when it was opened. */ seeded?: number }
 /** Older sessions said some fields of the setup and the medium by name. */

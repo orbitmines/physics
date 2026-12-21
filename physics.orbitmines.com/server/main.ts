@@ -8,7 +8,7 @@ import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
 const { meant } = await import('./Describing.ts')
-const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts')
+const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
 type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
 
@@ -79,6 +79,13 @@ const server = http.createServer(async (q, r) => {
         const s = from ? projects.copied(from) : make(a.preset); return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ id: s.id, key: s.key })) }
       return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ sessions: may ? store.list() : [], may: may || config.open, presets: PRESETS.map(({ id, group, name, about }) => ({ id, group, name, about })) }))
     }
+    const pk = /^\/kept\/([\w.-]+)\/plain$/.exec(path)
+    if (pk) {
+      // A picture's run as it is given: what another picture reads of it, as the repository reads `<id>.frames`.
+      if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403); const got = plainOf(pk[1]); if (!got) return end(r, 404)
+      if (url.searchParams.get('about') === '1') return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(got.about))
+      return void (r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': statSync(got.file).size }), createReadStream(got.file).pipe(r))
+    }
     const k = /^\/kept\/([\w.-]+)\/([0-9a-f]{24})$/.exec(path)
     if (k) {
       // What a run made, for whoever has a session open here: shown again, or kept as it is made.
@@ -93,6 +100,24 @@ const server = http.createServer(async (q, r) => {
       const t = tickets.get(url.searchParams.get('t') ?? ''); if (!t || !ours(q)) return end(r, 403)
       if (q.method === 'PUT') { if (!t.edit) return end(r, 403); memo_.remember(mo[1], JSON.parse((await raw(q, 4e6)).toString('utf8'))); return end(r, 204) }
       return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(memo_.memo(mo[1])))
+    }
+    if (path === '/made') {
+      // What is measured, to be read by a browser that makes what is not; and what it made, kept.
+      const t = tickets.get(url.searchParams.get('t') ?? ''); if (!t || !ours(q)) return end(r, 403)
+      if (q.method === 'PUT') { if (!t.edit) return end(r, 403); try { made_.keepFile(url.searchParams.get('path') ?? '', await raw(q, 1.5e9)) } catch (e) { return end(r, 400, (e as Error).message) } return end(r, 204) }
+      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(made_.list()))
+    }
+    if (path === '/borrowed') { if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403); return end(r, data_.borrowed(url.searchParams.get('id') ?? '') ? 204 : 404) }
+    if (path === '/data') {
+      // A borrowed catalogue fetched by the repository's own code: what it says, line by line, then `done` or what went wrong.
+      const t = tickets.get(url.searchParams.get('t') ?? ''); if (!t || !ours(q)) return end(r, 403); if (!t.edit) return end(r, 403, 'Only someone who may edit can fetch it')
+      const ids = (url.searchParams.get('ids') ?? '').split(',').filter(Boolean); if (!ids.every(data_.borrowed)) return end(r, 404, 'The repository borrows no such catalogue')
+      r.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' })
+      data_.fetchData(ids, l => r.write(l + '\n')).then(() => r.end('done\n'), e => r.end(`failed: ${(e as Error).message}\n`)); return
+    }
+    if (path === '/asset') {
+      if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403); const a = made_.asset(url.searchParams.get('path') ?? ''); if (!a) return end(r, 404)
+      return void (r.writeHead(200, { 'content-type': /\.svg$/i.test(a) ? 'image/svg+xml' : /\.png$/i.test(a) ? 'image/png' : /\.webp$/i.test(a) ? 'image/webp' : 'image/jpeg', 'cache-control': 'private, max-age=3600' }), createReadStream(a).pipe(r))
     }
     if (path === '/source') {
       // Where the repository's Ray writes a method: what drew something, and why.

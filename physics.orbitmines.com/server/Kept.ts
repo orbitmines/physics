@@ -37,3 +37,10 @@ export function pictures() {
   const ids = [...readFileSync(file, 'utf8').matchAll(/^ {2}"([\w.-]+)": \(\) => \{/gm)].map(m => m[1])
   return ids.map(id => { const h = recorded(id, 'frames.json') ?? recorded(id, 'meta.json'); let what = ''; try { if (h) what = String(JSON.parse(readFileSync(h, 'utf8')).about ?? '') } catch { /* none */ } return { id, what, snapshot: !!recorded(id, 'snapshot.png'), film: !!recorded(id, 'animation.webm') } })
 }
+
+/** The run of a picture as it is given, with nothing changed: what another picture reads of it (`<id>.frames`). */
+export function plain(id: string): { about: About, file: string } | undefined {
+  let best: { about: About, file: string } | undefined
+  for (const f of readdirSync(at)) { const key = f.endsWith('.json') ? f.slice(0, -5) : ''; if (!KEY.test(key)) continue; const a = about(key); if (!a?.done || a.id !== id || JSON.stringify(a.params ?? {}) !== '{}') continue; if (!best || (a.when ?? 0) > (best.about.when ?? 0)) best = { about: a, file: join(at, `${key}.f32`) } }
+  return best
+}

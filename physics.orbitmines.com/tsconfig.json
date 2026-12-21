@@ -4,5 +4,5 @@
     "strict": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true, "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true, "isolatedModules": true, "jsx": "react-jsx", "types": ["node", "react", "react-dom", "@webgpu/types"]
   },
-  "include": ["**/*.ts", "**/*.tsx"], "exclude": ["node_modules", ".data", "test/gpu.ts", "interface/medium.worker.ts", "interface/visual.worker.ts"]
+  "include": ["**/*.ts", "**/*.tsx"], "exclude": ["node_modules", ".data", "test/gpu.ts", "interface/medium.worker.ts", "interface/visual.worker.ts", "interface/make.worker.ts"]
 }

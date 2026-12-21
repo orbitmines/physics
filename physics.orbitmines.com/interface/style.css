@@ -54,3 +54,6 @@ button.link { background: none; border: 0; padding: 0 2px; color: var(--accent, 
 .code { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 } .code pre { margin: 0; max-height: 260px; overflow: auto; font-size: 11px; line-height: 1.45; background: #0008; border-radius: 6px; padding: 6px 8px; white-space: pre }
 .hits { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px } .hits li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px } .hits .by { display: flex; flex-wrap: wrap; gap: 2px 6px; width: 100% } .hits .code { width: 100% } .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #fff4; display: inline-block }
 .fields .row.swatched { justify-content: flex-start } .hotbar button small { white-space: nowrap }
+.stage .making { display: flex; flex-direction: column; gap: 6px; max-width: 520px; padding: 14px 18px; text-align: left; font-size: 13px }
+.stage .making ol { margin: 0; padding-left: 18px } .stage .making li.done { opacity: .5; text-decoration: line-through } .stage .making li.now { color: var(--accent, #9cf) }
+.stage .making .says { font-family: ui-monospace, monospace; font-size: 11px; opacity: .8; white-space: pre-wrap; word-break: break-word } .stage .making small { opacity: .6 }

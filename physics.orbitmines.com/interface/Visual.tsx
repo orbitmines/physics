@@ -8,11 +8,13 @@ import { createPortal } from 'react-dom'
 import { Button, Check, Num, save } from './parts.tsx'
 import type { Link } from './Link.ts'
 import { NAMED } from '../session/Presets.ts'
+import { make, named, plan, type Job } from './Making.ts'
 
 /** A colour as an input of colour takes it: #rrggbb. */
 const toHex = (c: string) => { if (/^#[0-9a-f]{6}$/i.test(c)) return c; if (/^#[0-9a-f]{3}$/i.test(c)) return '#' + [...c.slice(1)].map(x => x + x).join(''); const m = c.match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#000000' }
 export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { link: Link, of: Shown, film?: boolean, room: { left: number, right: number }, shown: boolean, tool: string, open: (panel: string) => void, toolBar: React.ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null), worker = useRef<Worker | null>(null), [about, setAbout] = useState<About | null>(null), [at, setAt] = useState({ at: 0, made: 0, seconds: 0 }), [says, setSays] = useState(''), [bad, setBad] = useState(''), [how, setHow] = useState<'kept' | 'run' | 'live' | ''>(''), [playing, setPlaying] = useState(true), [speed, setSpeed] = useState(24), [kept, setKept] = useState(false)
+  const [round, setRound] = useState(0), [making, setMaking] = useState<{ jobs: Job[], at: number, says: string, failed?: string } | null>(null), needed = useRef<{ ids: string[], said: string } | null>(null)
   const [palette, setPalette] = useState<{ statics: Record<string, string>, colours: string[] } | null>(null), [inspected, setInspected] = useState<{ frame: number, hits: Hit[] } | null>(null)
   const params = older((of.params ?? {}) as never), plain = !Object.keys(params).length, send = (x: In, t: Transferable[] = []) => worker.current?.postMessage(x, t)
   useEffect(() => {
@@ -36,6 +38,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
         else if ('at' in m) setAt(x => ({ ...x, made: m.made, seconds: m.seconds }))
         else if ('says' in m) setSays(m.says)
         else if ('failed' in m) setBad(m.failed)
+        else if ('needs' in m) needs(m.needs)
       }
       r.postMessage({ cached: 0 } satisfies In)
     }
@@ -55,11 +58,29 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
       else if ('inspected' in m) setInspected(m.inspected)
       else if ('picture' in m) { if (!m.thumb) save(`${of.id}.png`, m.picture, 'image/png'); else if (link.may.edit) void fetch(`/thumbs/${link.id.slice(1)}.webp?t=${link.ticket}`, { method: 'PUT', body: m.picture }).catch(() => { }) }
       else if ('failed' in m) setBad(m.failed)
+      else if ('needs' in m) needs(m.needs)
     }
     w.postMessage({ open: { id: of.id, canvas: off, params, look: of.look, fetch: location.origin, ticket: link.ticket } } satisfies In, [off])
     return () => { gone = true; w.terminate(); runner?.terminate() }
-  }, [])
+  }, [round])
   const latest = useRef<About | null>(null); latest.current = about
+  const meta = (id: string) => fetch(`/recordings/${encodeURIComponent(id)}/meta.json?t=${link.ticket}`).then(r => r.ok ? r.json() : undefined, () => undefined)
+  const borrowed = (id: string) => fetch(`/borrowed?id=${encodeURIComponent(id)}&t=${link.ticket}`).then(r => r.ok, () => false)
+  /** What it reads that is not made yet: made here, one after another, and then it is made again from the beginning. */
+  const needs = (n: { ids: string[], said: string }) => { if (needed.current) return; needed.current = n
+    void plan(n.ids, n.said, meta, borrowed).then(jobs => setMaking({ jobs, at: 0, says: '' })) }
+  useEffect(() => {
+    if (!making || making.failed || !link.may.edit) return
+    if (making.at >= making.jobs.length) { needed.current = null; setMaking(null); setBad(''); setAbout(null); setRound(x => x + 1); return }
+    const j = make(making.jobs[making.at], link, says => setMaking(x => x && { ...x, says }))
+    void j.done.then(() => setMaking(x => x && { ...x, at: x.at + 1, says: '' }), async e => {
+      // It read something else that is not made yet: that is made first, and this one again after it.
+      const said = (e as Error).message, ids = [...said.matchAll(/(?:no data\/|^)([\w.-]+)(?::| is not on disk)/g)].map(m => m[1]).filter(Boolean)
+      const more = ids.length ? await plan(ids, said, meta, borrowed) : [], known = new Set(making.jobs.map(x => JSON.stringify(x))), fresh = more.filter(x => !known.has(JSON.stringify(x)))
+      setMaking(x => x && (fresh.length ? { ...x, jobs: [...x.jobs.slice(0, x.at), ...fresh, ...x.jobs.slice(x.at)], says: '' } : { ...x, failed: said }))
+    })
+    return j.stop
+  }, [making?.at, making?.jobs, making?.failed])
   const frames = about?.frames ?? 0, run = about?.runs, name = NAMED[of.id]?.[0] ?? of.id
   /** What it is run with, changed: another run, kept by itself. The bodies are the session's, and are never kept here. */
   const set = (p: Params) => link.done(`ran ${name} with other settings`, link.graph.set(`${link.id}/visual`, { id: of.id, seeded: of.seeded, ...(of.look ? { look: of.look } : {}), params: clean(p) } as unknown as Value))
@@ -106,9 +127,14 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
   return <>
     {/* The world itself: what is drawn here is the picture, as it is rendered. */}
     <section className={`stage tool-${tool}`} hidden={!shown} style={{ left: room.left, right: room.right }} aria-label={`${name}, ${state}`} onWheel={wheel}>
-      <canvas ref={canvas} aria-label={about?.what || name} style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.k})` }} onPointerDown={down} onPointerMove={moved} onPointerUp={() => { drag.current = null }} onDoubleClick={() => setZoom({ k: 1, x: 0, y: 0 })} />
-      {waiting && <span className="wait">{bad ? '' : !about ? `Setting up ${name}` : how === 'run' ? at.made ? '' : says || 'Laying it out on the graphics card' : how === 'kept' ? 'Reading what was kept' : 'Drawing'}<i className="dots" /></span>}
-      {bad && <p className="bad panel">{bad}</p>}
+      <canvas key={round} ref={canvas} aria-label={about?.what || name} style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.k})` }} onPointerDown={down} onPointerMove={moved} onPointerUp={() => { drag.current = null }} onDoubleClick={() => setZoom({ k: 1, x: 0, y: 0 })} />
+      {waiting && !making && <span className="wait">{bad ? '' : !about ? `Setting up ${name}` : how === 'run' ? at.made ? '' : says || 'Laying it out on the graphics card' : how === 'kept' ? 'Reading what was kept' : 'Drawing'}<i className="dots" /></span>}
+      {making ? <div className="wait making panel">
+        <b>{name} reads what is not made yet</b>
+        <ol>{making.jobs.map((j, i) => <li key={i} className={i < making.at ? 'done' : i === making.at ? 'now' : ''}>{named(j)}{i === making.at && !making.failed && link.may.edit ? <i className="dots" /> : null}</li>)}</ol>
+        {making.failed ? <p className="bad">{making.failed}</p> : !link.may.edit ? <p>Only someone who may edit this session can make it.</p> : <p className="says">{making.says || 'Starting'}</p>}
+        <small>Made in this browser and kept on the server, so it is made once.</small>
+      </div> : bad && <p className="bad panel">{bad}</p>}
     </section>
     {shown && <div className="bottom"><div className="time panel">
       <Button icon="start" title="From the start" act={() => send({ again: true })} /><Button icon={playing ? 'stop' : 'play'} title={playing ? 'Stop' : 'Play'} on={playing} act={() => { setPlaying(!playing); send({ play: !playing }) }} />
