@@ -66,7 +66,7 @@ function drawn_(theory: Theory, index: number, d: Drawing): Theory {
   if (d.of === 'meet') {
     const does = (c: Meet, a: string, b: string): string[] => {
       const lines: string[] = []; for (const [i, r] of [a, b].entries()) { if (c.goes[i] === 'gone') lines.push(`${r}.deactivate`); if (c.goes[i] === 'back') lines.push(`${r}.bounced = 1`); if (c.flips[i] && c.goes[i] !== 'gone') lines.push(`${r}.polarity = 0 - ${r}.polarity`) }
-      if (d.behind) for (const [i, r] of [a, b].entries()) if (c.goes[i] === 'gone') lines.push(`${r}.behind.leaving.grow unless ${r}.behind.active`)
+      if (d.behind) for (const [i, r] of [a, b].entries()) if (c.goes[i] === 'gone') lines.push(`${r}.behind.leaving.grow if !(${r}.behind.active)`)
       if (c.space === 'fold') lines.push(`${a}.vertex.fold(${b}.vertex)`); if (c.space === 'grow') lines.push(`${a}.leaving.grow`)
       return c.often < 10 ? [`if draw([${c.often}, ${10 - c.often}], [1, 0]) == 1 {`, ...lines, '}'] : lines
     }

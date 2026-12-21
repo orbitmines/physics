@@ -51,7 +51,7 @@ export const PRESETS: Preset[] = [
 ]
 
 /** What the repository's pictures are called here: by what they show, not by their file. */
-const NAMED: Record<string, [string, string?]> = {
+export const NAMED: Record<string, [string, string?]> = {
   'solar.inner': ['The inner solar system', 'Gravity'], 'gravity.rain': ['Two bodies held: their field', 'Gravity'], 'gravity.rest': ['Two bodies let go', 'Gravity'], 'gravity.pass': ['Two bodies passing', 'Gravity'], 'gravity.pull': ['Two bodies circling', 'Gravity'], 'gravity.shadow': ['The shadow, against general relativity', 'Gravity'],
   'rule.annihilation': ['Annihilation, a tick at a time', 'Rules'], 'rule.creation': ['Creation, a tick at a time', 'Rules'], 'rule.movement': ['Movement, a tick at a time', 'Rules'], 'rule.emission': ['Emission, a tick at a time', 'Rules'], 'rule.transport': ['Transport, a tick at a time', 'Rules'],
   'space.expansion': ['Space growing from one point', 'Space'], 'lattice.ball.2d': ['The ball a body is, in two dimensions', 'Space'], 'lattice.ball.3d': ['The ball a body is, in three', 'Space'],

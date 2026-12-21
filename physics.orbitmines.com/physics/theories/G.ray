@@ -8,8 +8,8 @@ G: Theory = class {
     a.deactivate
     b.deactivate
     /* each ray leaves the point behind it, where the way behind it is dark */
-    a.behind.leaving.grow unless a.behind.active
-    b.behind.leaving.grow unless b.behind.active
+    a.behind.leaving.grow if !(a.behind.active)
+    b.behind.leaving.grow if !(b.behind.active)
     a.vertex.fold(b.vertex)
   }
 

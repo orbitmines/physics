@@ -8,7 +8,7 @@ import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
 const { meant } = await import('./Describing.ts')
-const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures } = await import('./Kept.ts'), projects = await import('./Projects.ts')
+const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
 type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
 
@@ -38,6 +38,7 @@ function serve(r: Room) {
 const only = (names: ReadonlySet<string>) => { if (!names.has(HERE)) throw new Error('Only who has this running can do that') }
 const asks: Asks = {
   links: ({ stored, may, caller }) => ({ look: viewing(stored.key), ...(may.edit ? { edit: stored.key } : {}), ...(caller.names.has(HERE) ? { addresses: config.url ? [config.url] : [`http://localhost:${config.port}`, ...(local ? [] : addresses().map(a => `http://${a}:${config.port}`))], local: local && !config.url } : {}) }),
+  theories: () => kept_.theories() as unknown as Value, keep_theory: ({ may, name }, { text }) => { if (!may.edit) throw new Error('This link only looks'); return kept_.keepTheory(String(text), name) as unknown as Value },
   recordings: () => recordings() as unknown as Value, pictures: () => pictures() as unknown as Value, projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
   // Only a program made here from the session itself, never one that was sent.
   run: async ({ stored, caller }, { language, ticks }) => { only(caller.names); return languages.run(String(language), new World(setupOf(stored.graph, stored.id)).written(Math.max(1, Math.min(2000, Math.round(Number(ticks)) || 50)), 'A session')) as unknown as Value },

@@ -129,3 +129,12 @@ test('a run is kept for its parameters, and shown again only for the same', asyn
   const got = new Float32Array(await (await fetch(`${at}?t=${t}&stamp=S`)).arrayBuffer()); assert.deepEqual([...got], [0, 0, 1, 1])
   assert.equal((await fetch(`${at}?t=${t}&stamp=other`)).status, 404); assert.equal((await fetch(`${at}?t=nobody&stamp=S`)).status, 403)
 })
+
+test('a theory of one\'s own is kept on the server under its name, for anyone here; one that only looks cannot keep one', async () => {
+  const s = await begin(), a = await dial(s.id, s.key), look = (await a.ask('links')).look as string, w = await dial(s.id, look)
+  const text = 'Mine: Theory = class {\n  name = "Kept in a test"\n\n  rule /4 "Arrival" (x: Ray) => x.settle\n}\n'
+  const k = await a.ask('keep_theory', { text }) as Any; assert.equal(k.name, 'Kept in a test'); assert.equal(k.rules, 1)
+  assert.ok((await w.ask('theories') as Any[]).some(t => t.name === 'Kept in a test' && t.text.includes('/4')))
+  await assert.rejects(w.ask('keep_theory', { text })); await assert.rejects(a.ask('keep_theory', { text: 'not a theory {' }))
+  a.ws.close(); w.ws.close()
+})

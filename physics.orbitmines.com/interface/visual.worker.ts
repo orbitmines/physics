@@ -50,14 +50,14 @@ class Frames { names: string[]; sizes: number[]; width: number; all: Float32Arra
   at(i: number) { const f = this.all[i], out: Record<string, Float32Array> = {}; let at = 0; if (!f) return out; this.names.forEach((n, k) => { out[n] = f.subarray(at, at += this.sizes[k]) }); return out }
 }
 
-let elsewhere = false, made_ = 0, v: any, painter: any, surface: Canvas, frames: Frames | null = null, playing = true, shown = 0, speed = 24, total = 0, last = 0, stop = false, began = 0
+let runner = false, elsewhere = false, made_ = 0, v: any, painter: any, surface: Canvas, frames: Frames | null = null, playing = true, shown = 0, speed = 24, total = 0, last = 0, stop = false, began = 0
 const hash = async (x: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('')
 
-let lastParams: Params = {}
+let lastParams: Params = {}, opened: Promise<void> = Promise.resolve()
 onmessage = ({ data: m }: MessageEvent<In>) => {
-  if ('open' in m) { lastParams = m.open.params; void open(m.open).catch(e => post({ failed: (e as Error).message })) }
+  if ('open' in m) { lastParams = m.open.params; opened = open(m.open); void opened.catch(e => post({ failed: (e as Error).message })) }
   // Whether the page found it kept for these parameters: if not, it is run here.
-  else if ('cached' in m) { elsewhere = !!m.cached; if (!m.cached) void run().catch(e => post({ failed: (e as Error).message })) }
+  else if ('cached' in m) { elsewhere = !!m.cached; if (!m.cached) void opened.then(run).catch(e => post({ failed: (e as Error).message })) }
   else if ('frames' in m && frames) { const f = new Float32Array(m.frames); for (let i = 0; i * frames.width < f.length; i++) frames.all[m.from + i] = f.slice(i * frames.width, (i + 1) * frames.width); made_ = Math.max(made_, m.from + f.length / frames.width) }
   else if ('play' in m) playing = m.play
   else if ('speed' in m) speed = m.speed
@@ -70,13 +70,17 @@ onmessage = ({ data: m }: MessageEvent<In>) => {
 }
 
 async function open(o: Extract<In, { open: unknown }>['open']) {
-  base = o.fetch; ticket = o.ticket; v = await made(o.id)
+  const t0 = performance.now(); base = o.fetch; ticket = o.ticket; v = await made(o.id); void t0
   for (const src of v.images ?? []) { try { images[src] = await createImageBitmap(await (await fetch(`${base}/recordings/${encodeURIComponent(o.id)}/${src.split('/').at(-1)}?t=${ticket}`)).blob()) } catch { /* said when drawn */ } }
   const p = v.record?.p, q = o.params; if (p) { for (const k of ['DEG', 'A', 'TICKS'] as const) if (q[k]) p[k] = q[k]; if (q.frames) { p.RUN = q.frames; v.frames = q.frames } }
-  o.canvas.width = v.width; o.canvas.height = v.height; surface = new Canvas(o.canvas.getContext('2d')!, v.width, v.height); total = v.frames
+  total = v.frames
+  // Only running it, beside the one that draws it: so that drawing never holds the run up.
+  if (!o.canvas) { frames = new Frames(v.record.names, v.record.sizes); runner = true; return }
+  o.canvas.width = v.width; o.canvas.height = v.height; surface = new Canvas(o.canvas.getContext('2d')!, v.width, v.height)
   const runs = !!p, stamp = String(v.record?.stamp ?? ''), key = await hash(JSON.stringify([o.id, stamp, q]))
   const setup = p ? Object.fromEntries(['DEG', 'D', 'A', 'K', 'TICKS', 'RUN', 'VIEW', 'side', 'bodies'].map(k => [k, p[k]])) : undefined
-  post({ about: { what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup } })
+  let bodies: { x: number, y: number, mx: number, ways: number, moves: boolean, orbit: boolean }[] | undefined; try { bodies = p ? p.place(p).map((b: any) => ({ x: b.x, y: b.y, mx: b.mx * (q.mass ?? 1), ways: b.ways, moves: !!b.moves, orbit: b.launch === 'orbit' })) : undefined } catch { /* not laid until it is run */ }
+  post({ about: { what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup, bodies } })
   if (!runs) { painter = v.painter; painter.start; let warm = 0; while (warm < 1) { warm = painter.warm(80); post({ says: `Getting ready: ${Math.round(warm * 100)}%` }); await new Promise(r => setTimeout(r, 0)) } post({ says: '' }) }
   else { frames = new Frames(v.record.names, v.record.sizes); painter = v.paint(frames) }
   requestAnimationFrame(draw)
@@ -126,14 +130,12 @@ async function run() {
   }
   await lay(); post({ says: '' })
   const buf: Record<string, Float32Array> = {}; r.names.forEach((n: string, i: number) => { buf[n] = new Float32Array(r.sizes[i]) })
-  const stride = Math.max(1, Math.floor(p.TICKS / 4)), width = frames!.width; let snap: any = null, out: Float32Array[] = [], from = 0
+  const stride = Math.max(1, Math.floor(p.TICKS / 4)), width = frames!.width; let snap: any = null
   for (let fr = 0; fr < total && !stop; fr++) {
     r.begin_frame
     for (let i = 0; i < p.TICKS; i++) { if (p.spent && p.spent(positions())) { await lay(); continue } await step(); if (i % stride === stride - 1 || i === p.TICKS - 1) { snap = await snapshot(); r.take(snap) } }
     if (!snap) snap = await snapshot(); r.finish(buf, snap)
-    const f = new Float32Array(width); let at = 0; r.names.forEach((n: string) => { f.set(buf[n], at); at += buf[n].length }); frames!.all[fr] = f; out.push(f); made_ = fr + 1; post({ at: shown, made: made_, seconds: (performance.now() - began) / 1000 })
-    // Sent on in pieces of about eight megabytes, so that the server can keep it.
-    if (out.length * width * 4 > 8e6 || fr === total - 1) { const all = new Float32Array(out.length * width); out.forEach((x, i) => all.set(x, i * width)); post({ made: all.buffer, from }, [all.buffer]); from = fr + 1; out = [] }
+    const f = new Float32Array(width); let at = 0; r.names.forEach((n: string) => { f.set(buf[n], at); at += buf[n].length }); made_ = fr + 1; post({ made: f.buffer, from: fr }, [f.buffer]); post({ at: 0, made: made_, seconds: (performance.now() - began) / 1000 })
   }
   w.destroy?.(); post({ done: true })
   // Kept by the server once it has all of it: what is let go is read from there again.

@@ -278,7 +278,8 @@ export function line(x: Node): string {
     case 'block': return x.statements.length ? `{\n${indent(x.statements.map(line).join('\n'))}\n}` : '{ }'
     case 'if': {
       const not = x.test.construct === 'unary' && x.test.operator === '!', test = not && x.test.construct === 'unary' ? line(x.test.operand) : line(x.test), word = not ? 'unless' : 'if'
-      if (x.postfix) return `${line(x.yes)} ${word} ${test}`
+      // A postfix is only ever `if`: Ray has no postfix `unless` (implementation/README.md).
+      if (x.postfix) return not ? `${line(x.yes)} if !(${test})` : `${line(x.yes)} if ${test}`
       return `${word} ${test} ${line(x.yes)}${x.no ? ` ${x.no.construct === 'if' && !x.no.postfix && line(x.no).startsWith('if') ? 'els' + line(x.no) : `else ${line(x.no)}`}` : ''}`
     }
     case 'while': return `while ${line(x.test)} ${line(x.body)}`

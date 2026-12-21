@@ -2,9 +2,9 @@
 export type Params = { DEG?: number, A?: number, TICKS?: number, frames?: number, mass?: number, vacuum?: boolean, facing?: boolean, enhance?: number, own?: number, crowd?: boolean }
 /** What the page says to the picture's worker, and what it is told. */
 export type In =
-  | { open: { id: string, canvas: OffscreenCanvas, params: Params, fetch: string, ticket: string } }
+  | { open: { id: string, /** None: this one only runs it, and another draws it. */ canvas?: OffscreenCanvas, params: Params, fetch: string, ticket: string } }
   | { frames: ArrayBuffer, from: number } | { cached: number } | { play: boolean } | { again: true } | { speed: number } | { picture: 'png' | 'thumb' }
-export type Out = { about: { what: string, frames: number, width: number, height: number, stamp: string, key: string, /** Numbers in a frame of its run. */ stride: number, live: boolean, runs: boolean, setup?: Record<string, number | string> } } | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { done: true } | { failed: string } | { says: string } | { picture: Blob, thumb?: boolean } | { refill: true }
+export type Out = { about: { what: string, frames: number, width: number, height: number, stamp: string, key: string, /** Numbers in a frame of its run. */ stride: number, live: boolean, runs: boolean, setup?: Record<string, number | string>, bodies?: { x: number, y: number, mx: number, ways: number, moves: boolean, orbit: boolean }[] } } | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { done: true } | { failed: string } | { says: string } | { picture: Blob, thumb?: boolean } | { refill: true }
 /** What is assigned at `@id/visual`. */
 export type Shown = { id: string, params: Params }
 /** What can be given a run of the Medium, and what each is: changed, it is another run, kept by itself. */
