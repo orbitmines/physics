@@ -100,4 +100,4 @@ Each is easy to turn round; say so if it should be otherwise.
 5. Sessions are kept until you delete their file in `.data`.
 6. Rules see only their neighbours. Should a rule be able to ask for further away?
 7. Should several worlds be comparable side by side, beyond rays and field?
-8. A described rule also goes to the prover, twenty seconds after it was last changed. The editor's own Transport is left out of what is proved, as the repository's G has no such rule. A rule that is G's unchanged is given as the repository writes it, a changed one in the editor's words.
+8. A described rule also goes to the prover, twenty seconds after it was last changed. A rule that is G's unchanged is given as the repository writes it, a changed one in the editor's words.

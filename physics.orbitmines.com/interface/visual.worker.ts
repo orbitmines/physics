@@ -29,6 +29,13 @@ class Canvas extends P.Surface {
    * WHAT DREW WHAT. Where the page was clicked, every drawing that covers it is noted with the methods that drew it; and now and
    * then any drawing at all, for which classes paint this picture (and so which colours it reads).
    */
+  /** Every colour given to it, how often, and what is drawn in its place: so any of them can be changed, named in the code or not. */
+  inked = new Map<string, number>(); instead: Record<string, string> = {}; #inks = new Map<string, { hex: string, alpha: number } | null>(); #filled = ''; #stroked = ''
+  #swap(c: string): [string, string] {
+    let r = this.#inks.get(c); if (r === undefined) { r = coloured(c); if (this.#inks.size > 5000) this.#inks.clear(); this.#inks.set(c, r) } if (!r) return [c, '']
+    this.inked.set(r.hex, (this.inked.get(r.hex) ?? 0) + 1); const to = this.instead[r.hex]; if (!to) return [c, r.hex]
+    const n = parseInt(to.slice(1), 16); return [r.alpha === 1 ? to : `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${r.alpha})`, r.hex]
+  }
   probe?: { x: number, y: number }; hits: Hit[] = []; ops = 0; classes = new Set<string>(); sampling = false
   private box = [Infinity, Infinity, -Infinity, -Infinity]
   /** The path as drawn: lines from point to point, and arcs, for whether a line passes near where was clicked. */
@@ -47,10 +54,10 @@ class Canvas extends P.Surface {
   private note(op: string, x: number, y: number, w: number, h: number, colour: unknown, pad = 0) {
     if (this.sampling && ++this.ops % 300 === 1) for (const n of drawers()) this.classes.add(n.split('.')[0])
     if (!this.probe) return; const reads = [...touched], values = Object.fromEntries(lastRead); touched.clear(); lastRead.clear(); const l = this.local(); if (l.x < Math.min(x, x + w) - pad || l.x > Math.max(x, x + w) + pad || l.y < Math.min(y, y + h) - pad || l.y > Math.max(y, y + h) + pad) return
-    this.hits.push({ op, colour: typeof colour === 'string' ? colour : 'a gradient', alpha: this.ctx.globalAlpha, by: drawers(), reads, ...(Object.keys(values).length ? { values } : {}) })
+    this.hits.push({ op, colour: typeof colour === 'string' ? colour : 'a gradient', alpha: this.ctx.globalAlpha, ...(typeof colour === 'string' && (colour === this.ctx.strokeStyle || colour === this.ctx.fillStyle) ? { given: colour === this.ctx.strokeStyle && /line|edge/.test(op) ? this.#stroked : this.#filled } : {}), by: drawers(), reads, ...(Object.keys(values).length ? { values } : {}) })
   }
   constructor(ctx: OffscreenCanvasRenderingContext2D, width: number, height: number) { super({ width, height }); this.ctx = ctx }
-  fill_style(c: string) { this.ctx.fillStyle = c; return null } stroke_style(c: string) { this.ctx.strokeStyle = c; return null } line_width(w: number) { this.ctx.lineWidth = w; return null } alpha(a: number) { this.ctx.globalAlpha = a; return null }
+  fill_style(c: string) { [this.ctx.fillStyle, this.#filled] = this.#swap(c); return null } stroke_style(c: string) { [this.ctx.strokeStyle, this.#stroked] = this.#swap(c); return null } line_width(w: number) { this.ctx.lineWidth = w; return null } alpha(a: number) { this.ctx.globalAlpha = a; return null }
   fill_rect(x: number, y: number, w: number, h: number) { this.ctx.fillRect(x, y, w, h); this.note('a rectangle', x, y, w, h, this.ctx.fillStyle); return null } stroke_rect(x: number, y: number, w: number, h: number) { this.ctx.strokeRect(x, y, w, h); this.note('the edge of a rectangle', x, y, w, h, this.ctx.strokeStyle, this.ctx.lineWidth + 2); return null } clear_rect(x: number, y: number, w: number, h: number) { this.ctx.clearRect(x, y, w, h); return null }
   get begin_path() { this.ctx.beginPath(); this.box = [Infinity, Infinity, -Infinity, -Infinity]; this.segs = []; this.pen = null; return null } move_to(x: number, y: number) { this.ctx.moveTo(x, y); this.extend(x, y); this.pen = [x, y]; return null } line_to(x: number, y: number) { this.ctx.lineTo(x, y); this.extend(x, y); if (this.pen) this.segs.push([0, ...this.pen, x, y]); this.pen = [x, y]; return null } arc(x: number, y: number, r: number, a: number, b: number) { this.ctx.arc(x, y, Math.max(0, r), a, b); this.extend(x, y, Math.max(0, r)); this.segs.push([1, x, y, Math.max(0, r), a, b]); this.pen = [x + r * Math.cos(b), y + r * Math.sin(b)]; return null }
   get stroke() { this.ctx.stroke(); if (this.probe || this.sampling) { const b = this.box; if (this.probe && !this.near(this.ctx.lineWidth / 2 + 3)) { this.note('', 0, 0, 0, 0, null, -1e9) } else this.note(this.segs.some(x => x[0] === 1) ? 'a circle\'s line' : 'a line', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.strokeStyle, this.ctx.lineWidth + 3) } return null } get fill() { this.ctx.fill(); const b = this.box, c = this.segs.length === 1 && this.segs[0][0] === 1 ? this.segs[0] : null; if (c && this.probe) { const l = this.local(); if (Math.hypot(l.x - c[1], l.y - c[2]) > c[3] + 1) return null } this.note(c ? 'a dot' : 'a filled shape', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.fillStyle); return null } font(f: string) { this.ctx.font = f; return null } text_align(a: CanvasTextAlign) { this.ctx.textAlign = a; return null } text_baseline(b: CanvasTextBaseline) { this.ctx.textBaseline = b; return null }
@@ -90,6 +97,12 @@ function grouped(hits: Hit[]): Hit[] {
   const all = [...seen.values()].map(h => h.times ? { ...h, op: `${h.op}, ${h.times} times` } : h)
   return all.length > 12 ? [...all.slice(0, 11), all.at(-1)!] : all
 }
+/** A colour as it is written in the code, as its red, green and blue, and how much of it. */
+function coloured(c: string): { hex: string, alpha: number } | null {
+  const two = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')
+  let m = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(c); if (m) { const h = m[1].length < 5 ? [...m[1]].map(x => x + x).join('') : m[1]; return { hex: `#${h.slice(0, 6).toLowerCase()}`, alpha: h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1 } }
+  m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?\s*\)$/.exec(c); return m ? { hex: `#${two(+m[1])}${two(+m[2])}${two(+m[3])}`, alpha: m[4] === undefined ? 1 : +m[4] } : null
+}
 /** The methods of the repository's code that are drawing now, innermost first: Class.method, as the Ray names them. */
 function drawers(): string[] {
   const out: string[] = []
@@ -118,7 +131,7 @@ async function fetched(id: string) {
 }
 /*
  * PURE ANSWERS, REMEMBERED. Some methods of the package work out the same answer from the same numbers every time, and slowly (the
- * inner planets' launches take twenty seconds). Their answers are kept on the server for this build of the package, by picture.
+ * inner planets' launches take twenty seconds). Their answers are kept on the server for this build of the package, whichever picture asked.
  */
 const PURE: [string, string][] = [['Aggregate', 'launches']]
 let remembered: Record<string, unknown> = {}, learnt: Record<string, unknown> = {}
@@ -137,13 +150,29 @@ async function fetchedAll(e: Error) {
 }
 /** The picture, made again until everything it reads is here. */
 async function made(id: string) {
-  try { remembered = await (await fetch(`${base}/memo/${encodeURIComponent(id)}?t=${ticket}`)).json() } catch { remembered = {} }
-  learnt = {}; try { return await making(id) } finally { if (Object.keys(learnt).length) void fetch(`${base}/memo/${encodeURIComponent(id)}?t=${ticket}`, { method: 'PUT', body: JSON.stringify(learnt) }).catch(() => { }) }
+  try { remembered = await (await fetch(`${base}/memo/answers?t=${ticket}`)).json() } catch { remembered = {} }
+  learnt = {}; try { return await making(id) } finally { if (Object.keys(learnt).length) void fetch(`${base}/memo/answers?t=${ticket}`, { method: 'PUT', body: JSON.stringify(learnt) }).catch(() => { }) }
 }
 async function making(id: string) {
   for (let i = 0; ; i++) {
     missing.clear(); worlds.start(); try { const v_ = VISUALS[id](); seeds = worlds.read(v_); return v_ } catch (e) { if (!missing.size || i > 8) throw e; await fetchedAll(e as Error) }
   }
+}
+
+/**
+ * A montage plays other pictures one after the other, whole. The repository joins their films; here each is drawn by its own painter
+ * in its turn, so a change to any of them is a change to it.
+ */
+class Joined {
+  private at = 0; private readonly of: { painter: any, frames: number }[]
+  constructor(of: { painter: any, frames: number }[]) { this.of = of }
+  get start() { this.at = 0; for (const x of this.of) x.painter.start; return null }
+  warm(ms: number) { let all = 0; for (const x of this.of) { const w = x.painter.warm(ms); all += w; if (w < 1) break } return all / this.of.length }
+  frame(s: unknown, dt: number) { let k = this.at++, i = 0; while (i < this.of.length - 1 && k >= this.of[i].frames) k -= this.of[i++].frames; this.of[i].painter.frame(s, dt) }
+}
+async function joined(whole: any) {
+  const all: any[] = []; for (const id of whole.parts as string[]) { post({ says: `Setting up ${id}, ${all.length + 1} of ${whole.parts.length}` }); all.push(await made(id)) }
+  return { what: whole.what, width: whole.width, height: whole.height, frames: all.reduce((n, x) => n + x.frames, 0), images: all.flatMap(x => x.images ?? []), painter: new Joined(all.map(x => ({ painter: x.painter, frames: x.frames }))) }
 }
 
 // ---- Played: frames as they are made, or as they were kept ----
@@ -159,12 +188,22 @@ const hash = async (x: string) => [...new Uint8Array(await crypto.subtle.digest(
 const COLOUR = /^(#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i
 let givenStatics: Record<string, string> = {}, givenColours: string[] = [], look: Look = {}
 function palette() {
-  for (const cls of surface.classes) { const C = P[cls]; if (!C) continue; for (const k of Object.getOwnPropertyNames(C)) { const x = C[k]; if (typeof x === 'string' && COLOUR.test(x) && !(`${cls}.${k}` in givenStatics)) givenStatics[`${cls}.${k}`] = x } }
-  colour(look); post({ palette: { statics: givenStatics, colours: givenColours } })
+  for (const cls of surface.classes) { const C = P[cls]; if (!C) continue; for (const k of Object.getOwnPropertyNames(C)) { /* only what is named as a constant: anything else is worked out when read, and may read a run that is not made */ if (!/^[A-Z][A-Z0-9_]*$/.test(k)) continue; let x: unknown; try { x = C[k] } catch { continue } if (typeof x === 'string' && COLOUR.test(x) && !(`${cls}.${k}` in givenStatics)) givenStatics[`${cls}.${k}`] = x } }
+  colour(look); told()
+}
+/** The palette, with the colours that have no name: those of the classes and the bodies are changed where they are read. */
+let toldOf = 0
+/** Those somebody chose: used often, not each a tint of its own that was worked out for one place. */
+function chosen(named: Set<string | undefined>) {
+  const all = [...surface.inked], n = all.reduce((a, x) => a + x[1], 0), few = all.length <= 24; return all.filter(([h, k]) => !named.has(h) && (few || k > n * .02)).sort((a, b) => b[1] - a[1]).slice(0, 16).map(x => x[0])
+}
+function told() {
+  const named = new Set([...Object.values(givenStatics), ...givenColours, ...Object.values(look.statics ?? {}), ...(look.colours ?? [])].map(c => coloured(c)?.hex)); toldOf = surface.inked.size
+  post({ palette: { statics: givenStatics, colours: givenColours, drawn: chosen(named) } })
 }
 function colour(l: Look = {}) {
   look = l; for (const [k, c] of Object.entries(givenStatics)) { const [cls, name] = k.split('.'); P[cls][name] = l.statics?.[k] || c }
-  const p = v?.record?.p; if (p && givenColours.length) p.colours = givenColours.map((c, i) => l.colours?.[i] || c)
+  if (surface) surface.instead = l.swaps ?? {}; const p = v?.record?.p; if (p && givenColours.length) p.colours = givenColours.map((c, i) => l.colours?.[i] || c)
 }
 let lastOpen: Extract<In, { open: unknown }>['open'] | null = null, asked: { x: number, y: number } | null = null, lastParams: Params = {}, opened: Promise<void> = Promise.resolve()
 onmessage = ({ data: m }: MessageEvent<In>) => {
@@ -172,8 +211,8 @@ onmessage = ({ data: m }: MessageEvent<In>) => {
   // Whether the page found it kept for these parameters: if not, it is run here.
   else if ('cached' in m) { elsewhere = !!m.cached; if (!m.cached) void opened.then(run).catch(failed) }
   else if ('frames' in m && frames) { const f = new Float32Array(m.frames); for (let i = 0; i * frames.width < f.length; i++) frames.all[m.from + i] = f.slice(i * frames.width, (i + 1) * frames.width); made_ = Math.max(made_, m.from + f.length / frames.width) }
-  else if ('look' in m) colour(m.look)
-  else if ('inspect' in m) asked = m.inspect
+  else if ('look' in m) { colour(m.look); anew() }
+  else if ('inspect' in m) { asked = m.inspect; anew() }
   else if ('play' in m) playing = m.play
   else if ('speed' in m) speed = m.speed
   else if ('picture' in m) {
@@ -198,7 +237,7 @@ function fieldsOf(x: any): Record<string, Value> {
 const HOW: Record<string, Value> = { vacuum: false, facing: false, enhance: 0, a0_share: 1, own: 0, crowd: true, a0_from: 0 }
 
 async function open(o: Extract<In, { open: unknown }>['open']) {
-  const t0 = performance.now(); base = o.fetch; ticket = o.ticket; shown = 0; last = 0; v = await made(o.id)
+  const t0 = performance.now(); base = o.fetch; ticket = o.ticket; shown = 0; last = 0; v = await made(o.id); if (v.parts?.length) { v = await joined(v); seeds = [] }
   for (const src of v.images ?? []) { if (images[src]) continue; for (const at of [`${base}/recordings/${encodeURIComponent(o.id)}/${src.split('/').at(-1)}?t=${ticket}`, `${base}/asset?path=${encodeURIComponent(src)}&t=${ticket}`]) { try { const r = await fetch(at); if (!r.ok) continue; images[src] = await createImageBitmap(await r.blob()); break } catch { /* said when drawn */ } } }
   const p = v.record?.p, q = lastParams, given = p ? fieldsOf(p) : {}
   if (p) { for (const [k, x] of Object.entries(q.setup ?? {})) if (k in given && typeof x === typeof given[k]) p[k] = x; if (q.frames) { p.RUN = q.frames; v.frames = q.frames } }
@@ -227,13 +266,16 @@ async function open(o: Extract<In, { open: unknown }>['open']) {
 }
 
 function draw(now: number) { try { drawing(now) } catch (e) { stop = true; failed(e) } }
+/** One drawn as it goes that is at its end stands still: to be seen otherwise, or asked about, it is drawn once more (a film from its beginning). */
+function anew() { if (!painter || frames || shown < total) return; if (total > 1) { painter = v.painter; painter.start } shown = 0; if (total === 1) once = true }
+let once = false
 function drawing(now: number) {
   if (stop) return; requestAnimationFrame(draw)
   // At the end it begins again, once all of it is here: also when asked what is where, at the end.
   if (shown >= total && (playing || asked)) { if (frames && made_ >= total) { painter = v.paint(frames); shown = 0; if (!frames.all[0]) post({ refill: true }) } else return }
   // Asked what is where: the next frame is drawn now, even when stopped, and what covers that place is told.
   const probing = !!asked && (!frames || !!frames.all[shown])
-  if (!probing && (!playing || now - last < 1000 / speed)) return
+  if (!probing && !once && (!playing || now - last < 1000 / speed)) return; once = false
   if (frames && !frames.all[shown]) return
   last = now; const first = !surface.classes.size; surface.sampling = first; if (probing) { surface.probe = asked!; surface.hits = [] }
   missing.clear()
@@ -241,7 +283,8 @@ function drawing(now: number) {
   try { painter.frame(surface, 1 / speed) } catch (e) { stop = true; return failed(e) } finally { tracing = false }
   shown++
   if (probing) { post({ inspected: { ...asked!, frame: shown, hits: grouped(surface.hits) } }); surface.probe = undefined; asked = null }
-  if (first) { surface.sampling = false; palette() }
+  // Others come as it goes on: told again when there are more of them, now and then.
+  if (first) { surface.sampling = false; palette() } else if (shown % 48 === 0 && surface.inked.size > toldOf && toldOf < 400) told()
   // A long run is not all held here: what was shown is let go, and read again from where it was kept when it is shown again.
   if (frames && elsewhere && total * frames.width * 4 > 3e8 && shown > 1) delete frames.all[shown - 2]
   post({ at: shown, made: frames ? made_ : total, seconds: began ? (performance.now() - began) / 1000 : 0 })

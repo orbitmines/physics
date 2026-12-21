@@ -172,3 +172,8 @@ test('a model opens a picture and changes it, with what is wrong refused', async
   for (const bad of [{ colours: { 'Panel.ONE': 'red' } }, { frames: -1 }, { setup: { A: { x: 1 } } }, { body_colours: ['url(x)'] }]) assert.ok((await tool(id, 'change_picture', bad)).error)
   await tool(id, 'change_picture', { reset: true }); await one.ask('links'); assert.deepEqual((one.graph.at(`${s.id}/visual`).one?.value as Any).params, {})
 })
+
+test('the page put together as it is asked for gets the socket it cannot start without, from any name it is opened by', async () => {
+  assert.match(await (await fetch(base)).text(), /Opening the editor/)
+  for (const host of ['localhost', '127.0.0.1']) { const at = base.replace('localhost', host); await new Promise<void>((r, j) => { const ws = new WebSocket(`${at.replace('http', 'ws')}/_next/hmr?id=test`, { headers: { origin: at } } as never); ws.onopen = () => { ws.close(); r() }; ws.onerror = () => j(new Error(`Refused from ${host}`)); setTimeout(() => j(new Error(`Nothing from ${host}`)), 5000).unref() }) }
+})

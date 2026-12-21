@@ -49,5 +49,5 @@ test('what was proved, and its page', () => { assert.deepEqual(r.theorems(), [{ 
 test('a session\'s rules are asked what G is asked, once, and never by the name of the command', async () => {
   // A prover of its own kind here would be the repository's; what is checked is that it is asked once and its answer kept.
   assert.throws(() => r.start('prove', ['/etc/passwd'], 'me')); const theory = 'Mine: Theory = class {\n  name = "Mine"\n}\n', a = r.prove('Mine', theory, ['/1'], 'me'), b = r.prove('Mine', theory, ['/1'], 'me'); assert.equal(a.id, b.id); assert.equal(a.job, b.job); assert.notEqual(r.proof(`${theory} `, ['/1']).id, a.id)
-  await over(a.job!); writeFileSync(join(data, 'proofs', `${a.id}.json`), JSON.stringify({ terms: [], its: [], seconds: 1, answers: [{ id: 'a.law', says: 'a = c', stands: true }] })); assert.equal(r.proof(theory, ['/1']).proof!.answers[0].says, 'a = c')
+  await over(a.job!); writeFileSync(join(data, 'proofs', `${a.id}.json`), JSON.stringify({ terms: [], seconds: 1, answers: [{ id: 'a.law', says: 'a = c', stands: true }] })); assert.equal(r.proof(theory, ['/1']).proof!.answers[0].says, 'a = c')
 })

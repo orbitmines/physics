@@ -11,10 +11,10 @@ export type Params = {
   painter?: Record<string, Value>
   /** The session's own bodies, where they are not the picture's as it was laid. */ bodies?: Placed[], setup?: Record<string, Value>, how?: Record<string, Value>, frames?: number, mass?: number }
 /** How it is coloured: any colour its painter reads (`Class.NAME`), and each body's. Drawn again at once, never run again. */
-export type Look = { statics?: Record<string, string>, colours?: string[] }
+export type Look = { statics?: Record<string, string>, colours?: string[], /** Any colour it draws with, by what it is ("#rrggbb"), and the one drawn in its place. */ swaps?: Record<string, string> }
 /** One thing that was drawn where the page was clicked: what it was, in what colour, and the methods that drew it, innermost first. */
 /** What was drawn at a place: the shape, its colour, the methods drawing it, and the settings read while it was drawn (`setup.X`, `painter.X`). */
-export type Hit = { op: string, colour: string, alpha: number, by: string[], reads?: string[], values?: Record<string, number> }
+export type Hit = { op: string, colour: string, /** The colour the painter gave, where another is drawn in its place. */ given?: string, alpha: number, by: string[], reads?: string[], values?: Record<string, number> }
 /** A field of what renders it: its name, what it is now, and what the repository has. */
 export type Field = { name: string, value: Value, given: Value }
 /** What the page says to the picture's worker, and what it is told. */
@@ -54,7 +54,9 @@ export type About = {
   bodies?: Placed[], /** What each frame of the run records, and how many numbers each. */ layers: { name: string, size: number }[],
   /** The class of its painter, and how long it took to set up. */ painter: string, seconds: number
 }
-export type Out = { about: About } | { palette: { statics: Record<string, string>, colours: string[] } } | { inspected: { x: number, y: number, frame: number, hits: Hit[] } }
+/** `drawn`: the colours it draws with that have no name, the most used first. */
+export type Palette = { statics: Record<string, string>, colours: string[], drawn: string[] }
+export type Out = { about: About } | { palette: Palette } | { inspected: { x: number, y: number, frame: number, hits: Hit[] } }
   | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { says: string } | { slow: string } | { failed: string } | { needs: { ids: string[], said: string } } | { done: true } | { picture: Blob, thumb?: boolean } | { refill: true }
 /** What is assigned at `@id/visual`. */
 export type Shown = { id: string, params: Params, look?: Look, /** How many bodies were laid as the session's own when it was opened. */ seeded?: number, /** Whether the world it lays was laid as the session's own: from then on that world is what is drawn. */ world?: boolean }

@@ -36,7 +36,7 @@ G: Theory = class {
     }
   }
 
-  /* the editor's own, not in the repository's G: how a body that moves goes (the repository's rule.transport film) */
+  /* how a body that moves goes, in one word: the repository's G has it written out, and that is what is proved while this is unchanged */
 
   rule /S.v "Transport" (x: Source{moves}) => x.move
 }

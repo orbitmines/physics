@@ -136,7 +136,7 @@ export const close = () => { if (going) try { process.kill(-going.child.pid!, 'S
 
 // ---- A session's own rules, given to the prover (prove.ts) ----
 const proofs = join(config.data, 'proofs'), same = new Map<string, string>()
-export type Proof = { terms: string[], its: string[], seconds: number, answers: { id: string, says: string, stands: boolean }[] }
+export type Proof = { terms: string[], seconds: number, answers: { id: string, says: string, stands: boolean }[] }
 /** Which proof these rules have: by what they say, and by the sources they are proved with. */
 function proofOf(theory: string, unchanged: string[]) {
   const h = createHash('sha256').update(JSON.stringify([theory, unchanged])), walk = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(ray|ts)$/.test(e.name)) h.update(e.name).update(readFileSync(p)) } }

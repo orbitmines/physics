@@ -91,7 +91,7 @@ repo_.done(j => { if (!j.code && (j.what === 'gen' || j.what === 'pictures' || j
 // The page itself: Next, which in development puts it together again whenever a part of it changes (and keeps what is open).
 // Without a build of it (`next build`, which `npm start` makes) it is put together as it is asked for, as in development.
 const built = existsSync(join(config.here, process.env.NEXT_DIST ?? '.next', 'BUILD_ID')); if (!config.watch && !built) log('No build of the page (npm start makes one): it is put together as it is asked for')
-const { default: next } = await import('next'), site = next({ dev: config.watch || !built, dir: config.here, hostname: 'localhost', port: config.port }), page = site.getRequestHandler()
+const { default: next } = await import('next'), developed = config.watch || !built, site = next({ dev: developed, dir: config.here, hostname: 'localhost', port: config.port }), page = site.getRequestHandler()
 await site.prepare()
 const PAGE_POLICY = config.watch ? POLICY.replace("script-src 'self' 'unsafe-eval'", "script-src 'self' 'unsafe-eval' 'unsafe-inline'") : POLICY.replace("script-src 'self' 'unsafe-eval'", "script-src 'self' 'unsafe-eval' 'unsafe-inline'")
 const server = http.createServer(async (q, r) => {
@@ -190,14 +190,16 @@ const server = http.createServer(async (q, r) => {
       r.writeHead(part ? 206 : 200, { 'content-type': TYPES[file.split('.').at(-1)!] ?? 'application/octet-stream', 'content-length': last - start + 1, 'accept-ranges': 'bytes', 'cache-control': /\.(f32|json)$/.test(file) ? 'no-cache' : 'private, max-age=600', 'last-modified': statSync(at).mtime.toUTCString(), ...(part ? { 'content-range': `bytes ${start}-${last}/${size}` } : {}) }); return void createReadStream(at, { start, end: last }).pipe(r)
     }
     const got = app.file(path); if (got) return void r.writeHead(200, { 'content-type': TYPES[path.split('.').at(-1)!] ?? 'text/plain', 'cache-control': 'no-cache' }).end(got)
-    if (path === '/' || /^\/s\/[a-z0-9]{6,20}$/.test(path) || path.startsWith('/_next/') || path.startsWith('/__nextjs')) { r.setHeader('content-security-policy', PAGE_POLICY); return void page(q, r) }
+    if (path === '/' || /^\/s\/[a-z0-9]{6,20}$/.test(path) || path.startsWith('/_next/') || path.startsWith('/__nextjs')) { r.setHeader('content-security-policy', PAGE_POLICY); return void page(ours(q) ? passed(q) : q, r) }
     end(r, 404, 'There is nothing here')
   } catch (e) { if (!r.headersSent) end(r, e instanceof SyntaxError ? 400 : 500, 'That could not be done'); log('A request failed:', e) }
 })
 const pageSockets = site.getUpgradeHandler()
+/** Next trusts only the name `localhost` with a page in development. By which names this is opened is checked here, so what has passed is handed on as its own. */
+const passed = (q: IncomingMessage) => { delete q.headers.origin; return q }
 server.on('upgrade', (q, stream, head) => {
-  // Next's own, which tells the page a part of it changed.
-  if (config.watch && q.url?.startsWith('/_next/') && named(q.headers.host)) return void pageSockets(q, stream, head)
+  // Next's own, which tells the page a part of it changed. A page put together as it is asked for does not start without it.
+  if (developed && q.url?.startsWith('/_next/') && named(q.headers.host) && ours(q)) return void pageSockets(passed(q), stream, head)
   if (q.url !== '/ray' || !named(q.headers.host) || !q.headers.origin || !ours(q) || !q.headers['sec-websocket-key']) return void stream.end('HTTP/1.1 403 Forbidden\r\n\r\n')
   connect(new Socket(q, stream, head, 96e6), here(q), asks, said)
 })

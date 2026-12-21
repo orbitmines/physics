@@ -1,13 +1,15 @@
-// What the generated package works out the same way every time, remembered: answers of its pure methods, by picture and by the
-// package's build, so that a picture is set up at once the second time. And where in the repository's Ray a method is written.
+// What the generated package works out the same way every time, remembered: answers of its pure methods, by the package's
+// build, so that a picture is set up at once where any picture asked the same before. And where in the repository's Ray a method is written.
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { config } from './config.ts'
 
 const at = join(config.data, 'memo'); mkdirSync(at, { recursive: true })
 const PACKAGE = join(config.here, '../languages/physics.ts/src/physics.ts')
-/** The package's build: what was remembered of another build is not used. */
-const build = () => existsSync(PACKAGE) ? String(Math.round(statSync(PACKAGE).mtimeMs)) : '0'
+/** The package's build, by what it says and not by when it was written: generated again to the same, it is the same. */
+let known = { when: -1, is: '0' }
+const build = () => { if (!existsSync(PACKAGE)) return '0'; const when = statSync(PACKAGE).mtimeMs; if (known.when !== when) known = { when, is: createHash('sha256').update(readFileSync(PACKAGE)).digest('hex').slice(0, 16) }; return known.is }
 const file = (id: string) => join(at, `${id.replace(/[^\w.-]/g, '_')}.${build()}.json`)
 export function memo(id: string): Record<string, unknown> { try { return JSON.parse(readFileSync(file(id), 'utf8')) } catch { return {} } }
 export function remember(id: string, more: Record<string, unknown>) {
