@@ -1,0 +1,155 @@
+// The rules as a field: instead of rays that are there or not, how likely each is to be there. Its kernels are made from the
+// tables of Reading.ts and from nothing else, so changing a rule changes the field with it. Bodies are bodies here too: the
+// same sources, standing on the same points, moved by the same rule.
+//
+// Every place gathers what comes to it, so no two threads write to one number, and the card can run it as it runs the rest.
+import { equation, kinds, tables, type Table } from './Reading.ts'
+import type { Kernel } from './Kernel.ts'
+import type { Layout, Setup, World } from './World.ts'
+import { read } from '../ray/Program.ts'
+import { JavaScript } from '../languages/JavaScript.ts'
+import { formula, place } from './Formula.ts'
+import { selected, structural } from './Space.ts'
+
+export class Field {
+  readonly world: World
+  readonly setup: Setup
+  readonly tables: Table[]
+  /** Names of the lists, one for each kind of ray: `f0`, `f1`, … */
+  readonly species: { name: string, kind: Record<string, number> }[]
+  readonly reals: Float32Array
+  readonly layout: Layout = {}
+  readonly of: Record<string, Float32Array> = {}
+  readonly kernels: { kernel: Kernel, run: () => void, rule: number }[]
+  readonly extra: Record<string, Int32Array | Float32Array> = {}
+  tick = 0
+  pass = 0
+  private setTick: (t: number) => void
+
+  /** `world` gives the space and the bodies, and is not run itself. */
+  constructor(world: World) {
+    this.world = world; this.setup = world.setup
+    const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
+    if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
+    this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1]]
+    let at = 0; for (const [n, length] of lists) { this.layout[n] = { at, length }; at += length }
+    this.reals = new Float32Array(at); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
+    if (s.weight) this.of.tap_weight.set(s.weight)
+
+    const kernels: { name: string, over: Kernel['over'], text: string, rule: number }[] = [], K1 = [...every.keys()], T = s.spread, flat = s.D < 3
+    const unit = (r: string, d: string, i: number) => `real(unit[${s.extra ? r : `(${d})`} * 3 + ${i}]) / 256.0001`
+    /** What faces ray r over its edge, of each kind, as `b0`, `b1`, …: spread over a few places where a step ends between them. */
+    const facing = (names: string[]) => T === 1 ? `o := across[r]\n${names.map((n, i) => `b${i} := o >= 0 ? ${n}[max(o, 0)] : real(0)`).join('\n')}`
+      : `${names.map((_, i) => `b${i} := real(0)`).join('\n')}\nArray.range(${T}).for(k => {\no := tap[r * ${T} + k]\nif o >= 0 {\n${names.map((n, i) => `b${i} = b${i} + tap_weight[(r - quotient(r, W) * W) * ${T} + k] * ${n}[max(o, 0)]`).join('\n')}\n}\n})`
+    const copy = (name: string, rule: number, more = '') => kernels.push({ name: `${name}_done`, over: 'rays', rule, text: K1.map(i => `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') + more })
+    const sum = (n: string) => K1.map(i => `${n}${i}[r]`).join(' + ')
+    // The same outcomes for every chosen kind are said once: `terms` collects what is not nought.
+    const terms = (xs: [number, string][]) => { const ys = xs.filter(([w]) => Math.abs(w) > 1e-9); return ys.length ? ys.map(([w, t]) => Math.abs(w - 1) < 1e-9 ? t : `${num(w)} * ${t}`).join(' + ') : 'real(0)' }
+
+    for (const t of ts) {
+      const name = `field${t.rule}`
+      if (t.does === 'meet') {
+        const X = ['da', ...K1.map(i => `a${i}`)], Y = ['db', ...K1.map(i => `b${i}`)]
+        const table = (f: (x: number, y: number) => number) => terms(X.flatMap((x, i) => Y.map((y, j): [number, string] => [f(i, j), `${x} * ${y}`])))
+        kernels.push({ name, over: 'rays', rule: t.rule, text: `${K1.map(i => `a${i} := f${i}[r]`).join('\n')}\n${facing(K1.map(i => `f${i}`))}
+da := max(real(0), 1 - (${K1.map(i => `a${i}`).join(' + ')}))\ndb := max(real(0), 1 - (${K1.map(i => `b${i}`).join(' + ')}))
+${K1.map(i => `g${i}[r] = ${table((x, y) => t.after[x][y][i + 1])}`).join('\n')}
+held[r] = held[r] + ${table((x, y) => t.fold[x][y])}
+back := opposite[r]\nlit := ${K1.map(i => `f${i}[back]`).join(' + ')}
+grew[r] = (${table((x, y) => t.behind[x][y][0])}) * max(real(0), 1 - lit) + (${table((x, y) => t.behind[x][y][1])}) * min(real(1), lit)
+much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\naim[r] = 2 * (${table((x, y) => t.fold[x][y])})` })
+        // Room made behind a point is made at the point there: it is gathered from the ways that lead to it.
+        kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more - gone\nlost[n] = lost[n] + gone` })
+        copy(name, t.rule)
+      }
+      if (t.does === 'make') {
+        kernels.push({ name, over: 'points', rule: t.rule, text: `dark := there[n] == 1 & source[n] < 0 ? real(1) : real(0)\nArray.range(W).for(d => {\nr := n * W + d\ndark = dark * max(real(0), 1 - (${sum('f')}))\n})\ndark = dark < 0.000000001 ? real(0) : dark\ndark_[n] = dark\nspace[n] = space[n] + ${num(t.grows)} * dark`.replace('dark_[n]', '@dark[n]').replace(/\bdark\b/g, 'none').replace('@none', 'dark') })
+        kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `none := dark[quotient(r, W)]\n${K1.map(i => t.lit[i + 1] ? `f${i}[r] = f${i}[r] + ${num(t.lit[i + 1])} * none` : '').filter(Boolean).join('\n')}\nheld[r] = held[r] * (1 - none)` })
+      }
+      if (t.does === 'send') {
+        // The ray lit is the one a step on: seen from it, the body is a step back.
+        const is = (chosen: Record<string, number>) => theory.carried.map(f => `choose_${f}[s * W + d] == ${chosen[f]}`).join(' & ') || '1 == 1'
+        kernels.push({ name, over: 'rays', rule: t.rule, text: `b := opposite[r]\n${T === 1 ? `Array.range(1).for(k => {\nq := across[b]\npart := real(1)` : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}
+if q >= 0 {\nm := quotient(max(q, 0), W)\ns := source[m]\nif s >= 0 {\nd := q - m * W\nif on[s] > 0 & moved[s] == 0 {\nsent := part * real(bright[s * W + d]) / 2147483647.5\n${K1.map(i => `x${i} := f${i}[r]`).join('\n')}\nx := max(real(0), 1 - (${K1.map(i => `x${i}`).join(' + ')}))
+${t.by.map(({ chosen, after }) => `if ${is(chosen)} {\n${K1.map(i => `f${i}[r] = x${i} * (1 - sent) + sent * (${terms(after.map((row, x): [number, string] => [row[i + 1], x ? `x${x - 1}` : 'x']))})`).join('\n')}\n}`).join('\n')}\n}\n}\n}\n})` })
+      }
+      if (t.does === 'move') {
+        const arrive = (i: number) => every.findIndex(k => theory.carried.every(f => k[f] === every[i][f]) && theory.fields.every(f => theory.carried.includes(f.name) || k[f.name] === (f.values.includes(0) ? 0 : f.values[0])))
+        if (t.turns) {
+          kernels.push({ name: `${name}_turn`, over: 'points', rule: t.rule, text: `folds := real(0)\nArray.range(W).for(d => {\nfolds = folds + held[n * W + d]\n})\nturn[n] = 2 * folds / (1 + 2 * folds)` })
+          for (const i of K1) kernels.push({ name: `${name}_mean${i}`, over: 'points', rule: t.rule, text: `all := real(0)\nArray.range(W).for(d => {\nall = all + f${i}[n * W + d]\n})\nbx[n] = all / real(W)\nArray.range(W).for(d => {\nf${i}[n * W + d] = f${i}[n * W + d] * (1 - turn[n]) + turn[n] * bx[n]\n})` })
+        }
+        const sign = (f: string, of: string) => `(${K1.filter(i => every[i][f]).map(i => `${every[i][f] < 0 ? '0 - ' : ''}${of}${i}[r]`).join(' + ') || 'real(0)'})`.replace(/\+ 0 - /g, '- ')
+        if (t.steered) kernels.push({ name: `${name}_field`, over: 'points', rule: t.rule, text: `x := real(0)\ny := real(0)\nz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\np := ${sign('polarity', 'f')}\n${flat ? 'z = z + p' : `x = x + p * ${unit('r', 'd', 0)}\ny = y + p * ${unit('r', 'd', 1)}\nz = z + p * ${unit('r', 'd', 2)}`}\n})\nbx[n] = x\nby[n] = y\nbz[n] = z` },
+          // Where each way is steered to by a + charge, and how often; a − charge goes where the opposite field would send it.
+          ...[1, -1].map(q => ({ name: `${name}_aim${q > 0 ? 'p' : 'm'}`, over: 'rays' as const, rule: t.rule, text: `n := quotient(r, W)\nd := r - n * W\nvx := ${unit('r', 'd', 0)}\nvy := ${unit('r', 'd', 1)}\nvz := ${unit('r', 'd', 2)}\nown := ${sign('polarity', 'f')}
+hx := bx[n]${flat ? '' : ' - own * vx'}\nhy := by[n]${flat ? '' : ' - own * vy'}\nhz := bz[n] - own${flat ? '' : ' * vz'}\nsize := sqrt(hx * hx + hy * hy + hz * hz)
+cx := ${q > 0 ? '' : '0 - '}(vy * hz - vz * hy)\ncy := ${q > 0 ? '' : '0 - '}(vz * hx - vx * hz)\ncz := ${q > 0 ? '' : '0 - '}(vx * hy - vy * hx)\nbest := real(-9)\nside := real(0)\nto := d
+Array.range(W).for(e => {\nw := n * W + e\nex := ${unit('w', 'e', 0)}\ney := ${unit('w', 'e', 1)}\nez := ${unit('w', 'e', 2)}\nover := ex * cx + ey * cy + ez * cz\nalong := ex * vx + ey * vy + ez * vz\nif e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side)) {\nbest = along\nside = over\nto = e\n}\n})
+${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
+        // A ray gathers from the point it was stepped from: the one standing behind it; `u` what comes straight on, `v` what
+        // was turned back, `w` what was steered. Where more than one comes, what is left is what the arriving rule leaves.
+        const from = (back: boolean, j: number) => K1.filter(i => t.back[i + 1] === back && arrive(i) === j), charge = (i: number) => t.steered ? every[i].charge ?? 0 : 0, rest = K1.filter(j => K1.some(i => arrive(i) === j)), turned = K1.some(i => t.back[i + 1]), bends = K1.some(i => charge(i))
+        const groups = ['u', ...(turned ? ['v'] : []), ...(bends ? ['w'] : [])], aims = (q: number, of: string) => `${q > 0 ? 'aim' : 'grew'}[${of}] == real(d)`
+        const gathered = rest.map(j => [...from(false, j).map(i => charge(i) ? `if ${aims(charge(i), 'q')} {\nu${j} = u${j} + part * f${i}[q]\n} else {\nu${j} = u${j} + part * f${i}[q] * (1 - much[q])\n}\nArray.range(W).for(e => {\ny := m * W + e\nif ${aims(charge(i), 'y')} & e != d {\nw${j} = w${j} + part * f${i}[y] * much[y]\n}\n})` : `u${j} = u${j} + part * f${i}[q]`), ...from(true, j).map(i => `v${j} = v${j} + part * f${i}[opposite[q]]`)].join('\n')).filter(Boolean).join('\n')
+        let left = 'u', joined = ''
+        for (const [n, g] of groups.slice(1).entries()) {
+          joined += `${left}_ := max(real(0), 1 - (${rest.map(j => `${left}${j}`).join(' + ')}))\n${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${rest.map(j => `${g}${j} = ${g}${j} / ${g}all`).join('\n')}\n${g}_ := 1 - (${rest.map(j => `${g}${j}`).join(' + ')})\n`
+          const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
+          joined += rest.map(j => `m${n}${j} := ${terms(side(left).flatMap(([a, x]) => side(g).map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n'; left = `m${n}`
+        }
+        kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\nb := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${gathered}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}` })
+        copy(name, t.rule)
+      }
+    }
+    const carry = ts.find(t => t.does === 'carry'), of = world.lowered, js = new JavaScript(); js.reals = new Set(Object.keys(this.layout))
+    if (s.tap) this.extra.tap = s.tap
+    const made = kernels.map(k => { try { return { rule: k.rule, kernel: { name: k.name, over: k.over, body: read.program(k.text) } as Kernel } } catch (e) { throw new Error(`${k.name}: ${(e as Error).message}\n${k.text}`) } })
+    const order = [...of.begin.map(kernel => ({ rule: -1, kernel })), ...made, ...(carry ? of.passes[carry.rule].kernels.map(kernel => ({ rule: carry.rule, kernel })) : [])].sort((a, b) => a.rule - b.rule)
+    const names = [...Object.keys(world.of), ...Object.keys(this.of), ...Object.keys(this.extra)].filter((n, i, all) => all.indexOf(n) === i)
+    const code = `'use strict'; const P = ${P}, W = ${W}, S = ${world.S}, WAYS = ${s.WAYS}, seed = 0; let tick = 0
+${names.map(n => `const ${n} = lists.${n}`).join('\n')}
+function root(x) { return Math.floor(Math.sqrt(x)) }\nfunction rnd() { return 0 }
+${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t }, runs: [${order.map(x => x.kernel.name).join(', ')}] }`
+    const run = new Function('lists', code)({ ...world.of, ...this.of, ...this.extra }) as { set: (t: number) => void, runs: (() => void)[] }
+    this.setTick = run.set; this.kernels = order.map((x, i) => ({ ...x, run: run.runs[i] })); this.begin(); void K
+  }
+  private kind(polarity: number, charge: number) { const { theory } = this.setup, k = kinds(theory).find(k => (k.polarity ?? polarity) === polarity && (k.charge ?? charge) === charge) ?? kinds(theory)[0]; return this.species.findIndex(s => Object.keys(k).every(f => s.kind[f] === k[f])) }
+  private begin() {
+    const { P, W, at, D } = this.world.space, { lit, polarity, charge } = this.setup.start ?? {}, flat = D < 3
+    this.of.space.fill(1)
+    if (lit?.trim()) {
+      const f = formula(lit, undefined, this.world.space.step / 2), p = polarity?.trim() ? formula(polarity, undefined, 0.01) : null, c = charge?.trim() ? formula(charge, undefined, 0.01) : null
+      for (let n = 0; n < P; n++) if (this.world.of.there[n] && this.world.of.source[n] < 0) {
+        const x = place(at[n * 3], at[n * 3 + 1], at[n * 3 + 2], flat, 0, n), v = Math.max(0, Math.min(1, f.of(...x) || 0)), q = c ? Math.sign(c.of(...x)) : 0
+        for (const sign of p ? [Math.sign(p.of(...x)) || 1] : [1, -1]) { const k = this.kind(sign, q); for (let d = 0; d < W; d++) this.of[`f${k}`][n * W + d] += p ? v : v / 2 }
+      }
+    }
+    this.act()
+  }
+  private act() {
+    const { W, P, D, unit, extra } = this.world.space
+    for (const { tick, edit: e } of this.setup.events) if (tick === this.tick && !structural(e)) {
+      if (e.do === 'light' || e.do === 'darken') {
+        const ways = e.ways?.trim() ? formula(e.ways, undefined, 0.2) : null, on = selected(this.world.space, e.points, tick), k = this.kind(e.polarity ?? 1, e.charge ?? 0)
+        for (let n = 0; n < P; n++) if (on[n]) for (let d = 0; d < W; d++) { const u = (extra ? n * W + d : d) * 3; if (!ways || ways.of(...place(unit[u] / 256, unit[u + 1] / 256, unit[u + 2] / 256, D < 3, tick, d))) this.species.forEach((s, i) => { this.of[s.name][n * W + d] = e.do === 'light' && i === k ? 1 : 0 }) }
+      } else if (tick) this.world.edit(e)
+    }
+  }
+  /** The next rule, everywhere. */
+  step() {
+    this.setTick(this.tick)
+    if (this.pass === 0) for (const k of this.kernels) if (k.rule < 0) k.run()
+    for (const k of this.kernels) if (k.rule === this.pass) k.run()
+    if (++this.pass >= this.setup.theory.rules.length) { this.pass = 0; this.tick++; this.world.tick = this.tick; this.act() }
+  }
+  run(ticks = 1) { for (const to = this.tick + ticks; this.tick < to;) this.step() }
+  /** How many rays there are, on average. */
+  count() { let a = 0; for (const s of this.species) for (const x of this.of[s.name]) a += x; return a }
+  save() { return { tick: this.tick, pass: this.pass, state: this.world.state.slice(), reals: this.reals.slice() } }
+  load(s: { tick: number, pass: number, state: Int32Array, reals?: Float32Array }) { if (s.reals?.length !== this.reals.length) throw new Error('That is another field\'s'); this.world.state.set(s.state); this.reals.set(s.reals); this.tick = this.world.tick = s.tick; this.pass = s.pass }
+}
+/** Written so that it is a number with something after the point, whatever it is. */
+const num = (x: number) => Number.isInteger(x) ? `real(${x})` : x < 1e-6 ? 'real(0)' : String(x)
+export { equation }

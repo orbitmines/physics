@@ -44,7 +44,8 @@ export class World {
   private rnd: (k: number, i: number) => number
   private events: Event[]
 
-  constructor(setup: Setup) {
+  /** `draws`: what every draw answers instead of its own, for a reading that goes through all of them. */
+  constructor(setup: Setup, draws?: (k: number, i: number) => number) {
     this.setup = setup
     this.space = space(setup.space, setup.events.filter(e => structural(e.edit)).map(e => e.edit))
     this.events = setup.events.filter(e => !structural(e.edit)).sort((a, b) => a.tick - b.tick)
@@ -65,9 +66,9 @@ export class World {
 
     const js = new JavaScript(), all: { kernel: Kernel, rule: number }[] = [...this.lowered.begin.map(kernel => ({ kernel, rule: -1 })), ...this.lowered.passes.flatMap((p, rule) => p.kernels.map(kernel => ({ kernel, rule })))]
     const names = Object.keys(this.of), code = `'use strict'; const P = ${P}, W = ${W}, S = ${this.S}, WAYS = ${this.space.WAYS}, seed = ${setup.seed | 0}; let tick = 0
-${names.map(n => `const ${n} = lists.${n}`).join('\n')}\n${COUNTING('')}\n${all.map(x => js.kernel(x.kernel)).join('\n')}
+${names.map(n => `const ${n} = lists.${n}`).join('\n')}\n${draws ? COUNTING('').replace(/function rnd\(.*/, 'const rnd = draws') : COUNTING('')}\n${all.map(x => js.kernel(x.kernel)).join('\n')}
 return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', ')}] }`
-    const made = new Function('lists', code)(this.of) as { set: (t: number) => void, rnd: (k: number, i: number) => number, runs: (() => void)[] }
+    const made = new Function('lists', 'draws', code)(this.of, draws) as { set: (t: number) => void, rnd: (k: number, i: number) => number, runs: (() => void)[] }
     this.setTick = made.set; this.rnd = made.rnd; this.kernels = all.map((x, i) => ({ ...x, run: made.runs[i] }))
     this.begin()
   }
@@ -137,6 +138,8 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     for (const k of this.kernels) if (k.rule === this.pass) k.run()
     if (++this.pass >= this.lowered.passes.length) { this.pass = 0; this.tick++; this.act() }
   }
+  /** Only this rule, once. */
+  only(rule: number) { this.setTick(this.tick); for (const k of this.kernels) if (k.rule < 0 || k.rule === rule) k.run() }
   run(ticks = 1) { for (const to = this.tick + ticks; this.tick < to;) this.step() }
 
   save(): State { return { tick: this.tick, pass: this.pass, state: this.state.slice() } }
