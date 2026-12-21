@@ -13,6 +13,10 @@ G: Theory = class {
     a.vertex.fold(b.vertex)
   }
 
+  /*
+   * straight on, or turned onto a folded way by exchange. The repository's MOVE also says what a ray does with nowhere to
+   * step (on a growing world it makes the room and steps into it); the editor's exchange pass does not do that yet
+   */
   rule /c "Movement" | σ (x: Ray{active}) => x.hand(x.turns)
 
   rule /4 "Arrival" (x: Ray) => x.settle
@@ -22,7 +26,17 @@ G: Theory = class {
     x.rays.each.activate
   }
 
-  rule /S.1 "Emission" (x: 1 Boundary{emits}) => x.ray.steps.activate
+  /* a body sends only on a tick it did not step, and is pushed back by what it sends */
+  rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+    s := x.vertex.source
+    out := x.ray.steps
+    if out != None {
+      out.activate
+      s.momentum = s.momentum - x.ray.along
+    }
+  }
+
+  /* the editor's own, not in the repository's G: how a body that moves goes (the repository's rule.transport film) */
 
   rule /S.v "Transport" (x: Source{moves}) => x.move
 }
