@@ -5,19 +5,20 @@ import type { Value } from '../ray/Graph.ts'
 type Value_ = Val
 import { laid, thrown } from '../session/Laid.ts'
 import { LOOK, clockOf, rulesOf, theoryOf } from '../session/Session.ts'
-import { params as older, seeded, type Seed, type About, type Field, type Hit, type In, type Look, type Out, type Palette, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
+import { params as older, seeded, type Seed, type About, type Field, type Added, type Hit, type In, type Layer, type LayerLook, type Look, type Out, type Palette, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
 import { createPortal } from 'react-dom'
-import { Button, Check, Num, save } from './parts.tsx'
+import { Button, Check, Icon, Num, save } from './parts.tsx'
+import { Dial, Scrub, Seen, Stage, Tile, type DialItem } from './Flow.tsx'
 import type { Link } from './Link.ts'
 import { NAMED } from '../session/Presets.ts'
 import { make, named, plan, type Job } from './Making.ts'
 
 /** A colour as an input of colour takes it: #rrggbb. */
 const toHex = (c: string) => { if (/^#[0-9a-f]{6}$/i.test(c)) return c; if (/^#[0-9a-f]{3}$/i.test(c)) return '#' + [...c.slice(1)].map(x => x + x).join(''); const m = c.match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#000000' }
-export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { link: Link, of: Shown, film?: boolean, room: { left: number, right: number }, shown: boolean, tool: string, open: (panel: string) => void, toolBar: React.ReactNode }) {
+export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk }: { link: Link, of: Shown, film?: boolean, room: { left: number, right: number }, shown: boolean, tool: string, open: (panel: string, what?: string) => void, toolBar: React.ReactNode, talk?: (text: string) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null), worker = useRef<Worker | null>(null), [about, setAbout] = useState<About | null>(null), [at, setAt] = useState({ at: 0, made: 0, seconds: 0 }), [says, setSays] = useState(''), [slow, setSlow] = useState<'' | 'asks' | 'anyway'>(''), other = useRef<Worker | undefined>(undefined), [bad, setBad] = useState(''), [how, setHow] = useState<'kept' | 'run' | 'live' | ''>(''), [playing, setPlaying] = useState(true), [speed, setSpeed] = useState(24), [kept, setKept] = useState(false)
   const [round, setRound] = useState(0), [making, setMaking] = useState<{ jobs: Job[], at: number, says: string, failed?: string } | null>(null), needed = useRef<{ ids: string[], said: string } | null>(null)
-  const [palette, setPalette] = useState<Palette | null>(null), [inspected, setInspected] = useState<{ frame: number, hits: Hit[] } | null>(null)
+  const [palette, setPalette] = useState<Palette | null>(null), [inspected, setInspected] = useState<{ x: number, y: number, frame: number, hits: Hit[] } | null>(null)
   const params = older((of.params ?? {}) as never), plain = !Object.keys(params).length, send = (x: In, t: Transferable[] = []) => worker.current?.postMessage(x, t)
   useEffect(() => {
     const w = worker.current = new Worker('/visual.js', { type: 'module' }), off = canvas.current!.transferControlToOffscreen(); let gone = false, sent = Promise.resolve(), thumbed = false, runner: Worker | undefined, piece: ArrayBuffer[] = [], pieceFrom = 0, made = 0
@@ -63,11 +64,14 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
       else if ('picture' in m) { if (!m.thumb && shot.current) { const give = shot.current, f = new FileReader(); shot.current = null; f.onload = () => give(String(f.result)); f.readAsDataURL(m.picture) } else if (!m.thumb) save(`${of.id}.png`, m.picture, 'image/png'); else if (link.may.edit) void fetch(`/thumbs/${link.id.slice(1)}.webp?t=${link.ticket}`, { method: 'PUT', body: m.picture }).catch(() => { }) }
       else if ('failed' in m) setBad(m.failed)
       else if ('needs' in m) needs(m.needs)
+      else if ('layers' in m) setLayers(m.layers)
     }
     w.postMessage({ open: { id: of.id, canvas: off, params, look: of.look, fetch: location.origin, ticket: link.ticket } } satisfies In, [off])
     return () => { gone = true; w.terminate(); runner?.terminate() }
   }, [round])
   const latest = useRef<About | null>(null); latest.current = about
+  /** Its layers, as the worker found them (Layers.ts), each with a small picture of it alone. */
+  const [layers, setLayers] = useState<Layer[]>([]), layersNow = useRef(layers), selNow = useRef<string | null>(null); layersNow.current = layers
   // What each of its names means, as the repository says it: its settings, and what each frame holds.
   const [docs, setDocs] = useState<Record<string, string>>({})
   useEffect(() => { if (!about?.classes) return; void link.ask<Record<string, string>>('doc', { classes: about.classes, names: [...about.setup.map(f => f.name), ...(about.painting ?? []).map(f => f.name), ...about.layers.map(l => l.name)] }).then(setDocs, () => { }) }, [about?.key, about?.classes?.join()])
@@ -97,18 +101,18 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
   /** What it is run with, changed: another run, kept by itself. The bodies are the session's, and are never kept here. */
   const set = (p: Params) => link.done(`ran ${name} with other settings`, link.graph.set(`${link.id}/visual`, { id: of.id, seeded: of.seeded, ...(of.look ? { look: of.look } : {}), params: clean(p) } as unknown as Value))
   /** Coloured otherwise: drawn again at once, kept with the session, and undone as anything is. */
-  const paint = (look: Look | undefined) => link.done(`coloured ${name}`, link.graph.set(`${link.id}/visual`, { id: of.id, seeded: of.seeded, params: clean(params), ...(look ? { look } : {}) } as unknown as Value))
+  const paint = (look: Look | undefined, says = `coloured ${name}`) => link.done(says, link.graph.set(`${link.id}/visual`, { id: of.id, seeded: of.seeded, params: clean(params), ...(look ? { look } : {}) } as unknown as Value))
   useEffect(() => { send({ look: of.look ?? {} }) }, [JSON.stringify(of.look)])
   // What a model asks of it: how it is set up, once that is known, and what is seen.
   const now = useRef({ says, bad, palette, docs, state: '' }), shot = useRef<((x: string) => void) | null>(null)
   useEffect(() => {
-    if (!shown) return; const was = { about: link.about, picture: link.picture }
-    link.about = async () => { for (let i = 0; i < 100 && !latest.current; i++) await new Promise(r => setTimeout(r, 100)); const a = latest.current; if (!a) return null; const { seeds: _, ...rest } = a, n = now.current; return { ...rest, state: n.state, says: n.says, failed: n.bad, palette: n.palette, docs: n.docs } }
-    link.picture = () => new Promise(r => { shot.current?.(''); shot.current = r; send({ picture: 'png' }) }); return () => { Object.assign(link, was) }
+    if (!shown) return; const was = { about: link.about, pictured: link.pictured }
+    link.about = async () => { for (let i = 0; i < 100 && !latest.current; i++) await new Promise(r => setTimeout(r, 100)); const a = latest.current; if (!a) return null; const { seeds: _, ...rest } = a, n = now.current; return { ...rest, state: n.state, says: n.says, failed: n.bad, palette: n.palette, docs: n.docs, chosen: selNow.current, layers: layersNow.current.map(({ thumb: _, ...l }) => l) } }
+    link.pictured = () => new Promise(r => { shot.current?.(''); shot.current = r; send({ picture: 'png' }) }); return () => { Object.assign(link, was) }
   }, [shown, link])
   // Its parts of the editor's own panels: looked for on every drawing, as a panel's place for them comes and goes with the panel.
   const [places, setPlaces] = useState<Record<string, Element | null>>({})
-  useEffect(() => { const now = Object.fromEntries(['look', 'run', 'made'].map(k => [k, document.getElementById(`picture-${k}`)])); if (Object.keys(now).some(k => now[k] !== places[k])) setPlaces(now) })
+  useEffect(() => { const now = Object.fromEntries(['flow'].map(k => [k, document.getElementById(`picture-${k}`)])); if (Object.keys(now).some(k => now[k] !== places[k])) setPlaces(now) })
   /**
    * The picture's bodies become the session's own, once, when it is opened: from then on they are edited as any body is, and what
    * is run is what they are. A space around them for the rays to run in, one point to a c-bar.
@@ -136,26 +140,86 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
   // Only where all of its film can be read off the world it lays; one that goes on to show more than that is drawn by its own painter.
   useEffect(() => { if (about?.seeds?.length === 1 && about.seeds[0].strip && !of.world && link.may.edit && !Object.keys(params).length) lay(about.seeds[0]) }, [about])
 
-  // ---- Looking at it, and asking what is where: the same tools as for the world ----
-  const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 }), drag = useRef<{ x: number, y: number, zx: number, zy: number } | null>(null)
+  // ---- Looking at it, choosing a part of it, and changing that part by hand ----
+  const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 }), [, resized] = useState(0)
+  useEffect(() => { const f = () => resized(x => x + 1); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
   /** Where on the picture, in its own pixels, the pointer is. */
   const where = (e: { clientX: number, clientY: number }) => { const c = canvas.current!, r = c.getBoundingClientRect(), W = about?.width ?? c.width, H = about?.height ?? c.height, s = Math.min(r.width / W, r.height / H); return { x: (e.clientX - r.left - (r.width - W * s) / 2) / s, y: (e.clientY - r.top - (r.height - H * s) / 2) / s } }
-  // A click is a question, what is this and how is it changed, answered where it was asked; a drag moves the picture.
-  const [here, setHere] = useState<{ x: number, y: number } | null>(null)
-  const down = (e: React.PointerEvent) => { drag.current = { x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y }; (e.target as Element).setPointerCapture(e.pointerId) }
+  /** And back: where a place of the picture is on the stage. */
+  const onStage = (x: number, y: number) => { const c = canvas.current, st = c?.closest('.stage'); if (!c || !st || !about) return { x: 0, y: 0 }; const r = c.getBoundingClientRect(), q = st.getBoundingClientRect(), s = Math.min(r.width / about.width, r.height / about.height); return { x: r.left - q.left + (r.width - about.width * s) / 2 + x * s, y: r.top - q.top + (r.height - about.height * s) / 2 + y * s } }
+  /*
+   * THE CHOSEN LAYER. Chosen by clicking where it is drawn (the topmost there that is seen) or its tile. It is then moved by dragging
+   * it, made larger or smaller by the wheel, turned with shift, made see-through with alt; what is moving is drawn at once and kept
+   * with the session (one step to undo) when the hand stops.
+   */
+  const [sel, setSel] = useState<string | null>(null), [live, setLive] = useState<Look | null>(null), [dial, setDial] = useState<{ x: number, y: number, id: string | null } | null>(null)
+  selNow.current = sel
+  const look: Look = live ?? of.look ?? {}, lookOf = (id: string): LayerLook => look.layers?.[id] ?? {}
+  const asked_ = useRef<'select' | { x: number, y: number } | null>(null), chosenHits = useRef<Hit[]>([])
+  const pressed = useRef<{ x: number, y: number, p: { x: number, y: number }, mode: 'move' | 'pan', zx: number, zy: number, dx: number, dy: number } | null>(null), settle = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const keepLook = (l: Look, says: string) => { setLive(null); paint(l, says); setTimeout(() => send({ thumbs: true }), 60) }
+  const moveTo = (l: Look) => { setLive(l); send({ look: l }) }
+  const withLayer = (id: string, x: Partial<LayerLook>): Look => { const n = tidy({ ...lookOf(id), ...x }), layers = { ...look.layers }; if (Object.keys(n).length) layers[id] = n; else delete layers[id]; return { ...look, layers } }
+  const put = (id: string, x: Partial<LayerLook>, says: string) => keepLook(withLayer(id, x), says)
+  const layer = (id: string | null) => layers.find(l => l.id === id)
+  const nameOfLayer = (id: string | null) => layer(id)?.name ?? 'it'
+  /** Where a layer is drawn now, as it was moved, turned and scaled: its four corners on the picture. */
+  const corners = (id: string) => { const l = layer(id), e = lookOf(id); if (!l) return null; const [x0, y0, x1, y1] = l.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, k = e.scale ?? 1, t = e.turn ?? 0
+    return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => { const u = (x - cx) * k, v = (y - cy) * k; return [cx + (e.dx ?? 0) + u * Math.cos(t) - v * Math.sin(t), cy + (e.dy ?? 0) + u * Math.sin(t) + v * Math.cos(t)] }) }
+  const inside = (id: string | null, p: { x: number, y: number }) => { const c = id && corners(id); if (!c) return false; let inn = false; for (let i = 0, j = 3; i < 4; j = i++) if ((c[i][1] > p.y) !== (c[j][1] > p.y) && p.x < (c[j][0] - c[i][0]) * (p.y - c[i][1]) / (c[j][1] - c[i][1]) + c[i][0]) inn = !inn; return inn }
+  const down = (e: React.PointerEvent) => { if (e.button === 2) return; const p = where(e), mode = sel && link.may.edit && inside(sel, p) && !lookOf(sel).hide ? 'move' : 'pan'; pressed.current = { x: e.clientX, y: e.clientY, p, mode, zx: zoom.x, zy: zoom.y, dx: sel ? lookOf(sel).dx ?? 0 : 0, dy: sel ? lookOf(sel).dy ?? 0 : 0 }; (e.target as Element).setPointerCapture(e.pointerId) }
+  const moved = (e: React.PointerEvent) => { const d = pressed.current; if (!d) return; if (d.mode === 'pan') return setZoom(z => ({ ...z, x: d.zx + e.clientX - d.x, y: d.zy + e.clientY - d.y })); const p = where(e); moveTo(withLayer(sel!, { dx: Math.round(d.dx + p.x - d.p.x), dy: Math.round(d.dy + p.y - d.p.y) })) }
   const up = (e: React.PointerEvent) => {
-    const d = drag.current; drag.current = null; if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) return
-    const p = where(e); if (!about || p.x < 0 || p.y < 0 || p.x > about.width || p.y > about.height) return setHere(null)
-    const r = (e.currentTarget as Element).closest('.stage')!.getBoundingClientRect(); setInspected(null); setHere({ x: e.clientX - r.left, y: e.clientY - r.top }); send({ inspect: p })
+    const d = pressed.current; pressed.current = null; if (!d) return; const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4
+    if (far) { if (d.mode === 'move' && live) keepLook(live, `moved ${nameOfLayer(sel)}`); return }
+    const p = where(e); if (!about || p.x < 0 || p.y < 0 || p.x > about.width || p.y > about.height) return setSel(null)
+    asked_.current = 'select'; send({ inspect: p })
   }
-  const moved = (e: React.PointerEvent) => { const d = drag.current; if (d) setZoom(z => ({ ...z, x: d.zx + e.clientX - d.x, y: d.zy + e.clientY - d.y })) }
-  const wheel = (e: React.WheelEvent) => setZoom(z => { const k = Math.min(16, Math.max(1, z.k * Math.exp(-e.deltaY / 400))); return k === 1 ? { k: 1, x: 0, y: 0 } : { ...z, k } })
+  const wheel = (e: React.WheelEvent) => {
+    const p = where(e); if (sel && link.may.edit && inside(sel, p) && !lookOf(sel).hide) {
+      const l = lookOf(sel), x: Partial<LayerLook> = e.shiftKey ? { turn: +(((l.turn ?? 0) + e.deltaY * .002) % (2 * Math.PI)).toFixed(3) } : e.altKey ? { alpha: +Math.max(0, Math.min(1, (l.alpha ?? 1) - e.deltaY * .001)).toFixed(2) } : { scale: +Math.max(.05, Math.min(20, (l.scale ?? 1) * Math.exp(-e.deltaY / 500))).toFixed(3) }
+      const n = withLayer(sel, x); moveTo(n); clearTimeout(settle.current); settle.current = setTimeout(() => keepLook(n, `${e.shiftKey ? 'turned' : e.altKey ? 'faded' : 'resized'} ${nameOfLayer(sel)}`), 450); return
+    }
+    setZoom(z => { const k = Math.min(16, Math.max(1, z.k * Math.exp(-e.deltaY / 400))); return k === 1 ? { k: 1, x: 0, y: 0 } : { ...z, k } })
+  }
+  const menu = (e: React.MouseEvent) => { e.preventDefault(); const p = where(e), st = (e.currentTarget as Element).closest('.stage')!.getBoundingClientRect(); asked_.current = { x: e.clientX - st.left, y: e.clientY - st.top }; send({ inspect: p }) }
+  // What is at the place asked about: the topmost layer there that is seen is chosen, or the dial opens on it.
+  useEffect(() => {
+    const a = asked_.current; if (!inspected || !a) return; asked_.current = null; const hit = inspected.hits.find(h => h.layer && !lookOf(h.layer).hide)?.layer ?? null
+    // Between the things drawn (on the background only, or nothing): the smallest part whose area holds the place, as a person means it.
+    const area = (id: string) => { const b = layer(id)?.box ?? [0, 0, 0, 0]; return (b[2] - b[0]) * (b[3] - b[1]) }, p = { x: inspected.x, y: inspected.y }
+    const holding = layers.filter(l => !l.id.endsWith('|background') && !lookOf(l.id).hide && inside(l.id, p)).sort((a, b) => area(a.id) - area(b.id))[0]?.id
+    const top = hit && !hit.endsWith('|background') ? hit : holding ?? hit
+    chosenHits.current = inspected.hits; if (a === 'select') setSel(top); else { setSel(top); setDial({ ...a, id: top }) }
+  }, [inspected])
+  /** The order the layers are drawn in now, bottom first. */
+  const order = () => layers.map(l => l.id)
+  const restack = (ids: string[], says: string) => keepLook({ ...look, order: ids }, says)
+  const toFront = (id: string) => restack([...order().filter(x => x !== id), id], `brought ${nameOfLayer(id)} to the front`)
+  const toBack = (id: string) => restack([id, ...order().filter(x => x !== id)], `sent ${nameOfLayer(id)} to the back`)
+  const BLENDS: [string | undefined, string][] = [[undefined, 'as it is'], ['lighter', 'adds light'], ['screen', 'lightens'], ['multiply', 'darkens'], ['difference', 'inverts']]
+  const nextBlend = (id: string) => BLENDS[(BLENDS.findIndex(b => b[0] === lookOf(id).blend) + 1) % BLENDS.length]
+  /** A colour of it, changed wherever it is drawn with: picked as the browser picks colours. */
+  const recolour = (from: string) => { const i = document.createElement('input'); i.type = 'color'; i.value = toHex(look.swaps?.[from] ?? from); i.oninput = () => moveTo({ ...look, swaps: { ...look.swaps, [from]: i.value } }); i.onchange = () => keepLook({ ...look, swaps: { ...look.swaps, [from]: i.value } }, `coloured ${from} ${i.value}`); i.click() }
+  const add = (kind: Added['kind']) => { if (!about) return; const id = `u:${Date.now().toString(36)}`, a: Added = { id, kind, at: [Math.round(about.width / 2), Math.round(about.height / 2)], size: kind === 'words' ? Math.round(about.height / 18) : Math.round(about.height / 10), colour: '#ffffff', ...(kind === 'words' ? { text: 'Words' } : {}) }
+    keepLook({ ...look, added: [...(look.added ?? []), a], ...(look.order?.length ? { order: [...look.order, id] } : {}) }, `added ${kind === 'words' ? 'words' : `a ${kind}`}`); setSel(id) }
+  const changeAdded = (id: string, x: Partial<Added>, says?: string) => { const n = { ...look, added: (look.added ?? []).map(a => a.id === id ? { ...a, ...x } : a) }; if (says) keepLook(n, says); else moveTo(n) }
+  const dropAdded = (id: string) => { const { [id]: _, ...rest } = look.layers ?? {}; keepLook({ ...look, added: (look.added ?? []).filter(a => a.id !== id), order: look.order?.filter(x => x !== id), layers: rest }, 'took out what was added'); setSel(null) }
+  const dialItems = (id: string): DialItem[] => { const l = lookOf(id), b = nextBlend(id), main = layer(id)?.colours[0], added = id.startsWith('u:')
+    return [
+      { icon: l.hide ? 'eye' : 'hide', name: l.hide ? 'Show it' : 'Hide it', act: () => put(id, { hide: !l.hide || undefined }, `${l.hide ? 'showed' : 'hid'} ${nameOfLayer(id)}`) },
+      { icon: 'see', name: `See through: ${Math.round(((l.alpha ?? 1) > .7 ? .5 : (l.alpha ?? 1) > .35 ? .2 : 1) * 100)}%`, act: () => put(id, { alpha: (l.alpha ?? 1) > .7 ? .5 : (l.alpha ?? 1) > .35 ? .2 : undefined }, `faded ${nameOfLayer(id)}`) },
+      ...(main ? [{ icon: 'colour', name: 'Its colour', act: () => added ? undefined : recolour(main) }] : []),
+      { icon: 'blend', name: `Blend: ${b[1]}`, act: () => put(id, { blend: b[0] }, `blended ${nameOfLayer(id)}`) },
+      { icon: 'front', name: 'To the front', act: () => toFront(id) }, { icon: 'back', name: 'To the back', act: () => toBack(id) },
+      ...(added ? [{ icon: 'drop', name: 'Take it out', act: () => dropAdded(id) }] : Object.keys(l).length ? [{ icon: 'reset', name: 'As the repository has it', act: () => put(id, { dx: undefined, dy: undefined, turn: undefined, scale: undefined, alpha: undefined, blend: undefined, hide: undefined }, `put ${nameOfLayer(id)} back`) }] : []),
+      { icon: 'ask', name: 'Ask about it', act: () => talk?.(`About "${nameOfLayer(id)}" in ${name}: `) },
+    ] }
   const [source, setSource] = useState<Record<string, Source | 'none' | 'asking'>>({}), ask = (by: string) => {
     if (source[by]) return setSource(({ [by]: _, ...rest }) => rest); setSource(s => ({ ...s, [by]: 'asking' }))
     const [cls, ...rest] = by.split('.'), q = by.startsWith('visual:') ? `visual=${encodeURIComponent(by.slice(7))}` : `class=${encodeURIComponent(cls)}&name=${encodeURIComponent(rest.join('.'))}`
     void fetch(`/source?${q}&t=${link.ticket}`).then(r => r.ok ? r.json() : 'none').then(x => setSource(s => ({ ...s, [by]: x })), () => setSource(s => ({ ...s, [by]: 'none' })))
   }
-  useEffect(() => { if (places.made && !source[`visual:${of.id}`]) ask(`visual:${of.id}`) }, [places.made])
 
   const state = bad ? 'stopped: it went wrong' : making ? 'waiting for what it reads' : !about ? 'reading how it is set up' : how === 'live' ? 'drawn live' : how === 'kept' ? 'shown from what was kept' : how === 'run' && slow === 'asks' ? `needs the graphics card${film ? ': the repository\'s own film of it' : ''}` : how === 'run' ? `${at.made} of ${frames} frames made on the ${slow ? 'processor' : 'graphics card'}${at.seconds ? `, ${Math.round(at.seconds)} s` : ''}` : ''
   now.current = { says, bad, palette, docs, state }
@@ -166,7 +230,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
   return <>
     {/* The world itself: what is drawn here is the picture, as it is rendered. */}
     <section className={`stage tool-${tool}`} hidden={!shown} style={{ left: room.left, right: room.right }} aria-label={`${name}, ${state}`} onWheel={wheel}>
-      <canvas key={round} ref={canvas} aria-label={about?.what || name} style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.k})` }} onPointerDown={down} onPointerMove={moved} onPointerUp={up} onDoubleClick={() => setZoom({ k: 1, x: 0, y: 0 })} />
+      <canvas key={round} ref={canvas} aria-label={about?.what || name} style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.k})` }} onPointerDown={down} onPointerMove={moved} onPointerUp={up} onContextMenu={menu} onDoubleClick={() => setZoom({ k: 1, x: 0, y: 0 })} />
       {slow === 'asks' && <>{film && <video className="film" src={`/recordings/${encodeURIComponent(of.id)}/animation.webm?t=${link.ticket}`} autoPlay loop muted playsInline controls aria-label={`${name}, as the repository filmed it`} />}<div className="no-run panel"><p>{film ? plain ? 'The repository\'s own film of this, as this browser gives no graphics card to run it on.' : 'The repository\'s own film of this. What was changed here is not in it: that has to be run, and this browser gives no graphics card for it.' : 'This has to be run, and this browser gives no graphics card for it.'}</p><Button small title="The same medium, on the processor: a frame of it can take a quarter of an hour" act={() => { setSlow('anyway'); other.current?.postMessage({ anyway: true } satisfies In) }}>Run it on the processor anyway</Button></div></>}
       {/* The same picture as the repository last drew it, faint, until it is drawn here: only where nothing of it was changed. */}
       {(waiting || making) && !bad && plain && !of.look && slow !== 'asks' && <img className="poster" alt="" src={`/recordings/${encodeURIComponent(of.id)}/snapshot.png?t=${link.ticket}`} onError={e => { e.currentTarget.hidden = true }} />}
@@ -177,7 +241,9 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
         {making.failed && /WebGPU|no adapter/.test(making.failed) ? <><p>This is made on the graphics card, and this browser does not give the page one.</p>{film && <video className="film" src={`/recordings/${encodeURIComponent(of.id)}/animation.webm?t=${link.ticket}`} autoPlay loop muted playsInline controls aria-label={`${name}, as the repository filmed it`} />}<p className="note">{film ? 'Above, the repository\'s own film of it. ' : ''}Open it in a browser that has the card (Chrome with Vulkan switched on, or npm run open) to make it here.</p></> : making.failed ? <p className="bad">{making.failed}</p> : !link.may.edit ? <p>Only someone who may edit this session can make it.</p> : <p className="says">{making.says || 'Starting'}</p>}
         <small>Made in this browser and kept on the server, so it is made once.</small>
       </div> : bad && <p className="bad panel">{bad}</p>}
-      {here && <Here docs={docs} at={here} close={() => setHere(null)} hits={inspected?.hits} frame={inspected?.frame} about={about} palette={palette} look={of.look} params={params} fields={fields} paint={paint} link={link} source={source} ask={ask} />}
+    {/* What was chosen, outlined where it is drawn now; the dial of what can be done with what is under the pointer. */}
+    {shown && sel && about && (() => { const c = corners(sel); if (!c) return null; const pts = c.map(([x, y]) => onStage(x, y)); return <svg className="chosen-outline" aria-hidden><polygon points={pts.map(p => `${p.x},${p.y}`).join(' ')} /><text x={pts[0].x + 4} y={pts[0].y - 6}>{nameOfLayer(sel)}</text></svg> })()}
+    {shown && dial && createPortal(<Dial at={{ x: dial.x + (canvas.current?.closest('.stage')?.getBoundingClientRect().left ?? 0), y: dial.y + (canvas.current?.closest('.stage')?.getBoundingClientRect().top ?? 0) }} title={dial.id ? nameOfLayer(dial.id) : 'Nothing is drawn here'} items={dial.id && link.may.edit ? dialItems(dial.id) : [{ icon: 'words', name: 'Add words here', act: () => add('words') }, { icon: 'ring', name: 'Add a ring', act: () => add('ring') }, { icon: 'arrow', name: 'Add an arrow', act: () => add('arrow') }, { icon: 'box', name: 'Add a box', act: () => add('box') }]} close={() => setDial(null)} />, document.body)}
     </section>
     {shown && <div className="bottom"><div className="time panel">
       <Button icon="start" title="From the start" act={() => send({ again: true })} /><Button icon={playing ? 'stop' : 'play'} title={playing ? 'Stop' : 'Play'} on={playing} act={() => { setPlaying(!playing); send({ play: !playing }) }} />
@@ -186,31 +252,40 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
       <label className="speed" title="Frames a second"><input type="range" min={2} max={60} value={speed} aria-label="Frames a second" onChange={e => { setSpeed(+e.target.value); send({ speed: +e.target.value }) }} /><small>{speed} a second</small></label>
     </div><p className={`says${how === 'kept' ? ' good' : ''}`}><b>{name}</b> · {state}{how === 'run' && slow !== 'asks' && at.made < frames ? '. Kept once all of it is made, then shown at once' : ''}</p>{toolBar}</div>}
 
-    {places.look && createPortal(<><h3>The colours it is drawn with</h3>{!palette ? <p className="note">Read off the first frame it draws.</p> : <div className="fields">
-      {Object.entries(palette.statics).map(([k, c]) => swatch(of.look?.statics?.[k] ?? c, c, x => paint({ ...of.look, statics: clean({ ...of.look?.statics, [k]: x }) as Record<string, string> }), k))}
-      {palette.colours.map((c, i) => swatch(of.look?.colours?.[i] || c, c, x => { const cs = [...(of.look?.colours ?? [])]; cs[i] = x ?? ''; paint({ ...of.look, colours: cs }) }, `colour ${i + 1}`))}
-      {palette.drawn.map(c => swatch(of.look?.swaps?.[c] ?? c, c, x => paint({ ...of.look, swaps: clean({ ...of.look?.swaps, [c]: x }) as Record<string, string> }), c))}
-      {of.look && <Button small title="As the repository has them" act={() => paint(undefined)}>As the repository has them</Button>}</div>}
-      <h3>Take it with you</h3><span className="chips"><button type="button" className="chip" onClick={() => send({ picture: 'png' })} disabled={!about}>this frame, as a picture</button>{film && <a className="chip" href={`/recordings/${encodeURIComponent(of.id)}/animation.webm?t=${link.ticket}`} download={`${of.id}.webm`}>the repository's film of it</a>}</span></>, places.look)}
-
-    {places.run && createPortal(<>{!about ? <p className="note">Reading how {name} is set up…</p> : !run ? <p className="note">{name} is drawn as it goes: there is no run to change. What it reads is under What made it.</p> : <>
-      <h3>How long</h3><div className="fields"><label className={`row${params.frames ? ' changed' : ''}`}><span>frames</span><Num value={params.frames ?? frames} min={1} max={4000} set={x => set({ ...params, frames: x === frames && !params.frames ? undefined : x })} /></label><label className={`row${params.mass ? ' changed' : ''}`}><span>every mass, times</span><Num value={params.mass ?? 1} min={.01} max={100} step={.1} set={x => set({ ...params, mass: x === 1 ? undefined : x })} /></label></div>
-      <h3>Its setup</h3><p className="note">Every field of the Setup it is made with. Changed, it is run again with it; what was run before with the same is shown at once.</p>{fields(about.setup.filter(f => f.name !== 'RUN'), 'setup')}
-      <h3>The medium's switches</h3>{fields(about.how, 'how')}
-      {!plain && <Button small title="As the repository has it" act={() => about.bodies ? seed(about.bodies, true) : set({})}>As the repository has it</Button>}</>}</>, places.run)}
-
-    {places.made && createPortal(<><h2>What made it</h2>
-      <p className="note">{about?.what || name}</p>
-      <Code by={`visual:${of.id}`} source={source} ask={ask} />
-      <div className="fields"><div className="row"><span>drawn by</span><button type="button" className="link mono" onClick={() => ask(`${about?.painter ?? 'FieldPainter'}.frame`)}>{about?.painter ?? '…'}</button></div>
-        {source[`${about?.painter}.frame`] && <Code by={`${about?.painter}.frame`} source={source} ask={ask} shown />}
-        <div className="row"><span>how</span><small>{how === 'live' ? 'drawn as it goes, here' : how === 'kept' ? 'run before with the same, read from where it was kept' : how === 'run' ? `run here, on the ${slow ? 'processor' : 'graphics card'}` : '…'}</small></div>
-        {about && <div className="row"><span>set up in</span><small>{about.seconds.toFixed(1)} s</small></div>}
-        {about?.layers.length ? <div className="row"><span>each frame holds</span><small>{about.layers.map(l => `${l.name} (${l.size.toLocaleString('en')})`).join(', ')}</small></div> : null}</div>
-      <h3>What is drawn where</h3>{!inspected ? <p className="note">Take <b>What is this</b> (below) and click anywhere on it: what was drawn there, in which colour, and which of the repository's methods drew it, each with its Ray.</p>
-        : !inspected.hits.length ? <p className="note">Nothing was drawn at that place in frame {inspected.frame}: it is the background.</p>
-        : <ol className="hits">{inspected.hits.map((h, i) => <li key={i}><span className="swatch" style={{ background: h.colour.startsWith('a ') ? 'transparent' : h.colour, opacity: Math.max(.2, h.alpha) }} /><b>{h.op}</b><small>{h.colour}{h.alpha < 1 ? `, ${Math.round(h.alpha * 100)}% seen` : ''}</small>
-          <span className="by">{h.by.map(b => <button type="button" key={b} className={`link mono${source[b] ? ' on' : ''}`} title="Its Ray" onClick={() => ask(b)}>{b}</button>)}</span>{h.by.filter(b => source[b]).map(b => <Code key={b} by={b} source={source} ask={ask} shown />)}</li>)}</ol>}</>, places.made)}
+    {places.flow && createPortal(<div className="flow">
+      <header className="flow-head"><b>{name}</b><small>{about?.what || ''}</small><small className={`state${bad ? ' bad' : ''}`}>{state}</small></header>
+      {/* Where it comes from: what it reads, and the bodies it is run with. */}
+      {(about?.reads?.length || about?.bodies?.length) ? <Stage name="From" icon="from">
+        {(about?.reads ?? []).map(r => <Tile key={r} icon="data" name={r} sub="numbers it reads" act={() => open('data', r)} title="Its numbers" />)}
+        {about?.bodies?.length ? <Tile icon="body" name={`${about.bodies.length} ${about.bodies.length === 1 ? 'body' : 'bodies'}`} sub="the session's own: click one on the picture" act={() => open('body')} /> : null}
+      </Stage> : null}
+      {/* How it is run, or what its painter is given. */}
+      {about && (run ? <Stage name="Run" icon="run"><Tile icon="run" name="The run" sub={`${params.frames ?? frames} frames${how === 'kept' ? ', kept' : ''}`} on={sel === '@run'} act={() => setSel(sel === '@run' ? null : '@run')} changed={!!(params.setup || params.how || params.frames || params.mass)}>
+          <p className="sentence">Runs for <Scrub value={params.frames ?? frames} min={1} max={4000} set={x => set({ ...params, frames: x === frames ? undefined : x })} label="frames" /> with every mass times <Scrub value={params.mass ?? 1} min={.01} max={100} step={.05} set={x => set({ ...params, mass: x === 1 ? undefined : x })} /></p>
+          {fields(about.setup.filter(f => f.name !== 'RUN'), 'setup')}<h5>The medium's switches</h5>{fields(about.how, 'how')}
+          {!plain && <Button small title="As the repository has it" act={() => about.bodies ? seed(about.bodies, true) : set({})}>As the repository has it</Button>}
+        </Tile></Stage>
+        : about.painting?.length ? <Stage name="Painted from" icon="paint"><Tile icon="paint" name="What it is given" sub={`${about.painting.length} settings`} on={sel === '@painter'} act={() => setSel(sel === '@painter' ? null : '@painter')} changed={!!params.painter}>{fields(about.painting, 'painter')}</Tile></Stage> : null)}
+      {/* What it is painted as: its layers, the topmost first, as the worker found them. */}
+      <Stage name="Painted as" icon="paint" aside={link.may.edit && <span className="adds">{(['words', 'ring', 'arrow', 'box'] as const).map(k => <button type="button" key={k} title={`Add ${k === 'words' ? 'words' : `a ${k}`}`} onClick={() => add(k)}><Icon of={k} size={14} /></button>)}</span>}>
+        {palette && Object.keys(palette.statics).length > 0 && <Tile icon="colour" name="Its colours" sub={`${Object.keys(palette.statics).length} named in its Ray`} on={sel === '@colours'} act={() => setSel(sel === '@colours' ? null : '@colours')} changed={!!Object.keys(look.statics ?? {}).length}>
+          <div className="fields">{Object.entries(palette.statics).map(([k, c]) => swatch(look.statics?.[k] ?? c, c, x => paint({ ...look, statics: clean({ ...look.statics, [k]: x }) as Record<string, string> }), k))}</div></Tile>}
+        {!layers.length && <p className="note">{about ? 'Its layers are found on the first frame it draws.' : 'Setting it up.'}</p>}
+        {[...layers].reverse().map(l => { const e = lookOf(l.id), a = look.added?.find(x => x.id === l.id), hits = chosenHits.current.filter(h => h.layer === l.id)
+          return <Tile key={l.id} thumb={l.thumb} name={l.name} sub={e.hide ? 'hidden' : `${l.ops.toLocaleString('en')} drawn${e.blend ? ` · ${BLENDS.find(b => b[0] === e.blend)?.[1]}` : ''}`} on={sel === l.id} faded={e.hide} changed={!!Object.keys(e).length}
+            act={() => setSel(sel === l.id ? null : l.id)} drag={link.may.edit ? { id: l.id, onDrop: from => { const ids = order().filter(x => x !== from), at = ids.indexOf(l.id); ids.splice(at + 1, 0, from); restack(ids, `moved ${nameOfLayer(from)} above ${l.name}`) } } : undefined}
+            side={<><button type="button" className="eye" title={e.hide ? 'Show it' : 'Hide it'} disabled={!link.may.edit} onClick={() => put(l.id, { hide: !e.hide || undefined }, `${e.hide ? 'showed' : 'hid'} ${l.name}`)}><Icon of={e.hide ? 'hide' : 'eye'} size={15} /></button><Seen value={e.alpha ?? 1} live={x => moveTo(withLayer(l.id, { alpha: x === 1 ? undefined : x }))} set={x => put(l.id, { alpha: x === 1 ? undefined : x }, `faded ${l.name}`)} /></>}>
+            {a && <p className="sentence">{a.kind === 'words' && <input className="words" value={a.text ?? ''} onChange={ev => changeAdded(a.id, { text: ev.target.value })} onBlur={() => keepLook(look, 'wrote words')} />} <span className="swatched"><input type="color" value={toHex(a.colour)} onChange={ev => changeAdded(a.id, { colour: ev.target.value }, 'coloured what was added')} /></span> size <Scrub value={a.size} min={2} max={2000} set={x => changeAdded(a.id, { size: x }, 'resized what was added')} live={x => changeAdded(a.id, { size: x })} />{a.kind !== 'words' && <> line <Scrub value={a.width ?? 3} min={.5} max={60} step={.5} set={x => changeAdded(a.id, { width: x }, 'changed a line')} /></>} <button type="button" className="link" onClick={() => dropAdded(a.id)}>take it out</button></p>}
+            {!a && l.colours.length > 0 && <p className="sentence">Drawn in {l.colours.map(c => <button type="button" key={c} className="swatch-button" title={`${c}${look.swaps?.[c] ? ` drawn as ${look.swaps[c]}` : ''}: click to change it, wherever it is drawn with`} style={{ background: look.swaps?.[c] ?? c }} disabled={!link.may.edit} onClick={() => recolour(c)} />)}</p>}
+            <p className="sentence">Moved <Scrub value={e.dx ?? 0} set={x => put(l.id, { dx: x || undefined }, `moved ${l.name}`)} live={x => moveTo(withLayer(l.id, { dx: x }))} />, <Scrub value={e.dy ?? 0} set={x => put(l.id, { dy: x || undefined }, `moved ${l.name}`)} live={x => moveTo(withLayer(l.id, { dy: x }))} /> · <Scrub value={Math.round((e.scale ?? 1) * 100)} min={5} max={2000} fmt={x => `${x}%`} set={x => put(l.id, { scale: x === 100 ? undefined : x / 100 }, `resized ${l.name}`)} live={x => moveTo(withLayer(l.id, { scale: x / 100 }))} /> as large · turned <Scrub value={Math.round((e.turn ?? 0) * 180 / Math.PI)} min={-360} max={360} fmt={x => `${x}°`} set={x => put(l.id, { turn: x ? x * Math.PI / 180 : undefined }, `turned ${l.name}`)} live={x => moveTo(withLayer(l.id, { turn: x * Math.PI / 180 }))} /></p>
+            <p className="sentence">Blended: {BLENDS.map(([b, says]) => <button type="button" key={says} className={`chip${e.blend === b ? ' on' : ''}`} disabled={!link.may.edit} onClick={() => put(l.id, { blend: b }, `blended ${l.name}`)}>{says}</button>)}</p>
+            <p className="hint">On the picture: drag it · wheel: larger or smaller · shift+wheel: turn · alt+wheel: see through · right click: more</p>
+            {hits.length > 0 && <HitsOf hits={hits} docs={docs} about={about} palette={palette} look={look} params={params} fields={fields} paint={paint} link={link} source={source} ask={ask} />}
+            {l.by && <span className="by"><small>drawn by</small> <button type="button" className={`link mono${source[`${l.by}`] ? ' on' : ''}`} onClick={() => ask(l.by!)}>{l.by}</button>{source[l.by] && <Code by={l.by} source={source} ask={ask} shown />}</span>}
+          </Tile> })}
+      </Stage>
+      <footer className="flow-foot"><button type="button" className="link" onClick={() => ask(`visual:${of.id}`)}>where it is declared</button>{source[`visual:${of.id}`] && <Code by={`visual:${of.id}`} source={source} ask={ask} shown />}<span className="chips"><button type="button" className="chip" onClick={() => send({ picture: 'png' })} disabled={!about}>this frame, as a picture</button>{film && <a className="chip" href={`/recordings/${encodeURIComponent(of.id)}/animation.webm?t=${link.ticket}`} download={`${of.id}.webm`}>the repository's film of it</a>}</span></footer>
+    </div>, places.flow)}
   </>
 }
 type Source = { file: string, line: number, text: string, by?: { cls: string, name: string, file: string, line: number, text: string } }
@@ -227,18 +302,15 @@ const clean = <T extends object>(x: T): T => Object.fromEntries(Object.entries(x
  * colour, where that is one of the picture's own; the body it is, where its colour is a body's; and every setting read while it
  * was drawn. Changed here, it is drawn or run again with it, as from any panel. The methods that drew it are there to read.
  */
-function Here({ docs, at, close, hits, frame, about, palette, look, params, fields, paint, link, source, ask }: {
-  docs: Record<string, string>, at: { x: number, y: number }, close: () => void, hits?: Hit[], frame?: number, about: About | null, palette: Palette | null, look?: Look, params: Params,
+function HitsOf({ docs, hits, about, palette, look, params, fields, paint, link, source, ask }: {
+  docs: Record<string, string>, hits: Hit[], about: About | null, palette: Palette | null, look?: Look, params: Params,
   fields: (all: Field[], into: 'setup' | 'how' | 'painter') => React.ReactNode, paint: (l: Look | undefined) => void, link: Link, source: Record<string, Source | 'none' | 'asking'>, ask: (by: string) => void
 }) {
   const [open, setOpen] = useState<number | null>(null), hex = (c: string) => toHex(c).toLowerCase()
   const statics = Object.entries(palette?.statics ?? {}).map(([k, c]) => [k, look?.statics?.[k] || c, c] as const), colours = (palette?.colours ?? []).map((c, i) => look?.colours?.[i] || c)
   const g = link.graph, id = link.id, sources = g.children(`${id}/sources`)
-  const style = { left: Math.min(at.x + 12, (typeof window === 'undefined' ? 900 : window.innerWidth) - 760), top: Math.max(8, at.y - 20) }
-  return <div className="here panel" style={style} onPointerDown={e => e.stopPropagation()}>
-    <div className="row"><b>Here</b>{frame !== undefined && <small className="dim">frame {frame}</small>}<span style={{ flex: 1 }} /><button type="button" className="link" title="Close" onClick={close}>×</button></div>
-    {!hits ? <p className="note">Looking<i className="dots" /></p> : !hits.length ? <p className="note">Nothing is drawn here: this is the background{statics[0] ? <> ({statics.find(([k]) => /BACK/.test(k))?.[0] ?? 'its colour'})</> : null}.</p>
-      : <ol className="hits">{hits.slice(0, 6).map((h, i) => {
+  return <div className="here">
+    {<ol className="hits">{hits.slice(0, 6).map((h, i) => {
         const named = h.colour.startsWith('a ') ? undefined : statics.find(([, now]) => hex(now) === hex(h.colour)), body = h.colour.startsWith('a ') ? -1 : colours.findIndex(c => c && hex(c) === hex(h.colour))
         const setup = (about?.setup ?? []).filter(f => h.reads?.includes(`setup.${f.name}`) && f.name !== 'RUN'), painting = (about?.painting ?? []).filter(f => h.reads?.includes(`painter.${f.name}`))
         const at_ = body >= 0 ? `${id}/sources/${sources[body]}` : '', b = body >= 0 && sources[body] ? g.at(at_).one?.value as { mass?: number, moves?: boolean, name?: string } | undefined : undefined
@@ -259,3 +331,5 @@ function Here({ docs, at, close, hits, frame, about, palette, look, params, fiel
       })}</ol>}
   </div>
 }
+/** A layer's changes, without what says nothing: no move, no turn, as large, all seen, blended as it is, shown. */
+const tidy = (l: LayerLook): LayerLook => Object.fromEntries(Object.entries(l).filter(([k, v]) => v !== undefined && !(k === 'dx' && !v) && !(k === 'dy' && !v) && !(k === 'turn' && !v) && !(k === 'scale' && v === 1) && !(k === 'alpha' && v === 1) && !(k === 'hide' && !v))) as LayerLook

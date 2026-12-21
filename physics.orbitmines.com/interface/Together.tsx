@@ -28,8 +28,8 @@ function Model({ link }: { link: Link }) {
       : <><Text label="Address" value={s.chat.url} set={url => set({ chat: { ...s.chat, url } })} options={[['http://localhost:11434/v1', 'Ollama'], ['http://localhost:1234/v1', 'LM Studio']]} /><Text label="Model" value={s.chat.model} hint="its name there" set={model => set({ chat: { ...s.chat, model } })} /><Text label="Name here" mono={false} value={s.chat.name} set={name => set({ chat: { ...s.chat, name } })} /><Text label="Key, if it needs one. Kept on this computer" value={s.chat.key} set={k => set({ chat: { ...s.chat, key: k } })} /></>}
     <p className="note">A Claude Code you have open elsewhere can work here too: <code>claude mcp add --transport http physics {location.origin}/mcp?session={link.id.slice(1)}</code></p></div>
 }
-export function Conversation({ link, close }: { link: Link, close: () => void }) {
-  const { graph, id } = link, all = graph.children(`${id}/talk`).map(k => [k, graph.at(`${id}/talk/${k}`).one?.value as unknown as Talk] as const).filter(([, t]) => t?.text).sort((a, b) => a[1].when - b[1].when), [x, setX] = useState(''), [set, setSet] = useState(false), end = useRef<HTMLDivElement>(null), s = link.saying
+export function Conversation({ link, close, begun = '' }: { link: Link, close: () => void, /** Words it opens with, to go on writing. */ begun?: string }) {
+  const { graph, id } = link, all = graph.children(`${id}/talk`).map(k => [k, graph.at(`${id}/talk/${k}`).one?.value as unknown as Talk] as const).filter(([, t]) => t?.text).sort((a, b) => a[1].when - b[1].when), [x, setX] = useState(begun), [set, setSet] = useState(false), end = useRef<HTMLDivElement>(null), s = link.saying
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [all.length, s?.text, s?.tool])
   const say = (text: string) => { if (!text.trim()) return; link.say(text); setX('') }
   return <aside className="talk panel"><header><h2>Conversation</h2><i />{link.here && <Button icon="look" small on={set} title="Which model" act={() => setSet(!set)} />}<Button icon="close" small title="Close" act={close} /></header>

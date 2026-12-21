@@ -37,6 +37,8 @@ export class Link implements Instance {
   space: Space | null = null
   views = new Map<string, number[]>()
   picture: () => Promise<string> = async () => ''
+  /** Where one of the repository's pictures is shown, what it shows: asked before the world's own (Visual.tsx). */
+  pictured: (() => Promise<string>) | null = null
   /** How the repository's picture that is shown is set up, for a model: said by what draws it. */
   about: () => Promise<any> = async () => null
   private socket?: WebSocket

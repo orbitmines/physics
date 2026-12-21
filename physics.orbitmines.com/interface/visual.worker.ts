@@ -7,7 +7,8 @@ import * as physics from '../../languages/physics.ts/index.ts'
 import { medium } from '../../languages/physics.ts/src/webgpu.ts'
 
 import { capture } from './Capture.ts'
-import { params as older, type Seed, type Field, type Hit, type In, type Look, type Out, type Params, type Placed, type Value } from '../session/Picture.ts'
+import { Recorder, begin, kindOf, layerNow, orderOf, play, roots, wrap, addedBox } from './Layers.ts'
+import { params as older, type Seed, type Field, type Hit, type In, type Layer, type Look, type Out, type Params, type Placed, type Value } from '../session/Picture.ts'
 const post = postMessage as (x: Out, t?: Transferable[]) => void
 const P = physics as any, worlds = capture(P)
 let seeds: Seed[] = []
@@ -54,17 +55,29 @@ class Canvas extends P.Surface {
   }
   /** Where each traced statement drew this frame, on the canvas. */
   drawn: Record<string, number[]> = {}
+  /*
+   * ITS LAYERS (Layers.ts). On the first frame, which methods drew each thing, for where the painting branches; on a frame that is
+   * measured, where each layer drew, how much, with which colours, and what it drew first (for its name).
+   */
+  real: OffscreenCanvasRenderingContext2D; layer = 'own|other'; learning = false; paths: string[][] = []; measuring = false
+  boxes: Record<string, number[]> = {}; counts: Record<string, number> = {}; inks: Record<string, Map<string, number>> = {}; firstOp: Record<string, string> = {}; firstAt: Record<string, number[]> = {}
+  remeasure() { this.boxes = {}; this.counts = {}; this.inks = {}; this.firstOp = {}; this.firstAt = {}; this.measuring = true }
   private note(op: string, x: number, y: number, w: number, h: number, colour: unknown, pad = 0) {
+    if (this.learning && (this.paths.length < 3000 || ++this.ops % 30 === 0)) this.paths.push(drawers())
+    // Which layer it is: the method of the painting drawing it, and what kind of thing it is.
+    const m = this.ctx.getTransform(), q = pad > -1e8 ? [Infinity, Infinity, -Infinity, -Infinity] : null; if (q) for (const a of [x, x + w]) for (const c of [y, y + h]) { const X = m.a * a + m.c * c + m.e, Y = m.b * a + m.d * c + m.f; q[0] = Math.min(q[0], X - pad); q[1] = Math.min(q[1], Y - pad); q[2] = Math.max(q[2], X + pad); q[3] = Math.max(q[3], Y + pad) }
+    const L = this.layer = `${layerNow}|${kindOf(op, q, this.real.canvas.width, this.real.canvas.height)}`; if (this.ctx !== this.real) recorder?.commit(L)
+    if (this.measuring && q) { const b = this.boxes[L] ??= [Infinity, Infinity, -Infinity, -Infinity]; b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[2]); b[3] = Math.max(b[3], q[3]); this.counts[L] = (this.counts[L] ?? 0) + 1; if (!this.firstOp[L]) { this.firstOp[L] = op; this.firstAt[L] = [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2] } const hx = typeof colour === 'string' ? coloured(this.instead[colour] ? colour : colour)?.hex : undefined; if (hx) { const k = this.inks[L] ??= new Map(); k.set(hx, (k.get(hx) ?? 0) + 1) } }
     if (tracingCode && traceAt && pad > -1e8) { const m = this.ctx.getTransform(), xs = [x, x + w], ys = [y, y + h], b = this.drawn[traceAt] ??= [Infinity, Infinity, -Infinity, -Infinity]; for (const a of xs) for (const c of ys) { const X = m.a * a + m.c * c + m.e, Y = m.b * a + m.d * c + m.f; b[0] = Math.min(b[0], X - pad); b[1] = Math.min(b[1], Y - pad); b[2] = Math.max(b[2], X + pad); b[3] = Math.max(b[3], Y + pad) } }
     if (this.sampling && ++this.ops % 300 === 1) for (const n of drawers()) this.classes.add(n.split('.')[0])
     if (!this.probe) return; const reads = [...touched], values = Object.fromEntries(lastRead); touched.clear(); lastRead.clear(); const l = this.local(); if (l.x < Math.min(x, x + w) - pad || l.x > Math.max(x, x + w) + pad || l.y < Math.min(y, y + h) - pad || l.y > Math.max(y, y + h) + pad) return
-    this.hits.push({ ...(traceAt ? { at: traceAt } : {}), op, colour: typeof colour === 'string' ? colour : 'a gradient', alpha: this.ctx.globalAlpha, ...(typeof colour === 'string' && (colour === this.ctx.strokeStyle || colour === this.ctx.fillStyle) ? { given: colour === this.ctx.strokeStyle && /line|edge/.test(op) ? this.#stroked : this.#filled } : {}), by: drawers(), reads, ...(Object.keys(values).length ? { values } : {}) })
+    this.hits.push({ layer: L, ...(traceAt ? { at: traceAt } : {}), op, colour: typeof colour === 'string' ? colour : 'a gradient', alpha: this.ctx.globalAlpha, ...(typeof colour === 'string' && (colour === this.ctx.strokeStyle || colour === this.ctx.fillStyle) ? { given: colour === this.ctx.strokeStyle && /line|edge/.test(op) ? this.#stroked : this.#filled } : {}), by: drawers(), reads, ...(Object.keys(values).length ? { values } : {}) })
   }
-  constructor(ctx: OffscreenCanvasRenderingContext2D, width: number, height: number) { super({ width, height }); this.ctx = ctx }
+  constructor(ctx: OffscreenCanvasRenderingContext2D, width: number, height: number) { super({ width, height }); this.ctx = this.real = ctx }
   fill_style(c: string) { [this.ctx.fillStyle, this.#filled] = this.#swap(c); return null } stroke_style(c: string) { [this.ctx.strokeStyle, this.#stroked] = this.#swap(c); return null } line_width(w: number) { this.ctx.lineWidth = w; return null } alpha(a: number) { this.ctx.globalAlpha = a; return null }
   fill_rect(x: number, y: number, w: number, h: number) { this.ctx.fillRect(x, y, w, h); this.note('a rectangle', x, y, w, h, this.ctx.fillStyle); return null } stroke_rect(x: number, y: number, w: number, h: number) { this.ctx.strokeRect(x, y, w, h); this.note('the edge of a rectangle', x, y, w, h, this.ctx.strokeStyle, this.ctx.lineWidth + 2); return null } clear_rect(x: number, y: number, w: number, h: number) { this.ctx.clearRect(x, y, w, h); return null }
   get begin_path() { this.ctx.beginPath(); this.box = [Infinity, Infinity, -Infinity, -Infinity]; this.segs = []; this.pen = null; return null } move_to(x: number, y: number) { this.ctx.moveTo(x, y); this.extend(x, y); this.pen = [x, y]; return null } line_to(x: number, y: number) { this.ctx.lineTo(x, y); this.extend(x, y); if (this.pen) this.segs.push([0, ...this.pen, x, y]); this.pen = [x, y]; return null } arc(x: number, y: number, r: number, a: number, b: number) { this.ctx.arc(x, y, Math.max(0, r), a, b); this.extend(x, y, Math.max(0, r)); this.segs.push([1, x, y, Math.max(0, r), a, b]); this.pen = [x + r * Math.cos(b), y + r * Math.sin(b)]; return null }
-  get stroke() { this.ctx.stroke(); if (this.probe || this.sampling) { const b = this.box; if (this.probe && !this.near(this.ctx.lineWidth / 2 + 3)) { this.note('', 0, 0, 0, 0, null, -1e9) } else this.note(this.segs.some(x => x[0] === 1) ? 'a circle\'s line' : 'a line', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.strokeStyle, this.ctx.lineWidth + 3) } return null } get fill() { this.ctx.fill(); const b = this.box, c = this.segs.length === 1 && this.segs[0][0] === 1 ? this.segs[0] : null; if (c && this.probe) { const l = this.local(); if (Math.hypot(l.x - c[1], l.y - c[2]) > c[3] + 1) return null } this.note(c ? 'a dot' : 'a filled shape', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.fillStyle); return null } font(f: string) { this.ctx.font = f; return null } text_align(a: CanvasTextAlign) { this.ctx.textAlign = a; return null } text_baseline(b: CanvasTextBaseline) { this.ctx.textBaseline = b; return null }
+  get stroke() { this.ctx.stroke(); if (this.probe || this.sampling) { const b = this.box; if (this.probe && !this.near(this.ctx.lineWidth / 2 + 3)) { this.note(this.segs.some(x => x[0] === 1) ? 'a circle\'s line' : 'a line', 0, 0, 0, 0, null, -1e9) } else this.note(this.segs.some(x => x[0] === 1) ? 'a circle\'s line' : 'a line', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.strokeStyle, this.ctx.lineWidth + 3) } return null } get fill() { this.ctx.fill(); const b = this.box, c = this.segs.length === 1 && this.segs[0][0] === 1 ? this.segs[0] : null; if (c && this.probe) { const l = this.local(); if (Math.hypot(l.x - c[1], l.y - c[2]) > c[3] + 1) return null } this.note(c ? 'a dot' : 'a filled shape', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.fillStyle); return null } font(f: string) { this.ctx.font = f; return null } text_align(a: CanvasTextAlign) { this.ctx.textAlign = a; return null } text_baseline(b: CanvasTextBaseline) { this.ctx.textBaseline = b; return null }
   fill_text(t: string, x: number, y: number) { this.ctx.fillText(t, x, y); const w = this.ctx.measureText(t).width, a = this.ctx.textAlign, h = parseFloat(this.ctx.font) || 12; this.note(`the words \u201c${t.slice(0, 40)}\u201d`, a === 'center' ? x - w / 2 : a === 'right' || a === 'end' ? x - w : x, y - h, w, h * 1.3, this.ctx.fillStyle); return null } measure(t: string) { return this.ctx.measureText(t).width } get save() { this.ctx.save(); return null } get restore() { this.ctx.restore(); return null }
   translate(x: number, y: number) { this.ctx.translate(x, y); return null } rotate(a: number) { this.ctx.rotate(a); return null } dash(s: number[]) { this.ctx.setLineDash(s); return null }
   image(src: string, x: number, y: number, w: number, h: number) { const im = images[src]; if (!im) throw new Error(`The picture ${src} is not here`); this.ctx.drawImage(im, x, y, w, h); this.note(`the picture ${src.split('/').at(-1)}`, x, y, w, h, 'a picture'); return null }
@@ -233,6 +246,7 @@ onmessage = ({ data: m }: MessageEvent<In>) => {
   else if ('frames' in m && frames) { const f = new Float32Array(m.frames); for (let i = 0; i * frames.width < f.length; i++) frames.all[m.from + i] = f.slice(i * frames.width, (i + 1) * frames.width); made_ = Math.max(made_, m.from + f.length / frames.width) }
   else if ('look' in m) { colour(m.look); anew() }
   else if ('inspect' in m) { asked = m.inspect; anew() }
+  else if ('thumbs' in m) { wantThumbs = true; anew() }
   else if ('play' in m) playing = m.play
   else if ('speed' in m) speed = m.speed
   else if ('picture' in m) {
@@ -301,9 +315,20 @@ function drawing(now: number) {
   last = now; const first = !surface.classes.size; surface.sampling = first; if (probing) { surface.probe = asked!; surface.hits = [] }
   missing.clear()
   touched.clear(); lastRead.clear(); tracing = probing; traceAt = ''; surface.drawn = {}
-  try { painter.frame(surface, 1 / speed) } catch (e) { stop = true; return failed(e) } finally { tracing = false }
+  // Recorded layer by layer where the layers are changed, or are to be shown; else drawn straight onto the canvas.
+  const edits = changed(look), rec = !first && (edits || wantThumbs), thumbs = rec && wantThumbs; if (thumbs) wantThumbs = false
+  surface.learning = first; if (first) surface.paths = []
+  if (rec || first || shown % 12 === 0) surface.remeasure(); else surface.measuring = false
+  if (rec) { recorder ??= new Recorder(surface.real.canvas.width, surface.real.canvas.height); surface.ctx = recorder.from(surface.real).ctx } begin()
+  try { painter.frame(surface, 1 / speed) } catch (e) { stop = true; return failed(e) } finally { tracing = false; surface.ctx = surface.real; surface.learning = false }
+  if (surface.measuring) measured_ = { boxes: surface.boxes, counts: surface.counts, inks: surface.inks, first: surface.firstOp, at: surface.firstAt }
+  if (rec) { recorder!.end(); const r = surface.real, segs = recorder!.segments; if (edits) { r.save(); r.setTransform(1, 0, 0, 1, 0, 0); r.clearRect(0, 0, r.canvas.width, r.canvas.height); r.restore() } play(r, segs, look.layers ?? {}, centres(), look.order, look.added ?? []); recorder!.leave(r); if (thumbs) tell(segs) }
+  // Where the painting branches, found on its first frame: from then on each drawing knows its layer, and the layers are shown.
+  if (first) { wrap(P, roots(surface.paths)); surface.paths = []; wantThumbs = true }
   if (tracingCode && (shown % 6 === 0 || probing)) post({ drawn: surface.drawn })
   shown++
+  // A still that has its layers to show is drawn once more for them.
+  if (wantThumbs && shown >= total && !frames) anew()
   if (probing) { post({ inspected: { ...asked!, frame: shown, hits: grouped(surface.hits) } }); surface.probe = undefined; asked = null }
   // Others come as it goes on: told again when there are more of them, now and then.
   if (first) { surface.sampling = false; palette() } else if (shown % 48 === 0 && surface.inked.size > toldOf && toldOf < 400) told()
@@ -313,6 +338,33 @@ function drawing(now: number) {
 }
 
 let tries = 0
+// ---- Its layers, told to the page ----
+let wantThumbs = false, recorder: Recorder | null = null, measured_: { boxes: Record<string, number[]>, counts: Record<string, number>, inks: Record<string, Map<string, number>>, first: Record<string, string>, at: Record<string, number[]> } = { boxes: {}, counts: {}, inks: {}, first: {}, at: {} }
+const changed = (l: Look) => !!(l.order?.length || l.added?.length || Object.values(l.layers ?? {}).some(x => Object.keys(x).length))
+/** Where each layer is, as it was drawn without being changed: what it is moved, turned and scaled about. */
+function centres() { const b = { ...measured_.boxes }; for (const a of look.added ?? []) b[a.id] = addedBox(a); return b }
+const KINDS: Record<string, string> = { background: 'the background', words: 'words', dots: 'dots', circles: 'circles', lines: 'lines', field: 'the field', pictures: 'pictures', boxes: 'boxes', shapes: 'shapes' }
+/** A layer's name as a person says it: what it is, and of which part of the painting, where the painting has parts. */
+function nameOf(id: string, kinds: Map<string, number>) {
+  const a = (look.added ?? []).find(x => x.id === id); if (a) return a.kind === 'words' ? `“${a.text ?? ''}”` : a.kind
+  const [root, kind] = id.split('|'), k = KINDS[kind] ?? kind; if (root === 'own') return k
+  const part = root.slice(2).split('.').at(-1)!.replace(/_/g, ' '); return (kinds.get(root) ?? 1) > 1 ? `${part}: ${k}` : part
+}
+function tell(segs: ReturnType<Recorder['segments']['slice']>) {
+  const W = surface.real.canvas.width, H = surface.real.canvas.height, m = measured_, out: Layer[] = [], moving: Transferable[] = []
+  const ids = orderOf(segs, look.order).filter(id => id.startsWith('u:') || m.counts[id]), kinds = new Map<string, number>(); for (const id of ids) { const r = id.split('|')[0]; kinds.set(r, (kinds.get(r) ?? 0) + 1) }
+  for (const id of ids) {
+    // Of the part of the picture it covers, so that a small layer is seen in it too.
+    const bx = id.startsWith('u:') ? centres()[id] : m.boxes[id] ?? [0, 0, W, H], pad = 4; let x0 = Math.max(0, bx[0] - pad), y0 = Math.max(0, bx[1] - pad), bw = Math.max(8, Math.min(W, bx[2] + pad) - x0), bh = Math.max(8, Math.min(H, bx[3] + pad) - y0)
+    // A long thin one (a line across the picture) is shown by a window at its middle, where it is seen.
+    { const a = 92 / 60; const f = m.at[id]; if (bw > bh * a * 3) { const w = Math.max(40, bh) * a; x0 = f ? Math.max(0, f[0] - w / 2) : x0 + (bw - w) / 2; bw = w } else if (bh > bw / a * 3) { const h = Math.max(40, bw) / a; y0 = f ? Math.max(0, f[1] - h / 2) : y0 + (bh - h) / 2; bh = h } }
+    const TW = 92, TH = 60, q = Math.min(TW / bw, TH / bh), t = new OffscreenCanvas(TW, TH), c = t.getContext('2d')!
+    play(c, segs, {}, centres(), undefined, look.added ?? [], id, new DOMMatrix().translate((TW - bw * q) / 2, (TH - bh * q) / 2).scale(q, q).translate(-x0, -y0)); const thumb = t.transferToImageBitmap(); moving.push(thumb)
+    const inks = [...(m.inks[id] ?? new Map()).entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]), box = id.startsWith('u:') ? centres()[id] : m.boxes[id] ?? [0, 0, 0, 0]
+    out.push({ id, name: nameOf(id, kinds), ...(id.startsWith('m:') ? { by: id.slice(2).split('|')[0] } : {}), box, ops: m.counts[id] ?? 0, colours: inks, thumb })
+  }
+  post({ layers: out }, moving)
+}
 /** Gone wrong: where it read something that is not here, that is fetched and it is made again from the beginning; or said to be made. */
 function failed(e: unknown) {
   if (e instanceof Slow) return post({ slow: e.message })

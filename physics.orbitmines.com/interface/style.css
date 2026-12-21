@@ -152,3 +152,36 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .stage .poster[hidden] { display: none }
 .stage .making .bad { position: static; transform: none }
 .stage .making video.film { position: static; width: 100%; height: auto; max-height: 50vh }
+/* ---- How it is made, as a flow (Flow.tsx) ---- */
+.right.flowing { width: 356px; padding: 0; overflow: hidden; display: flex; flex-direction: column } .right.flowing > div { flex: 1; min-height: 0; display: flex; flex-direction: column }
+.flow { flex: 1; min-height: 0; overflow: auto; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 4px; scrollbar-width: thin }
+.flow-head { display: flex; flex-direction: column; gap: 1px; padding-bottom: 6px } .flow-head b { font-size: 14px } .flow-head small { color: var(--soft); line-height: 1.35 } .flow-head .state { color: #8fb6d8 } .flow-head .state.bad { color: #ff8a8a }
+.flow-stage { position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 14px }
+.flow-stage + .flow-stage::before { content: ''; position: absolute; left: 21px; top: -2px; height: 14px; border-left: 2px dotted #ffffff30 }
+.flow-stage h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--soft) } .flow-stage h4 > span:first-of-type { flex: 1 }
+.flow-stage .adds { display: flex; gap: 2px } .flow-stage .adds button { width: 24px; height: 22px; border-radius: 6px; color: var(--soft); display: grid; place-items: center } .flow-stage .adds button:hover { background: #ffffff14; color: var(--text) }
+.tiles { display: flex; flex-direction: column; gap: 3px }
+.tile { border: 1px solid var(--line); border-radius: 9px; background: #ffffff05; transition: border-color .12s, background .12s } .tile:hover { border-color: #ffffff2c }
+.tile.on { border-color: #ffa02a90; background: #ffa02a0c } .tile.changed .tile-name b::after { content: ' •'; color: var(--on) } .tile.faded { opacity: .5 } .tile.over { box-shadow: 0 -2px 0 var(--on) } .tile[draggable=true] .tile-head { cursor: grab }
+.tile-head { display: flex; align-items: center; gap: 9px; padding: 5px 7px; cursor: pointer; min-height: 40px; outline-offset: -2px }
+.tile-icon { width: 46px; height: 30px; border-radius: 6px; background: #ffffff0a; display: grid; place-items: center; color: var(--soft); flex: none }
+.tile .thumb { position: static; inset: auto; width: 46px; height: 30px; flex: none; border-radius: 5px; object-fit: contain; background: repeating-conic-gradient(#1a1b24 0 25%, #121219 0 50%) 0 0 / 8px 8px; border: 1px solid #ffffff12 }
+.tile-name { flex: 1; min-width: 0; display: flex; flex-direction: column } .tile-name b { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .tile-name small { color: var(--soft); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tile-side { display: flex; align-items: center; gap: 5px } .tile-side .eye { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: var(--soft) } .tile-side .eye:hover { background: #ffffff14; color: var(--text) }
+.tile-body { padding: 2px 10px 9px; display: flex; flex-direction: column; gap: 6px; font-size: 12px } .tile-body h5 { margin: 4px 0 0; font-size: 11px; color: var(--soft); font-weight: 600 }
+.tile-body .hint { color: #8b8fa3; font-size: 11px } .tile-body .by { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline } .tile-body .by small { color: var(--soft) }
+.sentence { line-height: 1.9; color: #c9cbd8 } .sentence .chip { margin-right: 3px } .sentence input.words { width: 100%; margin-bottom: 4px }
+.swatch-button { width: 18px; height: 18px; border-radius: 5px; border: 1px solid #ffffff40; vertical-align: middle; margin: 0 2px; cursor: pointer } .swatch-button:hover { transform: scale(1.15) }
+.scrub { display: inline-flex; align-items: baseline; gap: 3px; padding: 0 6px; border-radius: 5px; background: #4aa8eb22; color: #a9d8ff; font: 11.5px ui-monospace, monospace; cursor: ew-resize; user-select: none; touch-action: none; border-bottom: 1px dashed #4aa8eb80 }
+.scrub:hover, .scrub.on { background: #4aa8eb55; color: white } .scrub small { color: #7fa9c9; font-family: inherit } input.scrub.typing { width: 80px; cursor: text }
+.seen-bar { width: 44px; height: 6px; border-radius: 4px; background: #ffffff18; position: relative; cursor: ew-resize; touch-action: none } .seen-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #cfd3e0 }
+.flow-foot { margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line) }
+.here .hits { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px }
+.chosen-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible } .chosen-outline polygon { fill: none; stroke: #ffa02a; stroke-width: 1.5; stroke-dasharray: 5 4; filter: drop-shadow(0 0 3px #000) } .chosen-outline text { fill: #ffa02a; font-size: 11px; paint-order: stroke; stroke: #000; stroke-width: 3px }
+.dial-cover { position: fixed; inset: 0; z-index: 50 } .dial { position: absolute; width: 0; height: 0 }
+.dial-name { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; padding: 3px 9px; border-radius: 12px; background: #000000d0; border: 1px solid var(--line); font-size: 11.5px; pointer-events: none }
+.dial-item { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; background: var(--panel); border: 1px solid #ffffff30; display: grid; place-items: center; color: var(--text); box-shadow: 0 4px 14px #0008; animation: dial-in .14s ease-out both }
+.dial-item:hover { background: #4a3111; border-color: var(--on); color: white } .dial-item.on { border-color: var(--on) }
+@keyframes dial-in { from { opacity: 0; scale: .4 } }
+.right.flowing { bottom: 14px; max-height: none }
+.flow-head { text-align: left; align-items: flex-start }

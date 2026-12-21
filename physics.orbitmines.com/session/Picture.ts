@@ -11,17 +11,24 @@ export type Params = {
   painter?: Record<string, Value>
   /** The session's own bodies, where they are not the picture's as it was laid. */ bodies?: Placed[], setup?: Record<string, Value>, how?: Record<string, Value>, frames?: number, mass?: number }
 /** How it is coloured: any colour its painter reads (`Class.NAME`), and each body's. Drawn again at once, never run again. */
-export type Look = { statics?: Record<string, string>, colours?: string[], /** Any colour it draws with, by what it is ("#rrggbb"), and the one drawn in its place. */ swaps?: Record<string, string> }
+export type Look = { statics?: Record<string, string>, colours?: string[], /** Any colour it draws with, by what it is ("#rrggbb"), and the one drawn in its place. */ swaps?: Record<string, string>,
+  /** Each layer as changed by hand: by its id (`m:Class.method`, `own:N` for what the painting draws between them, `u:N` for one added here). */ layers?: Record<string, LayerLook>,
+  /** The order the layers are drawn in, bottom first, where it was changed. */ order?: string[], /** Layers the session added of its own. */ added?: Added[] }
+/** A layer moved (in canvas pixels), turned (radians), scaled about its middle, made see-through, blended otherwise, or hidden. */
+export type LayerLook = { dx?: number, dy?: number, turn?: number, scale?: number, alpha?: number, blend?: string, hide?: boolean }
+export type Added = { id: string, kind: 'words' | 'ring' | 'arrow' | 'box', at: number[], size: number, colour: string, text?: string, width?: number }
+/** A layer of the picture as it is told to the page: what it is called, what it covers, what it draws with, and how much; a small picture of it alone. */
+export type Layer = { id: string, name: string, by?: string, box: number[], ops: number, colours: string[], thumb?: ImageBitmap }
 /** One thing that was drawn where the page was clicked: what it was, in what colour, and the methods that drew it, innermost first. */
 /** What was drawn at a place: the shape, its colour, the methods drawing it, and the settings read while it was drawn (`setup.X`, `painter.X`). */
-export type Hit = { /** The Ray statement that drew it, `line:col` in its file, where the picture is traced. */ at?: string, op: string, colour: string, /** The colour the painter gave, where another is drawn in its place. */ given?: string, alpha: number, by: string[], reads?: string[], values?: Record<string, number> }
+export type Hit = { /** The layer it is part of. */ layer?: string, /** The Ray statement that drew it, `line:col` in its file, where the picture is traced. */ at?: string, op: string, colour: string, /** The colour the painter gave, where another is drawn in its place. */ given?: string, alpha: number, by: string[], reads?: string[], values?: Record<string, number> }
 /** A field of what renders it: its name, what it is now, and what the repository has. */
 export type Field = { name: string, value: Value, given: Value }
 /** What the page says to the picture's worker, and what it is told. */
 export type In =
   | { open: { id: string, /** None: this one only runs it, and another draws it. */ canvas?: OffscreenCanvas, params: Params, look?: Look, fetch: string, ticket: string, /** Classes of the package as the session changed them, in JavaScript, put in place of the package's before it is made. */ code?: Record<string, string>, /** Tell which Ray statement drew what (the code is marked with `Trace.at`). */ trace?: boolean } }
   | { frames: ArrayBuffer, from: number } | { cached: number } | { play: boolean } | { again: true } | { /** Run on the processor, though that is very slow. */ anyway: true } | { speed: number } | { picture: 'png' | 'thumb' } | { look: Look }
-  | { inspect: { x: number, y: number } }
+  | { inspect: { x: number, y: number } } | { /** Draw each layer alone, small, and tell them. */ thumbs: true }
 import type { Strip } from './Strip.ts'
 /**
  * A WORLD A PICTURE LAYS, as the repository's code laid it before running it: its lattice, its points, the rays lit on them,
@@ -59,7 +66,7 @@ export type Palette = { statics: Record<string, string>, colours: string[], draw
 export type Out = { about: About } | { palette: Palette } | { inspected: { x: number, y: number, frame: number, hits: Hit[] } }
   | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { says: string } | { slow: string } | { failed: string } | { needs: { ids: string[], said: string } } | { done: true } | { picture: Blob, thumb?: boolean } | { refill: true }
   /** Where each Ray statement drew in the last frame, `line:col` -> [x0, y0, x1, y1] on the canvas; and what was changed and failed to be put in place. */
-  | { drawn: Record<string, number[]> } | { code: string }
+  | { drawn: Record<string, number[]> } | { code: string } | { layers: Layer[] }
 /** What is assigned at `@id/visual`. */
 export type Shown = { id: string, params: Params, look?: Look, /** How many bodies were laid as the session's own when it was opened. */ seeded?: number, /** Whether the world it lays was laid as the session's own: from then on that world is what is drawn. */ world?: boolean }
 /** Older sessions said some fields of the setup and the medium by name. */
