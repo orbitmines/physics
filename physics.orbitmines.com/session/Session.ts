@@ -15,6 +15,8 @@ export type Look = {
   /** What a point is coloured by. */
   points: 'nothing' | 'lit' | 'polarity' | 'charge' | 'density' | 'folds' | 'met' | 'made' | 'space' | 'flow'
   rays: 'yes' | 'no' | 'flow'
+  /** How many ticks before the one shown are drawn beside it, a row each: a world's history as one picture. */
+  history?: number
   /** Averaged since this was put on: a long exposure. */
   exposure: boolean
   /** Only the points for which this holds are shown, so that one can look inside. */

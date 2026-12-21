@@ -91,7 +91,7 @@ function World({ link, name, rename }: { link: Link, name: string, rename: (x: s
   const m = link.shown?.moments[0], pass = m?.pass ?? 0, rules = rulesOf(graph, id).filter(([, r]) => r.on !== false), end = Math.max(at, 60, ...events.map(([, e]) => e.tick)) * 1.15, says = TOOLS.find(t => t[0] === tool)!
   // The picture is this session: its bodies are the session's, run as field by the repository's medium, or as rays by these rules.
   // Until its bodies are laid it is the picture: nothing else is drawn first.
-  const asField = !!pictured?.id && (level !== 'rays' || pictured.seeded === undefined), bodies = pictured?.id ? placed(sourcesOf(graph, id).map(([, x]) => x) as never, pictured.seeded) : undefined
+  const asField = !!pictured?.id && !pictured.world && (level !== 'rays' || pictured.seeded === undefined), bodies = pictured?.id ? placed(sourcesOf(graph, id).map(([, x]) => x) as never, pictured.seeded) : undefined
   const shownAs = pictured?.id ? { ...pictured, params: { ...pictured.params, ...(bodies ? { bodies } : {}) } } : null
   const point = known >= 0 && m && link.space && known < link.space.P ? known : -1
   return <main className={`${bare ? 'bare ' : ''}${talk ? 'talking ' : ''}tool-${tool}`}>

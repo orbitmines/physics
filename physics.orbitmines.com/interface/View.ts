@@ -97,14 +97,36 @@ export class View {
     if (look.beside !== this.look?.beside) { this.besides = null; if (look.beside.trim()) try { const f = formula(look.beside, undefined, .5), v = new Float32Array(space.P); let most = 0; for (let n = 0; n < space.P; n++) { v[n] = f.of(...place(space.at[n * 3], space.at[n * 3 + 1], space.at[n * 3 + 2], space.D < 3, 0, n)) || 0; if (Number.isFinite(v[n])) most = Math.max(most, Math.abs(v[n])); else v[n] = 0 } this.besides = most ? v.map(x => Math.abs(x) / most) : null } catch { /* said where it is written */ } }
     if (theory !== this.theory) { this.theory = theory; this.kinds = kinds(theory, true) }
     this.look = look; this.free = null; this.shown = shown?.moments.filter(m => m.P === space.P && m.W === space.W) ?? []
-    if (!this.shown.length) this.shown = []; this.shown.forEach((m, i) => this.side(this.sides[i], m, look, space)); this.dirty = true
+    this.remember(space, look); if (!this.shown.length) this.shown = []; this.shown.forEach((m, i) => this.side(this.sides[i], m, look, space)); this.dirty = true
   }
+  /*
+   * WHAT WAS, LAID BESIDE WHAT IS. With \`look.history\`, each tick that was shown is kept and drawn again a row further down
+   * (across the line, for a world on a line; under the plane, for a flat one), the oldest at the top: a line's history read
+   * as one picture, a row a tick, as the repository's strips are. Going back in time, or another world, starts it again.
+   */
+  private rows: Moment[] = []
+  private remember(space: Space, look: Look) {
+    const keep = Math.max(0, Math.min(400, Math.round(look.history ?? 0))), m = this.shown[0]
+    if (!keep || !m || this.shown.length > 1) { if (this.rows.length) { this.rows = []; if (!this.own) this.fit(space) } return }
+    const last = this.rows.at(-1); if (last && (m.tick < last.tick || last.P !== m.P)) this.rows = []
+    if (this.rows.at(-1)?.tick === m.tick) this.rows[this.rows.length - 1] = m; else this.rows.push(m)
+    const was = this.rows.length; while (this.rows.length > keep + 1) this.rows.shift()
+    if (!this.own && (was <= keep + 1)) { const at = new Float32Array(space.drawn.length * 2), [dx, dy, dz] = this.across(space, this.rows.length - 1); at.set(space.drawn); for (let i = 0; i < space.drawn.length; i += 3) { at[space.drawn.length + i] = space.drawn[i] + dx; at[space.drawn.length + i + 1] = space.drawn[i + 1] + dy; at[space.drawn.length + i + 2] = space.drawn[i + 2] + dz } this.fit(space, at); this.own = false }
+  }
+  /** Where the row of \`back\` ticks ago is drawn, from where the world is. */
+  private across(space: Space, back: number): [number, number, number] { const k = -back * space.step * 1.6; return space.D <= 1 ? [0, k, 0] : [0, 0, k * 2] }
   private fill(s: Side, at: Float32Array, colour: Float32Array, size: Float32Array, rays: Float32Array) {
     const { gl } = this; for (const [b, x] of [[s.buffers.at, at], [s.buffers.colour, colour], [s.buffers.size, size], [s.buffers.rays, rays]] as const) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, x, gl.DYNAMIC_DRAW) } s.points = size.length; s.rays = rays.length / 10
   }
   private side(s: Side, m: Moment, look: Look, space: Space) {
-    const { P, W } = m, { drawn, unit, extra, offset, step } = space, field = m.level === 'field', at: number[] = [], colour: number[] = [], size: number[] = [], signed = this.theory!.fields.some(f => f.name === 'polarity'), kindsOf = this.kinds, polarity = (r: number) => field ? m.signs![r] / 127 : m.rays[r] ? kindsOf[m.rays[r] - 1]?.polarity ?? 0 : 0, charge = (r: number) => field ? m.charges![r] / 127 : m.rays[r] ? kindsOf[m.rays[r] - 1]?.charge ?? 0 : 0
-    const values = new Float32Array(P), tones: (RGB | null)[] = new Array(P).fill(null), flat = space.D < 3, exposure = look.exposure && m.mean ? m.mean : null; let most = 0, seen = 0
+    const rows = s === this.sides[0] && this.rows.length > 1 ? this.rows : [m], all = { at: [] as number[], colour: [] as number[], size: [] as number[], rays: [] as number[], lines: [] as number[] }
+    rows.forEach((r, i) => this.part(r, look, space, this.across(space, rows.length - 1 - i), all, r === rows.at(-1) ? 1 : .8))
+    this.fill(s, Float32Array.from(all.at), Float32Array.from(all.colour), Float32Array.from(all.size), Float32Array.from(all.rays))
+    if (s === this.sides[0]) { this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.folds); this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(all.lines), this.gl.DYNAMIC_DRAW); this.folded = all.lines.length / 3 }
+  }
+  private part(m: Moment, look: Look, space: Space, [ox, oy, oz]: [number, number, number], out: { at: number[], colour: number[], size: number[], rays: number[], lines: number[] }, bright: number) {
+    const { P, W } = m, { unit, extra, offset, step } = space, drawn = ox || oy || oz ? space.drawn.map((x, i) => x + (i % 3 === 0 ? ox : i % 3 === 1 ? oy : oz)) : space.drawn, field = m.level === 'field', signed = this.theory!.fields.some(f => f.name === 'polarity'), kindsOf = this.kinds, polarity = (r: number) => field ? m.signs![r] / 127 : m.rays[r] ? kindsOf[m.rays[r] - 1]?.polarity ?? 0 : 0, charge = (r: number) => field ? m.charges![r] / 127 : m.rays[r] ? kindsOf[m.rays[r] - 1]?.charge ?? 0 : 0
+    const values = new Float32Array(P), tones: (RGB | null)[] = new Array(P).fill(null), flat = space.D < 3, exposure = look.exposure && m.mean ? m.mean : null, { at, colour, size } = out; let most = 0, seen = 0
     const see = (n: number) => m.there[n] && !(this.inside && !this.inside[n]) && !space.holes?.[n]
     for (let n = 0; n < P; n++) if (see(n)) {
       seen++; let v = 0, tone: RGB | null = null, lit = 0, a = 0
@@ -121,7 +143,7 @@ export class View {
       values[n] = v; tones[n] = tone; if (m.source[n] < 0) most = Math.max(most, v)
     }
     // Signs that nearly cancel are still to be seen: what is strongest is drawn as strongest, except for how much is lit, which has a whole.
-    const whole = look.points === 'lit' && !exposure ? 1 : most || 1, dense = Math.min(1, (flat ? 9000 : 2600) / Math.max(1, seen)) ** (flat ? .3 : .55), strength = look.strength, near = step
+    const whole = look.points === 'lit' && !exposure ? 1 : most || 1, dense = Math.min(1, (flat ? 9000 : 2600) / Math.max(1, seen)) ** (flat ? .3 : .55), strength = look.strength * bright, near = step
     for (let n = 0; n < P; n++) if (see(n)) {
       if (m.into[n] >= 0 && look.points !== 'nothing' && !look.folded && m.source[n] < 0) continue
       const v = values[n] / whole, body = m.source[n] >= 0, t = tones[n]
@@ -130,7 +152,7 @@ export class View {
       else if (look.dark && !body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(.55, .55, .65, .5 * Math.max(.35, dense)); size.push(.14 * near * look.size) }
       if (this.besides && this.besides[n] > .03) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...BESIDE, this.besides[n] * .55); size.push(.3 * near) }
     }
-    const rays: number[] = []; let hidden = 0
+    const rays = out.rays; let hidden = 0
     if (look.rays !== 'no') {
       const thin = Math.min(1, 60000 / Math.max(1, seen * W)) ** .5, every = Math.max(1, Math.ceil(seen * W / 700000))
       if (look.rays === 'flow') for (let n = 0; n < P; n++) { if (!see(n)) continue; let x = 0, y = 0, z = 0; for (let d = 0; d < W; d++) { const r = n * W + d, l = field ? m.rays[r] / 255 : +(m.rays[r] > 0), u = (extra ? r : d) * 3; x += l * unit[u]; y += l * unit[u + 1]; z += l * unit[u + 2] } const k = 2 * step / 256 / W, l = Math.hypot(x, y, z) * k; if (l > .01) rays.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], x * k, y * k, z * k, ...POINT, Math.min(1, .35 + l)) }
@@ -141,8 +163,8 @@ export class View {
           const p = polarity(r), c = charge(r), t: RGB = c ? c > 0 ? CHARGE : AGAINST : signed ? p > 0 ? PLUS : p < 0 ? MINUS : [.7, .7, .7] : [1, .86, .62]; rays.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], x, y, z, ...t, Math.min(1, l * strength * thin * (flat ? .95 : .8)))
         } }
     }
-    this.seen = seen; void hidden; this.fill(s, Float32Array.from(at), Float32Array.from(colour), Float32Array.from(size), Float32Array.from(rays))
-    if (s === this.sides[0]) { const lines: number[] = []; if (look.folded && m.level === 'rays') for (let n = 0; n < P && lines.length < 200000; n++) { const h = m.into[n]; if (h >= 0 && see(n) && see(h)) { const l = Math.hypot(drawn[n * 3] - drawn[h * 3], drawn[n * 3 + 1] - drawn[h * 3 + 1], drawn[n * 3 + 2] - drawn[h * 3 + 2]); if (l < 8 * step) lines.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], drawn[h * 3], drawn[h * 3 + 1], drawn[h * 3 + 2]) } } this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.folds); this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(lines), this.gl.DYNAMIC_DRAW); this.folded = lines.length / 3 }
+    this.seen = seen; void hidden
+    { const lines = out.lines; if (look.folded && m.level === 'rays') for (let n = 0; n < P && lines.length < 200000; n++) { const h = m.into[n]; if (h >= 0 && see(n) && see(h)) { const l = Math.hypot(drawn[n * 3] - drawn[h * 3], drawn[n * 3 + 1] - drawn[h * 3 + 1], drawn[n * 3 + 2] - drawn[h * 3 + 2]); if (l < 8 * step) lines.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], drawn[h * 3], drawn[h * 3 + 1], drawn[h * 3 + 2]) } } }
   }
   private edges() {
     const { gl, space } = this; if (!space || this.links) return; this.links = gl.createBuffer()!; const out: number[] = [], { drawn, across, W, P, step } = space

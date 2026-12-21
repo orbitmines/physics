@@ -13,6 +13,11 @@ export type SourceSetup = {
   name?: string, points: Selection, bright: string, polarity?: string, charge?: string
   /** When it sends: `t % 4 < 2`. Always, where it isn't said. */
   when?: string
+  /**
+   * A script instead: at tick t (from 0) it lights the ways `plan[t]` names, `+` those heading the way x grows and `-` the
+   * others, each surely; after its last, none. As the repository's Scripted source chooses (Source.ray).
+   */
+  plan?: string[]
   mass?: number, moves?: boolean, momentum?: [number, number, number]
 }
 export type Event = { tick: number, edit: Edit }
@@ -52,9 +57,14 @@ export class World {
     this.S = Math.max(1, setup.sources.length)
     const { P, W, extra, D } = this.space, { theory } = setup
     const when = setup.sources.map(s => s.when?.trim() ? counting(s.when) ?? (() => { throw new Error(`When "${s.name ?? 'a source'}" sends is a question about t in whole numbers: \`t % 4 < 2\``) })() : '')
-    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, when })
+    // A scripted source: its ways are made bright or dark at the start of each tick, as its plan says.
+    const begins = setup.sources.map(s => {
+      if (!s.plan?.length) return ''; const sign = (d: number) => d < this.space.WAYS ? Math.sign(this.space.unit[d * 3]) : 0, all = 2147483647
+      void all; return [`Array.range(W).for(d => {\ngate[s * W + d] = 0\n})`, ...s.plan.map((p, t) => { const on = [...Array(W).keys()].filter(d => (sign(d) > 0 && p.includes('+')) || (sign(d) < 0 && p.includes('-'))); return on.length ? `if tick == ${t} {\n${on.map(d => `gate[s * W + ${d}] = 1`).join('\n')}\n}` : '' })].filter(Boolean).join('\n')
+    })
+    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, when, begins })
 
-    let at = 0; const each = { ray: P * W, point: P, source: this.S }
+    let at = 0; const each = { ray: P * W, point: P, source: this.S, 'source way': this.S * W }
     for (const [name, shape] of Object.entries(lists(theory))) { const length = each[shape.over] * shape.each; this.layout[name] = { at, length }; at += length }
     this.state = new Int32Array(at)
     at = 0; const sizes = { ray: P * W, way: (extra ? P * W : W) * 3, source: this.S, 'source way': this.S * W }
@@ -75,7 +85,7 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
 
   private begin() {
     const { P, W, WAYS, at, D } = this.space, { of } = this, { theory, sources, start } = this.setup, flat = D < 3
-    of.into.fill(-1); of.source.fill(-1); of.density.fill(1)
+    of.into.fill(-1); of.source.fill(-1); of.density.fill(1); of.gate.fill(1)
     const there = this.setup.space.there?.trim() ? selected(this.space, { where: this.setup.space.there }) : undefined
     for (let n = 0; n < P; n++) of.there[n] = this.space.holes?.[n] ? 0 : there ? there[n] : 1
     const least = (f: string) => Math.min(...theory.fields.find(x => x.name === f)!.values), most = (f: string) => Math.max(...theory.fields.find(x => x.name === f)!.values)
@@ -85,7 +95,7 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
       s.momentum?.forEach((p, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(p) || 0)) })
       for (let d = 0; d < W; d++) {
         const v = d < WAYS ? place(...[0, 1, 2].map(i => this.space.unit[d * 3 + i] / 256) as [number, number, number], flat, 0, d) : place(0, 0, 0, flat, 0, d)
-        of.bright[k * W + d] = chance(formula(s.bright || '0', undefined, 0.01).of(...v))
+        of.bright[k * W + d] = s.plan?.length ? 2147483647 : chance(formula(s.bright || '0', undefined, 0.01).of(...v))
         for (const f of theory.carried) of[`choose_${f}`][k * W + d] = Math.max(least(f), Math.min(most(f), Math.round(formula(s[f as 'polarity'] ?? (f === 'charge' ? '0' : '1'), undefined, 0.01).of(...v)) || (least(f) < 0 && !theory.fields.find(x => x.name === f)!.values.includes(0) ? 1 : 0)))
       }
     })

@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Value } from '../ray/Graph.ts'
 type Value_ = Val
-import { params as older, seeded, type About, type Field, type Hit, type In, type Look, type Out, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
+import { laid } from '../session/Laid.ts'
+import { LOOK, clockOf, rulesOf } from '../session/Session.ts'
+import { params as older, seeded, type Seed, type About, type Field, type Hit, type In, type Look, type Out, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
 import { createPortal } from 'react-dom'
 import { Button, Check, Num, save } from './parts.tsx'
 import type { Link } from './Link.ts'
@@ -107,6 +109,20 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
       ...seeded(b).map((x, i) => g.set(`${id}/sources/b${i}`, x as unknown as Value)), g.set(`${id}/visual`, { id: of.id, params: plainly ? {} : clean(params), seeded: b.length, ...(plainly || !of.look ? {} : { look: of.look }) } as unknown as Value), g.set(`${id}/level`, 'field'))
   }
   useEffect(() => { if (about?.bodies?.length && of.seeded === undefined && link.may.edit && !params.bodies) seed(about.bodies) }, [about])
+  /*
+   * Where it is drawn from a world of rays it lays, that world becomes the session's (Laid.ts), and the page draws it: the picture
+   * is then the editor's world with its history, run by the rules as they stand here. Laid once; laying it again is asked for.
+   */
+  const lay = (x: Seed) => {
+    const g = link.graph, id = link.id, w = laid(x), all = rulesOf(g, id)
+    link.done(`laid the world of ${name}`, ...g.children(`${id}/sources`).map(k => g.drop(`${id}/sources/${k}`)), ...g.children(`${id}/events`).map(k => g.drop(`${id}/events/${k}`)),
+      g.set(`${id}/space`, w.space as unknown as Value), g.set(`${id}/seed`, w.seed), g.set(`${id}/level`, 'rays'), g.set(`${id}/start`, {} as Value),
+      ...w.sources.map((x, i) => g.set(`${id}/sources/w${i}`, { ...x, order: i } as unknown as Value)), ...w.events.map((e, i) => g.set(`${id}/events/w${i}`, e as unknown as Value)),
+      ...all.map(([k, r]) => g.set(`${id}/theory/rules/${k}`, { ...r, on: w.rules === 'all' || w.rules.includes(r.program.id) } as unknown as Value)),
+      g.set(`${id}/look`, { ...LOOK, ...w.look } as unknown as Value), g.set(`${id}/clock`, { ...clockOf(g, id), ...w.clock, to: { tick: 0, n: String(Math.random()).slice(2, 8) } } as unknown as Value),
+      g.set(`${id}/visual`, { id: of.id, params: {}, world: true } as unknown as Value))
+  }
+  useEffect(() => { if (about?.seeds?.length && !of.world && link.may.edit && !Object.keys(params).length) lay(about.seeds[0]) }, [about])
 
   // ---- Looking at it, and asking what is where: the same tools as for the world ----
   const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 }), drag = useRef<{ x: number, y: number, zx: number, zy: number } | null>(null)

@@ -29,7 +29,7 @@ export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
   folds: ['standing points', 'all it holds'], grows: ['yes', 'no'],
 }
 
-export type Shape = { over: 'ray' | 'point' | 'source', each: number }
+export type Shape = { over: 'ray' | 'point' | 'source' | 'source way', each: number }
 /** Every list of whole numbers a world of this theory keeps, in order. */
 export function lists(theory: Theory): Record<string, Shape> {
   const ray: Shape = { over: 'ray', each: 1 }, point: Shape = { over: 'point', each: 1 }, source: Shape = { over: 'source', each: 1 }
@@ -38,7 +38,7 @@ export function lists(theory: Theory): Record<string, Shape> {
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
   for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'folded_at', 'last', 'newest', 'returning', 'best', 'pick', 'landing']) out[x] = point
-  Object.assign(out, { momentum: { over: 'source', each: 3 }, advance: { over: 'source', each: 3 }, moved: source, going: source, blocked: source, on: source })
+  Object.assign(out, { momentum: { over: 'source', each: 3 }, advance: { over: 'source', each: 3 }, moved: source, going: source, blocked: source, on: source, gate: { over: 'source way', each: 1 } })
   return out
 }
 /** What never changes in a run: the space, and what the sources were told. */
@@ -127,7 +127,7 @@ class Lowering {
   }
   private emits(r: string) {
     const n = this.point(r), s = this.sourceAt(n), e = this.fresh()
-    this.out.push(`${e} := 0\nif ${s} >= 0 {\nif on[${s}] > 0 & moved[${s}] == 0 & rnd(${this.next()}, ${r}) < bright[${s} * W + ${r} - ${n} * W] {\n${e} = 1\n}\n}`)
+    this.out.push(`${e} := 0\nif ${s} >= 0 {\nif on[${s}] > 0 & moved[${s}] == 0 & gate[${s} * W + ${r} - ${n} * W] > 0 & rnd(${this.next()}, ${r}) < bright[${s} * W + ${r} - ${n} * W] {\n${e} = 1\n}\n}`)
     return { is: 'truth', text: `${e} == 1` } as Thing
   }
   private draws = 0
@@ -430,14 +430,15 @@ const kernel = (name: string, over: Kernel['over'], text: string, extra: boolean
 
 export type Lowered = { passes: Pass[], begin: Kernel[] }
 /** `extra`: points have ways of their own beside the lattice's. `flat`: space has two dimensions or fewer. */
-export function lower(theory: Theory, readings: Readings, { extra = false, flat = false, when = [] as string[] } = {}): Lowered {
+export function lower(theory: Theory, readings: Readings, { extra = false, flat = false, when = [] as string[], begins = [] as string[] } = {}): Lowered {
   for (const f of theory.fields) if (!/^[a-z]\w*$/.test(f.name) || NAMES.has(f.name) || /^(v\d|arriving_|put_|wrote_|choose_)/.test(f.name)) throw new Unknown(`A ray's "${f.name}" is taken already`)
   for (const c of theory.carried) if (!theory.fields.some(f => f.name === c)) throw new Unknown(`"${c}" is carried, but \`Boundary += { }\` does not say what it is`)
   const K = (name: string, over: Kernel['over'], text: string) => kernel(name, over, text, extra, flat)
   const passes = theory.rules.map((rule, i): Pass => {
     try { return { rule, kernels: rulePass(theory, readings, rule, i, K) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
   })
-  const begin = [K('begin', 'sources', ['moved[s] = 0', 'on[s] = 1', ...when.map((w, s) => w ? `if s == ${s} {\non[s] = ${w} ? 1 : 0\n}` : '')].filter(Boolean).join('\n'))]
+  // `begins`: what a source does at the start of each tick besides, as a kernel's text (a scripted source's plan: World.ts).
+  const begin = [K('begin', 'sources', ['moved[s] = 0', 'on[s] = 1', ...when.map((w, s) => w ? `if s == ${s} {\non[s] = ${w} ? 1 : 0\n}` : ''), ...begins.map((b, s) => b ? `if s == ${s} {\n${b}\n}` : '')].filter(Boolean).join('\n'))]
   return { passes, begin }
 }
 

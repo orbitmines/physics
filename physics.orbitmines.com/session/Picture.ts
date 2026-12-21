@@ -22,7 +22,19 @@ export type In =
   | { open: { id: string, /** None: this one only runs it, and another draws it. */ canvas?: OffscreenCanvas, params: Params, look?: Look, fetch: string, ticket: string } }
   | { frames: ArrayBuffer, from: number } | { cached: number } | { play: boolean } | { again: true } | { speed: number } | { picture: 'png' | 'thumb' } | { look: Look }
   | { inspect: { x: number, y: number } }
+/**
+ * A WORLD A PICTURE LAYS, as the repository's code laid it before running it: its lattice, its points, the rays lit on them,
+ * its sources (with the plan of a scripted one), and which rules it runs, a tick at a time (all of them, or those named).
+ */
+export type Seed = {
+  geometry: string, seed: number, margin: number, ticks: number, rules: string[] | 'all'
+  points: number[][], rays: { at: number[], way: number[] }[]
+  sources: { at: number[], plan?: string[], weight?: number, moves: boolean, momentum: number[] }[]
+}
 export type About = {
+  /** The worlds it lays, where it is drawn from a world of rays: what the session is made of, so it is edited as any world. */
+  seeds?: Seed[]
+ 
   /** The classes whose fields are changed (the Setup, the painter) and whose run records the layers: for what each means. */
   classes?: string[]
  
@@ -40,7 +52,7 @@ export type About = {
 export type Out = { about: About } | { palette: { statics: Record<string, string>, colours: string[] } } | { inspected: { x: number, y: number, frame: number, hits: Hit[] } }
   | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { says: string } | { failed: string } | { needs: { ids: string[], said: string } } | { done: true } | { picture: Blob, thumb?: boolean } | { refill: true }
 /** What is assigned at `@id/visual`. */
-export type Shown = { id: string, params: Params, look?: Look, /** How many bodies were laid as the session's own when it was opened. */ seeded?: number }
+export type Shown = { id: string, params: Params, look?: Look, /** How many bodies were laid as the session's own when it was opened. */ seeded?: number, /** Whether the world it lays was laid as the session's own: from then on that world is what is drawn. */ world?: boolean }
 /** Older sessions said some fields of the setup and the medium by name. */
 export function params(x: Params & Record<string, unknown>): Params {
   const out: Params = { ...x }, setup = { ...(x.setup ?? {}) }, how = { ...(x.how ?? {}) }

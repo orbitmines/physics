@@ -5,7 +5,7 @@ import { VISUALS } from '../../visuals/visuals.ts'
 import * as physics from '../../languages/physics.ts/index.ts'
 import { medium } from '../../languages/physics.ts/src/webgpu.ts'
 
-import { params as older, type Field, type Hit, type In, type Look, type Out, type Params, type Placed, type Value } from '../session/Picture.ts'
+import { params as older, type Seed, type Field, type Hit, type In, type Look, type Out, type Params, type Placed, type Value } from '../session/Picture.ts'
 const post = postMessage as (x: Out, t?: Transferable[]) => void
 const P = physics as any
 /*
@@ -133,6 +133,27 @@ async function fetchedAll(e: Error) {
   if (named.length) throw new Needs(named, e.message)
   if (none.length && !want.some(m => e.message.includes(m))) throw new Needs(none, e.message)
 }
+/*
+ * THE WORLDS IT LAYS. A picture drawn from a world of rays (Strip.ray, Ball.ray) lays it and runs it while it is made: each
+ * world is read as it was laid, the first time a tick is begun on it or a rule run, with which rules ran and for how many ticks.
+ */
+let laid: Map<any, Seed> | null = null, seeds: Seed[] = []
+{
+  const name = (g: unknown) => Object.entries(P).find(([k, x]) => x === g && /^[A-Z][A-Z0-9_]*$/.test(k))?.[0] ?? 'LINE2'
+  const xs = (v: any) => Array.from(v?.components ?? [], Number)
+  const read = (w: any): Seed => ({
+    geometry: name(w.geometry), seed: Number(w.seed) || 0, margin: Number(w.margin) || 0, ticks: 0, rules: [],
+    points: w.vertices.filter((v: any) => v.alive !== false).map((v: any) => xs(v.at)),
+    rays: w.vertices.flatMap((v: any) => v.rays.filter((r: any) => r.active).map((r: any) => ({ at: xs(v.at), way: xs(r.along) }))),
+    sources: (w.sources ?? []).map((s: any) => ({ at: xs(s.at), ...(Array.isArray(s.plan) ? { plan: [...s.plan], weight: Number(s.weight) || 1 } : {}), moves: !!s.moves, momentum: xs(s.momentum) })),
+  })
+  const seen = (w: any) => { if (!laid || !w?.vertices) return; let x = laid.get(w); if (!x) laid.set(w, x = read(w)); return x }
+  const tick = Object.getOwnPropertyDescriptor(P.World.prototype, 'tick')
+  if (tick?.get) Object.defineProperty(P.World.prototype, 'tick', { get() { const x = seen(this); if (x) { x.ticks++; x.rules = 'all' } return tick.get!.call(this) }, configurable: true })
+  const begin = P.Strip?.begin, run = P.Strip?.run
+  if (begin) P.Strip.begin = (w: any) => { const x = seen(w); if (x) x.ticks++; return begin(w) }
+  if (run) P.Strip.run = (w: any, ids: string[]) => { const x = seen(w); if (x && x.rules !== 'all') { for (const i of ids) if (!x.rules.includes(i)) x.rules.push(i) } return run(w, ids) }
+}
 /** The picture, made again until everything it reads is here. */
 async function made(id: string) {
   try { remembered = await (await fetch(`${base}/memo/${encodeURIComponent(id)}?t=${ticket}`)).json() } catch { remembered = {} }
@@ -140,7 +161,7 @@ async function made(id: string) {
 }
 async function making(id: string) {
   for (let i = 0; ; i++) {
-    missing.clear(); try { return VISUALS[id]() } catch (e) { if (!missing.size || i > 8) throw e; await fetchedAll(e as Error) }
+    missing.clear(); laid = new Map(); try { const v_ = VISUALS[id](); seeds = [...laid.values()].filter(x => x.ticks > 0 || x.rules.length); return v_ } catch (e) { if (!missing.size || i > 8) throw e; await fetchedAll(e as Error) }
   }
 }
 
@@ -216,7 +237,8 @@ async function open(o: Extract<In, { open: unknown }>['open']) {
   if (p) traced(p, 'setup')
   const chain = (x: any) => { const out: string[] = []; for (let o = x && Object.getPrototypeOf(x); o && o !== Object.prototype && out.length < 6; o = Object.getPrototypeOf(o)) { const n = String(o.constructor?.name ?? '').replace(/^_+/, ''); if (n && n !== 'Node' && !out.includes(n)) out.push(n) } return out }
   const classes = [...chain(p), ...chain(runs ? null : v.painter), ...chain(v.record), 'Panel', 'FieldPainter'].filter((n, i, a) => a.indexOf(n) === i)
-  post({ about: { classes, painting, reads: Object.keys(measured), what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup, how, bodies, layers: runs ? v.record.names.map((n: string, i: number) => ({ name: n, size: v.record.sizes[i] })) : [], painter: painter_, seconds: (performance.now() - t0) / 1000 } })
+  laid = null
+  post({ about: { seeds: seeds.length ? seeds : undefined, classes, painting, reads: Object.keys(measured), what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup, how, bodies, layers: runs ? v.record.names.map((n: string, i: number) => ({ name: n, size: v.record.sizes[i] })) : [], painter: painter_, seconds: (performance.now() - t0) / 1000 } })
   if (!runs) { painter = v.painter; painter.start; let warm = 0; while (warm < 1) { warm = painter.warm(80); post({ says: `Getting ready: ${Math.round(warm * 100)}%` }); await new Promise(r => setTimeout(r, 0)) } post({ says: '' }) }
   else { frames = new Frames(v.record.names, v.record.sizes); painter = v.paint(frames) }
   requestAnimationFrame(draw)
@@ -255,10 +277,13 @@ function failed(e: unknown) {
 // ---- The run, on the graphics card: Panel.lay and the frame loop of record.gpu.ts, without its diagnostics ----
 async function run() {
   const r = v.record, p = r.p, q = lastParams
-  if (!(navigator as any).gpu) throw new Error('This browser has no graphics card to run it on (WebGPU). Its film, where one was made, is under Recorded')
   began = performance.now(); post({ says: 'Laying it out on the graphics card' })
   const how = { ...HOW, ...(q.how ?? {}) }
-  const w: any = await medium(p.side, p.A, p.K, p.tags, P.G, p.DEG, p.D, how)
+  // Where the browser gives no graphics card (no WebGPU, or no adapter for it), the same medium is run on the processor: slower, the same rules.
+  const w: any = await medium(p.side, p.A, p.K, p.tags, P.G, p.DEG, p.D, how).catch((e: Error) => {
+    post({ says: `${e.message}: run on the processor instead, which is slower` })
+    const m: any = P.G.medium(p.side, p.A, p.K, p.DEG, p.tags, p.D); for (const [k, x] of Object.entries(how)) try { m.write?.(k, x) } catch { /* not one of its own */ } return m
+  })
   const step = async () => { const g = typeof w.tick === 'function' ? w.tick() : w.tick; if (g?.then) await g }, snapshot = async () => typeof w.frame === 'function' ? await w.frame() : w
   const positions = () => w.holes.map((h: any) => ({ x: (h.x - p.centre) / p.K, y: (h.y - p.centre) / p.K, mx: h.mx, ways: h.ways }))
   const lay = async () => {
