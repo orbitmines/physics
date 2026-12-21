@@ -30,25 +30,25 @@ generating the pictures applies the edits on top of it.
 
 ### Space (world: first stage, "From")
 - [ ] Geometry as pictures of a point's ways (they are), not names; chosen on the tile.
-- [ ] Size as handles on the stage: drag the edge of space to grow it along that axis; the tile shows `90 × 15` as scrubbed numbers, one per axis that is there (1, 2 or 3).
-- [ ] Ends as a picture of the space's edge: click an edge on the stage, the dial says *round again / nothing / round turned over*.
+- [x] Size as scrubbed numbers, one per axis there is (1, 2 or 3), each with its ends beside it (○ ends, ↻ round again, ⟲ turned over: a click goes to the next). Dragging the edge of space on the stage: still to do.
+- [x] Ends beside each axis's size, as above.
 - [ ] "Only where" as a shape drawn on the stage (the dial: *keep only inside this*), the formula shown and editable under it; examples made from D (no `z` in 2D, no `y` on a line).
-- [ ] "Drawn as" (cylinder, torus, twisted strip…) only those that fit D and the ends that are joined.
-- [ ] Changing D carries every formula with it (bodies, start, look): where one reads an axis that is gone it is said on its tile, with the nearest meaning offered.
+- [x] "Drawn as" only those that fit D: a line as a circle or a wave, a plane rolled, bent or twisted, space dented or saddled.
+- [x] Changing D carries every formula with it (bodies, start, look; by hand or by the model): up stays up (z ↔ y), an axis that is gone is 0, a slice across it is dropped; a formula reading an axis the space has not is said on its tile.
 
 ### Bodies (world: "From")
-- [ ] **Each body its own tile** (not one "Bodies" panel), with a small picture of its shape.
-- [ ] Put in from the dial (*a body here*, *a body of what is chosen*), moved by dragging it on the stage, its shape drawn on the stage and grown by its handle.
-- [ ] Where it sends ("how likely each way is lit") as a picture of the ways round a point, painted by dragging over them; the formula under it. Examples from D: on a line *left / right / both*; in 2D *a beam, a half, a fan*; in 3D also *upward, a disc*.
-- [ ] Polarity/charge it sends only where the theory carries them; examples from D (`sign(x)`; `sign(y)` only from 2D; `sign(z)` only in 3D).
-- [ ] When it sends as a strip of ticks to click on/off (the pattern), the question about `t` under it.
-- [ ] Mass and momentum as an arrow dragged out of the body on the stage, one component per axis there.
-- [ ] Words: examples made from D and the carried fields.
+- [x] **Each body its own tile**, its name written in place, with a picture of the ways it sends along, worked out from its formula over the ways a point of this space has (a line's 2, a plane's star, space's).
+- [x] Put in from the dial or the flow's body button (of what is chosen, or the middle); taken away on its tile. Dragged on the stage: still to do.
+- [x] Where it sends: click a way in its picture to light it or not (written as a formula over the way, `i`); the formula under it, with offers from D.
+- [x] Polarity/charge only where the theory carries them, drawn on the ways (orange +, blue −); offers from D.
+- [x] When it sends: sixteen ticks to click on or off, the question about `t` under it.
+- [x] Mass and momentum scrubbed, one component per axis there is. An arrow dragged on the stage: still to do.
+- [x] Words: examples made from D and the carried fields.
 
 ### How it begins (world: "From")
 - [ ] What is lit at the start painted on the stage (brush on the dial), the formula under it; examples from D.
-- [ ] Things done by hand are **a timeline** at the bottom: each a mark at its tick, dragged in time, clicked to show where; the dial on a point adds one.
-- [ ] Seed of every draw: a die on the tile.
+- [x] Things done by hand on a line of time in their tile: each a mark at its tick, dragged in time, clicked to show where; the dial on a point adds one.
+- [x] Seed scrubbed, *another* for a new one.
 
 ### The rules (left)
 - [ ] Clicking a rule puts it **on the stage**, large: before → after, each ray, point and sign dragged or clicked to change (as the cards do, larger), the bottom shows before → after as time.
@@ -62,19 +62,19 @@ generating the pictures applies the edits on top of it.
 - [ ] Proving again (all of them, or one) from the tile; the answers that differ from G marked.
 
 ### How it is seen (world: "Seen as")
-- [ ] **As layers**, like a picture: points, rays, edges, folded points, the shape laid beside — each a tile with an eye, a see-through bar and its colour; what the points show (lit, polarity, folds…) chosen on its tile with a small picture of each.
-- [ ] Size and strength scrubbed on the layer.
+- [x] **As layers**: points, rays, edges, folded points, inside (a slice), a shape beside it — each a tile with its eye; what points show chosen with its colour, only what the theory carries.
+- [x] Size and strength scrubbed on the points layer.
 - [ ] Slices from the dial on the stage (*look inside from here*), offered from D.
-- [ ] Run as rays / field / both: the run's tile, not a seeing setting.
+- [x] Run as rays / field / both: under *Run by*.
 
 ### Measuring and data (world: "Measured")
 - [ ] What is measured a tile per quantity with its curve drawn small; ticks and runs scrubbed in a sentence.
-- [ ] Data in place: each dataset a tile, its numbers and plot opened inside, edited there.
+- [x] Data in place: each dataset a picture reads is a tile, opened inside it; no separate panel.
 
 ### Pictures
 - [x] Layers found by the painting itself; chosen on the stage; moved, sized, turned, faded, blended, hidden, reordered by hand; words, rings, arrows, boxes added.
 - [x] Every layer edited totally: its own colours or one tint, glow, and by what it draws: line width and dashes, dot size, word size, typeface and text; each single thing chosen by clicking again (moved, taken out, coloured); drawn again as a copy.
-- [ ] Bodies of a picture as tiles, as in a world (above), dragged on the stage.
+- [x] Bodies of a picture as tiles: where, mass, moves, push. Dragged on the stage: still to do.
 - [ ] Data it reads in place (above); the run's settings as a sentence with scrubbed numbers, each with what it means.
 - [x] Edits written into the repository at once, next to the seed; generating applies them (checked on video.end: the generated still is the editor's).
 

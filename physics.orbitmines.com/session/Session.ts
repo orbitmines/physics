@@ -7,6 +7,8 @@ import { read, write, type Field as RayField, type Rule, type Theory } from '../
 import { AS_WRITTEN, SPACE, type Event, type Setup, type SourceSetup } from '../physics/World.ts'
 import { READINGS, type Readings } from '../physics/Kernel.ts'
 import type { SpaceSetup, Selection } from '../physics/Space.ts'
+import { GEOMETRIES } from '../physics/Geometry.ts'
+import { carry } from './Offers.ts'
 import THEORIES from './theories.ts'
 
 export { THEORIES }
@@ -104,3 +106,20 @@ export type Up =
 export type Down =
   | { data: string, by: string }
   | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean, ticket: string, tick: number } } | { commit: Commit[], who: string } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture' | 'about', id: string } | { room: number }
+
+/*
+ * SPACE OF ANOTHER DIMENSION, AND WHAT WAS SAID OF IT. Space changed to `next`, with every formula of the session carried along
+ * where its dimension changes (Offers.ts, carry): each body's points, sending and signs, how it begins, where it is looked inside
+ * and the shape laid beside it (a slice across an axis that is gone is no slice: all of it is seen). So a magnet sending `sign(z)` in space sends `sign(y)` once space is a plane.
+ */
+export function respace(graph: Graph, id: string, next: SpaceSetup): Commit[] {
+  const was = value<SpaceSetup>(graph, `${id}/space`), from = dimensionOf(was), to = dimensionOf(next), out: Commit[] = [graph.set(`${id}/space`, next as unknown as Value)]
+  if (!from || !to || from === to) return out
+  const c = (f: string | undefined) => f === undefined ? undefined : carry(f, from, to), cs = (s: Selection) => s.where ? { ...s, where: carry(s.where, from, to) } : s
+  for (const [k, s] of sourcesOf(graph, id)) out.push(graph.set(`${id}/sources/${k}`, { ...s, points: cs(s.points), bright: carry(s.bright, from, to), ...(s.polarity !== undefined ? { polarity: c(s.polarity) } : {}), ...(s.charge !== undefined ? { charge: c(s.charge) } : {}) } as unknown as Value))
+  const start = value<Setup['start']>(graph, `${id}/start`); if (start) out.push(graph.set(`${id}/start`, Object.fromEntries(Object.entries(start).map(([k, f]) => [k, c(f as string)])) as Value))
+  const look = value<Partial<Look>>(graph, `${id}/look`); if (look && (look.where || look.beside)) { const w = c(look.where) ?? '', lost = w !== look.where && /\b0\b/.test(w) && !/\b0\b/.test(look.where ?? ''); out.push(graph.set(`${id}/look`, { ...look, where: lost ? '' : w, beside: c(look.beside) ?? '' } as unknown as Value)) }
+  return out
+}
+/** How many axes a space has, as it is set up; none where that is only known once it is laid (a written graph). */
+export function dimensionOf(s: SpaceSetup | undefined): number | undefined { if (!s || s.geometry === 'graph') return; return GEOMETRIES[s.geometry]?.D ?? s.dimension ?? 3 }

@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import type { Value } from '../ray/Graph.ts'
 type Value_ = Val
 import { laid, thrown } from '../session/Laid.ts'
-import { LOOK, clockOf, rulesOf, theoryOf } from '../session/Session.ts'
+import { LOOK, clockOf, rulesOf, sourcesOf, theoryOf } from '../session/Session.ts'
 import { params as older, seeded, type Seed, type About, type Field, type Added, type Hit, type In, type Layer, type LayerLook, type Mark, type Look, type Out, type Palette, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
 import { createPortal } from 'react-dom'
 import { Button, Check, Icon, Num, save } from './parts.tsx'
+import { PictureBodyTile } from './WorldTiles.tsx'
+import { Data } from './Data.tsx'
 import { Dial, Scrub, Seen, Stage, Tile, type DialItem } from './Flow.tsx'
 import type { Link } from './Link.ts'
 import { NAMED } from '../session/Presets.ts'
@@ -284,8 +286,8 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
       <header className="flow-head"><b>{name}</b><small>{about?.what || ''}</small><small className={`state${bad ? ' bad' : ''}`}>{state}</small></header>
       {/* Where it comes from: what it reads, and the bodies it is run with. */}
       {(about?.reads?.length || about?.bodies?.length) ? <Stage name="From" icon="from">
-        {(about?.reads ?? []).map(r => <Tile key={r} icon="data" name={r} sub="numbers it reads" act={() => open('data', r)} title="Its numbers" />)}
-        {about?.bodies?.length ? <Tile icon="body" name={`${about.bodies.length} ${about.bodies.length === 1 ? 'body' : 'bodies'}`} sub="the session's own: click one on the picture" act={() => open('body')} /> : null}
+        {sourcesOf(link.graph, link.id).map(([k, b]) => <PictureBodyTile key={k} link={link} k={k} s={b as never} on={sel === `@body:${k}`} act={() => setSel(sel === `@body:${k}` ? null : `@body:${k}`)} />)}
+        {(about?.reads ?? []).map(r => <Tile key={r} icon="data" name={r} sub="numbers it reads: open them here" on={sel === `@data:${r}`} act={() => setSel(sel === `@data:${r}` ? null : `@data:${r}`)}><Data link={link} open={r} opened={x => { if (!x) setSel(null) }} /></Tile>)}
       </Stage> : null}
       {/* How it is run, or what its painter is given. */}
       {about && (run ? <Stage name="Run" icon="run"><Tile icon="run" name="The run" sub={`${params.frames ?? frames} frames${how === 'kept' ? ', kept' : ''}`} on={sel === '@run'} act={() => setSel(sel === '@run' ? null : '@run')} changed={!!(params.setup || params.how || params.frames || params.mass)}>

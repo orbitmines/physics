@@ -194,3 +194,15 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .flow .words-list .words, .flow .one-mark .words { background: #0006; border: 1px solid #ffffff22; color: inherit; border-radius: 6px; padding: 2px 6px; font: inherit; font-size: 11.5px; min-width: 40px; max-width: 100%; }
 .flow .swatch-button.changed { outline: 2px solid #ffd36a; outline-offset: 1px; }
 .flow .swatch-button.tint { background-image: linear-gradient(45deg, #ffffff22 25%, transparent 25%, transparent 75%, #ffffff22 75%); background-size: 8px 8px; }
+.ftile .tile-pic { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 8px; background: #0008; border: 1px solid #ffffff14; }
+.ftile .tile-pic svg { width: 42px; height: 42px; }
+.ticks { display: inline-flex; gap: 2px; vertical-align: middle; } .ticks button { width: 12px; height: 16px; border-radius: 3px; border: 1px solid #ffffff22; background: #ffffff08; padding: 0; cursor: pointer; }
+.ticks button.on { background: #ffa02a; border-color: #ffa02a; } .ticks button:disabled { cursor: default; }
+.sending-big { display: block; margin: 4px auto; width: 150px; height: 150px; cursor: crosshair; }
+.timeline { position: relative; height: 34px; margin: 6px 0 2px; border-radius: 6px; background: #ffffff08; border: 1px solid #ffffff14; }
+.timeline .now { position: absolute; top: 0; bottom: 0; width: 2px; background: #ffa02a88; }
+.timeline .ev { position: absolute; top: 6px; width: 14px; height: 20px; margin-left: -7px; border-radius: 4px; background: #6d76ff; border: 1px solid #fff4; cursor: grab; font-size: 9px; color: #fff; display: grid; place-items: center; }
+.timeline .ev.on { background: #ffa02a; } .timeline small { position: absolute; bottom: -15px; font-size: 9.5px; color: var(--dim, #8a8fa3); }
+.chipset { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; } .chipset .chip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.ftile .name-input { background: transparent; border: 0; border-bottom: 1px dashed #ffffff33; color: inherit; font: inherit; font-weight: 600; width: 100%; padding: 0; }
+.flow .hint.bad { color: #ff8f8f; }

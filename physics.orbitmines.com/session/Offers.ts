@@ -87,3 +87,16 @@ export function shaping(t: There, r0: number): Choice[] {
   if (t.D >= 3) out.push([`r < ${r}`, 'a ball'], [`abs(torus(x, y, z, ${r} * .7, ${r} * .25)) < 1`, 'a ring\'s skin'], [`torus(x, y, z, ${r} * .7, ${r} * .25) < 0`, 'a ring'], [`abs(r - ${r}) < .8`, 'a shell'], ['abs(z - 3 * sin(x / 4) * cos(y / 4)) < 1', 'a wave'], ['r > 4', 'a hole in it'], [`helix(x, y, z, ${r} * .6, ${r}) < 2`, 'a coil'])
   return out
 }
+
+/*
+ * A FORMULA CARRIED TO ANOTHER DIMENSION. What was said of a space is said of the new one as nearly as it can be: "up" stays up
+ * (z in space, y in a plane), x stays x, and an axis the new space has not is 0 there. A body sending `sign(z)` in space sends
+ * `sign(y)` in a plane; `abs(z) < .3`, a disc, becomes a band across.
+ */
+export function carry(f: string, from: number, to: number): string {
+  if (!f || from === to) return f
+  const map: Record<string, string> = from >= 3 && to === 2 ? { z: 'y', y: '0' } : from === 2 && to >= 3 ? { y: 'z' } : from >= 3 && to === 1 ? { y: '0', z: '0' } : from === 2 && to === 1 ? { y: '0' } : {}
+  return f.replace(/\b[xyz]\b/g, a => map[a] ?? a)
+}
+/** The axes a formula reads that a space of D has not: there they are always 0. */
+export const missing = (f: string | undefined, D: number) => [...new Set((f ?? '').match(/\b[yz]\b/g) ?? [])].filter(a => a === 'z' ? D < 3 : D < 2)

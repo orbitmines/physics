@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ICONS, Icon } from './parts.tsx'
 
 Object.assign(ICONS, {
+  time: 'M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2', rays: 'M4 12h11M12 8l4 4-4 4M4 6h6M4 18h6', links: 'M6 6h.01M18 6h.01M6 18h.01M18 18h.01M6 6l12 12M6 18L18 6M6 6h12M6 18h12', cut: 'M3 12h4M17 12h4M12 3v4M12 17v4M8 8h8v8H8z', shape: 'M4 18c3-10 13-10 16 0', data: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14',
   hide: 'M3 3l18 18M10.6 6.1A10 10 0 0122 12s-1.4 2.5-4 4.5M6.4 6.5C3.6 8.4 2 12 2 12s4 7 10 7c1.7 0 3.2-.5 4.5-1.2M9.9 9.9a3 3 0 004.2 4.2',
   see: 'M12 3a9 9 0 100 18zM12 3a9 9 0 010 18', blend: 'M9 5a7 7 0 100 14 7 7 0 000-14M15 5a7 7 0 100 14 7 7 0 000-14',
   front: 'M8 4h12v12H8zM4 8v12h12', back: 'M4 4h12v12H4zM8 20h12V8', reset: 'M4 12a8 8 0 108-8M4 4v5h5', colour: 'M12 3s-6 7-6 11a6 6 0 0012 0c0-4-6-11-6-11z',
@@ -24,8 +25,8 @@ export function Stage({ name, icon, children, aside }: { name: string, icon: str
   return <section className="flow-stage"><h4><Icon of={icon} size={14} /><span>{name}</span>{aside}</h4><div className="ftiles">{children}</div></section>
 }
 /** One thing that makes it. Chosen, the little there is to set of it opens here. */
-export function Tile({ name, sub, icon, thumb, on, act, side, children, faded, changed, drag, title }: {
-  name: ReactNode, sub?: ReactNode, icon?: string, thumb?: ImageBitmap, on?: boolean, act?: () => void, side?: ReactNode, children?: ReactNode, faded?: boolean, changed?: boolean, title?: string,
+export function Tile({ name, sub, icon, thumb, pic, on, act, side, children, faded, changed, drag, title }: {
+  name: ReactNode, sub?: ReactNode, icon?: string, thumb?: ImageBitmap, /** A small drawing of what it is, in place of its icon. */ pic?: ReactNode, on?: boolean, act?: () => void, side?: ReactNode, children?: ReactNode, faded?: boolean, changed?: boolean, title?: string,
   drag?: { id: string, onDrop: (from: string) => void }
 }) {
   const [over, setOver] = useState(false), ref = useRef<HTMLDivElement>(null)
@@ -35,7 +36,7 @@ export function Tile({ name, sub, icon, thumb, on, act, side, children, faded, c
     onDragOver={e => { if (drag && e.dataTransfer.types.includes('text/x-layer')) { e.preventDefault(); setOver(true) } }} onDragLeave={() => setOver(false)}
     onDrop={e => { setOver(false); const from = e.dataTransfer.getData('text/x-layer'); if (drag && from && from !== drag.id) { e.preventDefault(); drag.onDrop(from) } }}>
     <div className="tile-head" role="button" tabIndex={0} aria-pressed={on} onClick={act} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act?.() } }}>
-      {thumb ? <Thumb of={thumb} /> : icon ? <span className="tile-icon"><Icon of={icon} size={18} /></span> : null}
+      {thumb ? <Thumb of={thumb} /> : pic ? <span className="tile-pic">{pic}</span> : icon ? <span className="tile-icon"><Icon of={icon} size={18} /></span> : null}
       <span className="tile-name"><b>{name}</b>{sub && <small>{sub}</small>}</span>
       {side && <span className="tile-side" onClick={e => e.stopPropagation()}>{side}</span>}
     </div>

@@ -20,3 +20,10 @@ test('words offered follow the space and the fields', () => {
   assert.doesNotMatch(line, /upward|\+/); assert.match(plane, /disc/); assert.doesNotMatch(plane, /ball/)
   assert.doesNotMatch(examples('rule', { D: 3, carried: [], bodies: 0, joined: false, data: 0 }).join(' '), /\+/)
 })
+import { carry, missing } from '../session/Offers.ts'
+test('a formula is carried to another dimension: up stays up, what is gone is 0', () => {
+  assert.equal(carry('sign(z)', 3, 2), 'sign(y)'); assert.equal(carry('abs(z) < .3', 3, 2), 'abs(y) < .3'); assert.equal(carry('sign(x * y)', 3, 2), 'sign(x * 0)')
+  assert.equal(carry('sign(y)', 2, 3), 'sign(z)'); assert.equal(carry('exp(0 - r / 5) * y', 2, 1), 'exp(0 - r / 5) * 0'); assert.equal(carry('x > .9', 3, 1), 'x > .9')
+  assert.deepEqual(missing('sign(z) * y', 2), ['z']); assert.deepEqual(missing('sign(z) * y', 1), ['z', 'y']); assert.deepEqual(missing('exp(x)', 1), [])
+  for (const D of [1, 2, 3]) for (const f of ['sign(z)', 'abs(z) < .3', 'sign(x * y)', 'noise(x / 5, y / 5, z / 5) > .2']) assert.doesNotThrow(() => formula(carry(f, 3, D)))
+})
