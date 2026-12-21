@@ -587,3 +587,13 @@ edge 1.2 steps; outflow the same at every shell (1/R^2), power in the number .99
 - The galaxies need the flat stretch to run on past the edge: flat up to E r_e and Newton beyond gives .296 at E = 1, .206 at 2, .170 at 3, .152 at 5, .149 from 10 on
   (radii measured reach 2.2 r_e in the middle, 6.4 for 95%). A flat stretch that ends at the span's edge is out.
 So NEITHER yields flat curves yet. The hub reading is the only one that gives any part (the root edge), so it is the one to keep if either; no change to the source until something yields them.
+
+### Folds between vacuum points, read as "its ways are its hub's" (`small/hubs.c`; `small/hubs.txt`, `small/hubs.results.jsonl`)
+What the span runs left out, now in: every meeting on an edge offers a fold between the HUBS of its two ends; each hub goes with the offer of highest coin on all the edges it holds;
+two hubs fold where each went with the other (Theory.ray settle, Space.ray fold/hold/unfold, commit's "its ways are the hub's"). A neutral held point is handed back itself, a neutral live one its last held.
+The body lights every way under it and is held in place. Box 24 and 32, 24 ways, brightness .2 (and 0), 1 and 8 bodies.
+- The vacuum folds 82% of its points into hubs (81.5 to 82.3%, steady from tick 100 on). Without the body the same.
+- One body: what it holds is spread EVENLY over the whole box, 1.1% of every shell at box 32 (3% at 24), from the body to the edge. Its outflow sinks into the noise (1.5 to 5 against 18 to 46 without vacuum folds).
+- Eight bodies: they take in 66% of the box and are still growing at the end (held 17,500 of ~33,000); rays rise to .33 a way. Runaway.
+So with the hub reading carried through to the vacuum there is no field at all: no ball, no Newton, nothing flat. Without it (vacuum folds left out) the hub reading gives the root edge but Newton outside.
+NEITHER READING, NOR THE HUB READING WITH THE VACUUM'S OWN FOLDS, YIELDS FLAT CURVES.
