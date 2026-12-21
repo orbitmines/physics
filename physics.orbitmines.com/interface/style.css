@@ -243,3 +243,4 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .theorem-stage .chain .step .law { font-size: 16px; } .theorem-stage .work { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: #00000030; border-radius: 8px; } .theorem-stage .work .law { font-size: 13.5px; }
 .theorem-stage .concluded.small .law { font-size: 17px; } .theorem-stage pre.code { white-space: pre-wrap; }
 .top .crumbs { display: inline-flex; align-items: baseline; gap: 6px; color: var(--soft, #8a8fa3); font-size: 14px; white-space: nowrap; overflow: hidden; max-width: 46vw; } .top .crumbs b { color: #e6e7ee; overflow: hidden; text-overflow: ellipsis; } .top .crumbs .link { margin-left: 6px; }
+.chip.bad { border-color: #ff6b6b88; color: #ffb3b3; } .tile .name-input { width: 120px; font-size: 12px; }

@@ -18,7 +18,7 @@ before(async () => {
   server = spawn(process.execPath, ['server/main.ts'], { cwd: join(import.meta.dirname, '..'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NEXT_DIST: '.next-test', DATA: data, PUBLIC_URL: '', CLAUDE: '/bin/false' }, stdio: 'pipe' }); base = `http://localhost:${port}`
   await new Promise<void>((r, j) => { let t = ''; server.stdout!.on('data', x => { t += x; if (t.includes('Open ')) r() }); server.stderr!.on('data', x => { t += x }); server.on('exit', () => j(new Error(t))) }); owner = readFileSync(join(data, 'owner'), 'utf8').trim()
 })
-after(() => { for (const w of open) w.close(); server.kill(); rmSync(data, { recursive: true, force: true }) })
+after(async () => { for (const w of open) w.close(); const gone = new Promise(r => server.once("exit", r)); server.kill(); await gone; /* it writes what is open as it ends */ rmSync(data, { recursive: true, force: true }) })
 
 const FAR = { 'x-forwarded-for': '203.0.113.7' }
 const begin = async (preset = 'gravity.rest', headers: Record<string, string> = {}) => { const r = await fetch(`${base}/sessions`, { method: 'POST', headers: { 'x-new': '1', ...headers }, body: JSON.stringify({ preset }) }); if (!r.ok) throw new Error(String(r.status)); return await r.json() as { id: string, key: string } }
@@ -176,4 +176,14 @@ test('a model opens a picture and changes it, with what is wrong refused', async
 test('the page put together as it is asked for gets the socket it cannot start without, from any name it is opened by', async () => {
   assert.match(await (await fetch(base)).text(), /Opening the editor/)
   for (const host of ['localhost', '127.0.0.1']) { const at = base.replace('localhost', host); await new Promise<void>((r, j) => { const ws = new WebSocket(`${at.replace('http', 'ws')}/_next/hmr?id=test`, { headers: { origin: at } } as never); ws.onopen = () => { ws.close(); r() }; ws.onerror = () => j(new Error(`Refused from ${host}`)); setTimeout(() => j(new Error(`Nothing from ${host}`)), 5000).unref() }) }
+})
+test('a session is renamed and removed from the list of projects by whoever runs this, and by nobody else', async () => {
+  const s = await begin(), t = await begin(), here = await dial(s.id, s.key, false), far = await dial(s.id, s.key, true), other = await dial(t.id, t.key, false)
+  await assert.rejects(far.ask('rename', { id: t.id, name: 'Not mine to name' })); await assert.rejects(far.ask('forget', { id: t.id }))
+  const told = other.next(m => !!m.welcome || !!m.closed, 5000).catch(() => null), closed = new Promise(r => other.ws.addEventListener('close', r))
+  await here.ask('rename', { id: t.id, name: '  Renamed  ' }); await closed; void told
+  const named = ((await here.ask('projects')) as { id: string, name: string }[]).find(x => x.id === t.id); assert.equal(named?.name, 'Renamed')
+  await assert.rejects(here.ask('rename', { id: t.id, name: ' ' })); await assert.rejects(here.ask('rename', { id: '../x', name: 'a' }))
+  await here.ask('forget', { id: t.id }); assert.ok(!((await here.ask('projects')) as { id: string }[]).some(x => x.id === t.id))
+  here.ws.close(); far.ws.close()
 })

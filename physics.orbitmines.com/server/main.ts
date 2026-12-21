@@ -52,6 +52,8 @@ const asks: Asks = {
   repo: async ({ caller }) => { only(caller.names); return { root: basename(config.repository), ...await repo_.status(), sources: await repo_.sources(), commands: Object.entries(repo_.COMMANDS).filter(([, c]) => !c.own).map(([id, { name, about, names }]) => ({ id, name, about, names: names ?? '' })) } as unknown as Value },
   repo_file: ({ caller }, { path }) => { only(caller.names); return repo_.file(String(path)) },
   /** Any session kept here, removed by who runs this server (from Projects): its peers are let go, its file and picture removed. */
+  /** A session's name, from the list of projects: whoever runs this only. Who has it open is sent its state again. */
+  rename: ({ caller }, { id, name }) => { only(caller.names); const k = `@${String(id).replace(/^@/, '')}`, n = String(name ?? '').trim().slice(0, 80); if (!/^@[a-z0-9]{6,20}$/.test(k)) throw new Error('No such session'); if (!n) throw new Error('A name, please'); const s = store.get(k); if (!s) throw new Error('No such session'); s.commit([s.graph.set(`${k}/name`, n)], '@physics', 'physics', `called it ${n}`); s.save(); for (const p of [...(roomOf(k)?.peers ?? [])]) p.socket?.close(); return null },
   forget: ({ caller }, { id }) => { only(caller.names); const k = `@${String(id).replace(/^@/, '')}`; if (!/^@[a-z0-9]{6,20}$/.test(k)) throw new Error('No such session'); for (const p of [...(roomOf(k)?.peers ?? [])]) p.socket?.close(); store.drop(k); return null },
   /** What was kept beside a picture's Ray: anyone may see it. */
   edits_of: (_, { id }) => (edits_.read(String(id)) ?? null) as never,

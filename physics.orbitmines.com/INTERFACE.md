@@ -81,8 +81,9 @@ generating the pictures applies the edits on top of it.
 ### The session (top)
 - [x] Project, take it with you, what was done, people: opened in the right column, with a way back.
 - [x] Projects: a list again; who runs the server removes sessions.
-- [ ] Where you are as a path in the top bar: *world › rule /1*, each part clicked to go back.
+- [x] Where you are as a path in the top bar: *rules › /M.1 …* or *what follows › gravity.beat*, and back.
 
 ### Words (Claude), everywhere
 - [ ] Every tile has *say what it should be*; its examples made from what is there (D, fields, bodies, data), never fixed.
 - [ ] Ask about it from the dial carries what was chosen.
+- [x] Projects: a session renamed in its tile, and removed (asked once more) by whoever runs this.

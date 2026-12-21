@@ -24,7 +24,7 @@ export class Stored {
   used = Date.now()
   /** Where it was when it was last run: the rest follows from the setup. */
   tick = 0
-  private timer?: NodeJS.Timeout
+  timer?: NodeJS.Timeout; /** Removed: never written again. */ dropped = false
   onchange: (commits: Commit[], who: string) => void = () => { }
   onsteps: () => void = () => { }
   constructor(id: string, key: string) { this.id = id; this.key = key }
@@ -52,7 +52,7 @@ export class Stored {
   shown(): Step[] { return this.steps.slice(-100).map(({ commits: _, back: __, by: ___, ...s }) => s) }
   save() { this.used = Date.now(); this.timer ??= setTimeout(() => this.now(), 700) }
   now() {
-    clearTimeout(this.timer); this.timer = undefined
+    clearTimeout(this.timer); this.timer = undefined; if (this.dropped) return
     const entries: [string, Entry][] = []; for (const at of this.graph.walk('')) for (const e of this.graph.at(at)) entries.push([at, e])
     const kept: Kept = { id: this.id, key: this.key, tick: this.tick, entries, steps: this.steps.slice(-100) }
     try { writeFileSync(this.file + '.new', JSON.stringify(kept), { mode: 0o600 }); renameSync(this.file + '.new', this.file) } catch (e) { log('A session could not be saved:', (e as Error).message) }
@@ -78,7 +78,7 @@ export class Store {
       .map(x => ({ ...x, name: String(this.get(x.id)?.graph.at(`${x.id}/name`).one?.value ?? 'Session') }))
   }
   latest() { const [first] = [...this.open.values()].sort((a, b) => b.used - a.used), [x] = this.list(); return first ?? (x && this.get(x.id)) }
-  drop(id: string) { const s = this.get(id); if (!s) return; this.open.delete(id); rmSync(s.file, { force: true }); /* and the picture of it on the projects' tile */ rmSync(join(config.data, 'thumbs', `${id.slice(1)}.webp`), { force: true }) }
+  drop(id: string) { const s = this.get(id); if (!s) return; this.open.delete(id); /* a save still to come would write it back */ clearTimeout(s.timer); s.timer = undefined; s.dropped = true; rmSync(s.file, { force: true }); /* and the picture of it on the projects' tile */ rmSync(join(config.data, 'thumbs', `${id.slice(1)}.webp`), { force: true }) }
   close() { for (const s of this.open.values()) s.now() }
 }
 export { WHO, type Value }
