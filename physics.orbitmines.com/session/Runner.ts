@@ -130,6 +130,8 @@ export class Runner {
     } catch (e) { this.fail(e instanceof Error ? e.message : String(e)) }
     this.busy = false; this.go()
   }
+  /** Taken over from someone else: on from what they had, up to where they were. */
+  async resume(clock: Clock, tick: number) { this.clock = clock; this.went = clock.to?.n ?? ''; this.ruled = clock.rule ?? ''; if (this.tick !== tick) await this.to(tick); else this.go() }
   /** The next rule only: to see what each does. */
   async rule() { await this.idle(); if (!this.runs.length) return; this.busy = true; await this.get(); for (const r of this.runs) { r.what.step(); r.card?.put() } this.look(true); this.busy = false }
   save(): Saved[] { return this.runs.map(r => r.what.save()) }

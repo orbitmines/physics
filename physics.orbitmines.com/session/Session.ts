@@ -6,7 +6,7 @@ import { join, uuid } from '../ray/Location.ts'
 import { read, write, type Field as RayField, type Rule, type Theory } from '../ray/Program.ts'
 import { AS_WRITTEN, SPACE, type Event, type Setup, type SourceSetup } from '../physics/World.ts'
 import { READINGS, type Readings } from '../physics/Kernel.ts'
-import type { SpaceSetup } from '../physics/Space.ts'
+import type { SpaceSetup, Selection } from '../physics/Space.ts'
 import THEORIES from './theories.ts'
 
 export { THEORIES }
@@ -25,7 +25,12 @@ export type Look = {
 }
 export const LOOK: Look = { points: 'lit', rays: 'yes', exposure: false, where: '', size: 1, strength: 1, links: false, folded: true, dark: true, beside: '' }
 export type Clock = { playing: boolean, speed: number, /** Somewhere to go to; `n` so that the same tick can be asked for twice. */ to?: { tick: number, n: string }, until?: number, /** One rule further, each time this is another. */ rule?: string }
-export type Talk = { who: string, name: string, text: string, when: number, kind?: 'said' | 'did' | 'failed' }
+export type Talk = { who: string, name: string, text: string, when: number, kind?: 'said' | 'did' | 'failed', about?: About }
+/** What something said is about: the part of the session it was said at, and the points that were chosen. */
+export const ABOUTS = ['rule', 'newrule', 'space', 'body', 'newbody', 'start', 'look', 'points', 'setup'] as const
+export type About = { kind?: typeof ABOUTS[number], key?: string, chosen?: Selection }
+/** Things to pick from, each what would be assigned where. */
+export type Offer = { question: string, name: string, when: number, options: { name: string, about: string, does: { at: string, value?: Value, drop?: true }[] }[] }
 export type Shape = {
   name: string, made: number, seed: number, level: Level, note: string
   theory: { name: string, fields: RayField[], carried: string[], rules: Record<string, { program: Rule, order: number, on: boolean }> }
@@ -86,6 +91,6 @@ export function usePreset(graph: Graph, id: string, p: Preset): Commit[] {
 export type Peer = { id: string, name: string, host: boolean, model?: boolean, kind: 'page' | 'server', view?: number[] }
 export type Step = { id: string, who: string, name: string, when: number, what: string, undone?: boolean }
 export type Up =
-  | { hello: string, key?: string, name: string, kind?: 'page' } | { commit: Commit[], what?: string } | { undo?: string, redo?: string } | { view: number[] } | { ask: string, args?: Record<string, Value>, n: number } | { snapshot: true } | { takeover: true } | { answer: string, value: Value } | { seen: number }
+  | { hello: string, key?: string, name: string, kind?: 'page' } | { commit: Commit[], what?: string } | { undo?: string, redo?: string } | { view: number[] } | { ask: string, args?: Record<string, Value>, n: number } | { snapshot: true } | { takeover: true } | { answer: string, value: Value } | { seen: number } | { tick: number }
 export type Down =
-  | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean, ticket: string } } | { commit: Commit[], who: string } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture', id: string } | { room: number }
+  | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean, ticket: string, tick: number } } | { commit: Commit[], who: string } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture', id: string } | { room: number }

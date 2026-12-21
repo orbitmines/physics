@@ -12,8 +12,8 @@ export const hashed = (key: string) => `#${createHash('sha256').update(key).dige
 /** From the link that may change things follows the one that may only look; not the other way round. */
 export const viewing = (key: string) => createHash('sha256').update(`only looking:${key}`).digest('base64url').slice(0, 24)
 type Done = Step & { commits: Commit[], back: Commit[] }
-type Kept = { id: string, key: string, entries: [string, Entry][], steps: Done[] }
-const OPEN = /^(clock|look|talk|name|note)(\/|$)/, ID = /^@[a-z0-9]{6,20}$/
+type Kept = { id: string, key: string, tick?: number, entries: [string, Entry][], steps: Done[] }
+const OPEN = /^(clock|look|talk|name|note|offer|chosen)(\/|$)/, ID = /^@[a-z0-9]{6,20}$/
 
 export class Stored {
   readonly graph = new Graph()
@@ -22,6 +22,8 @@ export class Stored {
   /** Kept so that its owner can share it again; it never leaves but in a link they ask for. */
   readonly key: string
   used = Date.now()
+  /** Where it was when it was last run: the rest follows from the setup. */
+  tick = 0
   private timer?: NodeJS.Timeout
   onchange: (commits: Commit[], who: string) => void = () => { }
   onsteps: () => void = () => { }
@@ -52,7 +54,7 @@ export class Stored {
   now() {
     clearTimeout(this.timer); this.timer = undefined
     const entries: [string, Entry][] = []; for (const at of this.graph.walk('')) for (const e of this.graph.at(at)) entries.push([at, e])
-    const kept: Kept = { id: this.id, key: this.key, entries, steps: this.steps.slice(-100) }
+    const kept: Kept = { id: this.id, key: this.key, tick: this.tick, entries, steps: this.steps.slice(-100) }
     try { writeFileSync(this.file + '.new', JSON.stringify(kept), { mode: 0o600 }); renameSync(this.file + '.new', this.file) } catch (e) { log('A session could not be saved:', (e as Error).message) }
   }
   may(caller: Caller) { return { look: allows(this.graph, caller, this.id), edit: allows(this.graph, caller, this.id, '='), run: allows(this.graph, caller, this.id, '()') } }
@@ -62,7 +64,7 @@ export class Store {
   get(id: string): Stored | undefined {
     if (!ID.test(id)) return; const had = this.open.get(id); if (had) return had
     const at = join(config.data, `${id.slice(1)}.json`); if (!existsSync(at)) return
-    try { const k = JSON.parse(readFileSync(at, 'utf8')) as Kept, s = new Stored(id, k.key); for (const [x, e] of k.entries) s.graph.put(x, e); s.steps = k.steps ?? []; this.open.set(id, s); return s } catch (e) { log(`${at} can't be read:`, (e as Error).message) }
+    try { const k = JSON.parse(readFileSync(at, 'utf8')) as Kept, s = new Stored(id, k.key); for (const [x, e] of k.entries) s.graph.put(x, e); s.steps = k.steps ?? []; s.tick = k.tick ?? 0; this.open.set(id, s); return s } catch (e) { log(`${at} can't be read:`, (e as Error).message) }
   }
   make(): Stored {
     const s = new Stored(`@${randomBytes(5).toString('hex')}`, randomBytes(18).toString('base64url')); this.open.set(s.id, s)

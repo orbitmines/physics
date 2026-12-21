@@ -1,7 +1,7 @@
 // Who else is here, how they come, and the conversation with a model that works in the same world.
 import { useEffect, useRef, useState } from 'react'
 import type { Value } from '../ray/Graph.ts'
-import { key, type Talk } from '../session/Session.ts'
+import type { Talk } from '../session/Session.ts'
 import { Button, Check, Icon, One, Text, copy } from './parts.tsx'
 import type { Link } from './Link.ts'
 
@@ -27,16 +27,17 @@ function Model({ link }: { link: Link }) {
       : <><Text label="Address" value={s.chat.url} set={url => set({ chat: { ...s.chat, url } })} options={[['http://localhost:11434/v1', 'Ollama'], ['http://localhost:1234/v1', 'LM Studio']]} /><Text label="Model" value={s.chat.model} hint="its name there" set={model => set({ chat: { ...s.chat, model } })} /><Text label="Name here" mono={false} value={s.chat.name} set={name => set({ chat: { ...s.chat, name } })} /><Text label="Key, if it needs one. Kept on this computer" value={s.chat.key} set={k => set({ chat: { ...s.chat, key: k } })} /></>}
     <p className="note">A Claude Code you have open elsewhere can work here too: <code>claude mcp add --transport http physics {location.origin}/mcp?session={link.id.slice(1)}</code></p></div>
 }
-export function Conversation({ link, name, close }: { link: Link, name: string, close: () => void }) {
+export function Conversation({ link, close }: { link: Link, close: () => void }) {
   const { graph, id } = link, all = graph.children(`${id}/talk`).map(k => [k, graph.at(`${id}/talk/${k}`).one?.value as unknown as Talk] as const).filter(([, t]) => t?.text).sort((a, b) => a[1].when - b[1].when), [x, setX] = useState(''), [set, setSet] = useState(false), end = useRef<HTMLDivElement>(null), s = link.saying
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [all.length, s?.text, s?.tool])
-  const say = (text: string) => { if (!text.trim()) return; link.commit(graph.set(`${id}/talk/${Date.now()}${key()}`, { who: link.me, name, text: text.trim(), when: Date.now() } as unknown as Value)); setX('') }
+  const say = (text: string) => { if (!text.trim()) return; link.say(text); setX('') }
   return <aside className="talk panel"><header><h2>Conversation</h2><i />{link.here && <Button icon="look" small on={set} title="Which model" act={() => setSet(!set)} />}<Button icon="close" small title="Close" act={close} /></header>
     {set && <Model link={link} />}<div className="said">{!all.length && !s && <div className="note"><p>Ask for something to be set up, changed or measured. You see it happen here, and can take back every step of it.</p>{['What happens to the vacuum around one body? Measure it.', 'Put two opposite charges in and show me the field between them', 'Make a rule where alike rays pass through each other, and compare'].map(q => <button type="button" className="chip" key={q} onClick={() => say(q)}>{q}</button>)}</div>}
-      {all.map(([k, t]) => <div key={k} className={`message${t.who.startsWith('@model') ? ' model' : ''}${t.kind === 'failed' ? ' bad' : ''}`}><b>{t.name}</b><Said text={t.text} /></div>)}{s && <div className="message model"><b>{s.name}</b>{s.text && <Said text={s.text} />}<small className="doing">{s.tool ? SAYS[s.tool] ?? s.tool : s.text ? '' : 'thinking'}…</small></div>}<div ref={end} /></div>
+      {all.map(([k, t]) => <div key={k} className={`message${t.who.startsWith('@model') ? ' model' : ''}${t.kind === 'failed' ? ' bad' : ''}`}><b>{t.name}</b>{t.about?.kind && <small> about {ABOUT[t.about.kind]}</small>}{t.about?.chosen && <small> with what was chosen</small>}<Said text={t.text} /></div>)}{s && <div className="message model"><b>{s.name}</b>{s.text && <Said text={s.text} />}<small className="doing">{s.tool ? SAYS[s.tool] ?? s.tool : s.text ? '' : 'thinking'}…</small></div>}<div ref={end} /></div>
     <form onSubmit={e => { e.preventDefault(); say(x) }}><textarea rows={2} placeholder={link.may.edit ? 'Say something' : 'You may read along'} disabled={!link.may.edit} value={x} aria-label="Say something" onChange={e => setX(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); say(x) } }} />{s ? <Button icon="stop" small title="Stop it" act={() => void link.ask('hush')} /> : <Button icon="light" small title="Say it" disabled={!x.trim()} act={() => say(x)} />}</form></aside>
 }
-const SAYS: Record<string, string> = { look: 'looking at the session', words: 'reading how rules are written', rule: 'writing a rule', theory: 'putting in a theory', space: 'describing space', body: 'placing a body', by_hand: 'doing something in space', settings: 'changing settings', show: 'changing how it is seen', play: 'letting it run', measure: 'measuring', equation: 'reading off the equation', presets: 'finding something to start from', program: 'writing it in another language', picture: 'looking at the picture', undo: 'taking something back' }
+const ABOUT = { rule: 'a rule', newrule: 'a new rule', space: 'space', body: 'a body', newbody: 'a new body', start: 'how it begins', look: 'how it is seen', points: 'which points', setup: 'a whole setup' }
+const SAYS: Record<string, string> = { look: 'looking at the session', words: 'reading how rules are written', rule: 'writing a rule', theory: 'putting in a theory', space: 'describing space', body: 'placing a body', by_hand: 'doing something in space', settings: 'changing settings', show: 'changing how it is seen', play: 'letting it run', measure: 'measuring', equation: 'reading off the equation', presets: 'finding something to start from', program: 'writing it in another language', picture: 'looking at the picture', choose: 'choosing points', offer: 'trying what to offer', undo: 'taking something back' }
 /** As text: nothing a model says becomes part of the page. */
 function Said({ text }: { text: string }) {
   const bits = (x: string) => x.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((p, i) => p.startsWith('`') && p.length > 2 ? <code key={i}>{p.slice(1, -1)}</code> : p.startsWith('**') && p.length > 4 ? <strong key={i}>{p.slice(2, -2)}</strong> : p)

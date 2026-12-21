@@ -7,6 +7,7 @@ import { addresses, config, local, log, named, owner } from './config.ts'
 import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
+const { meant } = await import('./Describing.ts')
 const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
 type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
@@ -25,12 +26,12 @@ const body = async (q: IncomingMessage, most = 4e6) => { const parts: Buffer[] =
 const serving = new Map<string, () => void>()
 function serve(r: Room) {
   if (serving.has(r.stored.id)) return; const { stored } = r, w = new Worker(new URL('./host.worker.ts', import.meta.url)), caller = callerOf(true)
-  const load = (from?: Uint8Array) => { try { w.postMessage({ load: { setup: setupOf(stored.graph, stored.id), level: levelOf(stored.graph, stored.id), exposing: lookOf(stored.graph, stored.id).exposure, from } }) } catch { /* said by who changed it */ } }, clock = () => w.postMessage({ clock: clockOf(stored.graph, stored.id) })
+  const load = (from?: Uint8Array, tick = 0) => { try { w.postMessage({ load: { setup: setupOf(stored.graph, stored.id), level: levelOf(stored.graph, stored.id), exposing: lookOf(stored.graph, stored.id).exposure, from, ...(tick ? { on: { clock: clockOf(stored.graph, stored.id), tick } } : {}) } }) } catch { /* said by who changed it */ } }, clock = () => w.postMessage({ clock: clockOf(stored.graph, stored.id) })
   const off = stored.graph.follow(stored.id, () => { clearTimeout(t); t = setTimeout(() => { load(); clock() }, 60) }); let t: NodeJS.Timeout
   const one = { peer: { id: `server${stored.id}`, name: 'This server', host: false, kind: 'server' as const }, caller, may: stored.may(caller), stop }
   function stop() { off(); clearTimeout(t); void w.terminate(); serving.delete(stored.id) }
-  w.on('message', m => { if (m.failed) r.all({ failed: m.failed }); else if (r.host === one.peer.id) r.bytes(m.kind, m.bytes) }); w.on('error', e => { log('A session stopped here:', (e as Error).message); r.leave(one) })
-  serving.set(stored.id, () => r.leave(one)); r.join(one); load(r.saved?.subarray(1)); clock(); r.give(one)
+  w.on('message', m => { if (m.failed) r.all({ failed: m.failed }); else if (m.tick !== undefined) { if (r.host === one.peer.id && stored.tick !== m.tick) { stored.tick = m.tick; stored.save() } } else if (r.host === one.peer.id) r.bytes(m.kind, m.bytes) }); w.on('error', e => { log('A session stopped here:', (e as Error).message); r.leave(one) })
+  serving.set(stored.id, () => r.leave(one)); r.join(one); load(r.saved?.subarray(1), stored.tick); clock(); r.give(one)
 }
 
 // ---- What a page asks ----
@@ -46,10 +47,10 @@ const asks: Asks = {
   serve: ({ room, caller }, { on }) => { only(caller.names); if (on) serve(room); else serving.get(room.stored.id)?.(); return !!on },
   drop: ({ room, stored, caller }) => { only(caller.names); models.hush(stored.id); serving.get(stored.id)?.(); for (const p of [...room.peers]) p.socket?.close(); store.drop(stored.id); return null },
 }
-const said = (r: Room, text: string, name: string, may: { run: boolean, edit: boolean }) => {
+const said = (r: Room, text: string, name: string, may: { run: boolean, edit: boolean }, about?: unknown) => {
   // The model is its owner's: others talk to it only where that was allowed, and never while it can write in the repository.
   const allowed = may.run || (may.edit && (r.stored.graph.at(`${r.stored.id}/allow`).one?.value as { talk?: boolean } | undefined)?.talk === true && !models.works())
-  if (allowed && !text.startsWith('//')) models.talk(r, text, name)
+  if (allowed && !text.startsWith('//')) models.talk(r, meant(r.stored, text, about), name)
 }
 const make = (preset?: string) => { const s = store.make(); s.commit(usePreset(s.graph, s.id, PRESETS.find(p => p.id === preset) ?? PRESETS.find(p => p.id === 'gravity.rest')!), '@physics', 'physics', '-'); return s }
 

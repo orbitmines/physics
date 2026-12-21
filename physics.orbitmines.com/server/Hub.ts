@@ -54,7 +54,7 @@ export type Asks = Record<string, (o: { stored: Stored, room: Room, caller: Call
 /** Tickets for what a page loads by address: recordings. They hold for as long as the page is open. */
 export const tickets = new Set<string>()
 
-export function connect(socket: Socket, here: boolean, asks: Asks, said: (room: Room, text: string, name: string, may: One['may']) => void) {
+export function connect(socket: Socket, here: boolean, asks: Asks, said: (room: Room, text: string, name: string, may: One['may'], about?: unknown) => void) {
   let at: Room | undefined, one: One | undefined; const ticket = randomBytes(16).toString('base64url'); tickets.add(ticket)
   const send = (x: Down) => socket.send(JSON.stringify(x))
   socket.onmessage = text => {
@@ -65,20 +65,21 @@ export function connect(socket: Socket, here: boolean, asks: Asks, said: (room: 
         const may = s.may(caller); if (!may.look) return send({ failed: 'This link doesn\'t open this session' })
         const me = randomBytes(5).toString('hex'), entries: [string, unknown][] = []; for (const x of s.graph.walk(s.id)) if (!x.split('/').includes(WHO)) for (const e of s.graph.at(x)) entries.push([x, e])
         at = room(s); one = { socket, caller, may, peer: { id: me, name: String(m.name ?? '').slice(0, 40) || 'Someone', host: false, kind: 'page' } }
-        send({ welcome: { id: s.id, me, may, entries, here: caller.names.has(HERE), ticket } }); send({ steps: s.shown() }); at.join(one); if (at.saved && at.host !== me) socket.bytes(at.saved); return
+        send({ welcome: { id: s.id, me, may, entries, here: caller.names.has(HERE), ticket, tick: s.tick } }); send({ steps: s.shown() }); at.join(one); if (at.saved && at.host !== me) socket.bytes(at.saved); return
       }
       if (!at || !one) return
       const s = at.stored
       if ('commit' in m) { const bad = check(s, one.caller, m.commit); if (bad) return send({ failed: bad }); s.commit(cleaned(m.commit), one.peer.id, one.peer.name, String(m.what ?? '').slice(0, 120)) }
       else if ('undo' in m || 'redo' in m) { if (!one.may.edit) return send({ failed: 'You may look here, and not change it' }); const id = 'undo' in m ? m.undo : (m as { redo?: string }).redo; s.undo(typeof id === 'string' && id ? id : undefined, 'redo' in m) }
       else if ('view' in m) { if (Array.isArray(m.view) && m.view.length <= 12 && m.view.every(x => typeof x === 'number')) { one.peer.view = m.view; at.all({ view: m.view, of: one.peer.id }, one) } }
+      else if ('tick' in m) { if (at.host === one.peer.id && Number.isSafeInteger(m.tick) && m.tick >= 0 && s.tick !== m.tick) { s.tick = m.tick; s.save() } }
       else if ('takeover' in m) { if (one.may.edit) at.give(one) }
       else if ('answer' in m) at.asked.get(String(m.answer))?.(m.value)
       else if ('ask' in m) {
         const n = m.n, f = Object.hasOwn(asks, m.ask) ? asks[m.ask] : undefined; if (!f) return send({ failed: 'That can\'t be asked', n })
         void Promise.resolve().then(() => f({ stored: s, room: at!, caller: one!.caller, name: one!.peer.name, may: one!.may }, (m as { args?: Record<string, Value> }).args ?? {})).then(answer => send({ answer: answer ?? null, n }), e => send({ failed: (e as Error).message, n }))
       }
-      if ('commit' in m) for (const c of m.commit) if (c.at.startsWith(`${s.id}/talk/`)) { const v = c.add?.[0]?.value as { text?: string } | undefined; if (typeof v?.text === 'string') said(at, v.text.slice(0, 20_000), one.peer.name, one.may) }
+      if ('commit' in m) for (const c of m.commit) if (c.at.startsWith(`${s.id}/talk/`)) { const v = c.add?.[0]?.value as { text?: string, about?: unknown } | undefined; if (typeof v?.text === 'string') said(at, v.text.slice(0, 20_000), one.peer.name, one.may, v.about) }
     } catch (e) { log('A message could not be followed:', e); send({ failed: 'That could not be done' }) }
   }
   // Only from the one whose machine runs it: a picture (1), or the whole world (2).

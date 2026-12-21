@@ -78,3 +78,24 @@ test('beginning and seeing sessions is for who has it running', async () => {
   for (const path of ['/recordings/gravity.rain/meta.json', '/recordings/..%2f..%2f/package.json?t=x', '/.data/owner', '/server/main.ts', '/%2e%2e/package.json']) assert.ok([400, 403, 404].includes((await fetch(base + path)).status), path)
   const a = await dial(s.id, s.key), t = a.first.welcome.ticket; for (const p of ['..%2f..', '%2e%2e']) assert.equal((await fetch(`${base}/recordings/${p}/package.json?t=${t}`)).status, 404)
 })
+test('what is described reaches a model with what it is about, and what it offers is there to pick from', async () => {
+  // A stand-in for a model: it does what the test says, and keeps what it was told.
+  const { createServer: http } = await import('node:http'), told: string[] = []; let turn: { name: string, args: unknown }[] = []
+  const model = http(async (q, r) => { let t = ''; for await (const x of q) t += x; const { messages } = JSON.parse(t), after = messages.slice(messages.findLastIndex((m: Any) => m.role === 'user')); if (after.length === 1) told.push(after[0].content); else told.push(`→ ${after.at(-1).content}`); const next = turn[after.filter((m: Any) => m.role === 'tool').length], message = next ? { role: 'assistant', content: null, tool_calls: [{ index: 0, id: `c${told.length}`, type: 'function', function: { name: next.name, arguments: JSON.stringify(next.args) } }] } : { role: 'assistant', content: 'Made as said' }; r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify({ choices: [{ message }] })) })
+  await new Promise<void>(r => model.listen(0, '127.0.0.1', r)); const { port } = model.address() as { port: number }
+  try {
+    const s = await begin(), a = await dial(s.id, s.key, false), was = await a.ask('models'); await a.ask('model', { use: 'chat', chat: { url: `http://127.0.0.1:${port}/v1`, model: 'x', name: 'Stand-in' } })
+    const say = async (text: string, about: unknown, does: typeof turn) => { turn = does; told.length = 0; const w = a.next(m => m.commit?.some((c: Commit) => (c.add?.[0]?.value as Any)?.who === '@model:Stand-in' && (c.add![0].value as Any).text === 'Made as said')); a.send({ commit: [a.graph.set(`${s.id}/talk/${Date.now()}x`, { who: a.me, name: 'One', text, when: Date.now(), about } as unknown as Value)] }); await w }
+    const [k] = a.graph.children(`${s.id}/theory/rules`); await say('only when both are lit', { kind: 'rule', key: k, chosen: { where: 'r < 2' } }, []); assert.match(told[0], /only when both are lit/); assert.ok(told[0].includes(`with key ${k}`) && told[0].includes('rule /') && told[0].includes('r < 2'))
+    await say('a ball', { kind: 'space' }, [{ name: 'space', args: { keep: 'r < 5' } }]); assert.equal((a.graph.at(`${s.id}/space`).one?.value as Any).keep, 'r < 5'); assert.match(told[1], /"points"/)
+    await say('the skin', { kind: 'points' }, [{ name: 'choose', args: { points: { where: 'r > 4' } } }]); assert.deepEqual((a.graph.at(`${s.id}/chosen`).one?.value as Any).points, { where: 'r > 4' })
+    const does = (keep: string) => [{ tool: 'space', args: { keep: 'r < 3' } }, { tool: 'space', args: { keep } }, { tool: 'body', args: { name: 'New', points: { where: 'r < 1' } } }], before = JSON.stringify(a.graph.at(`${s.id}/space`).one?.value)
+    await say('something round', { kind: 'space' }, [{ name: 'offer', args: { question: 'Which?', options: [{ name: 'Bad', does: [{ tool: 'space', args: { keep: 'nonsense(' } }] }, { name: 'B', does: does('r < 4') }] } }, { name: 'offer', args: { question: 'Which?', options: [{ name: 'A', does: does('r < 6') }, { name: 'B', does: does('r < 4') }] } }])
+    assert.match(told[1], /"Bad" can't be done/); const o = a.graph.at(`${s.id}/offer`).one?.value as Any; assert.equal(o.options.length, 2); assert.equal(JSON.stringify(a.graph.at(`${s.id}/space`).one?.value), before, 'offering changes nothing'); assert.deepEqual(o.options[0].does.filter((d: Any) => d.at === `${s.id}/space`).map((d: Any) => d.value.keep), ['r < 6'])
+    await say('do it for me', {}, [{ name: 'offer', args: { options: [{ name: 'A', does: [{ tool: 'undo', args: {} }] }, { name: 'B', does: does('r < 4') }] } }]); assert.match(told[1], /can't be offered/)
+    await a.ask('model', was)
+  } finally { model.close(); model.closeAllConnections() }
+})
+test('a session goes on from where it was', async () => {
+  const s = await begin(), a = await dial(s.id, s.key), w = await dial(s.id, (await a.ask('links')).look); w.send({ tick: 9 }); a.send({ tick: 41 }); await a.ask('links'); await w.ask('links'); a.ws.close(); w.ws.close(); await new Promise(r => setTimeout(r, 100)); assert.equal((await dial(s.id, s.key)).first.welcome.tick, 41)
+})

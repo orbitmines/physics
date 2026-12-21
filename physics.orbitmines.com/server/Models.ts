@@ -82,7 +82,7 @@ function chat(room: Room): Talking {
     try {
       if (!model) throw new Error('Say which model to ask, in the settings of this conversation')
       for (let n = 0; n < 40; n++) {
-        const r = await fetch(`${url.replace(/\/$/, '')}/chat/completions`, { method: 'POST', signal: stop.signal, headers: { 'content-type': 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ model, messages: messages.slice(0, 1).concat(messages.slice(1).slice(-80)), tools: tools(true).filter(t => t.name !== 'picture').map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.schema } })) }) })
+        const r = await fetch(`${url.replace(/\/$/, '')}/chat/completions`, { method: 'POST', signal: stop.signal, headers: { 'content-type': 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ model, messages: recent(messages), tools: tools(true).filter(t => t.name !== 'picture').map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.schema } })) }) })
         if (!r.ok) throw new Error(`${name} answered ${r.status}: ${(await r.text()).slice(0, 300)}`)
         const m = ((await r.json()) as any).choices?.[0]?.message; if (!m) throw new Error(`${name} said nothing`); messages.push(m)
         if (!m.tool_calls?.length) { if (m.content) said(stored, name, String(m.content)); break }
@@ -98,3 +98,5 @@ function chat(room: Room): Talking {
   return { ask(x, from) { turn = turn.then(() => go(`${from}: ${x}`)) }, stop() { stop?.abort() }, end() { stop?.abort() } }
 }
 export { log }
+/** The last of a conversation, from where someone spoke: an answer of a tool without its question is refused by most. */
+function recent(all: any[]) { const last = all.slice(1).slice(-80), from = last.findIndex(m => m.role === 'user'); return [all[0], ...(from > 0 ? last.slice(from) : last)] }

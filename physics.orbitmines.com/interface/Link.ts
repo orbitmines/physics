@@ -3,11 +3,11 @@ import { useSyncExternalStore } from 'react'
 import { Graph, type Commit, type Entry, type Value } from '../ray/Graph.ts'
 import { system } from '../ray/Access.ts'
 import type { Instance } from '../ray/Ray.ts'
-import { clockOf, levelOf, lookOf, setupOf, session, type Down, type Peer, type Session, type Step, type Up } from '../session/Session.ts'
+import { clockOf, key, levelOf, lookOf, setupOf, session, type About, type Down, type Peer, type Session, type Step, type Up } from '../session/Session.ts'
 import type { Shown, Saved } from '../session/Runner.ts'
 import { spaceOf } from '../session/Runner.ts'
 import { unpack } from '../session/Pack.ts'
-import type { Space } from '../physics/Space.ts'
+import type { Selection, Space } from '../physics/Space.ts'
 import type { Setup } from '../physics/World.ts'
 void system
 type Saying = { id: string, text: string, tool?: string, name: string }
@@ -47,8 +47,17 @@ export class Link implements Instance {
   private said = ''
   private t?: ReturnType<typeof setTimeout>
   private away = 500
+  /** Where it was when it was last run, before anything is shown here. */
+  private was = 0
+  private told = -1
+  private telling?: ReturnType<typeof setTimeout>
+  /** What is chosen in space here: said along with anything said. */
+  chosen: Selection | null = null
   private readonly name: () => string
-  constructor(id: string, key: string | undefined, name: () => string) { this.id = `@${id}`; this.key = key; this.name = name; this.session = session(this, this.id); this.connect(); this.graph.follow(this.id, () => this.changed()) }
+  constructor(id: string, key: string | undefined, name: () => string) { this.id = `@${id}`; this.key = key; this.name = name; this.session = session(this, this.id); this.connect(); this.graph.follow(this.id, () => this.changed())
+    // A page that is left may be kept by the browser with its connection open: it would go on running what nobody sees.
+    addEventListener('pagehide', () => { this.where(); this.socket?.close() }); addEventListener('pageshow', e => { if (e.persisted && !this.socket && !this.gone) this.connect() })
+  }
 
   // ---- Following ----
   bump = () => { this.version++; this.listeners.forEach(f => f()) }
@@ -60,13 +69,13 @@ export class Link implements Instance {
   private connect() {
     const s = this.socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ray`); s.binaryType = 'arraybuffer'
     s.onopen = () => this.send({ hello: this.id, key: this.key, name: this.name() })
-    s.onclose = () => { this.socket = undefined; if (this.gone) return; this.joined = false; this.peers = []; this.host = ''; this.decide(); this.bump(); setTimeout(() => this.connect(), this.away = Math.min(8000, this.away * 1.6)) }
+    s.onclose = () => { this.socket = undefined; if (this.gone) return; this.joined = false; this.peers = []; this.host = ''; this.decide(); this.bump(); setTimeout(() => { if (!this.socket && !this.gone) this.connect() }, this.away = Math.min(8000, this.away * 1.6)) }
     s.onmessage = ({ data }) => typeof data === 'string' ? this.got(JSON.parse(data)) : void this.bytes(new Uint8Array(data as ArrayBuffer))
   }
   send(x: Up) { if (this.socket?.readyState === 1) this.socket.send(JSON.stringify(x)) }
   ask<T = any>(what: string, args: Record<string, unknown> = {}): Promise<T> { const n = ++this.n; if (this.socket?.readyState !== 1) return Promise.reject(new Error('Not connected')); this.send({ ask: what, args: args as Record<string, Value>, n }); return new Promise((a, b) => this.asked.set(n, [a, b])) }
   private got(m: Down) {
-    if ('welcome' in m) { const w = m.welcome; this.me = w.me; this.may = w.may; this.here = w.here; this.ticket = w.ticket; this.joined = true; this.away = 500; this.graph.replace(this.id, Infinity, w.entries as [string, Entry][]); this.changed() }
+    if ('welcome' in m) { const w = m.welcome; this.me = w.me; this.may = w.may; this.here = w.here; this.ticket = w.ticket; this.was = w.tick ?? 0; this.joined = true; this.away = 500; this.graph.replace(this.id, Infinity, w.entries as [string, Entry][]); this.changed() }
     else if ('commit' in m) { if (m.who !== this.me) for (const c of m.commit) this.graph.apply(c) }
     else if ('peers' in m) { this.peers = m.peers; this.host = m.host; for (const p of m.peers) if (p.view) this.views.set(p.id, p.view); this.decide() }
     else if ('steps' in m) this.steps = m.steps
@@ -79,9 +88,13 @@ export class Link implements Instance {
   }
   private async bytes(x: Uint8Array) {
     if (x[0] === 2) { this.saved = x.slice(1); return }
-    if (this.running) return
-    try { this.show(await unpack<Shown>(x.subarray(1))) } catch { /* the next one */ }
+    // One at a time, and only the latest of those that came meanwhile: else a slow device falls behind, or shows them out of order.
+    this.coming = x; if (this.opening) return; this.opening = true
+    while (this.coming) { const next = this.coming; this.coming = undefined; if (this.running) break; try { const s = await unpack<Shown>(next.subarray(1)); if (!this.running) this.show(s) } catch { /* the next one */ } }
+    this.coming = undefined; this.opening = false
   }
+  private coming?: Uint8Array
+  private opening = false
   commit(...commits: Commit[]) { this.done('', ...commits) }
   /** Done here at once, and sent: what it was is said beside it, so that it can be found and undone. */
   done(what: string, ...commits: Commit[]) {
@@ -89,6 +102,10 @@ export class Link implements Instance {
     if (!this.joined) return this.tell('Not connected: nothing is changed until it is again')
     for (const c of commits) this.graph.apply({ ...c, who: this.me, when: Date.now() }); this.send({ commit: commits, what })
   }
+  /** Whether a model may be talked to here: whoever has this running, and others where they said so. */
+  get talks() { return this.may.edit && (this.here || (this.graph.at(`${this.id}/allow`).one?.value as { talk?: boolean } | undefined)?.talk === true) }
+  /** Said in the conversation, about some part of the session where that is given. Its key there. */
+  say(text: string, about: About = {}) { const when = Date.now(), k = `${when}${key()}`, of = { ...about, ...(this.chosen && JSON.stringify(this.chosen).length < 20000 ? { chosen: this.chosen } : {}) }; this.commit(this.graph.set(`${this.id}/talk/${k}`, { who: this.me, name: this.name(), text: text.trim(), when, ...(Object.keys(of).length ? { about: of } : {}) } as unknown as Value)); return k }
   undo(id?: string) { this.send({ undo: id ?? '' }) }
   redo(id?: string) { this.send({ redo: id ?? '' }) }
 
@@ -99,7 +116,7 @@ export class Link implements Instance {
     const run = this.joined && this.host === this.me || !this.host || !this.joined
     if (run !== this.running) {
       this.running = run
-      if (run) { this.worker = new Worker('/runner.js', { type: 'module' }); this.worker.onmessage = e => this.ran(e.data); this.worker.onerror = e => { this.problem = e.message || 'The runner did not start'; this.bump() }; this.said = ''; this.load(this.saved) } else { this.worker?.terminate(); this.worker = undefined }
+      if (run) { this.worker = new Worker('/runner.js', { type: 'module' }); this.worker.onmessage = e => this.ran(e.data); this.worker.onerror = e => { this.problem = e.message || 'The runner did not start'; this.bump() }; this.said = ''; this.load(this.saved, this.shown?.tick ?? this.was) } else { this.worker?.terminate(); this.worker = undefined }
     }
     this.worker?.postMessage({ sharing: this.host === this.me && this.peers.length > 1 })
   }
@@ -109,17 +126,19 @@ export class Link implements Instance {
     if (m.failed) { this.problem = m.failed; this.bump() }
     if (m.state !== undefined) { this.wants.get(m.state)?.(m.saved!); this.wants.delete(m.state) }
   }
-  private show(s: Shown) { this.shown = s; this.shownAt = performance.now(); this.moments.forEach(f => f()) }
+  private show(s: Shown) { this.shown = s; this.shownAt = performance.now(); if (this.running && this.told !== s.tick) this.telling ??= setTimeout(() => this.where(), 1500); this.moments.forEach(f => f()) }
+  /** Which tick it is at, for whoever goes on with it. */
+  private where() { clearTimeout(this.telling); this.telling = undefined; if (this.running && this.joined && this.shown && this.told !== this.shown.tick) this.send({ tick: this.told = this.shown.tick }) }
   readonly moments = new Set<() => void>()
   state(): Promise<Saved[]> { if (!this.worker) return Promise.reject(new Error('Another page runs this: take it over first')); const n = ++this.n; this.worker.postMessage({ state: n }); return new Promise(r => this.wants.set(n, r)) }
   private changed() { clearTimeout(this.t); this.t = setTimeout(() => this.load(), 40); this.bump() }
-  private load(from?: Uint8Array) {
+  private load(from?: Uint8Array, tick?: number) {
     if (!this.graph.has(`${this.id}/space`)) return
     try {
       const setup = setupOf(this.graph, this.id), level = levelOf(this.graph, this.id), clock = clockOf(this.graph, this.id), text = JSON.stringify([setup, level, lookOf(this.graph, this.id).exposure]), shape = JSON.stringify([setup.space, setup.events.filter(e => ['join', 'part', 'remove'].includes(e.edit.do))])
       if (shape !== this.shape) { this.space = spaceOf(setup); this.shape = shape }
       this.setup = setup
-      if (text !== this.said || from) { this.said = text; this.worker?.postMessage({ load: { setup, level, exposing: lookOf(this.graph, this.id).exposure, from } }) }
+      if (text !== this.said || from || tick !== undefined) { this.said = text; this.worker?.postMessage({ load: { setup, level, exposing: lookOf(this.graph, this.id).exposure, from, ...(tick ? { on: { clock, tick } } : {}) } }) }
       this.worker?.postMessage({ clock }); if (!this.worker) this.problem = ''
     } catch (e) { this.problem = (e as Error).message }
     this.bump()

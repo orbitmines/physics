@@ -11,6 +11,7 @@ import { LANGUAGES } from '../languages/index.ts'
 import type { Language } from '../languages/Language.ts'
 import { THEORIES, key, readingsOf, rulesOf, theoryOf, useTheory, type Shape } from '../session/Session.ts'
 import { Button, Dot, Drawn, Icon, One, Ray, Text, copy } from './parts.tsx'
+import { Describe } from './Describe.tsx'
 import type { Link } from './Link.ts'
 type Entry = [string, Shape['theory']['rules'][string]]
 
@@ -33,6 +34,7 @@ export function Rules({ link, now }: { link: Link, now: number }) {
     {view === 'equation' ? <Equation t={theoryOf(graph, id)} readings={readings} /> : view === 'text' ? <Whole link={link} t={t} /> : <>
       {entries.map((e, i) => <Card key={e[0]} link={link} t={t} entry={e} entries={entries} i={i} readings={readings} now={e[1].on !== false && entries.slice(0, i).filter(x => x[1].on !== false).length === now} />)}
       {adding ? <div className="chips wide">{NEW.map(n => <button type="button" className="chip" key={n.name} onClick={() => { const program = read.rule(n.text); setAdding(false); link.done(`added ${program.id}`, graph.set(`${id}/theory/rules/${key()}`, { program, order: entries.length, on: true } as unknown as Value)) }}>{n.name}</button>)}</div> : <Button icon="add" small title="Another rule" act={() => setAdding(true)}>Another rule</Button>}
+      <Describe link={link} kind="newrule" />
       <Open link={link} readings={readings} />
     </>}
   </div>
@@ -44,8 +46,9 @@ function Card({ link, t, entry: [k, r], entries, i, readings, now }: { link: Lin
   const move = (by: number) => { const o = entries[i + by]; if (o) link.done(`moved ${rule.id}`, graph.set(at, { ...r, order: i + by } as unknown as Value), graph.set(`${id}/theory/rules/${o[0]}`, { ...o[1], order: i } as unknown as Value), ...entries.flatMap(([x, e], n) => n === i || n === i + by || e.order === n ? [] : [graph.set(`${id}/theory/rules/${x}`, { ...e, order: n } as unknown as Value)])) }
   return <article className={`card${r.on === false ? ' off' : ''}${now ? ' next' : ''}`}>
     <header><button type="button" className="switch" title={r.on === false ? 'Off: it is not run' : 'On'} aria-pressed={r.on !== false} onClick={() => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, graph.set(at, { ...r, on: r.on === false } as unknown as Value))} /><b>{rule.id}</b><span>{rule.name}</span><i />
-      <Button icon="flip" small title="Turn it round: the same rule as text, and in other languages" on={side !== 'drawn'} act={() => setSide(side === 'drawn' ? 'text' : 'drawn')} /><Button icon="more" small title="More" on={open} act={() => setOpen(!open)} /></header>
+      <Button icon="flip" small title="Turn it round: the same rule as text, and in other languages" on={side !== 'drawn'} act={() => setSide(side === 'drawn' ? 'text' : 'drawn')} /><Button icon="more" small title="More: say what it should do, copy it, move it" on={open} act={() => setOpen(!open)} /></header>
     {open && <div className="chips"><button type="button" className="chip" disabled={!i} onClick={() => move(-1)}>Earlier</button><button type="button" className="chip" disabled={i === entries.length - 1} onClick={() => move(1)}>Later</button><button type="button" className="chip" onClick={() => link.done(`copied ${rule.id}`, graph.set(`${id}/theory/rules/${key()}`, { ...r, order: i + .5, program: { ...rule, id: rule.id + "'" } } as unknown as Value))}>Twice</button><button type="button" className="chip" onClick={() => link.done(`took away ${rule.id}`, graph.drop(at))}>Take away</button></div>}
+    {open && <Describe link={link} kind="rule" of={k} />}
     {side !== 'drawn' ? <Sides t={t} i={i} side={side} setSide={setSide} rule={rule} set={x => { const program = read.rule(x), n = { ...t, rules: t.rules.map((q, j) => j === i ? program : q) }; tried(n); link.done(`wrote ${program.id} ${program.name}`, graph.set(at, { ...r, program } as unknown as Value)) }} />
       : typeof all === 'string' ? <p className="bad">{all}</p> : d ? <Edit key={d.of} t={t} d={d} set={change} /> : <div className="cases">{all.map((c, n) => <div className="case" key={n}><Drawn of={c.before} scale={24} /><span className="to">→</span><div>{c.after.slice(0, 4).map((a, m) => <div key={m} className="after"><Drawn of={a.picture} scale={24} />{a.share < .999 && <small>{Math.round(a.share * 100)}%</small>}</div>)}{c.after.length > 4 && <small>and {c.after.length - 4} more</small>}</div>{c.note && <small className="note">{c.note}</small>}</div>)}{!all.length && <p className="note">Nothing changes in any case it can meet.</p>}</div>}
   </article>
