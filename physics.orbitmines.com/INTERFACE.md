@@ -29,10 +29,10 @@ generating the pictures applies the edits on top of it.
 - [x] Shapes, sending, signs, start, slices, drawn-as and the words offered are made from the space's dimension and the theory's fields (session/Offers.ts, tested in every D).
 
 ### Space (world: first stage, "From")
-- [ ] Geometry as pictures of a point's ways (they are), not names; chosen on the tile.
+- [x] Geometry as pictures of a point's ways, chosen on the tile.
 - [x] Size as scrubbed numbers, one per axis there is (1, 2 or 3), each with its ends beside it (○ ends, ↻ round again, ⟲ turned over: a click goes to the next). Dragging the edge of space on the stage: still to do.
 - [x] Ends beside each axis's size, as above.
-- [ ] "Only where" as a shape drawn on the stage (the dial: *keep only inside this*), the formula shown and editable under it; examples made from D (no `z` in 2D, no `y` on a line).
+- [x] "Only where" from the dial on a point (*keep only a ball/disc/stretch round here*), the formula editable on the space tile; examples from D.
 - [x] "Drawn as" only those that fit D: a line as a circle or a wave, a plane rolled, bent or twisted, space dented or saddled.
 - [x] Changing D carries every formula with it (bodies, start, look; by hand or by the model): up stays up (z ↔ y), an axis that is gone is 0, a slice across it is dropped; a formula reading an axis the space has not is said on its tile.
 
@@ -46,7 +46,7 @@ generating the pictures applies the edits on top of it.
 - [x] Words: examples made from D and the carried fields.
 
 ### How it begins (world: "From")
-- [ ] What is lit at the start painted on the stage (brush on the dial), the formula under it; examples from D.
+- [x] What is lit at the start from the dial on a point (*lit at the start round here*), its formula on its tile; examples from D. A brush that paints it: still to do.
 - [x] Things done by hand on a line of time in their tile: each a mark at its tick, dragged in time, clicked to show where; the dial on a point adds one.
 - [x] Seed scrubbed, *another* for a new one.
 
@@ -64,7 +64,7 @@ generating the pictures applies the edits on top of it.
 ### How it is seen (world: "Seen as")
 - [x] **As layers**: points, rays, edges, folded points, inside (a slice), a shape beside it — each a tile with its eye; what points show chosen with its colour, only what the theory carries.
 - [x] Size and strength scrubbed on the points layer.
-- [ ] Slices from the dial on the stage (*look inside from here*), offered from D.
+- [x] Slices from the dial on a point (*look inside, through here*), only where there is a z.
 - [x] Run as rays / field / both: under *Run by*.
 
 ### Measuring and data (world: "Measured")
