@@ -6,7 +6,7 @@ import { config, log } from './config.ts'
 export async function pages() {
   const files = new Map<string, Uint8Array>(), out = join(config.here, '.out')
   const context = await esbuild.context({
-    entryPoints: { app: join(config.here, 'interface/main.tsx'), runner: join(config.here, 'interface/runner.worker.ts'), visual: join(config.here, 'interface/visual.worker.ts'), make: join(config.here, 'interface/make.worker.ts'), style: join(config.here, 'interface/style.css') }, bundle: true, format: 'esm', write: false, outdir: out, target: 'es2022', jsx: 'automatic', loader: { '.ray': 'text' }, minify: !config.watch, sourcemap: config.watch ? 'inline' : false, define: { 'process.env.NODE_ENV': config.watch ? '"development"' : '"production"' }, logLevel: 'warning', logOverride: { 'duplicate-object-key': 'silent', 'duplicate-class-member': 'silent' },
+    entryPoints: { runner: join(config.here, 'interface/runner.worker.ts'), visual: join(config.here, 'interface/visual.worker.ts'), make: join(config.here, 'interface/make.worker.ts'), style: join(config.here, 'interface/style.css') }, bundle: true, format: 'esm', write: false, outdir: out, target: 'es2022', jsx: 'automatic', loader: { '.ray': 'text' }, minify: !config.watch, sourcemap: config.watch ? 'inline' : false, define: { 'process.env.NODE_ENV': config.watch ? '"development"' : '"production"' }, logLevel: 'warning', logOverride: { 'duplicate-object-key': 'silent', 'duplicate-class-member': 'silent' },
     plugins: [{
       // The repository's measuring scripts in a browser: node's files and paths are the server's, and what they import by a path
       // made at run time is imported where it is.

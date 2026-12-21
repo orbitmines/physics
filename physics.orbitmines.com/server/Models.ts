@@ -53,7 +53,7 @@ function claude(room: Room): Talking {
   const start = () => {
     const files = repository ? ['Read', 'Glob', 'Grep', 'Edit', 'Write'] : []
     const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--mcp-config', file, '--strict-mcp-config', '--setting-sources', '', '--tools', files.join(','), '--allowedTools', ['mcp__physics', ...files].join(','), '--append-system-prompt', SYSTEM, ...(model ? ['--model', model] : []), ...(id ? ['--resume', id] : [])]
-    const env = own(), c = child = spawn(process.env.CLAUDE ?? 'claude', args, { cwd: repository ? config.repository : config.data, env, stdio: ['pipe', 'pipe', 'pipe'] }); let rest = ''
+    const env = own(), c = child = spawn(process.env.CLAUDE ?? 'claude', args, { cwd: repository ? config.repository : config.data, env: env as NodeJS.ProcessEnv, stdio: ['pipe', 'pipe', 'pipe'] }); let rest = ''
     c.on('error', e => { child = undefined; said(stored, name, (e as NodeJS.ErrnoException).code === 'ENOENT' ? 'Claude Code is not installed on the computer that serves this: `claude` was not found' : e.message, 'failed'); done() })
     c.stdin!.on('error', () => { }); c.stderr!.on('data', (x: Buffer) => { tail = (tail + x).slice(-1500) })
     c.stdout!.on('data', (x: Buffer) => { rest += x; for (let i; (i = rest.indexOf('\n')) >= 0; rest = rest.slice(i + 1)) try { read(JSON.parse(rest.slice(0, i))) } catch { /* not for us */ } })

@@ -2,17 +2,20 @@
   "name": "physics.orbitmines.com",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "dev": "node server/main.ts --watch",
-    "start": "node server/main.ts",
-    "share": "HOST=0.0.0.0 node server/main.ts",
+    "dev": "node --watch-path=server --watch-path=session --watch-path=ray --watch-path=physics --watch-preserve-output server/main.ts --watch",
+    "start": "next build && node server/main.ts",
+    "share": "next build && HOST=0.0.0.0 node server/main.ts",
     "check": "tsc --noEmit",
     "test": "node --test 'test/*.test.ts'",
     "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts"
   },
   "dependencies": {
     "esbuild": "^0.25.0",
+    "next": "^16.5.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

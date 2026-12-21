@@ -15,7 +15,7 @@ import { World } from '../physics/World.ts'
 let server: ChildProcess, base = '', owner = ''; const data = mkdtempSync(join(tmpdir(), 'physics-test-')), open: WebSocket[] = []
 before(async () => {
   const port = await new Promise<number>(r => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address() as { port: number }; s.close(() => r(port)) }) })
-  server = spawn(process.execPath, ['server/main.ts'], { cwd: join(import.meta.dirname, '..'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATA: data, PUBLIC_URL: '', CLAUDE: '/bin/false' }, stdio: 'pipe' }); base = `http://localhost:${port}`
+  server = spawn(process.execPath, ['server/main.ts'], { cwd: join(import.meta.dirname, '..'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NEXT_DIST: '.next-test', DATA: data, PUBLIC_URL: '', CLAUDE: '/bin/false' }, stdio: 'pipe' }); base = `http://localhost:${port}`
   await new Promise<void>((r, j) => { let t = ''; server.stdout!.on('data', x => { t += x; if (t.includes('Open ')) r() }); server.stderr!.on('data', x => { t += x }); server.on('exit', () => j(new Error(t))) }); owner = readFileSync(join(data, 'owner'), 'utf8').trim()
 })
 after(() => { for (const w of open) w.close(); server.kill(); rmSync(data, { recursive: true, force: true }) })

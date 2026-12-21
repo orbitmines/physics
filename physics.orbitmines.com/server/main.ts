@@ -1,6 +1,6 @@
 import './ray.ts'
 import http, { type IncomingMessage, type ServerResponse } from 'node:http'
-import { createReadStream, readFileSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import { addresses, config, local, log, named, owner } from './config.ts'
@@ -56,6 +56,12 @@ const said = (r: Room, text: string, name: string, may: { run: boolean, edit: bo
 const make = (preset?: string) => projects.made(preset); void usePreset; void PRESETS
 
 const app = await pages()
+// The page itself: Next, which in development puts it together again whenever a part of it changes (and keeps what is open).
+// Without a build of it (`next build`, which `npm start` makes) it is put together as it is asked for, as in development.
+const built = existsSync(join(config.here, process.env.NEXT_DIST ?? '.next', 'BUILD_ID')); if (!config.watch && !built) log('No build of the page (npm start makes one): it is put together as it is asked for')
+const { default: next } = await import('next'), site = next({ dev: config.watch || !built, dir: config.here, hostname: 'localhost', port: config.port }), page = site.getRequestHandler()
+await site.prepare()
+const PAGE_POLICY = config.watch ? POLICY.replace("script-src 'self' 'unsafe-eval'", "script-src 'self' 'unsafe-eval' 'unsafe-inline'") : POLICY.replace("script-src 'self' 'unsafe-eval'", "script-src 'self' 'unsafe-eval' 'unsafe-inline'")
 const server = http.createServer(async (q, r) => {
   try {
     r.setHeader('content-security-policy', POLICY); r.setHeader('x-content-type-options', 'nosniff'); r.setHeader('referrer-policy', 'no-referrer'); r.setHeader('cross-origin-resource-policy', 'same-origin')
@@ -137,7 +143,7 @@ const server = http.createServer(async (q, r) => {
       const at = projects.thumbAt(th[1], !!t?.here || me); if (!at) return end(r, 404)
       return void (r.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'private, max-age=60' }), createReadStream(at).pipe(r))
     }
-    if (q.method !== 'GET' && q.method !== 'HEAD') return end(r, 405)
+    if ((q.method !== 'GET' && q.method !== 'HEAD') && !path.startsWith('/__nextjs')) return end(r, 405)
     const [, id, file] = /^\/recordings\/([^/]+)\/([^/]+)$/.exec(path) ?? []
     if (id) {
       if (!tickets.has(url.searchParams.get('t') ?? '')) return end(r, 403); const at = recorded(decodeURIComponent(id), file); if (!at) return end(r, 404)
@@ -145,11 +151,14 @@ const server = http.createServer(async (q, r) => {
       r.writeHead(part ? 206 : 200, { 'content-type': TYPES[file.split('.').at(-1)!] ?? 'application/octet-stream', 'content-length': last - start + 1, 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=600', ...(part ? { 'content-range': `bytes ${start}-${last}/${size}` } : {}) }); return void createReadStream(at, { start, end: last }).pipe(r)
     }
     const got = app.file(path); if (got) return void r.writeHead(200, { 'content-type': TYPES[path.split('.').at(-1)!] ?? 'text/plain', 'cache-control': 'no-cache' }).end(got)
-    if (path === '/' || /^\/s\/[a-z0-9]{6,20}$/.test(path)) return void r.writeHead(200, { 'content-type': TYPES.html, 'cache-control': 'no-cache' }).end(readFileSync(join(config.here, 'interface/index.html')))
+    if (path === '/' || /^\/s\/[a-z0-9]{6,20}$/.test(path) || path.startsWith('/_next/') || path.startsWith('/__nextjs')) { r.setHeader('content-security-policy', PAGE_POLICY); return void page(q, r) }
     end(r, 404, 'There is nothing here')
   } catch (e) { if (!r.headersSent) end(r, e instanceof SyntaxError ? 400 : 500, 'That could not be done'); log('A request failed:', e) }
 })
+const pageSockets = site.getUpgradeHandler()
 server.on('upgrade', (q, stream, head) => {
+  // Next's own, which tells the page a part of it changed.
+  if (config.watch && q.url?.startsWith('/_next/') && named(q.headers.host)) return void pageSockets(q, stream, head)
   if (q.url !== '/ray' || !named(q.headers.host) || !q.headers.origin || !ours(q) || !q.headers['sec-websocket-key']) return void stream.end('HTTP/1.1 403 Forbidden\r\n\r\n')
   connect(new Socket(q, stream, head, 96e6), here(q), asks, said)
 })

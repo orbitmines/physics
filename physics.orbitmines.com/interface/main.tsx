@@ -130,7 +130,7 @@ function Palette({ of, close }: { of: { name: string, about: string, act: () => 
   return <div className="cover" onClick={e => { if (e.target === e.currentTarget) close() }}><div className="panel palette"><input autoFocus placeholder="Find a tool, a panel, something to start from" aria-label="Find" value={q} onChange={e => { setQ(e.target.value); setI(0) }} onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setI(Math.min(found.length - 1, i + 1)) } if (e.key === 'ArrowUp') { e.preventDefault(); setI(Math.max(0, i - 1)) } if (e.key === 'Enter') go(found[i]) }} /><div>{found.map((o, n) => <button type="button" key={o.name + n} className={n === i ? 'on' : ''} ref={e => { if (n === i) e?.scrollIntoView({ block: 'nearest' }) }} onPointerMove={() => setI(n)} onClick={() => go(o)}><b>{o.name}</b><small>{o.about}</small></button>)}{!found.length && <p className="note">Nothing by that name.</p>}</div></div></div>
 }
 
-function App() {
+export function App() {
   const id = /^\/s\/([a-z0-9]+)$/.exec(location.pathname)?.[1], [name, setName] = useState(() => kept.get('name') ?? 'Someone'), n = useRef(name), [bad, setBad] = useState(''); n.current = name
   const make = (id: string, key?: string) => new Link(id, key, () => n.current), [link, setLink] = useState(() => id ? make(id, decodeURIComponent(location.hash.slice(1)) || undefined) : null)
   // There is one page: where nothing else is asked for, it is this server's home, the inner solar system unless made into something else.
@@ -138,4 +138,4 @@ function App() {
   return link ? <Opened link={link} name={name} rename={x => { const y = x.trim().slice(0, 40) || 'Someone'; setName(y); kept.set('name', y) }} /> : <main className="begin wait"><div><h1><i />Physics</h1><p>{bad || 'Opening…'}</p></div></main>
 }
 function Opened(p: { link: Link, name: string, rename: (x: string) => void }) { useLink(p.link); return p.link.gone ? <main className="begin"><div><h1><i />Physics</h1><p>{p.link.problem}</p><p><a href="/">Home</a></p></div></main> : p.link.joined || p.link.graph.has(`${p.link.id}/space`) ? <World {...p} /> : <main className="begin wait"><div><h1><i />Physics</h1><p>Connecting…</p></div></main> }
-createRoot(document.getElementById('root')!).render(<App />); void StrictMode
+void StrictMode; void createRoot
