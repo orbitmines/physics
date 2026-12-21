@@ -218,6 +218,26 @@ and what each holds.
 
 ---
 
+## 6b. The levels part at the root, before rotation curves (2026-12-21)
+
+My C runs (sections 2, 5, 6) are not G: heading-keeping vacuum, no vacuum folds, swallow approximated. G's OWN World (generated package, rules
+patched at run time only; `small/hub-world.ts`, `beat-world.ts`, `beat-field.ts`):
+
+- The hub reading in G's World reaches .50, .11, .02, .007 at R 1-4 against .46, .05, 0, 0 as written. No field either way.
+- An empty World beats perfectly (all edges meet, all points made again, every tick). ONE body, even a dark one, melts the beat over the whole box in
+  ~10 ticks (lit 1 -> .36, 41% folded). Cause, switched off one at a time: the TURN. /1 writes a fold on every edge that met, /c moves rays through that
+  fresh record, /2 clears it: a ray out of the beat is turned 8 times in 9. Rays straight, the record weighing nothing, or the turn keeping the ray's
+  heading: the beat holds (.998), bright body too.
+- With the beat kept, the body is INVISIBLE (after /4 nothing lit anywhere; brightness .25 and 1 identical): /S.1 lights ways right after /2 has lit all of
+  them, and a World way holds ONE ray (`Ray.active` a boolean, `untangle` lets neither of two land).
+- The continuum (Field.ray) reads a way as a COUNT: a body's ray lands beside the beat's, survives the meeting that takes one pair, and moves at c-bar; and
+  `Field.straight` declares source rays straight and whole. Newton in the continuum comes from exactly these two; the World has neither.
+
+So the first disagreement between the levels is not about rotation curves: it is (1) whether a way holds one ray or many, and (2) whether a ray turned
+onto a folded way keeps its heading. Until the World and the continuum agree there, nothing about a_0 can be checked on both.
+
+---
+
 ## 7. What is derived, combined
 
 Pieces that DO come out of the rules (or of the hub reading, which the source itself states):
