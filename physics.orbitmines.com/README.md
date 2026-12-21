@@ -63,7 +63,7 @@ It then works in the session used last, or in one of its own with `?session=<id>
 Each is easy to turn round; say so if it should be otherwise.
 
 1. A change to rules, space or bodies starts the world again from tick 0. Lighting, darkening and folding by hand happen at the tick shown.
-2. Undo takes back the last thing anyone did, not only your own.
+2. Undo takes back only your own steps. A step of someone else can still be taken back by itself, from the list of what was done.
 3. What the rules leave open (may a way hold two rays, does a turn keep going…) is switched under the rules, with the reading of G's own code as the default.
 4. A link to take part can change everything but who may do what.
 5. Sessions are kept until you delete their file in `.data`.

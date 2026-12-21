@@ -49,7 +49,8 @@ test('nobody writes outside their session, or who may what', async () => {
 })
 test('what one does the other sees, and can take back', async () => {
   const s = await begin(), [a, b] = await Promise.all([dial(s.id, s.key), dial(s.id, s.key)]), was = a.graph.at(`${s.id}/seed`).one?.value, is = (v: Value) => (m: Any) => m.commit?.some((c: Commit) => c.at === `${s.id}/seed` && c.add?.some(x => x.value === v)); let w = b.next(is(77)); a.send({ commit: [a.graph.set(`${s.id}/seed`, 77)], what: 'took another seed' }); await w; assert.equal(b.graph.at(`${s.id}/seed`).one?.value, 77)
-  w = a.next(is(was as Value)); b.send({ undo: '' }); await w; assert.equal(a.graph.at(`${s.id}/seed`).one?.value, was); w = a.next(is(77)); b.send({ redo: '' }); await w; assert.equal(a.graph.at(`${s.id}/seed`).one?.value, 77)
+  b.send({ undo: '' }); await new Promise(r => setTimeout(r, 200)); assert.equal(a.graph.at(`${s.id}/seed`).one?.value, 77, 'only one\'s own steps');
+  w = a.next(is(was as Value)); a.send({ undo: '' }); await w; assert.equal(a.graph.at(`${s.id}/seed`).one?.value, was); w = a.next(is(77)); a.send({ redo: '' }); await w; assert.equal(a.graph.at(`${s.id}/seed`).one?.value, 77)
 })
 test('the first runs it; when that one leaves the next goes on with what it had', async () => {
   const s = await begin(), a = await dial(s.id, s.key, true, 'A'), look = (await a.ask('links')).look, w = await dial(s.id, look, true, 'W'), b = await dial(s.id, s.key, true, 'B'); assert.equal(b.peers().host, a.me)
@@ -98,4 +99,11 @@ test('what is described reaches a model with what it is about, and what it offer
 })
 test('a session goes on from where it was', async () => {
   const s = await begin(), a = await dial(s.id, s.key), w = await dial(s.id, (await a.ask('links')).look); w.send({ tick: 9 }); a.send({ tick: 41 }); await a.ask('links'); await w.ask('links'); a.ws.close(); w.ws.close(); await new Promise(r => setTimeout(r, 100)); assert.equal((await dial(s.id, s.key)).first.welcome.tick, 41)
+})
+
+test('undo takes back only one\'s own steps, also after coming back', async () => {
+  const { Stored } = await import('../server/Store.ts'), { Graph: _ } = await import('../ray/Graph.ts'); void _
+  const s = new Stored('@aaaaaaaaaa', 'k'); s.save = () => { }; const put = (at: string, v: number, who: string, by: string) => s.commit([s.graph.set(`${s.id}/${at}`, v)], who, who, 'x', by), at = (x: string) => s.graph.at(`${s.id}/${x}`).one?.value
+  put('seed', 1, 'tab1', 'A'); put('other', 2, 'tab2', 'B'); assert.ok(s.undo(undefined, false, 'A')); assert.equal(at('seed'), undefined); assert.equal(at('other'), 2)
+  assert.equal(s.undo(undefined, false, 'A'), false); assert.ok(s.undo(undefined, true, 'A')); assert.equal(at('seed'), 1); assert.ok(s.shown().every(x => !('by' in x)))
 })

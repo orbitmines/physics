@@ -11,7 +11,7 @@ import { config, log } from './config.ts'
 export const hashed = (key: string) => `#${createHash('sha256').update(key).digest('base64url')}`
 /** From the link that may change things follows the one that may only look; not the other way round. */
 export const viewing = (key: string) => createHash('sha256').update(`only looking:${key}`).digest('base64url').slice(0, 24)
-type Done = Step & { commits: Commit[], back: Commit[] }
+type Done = Step & { commits: Commit[], back: Commit[], /** Whose it is, also when they come back: never sent to others. */ by?: string }
 type Kept = { id: string, key: string, tick?: number, entries: [string, Entry][], steps: Done[] }
 const OPEN = /^(clock|look|talk|name|note|offer|chosen)(\/|$)/, ID = /^@[a-z0-9]{6,20}$/
 
@@ -29,7 +29,7 @@ export class Stored {
   onsteps: () => void = () => { }
   constructor(id: string, key: string) { this.id = id; this.key = key }
   get file() { return join(config.data, `${this.id.slice(1)}.json`) }
-  commit(commits: Commit[], who: string, name: string, what = '') {
+  commit(commits: Commit[], who: string, name: string, what = '', by = who) {
     const when = Date.now(), made = commits.map(c => ({ ...c, who, when })), back: Commit[] = []
     for (const c of made) { const gone = this.graph.apply(c); back.unshift({ id: c.id, at: c.at, remove: c.add?.map(a => a.id) ?? [] }, ...gone.map(({ at, entry }) => ({ id: c.id, at, add: [{ id: entry.id, value: entry.value }] }))) }
     const own = made.filter(c => !OPEN.test(c.at.slice(this.id.length + 1)))
@@ -37,19 +37,19 @@ export class Stored {
       const at = (cs: Commit[]) => [...new Set(cs.map(c => c.at))].sort().join(), last = this.steps.at(-1)
       // Dragging something is one step, not a hundred.
       if (last && !last.undone && last.who === who && when - last.when < 2000 && at(last.commits) === at(made) && last.what === what) { last.commits = made; last.when = when }
-      else { this.steps = [...this.steps.filter(s => !s.undone || s.when > when - 36e5), { id: randomBytes(6).toString('hex'), who, name, when, what: what || 'changed something', commits: made, back }].slice(-300) }
+      else { this.steps = [...this.steps.filter(s => !s.undone || s.when > when - 36e5), { id: randomBytes(6).toString('hex'), who, name, when, what: what || 'changed something', commits: made, back, by }].slice(-300) }
       this.onsteps()
     }
     this.onchange(made, who); this.save()
   }
-  /** What one step did is taken back, whatever was done after it; or done again. */
-  undo(id: string | undefined, again: boolean) {
-    const s = id ? this.steps.find(x => x.id === id) : again ? this.steps.find(x => x.undone && this.steps.slice(this.steps.indexOf(x)).every(y => y.undone)) : this.steps.filter(x => !x.undone).at(-1)
+  /** What one step did is taken back, whatever was done after it; or done again. Without saying which: the last of their own. */
+  undo(id: string | undefined, again: boolean, by?: string) {
+    const own = this.steps.filter(x => by === undefined || (x.by ?? x.who) === by), s = id ? this.steps.find(x => x.id === id) : again ? own.find((x, i) => x.undone && own.slice(i).every(y => y.undone)) : own.filter(x => !x.undone).at(-1)
     if (!s || !!s.undone !== again) return false
     const commits = again ? s.commits : s.back, when = Date.now(); for (const c of commits) this.graph.apply({ ...c, when }); s.undone = !again
     this.onchange(commits.map(c => ({ ...c, when })), s.who); this.onsteps(); this.save(); return s
   }
-  shown(): Step[] { return this.steps.slice(-100).map(({ commits: _, back: __, ...s }) => s) }
+  shown(): Step[] { return this.steps.slice(-100).map(({ commits: _, back: __, by: ___, ...s }) => s) }
   save() { this.used = Date.now(); this.timer ??= setTimeout(() => this.now(), 700) }
   now() {
     clearTimeout(this.timer); this.timer = undefined

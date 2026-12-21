@@ -1,6 +1,7 @@
 // This page's end of a session: a mirror of its graph, who else is there, and the world, run here or sent by who runs it.
 import { useSyncExternalStore } from 'react'
 import { Graph, type Commit, type Entry, type Value } from '../ray/Graph.ts'
+import { uuid } from '../ray/Location.ts'
 import { system } from '../ray/Access.ts'
 import type { Instance } from '../ray/Ray.ts'
 import { clockOf, key, levelOf, lookOf, setupOf, session, type About, type Down, type Peer, type Session, type Step, type Up } from '../session/Session.ts'
@@ -11,6 +12,7 @@ import type { Selection, Space } from '../physics/Space.ts'
 import type { Setup } from '../physics/World.ts'
 void system
 type Saying = { id: string, text: string, tool?: string, name: string }
+const self = () => { try { let x = localStorage.getItem('self'); if (!x) localStorage.setItem('self', x = `${uuid()}${uuid()}`); return x } catch { return undefined } }
 export class Link implements Instance {
   readonly graph = new Graph()
   readonly id: string
@@ -68,7 +70,7 @@ export class Link implements Instance {
   // ---- The server ----
   private connect() {
     const s = this.socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ray`); s.binaryType = 'arraybuffer'
-    s.onopen = () => this.send({ hello: this.id, key: this.key, name: this.name() })
+    s.onopen = () => this.send({ hello: this.id, key: this.key, self: self(), name: this.name() })
     s.onclose = () => { this.socket = undefined; if (this.gone) return; this.joined = false; this.peers = []; this.host = ''; this.decide(); this.bump(); setTimeout(() => { if (!this.socket && !this.gone) this.connect() }, this.away = Math.min(8000, this.away * 1.6)) }
     s.onmessage = ({ data }) => typeof data === 'string' ? this.got(JSON.parse(data)) : void this.bytes(new Uint8Array(data as ArrayBuffer))
   }

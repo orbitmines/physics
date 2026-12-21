@@ -132,7 +132,7 @@ function Curve({ rows, x }: { rows: Record<string, number>[], x: string }) {
 // ---- What was done ----
 export function History({ link }: { link: Link }) {
   const ago = (t: number) => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min` : s < 86400 ? `${Math.round(s / 3600)} h` : new Date(t).toLocaleDateString() }
-  return <><h2>What was done</h2><span className="chips"><Button small icon="undo" title="Take back the last" keys="Ctrl Z" act={() => link.undo()}>Undo</Button><Button small icon="redo" title="Do it again" act={() => link.redo()}>Again</Button></span>{!link.steps.length && <p className="note">Nothing yet.</p>}{[...link.steps].reverse().map(s => <div className={`line${s.undone ? ' undone' : ''}`} key={s.id}><b>{s.name}</b><span>{s.what}</span><small>{ago(s.when)}</small><Button icon={s.undone ? 'redo' : 'undo'} small title={s.undone ? 'Do it again' : 'Take only this back'} act={() => s.undone ? link.redo(s.id) : link.undo(s.id)} /></div>)}</>
+  return <><h2>What was done</h2><span className="chips"><Button small icon="undo" title="Take back the last you did" keys="Ctrl Z" act={() => link.undo()}>Undo</Button><Button small icon="redo" title="Do it again" act={() => link.redo()}>Again</Button></span>{!link.steps.length && <p className="note">Nothing yet.</p>}{[...link.steps].reverse().map(s => <div className={`line${s.undone ? ' undone' : ''}`} key={s.id}><b>{s.name}</b><span>{s.what}</span><small>{ago(s.when)}</small><Button icon={s.undone ? 'redo' : 'undo'} small title={s.undone ? 'Do it again' : 'Take only this back'} act={() => s.undone ? link.redo(s.id) : link.undo(s.id)} /></div>)}</>
 }
 
 // ---- To start from ----

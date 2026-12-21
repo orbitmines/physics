@@ -10,7 +10,7 @@ import { Store, hashed, viewing, type Stored } from './Store.ts'
 import { log, owner } from './config.ts'
 
 export const store = new Store()
-type One = { socket?: Socket, peer: Peer, caller: Caller, may: { look: boolean, edit: boolean, run: boolean }, stop?: () => void }
+type One = { socket?: Socket, peer: Peer, caller: Caller, by?: string, may: { look: boolean, edit: boolean, run: boolean }, stop?: () => void }
 export class Room {
   readonly peers = new Set<One>()
   host = ''
@@ -64,13 +64,13 @@ export function connect(socket: Socket, here: boolean, asks: Asks, said: (room: 
         if (at) return; const key = typeof m.key === 'string' ? m.key.slice(0, 200) : undefined, caller = callerOf(here, key), s = store.get(String(m.hello)); if (!s) return send({ failed: 'There is no such session here, or it was removed' })
         const may = s.may(caller); if (!may.look) return send({ failed: 'This link doesn\'t open this session' })
         const me = randomBytes(5).toString('hex'), entries: [string, unknown][] = []; for (const x of s.graph.walk(s.id)) if (!x.split('/').includes(WHO)) for (const e of s.graph.at(x)) entries.push([x, e])
-        at = room(s); one = { socket, caller, may, peer: { id: me, name: String(m.name ?? '').slice(0, 40) || 'Someone', host: false, kind: 'page' } }
+        at = room(s); one = { socket, caller, may, by: typeof m.self === 'string' && m.self.length > 15 ? hashed(m.self.slice(0, 80)) : me, peer: { id: me, name: String(m.name ?? '').slice(0, 40) || 'Someone', host: false, kind: 'page' } }
         send({ welcome: { id: s.id, me, may, entries, here: caller.names.has(HERE), ticket, tick: s.tick } }); send({ steps: s.shown() }); at.join(one); if (at.saved && at.host !== me) socket.bytes(at.saved); return
       }
       if (!at || !one) return
       const s = at.stored
-      if ('commit' in m) { const bad = check(s, one.caller, m.commit); if (bad) return send({ failed: bad }); s.commit(cleaned(m.commit), one.peer.id, one.peer.name, String(m.what ?? '').slice(0, 120)) }
-      else if ('undo' in m || 'redo' in m) { if (!one.may.edit) return send({ failed: 'You may look here, and not change it' }); const id = 'undo' in m ? m.undo : (m as { redo?: string }).redo; s.undo(typeof id === 'string' && id ? id : undefined, 'redo' in m) }
+      if ('commit' in m) { const bad = check(s, one.caller, m.commit); if (bad) return send({ failed: bad }); s.commit(cleaned(m.commit), one.peer.id, one.peer.name, String(m.what ?? '').slice(0, 120), one.by) }
+      else if ('undo' in m || 'redo' in m) { if (!one.may.edit) return send({ failed: 'You may look here, and not change it' }); const id = 'undo' in m ? m.undo : (m as { redo?: string }).redo; s.undo(typeof id === 'string' && id ? id : undefined, 'redo' in m, one.by) }
       else if ('view' in m) { if (Array.isArray(m.view) && m.view.length <= 12 && m.view.every(x => typeof x === 'number')) { one.peer.view = m.view; at.all({ view: m.view, of: one.peer.id }, one) } }
       else if ('tick' in m) { if (at.host === one.peer.id && Number.isSafeInteger(m.tick) && m.tick >= 0 && s.tick !== m.tick) { s.tick = m.tick; s.save() } }
       else if ('takeover' in m) { if (one.may.edit) at.give(one) }
