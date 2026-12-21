@@ -31,6 +31,7 @@ int main(int c,char**v){if(c<11)return 1;int N=atoi(v[1]);long T=atol(v[2]),warm
  for(int n=0;nbod&&n<np;n++){double q2=0;int on=1;for(int j=0;j<3;j++){int q=X[3*n+j]-X[3*B[0]+j];q-=N*(int)rint(q/(double)N);q2+=q*q;if(q%SG)on=0;}if(on&&sqrt(q2/3)<=BR+1e-9){bp[nm++]=n;src[n]=1;}}
  for(int i=0;i<nbod;i++)src[B[i]]=1;
  int KEEP=EV("KEEP",0),*dl=malloc(32*P);unsigned char*td=calloc(P,1);
+ int MEETPT=EV("MEETPT",0),TRANSP=EV("TRANSP",0);
  #define SB 20
  /* HELD: what stands of the disturbance (facts 2 and 3), every tick a point IS folded, not the swallows: by shell, 0 folded, 1 folded with a ray on it (it cannot be handed back),
     2 the step to its hub toward body 1 (Vertex.sinks), 3 rays lit, 4 the record, 5 the net outward heading of its rays */
@@ -71,8 +72,11 @@ int main(int c,char**v){if(c<11)return 1;int N=atoi(v[1]);long T=atol(v[2]),warm
       if(b_)e=d;else if(occ[e]<0){if((out>>e&1)&&dst[e]<0)bound[e]=d;}else if(occ[e]==e){dst[e]=d;occ[d]=e;}else e=d;}
      dst[d]=e;occ[e]=d;}
    for(int d=0;d<8;d++)if(out>>d&1)An[nb[n*8+dst[d]]]|=1<<dst[d];}
+  /* MEETPT=1: two rays stepping onto one point from opposite sides meet there, both go, the point is left neutral, nothing folds (World.meets_at_points; the page: "when two rays meet") */
+  if(MEETPT)for(int n=0;n<np;n++)if(An[n])for(int d=0;d<4;d++)if((An[n]>>d&1)&&(An[n]>>(7-d)&1)){An[n]&=~(1<<d|1<<(7-d));me++;}
   if(S1)EMIT
-  for(int n=0;n<np;n++)if(!An[n]&&(!CRE||!A[n])&&!src[n]){ret[n]=1;memset(F+n*8,0,32);off[nw++]=fi[n]>=0?n:top[n];}
+  /* TRANSP=1: a source's own point works as the vacuum does, and creates (the page, G/S.2) */
+  for(int n=0;n<np;n++)if(!An[n]&&(!CRE||!A[n])&&(TRANSP||!src[n])){ret[n]=1;memset(F+n*8,0,32);off[nw++]=fi[n]>=0?n:top[n];}
   for(int n=0;n<np;n++)if(ret[n])An[n]=0xFF;
   if(!REC)for(int i=0;i<nr;i++)F[rec[i]]++;
   if(!SEQ){SWALLOW}

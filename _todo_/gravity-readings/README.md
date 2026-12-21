@@ -708,3 +708,19 @@ record the rays leave, not the rays"). All the swallow counts above miss this: t
   In the automaton timing the stream does not form (it is inward and small past R3).
 - NO PULL FROM IT YET: held-space pull x R^2 in G's order R4-R6 +.003+-.007, R7-R9 -.010+-.014. Two bodies at p 1 (box 24, 6 seeds x 60,000 ticks): R 2.3 +9.1+-2.1e-4 steps a tick toward
   each other (dark +3.7+-3.0), R 4.6 +1.3+-2.2e-4 (dark +1.1+-2.0): nothing. The stream is OUTWARD, and /S.v moves a body only by swallows, which it does not bias measurably here.
+
+### The Physics page reread in full (orbitmines.com Physics.tsx, 2026-12-21), and the model run as it describes it (`small/automaton4.c` TRANSP/MEETPT/KEEP, `record-law*.py`, `record-law.results.txt`)
+What the page says that the runs above did NOT follow:
+- "a source is locally steered towards where local space around it is most annihilated", and remembers its momentum; it has free rein to stand still. The pull is the SLOPE OF THE RECORD, not
+  swallows of the body's own point (/S.v's `sinks`), and a lone body need not wander.
+- G/S.2: the default source is transparent, "its inner body works the exact same as the vacuum": its point creates. G.ray's `neutral` excludes a source. (The compiled lower half of the
+  page, marked for audit, says the opposite: "a body sitting there stops that firing".)
+- "When two rays meet": also on a point (World.meets_at_points, off in G). - No lattice is run: the rules are discrete, the model is their continuous extrapolation.
+Results, automaton timing (every rule reads the tick's state), perfect beat at the start, KEEP=1 (heading kept by trading lanes, NOT the source's turn), TRANSP=1:
+- A dark body is exactly invisible and the beat is exact. Fact (1). Bright, the record rises toward the body at every shell; with the source's turn it is flat past R6 (box 96, 3 seeds).
+- THE RECORD FALLS AS 1/R, so its slope as 1/R^2 (box 80, 18 seeds a body): over R8-21 n = .75 (95% .35-1.45) for 1 point, .75 (.20-1.20) for 9; 1/R fits best in 95-98% of resamples
+  against 1/R^2, 1/R^3, exp(-R/3), exp(-R/6); slope x R^2 level R6-R17. Steady from tick 400 to 2000 (1 point, box 68). From R6 the 1-point fit prefers exp(-R/6) (85%).
+- BUT IT IS NOT THE BODY'S MASS: slope x R^2 over R6-9, 9-13, 13-18: 1 point 23, 28, 29; 9 points 26, 24, 25; 9 points at a tenth the brightness 12, 15, 25 (each +-4-5).
+  Started from a vacuum already disturbed (2% of ways lit), 9 bright points: 12+-4, 6+-4, -4+-4; dark -2, -4, +6. So the long 1/R is left by the first disturbance crossing a PERFECT
+  vacuum, whatever made it; in a disturbed vacuum the body's own slope is seen to ~R9 only. Not Newton.
+- MEETPT=1: the extra record ends by R4-R5 (either turn).
