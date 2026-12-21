@@ -47,3 +47,10 @@ main { position: fixed; inset: 0 } canvas { position: absolute; inset: 0; width:
 .bottom .says.good { color: var(--good, #7c7) }
 @media (max-width: 760px) { .stage { left: 0 !important; right: 0 !important; bottom: 150px } }
 .stage[hidden], main > canvas[hidden] { display: none !important }
+.stage { overflow: hidden } .stage canvas { transform-origin: center; touch-action: none } .stage.tool-eye canvas { cursor: grab } .stage.tool-eye canvas:active { cursor: grabbing } .stage.tool-choose canvas { cursor: crosshair }
+.stage .wait .dots::after { content: ''; animation: dots 1.2s steps(4) infinite } @keyframes dots { 0% { content: '' } 25% { content: '.' } 50% { content: '..' } 75% { content: '...' } }
+.fields { display: flex; flex-direction: column; gap: 2px } .fields .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; min-height: 26px } .fields .row > span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis } .fields .row.changed > span:first-child { color: var(--accent, #f93) } .fields .row input[type=color] { width: 28px; height: 22px; padding: 0; border: 0; background: none; order: -1 } .fields .row input[type=number] { width: 96px }
+button.link { background: none; border: 0; padding: 0 2px; color: var(--accent, #f93); cursor: pointer; font-size: 12px; text-decoration: underline dotted } button.link.on { text-decoration: underline }
+.code { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 } .code pre { margin: 0; max-height: 260px; overflow: auto; font-size: 11px; line-height: 1.45; background: #0008; border-radius: 6px; padding: 6px 8px; white-space: pre }
+.hits { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px } .hits li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px } .hits .by { display: flex; flex-wrap: wrap; gap: 2px 6px; width: 100% } .hits .code { width: 100% } .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #fff4; display: inline-block }
+.fields .row.swatched { justify-content: flex-start } .hotbar button small { white-space: nowrap }

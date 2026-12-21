@@ -21,13 +21,16 @@ An editor for rules on rays: draw or describe a rule, shape a space, put bodies 
 
 **One page, one world.** `/` is the editor, opened on the inner solar system. Everything else is under **Projects**: what is kept on this server (yours, and what others put under Projects), the repository's pictures, and things to start from, each with a picture of itself.
 
-**The repository's pictures are sessions.** Opening one lays its bodies as this session's own (Bodies), its space around them, and runs it:
+**The repository's pictures are sessions.** Opening one lays its bodies as the session's own (Bodies), and from the first frame what is drawn is the picture itself: nothing else is shown first. Everything about it uses general mechanisms, the same for every picture:
 
-- *Run as field* (How it is seen) is the repository's medium on the graphics card, drawn by the repository's painter. That is the picture as `npx ray visuals` makes it.
-- *Run as rays* is the same bodies under the rules on the left.
-- Move a body, make it heavier, let it go or add one, and the field is run again with them. Its parameters are under How it begins, and its colours under How it is seen.
-- A run is kept on the server by what it was run with. The same again is shown at once. The first inner solar system takes about 12 minutes on an RTX 2070, and is then kept (540 MB).
-- Not yet: the rules written on the left are not carried into the field, which is G's medium. A picture drawn live (the rule films, the lattice balls) has nothing to run, so only its colours can be changed.
+- **Run as** (How it is seen): *the picture*, its own run on the repository's medium drawn by its own painter, or *rays*, the same bodies under the rules on the left.
+- **How it begins** lists every field of the Setup it is made with, the medium's switches, how many frames, and every mass times a number, all read off whatever makes it. A change runs it again. Whatever was run before with the same settings and bodies is shown at once from where it was kept.
+- **How it is seen** lists every colour constant of the classes that paint it, found by watching what draws the first frame, and each body's colour. Changes are drawn at once.
+- **What made it** shows its `visual "…"` line and the method it calls, as the repository's Ray writes them, the painter, and what each frame of its run holds.
+- **Tools.** *Look* drags and zooms it (double click shows all of it). *What is this* (`2`) tells what was drawn at a place: in which colour, how often, and by which of the repository's methods, innermost first. Click a method to read its Ray.
+- **Bodies.** Move a body, make it heavier, let it go or add one, and the picture is run again with them.
+- **Speed.** Answers of slow pure methods of the package (the planets' launches) are remembered on the server for this build of the package, so a picture is set up in seconds after its first opening. The first inner solar system run takes about 12 minutes on an RTX 2070, and is then kept (540 MB).
+- **Not yet.** The rules written on the left are not carried into the picture's run, which is G's medium.
 
 **Theories of one's own.** Under the rules, Theories: begin an empty one, put in the repository's G, G^XOR or XOR+XOR, or one somebody kept here, and keep yours under its name for everyone on this server.
 

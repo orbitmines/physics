@@ -8,7 +8,7 @@ import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
 const { meant } = await import('./Describing.ts')
-const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts')
+const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
 type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
 
@@ -86,6 +86,19 @@ const server = http.createServer(async (q, r) => {
       if (q.method === 'PUT') { const x = JSON.parse(String(q.headers['x-about'] ?? '{}')); keep(k[2], { ...x, id: k[1] }, await raw(q, 64e6)); return end(r, 204) }
       const at = kept(k[1], k[2], url.searchParams.get('stamp') ?? '', url.searchParams.get('plain') === '1'); if (!at) return end(r, 404)
       return void (r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': statSync(at).size, 'cache-control': 'private, max-age=3600' }), createReadStream(at).pipe(r))
+    }
+    const mo = /^\/memo\/([\w.-]+)$/.exec(path)
+    if (mo) {
+      // Answers of the package's pure methods for a picture: read by anyone who has a session here, added to by those who may edit.
+      const t = tickets.get(url.searchParams.get('t') ?? ''); if (!t || !ours(q)) return end(r, 403)
+      if (q.method === 'PUT') { if (!t.edit) return end(r, 403); memo_.remember(mo[1], JSON.parse((await raw(q, 4e6)).toString('utf8'))); return end(r, 204) }
+      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(memo_.memo(mo[1])))
+    }
+    if (path === '/source') {
+      // Where the repository's Ray writes a method: what drew something, and why.
+      if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403)
+      const vi = url.searchParams.get('visual'), s = vi ? memo_.made(vi) : memo_.source(url.searchParams.get('class') ?? '', url.searchParams.get('name') ?? ''); if (!s) return end(r, 404)
+      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'private, max-age=60' }).end(JSON.stringify(s))
     }
     if (path === '/home') {
       // The one page there is opens here: whoever runs this gets it to change, everyone else to look at.

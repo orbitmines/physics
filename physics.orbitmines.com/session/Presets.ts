@@ -62,6 +62,7 @@ const UNDER: Record<string, string> = { 'solar.inner': 'gravity.pull', 'gravity.
 /** One of the repository's pictures as something to start from. */
 export function picture(id: string, what = ''): Preset {
   const base = PRESETS.find(p => p.id === UNDER[id]) ?? PRESETS.find(p => p.id === 'vacuum')!, [name, group] = NAMED[id] ?? [id, 'Pictures']
-  return { ...base, id: `picture:${id}`, group: group ?? 'Pictures', name, about: what || base.about, visual: id }
+  // Run as the picture from the start: nothing else is drawn first.
+  return { ...base, id: `picture:${id}`, group: group ?? 'Pictures', name, about: what || base.about, visual: id, level: 'field' }
 }
 export const HOME = 'solar.inner'

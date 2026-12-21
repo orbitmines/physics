@@ -1,29 +1,40 @@
 // One of the repository's pictures as part of a session: which, and with what given it. Run by interface/visual.worker.ts.
 /** A body as the repository's pictures place it (Body in physics.ray): where, how heavy, how many ways, and how it is let go. */
 export type Placed = { x: number, y: number, mx: number, ways: number, px: number, py: number, moves: boolean, tag: number, launch: string, ecc: number }
-export type Params = { /** The session's own bodies, where they are not the picture's as it was laid. */ bodies?: Placed[], DEG?: number, A?: number, TICKS?: number, frames?: number, mass?: number, vacuum?: boolean, facing?: boolean, enhance?: number, own?: number, crowd?: boolean }
+export type Value = number | boolean | string
+/**
+ * What a picture is run with, beside the session's bodies: any field of its setup (Setup in physics.ray), any of the medium's
+ * own switches, how many frames, and every mass times a number. Changed, it is another run, kept by itself.
+ */
+export type Params = { /** The session's own bodies, where they are not the picture's as it was laid. */ bodies?: Placed[], setup?: Record<string, Value>, how?: Record<string, Value>, frames?: number, mass?: number }
+/** How it is coloured: any colour its painter reads (`Class.NAME`), and each body's. Drawn again at once, never run again. */
+export type Look = { statics?: Record<string, string>, colours?: string[] }
+/** One thing that was drawn where the page was clicked: what it was, in what colour, and the methods that drew it, innermost first. */
+export type Hit = { op: string, colour: string, alpha: number, by: string[] }
+/** A field of what renders it: its name, what it is now, and what the repository has. */
+export type Field = { name: string, value: Value, given: Value }
 /** What the page says to the picture's worker, and what it is told. */
 export type In =
   | { open: { id: string, /** None: this one only runs it, and another draws it. */ canvas?: OffscreenCanvas, params: Params, look?: Look, fetch: string, ticket: string } }
   | { frames: ArrayBuffer, from: number } | { cached: number } | { play: boolean } | { again: true } | { speed: number } | { picture: 'png' | 'thumb' } | { look: Look }
-export type Out = { about: { what: string, frames: number, width: number, height: number, stamp: string, key: string, /** Numbers in a frame of its run. */ stride: number, live: boolean, runs: boolean, setup?: Record<string, number | string>, bodies?: Placed[], /** Its colours as the repository has them. */ look?: Look } } | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { done: true } | { failed: string } | { says: string } | { picture: Blob, thumb?: boolean } | { refill: true }
+  | { inspect: { x: number, y: number } }
+export type About = {
+  what: string, frames: number, width: number, height: number, stamp: string, key: string, /** Numbers in a frame of its run. */ stride: number, live: boolean, runs: boolean,
+  /** Every field of its setup, and every switch of the medium that runs it. */ setup: Field[], how: Field[],
+  bodies?: Placed[], /** What each frame of the run records, and how many numbers each. */ layers: { name: string, size: number }[],
+  /** The class of its painter, and how long it took to set up. */ painter: string, seconds: number
+}
+export type Out = { about: About } | { palette: { statics: Record<string, string>, colours: string[] } } | { inspected: { x: number, y: number, frame: number, hits: Hit[] } }
+  | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { says: string } | { failed: string } | { done: true } | { picture: Blob, thumb?: boolean } | { refill: true }
 /** What is assigned at `@id/visual`. */
-/** How the repository's painter colours it: drawn again at once, never run again. */
-export type Look = { back?: string, seen?: string, one?: string, two?: string, pair?: string, colours?: string[] }
-export const COLOURS: [keyof Look, string][] = [['back', 'Background'], ['seen', 'What is seen, drawn over it'], ['one', 'The first body\'s field'], ['two', 'The second body\'s field'], ['pair', 'Where both are']]
 export type Shown = { id: string, params: Params, look?: Look, /** How many bodies were laid as the session's own when it was opened. */ seeded?: number }
-/** What can be given a run of the Medium, and what each is: changed, it is another run, kept by itself. */
-export const PARAMS: { key: keyof Params, name: string, about: string, kind: 'number' | 'switch', min?: number, max?: number }[] = [
-  { key: 'mass', name: 'Mass, times', about: 'Every body\'s mass, times this', kind: 'number', min: 0.01, max: 100 },
-  { key: 'DEG', name: 'Ways out of a point', about: 'The lattice\'s ways, which a0 rides on', kind: 'number', min: 2, max: 64 },
-  { key: 'A', name: 'Headings', about: 'How many headings the plane is read on', kind: 'number', min: 8, max: 512 },
-  { key: 'TICKS', name: 'Ticks a frame', about: 'How many ticks one frame of the film spans', kind: 'number', min: 1, max: 1024 },
-  { key: 'frames', name: 'Frames', about: 'How long the film is', kind: 'number', min: 1, max: 4000 },
-  { key: 'vacuum', name: 'Settled vacuum underneath', about: 'The settled vacuum under what the bodies add (Medium.vacuum)', kind: 'switch' },
-  { key: 'facing', name: 'Facing off the closure', about: 'Medium.facing', kind: 'switch' },
-  { key: 'crowd', name: 'Crowding', about: 'What already stands at a place takes from what arrives there (Medium.crowd)', kind: 'switch' },
-]
-
+/** Older sessions said some fields of the setup and the medium by name. */
+export function params(x: Params & Record<string, unknown>): Params {
+  const out: Params = { ...x }, setup = { ...(x.setup ?? {}) }, how = { ...(x.how ?? {}) }
+  for (const k of ['DEG', 'A', 'TICKS']) if (x[k] !== undefined) { setup[k] = x[k] as Value; delete (out as Record<string, unknown>)[k] }
+  for (const k of ['vacuum', 'facing', 'enhance', 'own', 'crowd']) if (x[k] !== undefined) { how[k] = x[k] as Value; delete (out as Record<string, unknown>)[k] }
+  if (Object.keys(setup).length) out.setup = setup; if (Object.keys(how).length) out.how = how; return out
+}
 /** Where a body stands as the editor keeps it: on the nearest point. */
 export const keyOf = (b: { x: number, y: number }) => `${Math.round(b.x)},${Math.round(b.y)},0`
 type Kept = { name: string, points: { at: string[] }, bright: string, order: number, moves?: boolean, mass?: number, momentum?: number[], picture?: Placed }

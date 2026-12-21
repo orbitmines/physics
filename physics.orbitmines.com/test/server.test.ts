@@ -138,3 +138,14 @@ test('a theory of one\'s own is kept on the server under its name, for anyone he
   await assert.rejects(w.ask('keep_theory', { text })); await assert.rejects(a.ask('keep_theory', { text: 'not a theory {' }))
   a.ws.close(); w.ws.close()
 })
+
+test('what the package works out is remembered for a picture, and what made a picture is read off the repository\'s Ray', async () => {
+  const s = await begin(), a = await dial(s.id, s.key), look = (await a.ask('links')).look as string, w = await dial(s.id, look), t = a.first.welcome.ticket, tw = w.first.welcome.ticket
+  const put = (ticket: string) => fetch(`${base}/memo/test.picture?t=${ticket}`, { method: 'PUT', headers: { origin: base }, body: JSON.stringify({ 'Aggregate.launches[1]': [0, 1] }) })
+  assert.equal((await put(tw)).status, 403, 'one that only looks adds nothing'); assert.equal((await put(t)).status, 204)
+  assert.deepEqual(await (await fetch(`${base}/memo/test.picture?t=${tw}`)).json(), { 'Aggregate.launches[1]': [0, 1] }); assert.equal((await fetch(`${base}/memo/test.picture`)).status, 403)
+  const v = await (await fetch(`${base}/source?visual=solar.inner&t=${t}`)).json() as Any; assert.match(v.text, /visual "solar.inner"/); assert.equal(`${v.by.cls}.${v.by.name}`, 'G.solar'); assert.match(v.by.text, /solar \(\)/)
+  const m = await (await fetch(`${base}/source?class=Panel&name=paint&t=${t}`)).json() as Any; assert.match(m.file, /Panel\.ray$/); assert.match(m.text, /static paint \(/)
+  assert.equal((await fetch(`${base}/source?class=Nothing&name=nowhere_at_all&t=${t}`)).status, 404)
+  a.ws.close(); w.ws.close()
+})
