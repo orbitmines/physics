@@ -64,7 +64,8 @@ export function Visual({ link, of, film, panel, room, shown }: { link: Link, of:
   useEffect(() => { send({ look: of.look ?? {} }) }, [JSON.stringify(of.look)])
   // Its settings are part of the editor's own panels, where the panel has a place for them.
   const [lookAt, setLookAt] = useState<Element | null>(null), [runAt, setRunAt] = useState<Element | null>(null)
-  useEffect(() => { setLookAt(document.getElementById('picture-look')); setRunAt(document.getElementById('picture-run')) }, [panel])
+  // Looked for on every drawing: a panel's place for it comes and goes with the panel.
+  useEffect(() => { const l = document.getElementById('picture-look'), r = document.getElementById('picture-run'); if (l !== lookAt) setLookAt(l); if (r !== runAt) setRunAt(r) })
   /**
    * The picture's bodies become the session's own, once, when it is opened: from then on they are edited as any body is, and what
    * is run is what they are. A space around them for the rays to run in, one point to a c-bar.
