@@ -14,7 +14,7 @@ import { promisify } from 'node:util'
 import { config } from './config.ts'
 
 const repo = realpathSync(config.repository), run = promisify(execFile), cli = 'implementation/ray/bootstrap/cli.ts'
-const tsx = [join(repo, 'node_modules/tsx/dist/esm/index.mjs'), resolve(repo, '../physics/node_modules/tsx/dist/esm/index.mjs'), resolve(config.here, '../node_modules/tsx/dist/esm/index.mjs'), resolve(config.here, '../../physics/node_modules/tsx/dist/esm/index.mjs')].find(existsSync)
+export const tsx = [join(repo, 'node_modules/tsx/dist/esm/index.mjs'), resolve(repo, '../physics/node_modules/tsx/dist/esm/index.mjs'), resolve(config.here, '../node_modules/tsx/dist/esm/index.mjs'), resolve(config.here, '../../physics/node_modules/tsx/dist/esm/index.mjs')].find(existsSync)
 const GENERATED = /^(languages|tests|visuals|theorems|data)\//, SKIP = new Set(['node_modules', '.git', '.next', '.data', '__pycache__', '.raw', 'languages', 'tests', 'visuals', 'theorems', 'data']), READ = /\.(ray|md|ts|tsx|c|json|css|cff)$/, WRITE = /\.(ray|md)$/
 
 /** Whether a model may work in it: its owner's switch (server/Models.ts). */

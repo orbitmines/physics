@@ -52,10 +52,13 @@ class Canvas extends P.Surface {
       return Math.hypot(l.x - x0 - k * dx, l.y - y0 - k * dy) <= d
     })
   }
+  /** Where each traced statement drew this frame, on the canvas. */
+  drawn: Record<string, number[]> = {}
   private note(op: string, x: number, y: number, w: number, h: number, colour: unknown, pad = 0) {
+    if (tracingCode && traceAt && pad > -1e8) { const m = this.ctx.getTransform(), xs = [x, x + w], ys = [y, y + h], b = this.drawn[traceAt] ??= [Infinity, Infinity, -Infinity, -Infinity]; for (const a of xs) for (const c of ys) { const X = m.a * a + m.c * c + m.e, Y = m.b * a + m.d * c + m.f; b[0] = Math.min(b[0], X - pad); b[1] = Math.min(b[1], Y - pad); b[2] = Math.max(b[2], X + pad); b[3] = Math.max(b[3], Y + pad) } }
     if (this.sampling && ++this.ops % 300 === 1) for (const n of drawers()) this.classes.add(n.split('.')[0])
     if (!this.probe) return; const reads = [...touched], values = Object.fromEntries(lastRead); touched.clear(); lastRead.clear(); const l = this.local(); if (l.x < Math.min(x, x + w) - pad || l.x > Math.max(x, x + w) + pad || l.y < Math.min(y, y + h) - pad || l.y > Math.max(y, y + h) + pad) return
-    this.hits.push({ op, colour: typeof colour === 'string' ? colour : 'a gradient', alpha: this.ctx.globalAlpha, ...(typeof colour === 'string' && (colour === this.ctx.strokeStyle || colour === this.ctx.fillStyle) ? { given: colour === this.ctx.strokeStyle && /line|edge/.test(op) ? this.#stroked : this.#filled } : {}), by: drawers(), reads, ...(Object.keys(values).length ? { values } : {}) })
+    this.hits.push({ ...(traceAt ? { at: traceAt } : {}), op, colour: typeof colour === 'string' ? colour : 'a gradient', alpha: this.ctx.globalAlpha, ...(typeof colour === 'string' && (colour === this.ctx.strokeStyle || colour === this.ctx.fillStyle) ? { given: colour === this.ctx.strokeStyle && /line|edge/.test(op) ? this.#stroked : this.#filled } : {}), by: drawers(), reads, ...(Object.keys(values).length ? { values } : {}) })
   }
   constructor(ctx: OffscreenCanvasRenderingContext2D, width: number, height: number) { super({ width, height }); this.ctx = ctx }
   fill_style(c: string) { [this.ctx.fillStyle, this.#filled] = this.#swap(c); return null } stroke_style(c: string) { [this.ctx.strokeStyle, this.#stroked] = this.#swap(c); return null } line_width(w: number) { this.ctx.lineWidth = w; return null } alpha(a: number) { this.ctx.globalAlpha = a; return null }
@@ -105,6 +108,22 @@ function coloured(c: string): { hex: string, alpha: number } | null {
   m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?\s*\)$/.exec(c); return m ? { hex: `#${two(+m[1])}${two(+m[2])}${two(+m[3])}`, alpha: m[4] === undefined ? 1 : +m[4] } : null
 }
 /** The methods of the repository's code that are drawing now, innermost first: Class.method, as the Ray names them. */
+/*
+ * THE SESSION'S OWN CODE. A class it changed comes as JavaScript (the repository's translation of its Ray, server/RayService.ts) and is
+ * put in place of the package's, method by method, before the picture is made: everything else keeps calling it by its name. Where
+ * the picture is traced its statements are marked with `Trace.at`, and what each draws is told.
+ */
+let tracingCode = false, traceAt = ''
+const Trace = { at(where: string) { traceAt = where; return null } }
+function put(code: Record<string, string>) {
+  const names = Object.keys(P).filter(n => /^[A-Za-z_$][\w$]*$/.test(n) && n !== 'default'), values = names.map(n => P[n])
+  for (const [name, js] of Object.entries(code)) {
+    const C = P[name]; if (typeof C !== 'function') throw new Error(`${name} is not a class of the package`)
+    const Made = new Function(...names, 'Trace', `{\n${js}\nreturn ${name}\n}`)(...values, Trace)
+    for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(Made.prototype))) if (k !== 'constructor') Object.defineProperty(C.prototype, k, d)
+    for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(Made))) if (k !== 'length' && k !== 'name' && k !== 'prototype') Object.defineProperty(C, k, d)
+  }
+}
 function drawers(): string[] {
   const out: string[] = []
   for (const l of (new Error().stack ?? '').split('\n')) {
@@ -238,6 +257,7 @@ function fieldsOf(x: any): Record<string, Value> {
 const HOW: Record<string, Value> = { vacuum: false, facing: false, enhance: 0, a0_share: 1, own: 0, crowd: true, a0_from: 0 }
 
 async function open(o: Extract<In, { open: unknown }>['open']) {
+  tracingCode = !!o.trace; if (o.code) { try { put(o.code) } catch (e) { post({ code: (e as Error).message }) } }
   const t0 = performance.now(); base = o.fetch; ticket = o.ticket; shown = 0; last = 0; v = await made(o.id); if (v.parts?.length) { v = await joined(v); seeds = [] }
   for (const src of v.images ?? []) { if (images[src]) continue; for (const at of [`${base}/recordings/${encodeURIComponent(o.id)}/${src.split('/').at(-1)}?t=${ticket}`, `${base}/asset?path=${encodeURIComponent(src)}&t=${ticket}`]) { try { const r = await fetch(at); if (!r.ok) continue; images[src] = await createImageBitmap(await r.blob()); break } catch { /* said when drawn */ } } }
   const p = v.record?.p, q = lastParams, given = p ? fieldsOf(p) : {}
@@ -280,8 +300,9 @@ function drawing(now: number) {
   if (frames && !frames.all[shown]) return
   last = now; const first = !surface.classes.size; surface.sampling = first; if (probing) { surface.probe = asked!; surface.hits = [] }
   missing.clear()
-  touched.clear(); lastRead.clear(); tracing = probing
+  touched.clear(); lastRead.clear(); tracing = probing; traceAt = ''; surface.drawn = {}
   try { painter.frame(surface, 1 / speed) } catch (e) { stop = true; return failed(e) } finally { tracing = false }
+  if (tracingCode && (shown % 6 === 0 || probing)) post({ drawn: surface.drawn })
   shown++
   if (probing) { post({ inspected: { ...asked!, frame: shown, hits: grouped(surface.hits) } }); surface.probe = undefined; asked = null }
   // Others come as it goes on: told again when there are more of them, now and then.

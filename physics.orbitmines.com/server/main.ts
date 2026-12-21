@@ -9,7 +9,7 @@ import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
 const { proving } = await import('./Proving.ts')
 const { openPage } = await import('./Browser.ts')
-const repo_ = await import('./Repository.ts')
+const repo_ = await import('./Repository.ts'), rays = await import('./RayService.ts')
 const { meant } = await import('./Describing.ts')
 const { callerOf, connect, described, everyone, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts'), sets = await import('./Datasets.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
@@ -60,6 +60,9 @@ const asks: Asks = {
   proof: ({ stored, caller, name }, { go }) => { if (go) only(caller.names); return proving(stored, name, !!go) },
   open_browser: async ({ caller, stored }) => { only(caller.names); return await openPage(`/s/${stored.id.slice(1)}`) },
   theorems: () => repo_.theorems() as unknown as Value,
+  // A class as a changed version of its file reads, written as `ray gen` would write it: for a picture's blocks, run at once.
+  ray_emit: async ({ may }, { file, text, classes, trace }) => { if (!may.edit) throw new Error('This link only looks'); if (String(text).length > 6e5) throw new Error('That is too long'); return await rays.emit(String(file), String(text), (Array.isArray(classes) ? classes : []).map(String).slice(0, 40), (Array.isArray(trace) ? trace : []).map(String).slice(0, 40)) },
+  ray_state: () => rays.state(),
   theories: () => kept_.theories() as unknown as Value, keep_theory: ({ may, name }, { text }) => { if (!may.edit) throw new Error('This link only looks'); return kept_.keepTheory(String(text), name) as unknown as Value },
   recordings: () => recordings() as unknown as Value, pictures: () => pictures() as unknown as Value, projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
   // Only a program made here from the session itself, never one that was sent.
@@ -209,5 +212,5 @@ server.listen(config.port, config.host, () => {
   if (!local) for (const a of addresses()) log(`Others on this network: http://${a}:${config.port}, with a link you share`)
   log(`For Claude Code: claude mcp add --transport http physics http://localhost:${config.port}/mcp`)
 })
-for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { models.close(); repo_.close(); store.close(); process.exit(0) })
+for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { rays.stop(); models.close(); repo_.close(); store.close(); process.exit(0) })
 process.on('uncaughtException', e => log('uncaught:', e)); process.on('unhandledRejection', e => log('unhandled:', e))
