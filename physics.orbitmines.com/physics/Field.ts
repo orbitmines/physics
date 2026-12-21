@@ -9,7 +9,7 @@ import type { Layout, Setup, World } from './World.ts'
 import { read } from '../ray/Program.ts'
 import { JavaScript } from '../languages/JavaScript.ts'
 import { formula, place } from './Formula.ts'
-import { selected, structural } from './Space.ts'
+import { selected, structural, type Edit } from './Space.ts'
 
 export class Field {
   readonly world: World
@@ -129,12 +129,14 @@ ${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t },
     this.act()
   }
   private act() {
-    const { W, P, D, unit, extra } = this.world.space
-    for (const { tick, edit: e } of this.setup.events) if (tick === this.tick && !structural(e)) {
+    for (const { tick, edit } of this.setup.events) if (tick === this.tick && !structural(edit) && (tick || edit.do === 'light' || edit.do === 'darken')) this.edit(edit)
+  }
+  edit(e: Edit) {
+    const { W, P, D, unit, extra } = this.world.space, { tick } = this; {
       if (e.do === 'light' || e.do === 'darken') {
         const ways = e.ways?.trim() ? formula(e.ways, undefined, 0.2) : null, on = selected(this.world.space, e.points, tick), k = this.kind(e.polarity ?? 1, e.charge ?? 0)
         for (let n = 0; n < P; n++) if (on[n]) for (let d = 0; d < W; d++) { const u = (extra ? n * W + d : d) * 3; if (!ways || ways.of(...place(unit[u] / 256, unit[u + 1] / 256, unit[u + 2] / 256, D < 3, tick, d))) this.species.forEach((s, i) => { this.of[s.name][n * W + d] = e.do === 'light' && i === k ? 1 : 0 }) }
-      } else if (tick) this.world.edit(e)
+      } else this.world.edit(e)
     }
   }
   /** The next rule, everywhere. */
