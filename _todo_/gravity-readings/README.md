@@ -614,3 +614,16 @@ Every span run before was discrete only. Same steps, same order, each random eve
   move (its rays meet what comes in). A held point's neighbour is held in the same world .183 of the time; independent would be .045.
 - So the PAIR is carried (spans-mean3.c): a fold makes a held pair over the edge it came by, a hand-back breaks its pairs. Held 33.8 against 30.7; shells .137 .063 .037 .023
   against .166 .075 .040 .022; outflow 13.8 26.4 36.3 42.1 44.8 against 17.6 31.6 39.8 44.9 46.5 (R 3 to 11). Within 4-8% far out, 20% next to the body. Not yet total.
+
+### G's OWN discrete World against its continuum (`small/hub-world.ts`, `beat-world.ts`, `beat-field.ts`; generated package, rules patched at run time only)
+My C runs were not G (heading-keeping vacuum, no vacuum folds). Here G's World itself, BCC8, wrapped, one sublattice.
+- Hub reading in G's World (emits and fold through the hub): outflow .50 .11 .02 .007 at R 1-4 against .46 .05 0 0 as written. Both gone by ~4 steps; 43-52% of the vacuum folded.
+- AN EMPTY WORLD BEATS PERFECTLY: every tick all 1728 edges meet and all 432 points are made again; every way lit at the tick's end.
+- ONE BODY, EVEN DARK, MELTS THE BEAT EVERYWHERE in ~10 ticks (N 12): lit 1 -> .36, 41% folded. The cause, by switching each part off:
+  as written .81/.38/.35 at t 4/12/36; swallows off .81/.75/.74; rays straight .998 throughout; the record weighing nothing .998; the turn keeping the ray's heading .998 (bright body too).
+  /1 writes a fold on every edge that met, /c moves rays through that fresh record, /2 clears it: a ray out of the beat is turned 8 times in 9 and scrambles the box.
+- With the beat kept (heading-keeping turn) THE BODY IS INVISIBLE: after /4 nothing is lit in any shell, brightness .25 and 1 identical. /S.1 runs right after /2,
+  when the beat has lit every way, and a way of the World holds ONE ray (Ray.active a boolean; `untangle` lets neither of two land): the body's light is lost.
+- THE CONTINUUM DIFFERS EXACTLY THERE: Field.ray reads a way as a COUNT ("a body's rays land beside the ray the beat made, survive the meeting that takes one pair, and move
+  on every tick"), and Field.straight declares source rays "straight and whole". That is where the continuum's Newton comes from; the World has neither.
+So discrete and continuous disagree at the root, before rotation curves: on whether a way holds one ray or many, and on whether a turned ray keeps its heading.
