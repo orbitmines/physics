@@ -46,7 +46,7 @@ generating the pictures applies the edits on top of it.
 - [x] Words: examples made from D and the carried fields.
 
 ### How it begins (world: "From")
-- [x] What is lit at the start from the dial on a point (*lit at the start round here*), its formula on its tile; examples from D. A brush that paints it: still to do.
+- [x] What is lit at the start from the dial on a point (*lit at the start round here*), its formula on its tile; examples from D; or painted by hand (*paint the start*: drag over points, alt for −), one step that lights them at tick 0.
 - [x] Things done by hand on a line of time in their tile: each a mark at its tick, dragged in time, clicked to show where; the dial on a point adds one.
 - [x] Seed scrubbed, *another* for a new one.
 
