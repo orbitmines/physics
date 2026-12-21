@@ -696,3 +696,15 @@ record the rays leave, not the rays"). All the swallow counts above miss this: t
   Six seeds had looked like a level R^2 x pull out to R11; forty did not bear it out.
 - G's pass order: held space differs from no body within R2 only (one seed, box 28). A body PINNED in that order from the perfect beat never nucleates a held point in 1800 ticks (lit .75,
   folded 0), where one carried into its hub melts it: pinned pass-order runs from the perfect beat say nothing.
+
+### The held region is a skin; a turn that keeps the heading by TRADING LANES gives a 1/R^2 stream with one ray a way (2026-12-21; `small/automaton4.c` BR/SG/KEEP, `keep-lane.results.txt`)
+- EDGE AGAINST MASS (automaton, source's turn, 6 seeds, p 1): the held region ends 3.3, 3.4, 3.5, 3.9, 3.9 steps past the surface for 1, 9, 59, 259, 701 points; sparse bodies 2.5, 2.8.
+  Set by the body's size, not its mass: no 1/R^2, no sqrt(M).
+- KEEP=1, NOT the source's turn: a ray drawn onto folded way e steps along e and keeps its own heading, trading lanes with the parallel ray that would have landed there. One ray a way,
+  none merged, none waits, no counts; movement conserves the net heading of all rays exactly. (Lanes are traded in point order, one trade a ray a tick; the order is not yet shown not to matter.)
+- G'S OWN PASS ORDER with KEEP (box 44, ticks 800-1600, body pinned): net outward heading x R^2, 1 point p 1, 20 seeds: .48 .48 .43 .41 .42 .39 .38 .37 .34 .31 over R1-R10 (+-.01 to .08);
+  dark: 0 to -.07, within ~1.5 sigma past R4. 9 points: 2.46+-.04 over R4-R9 and level 2.2-2.7 out to R12: 1/R^2. 59 points: 7.5, but RISING 7 -> 12 over R7-R12 (box face at 12.7).
+  Not linear in brightness: p .25 .06+-.04, p .5 .09+-.05, p 1 .38+-.05. In points: 9 give 6.4 times one, 59 about 20.
+  In the automaton timing the stream does not form (it is inward and small past R3).
+- NO PULL FROM IT YET: held-space pull x R^2 in G's order R4-R6 +.003+-.007, R7-R9 -.010+-.014. Two bodies at p 1 (box 24, 6 seeds x 60,000 ticks): R 2.3 +9.1+-2.1e-4 steps a tick toward
+  each other (dark +3.7+-3.0), R 4.6 +1.3+-2.2e-4 (dark +1.1+-2.0): nothing. The stream is OUTWARD, and /S.v moves a body only by swallows, which it does not bias measurably here.

@@ -25,7 +25,12 @@ int main(int c,char**v){if(c<11)return 1;int N=atoi(v[1]);long T=atol(v[2]),warm
  size_t P=np;int*nb=malloc(32*P);for(int n=0;n<np;n++)for(int d=0;d<8;d++)nb[n*8+d]=id[(X[3*n]+o[d][0]+N)%N+N*((X[3*n+1]+o[d][1]+N)%N+N*((X[3*n+2]+o[d][2]+N)%N))];
  int h=(N/2)&~1,nbod=D>0?2:D==0,B[2];B[0]=id[((h-D/2)&~1)+N*(h+N*h)];if(D<0)B[0]=0;B[1]=id[(X[3*B[0]]+(D>0?D:0))%N+N*(h+N*h)];
  unsigned char*A=calloc(P,1),*An=calloc(P,1),*M=calloc(P,1),*src=calloc(P,1),*ret=calloc(P,1);int*F=calloc(8*P,4),*fi=malloc(4*P),*top=malloc(4*P),*nh=malloc(4*P),*ph=malloc(4*P),*ch=malloc(4*P),*hr=malloc(4*P),*off=malloc(4*P),*rec=malloc(32*P);double*bc=malloc(8*P);
+ /* BR=r (steps): body 1 is every point within r of its place, SG=g only those whose offsets are multiples of g; held in place, all lit at p1. nm = its points */
+ double BR=getenv("BR")?atof(getenv("BR")):0;int SG=EV("SG",1),*bp=malloc(4*P),nm=0;
+ if(BR>0&&(CARRY||nbod!=1))return 1;
+ for(int n=0;nbod&&n<np;n++){double q2=0;int on=1;for(int j=0;j<3;j++){int q=X[3*n+j]-X[3*B[0]+j];q-=N*(int)rint(q/(double)N);q2+=q*q;if(q%SG)on=0;}if(on&&sqrt(q2/3)<=BR+1e-9){bp[nm++]=n;src[n]=1;}}
  for(int i=0;i<nbod;i++)src[B[i]]=1;
+ int KEEP=EV("KEEP",0),*dl=malloc(32*P);unsigned char*td=calloc(P,1);
  #define SB 20
  /* HELD: what stands of the disturbance (facts 2 and 3), every tick a point IS folded, not the swallows: by shell, 0 folded, 1 folded with a ray on it (it cannot be handed back),
     2 the step to its hub toward body 1 (Vertex.sinks), 3 rays lit, 4 the record, 5 the net outward heading of its rays */
@@ -42,14 +47,23 @@ int main(int c,char**v){if(c<11)return 1;int N=atoi(v[1]);long T=atol(v[2]),warm
   if(REC)for(int i=0;i<nr;i++)F[rec[i]]++;
   // the points a creation hands back are read before this tick's swallows in the automaton, after them in G's order
   #define SWALLOW for(int n=0;n<np;n++){int u=ch[n];if(u<=n||ch[u]!=n)continue;int H=hr[n],b=H==n?u:n;\
+    if(src[b]&&nm>1)continue;\
     if(src[b]){int i=b==B[0]?0:1;double q[3];for(int j=0;j<3;j++){q[j]=X[3*H+j]-X[3*b+j];q[j]-=N*rint(q[j]/N);}\
       double dx=nbod==2?X[3*B[1-i]]-X[3*b]:1;dx-=N*rint(dx/N);if(t>=warm){int bk=(int)((t-warm)*NBK/T);ca[i]++;al[i][bk]+=(dx>=0?q[0]:-q[0])/sqrt(3.);ac[i][bk]+=q[1]/sqrt(3.);for(int j=0;j<3;j++)travel[i][j]+=q[j]/sqrt(3.);}\
       if(!CARRY)continue;if(src[H]){joined++;continue;}src[b]=0;src[H]=1;B[i]=H;}\
     if(SHELL&&t>=warm){double q=0;for(int j=0;j<3;j++){double dx=X[3*H+j]-X[3*b+j];dx-=N*rint(dx/N);q-=dx*ur[3*b+j];}sp[sh[b]*SB+(int)((t-warm)*SB/T)]+=q;}\
     fi[b]=H;nh[b]=top[H];ph[b]=-1;if(top[H]>=0)ph[top[H]]=b;top[H]=b;}
-  #define EMIT for(int i=0;i<nbod;i++)for(int d=0;d<8;d++)if(U()<pb[i])An[nb[B[i]*8+d]]|=1<<d;
+  #define EMIT for(int i=0;i<nbod;i++)for(int d=0;d<8;d++)if(U()<pb[i])An[nb[B[i]*8+d]]|=1<<d;\
+  if(nm>1)for(int i=0;i<nm;i++)if(bp[i]!=B[0])for(int d=0;d<8;d++)if(U()<pb[0])An[nb[bp[i]*8+d]]|=1<<d;
   if(SEQ){SWALLOW}
-  for(int n=0;n<np;n++){int out=A[n]&~M[n];if(!out)continue;double tot=0;for(int d=0;d<8;d++)tot+=F[n*8+d];
+  /* KEEP=1 (NOT the source's turn): a ray drawn onto folded way e steps along e and keeps its heading d, trading lanes with the parallel ray that would have landed there:
+     one ray a way, none merged, none waits, and the net heading of all rays is conserved exactly by movement */
+  if(KEEP){for(int n=0;n<np;n++)for(int d=0;d<8;d++)dl[n*8+d]=nb[n*8+d];memset(td,0,P);
+   for(int n=0;n<np;n++){int out=A[n]&~M[n];if(!out)continue;double tot=0;for(int d=0;d<8;d++)tot+=F[n*8+d];if(tot<=0)continue;double worth=2*tot/8;
+    for(int d=0;d<8;d++)if((out>>d&1)&&!(td[n]>>d&1)){double r=U()*(1+8*worth);if(r<1)continue;int e=(int)((r-1)/worth);if(e>7)e=7;if(e==d)continue;
+     int to=nb[n*8+e],m=nb[to*8+7-d];if(td[m]>>d&1)continue;dl[m*8+d]=nb[n*8+d];dl[n*8+d]=to;td[n]|=1<<d;td[m]|=1<<d;}}
+   for(int n=0;n<np;n++){int out=A[n]&~M[n];for(int d=0;d<8;d++)if(out>>d&1)An[dl[n*8+d]]|=1<<d;}}
+  else for(int n=0;n<np;n++){int out=A[n]&~M[n];if(!out)continue;double tot=0;for(int d=0;d<8;d++)tot+=F[n*8+d];
    int dst[8],bound[8],occ[8];for(int d=0;d<8;d++)dst[d]=bound[d]=occ[d]=-1;double worth=2*tot/8;
    for(int d=0;d<8;d++)if(out>>d&1){if(bound[d]>=0){int g=bound[d];bound[d]=-1;dst[d]=g;occ[g]=d;continue;}
      int e=d;if(tot>0){double r=U()*(1+8*worth);if(r>=1){e=(int)((r-1)/worth);if(e>7)e=7;}}
@@ -74,4 +88,4 @@ int main(int c,char**v){if(c<11)return 1;int N=atoi(v[1]);long T=atol(v[2]),warm
  for(int i=0;i<nbod;i++){double m[2]={0},e[2]={0};for(int b=0;b<NBK;b++){m[0]+=al[i][b]/T;m[1]+=ac[i][b]/T;}for(int b=0;b<NBK;b++){double x=al[i][b]*NBK/T-m[0],y=ac[i][b]*NBK/T-m[1];e[0]+=x*x;e[1]+=y*y;}
   printf(",\"body%d\":{\"carried\":%.5f,\"toward\":%.6f,\"err\":%.6f,\"across\":%.6f,\"aerr\":%.6f,\"travel\":%.2f}",i+1,ca[i]/T,m[0],sqrt(e[0]/NBK/(NBK-1)),m[1],sqrt(e[1]/NBK/(NBK-1)),sqrt(travel[i][0]*travel[i][0]+travel[i][1]*travel[i][1]+travel[i][2]*travel[i][2]));}
  if(SHELL){printf(",\"REC\":%d,\"CRE\":%d,\"S1\":%d,\"shell\":[",REC,CRE,S1);for(int b=1;b<NS;b++){double m=0,e=0,w=T*(double)cn[b];for(int q=0;q<SB;q++)m+=sp[b*SB+q]/w;for(int q=0;q<SB;q++){double x=sp[b*SB+q]*SB/w-m;e+=x*x;}printf("%s[%.7f,%.7f]",b>1?",":"",m,sqrt(e/SB/(SB-1)));}printf("],\"held\":[");for(int b=1;b<NS;b++){printf("%s[",b>1?",":"");for(int z=0;z<NQ;z++){double m=0,e=0,x[SB];for(int q=0;q<SB;q++){x[q]=hn[q]&&cn[b]?hd[((size_t)b*SB+q)*NQ+z]/hn[q]/cn[b]:0;m+=x[q]/SB;}for(int q=0;q<SB;q++)e+=(x[q]-m)*(x[q]-m);printf("%s[%.7f,%.7f]",z?",":"",m,sqrt(e/SB/(SB-1)));}printf("]");}printf("]");if(EV("RAW",0)){printf(",\"raw\":[");for(int b=1;b<NS;b++)for(int q=0;q<SB;q++){printf("%s[",b>1||q?",":"");for(int z=0;z<NQ;z++)printf("%s%.6f",z?",":"",hn[q]&&cn[b]?hd[((size_t)b*SB+q)*NQ+z]/hn[q]/cn[b]:0);printf("]");}printf("]");}}
- printf(",\"sep\":%.3f,\"joined\":%ld}\n",sep/T,joined);}
+ printf(",\"points\":%d",nm);printf(",\"sep\":%.3f,\"joined\":%ld}\n",sep/T,joined);}
