@@ -1,0 +1,81 @@
+// Sessions, one file each: what is at every location, and what was done to it, so that it can be undone.
+import { createHash, randomBytes } from 'node:crypto'
+import { existsSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { Graph, type Commit, type Entry, type Value } from '../ray/Graph.ts'
+import { HERE, allows, say, type Caller } from '../ray/Access.ts'
+import { WHO } from '../ray/Location.ts'
+import type { Step } from '../session/Session.ts'
+import { config, log } from './config.ts'
+
+export const hashed = (key: string) => `#${createHash('sha256').update(key).digest('base64url')}`
+/** From the link that may change things follows the one that may only look; not the other way round. */
+export const viewing = (key: string) => createHash('sha256').update(`only looking:${key}`).digest('base64url').slice(0, 24)
+type Done = Step & { commits: Commit[], back: Commit[] }
+type Kept = { id: string, key: string, entries: [string, Entry][], steps: Done[] }
+const OPEN = /^(clock|look|talk|name|note)(\/|$)/, ID = /^@[a-z0-9]{6,20}$/
+
+export class Stored {
+  readonly graph = new Graph()
+  steps: Done[] = []
+  readonly id: string
+  /** Kept so that its owner can share it again; it never leaves but in a link they ask for. */
+  readonly key: string
+  used = Date.now()
+  private timer?: NodeJS.Timeout
+  onchange: (commits: Commit[], who: string) => void = () => { }
+  onsteps: () => void = () => { }
+  constructor(id: string, key: string) { this.id = id; this.key = key }
+  get file() { return join(config.data, `${this.id.slice(1)}.json`) }
+  commit(commits: Commit[], who: string, name: string, what = '') {
+    const when = Date.now(), made = commits.map(c => ({ ...c, who, when })), back: Commit[] = []
+    for (const c of made) { const gone = this.graph.apply(c); back.unshift({ id: c.id, at: c.at, remove: c.add?.map(a => a.id) ?? [] }, ...gone.map(({ at, entry }) => ({ id: c.id, at, add: [{ id: entry.id, value: entry.value }] }))) }
+    const own = made.filter(c => !OPEN.test(c.at.slice(this.id.length + 1)))
+    if (own.length && what !== '-') {
+      const at = (cs: Commit[]) => [...new Set(cs.map(c => c.at))].sort().join(), last = this.steps.at(-1)
+      // Dragging something is one step, not a hundred.
+      if (last && !last.undone && last.who === who && when - last.when < 2000 && at(last.commits) === at(made) && last.what === what) { last.commits = made; last.when = when }
+      else { this.steps = [...this.steps.filter(s => !s.undone || s.when > when - 36e5), { id: randomBytes(6).toString('hex'), who, name, when, what: what || 'changed something', commits: made, back }].slice(-300) }
+      this.onsteps()
+    }
+    this.onchange(made, who); this.save()
+  }
+  /** What one step did is taken back, whatever was done after it; or done again. */
+  undo(id: string | undefined, again: boolean) {
+    const s = id ? this.steps.find(x => x.id === id) : again ? this.steps.find(x => x.undone && this.steps.slice(this.steps.indexOf(x)).every(y => y.undone)) : this.steps.filter(x => !x.undone).at(-1)
+    if (!s || !!s.undone !== again) return false
+    const commits = again ? s.commits : s.back, when = Date.now(); for (const c of commits) this.graph.apply({ ...c, when }); s.undone = !again
+    this.onchange(commits.map(c => ({ ...c, when })), s.who); this.onsteps(); this.save(); return s
+  }
+  shown(): Step[] { return this.steps.slice(-100).map(({ commits: _, back: __, ...s }) => s) }
+  save() { this.used = Date.now(); this.timer ??= setTimeout(() => this.now(), 700) }
+  now() {
+    clearTimeout(this.timer); this.timer = undefined
+    const entries: [string, Entry][] = []; for (const at of this.graph.walk('')) for (const e of this.graph.at(at)) entries.push([at, e])
+    const kept: Kept = { id: this.id, key: this.key, entries, steps: this.steps.slice(-100) }
+    try { writeFileSync(this.file + '.new', JSON.stringify(kept), { mode: 0o600 }); renameSync(this.file + '.new', this.file) } catch (e) { log('A session could not be saved:', (e as Error).message) }
+  }
+  may(caller: Caller) { return { look: allows(this.graph, caller, this.id), edit: allows(this.graph, caller, this.id, '='), run: allows(this.graph, caller, this.id, '()') } }
+}
+export class Store {
+  private open = new Map<string, Stored>()
+  get(id: string): Stored | undefined {
+    if (!ID.test(id)) return; const had = this.open.get(id); if (had) return had
+    const at = join(config.data, `${id.slice(1)}.json`); if (!existsSync(at)) return
+    try { const k = JSON.parse(readFileSync(at, 'utf8')) as Kept, s = new Stored(id, k.key); for (const [x, e] of k.entries) s.graph.put(x, e); s.steps = k.steps ?? []; this.open.set(id, s); return s } catch (e) { log(`${at} can't be read:`, (e as Error).message) }
+  }
+  make(): Stored {
+    const s = new Stored(`@${randomBytes(5).toString('hex')}`, randomBytes(18).toString('base64url')); this.open.set(s.id, s)
+    const edit = hashed(s.key), view = hashed(viewing(s.key))
+    for (const c of [say(s.graph, s.id, '', [HERE, edit, view]), say(s.graph, s.id, '=', [HERE, edit]), say(s.graph, s.id, '()', [HERE]), say(s.graph, `${s.id}/allow`, '=', [HERE])]) s.graph.apply(c)
+    return s
+  }
+  list() {
+    return readdirSync(config.data).filter(x => /^[a-z0-9]{6,20}\.json$/.test(x)).map(x => ({ id: `@${x.slice(0, -5)}`, when: statSync(join(config.data, x)).mtimeMs })).sort((a, b) => b.when - a.when).slice(0, 60)
+      .map(x => ({ ...x, name: String(this.get(x.id)?.graph.at(`${x.id}/name`).one?.value ?? 'Session') }))
+  }
+  latest() { const [first] = [...this.open.values()].sort((a, b) => b.used - a.used), [x] = this.list(); return first ?? (x && this.get(x.id)) }
+  drop(id: string) { const s = this.get(id); if (!s) return; this.open.delete(id); rmSync(s.file, { force: true }) }
+  close() { for (const s of this.open.values()) s.now() }
+}
+export { WHO, type Value }

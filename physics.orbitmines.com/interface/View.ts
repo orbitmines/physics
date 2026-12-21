@@ -1,0 +1,187 @@
+// The world drawn, straight in WebGL: every point, every ray, and what is chosen. It is told what there is and draws that;
+// what a colour stands for is decided in `dress`, and nowhere is anything drawn that is not in the numbers it was given,
+// but for the shape laid beside it, which is a formula and is given its own colour.
+import type { Moment, Shown } from '../session/Runner.ts'
+import type { Look } from '../session/Session.ts'
+import { selected, type Space } from '../physics/Space.ts'
+import { formula, place } from '../physics/Formula.ts'
+import { kinds, type Kind } from '../physics/Reading.ts'
+import type { Theory } from '../ray/Program.ts'
+
+type RGB = [number, number, number]
+export const PLUS: RGB = [1, .33, .33], MINUS: RGB = [.36, .4, 1], POINT: RGB = [1, .62, .16], CHARGE: RGB = [1, .8, .2], AGAINST: RGB = [.15, .85, .9], BESIDE: RGB = [.3, .95, .55], FOLD: RGB = [.85, .4, 1]
+const css = (c: RGB) => `rgb(${c.map(x => Math.round(x * 255)).join(',')})`
+export const COLOURS = { plus: css(PLUS), minus: css(MINUS), point: css(POINT), charge: css(CHARGE), against: css(AGAINST), beside: css(BESIDE), fold: css(FOLD) }
+
+const POINTS = [`#version 300 es
+layout(location=0) in vec3 at; layout(location=1) in vec4 colour; layout(location=2) in float size;
+uniform mat4 M; uniform float scale; out vec4 c; out float px;
+void main(){ gl_Position = M * vec4(at, 1.); float s = size * scale / max(gl_Position.w, .01); c = colour; if (s < 1.6) { c.a *= max(s, .25) / 1.6; s = 1.6; } gl_PointSize = min(s, 220.); px = s; }`,
+`#version 300 es
+precision mediump float; in vec4 c; in float px; uniform int ring; out vec4 o;
+void main(){ float d = length(gl_PointCoord - .5) * 2.; if (ring == 1) { float w = clamp(3.5 / px, .06, .5); float a = smoothstep(1., 1. - w * .4, d) * smoothstep(1. - w * 1.6, 1. - w, d); o = vec4(c.rgb * c.a * a, a * c.a); return; } float a = px < 3. ? 1. - d * .3 : smoothstep(1., .72, d) * .9 + exp(-d * d * 3.) * .25; if (d > 1.) discard; o = vec4(c.rgb * c.a * a, c.a * a * .35); }`]
+const RAYS = [`#version 300 es
+layout(location=0) in vec2 corner; layout(location=1) in vec3 at; layout(location=2) in vec3 way; layout(location=3) in vec4 colour;
+uniform mat4 M; uniform vec2 view; uniform float phase, wide, long_; out vec4 c; out vec2 q;
+void main(){ float a = mix(0., 1. - long_, phase), b = a + long_; vec4 p = M * vec4(at + way * a, 1.), r = M * vec4(at + way * b, 1.);
+ vec2 s = (r.xy / max(r.w, .01) - p.xy / max(p.w, .01)) * view; float l = length(s); vec2 n = l > .001 ? vec2(-s.y, s.x) / l : vec2(0., 1.); vec4 e = mix(p, r, corner.x);
+ float w = max(wide * view.y * .5 / max(e.w, .01), 1.); gl_Position = e; gl_Position.xy += n * corner.y * w / view * e.w; c = colour; q = corner; }`,
+`#version 300 es
+precision mediump float; in vec4 c; in vec2 q; out vec4 o; void main(){ float a = c.a * (.12 + .88 * q.x * q.x) * (1. - q.y * q.y * .7); o = vec4(c.rgb * a, a * .3); }`]
+const LINES = [`#version 300 es
+layout(location=0) in vec3 at; uniform mat4 M; void main(){ gl_Position = M * vec4(at, 1.); }`, `#version 300 es
+precision mediump float; uniform vec4 colour; out vec4 o; void main(){ o = vec4(colour.rgb * colour.a, colour.a * .3); }`]
+
+export type Camera = { yaw: number, pitch: number, far: number, at: [number, number, number] }
+export type Extra = { points: Float32Array, colours: Float32Array, sizes: Float32Array }
+type Side = { points: number, buffers: { at: WebGLBuffer, colour: WebGLBuffer, size: WebGLBuffer, rays: WebGLBuffer }, rays: number }
+export class View {
+  readonly canvas: HTMLCanvasElement
+  camera: Camera = { yaw: .7, pitch: .45, far: 60, at: [0, 0, 0] }
+  /** How far a tick is on its way, for what moves to be seen moving. */
+  phase = 1
+  hover = -1
+  chosen: Uint8Array | null = null
+  second = -1
+  space: Space | null = null
+  private gl: WebGL2RenderingContext
+  private programs: WebGLProgram[]
+  private sides: Side[]
+  private links?: WebGLBuffer
+  private linked = 0
+  private folds: WebGLBuffer
+  private folded = 0
+  private ring: WebGLBuffer
+  private corner: WebGLBuffer
+  private shown: Moment[] = []
+  private look?: Look
+  private theory?: Theory
+  private kinds: Kind[] = []
+  private inside: Uint8Array | null = null
+  private besides: Float32Array | null = null
+  private drawnAt: Float32Array | null = null
+  private free: Extra | null = null
+  private frame = 0
+  dirty = true
+  seen = 0
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas; const gl = canvas.getContext('webgl2', { antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('This browser has no WebGL, which the picture is drawn with')
+    this.gl = gl; this.programs = [POINTS, RAYS, LINES].map(([v, f]) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) ?? ''); gl.attachShader(p, x) } gl.linkProgram(p); return p })
+    const b = () => gl.createBuffer()!; this.sides = [0, 1].map(() => ({ points: 0, rays: 0, buffers: { at: b(), colour: b(), size: b(), rays: b() } })); this.folds = b(); this.ring = b(); this.corner = b()
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.corner); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, -1, 1, -1, 0, 1, 1, 1]), gl.STATIC_DRAW)
+  }
+  /** Something else than a session's world: points and their colours, as they are. */
+  draw(x: Extra | null) { this.free = x; this.dirty = true; if (x) this.fill(this.sides[0], x.points, x.colours, x.sizes, new Float32Array(0)) }
+  fit(space: Space | null = this.space, from?: Float32Array) {
+    const at = from ?? space?.drawn; if (!at?.length) return; const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
+    for (let i = 0; i < at.length; i++) { low[i % 3] = Math.min(low[i % 3], at[i]); high[i % 3] = Math.max(high[i % 3], at[i]) }
+    const size = Math.max(2, Math.hypot(...low.map((l, i) => high[i] - l))), flat = high[2] - low[2] < .01; this.camera = { yaw: flat ? 0 : .7, pitch: flat ? Math.PI / 2 - .001 : .42, far: size * (flat ? .95 : 1.05), at: low.map((l, i) => (l + high[i]) / 2) as Camera['at'] }; this.dirty = true
+  }
+  /** What there is now, and how it is to be seen. */
+  dress(space: Space, theory: Theory, shown: Shown | null, look: Look) {
+    if (space !== this.space) { const other = !this.space || this.space.drawn.length !== space.drawn.length || this.space.D !== space.D || JSON.stringify(this.space.setup) !== JSON.stringify(space.setup); this.space = space; this.links = undefined; this.look = undefined; this.hover = this.second = -1; if (this.chosen?.length !== space.P) this.chosen = null; if (other) this.fit(space) }
+    if (look.where !== this.look?.where) { try { this.inside = look.where.trim() ? selected(space, { where: look.where }) : null } catch { this.inside = null } }
+    if (look.beside !== this.look?.beside) { this.besides = null; if (look.beside.trim()) try { const f = formula(look.beside, undefined, .5), v = new Float32Array(space.P); let most = 0; for (let n = 0; n < space.P; n++) { v[n] = f.of(...place(space.at[n * 3], space.at[n * 3 + 1], space.at[n * 3 + 2], space.D < 3, 0, n)) || 0; if (Number.isFinite(v[n])) most = Math.max(most, Math.abs(v[n])); else v[n] = 0 } this.besides = most ? v.map(x => Math.abs(x) / most) : null } catch { /* said where it is written */ } }
+    if (theory !== this.theory) { this.theory = theory; this.kinds = kinds(theory, true) }
+    this.look = look; this.free = null; this.shown = shown?.moments.filter(m => m.P === space.P && m.W === space.W) ?? []
+    if (!this.shown.length) this.shown = []; this.shown.forEach((m, i) => this.side(this.sides[i], m, look, space)); this.dirty = true
+  }
+  private fill(s: Side, at: Float32Array, colour: Float32Array, size: Float32Array, rays: Float32Array) {
+    const { gl } = this; for (const [b, x] of [[s.buffers.at, at], [s.buffers.colour, colour], [s.buffers.size, size], [s.buffers.rays, rays]] as const) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, x, gl.DYNAMIC_DRAW) } s.points = size.length; s.rays = rays.length / 10
+  }
+  private side(s: Side, m: Moment, look: Look, space: Space) {
+    const { P, W } = m, { drawn, unit, extra, offset, step } = space, field = m.level === 'field', at: number[] = [], colour: number[] = [], size: number[] = [], signed = this.theory!.fields.some(f => f.name === 'polarity'), kindsOf = this.kinds, polarity = (r: number) => field ? m.signs![r] / 127 : m.rays[r] ? kindsOf[m.rays[r] - 1]?.polarity ?? 0 : 0, charge = (r: number) => field ? m.charges![r] / 127 : m.rays[r] ? kindsOf[m.rays[r] - 1]?.charge ?? 0 : 0
+    const values = new Float32Array(P), tones: (RGB | null)[] = new Array(P).fill(null), flat = space.D < 3, exposure = look.exposure && m.mean ? m.mean : null; let most = 0, seen = 0
+    const see = (n: number) => m.there[n] && !(this.inside && !this.inside[n]) && !space.holes?.[n]
+    for (let n = 0; n < P; n++) if (see(n)) {
+      seen++; let v = 0, tone: RGB | null = null, lit = 0, a = 0
+      switch (look.points) {
+        case 'lit': if (exposure) v = exposure[n * 4]; else { for (let d = 0; d < W; d++) lit += field ? m.rays[n * W + d] / 255 : +(m.rays[n * W + d] > 0); v = lit / W } tone = POINT; break
+        case 'polarity': if (exposure) a = exposure[n * 4 + 1]; else { for (let d = 0; d < W; d++) a += polarity(n * W + d); a /= W } v = Math.abs(a); tone = a > 0 ? PLUS : MINUS; break
+        case 'charge': if (exposure) a = exposure[n * 4 + 2]; else { for (let d = 0; d < W; d++) a += charge(n * W + d); a /= W } v = Math.abs(a); tone = a > 0 ? CHARGE : AGAINST; break
+        case 'folds': if (exposure) v = exposure[n * 4 + 3]; else for (let d = 0; d < W; d++) v += m.folds[n * W + d] / (field ? 32 : 1); tone = FOLD; break
+        case 'density': case 'space': v = Math.max(0, m.density[n] - (m.into[n] >= 0 ? 1 : 0)); tone = POINT; break
+        case 'met': v = m.met[n]; tone = PLUS; break
+        case 'made': v = m.made[n]; tone = MINUS; break
+        case 'flow': { let x = 0, y = 0, z = 0; for (let d = 0; d < W; d++) { const r = n * W + d, l = field ? m.rays[r] / 255 : +(m.rays[r] > 0), u = (extra ? r : d) * 3; if (l) { x += l * unit[u]; y += l * unit[u + 1]; z += l * unit[u + 2] } } v = Math.hypot(x, y, z) / 256 / W; const t = Math.atan2(y, x); tone = [.55 + .45 * Math.cos(t), .55 + .45 * Math.cos(t - 2.094), .55 + .45 * Math.cos(t + 2.094)]; break }
+      }
+      values[n] = v; tones[n] = tone; if (m.source[n] < 0) most = Math.max(most, v)
+    }
+    // Signs that nearly cancel are still to be seen: what is strongest is drawn as strongest, except for how much is lit, which has a whole.
+    const whole = look.points === 'lit' && !exposure ? 1 : most || 1, dense = Math.min(1, (flat ? 9000 : 2600) / Math.max(1, seen)) ** (flat ? .3 : .55), strength = look.strength, near = step
+    for (let n = 0; n < P; n++) if (see(n)) {
+      if (m.into[n] >= 0 && look.points !== 'nothing' && !look.folded && m.source[n] < 0) continue
+      const v = values[n] / whole, body = m.source[n] >= 0, t = tones[n]
+      if (body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(1, .72, .35, .95); size.push(.85 * near * look.size) }
+      if (t && v > .004 && !(body && look.points !== 'density')) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...t, Math.min(1, v ** .8 * strength * dense)); size.push((flat ? 1.02 : .35 + .55 * Math.sqrt(v)) * near * look.size) }
+      else if (look.dark && !body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(.55, .55, .65, .28 * Math.max(.35, dense)); size.push(.09 * near * look.size) }
+      if (this.besides && this.besides[n] > .03) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...BESIDE, this.besides[n] * .55); size.push(.3 * near) }
+    }
+    const rays: number[] = []; let hidden = 0
+    if (look.rays !== 'no') {
+      const thin = Math.min(1, 60000 / Math.max(1, seen * W)) ** .5, every = Math.max(1, Math.ceil(seen * W / 700000))
+      if (look.rays === 'flow') for (let n = 0; n < P; n++) { if (!see(n)) continue; let x = 0, y = 0, z = 0; for (let d = 0; d < W; d++) { const r = n * W + d, l = field ? m.rays[r] / 255 : +(m.rays[r] > 0), u = (extra ? r : d) * 3; x += l * unit[u]; y += l * unit[u + 1]; z += l * unit[u + 2] } const k = 2 * step / 256 / W, l = Math.hypot(x, y, z) * k; if (l > .01) rays.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], x * k, y * k, z * k, ...POINT, Math.min(1, .35 + l)) }
+      else for (let n = 0; n < P; n++) { if (!see(n)) continue; if (every > 1 && n % every) { hidden++; continue }
+        for (let d = 0; d < W; d++) {
+          const r = n * W + d, l = field ? m.rays[r] / 255 : +(m.rays[r] > 0); if (l < .02) continue; const o = space.across[r], q = Math.floor(o / W)
+          let x: number, y: number, z: number; if (o >= 0 && space.drawn !== space.at) { x = drawn[q * 3] - drawn[n * 3]; y = drawn[q * 3 + 1] - drawn[n * 3 + 1]; z = drawn[q * 3 + 2] - drawn[n * 3 + 2]; const long = Math.hypot(x, y, z); if (long > 6 * step) { x *= step / long; y *= step / long; z *= step / long } } else { const u = (extra ? r : d) * 3; if (extra && o >= 0 && d >= space.WAYS) { x = drawn[q * 3] - drawn[n * 3]; y = drawn[q * 3 + 1] - drawn[n * 3 + 1]; z = drawn[q * 3 + 2] - drawn[n * 3 + 2] } else { const k = space.setup.geometry === 'ways' ? step / 256 : 1, w = space.setup.geometry === 'ways' ? unit : offset; x = w[u] * k; y = w[u + 1] * k; z = w[u + 2] * k } }
+          const p = polarity(r), c = charge(r), t: RGB = c ? c > 0 ? CHARGE : AGAINST : signed ? p > 0 ? PLUS : p < 0 ? MINUS : [.7, .7, .7] : [1, .86, .62]; rays.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], x, y, z, ...t, Math.min(1, l * strength * thin * (flat ? .95 : .8)))
+        } }
+    }
+    this.seen = seen; void hidden; this.fill(s, Float32Array.from(at), Float32Array.from(colour), Float32Array.from(size), Float32Array.from(rays))
+    if (s === this.sides[0]) { const lines: number[] = []; if (look.folded && m.level === 'rays') for (let n = 0; n < P && lines.length < 200000; n++) { const h = m.into[n]; if (h >= 0 && see(n) && see(h)) { const l = Math.hypot(drawn[n * 3] - drawn[h * 3], drawn[n * 3 + 1] - drawn[h * 3 + 1], drawn[n * 3 + 2] - drawn[h * 3 + 2]); if (l < 8 * step) lines.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], drawn[h * 3], drawn[h * 3 + 1], drawn[h * 3 + 2]) } } this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.folds); this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(lines), this.gl.DYNAMIC_DRAW); this.folded = lines.length / 3 }
+  }
+  private edges() {
+    const { gl, space } = this; if (!space || this.links) return; this.links = gl.createBuffer()!; const out: number[] = [], { drawn, across, W, P, step } = space
+    for (let r = 0; r < P * W && out.length < 3e6; r++) { const o = across[r]; if (o <= r) continue; const n = Math.floor(r / W), q = Math.floor(o / W); if (space.D !== 0 && r % W < space.WAYS && Math.hypot(drawn[n * 3] - drawn[q * 3], drawn[n * 3 + 1] - drawn[q * 3 + 1], drawn[n * 3 + 2] - drawn[q * 3 + 2]) > 6 * step) continue; out.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], drawn[q * 3], drawn[q * 3 + 1], drawn[q * 3 + 2]) }
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.links); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW); this.linked = out.length / 3
+  }
+  matrix(wide: number): Float32Array {
+    const { yaw, pitch, far, at } = this.camera, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch)
+    // Right, up and towards us, with z up.
+    const R = [cy, sy, 0], U = [-sy * sp, cy * sp, cp], B = [sy * cp, -cy * cp, sp], eye = at.map((x, i) => x + B[i] * far), dot = (v: number[]) => -(v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2]), f = 1 / Math.tan(.45), n = Math.max(.01, far / 200), z = far * 20
+    const V = [R[0], U[0], B[0], 0, R[1], U[1], B[1], 0, R[2], U[2], B[2], 0, dot(R), dot(U), dot(B), 1], p = [f / wide, 0, 0, 0, 0, f, 0, 0, 0, 0, (z + n) / (n - z), -1, 0, 0, 2 * z * n / (n - z), 0], out = new Float32Array(16)
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) out[j * 4 + i] += p[k * 4 + i] * V[j * 4 + k]; return out
+  }
+  get split() { return !this.free && this.shown.length > 1 }
+  render() {
+    const { gl, canvas } = this, ratio = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; this.dirty = true }
+    if (!this.dirty && this.phase >= 1 || !w || !h) return; this.dirty = false; this.frame++
+    gl.viewport(0, 0, w, h); gl.clearColor(.027, .027, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    const many = this.split ? 2 : 1
+    for (let i = 0; i < many; i++) {
+      const vw = Math.floor(w / many), M = this.matrix(vw / h), s = this.sides[i], [points, rays, lines] = this.programs; gl.viewport(i * vw, 0, vw, h); const u = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n)
+      const line = (b: WebGLBuffer, n: number, c: [number, number, number, number]) => { gl.useProgram(lines); gl.uniformMatrix4fv(u(lines, 'M'), false, M); gl.uniform4f(u(lines, 'colour'), ...c); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); for (const k of [1, 2, 3]) { gl.disableVertexAttribArray(k) } for (const k of [0, 1, 2, 3]) gl.vertexAttribDivisor(k, 0); gl.drawArrays(gl.LINES, 0, n) }
+      if (this.look?.links && !this.free) { this.edges(); line(this.links!, this.linked, [.5, .5, .65, Math.min(.5, 40 / Math.sqrt(this.linked + 1))]) }
+      if (this.folded && i === 0 && !this.free) line(this.folds, this.folded, [...FOLD, .22])
+      if (s.rays && !this.free) {
+        gl.useProgram(rays); gl.uniformMatrix4fv(u(rays, 'M'), false, M); gl.uniform2f(u(rays, 'view'), vw, h); gl.uniform1f(u(rays, 'phase'), Math.min(1, Math.max(0, this.phase))); gl.uniform1f(u(rays, 'wide'), .05 * (this.space?.step ?? 1) * (this.look?.size ?? 1)); gl.uniform1f(u(rays, 'long_'), this.look?.rays === 'flow' ? 1 : .55)
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.corner); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, s.buffers.rays); for (const [k, n, o] of [[1, 3, 0], [2, 3, 12], [3, 4, 24]]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, n, gl.FLOAT, false, 40, o); gl.vertexAttribDivisor(k, 1) }
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.rays)
+      }
+      gl.useProgram(points); gl.uniformMatrix4fv(u(points, 'M'), false, M); gl.uniform1f(u(points, 'scale'), h / 2 / Math.tan(.45)); gl.disableVertexAttribArray(3); for (const k of [0, 1, 2, 3]) gl.vertexAttribDivisor(k, 0)
+      const put = (at: WebGLBuffer, colour: WebGLBuffer | null, size: WebGLBuffer | null, n: number, ring: 0 | 1) => { gl.uniform1i(u(points, 'ring'), ring); gl.bindBuffer(gl.ARRAY_BUFFER, at); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); if (colour) { gl.bindBuffer(gl.ARRAY_BUFFER, colour); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0) } else gl.disableVertexAttribArray(1); if (size) { gl.bindBuffer(gl.ARRAY_BUFFER, size); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0) } else gl.disableVertexAttribArray(2); gl.drawArrays(gl.POINTS, 0, n) }
+      put(s.buffers.at, s.buffers.colour, s.buffers.size, s.points, 0)
+      if (this.space && !this.free) for (const [which, c] of [[this.chosen, [1, 1, 1, .85]], [this.hover, [1, 1, 1, .6]], [this.second, [.3, 1, .6, 1]]] as [Uint8Array | number | null, number[]][]) {
+        const xs: number[] = [], { drawn } = this.space, add = (n: number) => xs.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); if (typeof which === 'number') { if (which >= 0 && which < this.space.P) add(which) } else if (which) which.forEach((on, n) => { if (on && xs.length < 60000) add(n) }); if (!xs.length) continue
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.ring); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(xs), gl.DYNAMIC_DRAW); gl.vertexAttrib4f(1, c[0], c[1], c[2], c[3]); gl.vertexAttrib1f(2, 1.15 * this.space.step); put(this.ring, null, null, xs.length / 3, 1)
+      }
+    }
+    void this.drawnAt
+  }
+  /** The point nearest to somewhere on the screen, or -1. */
+  pick(x: number, y: number): number {
+    const { space, canvas } = this; if (!space || this.free) return -1; const W = canvas.clientWidth / (this.split ? 2 : 1), H = canvas.clientHeight, M = this.matrix(W / H), X = x % W; let best = -1, least = 20 * 20, depth = Infinity; const m = this.shown[0]
+    for (let n = 0; n < space.P; n++) {
+      if ((this.inside && !this.inside[n]) || (m && !m.there[n]) || space.holes?.[n]) continue; const a = space.drawn[n * 3], b = space.drawn[n * 3 + 1], c = space.drawn[n * 3 + 2], w = M[3] * a + M[7] * b + M[11] * c + M[15]; if (w <= 0) continue
+      const px = ((M[0] * a + M[4] * b + M[8] * c + M[12]) / w + 1) / 2 * W, py = (1 - (M[1] * a + M[5] * b + M[9] * c + M[13]) / w) / 2 * H, d = (px - X) ** 2 + (py - y) ** 2, close = Math.max(20, 160 / w * space.step) ** 2
+      // Of those under the pointer, the one in front; else the nearest.
+      if (d > Math.min(close, 900)) continue; if (d < least * .25 || (d < Math.max(least, 64) * 1.2 && w < depth)) { least = Math.max(d, 4); depth = w; best = n }
+    } return best
+  }
+  turn(dx: number, dy: number) { this.camera.yaw -= dx * .006; this.camera.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.camera.pitch + dy * .006)); this.dirty = true }
+  shift(dx: number, dy: number) { const { yaw, pitch, far } = this.camera, k = far * .9 / Math.max(1, this.canvas.clientHeight), R = [Math.cos(yaw), Math.sin(yaw), 0], U = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(yaw) * Math.sin(pitch), Math.cos(pitch)]; for (const i of [0, 1, 2] as const) this.camera.at[i] += -dx * k * R[i] + dy * k * U[i]; this.dirty = true }
+  zoom(by: number) { this.camera.far = Math.max(1, Math.min(5000, this.camera.far * by)); this.dirty = true }
+  get flat(): number[] { const { yaw, pitch, far, at } = this.camera; return [yaw, pitch, far, ...at] }
+  set flat(v: number[]) { this.camera = { yaw: v[0], pitch: v[1], far: v[2], at: [v[3], v[4], v[5]] }; this.dirty = true }
+}

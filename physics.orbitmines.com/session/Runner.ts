@@ -38,6 +38,7 @@ export class Runner {
   private loading = 0
   private timer?: ReturnType<typeof setTimeout>
   private went = ''
+  private ruled?: string
   private readonly show: (s: Shown, last: boolean) => void
   private readonly fail: (says: string) => void
   private readonly useCard: boolean
@@ -67,7 +68,9 @@ export class Runner {
   }
   /** Playing, how fast, where to. */
   set(clock: Clock) {
-    const to = clock.to; this.clock = clock; this.due = 0
+    const to = clock.to, first = this.ruled === undefined; this.clock = clock; this.due = 0
+    if (clock.rule !== this.ruled) { this.ruled = clock.rule ?? ''; if (!first && clock.rule && to?.n === this.went) return void this.rule().then(() => this.go()) }
+    this.ruled ??= ''
     if (to && to.n !== this.went) { this.went = to.n; void this.to(to.tick) } else this.go()
   }
   expose(on: boolean) { if (this.exposing === on) return; this.exposing = on; for (const r of this.runs) { r.mean.fill(0); r.over = 0 } if (on) this.average(); this.look(true) }
@@ -99,7 +102,15 @@ export class Runner {
     }
   }
   private behind = new Set<Running>()
-  private async fetch(r: Running) { if (this.behind.delete(r)) await r.card!.get() }
+  /** What the card has, here. Where the card stopped, what was kept last goes on without it. */
+  private async fetch(r: Running) {
+    if (!this.behind.delete(r)) return
+    try { await r.card!.get() } catch {
+      const to = r.what.tick; r.card = undefined; this.gpu = Promise.resolve(null)
+      if (r.back.length) r.what.load(r.back.at(-1)!.saved); else { const w = new World(this.setup!); r.what.load((r.what instanceof Field ? new Field(w) : w).save()) }
+      r.what.run(to - r.what.tick)
+    }
+  }
   private async get() { for (const r of this.runs) await this.fetch(r) }
   /** What is kept to go back to: near ones close together, far ones further apart, and never more than a little memory. */
   private thin(r: Running) { const size = r.back[0].saved.state.byteLength + (r.back[0].saved.reals?.byteLength ?? 0), most = Math.max(2, Math.min(HELD, Math.floor(3e8 / size))); while (r.back.length > most) { let worst = 0, least = Infinity; for (let i = 1; i < r.back.length - 1; i++) { const gap = (r.back[i + 1].tick - r.back[i - 1].tick) / (r.back.at(-1)!.tick - r.back[i].tick + 8); if (gap < least) { least = gap; worst = i } } r.back.splice(worst || 0, 1) } }

@@ -1,0 +1,99 @@
+import './ray.ts'
+import http, { type IncomingMessage, type ServerResponse } from 'node:http'
+import { createReadStream, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { Worker } from 'node:worker_threads'
+import { addresses, config, local, log, named, owner } from './config.ts'
+import { Socket } from './Socket.ts'
+import { HERE } from '../ray/Access.ts'
+import type { Value } from '../ray/Graph.ts'
+const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts')
+const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
+type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
+
+const TYPES: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webm: 'video/webm', json: 'application/json', f32: 'application/octet-stream', map: 'application/json' }
+// Rules are made into programs in the page, which is what `unsafe-eval` is for; nothing is loaded from anywhere else.
+const POLICY = `default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' ws: wss:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+const end = (r: ServerResponse, status: number, text = '') => void r.writeHead(status, { 'content-type': 'text/plain; charset=utf-8' }).end(text)
+/** Whether this comes from the computer itself, and not through something that stands in front of it. */
+const here = (q: IncomingMessage) => !config.url && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(q.socket.remoteAddress ?? '') && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(q.headers.host ?? '') && !['x-forwarded-for', 'forwarded', 'x-real-ip', 'cf-connecting-ip', 'via'].some(h => q.headers[h])
+/** A page of another site can't speak as who has it open. */
+const ours = (q: IncomingMessage) => { const o = q.headers.origin; if (!o) return true; try { return new URL(o).host === q.headers.host || o === config.url } catch { return false } }
+const body = async (q: IncomingMessage, most = 4e6) => { const parts: Buffer[] = []; let n = 0; for await (const x of q) { n += x.length; if (n > most) throw new Error('Too large'); parts.push(x) } return Buffer.concat(parts).toString('utf8') }
+
+// ---- The server as one who runs a session ----
+const serving = new Map<string, () => void>()
+function serve(r: Room) {
+  if (serving.has(r.stored.id)) return; const { stored } = r, w = new Worker(new URL('./host.worker.ts', import.meta.url)), caller = callerOf(true)
+  const load = (from?: Uint8Array) => { try { w.postMessage({ load: { setup: setupOf(stored.graph, stored.id), level: levelOf(stored.graph, stored.id), exposing: lookOf(stored.graph, stored.id).exposure, from } }) } catch { /* said by who changed it */ } }, clock = () => w.postMessage({ clock: clockOf(stored.graph, stored.id) })
+  const off = stored.graph.follow(stored.id, () => { clearTimeout(t); t = setTimeout(() => { load(); clock() }, 60) }); let t: NodeJS.Timeout
+  const one = { peer: { id: `server${stored.id}`, name: 'This server', host: false, kind: 'server' as const }, caller, may: stored.may(caller), stop }
+  function stop() { off(); clearTimeout(t); void w.terminate(); serving.delete(stored.id) }
+  w.on('message', m => { if (m.failed) r.all({ failed: m.failed }); else if (r.host === one.peer.id) r.bytes(m.kind, m.bytes) }); w.on('error', e => { log('A session stopped here:', (e as Error).message); r.leave(one) })
+  serving.set(stored.id, () => r.leave(one)); r.join(one); load(r.saved?.subarray(1)); clock(); r.give(one)
+}
+
+// ---- What a page asks ----
+const only = (names: ReadonlySet<string>) => { if (!names.has(HERE)) throw new Error('Only who has this running can do that') }
+const asks: Asks = {
+  links: ({ stored, may, caller }) => ({ look: viewing(stored.key), ...(may.edit ? { edit: stored.key } : {}), ...(caller.names.has(HERE) ? { addresses: config.url ? [config.url] : [`http://localhost:${config.port}`, ...(local ? [] : addresses().map(a => `http://${a}:${config.port}`))], local: local && !config.url } : {}) }),
+  recordings: () => recordings() as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
+  // Only a program made here from the session itself, never one that was sent.
+  run: async ({ stored, caller }, { language, ticks }) => { only(caller.names); return languages.run(String(language), new World(setupOf(stored.graph, stored.id)).written(Math.max(1, Math.min(2000, Math.round(Number(ticks)) || 50)), 'A session')) as unknown as Value },
+  measure: async ({ stored, may }, a) => { if (!may.edit) throw new Error('This link only looks'); return measured(setupOf(stored.graph, stored.id), a as never) as unknown as Value },
+  models: ({ caller }) => { only(caller.names); return models.shown() }, model: ({ caller }, a) => { only(caller.names); return models.set(a as never) },
+  hush: ({ stored, may }) => { if (may.edit) models.hush(stored.id); return null },
+  serve: ({ room, caller }, { on }) => { only(caller.names); if (on) serve(room); else serving.get(room.stored.id)?.(); return !!on },
+  drop: ({ room, stored, caller }) => { only(caller.names); models.hush(stored.id); serving.get(stored.id)?.(); for (const p of [...room.peers]) p.socket?.close(); store.drop(stored.id); return null },
+}
+const said = (r: Room, text: string, name: string, may: { run: boolean, edit: boolean }) => {
+  // The model is its owner's: others talk to it only where that was allowed, and never while it can write in the repository.
+  const allowed = may.run || (may.edit && (r.stored.graph.at(`${r.stored.id}/allow`).one?.value as { talk?: boolean } | undefined)?.talk === true && !models.works())
+  if (allowed && !text.startsWith('//')) models.talk(r, text, name)
+}
+const make = (preset?: string) => { const s = store.make(); s.commit(usePreset(s.graph, s.id, PRESETS.find(p => p.id === preset) ?? PRESETS.find(p => p.id === 'gravity.rest')!), '@physics', 'physics', '-'); return s }
+
+const app = await pages()
+const server = http.createServer(async (q, r) => {
+  try {
+    r.setHeader('content-security-policy', POLICY); r.setHeader('x-content-type-options', 'nosniff'); r.setHeader('referrer-policy', 'no-referrer'); r.setHeader('cross-origin-resource-policy', 'same-origin')
+    if (!named(q.headers.host)) return end(r, 421, 'Not known by that name')
+    const url = new URL(q.url ?? '/', 'http://x'), path = url.pathname, me = here(q)
+    if (path === '/mcp') {
+      // For models. A key says which session; without one only this computer, and never a page.
+      const key = /^Bearer (.+)$/.exec(q.headers.authorization ?? '')?.[1]?.trim(), own = key ? models.lent.get(key) : undefined; if (q.headers.origin) return end(r, 403, 'Not for pages')
+      if (q.method !== 'POST') return end(r, 405); const wants = url.searchParams.get('session') ?? '', s = own ? store.get(own.id) : wants ? store.get(wants.startsWith('@') ? wants : `@${wants}`) : me || key === owner ? store.latest() ?? make() : undefined
+      const may = s?.may(callerOf(me && !key, key)), edit = !!own || !!may?.edit; if (!s || !(own || may?.look)) return end(r, 401, 'No session by that key')
+      const m = JSON.parse(await body(q)), o = { stored: s, room: room(s), name: own?.name ?? (String(url.searchParams.get('name') ?? q.headers['x-name'] ?? 'A model').replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 40) || 'A model'), edit }
+      const out = Array.isArray(m) ? (await Promise.all(m.map(x => answer(x, o)))).filter(Boolean) : await answer(m, o); if (!out || (Array.isArray(out) && !out.length)) return void r.writeHead(202).end()
+      return void r.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(out))
+    }
+    if (path === '/sessions') {
+      const may = me || url.searchParams.get('owner') === owner || q.headers['x-owner'] === owner; if (!ours(q)) return end(r, 403)
+      if (q.method === 'POST') { if (!may && !config.open) return end(r, 403, 'Only who has this running can begin a session here'); if (q.headers['x-new'] !== '1') return end(r, 400); const s = make((JSON.parse(await body(q, 1e4) || '{}') as { preset?: string }).preset); return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ id: s.id, key: s.key })) }
+      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ sessions: may ? store.list() : [], may: may || config.open, presets: PRESETS.map(({ id, group, name, about }) => ({ id, group, name, about })) }))
+    }
+    if (q.method !== 'GET' && q.method !== 'HEAD') return end(r, 405)
+    const [, id, file] = /^\/recordings\/([^/]+)\/([^/]+)$/.exec(path) ?? []
+    if (id) {
+      if (!tickets.has(url.searchParams.get('t') ?? '')) return end(r, 403); const at = recorded(decodeURIComponent(id), file); if (!at) return end(r, 404)
+      const size = statSync(at).size, part = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), start = part ? Math.min(+part[1], size - 1) : 0, last = part?.[2] ? Math.min(+part[2], size - 1) : size - 1; if (last < start) return end(r, 416)
+      r.writeHead(part ? 206 : 200, { 'content-type': TYPES[file.split('.').at(-1)!] ?? 'application/octet-stream', 'content-length': last - start + 1, 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=600', ...(part ? { 'content-range': `bytes ${start}-${last}/${size}` } : {}) }); return void createReadStream(at, { start, end: last }).pipe(r)
+    }
+    const got = app.file(path); if (got) return void r.writeHead(200, { 'content-type': TYPES[path.split('.').at(-1)!] ?? 'text/plain', 'cache-control': 'no-cache' }).end(got)
+    if (path === '/' || /^\/s\/[a-z0-9]{6,20}$/.test(path)) return void r.writeHead(200, { 'content-type': TYPES.html, 'cache-control': 'no-cache' }).end(readFileSync(join(config.here, 'interface/index.html')))
+    end(r, 404, 'There is nothing here')
+  } catch (e) { if (!r.headersSent) end(r, e instanceof SyntaxError ? 400 : 500, 'That could not be done'); log('A request failed:', e) }
+})
+server.on('upgrade', (q, stream, head) => {
+  if (q.url !== '/ray' || !named(q.headers.host) || !q.headers.origin || !ours(q) || !q.headers['sec-websocket-key']) return void stream.end('HTTP/1.1 403 Forbidden\r\n\r\n')
+  connect(new Socket(q, stream, head, 96e6), here(q), asks, said)
+})
+server.on('error', (e: NodeJS.ErrnoException) => { log(e.code === 'EADDRINUSE' ? `Port ${config.port} is used already, by another of these perhaps: open http://localhost:${config.port}, or set another PORT` : e.message); process.exit(1) })
+server.listen(config.port, config.host, () => {
+  log(`Open ${config.url ?? `http://localhost:${config.port}`}${config.url ? `/#owner=${owner}  (yours: whoever has this link can do what you can)` : ''}`)
+  if (!local) for (const a of addresses()) log(`Others on this network: http://${a}:${config.port}, with a link you share`)
+  log(`For Claude Code: claude mcp add --transport http physics http://localhost:${config.port}/mcp`)
+})
+for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { models.close(); store.close(); process.exit(0) })
+process.on('uncaughtException', e => log('uncaught:', e)); process.on('unhandledRejection', e => log('unhandled:', e))

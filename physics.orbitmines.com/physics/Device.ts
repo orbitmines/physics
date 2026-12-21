@@ -33,8 +33,12 @@ export class Device {
       const threads = { points: P, rays: P * W, sources: S }[k.kernel.over], groups = Math.ceil(threads / 64), row = WIDE / 64
       return { at: await gpu.createComputePipelineAsync({ layout: whole, compute: { module, entryPoint: k.kernel.name } }), x: Math.min(groups, row), y: Math.ceil(groups / row) }
     }))
+    gpu.pushErrorScope('out-of-memory'); gpu.pushErrorScope('validation')
     const buffer = (data: Int32Array | Float32Array, usage: number) => { const b = gpu.createBuffer({ size: Math.max(16, data.byteLength), usage: usage | 8 }); gpu.queue.writeBuffer(b, 0, data as Int32Array<ArrayBuffer>); return b }
-    return new Device(gpu, what, { state: buffer(world.state, 128 | 4), fixed: buffer(fixed, 128), ...(reals ? { reals: buffer(reals, 128 | 4) } : {}) }, pipelines, layout)
+    const made = new Device(gpu, what, { state: buffer(world.state, 128 | 4), fixed: buffer(fixed, 128), ...(reals ? { reals: buffer(reals, 128 | 4) } : {}) }, pipelines, layout)
+    // Something else may be using the card: then there is no room, and the processor does it.
+    const full = [await gpu.popErrorScope(), await gpu.popErrorScope()].some(x => x); if (full) { made.end(); return null }
+    return made
   }
   private get world() { return this.what instanceof Field ? this.what.world : this.what }
   /** What is held here, put on the card. */
@@ -52,16 +56,21 @@ export class Device {
   }
   /** What is on the card, put back here. */
   async get() {
+    if (broken.has(this.gpu)) throw new Error('The graphics card stopped')
     const read = async (from: GPUBuffer, to: Int32Array | Float32Array) => {
       const back = this.gpu.createBuffer({ size: from.size, usage: 1 | 8 }), encoder = this.gpu.createCommandEncoder()
       encoder.copyBufferToBuffer(from, 0, back, 0, from.size); this.gpu.queue.submit([encoder.finish()])
       await back.mapAsync(1); new Uint8Array(to.buffer, to.byteOffset, to.byteLength).set(new Uint8Array(back.getMappedRange()).subarray(0, to.byteLength)); back.unmap(); back.destroy()
     }
     await Promise.all([read(this.buffers.state, this.world.state), ...(this.what instanceof Field ? [read(this.buffers.reals!, this.what.reals)] : [])])
+    if (broken.has(this.gpu)) throw new Error('The graphics card stopped')
   }
   end() { for (const b of Object.values(this.buffers)) b.destroy() }
 }
+/** Cards that went away or ran out of room: what they hold is not to be believed. */
+const broken = new WeakSet<GPUDevice>()
 export async function device(): Promise<GPUDevice | null> {
   const gpu = (globalThis.navigator as Navigator | undefined)?.gpu; if (!gpu) return null
-  try { const a = await gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!a) return null; return await a.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: a.limits.maxStorageBufferBindingSize, maxBufferSize: a.limits.maxBufferSize } }) } catch { return null }
+  try { const a = await gpu.requestAdapter({ powerPreference: 'high-performance' }); // A card that is only pretended to by the processor is slower than the processor.
+    if (!a || a.info?.isFallbackAdapter || /swiftshader|llvmpipe/i.test(`${a.info?.architecture} ${a.info?.description}`)) return null; const d = await a.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: a.limits.maxStorageBufferBindingSize, maxBufferSize: a.limits.maxBufferSize } }); d.addEventListener('uncapturederror', () => broken.add(d)); void d.lost.then(() => broken.add(d)); return d } catch { return null }
 }

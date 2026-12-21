@@ -6,7 +6,7 @@
 // THE ONE THING ASSUMED, and said wherever a field is shown: that a way being lit says nothing about the way beside it
 // (`P(a and b) = P(a) P(b)`). Rays that have met are correlated, so the two levels drift apart; how far is measured, not hidden.
 import { World, AS_WRITTEN, type Setup } from './World.ts'
-import type { Readings } from './Kernel.ts'
+import { COIN, FLIP, type Readings } from './Kernel.ts'
 import { walk, type Rule, type Theory } from '../ray/Program.ts'
 
 /** What stands on a way: one value for each of the theory's fields. */
@@ -30,23 +30,24 @@ function among(rule: Rule): number {
   return Math.min(m, 60)
 }
 /** Goes through every draw: `run` is asked again until all have been given. */
-function all(m: number, run: (draw: () => number) => void) {
-  const path: number[] = []
+function all(m: number, run: (draw: (m?: number) => number) => void) {
+  const path: number[] = [], of: number[] = []
   for (let n = 0; n < 20000; n++) {
-    let i = 0; run(() => { if (i === path.length) path.push(0); return path[i++] })
-    path.length = i; while (path.length && path.at(-1) === m - 1) path.pop()
+    let i = 0; run((own = m) => { if (i === path.length) path.push(0); of[i] = own; return path[i++] })
+    path.length = i; while (path.length && path.at(-1) === of[path.length - 1] - 1) path.pop()
     if (!path.length) return; path[path.length - 1]++
   }
 }
-type Patch = { world: World, put: (r: number, k: Kind | null) => void, got: (r: number) => Kind | null, clear: () => void, each: (rule: number, m: number, set: () => void, see: (share: number) => void) => void }
+type Patch = { world: World, put: (r: number, k: Kind | null) => void, got: (r: number) => Kind | null, clear: () => void, each: (rule: number, m: number, set: () => void, see: (share: number) => void) => void, /** Whose draws are gone through: the one match that is looked at. */ mine: (i: number) => boolean }
 function patch(setup: Setup): Patch {
-  let draw: () => number = () => 0; const { theory } = setup
-  // Only the draws a rule makes are gone through; the coin of a fold decides who takes whom, which no single match does.
-  const world = new World(setup, k => k === 7 ? 0 : draw()), start = world.save()
+  let draw: (m?: number) => number = () => 0; const { theory } = setup
+  // Only the draws of the match looked at are gone through; the coin of a fold decides who takes whom, which no single match does.
+  const world = new World(setup, (k, i) => k < 16 || k % 16 === COIN || !p.mine(i) ? 0 : k % 16 === FLIP ? draw(2) : draw()), start = world.save()
   const put = (r: number, k: Kind | null) => { world.of.active[r] = k ? 1 : 0; for (const f of theory.fields) world.of[f.name][r] = k?.[f.name] ?? 0 }
   const got = (r: number) => world.of.active[r] ? Object.fromEntries(theory.fields.map(f => [f.name, world.of[f.name][r]])) : null
   const clear = () => world.load(start)
-  return { world, put, got, clear, each: (rule, m, set, see) => { const seen: (() => void)[] = []; let n = 0; const shares: number[] = []; void seen; all(m, d => { let share = 1; draw = () => { share /= m; return d() }; clear(); set(); world.only(rule); shares.push(share); n++; see(share) }) } }
+  const p: Patch = { world, put, got, clear, mine: () => true, each: (rule, m, set, see) => all(m, d => { let share = 1; draw = (own = m) => { share /= own; return d(own) }; clear(); set(); world.only(rule); see(share) }) }
+  return p
 }
 const same = (a: Kind | null, b: Kind | null) => a === b || (!!a && !!b && Object.keys(a).every(k => a[k] === b[k]))
 export class NoField extends Error {}
@@ -59,15 +60,16 @@ export type Moving = { does: 'move', rule: number, back: boolean[], turns: boole
 export type Carrying = { does: 'carry', rule: number }
 export type Table = Meeting | Making | Sending | Moving | Carrying
 /** What each rule does to how likely each kind of ray is. Throws where a rule is more than a field can say, and says why. */
-export function tables(theory: Theory, readings: Readings = AS_WRITTEN): { kinds: Kind[], tables: Table[] } {
+export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: number): { kinds: Kind[], tables: Table[] } {
   const every = kinds(theory, true), K = every.length, of = (k: Kind | null) => k ? 1 + every.findIndex(x => same(x, k)) : 0, out: Table[] = []
   const about = (r: Rule) => [...walk(r.body), ...(r.where ? [...walk(r.where)] : [])].flatMap(x => x.construct === 'member' ? [x.name] : x.construct === 'method' ? [x.method] : x.construct === 'name' ? [x.name] : [])
   const zero = (n: number) => new Array<number>(n).fill(0), settle = theory.rules.findIndex(r => about(r).includes('settle'))
   theory.rules.forEach((rule, i) => {
     const m = among(rule), words = about(rule)
-    if (i === settle) return
+    if (i === settle || (only !== undefined && i !== only)) return
     if (rule.over === 'Edge') {
       const p = patch(small(theory, readings, {})), { of: l, space: s } = p.world, [A, B] = [s.index('0,0,0'), s.index('1,0,0')], a = A * 2 + (s.unit[0] > 0 ? 0 : 1), b = s.across[a], back = s.opposite[a], X = s.index('-1,0,0')
+      p.mine = i => i === Math.min(a, b)
       const t: Meeting = { does: 'meet', rule: i, after: [], fold: [], behind: [], own: [], beyond: [] }
       for (let x = 0; x <= K; x++) { t.after.push([]); t.fold.push([]); t.behind.push([]); t.own.push([]); t.beyond.push([]); for (let y = 0; y <= K; y++) {
         const after = zero(K + 1), behind: [number, number] = [0, 0]; let fold = 0, own = 0, beyond = 0
@@ -80,8 +82,8 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN): { kinds
       out.push(t); return
     }
     if (rule.over === 'Vertex') {
-      const p = patch(small(theory, readings, { space: { geometry: 'SQUARE4', size: [5, 5, 1], ends: ['closed', 'closed', 'closed'] } })), { of: l, space: s } = p.world, n = s.index('0,0,0'), fill = () => { for (let r = 0; r < s.P * s.W; r++) if (Math.floor(r / s.W) !== n) p.put(r, every[0]) }
-      const lit = zero(K + 1); let grows = 0
+      const p = patch(small(theory, readings, { space: { geometry: 'SQUARE4', size: [5, 5, 1], ends: ['closed', 'closed', 'closed'] } })), { of: l, space: s } = p.world, n = s.index('0,0,0'), mine = p.mine = i => i === n || Math.floor(i / s.W) === n, fill = () => { for (let r = 0; r < s.P * s.W; r++) if (Math.floor(r / s.W) !== n) p.put(r, every[0]) }
+      void mine; const lit = zero(K + 1); let grows = 0
       p.each(i, m, fill, w => { for (let d = 0; d < 4; d++) { const g = of(p.got(n * 4 + d)); lit[g] += w / 4 } grows += l.made[n] * w })
       for (let k = 0; k < K; k++) p.each(i, m, () => { fill(); p.put(n * 4, every[k]) }, () => { if (!same(p.got(n * 4), every[k]) || p.got(n * 4 + 1)) throw new NoField(`${rule.id} ${rule.name} does something to a point with a ray on it: that is more than a field of single rays can say`) })
       out.push({ does: 'make', rule: i, lit, grows }); return
@@ -132,7 +134,9 @@ export function cases(theory: Theory, index: number, readings: Readings = AS_WRI
   }
   const text = (p: Picture, mirror = false) => JSON.stringify([p.points.map(x => [mirror ? -1 - x.at[0] : x.at[0], x.at[1], x.density, x.gone, x.source]).sort(), p.rays.map(x => [mirror ? -1 - Number(x.at.split(',')[0]) : Number(x.at.split(',')[0]), x.at.split(',')[1], Math.round((mirror ? Math.PI - x.way : x.way) * 100 + 628.3185) % 628, x.kind]).map(x => JSON.stringify(x)).sort()])
   const one = (over: Partial<Setup>, set: (p: Patch) => void, { from = 'active', to = 'active', note = '', only = '' }: { from?: 'active' | 'arriving', to?: 'active' | 'arriving', note?: string, only?: string } = {}) => {
-    const p = patch(small(theory, readings, over)); p.clear(); set(p); const before = see(p.world, from, only), found = new Map<string, { picture: Picture, share: number }>(), even = rule.over === 'Edge' && text(before) === text(before, true)
+    const p = patch(small(theory, readings, over)), middle = p.world.space.index('0,0,0'), W = p.world.space.W; if (rule.over === 'Vertex') p.mine = i => i === middle || Math.floor(i / W) === middle
+    if (rule.over === 'Edge') { const r = p.world.space.index('-1,0,0') * W, two = [r, r + 1].map(x => Math.min(x, p.world.space.across[x])); p.mine = i => two.includes(i) && p.world.of.active[i] > 0 && p.world.of.active[p.world.space.across[i]] > 0 }
+    p.clear(); set(p); const before = see(p.world, from, only), found = new Map<string, { picture: Picture, share: number }>(), even = rule.over === 'Edge' && text(before) === text(before, true)
     p.each(index, m, () => set(p), w => { const picture = see(p.world, to, only), key = text(picture), had = found.get(key) ?? (even ? found.get(text(picture, true)) : undefined); if (had) had.share += w; else found.set(key, { picture, share: w }) })
     const after = [...found.values()].sort((a, b) => b.share - a.share); if (!(from !== to) && after.every(a => text(a.picture) === text(before))) return
     out.push({ before, after, ...(note ? { note } : {}) })

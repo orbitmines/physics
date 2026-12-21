@@ -1,0 +1,116 @@
+// The rules as cards: each a drawing of before and after. What a drawing shows is what the rule does, read off by running
+// it; click a ray, a sign, or the space between, and the rule is written again.
+import { useEffect, useMemo, useState } from 'react'
+import { read, write, type Rule, type Theory } from '../ray/Program.ts'
+import type { Value } from '../ray/Graph.ts'
+import { draw, drawing, having, NEW, type Drawing, type Goes, type Meet } from '../session/Drawing.ts'
+import { cases, equation } from '../physics/Reading.ts'
+import { AS_WRITTEN, World } from '../physics/World.ts'
+import { READINGS, WORDS, type Readings } from '../physics/Kernel.ts'
+import { LANGUAGES } from '../languages/index.ts'
+import type { Language } from '../languages/Language.ts'
+import { THEORIES, key, readingsOf, rulesOf, theoryOf, useTheory, type Shape } from '../session/Session.ts'
+import { Button, Dot, Drawn, Icon, One, Ray, Text, copy } from './parts.tsx'
+import type { Link } from './Link.ts'
+type Entry = [string, Shape['theory']['rules'][string]]
+
+export function put(link: Link, was: Theory, next: Theory, entries: Entry[], what: string) {
+  const { graph, id } = link, out = next.rules.flatMap((r, i) => JSON.stringify(r) === JSON.stringify(was.rules[i]) ? [] : [graph.set(`${id}/theory/rules/${entries[i][0]}`, { ...entries[i][1], program: r } as unknown as Value)])
+  if (JSON.stringify(next.fields) !== JSON.stringify(was.fields)) out.push(graph.set(`${id}/theory/fields`, next.fields as unknown as Value)); if (JSON.stringify(next.carried) !== JSON.stringify(was.carried)) out.push(graph.set(`${id}/theory/carried`, next.carried))
+  link.done(what, ...out)
+}
+/** The smallest world there is, to see that a theory runs before it is put in. */
+const tried = (t: Theory) => { new World({ theory: t, space: { geometry: 'BCC8', size: [4, 4, 4], ends: ['closed', 'closed', 'closed'] }, sources: [], events: [], readings: AS_WRITTEN, seed: 1 }) }
+
+export function Rules({ link, now }: { link: Link, now: number }) {
+  const { graph, id } = link, entries = rulesOf(graph, id), version = graph.version(`${id}/theory`), t = useMemo(() => { try { return theoryOf(graph, id, true) } catch { return null } }, [version]), readings = readingsOf(graph, id)
+  const [view, setView] = useState<'drawn' | 'text' | 'equation'>('drawn'), [adding, setAdding] = useState(false)
+  if (!t) return <p className="bad">These rules can't be read. Start from others, or undo.</p>
+  const has = (f: string) => t.fields.some(x => x.name === f)
+  return <div className="rules">
+    <header><h2>{t.name}</h2><span className="chips">{(['polarity', 'charge'] as const).map(f => <button type="button" key={f} className={has(f) ? 'chip on' : 'chip'} title={`Whether a ray has a ${f}`} onClick={() => { try { const next = having(t, f, !has(f)); put(link, t, next, entries, `${has(f) ? 'took' : 'gave'} rays ${has(f) ? 'their' : 'a'} ${f}`) } catch (e) { link.tell((e as Error).message) } }}>{f}</button>)}</span></header>
+    <div className="tabs"><button type="button" className={view === 'drawn' ? 'on' : ''} onClick={() => setView('drawn')}>Drawn</button><button type="button" className={view === 'text' ? 'on' : ''} onClick={() => setView('text')}>As text</button><button type="button" className={view === 'equation' ? 'on' : ''} onClick={() => setView('equation')}>Equation</button></div>
+    {view === 'equation' ? <Equation t={theoryOf(graph, id)} readings={readings} /> : view === 'text' ? <Whole link={link} t={t} /> : <>
+      {entries.map((e, i) => <Card key={e[0]} link={link} t={t} entry={e} entries={entries} i={i} readings={readings} now={e[1].on !== false && entries.slice(0, i).filter(x => x[1].on !== false).length === now} />)}
+      {adding ? <div className="chips wide">{NEW.map(n => <button type="button" className="chip" key={n.name} onClick={() => { const program = read.rule(n.text); setAdding(false); link.done(`added ${program.id}`, graph.set(`${id}/theory/rules/${key()}`, { program, order: entries.length, on: true } as unknown as Value)) }}>{n.name}</button>)}</div> : <Button icon="add" small title="Another rule" act={() => setAdding(true)}>Another rule</Button>}
+      <Open link={link} readings={readings} />
+    </>}
+  </div>
+}
+function Card({ link, t, entry: [k, r], entries, i, readings, now }: { link: Link, t: Theory, entry: Entry, entries: Entry[], i: number, readings: Readings, now: boolean }) {
+  const [side, setSide] = useState<'drawn' | 'text' | string>('drawn'), [open, setOpen] = useState(false), { graph, id } = link, rule = t.rules[i], text = JSON.stringify([rule, t.fields, t.carried]), at = `${id}/theory/rules/${k}`
+  const d = useMemo(() => drawing(t, i), [text]), all = useMemo(() => { try { return cases(t, i, readings) } catch (e) { return (e as Error).message } }, [text, JSON.stringify(readings)])
+  const change = (next: Drawing) => { try { const n = draw(t, i, next); tried(n); put(link, t, n, entries, `drew ${rule.id} ${rule.name}`) } catch (e) { link.tell((e as Error).message) } }
+  const move = (by: number) => { const o = entries[i + by]; if (o) link.done(`moved ${rule.id}`, graph.set(at, { ...r, order: i + by } as unknown as Value), graph.set(`${id}/theory/rules/${o[0]}`, { ...o[1], order: i } as unknown as Value), ...entries.flatMap(([x, e], n) => n === i || n === i + by || e.order === n ? [] : [graph.set(`${id}/theory/rules/${x}`, { ...e, order: n } as unknown as Value)])) }
+  return <article className={`card${r.on === false ? ' off' : ''}${now ? ' next' : ''}`}>
+    <header><button type="button" className="switch" title={r.on === false ? 'Off: it is not run' : 'On'} aria-pressed={r.on !== false} onClick={() => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, graph.set(at, { ...r, on: r.on === false } as unknown as Value))} /><b>{rule.id}</b><span>{rule.name}</span><i />
+      <Button icon="flip" small title="Turn it round: the same rule as text, and in other languages" on={side !== 'drawn'} act={() => setSide(side === 'drawn' ? 'text' : 'drawn')} /><Button icon="more" small title="More" on={open} act={() => setOpen(!open)} /></header>
+    {open && <div className="chips"><button type="button" className="chip" disabled={!i} onClick={() => move(-1)}>Earlier</button><button type="button" className="chip" disabled={i === entries.length - 1} onClick={() => move(1)}>Later</button><button type="button" className="chip" onClick={() => link.done(`copied ${rule.id}`, graph.set(`${id}/theory/rules/${key()}`, { ...r, order: i + .5, program: { ...rule, id: rule.id + "'" } } as unknown as Value))}>Twice</button><button type="button" className="chip" onClick={() => link.done(`took away ${rule.id}`, graph.drop(at))}>Take away</button></div>}
+    {side !== 'drawn' ? <Sides t={t} i={i} side={side} setSide={setSide} rule={rule} set={x => { const program = read.rule(x), n = { ...t, rules: t.rules.map((q, j) => j === i ? program : q) }; tried(n); link.done(`wrote ${program.id} ${program.name}`, graph.set(at, { ...r, program } as unknown as Value)) }} />
+      : typeof all === 'string' ? <p className="bad">{all}</p> : d ? <Edit key={d.of} t={t} d={d} set={change} /> : <div className="cases">{all.map((c, n) => <div className="case" key={n}><Drawn of={c.before} scale={30} /><span className="to">→</span><div>{c.after.slice(0, 4).map((a, m) => <div key={m} className="after"><Drawn of={a.picture} scale={30} />{a.share < .999 && <small>{Math.round(a.share * 100)}%</small>}</div>)}{c.after.length > 4 && <small>and {c.after.length - 4} more</small>}</div>{c.note && <small className="note">{c.note}</small>}</div>)}{!all.length && <p className="note">Nothing changes in any case it can meet.</p>}</div>}
+  </article>
+}
+/** The same rule in every language it runs in. Only the first can be written in. */
+function Sides({ t, i, side, setSide, rule, set }: { t: Theory, i: number, side: string, setSide: (x: string) => void, rule: Rule, set: (x: string) => void }) {
+  const text = write.rule(rule), l = LANGUAGES.map(x => x()).find(x => x.id === side), code = useMemo(() => l ? kernelText(l, t, i) : '', [side, JSON.stringify(t)])
+  return <div className="sides"><span className="chips"><button type="button" className={side === 'text' ? 'chip on' : 'chip'} onClick={() => setSide('text')}>Ray</button>{LANGUAGES.map(x => x()).filter(x => x.id !== 'js').map(x => <button type="button" key={x.id} className={side === x.id ? 'chip on' : 'chip'} onClick={() => setSide(x.id)}>{x.name}</button>)}</span>
+    {side === 'text' ? <><Write text={text} set={set} /><Words over={rule.over} /></> : <pre className="code" tabIndex={0}>{code}</pre>}</div>
+}
+export function kernelText(l: Language, t: Theory, i: number) { try { const w = new World({ theory: t, space: { geometry: 'BCC8', size: [4, 4, 4], ends: ['closed', 'closed', 'closed'] }, sources: [], events: [], readings: AS_WRITTEN, seed: 1 }), run = w.written(1); if ('places' in l) { let s = 0, c = 0; (l as { places: object }).places = Object.fromEntries(run.lists.map(x => [x.name, x.name in w.fixedLayout ? { buffer: 'C', at: (c += x.length) - x.length } : { buffer: 'S', at: (s += x.length) - x.length }])) } return w.lowered.passes[i].kernels.map(k => l.kernel(k)).join('\n\n').replaceAll('&S[', '&S_[') } catch (e) { return (e as Error).message } }
+/** Text that is only taken once it reads and runs. */
+export function Write({ text, set, lines }: { text: string, set: (x: string) => void, lines?: number }) {
+  const [x, setX] = useState(text), [bad, setBad] = useState(''); useEffect(() => { setX(text); setBad('') }, [text]); const give = () => { try { set(x); setBad('') } catch (e) { setBad((e as Error).message) } }
+  return <div className="write"><textarea className="mono" spellCheck={false} value={x} rows={lines ?? Math.min(22, x.split('\n').length + 1)} aria-label="The rule as text" onChange={e => setX(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) give(); if (e.key === 'Tab') { e.preventDefault(); const a = e.currentTarget, s = a.selectionStart; setX(x.slice(0, s) + '  ' + x.slice(a.selectionEnd)); requestAnimationFrame(() => a.setSelectionRange(s + 2, s + 2)) } }} />{bad && <em className="bad">{bad}</em>}{x !== text && <span className="chips"><Button small title="Use it" keys="Ctrl ⏎" act={give}>Use it</Button><Button small title="As it was" act={() => { setX(text); setBad('') }}>As it was</Button></span>}</div>
+}
+const Words = ({ over }: { over: string }) => { const all = { [over]: WORDS[over], ...(over !== 'Ray' ? { Ray: WORDS.Ray } : {}), ...(over !== 'Vertex' ? { Vertex: WORDS.Vertex } : {}), rays: WORDS.rays, Source: WORDS.Source, 'By themselves': WORDS.World }; return <details><summary>Words a rule may use</summary>{Object.entries(all).map(([k, ws]) => ws && <div key={k}><b>{k}</b><dl>{Object.entries(ws).map(([w, says]) => <div key={w}><dt>{w}</dt><dd>{says}</dd></div>)}</dl></div>)}</details> }
+function Whole({ link, t }: { link: Link, t: Theory }) {
+  return <><Write text={write.theory(t)} lines={30} set={x => { const n = read.theory(x); if (!n.rules.length) throw new Error('There is no rule in it'); tried(n); link.done(`wrote the theory ${n.name}`, ...useTheory(link.graph, link.id, n)) }} /><span className="chips"><Button small title="Copy" act={() => void copy(write.theory(t)).then(() => link.tell('Copied'))}>Copy</Button>{Object.keys(THEORIES).map(n => <button type="button" className="chip" key={n} onClick={() => link.done(`put in ${n}`, ...useTheory(link.graph, link.id, read.theory(THEORIES[n])))}>{read.theory(THEORIES[n]).name}</button>)}</span></>
+}
+function Equation({ t, readings }: { t: Theory, readings: Readings }) {
+  const e = useMemo(() => { try { return equation(t, readings) } catch (e) { return (e as Error).message } }, [JSON.stringify([t, readings])])
+  return <div className="equation">{typeof e === 'string' ? <p className="bad">{e}</p> : e.map(x => <section key={x.rule}><h3><b>{x.rule}</b> {x.name}</h3>{x.lines.map(l => <p key={l}>{l}</p>)}</section>)}<p className="note">ρ: how likely a way is lit; ρ̄ the one facing it; F the folds on a way. Read off by running each rule in every case it can meet, taking one thing: that a way being lit says nothing about the one beside it. “Beside each other” shows how far that holds.</p></div>
+}
+const SAYS: Record<keyof Readings, [string, Record<string, string>]> = {
+  holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going' }],
+  lights: ['A body lights', { 'its points': 'its own points', 'all it holds': 'all it holds' }], folds: ['What folds', { 'standing points': 'standing points', 'all it holds': 'all a point holds' }], grows: ['Creation with nothing to give back', { yes: 'makes space', no: 'does not' }],
+}
+function Open({ link, readings }: { link: Link, readings: Readings }) {
+  return <details className="open"><summary>What the rules leave open</summary>{(Object.keys(SAYS) as (keyof Readings)[]).map(k => <One key={k} label={SAYS[k][0]} value={readings[k] as string} of={(READINGS[k] as string[]).map((v, i) => [v, SAYS[k][1][v], i ? undefined : 'As G is written'] as const)} set={v => link.done(`read "${SAYS[k][0]}" another way`, link.graph.set(`${link.id}/readings`, { ...readings, [k]: v }))} />)}</details>
+}
+
+// ---- Drawings that are changed by hand ----
+const next = <T,>(of: readonly T[], x: T) => of[(of.indexOf(x) + 1) % of.length]
+function Edit({ t, d, set }: { t: Theory, d: Drawing, set: (d: Drawing) => void }) {
+  const signed = t.fields.some(f => f.name === 'polarity')
+  if (d.of === 'meet') {
+    const [pp, mm] = d.cases, even = signed && JSON.stringify({ ...pp, a: 0, b: 0 }) === JSON.stringify({ ...mm, a: 0, b: 0 }), [apart, setApart] = useState(false), shown = even && !apart ? [0, 2] : d.cases.map((_, i) => i)
+    const change = (i: number, c: Meet) => set({ ...d, cases: d.cases.map((x, j) => j === i ? c : even && !apart && i === 0 && j === 1 ? { ...c, a: -1, b: -1 } : x) })
+    return <div className="cases">{shown.map(i => <Met key={i} c={d.cases[i]} signed={signed} set={c => change(i, c)} />)}
+      <span className="chips">{even && <button type="button" className={apart ? 'chip on' : 'chip'} title="Draw + + and − − each its own way" onClick={() => setApart(!apart)}>+ and − apart</button>}<button type="button" className={d.behind ? 'chip on' : 'chip'} title="Where a ray is gone and the way behind it is dark, a point of space is made there" onClick={() => set({ ...d, behind: !d.behind })}>leaves space behind</button></span></div>
+  }
+  if (d.of === 'make') {
+    const kind = (i: number): Record<string, number> => signed ? { polarity: d.sign === '−' ? -1 : d.sign === '+' ? 1 : d.sign === 'each' ? i % 2 ? -1 : 1 : 1 } : {}
+    const after = (k: (i: number) => Record<string, number>) => <svg viewBox="0 0 100 86" width={100} height={86} className="drawn" role="button" tabIndex={0} aria-label="Whether every way is lit" onClick={() => set({ ...d, lit: !d.lit })}>{d.lit && [0, 1, 2, 3].map(i => <Ray key={i} x={50} y={43} way={i * Math.PI / 2 + .3} kind={k(i)} long={24} />)}<Dot x={50} y={43} /><title>Click: every way lit, or none</title></svg>
+    return <div className="cases"><div className="case"><svg viewBox="0 0 60 86" width={60} height={86} className="drawn"><Dot x={30} y={43} /></svg><span className="to">→</span>{after(kind)}{signed && d.lit && d.sign === 'one' && <><small>or</small>{after(() => ({ polarity: -1 }))}</>}</div>
+      <span className="chips">{signed && d.lit && ([['one', 'one sign for all, by chance'], ['each', 'each its own'], ['+', '+'], ['−', '−']] as const).map(([v, says]) => <button type="button" key={v} className={d.sign === v ? 'chip on' : 'chip'} onClick={() => set({ ...d, sign: v })}>{says}</button>)}<button type="button" className={d.back ? 'chip on' : 'chip'} title="It forgets its folds, and a point it holds comes back, or space is made" onClick={() => set({ ...d, back: !d.back })}>gives a point back</button></span></div>
+  }
+  if (d.of === 'move') return <div className="cases"><div className="case"><Goer goes={d.goes} /></div><span className="chips">{([['on', 'straight on'], ['turns', 'turns past folds'], ...(signed && t.fields.some(f => f.name === 'charge') ? [['steered', 'steered by its charge']] as const : []), ['back', 'back']] as const).map(([v, says]) => <button type="button" key={v} className={d.goes === v ? 'chip on' : 'chip'} onClick={() => set({ ...d, goes: v as typeof d.goes })}>{says}</button>)}</span></div>
+  return <div className="cases"><div className="case"><svg viewBox="0 0 130 70" width={130} height={70} className="drawn"><line x1={24} y1={35} x2={74} y2={35} stroke="#ffffff1c" /><Dot x={24} y={35} source /><Dot x={74} y={35} /><Ray x={74} y={35} way={0} long={30} kind={signed ? { polarity: d.sign === '−' ? -1 : 1 } : {}} /></svg></div>{signed && <span className="chips">{([['told', 'as the body says'], ['+', '+'], ['−', '−']] as const).map(([v, says]) => <button type="button" key={v} className={d.sign === v ? 'chip on' : 'chip'} onClick={() => set({ ...d, sign: v })}>{says}</button>)}</span>}</div>
+}
+const Goer = ({ goes }: { goes: 'on' | 'turns' | 'steered' | 'back' }) => <svg viewBox="0 0 190 80" width={190} height={80} className="drawn">{[25, 75, 125].map(x => <line key={x} x1={x} y1={40} x2={x + 50} y2={40} stroke="#ffffff1c" />)}<Ray x={25} y={40} way={0} kind={{}} faint long={30} /><Dot x={25} y={40} />{goes === 'back' ? <Ray x={75} y={40} way={Math.PI} kind={{}} long={-24} /> : <Ray x={75} y={40} way={0} kind={goes === 'steered' ? { charge: 1 } : {}} long={30} faint={goes === 'steered'} />}{goes === 'turns' && <><line x1={75} y1={40} x2={98} y2={14} stroke="#d966ff" strokeWidth={6} opacity={.35} strokeLinecap="round" /><Ray x={75} y={40} way={.85} kind={{}} faint long={28} /></>}{goes === 'steered' && <><Ray x={75} y={40} way={.7} kind={{ charge: 1 }} long={30} /><text x={75} y={66} fontSize={9} fill="#9a9aac" textAnchor="middle">q v × B</text></>}<Dot x={75} y={40} /><Dot x={125} y={40} /></svg>
+function Met({ c, signed, set }: { c: Meet, signed: boolean, set: (c: Meet) => void }) {
+  const k = (s: number): Record<string, number> => signed ? { polarity: s } : {}, spot = (says: string, act: () => void) => ({ role: 'button', tabIndex: 0, className: 'spot', 'aria-label': says, onClick: act, onKeyDown: (e: { key: string }) => { if (e.key === 'Enter' || e.key === ' ') act() } })
+  const says = { gone: 'gone', on: 'passes', back: 'turns back' }, two = [0, 1] as const, x = (i: number) => c.space === 'fold' ? i ? 78 : 62 : c.space === 'grow' ? i ? 112 : 28 : i ? 95 : 45
+  // A pair of the same sign is symmetric: what one does the other does.
+  const both = c.a === c.b, go = (i: 0 | 1, g: Goes) => set({ ...c, goes: both ? [g, g] : two.map(j => j === i ? g : c.goes[j]) as [Goes, Goes] }), flip = (i: 0 | 1) => set({ ...c, flips: both ? [!c.flips[0], !c.flips[0]] : two.map(j => j === i ? !c.flips[j] : c.flips[j]) as [boolean, boolean] })
+  return <div className="case"><svg viewBox="0 0 110 56" width={104} height={53} className="drawn"><line x1={20} y1={28} x2={90} y2={28} stroke="#ffffff1c" /><Dot x={20} y={28} /><Dot x={90} y={28} /><Ray x={20} y={28} way={0} kind={k(c.a)} long={20} /><Ray x={90} y={28} way={Math.PI} kind={k(c.b)} long={20} /></svg><span className="to">→</span>
+    <svg viewBox="0 0 140 72" width={136} height={70} className="drawn edit"><line x1={x(0)} y1={28} x2={x(1)} y2={28} stroke="#ffffff2c" />
+      {c.space === 'grow' && <Dot x={70} y={28} />}{two.map(i => <Dot key={i} x={x(i)} y={28} />)}{c.space === 'fold' && <circle cx={70} cy={28} r={17} fill="none" stroke="#d966ff" strokeDasharray="3 3" />}
+      {two.map(i => { const s = (i ? c.b : c.a) * (c.flips[i] ? -1 : 1), way = i ? Math.PI : 0; return c.goes[i] === 'gone' ? <circle key={i} cx={x(i)} cy={28} r={9} fill="none" stroke="#77778a" strokeWidth={1} strokeDasharray="2 3" /> : c.goes[i] === 'back' ? <Ray key={i} x={x(i)} y={28} way={way + Math.PI} kind={k(s)} long={c.space === 'grow' ? 14 : 20} /> : <Ray key={i} x={i ? 92 : 48} y={14} way={way} kind={k(s)} long={26} /> })}
+      {two.map(i => <g key={i} {...spot(`This ray ${says[c.goes[i]]}. Click: something else`, () => go(i, next(['gone', 'back', 'on'] as const, c.goes[i])))}><rect x={i ? 88 : 0} y={2} width={52} height={50} fill="transparent" /><title>{`It ${says[c.goes[i]]}. Click for another`}</title></g>)}
+      <g {...spot('What space does between them', () => set({ ...c, space: next(['fold', 'grow', 'stay'] as const, c.space) }))}><rect x={54} y={8} width={32} height={62} fill="transparent" /><title>Click: the points fold, space grows, or neither</title></g>
+      <text x={70} y={66} fontSize={9.500} fill="#a5a5b8" textAnchor="middle">{c.space === 'fold' ? 'folds' : c.space === 'grow' ? 'grows' : 'space stays'}</text>
+      {two.map(i => <text key={i} x={i ? 118 : 22} y={66} fontSize={9.500} fill="#a5a5b8" textAnchor="middle">{says[c.goes[i]]}</text>)}</svg>
+    <span className="chips tiny">{signed && two.filter(i => c.goes[i] !== 'gone' && !(both && i)).map(i => <button type="button" key={i} className={c.flips[i] ? 'chip on' : 'chip'} title="Its sign turns over" onClick={() => flip(i)}>{(i ? c.b : c.a) > 0 ? '+' : '−'}⇄{(i ? c.b : c.a) > 0 ? '−' : '+'}</button>)}<button type="button" className={c.often < 10 ? 'chip on' : 'chip'} title="How often this happens when they meet: click for less, and round" onClick={() => set({ ...c, often: next([10, 9, 8, 7, 5, 3, 2, 1], c.often) })}>{c.often === 10 ? 'always' : `${c.often} of 10`}</button></span></div>
+}
+export { Icon }

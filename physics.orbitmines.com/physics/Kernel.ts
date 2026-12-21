@@ -74,6 +74,8 @@ export const WORDS: Record<string, Record<string, string>> = {
   World: { ticks: 'how many ticks it has run', 'draw([1, 1], [a, b])': 'one of these, at these weights' },
 }
 
+/** Draws that are not the rule's own: which end of an edge is called which, and which of two folds goes first. */
+export const FLIP = 15, COIN = 14
 /** What a rule's program touches, and so what has to be made so when its pass is over. */
 type Touched = { light?: true, fields?: true, folds?: true, returns?: true }
 
@@ -129,7 +131,7 @@ class Lowering {
     return { is: 'truth', text: `${e} == 1` } as Thing
   }
   private draws = 0
-  private next() { return this.salt * 16 + this.draws++ }
+  private next() { if (this.draws > 13) this.no('A rule draws at most fourteen times'); return this.salt * 16 + this.draws++ }
   private lit(n: string) { const c = this.fresh(); this.out.push(`${c} := 0`); this.loop(n, (_, r) => this.out.push(`${c} = ${c} + active[${r}]`)); return c }
 
   member(x: Thing, name: string): Thing {
@@ -249,7 +251,7 @@ class Lowering {
         this.touched.folds = true
         const a = x.via
         this.out.push(`folds[${a}] = folds[${a}] + 1`, `struck[${a}] = tick + 1`, `met[${x.n}] = met[${x.n}] + 1`, `met[${b.n}] = met[${b.n}] + 1`)
-        const coin = `1 + rnd(${this.next()}, ${this.at})`
+        const coin = `1 + rnd(${this.salt * 16 + COIN}, ${this.at})`
         if (this.readings.folds === 'standing points') this.when(`into[${x.n}] < 0 & into[${b.n}] < 0`, () => this.out.push(`offer[${a}] = ${coin}`))
         else this.out.push(`offer[${a}] = ${coin}`)
         return
@@ -452,7 +454,7 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
 
   if (l.turning) out.push(K(name, 'points', turn(theory, l)))
   else if (l.moving) out.push(...move(theory, name, where, K))
-  else if (rule.over === 'Edge') out.push(K(name, 'rays', `o := across[r]\nif o > r {\nif there[quotient(r, W)] == 1 & there[quotient(o, W)] == 1 {\nflip := rnd(${i * 16 + 31}, r) % 2\na := flip == 0 ? r : o\nb := flip == 0 ? o : r\n${body}\n}\n}`))
+  else if (rule.over === 'Edge') out.push(K(name, 'rays', `o := across[r]\nif o > r {\nif there[quotient(r, W)] == 1 & there[quotient(o, W)] == 1 {\nflip := rnd(${(i + 1) * 16 + FLIP}, r) % 2\na := flip == 0 ? r : o\nb := flip == 0 ? o : r\n${body}\n}\n}`))
   else if (rule.over === 'Source') out.push(K(name, 'sources', body))
   else out.push(K(name, rule.over === 'Vertex' ? 'points' : 'rays', `if there[${rule.over === 'Vertex' ? 'n' : 'quotient(r, W)'}] == 1 {\n${body}\n}`))
 

@@ -160,12 +160,14 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     const { P, W, WAYS } = this.space
     const all = { ...this.layout, ...this.fixedLayout }
     return {
-      title, source: write.theory(this.setup.theory), P, W, S: this.S, WAYS, seed: this.setup.seed | 0, ticks,
+      title: clean(title).replace(/\n/g, ' '), source: clean(write.theory(this.setup.theory)), P, W, S: this.S, WAYS, seed: this.setup.seed | 0, ticks,
       lists: Object.entries(all).map(([name, l]) => ({ name, length: l.length, ...(this.of[name].some(x => x) ? { values: this.of[name].slice() } : {}) })),
       begin: this.lowered.begin, passes: this.lowered.passes.flatMap(p => p.kernels), hashed: HASHED, counted: ['active', 'folds', 'met', 'made'],
     }
   }
 }
+/** Fit to stand in a comment of any language: only a plain line end ends a line there. */
+const clean = (x: string) => x.replace(/[^\P{C}\n]|[\u2028\u2029]/gu, ' ')
 export const HASHED = ['active', 'folds', 'into', 'source']
 
 export const SPACE: SpaceSetup = { geometry: 'BCC8', size: [24, 24, 24], ends: ['closed', 'closed', 'closed'] }

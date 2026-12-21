@@ -24,7 +24,7 @@ export type Look = {
   beside: string
 }
 export const LOOK: Look = { points: 'lit', rays: 'yes', exposure: false, where: '', size: 1, strength: 1, links: false, folded: true, dark: true, beside: '' }
-export type Clock = { playing: boolean, speed: number, /** Somewhere to go to; `n` so that the same tick can be asked for twice. */ to?: { tick: number, n: string }, until?: number }
+export type Clock = { playing: boolean, speed: number, /** Somewhere to go to; `n` so that the same tick can be asked for twice. */ to?: { tick: number, n: string }, until?: number, /** One rule further, each time this is another. */ rule?: string }
 export type Talk = { who: string, name: string, text: string, when: number, kind?: 'said' | 'did' | 'failed' }
 export type Shape = {
   name: string, made: number, seed: number, level: Level, note: string
@@ -88,4 +88,4 @@ export type Step = { id: string, who: string, name: string, when: number, what: 
 export type Up =
   | { hello: string, key?: string, name: string, kind?: 'page' } | { commit: Commit[], what?: string } | { undo?: string, redo?: string } | { view: number[] } | { ask: string, args?: Record<string, Value>, n: number } | { snapshot: true } | { takeover: true } | { answer: string, value: Value } | { seen: number }
 export type Down =
-  | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean } } | { commit: Commit[], who: string } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture', id: string } | { room: number }
+  | { welcome: { id: string, me: string, may: { edit: boolean, run: boolean }, entries: [string, unknown][], here: boolean, ticket: string } } | { commit: Commit[], who: string } | { peers: Peer[], host: string } | { steps: Step[] } | { view: number[], of: string } | { answer: Value, n: number } | { failed: string, n?: number } | { say: { id: string, text?: string, tool?: string, done?: boolean, name: string } } | { wants: 'picture', id: string } | { room: number }

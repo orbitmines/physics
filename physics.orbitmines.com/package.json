@@ -8,7 +8,7 @@
     "start": "node server/main.ts",
     "check": "tsc --noEmit",
     "test": "node --test 'test/*.test.ts'",
-    "test:gpu": "printf '%s\\n' G XOR XOR+XOR | xargs -P3 -I{} deno run -A --unstable-webgpu test/gpu.ts {}"
+    "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts"
   },
   "dependencies": {
     "esbuild": "^0.25.0",
