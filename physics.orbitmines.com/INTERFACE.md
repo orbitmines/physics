@@ -25,6 +25,9 @@ generating the pictures applies the edits on top of it.
 
 ## Every piece, and what changes
 
+### Offers (everywhere)
+- [x] Shapes, sending, signs, start, slices, drawn-as and the words offered are made from the space's dimension and the theory's fields (session/Offers.ts, tested in every D).
+
 ### Space (world: first stage, "From")
 - [ ] Geometry as pictures of a point's ways (they are), not names; chosen on the tile.
 - [ ] Size as handles on the stage: drag the edge of space to grow it along that axis; the tile shows `90 × 15` as scrubbed numbers, one per axis that is there (1, 2 or 3).
@@ -70,10 +73,10 @@ generating the pictures applies the edits on top of it.
 
 ### Pictures
 - [x] Layers found by the painting itself; chosen on the stage; moved, sized, turned, faded, blended, hidden, reordered by hand; words, rings, arrows, boxes added.
-- [ ] Every layer edited totally: its own colours (not only everywhere the colour is used), the size of its marks, the width of its lines, the size of its words, each mark itself (moved, taken out, recoloured), each word's text; duplicated.
+- [x] Every layer edited totally: its own colours or one tint, glow, and by what it draws: line width and dashes, dot size, word size, typeface and text; each single thing chosen by clicking again (moved, taken out, coloured); drawn again as a copy.
 - [ ] Bodies of a picture as tiles, as in a world (above), dragged on the stage.
 - [ ] Data it reads in place (above); the run's settings as a sentence with scrubbed numbers, each with what it means.
-- [ ] Edits written into the repository at once, next to the seed; generating applies them.
+- [x] Edits written into the repository at once, next to the seed; generating applies them (checked on video.end: the generated still is the editor's).
 
 ### The session (top)
 - [x] Project, take it with you, what was done, people: opened in the right column, with a way back.

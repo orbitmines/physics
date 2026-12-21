@@ -11,7 +11,17 @@
  * layer moved, turned, scaled, made see-through, blended otherwise or hidden, it is that, without running anything again.
  */
 /** A layer moved (in canvas pixels), turned (radians), scaled about its middle, made see-through, blended otherwise, or hidden. */
-export type LayerLook = { dx?: number, dy?: number, turn?: number, scale?: number, alpha?: number, blend?: string, hide?: boolean }
+export type LayerLook = { dx?: number, dy?: number, turn?: number, scale?: number, alpha?: number, blend?: string, hide?: boolean
+  /** Its own colours: each it draws with ("#rrggbb") drawn as another, here only; or all of it in one (`tint`), keeping how see-through each is. */
+  colours?: Record<string, string>, tint?: string
+  /** How wide its lines are, how large its marks (dots, small squares) and its words, as times what they were. */
+  width?: number, size?: number, text?: number, /** Its words in another typeface (a CSS family). */ font?: string
+  /** A glow round everything in it, in pixels; its lines dashed (on, off). */ glow?: number, dash?: number[]
+  /** Words it draws, written otherwise: what it said -> what it says. */ words?: Record<string, string>
+  /** Single things it draws, by their place in it (the n-th thing it draws in a frame): moved, hidden or recoloured. */ marks?: Record<string, Mark>
+  /** A copy of another layer (its id): drawn again with this look of its own. */ of?: string }
+/** One thing a layer draws, changed by itself. */
+export type Mark = { dx?: number, dy?: number, hide?: boolean, colour?: string }
 export type Added = { id: string, kind: 'words' | 'ring' | 'arrow' | 'box', at: number[], size: number, colour: string, text?: string, width?: number }
 /** How a picture is coloured and laid out by hand (session/Picture.ts' Look): drawn again at once, never run again. */
 export type Look = { statics?: Record<string, string>, colours?: string[], swaps?: Record<string, string>, layers?: Record<string, LayerLook>, order?: string[], added?: Added[] }
@@ -89,25 +99,63 @@ export function roots(paths: string[][]): string[] {
 
 // ---- Played back ----
 /** The layers in the order they are drawn, as first drawn this frame or as the session put them. */
-export function orderOf(segs: Segment[], order?: string[]) { const seen = [...new Set(segs.map(s => s.layer))]; if (!order?.length) return seen; return [...order.filter(x => seen.includes(x) || x.startsWith('u:')), ...seen.filter(x => !order.includes(x))] }
+export function orderOf(segs: Segment[], order?: string[]) { const seen = [...new Set(segs.map(s => s.layer))]; if (!order?.length) return seen; return [...order.filter(x => seen.includes(x) || x.startsWith('u:') || x.startsWith('c:')), ...seen.filter(x => !order.includes(x))] }
+/** The things drawn: each ends a mark of its layer. */
+export const MARKS = new Set(['fill', 'stroke', 'fillRect', 'strokeRect', 'fillText', 'drawImage'])
+const restyled = (l: LayerLook) => !!(l.colours || l.tint || l.width || l.size || l.text || l.font || l.glow || l.dash || l.words || l.marks)
+/** A colour as this layer has it: its own colours, then its tint, keeping how see-through it was. */
+function inked(c: unknown, l: LayerLook, mark?: Mark): unknown {
+  if (typeof c !== 'string') return c; const to = mark?.colour ?? l.colours?.[coloured(c)?.hex ?? ''] ?? l.tint; if (!to) return c
+  const r = coloured(c); if (!r) return c; const n = parseInt(to.slice(1), 16); return r.alpha === 1 ? to : `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${r.alpha})`
+}
+const fonted = (f: string, l: LayerLook) => { let out = f; if (l.text) out = out.replace(/([\d.]+)px/, (_, n) => `${+(+n * l.text!).toFixed(2)}px`); if (l.font) out = out.replace(/px\s+.*$/, `px ${l.font}`); return out }
 export function play(c: OffscreenCanvasRenderingContext2D, segs: Segment[], looks: Record<string, LayerLook>, boxes: Record<string, number[]>, order: string[] | undefined, added: Added[], only?: string, base = new DOMMatrix()) {
   const reordered = !!order?.length, ids = reordered ? orderOf(segs, order) : null
-  const seq: (Segment | Added)[] = ids ? ids.flatMap<Segment | Added>(id => id.startsWith('u:') ? added.filter(a => a.id === id) : segs.filter(s => s.layer === id)) : [...segs, ...added.filter(a => !segs.some(s => s.layer === a.id))]
+  // A copy is drawn from the segments of the layer it copies, with its own look; it is drawn where the order puts it, else above what it copies.
+  const copies = Object.entries(looks).filter(([k, l]) => k.startsWith('c:') && l.of).map(([k, l]) => [k, l.of!] as const), copy = (id: string, s: Segment): Segment => ({ ...s, layer: id })
+  const of = (id: string): (Segment | Added)[] => id.startsWith('u:') ? added.filter(a => a.id === id) : id.startsWith('c:') ? segs.filter(s => s.layer === looks[id]?.of).map(s => copy(id, s)) : segs.filter(s => s.layer === id)
+  const seq: (Segment | Added)[] = ids ? ids.flatMap(of) : [...segs.flatMap(s => [s, ...copies.filter(([k, o]) => o === s.layer && !order?.includes(k)).map(([k]) => copy(k, s))]), ...added.filter(a => !segs.some(s => s.layer === a.id))]
+  const counted: Record<string, number> = {}
   for (const s of seq) {
-    const id = 'layer' in s ? s.layer : s.id; if (only && id !== only) continue; const l = looks[id] ?? {}; if (l.hide && !only) continue
+    const id = 'layer' in s ? s.layer : s.id; if (only && id !== only) continue; const l = looks[id] ?? {}; if (l.hide && !only) { if ('layer' in s) counted[id] = (counted[id] ?? 0) + s.calls.filter(c => c.length === 2 && MARKS.has(c[0])).length; continue }
     c.save(); const b = boxes[id] ?? [0, 0, c.canvas.width, c.canvas.height], cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2
     const e = new DOMMatrix().translate(cx + (l.dx ?? 0), cy + (l.dy ?? 0)).rotate((l.turn ?? 0) * 180 / Math.PI).scale(l.scale ?? 1).translate(-cx, -cy), a = l.alpha ?? 1, blend = l.blend as GlobalCompositeOperation | undefined
     if (!('layer' in s)) { c.setTransform(base.multiply(e)); c.globalAlpha = a; if (blend) c.globalCompositeOperation = blend; drawAdded(c, s); c.restore(); continue }
     put(c, s.snap); c.setTransform(base.multiply(e).multiply(s.snap.t)); c.globalAlpha = s.snap.alpha * a; if (blend) c.globalCompositeOperation = blend
-    let saves = 0
+    const styled = restyled(l), marks = l.marks ?? {}
+    if (styled) { c.fillStyle = inked(s.snap.fill, l) as string; c.strokeStyle = inked(s.snap.stroke, l) as string; if (l.width) c.lineWidth = s.snap.width * l.width; c.font = fonted(s.snap.font, l); if (l.dash) c.setLineDash(l.dash); if (l.glow) { c.shadowBlur = l.glow; c.shadowColor = l.tint ?? (typeof s.snap.stroke === 'string' ? s.snap.stroke : '#ffffff') } }
+    // Which mark each call belongs to: what is asked before a thing is drawn is part of that thing.
+    let n = counted[id] ?? 0, moved: DOMMatrix | null = null, fill = s.snap.fill, stroke = s.snap.stroke
+    const markAt: number[] = []; if (styled) { let m = n; for (const call of s.calls) { markAt.push(m); if (call.length === 2 && MARKS.has(call[0])) m++ } }
+    let saves = 0, at = -1
     for (const call of s.calls) {
-      const k = call[0]
-      if (call.length === 3) { const v = k === 'globalAlpha' ? (call[1] as number) * a : k === 'globalCompositeOperation' && blend && call[1] === 'source-over' ? blend : call[1]; (c as any)[k] = v; continue }
-      const args = call[1] as unknown[]
+      const k = call[0]; at++
+      const mk = styled ? marks[markAt[at]] : undefined
+      if (styled && (at === 0 || markAt[at] !== markAt[at - 1])) {
+        if (moved) { c.setTransform(moved.inverse().multiply(c.getTransform())); moved = null }
+        if (mk?.dx || mk?.dy) { moved = new DOMMatrix().translate(mk.dx ?? 0, mk.dy ?? 0); c.setTransform(moved.multiply(c.getTransform())) }
+        if (mk?.colour || marks[markAt[at] - 1]?.colour) { c.fillStyle = inked(fill, l, mk) as string; c.strokeStyle = inked(stroke, l, mk) as string }
+      }
+      if (call.length === 3) {
+        let v = k === 'globalAlpha' ? (call[1] as number) * a : k === 'globalCompositeOperation' && blend && call[1] === 'source-over' ? blend : call[1]
+        if (styled) { if (k === 'fillStyle') { fill = v; v = inked(v, l, mk) } else if (k === 'strokeStyle') { stroke = v; v = inked(v, l, mk); if (l.glow && !l.tint && typeof call[1] === 'string') c.shadowColor = call[1] } else if (k === 'lineWidth' && l.width) v = (v as number) * l.width; else if (k === 'font') v = fonted(v as string, l) }
+        (c as any)[k] = v; continue
+      }
+      let args = call[1] as unknown[]
       if (k === 'save') saves++; else if (k === 'restore') { if (!saves) continue; saves-- }
-      if (k === 'setTransform') { c.setTransform(base.multiply(e).multiply(new DOMMatrix(args as number[]))); continue }
+      if (k === 'setTransform') { c.setTransform((moved ?? new DOMMatrix()).multiply(base.multiply(e).multiply(new DOMMatrix(args as number[])))); continue }
+      if (styled) {
+        if (mk?.hide && MARKS.has(k)) { if (k === 'fill' || k === 'stroke') c.beginPath(); continue }
+        if (k === 'setLineDash' && l.dash) continue
+        if (k === 'fillText' && l.words?.[args[0] as string] !== undefined) args = [l.words[args[0] as string], ...args.slice(1)]
+        if (l.size && k === 'arc') args = [args[0], args[1], (args[2] as number) * l.size, ...args.slice(3)]
+        if (l.size && (k === 'fillRect' || k === 'strokeRect') && (args[2] as number) <= 7 && (args[3] as number) <= 7) { const [x, y, w, h] = args as number[]; args = [x + w / 2 - w * l.size / 2, y + h / 2 - h * l.size / 2, w * l.size, h * l.size] }
+      }
       (c as any)[k](...args)
+      if (k === 'restore' && styled) { fill = c.fillStyle; stroke = c.strokeStyle }
     }
+    if (moved) c.setTransform(moved.inverse().multiply(c.getTransform()))
+    counted[id] = n + s.calls.filter(x => x.length === 2 && MARKS.has(x[0])).length
     while (saves-- > 0) c.restore(); c.restore()
   }
 }

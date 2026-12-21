@@ -5,7 +5,7 @@ import type { Value } from '../ray/Graph.ts'
 type Value_ = Val
 import { laid, thrown } from '../session/Laid.ts'
 import { LOOK, clockOf, rulesOf, theoryOf } from '../session/Session.ts'
-import { params as older, seeded, type Seed, type About, type Field, type Added, type Hit, type In, type Layer, type LayerLook, type Look, type Out, type Palette, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
+import { params as older, seeded, type Seed, type About, type Field, type Added, type Hit, type In, type Layer, type LayerLook, type Mark, type Look, type Out, type Palette, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
 import { createPortal } from 'react-dom'
 import { Button, Check, Icon, Num, save } from './parts.tsx'
 import { Dial, Scrub, Seen, Stage, Tile, type DialItem } from './Flow.tsx'
@@ -161,9 +161,13 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
    */
   const [sel, setSel] = useState<string | null>(null), [live, setLive] = useState<Look | null>(null), [dial, setDial] = useState<{ x: number, y: number, id: string | null } | null>(null)
   selNow.current = sel
+  /** One thing of the chosen layer, chosen by clicking it again: moved, hidden or coloured by itself (Layers.ts, Mark). */
+  const [mark, setMark] = useState<{ layer: string, n: number, op: string, text?: string } | null>(null)
+  useEffect(() => { if (mark && mark.layer !== sel) setMark(null) }, [sel])
+  useEffect(() => { if (!mark) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setMark(null) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [mark])
   const look: Look = live ?? of.look ?? {}, lookOf = (id: string): LayerLook => look.layers?.[id] ?? {}
   const asked_ = useRef<'select' | { x: number, y: number } | null>(null), chosenHits = useRef<Hit[]>([])
-  const pressed = useRef<{ x: number, y: number, p: { x: number, y: number }, mode: 'move' | 'pan', zx: number, zy: number, dx: number, dy: number } | null>(null), settle = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const pressed = useRef<{ x: number, y: number, p: { x: number, y: number }, mode: 'move' | 'pan' | 'mark', zx: number, zy: number, dx: number, dy: number } | null>(null), settle = useRef<ReturnType<typeof setTimeout>>(undefined)
   const keepLook = (l: Look, says: string) => { setLive(null); paint(l, says); setTimeout(() => send({ thumbs: true }), 60) }
   const moveTo = (l: Look) => { setLive(l); send({ look: l }) }
   const withLayer = (id: string, x: Partial<LayerLook>): Look => { const n = tidy({ ...lookOf(id), ...x }), layers = { ...look.layers }; if (Object.keys(n).length) layers[id] = n; else delete layers[id]; return { ...look, layers } }
@@ -174,11 +178,11 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
   const corners = (id: string) => { const l = layer(id), e = lookOf(id); if (!l) return null; const [x0, y0, x1, y1] = l.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, k = e.scale ?? 1, t = e.turn ?? 0
     return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => { const u = (x - cx) * k, v = (y - cy) * k; return [cx + (e.dx ?? 0) + u * Math.cos(t) - v * Math.sin(t), cy + (e.dy ?? 0) + u * Math.sin(t) + v * Math.cos(t)] }) }
   const inside = (id: string | null, p: { x: number, y: number }) => { const c = id && corners(id); if (!c) return false; let inn = false; for (let i = 0, j = 3; i < 4; j = i++) if ((c[i][1] > p.y) !== (c[j][1] > p.y) && p.x < (c[j][0] - c[i][0]) * (p.y - c[i][1]) / (c[j][1] - c[i][1]) + c[i][0]) inn = !inn; return inn }
-  const down = (e: React.PointerEvent) => { if (e.button === 2) return; const p = where(e), mode = sel && link.may.edit && inside(sel, p) && !lookOf(sel).hide ? 'move' : 'pan'; pressed.current = { x: e.clientX, y: e.clientY, p, mode, zx: zoom.x, zy: zoom.y, dx: sel ? lookOf(sel).dx ?? 0 : 0, dy: sel ? lookOf(sel).dy ?? 0 : 0 }; (e.target as Element).setPointerCapture(e.pointerId) }
-  const moved = (e: React.PointerEvent) => { const d = pressed.current; if (!d) return; if (d.mode === 'pan') return setZoom(z => ({ ...z, x: d.zx + e.clientX - d.x, y: d.zy + e.clientY - d.y })); const p = where(e); moveTo(withLayer(sel!, { dx: Math.round(d.dx + p.x - d.p.x), dy: Math.round(d.dy + p.y - d.p.y) })) }
+  const down = (e: React.PointerEvent) => { if (e.button === 2) return; const p = where(e), mode = sel && link.may.edit && inside(sel, p) && !lookOf(sel).hide ? mark ? 'mark' : 'move' : 'pan', m = mark && lookOf(mark.layer).marks?.[mark.n]; pressed.current = { x: e.clientX, y: e.clientY, p, mode, zx: zoom.x, zy: zoom.y, dx: mode === 'mark' ? m?.dx ?? 0 : sel ? lookOf(sel).dx ?? 0 : 0, dy: mode === 'mark' ? m?.dy ?? 0 : sel ? lookOf(sel).dy ?? 0 : 0 }; (e.target as Element).setPointerCapture(e.pointerId) }
+  const moved = (e: React.PointerEvent) => { const d = pressed.current; if (!d) return; if (d.mode === 'pan') return setZoom(z => ({ ...z, x: d.zx + e.clientX - d.x, y: d.zy + e.clientY - d.y })); const p = where(e), dx = Math.round(d.dx + p.x - d.p.x), dy = Math.round(d.dy + p.y - d.p.y); moveTo(d.mode === 'mark' && mark ? withMark(mark, { dx, dy }) : withLayer(sel!, { dx, dy })) }
   const up = (e: React.PointerEvent) => {
     const d = pressed.current; pressed.current = null; if (!d) return; const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4
-    if (far) { if (d.mode === 'move' && live) keepLook(live, `moved ${nameOfLayer(sel)}`); return }
+    if (far) { if (d.mode !== 'pan' && live) keepLook(live, d.mode === 'mark' ? `moved one thing of ${nameOfLayer(sel)}` : `moved ${nameOfLayer(sel)}`); return }
     const p = where(e); if (!about || p.x < 0 || p.y < 0 || p.x > about.width || p.y > about.height) return setSel(null)
     asked_.current = 'select'; send({ inspect: p })
   }
@@ -197,7 +201,10 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
     const area = (id: string) => { const b = layer(id)?.box ?? [0, 0, 0, 0]; return (b[2] - b[0]) * (b[3] - b[1]) }, p = { x: inspected.x, y: inspected.y }
     const holding = layers.filter(l => !l.id.endsWith('|background') && !lookOf(l.id).hide && inside(l.id, p)).sort((a, b) => area(a.id) - area(b.id))[0]?.id
     const top = hit && !hit.endsWith('|background') ? hit : holding ?? hit
-    chosenHits.current = inspected.hits; if (a === 'select') setSel(top); else { setSel(top); setDial({ ...a, id: top }) }
+    chosenHits.current = inspected.hits; const there = top ? inspected.hits.find(h => h.layer === top && h.mark !== undefined) : undefined
+    // Clicked again where it is chosen: the one thing there (Photoshop's direct selection); else the layer.
+    const one = there && top === sel ? { layer: top!, n: there.mark!, op: there.op, ...(there.text !== undefined ? { text: there.text } : {}) } : null
+    if (a === 'select') { setSel(top); setMark(one) } else { setSel(top); if (one) setMark(one); setDial({ ...a, id: top }) }
   }, [inspected])
   /** The order the layers are drawn in now, bottom first. */
   const order = () => layers.map(l => l.id)
@@ -212,14 +219,28 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
     keepLook({ ...look, added: [...(look.added ?? []), a], ...(look.order?.length ? { order: [...look.order, id] } : {}) }, `added ${kind === 'words' ? 'words' : `a ${kind}`}`); setSel(id) }
   const changeAdded = (id: string, x: Partial<Added>, says?: string) => { const n = { ...look, added: (look.added ?? []).map(a => a.id === id ? { ...a, ...x } : a) }; if (says) keepLook(n, says); else moveTo(n) }
   const dropAdded = (id: string) => { const { [id]: _, ...rest } = look.layers ?? {}; keepLook({ ...look, added: (look.added ?? []).filter(a => a.id !== id), order: look.order?.filter(x => x !== id), layers: rest }, 'took out what was added'); setSel(null) }
+  const withMark = (m: { layer: string, n: number }, x: Partial<Mark>): Look => { const all = { ...lookOf(m.layer).marks }, n = tidy({ ...all[m.n], ...x }); if (Object.keys(n).length) all[m.n] = n; else delete all[m.n]; return withLayer(m.layer, { marks: Object.keys(all).length ? all : undefined }) }
+  /** A colour picked as the browser picks colours: seen while it is picked, kept when it is let go. */
+  const pick = (from: string, live: (c: string) => Look, says: string) => { const i = document.createElement('input'); i.type = 'color'; i.value = toHex(from); i.oninput = () => moveTo(live(i.value)); i.onchange = () => keepLook(live(i.value), says); i.click() }
+  /** Drawn again, a little aside, with a look of its own. */
+  const copyOf = (id: string) => { const of = lookOf(id).of ?? id, c = `c:${Date.now().toString(36)}`, l = { ...look, layers: { ...look.layers, [c]: { of, dx: 24, dy: 24 } } }; if (look.order?.length) { const o = [...look.order], at = o.indexOf(id); o.splice(at < 0 ? o.length : at + 1, 0, c); l.order = o } keepLook(l, `drew ${nameOfLayer(id)} again`); setSel(c) }
+  const dropCopy = (id: string) => { const { [id]: _, ...rest } = look.layers ?? {}; keepLook({ ...look, layers: rest, order: look.order?.filter(x => x !== id) }, `took out ${nameOfLayer(id)}`); setSel(null) }
+  /** What kind of thing a layer draws (Layers.ts, kindOf): what can be changed of it follows from that. */
+  const kindOfLayer = (id: string) => (lookOf(id).of ?? id).split('|')[1] ?? ''
   const dialItems = (id: string): DialItem[] => { const l = lookOf(id), b = nextBlend(id), main = layer(id)?.colours[0], added = id.startsWith('u:')
     return [
       { icon: l.hide ? 'eye' : 'hide', name: l.hide ? 'Show it' : 'Hide it', act: () => put(id, { hide: !l.hide || undefined }, `${l.hide ? 'showed' : 'hid'} ${nameOfLayer(id)}`) },
       { icon: 'see', name: `See through: ${Math.round(((l.alpha ?? 1) > .7 ? .5 : (l.alpha ?? 1) > .35 ? .2 : 1) * 100)}%`, act: () => put(id, { alpha: (l.alpha ?? 1) > .7 ? .5 : (l.alpha ?? 1) > .35 ? .2 : undefined }, `faded ${nameOfLayer(id)}`) },
-      ...(main ? [{ icon: 'colour', name: 'Its colour', act: () => added ? undefined : recolour(main) }] : []),
+      ...(main && !added ? [{ icon: 'colour', name: 'Its colour, here', act: () => pick(l.colours?.[main] ?? main, c => withLayer(id, { colours: { ...l.colours, [main]: c } }), `coloured ${nameOfLayer(id)}`) }] : []),
       { icon: 'blend', name: `Blend: ${b[1]}`, act: () => put(id, { blend: b[0] }, `blended ${nameOfLayer(id)}`) },
       { icon: 'front', name: 'To the front', act: () => toFront(id) }, { icon: 'back', name: 'To the back', act: () => toBack(id) },
-      ...(added ? [{ icon: 'drop', name: 'Take it out', act: () => dropAdded(id) }] : Object.keys(l).length ? [{ icon: 'reset', name: 'As the repository has it', act: () => put(id, { dx: undefined, dy: undefined, turn: undefined, scale: undefined, alpha: undefined, blend: undefined, hide: undefined }, `put ${nameOfLayer(id)} back`) }] : []),
+      ...(mark && mark.layer === id ? [
+        { icon: lookOf(id).marks?.[mark.n]?.hide ? 'eye' : 'hide', name: lookOf(id).marks?.[mark.n]?.hide ? 'Put this one back' : 'Take just this out', act: () => keepLook(withMark(mark, { hide: !lookOf(id).marks?.[mark.n]?.hide || undefined }), 'took one thing out') },
+        { icon: 'colour', name: 'Colour just this', act: () => pick(lookOf(id).marks?.[mark.n]?.colour ?? layer(id)?.colours[0] ?? '#ffffff', c => withMark(mark, { colour: c }), 'coloured one thing') },
+      ] : []),
+      ...(main && !added ? [{ icon: 'colour', name: 'This colour everywhere', act: () => recolour(main) }] : []),
+      ...(!added ? [{ icon: 'add', name: 'Again: a copy', act: () => copyOf(id) }] : []),
+      ...(added ? [{ icon: 'drop', name: 'Take it out', act: () => dropAdded(id) }] : id.startsWith('c:') ? [{ icon: 'drop', name: 'Take the copy out', act: () => dropCopy(id) }] : Object.keys(l).length ? [{ icon: 'reset', name: 'As the repository has it', act: () => keepLook({ ...look, layers: Object.fromEntries(Object.entries(look.layers ?? {}).filter(([k]) => k !== id)) }, `put ${nameOfLayer(id)} back`) }] : []),
       { icon: 'ask', name: 'Ask about it', act: () => talk?.(`About "${nameOfLayer(id)}" in ${name}: `) },
     ] }
   const [source, setSource] = useState<Record<string, Source | 'none' | 'asking'>>({}), ask = (by: string) => {
@@ -283,10 +304,14 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
             act={() => setSel(sel === l.id ? null : l.id)} drag={link.may.edit ? { id: l.id, onDrop: from => { const ids = order().filter(x => x !== from), at = ids.indexOf(l.id); ids.splice(at + 1, 0, from); restack(ids, `moved ${nameOfLayer(from)} above ${l.name}`) } } : undefined}
             side={<><button type="button" className="eye" title={e.hide ? 'Show it' : 'Hide it'} disabled={!link.may.edit} onClick={() => put(l.id, { hide: !e.hide || undefined }, `${e.hide ? 'showed' : 'hid'} ${l.name}`)}><Icon of={e.hide ? 'hide' : 'eye'} size={15} /></button><Seen value={e.alpha ?? 1} live={x => moveTo(withLayer(l.id, { alpha: x === 1 ? undefined : x }))} set={x => put(l.id, { alpha: x === 1 ? undefined : x }, `faded ${l.name}`)} /></>}>
             {a && <p className="sentence">{a.kind === 'words' && <input className="words" value={a.text ?? ''} onChange={ev => changeAdded(a.id, { text: ev.target.value })} onBlur={() => keepLook(look, 'wrote words')} />} <span className="swatched"><input type="color" value={toHex(a.colour)} onChange={ev => changeAdded(a.id, { colour: ev.target.value }, 'coloured what was added')} /></span> size <Scrub value={a.size} min={2} max={2000} set={x => changeAdded(a.id, { size: x }, 'resized what was added')} live={x => changeAdded(a.id, { size: x })} />{a.kind !== 'words' && <> line <Scrub value={a.width ?? 3} min={.5} max={60} step={.5} set={x => changeAdded(a.id, { width: x }, 'changed a line')} /></>} <button type="button" className="link" onClick={() => dropAdded(a.id)}>take it out</button></p>}
-            {!a && l.colours.length > 0 && <p className="sentence">Drawn in {l.colours.map(c => <button type="button" key={c} className="swatch-button" title={`${c}${look.swaps?.[c] ? ` drawn as ${look.swaps[c]}` : ''}: click to change it, wherever it is drawn with`} style={{ background: look.swaps?.[c] ?? c }} disabled={!link.may.edit} onClick={() => recolour(c)} />)}</p>}
+            {!a && <Styled l={l} e={e} kind={kindOfLayer(l.id)} may={link.may.edit} swaps={look.swaps ?? {}} put={(x, says) => put(l.id, x, says)} live={x => moveTo(withLayer(l.id, x))} pick={pick} withLayer={withLayer} everywhere={recolour} />}
+            {mark && mark.layer === l.id && (() => { const m = e.marks?.[mark.n] ?? {}; return <div className="one-mark"><b>This one</b> <small>{mark.op.replace(/^the words .*/, 'words')}</small>
+              <p className="sentence"><button type="button" className="swatch-button" title="Its colour, by itself" style={{ background: m.colour ?? l.colours[0] ?? '#fff' }} disabled={!link.may.edit} onClick={() => pick(m.colour ?? l.colours[0] ?? '#ffffff', c => withMark(mark, { colour: c }), 'coloured one thing')} /> moved <Scrub value={m.dx ?? 0} set={x => keepLook(withMark(mark, { dx: x || undefined }), 'moved one thing')} live={x => moveTo(withMark(mark, { dx: x }))} />, <Scrub value={m.dy ?? 0} set={x => keepLook(withMark(mark, { dy: x || undefined }), 'moved one thing')} live={x => moveTo(withMark(mark, { dy: x }))} />
+                {mark.text !== undefined && <> says <input className="words" defaultValue={e.words?.[mark.text] ?? mark.text} key={mark.text} onBlur={ev => { const t = ev.target.value; if (t !== (e.words?.[mark.text!] ?? mark.text)) put(l.id, { words: tidy({ ...e.words, [mark.text!]: t === mark.text ? undefined : t }) as Record<string, string> }, 'wrote other words') }} /></>}
+                {' '}<button type="button" className="link" onClick={() => keepLook(withMark(mark, { hide: !m.hide || undefined }), m.hide ? 'put one thing back' : 'took one thing out')}>{m.hide ? 'put it back' : 'take it out'}</button>{Object.keys(m).length > 0 && <> · <button type="button" className="link" onClick={() => keepLook(withMark(mark, { dx: undefined, dy: undefined, hide: undefined, colour: undefined }), 'put one thing back as it was')}>as it was</button></>}</p></div> })()}
             <p className="sentence">Moved <Scrub value={e.dx ?? 0} set={x => put(l.id, { dx: x || undefined }, `moved ${l.name}`)} live={x => moveTo(withLayer(l.id, { dx: x }))} />, <Scrub value={e.dy ?? 0} set={x => put(l.id, { dy: x || undefined }, `moved ${l.name}`)} live={x => moveTo(withLayer(l.id, { dy: x }))} /> · <Scrub value={Math.round((e.scale ?? 1) * 100)} min={5} max={2000} fmt={x => `${x}%`} set={x => put(l.id, { scale: x === 100 ? undefined : x / 100 }, `resized ${l.name}`)} live={x => moveTo(withLayer(l.id, { scale: x / 100 }))} /> as large · turned <Scrub value={Math.round((e.turn ?? 0) * 180 / Math.PI)} min={-360} max={360} fmt={x => `${x}°`} set={x => put(l.id, { turn: x ? x * Math.PI / 180 : undefined }, `turned ${l.name}`)} live={x => moveTo(withLayer(l.id, { turn: x * Math.PI / 180 }))} /></p>
             <p className="sentence">Blended: {BLENDS.map(([b, says]) => <button type="button" key={says} className={`chip${e.blend === b ? ' on' : ''}`} disabled={!link.may.edit} onClick={() => put(l.id, { blend: b }, `blended ${l.name}`)}>{says}</button>)}</p>
-            <p className="hint">On the picture: drag it · wheel: larger or smaller · shift+wheel: turn · alt+wheel: see through · right click: more</p>
+            <p className="hint">{mark && mark.layer === l.id ? 'Drag: moves this one · click elsewhere in it: another · Esc: the whole layer' : 'On the picture: drag it · wheel: larger or smaller · shift+wheel: turn · alt+wheel: see through · click it again: one thing of it · right click: more'}</p>
             {hits.length > 0 && <HitsOf hits={hits} docs={docs} about={about} palette={palette} look={look} params={params} fields={fields} paint={paint} link={link} source={source} ask={ask} />}
             {l.by && <span className="by"><small>drawn by</small> <button type="button" className={`link mono${source[`${l.by}`] ? ' on' : ''}`} onClick={() => ask(l.by!)}>{l.by}</button>{source[l.by] && <Code by={l.by} source={source} ask={ask} shown />}</span>}
           </Tile> })}
@@ -341,3 +366,24 @@ function HitsOf({ docs, hits, about, palette, look, params, fields, paint, link,
 }
 /** A layer's changes, without what says nothing: no move, no turn, as large, all seen, blended as it is, shown. */
 const tidy = (l: LayerLook): LayerLook => Object.fromEntries(Object.entries(l).filter(([k, v]) => v !== undefined && !(k === 'dx' && !v) && !(k === 'dy' && !v) && !(k === 'turn' && !v) && !(k === 'scale' && v === 1) && !(k === 'alpha' && v === 1) && !(k === 'hide' && !v))) as LayerLook
+
+/*
+ * HOW A LAYER IS DRAWN, as what it is: its colours (here, or everywhere it is drawn with), all of it in one colour, a glow; and by
+ * what kind of thing it draws, only what that has: a line its width and dashes, a dot its size, words their size, typeface and
+ * what they say. Every number is dragged sideways (Scrub); nothing is offered that the layer does not have.
+ */
+function Styled({ l, e, kind, may, swaps, put, live, pick, withLayer, everywhere }: { l: Layer, e: LayerLook, kind: string, may: boolean, swaps: Record<string, string>, put: (x: Partial<LayerLook>, says: string) => void, live: (x: Partial<LayerLook>) => void, pick: (from: string, live: (c: string) => Look, says: string) => void, withLayer: (id: string, x: Partial<LayerLook>) => Look, everywhere: (c: string) => void }) {
+  const lined = ['lines', 'circles', 'boxes', 'shapes'].includes(kind), dotted = kind === 'dots', worded = kind === 'words', times = (x: number) => `×${x.toFixed(x < 1 ? 2 : 1)}`
+  const FONTS: [string | undefined, string][] = [[undefined, 'as it is'], ['ui-serif, Georgia, serif', 'serif'], ['ui-sans-serif, system-ui, sans-serif', 'sans'], ['ui-monospace, monospace', 'mono']]
+  return <>
+    {l.colours.length > 0 && <p className="sentence">Drawn in {l.colours.map(c => { const now = e.colours?.[c] ?? e.tint ?? swaps[c] ?? c; return <button type="button" key={c} className={`swatch-button${e.colours?.[c] ? ' changed' : ''}`} title={`${c}${now !== c ? `, drawn as ${now}` : ''}. Click: here only · alt+click: wherever it is drawn with`} style={{ background: now }} disabled={!may} onClick={ev => ev.altKey ? everywhere(c) : pick(now, x => withLayer(l.id, { colours: { ...e.colours, [c]: x } }), `coloured ${l.name}`)} /> })}
+      {' '}· all in one <button type="button" className={`swatch-button tint${e.tint ? ' changed' : ''}`} title="All of it in one colour, as see-through as each part was" style={{ background: e.tint ?? 'transparent' }} disabled={!may} onClick={() => pick(e.tint ?? l.colours[0] ?? '#ffffff', x => withLayer(l.id, { tint: x }), `coloured all of ${l.name}`)} />{(e.tint || e.colours) && <button type="button" className="link" disabled={!may} onClick={() => put({ tint: undefined, colours: undefined }, `gave ${l.name} its colours back`)}>its own</button>}</p>}
+    <p className="sentence">
+      {lined && <>lines <Scrub value={e.width ?? 1} min={.1} max={20} step={.05} fmt={times} set={x => put({ width: x === 1 ? undefined : x }, `widened ${l.name}`)} live={x => live({ width: x })} /> <button type="button" className={`chip${e.dash ? ' on' : ''}`} disabled={!may} onClick={() => put({ dash: e.dash ? undefined : [8, 6] }, e.dash ? `drew ${l.name} whole` : `dashed ${l.name}`)}>dashed</button> · </>}
+      {dotted && <>each <Scrub value={e.size ?? 1} min={.1} max={20} step={.05} fmt={times} set={x => put({ size: x === 1 ? undefined : x }, `resized the dots of ${l.name}`)} live={x => live({ size: x })} /> as large · </>}
+      {worded && <>words <Scrub value={e.text ?? 1} min={.2} max={10} step={.05} fmt={times} set={x => put({ text: x === 1 ? undefined : x }, `resized the words of ${l.name}`)} live={x => live({ text: x })} /> · </>}
+      glow <Scrub value={e.glow ?? 0} min={0} max={80} step={1} fmt={x => x ? `${x}px` : 'none'} set={x => put({ glow: x || undefined }, x ? `made ${l.name} glow` : `took the glow off ${l.name}`)} live={x => live({ glow: x })} /></p>
+    {worded && <p className="sentence">In {FONTS.map(([f, says]) => <button type="button" key={says} className={`chip${e.font === f ? ' on' : ''}`} disabled={!may} onClick={() => put({ font: f }, `wrote ${l.name} in ${says}`)}>{says}</button>)}</p>}
+    {worded && (l.texts?.length ?? 0) > 0 && <div className="words-list">{l.texts!.slice(0, 24).map(t => <input key={t} className="words" defaultValue={e.words?.[t] ?? t} title={`It says "${t}"`} disabled={!may} onBlur={ev => { const x = ev.target.value; if (x !== (e.words?.[t] ?? t)) put({ words: tidy({ ...e.words, [t]: x === t ? undefined : x }) as Record<string, string> }, `wrote "${x}" for "${t}"`) }} onKeyDown={ev => { if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur() }} />)}</div>}
+  </>
+}

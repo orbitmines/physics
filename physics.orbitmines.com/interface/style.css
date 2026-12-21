@@ -188,3 +188,9 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .back-to { display: flex; align-items: center; gap: 8px } .back-to h2 { margin: 0 } .tile-body > h2:first-child { display: none } .tile-body .section { padding: 0 }
 .flow .kept { display: flex; gap: 6px; align-items: center; margin: 10px 4px 2px; font-size: 11px; color: var(--dim, #8a8fa3); }
 .flow .kept code { font-size: 10.5px; color: #c9cde0; }
+.flow .one-mark { margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: #ffffff0a; border: 1px solid #ffd36a44; }
+.flow .one-mark b { font-size: 11.5px; color: #ffd36a; } .flow .one-mark small { color: var(--dim, #8a8fa3); margin-left: 4px; }
+.flow .words-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.flow .words-list .words, .flow .one-mark .words { background: #0006; border: 1px solid #ffffff22; color: inherit; border-radius: 6px; padding: 2px 6px; font: inherit; font-size: 11.5px; min-width: 40px; max-width: 100%; }
+.flow .swatch-button.changed { outline: 2px solid #ffd36a; outline-offset: 1px; }
+.flow .swatch-button.tint { background-image: linear-gradient(45deg, #ffffff22 25%, transparent 25%, transparent 75%, #ffffff22 75%); background-size: 8px 8px; }

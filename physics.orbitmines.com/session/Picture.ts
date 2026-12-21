@@ -15,13 +15,13 @@ export type Look = { statics?: Record<string, string>, colours?: string[], /** A
   /** Each layer as changed by hand: by its id (`m:Class.method`, `own:N` for what the painting draws between them, `u:N` for one added here). */ layers?: Record<string, LayerLook>,
   /** The order the layers are drawn in, bottom first, where it was changed. */ order?: string[], /** Layers the session added of its own. */ added?: Added[] }
 /** A layer moved (in canvas pixels), turned (radians), scaled about its middle, made see-through, blended otherwise, or hidden. */
-import type { LayerLook, Added } from '../../implementation/ray/bootstrap/layers.ts'
-export type { LayerLook, Added }
+import type { LayerLook, Added, Mark } from '../../implementation/ray/bootstrap/layers.ts'
+export type { LayerLook, Added, Mark }
 /** A layer of the picture as it is told to the page: what it is called, what it covers, what it draws with, and how much; a small picture of it alone. */
-export type Layer = { id: string, name: string, by?: string, box: number[], ops: number, colours: string[], thumb?: ImageBitmap }
+export type Layer = { id: string, name: string, by?: string, box: number[], ops: number, colours: string[], /** The words it draws, as written. */ texts?: string[], thumb?: ImageBitmap }
 /** One thing that was drawn where the page was clicked: what it was, in what colour, and the methods that drew it, innermost first. */
 /** What was drawn at a place: the shape, its colour, the methods drawing it, and the settings read while it was drawn (`setup.X`, `painter.X`). */
-export type Hit = { /** The layer it is part of. */ layer?: string, /** The Ray statement that drew it, `line:col` in its file, where the picture is traced. */ at?: string, op: string, colour: string, /** The colour the painter gave, where another is drawn in its place. */ given?: string, alpha: number, by: string[], reads?: string[], values?: Record<string, number> }
+export type Hit = { /** The layer it is part of, and which of its things this is (the n-th it draws in a frame). */ layer?: string, mark?: number, /** What it says, where it is words. */ text?: string, /** The Ray statement that drew it, `line:col` in its file, where the picture is traced. */ at?: string, op: string, colour: string, /** The colour the painter gave, where another is drawn in its place. */ given?: string, alpha: number, by: string[], reads?: string[], values?: Record<string, number> }
 /** A field of what renders it: its name, what it is now, and what the repository has. */
 export type Field = { name: string, value: Value, given: Value }
 /** What the page says to the picture's worker, and what it is told. */
