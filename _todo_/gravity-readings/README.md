@@ -656,3 +656,16 @@ stood on the point as the tick opened AND none arrives (as G orders /c, /4 befor
   (.22 against .34), which may be what feeds the inflow; an open space has no such point.
 - Not shown: that an inflow of rays moves a body. The pull through folds (what /S.v reads) ends with the hole, by ~R11.
 - Not derived: the continuum of this automaton. Facts (1)-(3) are the user's; that /2 reads arrivals is a mix of the tick's state and the pass before it, not "the tick's state alone".
+
+### THE INFLOW WAS AN ARTEFACT, and two bodies feel no force in this automaton (2026-12-21; `small/automaton3.c`, `automaton3.results.txt`)
+Supersedes the inflow above. automaton2.c departed from the source in two ways, found by reading Space.ray / G.ray against it:
+- THE TURN IS AN EXCHANGE (Ray.exchange: "every way is arrived at by exactly one ray"). automaton2 let two rays land on one way as one, so rays were destroyed in movement.
+  With the exchange the inflow drops from 25-31 to ~1-3 (R4-R14; box 40 and 56, seeds 2 and 3; per-shell noise about 1). (automaton3 divides the flow by a further sqrt(3).)
+  What is left standing falls to .63-.72, against .99 with merging.
+- Box 96 after 20,000 ticks (merging turn) failed anyway: at p .25 one seed rises 38 -> 62 over R6-R28, the other falls 42 -> 15.
+- A BODY IS MOVED ONLY BY THE SWALLOWING OF ITS OWN POINT (/S.v reads `sinks`; /S.1's comment: what arrives "moves nothing"). automaton2 pinned the body, and an inflow of rays
+  is no force by itself. Counting swallows of each body's point, positions fixed, box 32, 50,000-100,000 ticks:
+  p 1: at most 1e-4 swallows a tick: the body lights its neighbours every tick, so they stay folded and never stand to swallow it (fact (2) applied to the body itself).
+  p .3, .1, .02 at R 2.3 and 4.6: 0-4e-4 swallows a tick, net pull toward the other within +-1e-4 steps a tick, signs mixed; across the line it is as large.
+- Left in its hub, a lone body's point stayed folded for good (a source never creates). What World.commit does, moving the source into the hub, is not run here.
+STATE: distance, mass and motion all fail in this automaton, so nothing goes into .ray. automaton3 has not been checked against G's own World.
