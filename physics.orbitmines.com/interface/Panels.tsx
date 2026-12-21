@@ -101,6 +101,7 @@ export function Numbers({ link }: { link: Link }) {
     {last && <><small className="note">{last.name}: {last.m.ticks} ticks{last.m.runs > 1 ? `, ${last.m.runs} runs` : ''}, {+last.m.seconds.toPrecision(2)} s</small>
       {quantities(last.m.rows, 'tick').map((k, i) => <Quantity key={k} name={k} rows={last.m.rows} x="tick" colour={LINES[i % 7]} open={open === k} act={() => setOpen(open === k ? null : k)} />)}
       {last.m.shells && <><small className="note">by how far from the middle, at the end</small>{quantities(last.m.shells, 'r').map((k, i) => <Quantity key={`r ${k}`} name={k} rows={last.m.shells!} x="r" colour={LINES[i % 7]} open={open === `r ${k}`} act={() => setOpen(open === `r ${k}` ? null : `r ${k}`)} />)}</>}</>}
+    <Describe link={link} kind="measure" small="Say what to measure" />
     {kept.length > 1 && <details><summary>Measured before ({kept.length - 1})</summary>{kept.slice(1).map(({ m, name, of: o }) => <article className="card" key={o}><header><b>{name}</b><small>{m.ticks} ticks{m.runs > 1 ? `, ${m.runs} runs` : ''}</small></header><Curve rows={m.rows} x="tick" /></article>)}</details>}
   </div>
 }

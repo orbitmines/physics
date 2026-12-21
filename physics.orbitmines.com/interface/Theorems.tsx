@@ -10,6 +10,7 @@ import { rulesOf, theoryOf } from '../session/Session.ts'
 import { Button, Icon } from './parts.tsx'
 import { Stage, Tile } from './Flow.tsx'
 import type { Link } from './Link.ts'
+import { Describe } from './Describe.tsx'
 
 export type Theorem = { id: string, asks: string, rules: string[], answers: { theory: string, says: string, law?: string, stands: boolean, missing: number, steps: number }[] }
 type Step = { kind: string, because: string, html?: string, work: string[], notes: string[], derive?: string }
@@ -80,6 +81,7 @@ export function TheoremFlow({ link, id, openRule }: { link: Link, id: string, op
         {p?.job !== undefined && <p className="says">Proving, about seven minutes<i className="dots" /></p>}
       </Tile>
     </Stage>
+    <Stage name="Ask about it" icon="talk"><Describe link={link} kind="theorem" of={id} /></Stage>
     {th && th.rules.length > 0 && <Stage name="Rests on" icon="rules">{th.rules.map(n => { const i = t?.rules.findIndex(r => cited(r.name) === n) ?? -1, k = i >= 0 ? entries[i]?.[0] : undefined; return <Tile key={n} icon="rules" name={i >= 0 ? `${t!.rules[i].id} ${t!.rules[i].name}` : n.toLowerCase()} sub={k ? 'open it on the stage' : 'not among these rules'} on={false} act={() => { if (k) openRule(k) }} /> })}</Stage>}
   </div>
 }

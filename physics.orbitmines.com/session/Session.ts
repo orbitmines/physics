@@ -34,7 +34,7 @@ export const LOOK: Look = { points: 'lit', rays: 'yes', exposure: false, where: 
 export type Clock = { playing: boolean, speed: number, /** Somewhere to go to; `n` so that the same tick can be asked for twice. */ to?: { tick: number, n: string }, until?: number, /** From the start again once it is there, after so many ticks' time. */ loop?: number, /** One rule further, each time this is another. */ rule?: string }
 export type Talk = { who: string, name: string, text: string, when: number, kind?: 'said' | 'did' | 'failed', about?: About }
 /** What something said is about: the part of the session it was said at, and the points that were chosen. */
-export const ABOUTS = ['rule', 'newrule', 'space', 'body', 'newbody', 'start', 'look', 'points', 'setup'] as const
+export const ABOUTS = ['rule', 'newrule', 'space', 'body', 'newbody', 'start', 'look', 'points', 'setup', 'hand', 'run', 'measure', 'theorem', 'picture', 'data'] as const
 export type About = { kind?: typeof ABOUTS[number], key?: string, chosen?: Selection }
 /** Things to pick from, each what would be assigned where. */
 export type Offer = { question: string, name: string, when: number, options: { name: string, about: string, does: { at: string, value?: Value, drop?: true }[] }[] }

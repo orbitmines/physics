@@ -76,6 +76,12 @@ export function examples(kind: string, t: There): string[] {
     case 'rule': return ['Only when both are +', 'The other way round', 'Show me a few variants'].filter(x => signed || !x.includes('+'))
     case 'newrule': return ['Two alike rays pass through each other', `A ray that meets a body turns back`, 'A point with nothing lit for a while disappears']
     case 'setup': return t.D === 1 ? ['Two bodies on a line, sending at each other', 'A ray caught going back and forth', 'Space that grows from one point'] : [`Two ${t.D === 2 ? 'discs' : 'magnets'}, one turned over, near each other`, `A ray caught going round inside a ${t.D === 2 ? 'ring' : 'ball'}`, 'Space that grows from one point round a body']
+    case 'hand': return [t.D === 1 ? 'Light the middle point at tick 10' : `Light a ${t.D === 2 ? 'disc' : 'ball'} in the middle at tick 10`, 'Fold the middle into one point at the start', ...(t.D > 1 ? ['Take out a line through the middle at tick 50'] : ['Part the line in the middle at tick 50'])]
+    case 'run': return ['As rays, each one', 'As the field: how likely each way is lit', 'Both, beside each other, to compare']
+    case 'measure': return [`How the lit fraction settles over 500 ticks`, ...(t.bodies ? ['How it falls off with the distance from the body', 'Ten runs, with how far they spread'] : ['Ten runs, with how far they spread']), ...(signed ? ['Where the + and − end up'] : [])]
+    case 'theorem': return ['How does this follow from the rules?', 'Which rule would change it, and how?', 'Say it in words, without symbols']
+    case 'picture': return ['Make the lines thinner and fainter', 'Leave out the words', 'Show it larger, in the middle']
+    case 'data': return ['Where is this from?', 'What is in it, in a sentence?', 'Measure it here and put it beside']
     default: return []
   }
 }

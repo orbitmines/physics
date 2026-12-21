@@ -19,6 +19,12 @@ const ASKS: Record<Kind, [string, string[]]> = {
   start: ['Describe how it begins', ['A wave coming from the left', 'All lit but for a ball in the middle', 'Clouds, + on one side, − on the other']],
   look: ['What do you want to see?', ['Only what flows, in a slice through the middle', 'Where space disappears, averaged']],
   points: ['Say which points', ['The outer skin', 'Every other one along x', 'What is within two steps of a body']],
+  hand: ['What should be done by hand, and when?', []],
+  run: ['How should it run?', []],
+  measure: ['What do you want measured?', []],
+  theorem: ['Ask about this theorem', []],
+  picture: ['What should this picture be like?', []],
+  data: ['Ask about this data', []],
   setup: ['Describe a whole setup', ['Two magnets, one turned over, near each other', 'A ray caught going round inside a ball', 'Space that grows from one point round a body']],
 }
 const DOES: Record<string, string> = { look: 'Looking at what there is', words: 'Reading how it is written', rule: 'Writing the rule', theory: 'Writing the rules', space: 'Shaping space', body: 'Placing a body', by_hand: 'Doing it in space', settings: 'Setting it up', show: 'Changing how it is seen', choose: 'Choosing points', offer: 'Trying what to offer', equation: 'Reading what it comes to', measure: 'Measuring', picture: 'Looking at the picture', presets: 'Finding something near', undo: 'Taking something back' }

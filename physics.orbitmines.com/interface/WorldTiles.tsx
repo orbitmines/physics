@@ -128,6 +128,7 @@ export function TimeTile({ link, pick, at, on, act }: { link: Link, pick: Pick |
     </div>
     {events.map(([k, e]) => <div className={`line${chosen === k ? ' on' : ''}`} key={k}><Scrub value={e.tick} min={0} set={tick => put(link, `events/${k}`, { ...e, tick: Math.round(tick) }, 'moved something in time')} /><button type="button" className="name" onClick={() => { setChosen(k); pick?.choose(where(e)) }}>{DOES[e.edit.do]} {'points' in e.edit ? e.edit.points.where || `${e.edit.points.at?.length ?? 0} point${e.edit.points.at?.length === 1 ? '' : 's'}` : `${e.edit.from} and ${e.edit.to}`}</button>{link.may.edit && <button type="button" className="eye" title="Take it back" onClick={() => link.done('took back something done by hand', link.graph.drop(`${link.id}/events/${k}`))}><Icon of="out" size={13} /></button>}</div>)}
     <p className="hint">Drag a mark along time. Right click a point in the world, or take a tool: it is done at the tick shown, and again whenever this is run.</p>
+    {link.may.edit && <Describe link={link} kind="hand" small="Say what should be done" />}
   </Tile>
 }
 
@@ -163,7 +164,7 @@ export function SeenTiles({ link, view, sel, setSel, Strip }: { link: Link, view
 /** How it is run: the rules themselves, ray by ray, or the field they come to; or both beside each other. */
 export function RunAs({ link }: { link: Link }) {
   const level = levelOf(link.graph, link.id)
-  return <div className="chipset">{([['rays', 'rays', 'Every ray there or not, by the rules themselves'], ['field', 'field', 'How likely each ray is: the continuous form, derived from the same rules'], ['both', 'both, beside each other', '']] as [Level, string, string][]).map(([k, says, about]) => <button type="button" key={k} title={about} className={`chip${level === k ? ' on' : ''}`} disabled={!link.may.edit} onClick={() => put(link, 'level', k, k === 'both' ? 'put rays and field beside each other' : `ran it as ${k}`)}>{says}</button>)}</div>
+  return <><div className="chipset">{([['rays', 'rays', 'Every ray there or not, by the rules themselves'], ['field', 'field', 'How likely each ray is: the continuous form, derived from the same rules'], ['both', 'both, beside each other', '']] as [Level, string, string][]).map(([k, says, about]) => <button type="button" key={k} title={about} className={`chip${level === k ? ' on' : ''}`} disabled={!link.may.edit} onClick={() => put(link, 'level', k, k === 'both' ? 'put rays and field beside each other' : `ran it as ${k}`)}>{says}</button>)}</div>{link.may.edit && <Describe link={link} kind="run" small="Say how it should run" />}</>
 }
 
 // ---- Space ----

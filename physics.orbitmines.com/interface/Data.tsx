@@ -4,6 +4,7 @@
 // of the repository's (which is made again at once), and can be taken back. A model does all of this with the same tools.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, save } from './parts.tsx'
+import { Describe } from './Describe.tsx'
 import type { Link } from './Link.ts'
 import { make, named, plan, type Job } from './Making.ts'
 
@@ -56,6 +57,7 @@ function One({ link, id, about, back }: { link: Link, id: string, about?: Datase
     {h?.paper && <p className="hint">{h.paper}{h.source ? <> · {h.source}</> : null}</p>}
     {h?.units?.length ? <p className="hint">{h.units.join('; ')}</p> : null}
     {about?.readBy.length ? <p className="hint">Read by {about.readBy.join(', ')}: changed, they are made again.</p> : null}
+    <Describe link={link} kind="data" of={id} small="Ask about it" />
     {bad && (about && !about.bytes ? <Make link={link} id={id} /> : <p className="bad">{bad}</p>)}
     {read && h && <>
       {h.rows > 1 && h.columns.length > 1 && <Plot link={link} id={id} header={h} x={x} y={y} setX={setX} setY={setY} />}

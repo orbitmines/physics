@@ -7,6 +7,7 @@ import { laid, thrown } from '../session/Laid.ts'
 import { LOOK, clockOf, rulesOf, sourcesOf, theoryOf } from '../session/Session.ts'
 import { params as older, seeded, type Seed, type About, type Field, type Added, type Hit, type In, type Layer, type LayerLook, type Mark, type Look, type Out, type Palette, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
 import { createPortal } from 'react-dom'
+import { Describe } from './Describe.tsx'
 import { Button, Check, Icon, Num, save } from './parts.tsx'
 import { PictureBodyTile } from './WorldTiles.tsx'
 import { Data } from './Data.tsx'
@@ -318,6 +319,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
             {l.by && <span className="by"><small>drawn by</small> <button type="button" className={`link mono${source[`${l.by}`] ? ' on' : ''}`} onClick={() => ask(l.by!)}>{l.by}</button>{source[l.by] && <Code by={l.by} source={source} ask={ask} shown />}</span>}
           </Tile> })}
       </Stage>
+      {link.may.edit && <Describe link={link} kind="picture" of={of.id} small="Say what it should be like" />}
       {link.here && <p className="kept" title="Every change is written into the repository at once, next to the picture's Ray; the Ray itself is the seed and stays as it is. Generating the pictures applies it."><Icon of="save" size={12} />{keptAt ? <>Kept beside its Ray: <code>{keptAt.split('/').slice(-2).join('/')}</code></> : 'Each change is kept beside its Ray, the Ray stays the seed'}{keptAt && <button type="button" className="link" title="Record its film and still again in the repository, with what was changed (in the project's jobs)" onClick={() => void link.ask('repo_start', { what: 'visuals', names: [of.id] }).then(() => link.tell(`Generating ${of.id}: see Project › Run`)).catch((e: Error) => link.tell(e.message))}>generate it</button>}</p>}
       <footer className="flow-foot"><button type="button" className="link" onClick={() => ask(`visual:${of.id}`)}>where it is declared</button>{source[`visual:${of.id}`] && <Code by={`visual:${of.id}`} source={source} ask={ask} shown />}<span className="chips"><button type="button" className="chip" onClick={() => send({ picture: 'png' })} disabled={!about}>this frame, as a picture</button>{film && <a className="chip" href={`/recordings/${encodeURIComponent(of.id)}/animation.webm?t=${link.ticket}`} download={`${of.id}.webm`}>the repository's film of it</a>}</span></footer>
     </div>, places.flow)}
