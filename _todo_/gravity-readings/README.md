@@ -597,3 +597,11 @@ The body lights every way under it and is held in place. Box 24 and 32, 24 ways,
 - Eight bodies: they take in 66% of the box and are still growing at the end (held 17,500 of ~33,000); rays rise to .33 a way. Runaway.
 So with the hub reading carried through to the vacuum there is no field at all: no ball, no Newton, nothing flat. Without it (vacuum folds left out) the hub reading gives the root edge but Newton outside.
 NEITHER READING, NOR THE HUB READING WITH THE VACUUM'S OWN FOLDS, YIELDS FLAT CURVES.
+
+### The probe was wrong: spanning test bodies (`small/spans-pull2.c`; `small/spans-pull2-bright.raw.txt`, `spans-pull2-dim.raw.txt`)
+The root sits at the PULLED body's boundary; every span pull before used one-point test bodies that held nothing, so "Newton outside a span" did not test it.
+Here the test bodies span, light and are handed back by the same rules (hub reading). Full account in `spec/gravity-and-rotation-curves.md`, section 6.
+- Bright probes (.2) swamp the galaxy and sit inside its span: void.
+- Dim probes (.02), box 40: 8 bodies R^-1.5 +- .3 between R 12 and 16; 16 bodies (4 seeds) push at R 8, .090 +- .016 at 12, .116 +- .007 at 16, rising: the box's
+  wrapped copy and the span's thin tail, not a flat curve. One-point reading 50-100 times smaller. A probe holds extra as R^-2.8, mass^~2.
+- Box 56 running.
