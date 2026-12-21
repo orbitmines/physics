@@ -1,5 +1,6 @@
 // What a model can do in a session: the same things a person can, by the same assignments, so everything it does is seen as
 // it happens, marked with its name, and can be undone. Given over MCP (server/Mcp.ts) to any model that speaks it.
+import * as edits from './Edits.ts'
 import { Graph, type Commit, type Value } from '../ray/Graph.ts'
 import { commits } from '../ray/Ray.ts'
 import { read, write, line, type Rule } from '../ray/Program.ts'
@@ -104,7 +105,7 @@ export const TOOLS: Tool[] = [
   { name: 'presets', changes: true, description: 'What there is to start from: rules on their own, gravity, polarity, charge, hydrogen, kinds of space. Without `use` it lists them; with it, one is put in place of what is there.', schema: object({ use: text }), run: (o, a) => { if (!a.use) return PRESETS.map(p => `${p.id}: ${p.name}. ${p.about}`); const p = PRESETS.find(x => x.id === a.use || x.name === a.use); if (!p) throw new Error('There is no such one'); put(o, usePreset(o.stored.graph, o.stored.id, p), `started from ${p.name}`, false); return `${p.name}: ${p.about}` } },
   { name: 'pictures', changes: true, description: 'The repository\'s own pictures: gravity, orbits, the solar system, galaxies, hydrogen, the rules one by one. Without `use` it lists them; with it, one is opened here in place of what there is. Those of a world on rays become a world of this session, changed with the other tools; the rest are run by the repository\'s medium, and changed with `change_picture` (and `body`, for their bodies).', schema: object({ use: text }), run: (o, a) => {
     const all = pictures(), named = (id: string) => NAMED[id]?.[0] ?? id; if (!a.use) return all.map(p => `${p.id}: ${named(p.id)}. ${p.what}`)
-    const p = all.find(p => p.id === a.use || named(p.id) === a.use); if (!p) throw new Error(`There is no picture "${a.use}"`); put(o, usePreset(o.stored.graph, o.stored.id, picture(p.id, p.what)), `opened ${named(p.id)}`, false); return `${named(p.id)} is opened. ${p.what}`
+    const p = all.find(p => p.id === a.use || named(p.id) === a.use); if (!p) throw new Error(`There is no picture "${a.use}"`); put(o, usePreset(o.stored.graph, o.stored.id, picture(p.id, p.what, edits.read(p.id))), `opened ${named(p.id)}`, false); return `${named(p.id)} is opened. ${p.what}`
   } },
   { name: 'picture_settings', description: 'Everything that can be changed of the picture that is shown: every field of its setup, every switch of the medium that runs it, its painter\'s own fields, its colours, how many frames, its bodies, what each frame records and which datasets it reads; each with what it is now, what the repository has, and what it means. Asked of a page that has the session open.', schema: object({}), run: async o => {
     const shown = shownOf(o.stored); if (!shown) throw new Error('No picture of the repository is shown: this is a world of its own, see `look`'); if (shown.world) return 'This picture is a world of rays, laid as this session\'s own: see `look`, and change it with the tools for a world (rules, bodies, `by_hand`, `show` with its `strip`)'

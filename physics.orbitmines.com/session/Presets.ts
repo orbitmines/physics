@@ -63,9 +63,9 @@ export const NAMED: Record<string, [string, string?]> = {
 /** The world laid under a picture: the editor's own version of the same, where there is one. */
 const UNDER: Record<string, string> = { 'solar.inner': 'gravity.pull', 'gravity.rain': 'gravity.rain', 'gravity.rest': 'gravity.rest', 'gravity.pass': 'gravity.pass', 'gravity.pull': 'gravity.pull', 'gravity.shadow': 'gravity.shadow', 'rule.annihilation': 'rule.annihilation', 'rule.creation': 'rule.creation', 'rule.movement': 'rule.movement', 'rule.emission': 'rule.emission', 'space.expansion': 'space.expansion' }
 /** One of the repository's pictures as something to start from. */
-export function picture(id: string, what = ''): Preset {
+export function picture(id: string, what = '', edits?: Preset['edits']): Preset {
   const base = PRESETS.find(p => p.id === UNDER[id]) ?? PRESETS.find(p => p.id === 'vacuum')!, [name, group] = NAMED[id] ?? [id, 'Pictures']
   // Run as the picture from the start: nothing else is drawn first.
-  return { ...base, id: `picture:${id}`, group: group ?? 'Pictures', name, about: what || base.about, visual: id, level: 'field' }
+  return { ...base, id: `picture:${id}`, group: group ?? 'Pictures', name, about: what || base.about, visual: id, level: 'field', ...(edits ? { edits } : {}) }
 }
 export const HOME = 'solar.inner'

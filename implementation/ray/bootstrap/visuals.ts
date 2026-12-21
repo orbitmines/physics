@@ -19,7 +19,9 @@
  * runs (`globalThis.__measured`), since a browser has no filesystem.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { setFields } from "./layers.ts";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,7 +100,40 @@ async function loadVisuals() {
 function fresh(all: Baked, v: any): boolean {
   const r = v.record;
   const film = all[`${v.id}.frames`];
-  return !!film && film.header.stamp === r.stamp && film.header.rows === r.width * v.frames;
+  return !!film && film.header.stamp === r.stamp && film.header.rows === r.width * v.frames && (film.header.edits ?? "") === (v.__edits?.stamp ?? "");
+}
+
+/* ── what was changed in the editor, kept beside the picture's Ray (layers.ts, Edits) ─────────────────── */
+
+let declared: Map<string, string> | null = null;
+/** the Ray file that declares each picture (`visual "<id>"`), and so where its edits are kept */
+function declaring(id: string): string | undefined {
+  if (!declared) {
+    declared = new Map();
+    const walk = (d: string) => { for (const n of readdirSync(d)) { if (n === "node_modules" || n.startsWith(".")) continue; const f = join(d, n); if (statSync(f).isDirectory()) walk(f); else if (n.endsWith(".ray")) for (const m of readFileSync(f, "utf8").matchAll(/^\s*visual\s+"([^"]+)"/gm)) if (!declared!.has(m[1])) declared!.set(m[1], f); } };
+    walk(join(repo, "implementation"));
+  }
+  return declared.get(id);
+}
+/**
+ * A PICTURE AS IT WAS CHANGED: `<id>.edits.json` beside its Ray, applied on top of what the Ray says (RAY_SEED=1 generates the
+ * seed alone). Its run settings are put on the Setup here and given to the device's recording; its look is drawn in the page.
+ */
+function editsOf(id: string): { file: string, params: any, look: any, split: string[], stamp: string } | undefined {
+  if (process.env.RAY_SEED === "1") return;
+  const ray = declaring(id), file = ray && join(dirname(ray), `${id}.edits.json`);
+  if (!file || !existsSync(file)) return;
+  const e = JSON.parse(readFileSync(file, "utf8")), params = e.params ?? {};
+  const stamp = Object.keys(params).length ? createHash("sha256").update(JSON.stringify(params)).digest("hex").slice(0, 12) : "";
+  return { file, params, look: e.look ?? {}, split: e.split ?? [], stamp };
+}
+/** the run settings kept for it, on the picture made here: the Setup's fields, how many frames, its bodies (as the editor runs it) */
+function edited(v: any, physics: any) {
+  const e = editsOf(v.id); if (!e) return v;
+  v.__edits = e;
+  const p = v.record?.p, q = e.params;
+  if (p) { setFields(p, q.setup); if (q.frames) { p.RUN = q.frames; v.frames = q.frames; } if (q.bodies?.length) p.place = () => q.bodies.map((b: any) => new physics.Body({ ...b })); }
+  return v;
 }
 
 /**
@@ -108,11 +143,14 @@ function fresh(all: Baked, v: any): boolean {
  */
 function record(all: Baked, v: any) {
   if (v.record?.p && process.env.RAY_CPU_RECORD !== "1") {
-    const r = spawnSync("deno", ["run", "--unstable-webgpu", "--allow-all", join(here, "record.gpu.ts"), repo, v.id], { stdio: "inherit" });
+    const r = spawnSync("deno", ["run", "--unstable-webgpu", "--allow-all", join(here, "record.gpu.ts"), repo, v.id], { stdio: "inherit", env: { ...process.env, ...(v.__edits ? { RAY_EDITS: v.__edits.file } : {}) } });
     if (r.status === 0) {
       const dir = join(OUT, safe(v.id));
       const bytes = readFileSync(join(dir, "frames.f32"));
-      all[`${v.id}.frames`] = { header: JSON.parse(readFileSync(join(dir, "frames.json"), "utf8")), bytes: new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) };
+      const header = JSON.parse(readFileSync(join(dir, "frames.json"), "utf8"));
+      /* stamped with the run settings it was recorded with, so a change to them records it again */
+      if (v.__edits?.stamp) { header.edits = v.__edits.stamp; writeFileSync(join(dir, "frames.json"), JSON.stringify(header, null, 2) + "\n"); }
+      all[`${v.id}.frames`] = { header, bytes: new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) };
       return;
     }
     /* a film is recorded on the device; a failure there is fixed, never waited out on the CPU (RAY_CPU_RECORD=1 asks for the CPU on purpose) */
@@ -141,7 +179,7 @@ function recordCPU(all: Baked, v: any) {
   names.forEach((k, i) => { channels[k] = sizes[i]; });
   const header = {
     what: `${v.id}, frame by frame`, columns: ["frames"], rows: flat.length, frames: v.frames,
-    channels, stamp: r.stamp, recorded: new Date().toISOString(), about: v.what,
+    channels, stamp: r.stamp, recorded: new Date().toISOString(), about: v.what, ...(v.__edits?.stamp ? { edits: v.__edits.stamp } : {}),
   };
   const dir = join(OUT, safe(v.id));
   mkdirSync(dir, { recursive: true });
@@ -187,7 +225,7 @@ function data(dir: string, all: Baked, only: string[]): string {
  * implementation, on a 2D context. A zero-argument Ray method is emitted as a getter, so `s.stroke`
  * is a property read here.
  */
-const page = (code: string, id: string, w: number, h: number, images: Record<string, string> = {}) => `<!doctype html>
+const page = (code: string, id: string, w: number, h: number, images: Record<string, string> = {}, edits?: { params: any, look: any, split: string[] }) => `<!doctype html>
 <meta charset="utf-8">
 <title>${id}</title>
 <style>html,body{margin:0;background:#08090d}canvas{display:block}</style>
@@ -246,8 +284,19 @@ const __surface = new CanvasSurface(__ctx, __el.width, __el.height);
 const __v = VISUALS[${JSON.stringify(id)}]();
 let __painter = null, __track = null, __rec = null, __chunks = [];
 
+/* AS IT WAS CHANGED IN THE EDITOR (layers.ts, Edits): its run settings on the Setup, its colours, and every frame drawn through a surface that knows its layers */
+const __edits = ${JSON.stringify(edits ?? null)};
+let __edited = null;
+if (__edits) {
+  const L = globalThis.__layers, P = globalThis.__P, q = __edits.params ?? {}, p = __v.record?.p;
+  if (p) { L.setFields(p, q.setup); if (q.frames) { p.RUN = q.frames; __v.frames = q.frames; } if (q.bodies?.length) p.place = () => q.bodies.map(b => new P.Body({ ...b })); }
+  L.colour(P, __edits.look ?? {}, p);
+  if (__edits.split?.length) L.wrap(P, __edits.split);
+  __edited = L.editedSurface(Surface, __ctx, __edits.look ?? {}, new Proxy({}, { get: (_, k) => globalThis.__images[k] }));
+}
+
 /* the painter is made once and then DRIVEN, because frame() advances the world */
-globalThis.__begin = () => { __painter = __v.painter; __painter.start; return true; };
+globalThis.__begin = () => { __painter = __v.painter; if (__edits && !__v.record) globalThis.__layers.setFields(__painter, __edits.params?.painter); __painter.start; return true; };
 /* a slice of whatever this painter needs before the first frame is honest, 0 to 1 */
 globalThis.__warm = (budgetMs) => __painter.warm(budgetMs);
 
@@ -261,7 +310,7 @@ globalThis.__record = (fps, bitrate) => {
   __frames = [];
   return __type;
 };
-globalThis.__step = (dt) => { __painter.frame(__surface, dt); return true; };
+globalThis.__step = (dt) => { if (__edited) __edited.step(__painter, dt); else __painter.frame(__surface, dt); return true; };
 /*
  * THE FILM IS PAINTED FIRST AND PACED AFTERWARDS. A frame of a large panel can take the better part of
  * a second to paint, and MediaRecorder stamps by the wall clock - so painting straight into it wrote a
@@ -432,6 +481,7 @@ export async function renderVisuals(args: string[]) {
   const rerecord = args.includes("--record");
   const all = installMeasured();
   const { VISUALS } = await loadVisuals();
+  const physics: any = await import(join(repo, "languages", "physics.ts", "index.ts"));
   const every = Object.keys(VISUALS);
   /* a picture asked for by name only (Picture.on_request) is left out of every other selection */
   const onRequest = (i: string) => { try { return !!VISUALS[i]().on_request; } catch { return false; } };
@@ -449,12 +499,12 @@ export async function renderVisuals(args: string[]) {
     await client.send("Page.enable");
     for (const id of wanted) {
       const t0 = Date.now();
-      const v = VISUALS[id]();
+      const v = edited(VISUALS[id](), physics);
       /* the recording first, where the film has one and it is stale or asked for again */
       if (v.record && (rerecord || !fresh(all, v))) record(all, v);
 
       const entry = `${work}/${safe(id)}.entry.ts`;
-      writeFileSync(entry, `import * as __visuals from ${JSON.stringify(join(OUT, "visuals.ts"))};\nimport * as __physics from ${JSON.stringify(join(repo, "languages", "physics.ts", "index.ts"))};\nglobalThis.VISUALS = __visuals.VISUALS;\nglobalThis.Surface = __physics.Surface;\n`);
+      writeFileSync(entry, `import * as __visuals from ${JSON.stringify(join(OUT, "visuals.ts"))};\nimport * as __physics from ${JSON.stringify(join(repo, "languages", "physics.ts", "index.ts"))};\nglobalThis.VISUALS = __visuals.VISUALS;\nglobalThis.Surface = __physics.Surface;\n` + (v.__edits ? `import * as __layers from ${JSON.stringify(join(here, "layers.ts"))};\nglobalThis.__layers = __layers;\nglobalThis.__P = __physics;\n` : ""));
       /* A MONTAGE paints nothing of its own: its parts' films, joined in order (each rendered first, at the same size and rate) */
       if (v.parts?.length) { montage(id, v); continue; }
       /* a measurement whose header names `pages` (a prefix of visual ids) is carried only into those pages: the video's films are large */
@@ -462,7 +512,7 @@ export async function renderVisuals(args: string[]) {
       const code = await bundle(entry, data(work, all, needs));
       const file = `${work}/${safe(id)}.html`;
       const images = Object.fromEntries((v.images ?? []).map((p: string) => [p, `data:image/png;base64,${readFileSync(resolve(repo, p)).toString("base64")}`]));
-      writeFileSync(file, page(code, id, v.width, v.height, images));
+      writeFileSync(file, page(code, id, v.width, v.height, images, v.__edits && { params: v.__edits.params, look: v.__edits.look, split: v.__edits.split }));
 
       await client.send("Emulation.setDeviceMetricsOverride", { width: v.width, height: v.height, deviceScaleFactor: 2, mobile: false });
       await client.send("Page.navigate", { url: `file://${file}` });

@@ -11,7 +11,7 @@ import { LANGUAGES } from '../languages/index.ts'
 import { LOOK, clockOf, eventsOf, key, levelOf, lookOf, setupOf, sourcesOf, usePreset, type Level, type Look, type Shape } from '../session/Session.ts'
 import { PRESETS, picture } from '../session/Presets.ts'
 /** Something to open, as the server lists it (server/Projects.ts). */
-export type Project = { kind: 'session' | 'picture' | 'preset', id: string, name: string, about: string, group: string, when?: number, thumb?: string, link?: string, mine?: boolean }
+export type Project = { /** What was kept beside a picture's Ray. */ edits?: { params?: object, look?: object }, kind: 'session' | 'picture' | 'preset', id: string, name: string, about: string, group: string, when?: number, thumb?: string, link?: string, mine?: boolean }
 import { INKS, STRIP, onLine, type Strip } from '../session/Strip.ts'
 import { csv, type Measured } from '../session/Measure.ts'
 import { shownAs, type Recording } from '../session/Recording.ts'
@@ -161,7 +161,7 @@ export function From({ link, close, talk, records }: { link: Link, close: () => 
   const load = async (f: File) => { try { const s = JSON.parse(await f.text()), p = PRESETS[0]; if (!s?.theory?.rules || !s?.space) throw new Error('That is not a setup taken from here'); const { Graph } = await import('../ray/Graph.ts'), g = new Graph(); for (const c of [...usePreset(g, link.id, { ...p, name: f.name.replace(/\.json$/, ''), about: '', space: s.space, sources: s.sources, events: s.events, start: s.start, readings: s.readings, seed: s.seed, look: LOOK, speed: 8 })]) g.apply(c); const { useTheory } = await import('../session/Session.ts'); for (const c of useTheory(g, link.id, s.theory)) g.apply(c); new World(setupOf(g, link.id)); link.done(`started from ${f.name}`, ...usePreset(link.graph, link.id, { ...p, name: f.name.replace(/\.json$/, ''), about: '', space: s.space, sources: s.sources, events: s.events, start: s.start, readings: s.readings, seed: s.seed, look: LOOK, speed: 8 }), ...useTheory(link.graph, link.id, s.theory)); close() } catch (e) { link.tell((e as Error).message) } }
   const [all, setAll] = useState<Project[] | null>(null), [busy, setBusy] = useState(''), own = (() => { try { return localStorage.getItem('owner') ?? '' } catch { return '' } })()
   useEffect(() => { void link.ask<Project[]>('projects').then(setAll).catch((e: Error) => link.tell(e.message)) }, [link.joined])
-  const preset = (x: Project) => x.kind === 'picture' ? picture(x.id.slice(8), x.about) : PRESETS.find(p => p.id === x.id)!
+  const preset = (x: Project) => x.kind === 'picture' ? picture(x.id.slice(8), x.about, x.edits) : PRESETS.find(p => p.id === x.id)!
   /** A session of its own, elsewhere: made by the server, then opened. */
   const fresh = (body: Record<string, string>) => { setBusy(JSON.stringify(body)); void fetch('/sessions', { method: 'POST', headers: { 'x-owner': own, 'x-new': '1' }, body: JSON.stringify(body) }).then(async r => { if (!r.ok) throw new Error(r.status === 403 ? 'Only whoever runs this server can begin a session here: ask them for a link' : await r.text()); const { id, key } = await r.json(); location.href = `/s/${id.slice(1)}#${key}` }).catch((e: Error) => { setBusy(''); link.tell(e.message) }) }
   /** The home stays what it is: from there, another opens in a session of its own. */

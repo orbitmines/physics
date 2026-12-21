@@ -15,8 +15,8 @@ export type Look = { statics?: Record<string, string>, colours?: string[], /** A
   /** Each layer as changed by hand: by its id (`m:Class.method`, `own:N` for what the painting draws between them, `u:N` for one added here). */ layers?: Record<string, LayerLook>,
   /** The order the layers are drawn in, bottom first, where it was changed. */ order?: string[], /** Layers the session added of its own. */ added?: Added[] }
 /** A layer moved (in canvas pixels), turned (radians), scaled about its middle, made see-through, blended otherwise, or hidden. */
-export type LayerLook = { dx?: number, dy?: number, turn?: number, scale?: number, alpha?: number, blend?: string, hide?: boolean }
-export type Added = { id: string, kind: 'words' | 'ring' | 'arrow' | 'box', at: number[], size: number, colour: string, text?: string, width?: number }
+import type { LayerLook, Added } from '../../implementation/ray/bootstrap/layers.ts'
+export type { LayerLook, Added }
 /** A layer of the picture as it is told to the page: what it is called, what it covers, what it draws with, and how much; a small picture of it alone. */
 export type Layer = { id: string, name: string, by?: string, box: number[], ops: number, colours: string[], thumb?: ImageBitmap }
 /** One thing that was drawn where the page was clicked: what it was, in what colour, and the methods that drew it, innermost first. */
@@ -66,7 +66,7 @@ export type Palette = { statics: Record<string, string>, colours: string[], draw
 export type Out = { about: About } | { palette: Palette } | { inspected: { x: number, y: number, frame: number, hits: Hit[] } }
   | { at: number, made: number, seconds: number } | { made: ArrayBuffer, from: number } | { says: string } | { slow: string } | { failed: string } | { needs: { ids: string[], said: string } } | { done: true } | { picture: Blob, thumb?: boolean } | { refill: true }
   /** Where each Ray statement drew in the last frame, `line:col` -> [x0, y0, x1, y1] on the canvas; and what was changed and failed to be put in place. */
-  | { drawn: Record<string, number[]> } | { code: string } | { layers: Layer[] }
+  | { drawn: Record<string, number[]> } | { code: string } | { layers: Layer[] } | { /** Where the painting branches into layers: the methods, `Class.method`. */ split: string[] }
 /** What is assigned at `@id/visual`. */
 export type Shown = { id: string, params: Params, look?: Look, /** How many bodies were laid as the session's own when it was opened. */ seeded?: number, /** Whether the world it lays was laid as the session's own: from then on that world is what is drawn. */ world?: boolean }
 /** Older sessions said some fields of the setup and the medium by name. */

@@ -85,12 +85,14 @@ export type Preset = {
   id: string, group: string, name: string, about: string, theory?: string, space?: SpaceSetup, sources?: SourceSetup[], events?: Event[], start?: Setup['start'], readings?: Partial<Readings>, look?: Partial<Look>, level?: Level, seed?: number, speed?: number, recording?: string
   /** One of the repository's pictures, shown over the world (session/Picture.ts). */
   visual?: string
+  /** What was changed of that picture and kept beside its Ray (server/Edits.ts): it starts from these. */
+  edits?: { params?: object, look?: object }
 }
 export function usePreset(graph: Graph, id: string, p: Preset): Commit[] {
   const put = (at: string, v: unknown): Commit => ({ id: uuid(), at: join(id, at), add: [{ id: uuid(), value: v as Value }] })
   return [
     graph.drop(`${id}/events`), graph.drop(`${id}/sources`), ...useTheory(graph, id, read.theory(THEORIES[p.theory ?? 'G'])),
-    ...commits(graph, id, { space: (p.space ?? SPACE) as unknown as Value, readings: { ...AS_WRITTEN, ...p.readings }, start: (p.start ?? {}) as Value, look: { ...LOOK, ...p.look } as unknown as Value, level: p.level ?? 'rays', seed: p.seed ?? 1, clock: { playing: false, speed: p.speed ?? 8, to: { tick: 0, n: key() } }, recording: p.recording ?? '', visual: p.visual ? { id: p.visual, params: {} } : null, note: p.about, name: p.name }),
+    ...commits(graph, id, { space: (p.space ?? SPACE) as unknown as Value, readings: { ...AS_WRITTEN, ...p.readings }, start: (p.start ?? {}) as Value, look: { ...LOOK, ...p.look } as unknown as Value, level: p.level ?? 'rays', seed: p.seed ?? 1, clock: { playing: false, speed: p.speed ?? 8, to: { tick: 0, n: key() } }, recording: p.recording ?? '', visual: p.visual ? { id: p.visual, params: p.edits?.params ?? {}, ...(p.edits?.look ? { look: p.edits.look } : {}) } as unknown as Value : null, note: p.about, name: p.name }),
     ...(p.sources ?? []).map((s, order) => put(`sources/${key()}`, { ...s, order })), ...(p.events ?? []).map(e => put(`events/${key()}`, e)),
   ]
 }

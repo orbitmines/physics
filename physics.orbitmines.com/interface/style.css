@@ -186,3 +186,5 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .right.flowing { bottom: 14px; max-height: none }
 .flow-head { text-align: left; align-items: flex-start }
 .back-to { display: flex; align-items: center; gap: 8px } .back-to h2 { margin: 0 } .tile-body > h2:first-child { display: none } .tile-body .section { padding: 0 }
+.flow .kept { display: flex; gap: 6px; align-items: center; margin: 10px 4px 2px; font-size: 11px; color: var(--dim, #8a8fa3); }
+.flow .kept code { font-size: 10.5px; color: #c9cde0; }

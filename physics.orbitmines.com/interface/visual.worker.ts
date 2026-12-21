@@ -7,7 +7,7 @@ import * as physics from '../../languages/physics.ts/index.ts'
 import { medium } from '../../languages/physics.ts/src/webgpu.ts'
 
 import { capture } from './Capture.ts'
-import { Recorder, begin, kindOf, layerNow, orderOf, play, roots, wrap, addedBox } from './Layers.ts'
+import { Recorder, begin, kindOf, layerNow, orderOf, play, roots, wrap, addedBox, changed, centres as centresOf, coloured } from './Layers.ts'
 import { params as older, type Seed, type Field, type Hit, type In, type Layer, type Look, type Out, type Params, type Placed, type Value } from '../session/Picture.ts'
 const post = postMessage as (x: Out, t?: Transferable[]) => void
 const P = physics as any, worlds = capture(P)
@@ -77,7 +77,7 @@ class Canvas extends P.Surface {
   fill_style(c: string) { [this.ctx.fillStyle, this.#filled] = this.#swap(c); return null } stroke_style(c: string) { [this.ctx.strokeStyle, this.#stroked] = this.#swap(c); return null } line_width(w: number) { this.ctx.lineWidth = w; return null } alpha(a: number) { this.ctx.globalAlpha = a; return null }
   fill_rect(x: number, y: number, w: number, h: number) { this.ctx.fillRect(x, y, w, h); this.note('a rectangle', x, y, w, h, this.ctx.fillStyle); return null } stroke_rect(x: number, y: number, w: number, h: number) { this.ctx.strokeRect(x, y, w, h); this.note('the edge of a rectangle', x, y, w, h, this.ctx.strokeStyle, this.ctx.lineWidth + 2); return null } clear_rect(x: number, y: number, w: number, h: number) { this.ctx.clearRect(x, y, w, h); return null }
   get begin_path() { this.ctx.beginPath(); this.box = [Infinity, Infinity, -Infinity, -Infinity]; this.segs = []; this.pen = null; return null } move_to(x: number, y: number) { this.ctx.moveTo(x, y); this.extend(x, y); this.pen = [x, y]; return null } line_to(x: number, y: number) { this.ctx.lineTo(x, y); this.extend(x, y); if (this.pen) this.segs.push([0, ...this.pen, x, y]); this.pen = [x, y]; return null } arc(x: number, y: number, r: number, a: number, b: number) { this.ctx.arc(x, y, Math.max(0, r), a, b); this.extend(x, y, Math.max(0, r)); this.segs.push([1, x, y, Math.max(0, r), a, b]); this.pen = [x + r * Math.cos(b), y + r * Math.sin(b)]; return null }
-  get stroke() { this.ctx.stroke(); if (this.probe || this.sampling) { const b = this.box; if (this.probe && !this.near(this.ctx.lineWidth / 2 + 3)) { this.note(this.segs.some(x => x[0] === 1) ? 'a circle\'s line' : 'a line', 0, 0, 0, 0, null, -1e9) } else this.note(this.segs.some(x => x[0] === 1) ? 'a circle\'s line' : 'a line', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.strokeStyle, this.ctx.lineWidth + 3) } return null } get fill() { this.ctx.fill(); const b = this.box, c = this.segs.length === 1 && this.segs[0][0] === 1 ? this.segs[0] : null; if (c && this.probe) { const l = this.local(); if (Math.hypot(l.x - c[1], l.y - c[2]) > c[3] + 1) return null } this.note(c ? 'a dot' : 'a filled shape', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.fillStyle); return null } font(f: string) { this.ctx.font = f; return null } text_align(a: CanvasTextAlign) { this.ctx.textAlign = a; return null } text_baseline(b: CanvasTextBaseline) { this.ctx.textBaseline = b; return null }
+  get stroke() { this.ctx.stroke(); if (this.probe || this.sampling || this.measuring || this.ctx !== this.real) { const b = this.box; if (this.probe && !this.near(this.ctx.lineWidth / 2 + 3)) { this.note(this.segs.some(x => x[0] === 1) ? 'a circle\'s line' : 'a line', 0, 0, 0, 0, null, -1e9) } else this.note(this.segs.some(x => x[0] === 1) ? 'a circle\'s line' : 'a line', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.strokeStyle, this.ctx.lineWidth + 3) } return null } get fill() { this.ctx.fill(); const b = this.box, c = this.segs.length === 1 && this.segs[0][0] === 1 ? this.segs[0] : null; if (c && this.probe) { const l = this.local(); if (Math.hypot(l.x - c[1], l.y - c[2]) > c[3] + 1) return null } this.note(c ? 'a dot' : 'a filled shape', b[0], b[1], b[2] - b[0], b[3] - b[1], this.ctx.fillStyle); return null } font(f: string) { this.ctx.font = f; return null } text_align(a: CanvasTextAlign) { this.ctx.textAlign = a; return null } text_baseline(b: CanvasTextBaseline) { this.ctx.textBaseline = b; return null }
   fill_text(t: string, x: number, y: number) { this.ctx.fillText(t, x, y); const w = this.ctx.measureText(t).width, a = this.ctx.textAlign, h = parseFloat(this.ctx.font) || 12; this.note(`the words \u201c${t.slice(0, 40)}\u201d`, a === 'center' ? x - w / 2 : a === 'right' || a === 'end' ? x - w : x, y - h, w, h * 1.3, this.ctx.fillStyle); return null } measure(t: string) { return this.ctx.measureText(t).width } get save() { this.ctx.save(); return null } get restore() { this.ctx.restore(); return null }
   translate(x: number, y: number) { this.ctx.translate(x, y); return null } rotate(a: number) { this.ctx.rotate(a); return null } dash(s: number[]) { this.ctx.setLineDash(s); return null }
   image(src: string, x: number, y: number, w: number, h: number) { const im = images[src]; if (!im) throw new Error(`The picture ${src} is not here`); this.ctx.drawImage(im, x, y, w, h); this.note(`the picture ${src.split('/').at(-1)}`, x, y, w, h, 'a picture'); return null }
@@ -113,12 +113,6 @@ function grouped(hits: Hit[]): Hit[] {
   for (const h of [...hits].reverse()) { const k = `${h.op}|${h.colour}|${h.by.join('<')}`, was = seen.get(k); if (was) { was.times = (was.times ?? 1) + 1; was.reads = [...new Set([...(was.reads ?? []), ...(h.reads ?? [])])] } else seen.set(k, { ...h }) }
   const all = [...seen.values()].map(h => h.times ? { ...h, op: `${h.op}, ${h.times} times` } : h)
   return all.length > 12 ? [...all.slice(0, 11), all.at(-1)!] : all
-}
-/** A colour as it is written in the code, as its red, green and blue, and how much of it. */
-function coloured(c: string): { hex: string, alpha: number } | null {
-  const two = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')
-  let m = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(c); if (m) { const h = m[1].length < 5 ? [...m[1]].map(x => x + x).join('') : m[1]; return { hex: `#${h.slice(0, 6).toLowerCase()}`, alpha: h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1 } }
-  m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?\s*\)$/.exec(c); return m ? { hex: `#${two(+m[1])}${two(+m[2])}${two(+m[3])}`, alpha: m[4] === undefined ? 1 : +m[4] } : null
 }
 /** The methods of the repository's code that are drawing now, innermost first: Class.method, as the Ray names them. */
 /*
@@ -324,7 +318,7 @@ function drawing(now: number) {
   if (surface.measuring) measured_ = { boxes: surface.boxes, counts: surface.counts, inks: surface.inks, first: surface.firstOp, at: surface.firstAt }
   if (rec) { recorder!.end(); const r = surface.real, segs = recorder!.segments; if (edits) { r.save(); r.setTransform(1, 0, 0, 1, 0, 0); r.clearRect(0, 0, r.canvas.width, r.canvas.height); r.restore() } play(r, segs, look.layers ?? {}, centres(), look.order, look.added ?? []); recorder!.leave(r); if (thumbs) tell(segs) }
   // Where the painting branches, found on its first frame: from then on each drawing knows its layer, and the layers are shown.
-  if (first) { wrap(P, roots(surface.paths)); surface.paths = []; wantThumbs = true }
+  if (first) { const split = roots(surface.paths); wrap(P, split); post({ split }); surface.paths = []; wantThumbs = true }
   if (tracingCode && (shown % 6 === 0 || probing)) post({ drawn: surface.drawn })
   shown++
   // A still that has its layers to show is drawn once more for them.
@@ -340,9 +334,8 @@ function drawing(now: number) {
 let tries = 0
 // ---- Its layers, told to the page ----
 let wantThumbs = false, recorder: Recorder | null = null, measured_: { boxes: Record<string, number[]>, counts: Record<string, number>, inks: Record<string, Map<string, number>>, first: Record<string, string>, at: Record<string, number[]> } = { boxes: {}, counts: {}, inks: {}, first: {}, at: {} }
-const changed = (l: Look) => !!(l.order?.length || l.added?.length || Object.values(l.layers ?? {}).some(x => Object.keys(x).length))
 /** Where each layer is, as it was drawn without being changed: what it is moved, turned and scaled about. */
-function centres() { const b = { ...measured_.boxes }; for (const a of look.added ?? []) b[a.id] = addedBox(a); return b }
+function centres() { return centresOf(measured_.boxes, look.added) }
 const KINDS: Record<string, string> = { background: 'the background', words: 'words', dots: 'dots', circles: 'circles', lines: 'lines', field: 'the field', pictures: 'pictures', boxes: 'boxes', shapes: 'shapes' }
 /** A layer's name as a person says it: what it is, and of which part of the painting, where the painting has parts. */
 function nameOf(id: string, kinds: Map<string, number>) {

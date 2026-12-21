@@ -65,13 +65,14 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
       else if ('failed' in m) setBad(m.failed)
       else if ('needs' in m) needs(m.needs)
       else if ('layers' in m) setLayers(m.layers)
+      else if ('split' in m) setSplit(m.split)
     }
     w.postMessage({ open: { id: of.id, canvas: off, params, look: of.look, fetch: location.origin, ticket: link.ticket } } satisfies In, [off])
     return () => { gone = true; w.terminate(); runner?.terminate() }
   }, [round])
   const latest = useRef<About | null>(null); latest.current = about
   /** Its layers, as the worker found them (Layers.ts), each with a small picture of it alone. */
-  const [layers, setLayers] = useState<Layer[]>([]), layersNow = useRef(layers), selNow = useRef<string | null>(null); layersNow.current = layers
+  const [split, setSplit] = useState<string[] | null>(null), [keptAt, setKeptAt] = useState(''), [layers, setLayers] = useState<Layer[]>([]), layersNow = useRef(layers), selNow = useRef<string | null>(null); layersNow.current = layers
   // What each of its names means, as the repository says it: its settings, and what each frame holds.
   const [docs, setDocs] = useState<Record<string, string>>({})
   useEffect(() => { if (!about?.classes) return; void link.ask<Record<string, string>>('doc', { classes: about.classes, names: [...about.setup.map(f => f.name), ...(about.painting ?? []).map(f => f.name), ...about.layers.map(l => l.name)] }).then(setDocs, () => { }) }, [about?.key, about?.classes?.join()])
@@ -103,6 +104,12 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
   /** Coloured otherwise: drawn again at once, kept with the session, and undone as anything is. */
   const paint = (look: Look | undefined, says = `coloured ${name}`) => link.done(says, link.graph.set(`${link.id}/visual`, { id: of.id, seeded: of.seeded, params: clean(params), ...(look ? { look } : {}) } as unknown as Value))
   useEffect(() => { send({ look: of.look ?? {} }) }, [JSON.stringify(of.look)])
+  // Kept beside the picture's Ray at once (server/Edits.ts), by who sits where this runs: whatever changed it after it was opened here.
+  const keptNow = useRef(''), writing = JSON.stringify([of.id, of.params, of.look ?? null])
+  useEffect(() => {
+    if (!split) return; if (!keptNow.current || JSON.parse(keptNow.current)[0] !== of.id) { keptNow.current = writing; return } if (keptNow.current === writing || !link.here || !link.may.edit) return; keptNow.current = writing
+    const t = setTimeout(() => void link.ask<{ path: string }>('edits_keep', { id: of.id, params: of.params as never, look: (of.look ?? {}) as never, split }).then(r => setKeptAt(r.path)).catch((e: Error) => link.tell(e.message)), 500); return () => clearTimeout(t)
+  }, [writing, split])
   // What a model asks of it: how it is set up, once that is known, and what is seen.
   const now = useRef({ says, bad, palette, docs, state: '' }), shot = useRef<((x: string) => void) | null>(null)
   useEffect(() => {
@@ -284,6 +291,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
             {l.by && <span className="by"><small>drawn by</small> <button type="button" className={`link mono${source[`${l.by}`] ? ' on' : ''}`} onClick={() => ask(l.by!)}>{l.by}</button>{source[l.by] && <Code by={l.by} source={source} ask={ask} shown />}</span>}
           </Tile> })}
       </Stage>
+      {link.here && <p className="kept" title="Every change is written into the repository at once, next to the picture's Ray; the Ray itself is the seed and stays as it is. Generating the pictures applies it."><Icon of="save" size={12} />{keptAt ? <>Kept beside its Ray: <code>{keptAt.split('/').slice(-2).join('/')}</code></> : 'Each change is kept beside its Ray, the Ray stays the seed'}{keptAt && <button type="button" className="link" title="Record its film and still again in the repository, with what was changed (in the project's jobs)" onClick={() => void link.ask('repo_start', { what: 'visuals', names: [of.id] }).then(() => link.tell(`Generating ${of.id}: see Project › Run`)).catch((e: Error) => link.tell(e.message))}>generate it</button>}</p>}
       <footer className="flow-foot"><button type="button" className="link" onClick={() => ask(`visual:${of.id}`)}>where it is declared</button>{source[`visual:${of.id}`] && <Code by={`visual:${of.id}`} source={source} ask={ask} shown />}<span className="chips"><button type="button" className="chip" onClick={() => send({ picture: 'png' })} disabled={!about}>this frame, as a picture</button>{film && <a className="chip" href={`/recordings/${encodeURIComponent(of.id)}/animation.webm?t=${link.ticket}`} download={`${of.id}.webm`}>the repository's film of it</a>}</span></footer>
     </div>, places.flow)}
   </>

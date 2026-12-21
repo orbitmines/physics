@@ -12,6 +12,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { paced } from "./paced.ts";
+import { setFields } from "./layers.ts";
 
 const [repo, id] = Deno.args;
 const OUT = join(repo, "visuals");
@@ -34,6 +35,16 @@ const physics: any = await import(join(repo, "languages", "physics.ts", "index.t
 const webgpu: any = await import(join(repo, "languages", "physics.ts", "src", "webgpu.ts"));
 
 const v = VISUALS[id]();
+/*
+ * WHAT WAS CHANGED IN THE EDITOR, kept beside the picture's Ray (`RAY_EDITS`, the path; layers.ts, Edits): its Setup's fields,
+ * how many frames, its bodies, and below the medium's switches and every mass times a number - as the editor's worker runs it
+ */
+const edits: any = Deno.env.get("RAY_EDITS") ? JSON.parse(readFileSync(Deno.env.get("RAY_EDITS")!, "utf8")).params ?? {} : {};
+if (v.record?.p) {
+  setFields(v.record.p, edits.setup);
+  if (edits.frames) { v.record.p.RUN = edits.frames; v.frames = edits.frames; }
+  if (edits.bodies?.length) { const placed = edits.bodies; v.record.p.place = () => placed.map((b: any) => new physics.Body({ ...b })); }
+}
 /* a diagnostic only: how many headings the line is read on */
 if (Deno.env.get("RAY_A")) (v.record?.p ?? {}).A = Number(Deno.env.get("RAY_A"));
 /* a diagnostic only: how many ways a point of the lattice has, since a_0 = \rho_{\infty}/(DEG + 2) rides on it */
@@ -76,6 +87,7 @@ const how = {
    * since a held tick asks more of the device than a beam's
    */
   ...(Deno.env.get("RAY_LOCAL") === "1" ? { local: true, apart: p.tags, slots: Number(Deno.env.get("RAY_SLOTS") ?? 3), paced: true } : {}),
+  ...(edits.how ?? {}),
 };
 const set_how = (w2: any) => { if (!w2) return w2; w2.vacuum = how.vacuum; w2.facing = how.facing; w2.enhance = how.enhance; w2.a0_share = how.a0_share; w2.own = how.own; w2.crowd = how.crowd; w2.a0_from = how.a0_from; return w2; };
 /* THE WORLD: the medium on the device where the runtime has it, on the CPU classes otherwise */
@@ -87,7 +99,7 @@ const lay = async () => {
   const placed = p.place(p);
   /* a diagnostic run only: RAY_EMPTY=1 lays no body, to read the vacuum alone */
   for (const b of Deno.env.get("RAY_EMPTY") === "1" ? [] : Deno.env.get("RAY_ONE") === "1" ? placed.slice(0, 1) : placed) {
-    const h = new physics.Hole({ x: p.centre + b.x * p.K, y: p.centre + b.y * p.K, mx: b.mx * Number(Deno.env.get("RAY_MASS") ?? 1) * (b === placed[1] ? Number(Deno.env.get("RAY_MASS1") ?? 1) : 1), ways: b.ways });
+    const h = new physics.Hole({ x: p.centre + b.x * p.K, y: p.centre + b.y * p.K, mx: b.mx * Number(Deno.env.get("RAY_MASS") ?? edits.mass ?? 1) * (b === placed[1] ? Number(Deno.env.get("RAY_MASS1") ?? 1) : 1), ways: b.ways });
     h.tag = b.tag; h.moves = false; h.px = 0; h.py = 0;
     w.add(h);
   }
