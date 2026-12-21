@@ -669,3 +669,17 @@ Supersedes the inflow above. automaton2.c departed from the source in two ways, 
   p .3, .1, .02 at R 2.3 and 4.6: 0-4e-4 swallows a tick, net pull toward the other within +-1e-4 steps a tick, signs mixed; across the line it is as large.
 - Left in its hub, a lone body's point stayed folded for good (a source never creates). What World.commit does, moving the source into the hub, is not run here.
 STATE: distance, mass and motion all fail in this automaton, so nothing goes into .ray. automaton3 has not been checked against G's own World.
+
+### G's own World, copied in C and checked: the rules as written give no pull at a distance (2026-12-21; `small/automaton4.c`, `world-check.ts`, `automaton4.results.txt`)
+- CHECKED: automaton4 in G's pass order against the generated package's World (box 12, one body, p 0/.25/1, two seeds; World 100 ticks, C 20,000): lit .360-.365 / .363-.364,
+  folded .426-.443 / .431-.433, met .126-.130 / .129-.130, created .126-.129 / .128-.129, body carried .09-.13 / .107-.119 a tick. automaton3's null holds in it.
+- FORCE, places held (box 24, 250,000 ticks): p 1 at R 2.3 +.0011+-.0004 and +.0013+-.0004 steps a tick toward the other; at R 4.6 -.0004 and -.0002 (+-.0005). Free bodies
+  (box 16, 600,000 ticks) stand 4.478, 4.475 apart (p 1) and 4.455, 4.444 (p 0); two points at random 4.455.
+- EVERY POINT around one body at p 1, mean swallow step by shell (box 28, 6 seeds x 60,000 ticks): R1 -60 (away), R2 +.1, R3 +.9+-.2, R4-R8 none (x1e-4);
+  a 1/R^2 fitted over R4-R8 is -2.7+-1.2e-4: no attraction.
+- PERMUTED, the timings left open with one ray a way: the turn reads the opening record or this tick's; a point creates where nothing arrives, or also nothing stood; a source
+  lights before or after creation. All 8: nothing past R3.
+- TWO MORE FAULTS in the rules as written: a lone body is carried a random step ~.11 a tick, so it wanders; and World.commit moves a swallowed body to its hub before /S.v reads
+  `sinks`, which is then always nought, so a carry never becomes momentum.
+- WHY (argued, not proven): the turn onto a way's heading and the meetings leave no heading conserved, so what a body does to the vacuum is forgotten within a few steps. A 1/R^2 needs
+  something conserved to carry it. The continuum has it only because Field reads ways as counts and `Field.straight` declares a source's rays straight.
