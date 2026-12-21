@@ -44,8 +44,8 @@ class Canvas extends P.Surface {
   }
   private note(op: string, x: number, y: number, w: number, h: number, colour: unknown, pad = 0) {
     if (this.sampling && ++this.ops % 300 === 1) for (const n of drawers()) this.classes.add(n.split('.')[0])
-    if (!this.probe) return; const l = this.local(); if (l.x < Math.min(x, x + w) - pad || l.x > Math.max(x, x + w) + pad || l.y < Math.min(y, y + h) - pad || l.y > Math.max(y, y + h) + pad) return
-    this.hits.push({ op, colour: typeof colour === 'string' ? colour : 'a gradient', alpha: this.ctx.globalAlpha, by: drawers() })
+    if (!this.probe) return; const reads = [...touched], values = Object.fromEntries(lastRead); touched.clear(); lastRead.clear(); const l = this.local(); if (l.x < Math.min(x, x + w) - pad || l.x > Math.max(x, x + w) + pad || l.y < Math.min(y, y + h) - pad || l.y > Math.max(y, y + h) + pad) return
+    this.hits.push({ op, colour: typeof colour === 'string' ? colour : 'a gradient', alpha: this.ctx.globalAlpha, by: drawers(), reads, ...(Object.keys(values).length ? { values } : {}) })
   }
   constructor(ctx: OffscreenCanvasRenderingContext2D, width: number, height: number) { super({ width, height }); this.ctx = ctx }
   fill_style(c: string) { this.ctx.fillStyle = c; return null } stroke_style(c: string) { this.ctx.strokeStyle = c; return null } line_width(w: number) { this.ctx.lineWidth = w; return null } alpha(a: number) { this.ctx.globalAlpha = a; return null }
@@ -64,9 +64,27 @@ class Canvas extends P.Surface {
 }
 const images: Record<string, ImageBitmap> = {}
 /** What covers a place, topmost first, each kind once and how many times, with what lies underneath all kept. */
+/*
+ * WHAT A DRAWING READ. The fields of what makes the picture (its Setup, its painter) are watched while a frame is drawn for a
+ * click: each drawing is told with the fields read since the drawing before it, so a click on anything says what it is drawn
+ * from, and that is what is changed there.
+ */
+let tracing = false; const touched = new Set<string>(), lastRead = new Map<string, number>()
+/** A layer of a frame, read while a frame is drawn for a click: what was last read of it is what the next drawing shows. */
+function watched(name: string, a: Float32Array): Float32Array {
+  return new Proxy(a, { get(t, k) { if (typeof k === 'string' && k.length < 10 && k.charCodeAt(0) >= 48 && k.charCodeAt(0) <= 57) { const v = t[+k]; lastRead.set(name, v); return v } const x = Reflect.get(t, k, t); return typeof x === 'function' ? x.bind(t) : x } })
+}
+function traced(node: any, as: string) {
+  if (!node || typeof node !== 'object' || node.__traced) return; Object.defineProperty(node, '__traced', { value: true })
+  for (let o = Object.getPrototypeOf(node); o && o !== Object.prototype; o = Object.getPrototypeOf(o)) for (const k of Object.getOwnPropertyNames(o)) {
+    const d = Object.getOwnPropertyDescriptor(o, k); if (!d?.get || !d.set || Object.prototype.hasOwnProperty.call(node, k)) continue
+    let v: unknown; try { v = d.get.call(node) } catch { continue } if (!(typeof v === 'number' && Number.isFinite(v) || typeof v === 'boolean' || typeof v === 'string' && v.length < 60)) continue
+    Object.defineProperty(node, k, { get() { if (tracing) touched.add(`${as}.${k}`); return d.get!.call(this) }, set(x) { d.set!.call(this, x) }, configurable: true })
+  }
+}
 function grouped(hits: Hit[]): Hit[] {
   const seen = new Map<string, Hit & { times?: number }>()
-  for (const h of [...hits].reverse()) { const k = `${h.op}|${h.colour}|${h.by.join('<')}`, was = seen.get(k); if (was) was.times = (was.times ?? 1) + 1; else seen.set(k, { ...h }) }
+  for (const h of [...hits].reverse()) { const k = `${h.op}|${h.colour}|${h.by.join('<')}`, was = seen.get(k); if (was) { was.times = (was.times ?? 1) + 1; was.reads = [...new Set([...(was.reads ?? []), ...(h.reads ?? [])])] } else seen.set(k, { ...h }) }
   const all = [...seen.values()].map(h => h.times ? { ...h, op: `${h.op}, ${h.times} times` } : h)
   return all.length > 12 ? [...all.slice(0, 11), all.at(-1)!] : all
 }
@@ -129,7 +147,7 @@ async function making(id: string) {
 // ---- Played: frames as they are made, or as they were kept ----
 class Frames { names: string[]; sizes: number[]; width: number; all: Float32Array[] = []
   constructor(names: string[], sizes: number[]) { this.names = names; this.sizes = sizes; this.width = sizes.reduce((a, b) => a + b, 0) }
-  at(i: number) { const f = this.all[i], out: Record<string, Float32Array> = {}; let at = 0; if (!f) return out; this.names.forEach((n, k) => { out[n] = f.subarray(at, at += this.sizes[k]) }); return out }
+  at(i: number) { const f = this.all[i], out: Record<string, Float32Array> = {}; let at = 0; if (!f) return out; this.names.forEach((n, k) => { const a = f.subarray(at, at += this.sizes[k]); out[n] = tracing ? watched(n, a) : a }); return out }
 }
 
 let runner = false, elsewhere = false, made_ = 0, v: any, painter: any, surface: Canvas, frames: Frames | null = null, playing = true, shown = 0, speed = 24, total = 0, last = 0, stop = false, began = 0
@@ -192,7 +210,13 @@ async function open(o: Extract<In, { open: unknown }>['open']) {
   o.canvas.width = v.width; o.canvas.height = v.height; surface = new Canvas(o.canvas.getContext('2d')!, v.width, v.height)
   givenColours = Array.isArray(p?.colours) ? p.colours.filter((c: unknown) => typeof c === 'string') : []; look = o.look ?? {}
   const painter_ = runs ? 'FieldPainter' : String(v.painter?.constructor?.name ?? 'its painter').replace(/^_+/, '')
-  post({ about: { reads: Object.keys(measured), what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup, how, bodies, layers: runs ? v.record.names.map((n: string, i: number) => ({ name: n, size: v.record.sizes[i] })) : [], painter: painter_, seconds: (performance.now() - t0) / 1000 } })
+  // Drawn as it goes: its painter's own fields are what is changed of it, as a Setup's are of a run.
+  let painting: Field[] | undefined
+  if (!runs && v.painter) { const pt = v.painter, given_ = fieldsOf(pt); for (const [k, x] of Object.entries(q.painter ?? {})) if (k in given_ && typeof x === typeof given_[k]) pt[k] = x; const now_ = fieldsOf(pt); painting = Object.keys(given_).sort().map(k => ({ name: k, value: now_[k], given: given_[k] })); traced(pt, 'painter') }
+  if (p) traced(p, 'setup')
+  const chain = (x: any) => { const out: string[] = []; for (let o = x && Object.getPrototypeOf(x); o && o !== Object.prototype && out.length < 6; o = Object.getPrototypeOf(o)) { const n = String(o.constructor?.name ?? '').replace(/^_+/, ''); if (n && n !== 'Node' && !out.includes(n)) out.push(n) } return out }
+  const classes = [...chain(p), ...chain(runs ? null : v.painter), ...chain(v.record), 'Panel', 'FieldPainter'].filter((n, i, a) => a.indexOf(n) === i)
+  post({ about: { classes, painting, reads: Object.keys(measured), what: String(v.what ?? ''), frames: total, width: v.width, height: v.height, stamp, key, stride: runs ? v.record.sizes.reduce((a: number, b: number) => a + b, 0) : 0, live: !runs, runs, setup, how, bodies, layers: runs ? v.record.names.map((n: string, i: number) => ({ name: n, size: v.record.sizes[i] })) : [], painter: painter_, seconds: (performance.now() - t0) / 1000 } })
   if (!runs) { painter = v.painter; painter.start; let warm = 0; while (warm < 1) { warm = painter.warm(80); post({ says: `Getting ready: ${Math.round(warm * 100)}%` }); await new Promise(r => setTimeout(r, 0)) } post({ says: '' }) }
   else { frames = new Frames(v.record.names, v.record.sizes); painter = v.paint(frames) }
   requestAnimationFrame(draw)
@@ -209,7 +233,8 @@ function drawing(now: number) {
   if (frames && !frames.all[shown]) return
   last = now; const first = !surface.classes.size; surface.sampling = first; if (probing) { surface.probe = asked!; surface.hits = [] }
   missing.clear()
-  try { painter.frame(surface, 1 / speed) } catch (e) { stop = true; return failed(e) }
+  touched.clear(); lastRead.clear(); tracing = probing
+  try { painter.frame(surface, 1 / speed) } catch (e) { stop = true; return failed(e) } finally { tracing = false }
   shown++
   if (probing) { post({ inspected: { ...asked!, frame: shown, hits: grouped(surface.hits) } }); surface.probe = undefined; asked = null }
   if (first) { surface.sampling = false; palette() }

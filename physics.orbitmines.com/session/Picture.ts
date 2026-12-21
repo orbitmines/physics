@@ -6,11 +6,15 @@ export type Value = number | boolean | string
  * What a picture is run with, beside the session's bodies: any field of its setup (Setup in physics.ray), any of the medium's
  * own switches, how many frames, and every mass times a number. Changed, it is another run, kept by itself.
  */
-export type Params = { /** The session's own bodies, where they are not the picture's as it was laid. */ bodies?: Placed[], setup?: Record<string, Value>, how?: Record<string, Value>, frames?: number, mass?: number }
+export type Params = {
+  /** The painter's own fields, where it is drawn as it goes (there is no Setup). */
+  painter?: Record<string, Value>
+  /** The session's own bodies, where they are not the picture's as it was laid. */ bodies?: Placed[], setup?: Record<string, Value>, how?: Record<string, Value>, frames?: number, mass?: number }
 /** How it is coloured: any colour its painter reads (`Class.NAME`), and each body's. Drawn again at once, never run again. */
 export type Look = { statics?: Record<string, string>, colours?: string[] }
 /** One thing that was drawn where the page was clicked: what it was, in what colour, and the methods that drew it, innermost first. */
-export type Hit = { op: string, colour: string, alpha: number, by: string[] }
+/** What was drawn at a place: the shape, its colour, the methods drawing it, and the settings read while it was drawn (`setup.X`, `painter.X`). */
+export type Hit = { op: string, colour: string, alpha: number, by: string[], reads?: string[], values?: Record<string, number> }
 /** A field of what renders it: its name, what it is now, and what the repository has. */
 export type Field = { name: string, value: Value, given: Value }
 /** What the page says to the picture's worker, and what it is told. */
@@ -19,6 +23,12 @@ export type In =
   | { frames: ArrayBuffer, from: number } | { cached: number } | { play: boolean } | { again: true } | { speed: number } | { picture: 'png' | 'thumb' } | { look: Look }
   | { inspect: { x: number, y: number } }
 export type About = {
+  /** The classes whose fields are changed (the Setup, the painter) and whose run records the layers: for what each means. */
+  classes?: string[]
+ 
+  /** The painter's own fields that can be changed, where it is drawn as it goes. */
+  painting?: Field[]
+ 
   /** The datasets it read: changed, it is made again. */
   reads?: string[]
  

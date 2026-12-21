@@ -43,6 +43,7 @@ const asks: Asks = {
   dataset: (_, { id, from, count }) => sets.readDataset(String(id), Number(from) || 0, Math.min(5000, Number(count) || 200)) as unknown as Value,
   change_dataset: ({ may, name }, { id, change }) => { if (!may.edit) throw new Error('This link only looks'); const d = sets.changeDataset(String(id), change as never, name); everyone({ data: String(id), by: name }); return d as unknown as Value },
   take_back_dataset: ({ may }, { id }) => { if (!may.edit) throw new Error('This link only looks'); const t = sets.takeBack(String(id)); everyone({ data: String(id), by: '' }); return t },
+  doc: (_, { classes, names }) => memo_.doc((Array.isArray(classes) ? classes : []).map(String).slice(0, 8), (Array.isArray(names) ? names : []).map(String)) as unknown as Value,
   dataset_rows: (_, { text }) => sets.rowsOf(String(text)) as unknown as Value,
   theories: () => kept_.theories() as unknown as Value, keep_theory: ({ may, name }, { text }) => { if (!may.edit) throw new Error('This link only looks'); return kept_.keepTheory(String(text), name) as unknown as Value },
   recordings: () => recordings() as unknown as Value, pictures: () => pictures() as unknown as Value, projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],

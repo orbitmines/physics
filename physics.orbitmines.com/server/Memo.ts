@@ -47,3 +47,29 @@ export function made(id: string): { file: string, line: number, text: string, by
   }
   return null
 }
+
+/**
+ * WHAT A NAME MEANS, as the repository says it: a member's own comment (the lines of `/* … *\/` above it), else the line that
+ * declares it; or, for a channel of what a run records, what the file says of it where it is named in backticks: `one` (…).
+ * Searched in the class and the classes it is made from (`< …`), as far as the repository's Ray writes them.
+ */
+export function doc(classes: string[], names: string[]): Record<string, string> {
+  const all = methods(), out: Record<string, string> = {}
+  for (const name of names.slice(0, 80)) {
+    for (const cls of classes) {
+      const m = all.find(x => x.cls === cls && x.name === name); if (!m) continue
+      const lines = readFileSync(join(config.here, '..', m.file), 'utf8').split('\n'); let from = m.line - 1, said: string[] = []
+      while (from > 0 && /^\s*(\*|\/\*)/.test(lines[from - 1])) { from--; said.unshift(lines[from]) }
+      const own = /\/\*(.*?)\*\//.exec(lines[m.line - 1])?.[1]
+      const text = (said.length ? said.join(' ') : own ?? '').replace(/\/\*|\*\/|^\s*\*|\s\*\s/g, ' ').replace(/\s+/g, ' ').trim()
+      if (text) out[name] = text; break
+    }
+    if (out[name]) continue
+    for (const cls of classes) {
+      const m = all.find(x => x.cls === cls); if (!m) continue
+      const text = readFileSync(join(config.here, '..', m.file), 'utf8').replace(/\n\s*\*\s?/g, ' '), got = new RegExp('`' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '`\\s*\\(([^)]{3,200})\\)').exec(text)
+      if (got) { out[name] = got[1].trim(); break }
+    }
+  }
+  return out
+}

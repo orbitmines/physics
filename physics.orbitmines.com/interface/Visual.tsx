@@ -64,6 +64,9 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
     return () => { gone = true; w.terminate(); runner?.terminate() }
   }, [round])
   const latest = useRef<About | null>(null); latest.current = about
+  // What each of its names means, as the repository says it: its settings, and what each frame holds.
+  const [docs, setDocs] = useState<Record<string, string>>({})
+  useEffect(() => { if (!about?.classes) return; void link.ask<Record<string, string>>('doc', { classes: about.classes, names: [...about.setup.map(f => f.name), ...(about.painting ?? []).map(f => f.name), ...about.layers.map(l => l.name)] }).then(setDocs, () => { }) }, [about?.key, about?.classes?.join()])
   // A dataset it reads was changed (by anyone, by hand or by a model): it is made again with it.
   const dataSeen = useRef(link.data)
   useEffect(() => { const was = dataSeen.current; dataSeen.current = link.data; if ((latest.current?.reads ?? []).some(r => (link.data[r] ?? 0) !== (was[r] ?? 0))) { setAbout(null); setBad(''); setRound(x => x + 1) } }, [link.data])
@@ -109,9 +112,13 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
   const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 }), drag = useRef<{ x: number, y: number, zx: number, zy: number } | null>(null)
   /** Where on the picture, in its own pixels, the pointer is. */
   const where = (e: { clientX: number, clientY: number }) => { const c = canvas.current!, r = c.getBoundingClientRect(), W = about?.width ?? c.width, H = about?.height ?? c.height, s = Math.min(r.width / W, r.height / H); return { x: (e.clientX - r.left - (r.width - W * s) / 2) / s, y: (e.clientY - r.top - (r.height - H * s) / 2) / s } }
-  const down = (e: React.PointerEvent) => {
-    if (tool === 'choose' || tool === 'what') { const p = where(e); if (about && p.x >= 0 && p.y >= 0 && p.x <= about.width && p.y <= about.height) { setInspected(null); send({ inspect: p }); open('made') } return }
-    drag.current = { x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y }; (e.target as Element).setPointerCapture(e.pointerId)
+  // A click is a question, what is this and how is it changed, answered where it was asked; a drag moves the picture.
+  const [here, setHere] = useState<{ x: number, y: number } | null>(null)
+  const down = (e: React.PointerEvent) => { drag.current = { x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y }; (e.target as Element).setPointerCapture(e.pointerId) }
+  const up = (e: React.PointerEvent) => {
+    const d = drag.current; drag.current = null; if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) return
+    const p = where(e); if (!about || p.x < 0 || p.y < 0 || p.x > about.width || p.y > about.height) return setHere(null)
+    const r = (e.currentTarget as Element).closest('.stage')!.getBoundingClientRect(); setInspected(null); setHere({ x: e.clientX - r.left, y: e.clientY - r.top }); send({ inspect: p })
   }
   const moved = (e: React.PointerEvent) => { const d = drag.current; if (d) setZoom(z => ({ ...z, x: d.zx + e.clientX - d.x, y: d.zy + e.clientY - d.y })) }
   const wheel = (e: React.WheelEvent) => setZoom(z => { const k = Math.min(16, Math.max(1, z.k * Math.exp(-e.deltaY / 400))); return k === 1 ? { k: 1, x: 0, y: 0 } : { ...z, k } })
@@ -124,13 +131,13 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
 
   const state = !about ? 'reading how it is set up' : how === 'live' ? 'drawn live' : how === 'kept' ? 'shown from what was kept' : how === 'run' ? `${at.made} of ${frames} frames made on the graphics card${at.seconds ? `, ${Math.round(at.seconds)} s` : ''}` : ''
   const waiting = at.at === 0 && how !== 'live'
-  const fields = (all: Field[], into: 'setup' | 'how') => <div className="fields">{all.map(f => { const now = params[into]?.[f.name] ?? f.value, changed = now !== f.given, put = (x: Value_) => set({ ...params, [into]: clean({ ...params[into], [f.name]: x === f.given ? undefined : x }) })
-    return <label key={f.name} className={`row${changed ? ' changed' : ''}`} title={changed ? `The repository has ${String(f.given)}` : ''}><span className="mono">{f.name}</span>{typeof f.given === 'boolean' ? <input type="checkbox" checked={!!now} disabled={!link.may.edit} onChange={e => put(e.target.checked)} /> : typeof f.given === 'number' ? <Num value={Number(now)} step={Number.isInteger(f.given) ? 1 : Math.abs(f.given) / 10 || .1} set={put} /> : <small className="mono">{String(now)}</small>}</label> })}</div>
+  const fields = (all: Field[], into: 'setup' | 'how' | 'painter') => <div className="fields">{all.map(f => { const now = params[into]?.[f.name] ?? f.value, changed = now !== f.given, put = (x: Value_) => set({ ...params, [into]: clean({ ...params[into], [f.name]: x === f.given ? undefined : x }) })
+    return <label key={f.name} className={`row${changed ? ' changed' : ''}`} title={`${docs[f.name] ?? ''}${changed ? `\nThe repository has ${String(f.given)}` : ''}`}><span className="named"><span className="mono">{f.name}</span>{docs[f.name] && <small>{docs[f.name].length > 110 ? docs[f.name].slice(0, 108) + '…' : docs[f.name]}</small>}</span>{typeof f.given === 'boolean' ? <input type="checkbox" checked={!!now} disabled={!link.may.edit} onChange={e => put(e.target.checked)} /> : typeof f.given === 'number' ? <Num value={Number(now)} step={Number.isInteger(f.given) ? 1 : Math.abs(f.given) / 10 || .1} set={put} /> : <small className="mono">{String(now)}</small>}</label> })}</div>
   const swatch = (c: string, given: string, put: (x: string | undefined) => void, label: string) => <label key={label} className={`row swatched${c !== given ? ' changed' : ''}`}><input type="color" value={toHex(c)} disabled={!link.may.edit} onChange={e => put(e.target.value === toHex(given) ? undefined : e.target.value)} /><span className="mono">{label}</span></label>
   return <>
     {/* The world itself: what is drawn here is the picture, as it is rendered. */}
     <section className={`stage tool-${tool}`} hidden={!shown} style={{ left: room.left, right: room.right }} aria-label={`${name}, ${state}`} onWheel={wheel}>
-      <canvas key={round} ref={canvas} aria-label={about?.what || name} style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.k})` }} onPointerDown={down} onPointerMove={moved} onPointerUp={() => { drag.current = null }} onDoubleClick={() => setZoom({ k: 1, x: 0, y: 0 })} />
+      <canvas key={round} ref={canvas} aria-label={about?.what || name} style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.k})` }} onPointerDown={down} onPointerMove={moved} onPointerUp={up} onDoubleClick={() => setZoom({ k: 1, x: 0, y: 0 })} />
       {waiting && !making && <span className="wait">{bad ? '' : !about ? `Setting up ${name}` : how === 'run' ? at.made ? '' : says || 'Laying it out on the graphics card' : how === 'kept' ? 'Reading what was kept' : 'Drawing'}<i className="dots" /></span>}
       {making ? <div className="wait making panel">
         <b>{name} reads what is not made yet</b>
@@ -138,6 +145,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
         {making.failed ? <p className="bad">{making.failed}</p> : !link.may.edit ? <p>Only someone who may edit this session can make it.</p> : <p className="says">{making.says || 'Starting'}</p>}
         <small>Made in this browser and kept on the server, so it is made once.</small>
       </div> : bad && <p className="bad panel">{bad}</p>}
+      {here && <Here docs={docs} at={here} close={() => setHere(null)} hits={inspected?.hits} frame={inspected?.frame} about={about} palette={palette} look={of.look} params={params} fields={fields} paint={paint} link={link} source={source} ask={ask} />}
     </section>
     {shown && <div className="bottom"><div className="time panel">
       <Button icon="start" title="From the start" act={() => send({ again: true })} /><Button icon={playing ? 'stop' : 'play'} title={playing ? 'Stop' : 'Play'} on={playing} act={() => { setPlaying(!playing); send({ play: !playing }) }} />
@@ -180,3 +188,40 @@ function Code({ by, source, ask, shown }: { by: string, source: Record<string, S
   return <div className="code"><small className="mono">{s.file}:{s.line}</small><pre>{s.text}</pre>{s.by && <><small className="mono">{s.by.cls}.{s.by.name} · {s.by.file}:{s.by.line}</small><pre>{s.by.text}</pre></>}</div>
 }
 const clean = <T extends object>(x: T): T => Object.fromEntries(Object.entries(x).filter(([k, v]) => v !== undefined && k !== 'bodies' && !(v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length))) as T
+
+/**
+ * WHAT IS HERE, AND HOW IT IS CHANGED: everything drawn where the picture was clicked, each with what it is drawn from. Its
+ * colour, where that is one of the picture's own; the body it is, where its colour is a body's; and every setting read while it
+ * was drawn. Changed here, it is drawn or run again with it, as from any panel. The methods that drew it are there to read.
+ */
+function Here({ docs, at, close, hits, frame, about, palette, look, params, fields, paint, link, source, ask }: {
+  docs: Record<string, string>, at: { x: number, y: number }, close: () => void, hits?: Hit[], frame?: number, about: About | null, palette: { statics: Record<string, string>, colours: string[] } | null, look?: Look, params: Params,
+  fields: (all: Field[], into: 'setup' | 'how' | 'painter') => React.ReactNode, paint: (l: Look | undefined) => void, link: Link, source: Record<string, Source | 'none' | 'asking'>, ask: (by: string) => void
+}) {
+  const [open, setOpen] = useState<number | null>(null), hex = (c: string) => toHex(c).toLowerCase()
+  const statics = Object.entries(palette?.statics ?? {}).map(([k, c]) => [k, look?.statics?.[k] || c, c] as const), colours = (palette?.colours ?? []).map((c, i) => look?.colours?.[i] || c)
+  const g = link.graph, id = link.id, sources = g.children(`${id}/sources`)
+  const style = { left: Math.min(at.x + 12, (typeof window === 'undefined' ? 900 : window.innerWidth) - 760), top: Math.max(8, at.y - 20) }
+  return <div className="here panel" style={style} onPointerDown={e => e.stopPropagation()}>
+    <div className="row"><b>Here</b>{frame !== undefined && <small className="dim">frame {frame}</small>}<span style={{ flex: 1 }} /><button type="button" className="link" title="Close" onClick={close}>×</button></div>
+    {!hits ? <p className="note">Looking<i className="dots" /></p> : !hits.length ? <p className="note">Nothing is drawn here: this is the background{statics[0] ? <> ({statics.find(([k]) => /BACK/.test(k))?.[0] ?? 'its colour'})</> : null}.</p>
+      : <ol className="hits">{hits.slice(0, 6).map((h, i) => {
+        const named = h.colour.startsWith('a ') ? undefined : statics.find(([, now]) => hex(now) === hex(h.colour)), body = h.colour.startsWith('a ') ? -1 : colours.findIndex(c => c && hex(c) === hex(h.colour))
+        const setup = (about?.setup ?? []).filter(f => h.reads?.includes(`setup.${f.name}`) && f.name !== 'RUN'), painting = (about?.painting ?? []).filter(f => h.reads?.includes(`painter.${f.name}`))
+        const at_ = body >= 0 ? `${id}/sources/${sources[body]}` : '', b = body >= 0 && sources[body] ? g.at(at_).one?.value as { mass?: number, moves?: boolean, name?: string } | undefined : undefined
+        const put = (k: string, v: unknown) => link.done(`changed ${b?.name ?? 'a body'}`, g.set(at_, { ...b, [k]: v } as never))
+        return <li key={i}>
+          <div className="row"><span className="swatch" style={{ background: h.colour.startsWith('a ') ? 'transparent' : h.colour, opacity: Math.max(.25, h.alpha) }} /><b>{h.op}</b></div>
+          {named && <label className="row swatched"><input type="color" value={toHex(named[1])} disabled={!link.may.edit} onChange={e => paint({ ...look, statics: { ...look?.statics, [named[0]]: e.target.value } })} /><span>its colour, <span className="mono">{named[0]}</span>, wherever it is used</span></label>}
+          {body >= 0 && <><label className="row swatched"><input type="color" value={toHex(colours[body])} disabled={!link.may.edit} onChange={e => { const cs = [...(look?.colours ?? [])]; cs[body] = e.target.value; paint({ ...look, colours: cs }) }} /><span>{b?.name ?? `body ${body + 1}`}'s colour</span></label>
+            {b && <div className="fields"><label className="row"><span>its mass</span><Num value={b.mass ?? 1} min={1} max={100000} set={x => put('mass', x)} /></label><label className="row"><span>let go</span><input type="checkbox" checked={!!b.moves} disabled={!link.may.edit} onChange={e => put('moves', e.target.checked)} /></label></div>}</>}
+          {h.values && <div className="values">{Object.entries(h.values).filter(([k]) => k !== 'marks').map(([k, v]) => <div key={k} className="row" title={docs[k] ?? ''}><span className="mono">{k}</span><b>{+v.toPrecision(4)}</b><small className="dim">{docs[k] ?? ''}</small></div>)}</div>}
+          {setup.length > 0 && <><small className="dim">drawn from</small>{fields(setup, 'setup')}</>}
+          {painting.length > 0 && <><small className="dim">drawn from</small>{fields(painting, 'painter')}</>}
+          {!named && body < 0 && !setup.length && !painting.length && !h.values && <p className="note">Its colour is worked out from what was run{about?.runs ? ' (what each place holds, frame by frame)' : ''}: change what it is run with, or the colours it is mixed from, below the picture{params.setup ? '' : ''}.</p>}
+          <button type="button" className="link dim" onClick={() => setOpen(open === i ? null : i)}>{open === i ? 'less' : 'how it is drawn'}</button>
+          {open === i && <span className="by">{h.by.map(x => <button type="button" key={x} className={`link mono${source[x] ? ' on' : ''}`} title="Its Ray" onClick={() => ask(x)}>{x}</button>)}{h.by.filter(x => source[x]).map(x => <Code key={x} by={x} source={source} ask={ask} shown />)}</span>}
+        </li>
+      })}</ol>}
+  </div>
+}
