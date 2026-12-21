@@ -244,3 +244,6 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .theorem-stage .concluded.small .law { font-size: 17px; } .theorem-stage pre.code { white-space: pre-wrap; }
 .top .crumbs { display: inline-flex; align-items: baseline; gap: 6px; color: var(--soft, #8a8fa3); font-size: 14px; white-space: nowrap; overflow: hidden; max-width: 46vw; } .top .crumbs b { color: #e6e7ee; overflow: hidden; text-overflow: ellipsis; } .top .crumbs .link { margin-left: 6px; }
 .chip.bad { border-color: #ff6b6b88; color: #ffb3b3; } .tile .name-input { width: 120px; font-size: 12px; }
+.numbers { display: flex; flex-direction: column; gap: 6px; } .numbers .sentence { line-height: 2; }
+.numbers .quantity > button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 1fr 84px 88px; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
+.numbers .quantity > button:hover, .numbers .quantity.on > button { background: #ffffff0c; } .numbers .quantity span { text-align: right; font-variant-numeric: tabular-nums; color: #d6d8e0; } .numbers .quantity b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

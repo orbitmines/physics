@@ -68,14 +68,14 @@ generating the pictures applies the edits on top of it.
 - [x] Run as rays / field / both: under *Run by*.
 
 ### Measuring and data (world: "Measured")
-- [ ] What is measured a tile per quantity with its curve drawn small; ticks and runs scrubbed in a sentence.
+- [x] What is measured: a sentence with scrubbed numbers (ticks, runs, shells); then a row per quantity with its curve drawn small and where it ends, opened large; earlier measurements folded under it.
 - [x] Data in place: each dataset a picture reads is a tile, opened inside it; no separate panel.
 
 ### Pictures
 - [x] Layers found by the painting itself; chosen on the stage; moved, sized, turned, faded, blended, hidden, reordered by hand; words, rings, arrows, boxes added.
 - [x] Every layer edited totally: its own colours or one tint, glow, and by what it draws: line width and dashes, dot size, word size, typeface and text; each single thing chosen by clicking again (moved, taken out, coloured); drawn again as a copy.
 - [x] Bodies of a picture as tiles: where, mass, moves, push. Dragged on the stage: still to do.
-- [ ] Data it reads in place (above); the run's settings as a sentence with scrubbed numbers, each with what it means.
+- [x] Data it reads in place (above); the run's settings as that sentence, each number saying what it does.
 - [x] Edits written into the repository at once, next to the seed; generating applies them (checked on video.end: the generated still is the editor's).
 
 ### The session (top)

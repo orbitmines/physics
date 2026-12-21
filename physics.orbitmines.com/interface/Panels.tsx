@@ -17,6 +17,7 @@ import { csv, type Measured } from '../session/Measure.ts'
 import { shownAs, type Recording } from '../session/Recording.ts'
 import { pack } from '../session/Pack.ts'
 import { Button, Check, Icon, Num, One, Slide, Text, copy, save } from './parts.tsx'
+import { Scrub } from './Flow.tsx'
 import { Describe } from './Describe.tsx'
 import type { Link } from './Link.ts'
 import type { View } from './View.ts'
@@ -91,10 +92,25 @@ export function Take({ link, view, languages, film }: { link: Link, view: View, 
 // ---- Numbers ----
 export function Numbers({ link }: { link: Link }) {
   const [ticks, setTicks] = useState(200), [seeds, setSeeds] = useState(1), [around, setAround] = useState(true), [busy, setBusy] = useState(false), [kept, setKept] = useState<{ m: Measured, of: string, name: string }[]>([]), [bad, setBad] = useState(''), of = JSON.stringify([setupOf(link.graph, link.id), ticks, seeds, around, levelOf(link.graph, link.id)])
-  const had = kept.find(k => k.of === of), go = (again = false) => { if (had && !again) return; setBusy(true); setBad(''); const name = String(link.graph.at(`${link.id}/name`).one?.value ?? 'Run'); void link.ask<Measured>('measure', { ticks, seeds, around, level: levelOf(link.graph, link.id) === 'field' ? 'field' : 'rays' }).then(m => setKept(k => [{ m, of, name }, ...k.filter(x => x.of !== of)].slice(0, 8))).catch((e: Error) => setBad(e.message)).finally(() => setBusy(false)) }
-  return <><h2>Measure</h2><p className="note">Runs this from its start, beside what you see and without changing it. Kept until something about it is changed.</p><div className="row"><Num label="Ticks" value={ticks} min={1} max={100000} set={setTicks} /><Num label="Runs, each other draws" value={seeds} min={1} max={200} set={setSeeds} /></div><Check value={around} set={setAround}>In shells round the middle too</Check>
-    <span className="chips"><Button small icon="measure" disabled={busy || !!had} title="Measure" act={() => go()}>{busy ? 'Measuring…' : had ? 'Measured' : 'Measure'}</Button>{had && <Button small disabled={busy} title="Once more" act={() => go(true)}>Again</Button>}</span>{bad && <p className="bad">{bad}</p>}
-    {kept.map(({ m, name, of: o }, i) => <article className="card" key={o}><header><b>{name}</b><small>{m.ticks} ticks{m.runs > 1 ? `, ${m.runs} runs` : ''}, {m.seconds} s</small><i /><Button icon="save" small title="As a table" act={() => save(`${name} ${i + 1}.csv`, csv(m.rows) + (m.shells ? `\n${csv(m.shells)}` : ''), 'text/csv')} /></header><Curve rows={m.rows} x="tick" />{m.shells && <Curve rows={m.shells} x="r" />}</article>)}</>
+  const had = kept.find(k => k.of === of), go = (again = false) => { if (had && !again) return; setBusy(true); setBad(''); const name = String(link.graph.at(`${link.id}/name`).one?.value ?? 'Run'); void link.ask<Measured>('measure', { ticks, seeds, around, level: levelOf(link.graph, link.id) === 'field' ? 'field' : 'rays' }).then(m => { if (!m?.rows) throw new Error('Nothing came back measured'); setKept(k => [{ m, of, name }, ...k.filter(x => x.of !== of)].slice(0, 8)) }).catch((e: Error) => setBad(e.message)).finally(() => setBusy(false)) }
+  const [open, setOpen] = useState<string | null>(null), last = kept[0]
+  return <div className="numbers">
+    <p className="sentence">Run it from its start for <Scrub value={ticks} min={1} max={100000} step={10} set={x => setTicks(Math.round(x))} title="How many ticks: drag, or click and write" /> ticks, <Scrub value={seeds} min={1} max={200} set={x => setSeeds(Math.round(x))} title="Each run draws its chances anew; more runs give how far they spread (±)" /> {seeds === 1 ? 'time' : 'times, each with other draws'}; <button type="button" className={around ? 'chip on' : 'chip'} title="Also each quantity by how far it is from the middle" onClick={() => setAround(!around)}>{around ? 'and in shells round the middle' : 'over time only'}</button></p>
+    <p className="note">Beside what you see and without changing it; kept until something about it is changed.</p>
+    <span className="chips"><Button small icon="measure" disabled={busy || !!had} title="Measure" act={() => go()}>{busy ? 'Measuring…' : had ? 'Measured' : 'Measure'}</Button>{had && <Button small disabled={busy} title="Once more" act={() => go(true)}>Again</Button>}{last && <Button icon="save" small title="As a table" act={() => save(`${last.name}.csv`, csv(last.m.rows) + (last.m.shells ? `\n${csv(last.m.shells)}` : ''), 'text/csv')}>as a table</Button>}</span>{bad && <p className="bad">{bad}</p>}
+    {last && <><small className="note">{last.name}: {last.m.ticks} ticks{last.m.runs > 1 ? `, ${last.m.runs} runs` : ''}, {last.m.seconds} s</small>
+      {quantities(last.m.rows, 'tick').map((k, i) => <Quantity key={k} name={k} rows={last.m.rows} x="tick" colour={LINES[i % 7]} open={open === k} act={() => setOpen(open === k ? null : k)} />)}
+      {last.m.shells && <><small className="note">by how far from the middle, at the end</small>{quantities(last.m.shells, 'r').map((k, i) => <Quantity key={`r ${k}`} name={k} rows={last.m.shells!} x="r" colour={LINES[i % 7]} open={open === `r ${k}`} act={() => setOpen(open === `r ${k}` ? null : `r ${k}`)} />)}</>}</>}
+    {kept.length > 1 && <details><summary>Measured before ({kept.length - 1})</summary>{kept.slice(1).map(({ m, name, of: o }) => <article className="card" key={o}><header><b>{name}</b><small>{m.ticks} ticks{m.runs > 1 ? `, ${m.runs} runs` : ''}</small></header><Curve rows={m.rows} x="tick" /></article>)}</details>}
+  </div>
+}
+const quantities = (rows: Record<string, number>[], x: string) => Object.keys(rows[0] ?? {}).filter(k => k !== x && k !== 'points' && !k.endsWith('±') && rows.some(r => r[k]))
+/** One quantity: its name, its curve drawn small, where it ends; clicked, its curve large, read where the pointer is. */
+function Quantity({ name, rows, x, colour, open, act }: { name: string, rows: Record<string, number>[], x: string, colour: string, open: boolean, act: () => void }) {
+  const v = rows.map(r => r[name]), lo = Math.min(...v), hi = Math.max(...v), W = 80, H = 22, xs = rows.map(r => r[x]), a = Math.min(...xs), b = Math.max(...xs) || 1, end = rows.at(-1)!, e = end[`${name}±`]
+  const d = `M${rows.map(r => `${((r[x] - a) / (b - a || 1) * W).toFixed(1)} ${(H - (r[name] - lo) / (hi - lo || 1) * H).toFixed(1)}`).join('L')}`
+  return <div className={`quantity${open ? ' on' : ''}`}><button type="button" onClick={act} title={open ? 'Smaller' : 'Its curve, large'}><b style={{ color: colour }}>{name}</b><svg viewBox={`0 -2 ${W} ${H + 4}`} width={W} height={H + 4}><path d={d} fill="none" stroke={colour} strokeWidth={1.4} /></svg><span>{+end[name].toPrecision(4)}{e !== undefined ? ` ± ${+e.toPrecision(2)}` : ''}</span></button>
+    {open && <Curve rows={rows.map(r => ({ [x]: r[x], [name]: r[name], ...(r[`${name}±`] !== undefined ? { [`${name}±`]: r[`${name}±`] } : {}) }))} x={x} />}</div>
 }
 const LINES = ['#ffa02a', '#6d76ff', '#ff6b6b', '#5fe39a', '#d966ff', '#8fd3ff', '#ffe08a']
 /** Each quantity over its own range: how large it is, is written beside it. */
