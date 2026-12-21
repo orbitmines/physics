@@ -29,7 +29,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
     // solved first), so both do it at the same time. Let go when the picture is drawn live, or was kept.
     const r = runner = new Worker('/visual.js', { type: 'module' })
     const run = () => {
-      setHow('run'); r.onerror = e => setBad(e.message || 'The run did not start')
+      setHow('run'); r.onerror = e => setBad((e.message || 'The run did not start').replace(/^Uncaught (Error: )?/, ''))
       r.onmessage = ({ data: m }: MessageEvent<Out>) => {
         if ('from' in m) { const a = latest.current!, copy = m.made.slice(0); send({ frames: copy, from: m.from }, [copy]); if (!piece.length) pieceFrom = m.from; piece.push(m.made); made = m.from + 1; const done = made >= a.frames
           if (piece.length * a.stride * 4 > 8e6 || done) { const body = new Blob(piece), from = pieceFrom; piece = []; sent = sent.then(() => fetch(`/kept/${encodeURIComponent(of.id)}/${a.key}?t=${link.ticket}`, { method: 'PUT', headers: { 'x-about': JSON.stringify({ stamp: a.stamp, params, width: a.stride, frames: a.frames, from, done }) }, body }).then(() => { }, () => { })); if (done) void sent.then(() => { setKept(true); send({ cached: 1 }) }) } }
@@ -41,7 +41,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar }: { l
     }
     r.postMessage({ open: { id: of.id, params, fetch: location.origin, ticket: link.ticket } } satisfies In)
     const letGo = () => { r.terminate(); runner = undefined }
-    w.onerror = e => setBad(e.message || 'The picture did not start')
+    w.onerror = e => setBad((e.message || 'The picture did not start').replace(/^Uncaught (Error: )?/, ''))
     w.onmessage = ({ data: m }: MessageEvent<Out>) => {
       if ('about' in m) {
         setAbout(m.about); latest.current = m.about; if (!m.about.runs) { letGo(); return setHow('live') }
