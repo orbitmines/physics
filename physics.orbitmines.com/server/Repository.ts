@@ -152,9 +152,33 @@ export function prove(name: string, theory: string, unchanged: string[], by: str
 }
 
 // ---- What was proved ----
-export type Theorem = { id: string, asks: string, answers: { theory: string, says: string, /** As its page sets it: plain marks and nothing else. */ law?: string, stands: boolean, missing: number, steps: number }[] }
+export type Theorem = { id: string, asks: string, /** The rules it rests on, by name (ANNIHILATION…). */ rules: string[], answers: { theory: string, says: string, /** As its page sets it: plain marks and nothing else. */ law?: string, stands: boolean, missing: number, steps: number }[] }
 const PLAIN = /^(?:[^<>]|<\/?(?:i|b|sup|sub|span)>|<(?:i|b|sup|sub|span) class="[\w -]*">)*$/
 let proved: { when: number, all: Theorem[] } | undefined
+/**
+ * One theorem's derivation, as the repository's prover left it: for each theory it was asked of, what it comes to, whether it
+ * stands, what it is missing, and every step: what kind (a rule, a theorem, a reading), what it stands on, what it says, and the
+ * work under it. Set as the theorem's own page sets it (its HTML, kept only where it is plain mathematics), else as written.
+ */
+export function derivation(id: string) {
+  if (!/^[\w.-]{1,120}$/.test(id)) throw new Error('Not a theorem'); const dir = join(repo, 'theorems', id), f = join(dir, 'proof.json'); if (!existsSync(f)) throw new Error(`There is no theorem ${id}`)
+  const p = JSON.parse(readFileSync(f, 'utf8')) as { theories: { theory: string, results: { signature: string }[] }[] }, readme = join(dir, 'README.md'), page = existsSync(join(dir, 'index.html')) ? readFileSync(join(dir, 'index.html'), 'utf8') : ''
+  const asks = existsSync(readme) ? /^> (.+)$/m.exec(readFileSync(readme, 'utf8'))?.[1] ?? '' : '', plain = (h: string) => PLAIN.test(h) ? h : undefined, text = (h: string) => h.replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim()
+  // The page: each claim opens a panel by its id, each panel is a list of steps, and a step that is itself derived opens its own.
+  const panels: Record<string, { title: string, claim?: string, says: string[], src: string[], steps: { kind: string, because: string, html?: string, work: string[], notes: string[], derive?: string }[] }> = {}
+  for (const m of page.matchAll(/<div class="panel" id="([\w-]+)"[^>]*>([\s\S]*?)(?=<div class="panel" id=|<\/body>|$)/g)) { const head = m[2].split(/<div class="step">/)[0], claim = /<div class="claim-eq">([\s\S]*?)<\/div>/.exec(head)?.[1]
+    panels[m[1]] = { title: text(/<div class="t">([\s\S]*?)<div class="n">/.exec(m[2])?.[1] ?? ''), claim: claim ? plain(claim) : undefined, says: [...head.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map(x => text(x[1])), src: [...head.matchAll(/<pre class="src">([\s\S]*?)<\/pre>/g)].map(x => text(x[1])), steps: m[2].split(/<div class="step">/).slice(1).map(step => {
+    const because = /<div class="because">([\s\S]*?)<span class="kind">([\s\S]*?)<\/span>/.exec(step), eq = /<div class="(?:step-eq|eq)">([\s\S]*?)<\/div>/.exec(step)?.[1], work = /<div class="work">((?:\s*<div>[\s\S]*?<\/div>)*)\s*<\/div>/.exec(step)?.[1] ?? ''
+    return { kind: text(because?.[2] ?? ''), because: text(because?.[1] ?? ''), html: eq ? plain(eq) : undefined, work: [...work.matchAll(/<div>([\s\S]*?)<\/div>/g)].map(w => plain(w[1]) ?? text(w[1]).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')), notes: [...step.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map(n => text(n[1])), derive: /data-derive="([\w-]+)"/.exec(step)?.[1] }
+  }) } }
+  const roots = [...page.matchAll(/<button class="claim" data-derive="([\w-]+)"[^>]*>\s*<div class="eq">([\s\S]*?)<\/div>/g)].map(m => ({ root: m[1], law: plain(m[2]) }))
+  let n = 0; const total = p.theories.reduce((k, t) => k + t.results.length, 0)
+  return { id, asks, panels, theories: p.theories.map(t => ({ theory: t.theory, results: t.results.map(r => {
+    const s = JSON.parse(r.signature) as { concluded: string, standing: boolean, missing: unknown[], steps: unknown[][] }, at = n++, set = roots.length === total ? roots[at] : undefined
+    return { concluded: String(s.concluded ?? ''), law: set?.law, root: set && panels[set.root] ? set.root : undefined, stands: !!s.standing, missing: (s.missing ?? []).map(m => Array.isArray(m) ? m.map(String).join(' · ') : String(m)),
+      steps: (s.steps ?? []).map(x => ({ kind: String(x[0] ?? ''), from: String(x[1] ?? ''), says: String(x[2] ?? '') })) }
+  }) })) }
+}
 export function theorems(): Theorem[] {
   const dir = join(repo, 'theorems'); if (!existsSync(dir)) return []
   const ids = readdirSync(dir).filter(i => existsSync(join(dir, i, 'proof.json'))), when = Math.max(...ids.map(i => statSync(join(dir, i, 'proof.json')).mtimeMs), ids.length)
@@ -164,7 +188,8 @@ export function theorems(): Theorem[] {
     const asks = existsSync(readme) ? /^> (.+)$/m.exec(readFileSync(readme, 'utf8'))?.[1] ?? '' : ''
     const set = existsSync(join(dir, id, 'index.html')) ? [...readFileSync(join(dir, id, 'index.html'), 'utf8').matchAll(/<button class="claim"[^>]*>\s*<div class="eq">([\s\S]*?)<\/div>/g)].map(m => PLAIN.test(m[1]) ? m[1] : undefined) : []
     const answers = p.theories.flatMap(t => t.results.map(r => { const s = JSON.parse(r.signature) as { concluded: string, standing: boolean, missing: unknown[], steps: unknown[] }; return { theory: t.theory, says: String(s.concluded ?? ''), stands: !!s.standing, missing: s.missing?.length ?? 0, steps: s.steps?.length ?? 0 } }))
-    return { id, asks, answers: answers.map((a, i) => set.length === answers.length && set[i] ? { ...a, law: set[i] } : a) }
+    const rules = [...new Set(p.theories.flatMap(t => t.results.flatMap(r => (JSON.parse(r.signature) as { steps: unknown[][] }).steps.filter(x => x[0] === 'rule').map(x => String(x[1])))))]
+    return { id, asks, rules, answers: answers.map((a, i) => set.length === answers.length && set[i] ? { ...a, law: set[i] } : a) }
   })
   proved = { when, all }; return all
 }

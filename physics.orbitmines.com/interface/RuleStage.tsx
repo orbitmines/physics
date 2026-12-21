@@ -15,6 +15,7 @@ import { Describe } from './Describe.tsx'
 import { Stage, Tile, Scrub } from './Flow.tsx'
 import { Edit, Sides, put, tried } from './Rules.tsx'
 import type { Link } from './Link.ts'
+import { RestsOnIt } from './Theorems.tsx'
 
 function useRule(link: Link, k: string) {
   const { graph, id } = link, version = graph.version(`${id}/theory`), entries = rulesOf(graph, id), i = entries.findIndex(e => e[0] === k)
@@ -45,7 +46,7 @@ export function RuleStage({ link, k, close, room }: { link: Link, k: string, clo
 }
 
 /** The rule's parts, on the right: how it is written, where it stands among the others, and what can be done with it. */
-export function RuleFlow({ link, k, close, theorems }: { link: Link, k: string, close: () => void, theorems?: React.ReactNode }) {
+export function RuleFlow({ link, k, close, openTheorem }: { link: Link, k: string, close: () => void, openTheorem: (id: string) => void }) {
   const { entries, i, t, r, rule } = useRule(link, k), [open, setOpen] = useState('text'), [side, setSide] = useState('text'), { graph, id } = link, may = link.may.edit
   if (!t || !rule || !r) return null
   const at = `${id}/theory/rules/${k}`, tile = (x: string) => ({ on: open === x, act: () => setOpen(open === x ? '' : x) })
@@ -60,7 +61,7 @@ export function RuleFlow({ link, k, close, theorems }: { link: Link, k: string, 
         <p className="sentence">Run as rule <Scrub value={i + 1} min={1} max={entries.length} set={n => moveTo(Math.round(n) - 1)} /> of {entries.length} · <button type="button" className="link" disabled={!may} onClick={() => link.done(`copied ${rule.id}`, graph.set(`${id}/theory/rules/${key()}`, { ...r, order: i + .5, program: { ...rule, id: rule.id + "'" } } as unknown as Value))}>twice</button> · <button type="button" className="link" disabled={!may} onClick={() => { link.done(`took away ${rule.id}`, graph.drop(at)); close() }}>take it away</button></p>
       </Tile>
     </Stage>
-    {theorems && <Stage name="What follows" icon="measure">{theorems}</Stage>}
+    <Stage name="What rests on it" icon="measure"><RestsOnIt link={link} name={rule.name} open={openTheorem} /></Stage>
   </div>
 }
 const ordinal = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`

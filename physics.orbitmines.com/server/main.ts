@@ -66,6 +66,8 @@ const asks: Asks = {
   proof: ({ stored, caller, name }, { go }) => { if (go) only(caller.names); return proving(stored, name, !!go) },
   open_browser: async ({ caller, stored }) => { only(caller.names); return await openPage(`/s/${stored.id.slice(1)}`) },
   theorems: () => repo_.theorems() as unknown as Value,
+  /** One theorem's derivation, step by step: anyone may read what follows from the theory. */
+  derivation: (_, { id }) => repo_.derivation(String(id)) as unknown as Value,
   // A class as a changed version of its file reads, written as `ray gen` would write it: for a picture's blocks, run at once.
   ray_emit: async ({ may }, { file, text, classes, trace }) => { if (!may.edit) throw new Error('This link only looks'); if (String(text).length > 6e5) throw new Error('That is too long'); return await rays.emit(String(file), String(text), (Array.isArray(classes) ? classes : []).map(String).slice(0, 40), (Array.isArray(trace) ? trace : []).map(String).slice(0, 40)) },
   ray_state: () => rays.state(),

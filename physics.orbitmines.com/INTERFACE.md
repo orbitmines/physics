@@ -57,9 +57,9 @@ generating the pictures applies the edits on top of it.
 - [x] On/off on the card and on the stage; its order scrubbed on the stage.
 
 ### What follows: theorems (left, under the rules)
-- [ ] Each theorem a tile: what it says, whether it holds under the theory as it is now (✓/✗/not yet), how long ago.
-- [ ] Clicking one puts **its derivation on the stage**: premises → steps → what follows, as a drawing of boxes and arrows; each step clicked for the rule or premise it uses (lit on the left).
-- [ ] Proving again (all of them, or one) from the tile; the answers that differ from G marked.
+- [x] *What follows*, under the rules on the left: every theorem as the law it comes to, found by words; on a rule's flow, the theorems that rest on it.
+- [x] Clicking one puts **its derivation on the stage**: the question, the law, then its steps as a chain (rules orange, theorems blue), each with its work; a step derived in turn opens its own (a trail back); a rule step opens that rule on the stage.
+- [x] On its flow: what it comes to under the rules as they are here, beside G, and proving them again (who runs this); the rules it rests on, each opened on the stage.
 
 ### How it is seen (world: "Seen as")
 - [x] **As layers**: points, rays, edges, folded points, inside (a slice), a shape beside it — each a tile with its eye; what points show chosen with its colour, only what the theory carries.

@@ -12,6 +12,7 @@ import type { Language } from '../languages/Language.ts'
 import { THEORIES, key, readingsOf, rulesOf, theoryOf, useTheory, type Shape } from '../session/Session.ts'
 import { Button, Dot, Drawn, Icon, One, Ray, Text, copy } from './parts.tsx'
 import { Describe } from './Describe.tsx'
+import { Follows } from './Theorems.tsx'
 import type { Link } from './Link.ts'
 export type Entry = [string, Shape['theory']['rules'][string]]
 
@@ -23,7 +24,7 @@ export function put(link: Link, was: Theory, next: Theory, entries: Entry[], wha
 /** The smallest world there is, to see that a theory runs before it is put in. */
 export const tried = (t: Theory) => { new World({ theory: t, space: { geometry: 'BCC8', size: [4, 4, 4], ends: ['closed', 'closed', 'closed'] }, sources: [], events: [], readings: AS_WRITTEN, seed: 1 }) }
 
-export function Rules({ link, now, opened, open }: { link: Link, now: number, /** The rule on the stage, and putting one there. */ opened?: string | null, open?: (k: string | null) => void }) {
+export function Rules({ link, now, opened, open, theorem, openTheorem }: { link: Link, now: number, /** The rule on the stage, and putting one there. */ opened?: string | null, open?: (k: string | null) => void, /** The theorem on the stage. */ theorem?: string | null, openTheorem?: (id: string | null) => void }) {
   const { graph, id } = link, entries = rulesOf(graph, id), version = graph.version(`${id}/theory`), t = useMemo(() => { try { return theoryOf(graph, id, true) } catch { return null } }, [version]), readings = readingsOf(graph, id)
   const [view, setView] = useState<'drawn' | 'text' | 'equation' | 'proved'>('drawn'), [adding, setAdding] = useState(false)
   if (!t) return <p className="bad">These rules can't be read. Start from others, or undo.</p>
@@ -37,6 +38,7 @@ export function Rules({ link, now, opened, open }: { link: Link, now: number, /*
       {adding ? <div className="chips wide">{NEW.map(n => <button type="button" className="chip" key={n.name} onClick={() => { const program = read.rule(n.text); setAdding(false); link.done(`added ${program.id}`, graph.set(`${id}/theory/rules/${key()}`, { program, order: entries.length, on: true } as unknown as Value)) }}>{n.name}</button>)}</div> : <Button icon="add" small title="Another rule" act={() => setAdding(true)}>Another rule</Button>}
       <Describe link={link} kind="newrule" />
       <Open link={link} readings={readings} />
+      {openTheorem && <Follows link={link} opened={theorem ?? null} open={openTheorem} />}
     </>}
   </div>
 }
