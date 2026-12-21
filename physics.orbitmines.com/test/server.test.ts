@@ -107,3 +107,25 @@ test('undo takes back only one\'s own steps, also after coming back', async () =
   put('seed', 1, 'tab1', 'A'); put('other', 2, 'tab2', 'B'); assert.ok(s.undo(undefined, false, 'A')); assert.equal(at('seed'), undefined); assert.equal(at('other'), 2)
   assert.equal(s.undo(undefined, false, 'A'), false); assert.ok(s.undo(undefined, true, 'A')); assert.equal(at('seed'), 1); assert.ok(s.shown().every(x => !('by' in x)))
 })
+
+test('one page: its home is the solar system, to change for who runs it and to look at for everyone else', async () => {
+  const home = async (headers: Record<string, string> = {}) => (await fetch(`${base}/home`, { headers })).json(), mine = await home(), again = await home(), theirs = await home(FAR)
+  assert.equal(mine.id, again.id); assert.equal(theirs.id, mine.id); assert.notEqual(theirs.key, mine.key)
+  const me = await dial(mine.id, mine.key, false), they = await dial(theirs.id, theirs.key)
+  assert.equal((me.graph.at(`${mine.id}/visual`).one?.value as Any)?.id, 'solar.inner'); assert.ok(me.may.edit); assert.equal(they.may.edit, false)
+  const all = await me.ask('projects') as Any[]; assert.ok(all.some(p => p.kind === 'picture' && p.id === 'picture:solar.inner')); assert.ok(all.some(p => p.kind === 'session' && p.group === 'Home'))
+  assert.equal((await they.ask('projects') as Any[]).some(p => p.kind === 'session'), false, 'nothing of theirs is shown to others until it is shared')
+  me.send({ commit: [me.graph.set(`${mine.id}/published`, { when: Date.now() })] }); await me.ask('links')
+  const shared = (await they.ask('projects') as Any[]).find(p => p.id === mine.id); assert.ok(shared); assert.ok(!String(shared.link).includes(mine.key), 'shared to look at, not to change')
+  const copy = await (await fetch(`${base}/sessions`, { method: 'POST', headers: { 'x-new': '1' }, body: JSON.stringify({ copy: mine.id, key: shared.link.split('#')[1] }) })).json(), c = await dial(copy.id, copy.key)
+  assert.ok(c.may.edit); assert.equal((c.graph.at(`${copy.id}/visual`).one?.value as Any)?.id, 'solar.inner'); assert.equal(c.graph.at(`${copy.id}/published`).one?.value, undefined)
+  const t = me.first.welcome.ticket, put = (body: BodyInit, ticket = t) => fetch(`${base}/thumbs/${mine.id.slice(1)}.webp?t=${ticket}`, { method: 'PUT', headers: { origin: base }, body })
+  assert.notEqual((await put('not a picture')).status, 204); assert.equal((await put(new Uint8Array([...Buffer.from('RIFF'), 0, 0, 0, 0, ...Buffer.from('WEBPVP8 ')]))).status, 204); assert.equal((await put(new Uint8Array([...Buffer.from('RIFF'), 0, 0, 0, 0, ...Buffer.from('WEBPVP8 ')]), they.first.welcome.ticket)).status, 403)
+})
+test('a run is kept for its parameters, and shown again only for the same', async () => {
+  const s = await begin(), a = await dial(s.id, s.key), t = a.first.welcome.ticket, key = 'ab'.repeat(12), at = `${base}/kept/gravity.rest/${key}`, about = { stamp: 'S', params: {}, width: 2, frames: 2 }
+  const put = (from: number, done: boolean) => fetch(`${at}?t=${t}`, { method: 'PUT', headers: { origin: base, 'x-about': JSON.stringify({ ...about, from, done }) }, body: new Float32Array([from, from]) })
+  assert.equal((await put(0, false)).status, 204); assert.equal((await fetch(`${at}?t=${t}&stamp=S`)).status, 404, 'not before all of it is there'); assert.equal((await put(1, true)).status, 204)
+  const got = new Float32Array(await (await fetch(`${at}?t=${t}&stamp=S`)).arrayBuffer()); assert.deepEqual([...got], [0, 0, 1, 1])
+  assert.equal((await fetch(`${at}?t=${t}&stamp=other`)).status, 404); assert.equal((await fetch(`${at}?t=nobody&stamp=S`)).status, 403)
+})

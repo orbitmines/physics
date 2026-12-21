@@ -49,3 +49,19 @@ export const PRESETS: Preset[] = [
   { id: 'space.wormhole', group: 'Space', name: 'Two far points joined', about: 'One edge more than the lattice has', space: square(61), sources: [{ name: 'body', points: one('-20,0,0'), bright: '.6' }], events: [{ tick: 0, edit: { do: 'join', from: '-19,1,0', to: '20,0,0' } }, { tick: 0, edit: { do: 'join', from: '-20,2,0', to: '20,2,0' } }], look: { links: false } },
   { id: 'source.span', group: 'Space', name: 'A body folded into one point', about: 'Many points, one hub: whether it lights the ways of all it holds is a reading to switch', space: cube(24), sources: [{ name: 'body', points: one('0,0,0'), bright: '.5' }], events: [{ tick: 0, edit: { do: 'fold', points: { where: 'r < 3.2' }, into: '0,0,0' } }], readings: { lights: 'all it holds' }, look: { where: 'abs(z) < 1.1' } },
 ]
+
+/** What the repository's pictures are called here: by what they show, not by their file. */
+const NAMED: Record<string, [string, string?]> = {
+  'solar.inner': ['The inner solar system', 'Gravity'], 'gravity.rain': ['Two bodies held: their field', 'Gravity'], 'gravity.rest': ['Two bodies let go', 'Gravity'], 'gravity.pass': ['Two bodies passing', 'Gravity'], 'gravity.pull': ['Two bodies circling', 'Gravity'], 'gravity.shadow': ['The shadow, against general relativity', 'Gravity'],
+  'rule.annihilation': ['Annihilation, a tick at a time', 'Rules'], 'rule.creation': ['Creation, a tick at a time', 'Rules'], 'rule.movement': ['Movement, a tick at a time', 'Rules'], 'rule.emission': ['Emission, a tick at a time', 'Rules'], 'rule.transport': ['Transport, a tick at a time', 'Rules'],
+  'space.expansion': ['Space growing from one point', 'Space'], 'lattice.ball.2d': ['The ball a body is, in two dimensions', 'Space'], 'lattice.ball.3d': ['The ball a body is, in three', 'Space'],
+  'galaxy.point': ['A galaxy as one source', 'Galaxies'], 'galaxy.many': ['A galaxy as its stars', 'Galaxies'], 'galaxy.curves': ['Rotation curves', 'Galaxies'], 'galaxy.simulation': ['A galaxy, simulated', 'Galaxies'], 'galaxy.formed': ['A galaxy forming', 'Galaxies'], 'galaxy.medium': ['A galaxy in the medium', 'Galaxies'], 'galaxy.rar': ['The radial acceleration relation', 'Galaxies'],
+}
+/** The world laid under a picture: the editor's own version of the same, where there is one. */
+const UNDER: Record<string, string> = { 'solar.inner': 'gravity.pull', 'gravity.rain': 'gravity.rain', 'gravity.rest': 'gravity.rest', 'gravity.pass': 'gravity.pass', 'gravity.pull': 'gravity.pull', 'gravity.shadow': 'gravity.shadow', 'rule.annihilation': 'rule.annihilation', 'rule.creation': 'rule.creation', 'rule.movement': 'rule.movement', 'rule.emission': 'rule.emission', 'space.expansion': 'space.expansion' }
+/** One of the repository's pictures as something to start from. */
+export function picture(id: string, what = ''): Preset {
+  const base = PRESETS.find(p => p.id === UNDER[id]) ?? PRESETS.find(p => p.id === 'vacuum')!, [name, group] = NAMED[id] ?? [id, 'Pictures']
+  return { ...base, id: `picture:${id}`, group: group ?? 'Pictures', name, about: what || base.about, visual: id }
+}
+export const HOME = 'solar.inner'

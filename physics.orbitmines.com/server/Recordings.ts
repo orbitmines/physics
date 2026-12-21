@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Recording } from '../session/Recording.ts'
 import { config } from './config.ts'
-const NAME = /^[\w.-]{1,80}$/, FILES = /^(animation\.webm|snapshot\.png|field\.f32|frames\.f32|frames\.json|tracks\.json|meta\.json)$/
+const NAME = /^[\w.-]{1,80}$/, FILES = /^(animation\.webm|snapshot\.png|field\.f32|frames\.f32|frames\.json|tracks\.json|meta\.json|frame\.\d+\.png|[\w-]+\.(png|jpe?g))$/
 export function recordings(): Recording[] {
   const found = new Map<string, Recording>()
   for (const dir of config.recordings) { if (!existsSync(dir)) continue

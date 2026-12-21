@@ -12,7 +12,7 @@ export const config = {
   url: env.PUBLIC_URL?.replace(/\/$/, ''),
   data: resolve(env.DATA ?? join(here, '.data')),
   /** Where this repository's pictures and measurements are, of which only some are in git. */
-  recordings: (env.RECORDINGS?.split(':') ?? [join(here, '../visuals'), join(here, '../../physics/visuals')]).map(x => resolve(here, x)),
+  recordings: (env.RECORDINGS?.split(':') ?? [join(here, '../visuals'), join(here, '../data'), join(here, '../../physics/visuals'), join(here, '../../physics/data')]).map(x => resolve(here, x)),
   /** What a model may be given to work in, where that is switched on. */
   repository: resolve(env.REPOSITORY ?? join(here, '..')),
   /** Anyone who can reach it may begin a session; else only who has the owner's link. */

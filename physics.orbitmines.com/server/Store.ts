@@ -13,7 +13,7 @@ export const hashed = (key: string) => `#${createHash('sha256').update(key).dige
 export const viewing = (key: string) => createHash('sha256').update(`only looking:${key}`).digest('base64url').slice(0, 24)
 type Done = Step & { commits: Commit[], back: Commit[], /** Whose it is, also when they come back: never sent to others. */ by?: string }
 type Kept = { id: string, key: string, tick?: number, entries: [string, Entry][], steps: Done[] }
-const OPEN = /^(clock|look|talk|name|note|offer|chosen)(\/|$)/, ID = /^@[a-z0-9]{6,20}$/
+const OPEN = /^(clock|look|talk|name|note|offer|chosen|published)(\/|$)/, ID = /^@[a-z0-9]{6,20}$/
 
 export class Stored {
   readonly graph = new Graph()

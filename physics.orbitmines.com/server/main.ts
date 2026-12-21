@@ -8,7 +8,7 @@ import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
 const { meant } = await import('./Describing.ts')
-const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts')
+const { callerOf, connect, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures } = await import('./Kept.ts'), projects = await import('./Projects.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
 type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
 
@@ -20,7 +20,7 @@ const end = (r: ServerResponse, status: number, text = '') => void r.writeHead(s
 const here = (q: IncomingMessage) => !config.url && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(q.socket.remoteAddress ?? '') && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(q.headers.host ?? '') && !['x-forwarded-for', 'forwarded', 'x-real-ip', 'cf-connecting-ip', 'via'].some(h => q.headers[h])
 /** A page of another site can't speak as who has it open. */
 const ours = (q: IncomingMessage) => { const o = q.headers.origin; if (!o) return true; try { return new URL(o).host === q.headers.host || o === config.url } catch { return false } }
-const body = async (q: IncomingMessage, most = 4e6) => { const parts: Buffer[] = []; let n = 0; for await (const x of q) { n += x.length; if (n > most) throw new Error('Too large'); parts.push(x) } return Buffer.concat(parts).toString('utf8') }
+const raw = async (q: IncomingMessage, most = 4e6) => { const parts: Buffer[] = []; let n = 0; for await (const x of q) { n += x.length; if (n > most) throw new Error('Too large'); parts.push(x) } return Buffer.concat(parts) }, body = async (q: IncomingMessage, most = 4e6) => (await raw(q, most)).toString('utf8')
 
 // ---- The server as one who runs a session ----
 const serving = new Map<string, () => void>()
@@ -38,7 +38,7 @@ function serve(r: Room) {
 const only = (names: ReadonlySet<string>) => { if (!names.has(HERE)) throw new Error('Only who has this running can do that') }
 const asks: Asks = {
   links: ({ stored, may, caller }) => ({ look: viewing(stored.key), ...(may.edit ? { edit: stored.key } : {}), ...(caller.names.has(HERE) ? { addresses: config.url ? [config.url] : [`http://localhost:${config.port}`, ...(local ? [] : addresses().map(a => `http://${a}:${config.port}`))], local: local && !config.url } : {}) }),
-  recordings: () => recordings() as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
+  recordings: () => recordings() as unknown as Value, pictures: () => pictures() as unknown as Value, projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
   // Only a program made here from the session itself, never one that was sent.
   run: async ({ stored, caller }, { language, ticks }) => { only(caller.names); return languages.run(String(language), new World(setupOf(stored.graph, stored.id)).written(Math.max(1, Math.min(2000, Math.round(Number(ticks)) || 50)), 'A session')) as unknown as Value },
   measure: async ({ stored, may }, a) => { if (!may.edit) throw new Error('This link only looks'); return measured(setupOf(stored.graph, stored.id), a as never) as unknown as Value },
@@ -52,7 +52,7 @@ const said = (r: Room, text: string, name: string, may: { run: boolean, edit: bo
   const allowed = may.run || (may.edit && (r.stored.graph.at(`${r.stored.id}/allow`).one?.value as { talk?: boolean } | undefined)?.talk === true && !models.works())
   if (allowed && !text.startsWith('//')) models.talk(r, meant(r.stored, text, about), name)
 }
-const make = (preset?: string) => { const s = store.make(); s.commit(usePreset(s.graph, s.id, PRESETS.find(p => p.id === preset) ?? PRESETS.find(p => p.id === 'gravity.rest')!), '@physics', 'physics', '-'); return s }
+const make = (preset?: string) => projects.made(preset); void usePreset; void PRESETS
 
 const app = await pages()
 const server = http.createServer(async (q, r) => {
@@ -71,8 +71,32 @@ const server = http.createServer(async (q, r) => {
     }
     if (path === '/sessions') {
       const may = me || url.searchParams.get('owner') === owner || q.headers['x-owner'] === owner; if (!ours(q)) return end(r, 403)
-      if (q.method === 'POST') { if (!may && !config.open) return end(r, 403, 'Only who has this running can begin a session here'); if (q.headers['x-new'] !== '1') return end(r, 400); const s = make((JSON.parse(await body(q, 1e4) || '{}') as { preset?: string }).preset); return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ id: s.id, key: s.key })) }
+      if (q.method === 'POST') {
+        if (!may && !config.open) return end(r, 403, 'Only who has this running can begin a session here'); if (q.headers['x-new'] !== '1') return end(r, 400); const a = JSON.parse(await body(q, 1e4) || '{}') as { preset?: string, copy?: string, key?: string }
+        // A copy only of what the one asking may look at.
+        const from = a.copy ? store.get(String(a.copy)) : undefined; if (a.copy && !(from && (from.may(callerOf(me, a.key)).look || from.graph.at(`${from.id}/published`).one?.value))) return end(r, 404, 'There is no such session to copy')
+        const s = from ? projects.copied(from) : make(a.preset); return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ id: s.id, key: s.key })) }
       return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ sessions: may ? store.list() : [], may: may || config.open, presets: PRESETS.map(({ id, group, name, about }) => ({ id, group, name, about })) }))
+    }
+    const k = /^\/kept\/([\w.-]+)\/([0-9a-f]{24})$/.exec(path)
+    if (k) {
+      // What a run made, for whoever has a session open here: shown again, or kept as it is made.
+      if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403)
+      if (q.method === 'PUT') { const x = JSON.parse(String(q.headers['x-about'] ?? '{}')); keep(k[2], { ...x, id: k[1] }, await raw(q, 64e6)); return end(r, 204) }
+      const at = kept(k[1], k[2], url.searchParams.get('stamp') ?? '', url.searchParams.get('plain') === '1'); if (!at) return end(r, 404)
+      return void (r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': statSync(at).size, 'cache-control': 'private, max-age=3600' }), createReadStream(at).pipe(r))
+    }
+    if (path === '/home') {
+      // The one page there is opens here: whoever runs this gets it to change, everyone else to look at.
+      if (!ours(q)) return end(r, 403); const s = projects.home(), may = me || q.headers['x-owner'] === owner
+      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ id: s.id, key: may ? s.key : viewing(s.key), may: may || config.open }))
+    }
+    const th = /^\/thumbs\/((?:preset\/)?[\w.-]+\.webp)$/.exec(path)
+    if (th) {
+      const t = tickets.get(url.searchParams.get('t') ?? '')
+      if (q.method === 'PUT') { const id = `@${th[1].replace(/\.webp$/, '')}`; if (!t || t.id !== id || !t.edit || !ours(q)) return end(r, 403); projects.keepThumb(id, await raw(q, 7e5)); return end(r, 204) }
+      const at = projects.thumbAt(th[1], !!t?.here || me); if (!at) return end(r, 404)
+      return void (r.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'private, max-age=60' }), createReadStream(at).pipe(r))
     }
     if (q.method !== 'GET' && q.method !== 'HEAD') return end(r, 405)
     const [, id, file] = /^\/recordings\/([^/]+)\/([^/]+)$/.exec(path) ?? []

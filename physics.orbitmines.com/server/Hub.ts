@@ -52,10 +52,10 @@ export function check(s: Stored, caller: Caller, commits: Commit[]): string | un
 const cleaned = (cs: Commit[]) => cs.map(({ id, at, add, remove, drop }) => ({ id: String(id).slice(0, 80), at, ...(add ? { add: add.map(a => ({ id: a.id, value: a.value })) } : {}), ...(remove ? { remove } : {}), ...(drop ? { drop: true as const } : {}) }))
 export type Asks = Record<string, (o: { stored: Stored, room: Room, caller: Caller, name: string, may: One['may'] }, args: Record<string, Value>) => Promise<Value> | Value>
 /** Tickets for what a page loads by address: recordings. They hold for as long as the page is open. */
-export const tickets = new Set<string>()
+export const tickets = new Map<string, { id: string, here: boolean, edit: boolean }>()
 
 export function connect(socket: Socket, here: boolean, asks: Asks, said: (room: Room, text: string, name: string, may: One['may'], about?: unknown) => void) {
-  let at: Room | undefined, one: One | undefined; const ticket = randomBytes(16).toString('base64url'); tickets.add(ticket)
+  let at: Room | undefined, one: One | undefined; const ticket = randomBytes(16).toString('base64url'); tickets.set(ticket, { id: '', here, edit: false })
   const send = (x: Down) => socket.send(JSON.stringify(x))
   socket.onmessage = text => {
     let m: Up; try { m = JSON.parse(text) } catch { return socket.close(1003) }
@@ -64,7 +64,7 @@ export function connect(socket: Socket, here: boolean, asks: Asks, said: (room: 
         if (at) return; const key = typeof m.key === 'string' ? m.key.slice(0, 200) : undefined, caller = callerOf(here, key), s = store.get(String(m.hello)); if (!s) return send({ failed: 'There is no such session here, or it was removed' })
         const may = s.may(caller); if (!may.look) return send({ failed: 'This link doesn\'t open this session' })
         const me = randomBytes(5).toString('hex'), entries: [string, unknown][] = []; for (const x of s.graph.walk(s.id)) if (!x.split('/').includes(WHO)) for (const e of s.graph.at(x)) entries.push([x, e])
-        at = room(s); one = { socket, caller, may, by: typeof m.self === 'string' && m.self.length > 15 ? hashed(m.self.slice(0, 80)) : me, peer: { id: me, name: String(m.name ?? '').slice(0, 40) || 'Someone', host: false, kind: 'page' } }
+        tickets.set(ticket, { id: s.id, here: caller.names.has(HERE), edit: may.edit }); at = room(s); one = { socket, caller, may, by: typeof m.self === 'string' && m.self.length > 15 ? hashed(m.self.slice(0, 80)) : me, peer: { id: me, name: String(m.name ?? '').slice(0, 40) || 'Someone', host: false, kind: 'page' } }
         send({ welcome: { id: s.id, me, may, entries, here: caller.names.has(HERE), ticket, tick: s.tick } }); send({ steps: s.shown() }); at.join(one); if (at.saved && at.host !== me) socket.bytes(at.saved); return
       }
       if (!at || !one) return
