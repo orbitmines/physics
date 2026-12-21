@@ -580,3 +580,10 @@ Checked line by line against the source:
 So the flat stretch, the edge as root(M) and the attraction of spans all rest on two additions and on the proposed vacuum. They are not derived.
 AS THE SOURCE HAS IT (`spans-asis.results.jsonl`; EDGE 0, LIT 0, BACK 3, still in the proposed vacuum; box 32, 1 and 8 bodies, brightness .05, .2, .4): each body holds only its own neighbours, 12 to 15 points,
 edge 1.2 steps; outflow the same at every shell (1/R^2), power in the number .99 to 1.30. No root, nothing flat. And under G's own turn there is no field at all (earlier sections).
+
+### The user's answer to the contradiction: "whichever one yields the flat rotation curves" (`small/edge.py`, `edge.txt`)
+- `emits`/`fold` as they stand: a span holds its 12 to 15 neighbours, Newton only. Yields nothing.
+- "Its ways are its hub's" (lit and swallowed over with the hub): the edge as root(M), Newton outside it, flat stretches only INSIDE dim spans.
+- The galaxies need the flat stretch to run on past the edge: flat up to E r_e and Newton beyond gives .296 at E = 1, .206 at 2, .170 at 3, .152 at 5, .149 from 10 on
+  (radii measured reach 2.2 r_e in the middle, 6.4 for 95%). A flat stretch that ends at the span's edge is out.
+So NEITHER yields flat curves yet. The hub reading is the only one that gives any part (the root edge), so it is the one to keep if either; no change to the source until something yields them.
