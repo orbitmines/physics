@@ -42,6 +42,8 @@ const rooms = new Map<string, Room>()
 /** Told to every page open here: a dataset changed, so whatever reads it is made again. */
 export function everyone(x: Down) { for (const r of rooms.values()) r.all(x) }
 export const room = (s: Stored) => { let r = rooms.get(s.id); if (!r) rooms.set(s.id, r = new Room(s)); return r }
+/** The room of a session, where there is one now. */
+export const roomOf = (id: string) => rooms.get(id)
 
 export const callerOf = (here: boolean, key?: string): Caller => ({ me: here ? HERE : 'guest', names: new Set([...(here || key === owner ? [HERE] : []), ...(key ? [hashed(key)] : [])]) })
 /** Whether someone may, and that what they give is what may be given. */

@@ -11,7 +11,7 @@ const { proving } = await import('./Proving.ts')
 const { openPage } = await import('./Browser.ts')
 const repo_ = await import('./Repository.ts'), rays = await import('./RayService.ts')
 const { meant } = await import('./Describing.ts')
-const { callerOf, connect, described, everyone, room, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts'), sets = await import('./Datasets.ts')
+const { callerOf, connect, described, everyone, room, roomOf, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts'), sets = await import('./Datasets.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
 type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
 
@@ -51,6 +51,8 @@ const asks: Asks = {
   // The repository itself: only for who sits here, as it is their files and their computer that runs it.
   repo: async ({ caller }) => { only(caller.names); return { root: basename(config.repository), ...await repo_.status(), sources: await repo_.sources(), commands: Object.entries(repo_.COMMANDS).filter(([, c]) => !c.own).map(([id, { name, about, names }]) => ({ id, name, about, names: names ?? '' })) } as unknown as Value },
   repo_file: ({ caller }, { path }) => { only(caller.names); return repo_.file(String(path)) },
+  /** Any session kept here, removed by who runs this server (from Projects): its peers are let go, its file and picture removed. */
+  forget: ({ caller }, { id }) => { only(caller.names); const k = `@${String(id).replace(/^@/, '')}`; if (!/^@[a-z0-9]{6,20}$/.test(k)) throw new Error('No such session'); for (const p of [...(roomOf(k)?.peers ?? [])]) p.socket?.close(); store.drop(k); return null },
   repo_write: async ({ caller }, { path, text, when }) => { only(caller.names); return await repo_.write(String(path), String(text), when === undefined || when === null ? undefined : Number(when)) },
   repo_find: async ({ caller }, { text }) => { only(caller.names); return await repo_.find(String(text)) as unknown as Value },
   repo_diff: async ({ caller }, { path, step }) => { only(caller.names); return step ? await repo_.show(String(step)) : await repo_.diff(String(path)) }, repo_log: async ({ caller }) => { only(caller.names); return await repo_.log() as unknown as Value },

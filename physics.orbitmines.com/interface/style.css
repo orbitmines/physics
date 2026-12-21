@@ -160,12 +160,12 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .flow-stage + .flow-stage::before { content: ''; position: absolute; left: 21px; top: -2px; height: 14px; border-left: 2px dotted #ffffff30 }
 .flow-stage h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--soft) } .flow-stage h4 > span:first-of-type { flex: 1 }
 .flow-stage .adds { display: flex; gap: 2px } .flow-stage .adds button { width: 24px; height: 22px; border-radius: 6px; color: var(--soft); display: grid; place-items: center } .flow-stage .adds button:hover { background: #ffffff14; color: var(--text) }
-.tiles { display: flex; flex-direction: column; gap: 3px }
-.tile { border: 1px solid var(--line); border-radius: 9px; background: #ffffff05; transition: border-color .12s, background .12s } .tile:hover { border-color: #ffffff2c }
-.tile.on { border-color: #ffa02a90; background: #ffa02a0c } .tile.changed .tile-name b::after { content: ' •'; color: var(--on) } .tile.faded { opacity: .5 } .tile.over { box-shadow: 0 -2px 0 var(--on) } .tile[draggable=true] .tile-head { cursor: grab }
+.ftiles { display: flex; flex-direction: column; gap: 3px }
+.ftile { border: 1px solid var(--line); border-radius: 9px; background: #ffffff05; transition: border-color .12s, background .12s } .ftile:hover { border-color: #ffffff2c }
+.ftile.on { border-color: #ffa02a90; background: #ffa02a0c } .ftile.changed .tile-name b::after { content: ' •'; color: var(--on) } .ftile.faded { opacity: .5 } .ftile.over { box-shadow: 0 -2px 0 var(--on) } .ftile[draggable=true] .tile-head { cursor: grab }
 .tile-head { display: flex; align-items: center; gap: 9px; padding: 5px 7px; cursor: pointer; min-height: 40px; outline-offset: -2px }
 .tile-icon { width: 46px; height: 30px; border-radius: 6px; background: #ffffff0a; display: grid; place-items: center; color: var(--soft); flex: none }
-.tile .thumb { position: static; inset: auto; width: 46px; height: 30px; flex: none; border-radius: 5px; object-fit: contain; background: repeating-conic-gradient(#1a1b24 0 25%, #121219 0 50%) 0 0 / 8px 8px; border: 1px solid #ffffff12 }
+.ftile .thumb { position: static; inset: auto; width: 46px; height: 30px; flex: none; border-radius: 5px; object-fit: contain; background: repeating-conic-gradient(#1a1b24 0 25%, #121219 0 50%) 0 0 / 8px 8px; border: 1px solid #ffffff12 }
 .tile-name { flex: 1; min-width: 0; display: flex; flex-direction: column } .tile-name b { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .tile-name small { color: var(--soft); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .tile-side { display: flex; align-items: center; gap: 5px } .tile-side .eye { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: var(--soft) } .tile-side .eye:hover { background: #ffffff14; color: var(--text) }
 .tile-body { padding: 2px 10px 9px; display: flex; flex-direction: column; gap: 6px; font-size: 12px } .tile-body h5 { margin: 4px 0 0; font-size: 11px; color: var(--soft); font-weight: 600 }

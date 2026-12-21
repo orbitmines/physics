@@ -21,7 +21,7 @@ Object.assign(ICONS, {
 
 /** One stage of how it is made: a name, and its tiles. Stages are read from the top, each from what the one above gives. */
 export function Stage({ name, icon, children, aside }: { name: string, icon: string, children: ReactNode, aside?: ReactNode }) {
-  return <section className="flow-stage"><h4><Icon of={icon} size={14} /><span>{name}</span>{aside}</h4><div className="tiles">{children}</div></section>
+  return <section className="flow-stage"><h4><Icon of={icon} size={14} /><span>{name}</span>{aside}</h4><div className="ftiles">{children}</div></section>
 }
 /** One thing that makes it. Chosen, the little there is to set of it opens here. */
 export function Tile({ name, sub, icon, thumb, on, act, side, children, faded, changed, drag, title }: {
@@ -30,7 +30,7 @@ export function Tile({ name, sub, icon, thumb, on, act, side, children, faded, c
 }) {
   const [over, setOver] = useState(false), ref = useRef<HTMLDivElement>(null)
   useEffect(() => { if (on) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [on])
-  return <div ref={ref} className={`tile${on ? ' on' : ''}${faded ? ' faded' : ''}${changed ? ' changed' : ''}${over ? ' over' : ''}`} title={title}
+  return <div ref={ref} className={`ftile${on ? ' on' : ''}${faded ? ' faded' : ''}${changed ? ' changed' : ''}${over ? ' over' : ''}`} title={title}
     draggable={!!drag} onDragStart={e => { if (drag) { e.dataTransfer.setData('text/x-layer', drag.id); e.dataTransfer.effectAllowed = 'move' } }}
     onDragOver={e => { if (drag && e.dataTransfer.types.includes('text/x-layer')) { e.preventDefault(); setOver(true) } }} onDragLeave={() => setOver(false)}
     onDrop={e => { setOver(false); const from = e.dataTransfer.getData('text/x-layer'); if (drag && from && from !== drag.id) { e.preventDefault(); drag.onDrop(from) } }}>
