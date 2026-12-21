@@ -13,7 +13,7 @@ import { THEORIES, key, readingsOf, rulesOf, theoryOf, useTheory, type Shape } f
 import { Button, Dot, Drawn, Icon, One, Ray, Text, copy } from './parts.tsx'
 import { Describe } from './Describe.tsx'
 import type { Link } from './Link.ts'
-type Entry = [string, Shape['theory']['rules'][string]]
+export type Entry = [string, Shape['theory']['rules'][string]]
 
 export function put(link: Link, was: Theory, next: Theory, entries: Entry[], what: string) {
   const { graph, id } = link, out = next.rules.flatMap((r, i) => JSON.stringify(r) === JSON.stringify(was.rules[i]) ? [] : [graph.set(`${id}/theory/rules/${entries[i][0]}`, { ...entries[i][1], program: r } as unknown as Value)])
@@ -21,9 +21,9 @@ export function put(link: Link, was: Theory, next: Theory, entries: Entry[], wha
   link.done(what, ...out)
 }
 /** The smallest world there is, to see that a theory runs before it is put in. */
-const tried = (t: Theory) => { new World({ theory: t, space: { geometry: 'BCC8', size: [4, 4, 4], ends: ['closed', 'closed', 'closed'] }, sources: [], events: [], readings: AS_WRITTEN, seed: 1 }) }
+export const tried = (t: Theory) => { new World({ theory: t, space: { geometry: 'BCC8', size: [4, 4, 4], ends: ['closed', 'closed', 'closed'] }, sources: [], events: [], readings: AS_WRITTEN, seed: 1 }) }
 
-export function Rules({ link, now }: { link: Link, now: number }) {
+export function Rules({ link, now, opened, open }: { link: Link, now: number, /** The rule on the stage, and putting one there. */ opened?: string | null, open?: (k: string | null) => void }) {
   const { graph, id } = link, entries = rulesOf(graph, id), version = graph.version(`${id}/theory`), t = useMemo(() => { try { return theoryOf(graph, id, true) } catch { return null } }, [version]), readings = readingsOf(graph, id)
   const [view, setView] = useState<'drawn' | 'text' | 'equation' | 'proved'>('drawn'), [adding, setAdding] = useState(false)
   if (!t) return <p className="bad">These rules can't be read. Start from others, or undo.</p>
@@ -33,20 +33,20 @@ export function Rules({ link, now }: { link: Link, now: number }) {
     <Theories link={link} t={t} />
     <div className="tabs"><button type="button" className={view === 'drawn' ? 'on' : ''} onClick={() => setView('drawn')}>Drawn</button><button type="button" className={view === 'text' ? 'on' : ''} onClick={() => setView('text')}>As text</button><button type="button" className={view === 'equation' ? 'on' : ''} onClick={() => setView('equation')}>Equation</button><button type="button" className={view === 'proved' ? 'on' : ''} onClick={() => setView('proved')}>Proved</button></div>
     {view === 'proved' ? <Proved link={link} text={write.theory(theoryOf(graph, id))} /> : view === 'equation' ? <Equation t={theoryOf(graph, id)} readings={readings} /> : view === 'text' ? <Whole link={link} t={t} /> : <>
-      {entries.map((e, i) => <Card key={e[0]} link={link} t={t} entry={e} entries={entries} i={i} readings={readings} now={e[1].on !== false && entries.slice(0, i).filter(x => x[1].on !== false).length === now} />)}
+      {entries.map((e, i) => <Card key={e[0]} link={link} t={t} entry={e} entries={entries} i={i} readings={readings} opened={opened === e[0]} onStage={open ? () => open(opened === e[0] ? null : e[0]) : undefined} now={e[1].on !== false && entries.slice(0, i).filter(x => x[1].on !== false).length === now} />)}
       {adding ? <div className="chips wide">{NEW.map(n => <button type="button" className="chip" key={n.name} onClick={() => { const program = read.rule(n.text); setAdding(false); link.done(`added ${program.id}`, graph.set(`${id}/theory/rules/${key()}`, { program, order: entries.length, on: true } as unknown as Value)) }}>{n.name}</button>)}</div> : <Button icon="add" small title="Another rule" act={() => setAdding(true)}>Another rule</Button>}
       <Describe link={link} kind="newrule" />
       <Open link={link} readings={readings} />
     </>}
   </div>
 }
-function Card({ link, t, entry: [k, r], entries, i, readings, now }: { link: Link, t: Theory, entry: Entry, entries: Entry[], i: number, readings: Readings, now: boolean }) {
+function Card({ link, t, entry: [k, r], entries, i, readings, now, opened, onStage }: { link: Link, t: Theory, entry: Entry, entries: Entry[], i: number, readings: Readings, now: boolean, opened?: boolean, onStage?: () => void }) {
   const [side, setSide] = useState<'drawn' | 'text' | string>('drawn'), [open, setOpen] = useState(false), { graph, id } = link, rule = t.rules[i], text = JSON.stringify([rule, t.fields, t.carried]), at = `${id}/theory/rules/${k}`
   const d = useMemo(() => drawing(t, i), [text]), all = useMemo(() => { try { return cases(t, i, readings) } catch (e) { return (e as Error).message } }, [text, JSON.stringify(readings)])
   const change = (next: Drawing) => { try { const n = draw(t, i, next); tried(n); put(link, t, n, entries, `drew ${rule.id} ${rule.name}`) } catch (e) { link.tell((e as Error).message) } }
   const move = (by: number) => { const o = entries[i + by]; if (o) link.done(`moved ${rule.id}`, graph.set(at, { ...r, order: i + by } as unknown as Value), graph.set(`${id}/theory/rules/${o[0]}`, { ...o[1], order: i } as unknown as Value), ...entries.flatMap(([x, e], n) => n === i || n === i + by || e.order === n ? [] : [graph.set(`${id}/theory/rules/${x}`, { ...e, order: n } as unknown as Value)])) }
-  return <article className={`card${r.on === false ? ' off' : ''}${now ? ' next' : ''}`}>
-    <header><button type="button" className="switch" title={r.on === false ? 'Off: it is not run' : 'On'} aria-pressed={r.on !== false} onClick={() => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, graph.set(at, { ...r, on: r.on === false } as unknown as Value))} /><b>{rule.id}</b><span>{rule.name}</span><i />
+  return <article className={`card${r.on === false ? ' off' : ''}${now ? ' next' : ''}${opened ? ' opened' : ''}`}>
+    <header><button type="button" className="switch" title={r.on === false ? 'Off: it is not run' : 'On'} aria-pressed={r.on !== false} onClick={() => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, graph.set(at, { ...r, on: r.on === false } as unknown as Value))} /><button type="button" className="rule-name" title={opened ? 'Back to the world' : 'Open it on the stage: drawn large, every case it meets, changed there'} onClick={onStage}><b>{rule.id}</b><span>{rule.name}</span></button><i />
       <Button icon="flip" small title="Turn it round: the same rule as text, and in other languages" on={side !== 'drawn'} act={() => setSide(side === 'drawn' ? 'text' : 'drawn')} /><Button icon="more" small title="More: say what it should do, copy it, move it" on={open} act={() => setOpen(!open)} /></header>
     {open && <div className="chips"><button type="button" className="chip" disabled={!i} onClick={() => move(-1)}>Earlier</button><button type="button" className="chip" disabled={i === entries.length - 1} onClick={() => move(1)}>Later</button><button type="button" className="chip" onClick={() => link.done(`copied ${rule.id}`, graph.set(`${id}/theory/rules/${key()}`, { ...r, order: i + .5, program: { ...rule, id: rule.id + "'" } } as unknown as Value))}>Twice</button><button type="button" className="chip" onClick={() => link.done(`took away ${rule.id}`, graph.drop(at))}>Take away</button></div>}
     {open && <Describe link={link} kind="rule" of={k} />}
@@ -55,7 +55,7 @@ function Card({ link, t, entry: [k, r], entries, i, readings, now }: { link: Lin
   </article>
 }
 /** The same rule in every language it runs in. Only the first can be written in. */
-function Sides({ t, i, side, setSide, rule, set }: { t: Theory, i: number, side: string, setSide: (x: string) => void, rule: Rule, set: (x: string) => void }) {
+export function Sides({ t, i, side, setSide, rule, set }: { t: Theory, i: number, side: string, setSide: (x: string) => void, rule: Rule, set: (x: string) => void }) {
   const text = write.rule(rule), l = LANGUAGES.map(x => x()).find(x => x.id === side), code = useMemo(() => l ? kernelText(l, t, i) : '', [side, JSON.stringify(t)])
   return <div className="sides"><span className="chips"><button type="button" className={side === 'text' ? 'chip on' : 'chip'} onClick={() => setSide('text')}>Ray</button>{LANGUAGES.map(x => x()).filter(x => x.id !== 'js').map(x => <button type="button" key={x.id} className={side === x.id ? 'chip on' : 'chip'} onClick={() => setSide(x.id)}>{x.name}</button>)}</span>
     {side === 'text' ? <><Write text={text} set={set} /><Words over={rule.over} /></> : <pre className="code" tabIndex={0}>{code}</pre>}</div>
@@ -100,7 +100,7 @@ function Open({ link, readings }: { link: Link, readings: Readings }) {
 
 // ---- Drawings that are changed by hand ----
 const next = <T,>(of: readonly T[], x: T) => of[(of.indexOf(x) + 1) % of.length]
-function Edit({ t, d, set }: { t: Theory, d: Drawing, set: (d: Drawing) => void }) {
+export function Edit({ t, d, set }: { t: Theory, d: Drawing, set: (d: Drawing) => void }) {
   const signed = t.fields.some(f => f.name === 'polarity')
   if (d.of === 'meet') {
     const [pp, mm] = d.cases, even = signed && JSON.stringify({ ...pp, a: 0, b: 0 }) === JSON.stringify({ ...mm, a: 0, b: 0 }), [apart, setApart] = useState(false), shown = even && !apart ? [0, 2] : d.cases.map((_, i) => i)

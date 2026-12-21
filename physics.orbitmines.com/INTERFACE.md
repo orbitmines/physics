@@ -51,10 +51,10 @@ generating the pictures applies the edits on top of it.
 - [x] Seed scrubbed, *another* for a new one.
 
 ### The rules (left)
-- [ ] Clicking a rule puts it **on the stage**, large: before → after, each ray, point and sign dragged or clicked to change (as the cards do, larger), the bottom shows before → after as time.
-- [ ] Right side for a rule: what it reads (fields), when it applies (its conditions as pictures), what it does — each a tile, changed there.
+- [x] Clicking a rule's name puts it **on the stage**, large: its drawing changed by clicking a ray, a sign or the space between; one case shown going before → after; every case it can meet, each chosen to be shown; its name written in place; on/off; Esc is the world again.
+- [x] Right side for a rule: as Ray and in every language it runs in, where it stands among the others (scrubbed), twice, take it away.
 - [ ] New rules from the dial on the left (*a rule like this one*, *a new rule*), or by words.
-- [ ] On/off as the eye, order by dragging, as layers are.
+- [x] On/off on the card and on the stage; its order scrubbed on the stage.
 
 ### What follows: theorems (left, under the rules)
 - [ ] Each theorem a tile: what it says, whether it holds under the theory as it is now (✓/✗/not yet), how long ago.

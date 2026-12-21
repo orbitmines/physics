@@ -206,3 +206,20 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .chipset { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; } .chipset .chip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 .ftile .name-input { background: transparent; border: 0; border-bottom: 1px dashed #ffffff33; color: inherit; font: inherit; font-weight: 600; width: 100%; padding: 0; }
 .flow .hint.bad { color: #ff8f8f; }
+/* A rule on the stage */
+.stage.rule-stage { position: fixed; top: 58px; bottom: 12px; z-index: 6; overflow: auto; padding: 18px 28px 40px; display: block; background: radial-gradient(ellipse at 50% 30%, #12141c, #08090d 75%); }
+.rule-stage .rule-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.rule-stage .rule-head .back { display: inline-flex; gap: 6px; align-items: center; background: #ffffff0d; border: 1px solid #ffffff1f; color: inherit; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.rule-stage .rule-title { flex: 1; background: transparent; border: 0; border-bottom: 1px dashed #ffffff33; color: #fff; font: inherit; font-size: 22px; font-weight: 600; }
+.rule-stage .rule-head b { font-size: 20px; color: #ffa02a; }
+.rule-stage .rule-big { zoom: 1.7; display: flex; flex-direction: column; align-items: center; margin: 4px auto 8px; }
+.rule-stage .rule-big .cases { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 14px; }
+.rule-stage .rule-big .hint { zoom: .59; font-size: 13px; text-align: center; }
+.rule-stage .rule-play { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 10px 0 18px; }
+.rule-stage .rule-play > div { display: flex; flex-direction: column; align-items: center; transition: opacity .5s; } .rule-stage .rule-play .faded { opacity: .25; }
+.rule-stage .rule-play .to { font-size: 28px; color: var(--dim, #8a8fa3); }
+.rule-stage h3 { margin: 12px 0 6px; font-size: 13px; color: var(--dim, #8a8fa3); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.rule-stage .cases.big { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+.rule-stage .cases.big .case { display: flex; align-items: center; gap: 8px; background: #ffffff08; border: 1px solid #ffffff17; border-radius: 10px; padding: 8px 10px; color: inherit; cursor: pointer; }
+.rule-stage .cases.big .case.on { border-color: #ffa02a; background: #ffa02a14; }
+.rules .card.opened { border-color: #ffa02a; box-shadow: 0 0 0 1px #ffa02a55; } .rules .rule-name { all: unset; display: inline-flex; gap: 6px; align-items: baseline; cursor: pointer; } .rules .rule-name:hover span { text-decoration: underline; }
