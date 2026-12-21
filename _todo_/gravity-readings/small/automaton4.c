@@ -14,7 +14,7 @@ static inline double U(void){return (nx()>>11)*(1.0/9007199254740992.0);}
 #define NBK 40
 int main(int c,char**v){if(c<11)return 1;int N=atoi(v[1]);long T=atol(v[2]),warm=atol(v[3]);double pb[2]={atof(v[4]),atof(v[5])};int D=atoi(v[6]);long seed=atol(v[7]);int SEQ=atoi(v[8]),CARRY=atoi(v[9]);double INIT=atof(v[10]);
  /* the timings the rules leave open, each on its own: REC=1 the turn reads this tick's folds, 0 the tick's opening record; CRE=0 a point creates where nothing arrives, 1 where also nothing stood on it;
-    S1=1 a source lights before creation, so what it lights stops its neighbour creating, 0 after. SHELL=1: the mean swallow step toward body 1 of EVERY point, by shell, 20 blocks */
+    S1=1 a source lights before creation, so what it lights stops its neighbour creating, 0 after. RAW=1 with it: the 20 time blocks one by one. SHELL=1: the mean swallow step toward body 1 of EVERY point, by shell, 20 blocks */
  #define EV(n,d) (getenv(n)?atoi(getenv(n)):(d))
  int REC=EV("REC",SEQ),CRE=EV("CRE",!SEQ),S1=EV("S1",0),SHELL=EV("SHELL",0);
  if(N<4||N>400||N%2||(D>0&&D%2))return 1;
@@ -27,7 +27,10 @@ int main(int c,char**v){if(c<11)return 1;int N=atoi(v[1]);long T=atol(v[2]),warm
  unsigned char*A=calloc(P,1),*An=calloc(P,1),*M=calloc(P,1),*src=calloc(P,1),*ret=calloc(P,1);int*F=calloc(8*P,4),*fi=malloc(4*P),*top=malloc(4*P),*nh=malloc(4*P),*ph=malloc(4*P),*ch=malloc(4*P),*hr=malloc(4*P),*off=malloc(4*P),*rec=malloc(32*P);double*bc=malloc(8*P);
  for(int i=0;i<nbod;i++)src[B[i]]=1;
  #define SB 20
- int NS=N/2;double*sp=calloc(NS*SB,8),*ur=malloc(24*P);long*cn=calloc(NS,8);int*sh=malloc(4*P);
+ /* HELD: what stands of the disturbance (facts 2 and 3), every tick a point IS folded, not the swallows: by shell, 0 folded, 1 folded with a ray on it (it cannot be handed back),
+    2 the step to its hub toward body 1 (Vertex.sinks), 3 rays lit, 4 the record, 5 the net outward heading of its rays */
+ #define NQ 6
+ int NS=N/2;double*hd=calloc((size_t)NS*SB*NQ,8);long hn[SB]={0};double*sp=calloc(NS*SB,8),*ur=malloc(24*P);long*cn=calloc(NS,8);int*sh=malloc(4*P);
  for(int n=0;n<np;n++){double q[3],r=0;for(int j=0;j<3;j++){q[j]=X[3*n+j]-X[3*B[0]+j];q[j]-=N*rint(q[j]/N);r+=q[j]*q[j];}r=sqrt(r);sh[n]=(int)(r/sqrt(3.)+.5);if(sh[n]>=NS)sh[n]=0;cn[sh[n]]++;for(int j=0;j<3;j++)ur[3*n+j]=r>0?q[j]/r/sqrt(3.):0;}
  for(int n=0;n<np;n++){fi[n]=top[n]=nh[n]=ph[n]=-1;for(int d=0;d<8;d++)if(U()<INIT)A[n]|=1<<d;}
  double al[2][NBK]={{0}},ac[2][NBK]={{0}},ca[2]={0},lit=0,fol=0,met=0,cre=0,sep=0,travel[2][3]={{0}};long joined=0;
@@ -62,11 +65,13 @@ int main(int c,char**v){if(c<11)return 1;int N=atoi(v[1]);long T=atol(v[2]),warm
   for(int i=0;i<nw;i++){int b=off[i];if(b<0||fi[b]<0)continue;int H=fi[b];if(ph[b]>=0)nh[ph[b]]=nh[b];else top[H]=nh[b];if(nh[b]>=0)ph[nh[b]]=ph[b];fi[b]=nh[b]=ph[b]=-1;}
   if(!S1)EMIT
   {unsigned char*y=A;A=An;An=y;}
+  if(SHELL&&t>=warm&&t%6<2){int q_=(int)((t-warm)*SB/T);hn[q_]++;for(int n=0;n<np;n++){int b=sh[n];if(!b)continue;double*Q=hd+((size_t)b*SB+q_)*NQ;int l=__builtin_popcount(A[n]);Q[3]+=l;for(int d=0;d<8;d++){Q[4]+=F[n*8+d];if(A[n]>>d&1)Q[5]+=o[d][0]*ur[3*n]+o[d][1]*ur[3*n+1]+o[d][2]*ur[3*n+2];}
+    if(fi[n]>=0){Q[0]++;Q[1]+=l>0;int H=fi[n];for(int j=0;j<3;j++){double dx=X[3*H+j]-X[3*n+j];dx-=N*rint(dx/N);Q[2]-=dx*ur[3*n+j];}}}}
   if(t>=warm){met+=me;cre+=nw;if(t%4<2){for(int n=0;n<np;n++){lit+=2*__builtin_popcount(A[n]);fol+=2*(fi[n]>=0);}}
    if(nbod==2){double r=0;for(int j=0;j<3;j++){double q=X[3*B[0]+j]-X[3*B[1]+j];q-=N*rint(q/N);r+=q*q;}sep+=sqrt(r/3);}}
  }
  printf("{\"N\":%d,\"T\":%ld,\"p\":[%g,%g],\"R\":%.3f,\"seed\":%ld,\"SEQ\":%d,\"CARRY\":%d,\"lit\":%.4f,\"folded\":%.4f,\"met\":%.4f,\"created\":%.4f",N,T,pb[0],pb[1],D/sqrt(3.),seed,SEQ,CARRY,lit/T/np/8,fol/T/np,met/T/np/4,cre/T/np);
  for(int i=0;i<nbod;i++){double m[2]={0},e[2]={0};for(int b=0;b<NBK;b++){m[0]+=al[i][b]/T;m[1]+=ac[i][b]/T;}for(int b=0;b<NBK;b++){double x=al[i][b]*NBK/T-m[0],y=ac[i][b]*NBK/T-m[1];e[0]+=x*x;e[1]+=y*y;}
   printf(",\"body%d\":{\"carried\":%.5f,\"toward\":%.6f,\"err\":%.6f,\"across\":%.6f,\"aerr\":%.6f,\"travel\":%.2f}",i+1,ca[i]/T,m[0],sqrt(e[0]/NBK/(NBK-1)),m[1],sqrt(e[1]/NBK/(NBK-1)),sqrt(travel[i][0]*travel[i][0]+travel[i][1]*travel[i][1]+travel[i][2]*travel[i][2]));}
- if(SHELL){printf(",\"REC\":%d,\"CRE\":%d,\"S1\":%d,\"shell\":[",REC,CRE,S1);for(int b=1;b<NS;b++){double m=0,e=0,w=T*(double)cn[b];for(int q=0;q<SB;q++)m+=sp[b*SB+q]/w;for(int q=0;q<SB;q++){double x=sp[b*SB+q]*SB/w-m;e+=x*x;}printf("%s[%.7f,%.7f]",b>1?",":"",m,sqrt(e/SB/(SB-1)));}printf("]");}
+ if(SHELL){printf(",\"REC\":%d,\"CRE\":%d,\"S1\":%d,\"shell\":[",REC,CRE,S1);for(int b=1;b<NS;b++){double m=0,e=0,w=T*(double)cn[b];for(int q=0;q<SB;q++)m+=sp[b*SB+q]/w;for(int q=0;q<SB;q++){double x=sp[b*SB+q]*SB/w-m;e+=x*x;}printf("%s[%.7f,%.7f]",b>1?",":"",m,sqrt(e/SB/(SB-1)));}printf("],\"held\":[");for(int b=1;b<NS;b++){printf("%s[",b>1?",":"");for(int z=0;z<NQ;z++){double m=0,e=0,x[SB];for(int q=0;q<SB;q++){x[q]=hn[q]&&cn[b]?hd[((size_t)b*SB+q)*NQ+z]/hn[q]/cn[b]:0;m+=x[q]/SB;}for(int q=0;q<SB;q++)e+=(x[q]-m)*(x[q]-m);printf("%s[%.7f,%.7f]",z?",":"",m,sqrt(e/SB/(SB-1)));}printf("]");}printf("]");if(EV("RAW",0)){printf(",\"raw\":[");for(int b=1;b<NS;b++)for(int q=0;q<SB;q++){printf("%s[",b>1||q?",":"");for(int z=0;z<NQ;z++)printf("%s%.6f",z?",":"",hn[q]&&cn[b]?hd[((size_t)b*SB+q)*NQ+z]/hn[q]/cn[b]:0);printf("]");}printf("]");}}
  printf(",\"sep\":%.3f,\"joined\":%ld}\n",sep/T,joined);}

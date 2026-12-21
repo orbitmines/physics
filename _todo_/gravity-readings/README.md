@@ -683,3 +683,16 @@ STATE: distance, mass and motion all fail in this automaton, so nothing goes int
   `sinks`, which is then always nought, so a carry never becomes momentum.
 - WHY (argued, not proven): the turn onto a way's heading and the meetings leave no heading conserved, so what a body does to the vacuum is forgotten within a few steps. A 1/R^2 needs
   something conserved to carry it. The continuum has it only because Field reads ways as counts and `Field.straight` declares a source's rays straight.
+
+### HELD SPACE, measured as the user states it (2026-11-20 facts (2), (3); found again 2026-12-21; `small/automaton4.c` SHELL/RAW, `held-space.py`, `held-space.results.txt`)
+Rays standing on folded points stop them being handed back, so the space stays annihilated, and that discrepancy is what spreads (the reply that day: "what propagates further is the
+record the rays leave, not the rays"). All the swallow counts above miss this: they count a fold once, when it happens. The pull is `sinks` on EVERY tick a point is folded.
+- AUTOMATON, from the perfect beat, one body the only disturbance (box 48, 6 seeds): the held space SPREADS from the body. Half height near R3 at tick 15, R7 at 27, R13 at 45: about a
+  third to a half of a step a tick, under c. A dark body does it too, at about the same speed.
+- Behind the front the vacuum settles to the same folded share everywhere (~.37-.38, still falling slowly) but near the body: p 1 .92 at R1, .74 at R2, .53 at R3, level from R4;
+  dark body .43, .36, .38. So brightness holds space, within ~3 steps.
+- PULL from held space (box 44, ticks 900-1800, 40 seeds a brightness, x1e-4): p 1 R1 -2386, R2 -1235 (away), R3 +514+-63, R4 +115+-34, R5 +10+-37, then none. p .3 R3 +270+-49,
+  R4 +48+-32, then none (R10-R12 slightly away, ~3 sigma). Dark: R4 +66+-29 only. R^2 x pull over R7-R9 at p 1: -.10+-.10. NOT 1/R^2.
+  Six seeds had looked like a level R^2 x pull out to R11; forty did not bear it out.
+- G's pass order: held space differs from no body within R2 only (one seed, box 28). A body PINNED in that order from the perfect beat never nucleates a held point in 1800 ticks (lit .75,
+  folded 0), where one carried into its hub melts it: pinned pass-order runs from the perfect beat say nothing.
