@@ -51,7 +51,7 @@ Ordered within each part by how much it is in the way.
 - [ ] Tiles remember which are open per project.
 - [x] The left and right columns made wider or narrower by dragging their inner edge, kept in the browser; a double click puts it back.
 - [ ] Long lists (theorems, layers, cases) are found by typing.
-- [ ] Every action says what it did in one line that can be undone from there.
+- [x] Every step says what it did for a moment at the top, with undo beside it.
 - [x] What others or a model changed is marked with a dot on its tile or rule card until it is opened here.
 
 ## The model

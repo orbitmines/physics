@@ -126,7 +126,11 @@ export class Link implements Instance {
     if (!commits.length) return; if (!this.may.edit) return this.tell('This link only looks: ask for one that may change things')
     if (!this.joined) return this.tell('Not connected: nothing is changed until it is again')
     for (const c of commits) this.graph.apply({ ...c, who: this.me, when: Date.now() }); this.send({ commit: commits, what })
+    this.did = what; const was = what; clearTimeout(this.didTimer); this.didTimer = setTimeout(() => { if (this.did === was) { this.did = ''; this.bump() } }, 4500)
   }
+  /** What this page did last, said for a moment with a way to take it back. */
+  did = ''
+  private didTimer?: ReturnType<typeof setTimeout>
   /** Whether a model may be talked to here: whoever has this running, and others where they said so. */
   get talks() { return this.may.edit && (this.here || (this.graph.at(`${this.id}/allow`).one?.value as { talk?: boolean } | undefined)?.talk === true) }
   /** Said in the conversation, about some part of the session where that is given. Its key there. */
