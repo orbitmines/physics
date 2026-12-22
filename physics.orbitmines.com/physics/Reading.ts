@@ -154,7 +154,9 @@ export function cases(theory: Theory, index: number, readings: Readings = AS_WRI
   }
   const ahead = (p: Patch, key: string) => { const s = p.world.space; return s.index(key) * s.W + [...Array(s.W).keys()].find(d => s.unit[d * 3] > 0)! }
   if (rule.over === 'Edge') for (const [i, a] of ks.entries()) for (const b of ks.slice(i)) one({ space: line }, p => { const r = ahead(p, '-1,0,0'); p.put(r, a); p.put(p.world.space.across[r], b) })
-  else if (rule.over === 'Vertex') { one({ space: cross }, () => { }, { only: '0,0,0' }); if (words.includes('unfold')) one({ space: cross }, p => p.world.edit({ do: 'fold', points: { at: ['1,0,0'] }, into: '0,0,0' }), { note: 'a point it holds comes back', only: '0,0,0' }) }
+  else if (rule.over === 'Vertex') { one({ space: cross }, () => { }, { only: '0,0,0' })
+    // a trade needs two lit ways to trade: the two along x, which have the same sum as the two along y
+    if (words.includes('trade')) for (const k of ks) one({ space: cross }, p => { const s = p.world.space, n = s.index('0,0,0'); for (let d = 0; d < s.W; d++) if (s.unit[d * 3 + 1] === 0) p.put(n * s.W + d, k) }, { only: '0,0,0', note: 'two lit ways, and the two with the same sum dark' }); if (words.includes('unfold')) one({ space: cross }, p => p.world.edit({ do: 'fold', points: { at: ['1,0,0'] }, into: '0,0,0' }), { note: 'a point it holds comes back', only: '0,0,0' }) }
   else if (rule.over === 'Source') one({ space: wide, sources: [{ points: { at: ['0,0,0'] }, bright: '0', moves: true, momentum: [20000, 0, 0] }] }, p => { p.world.of.advance[0] = 1024 })
   else if (words.includes('emits')) { for (const k of ks) one({ space: wide, sources: [{ points: { at: ['0,0,0'] }, bright: '1', polarity: String(k.polarity ?? 1), charge: String(k.charge ?? 0) }] }, () => { }) }
   else if (words.includes('settle')) for (const k of kinds(theory).slice(-1)) one({ space: line }, p => { const r = ahead(p, '0,0,0'); p.world.of.arriving[r] = 1; for (const f of theory.carried) p.world.of[`arriving_${f}`][r] = k[f] }, { from: 'arriving' })
@@ -183,6 +185,7 @@ export function equation(theory: Theory, readings: Readings = AS_WRITTEN): { rul
       every.forEach((_, s) => { if (rest.includes(s)) return; const from = rest.flatMap(a => rest.filter(b => t.after[a + 1][b + 1][s + 1] > 1e-9).map(b => `${share(t.after[a + 1][b + 1][s + 1])}${rho(a)} ${rho(b, true)}`)); if (from.length) lines.push(`${rho(s)} ← ${from.join(' + ')}`) })
       const pairs = (f: (a: number, b: number) => number) => { const xs = rest.flatMap(a => rest.map(b => ({ a, b, w: f(a + 1, b + 1) }))).filter(x => x.w > 1e-9); return xs.length === rest.length ** 2 && xs.every(x => Math.abs(x.w - xs[0].w) < 1e-9) ? `${share(xs[0].w)}${any} ${any.replace('ρ', 'ρ̄')}` : xs.map(x => `${share(x.w)}${rho(x.a)} ${rho(x.b, true)}`).join(' + ') }
       const fold = pairs((a, b) => t.fold[a][b]), grow = pairs((a, b) => t.own[a][b] + t.beyond[a][b]), dark = pairs((a, b) => t.behind[a][b][0]), litBehind = pairs((a, b) => t.behind[a][b][1])
+      if (fold && readings.carried === 'is pushed') lines.push(`p ← p + ½ Σ_d ΔF(x, d) d̂, over the ways from a body's points to points not its own: the half of each fold taken there that is its point sinking`)
       if (fold) lines.push(`F ← F + ${fold}`); if (grow) lines.push(`space ← space + ${grow}, at either point`); if (dark) lines.push(`space behind ← space + ${wrap(dark)}${litBehind ? '' : ` (1 − ${any} behind)`}`)
     }
     if (t.does === 'make') { if (t.then) lines.push('Π₀ = Π (1 − ρ) as the tick began'); rest.forEach(s => { if (t.lit[s + 1] > 0) lines.push(`${rho(s)} ← ${rho(s)} + ${share(t.lit[s + 1])}Π (1 − ${any})${t.then ? ' Π₀' : ''}`) }); if (t.grows) lines.push(`F ← F (1 − Π (1 − ${any}))`, `space ← space + ${share(t.grows)}Π (1 − ${any})`) }
@@ -194,6 +197,8 @@ export function equation(theory: Theory, readings: Readings = AS_WRITTEN): { rul
       for (const s of rest) lines.push(`${rho(s)}(x, d) ← ${rho(s)}(x − d, d)${every.map((k, j) => t.back[j + 1] && kinds(theory).findIndex(x => theory.carried.every(f => x[f] === k[f])) === rest.indexOf(s) ? ` + ${rho(j)}(x − d, −d)` : '').join('')}`)
     }
     if (t.does === 'carry') lines.push('v = p / √(m² + p²)')
+    if (t.does === 'trade') lines.push('N = Σ_d ρ(x, d), P = Σ_d ρ(x, d) d: kept by every trade', 'ρ(x, d) ← 1 / (1 + e^(a + b · d)), a and b such that Σ_d ρ = N and Σ_d ρ d = P: every way of holding N rays heading P alike')
+    if (t.does === 'around') lines.push('D_d = (1 − ρ(x, d)) (1 − ρ(x, −d)): the line dark here; T_d = (1 − ρ(x + d, d)) (1 − ρ(x − d, −d)): both rays it would light dark', 'Π = Π_d (1 − D_d (1 − T_d)) − Π_d (1 − D_d): no line blocks it, and one is dark', 'ρ(x ± d, ±d) ← ρ + Π D_d T_d / (1 − D_d (1 − T_d))', ...(t.back ? ['space ← space + Π: a point handed back'] : []))
     return { rule: theory.rules[t.rule].id, name: theory.rules[t.rule].name, lines }
   })
   return out

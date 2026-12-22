@@ -26,11 +26,11 @@ test('G alone beats: every edge meets, every point is made again', () => {
   const w = new World(setup()); w.run()
   for (let k = 0; k < 6; k++) { assert.equal(share(w, 'active'), 1); const met = w.count('met'); w.run(); assert.equal(w.count('met') - met, w.space.P * 8) }
 })
-test('one body melts the beat, as in G\'s own World: about .36 lit, .41 folded', () => {
-  const w = new World(setup({ space: { geometry: 'BCC8', size: [16, 16, 16], ends: ['closed', 'closed', 'closed'] }, sources: [{ points: { at: ['0,0,0'] }, bright: '.25', moves: true }] }))
-  w.run(60); let lit = 0, folded = 0; const T = 200
-  for (let k = 0; k < T; k++) { w.run(); lit += share(w, 'active') / T; folded += w.of.into.reduce((a, x) => a + (x >= 0 ? 1 : 0), 0) / w.space.P / T }
-  assert(Math.abs(lit - .36) < .03 && Math.abs(folded - .41) < .03, `lit ${lit}, folded ${folded}`)
+test('on twenty-four ways the trades melt the beat: about a fifth lit, a body in it', () => {
+  const w = new World(setup({ space: { geometry: 'EVEN24', size: [14, 14, 14], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.02' }, sources: [{ points: { where: 'r < 1.8' }, bright: '.5', moves: true }] }))
+  w.run(60); let lit = 0; const T = 120
+  for (let k = 0; k < T; k++) { w.run(); lit += share(w, 'active') / T }
+  assert(Math.abs(lit - .198) < .012, `lit ${lit}`)
 })
 test('the density is what is held, always', () => {
   const w = new World(setup({ sources: [{ points: { at: ['0,0,0'] }, bright: '.5' }], readings: { ...AS_WRITTEN, folds: 'all it holds', lights: 'all it holds' } })); w.run(40)

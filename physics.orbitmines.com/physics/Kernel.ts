@@ -25,7 +25,7 @@ export type Readings = {
   /** Where two rays meet: only facing across an edge, or also landing on one point from opposite sides. */
   meets: 'across an edge' | 'on a point too'
 }
-export const AS_WRITTEN: Readings = { holds: 'one', carried: 'goes along', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge' }
+export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge' }
 export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
   holds: ['one', 'many', 'xor'], carried: ['goes along', 'stays', 'goes along and keeps going', 'is pushed'], lights: ['its points', 'all it holds'],
   folds: ['standing points', 'all it holds'], grows: ['yes', 'no'], meets: ['across an edge', 'on a point too'],
@@ -186,7 +186,7 @@ class Lowering {
       if (name === 'neutral') return { is: 'truth', text: `source[${n}] < 0 & ${this.lit(n, x.then)} == 0` }
       if (x.then && !['source', 'vacuum'].includes(name)) return this.no(`Of how a point stood when the tick began only \`neutral\`, \`busy\` and its \`rays\` can be read`)
       if (name === 'folds') { const c = this.fresh(); this.out.push(`${c} := 0`); this.loop(n, (_, r) => this.out.push(`${c} = ${c} + folds[${r}]`)); return { is: 'number', text: c } }
-      if (['unfold', 'grow', 'trade', 'lights_around'].includes(name)) { this.act(x, name, []); return { is: 'none' } }
+      if (['unfold', 'grow', 'trade', 'lights_around'].includes(name)) { this.act(x, name, []); return name === 'lights_around' ? { is: 'truth', text: '0 == 0' } : { is: 'none' } }
     }
     if (x.is === 'rays') {
       if (name === 'each') return { ...x, each: true }

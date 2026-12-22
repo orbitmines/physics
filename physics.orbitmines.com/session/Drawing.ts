@@ -9,9 +9,10 @@ export type Goes = 'gone' | 'on' | 'back'
 export type Meet = { a: number, b: number, goes: [Goes, Goes], flips: [boolean, boolean], space: 'fold' | 'grow' | 'stay', often: number }
 export type Drawing =
   | { of: 'meet', cases: Meet[], behind: boolean }
-  | { of: 'make', lit: boolean, sign: 'none' | 'one' | 'each' | '+' | '−', back: boolean }
+  | { of: 'make', lit: boolean, sign: 'none' | 'one' | 'each' | '+' | '−', back: boolean, around?: boolean }
+  | { of: 'trade' }
   | { of: 'move', goes: 'on' | 'turns' | 'steered' | 'back' }
-  | { of: 'send', sign: 'none' | 'told' | '+' | '−' }
+  | { of: 'send', sign: 'none' | 'told' | '+' | '−', own?: boolean }
 
 const signs = (t: Theory) => t.fields.some(f => f.name === 'polarity')
 const words = (r: Rule) => [...walk(r.body)].flatMap(x => x.construct === 'member' ? [x.name] : x.construct === 'method' ? [x.method] : x.construct === 'name' ? [x.name] : [])
@@ -38,14 +39,18 @@ export function drawing(theory: Theory, index: number): Drawing | null {
       const d: Drawing = { of: 'meet', cases, behind: t.behind.some(r => r.some(b => b[0] > 1e-9)) }; return true_(theory, index, d)
     }
     if (rule.over === 'Vertex') {
-      const { kinds, tables: [t] } = tables(theory, undefined, index); if (t?.does !== 'make') return null
+      const { kinds, tables: [t] } = tables(theory, undefined, index)
+      if (t?.does === 'trade') return true_(theory, index, { of: 'trade' })
+      if (t?.does === 'around') return signs(theory) ? null : true_(theory, index, { of: 'make', lit: true, sign: 'none', back: t.back, around: true })
+      if (t?.does !== 'make') return null
       const plus = kinds.reduce((a, k, i) => a + (k.polarity === 1 ? t.lit[i + 1] : 0), 0), lit = t.lit.slice(1).reduce((a, x) => a + x, 0) > .5, sign = !signs(theory) || !lit ? 'none' : plus > .99 ? '+' : plus < .01 ? '−' : w.includes('for') ? 'each' : 'one'
       return true_(theory, index, { of: 'make', lit, sign, back: w.includes('unfold') })
     }
     if (w.includes('hand')) { const { kinds, tables: [t] } = tables(theory, undefined, index); if (t?.does !== 'move') return null; const plain = 1 + kinds.findIndex(k => !k.bounced); return { of: 'move', goes: t.turns ? 'turns' : t.steered ? 'steered' : t.back[plain] ? 'back' : 'on' } }
     if (w.includes('emits') || (rule.where && [...walk(rule.where)].some(x => x.construct === 'name' && x.name === 'emits'))) {
-      if (!signs(theory)) return true_(theory, index, { of: 'send', sign: 'none' })
       const { kinds, tables: [t] } = tables(theory, undefined, index); if (t?.does !== 'send') return null
+      const own = t.own ? { own: true } : {}
+      if (!signs(theory)) return true_(theory, index, { of: 'send', sign: 'none', ...own , ...own })
       const got = [1, -1].map(p => { const row = t.by.find(b => b.chosen.polarity === p && !b.chosen.charge)?.after[0] ?? []; return kinds[row.indexOf(1) - 1]?.polarity }); return true_(theory, index, { of: 'send', sign: got[0] === 1 && got[1] === -1 ? 'told' : got[0] === 1 && got[1] === 1 ? '+' : got[0] === -1 && got[1] === -1 ? '−' : 'none' })
     }
   } catch { /* more than is drawn */ }
@@ -84,9 +89,11 @@ function drawn_(theory: Theory, index: number, d: Drawing): Theory {
       rules = rules.map(r => { const s = write.rule(r); return words(r).includes('hand') && !words(r).includes('bounced') ? read.rule(s.replace(/\.hand\((.*)\)/, (_, to: string) => `.hand(x.bounced == 1 ? x.behind.steps : ${to === 'x.turns' ? 'x.steps' : to})`)) : r })
     }
   }
-  if (d.of === 'make') text = `${head('Vertex{neutral}')}{\n${[...(d.sign === 'one' ? ['sign := draw([1, 1], [1, -1])'] : []), ...(d.back ? ['x.unfold'] : []), ...(d.lit ? ['x.rays.each.activate', ...(signed ? [d.sign === 'each' ? 'x.rays.for(r => r.polarity = draw([1, 1], [1, -1]))' : `x.rays.each.polarity = ${d.sign === '−' ? '-1' : d.sign === 'one' ? 'sign' : '1'}`] : [])] : [])].join('\n')}\n}`
+  if (d.of === 'trade') text = `${head('Vertex')}x.trade`
+  if (d.of === 'make' && d.around) text = `${head('Vertex')}${d.back ? 'x.unfold if x.lights_around' : 'x.lights_around'}`
+  else if (d.of === 'make') text = `${head('Vertex{neutral}')}{\n${[...(d.sign === 'one' ? ['sign := draw([1, 1], [1, -1])'] : []), ...(d.back ? ['x.unfold'] : []), ...(d.lit ? ['x.rays.each.activate', ...(signed ? [d.sign === 'each' ? 'x.rays.for(r => r.polarity = draw([1, 1], [1, -1]))' : `x.rays.each.polarity = ${d.sign === '−' ? '-1' : d.sign === 'one' ? 'sign' : '1'}`] : [])] : [])].join('\n')}\n}`
   if (d.of === 'move') { const to = { on: 'x.steps', turns: 'x.turns', steered: 'x.steered.steps', back: 'x.behind.steps' }[d.goes]; text = `${head('Ray{active}')}x.hand(${fields.some(f => f.name === 'bounced') && d.goes !== 'turns' ? `x.bounced == 1 ? x.behind.steps : ${to}` : to})` }
-  if (d.of === 'send') text = `${head('1 Boundary{emits}')}{\n${['x.ray.steps.activate', ...(signed ? [`x.ray.steps.polarity = ${d.sign === '+' ? '1' : d.sign === '−' ? '-1' : 'x.vertex.source.choose("polarity")(x.ray.exit)'}`] : []), ...(charged ? ['x.ray.steps.charge = x.vertex.source.choose("charge")(x.ray.exit)'] : [])].join('\n')}\n}`
+  if (d.of === 'send') { const out = d.own ? 'x.ray' : 'x.ray.steps'; text = `${head('1 Boundary{emits}')}{\n${[`${out}.activate`, ...(signed ? [`${out}.polarity = ${d.sign === '+' ? '1' : d.sign === '−' ? '-1' : 'x.vertex.source.choose("polarity")(x.ray.exit)'}`] : []), ...(charged ? [`${out}.charge = x.vertex.source.choose("charge")(x.ray.exit)`] : [])].join('\n')}\n}` }
   const program = read.rule(text); return { ...theory, fields, rules: rules.map((r, i) => i === index ? program : r) }
 }
 /** A new rule to begin from. */

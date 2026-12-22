@@ -187,7 +187,7 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
 const clean = (x: string) => x.replace(/[^\P{C}\n]|[\u2028\u2029]/gu, ' ')
 export const HASHED = ['active', 'folds', 'into', 'source']
 
-export const SPACE: SpaceSetup = { geometry: 'BCC8', size: [24, 24, 24], ends: ['closed', 'closed', 'closed'] }
+export const SPACE: SpaceSetup = { geometry: 'EVEN24', size: [24, 24, 24], ends: ['closed', 'closed', 'closed'] }
 export { AS_WRITTEN }
 
 /** Every trade of two ways for two others with the same sum, a point's ways being the space's own (Kernel.ts `trade`). */

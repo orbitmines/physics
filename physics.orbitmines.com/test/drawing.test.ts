@@ -12,7 +12,7 @@ test('the drawings say what the rules do', () => {
   const [, g] = of(theory('G'), 'Edge'); assert.deepEqual(g, { of: 'meet', behind: true, cases: [{ a: 1, b: 1, goes: ['gone', 'gone'], flips: [false, false], space: 'fold', often: 10 }] })
   const [, x] = of(theory('XOR'), 'Edge') as readonly [number, Extract<Drawing, { of: 'meet' }>]; assert.deepEqual(x.cases.map(c => [c.goes[0], c.space]), [['back', 'grow'], ['back', 'grow'], ['gone', 'fold']])
   assert.deepEqual(of(theory('XOR'), 'Vertex')[1], { of: 'make', lit: true, sign: 'one', back: true })
-  for (const n of ['G', 'XOR', 'XOR+XOR']) { const t = theory(n); assert.equal(t.rules.map((_, i) => drawing(t, i)).filter(Boolean).length, 4, n) }
+  for (const n of ['G', 'XOR', 'XOR+XOR']) { const t = theory(n); assert.equal(t.rules.map((_, i) => drawing(t, i)).filter(Boolean).length, n === 'G' ? 5 : 4, n) }
 })
 test('a drawing changed and read again is the drawing', () => {
   const t = theory('XOR'), [i, d] = of(t, 'Edge') as readonly [number, Extract<Drawing, { of: 'meet' }>], options = ['gone', 'on', 'back'] as const
