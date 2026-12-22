@@ -132,7 +132,7 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
       selected(this.space, e.points, this.tick).forEach((on, n) => {
         if (!on || n === hub || (e.do === 'fold') === of.into[n] >= 0) return
         if (e.do === 'fold') { of.into[n] = hub; of.folded_at[n] = this.tick; of.density[hub] += of.density[n]; for (let b = 0; b < P; b++) if (of.into[b] === n) of.into[b] = hub }
-        else { of.density[of.into[n]] -= of.density[n]; of.into[n] = -1 }
+        else { for (let k = of.into[n]; k >= 0; k = of.into[k]) of.density[k] -= of.density[n]; of.into[n] = -1 }
       })
       of.last.fill(0); of.newest.fill(0)
       for (let n = 0; n < P; n++) { const k = of.into[n]; if (k >= 0) of.newest[k] = Math.max(of.newest[k], of.folded_at[n] + 1) }

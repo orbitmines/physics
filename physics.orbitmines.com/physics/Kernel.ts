@@ -41,7 +41,7 @@ export function lists(theory: Theory): Record<string, Shape> {
   if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
-  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'folded_at', 'last', 'newest', 'returning', 'best', 'pick', 'landing']) out[x] = point
+  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing']) out[x] = point
   Object.assign(out, { momentum: { over: 'source', each: 3 }, advance: { over: 'source', each: 3 }, moved: source, going: source, blocked: source, on: source, gate: { over: 'source way', each: 1 } })
   return out
 }
@@ -257,7 +257,7 @@ class Lowering {
         this.out.push(`if ${back} >= 0 {\nreturning[${back}] = 1\n} else {\n${body}\n}`, `made[${x.n}] = made[${x.n}] + 1`, `made_at[${x.n}] = tick + 1`)
         return
       }
-      if (name === 'grow') return void this.out.push(`density[${x.n}] = density[${x.n}] + 1`)
+      if (name === 'grow') return void this.out.push(this.grown(x.n))
       if (name === 'fold') {
         const b = this.expression(args[0] ?? this.no('Fold what?'))
         if (b.is !== 'vertex' || !b.via || !x.via) return this.no('Only the two points of an edge fold')
@@ -278,7 +278,9 @@ class Lowering {
   /** Whether it can make a point of space stand. */
   makes = false
   /** A point of space on the other side of a way: made where there is none yet (2: it stands when the pass is over, so nothing in the pass sees it), one more where there is. */
-  private room(m: string) { this.makes = true; this.out.push(`if there[${m}] != 1 {\nthere[${m}] = 2\n} else {\ndensity[${m}] = density[${m}] + 1\n}`) }
+  private room(m: string) { this.makes = true; this.out.push(`if there[${m}] != 1 {\nthere[${m}] = 2\n} else {\n${this.grown(m)}\n}`) }
+  /** One more point of space at m: held by whatever holds m as well, all the way up (`density` counts all a point holds). */
+  private grown(m: string) { const k = this.fresh(); return `${k} := ${m}\nArray.range(64).for(i => {\nif ${k} >= 0 {\ndensity[${k}] = density[${k}] + 1\n${k} = into[${k}]\n}\n})` }
   land(r: string, to: string) {
     this.makes = true
     this.when(`${to} >= 0`, () => {
@@ -488,7 +490,11 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
     for (const f of theory.fields) lines.push(`if active[r] == 0 {\n${f.name}[r] = 0\n}`)
     out.push(K(`${name}_done`, 'rays', lines.join('\n')))
   }
-  if (l.touched.returns) out.push(K(`${name}_return`, 'points', `if returning[n] == 1 {\nk := into[n]\nif k >= 0 {\ndensity[k] = density[k] - density[n]\ninto[n] = -1\n}\nreturning[n] = 0\n}`))
+  // A point that comes back takes what it holds with it, out of every point holding it, not only the one it was folded into: a point it is
+  // held by may since have folded on (`density` counts all a point holds). Read off the tick as it stood, so it is the same in any order:
+  // a holder that comes back as well takes the rest away itself.
+  if (l.touched.returns) out.push(K(`${name}_lose`, 'points', `if returning[n] == 1 {\nk := into[n]\non := k >= 0 ? 1 : 0\nArray.range(64).for(i => {\nif on == 1 {\nlose[k] = lose[k] + density[n]\nif returning[k] == 1 | into[k] < 0 {\non = 0\n} else {\nk = into[k]\n}\n}\n})\n}`),
+    K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`))
   if (l.touched.folds) out.push(...swallow(name, readings, K))
   if (l.touched.folds || l.touched.returns) out.push(
     K(`${name}_held`, 'points', 'last[n] = 0\nnewest[n] = 0'),
