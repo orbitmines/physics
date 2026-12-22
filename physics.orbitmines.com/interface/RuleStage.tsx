@@ -13,7 +13,7 @@ import { key, readingsOf, rulesOf, theoryOf } from '../session/Session.ts'
 import { Drawn, Icon } from './parts.tsx'
 import { Describe } from './Describe.tsx'
 import { Stage, Tile, Scrub } from './Flow.tsx'
-import { Edit, Sides, put, tried } from './Rules.tsx'
+import { Edit, Equation, Sides, put, tried } from './Rules.tsx'
 import type { Link } from './Link.ts'
 import { RestsOnIt } from './Theorems.tsx'
 
@@ -55,6 +55,9 @@ export function RuleFlow({ link, k, close, openTheorem }: { link: Link, k: strin
     <header className="flow-head"><b>{rule.id} {rule.name}</b><small>{r.on === false ? 'off: not run' : `the ${ordinal(entries.slice(0, i).filter(e => e[1].on !== false).length + 1)} rule run each tick`}</small></header>
     <Stage name="Written" icon="code">
       <Tile icon="code" name="As Ray" sub="what it says, word by word; and in every language it runs in" {...tile('text')}><Sides t={t} i={i} side={side} setSide={setSide} rule={rule} set={x => { const program = read.rule(x), n = { ...t, rules: t.rules.map((q, j) => j === i ? program : q) }; tried(n); link.done(`wrote ${program.id} ${program.name}`, graph.set(at, { ...r, program } as unknown as Value)) }} /></Tile>
+    </Stage>
+    <Stage name="Its equation" icon="measure">
+      <Tile icon="measure" name="As an equation" sub="the continuous form of it: how likely each way is lit, tick by tick" {...tile('equation')}><Equation t={t} readings={readingsOf(graph, id)} only={rule.id} /></Tile>
     </Stage>
     <Stage name="In the theory" icon="rules">
       <Tile icon="rules" name={`${i + 1} of ${entries.length}`} sub="where it stands: earlier rules act first" {...tile('order')}>

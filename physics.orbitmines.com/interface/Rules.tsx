@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { read, write, type Rule, type Theory } from '../ray/Program.ts'
 import type { Value } from '../ray/Graph.ts'
-import { draw, drawing, having, NEW, type Drawing, type Goes, type Meet } from '../session/Drawing.ts'
+import { NEW, type Drawing, type Goes, type Meet } from '../session/Drawing.ts'
 import { cases, equation } from '../physics/Reading.ts'
 import { AS_WRITTEN, World } from '../physics/World.ts'
 import { READINGS, WORDS, type Readings } from '../physics/Kernel.ts'
@@ -12,7 +12,7 @@ import type { Language } from '../languages/Language.ts'
 import { THEORIES, key, readingsOf, rulesOf, theoryOf, useTheory, type Shape } from '../session/Session.ts'
 import { Button, Dot, Drawn, Icon, One, Ray, Text, copy } from './parts.tsx'
 import { Describe } from './Describe.tsx'
-import { Follows } from './Theorems.tsx'
+import { useTheorems } from './Theorems.tsx'
 import { Dial, type DialItem } from './Flow.tsx'
 import type { Link } from './Link.ts'
 export type Entry = [string, Shape['theory']['rules'][string]]
@@ -27,26 +27,22 @@ export const tried = (t: Theory) => { new World({ theory: t, space: { geometry: 
 
 export function Rules({ link, now, opened, open, theorem, openTheorem }: { link: Link, now: number, /** The rule on the stage, and putting one there. */ opened?: string | null, open?: (k: string | null) => void, /** The theorem on the stage. */ theorem?: string | null, openTheorem?: (id: string | null) => void }) {
   const { graph, id } = link, entries = rulesOf(graph, id), version = graph.version(`${id}/theory`), t = useMemo(() => { try { return theoryOf(graph, id, true) } catch { return null } }, [version]), readings = readingsOf(graph, id)
-  const [view, setView] = useState<'drawn' | 'text' | 'equation' | 'proved'>('drawn'), [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState(false)
   if (!t) return <p className="bad">These rules can't be read. Start from others, or undo.</p>
-  const has = (f: string) => t.fields.some(x => x.name === f)
   return <div className="rules">
-    <header><h2>Rules</h2><span className="chips">{(['polarity', 'charge'] as const).map(f => <button type="button" key={f} className={has(f) ? 'chip on' : 'chip'} title={`Whether a ray has a ${f}`} onClick={() => { try { const next = having(t, f, !has(f)); put(link, t, next, entries, `${has(f) ? 'took' : 'gave'} rays ${has(f) ? 'their' : 'a'} ${f}`) } catch (e) { link.tell((e as Error).message) } }}>{f}</button>)}</span></header>
     <Theories link={link} t={t} />
-    <div className="tabs"><button type="button" className={view === 'drawn' ? 'on' : ''} onClick={() => setView('drawn')}>Drawn</button><button type="button" className={view === 'text' ? 'on' : ''} onClick={() => setView('text')}>As text</button><button type="button" className={view === 'equation' ? 'on' : ''} onClick={() => setView('equation')}>Equation</button><button type="button" className={view === 'proved' ? 'on' : ''} onClick={() => setView('proved')}>Proved</button></div>
-    {view === 'proved' ? <Proved link={link} text={write.theory(theoryOf(graph, id))} /> : view === 'equation' ? <Equation t={theoryOf(graph, id)} readings={readings} /> : view === 'text' ? <Whole link={link} t={t} /> : <>
+    <Warnings link={link} t={t} openTheorem={openTheorem} />
+    <>
       {entries.map((e, i) => <Card key={e[0]} link={link} t={t} entry={e} entries={entries} i={i} readings={readings} opened={opened === e[0]} onStage={open ? () => open(opened === e[0] ? null : e[0]) : undefined} now={e[1].on !== false && entries.slice(0, i).filter(x => x[1].on !== false).length === now} />)}
       {adding ? <div className="chips wide">{NEW.map(n => <button type="button" className="chip" key={n.name} title="Added, and opened on the stage to be drawn as it should be" onClick={() => { const ids = new Set(t.rules.map(r => r.id)), first = read.rule(n.text); let id_ = first.id, m = 2; while (ids.has(id_)) id_ = `${first.id}.${m++}`; const program = { ...first, id: id_ }, k = key(); setAdding(false); link.done(`added ${program.id}`, graph.set(`${id}/theory/rules/${k}`, { program, order: entries.length, on: true } as unknown as Value)); open?.(k) }}>{n.name}</button>)}</div> : <Button icon="add" small title="Another rule" act={() => setAdding(true)}>Another rule</Button>}
       <details className="readings"><summary><b>What the rules leave open</b><small>{(() => { const off = (Object.keys(SAYS) as (keyof Readings)[]).filter(k => readings[k] !== READINGS[k][0]); return off.length ? off.map(k => `${SAYS[k][0]}: ${SAYS[k][1][readings[k] as string] ?? readings[k]}`).join(' · ') : 'each read as G is written' })()}</small></summary><Open link={link} readings={readings} /></details>
       <Describe link={link} kind="newrule" />
-      {openTheorem && <Follows link={link} opened={theorem ?? null} open={openTheorem} />}
-    </>}
+    </>
   </div>
 }
 function Card({ link, t, entry: [k, r], entries, i, readings, now, opened, onStage }: { link: Link, t: Theory, entry: Entry, entries: Entry[], i: number, readings: Readings, now: boolean, opened?: boolean, onStage?: () => void }) {
-  const [side, setSide] = useState<'drawn' | 'text' | string>('drawn'), [open, setOpen] = useState(false), { graph, id } = link, rule = t.rules[i], text = JSON.stringify([rule, t.fields, t.carried]), at = `${id}/theory/rules/${k}`
-  const d = useMemo(() => drawing(t, i), [text]), all = useMemo(() => { try { return cases(t, i, readings) } catch (e) { return (e as Error).message } }, [text, JSON.stringify(readings)])
-  const change = (next: Drawing) => { try { const n = draw(t, i, next); tried(n); put(link, t, n, entries, `drew ${rule.id} ${rule.name}`) } catch (e) { link.tell((e as Error).message) } }
+  const [open, setOpen] = useState(false), { graph, id } = link, rule = t.rules[i], text = JSON.stringify([rule, t.fields, t.carried]), at = `${id}/theory/rules/${k}`
+  const all = useMemo(() => { try { return cases(t, i, readings) } catch (e) { return (e as Error).message } }, [text, JSON.stringify(readings)])
   const move = (by: number) => { const o = entries[i + by]; if (o) link.done(`moved ${rule.id}`, graph.set(at, { ...r, order: i + by } as unknown as Value), graph.set(`${id}/theory/rules/${o[0]}`, { ...o[1], order: i } as unknown as Value), ...entries.flatMap(([x, e], n) => n === i || n === i + by || e.order === n ? [] : [graph.set(`${id}/theory/rules/${x}`, { ...e, order: n } as unknown as Value)])) }
   const [dial, setDial] = useState<{ x: number, y: number } | null>(null), may = link.may.edit, [naming, setNaming] = useState(false), [over, setOver] = useState(false)
   const rename = (name: string) => { setNaming(false); name = name.trim(); if (!name || name === rule.name) return; const program = { ...rule, name }; try { tried({ ...t, rules: t.rules.map((q, j) => j === i ? program : q) }) } catch (e) { return link.tell((e as Error).message) } link.done(`named ${rule.id} ${name}`, graph.set(at, { ...r, program } as unknown as Value)) }
@@ -59,7 +55,6 @@ function Card({ link, t, entry: [k, r], entries, i, readings, now, opened, onSta
       { icon: r.on === false ? 'see' : 'hide', name: r.on === false ? 'Run it again' : 'Do not run it', act: () => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, graph.set(at, { ...r, on: r.on === false } as unknown as Value)) },
       ...(i ? [{ icon: 'up', name: 'Earlier', act: () => move(-1) }] : []), ...(i < entries.length - 1 ? [{ icon: 'down', name: 'Later', act: () => move(1) }] : []),
       { icon: 'words', name: 'Name it', act: () => setNaming(true) },
-      { icon: 'flip', name: 'As text', act: () => setSide('text') },
       { icon: 'talk', name: 'Say what it should do', act: () => setOpen(true) },
       { icon: 'out', name: 'Take it away', act: () => link.done(`took away ${rule.id}`, graph.drop(at)) }] : []),
   ]
@@ -68,10 +63,9 @@ function Card({ link, t, entry: [k, r], entries, i, readings, now, opened, onSta
     onContextMenu={e => { if ((e.target as Element).closest('input,textarea')) return; e.preventDefault(); setDial({ x: e.clientX, y: e.clientY }) }}>
     {dial && <Dial at={dial} title={`${rule.id} ${rule.name}`} items={items} close={() => setDial(null)} />}
     <header><button type="button" className="switch" title={r.on === false ? 'Off: it is not run' : 'On'} aria-pressed={r.on !== false} onClick={() => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, graph.set(at, { ...r, on: r.on === false } as unknown as Value))} />{naming ? <input className="rule-name-input" autoFocus defaultValue={rule.name} aria-label="Its name" onBlur={e => rename(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setNaming(false) }} /> : <button type="button" className="rule-name" draggable={may} onDragStart={e => { e.dataTransfer.setData('text/x-rule', k); e.dataTransfer.effectAllowed = 'move' }} title={`${opened ? 'Back to the world' : 'Open it on the stage: drawn large, every case it meets, changed there'}${may ? ' · double click to name it · drag to put it earlier or later' : ''}`} onClick={onStage} onDoubleClick={e => { if (may) { e.preventDefault(); setNaming(true) } }}><b>{rule.id}</b><span>{rule.name}</span></button>}<i />
-      <Button icon="flip" small title="Turn it round: the same rule as text, and in other languages" on={side !== 'drawn'} act={() => setSide(side === 'drawn' ? 'text' : 'drawn')} /><span onClick={e => { const q = (e.currentTarget as HTMLElement).getBoundingClientRect(); setDial({ x: q.left + q.width / 2, y: q.top + q.height / 2 }) }}><Button icon="more" small title="What can be done with it (or right click the card)" on={!!dial} act={() => { }} /></span></header>
+      <span onClick={e => { const q = (e.currentTarget as HTMLElement).getBoundingClientRect(); setDial({ x: q.left + q.width / 2, y: q.top + q.height / 2 }) }}><Button icon="more" small title="What can be done with it (or right click the card)" on={!!dial} act={() => { }} /></span></header>
     {open && <Describe link={link} kind="rule" of={k} />}
-    {side !== 'drawn' ? <Sides t={t} i={i} side={side} setSide={setSide} rule={rule} set={x => { const program = read.rule(x), n = { ...t, rules: t.rules.map((q, j) => j === i ? program : q) }; tried(n); link.done(`wrote ${program.id} ${program.name}`, graph.set(at, { ...r, program } as unknown as Value)) }} />
-      : typeof all === 'string' ? <p className="bad">{all}</p> : d ? <Edit key={d.of} t={t} d={d} set={change} /> : <div className="cases">{all.map((c, n) => <div className="case" key={n}><Drawn of={c.before} scale={24} /><span className="to">→</span><div>{c.after.slice(0, 4).map((a, m) => <div key={m} className="after"><Drawn of={a.picture} scale={24} />{a.share < .999 && <small>{Math.round(a.share * 100)}%</small>}</div>)}{c.after.length > 4 && <small>and {c.after.length - 4} more</small>}</div>{c.note && <small className="note">{c.note}</small>}</div>)}{!all.length && <p className="note">Nothing changes in any case it can meet.</p>}</div>}
+    {typeof all === 'string' ? <p className="bad">{all}</p> : <button type="button" className="cases mini" title="Open it on the stage: full control over what it acts on and what it does" onClick={onStage}>{all.slice(0, 3).map((c, n) => <span className="case" key={n}><Drawn of={c.before} scale={22} /><span className="to">→</span>{c.after.slice(0, 1).map((a, m) => <Drawn key={m} of={a.picture} scale={22} />)}{c.after.length > 1 && <small>+{c.after.length - 1}</small>}</span>)}{all.length > 3 && <small className="more">{all.length - 3} more cases</small>}{!all.length && <small className="note">Nothing changes in any case it meets.</small>}</button>}
   </article>
 }
 /** The same rule in every language it runs in. Only the first can be written in. */
@@ -90,25 +84,40 @@ const Words = ({ over }: { over: string }) => { const all = { [over]: WORDS[over
 function Whole({ link, t }: { link: Link, t: Theory }) {
   return <><Write text={write.theory(t)} lines={30} set={x => { const n = read.theory(x); if (!n.rules.length) throw new Error('There is no rule in it'); tried(n); link.done(`wrote the theory ${n.name}`, ...useTheory(link.graph, link.id, n)) }} /><span className="chips"><Button small title="Copy" act={() => void copy(write.theory(t)).then(() => link.tell('Copied'))}>Copy</Button>{Object.keys(THEORIES).map(n => <button type="button" className="chip" key={n} onClick={() => link.done(`put in ${n}`, ...useTheory(link.graph, link.id, read.theory(THEORIES[n])))}>{read.theory(THEORIES[n]).name}</button>)}</span></>
 }
-function Equation({ t, readings }: { t: Theory, readings: Readings }) {
+/** The continuous form of the rules, or of one of them (`only`, its id). */
+export function Equation({ t, readings, only }: { t: Theory, readings: Readings, only?: string }) {
   const e = useMemo(() => { try { return equation(t, readings) } catch (e) { return (e as Error).message } }, [JSON.stringify([t, readings])])
-  return <div className="equation">{typeof e === 'string' ? <p className="bad">{e}</p> : e.map(x => <section key={x.rule}><h3><b>{x.rule}</b> {x.name}</h3>{x.lines.map(l => <p key={l}>{l}</p>)}</section>)}<p className="note">ρ: how likely a way is lit; ρ̄ the one facing it; F the folds on a way. Read off by running each rule in every case it can meet, taking one thing: that a way being lit says nothing about the one beside it. “Beside each other” shows how far that holds.</p></div>
+  return <div className="equation">{typeof e === 'string' ? <p className="bad">{e}</p> : e.filter(x => !only || x.rule === only).map(x => <section key={x.rule}><h3><b>{x.rule}</b> {x.name}</h3>{x.lines.map(l => <p key={l}>{l}</p>)}</section>)}<p className="note">ρ: how likely a way is lit; ρ̄ the one facing it; F the folds on a way. Read off by running each rule in every case it can meet, taking one thing: that a way being lit says nothing about the one beside it. “Beside each other” shows how far that holds.</p></div>
 }
 type Answer = { id: string, asks: string, says: string, was: string, law?: string, wasLaw?: string, stands: boolean, differs: boolean }
-/** What the repository's prover makes of these rules, beside what it makes of G: the same questions, asked of both. */
-function Proved({ link, text }: { link: Link, text: string }) {
-  const [p, setP] = useState<{ name: string, changed: string[], gone: string[], job?: number, answers?: Answer[] } | null>(null), [bad, setBad] = useState(''), [all, setAll] = useState(false), [last, setLast] = useState('')
-  const read = (go = false) => void link.ask('proof', { go }).then(x => { setP(x); setBad('') }, e => setBad((e as Error).message)), told = link.data['@proof'] ?? 0
-  useEffect(() => { read() }, [text, told]); useEffect(() => { if (p?.job === undefined) return; const t = setInterval(() => { read(); if (link.here) void link.ask<{ lines: string[] }>('repo_printed', { id: p.job }).then(j => setLast(j.lines.at(-1) ?? ''), () => { }) }, 3000); return () => clearInterval(t) }, [p?.job, text])
-  if (!p) return bad ? <p className="bad">{bad}</p> : <p className="note">Looking<i className="dots" /></p>
-  const same = !p.changed.length && !p.gone.length, shown = p.answers?.filter(a => all || a.differs) ?? [], law = (says: string, html?: string) => html ? <span className="law" dangerouslySetInnerHTML={{ __html: html }} /> : says ? <code>{says}</code> : <em>no law follows</em>
-  return <div className="proved">
-    <p className="note">{same ? 'These are G\'s own rules, so they come to what the repository\'s theorems say.' : <>Changed from G: {[...p.changed, ...p.gone.map(g => `${g}, taken away`)].join('; ')}.</>}</p>
-    {bad && <p className="bad">{bad}</p>}
-    {p.job !== undefined ? <p className="says">Proving, which takes about seven minutes<i className="dots" />{last && <><br /><small>{last}</small></>}</p> : !p.answers && (link.here ? <Button title="Asks every theorem of these rules, with the repository's prover" act={() => read(true)}>Prove these rules</Button> : <p className="note">Not proved yet. Who has this running can do that.</p>)}
-    {p.answers && <><p>{shown.length && !all ? `${shown.length} of ${p.answers.length} theorems come to something else:` : all ? `All ${p.answers.length} theorems:` : `All ${p.answers.length} theorems come to the same as under G.`} <button type="button" className="link" onClick={() => setAll(!all)}>{all ? 'Only what differs' : 'Show all'}</button></p>
-      {shown.map(a => <section key={a.id} title={a.asks}><h3>{a.id}</h3>{a.asks && <small>{a.asks}</small>}<div>{law(a.says, a.law)}</div>{a.differs && <div className="was"><small>under G </small>{law(a.was, a.wasLaw)}</div>}</section>)}</>}
-  </div>
+/**
+ * WARNINGS, not a list of theorems: what the repository's prover makes of these rules, beside what it makes of G. Nothing is
+ * said where these are G's own rules. Where they differ: which laws come out otherwise (each opens its derivation on the stage),
+ * or that they are not proved yet, and proving them.
+ */
+function Warnings({ link, t, openTheorem }: { link: Link, t: Theory, openTheorem?: (id: string | null) => void }) {
+  const text = write.theory(t), [p, setP] = useState<{ name: string, changed: string[], gone: string[], job?: number, answers?: Answer[] } | null>(null), [bad, setBad] = useState(''), [last, setLast] = useState(''), [all, setAll] = useState(false)
+  const ask = (go = false) => void link.ask('proof', { go }).then(x => { setP(x); setBad('') }, e => setBad((e as Error).message)), told = link.data['@proof'] ?? 0
+  useEffect(() => { ask() }, [text, told]); useEffect(() => { if (p?.job === undefined) return; const t = setInterval(() => { ask(); if (link.here) void link.ask<{ lines: string[] }>('repo_printed', { id: p.job }).then(j => setLast(j.lines.at(-1) ?? ''), () => { }) }, 3000); return () => clearInterval(t) }, [p?.job, text])
+  // One of the repository's own theories, as it is written there: the prover has answered for it already.
+  const own = Object.values(THEORIES).some(x => write.theory(read.theory(x)) === text) ? t.name : null, theorems = useTheorems(link).list
+  if (own && theorems && (own === 'G' || theorems.some(x => x.answers.some(a => a.theory === own)))) {
+    const off = theorems.flatMap(x => { const g = x.answers.find(a => a.theory === 'G'), h = x.answers.find(a => a.theory === own); return g && h && (g.stands && !h.stands || g.says !== h.says) ? [{ id: x.id, asks: x.asks, was: g.says, says: h.says }] : [] })
+    if (own === 'G' || !off.length) return null
+    return <div className="warn"><b>⚠ {off.length} of G's laws come out otherwise under {own}</b>
+      <ul>{(all ? off : off.slice(0, 5)).map(a => <li key={a.id}><button type="button" className="link" title={`${a.asks}\nunder G: ${a.was}\nhere: ${a.says || 'no law follows'}`} onClick={() => openTheorem?.(a.id)}>{a.asks || a.id}</button></li>)}</ul>
+      {off.length > 5 && <button type="button" className="link" onClick={() => setAll(!all)}>{all ? 'fewer' : `all ${off.length}`}</button>}</div>
+  }
+  if (bad) return <p className="warn bad">{bad}</p>
+  if (!p || (!p.changed.length && !p.gone.length)) return null
+  const changed = [...p.changed, ...p.gone.map(g => `${g} taken away`)].join(', '), off = p.answers?.filter(a => a.differs || !a.stands) ?? []
+  if (p.job !== undefined) return <div className="warn"><b>Proving these rules<i className="dots" /></b><small>about seven minutes{last ? ` · ${last}` : ''}</small></div>
+  const n = p.changed.length + p.gone.length
+  if (!p.answers) return <div className="warn"><b title={`Changed from G: ${changed}`}>⚠ Not proved: {n} {n === 1 ? 'rule differs' : 'rules differ'} from G</b><small>Which of G's {theorems?.length ?? ''} laws still follow is not known.</small>{link.here ? <Button small title="Asks every theorem of these rules, with the repository's prover" act={() => ask(true)}>Prove them, about 7 min</Button> : <small>Who runs this can prove them.</small>}</div>
+  if (!off.length) return <div className="warn good"><b>✓ Every law comes out as under G</b><small>changed: {changed}</small></div>
+  return <div className="warn"><b>⚠ {off.length} of G's laws don't follow from these rules</b><small>changed: {changed}</small>
+    <ul>{(all ? off : off.slice(0, 5)).map(a => <li key={a.id}><button type="button" className="link" title={`${a.asks}\nunder G: ${a.was}\nhere: ${a.says || 'no law follows'}`} onClick={() => openTheorem?.(a.id)}>{a.asks || a.id}</button></li>)}</ul>
+    {off.length > 5 && <button type="button" className="link" onClick={() => setAll(!all)}>{all ? 'fewer' : `all ${off.length}`}</button>}</div>
 }
 export const SAYS: Record<keyof Readings, [string, Record<string, string>]> = {
   holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going', 'is pushed': 'stays whole, pushed where it sank' }],
@@ -170,8 +179,8 @@ function Theories({ link, t }: { link: Link, t: Theory }) {
   useEffect(() => { if (open) refresh() }, [open, link.joined])
   const use = (text: string, what: string) => { try { const n = read.theory(text); tried(n); link.done(what, ...useTheory(link.graph, link.id, n)); setOpen(false) } catch (e) { link.tell((e as Error).message) } }
   const rename = (name: string) => { const n = { ...t, name: name.trim() || 'Mine' }; link.done(`called the theory ${n.name}`, ...useTheory(link.graph, link.id, n)) }
-  return <div className="theories"><div className="row"><Text label="Theory" mono={false} value={t.name} set={rename} /><Button small icon="rules" on={open} title="Another theory, an empty one, or keep this one" act={() => setOpen(!open)}>Theories</Button></div>
-    {open && <div className="inside"><span className="chips"><Button small icon="add" title="A theory with no rules yet: add them below, draw them, or describe them" act={() => use(`Mine: Theory = class {\n  name = "${t.name === 'Mine' ? 'Mine 2' : 'Mine'}"\n}`, 'began a theory of its own')}>An empty one</Button><Button small icon="save" title="Kept on this server under its name, for anyone here to put in their session" act={() => void link.ask<KeptTheory>('keep_theory', { text: write.theory(t) }).then(k => { link.tell(`Kept as ${k.name}: under Theories here, for everyone on this server`); refresh() }).catch((e: Error) => link.tell(e.message))}>Keep this one</Button></span>
+  return <div className="theories"><header className="rules-head"><h2>Rules of <button type="button" className={`theory-name${open ? ' on' : ''}`} aria-expanded={open} title="The theory: rename it, see it whole as text, put in another, or keep it" onClick={() => setOpen(!open)}>{t.name} <span className="caret">▾</span></button></h2></header>
+    {open && <div className="inside"><Text label="Its name" mono={false} value={t.name} set={rename} /><details className="whole"><summary>The whole theory, as text</summary><Whole link={link} t={t} /></details><span className="chips"><Button small icon="add" title="A theory with no rules yet: add them below, draw them, or describe them" act={() => use(`Mine: Theory = class {\n  name = "${t.name === 'Mine' ? 'Mine 2' : 'Mine'}"\n}`, 'began a theory of its own')}>An empty one</Button><Button small icon="save" title="Kept on this server under its name, for anyone here to put in their session" act={() => void link.ask<KeptTheory>('keep_theory', { text: write.theory(t) }).then(k => { link.tell(`Kept as ${k.name}: under Theories here, for everyone on this server`); refresh() }).catch((e: Error) => link.tell(e.message))}>Keep this one</Button></span>
       <h3>The repository's</h3><span className="chips">{Object.keys(THEORIES).map(n => <button type="button" className={read.theory(THEORIES[n]).name === t.name ? 'chip on' : 'chip'} key={n} title={`Put it in: ${against(t, THEORIES[n])}`} onClick={() => use(THEORIES[n], `put in ${n}`)}>{read.theory(THEORIES[n]).name}</button>)}</span>
       <h3>Kept here</h3>{!kept.length ? <p className="note">None yet. Make one, and keep it.</p> : kept.map(k => <div className="line" key={k.name}><button type="button" className="name" title="Put it in, in place of these rules" onClick={() => use(k.text, `put in ${k.name}`)}><b>{k.name}</b></button><small>{k.rules} rule{k.rules === 1 ? '' : 's'} · {k.by} · {against(t, k.text)}</small>{link.here && <button type="button" className="eye" title={`No longer keep ${k.name} on this server`} onClick={() => { if (confirm(`No longer keep ${k.name}?`)) void link.ask('forget_theory', { name: k.name }).then(refresh, e => link.tell((e as Error).message)) }}><Icon of="out" size={13} /></button>}</div>)}
       <p className="note">Putting one in replaces these rules; undo brings them back. A rule is added below, drawn on its card, written as text, or described in words.</p></div>}</div>

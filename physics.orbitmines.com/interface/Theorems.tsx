@@ -1,6 +1,6 @@
 /*
- * WHAT FOLLOWS FROM THE RULES. Under the rules on the left, every theorem the repository's prover derives from them, each as the
- * law it comes to. Clicked, a theorem is on the stage as its derivation: the question, the law, and below it the chain of steps it
+ * WHAT FOLLOWS FROM THE RULES. A theorem is met as a warning over the rules (Rules.tsx, Warnings: a law of G these rules don't
+ * give), found by Ctrl K, or listed under a rule as what rests on it. Clicked, a theorem is on the stage as its derivation: the question, the law, and below it the chain of steps it
  * stands on, each a rule (which opens that rule), a theorem, or a reading, with the work under it; a step that is derived in turn
  * opens its own chain, and the way back is the trail above. On the right: what it comes to under the rules as they are here, beside
  * G, and proving them again. A rule on the stage lists the theorems that rest on it.
@@ -26,17 +26,6 @@ export function useTheorems(link: Link) {
 const Law = ({ html, says }: { html?: string, says: string }) => html ? <span className="law" dangerouslySetInnerHTML={{ __html: html }} /> : says ? <code>{says}</code> : <em className="note">no law follows</em>
 /** A rule's name as the prover cites it: its first word, in capitals. */
 export const cited = (name: string) => name.split(/\s+/)[0].toUpperCase()
-
-/** The list on the left, under the rules. */
-export function Follows({ link, opened, open }: { link: Link, opened: string | null, open: (id: string | null) => void }) {
-  const { list, bad } = useTheorems(link), [find, setFind] = useState(''), [more, setMore] = useState(false), f = find.trim().toLowerCase()
-  const shown = (list ?? []).filter(t => !f || (t.id + ' ' + t.asks + ' ' + t.answers.map(a => a.says).join(' ')).toLowerCase().includes(f))
-  return <section className="follows" aria-label="what follows from the rules"><header><h3>What follows</h3><small>{list ? `${list.length} theorems, each derived from the rules` : ''}</small></header>
-    <input placeholder="Find one: gravity, light, orbit…" aria-label="Find a theorem" value={find} onChange={e => setFind(e.target.value)} />{bad && <p className="bad">{bad}</p>}
-    {!list ? !bad && <p className="note">Reading<i className="dots" /></p> : <ul>{(more || f ? shown : shown.slice(0, 8)).map(t => { const a = t.answers.find(x => x.theory === 'G') ?? t.answers[0]; return <li key={t.id}><button type="button" className={opened === t.id ? 'on' : ''} title={t.asks} onClick={() => open(opened === t.id ? null : t.id)}><b>{t.id}</b>{a && <span className={a.stands ? '' : 'dim'}><Law html={a.law} says={a.says} /></span>}</button></li> })}</ul>}
-    {list && !f && shown.length > 8 && <button type="button" className="link" onClick={() => setMore(!more)}>{more ? 'Fewer' : `All ${shown.length}`}</button>}
-  </section>
-}
 
 export function TheoremStage({ link, id, close, openRule, room }: { link: Link, id: string, close: () => void, openRule: (k: string) => void, room: { left: number, right: number } }) {
   const [d, setD] = useState<Derivation | null>(null), [bad, setBad] = useState(''), [which, setWhich] = useState(0), [trail, setTrail] = useState<string[]>([]), [work, setWork] = useState<number | null>(null)

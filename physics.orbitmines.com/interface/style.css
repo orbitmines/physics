@@ -224,12 +224,6 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .rule-stage .cases.big .case.on { border-color: #ffa02a; background: #ffa02a14; }
 .rules .card.opened { border-color: #ffa02a; box-shadow: 0 0 0 1px #ffa02a55; } .rules .rule-name { all: unset; display: inline-flex; gap: 6px; align-items: baseline; cursor: pointer; } .rules .rule-name:hover span { text-decoration: underline; }
 /* What follows: theorems under the rules, a derivation on the stage */
-.rules .follows { margin-top: 14px; border-top: 1px solid var(--line, #ffffff1a); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.rules .follows header { display: flex; align-items: baseline; gap: 8px; } .rules .follows h3 { margin: 0; font-size: 14px; } .rules .follows header small { color: var(--soft, #8a8fa3); }
-.rules .follows ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.rules .follows li button { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 8px; border: 1px solid #ffffff12; background: #ffffff06; cursor: pointer; overflow: hidden; }
-.rules .follows li button:hover { background: #ffffff0f; } .rules .follows li button.on { border-color: #7fb8d4; background: #7fb8d41a; }
-.rules .follows li b { font: 600 11px ui-monospace, monospace; color: #7fb8d4; } .rules .follows li .law { font-size: 12.5px; line-height: 1.4; white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis; } .rules .follows .dim { opacity: .5; }
 .theorem-stage .rule-head b { color: #7fb8d4; }
 .theorem-stage .asks { font: 400 19px/1.45 Georgia, 'Times New Roman', serif; color: #d6d8e0; max-width: 900px; margin: 0 0 10px; }
 .theorem-stage .concluded { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 12px; margin: 8px 0 14px; border: 1px solid #7fb8d455; border-radius: 12px; background: #7fb8d40d; }
@@ -301,3 +295,9 @@ aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%;
 .handles .grip.move { cursor: move; pointer-events: auto } .handles .grip.move circle { fill: #1b1206e0; stroke: var(--on); stroke-width: 1.5 } .handles .grip.move .cross { stroke: var(--on); stroke-width: 1.4; fill: none }
 .handles .grip.ring { fill: none; stroke: #ffa02a70; stroke-width: 3; stroke-dasharray: 4 5; cursor: nwse-resize; pointer-events: stroke } .handles .grip.ring:hover { stroke: var(--on) }
 .paint { display: inline-flex; align-items: center; gap: 5px } .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); vertical-align: middle } .swatch input { width: 30px; height: 30px; margin: -6px; border: 0; padding: 0; background: none; cursor: pointer }
+
+/* the top of the rules: the theory they are, and warnings of what no longer follows */
+.rules-head h2 { display: flex; align-items: baseline; gap: 6px; margin: 0; font-size: 14px } .theory-name { border: 0; background: none; color: var(--on); font: inherit; font-weight: 700; cursor: pointer; padding: 2px 4px; border-radius: 6px } .theory-name:hover, .theory-name.on { background: #ffffff10 } .theory-name .caret { font-size: 10px; opacity: .7 }
+.theories .inside details.whole summary { cursor: pointer; color: var(--soft); font-size: 12px; margin: 6px 0 }
+.rules .warn { display: flex; flex-direction: column; gap: 3px; border: 1px solid #ffb02a55; background: #2a1a0640; border-radius: 9px; padding: 8px 10px; font-size: 12.5px } .rules .warn.good { border-color: #5fe39a40; background: #0a2a1640 } .rules .warn small { color: var(--soft) } .rules .warn ul { margin: 2px 0 0; padding-left: 16px } .rules .warn li { margin: 1px 0 }
+.card .cases.mini { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; border: 0; background: #0000002a; border-radius: 8px; padding: 6px; cursor: pointer; color: inherit; font: inherit } .card .cases.mini:hover { background: #ffffff0c } .card .cases.mini .case { display: inline-flex; align-items: center; gap: 3px } .card .cases.mini small { color: var(--soft); font-size: 10.5px }
