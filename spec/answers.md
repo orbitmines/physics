@@ -482,3 +482,13 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   response is linear in its own brightness (b .02 against .2 tests: 8x).
 - So on the plane G gives flat-ish pulls for the plane's own reason (1/R pair law) plus a sublinear crowd (screening by saturation), and
   the mass scaling is N^.75 at every radius - no √M tail. A real test of the root needs the 3D lattice, where the card holds 36^3.
+- Correction to the entry above. Two things changed under it: "wrapped" is not an end the editor knows (ends are open, closed,
+  twisted), so those runs had half-open ends; and main committed a new push (editor 2b15082c, "a body is pushed toward any other
+  body's point that would swallow its own") while they ran. Redone on 2b15082c with closed ends: the centre is no longer pushed out
+  (b .2 disc: -1.9e-3, -2.2e-3, -5.4e-3, -5.1e-3 at 0, 5, 10, 15; then -4.0e-3 to -3.1e-3 from 20 to 65, -2.5e-3, -2.3e-3, -1.9e-3 at
+  70-85); open ends give the same to 2 digits inside, -1.6e-3 instead of -1.9e-3 at 85. The b .02 disc (the crowding baseline now) gives
+  -1.7e-3 at the centre, about -3e-4 from 20 to 60, and -5e-5 outside. The +4.5e-2 push between stars 1-2 apart was the old push and is
+  dropped. Unchanged on 2b15082c: the pair law (identical to 3 digits), the ball (-1.58e-2, -7.09e-3, -2.42e-3, -5.72e-4 at 8, 16, 32,
+  64), the dim-test mass scaling (N^.75), and the shortfall against the sum of pair pulls (measured minus the b .02 disc -4.1e-3 at 10-20,
+  -1.8e-3 at 80-90; sum -4.6e-2, -1.0e-2). The same shortfall shows in a compact body: the r-4 ball (about 49 points at b .5) pulls 14.5x
+  one point at b .5, not 49x - inner points shade each other, as in 3D.
