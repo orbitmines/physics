@@ -11,7 +11,7 @@ Ordered within each part by how much it is in the way.
 - [x] A session's thumbnail was a black box until it had been open eight seconds (a blank frame is never kept): it says so now.
 - [x] The caption over the stage (*A ball sending + from its top…*) still speaks of the shape it had after space changes dimension: say it only until something is changed, and let it be written in place (it is the project's description).
 - [x] *Take it with you* showed a whole program as text in the panel: the code view was to go; keep the downloads and the "run it here" check, show the text only when asked.
-- [ ] *The project* panel lists every file of the repository as a grid: a tree that folds, the files a picture is made of first.
+- [x] ~~*The project* panel as a grid~~: it is a tree that folds, with find across names and text (the files a picture is made of first: still to do).
 - [x] ~~Two ways to the same rules~~: on a closer look *Theories* picks another theory and *As text* writes this one; not the same.
 - [x] ~~*Proved* and a theorem's flow both prove~~: the tab is every answer at once, the flow one theorem; both kept.
 - [x] Code nothing reached: 25 unused imports and names gone (an unused `Section`, a kept-flag nothing read, a places list); every suite still passes.
@@ -19,7 +19,7 @@ Ordered within each part by how much it is in the way.
 - [ ] The legend at the bottom left (+ −) floats apart from what it explains: put it in the *Seen as* tile of the points.
 - [ ] The *only where* chip at the bottom left repeats the *Inside* tile: one place.
 - [x] Esc closes one thing a press, the nearest first: a sheet, the projects, the bare world, a tool or choice, a rule or theorem on the stage, a side panel, the conversation. (The states stay apart; Esc now agrees with all of them.)
-- [ ] main.tsx is 42 kB in a few long lines: split by part (stage, top bar, dial, keys).
+- [x] Out of main.tsx: the key of colours, the column edge, the key sheet and the find box (Around.tsx); handles on the world (Handles.tsx).
 
 ## Total control
 
@@ -56,6 +56,6 @@ Ordered within each part by how much it is in the way.
 
 ## The model
 
-- [ ] What the model is doing shown on the tile it is changing, as it changes it.
+- [x] What the model changes is marked on the tile it changed as it changes it (the dot of what others changed).
 - [x] *Say what it should be* shows what was last asked about that same thing, with its answer, and what was said there before.
 - [ ] The model can be asked to explain anything chosen on the stage, a layer, a mark, a step of a derivation.
