@@ -45,8 +45,8 @@ export function lists(theory: Theory): Record<string, Shape> {
   if (/"trade"/.test(says)) out.trade_of = ray
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
-  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing']) out[x] = point
-  Object.assign(out, { momentum: { over: 'source', each: 3 }, advance: { over: 'source', each: 3 }, moved: source, going: source, blocked: source, on: source, gate: { over: 'source way', each: 1 } })
+  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'body_next', 'body_next_new']) out[x] = point
+  Object.assign(out, { momentum: { over: 'source', each: 3 }, advance: { over: 'source', each: 3 }, moved: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
   return out
 }
 /** What never changes in a run: the space, and what the sources were told. */
@@ -761,6 +761,15 @@ if source[m] < 0 | source[m] == s {
 free = 1
 landing[m] = s + 1
 }
+nx := body_next[n]
+nn := -1
+if nx >= 0 {
+q2 := across[nx * W + going[s] - 1]
+if q2 >= 0 {
+nn = quotient(q2, W)
+}
+}
+body_next_new[m] = nn
 }
 if free == 0 {
 blocked[s] = 1
@@ -781,6 +790,7 @@ if s >= 0 {
 if blocked[s] == 0 {
 source[n] = s
 there[n] = 1
+body_next[n] = body_next_new[n]
 if into[n] >= 0 {
 returning[n] = 1
 }
@@ -794,6 +804,10 @@ landing[n] = 0
     K(`${name}_last`, 'points', 'k := into[n]\nif k >= 0 {\nif newest[k] == folded_at[n] + 1 {\nlast[k] = max(last[k], n + 1)\n}\n}'),
     K(`${name}_moved`, 'sources', `if going[s] > 0 & blocked[s] == 0 {
 moved[s] = going[s]
+h := across[body_head[s] * W + going[s] - 1]
+if h >= 0 {
+body_head[s] = quotient(h, W)
+}
 Array.range(3).for(i => {
 advance[s * 3 + i] = advance[s * 3 + i] - 1024 * offset[(going[s] - 1) * 3 + i]
 })

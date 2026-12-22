@@ -92,7 +92,10 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     for (let n = 0; n < P; n++) of.there[n] = this.space.holes?.[n] ? 0 : there ? there[n] : 1
     const least = (f: string) => Math.min(...theory.fields.find(x => x.name === f)!.values), most = (f: string) => Math.max(...theory.fields.find(x => x.name === f)!.values)
     sources.forEach((s, k) => {
-      const on = selected(this.space, s.points); for (let n = 0; n < P; n++) if (on[n] && of.source[n] < 0 && !this.space.holes?.[n]) { of.source[n] = k; of.there[n] = 1 }
+      // A body named by its points alone is laid there at once; one chosen by a formula is looked for over the whole space.
+      const lay = (n: number) => { if (n >= 0 && of.source[n] < 0 && !this.space.holes?.[n]) { of.source[n] = k; of.there[n] = 1 } }
+      if (!s.points.where?.trim()) for (const key of s.points.at ?? []) lay(this.space.index(key))
+      else { const on = selected(this.space, s.points); for (let n = 0; n < P; n++) if (on[n]) lay(n) }
       of.mass[k] = Math.max(1, Math.min(20000, Math.round(s.mass ?? 1))); of.moves[k] = s.moves ? 1 : 0
       s.momentum?.forEach((p, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(p) || 0)) })
       for (let d = 0; d < W; d++) {
@@ -103,11 +106,12 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     })
     // A body's mass is how often it sends a ray a tick (the Physics page: "mass is simply how many of these rays we're able to emit
     // from a source"): the chance of each way out of it, summed over its ways that lead off the body. A mass given by hand stands instead.
-    sources.forEach((s, k) => {
-      if (s.mass != null) return
-      let sends = 0; for (let n = 0; n < P; n++) if (of.source[n] === k) for (let d = 0; d < W; d++) { const o = this.space.across[n * W + d]; if (o < 0 || of.source[Math.floor(o / W)] !== k) sends += of.bright[k * W + d] / 2147483647 }
-      of.mass[k] = Math.max(1, Math.min(20000, Math.round(sends)))
-    })
+    // Each body's points as a list, first to last, which it carries along as it steps (Kernel.ts move): what is gathered over a body goes over its own points only.
+    of.body_head.fill(-1); of.body_next.fill(-1); of.body_size.fill(0)
+    for (let n = P - 1; n >= 0; n--) { const k = of.source[n]; if (k >= 0) { of.body_next[n] = of.body_head[k]; of.body_head[k] = n; of.body_size[k]++ } }
+    const sends = new Float64Array(sources.length)
+    for (let n = 0; n < P; n++) { const k = of.source[n]; if (k < 0 || sources[k].mass != null) continue; for (let d = 0; d < W; d++) { const o = this.space.across[n * W + d]; if (o < 0 || of.source[Math.floor(o / W)] !== k) sends[k] += of.bright[k * W + d] / 2147483647 } }
+    sources.forEach((s, k) => { if (s.mass == null) of.mass[k] = Math.max(1, Math.min(20000, Math.round(sends[k]))) })
     if (start?.lit?.trim()) {
       const lit = formula(start.lit, undefined, this.space.step / 2), signs = theory.carried.map(f => ({ f, of: start[f as 'polarity']?.trim() ? formula(start[f as 'polarity']!, undefined, 0.01) : undefined }))
       for (let n = 0; n < P; n++) if (of.there[n] && of.source[n] < 0) {
