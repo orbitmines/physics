@@ -190,3 +190,13 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
 - Coasting (trade model, one bright single-point body, mass 24 from emission, given p = 20 along x): it coasts on both levels at the
   same speed (.6 a tick, the earned-step rule); rays p stays 19-20 over 60 ticks, field p creeps +.023 a tick (0.1%, a slight
   forward self-push, under the rays' noise). At rest the rays body random-walks (p 0 -> 4 over 60 ticks), the field one stays.
+- Rays pull, trade model, on the graphics card (200,000 ticks each): two bright bodies along (1,1,0) at 8.5 -.0003±.0007, along the
+  diagonal at 8.7 -.0012±.0006 (field +.0011, +.0008) - the rays lean to REPEL, the levels disagree in sign.
+- Why not the closure G needed: the field's correlated fold contest keys on `dark` (share created last tick), which G's creation
+  writes; `lights_around` does not, so the field ran the independence closure. Feeding it the created share does not help (vacuum
+  folds .0575, standing .436 vs rays .049/.41): a point created here lights its neighbours' rays, not its own ways.
+- The contest on the rays, vacuum, kernel by kernel: meetings .477 a point a tick (field .470), offers .080 (.083), offers per
+  meeting .168 = standing² (independent), folds landed per offer .687 = what one coin beating every rival offer at both ends predicts
+  (.683, rivals .86 an offer); ~10% of folds are undone by creation's unfold in the same tick. Field: taken per offer .70. A point's
+  ray count is only 10% wider than independent (var 4.18 vs 3.81). So the vacuum closure is 2-6% off, and the sign of the pull
+  (~.001 against ~.05 folds a point a tick) rests on that error at a body's edge: to be measured there next.
