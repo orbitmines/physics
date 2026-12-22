@@ -123,5 +123,12 @@ export function moved(f: string, d: number[], D: number): string {
   const n = (v: number) => +v.toFixed(3), axis = (a: string, v: number) => v ? `(${a} ${v < 0 ? '+' : '-'} ${Math.abs(n(v))})` : a
   const X = axis('x', d[0] ?? 0), Y = D > 1 ? axis('y', d[1] ?? 0) : 'y', Z = D > 2 ? axis('z', d[2] ?? 0) : 'z', R = `hypot(${[X, Y, Z].slice(0, D).join(', ')})`
   const to: Record<string, string> = { x: X, y: Y, z: Z, r: R, φ: `atan2(${Y}, ${X})`, θ: D < 3 ? `atan2(${Y}, ${X})` : `acos(${Z} / max(${R}, 0.000000001))` }
-  return f.replace(/(?<![\p{L}\p{N}_.])([xyzrθφ])(?![\p{L}\p{N}_(])/gu, a => to[a])
+  return tidy(f.replace(/(?<![\p{L}\p{N}_.])([xyzrθφ])(?![\p{L}\p{N}_(])/gu, a => to[a]))
+}
+/** `(x - 5) + 12` read as `x + 7`, and `(x - 5)` alone kept: what a move leaves, said as one would write it. */
+export function tidy(f: string): string {
+  const n = (v: number) => String(+v.toFixed(3))
+  let was
+  do { was = f; f = f.replace(/\(([xyz]) ([+-]) (\d+(?:\.\d+)?)\) ([+-]) (\d+(?:\.\d+)?)(?![\d.*\/^])/g, (_, a, s1, v1, s2, v2) => { const v = (s1 === '-' ? -1 : 1) * +v1 + (s2 === '-' ? -1 : 1) * +v2; return v ? `${a} ${v < 0 ? '-' : '+'} ${n(Math.abs(v))}` : a }) } while (f !== was)
+  return f
 }

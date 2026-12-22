@@ -10,6 +10,7 @@ import type { SourceSetup } from '../physics/World.ts'
 import type { SpaceSetup } from '../physics/Space.ts'
 import { selected } from '../physics/Space.ts'
 import { respace } from '../session/Session.ts'
+import { moved } from '../session/Offers.ts'
 
 /** Redrawn every frame the camera or the canvas moves. */
 function useFrame(view: View | null) {
@@ -54,4 +55,32 @@ export function SpaceEnds({ link, view }: { link: Link, view: View }) {
       onPointerUp={() => { if (now?.axis !== axis) return; const n = now.size; setNow(null); if (n !== s.size[axis]) link.done(`made space ${n} along ${'xyz'[axis]}`, ...respace(link.graph, link.id, { ...s, size: s.size.map((x, i) => i === axis ? n : x) as SpaceSetup['size'] })) }}><title>{`Drag: space along ${'xyz'[axis]} (${size})`}</title></circle>
       {now?.axis === axis && <text x={b[0] + 12} y={b[1] - 10} className="handle-says">{'xyz'[axis]}: {now.size}</text>}</g>
   })}</svg>
+}
+
+/**
+ * A body, moved by dragging its middle on the world. Where it is dropped is the nearest point of space; its formula is read
+ * from there on (Offers `moved`), so it is the same shape, moved by whole steps. A body of named points is moved point by point.
+ */
+export function BodyMove({ link, view, k }: { link: Link, view: View, k: string }) {
+  useFrame(view); const sp = link.space, s = link.graph.at(`${link.id}/sources/${k}`).one?.value as SourceSetup | undefined, [now, setNow] = useState<[number, number] | null>(null)
+  if (!sp || !s || !link.may.edit) return null
+  let on: Uint8Array; try { on = selected(sp, s.points) } catch { return null }
+  const c = [0, 0, 0], ca = [0, 0, 0]; let n = 0; for (let m = 0; m < sp.P; m++) if (on[m]) { for (let i = 0; i < 3; i++) { c[i] += sp.drawn[m * 3 + i]; ca[i] += sp.at[m * 3 + i] } n++ } if (!n) return null; for (let i = 0; i < 3; i++) { c[i] /= n; ca[i] /= n }
+  const a = view.screen(c[0], c[1], c[2]); if (!a) return null
+  const D = link.there.D, box = () => view.canvas.getBoundingClientRect()
+  const drop = (x: number, y: number) => {
+    let best = -1, d = Infinity; for (let m = 0; m < sp.P; m++) { const q = view.screen(sp.drawn[m * 3], sp.drawn[m * 3 + 1], sp.drawn[m * 3 + 2]); if (!q) continue; const e = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (e < d) { d = e; best = m } }
+    if (best < 0) return
+    const by = [0, 1, 2].map(i => i < D ? Math.round((sp.at[best * 3 + i] - ca[i]) / sp.step) * sp.step : 0); if (by.every(v => !v)) return
+    const at = s.points.at?.map(key => { const m = sp.index(key); if (m < 0) return key; let to = -1; for (let j = 0; j < sp.P; j++) if ([0, 1, 2].every(i => Math.abs(sp.at[j * 3 + i] - sp.at[m * 3 + i] - by[i]) < 1e-3)) { to = j; break } return to < 0 ? key : sp.key(to) })
+    link.done(`moved ${s.name ?? 'a body'}`, link.graph.set(`${link.id}/sources/${k}`, { ...s, points: { ...s.points, ...(s.points.where ? { where: moved(s.points.where, by, D) } : {}), ...(at ? { at } : {}) } } as unknown as Value))
+  }
+  const p = now ?? a
+  return <svg className="handles" aria-label={`move ${s.name ?? 'the body'}`}>
+    {now && <line x1={a[0]} y1={a[1]} x2={p[0]} y2={p[1]} className="axis-line" />}
+    <g transform={`translate(${p[0]} ${p[1]})`} className="grip move" onPointerDown={e => { e.stopPropagation(); (e.currentTarget as Element).setPointerCapture(e.pointerId); setNow(a) }}
+      onPointerMove={e => { if (!now) return; const r = box(); setNow([e.clientX - r.left, e.clientY - r.top]) }} onPointerUp={() => { if (!now) return; const q = now; setNow(null); drop(q[0], q[1]) }}>
+      <circle r={10} /><path d="M0 -6V6M-6 0H6M0 -6l-2 2M0 -6l2 2M0 6l-2 -2M0 6l2 -2M-6 0l2 -2M-6 0l2 2M6 0l-2 -2M6 0l-2 2" className="cross" /><title>Drag: move {s.name ?? 'the body'}</title>
+    </g>
+  </svg>
 }
