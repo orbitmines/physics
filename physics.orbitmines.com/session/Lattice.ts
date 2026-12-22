@@ -70,9 +70,9 @@ export const TO_SOURCE = 4 * FPS, TO_SOLAR = 8 * FPS
 /** video.to-source, frame i of 240. */
 export function toSource(s: Ink2D, W: number, H: number, i: number) {
   s.globalAlpha = 1; s.fillStyle = BACK; s.fillRect(0, 0, W, H)
-  const L = look(W), grow = Math.min(i, TO_SOURCE - 1) / (TO_SOURCE - 1), e = smooth(grow / .3)
+  const L = look(W), grow = i / (TO_SOURCE - 1), e = smooth(grow / .3)
   const cam = [L[0] + (W / 2 - L[0]) * e, L[1] + (H / 2 - L[1]) * e, Math.exp(Math.log(L[2]) + (Math.log(95) - Math.log(L[2])) * e)]
-  lattice(s, L, grow, Math.min(i, TO_SOURCE - 1) / PER, 1, 0, cam[0], cam[1], cam[2], 1, 1e6, 16)
+  lattice(s, L, grow, i / PER, 1, 0, cam[0], cam[1], cam[2], 1, 1e6, 16)
 }
 /* the inner planets, on the orbits the rules give them: a, e and the period from data/solar-inner, the scene's stretch of a run */
 const SOLAR = { a: [.3871, .72333, 1.00037, 1.52368], e: [.20563, .00676, .01704, .09331], period: [87.9691, 224.69829, 365.46008, 686.9707], from: 160, to: 280, perFrame: 2.65 }
@@ -83,7 +83,7 @@ function kepler(k: number, day: number) {
 /** video.to-solar, frame i of 480: the source becoming the Earth among the inner planets. */
 export function toSolar(s: Ink2D, W: number, H: number, i: number) {
   s.globalAlpha = 1; s.fillStyle = BACK; s.fillRect(0, 0, W, H)
-  const t = Math.min(i, TO_SOLAR - 1) / (TO_SOLAR - 1), L = look(W), ticks = (TO_SOURCE - 1 + i) / PER
+  const t = i / (TO_SOLAR - 1), L = look(W), ticks = (TO_SOURCE - 1 + i) / PER
   const fade = 1 - smooth((t - .05) / .4), rays = 1 - smooth((t - .45) / .35), earth = smooth((t - .3) / .3), e = smooth(t / .92), come = smooth((t - .45) / .35)
   const day = (SOLAR.from + (SOLAR.to - SOLAR.from) * t) * SOLAR.perFrame, where = (k: number) => k < 0 ? [0, 0] : kepler(k, day), E = where(2)
   const reach = Math.max(...SOLAR.a.map((a, k) => a * (1 + SOLAR.e[k]))), last = 2.1 * (reach + Math.hypot(E[0], E[1])), across = Math.exp(Math.log(last / 180) + (Math.log(last) - Math.log(last / 180)) * e), px = H / across

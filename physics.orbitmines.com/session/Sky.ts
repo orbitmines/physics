@@ -187,8 +187,9 @@ let field: HTMLCanvasElement | OffscreenCanvas | undefined
 export function paintSky(shot: Shot, s0: Ink2D, W: number, H: number, i: number) {
   const s = s0 as Ink2D & { translate(x: number, y: number): void, rotate(a: number): void }
   s.globalAlpha = 1; s.fillStyle = BACK; s.fillRect(0, 0, W, H)
-  const n = Math.round(shot.seconds * FPS); i = Math.min(i, n - 1)
-  const t = n > 1 ? i / (n - 1) : 0, e = smooth(t), u = (shot.from_at + (shot.to_at - shot.from_at) * t) * (FRAMES - 1), f0 = Math.min(Math.floor(u), FRAMES - 1), f1 = Math.min(f0 + 1, FRAMES - 1), w = u - f0
+  // past its length the film goes on: the camera stays as the shot ends, the galaxies go on moving
+  const n = Math.round(shot.seconds * FPS)
+  const t = n > 1 ? i / (n - 1) : 0, e = smooth(t), u = (shot.from_at + (shot.to_at - shot.from_at) * t) * (FRAMES - 1), f0 = Math.floor(u), f1 = f0 + 1, w = u - f0
   const A = frameOf(shot, f0), B = frameOf(shot, f1), at = (k: number, c: number) => A.xy[2 * k + c] + w * (B.xy[2 * k + c] - A.xy[2 * k + c]), stars = A.laid.stars
   const ez = shot.from_zoom < 1 ? 1 - (1 - smooth(t / .6)) * (1 - smooth(t / .6)) : e, across = Math.exp(Math.log(shot.from_zoom) + (Math.log(shot.to_zoom) - Math.log(shot.from_zoom)) * ez), px = H / across
   const sun = A.laid.sun, sx = sun >= 0 ? at(sun, 0) : 0, sy = sun >= 0 ? at(sun, 1) : 0

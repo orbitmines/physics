@@ -66,8 +66,8 @@ function density(s: Ink2D, xy: Float32Array, mid: number[], half: number, G: num
   for (let cy = 0; cy < G; cy++) for (let cx = 0; cx < G; cx++) { const v = D[cy * G + cx]; if (!v) continue; const t = Math.min(1, Math.log(1 + v) / Math.log(1 + top)); s.fillStyle = `rgb(${Math.round(40 + 215 * t * t)},${Math.round(60 + 190 * t)},${Math.round(110 + 145 * Math.min(1, 1.6 * t))})`; s.fillRect(ox + cx * cell, oy + (G - 1 - cy) * cell, cell + .5, cell + .5) }
   s.strokeStyle = C.GRID; s.lineWidth = 1; s.strokeRect(ox, oy, side, side)
 }
-function armsChart(s: Ink2D, arms: number[][], f: number, FR: number, sx0: number, sx1: number, sy0: number, sy1: number, smooth: string) {
-  const topA = .6, inks = ['#4aa8eb', '#f2e05a', '#eb964a']
+function armsChart(s: Ink2D, arms: number[][], f: number, length: number, sx0: number, sx1: number, sy0: number, sy1: number, smooth: string) {
+  const topA = .6, inks = ['#4aa8eb', '#f2e05a', '#eb964a'], FR = Math.max(length, f + 1)
   s.strokeStyle = C.GRID; s.lineWidth = 1; s.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0)
   for (let k = 0; k < 3; k++) { s.strokeStyle = inks[k]; s.lineWidth = 1.5; s.beginPath(); for (let j = 0; j <= f; j++) { const px = sx0 + (sx1 - sx0) * j / (FR - 1), py = sy1 - (sy1 - sy0) * Math.min(arms[j][k + 2] / topA, 1); j ? s.lineTo(px, py) : s.moveTo(px, py) } s.stroke() }
   s.lineWidth = 1; s.font = '10px ui-monospace, monospace'; s.textAlign = 'left'; const now = arms[f]
@@ -83,7 +83,7 @@ const head = (s: Ink2D, W: number, H: number, title: string, line: string) => {
 export const FORMED = { names: ['a bright disc', 'a dwarf'], mass: [5.0118723362727e10, 1.9952623149688e9], scale: [3, 2], span: [18, 12], stars: 16384, Q: 1.2, frames: 120, gyr: 2.9333766650423683 }
 const formed: Disc[] = []
 export function formedPanel(s: Ink2D, W: number, H: number, frame: number) {
-  const FR = FORMED.frames, f = Math.min(frame, FR - 1), dt = 3, myr = FORMED.gyr * 1000 / (FR - 1)
+  const FR = FORMED.frames, f = frame, dt = 3, myr = FORMED.gyr * 1000 / (FR - 1)
   if (!formed.length) FORMED.names.forEach((_, g) => { const stars = disc(FORMED.stars, FORMED.mass[g], FORMED.scale[g], FORMED.span[g], FORMED.Q, G_KPC, 11 + g); formed.push({ stars, mesh: meshOf(FORMED.span[g]), frames: [], arms: [], middles: [], k: myr / Math.ceil(myr / dt) * KMS_PER_KPC_MYR, steps: Math.ceil(myr / dt), Rd: FORMED.scale[g], half: FORMED.span[g] }) })
   head(s, W, H, 'GALAXIES LEFT TO THEMSELVES', `${FORMED.stars} stars each, every one pulled by every other on the rules' law (gravity.newton), no halo; launched smooth at Q ${FORMED.Q.toFixed(1)} — t = ${(FORMED.gyr * f / (FR - 1)).toFixed(2)} Gyr`)
   const side = Math.min((W - 66) / 2, H - 110)
@@ -100,7 +100,7 @@ export function formedPanel(s: Ink2D, W: number, H: number, frame: number) {
 export const MEDIUM = { stars: 100000, mass: .32670776788007616, scale: 6, span: 38, frames: 100, tpf: 100, first: 87 }
 let medium: Disc | undefined
 export function mediumPanel(s: Ink2D, W: number, H: number, frame: number) {
-  const FR = MEDIUM.frames, f = Math.min(frame, FR - 1), steps = 5
+  const FR = MEDIUM.frames, f = frame, steps = 5
   // a source's mass is what it sends a tick: its brightness on each of the 24 ways (derivations/G.md, gravity.newton)
   if (!medium) { const stars = disc(MEDIUM.stars, MEDIUM.mass * M_RULES, MEDIUM.scale, MEDIUM.span, 1.2, G_RULES, 5); medium = { stars, mesh: meshOf(MEDIUM.span, G_RULES), frames: [], arms: [], middles: [], k: MEDIUM.tpf / steps, steps, Rd: MEDIUM.scale, half: MEDIUM.span } }
   const d = medium, xy = frameOf(d, f), mid = d.middles[f]
@@ -129,7 +129,7 @@ function tracersOf(g: number, reach: number) {
 }
 export function orbitsPanel(s: Ink2D, W: number, H: number, frame: number) {
   head(s, W, H, 'GALAXIES, RUN', 'laid from the gas, disc and bulge SPARC measured; every tracer pulled at what the rules\' law gives where it is (gravity.newton: Newton, no a₀)')
-  const film = ORBITS.names.map(n => names.indexOf(n)), FR = ORBITS.frames, f = Math.min(frame, FR - 1), rowsN = Math.ceil(film.length / 2), h = (H - 96) / rowsN, w = (W - 44) / 2
+  const film = ORBITS.names.map(n => names.indexOf(n)), FR = ORBITS.frames, f = frame, rowsN = Math.ceil(film.length / 2), h = (H - 96) / rowsN, w = (W - 44) / 2
   film.forEach((g, k) => {
     const col = k % 2, row = Math.floor(k / 2), ox = 22 + col * w, oy = 58 + row * h, side = Math.min(h - 20, w * .48), cx = ox + side / 2 + 4, cy = oy + side / 2 + 6, reach = ORBITS.reach[k], scale = side / 2 / reach
     s.strokeStyle = C.GRID; s.lineWidth = 1; s.strokeRect(cx - side / 2, cy - side / 2, side, side)
