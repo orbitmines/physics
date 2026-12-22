@@ -25,9 +25,9 @@ export function Project({ link }: { link: Link }) {
   useEffect(() => { void look(); const t = setInterval(look, busy ? 1000 : 5000); return () => clearInterval(t) }, [look, busy]); const was = useRef(busy); useEffect(() => { if (was.current && !busy) read(); was.current = busy }, [busy, read])
   const start = (what: string, names: string[] = []) => link.ask('repo_start', { what, names }).then(() => { setTab('run'); return look() }, e => setBad(saidOf(e)))
   const open = (path: string, line?: number) => { setAt({ path, line }); setTab('sources') }
-  if (!link.here) return <div className="project"><h2>The project</h2><p className="note">The repository's files are on the computer that runs this, and are managed from there.</p><Theorems link={link} /></div>
+  if (!link.here) return <div className="project"><p className="note">The repository's files are on the computer that runs this, and are managed from there.</p><Theorems link={link} /></div>
   return <div className="project">
-    <h2>The project{repo && <small> {repo.root}, on {repo.branch}</small>}</h2>
+    {repo && <p className="note">{repo.root}, on {repo.branch}</p>}
     <div className="tabs" role="tablist">{TABS.map(([t, says]) => <button type="button" role="tab" aria-selected={tab === t} key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{says}{t === 'changes' && repo?.files.length ? ` ${repo.files.length}` : t === 'run' && busy ? ' …' : ''}</button>)}</div>
     {bad && <p className="bad">{bad}</p>}
     {tab === 'sources' ? <Sources link={link} repo={repo} at={at} open={open} close={() => setAt(null)} changed={read} generate={() => start('pictures')} /> : tab === 'run' ? <Run link={link} repo={repo} jobs={jobs} start={start} look={look} /> : tab === 'theorems' ? <Theorems link={link} open={open} /> : <Changes link={link} repo={repo} changed={read} open={open} />}

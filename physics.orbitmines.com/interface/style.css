@@ -248,3 +248,12 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .numbers .quantity > button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 1fr 84px 88px; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
 .numbers .quantity > button:hover, .numbers .quantity.on > button { background: #ffffff0c; } .numbers .quantity span { text-align: right; font-variant-numeric: tabular-nums; color: #d6d8e0; } .numbers .quantity b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .carrying { position: fixed; left: 50%; bottom: 196px; transform: translateX(-50%); z-index: 7; background: #ffa02a22; border: 1px solid #ffa02a88; color: #ffd9a8; padding: 6px 12px; border-radius: 8px; font-size: 13px; pointer-events: none; }
+/* Projects as a list: one row each, its picture small at the left, what can be done with it at the right */
+.from .tiles { display: flex; flex-direction: column; gap: 3px; margin-top: 4px }
+.from .tile { flex-direction: row; align-items: center; border-radius: 8px; min-height: 64px }
+.from .tile .open { display: grid; grid-template-columns: 104px 1fr; grid-template-rows: auto 1fr; column-gap: 12px; row-gap: 1px; padding: 6px 8px; align-items: start; text-align: left; flex: 1 }
+.from .tile .open img, .from .tile .open .blank { grid-row: 1 / span 2; width: 104px; height: 58px; aspect-ratio: auto; border-radius: 5px }
+.from .tile .open b { font-size: 13.5px } .from .tile .open small { -webkit-line-clamp: 2; color: var(--soft) }
+.from .tile .chips { flex: none; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; padding: 6px 10px; min-height: 0; max-width: 230px }
+.from .tile .chips i { display: none }
+.from section > h3 { position: sticky; top: 40px; background: #0e0e16; padding: 4px 0; z-index: 1; margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft) }
