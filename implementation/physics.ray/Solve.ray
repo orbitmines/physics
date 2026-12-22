@@ -1,5 +1,0 @@
-/*
- * WHERE AN EXPRESSION IS NOUGHT. The root itself is Algebra.ray's (`Solve.root`). Where the VACUUM settles is not typed
- * here or anywhere: it is the root of the derivation's own balance (`Aggregate.rho_inf`), and every solver reads that one
- */
-Solve := class { }

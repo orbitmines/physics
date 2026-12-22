@@ -1,19 +1,14 @@
 {
   "name": "@orbitmines/physics-repository",
   "private": true,
-  "description": "Everything here is defined in implementation/*.ray and generated from it: `npx ray gen`, `npx ray test`, `npx ray visuals`. See implementation/README.md.",
+  "description": "Everything here is made in the editor (physics.orbitmines.com/): the rules, their derivations, every picture and every language's package.",
   "type": "module",
   "scripts": {
-    "gen": "ray gen",
-    "test": "ray test && cd tests/ts && node --import tsx --test G/*.test.ts && cd ../.. && python3 tests/py/run.py",
-    "test:gpu": "deno test --unstable-webgpu --allow-all tests/ts/G.webgpu.test.ts && python3 -m unittest discover -s tests/py -p 'test_G_*.py'",
-    "visuals": "ray visuals",
-    "data": "ray data"
-  },
-  "dependencies": {
-    "@orbitmines/ray-bootstrap": "file:implementation/ray/bootstrap"
-  },
-  "devDependencies": {
-    "tsx": "^4.21.0"
+    "start": "cd physics.orbitmines.com && ./start",
+    "dev": "cd physics.orbitmines.com && npm run dev",
+    "gen": "cd physics.orbitmines.com && npm run gen",
+    "derive": "cd physics.orbitmines.com && npm run derive",
+    "test": "cd physics.orbitmines.com && npm test",
+    "test:gpu": "cd physics.orbitmines.com && npm run test:gpu"
   }
 }

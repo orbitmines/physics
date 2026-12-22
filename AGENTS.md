@@ -1,52 +1,36 @@
 # AGENTS.md — working in the physics repository
 
-A discrete theory of physics (and the continuous theory derived from it), written in `.ray`.
-**Everything is defined in `.ray`; every other file is generated from it.**
+A discrete theory of physics (and the continuous theory derived from it). **Everything is made in the editor,
+`physics.orbitmines.com/`**: the rules, the derivations, every picture (as a preset) and every language's package.
 
 ## Before you touch anything
 
-- **Read `implementation/README.md` before reading or writing any `.ray` file.** It is the language
-  reference for this repository and lists every confirmed construct.
-- **Do not invent Ray syntax or semantics.** If a construct you need is not in that README, ask the
-  author, then record the answer there.
-- **Never edit generated folders by hand:** `languages/`, `tests/`, `visuals/`, `theorems/`, `data/`.
-  Change the `.ray` source and regenerate.
-- **Do not test physics on the discrete setting.** The discrete worlds (`G.seed(...)`, a `World` ticked
-  rule by rule) do not work as a check of the physics: their correlations are not the model's, and they
-  are far too slow to settle. Every physics check - the vacuum, Newton, GR, the scale, rotation curves -
-  runs on the continuous setup: the derivation (`Prover.model_chain`, read through `Aggregate`/`Model`)
-  and the medium it drives (`Medium`).
+- The rules are `physics.orbitmines.com/physics/theories/*.ray` (G is the theory). The editor reads them with
+  `ray/Program.ts`; **do not invent Ray syntax** — ask, then record the answer.
+- **Never edit generated folders by hand:** `languages/`, `physics.orbitmines.com/derivations/`,
+  `physics.orbitmines.com/generated/`. Change the rules and regenerate.
+- **Physics checks run on the continuous form** (the field, `physics/Field.ts`) and the derivation (`physics/Derivation.ts`),
+  checked against the discrete world (`physics/World.ts`) — they must agree.
 
 ## Layout
 
 | path | what |
 |---|---|
-| `implementation/ray/` | The Ray language: stdlib in `.ray` + a small, temporary TS bootstrap (`bootstrap/`, run as `npx ray`) |
-| `implementation/physics.ray/` | Physics core (Theory, Geometry, Source, Simulation, Prove, Catalogue, Galaxies, …) |
-| `implementation/physics.ray/theories/G/G.ray` | The gravity theory — the rules everything downstream is derived from |
-| `implementation/gen/` | Codegen in `.ray`: `languages/` (per target language), `backends/` (CPU + GPU: CUDA, Metal, Vulkan, WebGPU, …), `rendering/`, `Theorems.ray`, `Tests.ray`, `Release.ray` |
-| `implementation/examples/` | Example projects depending on physics.ray |
-| `languages/` | Generated packages (TS, Python, C++, C#, Go, Java, Julia, Lean, R, Ruby, Rust, Swift, Wolfram) + `VERSION` |
-| `tests/` | Generated suites, one per language, from every `dynamically assert` |
-| `theorems/`, `visuals/`, `data/` | Generated, language-independent outputs used by the write-up at orbitmines.com/physics |
+| `physics.orbitmines.com/` | The editor: server, page, the rules' runner on the CPU and the graphics card, the presets (every old picture) |
+| `physics.orbitmines.com/physics/` | World (discrete), Field (continuous), Derivation, theories |
+| `physics.orbitmines.com/session/` | Sessions and presets; `Looks.ts`, `Sky.ts`, `Discs.ts`, `Galaxies.ts`, `Lattice.ts` paint the old films |
+| `physics.orbitmines.com/languages/` | How each language writes the rules' kernels |
+| `physics.orbitmines.com/gen/` | `npm run gen` (every language's package, into `languages/`), `npm run derive` (the derivations) |
+| `languages/` | Generated packages, one per language, + `VERSION` |
+| `data/` | Borrowed catalogues (SPARC, the Milky Way, the solar system) |
 | `_todo_/` | Scratch/dev reports — not part of the generated tree |
 
-Projects are folders with a `.project.ray`; scope is directory-derived, there are no imports.
+## Commands (from the repo root)
 
-`physics.orbitmines.com/` is an editor to draw, describe and run rules, in TypeScript that follows Ray so `.ray` can replace it: see its
-[README](physics.orbitmines.com/README.md). It is written by hand, not generated.
-
-## Commands (from the repo root, after `npm install`)
-
-- `npx ray <file-or-project>` — run Ray
-- `npx ray gen` / `npm run gen` — regenerate every output
-- `npx ray test [projects...]` — run every requirement on every fixture in the bootstrap
-- `npm test` — bootstrap + TypeScript + Python suites; `npm run test:gpu` for WebGPU/GPU suites
-- `npx ray visuals [ids...] [--stills] [--record]` — record worlds and render visuals (headless Chrome)
-- `npx ray measure [names...]` — run the model on the generated package (galaxy densities, the law)
-- `npx ray data [ids...]` — fetch the borrowed catalogues (raw downloads cached in `data/.raw/`, ignored)
-
-Release: `.github/workflows/release.yml` runs on pushes to `main` that change `languages/VERSION`.
+- `npm start` — the editor at http://localhost:4180 (`npm run dev` follows code changes)
+- `npm run gen` — every language's package; `npm run gen -- --check` runs each where the language is installed
+- `npm run derive` — the derivations (`derivations/G.md`)
+- `npm test`, `npm run test:gpu`
 
 ## How to do the physics
 
@@ -65,6 +49,5 @@ These are lessons from earlier sessions; they apply regardless of which file hol
 - **Lattice rendering traps:** fcc-12 is bipartite (two decoupled sublattices with opposite charge)
   — reconstruct from one parity, never interpolate or `Math.round()` across parities. Turning is a
   deficit in the vacuum's churn — draw the hole, not an excess.
-- **Theorems:** probe the rules (e.g. isolate transport by removing a rule), don't substitute
-  constants away (c̄ = 1 in lattice units silently hides them). Full discovery sweeps are slow
-  (~30+ min, saturation-bound).
+- **Derivations:** probe the rules (e.g. isolate transport by removing a rule), don't substitute
+  constants away (c̄ = 1 in lattice units silently hides them).
