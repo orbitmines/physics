@@ -492,3 +492,23 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   64), the dim-test mass scaling (N^.75), and the shortfall against the sum of pair pulls (measured minus the b .02 disc -4.1e-3 at 10-20,
   -1.8e-3 at 80-90; sum -4.6e-2, -1.0e-2). The same shortfall shows in a compact body: the r-4 ball (about 49 points at b .5) pulls 14.5x
   one point at b .5, not 49x - inner points shade each other, as in 3D.
+
+### 2026-12-23 — the withheld-ray reading in a closed box, where the holes reach their root level (`root2/rprof2.ts`, `mf.py`)
+- Pull, rays, box 32 closed (no lit faces), 6 seeds x 3300 ticks, bright test points, toward the body +, editor 2b15082c. Dark ball of 257
+  points: on the x axis at 7 -.0117±.0026, -x -.0127±.0021, z -.0148±.0022 (pushed away); at 10 -.0037±.0030, -.0071±.0018,
+  -.0052±.0031; on the (1,1,0) beam at 7.1 +.0016±.0015 / -.0003±.0017, at 9.9 +.0157±.0017 / +.0176±.0038; (7,4,0) +.0036±.0018.
+  Dark single point: axis at 7 +.0036±.0024, -.0007±.0037, +.0010±.0018; beam at 7.1 +.0102±.0016 / +.0119±.0024, at 9.9 +.0086±.0031 /
+  +.0103±.0036; axis at 10 -.0011 to -.0039 (±.003). With the faces lit (12-23) the ball gave x -.0118±.0014 and beam +.0162±.0027 at
+  the same places: the box's background holes change nothing.
+- Against what is withheld: the mean field holds 48946 holes for the ball and 1628 for the point (30x; the root would give 5.5x), and the
+  beam pull at 9.9 is 1.75x - neither. On the beam the point's pull is the same at 7.1 and 9.9 (R^0). So no √s and no round field: the
+  pull is still by direction, attraction on the beams and repulsion along the axes.
+- How far beam holes reach through the background (mean field, closed, T 1500): background level q .0031 (box 24), .0020 (box 32, a
+  dark point); along the (1,1,0) line the deficit falls from .047 at 4 to .033 at 10 (box 24) and from .044 at 4 to .028 at 12 (box 32):
+  decay lengths 16 and 17.5. 1/q would be 320 and 500, and would differ by 1.5x between the boxes; they don't. What thins the beam is
+  its own wrapped counter-beam (in a closed box the line comes back through the body from the other side, and a dark way meeting its
+  opposite is relit - pairs again), not the background: the background holes are too few to cut a beam within a box. Off the beams at
+  14 (box 32): x .018, (1,1,0) .028, (1,1,1) .016, (2,1,0) .017 - not round. With the 257-point ball the box fills (level .053) and the
+  beam deficit grows outward (.045 at 5 to .10 at 14 on (1,1,0); x .033 to .045): the store of holes, still on the beams.
+- So the closed box is where the root lives (q = √(s/2V)), but it is a level shared by the whole box: it neither rounds the field nor
+  shows up in the pull, and it cuts beams only over ~1/q, hundreds of steps. It cannot make a per-galaxy g = √(g_N a_0).
