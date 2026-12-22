@@ -187,3 +187,6 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   Round to ~20%, falls a bit faster than R⁻² by 12 in a box of 32. Rays: being measured on the graphics card (σ .02 a 1000 ticks).
 - Found on the way: the editor's graphics card applied only one ray's recoil per body a tick (`(m + 0) - o` hid the add from the
   atomic) — fixed (b72f1712), the card test now checks momentum.
+- Coasting (trade model, one bright single-point body, mass 24 from emission, given p = 20 along x): it coasts on both levels at the
+  same speed (.6 a tick, the earned-step rule); rays p stays 19-20 over 60 ticks, field p creeps +.023 a tick (0.1%, a slight
+  forward self-push, under the rays' noise). At rest the rays body random-walks (p 0 -> 4 over 60 ticks), the field one stays.
