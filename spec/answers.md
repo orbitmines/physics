@@ -203,3 +203,37 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
 - Correction (final, 200,000 ticks): two bright bodies along x at 8 on the rays +.0001±.0006 (the -.0025 at 60,000 was noise); bright
   and dark along x at 8: -.0004±.0009 / dark B 0±.0006. So the rays show NO attraction in any direction (x +.0001±.0006, (1,1,0)
   -.0003±.0007, diagonal -.0012±.0006) where the field predicts ~+.001: disagreement 1.5-3σ, not a demonstrated repulsion.
+
+### 2026-12-22 — the trade project's rays DO attract, at a third of the field; G's own `sinks` is noise here; no reading gives flat curves
+- The trade project's rays never read the fold state: /c, /4, /t, /2 and /S.1 read and write only `active` (the editor's lowered
+  kernels), so the rays are keepways.c's chain exactly and every pull is a reading of that chain at the pulled body's edge. Copied in
+  C with 256 worlds in the bits and the fold contest per world as the kernels have it (scratchpad `opus/tm6.c`). Checked against the
+  editor: vacuum lit .2006 / .195-.200, standing .413 / .41, offers .0798 / .080, folds .0554 / .055; at a bright body's point (the
+  editor's own rays on the card, box 24) meetings 2.85 / 2.83-2.86 a tick, incoming rays .119 / .120 a way, neighbours standing .25 / .257.
+- Pull with `carried: 'is pushed'`, two bright single points, ~10^6 world-ticks a seed, errors across independent worlds. The number is
+  the contest's own expectation (each offer at the body: 1/(1 + rival offers at both ends), half of it the body sinking), same mean as
+  the events, less noise. Along x at 6: +.00061±.00012 (2 seeds; events +.00093±.00018); diagonal 6.9: +.00039±.00017; x at 8:
+  +.00026±.00008 (4 seeds); x at 10 (box 28): +.00011±.00011 (3 seeds). FIELD .00188, .00131, .00088, .00052. Same sign, same fall
+  (6 to 8: rays x2.3, field x2.1), rays .3 of the field. A dark body by a bright one: 0 on both (rays -.00004±.00013). The editor's
+  own rays on the card, box 32, 200,000 ticks, other seeds: diagonal 8.7 +.00064±.00065, x at 8 +.00029±.00061 - a run that long
+  can't settle the sign (the -.0012±.0006 above is 2σ off this one). So the rays do not repel: they attract, at a third of the field.
+- Where the two thirds go (x at 6, toward the other body / all, a tick): meetings at the body's edges +.0111±.0006 of 2.85 (0.39%),
+  offers with both points standing +.0019±.0004 of .71 (0.27%), folds taken +.0012±.0002 of .425 (0.28%). The neighbours toward the
+  other body stand less (-.0063±.002, folded into the body more), which takes ~30% of the meeting excess; the coin takes nothing
+  more. The field: 1.26%, 1.13%, 1.12%. So the levels part where the other body's rays reach the edge (3x too many on the field), not
+  in the contest. Open: at 8 and 10 the standing takes a larger share (offers excess .0008±.0003 against meetings .0060±.0005 at 8,
+  .0004±.0004 against .0044±.0007 at 10), so whether the rays still attract far out is not settled by these runs.
+- Masses at 6 (rays, 4 seeds): a body of .5 beside one of 1 is pulled +.00063±.00011, the bright one +.00018±.00012; equal ones
+  +.00061. Field: .00117 on the dim one, .00071 on the bright one. Not equal and opposite on either level. Field: pull on B goes as
+  bA^1.04 (.1 to .01), x5 from .3 to 1 (faster when bright), and as bB^1.0.
+- G/S.v as written (`sinks`: the body's point folds like any point, the body handed the way to its hub every tick it is held), on
+  these rays: held .982 of the time, ~240 ticks each time (its hub creates .040 a tick, field .039, but holds newer points), so a body
+  at rest is kicked a whole way a tick, one direction, for hundreds of ticks. The pull in it, +.0004±.011 at 6 (a dark partner
+  .001±.008), is under that noise; the field's estimate ~.008 can be neither seen nor ruled out. (A block estimate, +.027±.005, was
+  one long hold: block errors are wrong for this reading.)
+- Flat curves: none, in any reading. All of them read a settled chain with one vacuum, so a weak source is answered in proportion
+  (field bA^1.04; rays: a dark body 0). A root needs a store with no vacuum level, filled only from the source and emptied in pairs
+  (q^2 = x). At a body's edge everything has a vacuum level (lit .20, standing .41, meetings .48, creation .062 a point a tick), and
+  nothing is catalysed: folds never act back on rays (trade, creation and movement don't read `into`), and a held point is handed
+  back one per creation, not in pairs. So the y^2 = x(1 + y) closing has nowhere to live in these rules; it would need the page's
+  out-of-phase vacuum (fact 1), which no reading has kept once a ray is in it.
