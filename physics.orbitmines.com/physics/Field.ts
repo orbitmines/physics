@@ -32,7 +32,7 @@ export class Field {
     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
     this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W]]
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4]]
     let at = 0; for (const [n, length] of lists) { this.layout[n] = { at, length }; at += length }
     this.reals = new Float32Array(at); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
     if (s.weight) this.of.tap_weight.set(s.weight)
@@ -113,7 +113,8 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         // holds a ray as many ways do with one there at all - ρ_d = 1 / (1 + e^(a + b·o_d)), a and b such that the ρ add up to N and
         // their headings to P (Newton's steps from the even spread). (The rays are counted alike on every kind.)
         const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, o = (d: string, i: number) => `real(offset[${d} * 3 + ${i}])`
-        const v = ['a', 'bx', 'by', 'bz'], basis = (i: number, d: string) => i === 0 ? 'real(1)' : o(d, i - 1)
+        // Each point starts from where it ended last tick, so a few of Newton's steps are enough once it has settled.
+        const STEPS = 2, v = ['a', 'bx', 'by', 'bz'], basis = (i: number, d: string) => i === 0 ? 'real(1)' : o(d, i - 1)
         const solve = (): string => { // J x = g by elimination, J symmetric negative definite: no pivots needed
           let out = ''; for (let c = 0; c < 4; c++) for (let r = c + 1; r < 4; r++) { out += `q${r}${c} := J${r}${c} / J${c}${c}\n`; for (let k = c; k < 4; k++) out += `J${r}${k} = J${r}${k} - q${r}${c} * J${c}${k}\n`; out += `g${r} = g${r} - q${r}${c} * g${c}\n` }
           for (let r = 3; r >= 0; r--) out += `x${r} := (g${r}${[0, 1, 2, 3].filter(k => k > r).map(k => ` - J${r}${k} * x${k}`).join('')}) / J${r}${r}\n`
@@ -124,10 +125,10 @@ ${[0, 1, 2, 3].map(i => `g${i} = g${i} + ${basis(i, 'd')} * rho`).join('\n')}\n$
 g0 = N - g0\ng1 = px - g1\ng2 = py - g2\ng3 = pz - g3\n${[0, 1, 2, 3].flatMap(i => [0, 1, 2, 3].filter(k => k > i).map(k => `J${k}${i} := J${i}${k}`)).join('\n')}
 ${[0, 1, 2, 3].flatMap(i => [0, 1, 2, 3].map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve()}`
         kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
-if N > 0.001 & N < real(W) - 0.001 {\na := real(0)\nbx := real(0)\nby := real(0)\nbz := real(0)
-${Array.from({ length: 8 }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
+if N > 0.001 & N < real(W) - 0.001 {\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]
+${Array.from({ length: STEPS }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
 Array.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
-${K1.map(i => `f${i}[r] = l > 0.000001 ? f${i}[r] * v / l : v / real(${K1.length})`).join('\n')}\n})\n}\n}` })
+${K1.map(i => `f${i}[r] = l > 0.000001 ? f${i}[r] * v / l : v / real(${K1.length})`).join('\n')}\n})\nfd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
       }
       if (t.does === 'around') {
         // A point lights the rays a step on along every line dark at it, all of them or none where one of those is lit already: it does,
