@@ -172,23 +172,31 @@ export function SeenTiles({ link, view, sel, setSel, Strip }: { link: Link, view
   const shows = SHOWS.filter(x => !x[3] || there.carried.includes(x[3])), now = shows.find(x => x[0] === l.points)
   if (Strip) return <Tile icon="look" name="As a strip" sub="one lane, as the repository draws a rule on a line" {...t('strip')}>{Strip}</Tile>
   return <>
-    <Tile dial={may ? shows.slice(0, 7).map(([k, says]) => ({ name: `Coloured by ${says}`, icon: 'colour', on: l.points === k, act: () => set({ points: k }, `coloured the points by ${says}`) })) : undefined} icon="look" name="Points" sub={l.points === 'nothing' ? 'hidden' : `coloured by ${now?.[1] ?? l.points}${l.exposure ? ', averaged' : ''}`} faded={l.points === 'nothing'} {...t('points')} side={eye(l.points !== 'nothing', () => set({ points: l.points === 'nothing' ? 'lit' : 'nothing' }, l.points === 'nothing' ? 'showed the points' : 'hid the points'), 'the points')}>
+    {l.points !== 'nothing' && <Tile dial={may ? shows.slice(0, 7).map(([k, says]) => ({ name: `Coloured by ${says}`, icon: 'colour', on: l.points === k, act: () => set({ points: k }, `coloured the points by ${says}`) })) : undefined} icon="look" name="Points" sub={`coloured by ${now?.[1] ?? l.points}${l.exposure ? ', averaged' : ''}`} {...t('points')} side={eye(true, () => set({ points: 'nothing' }, 'hid the points'), 'the points')}>
       <div className="chipset">{shows.map(([k, says, c]) => <button type="button" key={k} className={`chip${l.points === k ? ' on' : ''}`} disabled={!may} onClick={() => set({ points: k }, `coloured the points by ${says}`)}><i style={{ background: c }} />{says}</button>)}</div>
       <p className="sentence">each <Scrub value={l.size} min={.3} max={3} step={.05} fmt={x => `×${x.toFixed(2)}`} set={size => set({ size })} /> as large · <Scrub value={l.strength} min={.1} max={4} step={.05} fmt={x => `×${x.toFixed(2)}`} set={strength => set({ strength })} /> as strong</p>
       <p className="sentence"><Check value={l.exposure} set={exposure => set({ exposure })}>averaged since it was put on</Check> · <Check value={l.dark} set={dark => set({ dark })}>dark ones too</Check></p>
-    </Tile>
-    <Tile icon="rays" name="Rays" sub={l.rays === 'no' ? 'hidden' : l.rays === 'flow' ? 'where they go, on the whole' : 'every one'} faded={l.rays === 'no'} {...t('rays')} side={eye(l.rays !== 'no', () => set({ rays: l.rays === 'no' ? 'yes' : 'no' }, l.rays === 'no' ? 'showed the rays' : 'hid the rays'), 'the rays')}>
+    </Tile>}
+    {l.rays !== 'no' && <Tile icon="rays" name="Rays" sub={l.rays === 'flow' ? 'where they go, on the whole' : 'every one'} {...t('rays')} side={eye(true, () => set({ rays: 'no' }, 'hid the rays'), 'the rays')}>
       <div className="chipset">{([['yes', 'every one'], ['flow', 'where they go, on the whole']] as const).map(([k, says]) => <button type="button" key={k} className={`chip${l.rays === k ? ' on' : ''}`} disabled={!may} onClick={() => set({ rays: k })}>{says}</button>)}</div>
-    </Tile>
-    <Tile icon="links" name="Edges between points" sub={l.links ? 'shown' : 'hidden'} faded={!l.links} side={eye(l.links, () => set({ links: !l.links }), 'the edges')} />
-    <Tile icon="fold" name="Folded points" sub={l.folded ? 'tied to what holds them' : 'hidden'} faded={!l.folded} side={eye(l.folded, () => set({ folded: !l.folded }), 'folded points')} />
-    <Tile icon="cut" name="Inside" sub={l.where ? `only where ${l.where}` : 'all of it'} faded={!l.where} {...t('where')} side={l.where ? eye(true, () => set({ where: '' }, 'showed all of it'), 'only this part') : undefined}>
+    </Tile>}
+    {l.links && <Tile icon="links" name="Edges between points" sub="shown" side={eye(l.links, () => set({ links: !l.links }), 'the edges')} />}
+    {l.folded && <Tile icon="fold" name="Folded points" sub="tied to what holds them" side={eye(l.folded, () => set({ folded: !l.folded }), 'folded points')} />}
+    {(l.where || sel === 'where') && <Tile icon="cut" name="Inside" sub={l.where ? `only where ${l.where}` : 'all of it'} faded={!l.where} {...t('where')} side={l.where ? eye(true, () => set({ where: '' }, 'showed all of it'), 'only this part') : undefined}>
       <Text label="Only where" value={l.where} check={reads} hint="everywhere" set={where => set({ where })} options={looking(there)} />
       <Gone fs={[l.where]} D={there.D} />
-    </Tile>
-    <Tile icon="shape" name="A shape beside it" sub={l.beside ? `${l.beside}, in green: not made by the rules` : 'none, to compare with'} faded={!l.beside} {...t('beside')} side={l.beside ? eye(true, () => set({ beside: '' }, 'took the shape away'), 'the shape') : undefined}>
+    </Tile>}
+    {(l.beside || sel === 'beside') && <Tile icon="shape" name="A shape beside it" sub={l.beside ? `${l.beside}, in green: not made by the rules` : 'none, to compare with'} faded={!l.beside} {...t('beside')} side={l.beside ? eye(true, () => set({ beside: '' }, 'took the shape away'), 'the shape') : undefined}>
       <Text label="A formula over the places" value={l.beside} check={reads} hint={there.D >= 3 ? 'z^2 / r^2 * exp(0 - r / 4)' : 'exp(0 - r / 4)'} set={beside => set({ beside })} />
-    </Tile>
+    </Tile>}
+    {may && <div className="more-layers" aria-label="Add a layer">{([
+      [l.points === 'nothing', 'look', 'Points', () => set({ points: 'lit' }, 'showed the points')],
+      [l.rays === 'no', 'rays', 'Rays', () => set({ rays: 'yes' }, 'showed the rays')],
+      [!l.links, 'links', 'Edges', () => set({ links: true }, 'showed the edges')],
+      [!l.folded, 'fold', 'Folded points', () => set({ folded: true }, 'showed folded points')],
+      [!l.where && sel !== 'where', 'cut', 'Only a part', () => setSel('where')],
+      [!l.beside && sel !== 'beside', 'shape', 'A shape beside it', () => setSel('beside')],
+    ] as [boolean, string, string, () => void][]).filter(x => x[0]).map(([, icon, name, act]) => <button type="button" key={name} title={`Add: ${name}`} onClick={act}><Icon of={icon as never} size={14} /><span>{name}</span></button>)}</div>}
     <Views link={link} view={view} />
     <p className="sentence tidy"><button type="button" className="link" onClick={() => view?.fit()}>all in view</button>{JSON.stringify(l) !== JSON.stringify({ ...LOOK, ...(l.strip ? { strip: l.strip } : {}) }) && <> · <button type="button" className="link" disabled={!may} onClick={() => set(LOOK, 'saw it as it was')}>as it was</button></>} · <Describe link={link} kind="look" small="Say what to see" /></p>
   </>
