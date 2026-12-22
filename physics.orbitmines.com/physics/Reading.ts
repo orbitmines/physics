@@ -109,11 +109,12 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
       out.push({ does: 'send', rule: i, by, own: !words.includes('steps') }); return
     }
     if (words.includes('hand')) {
-      if (settle < 0) throw new NoField(`${rule.id} ${rule.name} hands rays on, but no rule lets them arrive: \`x.settle\``)
+      // With no rule of its own for it, what is handed on lands at the end of the pass that hands it (Kernel.ts `_land`).
+      const lands = settle < 0, land = () => lands ? p.world.kernels.find(k => k.kernel.name === `rule${i}_land`)!.run() : p.world.only(settle)
       const p = patch(small(theory, readings, {})), { of: l, space: s } = p.world, r = s.index('0,0,0') * 2 + (s.unit[0] > 0 ? 0 : 1), on = s.opposite[s.across[r]], back = s.opposite[s.across[s.opposite[r]]], went: boolean[] = [false]
-      for (let k = 0; k < K; k++) p.each(i, 2, () => p.put(r, every[k]), () => { if (l.arriving[on]) went[k + 1] = false; else if (l.arriving[back]) went[k + 1] = true; else throw new NoField(`${rule.id} ${rule.name} lands neither ahead nor behind`) })
+      for (let k = 0; k < K; k++) p.each(i, 2, () => p.put(r, every[k]), () => { const at = lands ? l.active : l.arriving; if (at[on]) went[k + 1] = false; else if (at[back]) went[k + 1] = true; else throw new NoField(`${rule.id} ${rule.name} lands neither ahead nor behind`) })
       const both: number[][][] = []
-      for (let x = 0; x <= K; x++) { both.push([]); for (let y = 0; y <= K; y++) { const row = zero(K + 1); p.clear(); for (const k of [x, y]) if (k) { l.arriving[r]++; for (const f of theory.carried) l[`arriving_${f}`][r] += every[k - 1][f] } p.world.only(settle); row[of(p.got(r))] = 1; both[x].push(row) } }
+      for (let x = 0; x <= K; x++) { both.push([]); for (let y = 0; y <= K; y++) { const row = zero(K + 1); p.clear(); for (const k of [x, y]) if (k) { l.arriving[r]++; for (const f of theory.carried) l[`arriving_${f}`][r] += every[k - 1][f] } land(); row[of(p.got(r))] = 1; both[x].push(row) } }
       out.push({ does: 'move', both, rule: i, back: went, turns: words.includes('turns'), keeps: words.includes('keeps'), steered: words.includes('steered'), settle }); return
     }
     throw new NoField(`${rule.id} ${rule.name} is none of what a field can follow: meeting, making, sending, moving, arriving`)

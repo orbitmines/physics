@@ -142,6 +142,8 @@ class Lowering {
   private draws = 0
   private next() { if (this.draws > 13) this.no('A rule draws at most fourteen times'); return this.salt * 16 + this.draws++ }
   private lit(n: string, then?: boolean) { const c = this.fresh(); this.out.push(`${c} := 0`); this.loop(n, (_, r) => this.out.push(`${c} = ${c} + ${then ? 'was' : 'active'}[${r}]`)); return c }
+  /** Whether a ray was handed onto another: it is there once every ray of the pass has been handed on. */
+  handed = false
   /** Whether a rule reads what stood when the tick began: then that is kept at the start of each tick. */
   reads_was = false
 
@@ -243,6 +245,7 @@ class Lowering {
         if (to.is === 'turns') { this.turning = true; return }
         if (to.is === 'keeps') { this.keeping = true; return }
         if (to.is !== 'ray' && to.is !== 'boundary') return this.no('A ray is handed onto a ray')
+        this.handed = true
         return this.land(r, to.r)
       }
     }
@@ -541,6 +544,11 @@ met[n] = met[n] + 2
     K(`${name}_held`, 'points', 'last[n] = 0\nnewest[n] = 0'),
     K(`${name}_newest`, 'points', 'k := into[n]\nif k >= 0 {\nnewest[k] = max(newest[k], folded_at[n] + 1)\n}'),
     K(`${name}_last`, 'points', 'k := into[n]\nif k >= 0 {\nif newest[k] == folded_at[n] + 1 {\nlast[k] = max(last[k], n + 1)\n}\n}'))
+  // A ray handed on is there once every ray has been handed (all step at once, none sees another half done): unless a rule of its
+  // own says when (`x.settle`, the older G/4), it lands at the end of the pass that handed it.
+  if (l.handed && !theory.rules.some(r => JSON.stringify(r.body).includes('"settle"'))) {
+    const m = new Lowering(theory, readings, i + 1, 'r'); m.act({ is: 'ray', r: 'r' }, 'settle', []); out.push(K(`${name}_land`, 'rays', m.out.join('\n')))
+  }
   return out
 }
 
