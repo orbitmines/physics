@@ -293,10 +293,6 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 /* a law wider than its column scrolls inside itself; the column never scrolls sideways */
 aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; scrollbar-width: thin }
 .key { left: calc(var(--room-l, 0px) + 10px); bottom: 98px }
-/* the tools, at the left edge of the world, as in a drawing program */
-.toolstrip { position: absolute; left: calc(var(--room-l, 0px) + 8px); top: 62px; display: flex; flex-direction: column; gap: 2px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; z-index: 3 }
-.toolstrip button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--soft); cursor: pointer }
-.toolstrip button:hover { background: #ffffff12; color: var(--text, #fff) } .toolstrip button.on { background: #4a3111f0; color: var(--on) }
 /* what is not shown is not a tile: one row to put a layer on */
 .more-layers { display: flex; flex-wrap: wrap; gap: 4px } .more-layers button { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px dashed var(--line); border-radius: 8px; background: none; color: var(--soft); font-size: 11.5px; cursor: pointer } .more-layers button:hover { border-style: solid; color: var(--text, #fff) } .more-layers button::before { content: '+'; opacity: .7 }
 /* what the rules leave open: a card at the end of the rules, folded */
