@@ -27,8 +27,8 @@ Ordered within each part by how much it is in the way.
 - [ ] Every tile: right click gives the same dial as on the stage (copy, take away, reset, ask about it).
 - [x] Undo and redo in the top bar, with what they would take back written in their title.
 - [ ] A key for everything, and `?` shows them all, drawn on a picture of the screen.
-- [ ] The speed of playing scrubbed in place (*8 a second*), and a tick typed to go to.
-- [ ] Things done by hand marked on the play bar where they happen; clicked, the stage goes there.
+- [x] A tick typed or dragged to go to (the speed was already a slider in place).
+- [x] Things done by hand marked on the play bar where they happen; clicked, the stage goes there.
 - [ ] Camera: views kept by name (*from above*, *along x*), and the view kept with the project.
 - [ ] Selections kept by name, used anywhere a formula of points is asked for.
 - [ ] Each body: duplicate, mirror (along each axis there is), and turn over its sign, from its dial.
