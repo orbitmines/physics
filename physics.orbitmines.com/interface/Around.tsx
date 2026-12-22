@@ -7,8 +7,11 @@ import { COLOURS } from './View.ts'
 import { Button } from './parts.tsx'
 
 /** What the colours stand for. */
-export function Key({ look, rays, fields, beside, hidden, part, all }: { part: string, all: () => void, look: string, rays: string, fields: string[], beside: boolean, hidden: boolean }) {
-  if (hidden) return null; const on: [string, string][] = [], says: Record<string, [string, string][]> = { lit: [[COLOURS.point, 'how much is lit']], polarity: [[COLOURS.plus, '+'], [COLOURS.minus, '−']], charge: [[COLOURS.charge, 'charge +'], [COLOURS.against, 'charge −']], folds: [[COLOURS.fold, 'folds']], density: [[COLOURS.point, 'more points held']], space: [[COLOURS.point, 'space']], met: [[COLOURS.plus, 'space gone here']], made: [[COLOURS.minus, 'space made here']], flow: [] }; on.push(...says[look] ?? [])
+export function Key({ look, rays, fields, beside, hidden, part, all, field = false }: { part: string, all: () => void, look: string, rays: string, fields: string[], beside: boolean, hidden: boolean, field?: boolean }) {
+  if (hidden) return null; const on: [string, string][] = []
+  // The field is drawn as how it differs from the vacuum (View.ts): so is its key.
+  if (field && ['lit', 'folds', 'density', 'space', 'flow'].includes(look)) on.push([look === 'folds' ? COLOURS.fold : COLOURS.point, `more ${look === 'lit' ? 'lit' : look === 'flow' ? 'flow' : look === 'folds' ? 'folds' : 'space'} than the vacuum`], [COLOURS.below, 'less than the vacuum'])
+  const says: Record<string, [string, string][]> = { lit: [[COLOURS.point, 'how much is lit']], polarity: [[COLOURS.plus, '+'], [COLOURS.minus, '−']], charge: [[COLOURS.charge, 'charge +'], [COLOURS.against, 'charge −']], folds: [[COLOURS.fold, 'folds']], density: [[COLOURS.point, 'more points held']], space: [[COLOURS.point, 'space']], met: [[COLOURS.plus, 'space gone here']], made: [[COLOURS.minus, 'space made here']], flow: [] }; if (!on.length) on.push(...says[look] ?? [])
   if (rays !== 'no' && fields.includes('polarity') && look !== 'polarity') on.push([COLOURS.plus, 'ray +'], [COLOURS.minus, 'ray −']); if (rays !== 'no' && fields.includes('charge') && look !== 'charge') on.push([COLOURS.charge, 'ray, charge +'], [COLOURS.against, 'ray, charge −']); if (beside) on.push([COLOURS.beside, 'a formula, not the rules'])
   return <p className="key">{on.map(([c, s]) => <span key={s}><i style={{ background: c }} />{s}</span>)}{part && <button type="button" className="chip" title="Show all of space" onClick={all}>only where {part} ×</button>}</p>
 }

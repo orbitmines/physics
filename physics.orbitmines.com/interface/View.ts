@@ -12,9 +12,9 @@ import { onLine } from '../session/Strip.ts'
 import { StripStage, painter } from './StripStage.ts'
 
 type RGB = [number, number, number]
-export const PLUS: RGB = [1, .33, .33], MINUS: RGB = [.36, .4, 1], POINT: RGB = [1, .62, .16], CHARGE: RGB = [1, .8, .2], AGAINST: RGB = [.15, .85, .9], BESIDE: RGB = [.3, .95, .55], FOLD: RGB = [.85, .4, 1]
+export const BELOW: RGB = [.3, .62, 1], PLUS: RGB = [1, .33, .33], MINUS: RGB = [.36, .4, 1], POINT: RGB = [1, .62, .16], CHARGE: RGB = [1, .8, .2], AGAINST: RGB = [.15, .85, .9], BESIDE: RGB = [.3, .95, .55], FOLD: RGB = [.85, .4, 1]
 const css = (c: RGB) => `rgb(${c.map(x => Math.round(x * 255)).join(',')})`
-export const COLOURS = { plus: css(PLUS), minus: css(MINUS), point: css(POINT), charge: css(CHARGE), against: css(AGAINST), beside: css(BESIDE), fold: css(FOLD) }
+export const COLOURS = { plus: css(PLUS), minus: css(MINUS), point: css(POINT), charge: css(CHARGE), against: css(AGAINST), beside: css(BESIDE), fold: css(FOLD), below: css(BELOW) }
 
 const POINTS = [`#version 300 es
 layout(location=0) in vec3 at; layout(location=1) in vec4 colour; layout(location=2) in float size;
@@ -162,13 +162,21 @@ export class View {
       }
       values[n] = v; tones[n] = tone; if (m.source[n] < 0) most = Math.max(most, v)
     }
+    // A field is everywhere a little, and drawn as it is it is a fog. What it says is where it differs from the vacuum: so it is
+    // drawn as that, more than the vacuum's own mean warm and less cool, the largest difference strongest. Bodies are left out of the mean.
+    const relative = field && ['lit', 'folds', 'density', 'space', 'flow'].includes(look.points)
+    if (relative) {
+      let sum = 0, k = 0; for (let n = 0; n < P; n++) if (tones[n] && m.source[n] < 0) { sum += values[n]; k++ }
+      const base = k ? sum / k : 0; most = 0
+      for (let n = 0; n < P; n++) if (tones[n]) { const dv = values[n] - base; values[n] = Math.abs(dv); if (dv < 0) tones[n] = BELOW; if (m.source[n] < 0) most = Math.max(most, values[n]) }
+    }
     // Signs that nearly cancel are still to be seen: what is strongest is drawn as strongest, except for how much is lit, which has a whole.
-    const whole = look.points === 'lit' && !exposure ? 1 : most || 1, dense = Math.min(1, (flat ? 9000 : 2600) / Math.max(1, seen)) ** (flat ? .3 : .55), strength = look.strength * bright, near = step
+    const whole = look.points === 'lit' && !exposure && !relative ? 1 : most || 1, dense = Math.min(1, (flat ? 9000 : 2600) / Math.max(1, seen)) ** (flat ? .3 : .55), strength = look.strength * bright, near = step
     for (let n = 0; n < P; n++) if (see(n)) {
       if (m.into[n] >= 0 && look.points !== 'nothing' && !look.folded && m.source[n] < 0) continue
       const v = values[n] / whole, body = m.source[n] >= 0, t = tones[n]
       if (body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(1, .72, .35, .95); size.push(.85 * near * look.size) }
-      if (t && v > .004 && !(body && look.points !== 'density')) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...t, Math.min(1, v ** .8 * strength * dense)); size.push((flat ? 1.02 : .35 + .55 * Math.sqrt(v)) * near * look.size) }
+      if (t && v > .004 && !(body && look.points !== 'density')) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...t, Math.min(1, v ** (relative ? .45 : .8) * strength * dense)); size.push((flat ? 1.02 : .35 + .55 * Math.sqrt(v)) * near * look.size) }
       else if (look.dark && !body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(.55, .55, .65, .5 * Math.max(.35, dense)); size.push(.14 * near * look.size) }
       if (this.besides && this.besides[n] > .03) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...BESIDE, this.besides[n] * .55); size.push(.3 * near) }
     }
@@ -176,12 +184,16 @@ export class View {
     if (look.rays !== 'no') {
       const thin = Math.min(1, 60000 / Math.max(1, seen * W)) ** .5, every = Math.max(1, Math.ceil(seen * W / 700000))
       if (look.rays === 'flow') for (let n = 0; n < P; n++) { if (!see(n)) continue; let x = 0, y = 0, z = 0; for (let d = 0; d < W; d++) { const r = n * W + d, l = field ? m.rays[r] / 255 : +(m.rays[r] > 0), u = (extra ? r : d) * 3; x += l * unit[u]; y += l * unit[u + 1]; z += l * unit[u + 2] } const k = 2 * step / 256 / W, l = Math.hypot(x, y, z) * k; if (l > .01) rays.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], x * k, y * k, z * k, ...POINT, Math.min(1, .35 + l)) }
-      else for (let n = 0; n < P; n++) { if (!see(n)) continue; if (every > 1 && n % every) { hidden++; continue }
+      else {
+      // The field's ways likewise: only where more comes than in the vacuum, as strongly as the most there is.
+      let base = 0, top = 1; if (field) { let sum = 0, k = 0, hi = 0; for (let n = 0; n < P; n++) if (see(n) && m.source[n] < 0) for (let d = 0; d < W; d++) { const l = m.rays[n * W + d] / 255; sum += l; k++; hi = Math.max(hi, l) } base = k ? sum / k : 0; top = Math.max(1e-6, hi - base) }
+      for (let n = 0; n < P; n++) { if (!see(n)) continue; if (every > 1 && n % every) { hidden++; continue }
         for (let d = 0; d < W; d++) {
-          const r = n * W + d, l = field ? m.rays[r] / 255 : +(m.rays[r] > 0); if (l < .02) continue; const o = space.across[r], q = Math.floor(o / W)
+          const r = n * W + d, l = field ? (m.rays[r] / 255 - base) / top : +(m.rays[r] > 0); if (l < (field ? .05 : .02)) continue; const o = space.across[r], q = Math.floor(o / W)
           let x: number, y: number, z: number; if (o >= 0 && space.drawn !== space.at) { x = drawn[q * 3] - drawn[n * 3]; y = drawn[q * 3 + 1] - drawn[n * 3 + 1]; z = drawn[q * 3 + 2] - drawn[n * 3 + 2]; const long = Math.hypot(x, y, z); if (long > 6 * step) { x *= step / long; y *= step / long; z *= step / long } } else { const u = (extra ? r : d) * 3; if (extra && o >= 0 && d >= space.WAYS) { x = drawn[q * 3] - drawn[n * 3]; y = drawn[q * 3 + 1] - drawn[n * 3 + 1]; z = drawn[q * 3 + 2] - drawn[n * 3 + 2] } else { const k = space.setup.geometry === 'ways' ? step / 256 : 1, w = space.setup.geometry === 'ways' ? unit : offset; x = w[u] * k; y = w[u + 1] * k; z = w[u + 2] * k } }
           const p = polarity(r), c = charge(r), t: RGB = c ? c > 0 ? CHARGE : AGAINST : signed ? p > 0 ? PLUS : p < 0 ? MINUS : [.7, .7, .7] : [1, .86, .62]; rays.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], x, y, z, ...t, Math.min(1, l * strength * thin * (flat ? .95 : .8)))
         } }
+      }
     }
     this.seen = seen; void hidden
     { const lines = out.lines; if (look.folded && m.level === 'rays') for (let n = 0; n < P && lines.length < 200000; n++) { const h = m.into[n]; if (h >= 0 && see(n) && see(h)) { const l = Math.hypot(drawn[n * 3] - drawn[h * 3], drawn[n * 3 + 1] - drawn[h * 3 + 1], drawn[n * 3 + 2] - drawn[h * 3 + 2]); if (l < 8 * step) lines.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], drawn[h * 3], drawn[h * 3 + 1], drawn[h * 3 + 2]) } } }
