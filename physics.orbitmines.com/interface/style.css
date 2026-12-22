@@ -72,7 +72,7 @@ button.link { background: none; border: 0; padding: 0 2px; color: var(--accent, 
 .data .plot canvas { width: 100%; background: rgba(0,0,0,.25); border-radius: 6px } .data .plot select { background: transparent; color: inherit }
 .data .new { display: flex; flex-direction: column; gap: 6px; padding: 8px } .data textarea { font-family: ui-monospace, monospace; font-size: 11px }
 .data .plot canvas { position: static !important; inset: auto !important; display: block; width: 100% !important; height: 180px !important; transform: none !important; pointer-events: auto }
-aside.right.panel:has(.data) { overflow: auto; max-height: calc(100vh - 140px); width: 420px }
+aside.right.panel:not(.flowing):has(.data) { overflow: auto; max-height: calc(100vh - 140px); width: 420px }
 .stage .here { position: absolute; z-index: 5; width: 340px; max-height: 70%; overflow: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; text-align: left; cursor: default }
 .stage .here ol.hits { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px } .stage .here li { display: flex; flex-direction: column; gap: 4px }
 .stage .here .row { display: flex; gap: 6px; align-items: center } .stage .here .dim { opacity: .6 } .stage .here input[type=color] { width: 26px; height: 20px; padding: 0; border: 0; background: none }

@@ -22,7 +22,6 @@ export function Data({ link, open: wanted, opened }: { link: Link, open?: string
   const shown = (all ?? []).filter(d => !find || `${d.id} ${d.header.what ?? ''} ${d.kind}`.toLowerCase().includes(find.toLowerCase()))
   if (at) return <One link={link} id={at} about={all?.find(d => d.id === at)} back={() => pick(null)} />
   return <div className="data">
-    <h2>Data</h2>
     <p className="hint">Everything the pictures read, and what you add. Change a number and every picture reading it is made again.</p>
     <div className="row"><input placeholder="Find a dataset" value={find} onChange={e => setFind(e.target.value)} /><New link={link} made={pick} /></div>
     {bad && <p className="bad">{bad}</p>}
