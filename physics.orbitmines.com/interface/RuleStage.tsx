@@ -15,7 +15,7 @@ import { Stage, Tile, Scrub } from './Flow.tsx'
 import { Equation, Sides, tried } from './Rules.tsx'
 import type { Link } from './Link.ts'
 import { RestsOnIt } from './Theorems.tsx'
-import { RuleBuild } from './RuleBuild.tsx'
+import { RulePatch } from './RulePatch.tsx'
 
 function useRule(link: Link, k: string) {
   const { graph, id } = link, version = graph.version(`${id}/theory`), entries = rulesOf(graph, id), i = entries.findIndex(e => e[0] === k)
@@ -37,7 +37,7 @@ export function RuleStage({ link, k, close, room }: { link: Link, k: string, clo
       <input className="rule-title" value={rule.name} disabled={!may} aria-label="Its name" onChange={e => link.done(`named ${rule.id}`, link.graph.set(at, { ...r, program: { ...rule, name: e.target.value } } as unknown as Value))} />
       <button type="button" className="switch" aria-pressed={r.on !== false} title={r.on === false ? 'Off: it is not run' : 'On'} disabled={!may} onClick={() => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, link.graph.set(at, { ...r, on: r.on === false } as unknown as Value))} /></header>
     {shown && <div className="rule-play" aria-label="what it does, happening"><div className={after ? 'faded' : ''}><Drawn of={shown.before} scale={56} /><small>before</small></div><span className="to">→</span><div className={after ? '' : 'faded'}>{shown.after.slice(0, 1).map((a, m) => <Drawn key={m} of={a.picture} scale={56} />)}<small>after{shown.after.length > 1 ? `, ${Math.round(shown.after[0].share * 100)}% of the time` : ''}</small></div></div>}
-    <RuleBuild link={link} t={t} i={i} k={k} rule={rule} />
+    <RulePatch link={link} t={t} i={i} k={k} rule={rule} />
     <h3>Every case it can meet{typeof all !== 'string' ? `: ${all.length}` : ''}</h3>
     {typeof all === 'string' ? <p className="bad">{all}</p> : <div className="cases big">{all.map((c, n) => <button type="button" key={n} className={`case${n === big ? ' on' : ''}`} onClick={() => setBig(n)}><Drawn of={c.before} scale={30} /><span className="to">→</span><span>{c.after.slice(0, 4).map((a, m) => <span key={m} className="after"><Drawn of={a.picture} scale={30} />{a.share < .999 && <small>{Math.round(a.share * 100)}%</small>}</span>)}{c.after.length > 4 && <small>and {c.after.length - 4} more</small>}</span>{c.note && <small className="note">{c.note}</small>}</button>)}{!all.length && <p className="note">Nothing changes in any case it can meet.</p>}</div>}
     <Describe link={link} kind="rule" of={k} />
