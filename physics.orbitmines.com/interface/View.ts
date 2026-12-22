@@ -166,7 +166,8 @@ export class View {
     // A field is everywhere a little, and drawn as it is it is a fog. What it says is where it differs from the vacuum: so it is
     // drawn as that, more than the vacuum's own mean warm and less cool, the largest difference strongest. Bodies are left out of the mean.
     // The rays averaged over time are a field as well (exposure), and drawn the same way, so the two can be held side by side.
-    const relative = (field || !!exposure) && ['lit', 'folds', 'density', 'space', 'flow'].includes(look.points)
+    // What meets and what is made are counted since the start, so they are a time average already: drawn the same way.
+    const relative = ((field || !!exposure) && ['lit', 'folds', 'density', 'space', 'flow'].includes(look.points)) || ['met', 'made'].includes(look.points)
     if (relative) {
       // The vacuum's own value is the middle one: a body's excess, however large, does not move it.
       const vs: number[] = []; for (let n = 0; n < P; n++) if (tones[n] && m.source[n] < 0) vs.push(values[n])
