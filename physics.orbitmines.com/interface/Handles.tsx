@@ -10,7 +10,7 @@ import type { SourceSetup } from '../physics/World.ts'
 import type { SpaceSetup } from '../physics/Space.ts'
 import { selected } from '../physics/Space.ts'
 import { respace } from '../session/Session.ts'
-import { moved } from '../session/Offers.ts'
+import { moved, scaled, tidy } from '../session/Offers.ts'
 
 /** Redrawn every frame the camera or the canvas moves. */
 function useFrame(view: View | null) {
@@ -62,7 +62,7 @@ export function SpaceEnds({ link, view }: { link: Link, view: View }) {
  * from there on (Offers `moved`), so it is the same shape, moved by whole steps. A body of named points is moved point by point.
  */
 export function BodyMove({ link, view, k }: { link: Link, view: View, k: string }) {
-  useFrame(view); const sp = link.space, s = link.graph.at(`${link.id}/sources/${k}`).one?.value as SourceSetup | undefined, [now, setNow] = useState<[number, number] | null>(null)
+  useFrame(view); const k_ = k, sp = link.space, s = link.graph.at(`${link.id}/sources/${k}`).one?.value as SourceSetup | undefined, [now, setNow] = useState<[number, number] | null>(null), [size, setSize] = useState<number | null>(null)
   if (!sp || !s || !link.may.edit) return null
   let on: Uint8Array; try { on = selected(sp, s.points) } catch { return null }
   const c = [0, 0, 0], ca = [0, 0, 0]; let n = 0; for (let m = 0; m < sp.P; m++) if (on[m]) { for (let i = 0; i < 3; i++) { c[i] += sp.drawn[m * 3 + i]; ca[i] += sp.at[m * 3 + i] } n++ } if (!n) return null; for (let i = 0; i < 3; i++) { c[i] /= n; ca[i] /= n }
@@ -76,7 +76,14 @@ export function BodyMove({ link, view, k }: { link: Link, view: View, k: string 
     link.done(`moved ${s.name ?? 'a body'}`, link.graph.set(`${link.id}/sources/${k}`, { ...s, points: { ...s.points, ...(s.points.where ? { where: moved(s.points.where, by, D) } : {}), ...(at ? { at } : {}) } } as unknown as Value))
   }
   const p = now ?? a
+  // Its size: a ring through its farthest point, dragged out or in. Only a body given by a formula can be sized.
+  let far = 0; for (let m = 0; m < sp.P; m++) if (on[m]) { const q = view.screen(sp.drawn[m * 3], sp.drawn[m * 3 + 1], sp.drawn[m * 3 + 2]); if (q) far = Math.max(far, Math.hypot(q[0] - a[0], q[1] - a[1])) }
+  far = Math.max(far, 14)
+  const ring = size ?? far, sizeIt = !!s.points.where && !now
   return <svg className="handles" aria-label={`move ${s.name ?? 'the body'}`}>
+    {sizeIt && <circle cx={a[0]} cy={a[1]} r={ring + 6} className="grip ring" onPointerDown={e => { e.stopPropagation(); (e.currentTarget as Element).setPointerCapture(e.pointerId); setSize(far) }}
+      onPointerMove={e => { if (size === null) return; const r = box(); setSize(Math.max(4, Math.hypot(e.clientX - r.left - a[0], e.clientY - r.top - a[1]) - 6)) }}
+      onPointerUp={() => { if (size === null) return; const k = size / far; setSize(null); if (Math.abs(k - 1) > .03) link.done(`made ${s.name ?? 'a body'} ${k > 1 ? 'larger' : 'smaller'}`, link.graph.set(`${link.id}/sources/${k_}`, { ...s, points: { ...s.points, where: tidy(scaled(s.points.where!, +k.toFixed(2), ca.map(v => Math.round(v * 100) / 100), D)) } } as unknown as Value)) }}><title>Drag the ring: {s.name ?? 'the body'} larger or smaller{size !== null ? ` (×${(size / far).toFixed(2)})` : ''}</title></circle>}
     {now && <line x1={a[0]} y1={a[1]} x2={p[0]} y2={p[1]} className="axis-line" />}
     <g transform={`translate(${p[0]} ${p[1]})`} className="grip move" onPointerDown={e => { e.stopPropagation(); (e.currentTarget as Element).setPointerCapture(e.pointerId); setNow(a) }}
       onPointerMove={e => { if (!now) return; const r = box(); setNow([e.clientX - r.left, e.clientY - r.top]) }} onPointerUp={() => { if (!now) return; const q = now; setNow(null); drop(q[0], q[1]) }}>

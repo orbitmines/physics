@@ -129,6 +129,17 @@ export function moved(f: string, d: number[], D: number): string {
 export function tidy(f: string): string {
   const n = (v: number) => String(+v.toFixed(3))
   let was
-  do { was = f; f = f.replace(/\(([xyz]) ([+-]) (\d+(?:\.\d+)?)\) ([+-]) (\d+(?:\.\d+)?)(?![\d.*\/^])/g, (_, a, s1, v1, s2, v2) => { const v = (s1 === '-' ? -1 : 1) * +v1 + (s2 === '-' ? -1 : 1) * +v2; return v ? `${a} ${v < 0 ? '-' : '+'} ${n(Math.abs(v))}` : a }) } while (f !== was)
+  do { was = f; f = f.replace(/\(([xyz]) ([+-]) (\d+(?:\.\d+)?)\) ([+-]) (\d+(?:\.\d+)?)(?![\d.*\/^])/g, (_, a, s1, v1, s2, v2) => { const v = (s1 === '-' ? -1 : 1) * +v1 + (s2 === '-' ? -1 : 1) * +v2; return v ? `${a} ${v < 0 ? '-' : '+'} ${n(Math.abs(v))}` : a })
+    // `(A - c) + c` is A, for A of at most one level of brackets: what sizing round a middle leaves.
+    f = f.replace(/\(((?:\([^()]*\)|[^()])*?) - (\d+(?:\.\d+)?)\) \+ \2(?![\d.*\/^])/g, '$1').replace(/\(((?:\([^()]*\)|[^()])*?) \+ (\d+(?:\.\d+)?)\) - \2(?![\d.*\/^])/g, '$1')
+  } while (f !== was)
   return f
+}
+/** The same shape, `k` times as large round `c` (in the numbers formulas read): `x` read as `(x - cx) / k + cx`, all at once. */
+export function scaled(f: string, k: number, c: number[], D: number): string {
+  if (!f.trim() || Math.abs(k - 1) < 1e-3) return f
+  const n = (v: number) => String(+v.toFixed(3)), axis = (a: string, i: number) => { const ci = +(c[i] ?? 0).toFixed(3); return ci ? `((${a} ${ci < 0 ? '+' : '-'} ${n(Math.abs(ci))}) / ${n(k)} ${ci < 0 ? '-' : '+'} ${n(Math.abs(ci))})` : `(${a} / ${n(k)})` }
+  const X = axis('x', 0), Y = D > 1 ? axis('y', 1) : 'y', Z = D > 2 ? axis('z', 2) : 'z', R = `hypot(${[X, Y, Z].slice(0, D).join(', ')})`
+  const to: Record<string, string> = { x: X, y: Y, z: Z, r: c.slice(0, D).every(v => !+(v ?? 0).toFixed(3)) ? `(r / ${n(k)})` : R, φ: `atan2(${Y}, ${X})`, θ: D < 3 ? `atan2(${Y}, ${X})` : `acos(${Z} / max(${R}, 0.000000001))` }
+  return f.replace(/(?<![\p{L}\p{N}_.])([xyzrθφ])(?![\p{L}\p{N}_(])/gu, a => to[a])
 }

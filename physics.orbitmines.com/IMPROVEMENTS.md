@@ -150,15 +150,17 @@ The frame stays as you set it: rules on the left; one column on the right for ho
 ## D. What cannot be controlled yet: the gaps to full editor control
 Checked against what a project holds (session/Session.ts, physics/World.ts, physics/Space.ts) and what the page can change:
 1. **Colour, opacity and blending of the world's layers.** These were asked for and exist only for pictures. The world has size and strength only. → Each layer (points, rays, edges, folded, shape) gets its colour, opacity and blend, and the order of the layers by dragging.
-2. **Moving, sizing and turning on the world.** Only the momentum arrow and the ends of space have handles. → A body is dragged on the world to move it, dragged by its edge to size it, and turned (its shape formula is rewritten). The same goes for the cut (*only a part*) and the shape beside it.
+2. (moving a body: in, ee391d22; sizing, turning, the cut and the shape: to do) **Moving, sizing and turning on the world.** Only the momentum arrow and the ends of space have handles. → A body is dragged on the world to move it, dragged by its edge to size it, and turned (its shape formula is rewritten). The same goes for the cut (*only a part*) and the shape beside it.
 3. (in) **Playing a stretch.** A world's clock has *until* and *loop* that nothing on the page sets (pictures have them). → Start and end marks on the play bar, and a loop switch.
 4. (in; the rows are not fitted into view yet: View.ts, the other session's) **History as rows.** `Look.history` (past ticks drawn beside the one shown) exists and is not reachable from the world → a layer *Earlier ticks*, with how many.
-5. **Written graphs.** The points and edges of a written graph can't be edited as text, only with Join and Part → the text in the Space tile.
+5. (wrong: already there, the Space tile's Edges text) **Written graphs.** The points and edges of a written graph can't be edited as text, only with Join and Part → the text in the Space tile.
 6. **The rays' fields.** Only polarity and charge can be turned on; a theory can't be given another field → *+ a field* with its name and values, written into the theory.
 7. **Theorems.** Every derived law can be read and proved again; a new question can't be posed → *+ a question* on the left (what to derive), proved by the repository's prover.
 8. **Pictures from nothing.** Every picture comes from the repository; a new one can't be started, and a world can't be kept as a picture → *Keep as a picture* in the world's wheel, which writes it beside the seed as the repository's pictures are.
 9. **Two projects side by side** (still to do from round 1).
 10. **A rule drawn from nothing**, starting from an empty before → after (still to do from round 1).
+
+**The limit under D6, D7 and D10.** The editor can only say what the kernel can run. A rule is one of five drawable kinds (two rays meet, a dark point, a ray goes on, a body sends, a body goes), each with its chips. A ray's fields are polarity and charge, known by name in physics/Kernel.ts. Theorems come from the repository's prover. So a rule from nothing, a new field and a new question all need the kernel to run any Ray rule (or the prover to be asked from here) before the editor can offer them. That is engine work in physics/, the other session's, and the biggest gap to full control.
 
 ## Order of work
 D1, D2, D3, D4 and B1, B2 first: these are the gaps you meet in every project. Then D5–D10, then C.
