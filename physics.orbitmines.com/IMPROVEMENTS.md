@@ -21,6 +21,8 @@ Ordered within each part by how much it is in the way.
 - [x] Esc closes one thing a press, the nearest first: a sheet, the projects, the bare world, a tool or choice, a rule or theorem on the stage, a side panel, the conversation. (The states stay apart; Esc now agrees with all of them.)
 - [x] Out of main.tsx: the key of colours, the column edge, the key sheet and the find box (Around.tsx); handles on the world (Handles.tsx).
 
+- [x] The project panel's own theorem list (a second way to the same theorems) is gone: theorems open on the stage, and each one's generated page from its flow.
+
 ## Total control
 
 - [ ] Every number in a tile can be scrubbed, typed, and reset to what it was (double click).

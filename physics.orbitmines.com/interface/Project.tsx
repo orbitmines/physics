@@ -9,8 +9,7 @@ type Entry = { path: string, bytes: number, changed?: string }
 type Repo = { root: string, branch: string, ahead: number, files: { path: string, how: string }[], sources: Entry[], commands: { id: string, name: string, about: string, names: string }[] }
 type File = { path: string, text: string, write: boolean, when: number }
 type Job = { id: number, what: string, names: string[], by: string, from: number, to?: number, code?: number | null, waits?: boolean, stopped?: boolean, said: number, last: string }
-type Theorem = { id: string, asks: string, answers: { theory: string, says: string, law?: string, stands: boolean, missing: number, steps: number }[] }
-const TABS = [['sources', 'Sources'], ['run', 'Run'], ['theorems', 'Theorems'], ['changes', 'Changes']] as const
+const TABS = [['sources', 'Sources'], ['run', 'Run'], ['changes', 'Changes']] as const
 type Tab = typeof TABS[number][0]
 /** What was written and not saved, by path: kept while the panel is closed. */
 const unsaved = new Map<string, { text: string, when: number }>()
@@ -25,12 +24,12 @@ export function Project({ link }: { link: Link }) {
   useEffect(() => { void look(); const t = setInterval(look, busy ? 1000 : 5000); return () => clearInterval(t) }, [look, busy]); const was = useRef(busy); useEffect(() => { if (was.current && !busy) read(); was.current = busy }, [busy, read])
   const start = (what: string, names: string[] = []) => link.ask('repo_start', { what, names }).then(() => { setTab('run'); return look() }, e => setBad(saidOf(e)))
   const open = (path: string, line?: number) => { setAt({ path, line }); setTab('sources') }
-  if (!link.here) return <div className="project"><p className="note">The repository's files are on the computer that runs this, and are managed from there.</p><Theorems link={link} /></div>
+  if (!link.here) return <div className="project"><p className="note">The repository's files are on the computer that runs this, and are managed from there. What follows from the rules is under them, on the left.</p></div>
   return <div className="project">
     {repo && <p className="note">{repo.root}, on {repo.branch}</p>}
     <div className="tabs" role="tablist">{TABS.map(([t, says]) => <button type="button" role="tab" aria-selected={tab === t} key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{says}{t === 'changes' && repo?.files.length ? ` ${repo.files.length}` : t === 'run' && busy ? ' …' : ''}</button>)}</div>
     {bad && <p className="bad">{bad}</p>}
-    {tab === 'sources' ? <Sources link={link} repo={repo} at={at} open={open} close={() => setAt(null)} changed={read} generate={() => start('pictures')} /> : tab === 'run' ? <Run link={link} repo={repo} jobs={jobs} start={start} look={look} /> : tab === 'theorems' ? <Theorems link={link} open={open} /> : <Changes link={link} repo={repo} changed={read} open={open} />}
+    {tab === 'sources' ? <Sources link={link} repo={repo} at={at} open={open} close={() => setAt(null)} changed={read} generate={() => start('pictures')} /> : tab === 'run' ? <Run link={link} repo={repo} jobs={jobs} start={start} look={look} /> : <Changes link={link} repo={repo} changed={read} open={open} />}
   </div>
 }
 
@@ -84,16 +83,6 @@ function Printed({ link, id }: { link: Link, id: number }) {
   useEffect(() => { let on = true, t: ReturnType<typeof setTimeout>; const read = () => { link.ask<{ lines: string[], to?: number }>('repo_printed', { id }).then(p => { if (!on) return; setLines(p.lines); if (!p.to) t = setTimeout(read, 800) }, () => { if (on) t = setTimeout(read, 3000) }) }; read(); return () => { on = false; clearTimeout(t) } }, [link, id])
   useEffect(() => { if (stick.current && box.current) box.current.scrollTop = box.current.scrollHeight }, [lines])
   return <pre className="printed" ref={box} onScroll={e => { const b = e.currentTarget; stick.current = b.scrollHeight - b.scrollTop - b.clientHeight < 30 }}>{lines.join('\n') || 'Nothing was printed yet'}</pre>
-}
-
-// ---- Theorems ----
-function Theorems({ link }: { link: Link, open?: (p: string) => void }) {
-  const [all, setAll] = useState<Theorem[] | null>(null), [bad, setBad] = useState(''), [find, setFind] = useState(''), [at, setAt] = useState<string | null>(null)
-  useEffect(() => { link.ask<Theorem[]>('theorems').then(setAll, e => setBad(saidOf(e))) }, [link, link.anew])
-  if (at) return <><div className="row"><Button small icon="back" title="All theorems" act={() => setAt(null)} /><b className="path">{at}</b></div><iframe className="theorem" title={at} sandbox="allow-scripts" src={`/theorem/${encodeURIComponent(at)}?t=${encodeURIComponent(link.ticket)}`} /></>
-  const f = find.trim().toLowerCase()
-  return <><p className="note">What the rules come to, each derived by the repository's prover. Open one for every step of it.</p><input placeholder="Find a theorem" aria-label="Find a theorem" value={find} onChange={e => setFind(e.target.value)} />{bad && <p className="bad">{bad}</p>}
-    {!all ? !bad && <p className="note">Reading<i className="dots" /></p> : <ul className="theorems">{all.filter(t => !f || JSON.stringify(t).toLowerCase().includes(f)).map(t => <li key={t.id}><button type="button" onClick={() => setAt(t.id)}><b>{t.id}</b>{t.asks && <span>{t.asks}</span>}{t.answers.map((a, i) => a.law ? <div key={i} className={a.stands ? 'law' : 'law dim'}>{t.answers.length > 1 && <small>{a.theory} </small>}<span dangerouslySetInnerHTML={{ __html: a.law }} /></div> : <code key={i} className={a.stands ? '' : 'dim'}>{t.answers.length > 1 ? `${a.theory}: ` : ''}{a.says || 'no law follows'}{!a.stands && a.says ? ' (does not stand)' : ''}</code>)}</button></li>)}</ul>}</>
 }
 
 // ---- What was changed ----
