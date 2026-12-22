@@ -26,13 +26,12 @@ export function Edge({ side }: { side: 'left' | 'right' }) {
     addEventListener('pointermove', move); addEventListener('pointerup', up) }} />
 }
 /** Every key there is, on one sheet: `?` opens it. */
-export function Keys({ close, tools }: { close: () => void, tools: readonly (readonly [string, string, string])[] }) {
+export function Keys({ close }: { close: () => void }) {
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); close() } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
   const groups: [string, [string, string][]][] = [
     ['Time', [['Space', 'play, stop'], ['.', 'one tick on'], [',', 'one tick back'], ['0', 'to the start'], ['/', 'one rule at a time']]],
     ['Looking', [['F', 'all in view'], ['H', 'only the world, and back'], ['drag', 'turn it'], ['right drag, shift', 'shift it'], ['scroll', 'come closer']]],
-    ['Doing', tools.slice(0, 9).map(([, n], i) => [String(i + 1), n] as [string, string])],
-    ['Anywhere', [['Ctrl K', 'find anything'], ['Ctrl Z', 'take back'], ['Ctrl Shift Z', 'do again'], ['Esc', 'back, close'], ['right click', 'what can be done with it'], ['?', 'these keys']]],
+    ['Anywhere', [['Ctrl K', 'find anything'], ['Ctrl Z', 'take back'], ['Ctrl Shift Z', 'do again'], ['Esc', 'back, close'], ['right click', 'what can be done round it'], ['?', 'these keys']]],
   ]
   return <div className="cover" onClick={e => { if (e.target === e.currentTarget) close() }}><div className="panel keys-sheet" role="dialog" aria-label="Keys"><header><h2>Keys</h2><i /><Button icon="close" small title="Close (Esc)" act={close} /></header>
     <div className="keys-groups">{groups.map(([g, ks]) => <section key={g}><h3>{g}</h3>{ks.map(([k, s]) => <p key={k}><kbd>{k}</kbd><span>{s}</span></p>)}</section>)}</div></div></div>
