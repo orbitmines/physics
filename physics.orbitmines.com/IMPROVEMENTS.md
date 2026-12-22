@@ -61,3 +61,64 @@ Ordered within each part by how much it is in the way.
 - [x] What the model changes is marked on the tile it changed as it changes it (the dot of what others changed).
 - [x] *Say what it should be* shows what was last asked about that same thing, with its answer, and what was said there before.
 - [ ] The model can be asked to explain anything chosen on the stage, a layer, a mark, a step of a derivation.
+
+# Round 2: what is wrong, and how it is made better
+
+Found by opening twelve projects (1D, 2D, 3D, graph, torus, Möbius, field, expansion, hydrogen…) at 1440×900, 1180×760 and 820×900, every panel and tab, with the console watched; and by reading the code. Each line: what is wrong → how it is made better. Ticked when in.
+
+## Layout: what goes where on the screen
+- [ ] The play bar runs under the world's column at 1440 wide and less (it is centred on the window, not on the room between the columns) → centre it on the room between the columns, and as wide as that room allows.
+- [ ] The world is fitted to the whole window, so part of it lies under the columns (the 1D line runs under the rules) → fit it into the room between the columns.
+- [ ] At 820 wide the two columns cover the whole world → under ~1000 px only one column at a time; the other folds to its button.
+- [ ] The rules column stops 150 px above the bottom while the world's column goes to it → both end at the same line, just above the play bar's height.
+- [ ] The rules column scrolls sideways in every project (a card's header is wider than the card: a long name pushes ⋯ out; at 1180 it is gone) → names cut with … and the header never wider than its card.
+- [ ] The strip of a 1D world (*a strip, one lane*) is drawn small in the far left corner → fitted and centred like everything else.
+- [ ] The caption over the stage sits over the picture where the play bar is low → above the play bar, never over the middle.
+- [ ] The key of colours bottom left floats away from everything → beside the play bar's left end (the other session owns its content; only its place changes).
+
+## The rules column
+- [ ] *polarity* and *charge* beside "Rules" are unlabelled switches → say what they are: "rays carry: polarity · charge".
+- [ ] The theory's name is the largest input of the column, though it is rarely changed → the name written in place in the header (click to rename), *Theories* beside it.
+- [ ] Four tabs (Drawn, As text, Equation, Proved) take a row → kept, but smaller and with what each is in its title.
+- [ ] A card's sign chip reads `+⇄−` → "turns its sign".
+- [ ] The card header's ⇄ (turn round to text) and ⋯ are unexplained icons → ⇄ named *as text*, ⋯ kept (it opens the wheel).
+- [ ] A rule switched off looks almost like one switched on → greyed, and "not run" written on it.
+- [ ] *Another rule* lists kinds by name only → each with its small drawing.
+- [ ] *As text* wraps every line in a narrow column → the column widens while it is on text (or the text does not wrap, it scrolls).
+
+## The world's column
+- [ ] Every *Seen as* tile is always shown, also when off (*Edges between points: hidden*, *Inside: all of it*, *A shape beside it: none*) → only what is on is a tile; the rest is one row of small buttons to put them on.
+- [ ] *Folded points* is offered in a field run and on a graph where nothing folds → offered only where something can fold.
+- [ ] A body lit only by hand says "sends 0% of its ways" → says "sends nothing by itself; lit by hand at tick 0".
+- [ ] The tile *6 rules · on the left: click one to open it* says nothing about the rules → names them, and greys those not run.
+- [ ] *rays / field / both* chips float under *What the rules leave open*, apart from their tile → a tile *Run as* like the others.
+- [ ] *Say how it should run* and *Say what to see* are lone chips between stages → inside their tiles, as on the bodies.
+- [ ] *all in view · as it was · from above · the front · the side · keep this view* are two lines of links at the bottom of the layers → one tile *Seen from*, with the views kept.
+- [ ] *What is measured* and *Data* are at the very bottom, under every layer → kept, but measured numbers also shown small on the world (the last value of each) when measured.
+- [ ] Tile subtitles are cut with … (bodies' formulas) → the whole formula in the title, and shortened sensibly (where r < 1.8, z ≥ 0).
+- [ ] Adding a body is a lone body icon in the stage header → "+ a body" as a tile at the end of the bodies.
+
+## The world itself
+- [ ] A point's numbers need a click with the eye and show in a box far from the point → shown beside the point, following it.
+- [ ] Nothing says what a drag does until one tries → a one-line hint under the play bar for the tool that is on (there is one for tools other than Look; Look too, once).
+- [ ] The field level starts with almost nothing to see (two dim clusters) → the other session's rendering work.
+
+## Top bar
+- [ ] Folder, download and clock icons have no words → words beside them when there is room ("project", "take", "history").
+- [ ] The letter in a circle (who is here) does not say it is you → "you" in its title, and the others beside it.
+- [ ] The breadcrumb appears only on the stage → also for a picture (project › picture › layer).
+
+## Projects
+- [ ] Five sessions called *A magnet*, all alike, several never drawn → each says what it differs in from the preset (its changes), and empty untouched ones are marked as such.
+- [ ] No way to start an empty project → "Empty space" first among the ways to begin.
+- [ ] Sorted only by group → newest first within *Yours*, and a sort by name.
+- [ ] Dates only (12/22/2026) → "today 10:47", "yesterday".
+
+## Pictures
+- [ ] The home page starts the galaxy run on the graphics card at once and a 404 for borrowed data shows in the console → the home is drawn from what was kept; the run only on asking. The 404: borrowed data that is not there is said once, not fetched.
+- [ ] *Click a part to choose it · drag it, wheel to size it · right click…* is always written under a picture → once, until something is chosen.
+- [ ] A moving picture cannot be stepped to a frame → still to do (the painter draws in order).
+
+## Language and consistency
+- [ ] The same thing is called *project*, *session*, *world* and *setup* in different places → *project* everywhere a person sees it.
+- [ ] "Say what it should be / Say what it should do / Say which / Say what to see / Say how it should run" → one wording: "Ask for …".
