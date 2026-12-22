@@ -399,3 +399,21 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   dark single point 0±.0025; box 32 at 4/8/11: +.0034±.0039/+.0024±.0031/+.0003±.0038 - unresolved, and on beams. Not a round
   field, so not the root of rotation curves either. (Both changes - step before meeting, own-way relighting - would be rule
   changes; not proposed.)
+
+### 2026-12-23 — the withheld-ray root, with bodies of many points (scratch reading of 12-22 late night; `root2/mf.py`, `rprof2.ts`)
+- Same scratch reading (step before meeting, a dark line relights its own ways). Open space is copied by lighting the box's faces on
+  every way (a lit point fills every hole that reaches it: the rules' own sink). A mean field of my own (`mf.py`: ways independent,
+  /1 across an edge, every trade at its coin in random order, /2 per line, /S.1) against the rays (editor World on the card), box 32:
+  holes held 192 / 192 (one dark point), 20640 / 20688 (a dark ball of 257 points), 9027 / 9024 (67 points scattered in it),
+  3626 / 3632 (22): the levels agree to 0.2%. Without the lit faces holes pile up in the box (the root of the 12-22 entry).
+- (a) Not round. A body's holes run out along the 12 (1,1,0) lines and stay there: deficit on such a line 41.67e-3 = 1/24 from 5 to
+  14 (one way of 24 dark all along the line), the same for one dark point and for 257, on both levels. Off the lines: the (1,0,0)
+  lines get holes only where two beams cross and trade into them (the ball: .026-.023 from 8 to 12, rays; mean field .032-.028),
+  (2,1,0) falls to 0 within 8. A single hole cannot trade (a trade takes two dark ways at a point), and holes running apart never meet.
+- (b) No root near the body, no 1/R outside. On a beam the deficit does not fall with R at all (R^0) and does not depend on how many
+  points the body has (power 0): it counts lines through the body that are dark, as the pulse did (memory: covered lines).
+  Holes made: 192, 3626, 9027, 20640 for 1, 22, 67, 257 points: as the lines covered, not the root of anything.
+- Brightness: the body's points lit at b. Deficit on a beam (mean field) .0417 / .0208 for a point at b 0 / .5; .0386 / .0218 /
+  .0047 for the 67-point ball at b 0 / .5 / .9; holes 9027 / 4789 / 1036: all in proportion to (1 - b). So in this reading the
+  effect is what a body withholds, and emitting more makes it LESS: it cannot be read as the page's "mass = emission".
+- Pull (c): being measured on the rays (dark ball, test points on and off the beams, lit faces).
