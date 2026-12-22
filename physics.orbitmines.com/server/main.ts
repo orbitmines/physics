@@ -227,6 +227,9 @@ server.listen(config.port, config.host, () => {
   log(`Open ${config.url ?? `http://localhost:${config.port}`}${config.url ? `/#owner=${owner}  (yours: whoever has this link can do what you can)` : ''}`)
   if (!local) for (const a of addresses()) log(`Others on this network: http://${a}:${config.port}, with a link you share`)
   log(`For Claude Code: claude mcp add --transport http physics http://localhost:${config.port}/mcp`)
+  // Next, put together as it is asked for, answers no page's socket until a page is asked for: a page left open while this
+  // started again would wait on it for ever, and its connection here behind it. So one is asked for now.
+  if (developed) void fetch(`http://localhost:${config.port}/`).then(r => r.arrayBuffer()).catch(() => {})
 })
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { rays.stop(); models.close(); repo_.close(); store.close(); process.exit(0) })
 process.on('uncaughtException', e => log('uncaught:', e)); process.on('unhandledRejection', e => log('unhandled:', e))

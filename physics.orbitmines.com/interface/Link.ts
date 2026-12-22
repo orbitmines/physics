@@ -81,6 +81,8 @@ export class Link implements Instance {
   private connect() {
     const s = this.socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ray`); s.binaryType = 'arraybuffer'
     s.onopen = () => this.send({ hello: this.id, key: this.key, self: self(), name: this.name() })
+    // A connection the server took and never answered (as one made while it starts again can be) is let go and made anew: else the page waits on it for ever.
+    setTimeout(() => { if (this.socket === s && !this.joined && !this.gone) s.close() }, 5000)
     s.onclose = () => { this.socket = undefined; if (this.gone) return; this.joined = false; this.peers = []; this.host = ''; this.decide(); this.bump(); setTimeout(() => { if (!this.socket && !this.gone) this.connect() }, this.away = Math.min(8000, this.away * 1.6)) }
     s.onmessage = ({ data }) => typeof data === 'string' ? this.got(JSON.parse(data)) : void this.bytes(new Uint8Array(data as ArrayBuffer))
   }
@@ -153,7 +155,7 @@ export class Link implements Instance {
   private follows() {
     const to = this.graph.at(`${this.id}/goto`).one?.value as { id?: string, when?: number } | undefined
     if (!to?.id || (to.when ?? 0) <= this.since || to.id === this.id || this.going) return
-    this.going = true; void fetch(`/goto?id=${encodeURIComponent(to.id)}`).then(r => r.ok ? r.json() : Promise.reject(new Error())).then((x: { link: string }) => location.assign(x.link)).catch(() => { this.going = false })
+    this.going = true; void fetch(`/goto?id=${encodeURIComponent(to.id)}`).then(r => r.ok ? r.json() : Promise.reject(new Error())).then((x: { link: string }) => location.assign(x.link)).catch(() => { setTimeout(() => { this.going = false; this.follows() }, 2000) })
   }
   private load(from?: Uint8Array, tick?: number) {
     if (!this.graph.has(`${this.id}/space`)) return

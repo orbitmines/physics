@@ -33,9 +33,12 @@ export type Shape = { over: 'ray' | 'point' | 'source' | 'source way', each: num
 /** Every list of whole numbers a world of this theory keeps, in order. */
 export function lists(theory: Theory): Record<string, Shape> {
   const ray: Shape = { over: 'ray', each: 1 }, point: Shape = { over: 'point', each: 1 }, source: Shape = { over: 'source', each: 1 }
-  const out: Record<string, Shape> = { active: ray, was: ray }
+  const out: Record<string, Shape> = { active: ray }
+  // Only what the rules ask for: what a ray was as the tick began (`was`), and the trades of the keeping turn (`keeps`).
+  const says = JSON.stringify(theory.rules)
+  if (/"was"/.test(says)) out.was = ray
   for (const f of theory.fields) out[f.name] = ray
-  Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
+  if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
   for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'folded_at', 'last', 'newest', 'returning', 'best', 'pick', 'landing']) out[x] = point

@@ -65,7 +65,7 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
       }
       if (t.does === 'make') {
         if (t.then) kernels.push({ name: `${name}_then`, over: 'points', rule: -1, text: `w := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nw = w * max(real(0), 1 - (${sum('f')}))\n})\nwdark[n] = w` })
-        kernels.push({ name, over: 'points', rule: t.rule, text: `dark := there[n] == 1 & ${t.sources ? '1 == 1' : 'source[n] < 0'} ? real(1) : real(0)${t.then ? ' * wdark[n]' : ''}\nArray.range(W).for(d => {\nr := n * W + d\ndark = dark * max(real(0), 1 - (${sum('f')}))\n})\ndark = dark < 0.000000001 ? real(0) : dark\ndark_[n] = dark\nspace[n] = space[n] + ${num(t.grows)} * dark`.replace('dark_[n]', '@dark[n]').replace(/\bdark\b/g, 'none').replace('@none', 'dark') })
+        kernels.push({ name, over: 'points', rule: t.rule, text: `dark := ${t.then ? '(' : ''}there[n] == 1 & ${t.sources ? '1 == 1' : 'source[n] < 0'} ? real(1) : real(0)${t.then ? ') * wdark[n]' : ''}\nArray.range(W).for(d => {\nr := n * W + d\ndark = dark * max(real(0), 1 - (${sum('f')}))\n})\ndark = dark < 0.000000001 ? real(0) : dark\ndark_[n] = dark\nspace[n] = space[n] + ${num(t.grows)} * dark`.replace('dark_[n]', '@dark[n]').replace(/\bdark\b/g, 'none').replace('@none', 'dark') })
         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `none := dark[quotient(r, W)]\n${K1.map(i => t.lit[i + 1] ? `f${i}[r] = f${i}[r] + ${num(t.lit[i + 1])} * none` : '').filter(Boolean).join('\n')}\nheld[r] = held[r] * (1 - none)` })
       }
       if (t.does === 'send') {
