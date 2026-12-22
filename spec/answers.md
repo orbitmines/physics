@@ -1,0 +1,133 @@
+# What the user has already answered (read this before asking anything)
+
+Every answer the user has given about how the model works, taken from all sessions in this project (2026-11-20 to 2026-12-22)
+and from the Physics page they wrote (`orbitmines.com/src/routes/Physics.tsx`, section Gravity). Quotes are verbatim, with dates.
+Under each answer: how it is applied, and where it was run. **If a question is answered here, do not ask it again.** If something
+seems not to work, the reading of these answers is wrong, not the answers: permute readings (below) until one works.
+
+Companion documents: `spec/gravity-and-rotation-curves.md` (what was run and what failed, in full), `_todo_/gravity-readings/README.md`
+(every reading with scripts), the editor's projects Gravity 1-7 (physics.orbitmines.com).
+
+## 1. How to work
+
+- **Derive, never state.** "DERIVE from the rules, not assert them" (11-20). "I dont care WHAT it is it needs to be properly derived from
+  the rules ... stop stating/hardcoding stuff" (12-01). "Literally nothing [assumed], fix it all" (12-01). "make sure they're all
+  computations" (12-02). Every theorem through the prover (Prove.ray / Inferences.ray), from the rules.
+- **No new rules; everything falls out.** "All these alterations need to not be new rules but fall out" (12-20). "No vacuum and sources
+  rays should be intrinsically linked ... no new assumptions" (12-18).
+- **Fully local, an automaton.** "order shouldnt matter right, it should be fully local" (12-10). "Is this an ordering issue of which
+  rule comes first? The whole point is that it's local and it's decided based on the state of the current world. As if an automaton.
+  Fully local, no dependence on other things" (12-21). "Whichever one is local ... each point separately does something" (12-10, U1).
+  "No needs to be totally local ... [a body] should allow to be affected by its own rays for instance a torus" (12-18): no ray owners.
+- **All levels agree.** "everything needs to agree discrete, continuous & derivations/theorems everything" (12-08). "the continuous one
+  should agree with it totally and should also be tested. But it needs to be properly derived from that discrete setup" (12-21).
+  Earlier "Dont test on the discrete world it doesnt work" (11-25) is superseded by "Fix the discrete dynamics properly such that it
+  agrees with the continuous medium" (12-08).
+- **Permute when unsure.** "whenever you dont know which one run a permutation only if both work come back to me" (12-02). "Run
+  permutations see what works, make a full pipeline, work only when all my requirements are met" (12-19).
+- **Check the measure.** "check whether your measures are even correct" (12-19). "always check the way in which youre checking it" (12-21).
+- **Never a lattice model** to choose between: "we NEVER actually run a lattice model" (11-30). DEG is dynamic and local: "AXES would
+  be localized too ... DEG is dynamic" (11-20, 11-26); "DEG shouldnt matter for the shape right? only for the scale ... keep it in such
+  a way that 8 falls out for now" (11-26). Folding changes DEG (11-24).
+- **Sizes:** "It will always grow incredibly fast just allocate at the beginning and cut off" (12-08). The tick's length: "Can be much
+  smaller, dunno. It's undefined" (12-20). Do not ask either again.
+- **Repo habits:** commit each step, short message, no Co-Authored-By (11-20, 11-25). `[TODO]` before paragraphs written into
+  Physics.tsx (12-01). Visuals: pictures not graphs, no text, three variants for the user to pick (12-03).
+- **Follow along:** tests run visibly in the editor, each its own project; the user's page follows (12-21, 12-22).
+- **When asked to work on:** keep going until every requirement is met (12-19 .. 12-22): Newton, GR, flat rotation curves, coasting,
+  discrete = continuous, derived through the prover, put into .ray once everything works (12-21).
+
+## 2. The rules, as the user describes them (Physics page)
+
+- G/1 Annihilation: "When two rays meet, they annihilate, leaving a single neutral spatial point behind." The two points fold into one.
+- G/c Movement: "A ray propagates always at c-bar. And refracts on a previously annihilated (G/1) point" - a folded point has more ways
+  out. Refraction is real: "the direction comes from a specific place, which connects to a specific ray and opposite side, nothing should
+  need to be jammed or count. Everything should be able to move freely" (12-08). Light bending is that refraction (11-26).
+- G/2 Creation: a point with nothing on it creates on all its ways, and hands back what it holds: "yes good always hands back" (12-08).
+  "Shouldnt it be whenever anything is lit on the current loc [it] is not [creating]?" (11-20).
+- G/S.1 Emission and G/S.v Transport. "Ok this waiting to move bit isnt right it should always move" (11-20). Mass "is simply how many
+  of these rays we're able to emit from a source ... how often per tick we would emit a ray" (page; "emission is just l.m", 11-20).
+- G/S.2: "The default (inaccurate) setting is that a source is totally transparent, and its inner body works the exact same as the
+  vacuum" (page): a body's points create like any other.
+- A source "is locally steered towards where local space around it is most annihilated" and "remembers its momentum" (page). In G.ray
+  "/S.v carries it where the folds of its own point lead" (page, compiled part).
+
+## 3. Why there is gravity (the page's three facts, repeated by the user)
+
+1. "An empty vacuum is out of phase with the emitted rays by a source. On a tick, the vacuum is either creating (G/2) all its points. Or
+   then the next tick annihilating (G/1) all of them. Rays sent out by a source, fall in between that dynamics."
+2. "Rays occupying spatial points, prevent them from handing back annihilated (G/1) space back to the vacuum ... This interaction ensures
+   the space stays annihilated, which causes rays to refract (this refraction is necessary to achieve a spherical gravitational pull in
+   a discrete setting)."
+3. "Taking those two facts together, a discrepancy in the vacuum spreads at c, which we could call gravity."
+
+The user on these, repeatedly:
+- "it is the fact that there are rays on folded points which prevent folding back and the disturbance traveling through the vacuum dont
+  let me repeat myself again" (12-21).
+- "This follows out of the dynamics of the rules" (12-21) - do not ask for another mechanism.
+- "In the XOR reading there will be actual dynamics there, but for now that's the right reading [every rule reads the tick's state,
+  the automaton] except for the fact that the presence of those rays will disturb that perfect vacuum" (12-21).
+- "the vacuum is always dynamic, all of it should follow from the dynamics" (12-20).
+- "Ingest properly my descriptions ... reread the physics projects description in orbitmines.com" (12-21).
+
+Applied: creation read as an automaton is the editor's word `was` (`x.rays.every(r => !r.active & !r.was.active)`); started all lit it
+is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a point folded, tick by tick), not swallow events.
+
+## 4. Sources
+
+- Linked to the vacuum, no separate kind of source ray (12-18). A body may feel its own rays (torus, 12-18).
+- "I mean it literally is how a source, needs to be defined, something happens to its boundary when it interacts with the vacuum such
+  that this falls out as per the square root. Just deduce what that should be" (12-20).
+- "It's probably the way it interacts at the boundary with a source that isn't right. Perhaps a source that spans more than just a
+  single kind of connection of nodes perhaps multiple" (12-20).
+- "It's the vacuum at the boundary with the source if it would expand if it was at an actual boundary, but not that additional
+  interaction is acceleration, and that compounds recursively ... this is why there would be a recursive term in the newton equation"
+  (12-19). Check reasons: "the size of the ball of vacuum ... or the surface area of the body, or any number of things check them all".
+
+## 5. Motion, inertia, GR
+
+- "GR can be achieved by considering the movement/emitting tradeoff - Whenever one moves, one cannot emit (at least in the direction of
+  movement) therefore standing still on a tick allows one to emit" (11-25). "S.v should by the tradeoff of moving vs stopping give GR"
+  (11-26). Light: "Light would always move at c. The bending is the refraction" (11-26). Built: the HELD metric, A = 1 - r_s/r, A·B = 1.
+- "in acceleration right the increased velocity makes one interact with more rays from the outside right, try that idea" (12-03).
+- "my guess would be the relative movement just placing/removing stuff in front behind see other sessions for more detail" (12-03).
+- "You need to think in acceleration not velocity right so the 1/R^2 for that one solution is actually 1/R maybe, verify that" (12-19).
+- "Shadow is black holes?" (11-26); "the shadow mismatch might be intentional" (11-30).
+
+## 6. Rotation curves, a0, the cosmological side
+
+- "At the boundary of matter ... or the region of influence annihilation happens so space is created. hence the root influence as we
+  already should have in the repo. thus rotation curves -> extra gravity. but this isnt actual growth on net, its just what keeps
+  everything from collapsing" (11-25).
+- "creation at the edges of the fields of mass is what does it: potential expansion resulting into annihilation: creating space ...
+  continuously solve over it, not stake proofs" (11-25). "Like I said solved over a field properly" (11-25).
+- "rotation curves should fall out if you consider that there's more vacuum there, so the closer to mass the more this effect applies
+  which is why rotation curves are flat" (12-20).
+- a0 is "per meeting": the vacuum's potential growth had no mass been there (gross, not net); sqrt(Omega_L) is that potential growth
+  (Nov; built into Prove.ray, see memory gr-and-a0-answers).
+- "Empty vacuum grows at the boundaries right that should already be the case and thus yield e?" (11-25).
+- Time: "infinite past assumption is the explicit where explicit for mass. this assumption is fine but we need to have theorems like the
+  local mass equation m(R) which allows you to put in the time" (12-03). Gravity takes time to propagate: m with R infinite and finite (12-01).
+
+## 7. Decisions already taken (do not re-ask)
+
+- A fold: "A is good" (12-08): the hub takes over the folded point's edges; edges never cut.
+- Unfold: U1, each point separately (12-10).
+- Turns: spread record (B) won the permutation (12-08).
+- Literal rules are the authority; the derivation is wrong where it doesn't count them (12-08).
+- Source exits: "It has freedom to decide" (12-03).
+- The mass/gravity equation is one equation, spelled mASS, no counts, Newton's structure for Fg (12-01).
+- Physics page edits never committed by sessions; G's rule changes are proposed with exact .ray wording first ("Dont change them
+  immediately conver with me", 12-19).
+
+## 8. What has been run against these answers (2026-12-22, see gravity-and-rotation-curves.md 6c for numbers)
+
+- The page's beat vacuum = G with `was` creation, started all lit: exact on rays and field. One ray ends it behind a front at c, in all
+  24 readings, at any brightness; behind it is the dynamic vacuum. (Gravity 7, ef741b7cc3.)
+- In the dynamic vacuum, three readings of "carried where its point sinks" (shell dipole; fold events = `carried: 'is pushed'`; held
+  state = S.v's `sinks` as a state): a bright body pushes others away, rays = field; two bright bodies attract on the field only.
+  (Gravity 6, 713ce50716.)
+- Earlier sessions: straight rays + many ways gives Newton with drag (reading B), freezes in 3D; KEEP lane-trading turn gives a 1/R^2
+  stream, no pull on a second body; the record from a perfect vacuum is 1/R but not mass. All in `_todo_/gravity-readings/README.md`.
+- Not yet run: the XOR reading ("there will be actual dynamics there") with the automaton timing and a perfect start; held space
+  under `keeps` with moving bodies; a body whose boundary spans several kinds of connection.
