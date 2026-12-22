@@ -456,3 +456,29 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   diagonal it dips below the vacuum at 7 (-.0007 / -.0037 / -.0041). Beyond that the excess climbs again to a level shared by the
   whole box (5e-5, 2.2e-3, 5.3e-3, 9.6e-3 at the far wall), which is the closed box filling with what the ball emits, going as b^1.36
   from .3 to .9, not as its root. So a bright body does not push G's vacuum toward a marginal state: it stays screened in ~2 steps.
+
+### 2026-12-23 — the flat push of a disc of stars on the SQUARE8 plane: real, but the plane's own law (`root2/gal2.ts`, `superpose.py`)
+- Setup from main (`gal/pull.ts`): G as written, field on the card, SQUARE8 plane 256, 1500 one-point stars at b .2 in an exponential
+  disc (scale 30, cut at 90), start lit .02, burn 600, 300 ticks measured. Reproduced: radial push -2.1e-3 to -3.6e-3 a tick from 25 to
+  70, -1.6e-3 at 85-90; the centre (0-15) pushed OUT, +1.0e-2 to +5e-3. The plane's own vacuum is .384 (not 3D's .198); the disc
+  raises it to .496 in the middle.
+- Not an artefact of the ends or the start: wrapped ends give the same numbers (-1.9e-3 instead of -1.6e-3 at 85); burn 3000 gives
+  -3.0e-3 to -3.7e-3 from 35 to 65 and -2.2e-3 at 85. With the stars dark (b 0) or at b .02: +1e-2 in the middle falling to 0 by 45, and
+  0 (±5e-5) outside - crowding only: two stars 1-2 apart push each other apart by +4.5e-2. With no disc at all, lone test stars get
+  pushed OUT near open ends (+3e-4 at 95, +6.4e-4 at 115); with wrapped ends that goes away. Measured minus the dark disc (star by
+  star, same places): -3.6e-3 at 10-20, -3.1 to -3.6e-3 from 20 to 50, -3.0, -2.8, -2.4, -1.9e-3 at 50-90.
+- Why it is flat: one point's pull on the plane (one star b .2 at the middle, one test star at d, wrapped, minus the same without the
+  star) goes as 1/d^1.1-1.3 from 8 to 32 (diagonal -4.2e-4, -2.0e-4, -7.5e-5 at 8, 16, 32; along the axis 4x weaker, -1.0e-4,
+  -4.1e-5, -1.4e-5), steepening to d^-2.1 by 64 as the box closes in. On a plane that is the rays' Gauss law (what crosses a circle is
+  kept, so it goes as 1/d): the 2D form of Newton, under which any disc gives a nearly flat pull across itself (g ≈ M(<R)/R). The
+  central ball (r 4, b .5) does the same: d^-1.15 from 8 to 16, d^-1.55 from 16 to 32, d^-2.1 from 32 to 64 - the "1/R^2" seen on main
+  is the box's steepening. So the flat push is the plane's 1/R law, not the root: in 3D the same rules give 1/R^2 (Newton to 5%).
+- What is new: pulls do not add. The pair pull is exactly linear in the source's brightness (b .05, .1, .2, .4: -1.10, -2.16, -4.24,
+  -8.34e-4 at 8; .8 gives 1.1x more), but the disc's push is about 1/10 of the sum of its stars' pair pulls (sum -4.6e-2 at 10-20, -1.0e-2
+  at 80-90; measured -3.6e-3, -1.9e-3), and the shortfall shrinks outward (measured/sum .08 at 10-20 to .19 at 80-90), so the measured
+  curve is flatter than the summed one. Far pull on dim test stars (b .02, ring baseline 3e-6) against the number of stars, 750 / 1500 /
+  3000: 95: -1.11, -1.86, -3.13e-4; 105: -.69, -1.17, -1.94e-4; 115: -.43, -.74, -1.21e-4 - as N^.75 at every radius, not N^.5 (the deep-MOND
+  root) and not N. It follows the disc saturating its own vacuum: lit in the middle .443, .473, .496, .507 for 375-3000 stars. The test's
+  response is linear in its own brightness (b .02 against .2 tests: 8x).
+- So on the plane G gives flat-ish pulls for the plane's own reason (1/R pair law) plus a sublinear crowd (screening by saturation), and
+  the mass scaling is N^.75 at every radius - no √M tail. A real test of the root needs the 3D lattice, where the card holds 36^3.
