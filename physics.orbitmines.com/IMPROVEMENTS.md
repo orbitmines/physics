@@ -41,7 +41,7 @@ Ordered within each part by how much it is in the way.
 - [ ] Readings (*what the rules leave open*) as tiles in the rule's flow, each with a picture of what it changes.
 - [ ] A theory kept, renamed, removed and compared with another (which rules differ, which theorems come out differently).
 - [ ] Data: a column plotted against another, chosen by dragging names onto axes.
-- [ ] Measurements kept with the project, not lost when the page is closed.
+- [x] Measurements kept with the project (eight, newest first), seen by anyone who opens it; each forgotten by hand.
 - [ ] Two projects side by side, the same tick in both.
 
 ## Quicker to use

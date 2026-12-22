@@ -7,7 +7,7 @@ import { World } from '../physics/World.ts'
 import type { Selection, End } from '../physics/Space.ts'
 import { write } from '../ray/Program.ts'
 import { LANGUAGES } from '../languages/index.ts'
-import { LOOK, clockOf, levelOf, lookOf, setupOf, usePreset, type Level, type Look } from '../session/Session.ts'
+import { LOOK, clockOf, key, levelOf, lookOf, setupOf, usePreset, type Level, type Look } from '../session/Session.ts'
 import { PRESETS, picture } from '../session/Presets.ts'
 /** Something to open, as the server lists it (server/Projects.ts). */
 export type Project = { /** What was kept beside a picture's Ray. */ edits?: { params?: object, look?: object }, kind: 'session' | 'picture' | 'preset', id: string, name: string, about: string, group: string, when?: number, thumb?: string, link?: string, mine?: boolean }
@@ -89,18 +89,21 @@ export function Take({ link, view, languages, film }: { link: Link, view: View, 
 
 // ---- Numbers ----
 export function Numbers({ link }: { link: Link }) {
-  const [ticks, setTicks] = useState(200), [seeds, setSeeds] = useState(1), [around, setAround] = useState(true), [busy, setBusy] = useState(false), [kept, setKept] = useState<{ m: Measured, of: string, name: string }[]>([]), [bad, setBad] = useState(''), of = JSON.stringify([setupOf(link.graph, link.id), ticks, seeds, around, levelOf(link.graph, link.id)])
-  const had = kept.find(k => k.of === of), go = (again = false) => { if (had && !again) return; setBusy(true); setBad(''); const name = String(link.graph.at(`${link.id}/name`).one?.value ?? 'Run'); void link.ask<Measured>('measure', { ticks, seeds, around, level: levelOf(link.graph, link.id) === 'field' ? 'field' : 'rays' }).then(m => { if (!m?.rows) throw new Error('Nothing came back measured'); setKept(k => [{ m, of, name }, ...k.filter(x => x.of !== of)].slice(0, 8)) }).catch((e: Error) => setBad(e.message)).finally(() => setBusy(false)) }
+  const [ticks, setTicks] = useState(200), [seeds, setSeeds] = useState(1), [around, setAround] = useState(true), [busy, setBusy] = useState(false), [bad, setBad] = useState(''),
+    // kept with the project, newest first, eight at most: a measurement is not lost when the page is closed, and others here see it
+    kept = link.graph.children(`${link.id}/measured`).map(k => [k, link.graph.at(`${link.id}/measured/${k}`).one?.value as unknown as { m: Measured, of: string, name: string, when: number }] as const).filter(([, v]) => v?.m?.rows).sort((a, b) => b[1].when - a[1].when).map(([k, v]) => ({ ...v, k })),
+    setKept = (x: { m: Measured, of: string, name: string }) => { const k = key(), body = { ...x, when: Date.now() }; if (JSON.stringify(body).length > 400_000) return link.tell('Measured, but too much to keep with the project: take it as a table'); link.commit(link.graph.set(`${link.id}/measured/${k}`, body as unknown as Value), ...kept.filter(y => y.of === x.of).map(y => link.graph.drop(`${link.id}/measured/${y.k}`)), ...kept.filter(y => y.of !== x.of).slice(7).map(y => link.graph.drop(`${link.id}/measured/${y.k}`))) }, of = JSON.stringify([setupOf(link.graph, link.id), ticks, seeds, around, levelOf(link.graph, link.id)])
+  const had = kept.find(k => k.of === of), go = (again = false) => { if (had && !again) return; setBusy(true); setBad(''); const name = String(link.graph.at(`${link.id}/name`).one?.value ?? 'Run'); void link.ask<Measured>('measure', { ticks, seeds, around, level: levelOf(link.graph, link.id) === 'field' ? 'field' : 'rays' }).then(m => { if (!m?.rows) throw new Error('Nothing came back measured'); setKept({ m, of, name }) }).catch((e: Error) => setBad(e.message)).finally(() => setBusy(false)) }
   const [open, setOpen] = useState<string | null>(null), last = kept[0]
   return <div className="numbers">
     <p className="sentence">Run it from its start for <Scrub value={ticks} min={1} max={100000} step={10} set={x => setTicks(Math.round(x))} title="How many ticks: drag, or click and write" /> ticks, <Scrub value={seeds} min={1} max={200} set={x => setSeeds(Math.round(x))} title="Each run draws its chances anew; more runs give how far they spread (±)" /> {seeds === 1 ? 'time' : 'times, each with other draws'}; <button type="button" className={around ? 'chip on' : 'chip'} title="Also each quantity by how far it is from the middle" onClick={() => setAround(!around)}>{around ? 'and in shells round the middle' : 'over time only'}</button></p>
-    <p className="note">Beside what you see and without changing it; kept until something about it is changed.</p>
+    <p className="note">Beside what you see and without changing it; kept with the project.</p>
     <span className="chips"><Button small icon="measure" disabled={busy || !!had} title="Measure" act={() => go()}>{busy ? 'Measuring…' : had ? 'Measured' : 'Measure'}</Button>{had && <Button small disabled={busy} title="Once more" act={() => go(true)}>Again</Button>}{last && <Button icon="save" small title="As a table" act={() => save(`${last.name}.csv`, csv(last.m.rows) + (last.m.shells ? `\n${csv(last.m.shells)}` : ''), 'text/csv')}>as a table</Button>}</span>{bad && <p className="bad">{bad}</p>}
     {last && <><small className="note">{last.name}: {last.m.ticks} ticks{last.m.runs > 1 ? `, ${last.m.runs} runs` : ''}, {+last.m.seconds.toPrecision(2)} s</small>
       {quantities(last.m.rows, 'tick').map((k, i) => <Quantity key={k} name={k} rows={last.m.rows} x="tick" colour={LINES[i % 7]} open={open === k} act={() => setOpen(open === k ? null : k)} />)}
       {last.m.shells && <><small className="note">by how far from the middle, at the end</small>{quantities(last.m.shells, 'r').map((k, i) => <Quantity key={`r ${k}`} name={k} rows={last.m.shells!} x="r" colour={LINES[i % 7]} open={open === `r ${k}`} act={() => setOpen(open === `r ${k}` ? null : `r ${k}`)} />)}</>}</>}
     <Describe link={link} kind="measure" small="Say what to measure" />
-    {kept.length > 1 && <details><summary>Measured before ({kept.length - 1})</summary>{kept.slice(1).map(({ m, name, of: o }) => <article className="card" key={o}><header><b>{name}</b><small>{m.ticks} ticks{m.runs > 1 ? `, ${m.runs} runs` : ''}</small></header><Curve rows={m.rows} x="tick" /></article>)}</details>}
+    {kept.length > 1 && <details><summary>Measured before ({kept.length - 1})</summary>{kept.slice(1).map(({ m, name, k }) => <article className="card" key={k}><header><b>{name}</b><small>{m.ticks} ticks{m.runs > 1 ? `, ${m.runs} runs` : ''}</small><i />{link.may.edit && <button type="button" className="eye" title="Forget it" onClick={() => link.commit(link.graph.drop(`${link.id}/measured/${k}`))}><Icon of="out" size={13} /></button>}</header><Curve rows={m.rows} x="tick" /></article>)}</details>}
   </div>
 }
 const quantities = (rows: Record<string, number>[], x: string) => Object.keys(rows[0] ?? {}).filter(k => k !== x && k !== 'points' && !k.endsWith('±') && rows.some(r => r[k]))
