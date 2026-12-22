@@ -12,6 +12,8 @@ import { onLine } from '../session/Strip.ts'
 import { StripStage, painter } from './StripStage.ts'
 
 type RGB = [number, number, number]
+/** `#ffa02a` as the three numbers a colour is drawn with; nothing where it isn't one. */
+const rgb = (hex?: string): RGB | undefined => { const m = hex?.match(/^#([0-9a-f]{6})$/i); if (!m) return undefined; const v = parseInt(m[1], 16); return [(v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255] }
 export const BELOW: RGB = [.3, .62, 1], PLUS: RGB = [1, .33, .33], MINUS: RGB = [.36, .4, 1], POINT: RGB = [1, .62, .16], CHARGE: RGB = [1, .8, .2], AGAINST: RGB = [.15, .85, .9], BESIDE: RGB = [.3, .95, .55], FOLD: RGB = [.85, .4, 1]
 const css = (c: RGB) => `rgb(${c.map(x => Math.round(x * 255)).join(',')})`
 export const COLOURS = { plus: css(PLUS), minus: css(MINUS), point: css(POINT), charge: css(CHARGE), against: css(AGAINST), beside: css(BESIDE), fold: css(FOLD), below: css(BELOW) }
@@ -149,6 +151,7 @@ export class View {
     const { P, W } = m, { unit, extra, offset, step } = space, drawn = ox || oy || oz ? space.drawn.map((x, i) => x + (i % 3 === 0 ? ox : i % 3 === 1 ? oy : oz)) : space.drawn, field = m.level === 'field', signed = this.theory!.fields.some(f => f.name === 'polarity'), kindsOf = this.kinds, polarity = (r: number) => field ? m.signs![r] / 127 : m.rays[r] ? kindsOf[m.rays[r] - 1]?.polarity ?? 0 : 0, charge = (r: number) => field ? m.charges![r] / 127 : m.rays[r] ? kindsOf[m.rays[r] - 1]?.charge ?? 0 : 0
     const values = new Float32Array(P), tones: (RGB | null)[] = new Array(P).fill(null), flat = space.D < 3, exposure = look.exposure && m.mean ? m.mean : null, { at, colour, size } = out; let most = 0, seen = 0
     const see = (n: number) => m.there[n] && !(this.inside && !this.inside[n]) && !space.holes?.[n]
+    const tint = { points: rgb(look.tint?.points), rays: rgb(look.tint?.rays), beside: rgb(look.tint?.beside) }, o = look.opacity ?? {}, see_ = { points: o.points ?? 1, rays: o.rays ?? 1, beside: o.beside ?? 1, bodies: o.bodies ?? 1 }
     for (let n = 0; n < P; n++) if (see(n)) {
       seen++; let v = 0, tone: RGB | null = null, lit = 0, a = 0
       switch (look.points) {
@@ -161,6 +164,7 @@ export class View {
         case 'made': v = m.made[n]; tone = MINUS; break
         case 'flow': { let x = 0, y = 0, z = 0; for (let d = 0; d < W; d++) { const r = n * W + d, l = field ? m.rays[r] / 255 : +(m.rays[r] > 0), u = (extra ? r : d) * 3; if (l) { x += l * unit[u]; y += l * unit[u + 1]; z += l * unit[u + 2] } } v = Math.hypot(x, y, z) / 256 / W; const t = Math.atan2(y, x); tone = [.55 + .45 * Math.cos(t), .55 + .45 * Math.cos(t - 2.094), .55 + .45 * Math.cos(t + 2.094)]; break }
       }
+      if (tint.points && (tone === POINT || tone === FOLD)) tone = tint.points
       values[n] = v; tones[n] = tone; if (m.source[n] < 0) most = Math.max(most, v)
     }
     // A field is everywhere a little, and drawn as it is it is a fog. What it says is where it differs from the vacuum: so it is
@@ -179,10 +183,10 @@ export class View {
     for (let n = 0; n < P; n++) if (see(n)) {
       if (m.into[n] >= 0 && look.points !== 'nothing' && !look.folded && m.source[n] < 0) continue
       const v = values[n] / whole, body = m.source[n] >= 0, t = tones[n]
-      if (body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(1, .72, .35, .95); size.push(.85 * near * look.size) }
-      if (t && v > .004 && !(body && look.points !== 'density')) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...t, Math.min(1, v ** (relative ? .45 : .8) * strength * dense * (field ? .6 : 1))); size.push((field ? 2.6 : flat ? 1.02 : .35 + .55 * Math.sqrt(v)) * near * look.size) }
-      else if (look.dark && !body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(.55, .55, .65, .5 * Math.max(.35, dense)); size.push(.14 * near * look.size) }
-      if (this.besides && this.besides[n] > .03) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...BESIDE, this.besides[n] * .55); size.push(.3 * near) }
+      if (body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(1, .72, .35, .95 * see_.bodies); size.push(.85 * near * look.size) }
+      if (t && v > .004 && !(body && look.points !== 'density')) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...t, see_.points * Math.min(1, v ** (relative ? .45 : .8) * strength * dense * (field ? .6 : 1))); size.push((field ? 2.6 : flat ? 1.02 : .35 + .55 * Math.sqrt(v)) * near * look.size) }
+      else if (look.dark && !body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(.55, .55, .65, see_.points * .5 * Math.max(.35, dense)); size.push(.14 * near * look.size) }
+      if (this.besides && this.besides[n] > .03) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...(tint.beside ?? BESIDE), see_.beside * this.besides[n] * .55); size.push(.3 * near) }
     }
     const rays = out.rays; let hidden = 0
     if (look.rays !== 'no') {
@@ -195,7 +199,7 @@ export class View {
         for (let d = 0; d < W; d++) {
           const r = n * W + d, l = field ? (m.rays[r] / 255 - base) / top : +(m.rays[r] > 0); if (l < (field ? .05 : .02)) continue; const o = space.across[r], q = Math.floor(o / W)
           let x: number, y: number, z: number; if (o >= 0 && space.drawn !== space.at) { x = drawn[q * 3] - drawn[n * 3]; y = drawn[q * 3 + 1] - drawn[n * 3 + 1]; z = drawn[q * 3 + 2] - drawn[n * 3 + 2]; const long = Math.hypot(x, y, z); if (long > 6 * step) { x *= step / long; y *= step / long; z *= step / long } } else { const u = (extra ? r : d) * 3; if (extra && o >= 0 && d >= space.WAYS) { x = drawn[q * 3] - drawn[n * 3]; y = drawn[q * 3 + 1] - drawn[n * 3 + 1]; z = drawn[q * 3 + 2] - drawn[n * 3 + 2] } else { const k = space.setup.geometry === 'ways' ? step / 256 : 1, w = space.setup.geometry === 'ways' ? unit : offset; x = w[u] * k; y = w[u + 1] * k; z = w[u + 2] * k } }
-          const p = polarity(r), c = charge(r), t: RGB = c ? c > 0 ? CHARGE : AGAINST : signed ? p > 0 ? PLUS : p < 0 ? MINUS : [.7, .7, .7] : [1, .86, .62]; rays.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], x, y, z, ...t, Math.min(1, l * strength * thin * (flat ? .95 : .8)))
+          const p = polarity(r), c = charge(r), t: RGB = c ? c > 0 ? CHARGE : AGAINST : signed ? p > 0 ? PLUS : p < 0 ? MINUS : [.7, .7, .7] : tint.rays ?? [1, .86, .62]; rays.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], x, y, z, ...t, see_.rays * Math.min(1, l * strength * thin * (flat ? .95 : .8)))
         } }
       }
     }
@@ -218,7 +222,7 @@ export class View {
   render() {
     const { gl, canvas } = this, ratio = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; this.dirty = true }
     if (!this.dirty && this.phase >= 1 || !w || !h) return; this.dirty = false; this.frame++
-    gl.viewport(0, 0, w, h); gl.clearColor(.027, .027, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.viewport(0, 0, w, h); gl.clearColor(.027, .027, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, this.look?.blend === 'add' ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA)
     const areas = this.areas(); if (this.stripped && painter(() => { this.dirty = true })) return this.film(areas[0], ratio, w, h); if (this.stripped) { gl.clearColor(.031, .035, .051, 1); gl.clear(gl.COLOR_BUFFER_BIT); return }
     for (let i = 0; i < areas.length; i++) {
       const vx = Math.round(areas[i].from * ratio), vw = Math.round(areas[i].to * ratio) - vx, M = this.onto(areas[i]), s = this.sides[i], [points, rays, lines] = this.programs; gl.viewport(vx, 0, vw, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(vx, 0, vw, h); const u = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n)
