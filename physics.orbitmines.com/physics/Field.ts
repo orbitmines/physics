@@ -32,7 +32,7 @@ export class Field {
     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
     this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['win', P]]
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8]]
     let at = 0; for (const [n, length] of lists) { this.layout[n] = { at, length }; at += length }
     this.reals = new Float32Array(at); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
     if (s.weight) this.of.tap_weight.set(s.weight)
@@ -50,6 +50,30 @@ export class Field {
     for (const t of ts) {
       const name = `field${t.rule}`
       if (t.does === 'meet') {
+        // WHICH MEETINGS FOLD (World.settle, Vertex.choice): a meeting offers a fold only where both points still stand, and the
+        // offer is taken only where its coin is the highest of every offer on either point. Points are not independent here: a
+        // point created last tick (G/2) stands and has every way lit, so it meets on many edges at once. Each point is read as
+        // that mixture - created last tick (its share is what creation lit, `dark`), or the rest, whose lit ways and standing
+        // make up the mean - and the contest is taken exactly over it: E[1/(1 + K)] = integral over [0, 1] of prod (1 - p + p x) dx,
+        // eight Gauss points.
+        const standing = readings.folds === 'standing points' && T === 1
+        if (standing) {
+          const lit = (r: string) => `(${K1.map(i => `f${i}[${r}]`).join(' + ')})`
+          const rest = (r: string, c: string) => `max(real(0), min(real(1), (${lit(r)} - ${c}) / max(real(0.000001), 1 - ${c})))`
+          const sig = (n: string) => `(source[${n}] >= 0 ? real(1) : 1 - away[${n}])`
+          const sigR = (n: string, c: string) => `max(real(0), min(real(1), (${sig(n)} - ${c}) / max(real(0.000001), 1 - ${c})))`
+          kernels.push({ name: `${name}_face`, over: 'rays', rule: t.rule, text: `o := across[r]\nface[r] = real(0)\nif o >= 0 {\nm := quotient(o, W)\ncm := dark[m]\nface[r] = cm + (1 - cm) * ${rest('o', 'cm')} * ${sigR('m', 'cm')}\n}` })
+          const X = [0.1834346425, 0.5255324099, 0.7966664774, 0.9602898565].flatMap(t => [(1 - t) / 2, (1 + t) / 2]), Wg = [0.3626837834, 0.3137066459, 0.2223810345, 0.1012285363].flatMap(w => [w / 2, w / 2])
+          // each point's product over all its ways at the eight Gauss points, as created (C) and as the rest (R); a ray divides its own
+          // way out again (each factor 1 - p + p x is at least x, so never nought)
+          kernels.push({ name: `${name}_prod`, over: 'points', rule: t.rule, text: `c := dark[n]\n${X.map((x, k) => `c${k} := real(1)\nr${k} := real(1)`).join('\n')}\nArray.range(W).for(e => {\nq := n * W + e\na := face[q]\nb := ${rest('q', 'c')} * face[q]\n${X.map((x, k) => `c${k} = c${k} * (1 - a + a * ${x})\nr${k} = r${k} * (1 - b + b * ${x})`).join('\n')}\n})\n${X.map((x, k) => `pc[n * 8 + ${k}] = c${k}\npr[n * 8 + ${k}] = r${k}`).join('\n')}` })
+          kernels.push({ name: `${name}_take`, over: 'rays', rule: t.rule, text: `n := quotient(r, W)\no := across[r]\ntaken[r] = real(0)\nif o >= 0 {\nm := quotient(o, W)\ncn := dark[n]\ncm := dark[m]
+an := face[r]\nbn := ${rest('r', 'cn')} * face[r]\nam := face[o]\nbm := ${rest('o', 'cm')} * face[o]
+ln := ${rest('r', 'cn')} * ${sigR('n', 'cn')}\nlm := ${rest('o', 'cm')} * ${sigR('m', 'cm')}
+s := real(0)
+${X.map((x, k) => `nc := pc[n * 8 + ${k}] / (1 - an + an * ${x})\nnr := pr[n * 8 + ${k}] / (1 - bn + bn * ${x})\nmc := pc[m * 8 + ${k}] / (1 - am + am * ${x})\nmr := pr[m * 8 + ${k}] / (1 - bm + bm * ${x})\ns = s + ${Wg[k]} * (cn * cm * nc * mc + cn * (1 - cm) * lm * nc * mr + (1 - cn) * ln * cm * nr * mc + (1 - cn) * (1 - cm) * ln * lm * nr * mr)`.replace(/\b(nc|nr|mc|mr) :=/g, k ? '$1 =' : '$1 :=')).join('\n')}
+taken[r] = s\n}` })
+        }
         const X = ['da', ...K1.map(i => `a${i}`)], Y = ['db', ...K1.map(i => `b${i}`)]
         const table = (f: (x: number, y: number) => number) => terms(X.flatMap((x, i) => Y.map((y, j): [number, string] => [f(i, j), `${x} * ${y}`])))
         kernels.push({ name, over: 'rays', rule: t.rule, text: `${K1.map(i => `a${i} := f${i}[r]`).join('\n')}\n${facing(K1.map(i => `f${i}`))}
@@ -68,14 +92,19 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
           // `sinks`). An edge from a body's point to a point not the body's folds at the rate the meeting table gives, and which
           // of the two holds the other is even: half of it is the body's point sinking along that way. The mean is kept as a real
           // number, and handed to the body's momentum a whole step at a time (one a tick at most, the rest waits), so what it is given is the mean.
-          kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `b := source[n]\nif b >= 0 {\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] < 0 {\nk := aim[r] / 4\nu := ${s.extra ? 'r' : 'd'}\npush[b * 3] = push[b * 3] + k * real(offset[u * 3])\npush[b * 3 + 1] = push[b * 3 + 1] + k * real(offset[u * 3 + 1])\npush[b * 3 + 2] = push[b * 3 + 2] + k * real(offset[u * 3 + 2])\n}\n}\n})\n}` })
+          kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `b := source[n]\nif b >= 0 {\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] < 0 {\nk := ${readings.folds === 'standing points' && T === 1 ? 'taken[r] / 2' : 'aim[r] / 4'}\nu := ${s.extra ? 'r' : 'd'}\npush[b * 3] = push[b * 3] + k * real(offset[u * 3])\npush[b * 3 + 1] = push[b * 3 + 1] + k * real(offset[u * 3 + 1])\npush[b * 3 + 2] = push[b * 3 + 2] + k * real(offset[u * 3 + 2])\n}\n}\n})\n}` })
           kernels.push({ name: `${name}_pushed`, over: 'sources', rule: t.rule, text: `Array.range(3).for(i => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})` })
         }
         copy(name, t.rule)
+        // a point taken in a fold is swallowed: one of the two, either alike
+        if (standing) kernels.push({ name: `${name}_away`, over: 'points', rule: t.rule, text: `if source[n] < 0 {\nt := real(0)\nArray.range(W).for(d => {\nt = t + taken[n * W + d]\n})\naway[n] = min(real(1), away[n] + t / 2)\n}` })
       }
       if (t.does === 'make') {
         if (t.then) kernels.push({ name: `${name}_then`, over: 'points', rule: -1, text: `w := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nw = w * max(real(0), 1 - (${sum('f')}))\n})\nwdark[n] = w` })
         kernels.push({ name, over: 'points', rule: t.rule, text: `dark := ${t.then ? '(' : ''}there[n] == 1 & ${t.sources ? '1 == 1' : 'source[n] < 0'} ? real(1) : real(0)${t.then ? ') * wdark[n]' : ''}\nArray.range(W).for(d => {\nr := n * W + d\ndark = dark * max(real(0), 1 - (${sum('f')}))\n})\ndark = dark < 0.000000001 ? real(0) : dark\ndark_[n] = dark\nspace[n] = space[n] + ${num(t.grows)} * dark`.replace('dark_[n]', '@dark[n]').replace(/\bdark\b/g, 'none').replace('@none', 'dark') })
+        // A creation hands a point back (G/2 `unfold`): itself if it was folded, else the last it holds, if it holds one - a
+        // standing point holding (1 - s)/s on the mean, at least one at 1 - e^-(1 - s)/s.
+        if (readings.folds === 'standing points' && T === 1) kernels.push({ name: `${name}_back`, over: 'points', rule: t.rule, text: `if source[n] < 0 {\na := away[n]\nh := a / max(real(0.000001), 1 - a)\naway[n] = max(real(0), a - dark[n] * (a + (1 - a) * (1 - exp(0 - h))))\n}` })
         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `none := dark[quotient(r, W)]\n${K1.map(i => t.lit[i + 1] ? `f${i}[r] = f${i}[r] + ${num(t.lit[i + 1])} * none` : '').filter(Boolean).join('\n')}\nheld[r] = held[r] * (1 - none)` })
       }
       if (t.does === 'send') {
