@@ -49,7 +49,7 @@ Ordered within each part by how much it is in the way.
 - [ ] Opening a project goes straight to what it is (a picture to its picture, a world to its world) with nothing drawn first that is then replaced.
 - [x] The find box (Ctrl K) finds projects, rules and theorems as well, and goes there (tiles, layers and files still to come).
 - [ ] Tiles remember which are open per project.
-- [ ] The left and right columns can be made wider or narrower by dragging their edge.
+- [x] The left and right columns made wider or narrower by dragging their inner edge, kept in the browser; a double click puts it back.
 - [ ] Long lists (theorems, layers, cases) are found by typing.
 - [ ] Every action says what it did in one line that can be undone from there.
 - [ ] A changed tile shows a small dot until it is seen again, so changes made by others or by the model are found.

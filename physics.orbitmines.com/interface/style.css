@@ -263,3 +263,7 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .now .scrub { font-weight: 700; font-size: 14px; text-align: right }
 .card.over { box-shadow: 0 -3px 0 #ffa02a } .rule-name[draggable=true] { cursor: grab }
 .rule-name-input { flex: 1; min-width: 0; font: inherit; font-weight: 600; background: #ffffff10; border: 1px solid #ffa02a90; border-radius: 5px; color: inherit; padding: 2px 6px }
+/* the columns as wide as one likes */
+.left:not(.closed) { width: var(--left-w, 318px) } .right.flowing { width: var(--right-w, 356px) }
+.edge { position: absolute; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 5 } .edge.left { right: 0 } .edge.right { left: 0 }
+.edge:hover, .edge:active { background: linear-gradient(90deg, transparent 2px, #ffa02a80 2px, #ffa02a80 4px, transparent 4px) }
