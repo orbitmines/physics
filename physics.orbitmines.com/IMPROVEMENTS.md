@@ -30,7 +30,7 @@ Ordered within each part by how much it is in the way.
 - [x] A tick typed or dragged to go to (the speed was already a slider in place).
 - [x] Things done by hand marked on the play bar where they happen; clicked, the stage goes there.
 - [x] Seen from above, the front, the side; views kept by name with the project, which opens seen from the first.
-- [ ] Selections kept by name, used anywhere a formula of points is asked for.
+- [x] Points kept by name (*keep as…* when choosing), offered wherever points are asked for and when choosing again.
 - [x] Each body: a copy beside it, turned over along each axis there is, its sign the other way, held or moving, taken away: a right click on its tile.
 - [x] A moving body's momentum as an arrow out of it on the world, dragged; it ends where the body is in ten ticks, at the speed the kernel moves it.
 - [x] The ends of space on the world while the Space tile is open, dragged to grow or shrink it along that axis.

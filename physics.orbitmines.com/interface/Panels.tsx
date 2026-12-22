@@ -32,10 +32,12 @@ export const DRAWN: [string, [string, string, string], [End, End, End]?][] = [['
 export const Star = ({ ways }: { ways: readonly (readonly number[])[] }) => <svg viewBox="-14 -14 28 28" width={34} height={34}>{ways.map((v, i) => { const l = Math.hypot(...v), x = (v[0] + v[2] * .42) / l * 11, y = -(v[1] + v[2] * .3) / l * 11; return <line key={i} x1={0} y1={0} x2={x} y2={y} stroke="currentColor" strokeWidth={1.1} opacity={v[2] < 0 ? .45 : 1} /> })}<circle r={2} fill="#ffa02a" /></svg>
 
 // ---- Which points ----
+/** Points kept under a name with the project, to be used wherever points are asked for. */
+export const keptPoints = (link: Link) => link.graph.children(`${link.id}/selections`).map(k => [k, link.graph.at(`${link.id}/selections/${k}`).one?.value as unknown as { name: string, points: Selection }] as const).filter(([, v]) => v?.points)
 export function Points({ of, set, pick, label = 'Which points' }: { of: Selection, set: (s: Selection) => void, pick: Pick, label?: string }) {
-  const n = of.at?.length ?? 0
+  const n = of.at?.length ?? 0, kept = keptPoints(pick.link)
   return <div className="points"><Text label={label} value={of.where ?? ''} check={reads} options={whereOffers(pick.link.there)} hint={n ? `and ${n} chosen by hand` : 'r < 3'} set={where => set({ ...(n ? { at: of.at } : {}), ...(where.trim() ? { where } : {}) })} />
-    <span className="chips"><button type="button" className="chip" title="Show them in space" onClick={() => pick.choose(of)}>show</button>{pick.chosen && <button type="button" className="chip" onClick={() => set(pick.chosen!)}>use what is chosen</button>}{n > 0 && <button type="button" className="chip" onClick={() => set({ where: of.where ?? '' })}>{n} by hand ×</button>}</span></div>
+    <span className="chips"><button type="button" className="chip" title="Show them in space" onClick={() => pick.choose(of)}>show</button>{pick.chosen && <button type="button" className="chip" onClick={() => set(pick.chosen!)}>use what is chosen</button>}{n > 0 && <button type="button" className="chip" onClick={() => set({ where: of.where ?? '' })}>{n} by hand ×</button>}{kept.map(([k, v]) => <button type="button" key={k} className={`chip kept${JSON.stringify(v.points) === JSON.stringify(of) ? ' on' : ''}`} title={`Kept: ${v.points.where || `${v.points.at?.length ?? 0} points by hand`}`} onClick={() => set(v.points)}>{v.name}</button>)}</span></div>
 }
 
 // ---- How it is seen ----

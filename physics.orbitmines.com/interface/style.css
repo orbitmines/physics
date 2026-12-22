@@ -284,3 +284,4 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .handles .handle-says { fill: #fff; font: 12px ui-monospace, monospace; paint-order: stroke; stroke: #000; stroke-width: 3 }
 .card.changed .rule-name span::after { content: ' •'; color: var(--on) } .card.changed { border-color: #ffa02a60 }
 .notice.did { display: flex; gap: 12px; align-items: center; font-size: 13px; padding: 6px 12px } .notice.did span { color: var(--soft) }
+.chip.kept { border-style: dashed } .kept-points { align-items: center } .kept-points .chip { display: inline-flex; gap: 2px; padding-right: 2px } .kept-points .x { background: none; border: 0; color: var(--soft); cursor: pointer }
