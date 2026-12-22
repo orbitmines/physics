@@ -67,9 +67,9 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
           // A body whose point is folded stays whole and is handed the way to where its point sank (Kernel.ts swallow, G/S.v
           // `sinks`). An edge from a body's point to a point not the body's folds at the rate the meeting table gives, and which
           // of the two holds the other is even: half of it is the body's point sinking along that way. The mean is kept as a real
-          // number, and handed to the body's momentum a whole step at a time, so what it is given is the mean, exactly.
+          // number, and handed to the body's momentum a whole step at a time (one a tick at most, the rest waits), so what it is given is the mean.
           kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `b := source[n]\nif b >= 0 {\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] < 0 {\nk := aim[r] / 4\nu := ${s.extra ? 'r' : 'd'}\npush[b * 3] = push[b * 3] + k * real(offset[u * 3])\npush[b * 3 + 1] = push[b * 3 + 1] + k * real(offset[u * 3 + 1])\npush[b * 3 + 2] = push[b * 3 + 2] + k * real(offset[u * 3 + 2])\n}\n}\n})\n}` })
-          kernels.push({ name: `${name}_pushed`, over: 'sources', rule: t.rule, text: `Array.range(3).for(i => {\nw := quotient(push[s * 3 + i], 1)\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})` })
+          kernels.push({ name: `${name}_pushed`, over: 'sources', rule: t.rule, text: `Array.range(3).for(i => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})` })
         }
         copy(name, t.rule)
       }
