@@ -91,6 +91,7 @@ function drawn_(theory: Theory, index: number, d: Drawing): Theory {
 }
 /** A new rule to begin from. */
 export const NEW: { name: string, text: string }[] = [
+  { name: 'From nothing', text: 'rule /n "New" (x: Ray) => {\n}' },
   { name: 'Two rays meet', text: 'rule /1 "Meeting" (x: 1 Edge{active}) => {\n  a := x.initial.ray\n  b := x.terminal.ray\n  a.deactivate\n  b.deactivate\n}' },
   { name: 'A dark point', text: 'rule /2 "Creation" (x: Vertex{neutral}) => {\n  x.unfold\n  x.rays.each.activate\n}' },
   { name: 'A ray goes on', text: 'rule /c "Movement" (x: Ray{active}) => x.hand(x.steps)' },
