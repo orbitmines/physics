@@ -451,3 +451,8 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   so it never removes a current at all. A root q^2 = x needs a species whose own level is zero where it is made, and G's vacuum
   gives none: not around a body in open space, not in a crowd. Its only zero-level species are the holes of the scratch reading,
   which need a full vacuum (not G's) and still never meet outside a closed box.
+- Criticality check, G as written (CPU field, ball of radius 4 in box 28, b .01 / .3 / .6 / .9, ticks 150-200): outside the ball the lit
+  excess falls with a decay length of 1.3-3 steps (x axis, from 4 to 7), and that length does not grow with brightness; on the
+  diagonal it dips below the vacuum at 7 (-.0007 / -.0037 / -.0041). Beyond that the excess climbs again to a level shared by the
+  whole box (5e-5, 2.2e-3, 5.3e-3, 9.6e-3 at the far wall), which is the closed box filling with what the ball emits, going as b^1.36
+  from .3 to .9, not as its root. So a bright body does not push G's vacuum toward a marginal state: it stays screened in ~2 steps.
