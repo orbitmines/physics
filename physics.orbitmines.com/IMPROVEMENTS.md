@@ -172,33 +172,33 @@ You said: the left is only the rules. Polarity/charge repeats choosing a theory.
 Correction: earlier I wrote that fields are hard-wired in the kernel. They are not. physics/Kernel.ts makes lists for any field the theory has, and lowers any rule written with its words (WORDS). Only the editor limits rules to five drawable kinds and fields to two.
 
 ## Removed: of no use for editing at scale
-- [ ] The hand tools (Choose, Body, Light, Join, Part, Fold, Take out, Put in, Paint), their keys 1–9, their hint line, their wheel items and their palette entries. Looking stays as the only way the mouse acts on the world.
-- [ ] *polarity* / *charge* beside "Rules": the theory decides them.
-- [ ] The Drawn / As text / Equation / Proved tabs. Each is reachable on its own: a rule's text and equation on its stage; the whole theory as text in *Theories*; proofs as the warnings below.
-- [ ] On each rule card, the chips that pick among variants (always, leaves space behind, straight on / turns past folds / back, +⇄−, + and − apart, gives a point back). The card is the rule's name, whether it is run, and its drawing; a click opens it.
-- [ ] *What follows* (the theorem list) under the rules.
+- [x] The hand tools (Choose, Body, Light, Join, Part, Fold, Take out, Put in, Paint), their keys 1–9, their hint line, their wheel items and their palette entries. Looking stays as the only way the mouse acts on the world.
+- [x] *polarity* / *charge* beside "Rules": the theory decides them.
+- [x] The Drawn / As text / Equation / Proved tabs. Each is reachable on its own: a rule's text and equation on its stage; the whole theory as text in *Theories*; proofs as the warnings below.
+- [x] On each rule card, the chips that pick among variants (always, leaves space behind, straight on / turns past folds / back, +⇄−, + and − apart, gives a point back). The card is the rule's name, whether it is run, and its drawing; a click opens it.
+- [x] *What follows* (the theorem list) under the rules.
 
 ## The left column: only the rules
-- [ ] The header is the theory: "Rules of G^XOR", which opens *Theories* (keep, switch, compare, the whole as text).
+- [x] The header is the theory: "Rules of G^XOR", which opens *Theories* (keep, switch, compare, the whole as text).
 - [ ] Cards drawn larger, in run order, dragged to reorder, switched on/off on the card.
-- [ ] *+ a rule* at the end: from nothing, or as a copy of one.
+- [x] *+ a rule* at the end: from nothing, or as a copy of one.
 - [ ] *What the rules leave open*: kept as one card at the end. These are readings of the rules, not variants of them.
 
 ## A rule on the stage: full control
-- [ ] What it acts on: the thing matched (an edge, a ray, a point, the end of a ray, a body), how many, and the condition, each picked from what exists.
-- [ ] What it does, line by line, as blocks: each line a word from the kernel's vocabulary on a named thing (`a.deactivate`, `x.rays.each.activate`, `b.behind.leaving.grow if !…`). Lines are added, removed, reordered and changed by picking. Each word says what it does (WORDS).
+- [x] What it acts on: the thing matched (an edge, a ray, a point, the end of a ray, a body), how many, and the condition, each picked from what exists.
+- [x] What it does, line by line, as blocks: each line a word from the kernel's vocabulary on a named thing (`a.deactivate`, `x.rays.each.activate`, `b.behind.leaving.grow if !…`). Lines are added, removed, reordered and changed by picking. Each word says what it does (WORDS).
 - [ ] The text beside it, kept in step: editing either changes the other.
-- [ ] Every case it meets, redrawn live as it is changed; what can't be run is said at the line that causes it.
-- [ ] Its equation (the continuous form) under the cases.
-- [ ] The fields rays carry: *+ a field* with its values, written into the theory, since the kernel takes any.
+- [x] Every case it meets, redrawn live as it is changed; what can't be run is said at the line that causes it.
+- [x] Its equation (the continuous form) under the cases.
+- [x] The fields rays carry: *+ a field* with its values, written into the theory, since the kernel takes any.
 
 ## Theorems as warnings
-- [ ] At the top of the rules, only when something no longer follows: "⚠ 3 laws G gives don't follow from these rules", each opening its derivation on the stage.
+- [x] At the top of the rules, only when something no longer follows: "⚠ 3 laws G gives don't follow from these rules", each opening its derivation on the stage.
 - [ ] On a rule card, the ⚠ of the laws that rest on it.
-- [ ] Rules that no known theory matches say so: "not proved for these rules: prove (about 7 min)".
+- [x] Rules that no known theory matches say so: "not proved for these rules: prove (about 7 min)".
 
 ## The right column: what is on, at a glance
-- [ ] Each tile's subtitle says what it does in the world now (not its settings): "lights 50% of its ways every tick, +", "space 61×61, ends joined".
-- [ ] A tile that does nothing now (a body that sends 0%, a layer with nothing to show) is marked as such.
+- [x] Each tile's subtitle says what it does in the world now (not its settings): "lights 50% of its ways every tick, +", "space 61×61, ends joined".
+- [x] A tile that does nothing now (a body that sends 0%, a layer with nothing to show) is marked as such.
 - [ ] Tiles open in place, with fewer sentences and chips. Only what changes the world shows; examples sit behind the input.
-- [ ] The Done by hand tile lists what is done, with no tools to do it by hand (it can still be asked for).
+- [x] The Done by hand tile lists what is done, with no tools to do it by hand (it can still be asked for).
