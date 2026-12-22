@@ -134,8 +134,8 @@ The frame stays as you set it: rules on the left; one column on the right for ho
 - The play bar, the wheel, undo and redo, Ctrl K, Ask, the projects list.
 
 ## B. In the wrong place: moved
-1. **What the rules leave open** (the readings) is about how the rules are read, not about this world → left, under the rules, as one card ("Read as G is written", or what differs).
-2. **The *6 rules* tile** in Run by repeats the left column → removed. Run by keeps rays / field / both as its one tile.
+1. (in: 8f0c59a1) **What the rules leave open** (the readings) is about how the rules are read, not about this world → left, under the rules, as one card ("Read as G is written", or what differs).
+2. (in: 8f0c59a1) **The *6 rules* tile** in Run by repeats the left column → removed. Run by keeps rays / field / both as its one tile.
 3. **The tools** were only keys → now a strip at the world's edge (in).
 4. **Layers that are off** were full tiles → now one row of + buttons (in).
 5. **The 18 *Say…* boxes**, one per tile → one at the end of each stage, about whatever is open in it. Asking stays everywhere, with fewer boxes.
@@ -151,8 +151,8 @@ The frame stays as you set it: rules on the left; one column on the right for ho
 Checked against what a project holds (session/Session.ts, physics/World.ts, physics/Space.ts) and what the page can change:
 1. **Colour, opacity and blending of the world's layers.** These were asked for and exist only for pictures. The world has size and strength only. → Each layer (points, rays, edges, folded, shape) gets its colour, opacity and blend, and the order of the layers by dragging.
 2. **Moving, sizing and turning on the world.** Only the momentum arrow and the ends of space have handles. → A body is dragged on the world to move it, dragged by its edge to size it, and turned (its shape formula is rewritten). The same goes for the cut (*only a part*) and the shape beside it.
-3. **Playing a stretch.** A world's clock has *until* and *loop* that nothing on the page sets (pictures have them). → Start and end marks on the play bar, and a loop switch.
-4. **History as rows.** `Look.history` (past ticks drawn beside the one shown) exists and is not reachable from the world → a layer *Earlier ticks*, with how many.
+3. (in) **Playing a stretch.** A world's clock has *until* and *loop* that nothing on the page sets (pictures have them). → Start and end marks on the play bar, and a loop switch.
+4. (in; the rows are not fitted into view yet: View.ts, the other session's) **History as rows.** `Look.history` (past ticks drawn beside the one shown) exists and is not reachable from the world → a layer *Earlier ticks*, with how many.
 5. **Written graphs.** The points and edges of a written graph can't be edited as text, only with Join and Part → the text in the Space tile.
 6. **The rays' fields.** Only polarity and charge can be turned on; a theory can't be given another field → *+ a field* with its name and values, written into the theory.
 7. **Theorems.** Every derived law can be read and proved again; a new question can't be posed → *+ a question* on the left (what to derive), proved by the repository's prover.

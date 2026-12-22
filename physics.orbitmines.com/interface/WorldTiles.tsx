@@ -189,6 +189,9 @@ export function SeenTiles({ link, view, sel, setSel, Strip }: { link: Link, view
     {(l.beside || sel === 'beside') && <Tile icon="shape" name="A shape beside it" sub={l.beside ? `${l.beside}, in green: not made by the rules` : 'none, to compare with'} faded={!l.beside} {...t('beside')} side={l.beside ? eye(true, () => set({ beside: '' }, 'took the shape away'), 'the shape') : undefined}>
       <Text label="A formula over the places" value={l.beside} check={reads} hint={there.D >= 3 ? 'z^2 / r^2 * exp(0 - r / 4)' : 'exp(0 - r / 4)'} set={beside => set({ beside })} />
     </Tile>}
+    {(l.history ?? 0) > 0 && <Tile icon="time" name="Earlier ticks" sub={`the last ${l.history}, a row each, the oldest at the top`} {...t('history')} side={eye(true, () => set({ history: 0 }, 'took the earlier ticks away'), 'the earlier ticks')}>
+      <p className="sentence">the last <Scrub value={l.history ?? 0} min={1} max={400} step={1} fmt={x => String(Math.round(x))} set={history => set({ history: Math.round(history) })} /> ticks, each drawn as a row under the one before</p>
+    </Tile>}
     {may && <div className="more-layers" aria-label="Add a layer">{([
       [l.points === 'nothing', 'look', 'Points', () => set({ points: 'lit' }, 'showed the points')],
       [l.rays === 'no', 'rays', 'Rays', () => set({ rays: 'yes' }, 'showed the rays')],
@@ -196,6 +199,7 @@ export function SeenTiles({ link, view, sel, setSel, Strip }: { link: Link, view
       [!l.folded, 'fold', 'Folded points', () => set({ folded: true }, 'showed folded points')],
       [!l.where && sel !== 'where', 'cut', 'Only a part', () => setSel('where')],
       [!l.beside && sel !== 'beside', 'shape', 'A shape beside it', () => setSel('beside')],
+      [!(l.history ?? 0), 'time', 'Earlier ticks', () => set({ history: 40 }, 'drew the earlier ticks beside it')],
     ] as [boolean, string, string, () => void][]).filter(x => x[0]).map(([, icon, name, act]) => <button type="button" key={name} title={`Add: ${name}`} onClick={act}><Icon of={icon as never} size={14} /><span>{name}</span></button>)}</div>}
     <Views link={link} view={view} />
     <p className="sentence tidy"><button type="button" className="link" onClick={() => view?.fit()}>all in view</button>{JSON.stringify(l) !== JSON.stringify({ ...LOOK, ...(l.strip ? { strip: l.strip } : {}) }) && <> · <button type="button" className="link" disabled={!may} onClick={() => set(LOOK, 'saw it as it was')}>as it was</button></>} · <Describe link={link} kind="look" small="Say what to see" /></p>
