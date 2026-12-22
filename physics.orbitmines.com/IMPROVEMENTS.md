@@ -24,7 +24,7 @@ Ordered within each part by how much it is in the way.
 ## Total control
 
 - [ ] Every number in a tile can be scrubbed, typed, and reset to what it was (double click).
-- [ ] Every tile: right click gives the same dial as on the stage (copy, take away, reset, ask about it).
+- [x] Every tile of the world: right click gives what can be done with it (space larger, smaller, ends, dimension; another draw, how it begins; all done by hand moved or taken back; colour of the points; a body as above).
 - [x] Undo and redo in the top bar, with what they would take back written in their title.
 - [ ] A key for everything, and `?` shows them all, drawn on a picture of the screen.
 - [x] A tick typed or dragged to go to (the speed was already a slider in place).
