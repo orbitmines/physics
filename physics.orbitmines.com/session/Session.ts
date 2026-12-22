@@ -119,6 +119,8 @@ export type Down =
  * and the shape laid beside it (a slice across an axis that is gone is no slice: all of it is seen). So a magnet sending `sign(z)` in space sends `sign(y)` once space is a plane.
  */
 export function respace(graph: Graph, id: string, next: SpaceSetup): Commit[] {
+  // An end said otherwise (`joined`, `wrapped`) is read as space reads it: anything but open goes round. Only the three names are kept.
+  if (next.ends) next = { ...next, ends: next.ends.map(e => e === 'open' || e === 'closed' || e === 'twisted' ? e : e ? 'closed' : 'open') as SpaceSetup['ends'] }
   const was = value<SpaceSetup>(graph, `${id}/space`), from = dimensionOf(was), to = dimensionOf(next), out: Commit[] = [graph.set(`${id}/space`, next as unknown as Value)]
   if (!from || !to || from === to) return out
   const c = (f: string | undefined) => f === undefined ? undefined : carry(f, from, to), cs = (s: Selection) => s.where ? { ...s, where: carry(s.where, from, to) } : s
