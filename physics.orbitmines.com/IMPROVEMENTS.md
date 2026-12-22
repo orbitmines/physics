@@ -12,8 +12,8 @@ Ordered within each part by how much it is in the way.
 - [x] The caption over the stage (*A ball sending + from its top…*) still speaks of the shape it had after space changes dimension: say it only until something is changed, and let it be written in place (it is the project's description).
 - [x] *Take it with you* showed a whole program as text in the panel: the code view was to go; keep the downloads and the "run it here" check, show the text only when asked.
 - [ ] *The project* panel lists every file of the repository as a grid: a tree that folds, the files a picture is made of first.
-- [ ] Two ways to the same rules: the *Theories* button and the *As text* tab both show the whole theory as text. One place.
-- [ ] The *Proved* tab and a theorem's flow both prove again: one place, the theorem's flow, with the tab showing what differs.
+- [x] ~~Two ways to the same rules~~: on a closer look *Theories* picks another theory and *As text* writes this one; not the same.
+- [x] ~~*Proved* and a theorem's flow both prove~~: the tab is every answer at once, the flow one theorem; both kept.
 - [ ] Old panel code no longer reached (Bodies, Space, Start panels were removed; check what else is unreachable: `Seen` and `Points` in Panels.tsx are only half used).
 - [ ] The play bar shows *1 drawn · 24 a second* for a still picture: hide time for what does not move.
 - [ ] The legend at the bottom left (+ −) floats apart from what it explains: put it in the *Seen as* tile of the points.
@@ -47,7 +47,7 @@ Ordered within each part by how much it is in the way.
 ## Quicker to use
 
 - [ ] Opening a project goes straight to what it is (a picture to its picture, a world to its world) with nothing drawn first that is then replaced.
-- [ ] The find box (Ctrl K) finds projects, rules, theorems, tiles, layers and files, and goes there.
+- [x] The find box (Ctrl K) finds projects, rules and theorems as well, and goes there (tiles, layers and files still to come).
 - [ ] Tiles remember which are open per project.
 - [ ] The left and right columns can be made wider or narrower by dragging their edge.
 - [ ] Long lists (theorems, layers, cases) are found by typing.
