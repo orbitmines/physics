@@ -54,9 +54,9 @@ export class NoField extends Error {}
 
 // ---- Tables ----
 export type Meeting = { does: 'meet', rule: number, /** after[a][b]: what stands on a's way, so often. 0 is dark. */ after: number[][][], fold: number[][], /** Room made behind a, where that way is dark and where it is lit; and at its own point. */ behind: [number, number][][], own: number[][], beyond: number[][] }
-export type Making = { does: 'make', rule: number, lit: number[], grows: number }
+export type Making = { does: 'make', rule: number, lit: number[], grows: number, /** A point a source stands on makes too. */ sources: boolean, /** Only where nothing stood when the tick began as well (`was`). */ then: boolean }
 export type Sending = { does: 'send', rule: number, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][] }[] }
-export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][] }
+export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][] }
 export type Carrying = { does: 'carry', rule: number }
 export type Table = Meeting | Making | Sending | Moving | Carrying
 /** What each rule does to how likely each kind of ray is. Throws where a rule is more than a field can say, and says why. */
@@ -86,7 +86,11 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
       void mine; const lit = zero(K + 1); let grows = 0
       p.each(i, m, fill, w => { for (let d = 0; d < 4; d++) { const g = of(p.got(n * 4 + d)); lit[g] += w / 4 } grows += l.made[n] * w })
       for (let k = 0; k < K; k++) p.each(i, m, () => { fill(); p.put(n * 4, every[k]) }, () => { if (!same(p.got(n * 4), every[k]) || p.got(n * 4 + 1)) throw new NoField(`${rule.id} ${rule.name} does something to a point with a ray on it: that is more than a field of single rays can say`) })
-      out.push({ does: 'make', rule: i, lit, grows }); return
+      // Whether a point a source stands on makes as well: the same point, with a dark source on it.
+      const q = patch(small(theory, readings, { space: { geometry: 'SQUARE4', size: [5, 5, 1], ends: ['closed', 'closed', 'closed'] }, sources: [{ points: { at: ['0,0,0'] }, bright: '0' }] })), qn = q.world.space.index('0,0,0'), qW = q.world.space.W; let sources = false
+      q.mine = i => i === qn || Math.floor(i / qW) === qn
+      q.each(i, m, () => { for (let r = 0; r < q.world.space.P * qW; r++) if (Math.floor(r / qW) !== qn) q.put(r, every[0]) }, () => { for (let d = 0; d < qW; d++) if (q.got(qn * qW + d)) sources = true })
+      out.push({ does: 'make', rule: i, lit, grows, sources, then: words.includes('was') }); return
     }
     if (rule.over === 'Source') { if (!words.includes('move')) throw new NoField(`${rule.id} ${rule.name} is about a source, and doesn't move it`); out.push({ does: 'carry', rule: i }); return }
     if (words.includes('emits')) {
@@ -104,7 +108,7 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
       for (let k = 0; k < K; k++) p.each(i, 2, () => p.put(r, every[k]), () => { if (l.arriving[on]) went[k + 1] = false; else if (l.arriving[back]) went[k + 1] = true; else throw new NoField(`${rule.id} ${rule.name} lands neither ahead nor behind`) })
       const both: number[][][] = []
       for (let x = 0; x <= K; x++) { both.push([]); for (let y = 0; y <= K; y++) { const row = zero(K + 1); p.clear(); for (const k of [x, y]) if (k) { l.arriving[r]++; for (const f of theory.carried) l[`arriving_${f}`][r] += every[k - 1][f] } p.world.only(settle); row[of(p.got(r))] = 1; both[x].push(row) } }
-      out.push({ does: 'move', both, rule: i, back: went, turns: words.includes('turns'), steered: words.includes('steered'), settle }); return
+      out.push({ does: 'move', both, rule: i, back: went, turns: words.includes('turns'), keeps: words.includes('keeps'), steered: words.includes('steered'), settle }); return
     }
     throw new NoField(`${rule.id} ${rule.name} is none of what a field can follow: meeting, making, sending, moving, arriving`)
   })
@@ -174,10 +178,11 @@ export function equation(theory: Theory, readings: Readings = AS_WRITTEN): { rul
       const fold = pairs((a, b) => t.fold[a][b]), grow = pairs((a, b) => t.own[a][b] + t.beyond[a][b]), dark = pairs((a, b) => t.behind[a][b][0]), litBehind = pairs((a, b) => t.behind[a][b][1])
       if (fold) lines.push(`F ← F + ${fold}`); if (grow) lines.push(`space ← space + ${grow}, at either point`); if (dark) lines.push(`space behind ← space + ${wrap(dark)}${litBehind ? '' : ` (1 − ${any} behind)`}`)
     }
-    if (t.does === 'make') { rest.forEach(s => { if (t.lit[s + 1] > 0) lines.push(`${rho(s)} ← ${rho(s)} + ${share(t.lit[s + 1])}Π (1 − ${any})`) }); if (t.grows) lines.push(`F ← F (1 − Π (1 − ${any}))`, `space ← space + ${share(t.grows)}Π (1 − ${any})`) }
+    if (t.does === 'make') { if (t.then) lines.push('Π₀ = Π (1 − ρ) as the tick began'); rest.forEach(s => { if (t.lit[s + 1] > 0) lines.push(`${rho(s)} ← ${rho(s)} + ${share(t.lit[s + 1])}Π (1 − ${any})${t.then ? ' Π₀' : ''}`) }); if (t.grows) lines.push(`F ← F (1 − Π (1 − ${any}))`, `space ← space + ${share(t.grows)}Π (1 − ${any})`) }
     if (t.does === 'send') rest.forEach((s, i) => { const e = `ε${names[s] && `[${names[s]}]`}`; void i; lines.push(rest.length > 1 ? `${rho(s)} ← ${rho(s)} (1 − Σε) + ${e}` : `${rho(s)} ← ${rho(s)} + ${e} (1 − ${rho(s)})`) })
     if (t.does === 'move') {
       if (t.turns) lines.push('q = 2 ΣF / (1 + 2 ΣF)', `${rho(rest[0]).replace(/\[.*/, '')} ← (1 − q) ρ + q ⟨ρ⟩ over all ways`)
+      if (t.keeps) lines.push('q = 2 ΣF / (1 + 2 ΣF)', 'ρ(x, d) ← ρ(x, d) − Σₑ q(x)/W ρ(x, d) (1 − ρ(x + e − d, d)) + Σₑ q(x − e + d)/W ρ(x − e + d, d) (1 − ρ(x, d)): heading kept, lanes traded')
       if (t.steered) lines.push('B = Σ polarity ρ d̂', 'one way round (q d̂ × B), as often as |B|')
       for (const s of rest) lines.push(`${rho(s)}(x, d) ← ${rho(s)}(x − d, d)${every.map((k, j) => t.back[j + 1] && kinds(theory).findIndex(x => theory.carried.every(f => x[f] === k[f])) === rest.indexOf(s) ? ` + ${rho(j)}(x − d, −d)` : '').join('')}`)
     }

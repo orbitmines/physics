@@ -32,7 +32,7 @@ export class Field {
     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
     this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1]]
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1]]
     let at = 0; for (const [n, length] of lists) { this.layout[n] = { at, length }; at += length }
     this.reals = new Float32Array(at); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
     if (s.weight) this.of.tap_weight.set(s.weight)
@@ -64,7 +64,8 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         copy(name, t.rule)
       }
       if (t.does === 'make') {
-        kernels.push({ name, over: 'points', rule: t.rule, text: `dark := there[n] == 1 & source[n] < 0 ? real(1) : real(0)\nArray.range(W).for(d => {\nr := n * W + d\ndark = dark * max(real(0), 1 - (${sum('f')}))\n})\ndark = dark < 0.000000001 ? real(0) : dark\ndark_[n] = dark\nspace[n] = space[n] + ${num(t.grows)} * dark`.replace('dark_[n]', '@dark[n]').replace(/\bdark\b/g, 'none').replace('@none', 'dark') })
+        if (t.then) kernels.push({ name: `${name}_then`, over: 'points', rule: -1, text: `w := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nw = w * max(real(0), 1 - (${sum('f')}))\n})\nwdark[n] = w` })
+        kernels.push({ name, over: 'points', rule: t.rule, text: `dark := there[n] == 1 & ${t.sources ? '1 == 1' : 'source[n] < 0'} ? real(1) : real(0)${t.then ? ' * wdark[n]' : ''}\nArray.range(W).for(d => {\nr := n * W + d\ndark = dark * max(real(0), 1 - (${sum('f')}))\n})\ndark = dark < 0.000000001 ? real(0) : dark\ndark_[n] = dark\nspace[n] = space[n] + ${num(t.grows)} * dark`.replace('dark_[n]', '@dark[n]').replace(/\bdark\b/g, 'none').replace('@none', 'dark') })
         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `none := dark[quotient(r, W)]\n${K1.map(i => t.lit[i + 1] ? `f${i}[r] = f${i}[r] + ${num(t.lit[i + 1])} * none` : '').filter(Boolean).join('\n')}\nheld[r] = held[r] * (1 - none)` })
       }
       if (t.does === 'send') {
@@ -76,6 +77,40 @@ ${t.by.map(({ chosen, after }) => `if ${is(chosen)} {\n${K1.map(i => `f${i}[r] =
       }
       if (t.does === 'move') {
         const arrive = (i: number) => every.findIndex(k => theory.carried.every(f => k[f] === every[i][f]) && theory.fields.every(f => theory.carried.includes(f.name) || k[f.name] === (f.values.includes(0) ? 0 : f.values[0])))
+        if (t.keeps) {
+          // The keeping turn (Kernel.ts keep): a trade swaps which lane two rays of one heading start from, so on the mean a lane
+          // gives to the lane beside it at the weight of its point's folds, q/W a way, and only into room that is empty.
+          const F = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`
+          kernels.push({ name: `${name}_keepq`, over: 'points', rule: t.rule, text: `folds := real(0)\nArray.range(W).for(d => {\nfolds = folds + held[n * W + d]\n})\nturn[n] = 2 * folds / (1 + 2 * folds)` })
+          kernels.push({ name: `${name}_keep`, over: 'rays', rule: t.rule, text: `n := quotient(r, W)
+d := r - n * W
+out := real(0)
+${K1.map(i => `in${i} := real(0)`).join('\n')}
+if across[r] >= 0 {
+Array.range(W).for(e => {
+q := across[n * W + e]
+if e != d & q >= 0 {
+m := across[opposite[quotient(q, W) * W + d]]
+if m >= 0 & m != r {
+out = out + turn[n] / real(W) * max(real(0), 1 - ${F('m')})
+}
+}
+b := across[opposite[n * W + e]]
+if e != d & b >= 0 {
+a := across[quotient(b, W) * W + d]
+if a >= 0 {
+o := quotient(a, W)
+g := o * W + d
+if across[o * W + e] >= 0 & across[g] >= 0 & g != r {
+${K1.map(i => `in${i} = in${i} + turn[o] / real(W) * f${i}[g]`).join('\n')}
+}
+}
+}
+})
+}
+${K1.map(i => `g${i}[r] = f${i}[r] * (1 - out) + in${i} * max(real(0), 1 - ${F('r')})`).join('\n')}` })
+          kernels.push({ name: `${name}_kept`, over: 'rays', rule: t.rule, text: K1.map(i => `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') })
+        }
         if (t.turns) {
           kernels.push({ name: `${name}_turn`, over: 'points', rule: t.rule, text: `folds := real(0)\nArray.range(W).for(d => {\nfolds = folds + held[n * W + d]\n})\nturn[n] = 2 * folds / (1 + 2 * folds)` })
           for (const i of K1) kernels.push({ name: `${name}_mean${i}`, over: 'points', rule: t.rule, text: `all := real(0)\nArray.range(W).for(d => {\nall = all + f${i}[n * W + d]\n})\nbx[n] = all / real(W)\nArray.range(W).for(d => {\nf${i}[n * W + d] = f${i}[n * W + d] * (1 - turn[n]) + turn[n] * bx[n]\n})` })

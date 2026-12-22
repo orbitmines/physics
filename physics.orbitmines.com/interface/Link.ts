@@ -146,7 +146,15 @@ export class Link implements Instance {
   private where() { clearTimeout(this.telling); this.telling = undefined; if (this.running && this.joined && this.shown && this.told !== this.shown.tick) this.send({ tick: this.told = this.shown.tick }) }
   readonly moments = new Set<() => void>()
   state(): Promise<Saved[]> { if (!this.worker) return Promise.reject(new Error('Another page runs this: take it over first')); const n = ++this.n; this.worker.postMessage({ state: n }); return new Promise(r => this.wants.set(n, r)) }
-  private changed() { clearTimeout(this.t); this.t = setTimeout(() => this.load(), 40); this.bump() }
+  private changed() { clearTimeout(this.t); this.t = setTimeout(() => this.load(), 40); this.bump(); this.follows() }
+  /** Opened here at: a session someone pointed those watching to after this is gone to (\`open\`, server/Tools.ts). */
+  private readonly since = Date.now()
+  private going = false
+  private follows() {
+    const to = this.graph.at(`${this.id}/goto`).one?.value as { id?: string, when?: number } | undefined
+    if (!to?.id || (to.when ?? 0) <= this.since || to.id === this.id || this.going) return
+    this.going = true; void fetch(`/goto?id=${encodeURIComponent(to.id)}`).then(r => r.ok ? r.json() : Promise.reject(new Error())).then((x: { link: string }) => location.assign(x.link)).catch(() => { this.going = false })
+  }
   private load(from?: Uint8Array, tick?: number) {
     if (!this.graph.has(`${this.id}/space`)) return
     try {

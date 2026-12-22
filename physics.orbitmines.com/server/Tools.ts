@@ -18,7 +18,7 @@ import { INKS, STRIP, onLine, type Strip } from '../session/Strip.ts'
 import { pictures } from './Kept.ts'
 import { csv, type Ask } from '../session/Measure.ts'
 import type { Stored } from './Store.ts'
-import { everyone, room, type Room } from './Hub.ts'
+import { everyone, room, store, type Room } from './Hub.ts'
 import { changeDataset, csvOf, datasets, readDataset, rowsOf, takeBack, type Change } from './Datasets.ts'
 import { measured } from './work.ts'
 
@@ -136,6 +136,10 @@ export const TOOLS: Tool[] = [
     let c = a.change as Change | undefined; if (a.csv) { const got = rowsOf(String(a.csv)); c = got.columns ? (datasets().some(d => d.id === a.id) ? { do: 'replace', columns: got.columns, rows: got.rows } : { do: 'new', columns: got.columns, rows: got.rows }) : { do: 'add', rows: got.rows } }
     if (!c) throw new Error('Give a change or csv'); const d = changeDataset(String(a.id), c, `@model:${name}`); everyone({ data: d.id, by: `@model:${name}` }); return { id: d.id, columns: d.header.columns, rows: d.header.rows, read_by: d.readBy } } },
   { name: 'take_back_dataset', changes: true, description: 'Take back the last change of a dataset: it is as it was before, or the repository\'s own again.', schema: object({ id: text }, ['id']), run: (_, a) => { const t = takeBack(String(a.id)); everyone({ data: String(a.id), by: '' }); return t } },
+  { name: 'open', changes: true, description: 'Take everyone watching this session to another one: their page opens it, and from then on they are there. Its id, from what a session is copied or kept as (with or without @).', schema: object({ session: text }, ['session']), run: ({ stored, name }, a) => {
+    const to = store.get(String(a.session).startsWith('@') ? String(a.session) : `@${a.session}`); if (!to) return 'There is no such session'
+    // Only which session: each page asks the server for its own link to it (`/goto`), to change or only to look, as with Projects.
+    stored.commit([entry(`${stored.id}/goto`, { id: to.id, when: Date.now() })], `@model:${name}`, name, '-'); return `Those watching are taken to ${to.id}` } },
   { name: 'undo', changes: true, description: 'Take back the last thing you did here. What people did is left alone.', schema: object({}), run: ({ stored, name }) => { const mine = stored.steps.filter(s => !s.undone && s.who === `@model:${name}`).at(-1); if (!mine) return 'You did nothing here that is still there'; stored.undo(mine.id, false); return `Took back: ${mine.what}` } },
 ]
 export { line }

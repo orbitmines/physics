@@ -176,6 +176,12 @@ const server = http.createServer(async (q, r) => {
       const vi = url.searchParams.get('visual'), s = vi ? memo_.made(vi) : memo_.source(url.searchParams.get('class') ?? '', url.searchParams.get('name') ?? ''); if (!s) return end(r, 404)
       return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'private, max-age=60' }).end(JSON.stringify(s))
     }
+    if (path === '/goto') {
+      // Where \`open\` takes those watching: whoever runs this gets the session to change, everyone else to look at, as Projects gives it.
+      if (!ours(q)) return end(r, 403); const id = String(url.searchParams.get('id') ?? ''), s = store.get(id.startsWith('@') ? id : `@${id}`); if (!s) return end(r, 404)
+      const may = me || q.headers['x-owner'] === owner
+      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ link: `/s/${s.id.slice(1)}#${may ? s.key : viewing(s.key)}` }))
+    }
     if (path === '/home') {
       // The one page there is opens here: whoever runs this gets it to change, everyone else to look at.
       if (!ours(q)) return end(r, 403); const s = projects.home(), may = me || q.headers['x-owner'] === owner

@@ -33,8 +33,9 @@ export type Shape = { over: 'ray' | 'point' | 'source' | 'source way', each: num
 /** Every list of whole numbers a world of this theory keeps, in order. */
 export function lists(theory: Theory): Record<string, Shape> {
   const ray: Shape = { over: 'ray', each: 1 }, point: Shape = { over: 'point', each: 1 }, source: Shape = { over: 'source', each: 1 }
-  const out: Record<string, Shape> = { active: ray }
+  const out: Record<string, Shape> = { active: ray, was: ray }
   for (const f of theory.fields) out[f.name] = ray
+  Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
   for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'folded_at', 'last', 'newest', 'returning', 'best', 'pick', 'landing']) out[x] = point
@@ -48,11 +49,11 @@ export const fixed = (theory: Theory) => ({ ...FIXED, ...Object.fromEntries(theo
 export class Unknown extends Error {}
 /** Words some language keeps for itself, so no ray can have something of that name. */
 const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
-const NAMES = new Set([...KEPT, 'active', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
+const NAMES = new Set([...KEPT, 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
 
 type Thing =
-  | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean }
-  | { is: 'rays', n: string, each?: boolean, where?: Node[], map?: Node, env?: Env } | { is: 'source', s: string } | { is: 'world' } | { is: 'none' } | { is: 'turns', r: string }
+  | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
+  | { is: 'rays', n: string, each?: boolean, where?: Node[], map?: Node, env?: Env, then?: boolean } | { is: 'source', s: string } | { is: 'world' } | { is: 'none' } | { is: 'turns', r: string } | { is: 'keeps', r: string }
   | { is: 'number', text: string } | { is: 'truth', text: string } | { is: 'along', r: string } | { is: 'momentum', s: string } | { is: 'choice', s: string, field: string }
 type Env = Map<string, Thing>
 
@@ -63,11 +64,12 @@ export const WORDS: Record<string, Record<string, string>> = {
   Ray: {
     active: 'it is there', activate: 'light it', deactivate: 'it goes dark', vertex: 'the point it stands on', exit: 'which way it goes', leaving: 'the end it leaves by', facing: 'the ray coming the other way over the same edge',
     behind: 'the ray straight behind it at the same point', steps: 'where one step straight on lands', 'hand(to)': 'it steps onto another ray, arriving', turns: 'straight on, or onto a folded way at the weight of its folds, trading ways',
-    steered: 'its own way, or the next one round the field of the polarities beside it, by its charge', settle: 'what was arriving is here', 'emits, neutral': 'lit by a source; nothing on it',
+    keeps: 'straight on, or along a folded way at the weight of its folds still heading as it was, trading lanes with the ray beside it that would have come there',
+    steered: 'its own way, or the next one round the field of the polarities beside it, by its charge', settle: 'what was arriving is here', 'emits, neutral': 'lit by a source; nothing on it', was: 'as it stood when the tick began: `x.was.active`',
   },
   Vertex: {
     neutral: 'nothing stands on it, no source and no ray', busy: 'something does', vacuum: 'no source stands on it', alive: 'it is not folded into another', rays: 'every way out of it', source: 'the body here', density: 'how many points it stands for',
-    unfold: 'forget its folds and hand back a point it holds, or make room', 'fold(b)': 'remember which way b was, and offer to take it in', grow: 'one more point of space here', folds: 'how many folds it remembers',
+    unfold: 'forget its folds and hand back a point it holds, or make room', 'fold(b)': 'remember which way b was, and offer to take it in', grow: 'one more point of space here', folds: 'how many folds it remembers', was: 'as it stood when the tick began: `x.was.neutral`, `x.was.rays`',
   },
   rays: { 'each.activate, each.deactivate': 'all of them', 'each.polarity = …': 'the same for all', 'filter(r => …)': 'some of them', 'count, some(r => …), every(r => …)': 'how many; whether', 'map(r => …).sum': 'added up', 'for(r => …)': 'one after the other' },
   Source: { 'choose("polarity")(exit)': 'what it was told for that way', momentum: 'what it carries', move: 'it goes a step once it has earned one', moves: 'it is not held' },
@@ -132,7 +134,9 @@ class Lowering {
   }
   private draws = 0
   private next() { if (this.draws > 13) this.no('A rule draws at most fourteen times'); return this.salt * 16 + this.draws++ }
-  private lit(n: string) { const c = this.fresh(); this.out.push(`${c} := 0`); this.loop(n, (_, r) => this.out.push(`${c} = ${c} + active[${r}]`)); return c }
+  private lit(n: string, then?: boolean) { const c = this.fresh(); this.out.push(`${c} := 0`); this.loop(n, (_, r) => this.out.push(`${c} = ${c} + ${then ? 'was' : 'active'}[${r}]`)); return c }
+  /** Whether a rule reads what stood when the tick began: then that is kept at the start of each tick. */
+  reads_was = false
 
   member(x: Thing, name: string): Thing {
     if (x.is === 'edge') {
@@ -143,8 +147,10 @@ class Lowering {
     if (x.is === 'boundary' || x.is === 'ray') {
       const { r, maybe } = x
       if (name === 'ray') return { is: 'ray', r, maybe }
-      if (name === 'vertex') return { is: 'vertex', n: this.point(r, maybe), via: r, maybe }
-      if (name === 'active') return { is: 'truth', text: `${this.ofRay('active', r, maybe)} > 0` }
+      if (name === 'vertex') return { is: 'vertex', n: this.point(r, maybe), via: r, maybe, then: x.then }
+      if (name === 'was') { this.reads_was = true; return { ...x, then: true } }
+      if (name === 'active') return { is: 'truth', text: `${this.ofRay(x.then ? 'was' : 'active', r, maybe)} > 0` }
+      if (x.then && name !== 'vertex') return this.no(`Of how it stood when the tick began only whether it was there, \`active\`, and its \`vertex\` can be read`)
       if (name === 'emits') return this.emits(r)
       if (name === 'neutral') { const e = this.emits(r); return { is: 'truth', text: `active[${r}] == 0 & !${this.truth(e)}` } }
       if (name === 'exit') return { is: 'number', text: `(${r} - quotient(${r}, W) * W)` }
@@ -153,6 +159,7 @@ class Lowering {
       if (name === 'behind') return { is: 'ray', r: this.hold(maybe ? `${r} >= 0 ? opposite[max(${r}, 0)] : -1` : `opposite[${r}]`), maybe }
       if (name === 'steps') { if (maybe) return this.no('Only one step at a time'); return { is: 'ray', r: this.step(r), maybe: true } }
       if (name === 'turns') return { is: 'turns', r }
+      if (name === 'keeps') return { is: 'keeps', r }
       if (name === 'steered') return { is: 'ray', r: this.steered(r) }
       if (name === 'along') return { is: 'along', r }
       if (this.field(name)) return { is: 'number', text: this.ofRay(name, r, maybe) }
@@ -160,13 +167,15 @@ class Lowering {
     }
     if (x.is === 'vertex') {
       const { n } = x
-      if (name === 'rays') return { is: 'rays', n }
+      if (name === 'was') { this.reads_was = true; return { ...x, then: true } }
+      if (name === 'rays') return { is: 'rays', n, then: x.then }
       if (name === 'source') return { is: 'source', s: this.sourceAt(n) }
       if (name === 'vacuum') return { is: 'truth', text: `source[${n}] < 0` }
       if (name === 'alive') return { is: 'truth', text: `into[${n}] < 0` }
       if (name === 'density') return { is: 'number', text: `density[${n}]` }
-      if (name === 'busy') return { is: 'truth', text: `source[${n}] >= 0 | ${this.lit(n)} > 0` }
-      if (name === 'neutral') return { is: 'truth', text: `source[${n}] < 0 & ${this.lit(n)} == 0` }
+      if (name === 'busy') return { is: 'truth', text: `source[${n}] >= 0 | ${this.lit(n, x.then)} > 0` }
+      if (name === 'neutral') return { is: 'truth', text: `source[${n}] < 0 & ${this.lit(n, x.then)} == 0` }
+      if (x.then && !['source', 'vacuum'].includes(name)) return this.no(`Of how a point stood when the tick began only \`neutral\`, \`busy\` and its \`rays\` can be read`)
       if (name === 'folds') { const c = this.fresh(); this.out.push(`${c} := 0`); this.loop(n, (_, r) => this.out.push(`${c} = ${c} + folds[${r}]`)); return { is: 'number', text: c } }
       if (['unfold', 'grow'].includes(name)) { this.act(x, name, []); return { is: 'none' } }
     }
@@ -189,7 +198,7 @@ class Lowering {
   private last?: { r: string, item: Thing }
   private over(x: Extract<Thing, { is: 'rays' }>, f: (item: Thing, r: string) => void) {
     this.loop(x.n, (_, r) => {
-      const item: Thing = { is: 'ray', r }; this.last = { r, item }
+      const item: Thing = { is: 'ray', r, then: x.then }; this.last = { r, item }
       const tests = (x.where ?? []).map(w => this.truth(this.apply(w, item)))
       if (tests.length) this.when(tests.join(' & '), () => f(item, r)); else f(item, r)
     })
@@ -225,6 +234,7 @@ class Lowering {
       if (name === 'hand') {
         const to = this.expression(args[0] ?? this.no('Handed onto what?'))
         if (to.is === 'turns') { this.turning = true; return }
+        if (to.is === 'keeps') { this.keeping = true; return }
         if (to.is !== 'ray' && to.is !== 'boundary') return this.no('A ray is handed onto a ray')
         return this.land(r, to.r)
       }
@@ -261,6 +271,7 @@ class Lowering {
     this.no(`"${name}" can't be done to a ${x.is}`)
   }
   turning = false
+  keeping = false
   /** Whether it can make a point of space stand. */
   makes = false
   /** A point of space on the other side of a way: made where there is none yet (2: it stands when the pass is over, so nothing in the pass sees it), one more where there is. */
@@ -437,15 +448,16 @@ export function lower(theory: Theory, readings: Readings, { extra = false, flat 
   for (const f of theory.fields) if (!/^[a-z]\w*$/.test(f.name) || NAMES.has(f.name) || /^(v\d|arriving_|put_|wrote_|choose_)/.test(f.name)) throw new Unknown(`A ray's "${f.name}" is taken already`)
   for (const c of theory.carried) if (!theory.fields.some(f => f.name === c)) throw new Unknown(`"${c}" is carried, but \`Boundary += { }\` does not say what it is`)
   const K = (name: string, over: Kernel['over'], text: string) => kernel(name, over, text, extra, flat)
+  const was = { read: false }
   const passes = theory.rules.map((rule, i): Pass => {
-    try { return { rule, kernels: rulePass(theory, readings, rule, i, K) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
+    try { return { rule, kernels: rulePass(theory, readings, rule, i, K, was) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
   })
   // `begins`: what a source does at the start of each tick besides, as a kernel's text (a scripted source's plan: World.ts).
-  const begin = [K('begin', 'sources', ['moved[s] = 0', 'on[s] = 1', ...when.map((w, s) => w ? `if s == ${s} {\non[s] = ${w} ? 1 : 0\n}` : ''), ...begins.map((b, s) => b ? `if s == ${s} {\n${b}\n}` : '')].filter(Boolean).join('\n'))]
+  const begin = [...(was.read ? [K('remembered', 'rays', 'was[r] = active[r]')] : []), K('begin', 'sources', ['moved[s] = 0', 'on[s] = 1', ...when.map((w, s) => w ? `if s == ${s} {\non[s] = ${w} ? 1 : 0\n}` : ''), ...begins.map((b, s) => b ? `if s == ${s} {\n${b}\n}` : '')].filter(Boolean).join('\n'))]
   return { passes, begin }
 }
 
-function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel): Kernel[] {
+function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel, was = { read: false }): Kernel[] {
   const out: Kernel[] = [], name = `rule${i}`
   const at = { Edge: 'r', Ray: 'r', Boundary: 'r', Vertex: 'n', Source: 's', World: 's' }[rule.over]
   if (!at || rule.over === 'World') throw new Unknown(`A rule is about each Edge, Ray, Boundary, Vertex or Source, not ${rule.over}`)
@@ -454,9 +466,11 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
   l.begin(rule, self)
   const where = l.where(rule, self), before = l.out.splice(0).join('\n')
   l.run(rule.body)
+  if (l.reads_was) was.read = true
   const body = `${before}\nif ${where} {\n${l.out.join('\n') || '0'}\n}`
 
   if (l.turning) out.push(K(name, 'points', turn(theory, l)))
+  else if (l.keeping) out.push(...keep(l, name, K))
   else if (l.moving) out.push(...move(theory, name, where, K))
   else if (rule.over === 'Edge') out.push(K(name, 'rays', `o := across[r]\nif o > r {\nif there[quotient(r, W)] == 1 & there[quotient(o, W)] == 1 {\nflip := rnd(${(i + 1) * 16 + FLIP}, r) % 2\na := flip == 0 ? r : o\nb := flip == 0 ? o : r\n${body}\n}\n}`))
   else if (rule.over === 'Source') out.push(K(name, 'sources', body))
@@ -593,6 +607,61 @@ ${l.out.join('\n')}
 })
 }
 }`
+}
+
+/**
+ * Every ray of a point goes on straight, or one step along a folded way drawn as `turns` draws it, still heading as it was. The
+ * ray beside it that would have come there, the same heading one lane over, goes where it would have gone instead: two rays
+ * trade lanes, so each way is come onto by one, none waits, and the heading of all of them is kept. A lane is in one trade at
+ * most: of all that would trade it, the highest draw does, so the order of the threads is never seen.
+ */
+function keep(l: Lowering, name: string, K: (name: string, over: Kernel['over'], text: string) => Kernel): Kernel[] {
+  l.out.splice(0); l.land('r', 'to'); const landing = l.out.join('\n')
+  return [
+    K(`${name}_bid`, 'rays', `n := quotient(r, W)
+d := r - n * W
+if there[n] == 1 & active[r] > 0 {
+total := 0
+Array.range(W).for(f => {
+total = total + folds[n * W + f]
+})
+if total > 0 {
+pick := rnd(7, r) % (W + 2 * total * W)
+if pick >= W {
+e := quotient(pick - W, 2 * total)
+q := across[n * W + e]
+if e != d & q >= 0 & across[r] >= 0 {
+o := opposite[quotient(q, W) * W + d]
+m := across[o]
+if m >= 0 & m != r {
+c := 1 + rnd(8, r) % 1073741823
+keep_to[r] = m + 1
+keep_coin[r] = c
+keep_bid[r] = max(keep_bid[r], c)
+keep_bid[m] = max(keep_bid[m], c)
+}
+}
+}
+}
+}`),
+    K(`${name}_trade`, 'rays', `m := keep_to[r] - 1
+if m >= 0 {
+c := keep_coin[r]
+if keep_bid[r] == c & keep_bid[m] == c {
+keep_dest[r] = opposite[across[m]] + 1
+keep_dest[m] = opposite[across[r]] + 1
+}
+}`),
+    K(name, 'rays', `if there[quotient(r, W)] == 1 & active[r] > 0 {
+q := across[r]
+to := keep_dest[r] > 0 ? keep_dest[r] - 1 : (q >= 0 ? opposite[max(q, 0)] : -1)
+${landing}
+}`),
+    K(`${name}_kept`, 'rays', `keep_to[r] = 0
+keep_coin[r] = 0
+keep_bid[r] = 0
+keep_dest[r] = 0`),
+  ]
 }
 
 /** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. */
