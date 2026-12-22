@@ -28,6 +28,9 @@ export class Stored {
   /** `again`: made by undo or redo, so it is news to its author too. */
   onchange: (commits: Commit[], who: string, again?: boolean) => void = () => { }
   onsteps: () => void = () => { }
+  /** Told after each save, and when one is removed: the repository's copy (Repo.ts). */
+  static saved: (s: Stored) => void = () => { }
+  static gone: (id: string) => void = () => { }
   constructor(id: string, key: string) { this.id = id; this.key = key }
   get file() { return join(config.data, `${this.id.slice(1)}.json`) }
   commit(commits: Commit[], who: string, name: string, what = '', by = who) {
@@ -57,7 +60,7 @@ export class Stored {
     clearTimeout(this.timer); this.timer = undefined; if (this.dropped) return
     const entries: [string, Entry][] = []; for (const at of this.graph.walk('')) for (const e of this.graph.at(at)) entries.push([at, e])
     const kept: Kept = { id: this.id, key: this.key, tick: this.tick, entries, steps: this.steps.slice(-100) }
-    try { writeFileSync(this.file + '.new', JSON.stringify(kept), { mode: 0o600 }); renameSync(this.file + '.new', this.file) } catch (e) { log('A session could not be saved:', (e as Error).message) }
+    try { writeFileSync(this.file + '.new', JSON.stringify(kept), { mode: 0o600 }); renameSync(this.file + '.new', this.file); Stored.saved(this) } catch (e) { log('A session could not be saved:', (e as Error).message) }
   }
   may(caller: Caller) { return { look: allows(this.graph, caller, this.id), edit: allows(this.graph, caller, this.id, '='), run: allows(this.graph, caller, this.id, '()') } }
 }
@@ -80,7 +83,7 @@ export class Store {
       .map(x => ({ ...x, name: String(this.get(x.id)?.graph.at(`${x.id}/name`).one?.value ?? 'Session') }))
   }
   latest() { const [first] = [...this.open.values()].sort((a, b) => b.used - a.used), [x] = this.list(); return first ?? (x && this.get(x.id)) }
-  drop(id: string) { const s = this.get(id); if (!s) return; this.open.delete(id); /* a save still to come would write it back */ clearTimeout(s.timer); s.timer = undefined; s.dropped = true; rmSync(s.file, { force: true }); /* and the picture of it on the projects' tile */ rmSync(join(config.data, 'thumbs', `${id.slice(1)}.webp`), { force: true }) }
+  drop(id: string) { const s = this.get(id); if (!s) return; this.open.delete(id); /* a save still to come would write it back */ clearTimeout(s.timer); s.timer = undefined; s.dropped = true; rmSync(s.file, { force: true }); Stored.gone(id); /* and the picture of it on the projects' tile */ rmSync(join(config.data, 'thumbs', `${id.slice(1)}.webp`), { force: true }) }
   close() { for (const s of this.open.values()) s.now() }
 }
 export { WHO, type Value }

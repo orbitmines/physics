@@ -6,6 +6,7 @@ import { Worker } from 'node:worker_threads'
 import { spawn } from 'node:child_process'
 import { addresses, config, local, log, named, owner } from './config.ts'
 import { Socket } from './Socket.ts'
+import './Repo.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
 const thms = await import('./Theorems.ts')
