@@ -33,6 +33,8 @@ Companion documents: `spec/gravity-and-rotation-curves.md` (what was run and wha
   smaller, dunno. It's undefined" (12-20). Do not ask either again.
 - **Repo habits:** commit each step, short message, no Co-Authored-By (11-20, 11-25). `[TODO]` before paragraphs written into
   Physics.tsx (12-01). Visuals: pictures not graphs, no text, three variants for the user to pick (12-03).
+- **Scope (12-22):** "XOR shouldnt be your concern now, youre dealing with full gravity only." Work on G. After an edit the world
+  always plays from tick 0 (12-22).
 - **Follow along:** tests run visibly in the editor, each its own project; the user's page follows (12-21, 12-22).
 - **When asked to work on:** keep going until every requirement is met (12-19 .. 12-22): Newton, GR, flat rotation curves, coasting,
   discrete = continuous, derived through the prover, put into .ray once everything works (12-21).
