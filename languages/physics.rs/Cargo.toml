@@ -1,0 +1,21 @@
+[package]
+name = "orbitmines-physics"
+version = "0.0.1-test.3"
+edition = "2021"
+description = "The OrbitMines physics theories (G, XOR, XOR+XOR) as runs: each gives the same world, ray for ray, in every language."
+license = "MIT"
+homepage = "https://orbitmines.com/physics"
+repository = "https://github.com/orbitmines/physics"
+readme = "README.md"
+
+[[bin]]
+name = "g"
+path = "src/bin/g.rs"
+
+[[bin]]
+name = "xor"
+path = "src/bin/xor.rs"
+
+[[bin]]
+name = "xor_xor"
+path = "src/bin/xor_xor.rs"

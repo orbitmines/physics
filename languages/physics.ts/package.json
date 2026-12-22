@@ -1,0 +1,29 @@
+{
+  "name": "@orbitmines/physics",
+  "version": "0.0.1-test.3",
+  "description": "The OrbitMines physics theories (G, XOR, XOR+XOR) as runs: each gives the same world, ray for ray, in every language.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/orbitmines/physics.git"
+  },
+  "homepage": "https://orbitmines.com/physics",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "physics-g": "js/G.js",
+    "physics-xor": "js/XOR.js",
+    "physics-xor_xor": "js/XOR_XOR.js"
+  },
+  "files": [
+    "src",
+    "js",
+    "wgsl",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node js/G.js && node js/XOR.js && node js/XOR_XOR.js"
+  }
+}

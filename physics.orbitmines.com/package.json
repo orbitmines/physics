@@ -13,7 +13,7 @@
     "check": "tsc --noEmit",
     "test": "node --test 'test/*.test.ts'",
     "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts",
-    "gen": "node gen/languages.ts",
+    "gen": "node gen/languages.ts && node gen/packages.ts",
     "derive": "node gen/derive.ts"
   },
   "dependencies": {
