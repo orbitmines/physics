@@ -25,6 +25,8 @@ export type Strip = {
   behind?: number, front?: number, head?: number, dot?: number, line?: number
   /** Colours: as r,g,b where the painter takes three numbers, and the ground it is drawn on. */
   back?: string, neutral?: string, plus?: string, minus?: string, source?: string
+  /** Write what happened over the source (the rule films do; the video's band does not). */
+  says?: boolean
 }
 export const STRIP: Strip = { width: 900, height: 110, first: 40, last: 40, reads: [{ frames: 40, closed: [1, 1] }], every: true, top: 36 }
 export const INKS = { back: '#08090d', neutral: '140,147,168', plus: '205,92,92', minus: '74,168,235', source: '74,168,235' }
@@ -83,7 +85,7 @@ export class History {
     }
     if (!last && last < 0) w.run(1)
     this.whole = this.lane(1); const says = went ? lit ? `${went}, ${lit}` : went : lit
-    if (says) for (const r of reads) for (const l of r) l.says = says
+    if (says && this.strip.says !== false) for (const r of reads) for (const l of r) l.says = says
     if (!reads.some(r => r.length)) reads.push([this.whole])
     this.ticks.push({ reads, state: w.save() })
   }

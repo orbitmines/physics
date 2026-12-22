@@ -10,6 +10,8 @@ import type { SourceSetup } from '../physics/World.ts'
 import type { SpaceSetup } from '../physics/Space.ts'
 import type { FilmLook } from './Looks.ts'
 import type { Shot } from './Sky.ts'
+import { FILMS } from './Films.ts'
+import { TO_SOLAR, TO_SOURCE } from './Lattice.ts'
 type PanelLook = Extract<FilmLook, { kind: 'panel' }>
 
 /** gravity.newton: F = G m_A m_B / R², a tick, m the rays a body sends a tick. */
@@ -83,13 +85,27 @@ export const PICTURES: Preset[] = [
   { id: 'galaxy.formed', group: 'Galaxies', name: 'Galaxies left to themselves', about: 'A bright disc and a dwarf, 16384 stars each, every star pulled by every other on the rules\' law and nothing else, launched smooth at Toomre\'s Q 1.2: whatever forms over 2.9 Gyr, and how much arm', space: cube(4), rules: [], look: { film: { kind: 'formed' } }, clock: { until: 119, speed: 24 } },
   { id: 'galaxy.medium', group: 'Galaxies', name: 'A galaxy in the medium', about: 'A disc of stars in the rules\' own units - c-bar and ticks, G 1.24e-4 a tick - each its own body: whatever forms, and how much arm', space: cube(4), rules: [], look: { film: { kind: 'medium' } }, clock: { until: 99, speed: 24 } },
   { id: 'galaxy.rar', group: 'Galaxies', name: 'The radial acceleration relation', about: 'Every SPARC galaxy run at every measured radius on these rules, against the data at SPARC\'s own freedoms and with them fitted', space: cube(4), rules: [], look: { film: { kind: 'rar' } } },
-  { id: 'video', group: 'Film', name: 'The whole film', about: 'Its scenes are each a preset here: a source stepping along a line, space growing round one, the inner planets, the Milky Way, Andromeda and their meeting', start: fifty, space: cube(48), look, sources: [sun(), ...[['the Earth', 10]].map(([n, R]) => circling(String(n), M_SUN, [Number(R), 0, 0], .5, .3))] },
-  { id: 'video.transport', group: 'Film', name: 'A source stepping along a line', about: 'A body that has earned a whole step takes it: p / √(m² + p²) of a step each tick', space: { geometry: 'LINE2', size: [61, 1, 1], ends: ['open', 'open', 'open'] }, sources: [{ name: 'body', points: { at: ['-20,0,0'] }, bright: '.3', moves: true, mass: 4, momentum: [3, 0, 0] }], speed: 4 },
-  { id: 'video.to-source', group: 'Film', name: 'One source, the lattice growing round it', about: 'Only the body\'s point is there at first: creation makes the room its rays go into', space: { ...cube(32, 'open'), there: 'r < 1' }, sources: [{ name: 'body', points: { at: ['0,0,0'] }, bright: '.5' }], look: { points: 'density', dark: false }, speed: 2 },
-  { id: 'video.to-solar', group: 'Film', name: 'From the Earth to the planets', about: 'The Earth circling the Sun, and the planets within and beyond it', start: fifty, space: cube(48), look, sources: [sun(), ...[['Venus', 7.2], ['the Earth', 10], ['Mars', 15.2]].map(([n, R], i) => circling(String(n), M_SUN, [Math.round(Number(R) * Math.cos(i * 2.1)), Math.round(Number(R) * Math.sin(i * 2.1)), 0], .5, .3))] },
+  ...videoTransport(),
+  { id: 'video.to-source', group: 'Film', name: 'One source, the lattice growing round it', about: 'The S.v film\'s last frame, and the lattice growing round its source: the plane, then space, eight ways a point; the source lighting its ways as its plan has it', space: cube(4), rules: [], look: { film: { kind: 'to-source' } }, clock: { until: TO_SOURCE - 1, speed: 60 } },
+  { id: 'video.to-solar', group: 'Film', name: 'From the Earth to the planets', about: 'The source is the Earth: the lattice fades, and the Sun and the inner planets come in round it, on the orbits the rules\' law gives (Kepler\'s)', space: cube(4), rules: [], look: { film: { kind: 'to-solar' } }, clock: { until: TO_SOLAR - 1, speed: 60 } },
   { id: 'video.end', group: 'Film', name: 'The end card', about: 'The OrbitMines logo, Physics Project, orbitmines.com/physics', space: cube(4), rules: [], look: { film: { kind: 'card' } }, clock: { until: 20 * 60 - 1, speed: 60 } },
   ...milkyways(),
 ]
+/* the whole video: its scenes' own looks, in the old film's order, one after another */
+{
+  const parts = ['video.to-source', 'video.to-solar', 'video.to-milkyway', 'video.milkyway', 'video.to-andromeda', 'video.collision', 'video.end'].map(id => PICTURES.find(x => x.id === id)!)
+  const VIDEO: FilmLook = { kind: 'video', parts: parts.map(p => p.look!.film!), frames: parts.map(p => p.clock!.until! + 1) }, total = parts.reduce((a, p) => a + p.clock!.until! + 1, 0)
+  PICTURES.splice(PICTURES.findIndex(p => p.id === 'video.transport'), 0, { id: 'video', group: 'Film', name: 'The whole film', about: 'Scene after scene: one source and the lattice round it, the Earth among the planets, out to the Milky Way, its turning, out to Andromeda, their meeting, and the end card (the S.v strip that opens it is video.transport)', space: cube(4), rules: [], look: { film: VIDEO }, clock: { until: total - 1, speed: 60 } })
+}
+
+/*
+ * video.transport (Video.transport): the S.v film as the video plays it - its strip across the whole width, a band 300 tall
+ * in the middle of the frame, nothing written over the source, a lane held 76 frames (14 s over its eleven lanes) at 60 fps.
+ */
+function videoTransport(): Preset[] {
+  const film = FILMS.find(f => f.id === 'film.transport')!, strip = film.look!.strip!, PER = Math.floor(14 * 60 / 11)
+  return [{ ...film, id: 'video.transport', group: 'Film', name: 'A source stepping along a line', about: 'G/S.v, Transport, as the video plays it: a source carrying a quarter of a step a tick, on a line', look: { ...film.look, strip: { ...strip, width: 2560, height: 300, first: PER, last: PER, reads: strip.reads.map(r => ({ ...r, frames: PER })), says: false } }, clock: { ...film.clock, speed: 60 / PER } } as Preset]
+}
 
 /*
  * The Milky Way, Andromeda and their meeting: the old film's shots (Video.ray), each galaxy laid from what is measured of it
