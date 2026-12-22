@@ -18,7 +18,7 @@ Ordered within each part by how much it is in the way.
 - [ ] The play bar shows *1 drawn · 24 a second* for a still picture: hide time for what does not move.
 - [ ] The legend at the bottom left (+ −) floats apart from what it explains: put it in the *Seen as* tile of the points.
 - [ ] The *only where* chip at the bottom left repeats the *Inside* tile: one place.
-- [ ] `dataOpen` / `body` / `ruleOpen` / `theoremOpen` / `panel` / `talk` / `from` are each their own state in main.tsx: one "what is open" so that Esc, the path in the top bar and the back button always agree.
+- [x] Esc closes one thing a press, the nearest first: a sheet, the projects, the bare world, a tool or choice, a rule or theorem on the stage, a side panel, the conversation. (The states stay apart; Esc now agrees with all of them.)
 - [ ] main.tsx is 42 kB in a few long lines: split by part (stage, top bar, dial, keys).
 
 ## Total control
