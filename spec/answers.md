@@ -150,3 +150,13 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   .00085, .00004 at 6, 10, 14, 20). Along a diagonal it is 1/R^2 (.0056, .0038, .0014 at 10.4, 13.9, 20.8: halving R x4.0).
   A dark body is pushed away, screened (-.066 at 7, -.0023 at 13.9). Cause: `keeps` never changes a heading, so a body's rays stay
   in eight beams; G.ray's MOVE as written uses `turns` (a ray handed onto a folded way takes its heading).
+- (user: "the sources' points don't stick together in the discrete setting") A body's points scattered on the rays because each
+  stepped into the hub its target was folded into (G.ray `Source.ahead` -> `Space.outward`); the field has no hubs, so there it
+  moved whole. Editor 3cf9b429: a body steps as one, every point onto the point across, a folded one handed back (as G/2 `unfold`).
+  G.ray wording still to be proposed.
+- Two bright bodies along a diagonal, D 10.4, box 40: rays +.0012±.0014 (162 seeds x 1500 ticks), field +.0057 - they disagree.
+  Cause: a meeting folds only if both points stand and its coin wins at both ends (World.settle). On the rays, vacuum: meetings
+  .517 a point a tick, offers .233 (both standing: .451 of meetings, against sigma^2 = .32 if independent), taken .099 (.425 of
+  offers, against ~.65 if independent). At a body's edge .14 (dark) / .21 (bright) of meetings push it; the field uses .25. The
+  fold contest is correlated (meetings and offers cluster on the same points), so no closure that treats points as independent
+  reproduces it: the field needs what correlates, not a factor.
