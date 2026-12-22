@@ -274,3 +274,4 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .keys-groups kbd { min-width: 22px; text-align: center; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: 11px ui-monospace, monospace; color: #ffd28a; white-space: nowrap }
 .keys-button { min-width: 28px; font-weight: 700; color: var(--soft) }
 .keys-groups kbd { flex: none } .keys-groups p span { min-width: 0 }
+.kept-view { display: inline-flex; gap: 2px; align-items: center; padding: 0 2px 0 7px } .kept-view .x { background: none; border: 0; color: var(--soft); cursor: pointer; padding: 0 4px }

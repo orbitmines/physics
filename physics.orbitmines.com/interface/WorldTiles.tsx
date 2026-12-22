@@ -152,6 +152,17 @@ export function TimeTile({ link, pick, at, on, act }: { link: Link, pick: Pick |
   </Tile>
 }
 
+// ---- Where it is seen from: views kept by name with the project ----
+type Kept = { name: string, at: number[] }
+function Views({ link, view }: { link: Link, view: View | null }) {
+  const kept = link.graph.children(`${link.id}/views`).map(k => [k, link.graph.at(`${link.id}/views/${k}`).one?.value as unknown as Kept] as [string, Kept]).filter(([, v]) => v?.at), may = link.may.edit, D = link.there.D
+  const go = (at: number[]) => { if (view && at.length === 6) view.flat = at }, from = (yaw: number, pitch: number) => { if (view) { const f = view.flat; go([yaw, pitch, f[2], f[3], f[4], f[5]]) } }
+  if (!view) return null
+  return <p className="sentence views">{D >= 3 && <><button type="button" className="link" onClick={() => from(0, Math.PI / 2 - .001)}>from above</button> · <button type="button" className="link" onClick={() => from(0, 0)}>the front</button> · <button type="button" className="link" onClick={() => from(Math.PI / 2, 0)}>the side</button>{(kept.length || may) && ' · '}</>}
+    {kept.map(([k, v]) => <span className="chip kept-view" key={k}><button type="button" className="link" title={`Look from here${k === kept[0][0] ? '; the project opens seen from this one' : ''}`} onClick={() => go(v.at)}>{v.name}</button>{may && <button type="button" className="x" title={`Forget ${v.name}`} onClick={() => link.done(`forgot the view ${v.name}`, link.graph.drop(`${link.id}/views/${k}`))}>×</button>}</span>)}
+    {may && <button type="button" className="link" title="Keep where it is seen from, under a name, with the project" onClick={() => { const name = `view ${kept.length + 1}`; link.done(`kept ${name}`, link.graph.set(`${link.id}/views/${key()}`, { name, at: view.flat.map(x => +x.toFixed(4)) } as unknown as Value)) }}>keep this view</button>}</p>
+}
+
 // ---- How it is seen, as layers ----
 const SHOWS: [Look['points'], string, string, string?][] = [['lit', 'how much is lit', '#ffa02a'], ['polarity', 'polarity', 'linear-gradient(90deg,#6d76ff,#ffa02a)', 'polarity'], ['charge', 'charge', 'linear-gradient(90deg,#5fe39a,#ff6b6b)', 'charge'], ['folds', 'folds', '#d966ff'], ['density', 'points held', '#8fd3ff'], ['met', 'space gone', '#ff6b6b'], ['made', 'space made', '#5fe39a'], ['flow', 'which way it flows', '#ffe08a']]
 export function SeenTiles({ link, view, sel, setSel, Strip }: { link: Link, view: View | null, sel: string, setSel: (k: string) => void, Strip?: React.ReactNode }) {
@@ -178,6 +189,7 @@ export function SeenTiles({ link, view, sel, setSel, Strip }: { link: Link, view
     <Tile icon="shape" name="A shape beside it" sub={l.beside ? `${l.beside}, in green: not made by the rules` : 'none, to compare with'} faded={!l.beside} {...t('beside')} side={l.beside ? eye(true, () => set({ beside: '' }, 'took the shape away'), 'the shape') : undefined}>
       <Text label="A formula over the places" value={l.beside} check={reads} hint={there.D >= 3 ? 'z^2 / r^2 * exp(0 - r / 4)' : 'exp(0 - r / 4)'} set={beside => set({ beside })} />
     </Tile>
+    <Views link={link} view={view} />
     <p className="sentence tidy"><button type="button" className="link" onClick={() => view?.fit()}>all in view</button>{JSON.stringify(l) !== JSON.stringify({ ...LOOK, ...(l.strip ? { strip: l.strip } : {}) }) && <> · <button type="button" className="link" disabled={!may} onClick={() => set(LOOK, 'saw it as it was')}>as it was</button></>} · <Describe link={link} kind="look" small="Say what to see" /></p>
   </>
 }

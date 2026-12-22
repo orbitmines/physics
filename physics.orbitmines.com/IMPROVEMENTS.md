@@ -29,7 +29,7 @@ Ordered within each part by how much it is in the way.
 - [x] `?` (or the ? in the top bar) shows every key on one sheet.
 - [x] A tick typed or dragged to go to (the speed was already a slider in place).
 - [x] Things done by hand marked on the play bar where they happen; clicked, the stage goes there.
-- [ ] Camera: views kept by name (*from above*, *along x*), and the view kept with the project.
+- [x] Seen from above, the front, the side; views kept by name with the project, which opens seen from the first.
 - [ ] Selections kept by name, used anywhere a formula of points is asked for.
 - [x] Each body: a copy beside it, turned over along each axis there is, its sign the other way, held or moving, taken away: a right click on its tile.
 - [ ] A body's momentum as an arrow dragged out of it on the stage.

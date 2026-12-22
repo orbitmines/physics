@@ -82,7 +82,10 @@ export class View {
   /** What is covered at each side of the canvas, in pixels: what is seen is fitted into the rest. */
   room = { left: 0, right: 0, top: 0, bottom: 0 }
   /** Whether someone turned it: until then it keeps itself in view. */
-  private own = false
+  /** Moved by hand (or to a kept view): it is not fitted again by itself. */
+  own = false
+  /** Where it is seen from once its space is first drawn, in place of all in view (a project's first kept view). */
+  start?: number[]
   private fitted: Float32Array | undefined
   leave(room: View['room']) { if ((['left', 'right', 'top', 'bottom'] as const).every(k => this.room[k] === room[k])) return; this.room = room; this.dirty = true; if (!this.own) this.fit(this.space, this.fitted) }
   /** Each part of the canvas that shows a world, from where to where, and the middle of what is not covered of it. */
@@ -109,7 +112,7 @@ export class View {
   }
   /** What there is now, and how it is to be seen. */
   dress(space: Space, theory: Theory, shown: Shown | null, look: Look) {
-    if (space !== this.space) { const other = !this.space || this.space.drawn.length !== space.drawn.length || this.space.D !== space.D || JSON.stringify(this.space.setup) !== JSON.stringify(space.setup); this.space = space; this.links = undefined; this.look = undefined; this.hover = this.second = -1; if (this.chosen?.length !== space.P) this.chosen = null; if (other) this.fit(space) }
+    if (space !== this.space) { const other = !this.space || this.space.drawn.length !== space.drawn.length || this.space.D !== space.D || JSON.stringify(this.space.setup) !== JSON.stringify(space.setup); this.space = space; this.links = undefined; this.look = undefined; this.hover = this.second = -1; if (this.chosen?.length !== space.P) this.chosen = null; if (other) { if (this.start) { this.flat = this.start; this.start = undefined } else this.fit(space) } }
     if (look.where !== this.look?.where) { try { this.inside = look.where.trim() ? selected(space, { where: look.where }) : null } catch { this.inside = null } }
     if (look.beside !== this.look?.beside) { this.besides = null; if (look.beside.trim()) try { const f = formula(look.beside, undefined, .5), v = new Float32Array(space.P); let most = 0; for (let n = 0; n < space.P; n++) { v[n] = f.of(...place(space.at[n * 3], space.at[n * 3 + 1], space.at[n * 3 + 2], space.D < 3, 0, n)) || 0; if (Number.isFinite(v[n])) most = Math.max(most, Math.abs(v[n])); else v[n] = 0 } this.besides = most ? v.map(x => Math.abs(x) / most) : null } catch { /* said where it is written */ } }
     if (theory !== this.theory) { this.theory = theory; this.kinds = kinds(theory, true) }
