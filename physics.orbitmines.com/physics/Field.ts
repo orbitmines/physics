@@ -114,16 +114,18 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         // their headings to P (Newton's steps from the even spread). (The rays are counted alike on every kind.)
         const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, o = (d: string, i: number) => `real(offset[${d} * 3 + ${i}])`
         // Each point starts from where it ended last tick, so a few of Newton's steps are enough once it has settled.
-        const STEPS = 2, v = ['a', 'bx', 'by', 'bz'], basis = (i: number, d: string) => i === 0 ? 'real(1)' : o(d, i - 1)
+        // Only the directions the lattice's ways span are solved for: on a plane or a line the rest have no say (and no curvature).
+        const spans = [0, 1, 2].filter(i => { for (let k = 0; k < s.offset.length; k += 3) if (s.offset[k + i]) return true; return false })
+        const STEPS = 2, v = ['a', 'bx', 'by', 'bz'], IX = [0, ...spans.map(i => i + 1)], basis = (i: number, d: string) => i === 0 ? 'real(1)' : o(d, i - 1)
         const solve = (): string => { // J x = g by elimination, J symmetric negative definite: no pivots needed
-          let out = ''; for (let c = 0; c < 4; c++) for (let r = c + 1; r < 4; r++) { out += `q${r}${c} := J${r}${c} / J${c}${c}\n`; for (let k = c; k < 4; k++) out += `J${r}${k} = J${r}${k} - q${r}${c} * J${c}${k}\n`; out += `g${r} = g${r} - q${r}${c} * g${c}\n` }
-          for (let r = 3; r >= 0; r--) out += `x${r} := (g${r}${[0, 1, 2, 3].filter(k => k > r).map(k => ` - J${r}${k} * x${k}`).join('')}) / J${r}${r}\n`
-          return out + v.map((n, i) => `${n} = ${n} + max(real(-2), min(real(2), x${i}))`).join('\n') }
-        const step = `${[0, 1, 2, 3].flatMap(i => [`g${i} := real(0)`, ...[0, 1, 2, 3].filter(k => k >= i).map(k => `J${i}${k} := real(0)`)]).join('\n')}
+          let out = ''; for (const [ci, c] of IX.entries()) for (const r of IX.slice(ci + 1)) { out += `q${r}${c} := J${r}${c} / J${c}${c}\n`; for (const k of IX.slice(ci)) out += `J${r}${k} = J${r}${k} - q${r}${c} * J${c}${k}\n`; out += `g${r} = g${r} - q${r}${c} * g${c}\n` }
+          for (const r of [...IX].reverse()) out += `x${r} := (g${r}${IX.filter(k => k > r).map(k => ` - J${r}${k} * x${k}`).join('')}) / J${r}${r}\n`
+          return out + IX.map(i => `${v[i]} = ${v[i]} + max(real(-2), min(real(2), x${i}))`).join('\n') }
+        const step = `${IX.flatMap(i => [`g${i} := real(0)`, ...IX.filter(k => k >= i).map(k => `J${i}${k} := real(0)`)]).join('\n')}
 Array.range(W).for(d => {\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nrho := 1 / (1 + exp(u))\nw := rho * (1 - rho)
-${[0, 1, 2, 3].map(i => `g${i} = g${i} + ${basis(i, 'd')} * rho`).join('\n')}\n${[0, 1, 2, 3].flatMap(i => [0, 1, 2, 3].filter(k => k >= i).map(k => `J${i}${k} = J${i}${k} + w * ${basis(i, 'd')} * ${basis(k, 'd')}`)).join('\n')}\n})
-g0 = N - g0\ng1 = px - g1\ng2 = py - g2\ng3 = pz - g3\n${[0, 1, 2, 3].flatMap(i => [0, 1, 2, 3].filter(k => k > i).map(k => `J${k}${i} := J${i}${k}`)).join('\n')}
-${[0, 1, 2, 3].flatMap(i => [0, 1, 2, 3].map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve()}`
+${IX.map(i => `g${i} = g${i} + ${basis(i, 'd')} * rho`).join('\n')}\n${IX.flatMap(i => IX.filter(k => k >= i).map(k => `J${i}${k} = J${i}${k} + w * ${basis(i, 'd')} * ${basis(k, 'd')}`)).join('\n')}\n})
+${['g0 = N - g0', 'g1 = px - g1', 'g2 = py - g2', 'g3 = pz - g3'].filter((_, i) => IX.includes(i)).join('\n')}\n${IX.flatMap(i => IX.filter(k => k > i).map(k => `J${k}${i} := J${i}${k}`)).join('\n')}
+${IX.flatMap(i => IX.map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve()}`
         kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
 if N > 0.001 & N < real(W) - 0.001 {\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]
 ${Array.from({ length: STEPS }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
