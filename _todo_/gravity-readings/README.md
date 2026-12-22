@@ -752,3 +752,6 @@ Not a correlation the field misses in general: the automaton creation (`!r.activ
   So "steered toward the most annihilated space" repels and does not see B's mass. The only 1/R^2, mass-linear thing is the flow itself.
 - The field's remaining fault: in a streaming vacuum it keeps creating at Π(1-ρ) per point (independent ways), while the rays fill every empty point once
   and for all; a small fold floor (.35 a point by tick 500, box 48) the rays do not have.
+- CORRECTION, same night: round an EMITTING body the outward ways are brighter, so its meetings do see another body's flow at first order.
+  Field, linear regime, steady: the dipole part needing both bodies points toward A, linear in each, x D^2 = .0088/.0083/.0088 at D 8/12/16
+  (image-corrected): M_A M_B / D^2. The part from A alone (B dark) pushes away, ~D^-4. See spec section 6c.

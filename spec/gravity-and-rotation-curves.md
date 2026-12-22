@@ -248,12 +248,18 @@ Run in the editor (physics.orbitmines.com), both levels from one theory; project
 - **G's own creation (a point with no ray creates) keeps G's dynamic vacuum** on both levels: rays lit .363, folds 4.3; field .353, 3.5.
 - **A body's net outward flow is conserved and linear**: out x R^2 flat from R3 to R16, 1.12 / .30 / .062 at brightness 1 / .25 / .05,
   rays = field. From the rules alone: /1 removes one ray each way, /2 lights every way, so neither changes the net flow.
-- **Nothing that counts meetings or folds can see that flow at first order.** A pure flow is +d on a way and -d on its opposite at
-  the same density; meetings go as rho_d rho_-d, which changes by -d^2; folds and creation see only how much is lit. Measured: the record
-  and the annihilation rate change ~brightness^1.6-2 and fall faster than 1/R^2; the annihilation dipole round a second body points AWAY
-  (~bright_A^2, independent of B, ~D^-4.5), and the meeting cross term toward A goes ~(bright_A bright_B)^0.5 and ~D^-3..-4.
-  So "steered toward the most annihilated space" cannot give Newton in this vacuum; only a reading that tells directions apart can
-  (the momentum a body takes from the rays at its point). Section 2's readings are the only Newton found, and they change G.
+- **In a bare vacuum, nothing that counts meetings sees the flow at first order**: a pure flow is +d on a way and -d on its opposite at
+  the same density, and meetings go as rho_d rho_-d, which changes by -d^2. At brightness ~1 everything is second order: the record and
+  the annihilation rate go ~brightness^1.6-2 and the annihilation dipole round a second body points away, ~bright_A^2.
+- **But round an emitting body the outward ways are brighter, so its meetings ARE first order in another body's flow**: on the side facing
+  A, B's outward excess meets A's flow (+), on the far side the opposite (-). Measured on the field in the linear regime (bodies at .1 and
+  .05, box 48, dipole of annihilations in a shell 1.8-3 round B, `scratchpad dipole.ts`): the part that needs both bodies is linear in each
+  (halving A or B gives .52, .55) and, steady (ticks 450-550) and corrected for A's image across the wrapped box, x D^2 = .0088, .0083,
+  .0088 at D 8, 12, 16 (shell 3-4.5: .0070, .0062, .0058). **Toward A, proportional to M_A M_B / D^2: Newton, from "steered toward the
+  most annihilated space" as the page has it.** A second part needs A only (B dark too): away from A, linear in A, ~D^-4 (x D^3 = -.105,
+  -.075, -.055), so per unit of B's mass it breaks equivalence for dim bodies at short range and vanishes far out.
+  Not yet checked on the rays (the term is ~1e-4 of the meeting rate at these brightnesses), nor a moving body, nor the sign of S.v's use.
+
 - **Space was counted wrongly on the rays**: a point coming back left a copy of itself in every holder further up its chain, so space
   grew exponentially. Fixed (editor eefad4a2): space made 0.53 a point a tick, linear, and the ledger balances exactly. The field counted
   a fold as lost space; fixed (64afdfb0). It now grows 0.77 against the rays' 0.53: it makes room at every creation (the rays mostly hand
