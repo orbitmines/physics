@@ -62,6 +62,8 @@ export class Runner {
       this.end(); this.runs = runs
       if (this.useCard) for (const r of runs) if ((r.what instanceof Field ? r.what.world : r.what).space.P * (r.what instanceof Field ? r.what.world : r.what).space.W > 12000) { const gpu = await (this.gpu ??= device()); if (gpu && n === this.loading) r.card = await Device.of(r.what, gpu) ?? undefined }
       if (n !== this.loading) return
+      // Its own time starts now: the time spent making it is not owed as ticks, so a changed world plays from 0 at its pace.
+      this.due = 0
       this.look(true)
     } catch (e) { this.runs = []; this.fail(e instanceof Error ? e.message : String(e)) }
     this.go()
