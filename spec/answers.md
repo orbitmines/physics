@@ -129,5 +129,8 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   (Gravity 6, 713ce50716.)
 - Earlier sessions: straight rays + many ways gives Newton with drag (reading B), freezes in 3D; KEEP lane-trading turn gives a 1/R^2
   stream, no pull on a second body; the record from a perfect vacuum is 1/R but not mass. All in `_todo_/gravity-readings/README.md`.
-- Not yet run: the XOR reading ("there will be actual dynamics there") with the automaton timing and a perfect start; held space
+- XOR with the automaton creation, started all lit (2026-12-22): no beat (alike rays turn back), a dynamic vacuum on which the levels
+  agree best of all (lit rays .21-.22, field .213). Field, held-state carry, D 6: a dark body by a bright one -.028 (pushed away), two
+  bright bodies -.0007 (polarities 1/1 and 1/-1 identical - unchecked why), -.0025 (mixed sign(z)). No attraction.
+- Not yet run: the XOR reading on the rays (the field shows none, above) ("there will be actual dynamics there") with the automaton timing and a perfect start; held space
   under `keeps` with moving bodies; a body whose boundary spans several kinds of connection.
