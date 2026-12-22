@@ -50,7 +50,8 @@ export class Stored {
     const commits = again ? s.commits : s.back, when = Date.now(); for (const c of commits) this.graph.apply({ ...c, when }); s.undone = !again
     this.onchange(commits.map(c => ({ ...c, when })), s.who, true); this.onsteps(); this.save(); return s
   }
-  shown(): Step[] { return this.steps.slice(-100).map(({ commits: _, back: __, by: ___, ...s }) => s) }
+  /** Without what only the server keeps; whose it is only as `of`, a short hash of the browser's own key, which that browser can make and no other. */
+  shown(): Step[] { return this.steps.slice(-100).map(({ commits: _, back: __, by, ...s }) => ({ ...s, of: createHash('sha256').update(String(by ?? s.who)).digest('base64url').slice(0, 12) })) }
   save() { this.used = Date.now(); this.timer ??= setTimeout(() => this.now(), 700) }
   now() {
     clearTimeout(this.timer); this.timer = undefined; if (this.dropped) return

@@ -65,6 +65,10 @@ export class Link implements Instance {
   private telling?: ReturnType<typeof setTimeout>
   /** What is chosen in space here: said along with anything said. */
   chosen: Selection | null = null
+  /** Which steps are this browser's own (Step.of). */
+  ofMe = ''
+  /** The last of one's own steps that undo would take back, and that redo would do again. */
+  get ownLast() { const own = this.steps.filter(s => s.of && s.of === this.ofMe); return { undo: own.filter(s => !s.undone).at(-1), redo: own.find((s, i) => s.undone && own.slice(i).every(y => y.undone)) } }
   private readonly name: () => string
   constructor(id: string, key: string | undefined, name: () => string) { this.id = `@${id}`; this.key = key; this.name = name; this.session = session(this, this.id); this.connect(); this.graph.follow(this.id, () => this.changed())
     // A page that is left may be kept by the browser with its connection open: it would go on running what nobody sees.
@@ -80,7 +84,7 @@ export class Link implements Instance {
   // ---- The server ----
   private connect() {
     const s = this.socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ray`); s.binaryType = 'arraybuffer'
-    s.onopen = () => this.send({ hello: this.id, key: this.key, self: self(), name: this.name() })
+    s.onopen = () => { const me = self(); this.send({ hello: this.id, key: this.key, self: me, name: this.name() }); if (me && crypto.subtle) { /* as the server keeps it (Hub: `#` and a hash of the key), hashed once more */ const b64 = (h: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), sha = (x: string) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)); void sha(me.slice(0, 80)).then(h => sha(`#${b64(h)}`)).then(h => { this.ofMe = b64(h).slice(0, 12); this.changed() }) } }
     // A connection the server took and never answered (as one made while it starts again can be) is let go and made anew: else the page waits on it for ever.
     setTimeout(() => { if (this.socket === s && !this.joined && !this.gone) s.close() }, 5000)
     s.onclose = () => { this.socket = undefined; if (this.gone) return; this.joined = false; this.peers = []; this.host = ''; this.decide(); this.bump(); setTimeout(() => { if (!this.socket && !this.gone) this.connect() }, this.away = Math.min(8000, this.away * 1.6)) }

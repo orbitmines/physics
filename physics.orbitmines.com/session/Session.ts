@@ -100,7 +100,7 @@ export function usePreset(graph: Graph, id: string, p: Preset): Commit[] {
 }
 /** What a page asks the server for, and what it is told. */
 export type Peer = { id: string, name: string, host: boolean, model?: boolean, kind: 'page' | 'server', view?: number[] }
-export type Step = { id: string, who: string, name: string, when: number, what: string, undone?: boolean }
+export type Step = { id: string, who: string, name: string, when: number, what: string, undone?: boolean, /** Whose: a hash of their browser's key (Link.ofMe). */ of?: string }
 export type Up =
   | { hello: string, key?: string, /** Known only to one browser: whose steps are whose, also after coming back. */ self?: string, name: string, kind?: 'page' } | { commit: Commit[], what?: string } | { undo?: string, redo?: string } | { view: number[] } | { ask: string, args?: Record<string, Value>, n: number } | { snapshot: true } | { takeover: true } | { answer: string, value: Value } | { seen: number } | { tick: number }
 export type Down =
