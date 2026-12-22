@@ -1,0 +1,712 @@
+// G, 20 ticks
+// G: Theory = class {
+//   name = "G"
+//
+//   rule /1 "Annihilation" | σ (x: 1 Edge{active}) => {
+//     a := x.initial.ray
+//     b := x.terminal.ray
+//     a.deactivate
+//     b.deactivate
+//     a.behind.leaving.grow if !(a.behind.active)
+//     b.behind.leaving.grow if !(b.behind.active)
+//     a.vertex.fold(b.vertex)
+//   }
+//
+//   rule /c "Movement" | σ (x: Ray{active}) => x.hand(x.steps)
+//
+//   rule /t "Refraction" | ν (x: Vertex) => x.trade
+//
+//   rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+//
+//   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+//     s := x.vertex.source
+//     out := x.ray
+//     if out != None {
+//       out.activate
+//       s.momentum = s.momentum - x.ray.along
+//     }
+//   }
+//
+//   rule /S.v "Transport" (x: Source{moves}) => x.move
+// }
+//
+#![allow(unused, non_snake_case)]
+const P: i32 = 216; const W: i32 = 24; const S: i32 = 1; const WAYS: i32 = 24; const SEED: i32 = 1; const TICKS: i32 = 20;
+struct World { tick: i32, active: Vec<i32>, trade_of: Vec<i32>, folds: Vec<i32>, came: Vec<i32>, struck: Vec<i32>, arriving: Vec<i32>, took: Vec<i32>, gave: Vec<i32>, offer: Vec<i32>, there: Vec<i32>, source: Vec<i32>, into: Vec<i32>, density: Vec<i32>, met: Vec<i32>, made: Vec<i32>, made_at: Vec<i32>, folded_at: Vec<i32>, last: Vec<i32>, newest: Vec<i32>, returning: Vec<i32>, lose: Vec<i32>, best: Vec<i32>, pick: Vec<i32>, landing: Vec<i32>, momentum: Vec<i32>, advance: Vec<i32>, moved: Vec<i32>, going: Vec<i32>, blocked: Vec<i32>, on: Vec<i32>, gate: Vec<i32>, across: Vec<i32>, opposite: Vec<i32>, unit: Vec<i32>, offset: Vec<i32>, bright: Vec<i32>, mass: Vec<i32>, moves: Vec<i32> }
+
+/// Each number is what it differs from the one W before it, and how often that repeats.
+fn unpacked(text: &str) -> Vec<i32> {
+  let (mut out, w): (Vec<i32>, usize) = (Vec::new(), W as usize);
+  let mut xs = text.split(' ').map(|v| v.parse::<i32>().unwrap());
+  while let (Some(d), Some(c)) = (xs.next(), xs.next()) { for _ in 0..c { let n = out.len(); let before = if n >= w { out[n - w] } else { 0 }; out.push(d + before); } }
+  out
+}
+/// The same draw for the same tick, rule and place, on any machine: nothing is kept between draws.
+fn mix(mut h: u32) -> u32 { h ^= h >> 16; h = h.wrapping_mul(0x85ebca6b); h ^= h >> 13; h = h.wrapping_mul(0xc2b2ae35); h ^ (h >> 16) }
+fn rnd(tick: i32, k: i32, i: i32) -> i32 { (mix(mix(mix((SEED as u32).wrapping_add((tick as u32).wrapping_mul(0x9e3779b1))).wrapping_add((k as u32).wrapping_mul(0x85ebca77))) ^ (i as u32).wrapping_mul(0xc2b2ae3d)) >> 1) as i32 }
+fn mixed(h: i32, v: i32) -> i32 { (mix(h as u32 ^ (v as u32).wrapping_mul(0x9e3779b1)) >> 1) as i32 }
+/// The whole part of a square root.
+fn root(x: i32) -> i32 { if x < 2 { return x; } let (mut a, mut b) = (x, x / 2 + 1); while b < a { a = b; b = (a + x / a) / 2; } a }
+
+fn begin(x: &mut World) {
+  for s in 0..(S) {
+    { let v_ = 0; x.moved[(s) as usize] = v_; }
+    { let v_ = 1; x.on[(s) as usize] = v_; }
+  }
+}
+
+fn rule0(x: &mut World) {
+  for r in 0..(P * W) {
+    let mut o: i32 = x.across[(r) as usize];
+    if (o > r) {
+      if ((x.there[((r / W)) as usize] == 1) && (x.there[((o / W)) as usize] == 1)) {
+        let mut flip: i32 = (rnd(x.tick, 31, r) % 2);
+        let mut a: i32 = (if (flip == 0) { r } else { o });
+        let mut b: i32 = (if (flip == 0) { o } else { r });
+        if ((x.active[(a) as usize] > 0) && (x.active[(b) as usize] > 0)) {
+          { let v_ = 1; x.took[(a) as usize] += v_; }
+          { let v_ = 1; x.took[(b) as usize] += v_; }
+          let mut v0: i32 = x.opposite[(a) as usize];
+          if !(x.active[(v0) as usize] > 0) {
+            let mut v1: i32 = x.opposite[(a) as usize];
+            let mut v2: i32 = x.across[(v1) as usize];
+            if (v2 >= 0) {
+              let mut v3: i32 = (v2 / W);
+              if (x.there[(v3) as usize] != 1) {
+                { let v_ = 2; x.there[(v3) as usize] = v_; }
+              } else {
+                let mut v4: i32 = v3;
+                for i in 0..(64) {
+                  if (v4 >= 0) {
+                    { let v_ = 1; x.density[(v4) as usize] += v_; }
+                    v4 = x.into[(v4) as usize];
+                  }
+                }
+              }
+            }
+          }
+          let mut v5: i32 = x.opposite[(b) as usize];
+          if !(x.active[(v5) as usize] > 0) {
+            let mut v6: i32 = x.opposite[(b) as usize];
+            let mut v7: i32 = x.across[(v6) as usize];
+            if (v7 >= 0) {
+              let mut v8: i32 = (v7 / W);
+              if (x.there[(v8) as usize] != 1) {
+                { let v_ = 2; x.there[(v8) as usize] = v_; }
+              } else {
+                let mut v9: i32 = v8;
+                for i in 0..(64) {
+                  if (v9 >= 0) {
+                    { let v_ = 1; x.density[(v9) as usize] += v_; }
+                    v9 = x.into[(v9) as usize];
+                  }
+                }
+              }
+            }
+          }
+          let mut v10: i32 = (a / W);
+          let mut v11: i32 = (b / W);
+          { let v_ = 1; x.folds[(a) as usize] += v_; }
+          { let v_ = (x.tick + 1); x.struck[(a) as usize] = v_; }
+          { let v_ = 1; x.met[(v10) as usize] += v_; }
+          { let v_ = 1; x.met[(v11) as usize] += v_; }
+          if ((x.into[(v10) as usize] < 0) && (x.into[(v11) as usize] < 0)) {
+            { let v_ = (1 + rnd(x.tick, 30, r)); x.offer[(a) as usize] = v_; }
+          }
+        }
+      }
+    }
+  }
+}
+
+fn rule0_there(x: &mut World) {
+  for n in 0..(P) {
+    if (x.there[(n) as usize] == 2) {
+      { let v_ = 1; x.there[(n) as usize] = v_; }
+    }
+  }
+}
+
+fn rule0_done(x: &mut World) {
+  for r in 0..(P * W) {
+    if ((x.took[(r) as usize] > 0) || (x.gave[(r) as usize] > 0)) {
+      { let v_ = (if (x.took[(r) as usize] > 0) { 0 } else { 1 }); x.active[(r) as usize] = v_; }
+      { let v_ = 0; x.took[(r) as usize] = v_; }
+      { let v_ = 0; x.gave[(r) as usize] = v_; }
+    }
+  }
+}
+
+fn rule0_coin(x: &mut World) {
+  for r in 0..(P * W) {
+    if (x.offer[(r) as usize] > 0) {
+      let mut u: i32 = (r / W);
+      let mut v: i32 = (x.across[(r) as usize] / W);
+      if (u != v) {
+        { let v_ = (x.best[(u) as usize]).max(x.offer[(r) as usize]); x.best[(u) as usize] = v_; }
+        { let v_ = (x.best[(v) as usize]).max(x.offer[(r) as usize]); x.best[(v) as usize] = v_; }
+      }
+    }
+  }
+}
+
+fn rule0_pick(x: &mut World) {
+  for r in 0..(P * W) {
+    if (x.offer[(r) as usize] > 0) {
+      let mut u: i32 = (r / W);
+      let mut v: i32 = (x.across[(r) as usize] / W);
+      if (x.best[(u) as usize] == x.offer[(r) as usize]) {
+        { let v_ = (x.pick[(u) as usize]).max((r + 1)); x.pick[(u) as usize] = v_; }
+      }
+      if (x.best[(v) as usize] == x.offer[(r) as usize]) {
+        { let v_ = (x.pick[(v) as usize]).max((r + 1)); x.pick[(v) as usize] = v_; }
+      }
+    }
+  }
+}
+
+fn rule0_take(x: &mut World) {
+  for n in 0..(P) {
+    let mut r: i32 = (x.pick[(n) as usize] - 1);
+    if (r >= 0) {
+      let mut u: i32 = (r / W);
+      let mut v: i32 = (x.across[(r) as usize] / W);
+      if (((n == u) && (x.pick[(v) as usize] == (r + 1))) && (u != v)) {
+        let mut body: i32 = x.source[(v) as usize];
+        let mut free: i32 = 1;
+        if (body >= 0) {
+          free = 0;
+          if (x.source[(u) as usize] < 0) {
+            let mut dd: i32 = (r - ((r / W) * W));
+            { let v_ = x.offset[((dd * 3)) as usize]; x.momentum[((body * 3)) as usize] -= v_; }
+            { let v_ = x.offset[(((dd * 3) + 1)) as usize]; x.momentum[(((body * 3) + 1)) as usize] -= v_; }
+            { let v_ = x.offset[(((dd * 3) + 2)) as usize]; x.momentum[(((body * 3) + 2)) as usize] -= v_; }
+          }
+        }
+        if (free == 1) {
+          { let v_ = (v + 1); x.landing[(n) as usize] = v_; }
+        }
+      }
+    }
+  }
+}
+
+fn rule0_fold(x: &mut World) {
+  for n in 0..(P) {
+    let mut v: i32 = (x.landing[(n) as usize] - 1);
+    if (v >= 0) {
+      { let v_ = n; x.into[(v) as usize] = v_; }
+      { let v_ = x.tick; x.folded_at[(v) as usize] = v_; }
+      { let v_ = x.density[(v) as usize]; x.density[(n) as usize] += v_; }
+      if (x.source[(v) as usize] >= 0) {
+        { let v_ = x.source[(v) as usize]; x.source[(n) as usize] = v_; }
+        { let v_ = (-1); x.source[(v) as usize] = v_; }
+      }
+    }
+  }
+}
+
+fn rule0_clear(x: &mut World) {
+  for n in 0..(P) {
+    { let v_ = 0; x.best[(n) as usize] = v_; }
+    { let v_ = 0; x.pick[(n) as usize] = v_; }
+    { let v_ = 0; x.landing[(n) as usize] = v_; }
+  }
+}
+
+fn rule0_offered(x: &mut World) {
+  for r in 0..(P * W) {
+    { let v_ = 0; x.offer[(r) as usize] = v_; }
+  }
+}
+
+fn rule0_held(x: &mut World) {
+  for n in 0..(P) {
+    { let v_ = 0; x.last[(n) as usize] = v_; }
+    { let v_ = 0; x.newest[(n) as usize] = v_; }
+  }
+}
+
+fn rule0_newest(x: &mut World) {
+  for n in 0..(P) {
+    let mut k: i32 = x.into[(n) as usize];
+    if (k >= 0) {
+      { let v_ = (x.newest[(k) as usize]).max((x.folded_at[(n) as usize] + 1)); x.newest[(k) as usize] = v_; }
+    }
+  }
+}
+
+fn rule0_last(x: &mut World) {
+  for n in 0..(P) {
+    let mut k: i32 = x.into[(n) as usize];
+    if (k >= 0) {
+      if (x.newest[(k) as usize] == (x.folded_at[(n) as usize] + 1)) {
+        { let v_ = (x.last[(k) as usize]).max((n + 1)); x.last[(k) as usize] = v_; }
+      }
+    }
+  }
+}
+
+fn rule1(x: &mut World) {
+  for r in 0..(P * W) {
+    if (x.there[((r / W)) as usize] == 1) {
+      if (x.active[(r) as usize] > 0) {
+        let mut v0: i32 = x.across[(r) as usize];
+        let mut v1: i32 = (if (v0 >= 0) { x.opposite[((v0).max(0)) as usize] } else { (-1) });
+        if (v1 >= 0) {
+          { let v_ = x.active[(r) as usize]; x.arriving[(v1) as usize] += v_; }
+          { let v_ = (r + 1); x.came[(v1) as usize] = v_; }
+          let mut v2: i32 = (v1 / W);
+          if (x.there[(v2) as usize] != 1) {
+            { let v_ = 2; x.there[(v2) as usize] = v_; }
+          }
+        }
+      }
+    }
+  }
+}
+
+fn rule1_there(x: &mut World) {
+  for n in 0..(P) {
+    if (x.there[(n) as usize] == 2) {
+      { let v_ = 1; x.there[(n) as usize] = v_; }
+    }
+  }
+}
+
+fn rule1_land(x: &mut World) {
+  for r in 0..(P * W) {
+    { let v_ = (x.arriving[(r) as usize]).min(1); x.active[(r) as usize] = v_; }
+    { let v_ = 0; x.arriving[(r) as usize] = v_; }
+  }
+}
+
+fn rule2(x: &mut World) {
+  for n in 0..(P) {
+    if (x.there[(n) as usize] == 1) {
+      let mut off: i32 = (rnd(x.tick, 60, n) % 531);
+      let mut pick: i32 = (rnd(x.tick, 61, n) % 16);
+      let mut st: i32 = 1;
+      if ((pick % 8) == 0) {
+        st = 1;
+      }
+      if ((pick % 8) == 1) {
+        st = 67;
+      }
+      if ((pick % 8) == 2) {
+        st = 133;
+      }
+      if ((pick % 8) == 3) {
+        st = 197;
+      }
+      if ((pick % 8) == 4) {
+        st = 263;
+      }
+      if ((pick % 8) == 5) {
+        st = 329;
+      }
+      if ((pick % 8) == 6) {
+        st = 394;
+      }
+      if ((pick % 8) == 7) {
+        st = 460;
+      }
+      for j in 0..(531) {
+        let mut k: i32 = (((j * st) + off) % 531);
+        if (pick >= 8) {
+          k = ((531 - 1) - k);
+        }
+        if ((rnd(x.tick, 59, ((n * 531) + k)) % 2) == 0) {
+          let mut a: i32 = ((n * W) + x.trade_of[((k * 4)) as usize]);
+          let mut b: i32 = ((n * W) + x.trade_of[(((k * 4) + 1)) as usize]);
+          let mut e: i32 = ((n * W) + x.trade_of[(((k * 4) + 2)) as usize]);
+          let mut f: i32 = ((n * W) + x.trade_of[(((k * 4) + 3)) as usize]);
+          if ((((x.active[(a) as usize] > 0) && (x.active[(b) as usize] > 0)) && (x.active[(e) as usize] == 0)) && (x.active[(f) as usize] == 0)) {
+            { let v_ = 0; x.active[(a) as usize] = v_; }
+            { let v_ = 0; x.active[(b) as usize] = v_; }
+            { let v_ = 1; x.active[(e) as usize] = v_; }
+            { let v_ = 1; x.active[(f) as usize] = v_; }
+          } else {
+            if ((((x.active[(a) as usize] == 0) && (x.active[(b) as usize] == 0)) && (x.active[(e) as usize] > 0)) && (x.active[(f) as usize] > 0)) {
+              { let v_ = 1; x.active[(a) as usize] = v_; }
+              { let v_ = 1; x.active[(b) as usize] = v_; }
+              { let v_ = 0; x.active[(e) as usize] = v_; }
+              { let v_ = 0; x.active[(f) as usize] = v_; }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+fn rule3(x: &mut World) {
+  for n in 0..(P) {
+    if ((x.there[(n) as usize] == 1) && (1 == 1)) {
+      let mut ok: i32 = 1;
+      let mut any: i32 = 0;
+      for d in 0..(W) {
+        let mut r: i32 = ((n * W) + d);
+        let mut b: i32 = x.opposite[(r) as usize];
+        if ((x.active[(r) as usize] == 0) && (x.active[(b) as usize] == 0)) {
+          any = 1;
+          let mut q: i32 = x.across[(r) as usize];
+          if ((q >= 0) && (x.there[((q / W)) as usize] == 1)) {
+            if (x.active[(x.opposite[(q) as usize]) as usize] > 0) {
+              ok = 0;
+            }
+          }
+        }
+      }
+      if ((ok == 1) && (any == 1)) {
+        for d in 0..(W) {
+          let mut r: i32 = ((n * W) + d);
+          let mut b: i32 = x.opposite[(r) as usize];
+          if ((x.active[(r) as usize] == 0) && (x.active[(b) as usize] == 0)) {
+            let mut q: i32 = x.across[(r) as usize];
+            if ((q >= 0) && (x.there[((q / W)) as usize] == 1)) {
+              { let v_ = 1; x.gave[(x.opposite[(q) as usize]) as usize] += v_; }
+            }
+          }
+        }
+        if (0 == 0) {
+          for v0 in 0..(W) {
+            let mut v1: i32 = ((n * W) + v0);
+            { let v_ = 0; x.folds[(v1) as usize] = v_; }
+          }
+          let mut v2: i32 = (if (x.into[(n) as usize] < 0) { (x.last[(n) as usize] - 1) } else { n });
+          if (v2 >= 0) {
+            { let v_ = 1; x.returning[(v2) as usize] = v_; }
+          } else {
+            let mut v3: i32 = (-1);
+            for v4 in 0..(W) {
+              let mut v5: i32 = ((n * W) + v4);
+              let mut v6: i32 = x.across[(v5) as usize];
+              if ((v3 < 0) && (v6 >= 0)) {
+                let mut v7: i32 = (v6 / W);
+                if (x.there[(v7) as usize] != 1) {
+                  v3 = v7;
+                }
+              }
+            }
+            if (v3 >= 0) {
+              { let v_ = 2; x.there[(v3) as usize] = v_; }
+            } else {
+              { let v_ = 1; x.density[(n) as usize] += v_; }
+            }
+          }
+          { let v_ = 1; x.made[(n) as usize] += v_; }
+          { let v_ = (x.tick + 1); x.made_at[(n) as usize] = v_; }
+        }
+      }
+    }
+  }
+}
+
+fn rule3_done(x: &mut World) {
+  for r in 0..(P * W) {
+    if (x.gave[(r) as usize] > 0) {
+      { let v_ = 1; x.active[(r) as usize] = v_; }
+      { let v_ = 0; x.gave[(r) as usize] = v_; }
+    }
+  }
+}
+
+fn rule3_lose(x: &mut World) {
+  for n in 0..(P) {
+    if (x.returning[(n) as usize] == 1) {
+      let mut k: i32 = x.into[(n) as usize];
+      let mut on: i32 = (if (k >= 0) { 1 } else { 0 });
+      for i in 0..(64) {
+        if (on == 1) {
+          { let v_ = x.density[(n) as usize]; x.lose[(k) as usize] += v_; }
+          if ((x.returning[(k) as usize] == 1) || (x.into[(k) as usize] < 0)) {
+            on = 0;
+          } else {
+            k = x.into[(k) as usize];
+          }
+        }
+      }
+    }
+  }
+}
+
+fn rule3_return(x: &mut World) {
+  for n in 0..(P) {
+    { let v_ = x.lose[(n) as usize]; x.density[(n) as usize] -= v_; }
+    { let v_ = 0; x.lose[(n) as usize] = v_; }
+    if (x.returning[(n) as usize] == 1) {
+      { let v_ = (-1); x.into[(n) as usize] = v_; }
+      { let v_ = 0; x.returning[(n) as usize] = v_; }
+    }
+  }
+}
+
+fn rule3_held(x: &mut World) {
+  for n in 0..(P) {
+    { let v_ = 0; x.last[(n) as usize] = v_; }
+    { let v_ = 0; x.newest[(n) as usize] = v_; }
+  }
+}
+
+fn rule3_newest(x: &mut World) {
+  for n in 0..(P) {
+    let mut k: i32 = x.into[(n) as usize];
+    if (k >= 0) {
+      { let v_ = (x.newest[(k) as usize]).max((x.folded_at[(n) as usize] + 1)); x.newest[(k) as usize] = v_; }
+    }
+  }
+}
+
+fn rule3_last(x: &mut World) {
+  for n in 0..(P) {
+    let mut k: i32 = x.into[(n) as usize];
+    if (k >= 0) {
+      if (x.newest[(k) as usize] == (x.folded_at[(n) as usize] + 1)) {
+        { let v_ = (x.last[(k) as usize]).max((n + 1)); x.last[(k) as usize] = v_; }
+      }
+    }
+  }
+}
+
+fn rule3_there(x: &mut World) {
+  for n in 0..(P) {
+    if (x.there[(n) as usize] == 2) {
+      { let v_ = 1; x.there[(n) as usize] = v_; }
+    }
+  }
+}
+
+fn rule4(x: &mut World) {
+  for r in 0..(P * W) {
+    if (x.there[((r / W)) as usize] == 1) {
+      let mut v0: i32 = (r / W);
+      let mut v1: i32 = x.source[(v0) as usize];
+      let mut v2: i32 = 0;
+      if (v1 >= 0) {
+        if ((((x.on[(v1) as usize] > 0) && (x.moved[(v1) as usize] == 0)) && (x.gate[((((v1 * W) + r) - (v0 * W))) as usize] > 0)) && (rnd(x.tick, 80, r) < x.bright[((((v1 * W) + r) - (v0 * W))) as usize])) {
+          v2 = 1;
+        }
+      }
+      let mut v3: i32 = (r / W);
+      let mut v4: i32 = x.source[(v3) as usize];
+      if ((v2 == 1) && (x.moved[(v4) as usize] == 0)) {
+        let mut v5: i32 = (r / W);
+        let mut v6: i32 = x.source[(v5) as usize];
+        if (r >= 0) {
+          { let v_ = 1; x.gave[(r) as usize] += v_; }
+          let mut v7: i32 = (r - ((r / W) * W));
+          if (v6 >= 0) {
+            { let v_ = x.offset[(((v7 * 3) + 0)) as usize]; x.momentum[(((v6 * 3) + 0)) as usize] -= v_; }
+            { let v_ = x.offset[(((v7 * 3) + 1)) as usize]; x.momentum[(((v6 * 3) + 1)) as usize] -= v_; }
+            { let v_ = x.offset[(((v7 * 3) + 2)) as usize]; x.momentum[(((v6 * 3) + 2)) as usize] -= v_; }
+          }
+        }
+      }
+    }
+  }
+}
+
+fn rule4_done(x: &mut World) {
+  for r in 0..(P * W) {
+    if ((x.took[(r) as usize] > 0) || (x.gave[(r) as usize] > 0)) {
+      { let v_ = (if (x.took[(r) as usize] > 0) { 0 } else { 1 }); x.active[(r) as usize] = v_; }
+      { let v_ = 0; x.took[(r) as usize] = v_; }
+      { let v_ = 0; x.gave[(r) as usize] = v_; }
+    }
+  }
+}
+
+fn rule5(x: &mut World) {
+  for s in 0..(S) {
+    { let v_ = 0; x.going[(s) as usize] = v_; }
+    { let v_ = 0; x.blocked[(s) as usize] = v_; }
+    if (x.moves[(s) as usize] > 0) {
+      let mut px: i32 = x.momentum[((s * 3)) as usize];
+      let mut py: i32 = x.momentum[(((s * 3) + 1)) as usize];
+      let mut pz: i32 = x.momentum[(((s * 3) + 2)) as usize];
+      let mut most: i32 = ((x.mass[(s) as usize]).max((px).max((0 - px)))).max(((py).max((0 - py))).max((pz).max((0 - pz))));
+      let mut fine: i32 = (1).max((20000 / (1).max(most)));
+      let mut m: i32 = (x.mass[(s) as usize] * fine);
+      px = (px * fine);
+      py = (py * fine);
+      pz = (pz * fine);
+      let mut size: i32 = (1).max(root(((((m * m) + (px * px)) + (py * py)) + (pz * pz))));
+      { let v_ = ((px * 1024) / size); x.advance[((s * 3)) as usize] += v_; }
+      { let v_ = ((py * 1024) / size); x.advance[(((s * 3) + 1)) as usize] += v_; }
+      { let v_ = ((pz * 1024) / size); x.advance[(((s * 3) + 2)) as usize] += v_; }
+      most = 0;
+      for d in 0..(WAYS) {
+        let mut along: i32 = (((x.advance[((s * 3)) as usize] * x.offset[((d * 3)) as usize]) + (x.advance[(((s * 3) + 1)) as usize] * x.offset[(((d * 3) + 1)) as usize])) + (x.advance[(((s * 3) + 2)) as usize] * x.offset[(((d * 3) + 2)) as usize]));
+        if ((along > most) && (along >= (1024 * (((x.offset[((d * 3)) as usize] * x.offset[((d * 3)) as usize]) + (x.offset[(((d * 3) + 1)) as usize] * x.offset[(((d * 3) + 1)) as usize])) + (x.offset[(((d * 3) + 2)) as usize] * x.offset[(((d * 3) + 2)) as usize]))))) {
+          most = along;
+          { let v_ = (d + 1); x.going[(s) as usize] = v_; }
+        }
+      }
+    }
+  }
+}
+
+fn rule5_ahead(x: &mut World) {
+  for n in 0..(P) {
+    let mut s: i32 = x.source[(n) as usize];
+    if (s >= 0) {
+      if (x.going[(s) as usize] > 0) {
+        let mut q: i32 = x.across[((((n * W) + x.going[(s) as usize]) - 1)) as usize];
+        let mut free: i32 = 0;
+        if (q >= 0) {
+          let mut m: i32 = (q / W);
+          if ((x.source[(m) as usize] < 0) || (x.source[(m) as usize] == s)) {
+            free = 1;
+            { let v_ = (s + 1); x.landing[(m) as usize] = v_; }
+          }
+        }
+        if (free == 0) {
+          { let v_ = 1; x.blocked[(s) as usize] = v_; }
+        }
+      }
+    }
+  }
+}
+
+fn rule5_step(x: &mut World) {
+  for n in 0..(P) {
+    let mut s: i32 = x.source[(n) as usize];
+    if (s >= 0) {
+      if ((x.going[(s) as usize] > 0) && (x.blocked[(s) as usize] == 0)) {
+        { let v_ = (-1); x.source[(n) as usize] = v_; }
+      }
+    }
+  }
+}
+
+fn rule5_land(x: &mut World) {
+  for n in 0..(P) {
+    let mut s: i32 = (x.landing[(n) as usize] - 1);
+    if (s >= 0) {
+      if (x.blocked[(s) as usize] == 0) {
+        { let v_ = s; x.source[(n) as usize] = v_; }
+        { let v_ = 1; x.there[(n) as usize] = v_; }
+        if (x.into[(n) as usize] >= 0) {
+          { let v_ = 1; x.returning[(n) as usize] = v_; }
+        }
+      }
+      { let v_ = 0; x.landing[(n) as usize] = v_; }
+    }
+  }
+}
+
+fn rule5_lose(x: &mut World) {
+  for n in 0..(P) {
+    if (x.returning[(n) as usize] == 1) {
+      let mut k: i32 = x.into[(n) as usize];
+      let mut on: i32 = (if (k >= 0) { 1 } else { 0 });
+      for i in 0..(64) {
+        if (on == 1) {
+          { let v_ = x.density[(n) as usize]; x.lose[(k) as usize] += v_; }
+          if ((x.returning[(k) as usize] == 1) || (x.into[(k) as usize] < 0)) {
+            on = 0;
+          } else {
+            k = x.into[(k) as usize];
+          }
+        }
+      }
+    }
+  }
+}
+
+fn rule5_return(x: &mut World) {
+  for n in 0..(P) {
+    { let v_ = x.lose[(n) as usize]; x.density[(n) as usize] -= v_; }
+    { let v_ = 0; x.lose[(n) as usize] = v_; }
+    if (x.returning[(n) as usize] == 1) {
+      { let v_ = (-1); x.into[(n) as usize] = v_; }
+      { let v_ = 0; x.returning[(n) as usize] = v_; }
+    }
+  }
+}
+
+fn rule5_held(x: &mut World) {
+  for n in 0..(P) {
+    { let v_ = 0; x.last[(n) as usize] = v_; }
+    { let v_ = 0; x.newest[(n) as usize] = v_; }
+  }
+}
+
+fn rule5_newest(x: &mut World) {
+  for n in 0..(P) {
+    let mut k: i32 = x.into[(n) as usize];
+    if (k >= 0) {
+      { let v_ = (x.newest[(k) as usize]).max((x.folded_at[(n) as usize] + 1)); x.newest[(k) as usize] = v_; }
+    }
+  }
+}
+
+fn rule5_last(x: &mut World) {
+  for n in 0..(P) {
+    let mut k: i32 = x.into[(n) as usize];
+    if (k >= 0) {
+      if (x.newest[(k) as usize] == (x.folded_at[(n) as usize] + 1)) {
+        { let v_ = (x.last[(k) as usize]).max((n + 1)); x.last[(k) as usize] = v_; }
+      }
+    }
+  }
+}
+
+fn rule5_moved(x: &mut World) {
+  for s in 0..(S) {
+    if ((x.going[(s) as usize] > 0) && (x.blocked[(s) as usize] == 0)) {
+      { let v_ = x.going[(s) as usize]; x.moved[(s) as usize] = v_; }
+      for i in 0..(3) {
+        { let v_ = (1024 * x.offset[((((x.going[(s) as usize] - 1) * 3) + i)) as usize]); x.advance[(((s * 3) + i)) as usize] -= v_; }
+      }
+    }
+  }
+}
+
+fn main() {
+  let mut x = World { tick: 0, active: unpacked("1 1 0 1 1 2 0 6 1 5 0 1 1 2 0 3 1 2 0 1 -1 1 0 1 -1 1 0 1 1 1 0 5 -1 1 0 1 -1 1 0 2 1 1 -1 2 0 3 -1 2 1 1 0 3 -1 2 0 3 1 1 0 3 1 1 -1 1 0 1 -1 1 0 10 1 1 0 2 1 1 0 3 1 2 -1 2 0 1 -1 1 0 1 1 1 0 4 1 2 0 3 -1 1 0 1 1 1 -1 1 1 1 0 1 -1 1 0 1 -1 1 0 1 1 1 0 2 1 1 -1 1 0 5 -1 2 0 2 1 1 0 1 -1 1 1 1 0 2 1 1 -1 1 0 2 -1 1 0 2 -1 1 0 3 1 1 0 1 -1 1 0 4 -1 1 0 1 1 1 -1 2 0 1 -1 1 0 5 1 1 0 1 1 1 0 1 1 1 -1 1 0 4 1 1 0 2 1 1 0 11 1 1 -1 1 0 1 -1 1 0 1 1 1 0 3 -1 1 1 1 0 2 -1 1 1 2 0 4 1 1 0 2 -1 2 1 2 0 2 -1 1 0 1 1 2 0 1 -1 1 1 1 0 2 -1 2 0 2 1 1 0 1 -1 1 0 1 1 1 0 2 -1 2 0 1 1 1 0 1 1 1 0 2 1 1 0 1 -1 1 0 1 1 2 0 3 -1 1 0 1 1 2 0 2 1 2 0 2 -1 1 1 1 -1 3 0 1 1 1 0 1 -1 3 0 5 -1 3 0 1 -1 2 1 2 0 3 1 1 0 1 -1 2 0 2 1 1 0 1 1 2 0 4 1 1 0 4 -1 2 0 1 -1 1 0 1 -1 1 1 1 0 1 1 1 0 1 1 1 -1 1 0 1 -1 1 0 1 1 3 0 1 -1 1 0 5 1 1 0 1 1 1 0 2 -1 1 0 8 -1 2 0 4 1 1 0 3 -1 1 0 2 1 3 0 1 -1 1 1 1 0 3 1 1 -1 1 0 2 -1 1 0 3 -1 1 0 1 1 2 0 2 -1 4 1 2 -1 1 0 2 1 1 0 1 1 2 0 3 1 1 0 3 -1 2 1 1 0 9 1 1 -1 2 0 1 -1 1 0 2 1 1 -1 1 0 1 1 3 0 1 -1 1 1 1 0 2 1 1 0 4 -1 1 0 3 -1 1 0 3 -1 1 0 3 -1 2 0 3 1 1 0 3 -1 2 0 1 1 1 -1 1 0 9 -1 1 1 2 0 2 -1 2 0 1 -1 1 0 1 1 2 0 7 1 1 0 1 1 1 0 2 1 1 0 1 -1 1 0 7 -1 2 0 1 -1 1 0 2 1 1 0 2 -1 1 0 1 -1 1 0 2 -1 2 0 6 1 2 0 2 1 1 0 3 -1 1 1 1 0 1 1 1 0 7 1 5 -1 2 1 1 0 1 -1 1 0 1 1 1 0 4 -1 1 0 2 1 1 0 4 -1 1 0 1 -1 1 0 1 -1 1 0 2 -1 1 0 1 1 2 -1 1 0 2 -1 1 0 2 1 1 0 1 -1 1 0 5 -1 1 0 2 1 2 0 2 1 1 0 1 -1 1 0 1 1 2 0 2 1 1 -1 1 1 1 0 3 1 1 0 1 1 3 -1 3 1 1 0 5 -1 2 1 1 0 1 -1 1 1 1 0 3 1 1 0 2 -1 3 0 3 -1 1 0 1 -1 2 0 5 1 1 0 2 -1 1 1 1 0 10 1 1 0 1 1 1 0 3 1 1 0 1 -1 2 0 1 -1 1 1 1 0 2 -1 2 0 6 1 1 0 3 1 1 0 2 -1 1 0 2 1 1 0 2 -1 2 0 3 1 1 0 3 1 1 0 1 -1 2 0 1 -1 1 0 3 1 2 0 1 -1 1 0 7 -1 1 1 1 0 9 1 1 0 4 1 1 0 1 1 1 0 5 1 1 -1 1 0 1 1 1 -1 1 0 2 1 1 0 2 -1 2 0 1 -1 2 0 1 -1 1 0 1 -1 1 0 5 -1 1 0 2 -1 1 0 5 1 1 0 3 1 1 0 3 1 1 0 2 1 1 0 2 1 1 0 3 1 1 0 5 -1 1 1 1 0 2 -1 1 1 1 0 2 -1 1 0 2 -1 1 0 2 -1 1 1 2 0 1 -1 1 1 3 0 1 1 1 0 1 -1 1 0 3 -1 1 0 3 1 3 0 3 -1 2 0 4 -1 2 0 1 1 1 0 3 1 2 0 3 -1 3 0 2 1 1 0 2 1 1 0 1 -1 2 1 1 0 1 -1 2 0 1 1 1 0 3 1 1 0 7 -1 1 1 2 -1 1 0 3 -1 1 1 2 0 3 1 1 -1 3 1 1 0 3 1 1 0 1 1 1 0 1 -1 2 0 7 1 2 -1 2 0 1 1 1 0 1 -1 1 0 2 1 1 0 1 1 1 0 7 1 2 0 3 -1 1 0 4 1 1 0 1 1 2 -1 3 0 1 1 3 0 3 -1 2 0 1 -1 2 0 3 1 1 0 1 -1 1 0 2 -1 1 1 3 -1 4 0 5 -1 1 1 2 0 4 -1 1 1 1 0 1 -1 1 0 1 -1 3 0 3 1 2 0 6 -1 1 0 2 1 1 -1 1 0 2 1 2 0 2 1 1 0 3 1 1 0 1 -1 1 0 2 1 1 0 1 1 1 0 1 1 1 0 3 1 2 -1 3 1 2 -1 1 1 2 0 1 -1 2 1 2 0 3 -1 3 0 3 -1 1 0 2 1 2 -1 2 0 1 -1 1 0 2 1 1 0 1 -1 2 1 1 -1 1 0 9 1 1 -1 2 0 1 1 1 0 2 -1 1 1 1 0 3 1 1 -1 1 0 8 1 1 -1 2 0 4 1 2 0 1 -1 2 0 1 1 1 -1 1 0 7 1 1 -1 1 0 4 1 1 0 1 -1 2 0 4 1 1 -1 1 0 1 1 1 0 8 -1 1 1 1 0 1 1 1 -1 1 0 2 1 1 0 4 -1 1 0 8 1 1 -1 1 0 1 1 1 -1 1 0 1 -1 1 1 3 0 8 -1 1 1 1 0 4 -1 1 1 2 0 1 1 1 0 1 1 1 0 1 -1 4 1 1 0 2 1 1 0 7 1 1 0 2 -1 3 0 2 -1 1 0 7 -1 1 0 3 -1 1 0 7 1 1 0 2 -1 1 1 1 0 4 -1 1 1 2 0 1 1 1 0 1 1 1 0 2 1 2 -1 1 1 1 -1 1 1 1 -1 1 0 2 1 1 -1 1 1 2 0 2 1 1 0 2 1 1 -1 1 0 1 -1 1 0 4 1 1 -1 1 0 1 -1 1 0 1 1 1 0 1 -1 1 0 2 -1 1 0 2 -1 3 0 5 1 1 -1 2 0 1 1 2 0 1 1 1 -1 1 0 1 1 1 0 1 -1 1 0 1 1 1 0 4 -1 1 0 4 -1 1 0 2 -1 2 0 1 1 1 -1 1 0 1 1 1 -1 1 1 2 0 1 -1 1 0 3 1 1 0 3 1 1 0 5 1 1 0 1 -1 1 1 1 0 1 -1 1 0 1 -1 1 0 1 1 1 0 4 -1 1 0 2 1 1 0 2 1 1 0 1 1 1 0 1 -1 2 1 1 0 5 -1 1 0 1 1 1 0 1 1 2 0 1 1 2 -1 2 0 2 1 1 -1 1 0 5 1 2 0 3 -1 2 0 1 -1 2 0 1 -1 1 0 4 -1 2 0 4 -1 1 0 1 -1 2 0 6 1 1 0 3 -1 1 0 6 1 1 0 3 -1 1 0 5 1 1 0 2 -1 1 0 3 1 1 0 1 1 2 0 2 1 1 -1 1 0 5 1 1 0 3 -1 1 0 6 -1 1 0 1 -1 2 0 3 1 3 0 2 1 1 -1 1 0 2 1 1 0 3 1 1 0 2 1 1 0 4 1 1 0 2 -1 1 0 1 -1 1 0 2 -1 1 0 1 1 1 0 1 -1 1 1 1 0 2 -1 1 0 2 -1 1 0 1 1 1 0 2 -1 1 0 1 -1 1 0 1 -1 1 0 2 1 1 0 4 1 1 -1 1 0 7 -1 1 0 6 1 1 0 2 -1 1 0 4 -1 1 0 11 1 2 0 1 1 1 -1 1 1 1 0 2 1 1 0 1 -1 1 0 2 1 2 0 12 -1 1 0 1 -1 1 1 1 0 2 1 1 0 1 1 1 0 1 -1 2 0 3 1 1 0 6 -1 1 0 7 -1 1 0 1 -1 1 0 1 1 1 0 4 -1 1 0 3 1 1 0 1 -1 1 0 1 1 1 0 5 -1 1 0 1 1 2 0 4 1 2 0 1 1 2 0 2 1 1 0 2 -1 1 1 1 0 1 1 1 -1 1 0 3 -1 1 0 2 -1 1 0 3 -1 1 0 1 -1 2 0 1 -1 2 1 1 0 1 1 1 -1 1 0 1 -1 1 1 1 0 2 1 1 0 1 -1 1 0 4 -1 1 0 3 1 1 0 1 1 1 0 1 -1 1 0 1 -1 1 0 1 1 1 0 1 -1 1 0 2 -1 1 0 3 1 1 0 5 1 1 -1 1 0 1 -1 1 0 6 1 1 0 1 1 1 0 1 1 1 0 3 -1 1 0 1 1 3 0 3 1 1 0 6 -1 2 0 3 -1 1 1 2 0 3 -1 3 1 1 -1 1 0 1 -1 1 1 1 0 4 1 1 0 2 1 1 -1 1 0 2 -1 1 0 2 1 2 0 1 1 2 0 9 -1 1 1 2 0 5 -1 1 0 2 -1 1 1 1 -1 2 0 4 -1 1 0 1 1 2 0 2 -1 3 0 2 1 1 0 3 -1 1 0 1 -1 1 0 2 -1 1 0 1 1 3 0 1 -1 2 0 2 1 1 0 1 1 2 0 7 1 1 0 5 -1 2 0 2 1 1 0 2 -1 1 0 1 -1 2 1 1 0 1 1 1 0 3 1 1 -1 1 1 1 0 1 1 2 -1 1 0 4 -1 1 0 3 1 1 0 3 -1 1 0 1 1 2 0 1 -1 1 0 1 -1 1 1 1 -1 1 0 4 1 1 0 4 1 1 -1 1 0 1 1 1 0 1 1 1 -1 1 0 9 1 3 -1 1 0 3 1 1 -1 1 1 1 0 2 -1 2 1 1 -1 2 0 2 1 1 0 2 1 1 -1 1 0 1 -1 1 0 1 1 1 0 7 -1 1 0 1 1 1 -1 1 0 4 -1 1 0 1 -1 2 0 3 -1 1 0 1 1 1 0 2 -1 1 0 1 -1 1 0 3 -1 1 0 10 -1 1 0 2 -1 2 0 55 1 1 0 5 1 1 0 4 1 1 0 4 1 1 0 5 1 1 0 1 -1 1 0 3 1 2 -1 1 0 2 1 1 0 2 1 1 0 4 1 1 0 1 1 1 0 3 1 3 0 5 1 1 0 1 -1 1 1 1 -1 2 0 1 1 2 -1 2 0 1 -1 1 0 2 -1 4 0 2 -1 2 0 1 -1 1 0 2 -1 1 0 3 -1 2 0 64 1 2 0 1 1 2 0 4 1 2 0 2 1 1 0 1 1 1 0 4 1 1 0 1 1 1 0 1 -1 2 0 1 -1 1 0 5 -1 2 0 2 -1 1 1 1 -1 1 0 4 -1 1 0 1 -1 1 1 1 0 3 1 1 -1 1 0 9 -1 1 0 8 -1 1 0 3 -1 1 0 59 1 1 0 2 1 1 0 2 1 1 0 9 1 1 0 3 1 1 0 1 1 2 -1 1 0 1 1 1 -1 1 1 1 0 5 1 1 0 2 1 2 0 1 -1 1 1 2 0 1 -1 1 0 4 1 1 -1 1 1 1 0 2 -1 1 1 1 0 2 -1 1 0 2 -1 2 0 4 1 2 0 1 -1 1 0 2 -1 1 0 1 -1 1 0 3 -1 1 0 4 1 1 0 3 1 1 -1 2 0 1 -1 1 0 2 -1 1 0 6 1 2 0 2 1 1 0 1 -1 1 0 2 1 1 -1 1 0 1 1 1 -1 1 0 9 1 1 -1 1 0 3 -1 1 1 2 0 1 1 1 0 1 1 2 -1 1 1 1 0 2 1 1 0 3 1 1 0 1 -1 2 0 1 -1 1 1 1 0 1 1 1 0 1 -1 1 0 1 -1 2 0 4 1 1 0 5 -1 1 0 1 1 1 0 3 -1 1 1 1 -1 2 1 3 0 2 -1 1 0 1 -1 1 0 1 1 1 -1 1 0 2 1 1 0 1 1 1 -1 1 0 1 1 1 0 2 -1 1 0 2 -1 1 0 2 1 1 -1 1 0 3 -1 1 0 1 1 1 0 4 -1 1 1 1 0 1 -1 1 0 1 1 1 0 2 1 1 0 3 -1 1 0 2 1 2 0 3 1 1 0 3 1 1 -1 1 0 2 1 1 -1 1 1 2 0 2 -1 2 0 1 1 1 0 1 -1 2 0 1 -1 1 0 2 1 1 -1 1 0 1 -1 1 0 2 1 1 -1 1 0 1 -1 3 0 4 -1 1 1 2 0 3 -1 1 0 1 -1 1 0 5 -1 1 0 10 -1 2 0 2 1 1 0 4 1 1 0 4 1 1 0 1 1 1 0 8 1 1 0 1 1 1 -1 1 0 1 -1 1 1 1 0 2 1 1 0 2 1 1 -1 1 0 1 -1 1 1 3 0 2 1 2 0 1 -1 1 1 1 -1 1 0 4 1 1 -1 1 0 3 -1 1 1 1 0 4 -1 1 1 2 -1 2 0 3 1 1 0 1 1 2 -1 2 0 1 -1 1 0 3 -1 1 0 1 1 1 -1 2 0 1 -1 1 0 2 1 1 0 1 1 1 0 1 -1 1 1 1 0 1 -1 1 0 1 1 1 0 5 1 1 0 6 -1 1 1 1 -1 1 0 1 -1 1 0 5 1 1 0 2 1 2 0 2 -1 1 0 2 1 1 0 1 1 1 0 2 -1 1 1 1 0 2 -1 1 0 2 -1 1 1 1 -1 2 1 1 -1 2 1 2 0 1 1 1 -1 2 0 8 1 1 0 1 -1 1 0 1 -1 1 0 2 -1 1 1 2 -1 2 0 3 1 1 0 1 -1 1 0 1 1 2 -1 1 0 2 -1 1 0 7 -1 2 0 3 -1 1 0 1 -1 1 0 3 -1 2 0 52 1 2 0 1 1 1 0 1 1 3 0 1 1 3 0 2 1 4 0 4 1 1 0 1 -1 2 0 1 -1 1 1 1 0 1 -1 2 0 2 -1 1 0 1 1 1 0 4 -1 1 0 7 1 3 -1 1 0 4 -1 1 0 4 -1 1 0 1 -1 1 0 3 1 1 0 4 -1 3 0 1 -1 1 0 5 -1 2 0 2 -1 1 0 4 -1 1 0 1 -1 1 0 48 1 2 0 7 1 3 0 3 1 1 0 4 1 1 0 2 1 1 0 1 -1 1 0 3 1 2 0 2 -1 1 0 1 -1 1 0 2 1 1 -1 1 1 1 0 6 -1 2 0 4 -1 1 0 1 1 1 0 2 -1 1 1 1 0 1 1 1 0 2 -1 1 1 1 0 2 -1 1 0 1 1 1 0 7 -1 2 0 3 -1 1 0 1 -1 2 0 2 -1 1 0 4 -1 1 0 49 1 1 0 2 1 2 0 1 1 3 0 2 1 1 0 2 1 1 0 3 1 2 0 2 1 2 -1 1 1 2 -1 2 0 2 -1 2 0 2 -1 1 1 1 0 1 -1 1 1 2 0 1 -1 1 0 1 1 1 0 1 -1 1 0 1 1 1 0 5 -1 1 0 2 1 1 0 2 -1 1 1 1 0 1 -1 1 0 3 -1 1 0 1 1 1 0 2 -1 2 0 1 1 2 0 1 1 2 0 1 -1 1 1 2 0 1 -1 1 0 1 1 1 -1 1 1 1 0 1 1 1 0 1 -1 1 1 1 -1 1 0 2 -1 1 0 3 -1 2 0 2 -1 2 1 1 0 2 -1 1 0 2 1 1 0 1 -1 1 1 1 0 5 -1 1 0 3 1 1 0 9 -1 3 0 1 -1 1 0 3 1 2 0 1 -1 1 0 3 1 1 0 2 1 1 -1 1 0 5 1 1 0 1 1 2 -1 1 1 1 0 3 1 1 0 1 1 1 0 1 -1 2 0 1 1 1 0 3 1 1 0 2 1 1 -1 1 0 1 -1 2 0 1 -1 1 0 1 -1 2 0 1 1 1 -1 1 0 1 1 3 0 1 -1 1 0 3 1 1 0 1 -1 1 0 2 1 3 0 2 1 1 0 1 -1 2 1 1 0 1 -1 2 0 1 -1 1 0 3 -1 2 0 5 -1 2 0 1 1 1 -1 1 0 1 1 1 0 3 1 1 0 1 -1 1 1 2 0 5 1 1 0 1 1 1 -1 1 0 2 1 1 -1 1 1 1 0 1 -1 1 0 1 -1 1 0 2 1 1 0 1 -1 2 1 3 0 2 -1 1 0 1 -1 1 0 3 -1 1 1 1 0 2 1 1 0 2 1 1 0 1 -1 1 0 1 1 1 0 1 -1 3 0 4 1 2 0 1 1 1 0 1 -1 1 0 2 -1 1 0 1 1 1 -1 2 1 2 0 1 1 1 0 3 1 1 0 4 -1 1 0 1 -1 1 1 1 0 3 1 2 -1 1 1 2 -1 1 0 1 -1 2 0 2 1 1 -1 1 0 1 1 1 0 1 -1 1 0 1 1 1 0 3 -1 1 0 1 -1 2 1 1 -1 2 0 1 -1 1 0 3 1 1 -1 1 0 2 -1 1 0 4 1 1 0 2 1 1 0 1 1 1 0 1 -1 1 0 7 -1 1 0 3 1 2 0 2 -1 2 0 2 -1 1 1 1 -1 1 0 2 1 1 0 1 1 1 0 2 1 3 0 3 -1 2 1 1 0 1 1 2 -1 1 0 2 -1 1 0 1 1 1 0 1 -1 1 0 1 -1 1 1 1 0 1 -1 2 0 1 1 1 0 5 1 1 -1 1 0 1 1 1 0 4 -1 1 0 1 1 1 0 2 -1 1 1 1 0 1 1 1 -1 2 1 1 0 3 -1 2 0 1 -1 2 0 1 1 2 0 1 1 1 0 1 -1 1 1 1 0 1 1 1 0 2 -1 1 0 6 1 2 0 2 1 1 0 1 -1 2 0 1 -1 1 0 2 -1 1 0 1 -1 2 0 4 -1 1 0 3 -1 2 0 2 -1 1 0 55 1 1 0 18 1 2 0 4 1 1 0 3 1 1 0 1 1 1 0 1 1 2 0 11 1 2 -1 1 0 6 -1 1 1 1 -1 2 0 1 1 1 0 6 -1 2 0 1 -1 2 0 1 -1 1 0 3 -1 1 0 2 -1 1 0 3 -1 1 0 52 1 1 0 5 1 1 0 2 1 1 0 4 1 1 0 6 1 3 -1 1 0 1 1 1 0 1 1 2 -1 1 1 1 0 1 -1 1 1 1 0 1 1 1 0 4 1 1 0 3 -1 2 0 1 1 2 -1 1 1 1 0 2 1 1 -1 1 1 1 0 1 -1 1 0 1 -1 1 1 1 0 3 -1 1 0 2 1 1 0 3 -1 2 0 1 -1 4 0 1 -1 1 0 4 -1 2 0 5 -1 1 0 2 -1 1 0 49 1 1 0 3 1 1 0 1 1 2 0 3 1 1 0 1 1 1 0 4 1 1 0 4 1 1 -1 1 0 1 1 1 0 1 -1 1 1 1 -1 1 0 3 1 1 -1 1 1 1 -1 1 0 3 1 1 0 3 1 1 0 1 -1 1 0 1 1 1 -1 1 0 3 1 1 -1 1 1 2 -1 1 0 1 -1 1 1 1 0 3 -1 2 0 1 1 1 -1 1 0 7 -1 2 0 2 -1 1 0 1 1 1 0 1 -1 1 0 1 1 1 0 6 1 1 0 5 1 1 0 1 1 1 0 1 -1 1 0 2 -1 1 1 1 0 2 -1 1 0 4 -1 1 0 1 -1 1 0 2 -1 1 0 1 1 1 0 1 1 1 -1 1 0 1 1 2 0 1 1 1 -1 1 0 6 1 1 0 4 1 1 0 2 -1 3 0 2 -1 1 0 2 -1 1 0 1 1 1 0 3 1 2 -1 1 1 2 0 5 1 2 0 4 -1 1 0 2 1 1 0 4 -1 2 1 1 -1 2 0 2 -1 1 0 3 -1 1 1 1 0 2 1 1 0 3 -1 1 0 1 1 1 0 4 -1 1 0 4 1 1 0 2 -1 1 0 3 1 1 -1 1 0 1 1 1 0 2 -1 2 1 1 0 2 1 1 0 5 -1 1 0 2 1 1 0 1 -1 1 1 1 0 2 1 1 -1 1 0 2 1 2 0 2 1 1 0 1 1 2 0 5 1 1 -1 1 1 1 0 1 -1 2 1 1 0 1 1 3 -1 3 0 3 -1 2 1 2 0 2 1 1 -1 1 0 1 -1 1 0 2 1 1 -1 5 0 3 1 1 -1 2 1 1 0 2 -1 1 0 1 1 1 -1 1 0 2 1 3 0 1 1 1 0 4 1 1 0 2 -1 1 0 1 1 1 -1 1 0 1 -1 1 1 2 0 1 1 2 0 1 -1 1 0 1 -1 3 0 2 1 1 0 2 1 1 0 6 1 1 0 2 -1 3 0 2 -1 1 0 3 1 1 0 1 -1 1 1 1 -1 2 0 4 1 1 0 1 -1 1 0 9 1 2 -1 1 1 1 0 1 -1 1 0 5 -1 1 0 3 -1 2 1 2 0 5 -1 2 1 1 0 7 1 2 -1 1 0 2 1 1 0 1 -1 2 0 5 1 2 0 1 -1 1 0 7 -1 1 0 10 1 1 0 3 -1 1 0 7 -1 1 1 1 0 3 -1 1 0 4 1 2 -1 1 1 1 0 2 1 2 0 3 1 1 0 3 -1 1 0 1 1 1 0 1 1 3 0 2 -1 2 1 1 -1 2 0 4 1 2 -1 1 0 5 -1 1 0 2 -1 1 0 1 1 3 0 1 -1 1 0 1 1 1 0 2 -1 1 0 1 -1 2 1 1 0 4 1 2 0 1 -1 1 0 1 -1 4 0 3 -1 3 0 4 -1 1 0 1 1 2 0 1 -1 1 0 2 1 2 0 4 1 5 0 5 1 2 -1 2 0 2 -1 1 0 2 -1 1 0 1 1 1 0 1 1 1 -1 1 0 4 1 3 0 3 -1 1 0 6 -1 1 0 2 -1 1 0 1 -1 1 0 3 -1 2 0 1 -1 2 0 1 1 1 0 4 1 1 0 1 1 1 0 7 1 1 -1 2 0 2 -1 1 0 2 1 1 -1 1 0 3 1 1 -1 1 0 1 -1 1 1 1 0 4 1 2 -1 1 0 1 1 1 0 1 1 1 0 3 -1 1 0 1 -1 1 0 2 -1 1 0 1 1 1 0 1 -1 1 1 2 0 2 -1 2 0 1 1 1 0 13 -1 1 0 2 -1 2 0 5 -1 1 0 2 -1 1 0 2 1 1 0 1 1 2 0 1 1 1 0 1 1 2 0 1 1 1 0 1 1 1 0 1 1 1 0 2 1 1 0 1 -1 1 0 4 -1 1 1 1 -1 1 0 2 -1 1 0 1 -1 2 0 1 -1 1 0 1 -1 1 0 1 -1 1 0 2 -1 1 0 2 1 2 0 3 -1 1 1 1 0 2 1 2 0 11 1 1 0 1 -1 1 0 2 1 3 0 1 -1 1 0 1 -1 2 0 1 1 1 0 4 1 1 0 1 1 1 0 2 -1 1 1 1 0 1 -1 1 1 1 -1 1 0 1 -1 1 0 3 1 1 0 2 -1 1 0 4 -1 1 0 1 -1 1 1 1 0 1 1 1 -1 1 0 2 -1 1 0 1 -1 1 0 3 1 1 -1 1 1 2 0 5 1 1 0 1 1 1 0 2 -1 1 0 6 1 1 -1 1 0 2 1 1 0 7 -1 1 0 1 -1 2 0 5 1 1 0 1 1 1 -1 1 0 1 1 1 -1 1 0 1 -1 1 0 2 1 1 0 2 1 2 0 4 1 1 0 1 1 1 0 3 -1 1 0 2 -1 1 0 3 -1 1 0 2 1 1 0 1 -1 2 0 6 -1 1 0 1 -1 1 0 7 1 2 0 1 -1 1 0 8 -1 1 1 1 0 8 1 1 -1 3 1 1 0 2 1 1 0 5 1 2 0 7 1 1 0 1 -1 1 0 2 1 1 -1 1 1 1 -1 1 0 3 1 1 0 3 -1 1 0 4 1 1 0 2 -1 1 0 6 -1 1 0 1 -1 1"), trade_of: unpacked("0 1 1 1 2 1 3 1 0 1 1 1 6 1 7 1 0 1 10 1 2 1 8 1 0 1 10 1 2 1 9 1 0 1 10 1 4 1 6 1 0 1 10 1 4 1 7 1 0 1 10 1 0 1 5 1 0 1 10 1 -4 1 2 1 0 1 1 1 2 1 -2 1 0 1 1 1 2 1 -2 1 0 1 2 1 -1 1 2 1 0 1 2 1 -1 1 2 1 0 1 1 1 3 1 -2 1 0 1 1 1 3 1 -2 1 0 1 2 1 -1 1 2 1 0 1 2 1 -1 1 2 1 0 1 1 1 2 1 -2 1 0 1 1 1 2 1 -2 1 0 1 2 1 -4 1 2 1 0 1 2 1 -4 1 2 1 0 1 1 1 -1 1 4 1 0 1 1 1 -1 1 4 1 0 1 1 1 -2 1 4 1 0 1 1 1 -2 1 4 1 0 1 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 3 1 4 1 0 1 1 1 3 1 4 1 0 1 1 1 3 1 -2 1 0 1 1 1 3 1 -2 1 0 1 1 1 3 1 12 1 0 1 1 1 4 1 11 1 0 1 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 -3 1 -8 1 0 1 1 1 2 1 -3 1 0 1 1 3 0 1 1 1 2 1 -1 1 0 1 1 2 -11 1 0 1 2 1 -6 1 -17 1 0 1 1 1 5 1 8 1 0 1 1 1 0 1 3 1 0 1 1 3 0 1 1 1 0 1 3 1 0 1 2 1 -5 1 11 1 0 1 1 1 7 1 5 1 0 1 1 1 2 1 -1 1 0 1 1 1 3 1 -3 1 0 1 1 1 2 1 -1 1 0 1 2 1 -4 1 9 1 0 1 1 1 6 1 -10 1 0 1 1 1 0 1 3 1 0 1 1 3 0 1 1 1 0 1 3 1 0 1 2 1 -5 1 -6 1 0 1 1 1 5 1 -13 1 0 1 2 1 -7 1 10 1 0 1 2 1 -6 1 8 1 0 1 2 1 -6 1 8 1 0 1 2 1 -5 1 6 1 0 1 1 2 13 1 0 1 1 1 -2 1 7 1 0 2 5 1 -5 1 0 2 5 1 -5 1 0 2 4 1 -3 1 0 2 4 1 -5 1 0 2 3 1 -3 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 2 3 1 -4 1 0 2 3 1 -4 1 0 2 3 1 -2 1 0 2 3 1 -2 1 1 1 -19 1 -3 1 -4 1 1 1 -19 1 -3 1 -4 1 1 1 -19 1 -3 1 -2 1 1 1 -19 1 -3 1 -2 1 1 1 -18 1 -5 1 0 1 1 1 -18 1 -5 1 0 2 1 2 2 1 0 1 1 2 2 1 0 1 4 1 -5 1 2 1 0 1 4 1 -5 1 2 1 0 1 3 1 -3 1 -2 1 0 1 3 1 -3 1 -2 1 0 1 4 1 -5 1 0 2 4 1 -5 1 0 2 1 2 -2 1 0 1 1 2 -2 1 0 1 2 1 -1 1 4 1 0 1 2 1 -1 1 4 1 0 1 1 1 4 1 6 1 0 1 1 1 5 2 0 1 2 1 -1 1 4 1 0 1 2 1 -1 1 4 1 0 1 1 1 4 2 0 1 1 1 5 1 3 1 0 1 2 1 -3 1 -4 1 0 1 2 1 -4 1 -3 1 0 1 1 1 4 1 5 1 0 1 1 1 5 1 4 1 0 1 2 1 -3 1 -4 1 0 1 2 1 -4 1 -3 1 0 1 1 1 3 1 5 1 0 1 1 1 4 2 0 1 4 1 0 1 4 1 0 1 4 1 0 1 4 1 0 1 3 1 7 1 5 1 0 1 3 1 8 1 4 1 0 1 3 1 6 1 -1 1 0 1 3 1 6 1 -1 1 0 1 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 3 1 -4 1 0 2 3 2 -9 1 0 1 3 1 0 1 -4 1 0 1 3 1 0 1 -5 1 0 1 3 1 -1 1 -3 1 0 1 4 1 -10 1 5 1 0 1 1 1 10 1 -9 1 0 1 1 1 2 1 1 1 0 1 1 1 3 1 -1 1 0 1 1 1 2 1 1 1 0 1 2 1 -9 1 6 1 0 1 1 1 0 1 -3 1 0 1 1 1 -8 1 5 1 0 1 1 1 -7 1 3 1 0 1 1 1 -7 1 2 1 0 1 1 1 -7 1 2 1 0 2 5 1 -5 1 0 2 4 1 -3 1 0 2 4 1 -5 1 0 2 3 1 -3 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 2 3 1 -4 1 0 2 3 1 -4 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 1 1 1 5 1 1 1 0 1 1 1 9 1 4 1 1 1 -19 1 -4 1 -5 1 1 1 -17 1 -7 1 -9 1 1 1 -17 1 -5 1 -4 1 1 1 -17 1 -5 1 -4 1 1 1 -18 1 -7 2 1 1 -18 1 -11 1 -10 1 0 1 5 1 -2 1 -1 1 0 1 3 1 1 1 3 1 0 1 4 1 -2 2 0 1 4 1 -2 2 0 1 7 1 -4 1 2 1 0 1 7 1 -4 1 2 1 0 1 5 1 -1 1 4 1 0 1 5 1 -1 1 4 1 0 1 5 1 2 1 12 1 0 1 5 1 3 1 11 1 0 1 3 2 8 1 0 1 3 1 4 1 7 1 0 1 3 1 1 1 4 1 0 1 3 1 1 1 4 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 1 1 2 1 0 2 1 1 2 1 0 2 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 2 1 -1 1 4 1 0 1 2 2 -1 1 0 1 2 1 0 1 -5 1 0 1 2 1 0 1 -6 1 0 1 2 1 -1 1 -3 1 0 1 3 1 -5 1 0 2 1 1 7 1 -7 1 0 1 2 1 -3 1 6 1 0 1 2 1 -2 1 4 1 0 1 2 1 -2 1 4 1 0 1 2 1 -1 1 1 1 0 1 1 1 2 1 -1 1 0 1 1 1 -3 1 5 1 0 2 4 1 -3 1 0 2 4 1 -5 1 0 2 3 1 -3 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 2 3 1 -4 1 0 2 3 1 -4 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 1 1 1 -1 1 -4 1 0 1 1 1 -1 1 -4 1 0 1 1 1 -1 1 -2 1 0 1 1 1 -1 1 -2 1 0 1 2 1 -1 1 2 1 0 1 2 1 -1 1 2 1 0 1 1 1 3 1 4 1 0 1 1 1 3 1 4 1 1 1 -18 1 -3 1 -2 1 1 1 -18 1 -3 1 -2 1 1 1 -19 1 -3 1 -6 1 1 1 -19 1 -3 1 -6 1 1 1 -15 1 -6 1 -8 1 1 1 -15 1 -6 1 -8 1 0 1 5 1 -1 1 -2 1 0 1 5 1 -1 1 -2 1 0 1 10 1 -1 1 11 1 0 1 10 1 0 1 10 1 0 1 7 1 1 1 13 1 0 1 7 1 2 1 12 1 0 1 7 1 0 1 8 1 0 1 7 1 0 1 8 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 1 1 2 1 0 2 1 1 2 1 0 2 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 1 0 3 1 2 0 2 1 2 0 2 1 2 -7 1 0 1 1 1 0 1 -6 1 0 1 3 1 -4 1 0 2 3 1 -4 1 -1 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 2 4 1 -5 1 0 2 3 1 -3 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 2 3 1 -4 1 0 2 3 1 -4 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 1 1 1 -4 1 5 1 0 1 1 1 3 1 -2 1 0 1 2 1 -2 1 0 2 2 1 -2 1 0 2 2 1 -2 1 0 2 2 1 -2 1 0 2 2 1 7 1 -5 1 0 1 2 1 0 1 2 1 0 1 1 1 5 1 2 1 0 1 1 1 5 1 2 1 1 1 -17 1 -1 1 -3 1 1 1 -10 1 -4 1 -3 1 1 1 -11 1 -7 1 -3 1 1 1 -11 1 -6 1 7 1 1 1 -11 1 -6 1 8 1 1 1 -10 1 -8 1 -5 1 0 1 8 1 -3 1 2 1 0 1 1 2 12 1 0 1 1 1 2 1 11 1 0 1 2 1 0 1 -2 1 0 1 2 1 0 1 -2 1 0 1 1 1 3 1 8 1 0 1 1 1 4 1 7 1 0 1 2 1 0 1 -2 1 0 1 2 1 0 1 -2 1 0 1 1 1 2 1 -2 1 0 1 1 1 2 1 -2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 1 1 4 1 2 1 0 1 1 1 4 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 1 1 2 2 0 1 1 1 2 2 0 1 2 1 0 1 -11 1 0 1 3 1 -6 1 -4 1 0 1 2 1 -2 1 -4 1 0 1 2 1 -3 2 0 1 2 1 -3 1 -6 1 0 1 2 1 -4 1 -5 1 0 1 1 1 -2 1 3 1 0 2 3 1 -3 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 2 3 1 -4 1 0 2 3 1 -4 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 1 2 1 -4 1 6 1 0 1 2 1 -1 1 1 1 0 1 2 1 -2 1 5 1 0 1 2 1 -1 1 3 1 0 1 2 1 -2 1 5 1 0 1 4 1 -1 1 3 1 0 1 2 1 5 1 -3 1 0 1 2 1 3 1 0 2 2 1 3 1 0 2 2 1 9 1 6 1 1 1 -11 1 -3 1 5 1 1 1 -13 1 -3 1 6 1 1 1 -12 1 -4 1 5 1 1 1 -12 1 -4 1 6 1 1 1 -9 1 -5 1 4 1 1 1 -9 1 -11 1 -1 1 0 1 4 1 2 1 -3 1 0 1 4 1 2 1 -3 1 0 1 4 1 0 1 -1 1 0 1 4 1 0 1 -1 1 0 1 1 1 2 1 -2 1 0 1 1 1 2 1 -2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 1 1 6 1 1 1 0 1 1 1 6 1 1 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1 0 1 1 1 4 1 1 1 0 1 1 1 4 1 1 1 0 1 2 1 -6 2 0 1 2 1 -7 1 -5 1 0 1 1 1 -1 1 -5 1 0 1 1 1 -2 1 -4 1 0 1 1 1 -4 1 -8 1 0 1 1 1 -5 1 -7 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 2 3 1 -4 1 0 2 3 1 -4 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 1 1 1 3 1 -1 1 0 1 2 1 -1 1 1 1 0 1 2 1 -2 1 5 1 0 1 2 1 -1 1 3 1 0 1 2 1 -2 1 5 1 0 1 5 1 1 1 3 1 0 1 4 1 0 1 4 1 0 1 3 1 5 1 0 2 3 1 5 1 0 2 3 1 10 1 6 1 1 1 -12 1 -2 1 -8 1 1 1 -14 1 -5 1 -8 1 1 1 -13 1 -5 1 -6 1 1 1 -12 1 -6 2 1 1 -11 1 -6 1 -4 1 1 1 -10 1 -12 1 -10 1 0 1 6 1 0 1 6 1 0 1 6 1 0 1 6 1 0 1 6 1 0 1 6 1 0 1 5 1 1 1 4 1 0 1 4 1 1 1 2 1 0 1 3 1 2 2 0 1 2 2 0 2 1 1 3 1 -2 1 0 2 3 1 -4 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 1 1 1 -2 1 2 1 0 1 1 1 -1 2 0 1 1 1 -2 1 3 1 0 1 1 1 -1 1 1 1 0 1 1 1 -2 1 3 1 0 1 1 1 -1 2 0 2 3 1 -3 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 1 3 1 -1 1 4 1 0 1 3 1 0 1 3 1 0 1 4 1 -2 1 7 1 0 1 4 1 -1 1 6 1 0 1 6 1 -1 1 7 1 0 1 6 1 0 1 6 1 0 1 3 1 4 1 0 2 3 1 4 1 0 1 1 1 -5 1 0 1 -5 1 1 1 -5 1 -1 1 -4 1 1 1 -7 1 -1 1 -5 1 1 1 -7 1 -2 1 -4 1 1 1 -7 1 -2 1 -6 1 1 1 -7 1 -3 1 -5 1 0 2 3 1 -2 1 0 2 3 1 -2 1 0 1 1 1 -1 1 0 2 1 1 -1 1 0 2 1 1 -1 1 2 1 0 1 1 1 -1 1 2 1 0 1 1 1 -1 1 0 2 1 1 -1 1 0 3 3 1 -2 1 0 2 3 1 -2 1 0 1 3 1 -1 1 4 1 0 1 3 1 0 1 3 1 0 1 4 1 -2 1 7 1 0 1 4 1 -1 1 6 1 0 1 6 1 -1 1 7 1 0 1 6 1 0 1 6 1 0 1 3 1 4 1 0 2 3 1 4 1 0 1 1 1 -11 1 1 1 -8 1 1 1 -10 1 0 1 -9 1 1 1 -11 1 -1 1 -6 1 1 1 -10 1 -2 1 -7 1 1 1 -9 1 -3 2 1 1 -9 1 -3 1 -6 1 0 1 4 1 1 1 2 1 0 1 3 1 2 2 0 1 2 2 0 2 2 1 0 1 2 1 0 1 1 2 -3 1 0 1 1 1 0 1 1 1 0 1 1 2 -1 1 0 1 1 1 0 1 1 1 0 1 2 1 -2 1 4 1 0 1 2 1 0 1 2 1 0 1 5 1 0 1 10 1 0 1 5 1 1 1 9 1 0 1 6 1 1 1 10 1 0 1 6 1 2 1 9 1 0 1 7 1 1 1 4 1 0 1 6 1 2 1 5 1 0 1 3 1 2 1 -2 1 0 1 3 1 2 1 -2 1 0 1 2 2 0 2 2 2 0 1 1 1 -9 1 0 1 -9 1 1 1 -9 1 -1 1 -8 1 1 1 -9 1 -1 1 -8 1 1 1 -9 1 -2 1 -7 1 1 1 -8 1 -4 1 -10 1 1 1 -8 1 -5 1 -9 1 0 1 1 2 0 2 1 2 0 2 6 1 -1 1 10 1 0 1 6 1 0 1 9 1 0 1 6 1 2 1 10 1 0 1 6 1 3 1 9 1 0 1 8 1 -1 1 9 1 0 1 8 1 0 1 8 1 0 1 3 1 2 1 -2 1 0 1 3 1 2 1 -2 1 0 1 2 2 0 2 2 2 0 1 1 1 -11 1 1 1 -8 1 1 1 -10 1 0 1 -9 1 1 1 -9 1 -1 1 -5 1 1 1 -8 1 -2 1 -6 1 1 1 -7 1 -3 1 -5 1 1 1 -7 1 3 1 0 2 5 1 0 1 3 1 0 1 4 1 7 1 10 1 0 1 5 1 1 1 3 1 0 1 4 1 2 1 4 1 0 1 5 1 1 1 3 1 0 1 5 1 -5 1 -2 1 0 1 4 1 3 1 6 1 0 1 4 1 -3 1 0 2 4 1 2 2 0 1 4 1 2 2 0 1 2 1 4 1 -2 1 0 1 2 1 4 1 -2 1 1 1 -5 1 4 1 0 1 1 1 -4 1 3 1 0 1 1 1 -4 1 -2 2 1 1 -4 1 -2 2 1 1 -2 1 -4 1 2 1 1 1 -2 1 -4 1 2 1 0 1 5 1 -4 1 0 2 4 1 -3 1 0 2 4 1 2 2 0 1 4 1 2 2 0 1 2 1 4 1 -2 1 0 1 2 1 4 1 -2 1 1 1 -7 1 -1 1 -7 1 1 1 -6 1 -2 1 -8 1 1 1 -7 1 -1 1 -3 1 1 1 -7 1 4 1 2 1 1 1 -6 1 -3 1 -2 1 1 1 -6 1 2 1 4 1 0 1 6 1 1 1 7 1 0 1 5 1 2 1 8 1 0 1 7 1 1 1 4 1 0 1 7 1 -4 1 -1 1 0 1 6 1 3 2 0 1 6 1 -2 1 -3 1 1 1 -4 1 5 1 0 1 1 1 -3 1 4 1 0 1 1 1 -3 1 0 1 1 2 -3 1 0 1 1 2 0 1 -2 1 2 1 1 1 0 1 -2 1 2 1 0 1 7 1 -3 2 0 1 6 1 -2 1 -3 1 1 1 -5 1 4 1 -3 1 1 1 -4 1 0 1 -5 1 1 1 -7 1 4 1 0 1 1 1 -7 1 4 1 -1 1 1 1 -6 1 -1 1 -3 1 1 1 -6 1 1 1 2 1 0 1 2 1 1 2 0 1 4 1 1 2 0 1 4 1 -1 1 -3 1 0 1 5 1 -3 1 -1 1 0 1 4 1 2 1 3 1 1 1 -1 1 0 2 1 1 -1 1 0 2 1 1 -3 1 2 1 3 1 1 1 -3 1 2 2 1 1 -1 1 0 1 -1 1 1 1 -1 1 0 1 -1 1 0 1 5 1 -2 2 0 1 5 1 -2 1 -1 1 1 1 0 1 2 1 0 1 1 1 0 1 3 3 1 1 3 1 2 1 5 1 1 1 5 2 -15 1 -21 1 -16 1 -19 1 -15 1 -21 1 -17 1 -19 1 -16 1 -17 1 -20 1 -21 1 -16 1 -17 1 -22 1 -23 1 -18 1 -21 1 -19 1 -20 2 -21 1 -22 1 -23 1 0 3036"), folds: vec![0; 5184], came: vec![0; 5184], struck: vec![0; 5184], arriving: vec![0; 5184], took: vec![0; 5184], gave: vec![0; 5184], offer: vec![0; 5184], there: unpacked("1 24 0 192"), source: unpacked("-1 24 0 62 1 3 0 3 1 3 0 3 1 3 0 9 -1 3 0 3 -1 3 0 9 1 3 0 3 1 3 0 9 -1 3 0 3 -1 3 0 9 1 3 0 3 1 3 0 9 -1 3 0 3 -1 3 0 3 -1 3 0 19"), into: unpacked("-1 24 0 192"), density: unpacked("1 24 0 192"), met: vec![0; 216], made: vec![0; 216], made_at: vec![0; 216], folded_at: vec![0; 216], last: vec![0; 216], newest: vec![0; 216], returning: vec![0; 216], lose: vec![0; 216], best: vec![0; 216], pick: vec![0; 216], landing: vec![0; 216], momentum: vec![0; 3], advance: vec![0; 3], moved: vec![0; 1], going: vec![0; 1], blocked: vec![0; 1], on: vec![0; 1], gate: unpacked("1 24"), across: unpacked("191 1 766 1 909 1 4364 1 1027 1 4482 1 41 1 40 1 159 1 158 1 877 1 876 1 4331 1 4330 1 729 1 728 1 127 1 126 1 1589 1 5044 1 987 1 4442 1 265 1 840 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 1 -696 1 168 2 24 2 168 2 24 6 -840 2 168 2 -840 2 168 3 -696 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 -696 1 168 3 -840 2 168 2 -840 2 24 6 168 2 24 2 168 2 -696 1 168 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 1032 2 168 1 -5016 1 888 1 -4296 1 168 2 888 2 24 2 -5160 2 888 2 168 2 888 1 -4296 1 168 1 -5016 1 1032 2 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 1 -696 1 168 2 24 2 168 2 24 6 -840 2 168 2 -840 2 168 3 -696 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 -696 1 168 3 -840 2 168 2 -840 2 24 6 168 2 24 2 168 2 -696 1 168 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 1032 2 168 2 888 2 168 2 888 2 24 4 888 2 168 2 888 2 168 2 1032 2 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 1 -696 1 168 2 24 2 168 2 24 6 -840 2 168 2 -840 2 168 3 -696 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 -696 1 168 3 -840 2 168 2 -840 2 24 6 168 2 24 2 168 2 -696 1 168 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 1032 2 168 2 888 2 168 2 888 2 24 4 888 2 168 2 888 2 168 2 1032 2 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 1 -696 1 168 2 24 2 168 2 24 6 -840 2 168 2 -840 2 168 3 -696 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 -696 1 168 3 -840 2 168 2 -840 2 24 6 168 2 24 2 168 2 -696 1 168 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 1032 2 168 2 888 2 168 2 888 2 24 4 888 2 168 2 888 2 168 2 1032 2 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 1 -696 1 168 2 24 2 168 2 24 6 -840 2 168 2 -840 2 168 3 -696 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 -696 1 168 3 -840 2 168 2 -840 2 24 6 168 2 24 2 168 2 -696 1 168 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 1032 2 -5016 1 168 1 -4296 1 888 1 168 2 888 2 -5160 2 24 2 888 2 168 2 -4296 1 888 1 -5016 1 168 1 1032 2 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 1 -696 1 168 2 24 2 168 2 24 6 -840 2 168 2 -840 2 168 3 -696 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 168 4 24 2 168 2 24 8 168 2 24 2 168 4 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16 -696 1 168 3 -840 2 168 2 -840 2 24 6 168 2 24 2 168 2 -696 1 168 1 24 16 -120 2 24 2 -120 4 24 72 -120 4 24 2 -120 2 24 16"), opposite: unpacked("23 1 22 1 21 1 20 1 19 1 18 1 17 1 16 1 15 1 14 1 13 1 12 1 11 1 10 1 9 1 8 1 7 1 6 1 5 1 4 1 3 1 2 1 1 1 0 1 24 5160"), unit: unpacked("181 2 0 1 181 1 -181 1 0 1 181 1 0 1 181 2 0 1 -181 1 0 1 181 2 0 1 181 1 -181 1 256 1 0 2 256 1 0 2 -181 1 75 1 0 1 -181 1 437 1 0 1 -181 1 0 1 75 1 -181 1 0 1 437 1 0 1 -181 1 -437 1 0 1 -181 1 -75 1 -256 2 0 1 -256 2 0 1 -256 2 0 1 -256 2 0 2 -181 1 -75 1 0 1 -181 1 -437 1 -181 1 0 1 437 1 -181 1 0 1 75 1 -181 1 437 1 0 1 -181 1 75 1 0 1"), offset: unpacked("1 2 0 1 1 1 -1 1 0 1 1 1 0 1 1 2 0 1 -1 1 0 1 1 2 0 1 1 1 -1 1 1 1 0 2 1 1 0 2 -1 1 0 2 -1 1 2 1 0 1 -1 1 0 2 -1 1 0 1 2 1 0 1 -1 1 -2 1 0 1 -1 1 0 1 -1 2 0 1 -1 2 0 1 -1 2 0 1 -1 2 0 2 -1 1 0 2 -1 1 -2 1 -1 1 0 1 2 1 -1 1 0 2 -1 1 2 1 0 1 -1 1 0 2"), bright: unpacked("1073741824 24"), mass: unpacked("144 1"), moves: vec![0; 1] };
+  while x.tick < TICKS {
+    begin(&mut x);
+    rule0(&mut x);
+    rule0_there(&mut x);
+    rule0_done(&mut x);
+    rule0_coin(&mut x);
+    rule0_pick(&mut x);
+    rule0_take(&mut x);
+    rule0_fold(&mut x);
+    rule0_clear(&mut x);
+    rule0_offered(&mut x);
+    rule0_held(&mut x);
+    rule0_newest(&mut x);
+    rule0_last(&mut x);
+    rule1(&mut x);
+    rule1_there(&mut x);
+    rule1_land(&mut x);
+    rule2(&mut x);
+    rule3(&mut x);
+    rule3_done(&mut x);
+    rule3_lose(&mut x);
+    rule3_return(&mut x);
+    rule3_held(&mut x);
+    rule3_newest(&mut x);
+    rule3_last(&mut x);
+    rule3_there(&mut x);
+    rule4(&mut x);
+    rule4_done(&mut x);
+    rule5(&mut x);
+    rule5_ahead(&mut x);
+    rule5_step(&mut x);
+    rule5_land(&mut x);
+    rule5_lose(&mut x);
+    rule5_return(&mut x);
+    rule5_held(&mut x);
+    rule5_newest(&mut x);
+    rule5_last(&mut x);
+    rule5_moved(&mut x);
+    x.tick += 1;
+  }
+  let mut hash = 0;
+  for list in [&x.active, &x.folds, &x.into, &x.source] { for v in list.iter() { hash = mixed(hash, *v); } }
+  println!("{{\"ticks\":{},\"hash\":{},\"active\":{},\"folds\":{},\"met\":{},\"made\":{}}}", TICKS, hash, x.active.iter().map(|v| *v as i64).sum::<i64>(), x.folds.iter().map(|v| *v as i64).sum::<i64>(), x.met.iter().map(|v| *v as i64).sum::<i64>(), x.made.iter().map(|v| *v as i64).sum::<i64>());
+}

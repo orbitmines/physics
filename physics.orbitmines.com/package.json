@@ -12,7 +12,9 @@
     "share": "next build && HOST=0.0.0.0 node server/main.ts",
     "check": "tsc --noEmit",
     "test": "node --test 'test/*.test.ts'",
-    "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts"
+    "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts",
+    "gen": "node gen/languages.ts",
+    "derive": "node gen/derive.ts"
   },
   "dependencies": {
     "esbuild": "^0.25.0",

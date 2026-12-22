@@ -1,0 +1,659 @@
+// G, 20 ticks
+// G: Theory = class {
+//   name = "G"
+//
+//   rule /1 "Annihilation" | σ (x: 1 Edge{active}) => {
+//     a := x.initial.ray
+//     b := x.terminal.ray
+//     a.deactivate
+//     b.deactivate
+//     a.behind.leaving.grow if !(a.behind.active)
+//     b.behind.leaving.grow if !(b.behind.active)
+//     a.vertex.fold(b.vertex)
+//   }
+//
+//   rule /c "Movement" | σ (x: Ray{active}) => x.hand(x.steps)
+//
+//   rule /t "Refraction" | ν (x: Vertex) => x.trade
+//
+//   rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+//
+//   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+//     s := x.vertex.source
+//     out := x.ray
+//     if out != None {
+//       out.activate
+//       s.momentum = s.momentum - x.ray.along
+//     }
+//   }
+//
+//   rule /S.v "Transport" (x: Source{moves}) => x.move
+// }
+//
+//
+// One thread each of what a kernel is over, in this order every tick: begin rule0 rule0_there rule0_done rule0_coin rule0_pick rule0_take rule0_fold rule0_clear rule0_offered rule0_held rule0_newest rule0_last rule1 rule1_there rule1_land rule2 rule3 rule3_done rule3_lose rule3_return rule3_held rule3_newest rule3_last rule3_there rule4 rule4_done rule5 rule5_ahead rule5_step rule5_land rule5_lose rule5_return rule5_held rule5_newest rule5_last rule5_moved
+// S_ holds 49930 numbers and C 10538: active S+0, trade_of S+5184, folds S+10368, came S+15552, struck S+20736, arriving S+25920, took S+31104, gave S+36288, offer S+41472, there S+46656, source S+46872, into S+47088, density S+47304, met S+47520, made S+47736, made_at S+47952, folded_at S+48168, last S+48384, newest S+48600, returning S+48816, lose S+49032, best S+49248, pick S+49464, landing S+49680, momentum S+49896, advance S+49899, moved S+49902, going S+49903, blocked S+49904, on S+49905, gate S+49906, across C+0, opposite C+5184, unit C+10368, offset C+10440, bright C+10512, mass C+10536, moves C+10537
+const P: i32 = 216; const W: i32 = 24; const S: i32 = 1; const WAYS: i32 = 24;
+struct Now { tick: i32, seed: i32, a: i32, b: i32 }
+@group(0) @binding(0) var<storage, read_write> S_: array<atomic<i32>>;
+@group(0) @binding(1) var<storage, read> C: array<i32>;
+@group(0) @binding(2) var<uniform> U: Now;
+fn mix_(x: u32) -> u32 { var h = x; h ^= h >> 16u; h *= 0x85ebca6bu; h ^= h >> 13u; h *= 0xc2b2ae35u; return h ^ (h >> 16u); }
+fn rnd(k: i32, i: i32) -> i32 { return i32(mix_(mix_(mix_(u32(U.seed) + u32(U.tick) * 0x9e3779b1u) + u32(k) * 0x85ebca77u) ^ (u32(i) * 0xc2b2ae3du)) >> 1u); }
+fn root(x: i32) -> i32 { if (x < 2) { return x; } var a = x; var b = x / 2 + 1; while (b < a) { a = b; b = (a + x / a) / 2; } return a; }
+
+@compute @workgroup_size(64) fn begin(@builtin(global_invocation_id) id: vec3u) {
+  let s = i32(id.x + id.y * 4194240u);
+  if (s >= S) { return; }
+  atomicStore(&S_[49902 + s], 0);
+  atomicStore(&S_[49905 + s], 1);
+}
+
+@compute @workgroup_size(64) fn rule0(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  var o: i32 = C[0 + r];
+  if ((o > r)) {
+    if (((atomicLoad(&S_[46656 + (r / W)]) == 1) && (atomicLoad(&S_[46656 + (o / W)]) == 1))) {
+      var flip: i32 = (rnd(31, r) % 2);
+      var a: i32 = select(o, r, (flip == 0));
+      var b: i32 = select(r, o, (flip == 0));
+      if (((atomicLoad(&S_[0 + a]) > 0) && (atomicLoad(&S_[0 + b]) > 0))) {
+        atomicAdd(&S_[31104 + a], 1);
+        atomicAdd(&S_[31104 + b], 1);
+        var v0: i32 = C[5184 + a];
+        if (!(atomicLoad(&S_[0 + v0]) > 0)) {
+          var v1: i32 = C[5184 + a];
+          var v2: i32 = C[0 + v1];
+          if ((v2 >= 0)) {
+            var v3: i32 = (v2 / W);
+            if ((atomicLoad(&S_[46656 + v3]) != 1)) {
+              atomicStore(&S_[46656 + v3], 2);
+            } else {
+              var v4: i32 = v3;
+              for (var i: i32 = 0; i < 64; i++) {
+                if ((v4 >= 0)) {
+                  atomicAdd(&S_[47304 + v4], 1);
+                  v4 = atomicLoad(&S_[47088 + v4]);
+                }
+              }
+            }
+          }
+        }
+        var v5: i32 = C[5184 + b];
+        if (!(atomicLoad(&S_[0 + v5]) > 0)) {
+          var v6: i32 = C[5184 + b];
+          var v7: i32 = C[0 + v6];
+          if ((v7 >= 0)) {
+            var v8: i32 = (v7 / W);
+            if ((atomicLoad(&S_[46656 + v8]) != 1)) {
+              atomicStore(&S_[46656 + v8], 2);
+            } else {
+              var v9: i32 = v8;
+              for (var i: i32 = 0; i < 64; i++) {
+                if ((v9 >= 0)) {
+                  atomicAdd(&S_[47304 + v9], 1);
+                  v9 = atomicLoad(&S_[47088 + v9]);
+                }
+              }
+            }
+          }
+        }
+        var v10: i32 = (a / W);
+        var v11: i32 = (b / W);
+        atomicAdd(&S_[10368 + a], 1);
+        atomicStore(&S_[20736 + a], (U.tick + 1));
+        atomicAdd(&S_[47520 + v10], 1);
+        atomicAdd(&S_[47520 + v11], 1);
+        if (((atomicLoad(&S_[47088 + v10]) < 0) && (atomicLoad(&S_[47088 + v11]) < 0))) {
+          atomicStore(&S_[41472 + a], (1 + rnd(30, r)));
+        }
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule0_there(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  if ((atomicLoad(&S_[46656 + n]) == 2)) {
+    atomicStore(&S_[46656 + n], 1);
+  }
+}
+
+@compute @workgroup_size(64) fn rule0_done(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  if (((atomicLoad(&S_[31104 + r]) > 0) || (atomicLoad(&S_[36288 + r]) > 0))) {
+    atomicStore(&S_[0 + r], select(1, 0, (atomicLoad(&S_[31104 + r]) > 0)));
+    atomicStore(&S_[31104 + r], 0);
+    atomicStore(&S_[36288 + r], 0);
+  }
+}
+
+@compute @workgroup_size(64) fn rule0_coin(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  if ((atomicLoad(&S_[41472 + r]) > 0)) {
+    var u: i32 = (r / W);
+    var v: i32 = (C[0 + r] / W);
+    if ((u != v)) {
+      atomicMax(&S_[49248 + u], atomicLoad(&S_[41472 + r]));
+      atomicMax(&S_[49248 + v], atomicLoad(&S_[41472 + r]));
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule0_pick(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  if ((atomicLoad(&S_[41472 + r]) > 0)) {
+    var u: i32 = (r / W);
+    var v: i32 = (C[0 + r] / W);
+    if ((atomicLoad(&S_[49248 + u]) == atomicLoad(&S_[41472 + r]))) {
+      atomicMax(&S_[49464 + u], (r + 1));
+    }
+    if ((atomicLoad(&S_[49248 + v]) == atomicLoad(&S_[41472 + r]))) {
+      atomicMax(&S_[49464 + v], (r + 1));
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule0_take(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var r: i32 = (atomicLoad(&S_[49464 + n]) - 1);
+  if ((r >= 0)) {
+    var u: i32 = (r / W);
+    var v: i32 = (C[0 + r] / W);
+    if ((((n == u) && (atomicLoad(&S_[49464 + v]) == (r + 1))) && (u != v))) {
+      var body: i32 = atomicLoad(&S_[46872 + v]);
+      var free: i32 = 1;
+      if ((body >= 0)) {
+        free = 0;
+        if ((atomicLoad(&S_[46872 + u]) < 0)) {
+          var dd: i32 = (r - ((r / W) * W));
+          atomicSub(&S_[49896 + (body * 3)], C[10440 + (dd * 3)]);
+          atomicSub(&S_[49896 + ((body * 3) + 1)], C[10440 + ((dd * 3) + 1)]);
+          atomicSub(&S_[49896 + ((body * 3) + 2)], C[10440 + ((dd * 3) + 2)]);
+        }
+      }
+      if ((free == 1)) {
+        atomicStore(&S_[49680 + n], (v + 1));
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule0_fold(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var v: i32 = (atomicLoad(&S_[49680 + n]) - 1);
+  if ((v >= 0)) {
+    atomicStore(&S_[47088 + v], n);
+    atomicStore(&S_[48168 + v], U.tick);
+    atomicAdd(&S_[47304 + n], atomicLoad(&S_[47304 + v]));
+    if ((atomicLoad(&S_[46872 + v]) >= 0)) {
+      atomicStore(&S_[46872 + n], atomicLoad(&S_[46872 + v]));
+      atomicStore(&S_[46872 + v], (-1));
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule0_clear(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  atomicStore(&S_[49248 + n], 0);
+  atomicStore(&S_[49464 + n], 0);
+  atomicStore(&S_[49680 + n], 0);
+}
+
+@compute @workgroup_size(64) fn rule0_offered(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  atomicStore(&S_[41472 + r], 0);
+}
+
+@compute @workgroup_size(64) fn rule0_held(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  atomicStore(&S_[48384 + n], 0);
+  atomicStore(&S_[48600 + n], 0);
+}
+
+@compute @workgroup_size(64) fn rule0_newest(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var k: i32 = atomicLoad(&S_[47088 + n]);
+  if ((k >= 0)) {
+    atomicMax(&S_[48600 + k], (atomicLoad(&S_[48168 + n]) + 1));
+  }
+}
+
+@compute @workgroup_size(64) fn rule0_last(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var k: i32 = atomicLoad(&S_[47088 + n]);
+  if ((k >= 0)) {
+    if ((atomicLoad(&S_[48600 + k]) == (atomicLoad(&S_[48168 + n]) + 1))) {
+      atomicMax(&S_[48384 + k], (n + 1));
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule1(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  if ((atomicLoad(&S_[46656 + (r / W)]) == 1)) {
+    if ((atomicLoad(&S_[0 + r]) > 0)) {
+      var v0: i32 = C[0 + r];
+      var v1: i32 = select((-1), C[5184 + max(v0, 0)], (v0 >= 0));
+      if ((v1 >= 0)) {
+        atomicAdd(&S_[25920 + v1], atomicLoad(&S_[0 + r]));
+        atomicStore(&S_[15552 + v1], (r + 1));
+        var v2: i32 = (v1 / W);
+        if ((atomicLoad(&S_[46656 + v2]) != 1)) {
+          atomicStore(&S_[46656 + v2], 2);
+        }
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule1_there(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  if ((atomicLoad(&S_[46656 + n]) == 2)) {
+    atomicStore(&S_[46656 + n], 1);
+  }
+}
+
+@compute @workgroup_size(64) fn rule1_land(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  atomicStore(&S_[0 + r], min(atomicLoad(&S_[25920 + r]), 1));
+  atomicStore(&S_[25920 + r], 0);
+}
+
+@compute @workgroup_size(64) fn rule2(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  if ((atomicLoad(&S_[46656 + n]) == 1)) {
+    var off: i32 = (rnd(60, n) % 531);
+    var pick: i32 = (rnd(61, n) % 16);
+    var st: i32 = 1;
+    if (((pick % 8) == 0)) {
+      st = 1;
+    }
+    if (((pick % 8) == 1)) {
+      st = 67;
+    }
+    if (((pick % 8) == 2)) {
+      st = 133;
+    }
+    if (((pick % 8) == 3)) {
+      st = 197;
+    }
+    if (((pick % 8) == 4)) {
+      st = 263;
+    }
+    if (((pick % 8) == 5)) {
+      st = 329;
+    }
+    if (((pick % 8) == 6)) {
+      st = 394;
+    }
+    if (((pick % 8) == 7)) {
+      st = 460;
+    }
+    for (var j: i32 = 0; j < 531; j++) {
+      var k: i32 = (((j * st) + off) % 531);
+      if ((pick >= 8)) {
+        k = ((531 - 1) - k);
+      }
+      if (((rnd(59, ((n * 531) + k)) % 2) == 0)) {
+        var a: i32 = ((n * W) + atomicLoad(&S_[5184 + (k * 4)]));
+        var b: i32 = ((n * W) + atomicLoad(&S_[5184 + ((k * 4) + 1)]));
+        var e: i32 = ((n * W) + atomicLoad(&S_[5184 + ((k * 4) + 2)]));
+        var f: i32 = ((n * W) + atomicLoad(&S_[5184 + ((k * 4) + 3)]));
+        if (((((atomicLoad(&S_[0 + a]) > 0) && (atomicLoad(&S_[0 + b]) > 0)) && (atomicLoad(&S_[0 + e]) == 0)) && (atomicLoad(&S_[0 + f]) == 0))) {
+          atomicStore(&S_[0 + a], 0);
+          atomicStore(&S_[0 + b], 0);
+          atomicStore(&S_[0 + e], 1);
+          atomicStore(&S_[0 + f], 1);
+        } else {
+          if (((((atomicLoad(&S_[0 + a]) == 0) && (atomicLoad(&S_[0 + b]) == 0)) && (atomicLoad(&S_[0 + e]) > 0)) && (atomicLoad(&S_[0 + f]) > 0))) {
+            atomicStore(&S_[0 + a], 1);
+            atomicStore(&S_[0 + b], 1);
+            atomicStore(&S_[0 + e], 0);
+            atomicStore(&S_[0 + f], 0);
+          }
+        }
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule3(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  if (((atomicLoad(&S_[46656 + n]) == 1) && (1 == 1))) {
+    var ok: i32 = 1;
+    var any: i32 = 0;
+    for (var d: i32 = 0; d < W; d++) {
+      var r: i32 = ((n * W) + d);
+      var b: i32 = C[5184 + r];
+      if (((atomicLoad(&S_[0 + r]) == 0) && (atomicLoad(&S_[0 + b]) == 0))) {
+        any = 1;
+        var q: i32 = C[0 + r];
+        if (((q >= 0) && (atomicLoad(&S_[46656 + (q / W)]) == 1))) {
+          if ((atomicLoad(&S_[0 + C[5184 + q]]) > 0)) {
+            ok = 0;
+          }
+        }
+      }
+    }
+    if (((ok == 1) && (any == 1))) {
+      for (var d: i32 = 0; d < W; d++) {
+        var r: i32 = ((n * W) + d);
+        var b: i32 = C[5184 + r];
+        if (((atomicLoad(&S_[0 + r]) == 0) && (atomicLoad(&S_[0 + b]) == 0))) {
+          var q: i32 = C[0 + r];
+          if (((q >= 0) && (atomicLoad(&S_[46656 + (q / W)]) == 1))) {
+            atomicAdd(&S_[36288 + C[5184 + q]], 1);
+          }
+        }
+      }
+      if ((0 == 0)) {
+        for (var v0: i32 = 0; v0 < W; v0++) {
+          var v1: i32 = ((n * W) + v0);
+          atomicStore(&S_[10368 + v1], 0);
+        }
+        var v2: i32 = select(n, (atomicLoad(&S_[48384 + n]) - 1), (atomicLoad(&S_[47088 + n]) < 0));
+        if ((v2 >= 0)) {
+          atomicStore(&S_[48816 + v2], 1);
+        } else {
+          var v3: i32 = (-1);
+          for (var v4: i32 = 0; v4 < W; v4++) {
+            var v5: i32 = ((n * W) + v4);
+            var v6: i32 = C[0 + v5];
+            if (((v3 < 0) && (v6 >= 0))) {
+              var v7: i32 = (v6 / W);
+              if ((atomicLoad(&S_[46656 + v7]) != 1)) {
+                v3 = v7;
+              }
+            }
+          }
+          if ((v3 >= 0)) {
+            atomicStore(&S_[46656 + v3], 2);
+          } else {
+            atomicAdd(&S_[47304 + n], 1);
+          }
+        }
+        atomicAdd(&S_[47736 + n], 1);
+        atomicStore(&S_[47952 + n], (U.tick + 1));
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule3_done(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  if ((atomicLoad(&S_[36288 + r]) > 0)) {
+    atomicStore(&S_[0 + r], 1);
+    atomicStore(&S_[36288 + r], 0);
+  }
+}
+
+@compute @workgroup_size(64) fn rule3_lose(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  if ((atomicLoad(&S_[48816 + n]) == 1)) {
+    var k: i32 = atomicLoad(&S_[47088 + n]);
+    var on: i32 = select(0, 1, (k >= 0));
+    for (var i: i32 = 0; i < 64; i++) {
+      if ((on == 1)) {
+        atomicAdd(&S_[49032 + k], atomicLoad(&S_[47304 + n]));
+        if (((atomicLoad(&S_[48816 + k]) == 1) || (atomicLoad(&S_[47088 + k]) < 0))) {
+          on = 0;
+        } else {
+          k = atomicLoad(&S_[47088 + k]);
+        }
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule3_return(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  atomicSub(&S_[47304 + n], atomicLoad(&S_[49032 + n]));
+  atomicStore(&S_[49032 + n], 0);
+  if ((atomicLoad(&S_[48816 + n]) == 1)) {
+    atomicStore(&S_[47088 + n], (-1));
+    atomicStore(&S_[48816 + n], 0);
+  }
+}
+
+@compute @workgroup_size(64) fn rule3_held(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  atomicStore(&S_[48384 + n], 0);
+  atomicStore(&S_[48600 + n], 0);
+}
+
+@compute @workgroup_size(64) fn rule3_newest(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var k: i32 = atomicLoad(&S_[47088 + n]);
+  if ((k >= 0)) {
+    atomicMax(&S_[48600 + k], (atomicLoad(&S_[48168 + n]) + 1));
+  }
+}
+
+@compute @workgroup_size(64) fn rule3_last(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var k: i32 = atomicLoad(&S_[47088 + n]);
+  if ((k >= 0)) {
+    if ((atomicLoad(&S_[48600 + k]) == (atomicLoad(&S_[48168 + n]) + 1))) {
+      atomicMax(&S_[48384 + k], (n + 1));
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule3_there(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  if ((atomicLoad(&S_[46656 + n]) == 2)) {
+    atomicStore(&S_[46656 + n], 1);
+  }
+}
+
+@compute @workgroup_size(64) fn rule4(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  if ((atomicLoad(&S_[46656 + (r / W)]) == 1)) {
+    var v0: i32 = (r / W);
+    var v1: i32 = atomicLoad(&S_[46872 + v0]);
+    var v2: i32 = 0;
+    if ((v1 >= 0)) {
+      if (((((atomicLoad(&S_[49905 + v1]) > 0) && (atomicLoad(&S_[49902 + v1]) == 0)) && (atomicLoad(&S_[49906 + (((v1 * W) + r) - (v0 * W))]) > 0)) && (rnd(80, r) < C[10512 + (((v1 * W) + r) - (v0 * W))]))) {
+        v2 = 1;
+      }
+    }
+    var v3: i32 = (r / W);
+    var v4: i32 = atomicLoad(&S_[46872 + v3]);
+    if (((v2 == 1) && (atomicLoad(&S_[49902 + v4]) == 0))) {
+      var v5: i32 = (r / W);
+      var v6: i32 = atomicLoad(&S_[46872 + v5]);
+      if ((r >= 0)) {
+        atomicAdd(&S_[36288 + r], 1);
+        var v7: i32 = (r - ((r / W) * W));
+        if ((v6 >= 0)) {
+          atomicSub(&S_[49896 + ((v6 * 3) + 0)], C[10440 + ((v7 * 3) + 0)]);
+          atomicSub(&S_[49896 + ((v6 * 3) + 1)], C[10440 + ((v7 * 3) + 1)]);
+          atomicSub(&S_[49896 + ((v6 * 3) + 2)], C[10440 + ((v7 * 3) + 2)]);
+        }
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule4_done(@builtin(global_invocation_id) id: vec3u) {
+  let r = i32(id.x + id.y * 4194240u);
+  if (r >= P * W) { return; }
+  if (((atomicLoad(&S_[31104 + r]) > 0) || (atomicLoad(&S_[36288 + r]) > 0))) {
+    atomicStore(&S_[0 + r], select(1, 0, (atomicLoad(&S_[31104 + r]) > 0)));
+    atomicStore(&S_[31104 + r], 0);
+    atomicStore(&S_[36288 + r], 0);
+  }
+}
+
+@compute @workgroup_size(64) fn rule5(@builtin(global_invocation_id) id: vec3u) {
+  let s = i32(id.x + id.y * 4194240u);
+  if (s >= S) { return; }
+  atomicStore(&S_[49903 + s], 0);
+  atomicStore(&S_[49904 + s], 0);
+  if ((C[10537 + s] > 0)) {
+    var px: i32 = atomicLoad(&S_[49896 + (s * 3)]);
+    var py: i32 = atomicLoad(&S_[49896 + ((s * 3) + 1)]);
+    var pz: i32 = atomicLoad(&S_[49896 + ((s * 3) + 2)]);
+    var most: i32 = max(max(C[10536 + s], max(px, (0 - px))), max(max(py, (0 - py)), max(pz, (0 - pz))));
+    var fine: i32 = max(1, (20000 / max(1, most)));
+    var m: i32 = (C[10536 + s] * fine);
+    px = (px * fine);
+    py = (py * fine);
+    pz = (pz * fine);
+    var size: i32 = max(1, root(((((m * m) + (px * px)) + (py * py)) + (pz * pz))));
+    atomicAdd(&S_[49899 + (s * 3)], ((px * 1024) / size));
+    atomicAdd(&S_[49899 + ((s * 3) + 1)], ((py * 1024) / size));
+    atomicAdd(&S_[49899 + ((s * 3) + 2)], ((pz * 1024) / size));
+    most = 0;
+    for (var d: i32 = 0; d < WAYS; d++) {
+      var along: i32 = (((atomicLoad(&S_[49899 + (s * 3)]) * C[10440 + (d * 3)]) + (atomicLoad(&S_[49899 + ((s * 3) + 1)]) * C[10440 + ((d * 3) + 1)])) + (atomicLoad(&S_[49899 + ((s * 3) + 2)]) * C[10440 + ((d * 3) + 2)]));
+      if (((along > most) && (along >= (1024 * (((C[10440 + (d * 3)] * C[10440 + (d * 3)]) + (C[10440 + ((d * 3) + 1)] * C[10440 + ((d * 3) + 1)])) + (C[10440 + ((d * 3) + 2)] * C[10440 + ((d * 3) + 2)])))))) {
+        most = along;
+        atomicStore(&S_[49903 + s], (d + 1));
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule5_ahead(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var s: i32 = atomicLoad(&S_[46872 + n]);
+  if ((s >= 0)) {
+    if ((atomicLoad(&S_[49903 + s]) > 0)) {
+      var q: i32 = C[0 + (((n * W) + atomicLoad(&S_[49903 + s])) - 1)];
+      var free: i32 = 0;
+      if ((q >= 0)) {
+        var m: i32 = (q / W);
+        if (((atomicLoad(&S_[46872 + m]) < 0) || (atomicLoad(&S_[46872 + m]) == s))) {
+          free = 1;
+          atomicStore(&S_[49680 + m], (s + 1));
+        }
+      }
+      if ((free == 0)) {
+        atomicStore(&S_[49904 + s], 1);
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule5_step(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var s: i32 = atomicLoad(&S_[46872 + n]);
+  if ((s >= 0)) {
+    if (((atomicLoad(&S_[49903 + s]) > 0) && (atomicLoad(&S_[49904 + s]) == 0))) {
+      atomicStore(&S_[46872 + n], (-1));
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule5_land(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var s: i32 = (atomicLoad(&S_[49680 + n]) - 1);
+  if ((s >= 0)) {
+    if ((atomicLoad(&S_[49904 + s]) == 0)) {
+      atomicStore(&S_[46872 + n], s);
+      atomicStore(&S_[46656 + n], 1);
+      if ((atomicLoad(&S_[47088 + n]) >= 0)) {
+        atomicStore(&S_[48816 + n], 1);
+      }
+    }
+    atomicStore(&S_[49680 + n], 0);
+  }
+}
+
+@compute @workgroup_size(64) fn rule5_lose(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  if ((atomicLoad(&S_[48816 + n]) == 1)) {
+    var k: i32 = atomicLoad(&S_[47088 + n]);
+    var on: i32 = select(0, 1, (k >= 0));
+    for (var i: i32 = 0; i < 64; i++) {
+      if ((on == 1)) {
+        atomicAdd(&S_[49032 + k], atomicLoad(&S_[47304 + n]));
+        if (((atomicLoad(&S_[48816 + k]) == 1) || (atomicLoad(&S_[47088 + k]) < 0))) {
+          on = 0;
+        } else {
+          k = atomicLoad(&S_[47088 + k]);
+        }
+      }
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule5_return(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  atomicSub(&S_[47304 + n], atomicLoad(&S_[49032 + n]));
+  atomicStore(&S_[49032 + n], 0);
+  if ((atomicLoad(&S_[48816 + n]) == 1)) {
+    atomicStore(&S_[47088 + n], (-1));
+    atomicStore(&S_[48816 + n], 0);
+  }
+}
+
+@compute @workgroup_size(64) fn rule5_held(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  atomicStore(&S_[48384 + n], 0);
+  atomicStore(&S_[48600 + n], 0);
+}
+
+@compute @workgroup_size(64) fn rule5_newest(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var k: i32 = atomicLoad(&S_[47088 + n]);
+  if ((k >= 0)) {
+    atomicMax(&S_[48600 + k], (atomicLoad(&S_[48168 + n]) + 1));
+  }
+}
+
+@compute @workgroup_size(64) fn rule5_last(@builtin(global_invocation_id) id: vec3u) {
+  let n = i32(id.x + id.y * 4194240u);
+  if (n >= P) { return; }
+  var k: i32 = atomicLoad(&S_[47088 + n]);
+  if ((k >= 0)) {
+    if ((atomicLoad(&S_[48600 + k]) == (atomicLoad(&S_[48168 + n]) + 1))) {
+      atomicMax(&S_[48384 + k], (n + 1));
+    }
+  }
+}
+
+@compute @workgroup_size(64) fn rule5_moved(@builtin(global_invocation_id) id: vec3u) {
+  let s = i32(id.x + id.y * 4194240u);
+  if (s >= S) { return; }
+  if (((atomicLoad(&S_[49903 + s]) > 0) && (atomicLoad(&S_[49904 + s]) == 0))) {
+    atomicStore(&S_[49902 + s], atomicLoad(&S_[49903 + s]));
+    for (var i: i32 = 0; i < 3; i++) {
+      atomicSub(&S_[49899 + ((s * 3) + i)], (1024 * C[10440 + (((atomicLoad(&S_[49903 + s]) - 1) * 3) + i)]));
+    }
+  }
+}
