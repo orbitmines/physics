@@ -260,3 +260,31 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   1.45e-5 each; .02/.02 5.53e-5 (x3.8, m² x4); .01/.02 2.91e-5 / 2.73e-5 (x2, product law, A/B 1.07); .005/.01 7.2e-6 / 7.4e-6
   (.97). Equal and opposite and a = G m_other / R² in the dim limit; the departure at higher brightness (A/B 1.27 at .01/.04,
   1.5-2.1 at .05-.2) is self-shadowing, a nonlinear correction from the rules. Rays not yet checked in the dim limit (tiny pull).
+
+### 2026-12-22 — "Switch everything to it": G is the trade model (main, physics.orbitmines.com 93d73e62, 06e5420d, 717e2307)
+- The user: "Do all that like I said full derivations. Meeting all requirements except rotation curves. Switch everything to it.
+  Make sure they work without regenerating the full galaxy simulations. EVERYTHING in this new setup I expect the old setup to
+  just be part of this editor properly."
+- G.ray, as written now: /1 `x.ANNIHILATE` (unchanged); /c `MOVE = { leaving.grow if steps == None; hand(steps) }`; /t
+  `x.trade`; /2 `CREATE = { if lights_around { unfold } }`; /S.1 `out := x.ray` (the body's own ray); /S.v `x.move`. /4 is gone:
+  a pass that hands lands when it is over (World.land). `World.pushes`: a body's point is pushed toward what would swallow it,
+  never swallowed. Lattice EVEN24. New words (Space.ray, Source.ray, Geometry.ray; README §4): `trade`, `lights_around`,
+  `behind`, `Source.move`, `Geometry.trades`. The editor's G.ray has the same rules in its words (`x.unfold if x.lights_around`),
+  its as-written reading is `is pushed`, its G presets are EVEN24 and start a fiftieth lit.
+- From a perfectly empty box the beat never melts, on every level (all lit, all meet, all relit: nothing breaks the symmetry);
+  any random start melts it.
+- Agreement, the vacuum's lit share: Reading.ray closed form .19787 (per point DEG (1-ρ)^4 (1-D(1-T))^(DEG/2-1), D = T = (1-ρ)²,
+  ρ after /1), editor field .1979, editor rays .1992±.0012, the interpreted Ray reference .2011±.0024 (5³ box). Pass by pass
+  the field is exact only before the first meeting: after /2 from a random start rays .368, field .389 (independent closure)
+  or .337 (facing pairs never both lit) - the trades partly undo /1's pairing; the settled vacuum agrees (test).
+- Films: rule.movement, annihilation, emission, transport and space.expansion are the editor's world frame by frame; rule.creation
+  lights the same rays every tick but the editor draws a point made at the line's growing end one lane later (open). The six
+  films are re-rendered on main, uncommitted, for approval. The panel films (gravity.rain/rest/pass/pull, solar.inner) and the
+  galaxy films are drawn from the old recursive aggregate law and cannot be regenerated from these rules; their editor presets
+  run the same scenes live on the trade model.
+- Theorems: the prover runs (its premise checks now follow what the rules call - a fold is a way, and a heading leans, only
+  where a step draws a turn). 2 of 77 answers unchanged, vacuum.equation/rays/space/recession re-read with the new creation,
+  71 have no law: the chain (vacuum.occupancy … gravity.full, rotation.curve, galaxy.*) is built on `turns` and the fold record
+  refracting rays, and the trade refracts by a shuffle the prover's algebra does not carry yet. The measured law in its place:
+  F_A = G m_A m_B / R² · S(m_A), G ≈ 2.1e-4 per tick (lattice units), m = emission, S → 1 for dim bodies (self-shadowing) -
+  not recursive, no flat curves. Deriving it in the prover is the next step.
