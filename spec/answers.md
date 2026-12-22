@@ -288,3 +288,39 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   refracting rays, and the trade refracts by a shuffle the prover's algebra does not carry yet. The measured law in its place:
   F_A = G m_A m_B / R² · S(m_A), G ≈ 2.1e-4 per tick (lattice units), m = emission, S → 1 for dim bodies (self-shadowing) -
   not recursive, no flat curves. Deriving it in the prover is the next step.
+
+### 2026-12-22 (night) — flat rotation curves searched on the continuous level: none, and why no rule of this kind can give them (scratch `curves/`; editor projects Rotation 1-3)
+- Asked (user): "figure out flat rotation curves based on all my comments, search and permute and observe the dynamics of the continuous version in the
+  editor". Model: the trade project as it stands (Gravity 11/12 rules, /4 gone, Fermi-Dirac field), nothing changed. Field on the graphics card, box 28 with
+  its ends joined; every pull divided by Newton's own factor for that box (its images pull back: .95 at 6, .73 at 10, .48 at 12, Ewald sum), so "flat" in
+  the numbers below means Newton.
+- ONE BODY (mass 24) and one test point (brightness .25) held at each radius, pull a tick toward the body x R^2 / box factor: along x .0222 .0218 .0217
+  .0216 .0215 .0212 .0210 .0207 (R 6-13); diagonal .0201 .0199 .0193 .0200 .0202 .0204 (5.2-13.9); (1,1,0) falls from .038 at 4.2 to .023 at 12.7 (near
+  field). Newton to 5% in every direction from ~8 on: v^2 = gR falls as 1/R (Kepler). Steady from tick 100 to 3000: nothing builds up slowly.
+  Five test points together (Rotation 1, @79c28c9f4a): within ~10-20% of one at a time (they pull each other). Rays (C copy, two bright points,
+  earlier runs): pull x R^2 .022+-.004 at 6, .017+-.005 at 8; 12 is out of reach for the rays at this precision, so the rays check is the outflow below.
+- A DISC (81 points, radius 5, brightness .05, mass 56; Rotation 2, @fbccb92807), in its plane: .044 .046 .044 .043 .042 at R 9-13 (3 steps from its edge
+  .066, the near field); on its axis it rises .026 -> .053 from 4 to 12 as a uniform disc's Newton does. Kepler outside the disc.
+  Inside a disc there is no curve to read: a test point within ~3 steps of a lit point is pushed away (the short-range repulsion).
+- WEAK END, pull per unit brightness of the body at R 6: .00026 .00028 .00030 .00032 .00034 .00038 .00048 .00059 for b .01 .02 .04 .08 .16 .32 .64 1;
+  at R 10: .000078 throughout to b .32, .00016 at 1. Proportional at the weak end (v^2 ~ M), a little more than proportional bright. No root.
+- WHAT CARRIES IT: a body's outward heading a point x R^2 is flat beyond R 3 (b 1, field / rays: 1.03 / .97, .99 / .90, .97 / .89, .95 / .93, .93 / .90, .89 / .92 over R 4-9, rays
+  60,000 ticks on the card, +-.005 R; b .25: field .15, rays .16+-.015 over R 4-8), proportional at the weak end
+  (b .0625 .25 1: .034 .154 .99 at R 5); the lit excess x R^2 is 0 from R 4 on and the standing share is back to the vacuum's .420 by R 3. Permuted on
+  the field: the 16 of lights x folds x meets x grows (pull at 4, 8, 11) and five rewordings of /2, /t, /S.1 (a point with nothing on it lights all its ways;
+  the same with `was`; no unfold; no trade; emission a step on): none makes the outflow x R^2 or the pull x R^2 rise with R.
+- Started all lit with a body in it (b 1, .5, even 0: its point starts dark), the beat melts to the dynamic vacuum (.198) within ~8 ticks (rays, box 10).
+- WHY none can (argument, with the numbers above as its checks):
+  1. Every rule here draws (coins, the trade's order) and the vacuum settles to one state from any start (lit .198 from .02, .6 or 1). A body's brightness
+     b enters each tick's chances as a polynomial, so the settled world, and every pull read off it, is a smooth function of b: pull = b K(R) + O(b^2)
+     where the body is weakest. So a root of the mass where the pull is weakest is excluded for ANY rule that draws and settles to one vacuum, not only
+     the ones run (the old "a vacuum with its own rays answers in proportion", made general: the vacuum's own noise smooths any root a mean would have).
+     A root could only hold over a middle range, far above that noise and below a0, which needs something at the pulled body that keeps count without
+     leaking for a long time; none shows in the range measured (pull/b flat to 30% from b .01 to .16).
+  2. That leaves flat curves with v^2 ~ M (not the measured v^4 ~ M) from the distance law alone: a pull falling as 1/R needs the outflow through a sphere
+     to grow as R, i.e. the vacuum making rays (creation above meetings) in proportion to M/R^2 all round a body. Heading is kept by every rule (creation
+     lights both ways of a dark line, a meeting takes two opposite headings, a trade keeps the sum), so the outflow changes only where rays are made or
+     taken, and how many are follows the lit density, which a body changes within ~4 steps only. Beyond, the outflow is kept: Newton.
+  3. What could escape 1: a vacuum with no draws (the page's out-of-phase beat; in these rules any body melts it, above), a vacuum that never
+     settles (grows with the world's age, a0 ~ cH), or one at a critical point (a density not screened). None is in the rules as written. A rule change
+     to put one in is the user's to choose; no wording is proposed, as none was found that also keeps Newton, the vacuum and the levels' agreement.
