@@ -512,3 +512,10 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   beam deficit grows outward (.045 at 5 to .10 at 14 on (1,1,0); x .033 to .045): the store of holes, still on the beams.
 - So the closed box is where the root lives (q = √(s/2V)), but it is a level shared by the whole box: it neither rounds the field nor
   shows up in the pull, and it cuts beams only over ~1/q, hundreds of steps. It cannot make a per-galaxy g = √(g_N a_0).
+- The same crowd test in 3D, G as written (EVEN24, box 28 closed - 32 no longer fits the card with crowds -, editor 1b81662d): N stars
+  at b .2 placed at random in a ball of radius 5, 72 dim test stars (b .02) on shells at 8, 10, 12, minus the same tests with no stars.
+  Push inward at 8 / 10 / 12: N 25 -1.24e-4, -5.0e-5, -4.5e-5; 50 -2.43e-4, -1.00e-4, -9.1e-5; 100 -4.67e-4, -1.96e-4, -1.86e-4; 200
+  -9.10e-4, -3.88e-4, -3.78e-4; 400 -1.49e-3, -6.94e-4, -7.11e-4. Doubling N doubles the pull (1.92-2.04) up to 200, which is N^.98;
+  only at 400, with the ball 78% full and lit .33 in the middle, does it drop to 1.64-1.88. So in 3D a crowd pulls in proportion to
+  its stars, as Newton has it: the plane's N^.75 came from its crowded middle, and no √M appears in either dimension. (R is not
+  readable here: 12 is two steps from the half box.)
