@@ -200,3 +200,6 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   (.683, rivals .86 an offer); ~10% of folds are undone by creation's unfold in the same tick. Field: taken per offer .70. A point's
   ray count is only 10% wider than independent (var 4.18 vs 3.81). So the vacuum closure is 2-6% off, and the sign of the pull
   (~.001 against ~.05 folds a point a tick) rests on that error at a body's edge: to be measured there next.
+- Correction (final, 200,000 ticks): two bright bodies along x at 8 on the rays +.0001±.0006 (the -.0025 at 60,000 was noise); bright
+  and dark along x at 8: -.0004±.0009 / dark B 0±.0006. So the rays show NO attraction in any direction (x +.0001±.0006, (1,1,0)
+  -.0003±.0007, diagonal -.0012±.0006) where the field predicts ~+.001: disagreement 1.5-3σ, not a demonstrated repulsion.
