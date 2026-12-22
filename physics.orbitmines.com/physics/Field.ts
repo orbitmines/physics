@@ -108,17 +108,26 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `none := dark[quotient(r, W)]\n${K1.map(i => t.lit[i + 1] ? `f${i}[r] = f${i}[r] + ${num(t.lit[i + 1])} * none` : '').filter(Boolean).join('\n')}\nheld[r] = held[r] * (1 - none)` })
       }
       if (t.does === 'trade') {
-        // The trades keep how many rays a point has and where they head, and every one of them is tried each tick in an order that
-        // is no one's: what they leave is all else spread alike - the count over every way, plus the heading over the ways,
-        // ρ_d = N/W + o_d · M⁻¹ P, M = Σ o oᵀ the ways' own spread. (Kept within [0, 1]; the rays are counted alike on every kind.)
-        const o = (d: number) => [0, 1, 2].map(i => s.offset[d * 3 + i]), M = [0, 1, 2].map(i => [0, 1, 2].map(j => Array.from({ length: W }, (_, d) => o(d)[i] * o(d)[j]).reduce((a, b) => a + b, 0)))
-        const det = M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0])
-        const inv = (i: number, j: number) => { const r = [0, 1, 2].filter(x => x !== j), c = [0, 1, 2].filter(x => x !== i); return ((i + j) % 2 ? -1 : 1) * (M[r[0]][c[0]] * M[r[1]][c[1]] - M[r[0]][c[1]] * M[r[1]][c[0]]) / det }
-        const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`
-        kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nN = N + l\npx = px + l * real(offset[d * 3])\npy = py + l * real(offset[d * 3 + 1])\npz = pz + l * real(offset[d * 3 + 2])\n})
-bx_ := ${inv(0, 0)} * px + ${inv(0, 1)} * py + ${inv(0, 2)} * pz\nby_ := ${inv(1, 0)} * px + ${inv(1, 1)} * py + ${inv(1, 2)} * pz\nbz_ := ${inv(2, 0)} * px + ${inv(2, 1)} * py + ${inv(2, 2)} * pz
-Array.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nv := max(real(0), min(real(1), N / real(W) + real(offset[d * 3]) * bx_ + real(offset[d * 3 + 1]) * by_ + real(offset[d * 3 + 2]) * bz_))
-${K1.map(i => `f${i}[r] = l > 0.000001 ? f${i}[r] * v / l : v / real(${K1.length})`).join('\n')}\n})\n}` })
+        // The trades keep how many rays a point has (N) and where they head (P), and every one of them is tried each tick in an order
+        // that is no one's: they shuffle a point's rays over every way of holding N rays one a way with heading P alike. A way then
+        // holds a ray as many ways do with one there at all - ρ_d = 1 / (1 + e^(a + b·o_d)), a and b such that the ρ add up to N and
+        // their headings to P (Newton's steps from the even spread). (The rays are counted alike on every kind.)
+        const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, o = (d: string, i: number) => `real(offset[${d} * 3 + ${i}])`
+        const v = ['a', 'bx', 'by', 'bz'], basis = (i: number, d: string) => i === 0 ? 'real(1)' : o(d, i - 1)
+        const solve = (): string => { // J x = g by elimination, J symmetric negative definite: no pivots needed
+          let out = ''; for (let c = 0; c < 4; c++) for (let r = c + 1; r < 4; r++) { out += `q${r}${c} := J${r}${c} / J${c}${c}\n`; for (let k = c; k < 4; k++) out += `J${r}${k} = J${r}${k} - q${r}${c} * J${c}${k}\n`; out += `g${r} = g${r} - q${r}${c} * g${c}\n` }
+          for (let r = 3; r >= 0; r--) out += `x${r} := (g${r}${[0, 1, 2, 3].filter(k => k > r).map(k => ` - J${r}${k} * x${k}`).join('')}) / J${r}${r}\n`
+          return out + v.map((n, i) => `${n} = ${n} + max(real(-2), min(real(2), x${i}))`).join('\n') }
+        const step = `${[0, 1, 2, 3].flatMap(i => [`g${i} := real(0)`, ...[0, 1, 2, 3].filter(k => k >= i).map(k => `J${i}${k} := real(0)`)]).join('\n')}
+Array.range(W).for(d => {\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nrho := 1 / (1 + exp(u))\nw := rho * (1 - rho)
+${[0, 1, 2, 3].map(i => `g${i} = g${i} + ${basis(i, 'd')} * rho`).join('\n')}\n${[0, 1, 2, 3].flatMap(i => [0, 1, 2, 3].filter(k => k >= i).map(k => `J${i}${k} = J${i}${k} + w * ${basis(i, 'd')} * ${basis(k, 'd')}`)).join('\n')}\n})
+g0 = N - g0\ng1 = px - g1\ng2 = py - g2\ng3 = pz - g3\n${[0, 1, 2, 3].flatMap(i => [0, 1, 2, 3].filter(k => k > i).map(k => `J${k}${i} := J${i}${k}`)).join('\n')}
+${[0, 1, 2, 3].flatMap(i => [0, 1, 2, 3].map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve()}`
+        kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
+if N > 0.001 & N < real(W) - 0.001 {\na := real(0)\nbx := real(0)\nby := real(0)\nbz := real(0)
+${Array.from({ length: 8 }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
+Array.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
+${K1.map(i => `f${i}[r] = l > 0.000001 ? f${i}[r] * v / l : v / real(${K1.length})`).join('\n')}\n})\n}\n}` })
       }
       if (t.does === 'around') {
         // A point lights the rays a step on along every line dark at it, all of them or none where one of those is lit already: it does,
