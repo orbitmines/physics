@@ -523,3 +523,9 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   -19.1e-4 and at 12 -.41, -.85, -1.86, -4.39, -11.2e-4: linear to a little more than linear (doubling b gives 2.05-2.1x at 8, 2.1-2.55x
   at 12, the source-side power ~1.2-1.35 seen 12-22), never the root's 1.41x. Packing the same 100 stars into radius 3.5 changes the pull
   by 4% (-4.88e-4 at 8).
+- Dark crowds, 3D, G as written (same box, ball and dim tests as above): stars at b 0 leave the field exactly at the vacuum (lit .1979 in
+  the middle for N 50 to 400) and pull the tests by nothing: at 10 and 12 under 1e-7 for every N (b .2 gives 1e-4), at 8 -8e-6 to -3e-5
+  with no steady sign or N power. Near-dark stars (b .02): -.78, -1.58, -3.18, -6.37e-5 at 12 for N 50, 100, 200, 400 - doubling N
+  gives 2.00-2.03x (N^1.0), and against b .2 at N 100 the pull is 1/11.8 for 1/10 the brightness. So in G as written mass is what a body
+  emits: a body that withholds and emits nothing is not there for the others, and the pull is linear in N and in brightness at the
+  weak end. The sign of "mass = withheld" does not turn round into an attraction; it is zero.
