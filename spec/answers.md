@@ -342,3 +342,38 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   Newton (0.77× at .25, 0.24× at 1: self-shadowing); rotation curves Kepler.
 - Languages: `npm run gen` writes every theory in TS, WebGPU, Python, C, C++, Rust, JS (generated/); `--check` ran them all to
   the editor's hash.
+
+### 2026-12-22 (late night) — "one root was found with a wrong sign": each candidate re-measured on the current rules (scratch `root2/`)
+- The user: "there was one root discovered with a wrong sign, any of these might be the candidate but the analysis might be
+  incorrect." Candidates from the record: (A) the trade model's "pulled as its root" (09f65ca2); (B) creation per axis, a double
+  root at ρ = 1, folds as mass^.5 with light bodies pushed away (12-19, voided as the flat box's smearing); (C) the pulse, a
+  far 1/R^2 change that pushes; (D) the 12-01 closing's negative root (algebra); (G) less space made next to mass, where the
+  user's picture wants more. All on G.ray as it is now (trade model), CPU field unless said.
+- Found on the way: the editor's graphics-card FIELD adds a body's push from all its points without atomics (Field.ts kernel
+  `_sinks`, `push[b * 3] = push[b * 3] + …` over points), so a body of many points pushes itself at random: a lone bright ball of
+  19 points .002-.006 a tick on the card, 3.5e-7 on the CPU. Single-point bodies and dim bodies are unaffected (19-point dim
+  pairs at 9, CPU: 1.4414e-5 / 1.4416e-5 at .01/.01, 2.904e-5 / 2.729e-5 at .01/.02 - the same as before). Bright many-point
+  bodies must be measured on the CPU until it is fixed (not touched: editor code).
+- (A) Bright bodies of many points, field, box 24, at 8. Pulled: a ball lit on every way, pulled by a point of .1 (the dark-source
+  run taken off): dp 1.14e-5 (1 point, mass 24), 5.9e-6 (7 points, 120), 2.7e-6 (19, 240), 1.7e-6 (33, 360), -2.7e-6 (57, 624).
+  The more a bright body has, the LESS it is pulled in total: acceleration falls as mass^-1.5 to -2, so "pulled as its root" is a
+  single point's saturation and does not carry over to bodies. Against the source's brightness a bright 19-point ball is pulled
+  .31, .90, 2.59, 5.27, 13.3 (x1e-6) for .01, .03, .1, .3, 1: power 1 at the weak end. Source side (test point .1, its dark run
+  taken off, at 6): pull per unit of emission 4.7e-3, 5.1e-3, 1.1e-2, 9.1e-3, 1.44e-2 for 1/7/19/33/57 points: as mass^1.34,
+  above 1. A dark point next to a bright ball is pushed away (-1.1e-3 at 6 by 19 points; grows as about the source's mass
+  squared, -1.5e-6 by one point). No root on either side; the weak end is linear. (A) is out.
+- (B) Read on the current words as `x.rays.filter(r => !(r.active) & !(r.behind.active)).each.activate` on vacuum points (a dark
+  line relights its own two ways). Mean field: ρ' = ρ₁ + (1 - ρ₁)², slope exactly 1 at ρ = 1 - the double root, a marginal vacuum
+  (G as written: ρ .1979, slope .26; lighting the rays a step on per line: .705, .36). Rays (editor World, box 16-24): from a
+  random start the vacuum fills to the beat and FREEZES (deficit .0668 from .5, .018 from .02, unchanged from tick 80 to 400);
+  started full it is the beat exactly. A dark point, a dark 19-point ball, a point of .5, a bright ball: the deficit at R >= 2 is
+  the same with and without the body to 1e-4 and its push is 0. Trades cannot act at a full point. So the double root is real,
+  but nothing leaves a body: the old mass^.5 was the flat box's interpolation, confirmed on the current rays. (B) is out.
+- (C) The pulse: in the current rules the beat melts from any random start (above); in reading (B) it lasts but is frozen with no
+  field. Out. (D) is algebra in the old closing. Out.
+- (G) Space made and lost (field, box 24, a tick, against the empty box): a point of 1 makes more space within 3 steps (net
+  +.0042 at 2, +.0011 at 3, nothing beyond but the box's even +7.5e-6); a bright 19-point ball makes LESS from 2 to 8 (net
+  -.0016, -.0015, -.0008, -.0002 at 4-7). Both screened. Out.
+- So no candidate, read either way round, gives a root on the current rules. Next: the record's other roots - the ray NUMBER
+  round a source in an empty outside (.49-.51, heading-keeping turn) and stray rays as the stream squared (2.0-2.8, pulse) - and
+  whether any quantity with no vacuum level (made by the source, lost in pairs) exists in G as written.
