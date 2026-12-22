@@ -26,7 +26,7 @@ Ordered within each part by how much it is in the way.
 - [ ] Every number in a tile can be scrubbed, typed, and reset to what it was (double click).
 - [x] Every tile of the world: right click gives what can be done with it (space larger, smaller, ends, dimension; another draw, how it begins; all done by hand moved or taken back; colour of the points; a body as above).
 - [x] Undo and redo in the top bar, with what they would take back written in their title.
-- [ ] A key for everything, and `?` shows them all, drawn on a picture of the screen.
+- [x] `?` (or the ? in the top bar) shows every key on one sheet.
 - [x] A tick typed or dragged to go to (the speed was already a slider in place).
 - [x] Things done by hand marked on the play bar where they happen; clicked, the stage goes there.
 - [ ] Camera: views kept by name (*from above*, *along x*), and the view kept with the project.

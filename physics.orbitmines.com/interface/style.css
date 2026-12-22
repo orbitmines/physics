@@ -267,3 +267,10 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .left:not(.closed) { width: var(--left-w, 318px) } .right.flowing { width: var(--right-w, 356px) }
 .edge { position: absolute; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 5 } .edge.left { right: 0 } .edge.right { left: 0 }
 .edge:hover, .edge:active { background: linear-gradient(90deg, transparent 2px, #ffa02a80 2px, #ffa02a80 4px, transparent 4px) }
+.keys-sheet { width: min(760px, 94vw); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: #0e0e16 }
+.keys-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px }
+.keys-groups h3 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft) }
+.keys-groups p { display: flex; align-items: baseline; gap: 8px; margin: 3px 0; font-size: 13px }
+.keys-groups kbd { min-width: 22px; text-align: center; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: 11px ui-monospace, monospace; color: #ffd28a; white-space: nowrap }
+.keys-button { min-width: 28px; font-weight: 700; color: var(--soft) }
+.keys-groups kbd { flex: none } .keys-groups p span { min-width: 0 }
