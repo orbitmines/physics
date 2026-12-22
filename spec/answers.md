@@ -136,3 +136,17 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   bright bodies -.0007 (polarities 1/1 and 1/-1 identical - unchecked why), -.0025 (mixed sign(z)). No attraction.
 - Not yet run: the XOR reading on the rays (the field shows none, above) ("there will be actual dynamics there") with the automaton timing and a perfect start; held space
   under `keeps` with moving bodies; a body whose boundary spans several kinds of connection.
+
+### 2026-12-22, later ("every rule applies every tick"; "recover all gravity things properly derived")
+- The beat is not in the rules: it is what an all-lit start does. From an ordinary start G as it runs (keeps, creation on a dark point,
+  meetings across an edge) agrees across levels in the vacuum: lit .366 rays / .354 field, meetings .52 / .50 a point a tick.
+- Two rays landing on one point from opposite sides (`meets_at_points`, off in G) were added as an editor reading: it splits the
+  levels (lit .363 / .384), straight rays split them more (.61 / .35). Not adopted.
+- The field over-turned: a keeping turn is a trade made only where the bidder's coin is the highest on both lanes, which the field
+  left out. Derived as a win chance (1 - e^-λ)/λ, λ = 3 (W-1)/W · turn · ρ̄ (editor 8d1df629). Then a body's emission spreads alike on
+  both levels (flow along a diagonal at 8-12: rays .315, field .327; was .236), and the two-body pushes agree
+  (D 6: dark body -.0116±.003 rays / -.0125 field; two bright +.003..+.004±.0035 / +.0059).
+- Distance (field, box 64, two bodies lit on every way): along x, between BCC8's diagonals, the pull is SCREENED (.0058, .0026,
+  .00085, .00004 at 6, 10, 14, 20). Along a diagonal it is 1/R^2 (.0056, .0038, .0014 at 10.4, 13.9, 20.8: halving R x4.0).
+  A dark body is pushed away, screened (-.066 at 7, -.0023 at 13.9). Cause: `keeps` never changes a heading, so a body's rays stay
+  in eight beams; G.ray's MOVE as written uses `turns` (a ray handed onto a folded way takes its heading).
