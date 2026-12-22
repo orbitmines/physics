@@ -123,79 +123,42 @@ Found by opening twelve projects (1D, 2D, 3D, graph, torus, Möbius, field, expa
 - [ ] The same thing is called *project*, *session*, *world* and *setup* in different places → *project* everywhere a person sees it.
 - [ ] "Say what it should be / Say what it should do / Say which / Say what to see / Say how it should run" → one wording: "Ask for …".
 
-# Round 3: the whole interface, not single fixes
+# Round 3: where each part is, whether it is wanted, and what cannot be controlled yet
 
-Round 2 lists faults one by one. This is what is wrong with how the editor is put together, and how it is rebuilt. It keeps what you decided: rules on the left, how it is made and drawn on the right as a flow you edit in place, the world in the middle, no new panels, a wheel on right click.
+The frame stays as you set it: rules on the left; one column on the right for how it is made and drawn (flow, then layers); the world or a stage in the middle; the play bar under it; the wheel on right click. (The earlier idea of pulling the right column apart is withdrawn.)
 
-## 1. The right column is five different things
-Today the world's flow is swapped out for *The project*, *Take it with you*, *What was done*, *Together* and the conversation. Each one hides the flow you were working in, and each looks different. In a picture, the column is a different flow again.
-**Rebuilt:** the right column is always the flow of what is open, and nothing replaces it.
-- *The project*: the repository is a different job, so it gets the room it needs. A file opens on the stage, as a rule or theorem does now. The file tree is a section of the flow while a file is open.
-- *Take it with you* becomes the wheel of the world itself (right click on empty space: picture, film, points now, whole state, setup, rules as .ray, the run in another language) and entries in Ctrl K.
-- *What was done* drops down from the undo button, as a list to jump back to (as in Photoshop's history).
-- *Together* is a small card under the people in the top bar.
-- *The conversation* is a strip that opens under the flow, not in its place.
+## A. In the right place and wanted: kept
+- Left: the rules drawn as cards; the theory and *Theories*; the drawn / text / equation / proved views.
+- Middle: the world, a rule on the stage, a theorem's derivation on the stage.
+- Right: From → Run by → Seen as → Measured for a world. From → Run → Painted from → Painted as for a picture. The rule's and the theorem's own flows when they are on the stage.
+- The play bar, the wheel, undo and redo, Ctrl K, Ask, the projects list.
 
-## 2. Asking the model is spread over 18 boxes
-There are *Say what it should be*, *Say which*, *Say how it should run*, *Say what to see*, *Ask about this theorem* and more, each its own box with its own examples, in 18 places.
-**Rebuilt:** one box, the Ctrl K box, both finds and asks.
-- Whatever is chosen (a body, a rule, a layer, points, a step of a derivation) is what it asks about, shown as a chip in the box.
-- Typing a name finds and goes there; typing a sentence asks.
-- The tiles lose their *Say…* chips. The wheel of each thing gets *Ask about it*, which opens the box with that thing as the subject.
-- What was asked about a thing, and the answer, show on its tile (round 1 kept this).
+## B. In the wrong place: moved
+1. **What the rules leave open** (the readings) is about how the rules are read, not about this world → left, under the rules, as one card ("Read as G is written", or what differs).
+2. **The *6 rules* tile** in Run by repeats the left column → removed. Run by keeps rays / field / both as its one tile.
+3. **The tools** were only keys → now a strip at the world's edge (in).
+4. **Layers that are off** were full tiles → now one row of + buttons (in).
+5. **The 18 *Say…* boxes**, one per tile → one at the end of each stage, about whatever is open in it. Asking stays everywhere, with fewer boxes.
+6. **The theorem's page** opens in a new tab → shown on the stage, under the derivation, where the rest of the theorem is.
 
-## 3. Editing the world by hand has no visible tools (in: e30f76b2)
-Look, Choose, Body, Light, Join, Part, Fold, Take out, Put in and Paint exist only as the keys 1–9 and in the wheel. Nothing on screen says they are there.
-**Rebuilt:** a thin strip of tool icons at the left edge of the world, as in Photoshop. The tool that is on is lit, its one-line hint is beside it, and the number is shown on hover.
+## C. Not earning their place: removed or made smaller
+- The caption over the world ("Both are gone, and the two points fold into one") repeats the project's name and description → only while nothing has been done yet (already so), and never over the picture.
+- The home starts the galaxy on the graphics card at every visit → drawn from what was kept, run on asking.
+- *all in view · as it was · keep this view* as links under the layers → in the world's wheel (right click on empty space), with the kept views.
+- The *Equation* view on the left is read-only and repeats what each rule card can show → kept for now; it is not editing.
 
-## 4. Everything is shown, also what is off (in for the layers: 7b212189; bodies and stages still to do)
-The flow lists every layer, also hidden ones (*Edges: hidden*, *Inside: all of it*, *A shape beside it: none*), and *Folded points* even where nothing folds. Half the column is what is not there.
-**Rebuilt:** a tile is what is in the project.
-- What can be added is one row of small icon buttons at the end of each stage: + body, + layer of rays, + edges, + a cut, + a shape beside it.
-- Taking a tile away puts it back in that row.
-- This is how *As if built up from describing the bodies* reads: the flow is the description.
-
-## 5. A thing is chosen in one place at a time
-Choosing a body on the world, opening its tile, the open rule, the open layer and chosen points are separate states (`body`, `chosen`, `ruleOpen`, the flow's `open`, a picture's `sel`).
-**Rebuilt:** one chosen thing for the whole editor.
-- Chosen anywhere (on the world, its tile, the time line, Ctrl K), it is lit everywhere: its tile opens, its points glow on the world, its marks on the time line light, and its handles show.
-- Esc lets go. The breadcrumb in the top bar says what is chosen.
-
-## 6. Rules, bodies, layers, views, kept points, theorems and datasets each work differently
-Some are renamed by double click, some by an input that appears; some have a ×, some an eye, some a wheel; some can be dragged to reorder, most not.
-**Rebuilt:** one way for every item in a list.
-- It is named in place by a double click.
-- It is hidden with an eye where hiding means something, and removed from the wheel (and Delete).
-- It is reordered by dragging where order matters, copied from the wheel (and Ctrl D), and asked about from the wheel.
-- It shows the change dot, and its small picture at the left.
-
-## 7. The world and a picture are two editors
-They have different flows, play bars, hints and wheels (Visual.tsx and the world).
-**Rebuilt:** the same frame for both.
-- From (bodies) → Run → Seen / Painted as → Measured.
-- The same play bar: ticks for a world, frames for a picture.
-- The same wheel, and one hint line.
-
-## 8. Three kinds of time with no common line
-There are the ticks of the run, what was done by hand at a tick, and the steps of editing.
-**Rebuilt:**
-- The play bar holds the ticks and the marks of what is done by hand (in).
-- The steps of editing live behind undo (see 1).
-- Measured quantities are drawn faintly along the play bar's line once measured, so time and numbers are read together.
-
-## 9. What the machine is doing is hidden
-Graphics card or processor, ticks a second, "laying space", proving (seven minutes) and generating are each said in a different place, or only in a title.
-**Rebuilt:** one quiet status at the right end of the play bar.
-- It shows the card or the processor, the rate, and what is being made, with a progress line.
-- A click on it shows the rest.
-
-## 10. It does not fit smaller screens
-At 820 px the columns cover the world.
-**Rebuilt:** under ~1000 px the columns are drawers. One is open at a time over the world, and the world takes the room otherwise.
-
-## 11. Words
-The same thing is a project, a session, a world or a setup in different places. The buttons to ask have five wordings.
-**Rebuilt:** *project* wherever a person sees it, and *Ask* for every question to the model.
+## D. What cannot be controlled yet: the gaps to full editor control
+Checked against what a project holds (session/Session.ts, physics/World.ts, physics/Space.ts) and what the page can change:
+1. **Colour, opacity and blending of the world's layers.** These were asked for and exist only for pictures. The world has size and strength only. → Each layer (points, rays, edges, folded, shape) gets its colour, opacity and blend, and the order of the layers by dragging.
+2. **Moving, sizing and turning on the world.** Only the momentum arrow and the ends of space have handles. → A body is dragged on the world to move it, dragged by its edge to size it, and turned (its shape formula is rewritten). The same goes for the cut (*only a part*) and the shape beside it.
+3. **Playing a stretch.** A world's clock has *until* and *loop* that nothing on the page sets (pictures have them). → Start and end marks on the play bar, and a loop switch.
+4. **History as rows.** `Look.history` (past ticks drawn beside the one shown) exists and is not reachable from the world → a layer *Earlier ticks*, with how many.
+5. **Written graphs.** The points and edges of a written graph can't be edited as text, only with Join and Part → the text in the Space tile.
+6. **The rays' fields.** Only polarity and charge can be turned on; a theory can't be given another field → *+ a field* with its name and values, written into the theory.
+7. **Theorems.** Every derived law can be read and proved again; a new question can't be posed → *+ a question* on the left (what to derive), proved by the repository's prover.
+8. **Pictures from nothing.** Every picture comes from the repository; a new one can't be started, and a world can't be kept as a picture → *Keep as a picture* in the world's wheel, which writes it beside the seed as the repository's pictures are.
+9. **Two projects side by side** (still to do from round 1).
+10. **A rule drawn from nothing**, starting from an empty before → after (still to do from round 1).
 
 ## Order of work
-1, 2, 3 and 4 change the most for the least risk, and come first. Then 5 and 6, which rest on them. Then 9, 10 and 11, and 7 last (the biggest).
+D1, D2, D3, D4 and B1, B2 first: these are the gaps you meet in every project. Then D5–D10, then C.
