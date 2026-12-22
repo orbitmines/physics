@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path'
 import { config, log } from './config.ts'
 import { Stored } from './Store.ts'
-const { setupOf, lookOf, clockOf, levelOf } = await import('../session/Session.ts'), { write } = await import('../ray/Program.ts')
+const { setupOf, theoryOf, rulesOf, lookOf, clockOf, levelOf } = await import('../session/Session.ts'), { write } = await import('../ray/Program.ts')
 
 const root = resolve(config.here, '..'), env = process.env.PROJECTS
 // a server on data of its own (a test's, a copy's: DATA) writes nowhere unless told where
@@ -24,9 +24,9 @@ export function written(s: Stored) {
 function now(s: Stored) {
   if (!projects || s.dropped) return
   const g = s.graph, id = s.id, at = join(projects!, id.slice(1)), name = String(g.at(`${id}/name`).one?.value ?? 'Session'), note = String(g.at(`${id}/note`).one?.value ?? '')
-  const { theory, ...setup } = setupOf(g, id), { to: _, ...clock } = clockOf(g, id); void _
-  put(join(at, 'setup.json'), JSON.stringify({ name, note, level: levelOf(g, id), ...setup, look: lookOf(g, id), clock }, null, 2) + '\n')
-  put(join(at, 'theory.ray'), write.theory(theory) + '\n')
+  const { theory: _on, ...setup } = setupOf(g, id), theory = theoryOf(g, id, true), { to: _, ...clock } = clockOf(g, id); void _
+  put(join(at, 'setup.json'), JSON.stringify({ name, note, level: levelOf(g, id), 'rules off': rulesOf(g, id).filter(([, r]) => r.on === false).map(([, r]) => `/${r.program.id} ${r.program.name}`), ...setup, look: lookOf(g, id), clock }, null, 2) + '\n')
+  put(join(at, 'theory.ray'), write.theory(theory) + '\n'); void _on
   put(join(at, 'history.md'), `# ${name}\n\nWhat was done to it, oldest first (the last hundred steps).\n\n${s.steps.map(x => `- ${stamp(x.when)} · ${x.name ?? x.who} · ${x.what}${x.undone ? ' (undone)' : ''}`).join('\n')}\n`)
   const pic = join(config.data, 'thumbs', `${id.slice(1)}.webp`); if (existsSync(pic)) copyFileSync(pic, join(at, 'picture.webp'))
 }
