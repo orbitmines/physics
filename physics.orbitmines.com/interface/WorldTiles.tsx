@@ -79,7 +79,7 @@ export function BodyTile({ link, k, s, pick, on, act, changed }: { link: Link, k
   // What it does in the world now, not how it is set: how many points, how much it lights and when, with which sign, and whether it moves.
   const count = (() => { try { return link.space ? selected(link.space, s.points).reduce((a, x) => a + x, 0) : (s.points.at?.length ?? 0) } catch { return 0 } })()
   const sign = s.polarity === '1' ? ', +' : s.polarity === '-1' ? ', −' : s.polarity ? ', + and −' : ''
-  const sub = [count ? `${count.toLocaleString('en')} point${count === 1 ? '' : 's'}` : 'no points: its formula holds nowhere', share ? `lights ${share === 100 ? 'all' : share === 50 ? 'half' : `${share}%`} of its ways ${s.when ? 'now and then' : 'every tick'}${sign}` : 'lights nothing itself', s.moves ? `moves, mass ${s.mass ?? 1}` : ''].filter(Boolean).join(' · ')
+  const sub = [s.crowd ? `a crowd of ${s.crowd.count.toLocaleString('en')} on ${count.toLocaleString('en')} points` : count ? `${count.toLocaleString('en')} point${count === 1 ? '' : 's'}` : 'no points: its formula holds nowhere', share ? `lights ${share === 100 ? 'all' : share === 50 ? 'half' : `${share}%`} of its ways ${s.when ? 'now and then' : 'every tick'}${sign}` : 'lights nothing itself', s.moves ? `moves, mass ${s.mass ?? 1}` : ''].filter(Boolean).join(' · ')
   return <Tile pic={<Sending link={link} s={s} />} name={on && may ? <input className="name-input" value={s.name ?? ''} placeholder="A body" onClick={e => e.stopPropagation()} onChange={e => set({ name: e.target.value })} /> : s.name || 'A body'} sub={sub} faded={!count || !share} on={on} act={() => { act(); if (!on) pick?.choose(s.points) }} dial={may ? bodyDial(link, k, s, on ? undefined : act) : undefined} changed={changed}
     side={may && <button type="button" className="eye" title="Take it away" onClick={() => link.done(`took away ${s.name ?? 'a body'}`, link.graph.drop(`${link.id}/sources/${k}`))}><Icon of="out" size={14} /></button>}>
     <Sending link={link} s={s} big toggle={may ? d => set({ bright: toggled(link, s, d) }, `changed which ways ${s.name ?? 'a body'} sends`) : undefined} />
@@ -92,6 +92,11 @@ export function BodyTile({ link, k, s, pick, on, act, changed }: { link: Link, k
     {pick && <Points of={s.points} set={points => set({ points })} pick={pick} label="It is the points" />}
     <Gone fs={[s.bright, s.polarity, s.charge, s.points.where]} D={there.D} />
     <p className="sentence"><Check value={!!s.moves} set={moves => set({ moves })}>moves, carried by space</Check>{s.moves && <> · mass <Scrub value={s.mass ?? 1} min={1} max={20000} set={mass => set({ mass })} /> · momentum {axes.map((a, i) => <span key={a}>{a} <Scrub value={s.momentum?.[i] ?? 0} min={-20000} max={20000} set={p => set({ momentum: [0, 1, 2].map(j => j === i ? p : s.momentum?.[j] ?? 0) as [number, number, number] })} /> </span>)}</>}</p>
+    <p className="sentence"><Check value={!!s.crowd} set={c => set({ crowd: c ? { count: 1000 } : undefined })}>a crowd: as many bodies as</Check>{s.crowd && <> <Scrub value={s.crowd.count} min={1} max={200000} set={count => set({ crowd: { ...s.crowd!, count } })} />, one point each, laid on its points</>}</p>
+    {s.crowd && <>
+      <Text label="How likely a point is to have one, over places" value={s.crowd.weigh ?? ''} hint="alike everywhere" check={reads} set={weigh => set({ crowd: { ...s.crowd!, weigh: weigh || undefined } })} options={[['exp(0 - r / 20)', 'a disc thinning out'], ['1 / (1 + (r / 5)^2)', 'a core and a halo']]} />
+      {axes.map((a, i) => <Text key={a} label={`How fast each goes along ${a} where it is laid, a share of c`} value={s.crowd!.motion?.[i] ?? ''} hint="at rest" check={reads} set={m => set({ crowd: { ...s.crowd!, motion: [0, 1, 2].map(j => j === i ? m : s.crowd!.motion?.[j] ?? '') as [string, string, string] } })} options={[['0 - y / max(r, 1) * .03', 'round the middle (x)'], ['x / max(r, 1) * .03', 'round the middle (y)']]} />)}
+    </>}
     <Describe link={link} kind="body" of={k} small="Say what it should be" />
   </Tile>
 }

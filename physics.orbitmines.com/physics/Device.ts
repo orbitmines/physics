@@ -12,6 +12,8 @@ export class Device {
   private readonly buffers: { state: GPUBuffer, fixed: GPUBuffer, reals?: GPUBuffer }
   private readonly pipelines: Dispatch[]
   private readonly layout: GPUBindGroupLayout
+  /** Why the last one could not be made on the card. */
+  static why = ""
   private constructor(gpu: GPUDevice, what: World | Field, buffers: Device['buffers'], pipelines: Dispatch[], layout: GPUBindGroupLayout) { this.gpu = gpu; this.what = what; this.buffers = buffers; this.pipelines = pipelines; this.layout = layout }
   /** Null where it is too large for this device. */
   static async of(what: World | Field, gpu: GPUDevice): Promise<Device | null> {
@@ -34,15 +36,15 @@ export class Device {
       return { at: await gpu.createComputePipelineAsync({ layout: whole, compute: { module, entryPoint: k.kernel.name } }), x: Math.min(groups, row), y: Math.ceil(groups / row) }
     }))
     gpu.pushErrorScope('out-of-memory'); gpu.pushErrorScope('validation')
-    const buffer = (data: Int32Array | Float32Array, usage: number) => { const b = gpu.createBuffer({ size: Math.max(16, data.byteLength), usage: usage | 8 }); gpu.queue.writeBuffer(b, 0, data as Int32Array<ArrayBuffer>); return b }
+    const buffer = (data: Int32Array | Float32Array, usage: number) => { const b = gpu.createBuffer({ size: Math.max(16, data.byteLength), usage: usage | 8 }); write(gpu, b, data); return b }
     const made = new Device(gpu, what, { state: buffer(world.state, 128 | 4), fixed: buffer(fixed, 128), ...(reals ? { reals: buffer(reals, 128 | 4) } : {}) }, pipelines, layout)
     // Something else may be using the card: then there is no room, and the processor does it.
-    const full = [await gpu.popErrorScope(), await gpu.popErrorScope()].some(x => x); if (full) { made.end(); return null }
+    const errors = [await gpu.popErrorScope(), await gpu.popErrorScope()].filter(x => x); if (errors.length) { made.end(); Device.why = errors.map(e => e!.message).join("; "); return null }
     return made
   }
   private get world() { return this.what instanceof Field ? this.what.world : this.what }
   /** What is held here, put on the card. */
-  put() { this.gpu.queue.writeBuffer(this.buffers.state, 0, this.world.state as Int32Array<ArrayBuffer>); if (this.what instanceof Field) this.gpu.queue.writeBuffer(this.buffers.reals!, 0, this.what.reals as Float32Array<ArrayBuffer>) }
+  put() { write(this.gpu, this.buffers.state, this.world.state); if (this.what instanceof Field) write(this.gpu, this.buffers.reals!, this.what.reals) }
   /** This many whole ticks. What is held here is behind until `get`. */
   run(ticks: number) {
     const { gpu, what, buffers } = this; if (what.pass) throw new Error('In the middle of a tick')
@@ -57,15 +59,23 @@ export class Device {
   /** What is on the card, put back here. */
   async get() {
     if (broken.has(this.gpu)) throw new Error('The graphics card stopped')
+    // A piece at a time, through one buffer the processor can read: a card keeps only so much of that kind of room.
+    const PIECE = 1 << 24, back = this.gpu.createBuffer({ size: PIECE, usage: 1 | 8 })
     const read = async (from: GPUBuffer, to: Int32Array | Float32Array) => {
-      const back = this.gpu.createBuffer({ size: from.size, usage: 1 | 8 }), encoder = this.gpu.createCommandEncoder()
-      encoder.copyBufferToBuffer(from, 0, back, 0, from.size); this.gpu.queue.submit([encoder.finish()])
-      await back.mapAsync(1); new Uint8Array(to.buffer, to.byteOffset, to.byteLength).set(new Uint8Array(back.getMappedRange()).subarray(0, to.byteLength)); back.unmap(); back.destroy()
+      for (let at = 0; at < to.byteLength; at += PIECE) {
+        const n = Math.min(PIECE, to.byteLength - at), encoder = this.gpu.createCommandEncoder()
+        encoder.copyBufferToBuffer(from, at, back, 0, n); this.gpu.queue.submit([encoder.finish()])
+        await back.mapAsync(1, 0, n); new Uint8Array(to.buffer, to.byteOffset + at, n).set(new Uint8Array(back.getMappedRange(0, n))); back.unmap()
+      }
     }
-    await Promise.all([read(this.buffers.state, this.world.state), ...(this.what instanceof Field ? [read(this.buffers.reals!, this.what.reals)] : [])])
+    try { await read(this.buffers.state, this.world.state); if (this.what instanceof Field) await read(this.buffers.reals!, this.what.reals) } finally { back.destroy() }
     if (broken.has(this.gpu)) throw new Error('The graphics card stopped')
   }
   end() { for (const b of Object.values(this.buffers)) b.destroy() }
+}
+/** Written a piece at a time: a card keeps only so much room for what is on its way to it. */
+function write(gpu: GPUDevice, to: GPUBuffer, data: Int32Array | Float32Array) {
+  const PIECE = 1 << 22; for (let at = 0; at < data.length; at += PIECE) gpu.queue.writeBuffer(to, at * 4, data as Int32Array<ArrayBuffer>, at, Math.min(PIECE, data.length - at))
 }
 /** Cards that went away or ran out of room: what they hold is not to be believed. */
 const broken = new WeakSet<GPUDevice>()

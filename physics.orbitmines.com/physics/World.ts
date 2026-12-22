@@ -19,7 +19,48 @@ export type SourceSetup = {
    */
   plan?: string[]
   /** Left out: how often it sends a ray a tick. */ mass?: number, moves?: boolean, momentum?: [number, number, number]
+  /**
+   * Not one body but a crowd of them (stars): `count` bodies of one point each, laid on the points `points` names, each drawn
+   * with a chance as `weigh` says over places (alike, where it isn't said), and none on another; each set going at the speed
+   * `motion` says where it is laid, a share of c a way (x, y, z), as momentum on its mass. Every one of them is a body as any
+   * other: it sends, is pushed and goes as the rules have it.
+   */
+  crowd?: { count: number, weigh?: string, motion?: [string, string, string], seed?: number }
+  /** Where it was laid as one of a crowd: how fast it goes, a share of c a way; its momentum is made from its mass. */
+  velocity?: [number, number, number]
 }
+/**
+ * Every body there is: a crowd stands for as many bodies as it lays. `of[k]` is which of the sources body k came from.
+ * The same for the same space and sources, so whoever draws a world can tell whose each body is.
+ */
+export function bodiesOf(sp: Space, sources: SourceSetup[], seed = 0): { bodies: SourceSetup[], of: number[] } {
+  const key = JSON.stringify([seed, sources.map(s => s.crowd ? [s.points, s.crowd] : 0)]), had = laid.get(sp)?.get(key)
+  const crowds = had ?? sources.map((s, k) => {
+    if (!s.crowd) return null
+    const on = selected(sp, s.points), flat = sp.D < 3, f = s.crowd.weigh?.trim() ? formula(s.crowd.weigh, undefined, sp.step / 2) : null
+    const motion = s.crowd.motion?.map(m => m?.trim() ? formula(m, undefined, sp.step / 2) : null)
+    const where: number[] = [], weight: number[] = []; let total = 0
+    for (let n = 0; n < sp.P; n++) if (on[n] && !sp.holes?.[n]) { const w = f ? Math.max(0, f.of(...place(sp.at[n * 3], sp.at[n * 3 + 1], sp.at[n * 3 + 2], flat, 0, n)) || 0) : 1; if (w > 0) { where.push(n); total += w; weight.push(total) } }
+    // Drawn without putting back, each by its weight: a point once drawn is not drawn again.
+    let x = ((s.crowd.seed ?? seed) * 2654435761 + k * 40503 + 1) >>> 0; const next = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296 }
+    const taken = new Uint8Array(where.length), out: { n: number, v?: [number, number, number] }[] = [], want = Math.min(Math.max(0, Math.floor(s.crowd.count)), where.length)
+    for (let tries = 0; out.length < want && tries < want * 40; tries++) {
+      const u = next() * total; let lo = 0, hi = where.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (weight[mid] < u) lo = mid + 1; else hi = mid }
+      if (taken[lo]) continue; taken[lo] = 1; const n = where[lo], p = place(sp.at[n * 3], sp.at[n * 3 + 1], sp.at[n * 3 + 2], flat, 0, n)
+      out.push({ n, v: motion ? motion.map(m => m ? m.of(...p) || 0 : 0) as [number, number, number] : undefined })
+    }
+    return out
+  })
+  if (!had) (laid.get(sp) ?? laid.set(sp, new Map()).get(sp)!).set(key, crowds)
+  const bodies: SourceSetup[] = [], of: number[] = []
+  sources.forEach((s, k) => {
+    const c = crowds[k]; if (!c) { bodies.push(s); of.push(k); return }
+    const { crowd: _, ...one } = s; void _
+    for (const [i, b] of c.entries()) { bodies.push({ ...one, name: `${s.name ?? 'a crowd'} ${i + 1}`, points: { at: [sp.key(b.n)] }, ...(b.v ? { velocity: b.v, moves: s.moves ?? true } : {}) }); of.push(k) }
+  })
+  return { bodies, of }
+}
+const laid = new WeakMap<Space, Map<string, ({ n: number, v?: [number, number, number] }[] | null)[]>>()
 export type Event = { tick: number, edit: Edit }
 export type Setup = {
   theory: Theory, space: SpaceSetup, sources: SourceSetup[], events: Event[], readings: Readings, seed: number
@@ -53,14 +94,15 @@ export class World {
 
   /** `draws`: what every draw answers instead of its own, for a reading that goes through all of them. */
   constructor(setup: Setup, draws?: (k: number, i: number) => number) {
-    this.setup = setup
     this.space = space(setup.space, setup.events.filter(e => structural(e.edit)).map(e => e.edit))
+    // A crowd is as many bodies as it lays: from here on each is a source of its own.
+    this.setup = setup.sources.some(s => s.crowd) ? { ...setup, sources: bodiesOf(this.space, setup.sources).bodies } : setup
     this.events = setup.events.filter(e => !structural(e.edit)).sort((a, b) => a.tick - b.tick)
-    this.S = Math.max(1, setup.sources.length)
+    this.S = Math.max(1, this.setup.sources.length)
     const { P, W, extra, D } = this.space, { theory } = setup
-    const when = setup.sources.map(s => s.when?.trim() ? counting(s.when) ?? (() => { throw new Error(`When "${s.name ?? 'a source'}" sends is a question about t in whole numbers: \`t % 4 < 2\``) })() : '')
+    const when = this.setup.sources.map(s => s.when?.trim() ? counting(s.when) ?? (() => { throw new Error(`When "${s.name ?? 'a source'}" sends is a question about t in whole numbers: \`t % 4 < 2\``) })() : '')
     // A scripted source: its ways are made bright or dark at the start of each tick, as its plan says.
-    const begins = setup.sources.map(s => {
+    const begins = this.setup.sources.map(s => {
       if (!s.plan?.length) return ''; const sign = (d: number) => d < this.space.WAYS ? Math.sign(this.space.unit[d * 3]) : 0, all = 2147483647
       void all; return [`Array.range(W).for(d => {\ngate[s * W + d] = 0\n})`, ...s.plan.map((p, t) => { const on = [...Array(W).keys()].filter(d => (sign(d) > 0 && p.includes('+')) || (sign(d) < 0 && p.includes('-'))); return on.length ? `if tick == ${t} {\n${on.map(d => `gate[s * W + ${d}] = 1`).join('\n')}\n}` : '' })].filter(Boolean).join('\n')
     })
@@ -112,6 +154,8 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     const sends = new Float64Array(sources.length)
     for (let n = 0; n < P; n++) { const k = of.source[n]; if (k < 0 || sources[k].mass != null) continue; for (let d = 0; d < W; d++) { const o = this.space.across[n * W + d]; if (o < 0 || of.source[Math.floor(o / W)] !== k) sends[k] += of.bright[k * W + d] / 2147483647 } }
     sources.forEach((s, k) => { if (s.mass == null) of.mass[k] = Math.max(1, Math.min(20000, Math.round(sends[k]))) })
+    // One of a crowd goes at the speed it was laid with: p = m v / √(1 - v²), as the step rule (Kernel.ts move) reads a speed off a momentum.
+    sources.forEach((s, k) => { const v = s.velocity; if (!v) return; const q = Math.min(.999, Math.hypot(...v)), g = 1 / Math.sqrt(1 - q * q), u = Math.hypot(...v) || 1; v.forEach((x, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(of.mass[k] * g * q * x / u))) }) })
     if (start?.lit?.trim()) {
       const lit = formula(start.lit, undefined, this.space.step / 2), signs = theory.carried.map(f => ({ f, of: start[f as 'polarity']?.trim() ? formula(start[f as 'polarity']!, undefined, 0.01) : undefined }))
       for (let n = 0; n < P; n++) if (of.there[n] && of.source[n] < 0) {

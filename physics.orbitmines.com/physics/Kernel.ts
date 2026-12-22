@@ -750,6 +750,27 @@ going[s] = d + 1
 }
 })
 }`),
+    // Where two bodies would step onto one point, the one counted last has it and the other waits: each point looks round at who
+    // would land on it (so nothing is written twice, and every machine gives the same), and a body steps only where it has all its landings.
+    K(`${name}_claim`, 'points', `best := 0
+Array.range(W).for(e => {
+q := across[n * W + e]
+if q >= 0 {
+o := quotient(q, W)
+s := source[o]
+if s >= 0 {
+if going[s] > 0 {
+a := across[o * W + going[s] - 1]
+if a >= 0 {
+if quotient(a, W) == n {
+best = max(best, s + 1)
+}
+}
+}
+}
+}
+})
+landing[n] = best`),
     K(`${name}_ahead`, 'points', `s := source[n]
 if s >= 0 {
 if going[s] > 0 {
@@ -757,9 +778,8 @@ q := across[n * W + going[s] - 1]
 free := 0
 if q >= 0 {
 m := quotient(q, W)
-if source[m] < 0 | source[m] == s {
+if (source[m] < 0 | source[m] == s) & landing[m] == s + 1 {
 free = 1
-landing[m] = s + 1
 }
 nx := body_next[n]
 nn := -1
@@ -769,7 +789,9 @@ if q2 >= 0 {
 nn = quotient(q2, W)
 }
 }
+if free == 1 {
 body_next_new[m] = nn
+}
 }
 if free == 0 {
 blocked[s] = 1
