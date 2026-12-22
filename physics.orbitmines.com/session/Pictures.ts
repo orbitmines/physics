@@ -8,6 +8,8 @@
 import type { Preset } from './Session.ts'
 import type { SourceSetup } from '../physics/World.ts'
 import type { SpaceSetup } from '../physics/Space.ts'
+import type { FilmLook } from './Looks.ts'
+type PanelLook = Extract<FilmLook, { kind: 'panel' }>
 
 /** gravity.newton: F = G m_A m_B / R², a tick, m the rays a body sends a tick. */
 export const G_DERIVED = 1.24e-4
@@ -34,15 +36,42 @@ function disc(M: number, n: number, rings: number[], r = 1.1, b = .25, tilt = 0,
     out.push({ ...s, points: ball([Math.round(x + shift[0]), Math.round(y + shift[1]), Math.round(z + shift[2])], r) }) } })
   return out
 }
+/** gravity.shadowing: a bright body pulls less than Newton - 1 when dim, .77 at .25, .237 at 1 (derivations/G.md), between in the log. */
+export function shadowing(b: number) { const at = [[.04, 1], [.25, .77], [1, .237]]; if (b <= at[0][0]) return 1; for (let i = 1; i < at.length; i++) if (b <= at[i][0]) { const [x0, y0] = at[i - 1], [x1, y1] = at[i], f = Math.log(b / x0) / Math.log(x1 / x0); return Math.exp(Math.log(y0) + f * Math.log(y1 / y0)) } return at[2][1] }
+const slab = (n: number, z = 9): SpaceSetup => ({ geometry: 'EVEN24', size: [n, n, z], ends: ['closed', 'closed', 'closed'] })
+/*
+ * THE PANEL FILMS, AS THEY WERE LAID (visuals/<id>/tracks.json): a plane of 2 (VIEW + MARGIN) K + 1 cells, K = 3 cells to the
+ * old c-bar, a ray a cell a tick - so an old tick is K ticks here and a speed in c-bar a tick is the same share of c. Each body a
+ * point lighting each way at its old mass over the plane's 8 ways; where it goes it carries a mass given by hand (MOVING), since
+ * a momentum is whole and a body of a quarter of a ray a tick could not carry one. The rules move them from there.
+ */
+const K = 3, MOVING = 4000
+const plane = (n: number): SpaceSetup => ({ geometry: 'SQUARE8', size: [n, n, 1], ends: ['open', 'open', 'open'] })
+const point = (name: string, x: number, y: number, mass: number, v?: number[]): SourceSetup => ({ name, points: { at: [`${Math.round(x * K)},${Math.round(y * K)},0`] }, bright: String(+(mass / 8).toPrecision(4)),
+  ...(v ? { moves: true, mass: MOVING, momentum: [Math.round(v[0] * MOVING), Math.round(v[1] * MOVING), 0] as [number, number, number] } : {}) })
+const panelLook = (ticks: number, frames: number, burn: number, view: [number, number], extra: Partial<PanelLook> = {}) => ({ film: { kind: 'panel' as const, K, ticks: ticks * K, frames, burn: burn * K, view, ...extra }, points: 'lit' as const, rays: 'no' as const })
+const M_OLD = 0.24576
+export const PANELS: Preset[] = [
+  { id: 'gravity.rain', group: 'Gravity', name: 'The field around two bodies', about: 'Two bodies held twenty apart: on the left what each lights above the vacuum, coloured by whose it is; on the right where more is annihilated than in the vacuum, over the film so far', start: { lit: '.02' }, space: plane(241), level: 'field', look: panelLook(2, 150, 64, [16, 20]), clock: { until: (64 + 2 * 150) * K },
+    sources: [point('one', -10, 0, M_OLD), point('two', 10, 0, M_OLD)] },
+  { id: 'gravity.rest', group: 'Gravity', name: 'Two bodies let go', about: 'Put down at rest twelve apart and let go: each pulled toward the other as the rules have it', start: { lit: '.02' }, space: plane(241), level: 'field', look: panelLook(2, 2, 4, [16, 20]), clock: { until: (4 + 2 * 2) * K },
+    sources: [point('one', -6, 0, M_OLD, [0, 0]), point('two', 6, 0, M_OLD, [0, 0])] },
+  { id: 'gravity.pass', group: 'Gravity', name: 'Two bodies passing', about: 'Flying past each other, opposite ways on lines sixteen apart, at a fiftieth of c', start: { lit: '.02' }, space: plane(241), level: 'field', look: panelLook(16, 120, 64, [20, 20]), clock: { until: (64 + 16 * 120) * K },
+    sources: [point('one', 17.68, -8, M_OLD, [-0.020062, 0.000063]), point('two', -17.68, 8, M_OLD, [0.020062, -0.000063])] },
+  { id: 'gravity.pull', group: 'Gravity', name: 'Two bodies circling', about: 'Thirty-six apart, each moving across the line between them as the old film launched them, and left to the rules', start: { lit: '.02' }, space: plane(241), level: 'field', look: panelLook(104, 150, 69, [16, 20]), clock: { until: (69 + 104 * 150) * K },
+    sources: [point('one', -17.984, 0.534, M_OLD, [0.000462, 0.005125]), point('two', 17.984, -0.534, M_OLD, [-0.000462, -0.005125])] },
+]
 const SUN = { r: 2.2, b: .5 }, M_SUN = sends(SUN.r, SUN.b)
 const sun = (at = [0, 0, 0]): SourceSetup => ({ name: 'the Sun', points: ball(at, SUN.r), bright: String(SUN.b) })
 const look = { where: 'abs(z) < 1.1' }, fifty = { lit: '.02' }
 
 export const PICTURES: Preset[] = [
-  { id: 'solar.inner', group: 'Gravity', name: 'The inner solar system', about: 'The Sun, and Mercury, Venus, the Earth and Mars at their distances in the same ratio (.39 : .72 : 1 : 1.52), each set circling at the speed the derived pull gives it', start: fifty, space: cube(48), look,
-    sources: [sun(), ...[['Mercury', 3.9], ['Venus', 7.2], ['the Earth', 10], ['Mars', 15.2]].map(([n, R], i) => circling(String(n), M_SUN, [Math.round(Number(R) * Math.cos(i * 1.7)), Math.round(Number(R) * Math.sin(i * 1.7)), 0], .5, .3))] },
-  { id: 'lattice.ball.2d', group: 'Space', name: 'The ball a body is, in two dimensions', about: 'One point with every way lit, and only movement: every place first reached at r is a shell, and all within R steps the ball', space: { geometry: 'SQUARE8', size: [41, 41, 1], ends: ['open', 'open', 'open'] }, rules: ['/c'], events: [{ tick: 0, edit: { do: 'light', points: { at: ['0,0,0'] } } }], look: { points: 'lit' }, speed: 2 },
-  { id: 'lattice.ball.3d', group: 'Space', name: 'The ball a body is, in three', about: 'One point with every way lit, and only movement, on the lattice the rules run on: every place first reached at r is a shell', space: cube(31, 'open'), rules: ['/c'], events: [{ tick: 0, edit: { do: 'light', points: { at: ['0,0,0'] } } }], look: { points: 'lit' }, speed: 2 },
+  ...PANELS,
+  { id: 'solar.inner', group: 'Gravity', name: 'The inner solar system', about: 'JPL\'s inner planets laid as the old film had them - Mercury\'s semi-major axis at twelve, Mars\' aphelion at the view\'s edge - the Sun held, each planet put down at its aphelion moving across, and left to the rules', start: fifty, space: plane(415), level: 'field',
+    look: panelLook(72, 400, 138, [52, 52], { colours: ['#4aa8eb', '#9a9a9a', '#e8d3a0', '#4a90e2', '#c1440e'], rings: ['#f0b429', '#9a9a9a', '#e8d3a0', '#4a90e2', '#c1440e'] }), clock: { until: (138 + 72 * 400) * K },
+    sources: [point('the Sun', 0, 0, M_OLD), point('Mercury', 14.52, -1.041, 4.0799e-8, [-0.001958, -0.014375]), point('Venus', 22.712, -0.932, 6.0158e-7, [-0.000806, -0.012931]), point('the Earth', 31.749, -0.785, 7.3814e-7, [-0.000417, -0.010889]), point('Mars', 51.996, -0.589, 7.9311e-8, [-0.000153, -0.008181])] },
+  { id: 'lattice.ball.2d', group: 'Space', name: 'The ball a body is, in two dimensions', about: 'One point and its exits walked a step a tick, seen in two dimensions: every place first reached at r is a shell, and everything within R steps is the ball - the lattice\'s own exits, the last component dropped', space: cube(11, 'open'), rules: ['/c'], look: { film: { kind: 'ball', D: 2, R: 5, per: 40, hold: 2, geometry: 'EVEN24' } }, clock: { until: (5 + 1 + 2) * 40 - 1, speed: 40 } },
+  { id: 'lattice.ball.3d', group: 'Space', name: 'The ball a body is, in three', about: 'One point and the lattice\'s exits walked a step a tick: every place first reached at r is a shell, and everything within R steps is the ball, turning once round', space: cube(11, 'open'), rules: ['/c'], look: { film: { kind: 'ball', D: 3, R: 4, per: 40, hold: 2, geometry: 'EVEN24' } }, clock: { until: (4 + 1 + 2) * 40 - 1, speed: 40 } },
   // ---- Galaxies ----
   { id: 'galaxy.point', group: 'Galaxies', name: 'A galaxy as one source', about: 'All of a galaxy\'s light in one body, and stars set circling it at five distances: how fast each goes is its rotation curve (Kepler, from these rules)', start: fifty, space: cube(48), look,
     sources: [{ name: 'the galaxy', points: ball([0, 0, 0], 2.2), bright: '.5' }, ...[5, 8, 11, 14, 17].map((R, i) => circling(`star at ${R}`, M_SUN, [Math.round(R * Math.cos(i * 2.4)), Math.round(R * Math.sin(i * 2.4)), 0], .5, .1))] },
@@ -63,7 +92,7 @@ export const PICTURES: Preset[] = [
   { id: 'video.transport', group: 'Film', name: 'A source stepping along a line', about: 'A body that has earned a whole step takes it: p / √(m² + p²) of a step each tick', space: { geometry: 'LINE2', size: [61, 1, 1], ends: ['open', 'open', 'open'] }, sources: [{ name: 'body', points: { at: ['-20,0,0'] }, bright: '.3', moves: true, mass: 4, momentum: [3, 0, 0] }], speed: 4 },
   { id: 'video.to-source', group: 'Film', name: 'One source, the lattice growing round it', about: 'Only the body\'s point is there at first: creation makes the room its rays go into', space: { ...cube(32, 'open'), there: 'r < 1' }, sources: [{ name: 'body', points: { at: ['0,0,0'] }, bright: '.5' }], look: { points: 'density', dark: false }, speed: 2 },
   { id: 'video.to-solar', group: 'Film', name: 'From the Earth to the planets', about: 'The Earth circling the Sun, and the planets within and beyond it', start: fifty, space: cube(48), look, sources: [sun(), ...[['Venus', 7.2], ['the Earth', 10], ['Mars', 15.2]].map(([n, R], i) => circling(String(n), M_SUN, [Math.round(Number(R) * Math.cos(i * 2.1)), Math.round(Number(R) * Math.sin(i * 2.1)), 0], .5, .3))] },
-  { id: 'video.end', group: 'Film', name: 'The end card', about: 'Empty space, about a fifth lit and never still: what everything else is made in', start: fifty, space: cube(24), look: { strength: .6 } },
+  { id: 'video.end', group: 'Film', name: 'The end card', about: 'The OrbitMines logo, Physics Project, orbitmines.com/physics', space: cube(4), rules: [], look: { film: { kind: 'card' } }, clock: { until: 20 * 60 - 1, speed: 60 } },
   ...milkyways(),
 ]
 

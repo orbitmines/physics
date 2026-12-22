@@ -10,6 +10,7 @@ import type { Theory } from '../ray/Program.ts'
 import type { Setup } from '../physics/World.ts'
 import { onLine } from '../session/Strip.ts'
 import { StripStage, painter } from './StripStage.ts'
+import { FilmStage } from './FilmStage.ts'
 
 type RGB = [number, number, number]
 /** `#ffa02a` as the three numbers a colour is drawn with; nothing where it isn't one. */
@@ -72,10 +73,13 @@ export class View {
   private frame = 0
   /** A world on a line, drawn as a strip where it is looked at so. */
   private strip = new StripStage()
+  /** A world drawn as one of the old films was. */
+  private reel = new FilmStage()
   private told?: { setup: Setup, until: number }
   private sheet?: { texture: WebGLTexture, program: WebGLProgram }
   /** What it is a view of, for what draws it from the setup itself. */
   of(setup: Setup | null | undefined, until = 0) { if (setup && (setup !== this.told?.setup || until !== this.told.until)) { this.told = { setup, until }; this.dirty = true } }
+  get filmed() { return !!this.look?.film && !this.free && this.shown.length >= 1 && !!this.told && !!this.space && this.shown[0].P === this.space.P }
   get stripped() { return !!this.look?.strip && !this.free && this.shown.length === 1 && this.shown[0].level === 'rays' && !!this.told && onLine(this.told.setup) }
   dirty = true
   /** Drawn anew, though nothing it shows changed. */
@@ -107,7 +111,7 @@ export class View {
   /** Something else than a session's world: points and their colours, as they are. */
   draw(x: Extra | null) { this.free = x; this.dirty = true; if (x) this.fill(this.sides[0], x.points, x.colours, x.sizes, new Float32Array(0)) }
   fit(space: Space | null = this.space, from?: Float32Array) {
-    this.strip.fit()
+    this.strip.fit(); this.reel.fit()
     const at = from ?? space?.drawn; if (!at?.length) return; this.own = false; this.fitted = from; const a = this.areas()[0], H = this.canvas.clientHeight || 1, k = Math.max(1, .8 * H / a.high, .8 * H / a.wide); const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
     for (let i = 0; i < at.length; i++) { low[i % 3] = Math.min(low[i % 3], at[i]); high[i % 3] = Math.max(high[i % 3], at[i]) }
     const size = Math.max(2, Math.hypot(...low.map((l, i) => high[i] - l))), flat = high[2] - low[2] < .01; this.camera = { yaw: flat ? 0 : .7, pitch: flat ? Math.PI / 2 - .001 : .42, far: size * (flat ? .95 : 1.05) * k, at: low.map((l, i) => (l + high[i]) / 2) as Camera['at'] }; this.dirty = true
@@ -223,7 +227,8 @@ export class View {
     const { gl, canvas } = this, ratio = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; this.dirty = true }
     if (!this.dirty && this.phase >= 1 || !w || !h) return; this.dirty = false; this.frame++
     gl.viewport(0, 0, w, h); gl.clearColor(.027, .027, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, this.look?.blend === 'add' ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA)
-    const areas = this.areas(); if (this.stripped && painter(() => { this.dirty = true })) return this.film(areas[0], ratio, w, h); if (this.stripped) { gl.clearColor(.031, .035, .051, 1); gl.clear(gl.COLOR_BUFFER_BIT); return }
+    const areas = this.areas(); if (this.filmed) { this.reel.draw(this.look!.film!, this.space!, this.shown[0], this.told!.setup.sources, areas[0], ratio, w, h); return this.sheetOut(this.reel.canvas) }
+    if (this.stripped && painter(() => { this.dirty = true })) return this.film(areas[0], ratio, w, h); if (this.stripped) { gl.clearColor(.031, .035, .051, 1); gl.clear(gl.COLOR_BUFFER_BIT); return }
     for (let i = 0; i < areas.length; i++) {
       const vx = Math.round(areas[i].from * ratio), vw = Math.round(areas[i].to * ratio) - vx, M = this.onto(areas[i]), s = this.sides[i], [points, rays, lines] = this.programs; gl.viewport(vx, 0, vw, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(vx, 0, vw, h); const u = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n)
       const line = (b: WebGLBuffer, n: number, c: [number, number, number, number]) => { gl.useProgram(lines); gl.uniformMatrix4fv(u(lines, 'M'), false, M); gl.uniform4f(u(lines, 'colour'), ...c); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); for (const k of [1, 2, 3]) { gl.disableVertexAttribArray(k) } for (const k of [0, 1, 2, 3]) gl.vertexAttribDivisor(k, 0); gl.drawArrays(gl.LINES, 0, n) }
@@ -249,16 +254,21 @@ export class View {
     const { gl } = this, m = this.shown[0], one = (n: number) => n >= 0 ? [n] : []
     this.strip.draw(this.told!.setup, this.look!.strip!, { tick: m.tick, phase: this.phase, rules: m.pass, until: this.told!.until }, area, ratio, w, h, [
       { points: this.chosen ? [...this.chosen].flatMap((on, n) => on ? [n] : []) : [], colour: 'rgba(255,255,255,.85)' }, { points: one(this.hover), colour: 'rgba(255,255,255,.55)' }, { points: one(this.second), colour: 'rgb(77,255,153)' }])
+    this.sheetOut(this.strip.canvas)
+  }
+  /** A picture drawn on a 2D canvas, put on the stage as it is. */
+  private sheetOut(canvas: HTMLCanvasElement) {
+    const { gl } = this
     if (!this.sheet) {
       const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, SHEET[0]], [gl.FRAGMENT_SHADER, SHEET[1]]] as const) { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x) } gl.linkProgram(p); this.sheet = { program: p, texture: gl.createTexture()! }
       gl.bindTexture(gl.TEXTURE_2D, this.sheet.texture); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
     }
-    gl.useProgram(this.sheet.program); gl.bindTexture(gl.TEXTURE_2D, this.sheet.texture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.strip.canvas)
+    gl.useProgram(this.sheet.program); gl.bindTexture(gl.TEXTURE_2D, this.sheet.texture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas)
     gl.disable(gl.BLEND); for (const k of [0, 1, 2, 3]) { gl.disableVertexAttribArray(k); gl.vertexAttribDivisor(k, 0) } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
   /** Where a place of the drawing is on the canvas (in its first area), or null when it is behind the eye. */
   screen(a: number, b: number, c: number): [number, number] | null {
-    if (this.stripped) return null; const area = this.areas()[0]; if (!area) return null; const W = area.to - area.from, H = this.canvas.clientHeight, M = this.onto(area), w = M[3] * a + M[7] * b + M[11] * c + M[15]; if (w <= 0) return null
+    if (this.stripped || this.filmed) return null; const area = this.areas()[0]; if (!area) return null; const W = area.to - area.from, H = this.canvas.clientHeight, M = this.onto(area), w = M[3] * a + M[7] * b + M[11] * c + M[15]; if (w <= 0) return null
     return [area.from + ((M[0] * a + M[4] * b + M[8] * c + M[12]) / w + 1) / 2 * W, (1 - (M[1] * a + M[5] * b + M[9] * c + M[13]) / w) / 2 * H]
   }
   /** The place of the drawing under a point of the canvas, on the plane through `at` that faces the eye. */
@@ -279,9 +289,9 @@ export class View {
       if (d > Math.min(close, 900)) continue; if (d < least * .25 || (d < Math.max(least, 64) * 1.2 && w < depth)) { least = Math.max(d, 4); depth = w; best = n }
     } return best
   }
-  turn(dx: number, dy: number) { if (this.stripped) return this.shift(dx, dy); this.own = true; this.camera.yaw -= dx * .006; this.camera.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.camera.pitch + dy * .006)); this.dirty = true }
-  shift(dx: number, dy: number) { if (this.stripped) { this.strip.x += dx; this.strip.y += dy; this.dirty = true; return } this.own = true; const { yaw, pitch, far } = this.camera, k = far * .9 / Math.max(1, this.canvas.clientHeight), R = [Math.cos(yaw), Math.sin(yaw), 0], U = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(yaw) * Math.sin(pitch), Math.cos(pitch)]; for (const i of [0, 1, 2] as const) this.camera.at[i] += -dx * k * R[i] + dy * k * U[i]; this.dirty = true }
-  zoom(by: number) { if (this.stripped) { this.strip.k = Math.max(.2, Math.min(40, this.strip.k / by)); this.dirty = true; return } this.own = true; this.camera.far = Math.max(1, Math.min(5000, this.camera.far * by)); this.dirty = true }
+  turn(dx: number, dy: number) { if (this.filmed || this.stripped) return this.shift(dx, dy); this.own = true; this.camera.yaw -= dx * .006; this.camera.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.camera.pitch + dy * .006)); this.dirty = true }
+  shift(dx: number, dy: number) { if (this.filmed) { this.reel.x += dx; this.reel.y += dy; this.dirty = true; return } if (this.stripped) { this.strip.x += dx; this.strip.y += dy; this.dirty = true; return } this.own = true; const { yaw, pitch, far } = this.camera, k = far * .9 / Math.max(1, this.canvas.clientHeight), R = [Math.cos(yaw), Math.sin(yaw), 0], U = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(yaw) * Math.sin(pitch), Math.cos(pitch)]; for (const i of [0, 1, 2] as const) this.camera.at[i] += -dx * k * R[i] + dy * k * U[i]; this.dirty = true }
+  zoom(by: number) { if (this.filmed) { this.reel.k = Math.max(.2, Math.min(40, this.reel.k / by)); this.dirty = true; return } if (this.stripped) { this.strip.k = Math.max(.2, Math.min(40, this.strip.k / by)); this.dirty = true; return } this.own = true; this.camera.far = Math.max(1, Math.min(5000, this.camera.far * by)); this.dirty = true }
   get flat(): number[] { const { yaw, pitch, far, at } = this.camera; return [yaw, pitch, far, ...at] }
   set flat(v: number[]) { this.own = true; this.camera = { yaw: v[0], pitch: v[1], far: v[2], at: [v[3], v[4], v[5]] }; this.dirty = true }
 }

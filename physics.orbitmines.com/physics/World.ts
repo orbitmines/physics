@@ -25,6 +25,8 @@ export type Setup = {
   theory: Theory, space: SpaceSetup, sources: SourceSetup[], events: Event[], readings: Readings, seed: number
   /** How likely each ray is there at the start, and with which signs: formulas over places. Dark, where it isn't said. */
   start?: { lit?: string, polarity?: string, charge?: string }
+  /** Run beside it as well: the first body alone, the rest alone, and none - the others there but dark - so a film can tell whose is whose. */
+  parts?: boolean
 }
 export type State = { tick: number, pass: number, state: Int32Array }
 export type Layout = Record<string, { at: number, length: number }>

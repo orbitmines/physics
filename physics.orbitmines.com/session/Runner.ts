@@ -19,10 +19,18 @@ export type Moment = {
   density: Float32Array, met: Float32Array, made: Float32Array
   /** Averages since the long exposure began: lit, net polarity, net charge, folds. */
   mean?: Float32Array, over?: number
+  /** For a field, unrounded: how lit each point is, of one, and how much met at it this tick. */
+  lit?: Float32Array, meets?: Float32Array
+  /**
+   * Whose is whose (Setup.parts), from the world run with the first body alone, the rest alone and none: how much more each
+   * point is lit with the first alone (`one`) and with the rest alone (`two`) than with none, and how much more meets there for
+   * the two of them together than for each alone - the meeting term's mixed part, Σ over facing rays of δ₁ δ₂ (`pair`).
+   */
+  parts?: { one: Float32Array, two: Float32Array, pair: Float32Array }
 }
 export type Shown = { moments: Moment[], tick: number, rate: number, on: 'card' | 'processor', stops?: string }
 export type Saved = { tick: number, pass: number, state: Int32Array, reals?: Float32Array }
-type Running = { what: World | Field, card?: Device, mean: Float32Array, over: number, back: { tick: number, saved: Saved }[] }
+type Running = { what: World | Field, card?: Device, mean: Float32Array, over: number, back: { tick: number, saved: Saved }[], part?: number }
 
 const HELD = 40
 export class Runner {
@@ -58,6 +66,7 @@ export class Runner {
     this.setup = setup; this.level = level
     try {
       const runs = (level === 'both' ? ['rays', 'field'] : [level]).map((l): Running => { const w = new World(setup), what = l === 'field' ? new Field(w) : w; return { what, mean: new Float32Array(w.space.P * 4), over: 0, back: [] } })
+      if (setup.parts && setup.sources.length > 1) partsOf(setup).forEach((s, part) => { const w = new World(s), what = level === 'rays' ? w : new Field(w); runs.push({ what, mean: new Float32Array(0), over: 0, back: [], part }) })
       saved?.forEach((s, i) => { if (runs[i]) { runs[i].what.load(s); if (fresh) { runs[i].back = this.runs[i].back; const now = setup.events.filter(e => e.tick === s.tick && !was!.events.some(w => JSON.stringify(w) === JSON.stringify(e))); const what = runs[i].what; if (!s.pass) for (const e of now) { if (what instanceof World) what.edit(e.edit); else what.edit(e.edit) } } } })
       this.end(); this.runs = runs
       if (this.useCard) for (const r of runs) if ((r.what instanceof Field ? r.what.world : r.what).space.P * (r.what instanceof Field ? r.what.world : r.what).space.W > 12000) { const gpu = await (this.gpu ??= device()); if (gpu && n === this.loading) r.card = await Device.of(r.what, gpu) ?? undefined }
@@ -143,6 +152,7 @@ export class Runner {
 
   private average() { if (this.exposing) for (const r of this.runs) this.averageOne(r) }
   private averageOne(r: Running) {
+    if (r.part !== undefined) return
     const { P, W } = (r.what instanceof Field ? r.what.world : r.what).space, n = ++r.over, add = (i: number, v: number) => { r.mean[i] += (v - r.mean[i]) / n }
     if (r.what instanceof Field) { const { species, of } = r.what; for (let p = 0; p < P; p++) { let lit = 0, sign = 0, charge = 0, folds = 0; for (let d = 0; d < W; d++) { const i = p * W + d; for (const s of species) { const v = of[s.name][i]; lit += v; sign += v * (s.kind.polarity ?? 0); charge += v * (s.kind.charge ?? 0) } folds += of.held[i] } add(p * 4, lit / W); add(p * 4 + 1, sign / W); add(p * 4 + 2, charge / W); add(p * 4 + 3, folds) } return }
     const { of } = r.what, { active, polarity, charge, folds } = of
@@ -152,11 +162,21 @@ export class Runner {
     const mean = this.exposing ? { mean: r.mean.slice(), over: r.over } : {}
     return { ...momentOf(r.what), ...mean }
   }
-  private look(last: boolean) { if (this.runs.length) this.show({ moments: this.runs.map(r => this.moment(r)), tick: this.tick, rate: this.rate, on: this.runs.some(r => r.card) ? 'card' : 'processor' }, last) }
+  private look(last: boolean) { if (this.runs.length) this.show({ moments: this.runs.filter(r => r.part === undefined).map((r, i) => i ? this.moment(r) : { ...this.moment(r), ...(this.runs.some(p => p.part !== undefined) ? { parts: partsMoment(this.runs.filter(p => p.part !== undefined).map(p => p.what)) } : {}) }), tick: this.tick, rate: this.rate, on: this.runs.some(r => r.card) ? 'card' : 'processor' }, last) }
   end() { for (const r of this.runs) r.card?.end(); this.behind.clear(); this.runs = [] }
   stop() { clearTimeout(this.timer); this.loading++; this.clock = { ...this.clock, playing: false }; this.end(); this.setup = undefined }
 }
 
+/** What Moment.parts says, off the three runs beside the world. */
+export function partsMoment(runs: (World | Field)[]): Moment['parts'] {
+  const world = (x: World | Field) => x instanceof Field ? x.world : x, { P, W, opposite } = world(runs[0]).space
+  const way = (x: World | Field) => { if (x instanceof Field) { const out = new Float64Array(P * W); for (const s of x.species) { const f = x.of[s.name]; for (let r = 0; r < P * W; r++) out[r] += f[r] } return out } return Float64Array.from(x.of.active, v => +(v > 0)) }
+  const [a, b, none] = runs.map(way), one = new Float32Array(P), two = new Float32Array(P), pair = new Float32Array(P)
+  for (let n = 0; n < P; n++) { let x = 0, y = 0, z = 0; for (let d = 0; d < W; d++) { const r = n * W + d, o = opposite[r], da = a[r] - none[r], db = b[r] - none[r]; x += da; y += db; if (o > r) z += da * (b[o] - none[o]) + db * (a[o] - none[o]) } one[n] = x / W; two[n] = y / W; pair[n] = z }
+  return { one, two, pair }
+}
+/** The first body alone, the rest alone, none: the others stay where they are and go where they go, but send nothing. */
+export const partsOf = (setup: Setup): Setup[] => [[0], setup.sources.map((_, k) => k).slice(1), []].map(lit => ({ ...setup, parts: undefined, sources: setup.sources.map((s, k) => lit.includes(k) ? s : { ...s, bright: '0', plan: undefined }) }))
 const byte = (x: number) => Math.max(0, Math.min(255, Math.round(x)))
 export function momentOf(what: World | Field): Moment {
   const world = what instanceof Field ? what.world : what, { P, W } = world.space, { of } = world, rays = new Uint8Array(P * W), folds = new Uint8Array(P * W)
@@ -164,7 +184,9 @@ export function momentOf(what: World | Field): Moment {
   if (what instanceof Field) {
     const signs = new Int8Array(P * W), charges = new Int8Array(P * W), dark = new Float32Array(P)
     for (let r = 0; r < P * W; r++) { let lit = 0, sign = 0, q = 0; for (const s of what.species) { const v = what.of[s.name][r]; lit += v; sign += v * (s.kind.polarity ?? 0); q += v * (s.kind.charge ?? 0) } rays[r] = byte(lit * 255); signs[r] = Math.round(sign * 127); charges[r] = Math.round(q * 127); folds[r] = byte(what.of.held[r] * 32) }
-    return { ...shared, level: 'field', rays, signs, charges, folds, density: what.of.space.slice(), met: what.of.lost.slice(), made: dark }
+    const lit = new Float32Array(P), meets = new Float32Array(P), aim = what.of.aim
+    for (let n = 0; n < P; n++) { let l = 0, m = 0; for (let d = 0; d < W; d++) { const r = n * W + d; for (const s of what.species) l += what.of[s.name][r]; if (aim) m += aim[r] / 2 } lit[n] = l / W; meets[n] = m }
+    return { ...shared, level: 'field', rays, signs, charges, folds, density: what.of.space.slice(), met: what.of.lost.slice(), made: dark, lit, meets }
   }
   const list = kinds(world.setup.theory, true), fields = world.setup.theory.fields
   const which = (r: number) => 1 + Math.max(0, list.findIndex(k => fields.every(f => k[f.name] === of[f.name][r])))

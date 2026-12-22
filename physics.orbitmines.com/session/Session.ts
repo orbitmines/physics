@@ -13,6 +13,7 @@ import THEORIES from './theories.ts'
 
 export { THEORIES }
 export type Level = 'rays' | 'field' | 'both'
+import type { FilmLook } from './Looks.ts'
 import type { Strip } from './Strip.ts'
 export type Look = {
   /** What a point is coloured by. */
@@ -22,6 +23,8 @@ export type Look = {
   history?: number
   /** A world on a line drawn as the repository's strips are, and how. */
   strip?: Strip
+  /** Drawn as one of the old films was (session/Looks.ts): its own painter, on this world. */
+  film?: FilmLook
   /** Averaged since this was put on: a long exposure. */
   exposure: boolean
   /** Only the points for which this holds are shown, so that one can look inside. */
@@ -71,6 +74,7 @@ export function setupOf(graph: Graph, id: string): Setup {
   return {
     theory: theoryOf(graph, id), space: value(graph, `${id}/space`) ?? SPACE, readings: readingsOf(graph, id), seed: Number(value(graph, `${id}/seed`) ?? 1) | 0,
     sources: sourcesOf(graph, id).map(([, { order: _, ...s }]) => s), events: eventsOf(graph, id).map(([, e]) => e), start: value(graph, `${id}/start`) ?? {},
+    ...(lookOf(graph, id).film?.kind === 'panel' ? { parts: true } : {}),
   }
 }
 export function readingsOf(graph: Graph, id: string): Readings {
