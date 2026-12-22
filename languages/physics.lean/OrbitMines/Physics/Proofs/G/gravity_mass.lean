@@ -11,15 +11,9 @@ open OrbitMines.Physics.Proofs
 
 a source says how often it announces itself and how big it is, and nothing else. What is it worth, per unit of the face it announces through, to everything around it?
 
-Lean checked 3 of its 10 steps; 4 are premises read off the program and 3 are not checked. And the answer is CHECKED (claim 10 with the settled numbers put in, with \omega = 1, \sigma = 1, F = 1 put in).
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- step 3 (the ball and the shell it is bounded by), checked: the inference's relation (claim 11, read off its code) with the lines it stands on put in -  - is this line, by algebra
-- step 4 (the ball and the shell it is bounded by), NOT checked: the inference 'the ball and the shell it is bounded by' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it cites no line with a value; and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it
-- step 7 (where the making pays for the taking), NOT checked: the inference 'where the making pays for the taking' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do; and with every line of the store standing as its name: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do. So there is no relation to check the line against, and it is stated as the prover wrote it
-- step 8 (one over the rate it is removed at), checked: the inference's relation (claim 12, read off its code) with the lines it stands on put in - what is taken = \sigma·F·\rho^{2}, with \sigma = 1, F = 1 put in - is this line, by algebra
-- step 9 (what reaches R steps out), checked: the inference's relation (claim 15, read off its code) with the lines it stands on put in - \lambda = \frac{1}{\sigma·F·\rho}, with \sigma = 1, F = 1 put in - is this line, by algebra
-- step 10 (what a body of that size sends), NOT checked: the inference 'what a body of that size sends' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation, \bar{m}\paren{\bar{R}} = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·\paren{1 - \rho}·\paren{1 - \paren{1 - \frac{1}{\lambda}}^{\bar{R}}}·\lambda, with the lines put back is not this line by algebra; and with every line of the store standing as its name: its relation, \bar{m}\paren{\bar{R}} = what a body puts out·\paren{1 - \rho}·\paren{1 - \paren{1 - \frac{1}{\lambda}}^{\bar{R}}}·\lambda, with the lines put back is not this line by algebra. So there is no relation to check the line against, and it is stated as the prover wrote it
-- answer (the answer), checked: claim 10 with the settled numbers put in, with \omega = 1, \sigma = 1, F = 1 put in
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«gravity.mass»
@@ -27,204 +21,15 @@ namespace OrbitMines.Physics.Proofs.G.«gravity.mass»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho}^{DEG} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ «DEG»)) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
-  /-- step 2 (read off the continuous model): shell grows as r^{D - 1} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
-  /-- step 5 (read off the continuous model): what is taken = \sigma·F·\rho^{2} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: what is taken» : «what is taken» = («\sigma» * «F» * («\rho» ^ 2))
-  /-- step 6 (read off the continuous model): what is made = \nu·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: what is made» : «what is made» = («\nu» * ((((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ)) ^ «DEG»))
-  /-- the relation its inference applies (the inference 'the ball and the shell it is bounded by'): l.shell\paren{\bar{R}} = \bar{R}^{D - 1} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 3 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'the ball and the shell it is bounded by': l.shell\paren{\bar{R}}» : «l.shell\paren{\bar{R}}» = («\bar{R}» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
-  /-- the relation its inference applies (the inference 'one over the rate it is removed at'): \lambda = \frac{\rho}{what is taken} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 8 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'one over the rate it is removed at': \lambda» : «\lambda» = ((«what is taken»)⁻¹ * «\rho»)
-  /-- a settled number (read off the continuous model): \sigma = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: \sigma» : «\sigma» = (1 : ℝ)
-  /-- a settled number (read off the continuous model): F = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: F» : «F» = (1 : ℝ)
-  /-- the relation its inference applies (the inference 'what reaches R steps out'): l.reach\paren{\bar{R}} = \paren{1 - \frac{1}{\lambda}}^{\bar{R}} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 9 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'what reaches R steps out': l.reach\paren{\bar{R}}» : «l.reach\paren{\bar{R}}» = ((((-1 : ℝ) * («\lambda»)⁻¹) + (1 : ℝ)) ^ «\bar{R}»)
-  /-- a settled number (read off the continuous model): \omega = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: \omega» : «\omega» = (1 : ℝ)
+structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta» : ℝ) : Prop where
-  /-- step 4 (the ball and the shell it is bounded by): l.ball\paren{\bar{R}}.count = \bar{R}^{D} - NOT CHECKED: the inference 'the ball and the shell it is bounded by' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it cites no line with a value; and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
-  unchecked_gravity_mass_4 : «l.ball\paren{\bar{R}}.count» = («\bar{R}» ^ «D»)
-  /-- step 7 (where the making pays for the taking): \rho_{\infty} = \text{the } \rho \text{ where } \paren{\rho^{2} + 1 - \rho}^{DEG} - \rho^{2} = 0 - NOT CHECKED: the inference 'where the making pays for the taking' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do; and with every line of the store standing as its name: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do. So there is no relation to check the line against, and it is stated as the prover wrote it -/
-  unchecked_gravity_mass_7 : «\rho_{\infty}» = (RootOf (fun («\rho» : ℝ) => (((((-1 : ℝ) * «\rho») + («\rho» ^ 2) + (1 : ℝ)) ^ «DEG») + ((-1 : ℝ) * («\rho» ^ 2)))))
-  /-- step 10 (what a body of that size sends): \bar{m}\paren{\bar{R}} = \frac{l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·\paren{1 - \rho}·\bar{R}^{D - 1}·\paren{1 - l.reach\paren{\bar{R}}}}{\sigma·F·\rho·l.shell\paren{\bar{R}}} - NOT CHECKED: the inference 'what a body of that size sends' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation, \bar{m}\paren{\bar{R}} = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\omega·\paren{1 - \rho}·\paren{1 - \paren{1 - \frac{1}{\lambda}}^{\bar{R}}}·\lambda, with the lines put back is not this line by algebra; and with every line of the store standing as its name: its relation, \bar{m}\paren{\bar{R}} = what a body puts out·\paren{1 - \rho}·\paren{1 - \paren{1 - \frac{1}{\lambda}}^{\bar{R}}}·\lambda, with the lines put back is not this line by algebra. So there is no relation to check the line against, and it is stated as the prover wrote it -/
-  unchecked_gravity_mass_10 : «\bar{m}\paren{\bar{R}}» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * «\omega» * (((-1 : ℝ) * «\rho») + (1 : ℝ)) * («\bar{R}» ^ («D» + (-1 : ℝ))) * (((-1 : ℝ) * «l.reach\paren{\bar{R}}») + (1 : ℝ)) * («\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹ * («l.shell\paren{\bar{R}}»)⁻¹)
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta» : ℝ) : Prop where
-  /-- \sigma is not nought -/
-  ne_0 : «\sigma» ≠ 0
-  /-- F is not nought -/
-  ne_1 : «F» ≠ 0
-  /-- \rho is not nought -/
-  ne_2 : «\rho» ≠ 0
-  /-- l.shell\paren{\bar{R}} is not nought -/
-  ne_3 : «l.shell\paren{\bar{R}}» ≠ 0
-  /-- what is taken is not nought -/
-  ne_4 : «what is taken» ≠ 0
-  /-- \lambda is not nought -/
-  ne_5 : «\lambda» ≠ 0
-  /-- 1 - \rho is positive: it is raised to a real power -/
-  pos_0 : 0 < ((1 : ℝ) + ((-1 : ℝ) * «\rho»))
-  /-- r is positive: it is raised to a real power -/
-  pos_1 : 0 < «r»
-  /-- \bar{R} is positive: it is raised to a real power -/
-  pos_2 : 0 < «\bar{R}»
-  /-- \sigma·F·\rho^{2} + 1 - \rho is positive: it is raised to a real power -/
-  pos_3 : 0 < (((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ))
-  /-- 1 - \sigma·F·\rho is positive: it is raised to a real power -/
-  pos_4 : 0 < (((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ))
-  /-- 1 - \frac{1}{\lambda} is positive: it is raised to a real power -/
-  pos_5 : 0 < (((-1 : ℝ) * («\lambda»)⁻¹) + (1 : ℝ))
+structure Defined ( : ℝ) : Prop
 
-/-- step 3 (the ball and the shell it is bounded by): l.shell\paren{\bar{R}} = \bar{R}^{D - 1} - CHECKED: the inference's relation (claim 11, read off its code) with the lines it stands on put in -  - is this line, by algebra -/
-theorem check_3 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») :
-    «l.shell\paren{\bar{R}}» = («\bar{R}» ^ («D» + ((-1 : ℝ) * (1 : ℝ)))) := by
-  have h11 := p.«the inference 'the ball and the shell it is bounded by': l.shell\paren{\bar{R}}»
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have w3 := w.ne_3
-  have w4 := w.ne_4
-  have w5 := w.ne_5
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  have p1 := w.pos_1
-  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
-  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
-  have p2 := w.pos_2
-  have r2 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_2) y
-  have q2 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_2 y).ne'
-  have p3 := w.pos_3
-  have r3 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_3) y
-  have q3 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_3 y).ne'
-  have p4 := w.pos_4
-  have r4 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_4) y
-  have q4 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_4 y).ne'
-  have p5 := w.pos_5
-  have r5 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_5) y
-  have q5 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_5 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0, r1, r2, r3, r4, r5] at *
-  check_algebra
 
-/-- step 8 (one over the rate it is removed at): \lambda = \frac{1}{\sigma·F·\rho} - CHECKED: the inference's relation (claim 12, read off its code) with the lines it stands on put in - what is taken = \sigma·F·\rho^{2}, with \sigma = 1, F = 1 put in - is this line, by algebra -/
-theorem check_8 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») :
-    «\lambda» = ((«\sigma»)⁻¹ * («F»)⁻¹ * («\rho»)⁻¹) := by
-  have h12 := p.«the inference 'one over the rate it is removed at': \lambda»
-  have h5 := p.«read off the continuous model: what is taken»
-  have h13 := p.«read off the continuous model: \sigma»
-  have h14 := p.«read off the continuous model: F»
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have w3 := w.ne_3
-  have w4 := w.ne_4
-  have w5 := w.ne_5
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  have p1 := w.pos_1
-  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
-  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
-  have p2 := w.pos_2
-  have r2 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_2) y
-  have q2 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_2 y).ne'
-  have p3 := w.pos_3
-  have r3 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_3) y
-  have q3 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_3 y).ne'
-  have p4 := w.pos_4
-  have r4 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_4) y
-  have q4 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_4 y).ne'
-  have p5 := w.pos_5
-  have r5 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_5) y
-  have q5 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_5 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0, r1, r2, r3, r4, r5] at *
-  check_algebra
-
-/-- step 9 (what reaches R steps out): l.reach\paren{\bar{R}} = \paren{1 - \sigma·F·\rho}^{\bar{R}} - CHECKED: the inference's relation (claim 15, read off its code) with the lines it stands on put in - \lambda = \frac{1}{\sigma·F·\rho}, with \sigma = 1, F = 1 put in - is this line, by algebra -/
-theorem check_9 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») :
-    «l.reach\paren{\bar{R}}» = ((((-1 : ℝ) * «\sigma» * «F» * «\rho») + (1 : ℝ)) ^ «\bar{R}») := by
-  have h15 := p.«the inference 'what reaches R steps out': l.reach\paren{\bar{R}}»
-  have h8 := check_8 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta» p u w
-  have h13 := p.«read off the continuous model: \sigma»
-  have h14 := p.«read off the continuous model: F»
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have w3 := w.ne_3
-  have w4 := w.ne_4
-  have w5 := w.ne_5
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  have p1 := w.pos_1
-  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
-  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
-  have p2 := w.pos_2
-  have r2 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_2) y
-  have q2 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_2 y).ne'
-  have p3 := w.pos_3
-  have r3 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_3) y
-  have q3 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_3 y).ne'
-  have p4 := w.pos_4
-  have r4 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_4) y
-  have q4 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_4 y).ne'
-  have p5 := w.pos_5
-  have r5 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_5) y
-  have q5 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_5 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0, r1, r2, r3, r4, r5] at *
-  check_algebra
-
-/-- the answer (the answer): \bar{m}\paren{\bar{R}} = \frac{l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\paren{1 - \rho}·\bar{R}^{D - 1}·\paren{1 - l.reach\paren{\bar{R}}}}{\rho·l.shell\paren{\bar{R}}} - CHECKED: claim 10 with the settled numbers put in, with \omega = 1, \sigma = 1, F = 1 put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.shell\paren{\bar{R}}» «\bar{R}» «l.ball\paren{\bar{R}}.count» «what is taken» «what is made» «\rho_{\infty}» «\lambda» «l.reach\paren{\bar{R}}» «\bar{m}\paren{\bar{R}}» «\bar{m}_{x}» «l.DEG» «\beta») :
-    «\bar{m}\paren{\bar{R}}» = ((Fn "l.choose" («\bar{m}_{x}» * «l.DEG» * (((-1 : ℝ) * «\beta») + (1 : ℝ)))) * (((-1 : ℝ) * «\rho») + (1 : ℝ)) * («\bar{R}» ^ («D» + (-1 : ℝ))) * (((-1 : ℝ) * «l.reach\paren{\bar{R}}») + (1 : ℝ)) * («\rho»)⁻¹ * («l.shell\paren{\bar{R}}»)⁻¹) := by
-  have h10 := u.unchecked_gravity_mass_10
-  have h16 := p.«read off the continuous model: \omega»
-  have h13 := p.«read off the continuous model: \sigma»
-  have h14 := p.«read off the continuous model: F»
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have w3 := w.ne_3
-  have w4 := w.ne_4
-  have w5 := w.ne_5
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  have p1 := w.pos_1
-  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
-  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
-  have p2 := w.pos_2
-  have r2 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_2) y
-  have q2 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_2 y).ne'
-  have p3 := w.pos_3
-  have r3 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_3) y
-  have q3 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_3 y).ne'
-  have p4 := w.pos_4
-  have r4 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_4) y
-  have q4 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_4 y).ne'
-  have p5 := w.pos_5
-  have r5 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_5) y
-  have q5 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_5 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0, r1, r2, r3, r4, r5] at *
-  check_algebra
 
 
 

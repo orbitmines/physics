@@ -181,6 +181,11 @@ export class Ray extends Iterable {
   get facing(): (Ray | null) {
     return this.terminal.across?.ray;
   }
+  get behind(): Ray {
+    return elem(this.vertex.rays, this.vertex.world.geometry.opposite(this.exit));
+  }
+  get given(): boolean { return this.read("given", () => false); }
+  set given(v: boolean) { this.write("given", v); }
   get steps(): (Ray | null) {
     let there = this.terminal.across?.vertex;
     return (eq(there, null) ? null : elem(there.rays, this.exit));
@@ -231,8 +236,11 @@ export class Ray extends Iterable {
     }
     return straight;
   }
-  hand(to: Ray) {
-    return this.land(this.exchange(to));
+  hand(to: (Ray | null)) {
+    this.vertex.world.handed = true;
+    if (!eq(to, null)) {
+      this.land(this.exchange(to));
+    }
   }
   land(to: Ray) {
     push(to.incoming, this);
@@ -266,19 +274,10 @@ export class Ray extends Iterable {
     this.terminal.arriving = false;
   }
   get MOVE() {
-    let to = this.turns;
-    if (eq(to, null)) {
+    if (eq(this.steps, null)) {
       this.leaving.grow;
-      let made = this.steps;
-      if (!eq(made, null)) {
-        this.hand(made);
-      }
-      return;
     }
-    return this.hand(to);
-  }
-  get SETTLE() {
-    return this.settle;
+    return this.hand(this.steps);
   }
 }
 
@@ -558,6 +557,65 @@ export class Vertex extends Ray {
   }
   get returning(): boolean { return this.read("returning", () => false); }
   set returning(v: boolean) { this.write("returning", v); }
+  get lights_around(): boolean {
+    let g = this.world.geometry;
+    let dark = this.rays.filter(((r: any) => {
+      return (!(r.active) && !(elem(this.rays, g.opposite(r.exit)).active));
+    }));
+    let ahead = dark.map(((r: any) => {
+      return r.steps;
+    })).filter(((r: any) => {
+      return !eq(r, null);
+    }));
+    if (((dark.length === 0) || ahead.some(((r: any) => {
+      return r.active;
+    })))) {
+      return false;
+    }
+    for (const r of [...ahead]) {
+      r.given = true;
+    };
+    return true;
+  }
+  get trade() {
+    let all = this.world.geometry.trades;
+    let order = range(all.length);
+    for (let i = 0; i < all.length; i++) {
+      let j = add(i, Math.floor((mul(this.world.random.next, (sub(all.length, i))))));
+      let k = elem(order, i);
+      order[i] = elem(order, j);
+      order[j] = k;
+    };
+    let lit = this.rays.map(((r: any) => {
+      return r.active;
+    }));
+    for (const k of [...order]) {
+      if (lt(this.world.random.next, 0.5)) {
+        let w = elem(all, k);
+        if ((((elem(lit, elem(w, 0)) && elem(lit, elem(w, 1))) && !(elem(lit, elem(w, 2)))) && !(elem(lit, elem(w, 3))))) {
+          lit[elem(w, 0)] = false;
+          lit[elem(w, 1)] = false;
+          lit[elem(w, 2)] = true;
+          lit[elem(w, 3)] = true;
+        } else {
+          if ((((!(elem(lit, elem(w, 0))) && !(elem(lit, elem(w, 1)))) && elem(lit, elem(w, 2))) && elem(lit, elem(w, 3)))) {
+            lit[elem(w, 0)] = true;
+            lit[elem(w, 1)] = true;
+            lit[elem(w, 2)] = false;
+            lit[elem(w, 3)] = false;
+          }
+        }
+      }
+    };
+    for (const r of [...this.rays]) {
+      if ((elem(lit, r.exit) && !(r.active))) {
+        r.activate;
+      }
+      if ((!(elem(lit, r.exit)) && r.active)) {
+        r.deactivate;
+      }
+    };
+  }
   get stand_again() {
     let back = this;
     let keeper = back.folded_into;
@@ -572,9 +630,10 @@ export class Vertex extends Ray {
     return this.world.split(this);
   }
   get CREATE() {
-    this.unfold;
-    each_of(this.rays).activate;
-    this.world.created = add(this.world.created, 1);
+    if (this.lights_around) {
+      this.unfold;
+      this.world.created = add(this.world.created, 1);
+    }
   }
 }
 
@@ -647,7 +706,41 @@ export class Geometry extends Node {
     return elem(this.offsets, d).norm;
   }
   opposite(d: number): number {
-    return index_of(this.offsets, neg(elem(this.offsets, d)));
+    let v = elem(this.offsets, d);
+    let k = range(d).filter(((e: any) => {
+      return eq(elem(this.offsets, e), v);
+    })).length;
+    return elem(range(this.DEG).filter(((e: any) => {
+      return eq(elem(this.offsets, e), neg(v));
+    })), k);
+  }
+  get traded(): N[] | null[] { return this.read("traded", () => null); }
+  set traded(v: N[] | null[]) { this.write("traded", v); }
+  get trades(): number[][] {
+    if (!eq(this.traded, null)) {
+      return this.traded;
+    }
+    let pairs = range(this.DEG).reduce(((out: any, a: any) => {
+      return range(this.DEG).filter(((b: any) => {
+        return gt(b, a);
+      })).reduce(((o: any, b: any) => {
+        return push(o, [a, b]);
+      }), out);
+    }), []);
+    let sum = ((p: number[]) => {
+      return (add(elem(this.offsets, elem(p, 0)), elem(this.offsets, elem(p, 1)))).key;
+    });
+    this.traded = range(pairs.length).reduce(((out: any, i: any) => {
+      return range(pairs.length).filter(((j: any) => {
+        return gt(j, i);
+      })).reduce(((o: any, j: any) => {
+        let p = elem(pairs, i);
+        let q = elem(pairs, j);
+        let apart = (((!eq(elem(p, 0), elem(q, 0)) && !eq(elem(p, 0), elem(q, 1))) && !eq(elem(p, 1), elem(q, 0))) && !eq(elem(p, 1), elem(q, 1)));
+        return ((apart && eq(sum(p), sum(q))) ? push(o, [elem(p, 0), elem(p, 1), elem(q, 0), elem(q, 1)]) : o);
+      }), out);
+    }), []);
+    return this.traded;
   }
   static shells(D: number, squared: number[]): Geometry {
     let radius = add(elem(most(squared.map(((s: any) => {
@@ -1020,6 +1113,9 @@ export class World extends Node {
     };
     this.untangle;
     this.settle;
+    if (this.handed) {
+      this.land;
+    }
     if ((this.meets_at_points && eq(rule.id, `/c`))) {
       this.meet_at_points;
     }
@@ -1078,6 +1174,20 @@ export class World extends Node {
       };
     };
   }
+  get pushes(): boolean { return this.read("pushes", () => true); }
+  set pushes(v: boolean) { this.write("pushes", v); }
+  get handed(): boolean { return this.read("handed", () => false); }
+  set handed(v: boolean) { this.write("handed", v); }
+  get land() {
+    for (const v of [...this.vertices]) {
+      for (const r of [...v.rays]) {
+        r.settle;
+        r.incoming = [];
+        r.going = null;
+      };
+    };
+    this.handed = false;
+  }
   get settle() {
     for (const v of [...this.vertices]) {
       if (v.returning) {
@@ -1091,8 +1201,26 @@ export class World extends Node {
     for (const v of [...this.vertices]) {
       for (const b of [...v.offers]) {
         if ((eq(v.chose, b) && eq(b.chose, v))) {
-          v.hold(b);
-          this.folded = add(this.folded, 1);
+          if ((this.pushes && !eq(b.source, null))) {
+            if (eq(v.source, null)) {
+              b.source.momentum = add(b.source.momentum, first(b.rays.filter(((r: any) => {
+                return eq(r.terminal.across?.vertex, v);
+              }))).along);
+            }
+          } else {
+            if (!((((this.pushes && !eq(v.source, null)) && !eq(b.source, null))))) {
+              v.hold(b);
+              this.folded = add(this.folded, 1);
+            }
+          }
+        }
+      };
+    };
+    for (const v of [...this.vertices]) {
+      for (const r of [...v.rays]) {
+        if (r.given) {
+          r.activate;
+          r.given = false;
         }
       };
     };
@@ -1254,6 +1382,40 @@ export class Source extends Node {
   "choose mass"(): number { throw new Error("the choice mass is not defined by anyone"); }
   emits(exit: number): boolean {
     return (this["choose emit?"].bind(this)(exit) && !eq(this.moved_along, exit));
+  }
+  get move() {
+    let g = this.world.geometry;
+    this.advance = add(this.advance, this.velocity(0));
+    let far = most(range(g.DEG).filter(((d: any) => {
+      return ge(this.advance.dot(elem(g.offsets, d)), elem(g.offsets, d).dot(elem(g.offsets, d)));
+    })), ((d: any) => {
+      return this.advance.dot(elem(g.offsets, d));
+    }));
+    if (eq(far, null)) {
+      return;
+    }
+    let d = elem(far, 0);
+    let there = this.cells.map(((c: any) => {
+      return elem(c.rays, d).terminal.across?.vertex;
+    }));
+    if (!(there.every(((v: any) => {
+      return (!eq(v, null) && ((eq(v.source, null) || eq(v.source, this))));
+    })))) {
+      return;
+    }
+    for (const c of [...this.cells]) {
+      c.source = null;
+    };
+    this.cells = there;
+    for (const c of [...this.cells]) {
+      c.source = this;
+      if (!(c.alive)) {
+        c.returning = true;
+      }
+    };
+    this.advance = sub(this.advance, elem(g.offsets, d));
+    this.stepped = true;
+    this.moved_along = d;
   }
   ahead(d: number): Vertex[] | null {
     return this.cells.map(((c: any) => {
@@ -6125,7 +6287,8 @@ export class Prover extends Node {
     let medium = s.get(`isotropic`, `\\delta`);
     let create = Prover.source_of(`Vertex.CREATE`);
     let lit = Prover.source_of(`Boundary.activate`);
-    let every_way = (contains(create, `rays.each.activate`) || contains(create, `rays.for(`));
+    let around = contains(create, `lights_around`);
+    let every_way = ((contains(create, `rays.each.activate`) || contains(create, `rays.for(`)) || around);
     let one_a_way = (contains(lit, `= true`) && !(contains(lit, `+`)));
     if (!((((every_way && one_a_way) && !eq(medium, null))))) {
       fail(`the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: ${create}) and a way holds one ray (Boundary.activate: ${lit})`);
@@ -6133,7 +6296,8 @@ export class Prover extends Node {
     let st = this.population_said;
     st.upon = [medium.fact.key];
     let create_s = create.split(`\n`).join(`; `);
-    st.working = [`Vertex.CREATE: ${create_s} - every way of a point lit alike`, `\\delta goes every way alike: counted on the lattice's offsets`, `Boundary.activate: ${lit} - a way is lit or not, it holds no count`].concat(st.working);
+    let alike = (around ? `both ways of every line dark at a point lit alike (Vertex.lights_around)` : `every way of a point lit alike`);
+    st.working = [`Vertex.CREATE: ${create_s} - ${alike}`, `\\delta goes every way alike: counted on the lattice's offsets`, `Boundary.activate: ${lit} - a way is lit or not, it holds no count`].concat(st.working);
     return st;
   }
   get population_said(): Step {
@@ -6649,6 +6813,11 @@ export class Prover extends Node {
     return (((t.outside || ((eq(t.term.rule.over, `Vertex`) && !(rays))))) ? Expr.num(1) : Prover.WAYS);
   }
   ways_at(one: Step, behind: Step[]): (Step | null) {
+    if (!(this.infos.some(((t: any) => {
+      return t.kernel;
+    })))) {
+      return null;
+    }
     let draws = Prover.source_of(`Ray.turns`);
     let folding = Prover.source_of(`Vertex.fold`);
     if ((!(((contains(draws, `folds`) || contains(draws, `worth`)))) || !(contains(folding, `folds[d] + 1`)))) {
@@ -7872,7 +8041,9 @@ export class Prover extends Node {
     let locals = (eq(rec, null) ? null : this.every_local(rec, settled));
     let at_ = (eq(locals, null) ? null : this.at_time(locals));
     let follow = (eq(locals, null) ? null : this.following(locals));
-    let lean_ = (eq(locals, null) ? null : this.lean(locals));
+    let lean_ = ((eq(locals, null) || !(this.infos.some(((t: any) => {
+      return t.kernel;
+    })))) ? null : this.lean(locals));
     let bal = (eq(locals, null) ? null : this.balance(locals, s));
     let big_s = (eq(bal, null) ? null : this.record_S(locals, folded));
     let mass_eq = first(model.filter(((x: any) => {
@@ -19786,7 +19957,7 @@ export class EndCard extends Painter {
 export const G = new (class G extends Theory {
   name = `G`;
   get lattice(): Geometry {
-    return BCC8;
+    return EVEN24;
   }
   beside(step: string): string[] {
     return (eq(step, `is(l.ball\\paren{\\bar{R}}.count)`) ? [`lattice.ball.2d`, `lattice.ball.3d`] : []);
@@ -19801,19 +19972,17 @@ export const G = new (class G extends Theory {
   }), source: "`rule /c \\\"Movement\\\" | σ (x: Ray{active}) => x.MOVE`", body: ((x: Ray) => {
     return x.MOVE;
   }) });
-  static "rule 4" = new Rule({ id: "/4", name: "Arrival", rate: null, over: "Ray", single: false, where: null, source: "`rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE`", body: ((x: Ray) => {
-    return x.SETTLE;
+  static "rule t" = new Rule({ id: "/t", name: "Refraction", rate: "ν", over: "Vertex", single: true, where: null, source: "`rule /t \\\"Refraction\\\" | ν (x: Vertex) => x.trade`", body: ((x: Vertex) => {
+    return x.trade;
   }) });
-  static "rule 2" = new Rule({ id: "/2", name: "Creation", rate: "ν", over: "Vertex", single: true, where: ((it: any) => {
-    return it.neutral;
-  }), source: "`rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE`", body: ((x: Vertex) => {
+  static "rule 2" = new Rule({ id: "/2", name: "Creation", rate: "ν", over: "Vertex", single: true, where: null, source: "`rule /2 \\\"Creation\\\" | ν (x: Vertex) => x.CREATE`", body: ((x: Vertex) => {
     return x.CREATE;
   }) });
   static "rule S.1" = new Rule({ id: "/S.1", name: "Emission", rate: null, over: "Boundary", single: true, where: ((it: any) => {
     return (it.emits && it.vertex.source.spare);
-  }), source: "`rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray.steps\\n  if out != None { ... }\\n}`", body: ((x: Boundary) => {
+  }), source: "`rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray\\n  if out != None { ... }\\n}`", body: ((x: Boundary) => {
     let s = x.vertex.source;
-    let out = x.ray.steps;
+    let out = x.ray;
     if (!eq(out, null)) {
       out.activate;
       s.momentum = sub(s.momentum, x.ray.along);
@@ -19824,7 +19993,7 @@ export const G = new (class G extends Theory {
     if (eq(id, `rule.annihilation`)) {
       return Strip.of(id, `two rays meet on the edge between two points and annihilate, leaving one neutral point - the other folded into it, and which way it was kept (G/1)`, this, [`/1`], [Strip.meeting], ink);
     }
-    return Strip.of(id, `a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards`, this, [`/2`], [((t: Theory) => {
+    return Strip.of(id, `a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards`, this, [`/2`], [((t: Theory) => {
       return Strip.left(t, Strip.meeting, [`/1`]);
     })], ink);
   }
@@ -19835,10 +20004,10 @@ export const G = new (class G extends Theory {
     Strip.light(w, 0, 1);
     let lanes = [Strip.lane(w, ink)].concat(range(8).map(((t: any) => {
       Strip.begin(w);
-      Strip.run(w, [`/c`, `/4`]);
+      Strip.run(w, [`/c`]);
       return Strip.lane(w, ink);
     })));
-    return Strip.tell(`rule.movement`, `every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)`, lanes, ink);
+    return Strip.tell(`rule.movement`, `every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)`, lanes, ink);
   }
   get annihilation_film(): Picture {
     let ink = new Ink({  });
@@ -19849,12 +20018,12 @@ export const G = new (class G extends Theory {
     Strip.light(w, 8, sub(0, 1));
     let lanes = [Strip.lane(w, ink)].concat(range(6).map(((t: any) => {
       Strip.begin(w);
-      Strip.run(w, [`/1`, `/c`, `/4`]);
+      Strip.run(w, [`/1`, `/c`]);
       return Strip.lane(w, ink);
     })));
     ink.centre = 0;
     ink.span = 5.2;
-    return Strip.tell(`rule.annihilation`, `two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)`, lanes, ink);
+    return Strip.tell(`rule.annihilation`, `two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)`, lanes, ink);
   }
   get creation_film(): Picture {
     let ink = new Ink({  });
@@ -19870,7 +20039,7 @@ export const G = new (class G extends Theory {
     hold(Strip.lane(w, ink), 20);
     for (let t = 0; t < 5; t++) {
       Strip.begin(w);
-      Strip.run(w, [`/1`, `/c`, `/4`]);
+      Strip.run(w, [`/1`, `/c`]);
       if (w.vertices.some(((v: any) => {
         return !(v.alive);
       }))) {
@@ -19897,7 +20066,7 @@ export const G = new (class G extends Theory {
     };
     ink.centre = 0.5;
     ink.span = 5.2;
-    return Strip.tell(`rule.creation`, `two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)`, lanes, ink, 2);
+    return Strip.tell(`rule.creation`, `two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)`, lanes, ink, 2);
   }
   get emission_film(): Picture {
     let ink = new Ink({  });
@@ -19907,20 +20076,20 @@ export const G = new (class G extends Theory {
     w.add(new Scripted({ at: new Vector({ components: [8] }), plan: [``, `+`, `-`, ``, `+-`, ``, `+`, `-`], weight: 1 }));
     let lanes = [Strip.lane(w, ink)].concat(range(8).map(((t: any) => {
       Strip.begin(w);
-      Strip.run(w, [`/c`, `/4`]);
+      Strip.run(w, [`/c`]);
       let moved = Strip.lane(w, ink);
       Strip.run(w, [`/S.1`]);
       let now = Strip.lane(w, ink);
       now.says = Strip.emitting(moved, now);
       return now;
     })));
-    return Strip.tell(`rule.emission`, `a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)`, lanes, ink);
+    return Strip.tell(`rule.emission`, `a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)`, lanes, ink);
   }
   get transport_film(): Picture {
     let ink = new Ink({  });
     ink.every = true;
     ink.top = 36;
-    return Strip.tell(`rule.transport`, `a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)`, this.transport_lanes(ink), ink);
+    return Strip.tell(`rule.transport`, `a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)`, this.transport_lanes(ink), ink);
   }
   transport_lanes(ink: Ink): Lane[] {
     let w = Strip.line(this, 21);
@@ -19929,7 +20098,7 @@ export const G = new (class G extends Theory {
     s.momentum = new Vector({ components: [1] });
     return [Strip.lane(w, ink)].concat(range(9).map(((t: any) => {
       Strip.begin(w);
-      Strip.run(w, [`/c`, `/4`]);
+      Strip.run(w, [`/c`]);
       let moved = Strip.lane(w, ink);
       Strip.run(w, [`/S.1`]);
       let emitted = Strip.emitting(moved, Strip.lane(w, ink));
@@ -20436,54 +20605,25 @@ export const G = new (class G extends Theory {
   }) });
   static "rule S.v" = new Rule({ id: "/S.v", name: "Transport", rate: null, over: "Source", single: true, where: ((it: any) => {
     return it.moves;
-  }), source: "`rule /S.v \\\"Transport\\\" (x: Source{moves}) => {\\n  u := x.cells.first.potential\\n  x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))\\n  x.advance = x.advance + x.velocity(u)\\n  g := x.world.geometry\\n  d := Array.range(g.DEG).most((e) => x.advance.along(g.V(e)))[1]\\n  if x.advance.along(g.V(d)) >= g.steps(d) { ... }\\n}`", body: ((x: Source) => {
-    let u = first(x.cells).potential;
-    x.momentum = add(x.momentum, mul(first(x.cells).sinks, (div(mul(x.mass, (sub(1, mul(2, u)))), x.standing(u)))));
-    x.advance = add(x.advance, x.velocity(u));
-    let g = x.world.geometry;
-    let d = elem(most(range(g.DEG), ((e: any) => {
-      return x.advance.along(g.V(e));
-    })), 1);
-    if (ge(x.advance.along(g.V(d)), g.steps(d))) {
-      let there = x.ahead(d);
-      if ((there.every(((v: any) => {
-        return !eq(v, null);
-      })) && there.every(((v: any) => {
-        return (v.vacuum || eq(v.source, x));
-      })))) {
-        for (const c of [...x.cells]) {
-          c.source = null;
-        };
-        x.cells = there;
-        for (const c of [...x.cells]) {
-          c.source = x;
-        };
-        x.advance = sub(x.advance, mul(g.V(d), g.steps(d)));
-        let lean = first(x.cells).drift(d);
-        x.advance = add(x.advance, lean);
-        x.momentum = mul((add(x.momentum.unit, lean)).unit, x.momentum.norm);
-        x.stepped = true;
-        x.moved_along = d;
-      }
-    }
+  }), source: "`rule /S.v \\\"Transport\\\" (x: Source{moves}) => x.move`", body: ((x: Source) => {
+    return x.move;
   }) });
   constructor() { super(); this.rules = collect_rules(this); this.theorems = collect_theorems(this); }
 })()
 
-Object.defineProperty(G, "equation", { value: { latex: "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", terms: [
-  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "2", at: (s: any) => 2 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "s.F", at: (s: any) => s.F }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "-2", at: (s: any) => (-2) }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "1", at: (s: any) => 1 } } },
-  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "(1 - s.ρ) * s.F", at: (s: any) => mul((sub(1, s.ρ)), s.F) }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "1 - s.ω", at: (s: any) => sub(1, s.ω) }, draws: null, needs: 2, outside: false, settles: false, share: { source: "(1 - s.ρ) * s.F", at: (s: any) => mul((sub(1, s.ρ)), s.F) }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", at: (s: any) => mul((mul(s.μ, (sub(1, (sub(1, mul(s.ξ, s.ξ))))))), s.F) }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "s.μ * (1 - (1 - s.ξ * s.ξ))", at: (s: any) => mul(s.μ, (sub(1, (sub(1, mul(s.ξ, s.ξ)))))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "-1", at: (s: any) => (-1) }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/c", rate: "σ", name: "Movement", over: "Ray", where: { source: "active" }, source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }, rate: "σ", degree: 1, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: true, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 1, outside: false, settles: false, share: { source: "1 - s.ω", at: (s: any) => sub(1, s.ω) }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "1 - s.ω", at: (s: any) => sub(1, s.ω) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/c", rate: "σ", name: "Movement", over: "Ray", where: { source: "active" }, source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }, rate: "σ", degree: 1, outside: false, settles: false, transport: true, leans: "S_f", turned: "way", doing: { carries: true, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 1, outside: false, settles: false, share: { source: "s.ω", at: (s: any) => s.ω }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "s.ω", at: (s: any) => s.ω }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/4", rate: null, name: "Arrival", over: "Ray", where: null, source: "rule /4 \"Arrival\" (x: Ray) => x.SETTLE" }, rate: null, degree: 0, outside: false, settles: true, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: true, share: { source: "1", at: (s: any) => 1 }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: true, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "s.DEG", at: (s: any) => s.DEG }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", at: (s: any) => mul(s.DEG, (mul((sub(1, s.ω)), (sub(1, (sub(add(mul(s.η, s.h), 1), s.η))))))) }, draws: null, needs: 0, outside: false, settles: false, share: { source: "s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", at: (s: any) => mul(div(s.n_f, s.DEG), (Math.pow((sub(1, s.ρ)), s.DEG))) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "s.n_f / s.DEG", at: (s: any) => div(s.n_f, s.DEG) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "-s.DEG", at: (s: any) => (-s.DEG) } } },
-  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "1 - (s.η * s.h + 1 - s.η)", at: (s: any) => sub(1, (sub(add(mul(s.η, s.h), 1), s.η))) }, draws: null, needs: 0, outside: false, settles: false, share: { source: "(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", at: (s: any) => mul((sub(add(mul(s.η, s.h), 1), s.η)), (Math.pow((sub(1, s.ρ)), s.DEG))) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "s.η * s.h + 1 - s.η", at: (s: any) => sub(add(mul(s.η, s.h), 1), s.η) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "s.DEG", at: (s: any) => s.DEG }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", at: (s: any) => mul((mul((sub(1, s.ω)), (sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))))), (Math.pow((sub(1, s.ρ)), s.DEG))) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", at: (s: any) => mul((sub(1, s.ω)), (sub(1, (sub(add(mul(s.η, s.h), 1), s.η))))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "s.DEG", at: (s: any) => s.DEG }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: { source: "neutral" }, source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", at: (s: any) => mul((sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))), (Math.pow((sub(1, s.ρ)), s.DEG))) }, asked: { source: "(1 - s.ρ) ^ s.DEG", at: (s: any) => Math.pow((sub(1, s.ρ)), s.DEG) }, around: { source: "1 - (s.η * s.h + 1 - s.η)", at: (s: any) => sub(1, (sub(add(mul(s.η, s.h), 1), s.η))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
-  { rule: { id: "/S.1", rate: null, name: "Emission", over: "Boundary", where: { source: "emits & vertex.source.spare" }, source: "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}" }, rate: null, degree: 0, outside: true, settles: false, transport: false, leans: "S_f", turned: "way", doing: { carries: false, sets: true, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: true, settles: false, share: { source: "s.ω * (1 - s.β)", at: (s: any) => mul(s.ω, (sub(1, s.β))) }, asked: { source: "1 - s.β", at: (s: any) => sub(1, s.β) }, around: { source: "s.ω", at: (s: any) => s.ω }, rays: { source: "1", at: (s: any) => 1 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } }
+Object.defineProperty(G, "equation", { value: { latex: " = - 2 \\sigma F n^{2} + \\paren{\\bar{DEG} \\paren{1 - \\rho}^{4} \\paren{1 - \\paren{1 - \\rho}^{2} \\paren{1 - \\paren{1 - \\rho}^{2}}}^{\\paren{\\frac{\\bar{DEG}}{2} - 1}}} \\nu + l.\\bar{m} + 0", terms: [
+  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "2", at: (s: any) => 2 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "s.F", at: (s: any) => s.F }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "-2", at: (s: any) => (-2) }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "1", at: (s: any) => 1 } } },
+  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "(1 - s.ρ) * s.F", at: (s: any) => mul((sub(1, s.ρ)), s.F) }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "1", at: (s: any) => 1 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "(1 - s.ρ) * s.F", at: (s: any) => mul((sub(1, s.ρ)), s.F) }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "1 - s.ρ", at: (s: any) => sub(1, s.ρ) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: { source: "active" }, source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }, rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 2, outside: false, settles: false, share: { source: "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", at: (s: any) => mul((mul(s.μ, (sub(1, (sub(1, mul(s.ξ, s.ξ))))))), s.F) }, asked: { source: "s.F", at: (s: any) => s.F }, around: { source: "s.μ * (1 - (1 - s.ξ * s.ξ))", at: (s: any) => mul(s.μ, (sub(1, (sub(1, mul(s.ξ, s.ξ)))))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "-1", at: (s: any) => (-1) }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/c", rate: "σ", name: "Movement", over: "Ray", where: { source: "active" }, source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }, rate: "σ", degree: 1, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: true, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 1, outside: false, settles: false, share: { source: "1", at: (s: any) => 1 }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: null, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: true, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "1", at: (s: any) => 1 }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)", at: (s: any) => mul(mul(s.DEG, Math.pow((sub(1, s.ρ)), 4)), Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (sub(div(s.DEG, 2), 1)))) }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: null, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "s.DEG * (((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)))", at: (s: any) => mul(s.DEG, (mul((mul((sub(1, s.ω)), (sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))))), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))))) }, draws: null, needs: 0, outside: false, settles: false, share: { source: "s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: (s: any) => mul(div(s.n_f, s.DEG), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))) }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: (s: any) => mul(div(s.n_f, s.DEG), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "-s.DEG", at: (s: any) => (-s.DEG) } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: null, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: (s: any) => mul((sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))) }, draws: null, needs: 0, outside: false, settles: false, share: { source: "(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: (s: any) => mul((sub(add(mul(s.η, s.h), 1), s.η)), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))) }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: (s: any) => mul((sub(add(mul(s.η, s.h), 1), s.η)), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: null, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "s.DEG", at: (s: any) => s.DEG }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: (s: any) => mul((mul((sub(1, s.ω)), (sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))))), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))) }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: (s: any) => mul((mul((sub(1, s.ω)), (sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))))), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "s.DEG", at: (s: any) => s.DEG }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: null, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }, rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: false, grown: true, trades: false, grew: { source: "1", at: (s: any) => 1 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: false, settles: false, share: { source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: (s: any) => mul((sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))) }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: (s: any) => mul((sub(1, (sub(add(mul(s.η, s.h), 1), s.η)))), (sub(Math.pow((sub(1, mul(Math.pow((sub(1, s.ρ)), 2), (sub(1, Math.pow((sub(1, s.ρ)), 2)))))), (div(s.DEG, 2))), Math.pow((sub(1, Math.pow((sub(1, s.ρ)), 2))), (div(s.DEG, 2)))))) }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/S.1", rate: null, name: "Emission", over: "Boundary", where: { source: "emits & vertex.source.spare" }, source: "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}" }, rate: null, degree: 0, outside: true, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: true, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: true, settles: false, share: { source: "1 - s.β", at: (s: any) => sub(1, s.β) }, asked: { source: "1 - s.β", at: (s: any) => sub(1, s.β) }, around: { source: "1", at: (s: any) => 1 }, rays: { source: "1", at: (s: any) => 1 }, space: { source: "0", at: (s: any) => 0 }, folds: { source: "0", at: (s: any) => 0 } } },
+  { rule: { id: "/S.v", rate: null, name: "Transport", over: "Source", where: { source: "moves" }, source: "rule /S.v \"Transport\" (x: Source{moves}) => x.move" }, rate: null, degree: 0, outside: true, settles: false, transport: false, leans: null, turned: "kept", doing: { carries: false, sets: false, grown: false, trades: false, grew: { source: "0", at: (s: any) => 0 }, grew_apart: { source: "0", at: (s: any) => 0 }, draws: null, needs: 0, outside: true, settles: false, share: { source: "0", at: (s: any) => 0 }, asked: { source: "1", at: (s: any) => 1 }, around: { source: "0", at: (s: any) => 0 }, rays: { source: "0", at: (s: any) => 0 }, space: { source: "1", at: (s: any) => 1 }, folds: { source: "0", at: (s: any) => 0 } } }
 ] } });
 
 export const LINE2 = Geometry.shells(1, [1]);
@@ -20494,8 +20634,9 @@ export const FCC12 = Geometry.shells(3, [2]);
 export const CUBIC18 = Geometry.shells(3, [1, 2]);
 export const CUBIC26 = Geometry.shells(3, [1, 2, 3]);
 export const BCC8 = Geometry.shells(3, [3]);
+export const EVEN24 = new Geometry({ name: `even-24`, offsets: FCC12.offsets.concat(CUBIC6.offsets).concat(CUBIC6.offsets) });
 export const sep2 = `, `;
 export const plus = ` + `;
 export const ind2 = `  `;
 export const nl0 = `\n`;
-export const METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)";
+export const METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nif this.lights_around { ... }\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)";

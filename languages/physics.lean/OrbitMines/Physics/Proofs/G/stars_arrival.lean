@@ -11,9 +11,9 @@ open OrbitMines.Physics.Proofs
 
 the pull is the record's slope. What arrives at a place from the three stars?
 
-Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And the answer is NOT checked: the last step is not about g_{N} \aside{three stars}.
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- answer (the answer), NOT checked: the last step is not about g_{N} \aside{three stars}
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«stars.arrival»
@@ -24,19 +24,13 @@ theory's .ray. -/
 structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked ( : ℝ) : Prop where
-  /-- the answer (the answer): g_{N} \aside{three stars} = 3·l.pull\paren{R_{A}}·\hat{R}_{A} + 2·l.pull\paren{R_{B}}·\hat{R}_{B} + l.pull\paren{R_{C}}·\hat{R}_{C} - NOT CHECKED: the last step is not about g_{N} \aside{three stars} -/
-  unchecked_stars_arrival_1 : Stated "g_{N} \\aside{three stars} = 3·l.pull\\paren{R_{A}}·\\hat{R}_{A} + 2·l.pull\\paren{R_{B}}·\\hat{R}_{B} + l.pull\\paren{R_{C}}·\\hat{R}_{C}"
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined ( : ℝ) : Prop
 
 
 
-/-- the answer (the answer): g_{N} \aside{three stars} = 3·l.pull\paren{R_{A}}·\hat{R}_{A} + 2·l.pull\paren{R_{B}}·\hat{R}_{B} + l.pull\paren{R_{C}}·\hat{R}_{C} - NOT CHECKED: the last step is not about g_{N} \aside{three stars} -/
-theorem answer ( : ℝ)
-    (p : Premises ) (u : Unchecked ) (w : Defined ) :
-    Stated "g_{N} \\aside{three stars} = 3·l.pull\\paren{R_{A}}·\\hat{R}_{A} + 2·l.pull\\paren{R_{B}}·\\hat{R}_{B} + l.pull\\paren{R_{C}}·\\hat{R}_{C}" :=
-  u.unchecked_stars_arrival_1
+
 
 end OrbitMines.Physics.Proofs.G.«stars.arrival»

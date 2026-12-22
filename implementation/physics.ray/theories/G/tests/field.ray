@@ -2,11 +2,11 @@
  * THE LINE ON A BOX: the continuous reading of G integrated, and where it settles.
  */
 
-line := G.field(6, 8, 1, 1)
+line: Field = G.field(6, 8, 1, 1)
 /* the settled vacuum of the derivation, laid on the box: what one level settles at, the other has to hold */
-even_vacuum := G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
+even_vacuum: Field = G.field(9, 8, 1, 1).filled(Aggregate.of(G).rho_inf)
 /* and one a tenth thinner, which has to be pushed back toward it */
-thin_vacuum := G.field(9, 8, 1, 2).filled(Aggregate.of(G).rho_inf * 0.9)
+thin_vacuum: Field = G.field(9, 8, 1, 2).filled(Aggregate.of(G).rho_inf * 0.9)
 
 /* nothing below nought, and something there */
 Field{ticks == 5} += {

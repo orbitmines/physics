@@ -7,9 +7,9 @@
  */
 
 /* fixtures */
-square := G.seed(SQUARE4, 4, 1)
-diagonal := G.seed(SQUARE8, 5, 2)
-cubic := G.seed(CUBIC6, 4, 3)
+square: World = G.seed(SQUARE4, 4, 1)
+diagonal: World = G.seed(SQUARE8, 5, 2)
+cubic: World = G.seed(CUBIC6, 4, 3)
 
 /* before anything happens, the box is what was seeded and nothing is lit */
 World{ticks == 0} += {
@@ -26,7 +26,7 @@ World{ticks == 1 & sources.empty & margin == 0} += {
 }
 
 /* a world given a margin grows into it, and no further */
-frontier := G.seed(SQUARE4, 3, 5, 250000, 2)
+frontier: World = G.seed(SQUARE4, 3, 5, 250000, 2)
 World{ticks == 3 & margin > 0} += {
   dynamically assert points > this.N.pow(this.geometry.D)
   dynamically assert vertices.every(v => v.at.components.every(c => c >= Real.of(0) - Real.of(this.margin) & c < Real.of(this.N) + Real.of(this.margin)))

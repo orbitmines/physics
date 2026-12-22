@@ -11,9 +11,9 @@ open OrbitMines.Physics.Proofs
 
 the line at a local reads every body as if it had always been sending - an infinite past. Put the time in instead: t ticks on, each body having begun to send at its own tick, what is at a local?
 
-Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And the answer is NOT checked: the last step is not about \rho_{l}\paren{t} \aside{from a start}.
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- answer (the answer), NOT checked: the last step is not about \rho_{l}\paren{t} \aside{from a start}
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«vacuum.since»
@@ -24,19 +24,13 @@ theory's .ray. -/
 structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked ( : ℝ) : Prop where
-  /-- the answer (the answer): \rho_{l}\paren{t} \aside{from a start} = \rho_{\infty} + \sum_{x = x_{@t}}\paren{l.reach\paren{x.\bar{R}}·x.\bar{m}·\left[x.\bar{R} \le \bar{c}·\paren{t - x.t_{0}}\right]} - NOT CHECKED: the last step is not about \rho_{l}\paren{t} \aside{from a start} -/
-  unchecked_vacuum_since_1 : Stated "\\rho_{l}\\paren{t} \\aside{from a start} = \\rho_{\\infty} + \\sum_{x = x_{@t}}\\paren{l.reach\\paren{x.\\bar{R}}·x.\\bar{m}·\\left[x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}\\right]}"
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined ( : ℝ) : Prop
 
 
 
-/-- the answer (the answer): \rho_{l}\paren{t} \aside{from a start} = \rho_{\infty} + \sum_{x = x_{@t}}\paren{l.reach\paren{x.\bar{R}}·x.\bar{m}·\left[x.\bar{R} \le \bar{c}·\paren{t - x.t_{0}}\right]} - NOT CHECKED: the last step is not about \rho_{l}\paren{t} \aside{from a start} -/
-theorem answer ( : ℝ)
-    (p : Premises ) (u : Unchecked ) (w : Defined ) :
-    Stated "\\rho_{l}\\paren{t} \\aside{from a start} = \\rho_{\\infty} + \\sum_{x = x_{@t}}\\paren{l.reach\\paren{x.\\bar{R}}·x.\\bar{m}·\\left[x.\\bar{R} \\le \\bar{c}·\\paren{t - x.t_{0}}\\right]}" :=
-  u.unchecked_vacuum_since_1
+
 
 end OrbitMines.Physics.Proofs.G.«vacuum.since»

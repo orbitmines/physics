@@ -11,10 +11,9 @@ open OrbitMines.Physics.Proofs
 
 a body sitting in a field is a region rather than a point. How much of what is there does it actually receive?
 
-Lean checked 1 of its 2 steps; 1 are premises read off the program and 0 are not checked. And the answer is CHECKED (claim 2 with the settled numbers put in).
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- step 2 (what moves a body, read off its rule), checked: the inference's relation (claim 3, read off its code) with the lines it stands on put in - what a body is moved by = \bar{m}' - is this line, by algebra
-- answer (the answer), checked: claim 2 with the settled numbers put in
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«gravity.absorbing»
@@ -22,32 +21,15 @@ namespace OrbitMines.Physics.Proofs.G.«gravity.absorbing»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («what a body is moved by» «\bar{m}'» «what a body is open to» : ℝ) : Prop where
-  /-- step 1 (TRANSPORT): what a body is moved by = \bar{m}' - the rule TRANSPORT, read off its own body -/
-  «TRANSPORT: what a body is moved by» : «what a body is moved by» = «\bar{m}'»
-  /-- the relation its inference applies (the inference 'what moves a body, read off its rule'): what a body is open to = what a body is moved by - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 2 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'what moves a body, read off its rule': what a body is open to» : «what a body is open to» = «what a body is moved by»
+structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («what a body is moved by» «\bar{m}'» «what a body is open to» : ℝ) : Prop
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («what a body is moved by» «\bar{m}'» «what a body is open to» : ℝ) : Prop
+structure Defined ( : ℝ) : Prop
 
-/-- step 2 (what moves a body, read off its rule): what a body is open to = \bar{m}' - CHECKED: the inference's relation (claim 3, read off its code) with the lines it stands on put in - what a body is moved by = \bar{m}' - is this line, by algebra -/
-theorem check_2 («what a body is moved by» «\bar{m}'» «what a body is open to» : ℝ)
-    (p : Premises «what a body is moved by» «\bar{m}'» «what a body is open to») (u : Unchecked «what a body is moved by» «\bar{m}'» «what a body is open to») (w : Defined «what a body is moved by» «\bar{m}'» «what a body is open to») :
-    «what a body is open to» = «\bar{m}'» := by
-  have h3 := p.«the inference 'what moves a body, read off its rule': what a body is open to»
-  have h1 := p.«TRANSPORT: what a body is moved by»
-  check_algebra
 
-/-- the answer (the answer): what a body is open to = \bar{m}' - CHECKED: claim 2 with the settled numbers put in -/
-theorem answer («what a body is moved by» «\bar{m}'» «what a body is open to» : ℝ)
-    (p : Premises «what a body is moved by» «\bar{m}'» «what a body is open to») (u : Unchecked «what a body is moved by» «\bar{m}'» «what a body is open to») (w : Defined «what a body is moved by» «\bar{m}'» «what a body is open to») :
-    «what a body is open to» = «\bar{m}'» := by
-  have h2 := check_2 «what a body is moved by» «\bar{m}'» «what a body is open to» p u w
-  check_algebra
 
 
 

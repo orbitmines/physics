@@ -11,14 +11,9 @@ open OrbitMines.Physics.Proofs
 
 every body in the world is casting a shortfall everywhere. Adding up what all of them put on you, is there a total?
 
-Lean checked 3 of its 8 steps; 4 are premises read off the program and 1 are not checked. And the answer is CHECKED (claim 8 with the settled numbers put in).
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- step 3 (every rule is a function of its own match), NOT checked: the inference 'every rule is a function of its own match' reached it from what MOVEMENT does to the rays = 0 in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- step 6 (spreading), checked: the inference's relation (claim 9, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra
-- step 7 (what is pushed back is screened), checked: the inference's relation (claim 12, read off its code) with the lines it stands on put in - \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega}, with \omega = 1 put in - is this line, by algebra
-- step 8 (adding it up over every shell), checked: the inference's relation (claim 13, read off its code) with the lines it stands on put in -  - is this line, by algebra
-- line 10, read without being cited (how fast a carrier goes, which is the share of its step that was straight), NOT checked: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: claim 8 with the settled numbers put in
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«gravity.reach»
@@ -26,119 +21,15 @@ namespace OrbitMines.Physics.Proofs.G.«gravity.reach»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho}^{DEG} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ «DEG»)) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
-  /-- step 2 (read off the continuous model): what MOVEMENT does to the rays = 0 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: what MOVEMENT does to the rays» : «what MOVEMENT does to the rays» = (0 : ℝ)
-  /-- step 4 (the lattice): \delta goes every way alike - a fact of the lattice itself -/
-  «the lattice: \delta» : Isotropic "\\delta"
-  /-- step 5 (read off the continuous model): shell grows as r^{D - 1} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
-  /-- the relation its inference applies (the inference 'spreading'): \delta per site = \frac{\delta·r^{-\paren{D - 1}}}{v} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 6 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'spreading': \delta per site» : «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * («v»)⁻¹)
-  /-- a settled number (read off the continuous model): \omega = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: \omega» : «\omega» = (1 : ℝ)
-  /-- the relation its inference applies (the inference 'what is pushed back is screened'): \delta screened = \delta per site - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 7 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'what is pushed back is screened': \delta screened» : «\delta screened» = «\delta per site»
-  /-- the relation its inference applies (the inference 'adding it up over every shell'): the ambient field = \infty - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 8 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'adding it up over every shell': the ambient field» : «the ambient field» = «\infty»
+structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ) : Prop where
-  /-- step 3 (every rule is a function of its own match): \delta is conserved on its way out - NOT CHECKED: the inference 'every rule is a function of its own match' reached it from what MOVEMENT does to the rays = 0 in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_gravity_reach_3 : Conserved "\\delta"
-  /-- a line an inference read without the step citing it (how fast a carrier goes, which is the share of its step that was straight): v = \frac{\omega}{2·n_{f} + 1} - NOT CHECKED: the inference 'how fast a carrier goes, which is the share of its step that was straight' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_gravity_reach_10 : «v» = («\omega» * ((((2 : ℝ) * «n_{f}») + (1 : ℝ)))⁻¹)
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ) : Prop where
-  /-- \omega is not nought -/
-  ne_0 : «\omega» ≠ 0
-  /-- v is not nought -/
-  ne_1 : «v» ≠ 0
-  /-- 2·n_{f} + 1 is not nought -/
-  ne_2 : (((2 : ℝ) * «n_{f}») + (1 : ℝ)) ≠ 0
-  /-- 1 - \rho is positive: it is raised to a real power -/
-  pos_0 : 0 < ((1 : ℝ) + ((-1 : ℝ) * «\rho»))
-  /-- r is positive: it is raised to a real power -/
-  pos_1 : 0 < «r»
+structure Defined ( : ℝ) : Prop
 
-/-- step 6 (spreading): \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 9, read off its code) with the lines it stands on put in (1 of them read by the inference without being cited by the step) - v = \frac{\omega}{2·n_{f} + 1}, with \omega = 1 put in - is this line, by algebra -/
-theorem check_6 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») :
-    «\delta per site» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * (((2 : ℝ) * «n_{f}») + (1 : ℝ)) * («\omega»)⁻¹) := by
-  have h9 := p.«the inference 'spreading': \delta per site»
-  have h10 := u.unchecked_gravity_reach_10
-  have h11 := p.«read off the continuous model: \omega»
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  have p1 := w.pos_1
-  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
-  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0, r1] at *
-  check_algebra
 
-/-- step 7 (what is pushed back is screened): \delta screened = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega} - CHECKED: the inference's relation (claim 12, read off its code) with the lines it stands on put in - \delta per site = \frac{\delta·r^{-\paren{D - 1}}·\paren{2·n_{f} + 1}}{\omega}, with \omega = 1 put in - is this line, by algebra -/
-theorem check_7 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») :
-    «\delta screened» = («\delta» * («r» ^ ((-1 : ℝ) * («D» + (-1 : ℝ)))) * (((2 : ℝ) * «n_{f}») + (1 : ℝ)) * («\omega»)⁻¹) := by
-  have h12 := p.«the inference 'what is pushed back is screened': \delta screened»
-  have h6 := check_6 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» p u w
-  have h11 := p.«read off the continuous model: \omega»
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  have p1 := w.pos_1
-  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
-  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0, r1] at *
-  check_algebra
-
-/-- step 8 (adding it up over every shell): the ambient field = \infty - CHECKED: the inference's relation (claim 13, read off its code) with the lines it stands on put in -  - is this line, by algebra -/
-theorem check_8 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») :
-    «the ambient field» = «\infty» := by
-  have h13 := p.«the inference 'adding it up over every shell': the ambient field»
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  have p1 := w.pos_1
-  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
-  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0, r1] at *
-  check_algebra
-
-/-- the answer (the answer): the ambient field = \infty - CHECKED: claim 8 with the settled numbers put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v») :
-    «the ambient field» = «\infty» := by
-  have h8 := check_8 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what MOVEMENT does to the rays» «r» «D» «\delta per site» «\delta» «n_{f}» «\delta screened» «the ambient field» «\infty» «v» p u w
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  have p1 := w.pos_1
-  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
-  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0, r1] at *
-  check_algebra
 
 
 

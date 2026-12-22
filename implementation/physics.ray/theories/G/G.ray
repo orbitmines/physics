@@ -1,5 +1,5 @@
 /*
- * G - the discrete theory. Five rules of the vacuum and three of what was put into it, in the
+ * G - the discrete theory. Four rules of the vacuum and three of what was put into it, in the
  * order they fire. A match belongs to the first rule that takes it; c̄ is one step a tick, by
  * definition, and nothing here says otherwise.
  */
@@ -30,62 +30,55 @@ Edge += {
 }
 
 Vertex += {
-  /* a neutral point is handed back a point of space, and every exit it has is lit */
+  /*
+   * a point lights the rays a step on along every line dark at it, both ways (`lights_around`) - and where it lit them it is
+   * handed back a point of space
+   */
   CREATE () => {
-    this.unfold
-    this.rays.each.activate
-    this.world.created = this.world.created + 1
+    if this.lights_around {
+      this.unfold
+      this.world.created = this.world.created + 1
+    }
   }
 }
 
 Ray += {
   /*
-   * every active ray moves one step, onto the ray across its edge - straight on, or turned onto a folded way by exchange
-   * (Ray.hand), so every way is arrived at by exactly one ray - arriving when the tick settles (SETTLE)
+   * every active ray moves one step straight on, onto the same way of the point across - a ray never turns of itself: what
+   * refracts it is a trade at a point (`Vertex.trade`). It lands when the pass is over (World.land). Where no point is there
+   * yet, on a world that grows it makes the room and steps into it, the same tick - a ray never waits; past the edge of a box it is gone
    */
   MOVE () => {
-    to := this.turns
-    /* nowhere to step: on an expanding world it makes the room and steps into it, the same tick - a ray never waits */
-    /* and on a world that does not grow it steps off the edge - handed nowhere, SETTLE leaves it dark */
-    if to == None {
-      this.leaving.grow
-      made := this.steps
-      this.hand(made) if made != None
-      return
-    }
-    this.hand(to)
+    this.leaving.grow if this.steps == None
+    this.hand(this.steps)
   }
-
-  /* what was arriving is now what is here */
-  SETTLE () => this.settle
 }
 
 G: Theory = class {
   name = "G"
   /*
-   * three dimensions on the cube's corners, eight ways (BCC8). The ways set only the SCALE, never a shape: with a fold
-   * offered at the two rays it holds, a_0/cH_Lambda = v = 1/(1 + DEG), a ninth here - half what is measured, which four
-   * ways (D + 1) would meet. Kept at eight for now; DEG is dynamic, the settled vacuum holding half as many again
+   * three dimensions on twenty-four ways, a heading carried alike every way (EVEN24): what a trade keeps - a point's
+   * heading - spreads the same in every direction, so the pull a body feels does not depend on how it lies to the lattice
    */
-  lattice (): Geometry => BCC8
+  lattice (): Geometry => EVEN24
   /* what a page draws beside a step of a derivation, by the step's id: the ball, counted, beside `l.ball` */
   beside (step: String): String[] => step == "is(l.ball\\paren{{\\bar{{R}}}}.count)" ? ["lattice.ball.2d", "lattice.ball.3d"] : []
 
   rule /1 "Annihilation" | σ (x: 1 Edge{active}) => x.ANNIHILATE
-  /* a POINT that nothing stands on unfolds: a point any ray stands on stays folded, and the space around matter warps */
   rule /c "Movement" | σ (x: Ray{active}) => x.MOVE
-  rule /4 "Arrival" (x: Ray) => x.SETTLE
-  rule /2 "Creation" | ν (x: Vertex{neutral}) => x.CREATE
+  /* two lit ways of a point for two dark ones with the same sum, at random: the heading kept, the rays refracted */
+  rule /t "Refraction" | ν (x: Vertex) => x.trade
+  rule /2 "Creation" | ν (x: Vertex) => x.CREATE
 
   /*
-   * a source lights what it chooses to. What it lights is the NEIGHBOUR's ray on the same heading, so a
-   * body cannot catch its own light, and each ray it lights recoils on it (its momentum takes the ray's heading off).
+   * a source lights what it chooses to: its OWN ray on that heading, which steps off it the next tick - and each ray it
+   * lights recoils on it (its momentum takes the ray's heading off). Its own rays meet what comes in, at its own points
    */
   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
     s := x.vertex.source
 
     /* a source is transparent: what arrives passes through it, and moves nothing - a body is moved by where the space around it leads (`Transport`) */
-    out := x.ray.steps
+    out := x.ray
     if out != None {
       out.activate
       s.momentum = s.momentum - x.ray.along
@@ -186,11 +179,11 @@ G: Theory = class {
   strip (id: String): Picture => {
     ink := Ink()
     return Strip.of(id, "two rays meet on the edge between two points and annihilate, leaving one neutral point - the other folded into it, and which way it was kept (G/1)", this, ["/1"], [Strip.meeting], ink) if id == "rule.annihilation"
-    Strip.of(id, "a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards", this, ["/2"], [(t: Theory): World => Strip.left(t, Strip.meeting, ["/1"])], ink)
+    Strip.of(id, "a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards", this, ["/2"], [(t: Theory): World => Strip.left(t, Strip.meeting, ["/1"])], ink)
   }
 
   /*
-   * MOVEMENT, A TICK AT A TIME: one ray on the first point of a line, heading up it, and only /c (settled by /4) run -
+   * MOVEMENT, A TICK AT A TIME: one ray on the first point of a line, heading up it, and only /c (landing as its pass ends) run -
    * it steps into its neighbour every tick, c-bar, from one end of the line to the other. Nothing is said and there is
    * no source: the ray moving is all there is to see. Films the way `rule.transport` does, so the two read alike
    */
@@ -201,15 +194,15 @@ G: Theory = class {
     Strip.light(w, 0, 1)
     lanes := [Strip.lane(w, ink)].concat(Array.range(8).map(t => {
       Strip.begin(w)
-      Strip.run(w, ["/c", "/4"])
+      Strip.run(w, ["/c"])
       Strip.lane(w, ink)
     }))
-    Strip.tell("rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes, ink)
+    Strip.tell("rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)", lanes, ink)
   }
 
   /*
    * ANNIHILATION, A TICK AT A TIME: two rays seven points apart on a line, heading at each other, and only /1 and /c
-   * (settled by /4) run. They step in a point a tick until they face each other across one edge; then they meet, both go
+   * run. They step in a point a tick until they face each other across one edge; then they meet, both go
    * dark, and their two points fold into one neutral point - the line closes up, every point still a cell from the next
    * (`Ink.even`), centred
    */
@@ -222,23 +215,21 @@ G: Theory = class {
     Strip.light(w, 8, 0 - 1)
     lanes := [Strip.lane(w, ink)].concat(Array.range(6).map(t => {
       Strip.begin(w)
-      Strip.run(w, ["/1", "/c", "/4"])
+      Strip.run(w, ["/1", "/c"])
       Strip.lane(w, ink)
     }))
     ink.centre = 0
     ink.span = 5.2
-    Strip.tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes, ink)
+    Strip.tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)", lanes, ink)
   }
 
   /*
    * CREATION, HALF A TICK AT A TIME: two neutral points and nothing else, and every rule of the vacuum, read after /1 with
-   * /c and /4 and after /2. Both points create, each lit both ways; the two rays facing each other annihilate and their
-   * points fold into one, neutral, drawn in the middle of where the two stood (`Ink.middle`), while the two outer rays go
-   * on a point; and creation acts on each of the two, the folded one handed back and both lit - so the fold is drawn
-   * sliding shut and then open, two neutral points again, before they light (CREATE: unfold, then activate). Every other point
-   * stays where it is, so the line only grows, a point at each end a tick. A point a creation makes at the line's end
-   * (Vertex.unfold) is not drawn until a ray stands on it. Which of the two holds the other, and whether a ray is turned
-   * across the fold (Ray.turns), are drawn by coin: these are the draws of seed 2, where none is turned in five ticks.
+   * /c and after /2. Each point lights the rays a step on along the line dark at it, both ways (`lights_around`): the
+   * other point's ray heading away, and - where nothing is there yet - nothing, the point making room beyond itself instead
+   * (Vertex.unfold). The two rays run off at c-bar, making the room they step into, and the two points light again only once
+   * the rays they would light are dark: a stream out both ways, a pair every other tick. A fold, where one happens, is drawn
+   * sliding shut and then open. A point made at the line's end is not drawn until a ray stands on it
    */
   creation_film (): Picture => {
     ink := Ink()
@@ -251,7 +242,7 @@ G: Theory = class {
     hold(Strip.lane(w, ink), 20)
     Array.range(5).for(t => {
       Strip.begin(w)
-      Strip.run(w, ["/1", "/c", "/4"])
+      Strip.run(w, ["/1", "/c"])
       if w.vertices.some(v => !v.alive) {
         Array.range(8).for(i => { lanes.push(Strip.lane(w, ink, i / 8)) })
         hold(Strip.lane(w, ink), 14)
@@ -266,12 +257,12 @@ G: Theory = class {
     })
     ink.centre = 0.5
     ink.span = 5.2
-    Strip.tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes, ink, 2)
+    Strip.tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)", lanes, ink, 2)
   }
 
   /*
    * EMISSION, CHOSEN A TICK AT A TIME: a source held on a line, whose script says each tick whether to light a way and
-   * which - nothing, left, right, both - and the rays it lit before move on at c-bar (/c, settled by /4). Only those rules
+   * which - nothing, left, right, both - and the rays it lit before move on at c-bar (/c). Only those rules
    * run, as `rule.movement` runs only its own: the vacuum's beat would light every point and hide the choice. What the
    * source is said to do is read off the lanes - the rays /S.1 lit between the reading before it and after it - not the
    * script. No way is lit on two ticks running: two rays side by side on one heading trade places back within one pass of /c
@@ -284,28 +275,28 @@ G: Theory = class {
     w.add(Scripted(at: Vector(components: [Real.of(8)]), plan: ["", "+", "-", "", "+-", "", "+", "-"], weight: 1))
     lanes := [Strip.lane(w, ink)].concat(Array.range(8).map(t => {
       Strip.begin(w)
-      Strip.run(w, ["/c", "/4"])
+      Strip.run(w, ["/c"])
       moved := Strip.lane(w, ink)
       Strip.run(w, ["/S.1"])
       now := Strip.lane(w, ink)
       now.says = Strip.emitting(moved, now)
       now
     }))
-    Strip.tell("rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)", lanes, ink)
+    Strip.tell("rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)", lanes, ink)
   }
 
   /*
    * TRANSPORT, A TICK AT A TIME: a source put down carrying a quarter of its mass in momentum, so /S.v earns it a quarter of
    * a step a tick - it stands still for three ticks while the rays it lit on its first tick run off at c-bar, then steps.
-   * The line has no folds, so nothing turns it (`sinks` is nought): the momentum it has is the momentum it keeps. It lights
-   * both ways on its first tick and on the tick after its first step. Rules in the theory's order, /c /4 /S.1 /S.v, the
+   * The line has no folds, so nothing pushes it: the momentum it has is the momentum it keeps. It lights
+   * both ways on its first tick and on the tick after its first step. Rules in the theory's order, /c /S.1 /S.v, the
    * vacuum's left out as in `rule.emission`; what it is said to do - a step, an emission - is read off the tick
    */
   transport_film (): Picture => {
     ink := Ink()
     ink.every = true
     ink.top = 36
-    Strip.tell("rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)", this.transport_lanes(ink), ink)
+    Strip.tell("rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)", this.transport_lanes(ink), ink)
   }
   /* the lanes of that film, a tick each (the video plays them too, Video.transport) */
   transport_lanes (ink: Ink): Lane[] => {
@@ -315,7 +306,7 @@ G: Theory = class {
     s.momentum = Vector(components: [Real.of(1)])
     [Strip.lane(w, ink)].concat(Array.range(9).map(t => {
       Strip.begin(w)
-      Strip.run(w, ["/c", "/4"])
+      Strip.run(w, ["/c"])
       moved := Strip.lane(w, ink)
       Strip.run(w, ["/S.1"])
       emitted := Strip.emitting(moved, Strip.lane(w, ink))
@@ -762,49 +753,9 @@ G: Theory = class {
     // TODO Define possible configurations for the theory to absorb, or to let through the rays as if the point is just a spherical area.
   }
 
-  /* a body carries the momentum the vacuum gives it, and crosses a cell when it has earned one */
-  rule /S.v "Transport" (x: Source{moves}) => {
-    /*
-     * where the point it stands on is going, it goes - and KEEPS going: a point folded into a hub is in that hub, and
-     * what stands on it with it, every tick, stepping or not; and as a ray carried onto a folded way is headed where
-     * it was carried (`turns`), so is a body: the carry is kept, as motion. That is the acceleration - what the
-     * folding of its own point hands it a tick - and it can never pass c-bar, since a step is one decision a tick
-     */
-    /*
-     * AND IT MOVES OR IT STANDS: what it carries is its momentum per tick it stands (Source.standing), and the folding
-     * of its point is felt on the ticks it stands - the slope of the held clock there, which is the pull times one
-     * less twice the potential the clock reads (`potential`). So the more it goes the less of a tick is left to
-     * stand in, and it never passes c-bar: no cap is needed, the tradeoff is the cap
-     */
-    u := x.cells.first.potential
-    x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))
-    x.advance = x.advance + x.velocity(u)
-
-    g := x.world.geometry
-    d := Array.range(g.DEG).most(e => x.advance.along(g.V(e)))[1]
-    if x.advance.along(g.V(d)) >= g.steps(d) {
-      /* the step lands where the way leads: on the point across, or in the hub that point was folded into (`outward`) */
-      there := x.ahead(d)
-
-      /* room ahead: no other body's space - its own is its own */
-      if there.every(v => v != None) & there.every(v => v.vacuum | v.source == x) {
-        x.cells.for(c => { c.source = None })
-        x.cells = there
-        x.cells.for(c => { c.source = x })
-        x.advance = x.advance - g.V(d) * g.steps(d)
-        /*
-         * and where the point it stands on has gone, the body has gone: across space it swallowed itself it goes THROUGH,
-         * a step further on; onto space another hub swallowed it goes into that hub. As a ray is: not given anything,
-         * carried where the folds lead, and HEADED where it was carried - a ray turned onto a folded way takes that
-         * way's heading. So a body keeps what it carries in size, gets further through its own space, and what it
-         * carries turns toward where its landing went
-         */
-        lean := x.cells.first.drift(d)
-        x.advance = x.advance + lean
-        x.momentum = (x.momentum.unit + lean).unit * x.momentum.norm
-        x.stepped = true
-        x.moved_along = d
-      }
-    }
-  }
+  /*
+   * a body carries the momentum the vacuum gives it - the swallows its points are chosen for push it toward what would
+   * have held them (World.pushes) - and crosses a cell when it has earned one (Source.move)
+   */
+  rule /S.v "Transport" (x: Source{moves}) => x.move
 }

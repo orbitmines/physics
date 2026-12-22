@@ -76,6 +76,11 @@ Ray <- ray_class("Ray", Iterable, function(cl) {
     return((if (is.null(.y <- self$terminal$across)) NULL else .y$ray))
     NULL
   })
+  getter(cl, "behind", function() {
+    return(elem(self$vertex$rays, self$vertex$world$geometry$opposite(self$exit)))
+    NULL
+  })
+  field(cl, "given", function() FALSE)
   getter(cl, "steps", function() {
     there <- (if (is.null(.y <- self$terminal$across)) NULL else .y$vertex)
     return((if (truthy(eq(there, NULL))) NULL else elem(there$rays, self$exit)))
@@ -133,7 +138,10 @@ Ray <- ray_class("Ray", Iterable, function(cl) {
     NULL
   })
   method(cl, "hand", function(to = NULL, ...) {
-    return(self$land(self$exchange(to)))
+    .set(self$vertex$world, "handed", TRUE)
+    if (truthy((!eq(to, NULL)))) {
+      self$land(self$exchange(to))
+    }
     NULL
   })
   method(cl, "land", function(to = NULL, ...) {
@@ -174,20 +182,10 @@ Ray <- ray_class("Ray", Iterable, function(cl) {
     NULL
   })
   getter(cl, "MOVE", function() {
-    to <- self$turns
-    if (truthy(eq(to, NULL))) {
+    if (truthy(eq(self$steps, NULL))) {
       self$leaving$grow
-      made <- self$steps
-      if (truthy((!eq(made, NULL)))) {
-        self$hand(made)
-      }
-      return(NULL)
     }
-    return(self$hand(to))
-    NULL
-  })
-  getter(cl, "SETTLE", function() {
-    return(self$settle)
+    return(self$hand(self$steps))
     NULL
   })
 })
@@ -494,6 +492,80 @@ Vertex <- ray_class("Vertex", Ray, function(cl) {
     NULL
   })
   field(cl, "returning", function() FALSE)
+  getter(cl, "lights_around", function() {
+    g <- self$world$geometry
+    dark <- filt(self$rays, function(r = NULL, ...) {
+      return((if (truthy(.x <- (!truthy(r$active)))) (!truthy(elem(self$rays, g$opposite(r$exit))$active)) else .x))
+      NULL
+    })
+    ahead <- filt(m_map(dark, function(r = NULL, ...) {
+      return(r$steps)
+      NULL
+    }), function(r = NULL, ...) {
+      return((!eq(r, NULL)))
+      NULL
+    })
+    if (truthy((if (truthy(.x <- m_empty(dark))) .x else m_some(ahead, function(r = NULL, ...) {
+      return(r$active)
+      NULL
+    })))) {
+      return(FALSE)
+    }
+    .r <- for_each(ahead, function(r) {
+      .set(r, "given", TRUE)
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    return(TRUE)
+    NULL
+  })
+  getter(cl, "trade", function() {
+    all <- self$world$geometry$trades
+    order <- rng(len(all))
+    .r <- for_range(len(all), function(i) {
+      j <- r_add(i, m_floor((r_mul(self$world$random$v_next, (r_sub(len(all), i))))))
+      k <- elem(order, i)
+      set_at(order, i, elem(order, j))
+      set_at(order, j, k)
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    lit <- m_map(self$rays, function(r = NULL, ...) {
+      return(r$active)
+      NULL
+    })
+    .r <- for_each(order, function(k) {
+      if (truthy(lt(self$world$random$v_next, 0.5))) {
+        w <- elem(all, k)
+        if (truthy((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- elem(lit, elem(w, 0)))) elem(lit, elem(w, 1)) else .x))) (!truthy(elem(lit, elem(w, 2)))) else .x))) (!truthy(elem(lit, elem(w, 3)))) else .x))) {
+          set_at(lit, elem(w, 0), FALSE)
+          set_at(lit, elem(w, 1), FALSE)
+          set_at(lit, elem(w, 2), TRUE)
+          set_at(lit, elem(w, 3), TRUE)
+        } else {
+          if (truthy((if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (!truthy(elem(lit, elem(w, 0)))))) (!truthy(elem(lit, elem(w, 1)))) else .x))) elem(lit, elem(w, 2)) else .x))) elem(lit, elem(w, 3)) else .x))) {
+            set_at(lit, elem(w, 0), TRUE)
+            set_at(lit, elem(w, 1), TRUE)
+            set_at(lit, elem(w, 2), FALSE)
+            set_at(lit, elem(w, 3), FALSE)
+          }
+        }
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .r <- for_each(self$rays, function(r) {
+      if (truthy((if (truthy(.x <- elem(lit, r$exit))) (!truthy(r$active)) else .x))) {
+        r$activate
+      }
+      if (truthy((if (truthy(.x <- (!truthy(elem(lit, r$exit))))) r$active else .x))) {
+        r$deactivate
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    NULL
+  })
   getter(cl, "stand_again", function() {
     back <- self
     keeper <- back$folded_into
@@ -511,9 +583,10 @@ Vertex <- ray_class("Vertex", Ray, function(cl) {
     NULL
   })
   getter(cl, "CREATE", function() {
-    self$unfold
-    m_each(self$rays)$activate
-    .set(self$world, "created", r_add(self$world$created, 1))
+    if (truthy(self$lights_around)) {
+      self$unfold
+      .set(self$world, "created", r_add(self$world$created, 1))
+    }
     NULL
   })
 })
@@ -605,7 +678,50 @@ Geometry <- ray_class("Geometry", Node, function(cl) {
     NULL
   })
   method(cl, "opposite", function(d = NULL, ...) {
-    return(m_index_of(self$offsets, neg(elem(self$offsets, d))))
+    v <- elem(self$offsets, d)
+    k <- len(filt(rng(d), function(e = NULL, ...) {
+      return(eq(elem(self$offsets, e), v))
+      NULL
+    }))
+    return(elem(filt(rng(self$DEG), function(e = NULL, ...) {
+      return(eq(elem(self$offsets, e), neg(v)))
+      NULL
+    }), k))
+    NULL
+  })
+  field(cl, "traded", function() NULL)
+  getter(cl, "trades", function() {
+    if (truthy((!eq(self$traded, NULL)))) {
+      return(self$traded)
+    }
+    pairs <- m_reduce(rng(self$DEG), lst(), function(out = NULL, a = NULL, ...) {
+      return(m_reduce(filt(rng(self$DEG), function(b = NULL, ...) {
+        return(gt(b, a))
+        NULL
+      }), out, function(o = NULL, b = NULL, ...) {
+        return(m_push(o, lst(a, b)))
+        NULL
+      }))
+      NULL
+    })
+    sum <- function(p = NULL, ...) {
+      return((r_add(elem(self$offsets, elem(p, 0)), elem(self$offsets, elem(p, 1))))$key)
+      NULL
+    }
+    self$traded <- m_reduce(rng(len(pairs)), lst(), function(out = NULL, i = NULL, ...) {
+      return(m_reduce(filt(rng(len(pairs)), function(j = NULL, ...) {
+        return(gt(j, i))
+        NULL
+      }), out, function(o = NULL, j = NULL, ...) {
+        p <- elem(pairs, i)
+        q <- elem(pairs, j)
+        apart <- (if (truthy(.x <- (if (truthy(.x <- (if (truthy(.x <- (!eq(elem(p, 0), elem(q, 0))))) (!eq(elem(p, 0), elem(q, 1))) else .x))) (!eq(elem(p, 1), elem(q, 0))) else .x))) (!eq(elem(p, 1), elem(q, 1))) else .x)
+        return((if (truthy((if (truthy(.x <- apart)) eq((sum)(p), (sum)(q)) else .x))) m_push(o, lst(elem(p, 0), elem(p, 1), elem(q, 0), elem(q, 1))) else o))
+        NULL
+      }))
+      NULL
+    })
+    return(self$traded)
     NULL
   })
   statik(cl, "shells", function(D = NULL, squared = NULL, ...) {
@@ -1067,6 +1183,9 @@ World <- ray_class("World", Node, function(cl) {
     if (!is.null(.r)) return(.r[[1]])
     self$untangle
     self$settle
+    if (truthy(self$handed)) {
+      self$land
+    }
     if (truthy((if (truthy(.x <- self$meets_at_points)) eq(rule$id, "/c") else .x))) {
       self$meet_at_points
     }
@@ -1146,6 +1265,23 @@ World <- ray_class("World", Node, function(cl) {
     if (!is.null(.r)) return(.r[[1]])
     NULL
   })
+  field(cl, "pushes", function() TRUE)
+  field(cl, "handed", function() FALSE)
+  getter(cl, "land", function() {
+    .r <- for_each(self$vertices, function(v) {
+      .r <- for_each(v$rays, function(r) {
+        r$settle
+        .set(r, "incoming", lst())
+        .set(r, "going", NULL)
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    self$handed <- FALSE
+    NULL
+  })
   getter(cl, "settle", function() {
     .r <- for_each(self$vertices, function(v) {
       if (truthy(v$returning)) {
@@ -1163,8 +1299,31 @@ World <- ray_class("World", Node, function(cl) {
     .r <- for_each(self$vertices, function(v) {
       .r <- for_each(v$offers, function(b) {
         if (truthy((if (truthy(.x <- eq(v$chose, b))) eq(b$chose, v) else .x))) {
-          v$hold(b)
-          self$folded <- r_add(self$folded, 1)
+          if (truthy((if (truthy(.x <- self$pushes)) (!eq(b$source, NULL)) else .x))) {
+            if (truthy(eq(v$source, NULL))) {
+              .set(b$source, "momentum", r_add(b$source$momentum, m_first(filt(b$rays, function(r = NULL, ...) {
+                return(eq((if (is.null(.y <- r$terminal$across)) NULL else .y$vertex), v))
+                NULL
+              }))$along))
+            }
+          } else {
+            if (truthy((!truthy(((if (truthy(.x <- (if (truthy(.x <- self$pushes)) (!eq(v$source, NULL)) else .x))) (!eq(b$source, NULL)) else .x)))))) {
+              v$hold(b)
+              self$folded <- r_add(self$folded, 1)
+            }
+          }
+        }
+        CONTINUE
+      })
+      if (!is.null(.r)) return(.r[[1]])
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    .r <- for_each(self$vertices, function(v) {
+      .r <- for_each(v$rays, function(r) {
+        if (truthy(r$given)) {
+          r$activate
+          .set(r, "given", FALSE)
         }
         CONTINUE
       })
@@ -1358,6 +1517,49 @@ Source <- ray_class("Source", Node, function(cl) {
   method(cl, "choose mass", function(...) stop("the choice mass is not defined by anyone"))
   method(cl, "emits", function(exit = NULL, ...) {
     return((if (truthy(.x <- (choose_(self, "emit?"))(exit))) (!eq(self$moved_along, exit)) else .x))
+    NULL
+  })
+  getter(cl, "move", function() {
+    g <- self$world$geometry
+    self$advance <- r_add(self$advance, self$velocity(0))
+    far <- m_most(filt(rng(g$DEG), function(d = NULL, ...) {
+      return(ge(self$advance$dot(elem(g$offsets, d)), elem(g$offsets, d)$dot(elem(g$offsets, d))))
+      NULL
+    }), function(d = NULL, ...) {
+      return(self$advance$dot(elem(g$offsets, d)))
+      NULL
+    })
+    if (truthy(eq(far, NULL))) {
+      return(NULL)
+    }
+    d <- elem(far, 0)
+    there <- m_map(self$cells, function(c = NULL, ...) {
+      return((if (is.null(.y <- elem(c$rays, d)$terminal$across)) NULL else .y$vertex))
+      NULL
+    })
+    if (truthy((!truthy(m_every(there, function(v = NULL, ...) {
+      return((if (truthy(.x <- (!eq(v, NULL)))) ((if (truthy(.x <- eq(v$source, NULL))) .x else eq(v$source, self))) else .x))
+      NULL
+    }))))) {
+      return(NULL)
+    }
+    .r <- for_each(self$cells, function(c) {
+      .set(c, "source", NULL)
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    self$cells <- there
+    .r <- for_each(self$cells, function(c) {
+      .set(c, "source", self)
+      if (truthy((!truthy(c$alive)))) {
+        .set(c, "returning", TRUE)
+      }
+      CONTINUE
+    })
+    if (!is.null(.r)) return(.r[[1]])
+    self$advance <- r_sub(self$advance, elem(g$offsets, d))
+    self$stepped <- TRUE
+    self$moved_along <- d
     NULL
   })
   method(cl, "ahead", function(d = NULL, ...) {
@@ -6902,7 +7104,8 @@ Prover <- ray_class("Prover", Node, function(cl) {
     medium <- s$get("isotropic", "\\delta")
     create <- Prover$source_of("Vertex.CREATE")
     lit <- Prover$source_of("Boundary.activate")
-    every_way <- (if (truthy(.x <- m_contains(create, "rays.each.activate"))) .x else m_contains(create, "rays.for("))
+    around <- m_contains(create, "lights_around")
+    every_way <- (if (truthy(.x <- (if (truthy(.x <- m_contains(create, "rays.each.activate"))) .x else m_contains(create, "rays.for(")))) .x else around)
     one_a_way <- (if (truthy(.x <- m_contains(lit, "= true"))) (!truthy(m_contains(lit, "+"))) else .x)
     if (truthy((!truthy(((if (truthy(.x <- (if (truthy(.x <- every_way)) one_a_way else .x))) (!eq(medium, NULL)) else .x)))))) {
       (fail)("the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: " %+% text_of(create) %+% ") and a way holds one ray (Boundary.activate: " %+% text_of(lit) %+% ")")
@@ -6910,7 +7113,8 @@ Prover <- ray_class("Prover", Node, function(cl) {
     st <- self$population_said
     .set(st, "upon", lst(medium$fact$key))
     create_s <- m_join(m_split(create, "\n"), "; ")
-    .set(st, "working", m_concat(lst("Vertex.CREATE: " %+% text_of(create_s) %+% " - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " %+% text_of(lit) %+% " - a way is lit or not, it holds no count"), st$working))
+    alike <- (if (truthy(around)) "both ways of every line dark at a point lit alike (Vertex.lights_around)" else "every way of a point lit alike")
+    .set(st, "working", m_concat(lst("Vertex.CREATE: " %+% text_of(create_s) %+% " - " %+% text_of(alike) %+% "", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " %+% text_of(lit) %+% " - a way is lit or not, it holds no count"), st$working))
     return(st)
     NULL
   })
@@ -7528,6 +7732,12 @@ Prover <- ray_class("Prover", Node, function(cl) {
     NULL
   })
   method(cl, "ways_at", function(one = NULL, behind = NULL, ...) {
+    if (truthy((!truthy(m_some(self$infos, function(t = NULL, ...) {
+      return(t$kernel)
+      NULL
+    }))))) {
+      return(NULL)
+    }
     draws <- Prover$source_of("Ray.turns")
     folding <- Prover$source_of("Vertex.fold")
     if (truthy((if (truthy(.x <- (!truthy(((if (truthy(.x <- m_contains(draws, "folds"))) .x else m_contains(draws, "worth"))))))) .x else (!truthy(m_contains(folding, "folds[d] + 1")))))) {
@@ -8915,7 +9125,10 @@ Prover <- ray_class("Prover", Node, function(cl) {
     locals <- (if (truthy(eq(rec, NULL))) NULL else self$every_local(rec, settled))
     at_ <- (if (truthy(eq(locals, NULL))) NULL else self$at_time(locals))
     follow <- (if (truthy(eq(locals, NULL))) NULL else self$following(locals))
-    lean_ <- (if (truthy(eq(locals, NULL))) NULL else self$lean(locals))
+    lean_ <- (if (truthy((if (truthy(.x <- eq(locals, NULL))) .x else (!truthy(m_some(self$infos, function(t = NULL, ...) {
+      return(t$kernel)
+      NULL
+    })))))) NULL else self$lean(locals))
     bal <- (if (truthy(eq(locals, NULL))) NULL else self$balance(locals, s))
     big_s <- (if (truthy(eq(bal, NULL))) NULL else self$record_S(locals, folded))
     mass_eq <- m_first(filt(model, function(x = NULL, ...) {
@@ -22657,7 +22870,7 @@ EndCard <- ray_class("EndCard", Painter, function(cl) {
 GTheory <- ray_class("G", Theory, function(cl) {
   field(cl, "name", function() "G")
   getter(cl, "lattice", function() {
-    return(g_BCC8())
+    return(g_EVEN24())
     NULL
   })
   method(cl, "beside", function(step = NULL, ...) {
@@ -22678,23 +22891,20 @@ GTheory <- ray_class("G", Theory, function(cl) {
     return(x$MOVE)
     NULL
   }))
-  static_field(cl, "rule 4", function() Rule$new(`id` = "/4", `name` = "Arrival", `rate` = NULL, `over` = "Ray", `single` = false, `where` = NULL, `source` = "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\"", `body` = function(x = NULL, ...) {
-    return(x$SETTLE)
+  static_field(cl, "rule t", function() Rule$new(`id` = "/t", `name` = "Refraction", `rate` = "ν", `over` = "Vertex", `single` = true, `where` = NULL, `source` = "\"rule /t \\\"Refraction\\\" | ν (x: Vertex) => x.trade\"", `body` = function(x = NULL, ...) {
+    return(x$trade)
     NULL
   }))
-  static_field(cl, "rule 2", function() Rule$new(`id` = "/2", `name` = "Creation", `rate` = "ν", `over` = "Vertex", `single` = true, `where` = function(it = NULL, ...) {
-    return(it$neutral)
-    NULL
-  }, `source` = "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"", `body` = function(x = NULL, ...) {
+  static_field(cl, "rule 2", function() Rule$new(`id` = "/2", `name` = "Creation", `rate` = "ν", `over` = "Vertex", `single` = true, `where` = NULL, `source` = "\"rule /2 \\\"Creation\\\" | ν (x: Vertex) => x.CREATE\"", `body` = function(x = NULL, ...) {
     return(x$CREATE)
     NULL
   }))
   static_field(cl, "rule S.1", function() Rule$new(`id` = "/S.1", `name` = "Emission", `rate` = NULL, `over` = "Boundary", `single` = true, `where` = function(it = NULL, ...) {
     return((if (truthy(.x <- it$emits)) it$vertex$source$spare else .x))
     NULL
-  }, `source` = "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray.steps\\n  if out != None { ... }\\n}\"", `body` = function(x = NULL, ...) {
+  }, `source` = "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray\\n  if out != None { ... }\\n}\"", `body` = function(x = NULL, ...) {
     s <- x$vertex$source
-    out <- x$ray$steps
+    out <- x$ray
     if (truthy((!eq(out, NULL)))) {
       out$activate
       .set(s, "momentum", r_sub(s$momentum, x$ray$along))
@@ -22706,7 +22916,7 @@ GTheory <- ray_class("G", Theory, function(cl) {
     if (truthy(eq(id, "rule.annihilation"))) {
       return(Strip$of(id, "two rays meet on the edge between two points and annihilate, leaving one neutral point - the other folded into it, and which way it was kept (G/1)", self, lst("/1"), lst(Strip$meeting), ink))
     }
-    return(Strip$of(id, "a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards", self, lst("/2"), lst(function(t = NULL, ...) {
+    return(Strip$of(id, "a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards", self, lst("/2"), lst(function(t = NULL, ...) {
       return(Strip$left(t, Strip$meeting, lst("/1")))
       NULL
     }), ink))
@@ -22719,11 +22929,11 @@ GTheory <- ray_class("G", Theory, function(cl) {
     Strip$light(w, 0, 1)
     lanes <- m_concat(lst(Strip$lane(w, ink)), m_map(rng(8), function(t = NULL, ...) {
       Strip$begin(w)
-      Strip$run(w, lst("/c", "/4"))
+      Strip$run(w, lst("/c"))
       return(Strip$lane(w, ink))
       NULL
     }))
-    return(Strip$tell("rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes, ink))
+    return(Strip$tell("rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)", lanes, ink))
     NULL
   })
   getter(cl, "annihilation_film", function() {
@@ -22735,13 +22945,13 @@ GTheory <- ray_class("G", Theory, function(cl) {
     Strip$light(w, 8, r_sub(0, 1))
     lanes <- m_concat(lst(Strip$lane(w, ink)), m_map(rng(6), function(t = NULL, ...) {
       Strip$begin(w)
-      Strip$run(w, lst("/1", "/c", "/4"))
+      Strip$run(w, lst("/1", "/c"))
       return(Strip$lane(w, ink))
       NULL
     }))
     .set(ink, "centre", 0)
     .set(ink, "span", 5.2)
-    return(Strip$tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes, ink))
+    return(Strip$tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)", lanes, ink))
     NULL
   })
   getter(cl, "creation_film", function() {
@@ -22761,7 +22971,7 @@ GTheory <- ray_class("G", Theory, function(cl) {
     (hold)(Strip$lane(w, ink), 20)
     .r <- for_range(5, function(t) {
       Strip$begin(w)
-      Strip$run(w, lst("/1", "/c", "/4"))
+      Strip$run(w, lst("/1", "/c"))
       if (truthy(m_some(w$vertices, function(v = NULL, ...) {
         return((!truthy(v$alive)))
         NULL
@@ -22798,7 +23008,7 @@ GTheory <- ray_class("G", Theory, function(cl) {
     if (!is.null(.r)) return(.r[[1]])
     .set(ink, "centre", 0.5)
     .set(ink, "span", 5.2)
-    return(Strip$tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes, ink, 2))
+    return(Strip$tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)", lanes, ink, 2))
     NULL
   })
   getter(cl, "emission_film", function() {
@@ -22809,7 +23019,7 @@ GTheory <- ray_class("G", Theory, function(cl) {
     w$add(Scripted$new(at = Vector$new(components = lst(8)), plan = lst("", "+", "-", "", "+-", "", "+", "-"), weight = 1))
     lanes <- m_concat(lst(Strip$lane(w, ink)), m_map(rng(8), function(t = NULL, ...) {
       Strip$begin(w)
-      Strip$run(w, lst("/c", "/4"))
+      Strip$run(w, lst("/c"))
       moved <- Strip$lane(w, ink)
       Strip$run(w, lst("/S.1"))
       now <- Strip$lane(w, ink)
@@ -22817,14 +23027,14 @@ GTheory <- ray_class("G", Theory, function(cl) {
       return(now)
       NULL
     }))
-    return(Strip$tell("rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)", lanes, ink))
+    return(Strip$tell("rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)", lanes, ink))
     NULL
   })
   getter(cl, "transport_film", function() {
     ink <- Ink$new()
     .set(ink, "every", TRUE)
     .set(ink, "top", 36)
-    return(Strip$tell("rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)", self$transport_lanes(ink), ink))
+    return(Strip$tell("rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)", self$transport_lanes(ink), ink))
     NULL
   })
   method(cl, "transport_lanes", function(ink = NULL, ...) {
@@ -22834,7 +23044,7 @@ GTheory <- ray_class("G", Theory, function(cl) {
     .set(s, "momentum", Vector$new(components = lst(1)))
     return(m_concat(lst(Strip$lane(w, ink)), m_map(rng(9), function(t = NULL, ...) {
       Strip$begin(w)
-      Strip$run(w, lst("/c", "/4"))
+      Strip$run(w, lst("/c"))
       moved <- Strip$lane(w, ink)
       Strip$run(w, lst("/S.1"))
       emitted <- Strip$emitting(moved, Strip$lane(w, ink))
@@ -23454,62 +23664,26 @@ GTheory <- ray_class("G", Theory, function(cl) {
   static_field(cl, "rule S.v", function() Rule$new(`id` = "/S.v", `name` = "Transport", `rate` = NULL, `over` = "Source", `single` = true, `where` = function(it = NULL, ...) {
     return(it$moves)
     NULL
-  }, `source` = "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => {\\n  u := x.cells.first.potential\\n  x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))\\n  x.advance = x.advance + x.velocity(u)\\n  g := x.world.geometry\\n  d := Array.range(g.DEG).most((e) => x.advance.along(g.V(e)))[1]\\n  if x.advance.along(g.V(d)) >= g.steps(d) { ... }\\n}\"", `body` = function(x = NULL, ...) {
-    u <- m_first(x$cells)$potential
-    .set(x, "momentum", r_add(x$momentum, r_mul(m_first(x$cells)$sinks, (r_div(r_mul(x$mass, (r_sub(1, r_mul(2, u)))), x$standing(u))))))
-    .set(x, "advance", r_add(x$advance, x$velocity(u)))
-    g <- x$world$geometry
-    d <- elem(m_most(rng(g$DEG), function(e = NULL, ...) {
-      return(x$advance$along(g$V(e)))
-      NULL
-    }), 1)
-    if (truthy(ge(x$advance$along(g$V(d)), g$steps(d)))) {
-      there <- x$ahead(d)
-      if (truthy((if (truthy(.x <- m_every(there, function(v = NULL, ...) {
-        return((!eq(v, NULL)))
-        NULL
-      }))) m_every(there, function(v = NULL, ...) {
-        return((if (truthy(.x <- v$vacuum)) .x else eq(v$source, x)))
-        NULL
-      }) else .x))) {
-        .r <- for_each(x$cells, function(c) {
-          .set(c, "source", NULL)
-          CONTINUE
-        })
-        if (!is.null(.r)) return(.r[[1]])
-        .set(x, "cells", there)
-        .r <- for_each(x$cells, function(c) {
-          .set(c, "source", x)
-          CONTINUE
-        })
-        if (!is.null(.r)) return(.r[[1]])
-        .set(x, "advance", r_sub(x$advance, r_mul(g$V(d), g$steps(d))))
-        lean <- m_first(x$cells)$drift(d)
-        .set(x, "advance", r_add(x$advance, lean))
-        .set(x, "momentum", r_mul((r_add(x$momentum$unit, lean))$unit, x$momentum$norm))
-        .set(x, "stepped", TRUE)
-        .set(x, "moved_along", d)
-      }
-    }
+  }, `source` = "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => x.move\"", `body` = function(x = NULL, ...) {
+    return(x$move)
     NULL
   }))
 })
 G <- theory(GTheory)
 
-.set(G, "equation", Node$new(latex = "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", terms = lst(
-    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("2", function(s) 2), draws = NULL, needs = 2, outside = false, settles = false, share = at("s.F", function(s) s$F), asked = at("s.F", function(s) s$F), around = at("1", function(s) 1), rays = at("-2", function(s) neg(2)), space = at("0", function(s) 0), folds = at("1", function(s) 1))),
-    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 2, outside = false, settles = false, share = at("(1 - s.ρ) * s.F", function(s) r_mul((r_sub(1, s$ρ)), s$F)), asked = at("s.F", function(s) s$F), around = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("1 - s.ω", function(s) r_sub(1, s$ω)), draws = NULL, needs = 2, outside = false, settles = false, share = at("(1 - s.ρ) * s.F", function(s) r_mul((r_sub(1, s$ρ)), s$F)), asked = at("s.F", function(s) s$F), around = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 2, outside = false, settles = false, share = at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", function(s) r_mul((r_mul(s$μ, (r_sub(1, (r_sub(1, r_mul(s$ξ, s$ξ))))))), s$F)), asked = at("s.F", function(s) s$F), around = at("s.μ * (1 - (1 - s.ξ * s.ξ))", function(s) r_mul(s$μ, (r_sub(1, (r_sub(1, r_mul(s$ξ, s$ξ))))))), rays = at("0", function(s) 0), space = at("-1", function(s) neg(1)), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/c", rate = "σ", name = "Movement", over = "Ray", where = Node$new(source = "active"), source = "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = "σ", degree = 1, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = true, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 1, outside = false, settles = false, share = at("1 - s.ω", function(s) r_sub(1, s$ω)), asked = at("1", function(s) 1), around = at("1 - s.ω", function(s) r_sub(1, s$ω)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/c", rate = "σ", name = "Movement", over = "Ray", where = Node$new(source = "active"), source = "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = "σ", degree = 1, outside = false, settles = false, transport = true, leans = "S_f", turned = "way", doing = Node$new(carries = true, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 1, outside = false, settles = false, share = at("s.ω", function(s) s$ω), asked = at("1", function(s) 1), around = at("s.ω", function(s) s$ω), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/4", rate = NULL, name = "Arrival", over = "Ray", where = NULL, source = "rule /4 \"Arrival\" (x: Ray) => x.SETTLE"), rate = NULL, degree = 0, outside = false, settles = true, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = true, share = at("1", function(s) 1), asked = at("1", function(s) 1), around = at("1", function(s) 1), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = true, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("1", function(s) 1), rays = at("s.DEG", function(s) s$DEG), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", function(s) r_mul(s$DEG, (r_mul((r_sub(1, s$ω)), (r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))))))), draws = NULL, needs = 0, outside = false, settles = false, share = at("s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", function(s) r_mul(r_div(s$n_f, s$DEG), (r_pow((r_sub(1, s$ρ)), s$DEG)))), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("s.n_f / s.DEG", function(s) r_div(s$n_f, s$DEG)), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("-s.DEG", function(s) neg(s$DEG)))),
-    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("1 - (s.η * s.h + 1 - s.η)", function(s) r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))), draws = NULL, needs = 0, outside = false, settles = false, share = at("(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", function(s) r_mul((r_sub(r_add(r_mul(s$η, s$h), 1), s$η)), (r_pow((r_sub(1, s$ρ)), s$DEG)))), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("s.η * s.h + 1 - s.η", function(s) r_sub(r_add(r_mul(s$η, s$h), 1), s$η)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("s.DEG", function(s) s$DEG), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", function(s) r_mul((r_mul((r_sub(1, s$ω)), (r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))))), (r_pow((r_sub(1, s$ρ)), s$DEG)))), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", function(s) r_mul((r_sub(1, s$ω)), (r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))))), rays = at("0", function(s) 0), space = at("s.DEG", function(s) s$DEG), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = Node$new(source = "neutral"), source = "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", function(s) r_mul((r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))), (r_pow((r_sub(1, s$ρ)), s$DEG)))), asked = at("(1 - s.ρ) ^ s.DEG", function(s) r_pow((r_sub(1, s$ρ)), s$DEG)), around = at("1 - (s.η * s.h + 1 - s.η)", function(s) r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
-    Node$new(rule = Node$new(id = "/S.1", rate = NULL, name = "Emission", over = "Boundary", where = Node$new(source = "emits & vertex.source.spare"), source = "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"), rate = NULL, degree = 0, outside = true, settles = false, transport = false, leans = "S_f", turned = "way", doing = Node$new(carries = false, sets = true, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = true, settles = false, share = at("s.ω * (1 - s.β)", function(s) r_mul(s$ω, (r_sub(1, s$β)))), asked = at("1 - s.β", function(s) r_sub(1, s$β)), around = at("s.ω", function(s) s$ω), rays = at("1", function(s) 1), space = at("0", function(s) 0), folds = at("0", function(s) 0)))
+.set(G, "equation", Node$new(latex = " = - 2 \\sigma F n^{2} + \\paren{\\bar{DEG} \\paren{1 - \\rho}^{4} \\paren{1 - \\paren{1 - \\rho}^{2} \\paren{1 - \\paren{1 - \\rho}^{2}}}^{\\paren{\\frac{\\bar{DEG}}{2} - 1}}} \\nu + l.\\bar{m} + 0", terms = lst(
+    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("2", function(s) 2), draws = NULL, needs = 2, outside = false, settles = false, share = at("s.F", function(s) s$F), asked = at("s.F", function(s) s$F), around = at("1", function(s) 1), rays = at("-2", function(s) neg(2)), space = at("0", function(s) 0), folds = at("1", function(s) 1))),
+    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 2, outside = false, settles = false, share = at("(1 - s.ρ) * s.F", function(s) r_mul((r_sub(1, s$ρ)), s$F)), asked = at("s.F", function(s) s$F), around = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("1", function(s) 1), draws = NULL, needs = 2, outside = false, settles = false, share = at("(1 - s.ρ) * s.F", function(s) r_mul((r_sub(1, s$ρ)), s$F)), asked = at("s.F", function(s) s$F), around = at("1 - s.ρ", function(s) r_sub(1, s$ρ)), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/1", rate = "σ", name = "Annihilation", over = "Edge", where = Node$new(source = "active"), source = "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = "σ", degree = 2, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 2, outside = false, settles = false, share = at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", function(s) r_mul((r_mul(s$μ, (r_sub(1, (r_sub(1, r_mul(s$ξ, s$ξ))))))), s$F)), asked = at("s.F", function(s) s$F), around = at("s.μ * (1 - (1 - s.ξ * s.ξ))", function(s) r_mul(s$μ, (r_sub(1, (r_sub(1, r_mul(s$ξ, s$ξ))))))), rays = at("0", function(s) 0), space = at("-1", function(s) neg(1)), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/c", rate = "σ", name = "Movement", over = "Ray", where = Node$new(source = "active"), source = "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = "σ", degree = 1, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = true, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 1, outside = false, settles = false, share = at("1", function(s) 1), asked = at("1", function(s) 1), around = at("1", function(s) 1), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = NULL, source = "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = true, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("1", function(s) 1), asked = at("1", function(s) 1), around = at("1", function(s) 1), rays = at("s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)", function(s) r_mul(r_mul(s$DEG, r_pow((r_sub(1, s$ρ)), 4)), r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_sub(r_div(s$DEG, 2), 1))))), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = NULL, source = "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("s.DEG * (((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)))", function(s) r_mul(s$DEG, (r_mul((r_mul((r_sub(1, s$ω)), (r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))))), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))))), draws = NULL, needs = 0, outside = false, settles = false, share = at("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", function(s) r_mul(r_div(s$n_f, s$DEG), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))), asked = at("1", function(s) 1), around = at("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", function(s) r_mul(r_div(s$n_f, s$DEG), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))), rays = at("0", function(s) 0), space = at("0", function(s) 0), folds = at("-s.DEG", function(s) neg(s$DEG)))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = NULL, source = "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", function(s) r_mul((r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))), draws = NULL, needs = 0, outside = false, settles = false, share = at("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", function(s) r_mul((r_sub(r_add(r_mul(s$η, s$h), 1), s$η)), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))), asked = at("1", function(s) 1), around = at("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", function(s) r_mul((r_sub(r_add(r_mul(s$η, s$h), 1), s$η)), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = NULL, source = "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("s.DEG", function(s) s$DEG), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", function(s) r_mul((r_mul((r_sub(1, s$ω)), (r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))))), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))), asked = at("1", function(s) 1), around = at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", function(s) r_mul((r_mul((r_sub(1, s$ω)), (r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))))), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))), rays = at("0", function(s) 0), space = at("s.DEG", function(s) s$DEG), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/2", rate = "ν", name = "Creation", over = "Vertex", where = NULL, source = "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = "ν", degree = 0, outside = false, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = false, grown = true, trades = false, grew = at("1", function(s) 1), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = false, settles = false, share = at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", function(s) r_mul((r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))), asked = at("1", function(s) 1), around = at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", function(s) r_mul((r_sub(1, (r_sub(r_add(r_mul(s$η, s$h), 1), s$η)))), (r_sub(r_pow((r_sub(1, r_mul(r_pow((r_sub(1, s$ρ)), 2), (r_sub(1, r_pow((r_sub(1, s$ρ)), 2)))))), (r_div(s$DEG, 2))), r_pow((r_sub(1, r_pow((r_sub(1, s$ρ)), 2))), (r_div(s$DEG, 2))))))), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/S.1", rate = NULL, name = "Emission", over = "Boundary", where = Node$new(source = "emits & vertex.source.spare"), source = "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}"), rate = NULL, degree = 0, outside = true, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = true, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = true, settles = false, share = at("1 - s.β", function(s) r_sub(1, s$β)), asked = at("1 - s.β", function(s) r_sub(1, s$β)), around = at("1", function(s) 1), rays = at("1", function(s) 1), space = at("0", function(s) 0), folds = at("0", function(s) 0))),
+    Node$new(rule = Node$new(id = "/S.v", rate = NULL, name = "Transport", over = "Source", where = Node$new(source = "moves"), source = "rule /S.v \"Transport\" (x: Source{moves}) => x.move"), rate = NULL, degree = 0, outside = true, settles = false, transport = false, leans = NULL, turned = "kept", doing = Node$new(carries = false, sets = false, grown = false, trades = false, grew = at("0", function(s) 0), grew_apart = at("0", function(s) 0), draws = NULL, needs = 0, outside = true, settles = false, share = at("0", function(s) 0), asked = at("1", function(s) 1), around = at("0", function(s) 0), rays = at("0", function(s) 0), space = at("1", function(s) 1), folds = at("0", function(s) 0)))
 )))
 
 g_LINE2 <- lazy_constant(function() Geometry$shells(1, lst(1)))
@@ -23520,11 +23694,12 @@ g_FCC12 <- lazy_constant(function() Geometry$shells(3, lst(2)))
 g_CUBIC18 <- lazy_constant(function() Geometry$shells(3, lst(1, 2)))
 g_CUBIC26 <- lazy_constant(function() Geometry$shells(3, lst(1, 2, 3)))
 g_BCC8 <- lazy_constant(function() Geometry$shells(3, lst(3)))
+g_EVEN24 <- lazy_constant(function() Geometry$new(name = "even-24", offsets = m_concat(m_concat(g_FCC12()$offsets, g_CUBIC6()$offsets), g_CUBIC6()$offsets)))
 g_sep2 <- lazy_constant(function() ", ")
 g_plus <- lazy_constant(function() " + ")
 g_ind2 <- lazy_constant(function() "  ")
 g_nl0 <- lazy_constant(function() "\n")
-g_METHOD_SOURCES <- lazy_constant(function() "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)")
+g_METHOD_SOURCES <- lazy_constant(function() "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nif this.lights_around { ... }\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)")
 
 })
 .onLoad <- function(libname, pkgname) eval(.physics, asNamespace(pkgname))

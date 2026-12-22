@@ -138,7 +138,8 @@ There is **no** `let` and **no** `when` (the old `G.ray` had them; they are wron
   and `terminal` (towards the neighbour); an `Edge` joins the terminal ends of the two opposite rays
   of neighbouring points; `active`/`arriving` live on `Boundary`; `Ray.active = initial.active &
   terminal.active`; `Ray.activate` sets both; a meeting is `Edge{active}` (both ends).
-- Emission lights the **neighbour's** same-heading ray (`x.ray.steps.activate`), never the cell's own.
+- Emission lights the body's **own** ray on that heading (`out := x.ray`, G/S.1), which steps off it the next tick;
+  its own rays meet what comes in at its own points. (Until 2026-12-22 it lit the neighbour's, `x.ray.steps`.)
 - **GPU backends only run the continuous model** (phase 2). Phase 1 backends are CPU, per language.
 - A rule body may fill a definable slot: `rule /S.1 "Emission" (x) => { ... choose ... }` in another
   project (see `implementation/examples/`).
@@ -169,8 +170,13 @@ Graph words (methods on Vertex / Ray / Boundary in `Theory.ray`), meanings fixed
 |---|---|
 | `a.fold(b)` | a meeting: record on `a` which exit `b` was behind (folds +1), and OFFER the swallow of `b` into `a` where both stand; `World.settle` takes it at the pass's end where each of the two went with the other, by the coin on their edge (space −1) |
 | `x.unfold` | clear `x`'s record, and hand back the point itself where `x` was folded away, its last held point where it stands — marked, standing again at the pass's end, once however many creations handed it back (space +1); with nothing to hand back, `grow` |
-| `r.hand(to)` | ray `r` steps onto boundary `to` as *arriving* (settled by the Arrival rule) |
+| `r.hand(to)` | ray `r` steps onto boundary `to` as *arriving*; the pass that handed it lands when it is over (`World.land`: every ray settles), so no rule of its own is needed. `to == None`: it is gone when the pass lands |
+| `r.behind` | the ray straight behind `r` at the same point: the way it came from |
+| `x.trade` | every trade `x`'s ways allow (`Geometry.trades`: two ways for two with the same sum of offsets), each on its own even coin, in an order drawn anew per point per tick (Fisher-Yates off the World's stream): two lit for two dark, or back. Worked on the point's own occupancy and written back once, so the pass's keep-lit-until-the-end rule does not see half a point |
+| `x.lights_around` | for every way of `x` dark with its way back dark too, the ray one step on along it (`r.steps`) is lit - all of them, or none where one is lit already; read off the pass as it began, lit in `World.settle` (`Ray.given`). Returns whether it lit (true where a line was dark and nothing blocked, even if every target was off the box) |
+| `s.move` | (Source) adds `velocity(0)` to `advance`; once `advance · o_d >= o_d · o_d` for some way (the largest such), every cell steps onto the point across exit d as one, a folded point landed on handed back (`returning`); never onto another body |
 | `x.grow` | make a new point past boundary `x` at the frontier |
+| `x.unfold if x.lights_around` | G/2 as the editor writes it: unfold only where it lit (a statement with a trailing `if`; the editor's Kernel lowers `lights_around` as a truth that is true inside its own branch) |
 | `this.leaving` | the boundary a ray exits by (its terminal) |
 | `this.facing` | the ray coming the other way across the same edge |
 | `this.steps` | the boundary reached by stepping straight on across the ray's own exit (c̄ = one step a tick, always) |
@@ -200,6 +206,11 @@ Graph words (methods on Vertex / Ray / Boundary in `Theory.ray`), meanings fixed
 - Geometries: `FCC12 := Geometry.nearest(3, 12)` — the `DEG` nearest integer offsets in Z^D by
   Euclidean distance, ties kept by shell. `nearest(2, 8)` = square-8, `nearest(3, 6)` = cubic-6.
   Weighted / icosahedral lattices need their own generator later.
+- `EVEN24 := Geometry(name: "even-24", offsets: FCC12.offsets ++ CUBIC6.offsets ++ CUBIC6.offsets)` - G's lattice since
+  2026-12-22: the six axis ways laid twice make the fourth moments those of a sphere (Σx⁴ = 3Σx²y²), so a kept heading
+  spreads alike every way. A way laid twice is paired with its way back copy for copy (`opposite(d)`: the k-th of a heading's
+  copies with the k-th of the way back). `Geometry.trades` lists the 531 trades (pairs of ways with equal offset sums, each pair
+  of pairs once), memoised on the geometry.
 
 ### Confirmed API (2026-09-10)
 
@@ -727,7 +738,7 @@ method body after loading.
   look: `ray_ink` (a program of the Ray, None = `Ink.NEUTRAL` - gravity has no polarity), `Ink.RED`
   (indianred) and `Ink.BLUE` (the panels' blue) for a theory that has one, and the alphas `behind
   front head dot line`. G declares `rule.annihilation` (/1 on a meeting), `rule.creation` (/2 on what
-  /1 left of the meeting); `rule.movement` is a film (below): /c then /4 on a lone ray, a tick at a time, from one end
+  /1 left of the meeting); `rule.movement` is a film (below): /c on a lone ray (landing as its pass ends), a tick at a time, from one end
   of a line to the other.
   **Source films** (`Strip.tell(id, what, lanes, ink)`): lanes held 40 frames a tick by `Unrolling`. A lane carries
   the nodes its sources own (`Lane.sources`, a square in `Ink.SOURCE`) and what they are doing (`Lane.says`, written
@@ -735,8 +746,8 @@ method body after loading.
   Source whose `plan[t]` says what it emits on tick t + 1 (`"+"`, `"-"`, both, `""`) and whose `weight` is its mass;
   `Strip.begin(w)` is `World.tick`'s prelude (tick counted, sources' action handed back) so a film can run some rules
   as a tick; `Strip.lit(was, now)` are the rays lit between two readings and `Strip.emitting(was, now)` says them in
-  words - read off the lanes, not the script. G declares `rule.movement` (/c /4 on one ray, no source, nothing said), `rule.emission` (/c /4 /S.1 on a held source) and
-  `rule.transport` (/c /4 /S.1 /S.v on a source carrying a quarter step a tick: labelled only when it steps or emits).
+  words - read off the lanes, not the script. G declares `rule.movement` (/c on one ray, no source, nothing said), `rule.emission` (/c /S.1 on a held source) and
+  `rule.transport` (/c /S.1 /S.v on a source carrying a quarter step a tick: labelled only when it steps or emits).
   Two rays side by side on one heading do not advance under /c (the second swap trades the points back), so the
   emission script never lights a way two ticks running.
   CENTRING: a strip's scale is its widest row (rays, their targets, and every point it draws); each lane of each row

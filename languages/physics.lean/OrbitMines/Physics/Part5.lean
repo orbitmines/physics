@@ -189,6 +189,74 @@ ray_impl_getter "unfold" : Vertex := do
   return ωnull
 ray_impl_field "returning" : Bool := do
   return false
+ray_impl_getter "lights_around" : Bool := do
+  let g_0 ← IO.mkRef (← ωget (← ωget self "world") "geometry")
+  let dark_0 ← IO.mkRef (← dot! (← ωget self "rays") rfilter ((fn! [r_2] do
+    if true then return (← ωandV (ωnotV (← ωget (← r_2.get) "active")) (do pure (ωnotV (← ωget (← ωelem (← ωget self "rays") (← call! (← g_0.get) "opposite" ((← ωget (← r_2.get) "exit")))) "active"))))
+    return ωnull)))
+  let ahead_0 ← IO.mkRef (← dot! (← dot! (← dark_0.get) rmap ((fn! [r_3] do
+    if true then return (← ωget (← r_3.get) "steps")
+    return ωnull))) rfilter ((fn! [r_2] do
+    if true then return (!ωisNull (← r_2.get))
+    return ωnull)))
+  if ωtruthy (← ωorV (← dot! (← dark_0.get) rempty ()) (do pure (← dot! (← ahead_0.get) rsome ((fn! [r_2] do
+    if true then return (← ωget (← r_2.get) "active")
+    return ωnull))))) then
+    if true then return false
+    pure ()
+  for e1 in (← ωitems (← ahead_0.get)) do
+    let r_1 ← IO.mkRef e1
+    (ωsetter (← r_1.get) "given") true
+    pure ()
+  Value.null |> ωsink
+  if true then return true
+  return ωnull
+ray_impl_getter "trade" : Value := do
+  let all_0 ← IO.mkRef (← ωget (← ωget (← ωget self "world") "geometry") "trades")
+  let order_0 ← IO.mkRef (← ωrrange (← dot! (← all_0.get) rlength ()))
+  for i1 in [0:ωrangeN (← dot! (← all_0.get) rlength ())] do
+    let i_1 ← IO.mkRef (ωnatF i1)
+    let j_1 ← IO.mkRef (← ωadd (← i_1.get) (← dot! ((← ωmul (← ωget (← ωget (← ωget self "world") "random") "next") ((← ωsub (← dot! (← all_0.get) rlength ()) (← i_1.get))))) rfloor ()))
+    let k_1 ← IO.mkRef (← ωelem (← order_0.get) (← i_1.get))
+    (ωatSetter (← order_0.get) (← i_1.get)) (← ωelem (← order_0.get) (← j_1.get))
+    (ωatSetter (← order_0.get) (← j_1.get)) (← k_1.get)
+    pure ()
+  Value.null |> ωsink
+  let lit_0 ← IO.mkRef (← dot! (← ωget self "rays") rmap ((fn! [r_2] do
+    if true then return (← ωget (← r_2.get) "active")
+    return ωnull)))
+  for e1 in (← ωitems (← order_0.get)) do
+    let k_1 ← IO.mkRef e1
+    if ωtruthy (← ωlt (← ωget (← ωget (← ωget self "world") "random") "next") 0.5) then
+      let w_1 ← IO.mkRef (← ωelem (← all_0.get) (← k_1.get))
+      if ωtruthy (← ωandV (← ωandV (← ωandV (← ωelem (← lit_0.get) (← ωelem (← w_1.get) (0 : Float))) (do pure (← ωelem (← lit_0.get) (← ωelem (← w_1.get) (1 : Float))))) (do pure (ωnotV (← ωelem (← lit_0.get) (← ωelem (← w_1.get) (2 : Float)))))) (do pure (ωnotV (← ωelem (← lit_0.get) (← ωelem (← w_1.get) (3 : Float)))))) then
+        (ωatSetter (← lit_0.get) (← ωelem (← w_1.get) (0 : Float))) false
+        (ωatSetter (← lit_0.get) (← ωelem (← w_1.get) (1 : Float))) false
+        (ωatSetter (← lit_0.get) (← ωelem (← w_1.get) (2 : Float))) true
+        (ωatSetter (← lit_0.get) (← ωelem (← w_1.get) (3 : Float))) true
+        pure ()
+      else
+        if ωtruthy (← ωandV (← ωandV (← ωandV (ωnotV (← ωelem (← lit_0.get) (← ωelem (← w_1.get) (0 : Float)))) (do pure (ωnotV (← ωelem (← lit_0.get) (← ωelem (← w_1.get) (1 : Float)))))) (do pure (← ωelem (← lit_0.get) (← ωelem (← w_1.get) (2 : Float))))) (do pure (← ωelem (← lit_0.get) (← ωelem (← w_1.get) (3 : Float))))) then
+          (ωatSetter (← lit_0.get) (← ωelem (← w_1.get) (0 : Float))) true
+          (ωatSetter (← lit_0.get) (← ωelem (← w_1.get) (1 : Float))) true
+          (ωatSetter (← lit_0.get) (← ωelem (← w_1.get) (2 : Float))) false
+          (ωatSetter (← lit_0.get) (← ωelem (← w_1.get) (3 : Float))) false
+          pure ()
+        pure ()
+      pure ()
+    pure ()
+  Value.null |> ωsink
+  for e1 in (← ωitems (← ωget self "rays")) do
+    let r_1 ← IO.mkRef e1
+    if ωtruthy (← ωandV (← ωelem (← lit_0.get) (← ωget (← r_1.get) "exit")) (do pure (ωnotV (← ωget (← r_1.get) "active")))) then
+      (← ωget (← r_1.get) "activate") |> ωsink
+      pure ()
+    if ωtruthy (← ωandV (ωnotV (← ωelem (← lit_0.get) (← ωget (← r_1.get) "exit"))) (do pure (← ωget (← r_1.get) "active"))) then
+      (← ωget (← r_1.get) "deactivate") |> ωsink
+      pure ()
+    pure ()
+  Value.null |> ωsink
+  return ωnull
 ray_impl_getter "stand_again" : Value := do
   let back_0 ← IO.mkRef self
   let keeper_0 ← IO.mkRef (← ωget (← back_0.get) "folded_into")
@@ -203,9 +271,10 @@ ray_impl_getter "grow" : Vertex := do
   if true then return (← dot! (← ωget self "world") rsplit (self))
   return ωnull
 ray_impl_getter "CREATE" : Value := do
-  (← ωget self "unfold") |> ωsink
-  (← ωget (← dot! (← ωget self "rays") reach ()) "activate") |> ωsink
-  (ωsetter (← ωget self "world") "created") (← ωadd (← ωget (← ωget self "world") "created") (1 : Float))
+  if ωtruthy (← ωget self "lights_around") then
+    (← ωget self "unfold") |> ωsink
+    (ωsetter (← ωget self "world") "created") (← ωadd (← ωget (← ωget self "world") "created") (1 : Float))
+    pure ()
   return ωnull
 end Vertex
 

@@ -65,6 +65,11 @@ ray_impl_field "going" : Ray := do
 ray_impl_getter "facing" : Ray := do
   if true then return (← ωgetOpt (← ωget (← ωget self "terminal") "across") "ray")
   return ωnull
+ray_impl_getter "behind" : Ray := do
+  if true then return (← ωelem (← ωget (← ωget self "vertex") "rays") (← call! (← ωget (← ωget (← ωget self "vertex") "world") "geometry") "opposite" ((← ωget self "exit"))))
+  return ωnull
+ray_impl_field "given" : Bool := do
+  return false
 ray_impl_getter "steps" : Ray := do
   let there_0 ← IO.mkRef (← ωgetOpt (← ωget (← ωget self "terminal") "across") "vertex")
   if true then return (← ωtern (ωtruthy (ωisNull (← there_0.get))) (do pure ωnull) (do pure (← ωelem (← ωget (← there_0.get) "rays") (← ωget self "exit"))))
@@ -116,7 +121,10 @@ ray_impl_method "exchange" (to_0 : Ray) : Ray := do
   if true then return (← straight_0.get)
   return ωnull
 ray_impl_method "hand" (to_0 : Ray) : Value := do
-  if true then return (← call! self "land" ((← call! self "exchange" ((← to_0.get)))))
+  (ωsetter (← ωget (← ωget self "vertex") "world") "handed") true
+  if ωtruthy (!ωisNull (← to_0.get)) then
+    (← call! self "land" ((← call! self "exchange" ((← to_0.get))))) |> ωsink
+    pure ()
   return ωnull
 ray_impl_method "land" (to_0 : Ray) : Value := do
   (← dot! (← ωget (← to_0.get) "incoming") rpush (self)) |> ωsink
@@ -152,19 +160,10 @@ ray_impl_getter "settle" : Value := do
   (ωsetter (← ωget self "terminal") "arriving") false
   return ωnull
 ray_impl_getter "MOVE" : Value := do
-  let to_0 ← IO.mkRef (← ωget self "turns")
-  if ωtruthy (ωisNull (← to_0.get)) then
+  if ωtruthy (ωisNull (← ωget self "steps")) then
     (← ωget (← ωget self "leaving") "grow") |> ωsink
-    let made_0 ← IO.mkRef (← ωget self "steps")
-    if ωtruthy (!ωisNull (← made_0.get)) then
-      (← call! self "hand" ((← made_0.get))) |> ωsink
-      pure ()
-    if true then return ωnull
     pure ()
-  if true then return (← call! self "hand" ((← to_0.get)))
-  return ωnull
-ray_impl_getter "SETTLE" : Value := do
-  if true then return (← ωget self "settle")
+  if true then return (← call! self "hand" ((← ωget self "steps")))
   return ωnull
 end Ray
 

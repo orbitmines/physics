@@ -78,6 +78,10 @@ end
   function facing(self::__class__)
     return (let q_ = across(terminal(self)); q_ === nothing ? nothing : ray(q_) end)
   end
+  function behind(self::__class__)
+    return getat(rays(vertex(self)), opposite(geometry(world(vertex(self))), exit(self)))
+  end
+  @field given::Bool = false
   function steps(self::__class__)
     there_0 = (let q_ = across(terminal(self)); q_ === nothing ? nothing : vertex(q_) end)
     return (truthy((there_0 == nothing)) ? (nothing) : (getat(rays(there_0), exit(self))))
@@ -128,7 +132,10 @@ end
     return straight_0
   end
   function hand(self::__class__, to_0 = nothing, _...)
-    return land(self, exchange(self, to_0))
+    world(vertex(self)).handed = true
+    if truthy((to_0 != nothing))
+      land(self, exchange(self, to_0))
+    end
   end
   function land(self::__class__, to_0 = nothing, _...)
     push(incoming(to_0), self)
@@ -162,19 +169,10 @@ end
     terminal(self).arriving = false
   end
   function MOVE(self::__class__)
-    to_0 = turns(self)
-    if truthy((to_0 == nothing))
+    if truthy((steps(self) == nothing))
       grow(leaving(self))
-      made_0 = steps(self)
-      if truthy((made_0 != nothing))
-        hand(self, made_0)
-      end
-      return nothing
     end
-    return hand(self, to_0)
-  end
-  function SETTLE(self::__class__)
-    return settle(self)
+    return hand(self, steps(self))
   end
 end
 
@@ -428,6 +426,66 @@ end
     return grow(self)
   end
   @field returning::Bool = false
+  function lights_around(self::__class__)
+    g_0 = geometry(world(self))
+    dark_0 = filter(rays(self), (function (r_2 = nothing, _...)
+      return (truthy(!(active(r_2))) && truthy(!(active(getat(rays(self), opposite(g_0, exit(r_2)))))))
+    end))
+    ahead_0 = filter(map(dark_0, (function (r_3 = nothing, _...)
+      return steps(r_3)
+    end)), (function (r_2 = nothing, _...)
+      return (r_2 != nothing)
+    end))
+    if truthy((truthy(empty(dark_0)) || truthy(some(ahead_0, (function (r_2 = nothing, _...)
+      return active(r_2)
+    end)))))
+      return false
+    end
+    for r_1 in items(ahead_0)
+      r_1.given = true
+    end
+    return true
+  end
+  function trade(self::__class__)
+    all_0 = trades(geometry(world(self)))
+    order_0 = rng(length(all_0))
+    for i1 in 0:(ceil(Int, Rt.num(length(all_0))) - 1)
+      i_1 = Float64(i1)
+      j_1 = (i_1 + floor(((next(random(world(self))) * ((length(all_0) - i_1))))))
+      k_1 = getat(order_0, i_1)
+      setat!(order_0, i_1, getat(order_0, j_1))
+      setat!(order_0, j_1, k_1)
+    end
+    lit_0 = map(rays(self), (function (r_2 = nothing, _...)
+      return active(r_2)
+    end))
+    for k_1 in items(order_0)
+      if truthy((next(random(world(self))) < 0.5))
+        w_1 = getat(all_0, k_1)
+        if truthy((truthy((truthy((truthy(getat(lit_0, getat(w_1, 0.0))) && truthy(getat(lit_0, getat(w_1, 1.0))))) && truthy(!(getat(lit_0, getat(w_1, 2.0)))))) && truthy(!(getat(lit_0, getat(w_1, 3.0))))))
+          setat!(lit_0, getat(w_1, 0.0), false)
+          setat!(lit_0, getat(w_1, 1.0), false)
+          setat!(lit_0, getat(w_1, 2.0), true)
+          setat!(lit_0, getat(w_1, 3.0), true)
+        else
+          if truthy((truthy((truthy((truthy(!(getat(lit_0, getat(w_1, 0.0)))) && truthy(!(getat(lit_0, getat(w_1, 1.0)))))) && truthy(getat(lit_0, getat(w_1, 2.0))))) && truthy(getat(lit_0, getat(w_1, 3.0)))))
+            setat!(lit_0, getat(w_1, 0.0), true)
+            setat!(lit_0, getat(w_1, 1.0), true)
+            setat!(lit_0, getat(w_1, 2.0), false)
+            setat!(lit_0, getat(w_1, 3.0), false)
+          end
+        end
+      end
+    end
+    for r_1 in items(rays(self))
+      if truthy((truthy(getat(lit_0, exit(r_1))) && truthy(!(active(r_1)))))
+        activate(r_1)
+      end
+      if truthy((truthy(!(getat(lit_0, exit(r_1)))) && truthy(active(r_1))))
+        deactivate(r_1)
+      end
+    end
+  end
   function stand_again(self::__class__)
     back_0 = self
     keeper_0 = folded_into(back_0)
@@ -442,9 +500,10 @@ end
     return split(world(self), self)
   end
   function CREATE(self::__class__)
-    unfold(self)
-    activate(each(rays(self)))
-    world(self).created = (created(world(self)) + 1.0)
+    if truthy(lights_around(self))
+      unfold(self)
+      world(self).created = (created(world(self)) + 1.0)
+    end
   end
 end
 
@@ -514,7 +573,40 @@ end
     return norm(getat(offsets(self), d_0))
   end
   function opposite(self::__class__, d_0 = nothing, _...)
-    return index_of(offsets(self), negated(getat(offsets(self), d_0)))
+    v_0 = getat(offsets(self), d_0)
+    k_0 = length(filter(rng(d_0), (function (e_2 = nothing, _...)
+      return (getat(offsets(self), e_2) == v_0)
+    end)))
+    return getat(filter(rng(DEG(self)), (function (e_2 = nothing, _...)
+      return (getat(offsets(self), e_2) == negated(v_0))
+    end)), k_0)
+  end
+  @field traded::List = nothing
+  function trades(self::__class__)
+    if truthy((traded(self) != nothing))
+      return traded(self)
+    end
+    pairs_0 = reduce(rng(DEG(self)), Any[], (function (out_2 = nothing, a_2 = nothing, _...)
+      return reduce(filter(rng(DEG(self)), (function (b_5 = nothing, _...)
+        return (b_5 > a_2)
+      end)), out_2, (function (o_4 = nothing, b_4 = nothing, _...)
+        return push(o_4, Any[a_2, b_4])
+      end))
+    end))
+    sum_0 = (function (p_1 = nothing, _...)
+      return key(((getat(offsets(self), getat(p_1, 0.0)) + getat(offsets(self), getat(p_1, 1.0)))))
+    end)
+    self.traded = reduce(rng(length(pairs_0)), Any[], (function (out_2 = nothing, i_2 = nothing, _...)
+      return reduce(filter(rng(length(pairs_0)), (function (j_5 = nothing, _...)
+        return (j_5 > i_2)
+      end)), out_2, (function (o_4 = nothing, j_4 = nothing, _...)
+        p_4 = getat(pairs_0, i_2)
+        q_4 = getat(pairs_0, j_4)
+        apart_4 = (truthy((truthy((truthy((getat(p_4, 0.0) != getat(q_4, 0.0))) && truthy((getat(p_4, 0.0) != getat(q_4, 1.0))))) && truthy((getat(p_4, 1.0) != getat(q_4, 0.0))))) && truthy((getat(p_4, 1.0) != getat(q_4, 1.0))))
+        return (truthy((truthy(apart_4) && truthy((sum_0(p_4) == sum_0(q_4))))) ? (push(o_4, Any[getat(p_4, 0.0), getat(p_4, 1.0), getat(q_4, 0.0), getat(q_4, 1.0)])) : (o_4))
+      end))
+    end))
+    return traded(self)
   end
   function shells(self::Type{<:__class__}, D_0 = nothing, squared_0 = nothing, _...)
     radius_0 = (getat(most(map(squared_0, (function (s_3 = nothing, _...)
@@ -862,6 +954,9 @@ end
     end
     untangle(self)
     settle(self)
+    if truthy(handed(self))
+      land(self)
+    end
     if truthy((truthy(meets_at_points(self)) && truthy((id(rule_0) == Base.string(j"/c")))))
       meet_at_points(self)
     end
@@ -918,6 +1013,18 @@ end
       end
     end
   end
+  @field pushes::Bool = true
+  @field handed::Bool = false
+  function land(self::__class__)
+    for v_1 in items(vertices(self))
+      for r_2 in items(rays(v_1))
+        settle(r_2)
+        r_2.incoming = Any[]
+        r_2.going = nothing
+      end
+    end
+    self.handed = false
+  end
   function settle(self::__class__)
     for v_1 in items(vertices(self))
       if truthy(returning(v_1))
@@ -931,8 +1038,26 @@ end
     for v_1 in items(vertices(self))
       for b_2 in items(offers(v_1))
         if truthy((truthy((chose(v_1) == b_2)) && truthy((chose(b_2) == v_1))))
-          hold(v_1, b_2)
-          self.folded = (folded(self) + 1.0)
+          if truthy((truthy(pushes(self)) && truthy((source(b_2) != nothing))))
+            if truthy((source(v_1) == nothing))
+              source(b_2).momentum = (momentum(source(b_2)) + along(first(filter(rays(b_2), (function (r_4 = nothing, _...)
+                return ((let q_ = across(terminal(r_4)); q_ === nothing ? nothing : vertex(q_) end) == v_1)
+              end)))))
+            end
+          else
+            if truthy(!(((truthy((truthy(pushes(self)) && truthy((source(v_1) != nothing)))) && truthy((source(b_2) != nothing))))))
+              hold(v_1, b_2)
+              self.folded = (folded(self) + 1.0)
+            end
+          end
+        end
+      end
+    end
+    for v_1 in items(vertices(self))
+      for r_2 in items(rays(v_1))
+        if truthy(given(r_2))
+          activate(r_2)
+          r_2.given = false
         end
       end
     end
@@ -1087,6 +1212,40 @@ end
   end
   function emits(self::__class__, exit_0 = nothing, _...)
     return (truthy(((a_...) -> choose_emit_(self, a_...))(exit_0)) && truthy((moved_along(self) != exit_0)))
+  end
+  function move(self::__class__)
+    g_0 = geometry(world(self))
+    self.advance = (advance(self) + velocity(self, 0.0))
+    far_0 = most(filter(rng(DEG(g_0)), (function (d_3 = nothing, _...)
+      return (dot(advance(self), getat(offsets(g_0), d_3)) >= dot(getat(offsets(g_0), d_3), getat(offsets(g_0), d_3)))
+    end)), (function (d_2 = nothing, _...)
+      return dot(advance(self), getat(offsets(g_0), d_2))
+    end))
+    if truthy((far_0 == nothing))
+      return nothing
+    end
+    d_0 = getat(far_0, 0.0)
+    there_0 = map(cells(self), (function (c_2 = nothing, _...)
+      return (let q_ = across(terminal(getat(rays(c_2), d_0))); q_ === nothing ? nothing : vertex(q_) end)
+    end))
+    if truthy(!(every(there_0, (function (v_2 = nothing, _...)
+      return (truthy((v_2 != nothing)) && truthy(((truthy((source(v_2) == nothing)) || truthy((source(v_2) == self))))))
+    end))))
+      return nothing
+    end
+    for c_1 in items(cells(self))
+      c_1.source = nothing
+    end
+    self.cells = there_0
+    for c_1 in items(cells(self))
+      c_1.source = self
+      if truthy(!(alive(c_1)))
+        c_1.returning = true
+      end
+    end
+    self.advance = (advance(self) - getat(offsets(g_0), d_0))
+    self.stepped = true
+    self.moved_along = d_0
   end
   function ahead(self::__class__, d_0 = nothing, _...)
     return map(cells(self), (function (c_2 = nothing, _...)
@@ -5816,7 +5975,8 @@ end
     medium_0 = get(s_0, Base.string(j"isotropic"), Base.string(j"\\delta"))
     create_0 = source_of(Prover, Base.string(j"Vertex.CREATE"))
     lit_0 = source_of(Prover, Base.string(j"Boundary.activate"))
-    every_way_0 = (truthy(contains(create_0, Base.string(j"rays.each.activate"))) || truthy(contains(create_0, Base.string(j"rays.for("))))
+    around_0 = contains(create_0, Base.string(j"lights_around"))
+    every_way_0 = (truthy((truthy(contains(create_0, Base.string(j"rays.each.activate"))) || truthy(contains(create_0, Base.string(j"rays.for("))))) || truthy(around_0))
     one_a_way_0 = (truthy(contains(lit_0, Base.string(j"= true"))) && truthy(!(contains(lit_0, Base.string(j"+")))))
     if truthy(!(((truthy((truthy(every_way_0) && truthy(one_a_way_0))) && truthy((medium_0 != nothing))))))
       fail(Base.string(j"the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: ", str(create_0), j") and a way holds one ray (Boundary.activate: ", str(lit_0), j")"))
@@ -5824,7 +5984,8 @@ end
     st_0 = population_said(self)
     st_0.upon = Any[key(fact(medium_0))]
     create_s_0 = join(split(create_0, Base.string(j"\n")), Base.string(j"; "))
-    st_0.working = concat(Any[Base.string(j"Vertex.CREATE: ", str(create_s_0), j" - every way of a point lit alike"), Base.string(j"\\delta goes every way alike: counted on the lattice's offsets"), Base.string(j"Boundary.activate: ", str(lit_0), j" - a way is lit or not, it holds no count")], working(st_0))
+    alike_0 = (truthy(around_0) ? (Base.string(j"both ways of every line dark at a point lit alike (Vertex.lights_around)")) : (Base.string(j"every way of a point lit alike")))
+    st_0.working = concat(Any[Base.string(j"Vertex.CREATE: ", str(create_s_0), j" - ", str(alike_0), j""), Base.string(j"\\delta goes every way alike: counted on the lattice's offsets"), Base.string(j"Boundary.activate: ", str(lit_0), j" - a way is lit or not, it holds no count")], working(st_0))
     return st_0
   end
   function population_said(self::__class__)
@@ -6341,6 +6502,11 @@ end
     return (truthy(((truthy(outside(t_0)) || truthy(((truthy((over(rule(term(t_0))) == Base.string(j"Vertex"))) && truthy(!(rays_0)))))))) ? (num(Expr, 1.0)) : (WAYS(Prover)))
   end
   function ways_at(self::__class__, one_0 = nothing, behind_0 = nothing, _...)
+    if truthy(!(some(infos(self), (function (t_2 = nothing, _...)
+      return kernel(t_2)
+    end))))
+      return nothing
+    end
     draws_0 = source_of(Prover, Base.string(j"Ray.turns"))
     folding_0 = source_of(Prover, Base.string(j"Vertex.fold"))
     if truthy((truthy(!(((truthy(contains(draws_0, Base.string(j"folds"))) || truthy(contains(draws_0, Base.string(j"worth"))))))) || truthy(!(contains(folding_0, Base.string(j"folds[d] + 1"))))))
@@ -7571,7 +7737,9 @@ end
     locals_0 = (truthy((rec_0 == nothing)) ? (nothing) : (every_local(self, rec_0, settled_0)))
     at__0 = (truthy((locals_0 == nothing)) ? (nothing) : (at_time(self, locals_0)))
     follow_0 = (truthy((locals_0 == nothing)) ? (nothing) : (following(self, locals_0)))
-    lean__0 = (truthy((locals_0 == nothing)) ? (nothing) : (lean(self, locals_0)))
+    lean__0 = (truthy((truthy((locals_0 == nothing)) || truthy(!(some(infos(self), (function (t_2 = nothing, _...)
+      return kernel(t_2)
+    end)))))) ? (nothing) : (lean(self, locals_0)))
     bal_0 = (truthy((locals_0 == nothing)) ? (nothing) : (balance(self, locals_0, s_0)))
     big_s_0 = (truthy((bal_0 == nothing)) ? (nothing) : (record_S(self, locals_0, folded_0)))
     mass_eq_0 = first(filter(model_0, (function (x_2 = nothing, _...)
@@ -19461,7 +19629,7 @@ end
 @theory G <: Theory begin
   @field name::Any = Base.string(j"G")
   function lattice(self::__class__)
-    return g_BCC8()
+    return g_EVEN24()
   end
   function beside(self::__class__, step_0 = nothing, _...)
     return (truthy((step_0 == Base.string(j"is(l.ball\\paren{\\bar{R}}.count)"))) ? (Any[Base.string(j"lattice.ball.2d"), Base.string(j"lattice.ball.3d")]) : (Any[]))
@@ -19476,19 +19644,17 @@ end
   end), source = Base.string(j"rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), body = (function (x_0 = nothing, _...)
     return MOVE(x_0)
   end))
-  @rule Ray false Rule(id = "/4", name = j"Arrival", rate = nothing, over = j"Ray", single = false, where_ = nothing, source = Base.string(j"rule /4 \"Arrival\" (x: Ray) => x.SETTLE"), body = (function (x_0 = nothing, _...)
-    return SETTLE(x_0)
+  @rule Vertex true Rule(id = "/t", name = j"Refraction", rate = j"ν", over = j"Vertex", single = true, where_ = nothing, source = Base.string(j"rule /t \"Refraction\" | ν (x: Vertex) => x.trade"), body = (function (x_0 = nothing, _...)
+    return trade(x_0)
   end))
-  @rule Vertex true Rule(id = "/2", name = j"Creation", rate = j"ν", over = j"Vertex", single = true, where_ = (function (it_1 = nothing, _...)
-    return neutral(it_1)
-  end), source = Base.string(j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), body = (function (x_0 = nothing, _...)
+  @rule Vertex true Rule(id = "/2", name = j"Creation", rate = j"ν", over = j"Vertex", single = true, where_ = nothing, source = Base.string(j"rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), body = (function (x_0 = nothing, _...)
     return CREATE(x_0)
   end))
   @rule Boundary true Rule(id = "/S.1", name = j"Emission", rate = nothing, over = j"Boundary", single = true, where_ = (function (it_1 = nothing, _...)
     return (truthy(emits(it_1)) && truthy(spare(source(vertex(it_1)))))
-  end), source = Base.string(j"rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"), body = (function (x_0 = nothing, _...)
+  end), source = Base.string(j"rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}"), body = (function (x_0 = nothing, _...)
     s_0 = source(vertex(x_0))
-    out_0 = steps(ray(x_0))
+    out_0 = ray(x_0)
     if truthy((out_0 != nothing))
       activate(out_0)
       s_0.momentum = (momentum(s_0) - along(ray(x_0)))
@@ -19499,7 +19665,7 @@ end
     if truthy((id_0 == Base.string(j"rule.annihilation")))
       return of(Strip, id_0, Base.string(j"two rays meet on the edge between two points and annihilate, leaving one neutral point - the other folded into it, and which way it was kept (G/1)"), self, Any[Base.string(j"/1")], Any[meeting(Strip)], ink_0)
     end
-    return of(Strip, id_0, Base.string(j"a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards"), self, Any[Base.string(j"/2")], Any[(function (t_1 = nothing, _...)
+    return of(Strip, id_0, Base.string(j"a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards"), self, Any[Base.string(j"/2")], Any[(function (t_1 = nothing, _...)
       return left(Strip, t_1, meeting(Strip), Any[Base.string(j"/1")])
     end)], ink_0)
   end
@@ -19510,10 +19676,10 @@ end
     light(Strip, w_0, 0.0, 1.0)
     lanes_0 = concat(Any[lane(Strip, w_0, ink_0)], map(rng(8.0), (function (t_2 = nothing, _...)
       begin_(Strip, w_0)
-      run(Strip, w_0, Any[Base.string(j"/c"), Base.string(j"/4")])
+      run(Strip, w_0, Any[Base.string(j"/c")])
       return lane(Strip, w_0, ink_0)
     end)))
-    return tell(Strip, Base.string(j"rule.movement"), Base.string(j"every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)"), lanes_0, ink_0)
+    return tell(Strip, Base.string(j"rule.movement"), Base.string(j"every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)"), lanes_0, ink_0)
   end
   function annihilation_film(self::__class__)
     ink_0 = Ink()
@@ -19524,12 +19690,12 @@ end
     light(Strip, w_0, 8.0, (0.0 - 1.0))
     lanes_0 = concat(Any[lane(Strip, w_0, ink_0)], map(rng(6.0), (function (t_2 = nothing, _...)
       begin_(Strip, w_0)
-      run(Strip, w_0, Any[Base.string(j"/1"), Base.string(j"/c"), Base.string(j"/4")])
+      run(Strip, w_0, Any[Base.string(j"/1"), Base.string(j"/c")])
       return lane(Strip, w_0, ink_0)
     end)))
     ink_0.centre = 0.0
     ink_0.span = 5.2
-    return tell(Strip, Base.string(j"rule.annihilation"), Base.string(j"two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)"), lanes_0, ink_0)
+    return tell(Strip, Base.string(j"rule.annihilation"), Base.string(j"two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)"), lanes_0, ink_0)
   end
   function creation_film(self::__class__)
     ink_0 = Ink()
@@ -19547,7 +19713,7 @@ end
     for i1 in 0:(ceil(Int, Rt.num(5.0)) - 1)
       t_1 = Float64(i1)
       begin_(Strip, w_0)
-      run(Strip, w_0, Any[Base.string(j"/1"), Base.string(j"/c"), Base.string(j"/4")])
+      run(Strip, w_0, Any[Base.string(j"/1"), Base.string(j"/c")])
       if truthy(some(vertices(w_0), (function (v_3 = nothing, _...)
         return !(alive(v_3))
       end)))
@@ -19576,7 +19742,7 @@ end
     end
     ink_0.centre = 0.5
     ink_0.span = 5.2
-    return tell(Strip, Base.string(j"rule.creation"), Base.string(j"two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)"), lanes_0, ink_0, 2.0)
+    return tell(Strip, Base.string(j"rule.creation"), Base.string(j"two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)"), lanes_0, ink_0, 2.0)
   end
   function emission_film(self::__class__)
     ink_0 = Ink()
@@ -19586,20 +19752,20 @@ end
     add(w_0, Scripted(at = Vector(components = Any[8.0]), plan = Any[Base.string(j""), Base.string(j"+"), Base.string(j"-"), Base.string(j""), Base.string(j"+-"), Base.string(j""), Base.string(j"+"), Base.string(j"-")], weight = 1.0))
     lanes_0 = concat(Any[lane(Strip, w_0, ink_0)], map(rng(8.0), (function (t_2 = nothing, _...)
       begin_(Strip, w_0)
-      run(Strip, w_0, Any[Base.string(j"/c"), Base.string(j"/4")])
+      run(Strip, w_0, Any[Base.string(j"/c")])
       moved_2 = lane(Strip, w_0, ink_0)
       run(Strip, w_0, Any[Base.string(j"/S.1")])
       now_2 = lane(Strip, w_0, ink_0)
       now_2.says = emitting(Strip, moved_2, now_2)
       return now_2
     end)))
-    return tell(Strip, Base.string(j"rule.emission"), Base.string(j"a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)"), lanes_0, ink_0)
+    return tell(Strip, Base.string(j"rule.emission"), Base.string(j"a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)"), lanes_0, ink_0)
   end
   function transport_film(self::__class__)
     ink_0 = Ink()
     ink_0.every = true
     ink_0.top = 36.0
-    return tell(Strip, Base.string(j"rule.transport"), Base.string(j"a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)"), transport_lanes(self, ink_0), ink_0)
+    return tell(Strip, Base.string(j"rule.transport"), Base.string(j"a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)"), transport_lanes(self, ink_0), ink_0)
   end
   function transport_lanes(self::__class__, ink_0 = nothing, _...)
     w_0 = line(Strip, self, 21.0)
@@ -19608,7 +19774,7 @@ end
     s_0.momentum = Vector(components = Any[1.0])
     return concat(Any[lane(Strip, w_0, ink_0)], map(rng(9.0), (function (t_2 = nothing, _...)
       begin_(Strip, w_0)
-      run(Strip, w_0, Any[Base.string(j"/c"), Base.string(j"/4")])
+      run(Strip, w_0, Any[Base.string(j"/c")])
       moved_2 = lane(Strip, w_0, ink_0)
       run(Strip, w_0, Any[Base.string(j"/S.1")])
       emitted_2 = emitting(Strip, moved_2, lane(Strip, w_0, ink_0))
@@ -20117,53 +20283,24 @@ end
   end))
   @rule Source true Rule(id = "/S.v", name = j"Transport", rate = nothing, over = j"Source", single = true, where_ = (function (it_1 = nothing, _...)
     return moves(it_1)
-  end), source = Base.string(j"rule /S.v \"Transport\" (x: Source{moves}) => {\n  u := x.cells.first.potential\n  x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))\n  x.advance = x.advance + x.velocity(u)\n  g := x.world.geometry\n  d := Array.range(g.DEG).most((e) => x.advance.along(g.V(e)))[1]\n  if x.advance.along(g.V(d)) >= g.steps(d) { ... }\n}"), body = (function (x_0 = nothing, _...)
-    u_0 = potential(first(cells(x_0)))
-    x_0.momentum = (momentum(x_0) + (sinks(first(cells(x_0))) * (((mass(x_0) * ((1.0 - (2.0 * u_0)))) / standing(x_0, u_0)))))
-    x_0.advance = (advance(x_0) + velocity(x_0, u_0))
-    g_0 = geometry(world(x_0))
-    d_0 = getat(most(rng(DEG(g_0)), (function (e_2 = nothing, _...)
-      return along(advance(x_0), V(g_0, e_2))
-    end)), 1.0)
-    if truthy((along(advance(x_0), V(g_0, d_0)) >= steps(g_0, d_0)))
-      there_0 = ahead(x_0, d_0)
-      if truthy((truthy(every(there_0, (function (v_2 = nothing, _...)
-        return (v_2 != nothing)
-      end))) && truthy(every(there_0, (function (v_2 = nothing, _...)
-        return (truthy(vacuum(v_2)) || truthy((source(v_2) == x_0)))
-      end)))))
-        for c_1 in items(cells(x_0))
-          c_1.source = nothing
-        end
-        x_0.cells = there_0
-        for c_1 in items(cells(x_0))
-          c_1.source = x_0
-        end
-        x_0.advance = (advance(x_0) - (V(g_0, d_0) * steps(g_0, d_0)))
-        lean_0 = drift(first(cells(x_0)), d_0)
-        x_0.advance = (advance(x_0) + lean_0)
-        x_0.momentum = (unit(((unit(momentum(x_0)) + lean_0))) * norm(momentum(x_0)))
-        x_0.stepped = true
-        x_0.moved_along = d_0
-      end
-    end
+  end), source = Base.string(j"rule /S.v \"Transport\" (x: Source{moves}) => x.move"), body = (function (x_0 = nothing, _...)
+    return move(x_0)
   end))
 end
 
-@dynamic_names const G_EQUATION = Node(latex = j"\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", terms = Any[
-    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"2", at = s -> 2.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"s.F", at = s -> F(s)), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"-2", at = s -> (-2.0)), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"1", at = s -> 1.0))),
-    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"(1 - s.ρ) * s.F", at = s -> (((1.0 - ρ(s))) * F(s))), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"1 - s.ω", at = s -> (1.0 - ω(s))), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"(1 - s.ρ) * s.F", at = s -> (((1.0 - ρ(s))) * F(s))), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", at = s -> (((μ(s) * ((1.0 - ((1.0 - (ξ(s) * ξ(s)))))))) * F(s))), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"s.μ * (1 - (1 - s.ξ * s.ξ))", at = s -> (μ(s) * ((1.0 - ((1.0 - (ξ(s) * ξ(s)))))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"-1", at = s -> (-1.0)), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/c", rate = j"σ", name = j"Movement", over = j"Ray", where_ = Node(source = j"active"), source = j"rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = j"σ", degree = 1.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = true, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 1.0, outside = false, settles = false, share = Node(source = j"1 - s.ω", at = s -> (1.0 - ω(s))), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"1 - s.ω", at = s -> (1.0 - ω(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/c", rate = j"σ", name = j"Movement", over = j"Ray", where_ = Node(source = j"active"), source = j"rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = j"σ", degree = 1.0, outside = false, settles = false, transport = true, leans = j"S_f", turned = j"way", doing = Node(carries = true, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 1.0, outside = false, settles = false, share = Node(source = j"s.ω", at = s -> ω(s)), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"s.ω", at = s -> ω(s)), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/4", rate = nothing, name = j"Arrival", over = j"Ray", where_ = nothing, source = j"rule /4 \"Arrival\" (x: Ray) => x.SETTLE"), rate = nothing, degree = 0.0, outside = false, settles = true, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = true, share = Node(source = j"1", at = s -> 1.0), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = true, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"s.DEG", at = s -> DEG(s)), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", at = s -> (DEG(s) * ((((1.0 - ω(s))) * ((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))))))), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", at = s -> ((n_f(s) / DEG(s)) * ((((1.0 - ρ(s))) ^ DEG(s))))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"s.n_f / s.DEG", at = s -> (n_f(s) / DEG(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"-s.DEG", at = s -> (-DEG(s))))),
-    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"1 - (s.η * s.h + 1 - s.η)", at = s -> (1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", at = s -> (((((η(s) * h(s)) + 1.0) - η(s))) * ((((1.0 - ρ(s))) ^ DEG(s))))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"s.η * s.h + 1 - s.η", at = s -> (((η(s) * h(s)) + 1.0) - η(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"s.DEG", at = s -> DEG(s)), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", at = s -> (((((1.0 - ω(s))) * ((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))))) * ((((1.0 - ρ(s))) ^ DEG(s))))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", at = s -> (((1.0 - ω(s))) * ((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"s.DEG", at = s -> DEG(s)), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = Node(source = j"neutral"), source = j"rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", at = s -> (((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))) * ((((1.0 - ρ(s))) ^ DEG(s))))), asked = Node(source = j"(1 - s.ρ) ^ s.DEG", at = s -> (((1.0 - ρ(s))) ^ DEG(s))), around = Node(source = j"1 - (s.η * s.h + 1 - s.η)", at = s -> (1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
-    Node(rule = Node(id = j"/S.1", rate = nothing, name = j"Emission", over = j"Boundary", where_ = Node(source = j"emits & vertex.source.spare"), source = j"rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"), rate = nothing, degree = 0.0, outside = true, settles = false, transport = false, leans = j"S_f", turned = j"way", doing = Node(carries = false, sets = true, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = true, settles = false, share = Node(source = j"s.ω * (1 - s.β)", at = s -> (ω(s) * ((1.0 - β(s))))), asked = Node(source = j"1 - s.β", at = s -> (1.0 - β(s))), around = Node(source = j"s.ω", at = s -> ω(s)), rays = Node(source = j"1", at = s -> 1.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0)))
+@dynamic_names const G_EQUATION = Node(latex = j" = - 2 \\sigma F n^{2} + \\paren{\\bar{DEG} \\paren{1 - \\rho}^{4} \\paren{1 - \\paren{1 - \\rho}^{2} \\paren{1 - \\paren{1 - \\rho}^{2}}}^{\\paren{\\frac{\\bar{DEG}}{2} - 1}}} \\nu + l.\\bar{m} + 0", terms = Any[
+    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"2", at = s -> 2.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"s.F", at = s -> F(s)), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"-2", at = s -> (-2.0)), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"1", at = s -> 1.0))),
+    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"(1 - s.ρ) * s.F", at = s -> (((1.0 - ρ(s))) * F(s))), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"1", at = s -> 1.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"(1 - s.ρ) * s.F", at = s -> (((1.0 - ρ(s))) * F(s))), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"1 - s.ρ", at = s -> (1.0 - ρ(s))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/1", rate = j"σ", name = j"Annihilation", over = j"Edge", where_ = Node(source = j"active"), source = j"rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate = j"σ", degree = 2.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 2.0, outside = false, settles = false, share = Node(source = j"(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", at = s -> (((μ(s) * ((1.0 - ((1.0 - (ξ(s) * ξ(s)))))))) * F(s))), asked = Node(source = j"s.F", at = s -> F(s)), around = Node(source = j"s.μ * (1 - (1 - s.ξ * s.ξ))", at = s -> (μ(s) * ((1.0 - ((1.0 - (ξ(s) * ξ(s)))))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"-1", at = s -> (-1.0)), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/c", rate = j"σ", name = j"Movement", over = j"Ray", where_ = Node(source = j"active"), source = j"rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate = j"σ", degree = 1.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = true, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 1.0, outside = false, settles = false, share = Node(source = j"1", at = s -> 1.0), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = nothing, source = j"rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = true, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"1", at = s -> 1.0), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)", at = s -> ((DEG(s) * (((1.0 - ρ(s))) ^ 4.0)) * (((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ (((DEG(s) / 2.0) - 1.0))))), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = nothing, source = j"rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"s.DEG * (((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)))", at = s -> (DEG(s) * ((((((1.0 - ω(s))) * ((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))))) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))))), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at = s -> ((n_f(s) / DEG(s)) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at = s -> ((n_f(s) / DEG(s)) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"-s.DEG", at = s -> (-DEG(s))))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = nothing, source = j"rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at = s -> (((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at = s -> (((((η(s) * h(s)) + 1.0) - η(s))) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at = s -> (((((η(s) * h(s)) + 1.0) - η(s))) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = nothing, source = j"rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"s.DEG", at = s -> DEG(s)), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at = s -> (((((1.0 - ω(s))) * ((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))))) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at = s -> (((((1.0 - ω(s))) * ((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))))) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"s.DEG", at = s -> DEG(s)), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/2", rate = j"ν", name = j"Creation", over = j"Vertex", where_ = nothing, source = j"rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate = j"ν", degree = 0.0, outside = false, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = false, grown = true, trades = false, grew = Node(source = j"1", at = s -> 1.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = false, settles = false, share = Node(source = j"(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at = s -> (((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at = s -> (((1.0 - ((((η(s) * h(s)) + 1.0) - η(s))))) * (((((1.0 - ((((1.0 - ρ(s))) ^ 2.0) * ((1.0 - (((1.0 - ρ(s))) ^ 2.0)))))) ^ ((DEG(s) / 2.0))) - (((1.0 - (((1.0 - ρ(s))) ^ 2.0))) ^ ((DEG(s) / 2.0))))))), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/S.1", rate = nothing, name = j"Emission", over = j"Boundary", where_ = Node(source = j"emits & vertex.source.spare"), source = j"rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}"), rate = nothing, degree = 0.0, outside = true, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = true, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = true, settles = false, share = Node(source = j"1 - s.β", at = s -> (1.0 - β(s))), asked = Node(source = j"1 - s.β", at = s -> (1.0 - β(s))), around = Node(source = j"1", at = s -> 1.0), rays = Node(source = j"1", at = s -> 1.0), space = Node(source = j"0", at = s -> 0.0), folds = Node(source = j"0", at = s -> 0.0))),
+    Node(rule = Node(id = j"/S.v", rate = nothing, name = j"Transport", over = j"Source", where_ = Node(source = j"moves"), source = j"rule /S.v \"Transport\" (x: Source{moves}) => x.move"), rate = nothing, degree = 0.0, outside = true, settles = false, transport = false, leans = nothing, turned = j"kept", doing = Node(carries = false, sets = false, grown = false, trades = false, grew = Node(source = j"0", at = s -> 0.0), grew_apart = Node(source = j"0", at = s -> 0.0), draws = nothing, needs = 0.0, outside = true, settles = false, share = Node(source = j"0", at = s -> 0.0), asked = Node(source = j"1", at = s -> 1.0), around = Node(source = j"0", at = s -> 0.0), rays = Node(source = j"0", at = s -> 0.0), space = Node(source = j"1", at = s -> 1.0), folds = Node(source = j"0", at = s -> 0.0)))
 ])
 equation(self::typeof(G)) = G_EQUATION
 
@@ -20239,6 +20376,15 @@ function g_BCC8()
   end
   _BCC8_cell[]
 end
+const _EVEN24_cell = Ref{Any}(nothing)
+const _EVEN24_made = Ref(false)
+function g_EVEN24()
+  if !_EVEN24_made[]
+    _EVEN24_made[] = true
+    _EVEN24_cell[] = Geometry(name = Base.string(j"even-24"), offsets = concat(concat(offsets(g_FCC12()), offsets(g_CUBIC6())), offsets(g_CUBIC6())))
+  end
+  _EVEN24_cell[]
+end
 const _sep2_cell = Ref{Any}(nothing)
 const _sep2_made = Ref(false)
 function g_sep2()
@@ -20280,7 +20426,7 @@ const _METHOD_SOURCES_made = Ref(false)
 function g_METHOD_SOURCES()
   if !_METHOD_SOURCES_made[]
     _METHOD_SOURCES_made[] = true
-    _METHOD_SOURCES_cell[] = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
+    _METHOD_SOURCES_cell[] = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nif this.lights_around { ... }\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
   end
   _METHOD_SOURCES_cell[]
 end

@@ -6,7 +6,7 @@
  * so a change to the rules that moves or loses it is seen.
  */
 
-coincidence := Model(theory: G)
+coincidence: Model = Model(theory: G)
 
 Model{theory.name == "G"} += {
   /* the ratio exists: the vacuum grows on its own and the scale is finite */

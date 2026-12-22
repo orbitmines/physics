@@ -6,7 +6,7 @@
  */
 
 /* one body thrown along +x at a fifth of c-bar, from two c-bar in on an eight c-bar box: four c-bar of travel in twenty ticks */
-alone := G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1)
+alone: Field = G.field(25, 8, 3, 1, 8, 2).thrown(6, 12, 1, 2000, 400, 0, 1)
 
 /* alone, a body keeps what it carries and goes where it was thrown: nothing drains it, nothing turns it */
 Field{holes.length == 1 & holes[0].ways == 2000 & ticks == 20} += {
@@ -18,7 +18,7 @@ Field{holes.length == 1 & holes[0].ways == 2000 & ticks == 20} += {
 }
 
 /* and one thrown at eight tenths of c-bar: what resolution the line is run at sets no speed, so it goes 36 cells in fifteen ticks */
-swift := G.field(49, 8, 3, 1, 8, 2).thrown(6, 24, 1, 1000, 1333.3333, 0, 1)
+swift: Field = G.field(49, 8, 3, 1, 8, 2).thrown(6, 24, 1, 1000, 1333.3333, 0, 1)
 
 Field{holes.length == 1 & holes[0].ways == 1000 & ticks == 15} += {
   dynamically assert (holes[0].px_now - 1333.3333).abs < 0.001
@@ -27,7 +27,7 @@ Field{holes.length == 1 & holes[0].ways == 1000 & ticks == 15} += {
 }
 
 /* a body spread over a ring of twelve points, four c-bar out from its middle, all of it one body: its own rays cross it */
-hoop := G.field(41, 8, 3, 1, 8, 2).thrown(32, 20, 0.1, 8, 0, 0, 1).thrown(30, 26, 0.1, 8, 0, 0, 1).thrown(26, 30, 0.1, 8, 0, 0, 1).thrown(20, 32, 0.1, 8, 0, 0, 1).thrown(14, 30, 0.1, 8, 0, 0, 1).thrown(10, 26, 0.1, 8, 0, 0, 1).thrown(8, 20, 0.1, 8, 0, 0, 1).thrown(10, 14, 0.1, 8, 0, 0, 1).thrown(14, 10, 0.1, 8, 0, 0, 1).thrown(20, 8, 0.1, 8, 0, 0, 1).thrown(26, 10, 0.1, 8, 0, 0, 1).thrown(30, 14, 0.1, 8, 0, 0, 1)
+hoop: Field = G.field(41, 8, 3, 1, 8, 2).thrown(32, 20, 0.1, 8, 0, 0, 1).thrown(30, 26, 0.1, 8, 0, 0, 1).thrown(26, 30, 0.1, 8, 0, 0, 1).thrown(20, 32, 0.1, 8, 0, 0, 1).thrown(14, 30, 0.1, 8, 0, 0, 1).thrown(10, 26, 0.1, 8, 0, 0, 1).thrown(8, 20, 0.1, 8, 0, 0, 1).thrown(10, 14, 0.1, 8, 0, 0, 1).thrown(14, 10, 0.1, 8, 0, 0, 1).thrown(20, 8, 0.1, 8, 0, 0, 1).thrown(26, 10, 0.1, 8, 0, 0, 1).thrown(30, 14, 0.1, 8, 0, 0, 1)
 
 /* every part of it is pulled in by the rest, and the whole of it goes nowhere for that */
 Field{holes.length == 12 & ticks == 10} += {
@@ -37,7 +37,7 @@ Field{holes.length == 12 & ticks == 10} += {
 }
 
 /* two bodies thrown past each other on a fourteen c-bar box, eight c-bar apart along the throw and two across, at three tenths of c-bar */
-pair := G.field(43, 8, 3, 1, 8, 3).thrown(9, 18, 1, 2000, 600, 0, 1).thrown(33, 24, 1, 2000, -600, 0, 2)
+pair: Field = G.field(43, 8, 3, 1, 8, 3).thrown(9, 18, 1, 2000, 600, 0, 1).thrown(33, 24, 1, 2000, -600, 0, 2)
 
 /* their paths bend toward each other: each lands in space the other has swallowed - and the carry is kept as motion, so what one gains the other does, the other way */
 Field{holes.length == 2 & holes[0].mx == 1 & ticks == 24} += {
@@ -53,7 +53,7 @@ Field{holes.length == 2 & holes[0].mx == 1 & ticks == 24} += {
  * way - and that is the square of the speed a circle goes at: four tenths of c-bar. The heavy one carries the opposite momentum.
  * Sixteen headings: eight draw what a body sends as eight spokes, too far apart at three c-bar for an orbit to be steady
  */
-orbit := G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, -0.0436, 2)
+orbit: Field = G.field(43, 16, 3, 1, 8, 3).thrown(21, 21, 0.0625, 32, 0, 0.0436, 1).thrown(30, 21, 0.1, 1, 0, -0.0436, 2)
 
 /* it goes round: on the far side of the heavy one half way through, and after sixty ticks, where straight on would be 72 cells off, still within six c-bar of it */
 Field{holes.length == 2 & holes[0].mx == 0.0625 & ticks == 30} += {

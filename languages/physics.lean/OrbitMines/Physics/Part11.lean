@@ -243,6 +243,9 @@ ray_impl_method "one_pass" (rule_0 : Rule) : Value := do
   Value.null |> ωsink
   (← ωget self "untangle") |> ωsink
   (← ωget self "settle") |> ωsink
+  if ωtruthy (← ωget self "handed") then
+    (← ωget self "land") |> ωsink
+    pure ()
   if ωtruthy (← ωandV (← ωget self "meets_at_points") (do pure (← ωeqv (← ωget (← rule_0.get) "id") ("/c" : String)))) then
     (← ωget self "meet_at_points") |> ωsink
     pure ()
@@ -317,6 +320,24 @@ ray_impl_getter "untangle" : Value := do
     pure ()
   Value.null |> ωsink
   return ωnull
+ray_impl_field "pushes" : Bool := do
+  return true
+ray_impl_field "handed" : Bool := do
+  return false
+ray_impl_getter "land" : Value := do
+  for e1 in (← ωitems (← ωget self "vertices")) do
+    let v_1 ← IO.mkRef e1
+    for e2 in (← ωitems (← ωget (← v_1.get) "rays")) do
+      let r_2 ← IO.mkRef e2
+      (← ωget (← r_2.get) "settle") |> ωsink
+      (ωsetter (← r_2.get) "incoming") (← ωlst #[])
+      (ωsetter (← r_2.get) "going") ωnull
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  (ωsetter self "handed") false
+  return ωnull
 ray_impl_getter "settle" : Value := do
   for e1 in (← ωitems (← ωget self "vertices")) do
     let v_1 ← IO.mkRef e1
@@ -336,8 +357,31 @@ ray_impl_getter "settle" : Value := do
     for e2 in (← ωitems (← ωget (← v_1.get) "offers")) do
       let b_2 ← IO.mkRef e2
       if ωtruthy (← ωandV (← ωeqv (← ωget (← v_1.get) "chose") (← b_2.get)) (do pure (← ωeqv (← ωget (← b_2.get) "chose") (← v_1.get)))) then
-        (← call! (← v_1.get) "hold" ((← b_2.get))) |> ωsink
-        (ωsetter self "folded") (← ωadd (← ωget self "folded") (1 : Float))
+        if ωtruthy (← ωandV (← ωget self "pushes") (do pure (!ωisNull (← ωget (← b_2.get) "source")))) then
+          if ωtruthy (ωisNull (← ωget (← v_1.get) "source")) then
+            (ωsetter (← ωget (← b_2.get) "source") "momentum") (← ωadd (← ωget (← ωget (← b_2.get) "source") "momentum") (← ωget (← dot! (← dot! (← ωget (← b_2.get) "rays") rfilter ((fn! [r_4] do
+              if true then return (← ωeqv (← ωgetOpt (← ωget (← ωget (← r_4.get) "terminal") "across") "vertex") (← v_1.get))
+              return ωnull))) rfirst ()) "along"))
+            pure ()
+          pure ()
+        else
+          if ωtruthy (ωnotV ((← ωandV (← ωandV (← ωget self "pushes") (do pure (!ωisNull (← ωget (← v_1.get) "source")))) (do pure (!ωisNull (← ωget (← b_2.get) "source")))))) then
+            (← call! (← v_1.get) "hold" ((← b_2.get))) |> ωsink
+            (ωsetter self "folded") (← ωadd (← ωget self "folded") (1 : Float))
+            pure ()
+          pure ()
+        pure ()
+      pure ()
+    Value.null |> ωsink
+    pure ()
+  Value.null |> ωsink
+  for e1 in (← ωitems (← ωget self "vertices")) do
+    let v_1 ← IO.mkRef e1
+    for e2 in (← ωitems (← ωget (← v_1.get) "rays")) do
+      let r_2 ← IO.mkRef e2
+      if ωtruthy (← ωget (← r_2.get) "given") then
+        (← ωget (← r_2.get) "activate") |> ωsink
+        (ωsetter (← r_2.get) "given") false
         pure ()
       pure ()
     Value.null |> ωsink

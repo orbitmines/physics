@@ -11,9 +11,9 @@ open OrbitMines.Physics.Proofs
 
 what is felt is what arrives landed on the room made in a heading. Read at each place, what do the three stars make felt - and can that be the whole of it?
 
-Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And the answer is NOT checked: the last step is not about F_{g} \aside{three stars, read at a place}.
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- answer (the answer), NOT checked: the last step is not about F_{g} \aside{three stars, read at a place}
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«stars.closing»
@@ -24,19 +24,13 @@ theory's .ray. -/
 structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked ( : ℝ) : Prop where
-  /-- the answer (the answer): F_{g} \aside{three stars, read at a place} = \frac{\paren{\sqrt{g_{N}^{2} + 4·g_{N}·a_{0}} + g_{N}}}{2} - NOT CHECKED: the last step is not about F_{g} \aside{three stars, read at a place} -/
-  unchecked_stars_closing_1 : Stated "F_{g} \\aside{three stars, read at a place} = \\frac{\\paren{\\sqrt{g_{N}^{2} + 4·g_{N}·a_{0}} + g_{N}}}{2}"
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined ( : ℝ) : Prop
 
 
 
-/-- the answer (the answer): F_{g} \aside{three stars, read at a place} = \frac{\paren{\sqrt{g_{N}^{2} + 4·g_{N}·a_{0}} + g_{N}}}{2} - NOT CHECKED: the last step is not about F_{g} \aside{three stars, read at a place} -/
-theorem answer ( : ℝ)
-    (p : Premises ) (u : Unchecked ) (w : Defined ) :
-    Stated "F_{g} \\aside{three stars, read at a place} = \\frac{\\paren{\\sqrt{g_{N}^{2} + 4·g_{N}·a_{0}} + g_{N}}}{2}" :=
-  u.unchecked_stars_closing_1
+
 
 end OrbitMines.Physics.Proofs.G.«stars.closing»

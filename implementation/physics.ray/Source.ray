@@ -43,6 +43,31 @@ Source := class {
   /* the model's one restriction: not along the way it moved this tick - what a source puts in: its mass at the local, m_l */
   m_l | emits (exit: N): boolean => this.choose("emit?")(exit) & this.moved_along != exit
 
+  /*
+   * A BODY GOES A WHOLE STEP ONCE IT HAS EARNED ONE (G/S.v): what it carries over what it weighs and carries, a tick
+   * (`velocity`), adds up, and once it has gone a whole step along one of the ways - the furthest it has gone along any -
+   * every point it stands on steps onto the point across, as one, and its shape is kept. A point it lands on that was folded
+   * away is handed back, as a creation hands one back (`unfold`); onto another body's points it does not step
+   */
+  move () => {
+    g := this.world.geometry
+    this.advance = this.advance + this.velocity(0)
+    far := Array.range(g.DEG).filter(d => this.advance.dot(g.offsets[d]) >= g.offsets[d].dot(g.offsets[d])).most(d => this.advance.dot(g.offsets[d]))
+    return if far == None
+    d := far[0]
+    there := this.cells.map(c => c.rays[d].terminal.across?.vertex)
+    return if !there.every(v => v != None & (v.source == None | v.source == this))
+    this.cells.for(c => { c.source = None })
+    this.cells = there
+    this.cells.for(c => {
+      c.source = this
+      c.returning = true if !c.alive
+    })
+    this.advance = this.advance - g.offsets[d]
+    this.stepped = true
+    this.moved_along = d
+  }
+
   /* the cells this body would occupy one step along exit d */
   ahead (d: N): Vertex?[] => this.cells.map(c => c.outward(d))
 }

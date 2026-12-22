@@ -86,6 +86,11 @@ static final class C_Ray {
       if (true) return getOpt(get(get(self, "terminal"), "across"), "ray");
       return null;
     });
+    c.getter("behind", (self, a1) -> {
+      if (true) return elem(get(get(self, "vertex"), "rays"), call(get(get(get(self, "vertex"), "world"), "geometry"), "opposite", new Object[] { get(self, "exit") }));
+      return null;
+    });
+    c.field("given", self -> false);
     c.getter("steps", (self, a1) -> {
       Object[] there_0 = new Object[1]; there_0[0] = getOpt(get(get(self, "terminal"), "across"), "vertex");
       if (true) return (truthy(eq(there_0[0], null)) ? (Object) null : (Object) elem(get(there_0[0], "rays"), get(self, "exit")));
@@ -149,7 +154,10 @@ static final class C_Ray {
     });
     c.method("hand", (self, a1) -> {
       Object[] to_0 = { arg(a1, 0) };
-      if (true) return call(self, "land", new Object[] { call(self, "exchange", new Object[] { to_0[0] }) });
+      set(get(get(self, "vertex"), "world"), "handed", true);
+      if (truthy(!eq(to_0[0], null))) {
+        call(self, "land", new Object[] { call(self, "exchange", new Object[] { to_0[0] }) });
+      }
       return null;
     });
     c.method("land", (self, a1) -> {
@@ -191,20 +199,10 @@ static final class C_Ray {
       return null;
     });
     c.getter("MOVE", (self, a1) -> {
-      Object[] to_0 = new Object[1]; to_0[0] = get(self, "turns");
-      if (truthy(eq(to_0[0], null))) {
+      if (truthy(eq(get(self, "steps"), null))) {
         get(get(self, "leaving"), "grow");
-        Object[] made_0 = new Object[1]; made_0[0] = get(self, "steps");
-        if (truthy(!eq(made_0[0], null))) {
-          call(self, "hand", new Object[] { made_0[0] });
-        }
-        if (true) return null;
       }
-      if (true) return call(self, "hand", new Object[] { to_0[0] });
-      return null;
-    });
-    c.getter("SETTLE", (self, a1) -> {
-      if (true) return get(self, "settle");
+      if (true) return call(self, "hand", new Object[] { get(self, "steps") });
       return null;
     });
   }
@@ -539,6 +537,81 @@ static final class C_Vertex {
       return null;
     });
     c.field("returning", self -> false);
+    c.getter("lights_around", (self, a1) -> {
+      Object[] g_0 = new Object[1]; g_0[0] = get(get(self, "world"), "geometry");
+      Object[] dark_0 = new Object[1]; dark_0[0] = filt(get(self, "rays"), (Fn) (a3) -> {
+        Object[] r_2 = { arg(a3, 0) };
+        if (true) return (truthy(not(get(r_2[0], "active"))) && truthy(not(get(elem(get(self, "rays"), call(g_0[0], "opposite", new Object[] { get(r_2[0], "exit") })), "active"))));
+        return null;
+      });
+      Object[] ahead_0 = new Object[1]; ahead_0[0] = filt(m_map(dark_0[0], (Fn) (a4) -> {
+        Object[] r_3 = { arg(a4, 0) };
+        if (true) return get(r_3[0], "steps");
+        return null;
+      }), (Fn) (a3) -> {
+        Object[] r_2 = { arg(a3, 0) };
+        if (true) return !eq(r_2[0], null);
+        return null;
+      });
+      if (truthy((truthy(m_empty(dark_0[0])) || truthy(m_some(ahead_0[0], (Fn) (a3) -> {
+        Object[] r_2 = { arg(a3, 0) };
+        if (true) return get(r_2[0], "active");
+        return null;
+      }))))) {
+        if (true) return false;
+      }
+      for (Object e1 : items(ahead_0[0])) {
+        Object[] r_1 = { e1 };
+        set(r_1[0], "given", true);
+      };
+      if (true) return true;
+      return null;
+    });
+    c.getter("trade", (self, a1) -> {
+      Object[] all_0 = new Object[1]; all_0[0] = get(get(get(self, "world"), "geometry"), "trades");
+      Object[] order_0 = new Object[1]; order_0[0] = rng(len(all_0[0]));
+      for (double i1 = 0; i1 < num(len(all_0[0])); i1++) {
+        Object[] i_1 = { i1 };
+        Object[] j_1 = new Object[1]; j_1[0] = add(i_1[0], m_floor((mul(get(get(get(self, "world"), "random"), "next"), (sub(len(all_0[0]), i_1[0]))))));
+        Object[] k_1 = new Object[1]; k_1[0] = elem(order_0[0], i_1[0]);
+        setAt(order_0[0], i_1[0], elem(order_0[0], j_1[0]));
+        setAt(order_0[0], j_1[0], k_1[0]);
+      };
+      Object[] lit_0 = new Object[1]; lit_0[0] = m_map(get(self, "rays"), (Fn) (a3) -> {
+        Object[] r_2 = { arg(a3, 0) };
+        if (true) return get(r_2[0], "active");
+        return null;
+      });
+      for (Object e1 : items(order_0[0])) {
+        Object[] k_1 = { e1 };
+        if (truthy(lt(get(get(get(self, "world"), "random"), "next"), 0.5))) {
+          Object[] w_1 = new Object[1]; w_1[0] = elem(all_0[0], k_1[0]);
+          if (truthy((truthy((truthy((truthy(elem(lit_0[0], elem(w_1[0], 0.0))) && truthy(elem(lit_0[0], elem(w_1[0], 1.0))))) && truthy(not(elem(lit_0[0], elem(w_1[0], 2.0)))))) && truthy(not(elem(lit_0[0], elem(w_1[0], 3.0))))))) {
+            setAt(lit_0[0], elem(w_1[0], 0.0), false);
+            setAt(lit_0[0], elem(w_1[0], 1.0), false);
+            setAt(lit_0[0], elem(w_1[0], 2.0), true);
+            setAt(lit_0[0], elem(w_1[0], 3.0), true);
+          } else {
+            if (truthy((truthy((truthy((truthy(not(elem(lit_0[0], elem(w_1[0], 0.0)))) && truthy(not(elem(lit_0[0], elem(w_1[0], 1.0)))))) && truthy(elem(lit_0[0], elem(w_1[0], 2.0))))) && truthy(elem(lit_0[0], elem(w_1[0], 3.0)))))) {
+              setAt(lit_0[0], elem(w_1[0], 0.0), true);
+              setAt(lit_0[0], elem(w_1[0], 1.0), true);
+              setAt(lit_0[0], elem(w_1[0], 2.0), false);
+              setAt(lit_0[0], elem(w_1[0], 3.0), false);
+            }
+          }
+        }
+      };
+      for (Object e1 : items(get(self, "rays"))) {
+        Object[] r_1 = { e1 };
+        if (truthy((truthy(elem(lit_0[0], get(r_1[0], "exit"))) && truthy(not(get(r_1[0], "active")))))) {
+          get(r_1[0], "activate");
+        }
+        if (truthy((truthy(not(elem(lit_0[0], get(r_1[0], "exit")))) && truthy(get(r_1[0], "active"))))) {
+          get(r_1[0], "deactivate");
+        }
+      };
+      return null;
+    });
     c.getter("stand_again", (self, a1) -> {
       Object[] back_0 = new Object[1]; back_0[0] = self;
       Object[] keeper_0 = new Object[1]; keeper_0[0] = get(back_0[0], "folded_into");
@@ -557,9 +630,10 @@ static final class C_Vertex {
       return null;
     });
     c.getter("CREATE", (self, a1) -> {
-      get(self, "unfold");
-      get(m_each(get(self, "rays")), "activate");
-      set(get(self, "world"), "created", add(get(get(self, "world"), "created"), 1.0));
+      if (truthy(get(self, "lights_around"))) {
+        get(self, "unfold");
+        set(get(self, "world"), "created", add(get(get(self, "world"), "created"), 1.0));
+      }
       return null;
     });
   }
@@ -673,7 +747,59 @@ static final class C_Geometry {
     });
     c.method("opposite", (self, a1) -> {
       Object[] d_0 = { arg(a1, 0) };
-      if (true) return m_index_of(get(self, "offsets"), neg(elem(get(self, "offsets"), d_0[0])));
+      Object[] v_0 = new Object[1]; v_0[0] = elem(get(self, "offsets"), d_0[0]);
+      Object[] k_0 = new Object[1]; k_0[0] = len(filt(rng(d_0[0]), (Fn) (a3) -> {
+        Object[] e_2 = { arg(a3, 0) };
+        if (true) return eq(elem(get(self, "offsets"), e_2[0]), v_0[0]);
+        return null;
+      }));
+      if (true) return elem(filt(rng(get(self, "DEG")), (Fn) (a3) -> {
+        Object[] e_2 = { arg(a3, 0) };
+        if (true) return eq(elem(get(self, "offsets"), e_2[0]), neg(v_0[0]));
+        return null;
+      }), k_0[0]);
+      return null;
+    });
+    c.field("traded", self -> null);
+    c.getter("trades", (self, a1) -> {
+      if (truthy(!eq(get(self, "traded"), null))) {
+        if (true) return get(self, "traded");
+      }
+      Object[] pairs_0 = new Object[1]; pairs_0[0] = m_reduce(rng(get(self, "DEG")), list(), (Fn) (a3) -> {
+        Object[] out_2 = { arg(a3, 0) }; Object[] a_2 = { arg(a3, 1) };
+        if (true) return m_reduce(filt(rng(get(self, "DEG")), (Fn) (a6) -> {
+          Object[] b_5 = { arg(a6, 0) };
+          if (true) return gt(b_5[0], a_2[0]);
+          return null;
+        }), out_2[0], (Fn) (a5) -> {
+          Object[] o_4 = { arg(a5, 0) }; Object[] b_4 = { arg(a5, 1) };
+          if (true) return m_push(o_4[0], list(a_2[0], b_4[0]));
+          return null;
+        });
+        return null;
+      });
+      Object[] sum_0 = new Object[1]; sum_0[0] = (Fn) (a2) -> {
+        Object[] p_1 = { arg(a2, 0) };
+        if (true) return get((add(elem(get(self, "offsets"), elem(p_1[0], 0.0)), elem(get(self, "offsets"), elem(p_1[0], 1.0)))), "key");
+        return null;
+      };
+      set(self, "traded", m_reduce(rng(len(pairs_0[0])), list(), (Fn) (a3) -> {
+        Object[] out_2 = { arg(a3, 0) }; Object[] i_2 = { arg(a3, 1) };
+        if (true) return m_reduce(filt(rng(len(pairs_0[0])), (Fn) (a6) -> {
+          Object[] j_5 = { arg(a6, 0) };
+          if (true) return gt(j_5[0], i_2[0]);
+          return null;
+        }), out_2[0], (Fn) (a5) -> {
+          Object[] o_4 = { arg(a5, 0) }; Object[] j_4 = { arg(a5, 1) };
+          Object[] p_4 = new Object[1]; p_4[0] = elem(pairs_0[0], i_2[0]);
+          Object[] q_4 = new Object[1]; q_4[0] = elem(pairs_0[0], j_4[0]);
+          Object[] apart_4 = new Object[1]; apart_4[0] = (truthy((truthy((truthy(!eq(elem(p_4[0], 0.0), elem(q_4[0], 0.0))) && truthy(!eq(elem(p_4[0], 0.0), elem(q_4[0], 1.0))))) && truthy(!eq(elem(p_4[0], 1.0), elem(q_4[0], 0.0))))) && truthy(!eq(elem(p_4[0], 1.0), elem(q_4[0], 1.0))));
+          if (true) return (truthy((truthy(apart_4[0]) && truthy(eq(invoke(sum_0[0], new Object[] { p_4[0] }), invoke(sum_0[0], new Object[] { q_4[0] }))))) ? (Object) m_push(o_4[0], list(elem(p_4[0], 0.0), elem(p_4[0], 1.0), elem(q_4[0], 0.0), elem(q_4[0], 1.0))) : (Object) o_4[0]);
+          return null;
+        });
+        return null;
+      }));
+      if (true) return get(self, "traded");
       return null;
     });
     c.statik("shells", (self, a1) -> {
@@ -1190,6 +1316,9 @@ static final class C_World {
       };
       get(self, "untangle");
       get(self, "settle");
+      if (truthy(get(self, "handed"))) {
+        get(self, "land");
+      }
       if (truthy((truthy(get(self, "meets_at_points")) && truthy(eq(get(rule_0[0], "id"), "/c"))))) {
         get(self, "meet_at_points");
       }
@@ -1265,6 +1394,21 @@ static final class C_World {
       };
       return null;
     });
+    c.field("pushes", self -> true);
+    c.field("handed", self -> false);
+    c.getter("land", (self, a1) -> {
+      for (Object e1 : items(get(self, "vertices"))) {
+        Object[] v_1 = { e1 };
+        for (Object e2 : items(get(v_1[0], "rays"))) {
+          Object[] r_2 = { e2 };
+          get(r_2[0], "settle");
+          set(r_2[0], "incoming", list());
+          set(r_2[0], "going", null);
+        };
+      };
+      set(self, "handed", false);
+      return null;
+    });
     c.getter("settle", (self, a1) -> {
       for (Object e1 : items(get(self, "vertices"))) {
         Object[] v_1 = { e1 };
@@ -1282,8 +1426,30 @@ static final class C_World {
         for (Object e2 : items(get(v_1[0], "offers"))) {
           Object[] b_2 = { e2 };
           if (truthy((truthy(eq(get(v_1[0], "chose"), b_2[0])) && truthy(eq(get(b_2[0], "chose"), v_1[0]))))) {
-            call(v_1[0], "hold", new Object[] { b_2[0] });
-            set(self, "folded", add(get(self, "folded"), 1.0));
+            if (truthy((truthy(get(self, "pushes")) && truthy(!eq(get(b_2[0], "source"), null))))) {
+              if (truthy(eq(get(v_1[0], "source"), null))) {
+                set(get(b_2[0], "source"), "momentum", add(get(get(b_2[0], "source"), "momentum"), get(m_first(filt(get(b_2[0], "rays"), (Fn) (a5) -> {
+                  Object[] r_4 = { arg(a5, 0) };
+                  if (true) return eq(getOpt(get(get(r_4[0], "terminal"), "across"), "vertex"), v_1[0]);
+                  return null;
+                })), "along")));
+              }
+            } else {
+              if (truthy(not(((truthy((truthy(get(self, "pushes")) && truthy(!eq(get(v_1[0], "source"), null)))) && truthy(!eq(get(b_2[0], "source"), null))))))) {
+                call(v_1[0], "hold", new Object[] { b_2[0] });
+                set(self, "folded", add(get(self, "folded"), 1.0));
+              }
+            }
+          }
+        };
+      };
+      for (Object e1 : items(get(self, "vertices"))) {
+        Object[] v_1 = { e1 };
+        for (Object e2 : items(get(v_1[0], "rays"))) {
+          Object[] r_2 = { e2 };
+          if (truthy(get(r_2[0], "given"))) {
+            get(r_2[0], "activate");
+            set(r_2[0], "given", false);
           }
         };
       };
@@ -1493,6 +1659,51 @@ static final class C_Source {
     c.method("emits", (self, a1) -> {
       Object[] exit_0 = { arg(a1, 0) };
       if (true) return (truthy(invoke(choose(self, "emit?"), new Object[] { exit_0[0] })) && truthy(!eq(get(self, "moved_along"), exit_0[0])));
+      return null;
+    });
+    c.getter("move", (self, a1) -> {
+      Object[] g_0 = new Object[1]; g_0[0] = get(get(self, "world"), "geometry");
+      set(self, "advance", add(get(self, "advance"), call(self, "velocity", new Object[] { 0.0 })));
+      Object[] far_0 = new Object[1]; far_0[0] = m_most(filt(rng(get(g_0[0], "DEG")), (Fn) (a4) -> {
+        Object[] d_3 = { arg(a4, 0) };
+        if (true) return ge(call(get(self, "advance"), "dot", new Object[] { elem(get(g_0[0], "offsets"), d_3[0]) }), call(elem(get(g_0[0], "offsets"), d_3[0]), "dot", new Object[] { elem(get(g_0[0], "offsets"), d_3[0]) }));
+        return null;
+      }), (Fn) (a3) -> {
+        Object[] d_2 = { arg(a3, 0) };
+        if (true) return call(get(self, "advance"), "dot", new Object[] { elem(get(g_0[0], "offsets"), d_2[0]) });
+        return null;
+      });
+      if (truthy(eq(far_0[0], null))) {
+        if (true) return null;
+      }
+      Object[] d_0 = new Object[1]; d_0[0] = elem(far_0[0], 0.0);
+      Object[] there_0 = new Object[1]; there_0[0] = m_map(get(self, "cells"), (Fn) (a3) -> {
+        Object[] c__2 = { arg(a3, 0) };
+        if (true) return getOpt(get(get(elem(get(c__2[0], "rays"), d_0[0]), "terminal"), "across"), "vertex");
+        return null;
+      });
+      if (truthy(not(m_every(there_0[0], (Fn) (a3) -> {
+        Object[] v_2 = { arg(a3, 0) };
+        if (true) return (truthy(!eq(v_2[0], null)) && truthy(((truthy(eq(get(v_2[0], "source"), null)) || truthy(eq(get(v_2[0], "source"), self))))));
+        return null;
+      })))) {
+        if (true) return null;
+      }
+      for (Object e1 : items(get(self, "cells"))) {
+        Object[] c__1 = { e1 };
+        set(c__1[0], "source", null);
+      };
+      set(self, "cells", there_0[0]);
+      for (Object e1 : items(get(self, "cells"))) {
+        Object[] c__1 = { e1 };
+        set(c__1[0], "source", self);
+        if (truthy(not(get(c__1[0], "alive")))) {
+          set(c__1[0], "returning", true);
+        }
+      };
+      set(self, "advance", sub(get(self, "advance"), elem(get(g_0[0], "offsets"), d_0[0])));
+      set(self, "stepped", true);
+      set(self, "moved_along", d_0[0]);
       return null;
     });
     c.method("ahead", (self, a1) -> {
@@ -7529,7 +7740,8 @@ static final class C_Prover {
       Object[] medium_0 = new Object[1]; medium_0[0] = call(s_0[0], "get", new Object[] { "isotropic", "\\delta" });
       Object[] create_0 = new Object[1]; create_0[0] = call(K("Prover"), "source_of", new Object[] { "Vertex.CREATE" });
       Object[] lit_0 = new Object[1]; lit_0[0] = call(K("Prover"), "source_of", new Object[] { "Boundary.activate" });
-      Object[] every_way_0 = new Object[1]; every_way_0[0] = (truthy(m_contains(create_0[0], "rays.each.activate")) || truthy(m_contains(create_0[0], "rays.for(")));
+      Object[] around_0 = new Object[1]; around_0[0] = m_contains(create_0[0], "lights_around");
+      Object[] every_way_0 = new Object[1]; every_way_0[0] = (truthy((truthy(m_contains(create_0[0], "rays.each.activate")) || truthy(m_contains(create_0[0], "rays.for(")))) || truthy(around_0[0]));
       Object[] one_a_way_0 = new Object[1]; one_a_way_0[0] = (truthy(m_contains(lit_0[0], "= true")) && truthy(not(m_contains(lit_0[0], "+"))));
       if (truthy(not(((truthy((truthy(every_way_0[0]) && truthy(one_a_way_0[0]))) && truthy(!eq(medium_0[0], null))))))) {
         invoke(fail, new Object[] { "the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: " + str(create_0[0]) + ") and a way holds one ray (Boundary.activate: " + str(lit_0[0]) + ")" });
@@ -7537,7 +7749,8 @@ static final class C_Prover {
       Object[] st_0 = new Object[1]; st_0[0] = get(self, "population_said");
       set(st_0[0], "upon", list(get(get(medium_0[0], "fact"), "key")));
       Object[] create_s_0 = new Object[1]; create_s_0[0] = m_join(m_split(create_0[0], "\n"), "; ");
-      set(st_0[0], "working", m_concat(list("Vertex.CREATE: " + str(create_s_0[0]) + " - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " + str(lit_0[0]) + " - a way is lit or not, it holds no count"), get(st_0[0], "working")));
+      Object[] alike_0 = new Object[1]; alike_0[0] = (truthy(around_0[0]) ? (Object) "both ways of every line dark at a point lit alike (Vertex.lights_around)" : (Object) "every way of a point lit alike");
+      set(st_0[0], "working", m_concat(list("Vertex.CREATE: " + str(create_s_0[0]) + " - " + str(alike_0[0]) + "", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " + str(lit_0[0]) + " - a way is lit or not, it holds no count"), get(st_0[0], "working")));
       if (true) return st_0[0];
       return null;
     });
@@ -8236,6 +8449,13 @@ static final class C_Prover {
     });
     c.method("ways_at", (self, a1) -> {
       Object[] one_0 = { arg(a1, 0) }; Object[] behind_0 = { arg(a1, 1) };
+      if (truthy(not(m_some(get(self, "infos"), (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return get(t_2[0], "kernel");
+        return null;
+      })))) {
+        if (true) return null;
+      }
       Object[] draws_0 = new Object[1]; draws_0[0] = call(K("Prover"), "source_of", new Object[] { "Ray.turns" });
       Object[] folding_0 = new Object[1]; folding_0[0] = call(K("Prover"), "source_of", new Object[] { "Vertex.fold" });
       if (truthy((truthy(not(((truthy(m_contains(draws_0[0], "folds")) || truthy(m_contains(draws_0[0], "worth")))))) || truthy(not(m_contains(folding_0[0], "folds[d] + 1")))))) {
@@ -9701,7 +9921,11 @@ static final class C_Prover {
       Object[] locals_0 = new Object[1]; locals_0[0] = (truthy(eq(rec_0[0], null)) ? (Object) null : (Object) call(self, "every_local", new Object[] { rec_0[0], settled_0[0] }));
       Object[] at__0 = new Object[1]; at__0[0] = (truthy(eq(locals_0[0], null)) ? (Object) null : (Object) call(self, "at_time", new Object[] { locals_0[0] }));
       Object[] follow_0 = new Object[1]; follow_0[0] = (truthy(eq(locals_0[0], null)) ? (Object) null : (Object) call(self, "following", new Object[] { locals_0[0] }));
-      Object[] lean__0 = new Object[1]; lean__0[0] = (truthy(eq(locals_0[0], null)) ? (Object) null : (Object) call(self, "lean", new Object[] { locals_0[0] }));
+      Object[] lean__0 = new Object[1]; lean__0[0] = (truthy((truthy(eq(locals_0[0], null)) || truthy(not(m_some(get(self, "infos"), (Fn) (a3) -> {
+        Object[] t_2 = { arg(a3, 0) };
+        if (true) return get(t_2[0], "kernel");
+        return null;
+      }))))) ? (Object) null : (Object) call(self, "lean", new Object[] { locals_0[0] }));
       Object[] bal_0 = new Object[1]; bal_0[0] = (truthy(eq(locals_0[0], null)) ? (Object) null : (Object) call(self, "balance", new Object[] { locals_0[0], s_0[0] }));
       Object[] big_s_0 = new Object[1]; big_s_0[0] = (truthy(eq(bal_0[0], null)) ? (Object) null : (Object) call(self, "record_S", new Object[] { locals_0[0], folded_0[0] }));
       Object[] mass_eq_0 = new Object[1]; mass_eq_0[0] = m_first(filt(model_0[0], (Fn) (a3) -> {
@@ -24100,7 +24324,7 @@ static final class C_G {
   static void define(Cls c) {
     c.field("name", self -> "G");
     c.getter("lattice", (self, a1) -> {
-      if (true) return BCC8();
+      if (true) return EVEN24();
       return null;
     });
     c.method("beside", (self, a1) -> {
@@ -24126,16 +24350,12 @@ static final class C_G {
       if (true) return get(x_0[0], "MOVE");
       return null;
     })));
-    c.staticField("rule 4", self -> make(Rule, kw("id", "/4"), kw("name", "Arrival"), kw("rate", null), kw("over", "Ray"), kw("single", false), kw("where", null), kw("source", "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\""), kw("body", (Fn) (a1) -> {
+    c.staticField("rule t", self -> make(Rule, kw("id", "/t"), kw("name", "Refraction"), kw("rate", "ν"), kw("over", "Vertex"), kw("single", true), kw("where", null), kw("source", "\"rule /t \\\"Refraction\\\" | ν (x: Vertex) => x.trade\""), kw("body", (Fn) (a1) -> {
       Object[] x_0 = { arg(a1, 0) };
-      if (true) return get(x_0[0], "SETTLE");
+      if (true) return get(x_0[0], "trade");
       return null;
     })));
-    c.staticField("rule 2", self -> make(Rule, kw("id", "/2"), kw("name", "Creation"), kw("rate", "ν"), kw("over", "Vertex"), kw("single", true), kw("where", (Fn) (a2) -> {
-      Object[] it_1 = { arg(a2, 0) };
-      if (true) return get(it_1[0], "neutral");
-      return null;
-    }), kw("source", "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\""), kw("body", (Fn) (a1) -> {
+    c.staticField("rule 2", self -> make(Rule, kw("id", "/2"), kw("name", "Creation"), kw("rate", "ν"), kw("over", "Vertex"), kw("single", true), kw("where", null), kw("source", "\"rule /2 \\\"Creation\\\" | ν (x: Vertex) => x.CREATE\""), kw("body", (Fn) (a1) -> {
       Object[] x_0 = { arg(a1, 0) };
       if (true) return get(x_0[0], "CREATE");
       return null;
@@ -24144,10 +24364,10 @@ static final class C_G {
       Object[] it_1 = { arg(a2, 0) };
       if (true) return (truthy(get(it_1[0], "emits")) && truthy(get(get(get(it_1[0], "vertex"), "source"), "spare")));
       return null;
-    }), kw("source", "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray.steps\\n  if out != None { ... }\\n}\""), kw("body", (Fn) (a1) -> {
+    }), kw("source", "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray\\n  if out != None { ... }\\n}\""), kw("body", (Fn) (a1) -> {
       Object[] x_0 = { arg(a1, 0) };
       Object[] s_0 = new Object[1]; s_0[0] = get(get(x_0[0], "vertex"), "source");
-      Object[] out_0 = new Object[1]; out_0[0] = get(get(x_0[0], "ray"), "steps");
+      Object[] out_0 = new Object[1]; out_0[0] = get(x_0[0], "ray");
       if (truthy(!eq(out_0[0], null))) {
         get(out_0[0], "activate");
         set(s_0[0], "momentum", sub(get(s_0[0], "momentum"), get(get(x_0[0], "ray"), "along")));
@@ -24160,7 +24380,7 @@ static final class C_G {
       if (truthy(eq(id_0[0], "rule.annihilation"))) {
         if (true) return call(K("Strip"), "of", new Object[] { id_0[0], "two rays meet on the edge between two points and annihilate, leaving one neutral point - the other folded into it, and which way it was kept (G/1)", self, list("/1"), list(get(K("Strip"), "meeting")), ink_0[0] });
       }
-      if (true) return call(K("Strip"), "of", new Object[] { id_0[0], "a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards", self, list("/2"), list((Fn) (a2) -> {
+      if (true) return call(K("Strip"), "of", new Object[] { id_0[0], "a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards", self, list("/2"), list((Fn) (a2) -> {
         Object[] t_1 = { arg(a2, 0) };
         if (true) return call(K("Strip"), "left", new Object[] { t_1[0], get(K("Strip"), "meeting"), list("/1") });
         return null;
@@ -24175,11 +24395,11 @@ static final class C_G {
       Object[] lanes_0 = new Object[1]; lanes_0[0] = m_concat(list(call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] })), m_map(rng(8.0), (Fn) (a3) -> {
         Object[] t_2 = { arg(a3, 0) };
         call(K("Strip"), "begin", new Object[] { w_0[0] });
-        call(K("Strip"), "run", new Object[] { w_0[0], list("/c", "/4") });
+        call(K("Strip"), "run", new Object[] { w_0[0], list("/c") });
         if (true) return call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] });
         return null;
       }));
-      if (true) return call(K("Strip"), "tell", new Object[] { "rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes_0[0], ink_0[0] });
+      if (true) return call(K("Strip"), "tell", new Object[] { "rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)", lanes_0[0], ink_0[0] });
       return null;
     });
     c.getter("annihilation_film", (self, a1) -> {
@@ -24192,13 +24412,13 @@ static final class C_G {
       Object[] lanes_0 = new Object[1]; lanes_0[0] = m_concat(list(call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] })), m_map(rng(6.0), (Fn) (a3) -> {
         Object[] t_2 = { arg(a3, 0) };
         call(K("Strip"), "begin", new Object[] { w_0[0] });
-        call(K("Strip"), "run", new Object[] { w_0[0], list("/1", "/c", "/4") });
+        call(K("Strip"), "run", new Object[] { w_0[0], list("/1", "/c") });
         if (true) return call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] });
         return null;
       }));
       set(ink_0[0], "centre", 0.0);
       set(ink_0[0], "span", 5.2);
-      if (true) return call(K("Strip"), "tell", new Object[] { "rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes_0[0], ink_0[0] });
+      if (true) return call(K("Strip"), "tell", new Object[] { "rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)", lanes_0[0], ink_0[0] });
       return null;
     });
     c.getter("creation_film", (self, a1) -> {
@@ -24219,7 +24439,7 @@ static final class C_G {
       for (double i1 = 0; i1 < num(5.0); i1++) {
         Object[] t_1 = { i1 };
         call(K("Strip"), "begin", new Object[] { w_0[0] });
-        call(K("Strip"), "run", new Object[] { w_0[0], list("/1", "/c", "/4") });
+        call(K("Strip"), "run", new Object[] { w_0[0], list("/1", "/c") });
         if (truthy(m_some(get(w_0[0], "vertices"), (Fn) (a4) -> {
           Object[] v_3 = { arg(a4, 0) };
           if (true) return not(get(v_3[0], "alive"));
@@ -24256,7 +24476,7 @@ static final class C_G {
       };
       set(ink_0[0], "centre", 0.5);
       set(ink_0[0], "span", 5.2);
-      if (true) return call(K("Strip"), "tell", new Object[] { "rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes_0[0], ink_0[0], 2.0 });
+      if (true) return call(K("Strip"), "tell", new Object[] { "rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)", lanes_0[0], ink_0[0], 2.0 });
       return null;
     });
     c.getter("emission_film", (self, a1) -> {
@@ -24268,7 +24488,7 @@ static final class C_G {
       Object[] lanes_0 = new Object[1]; lanes_0[0] = m_concat(list(call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] })), m_map(rng(8.0), (Fn) (a3) -> {
         Object[] t_2 = { arg(a3, 0) };
         call(K("Strip"), "begin", new Object[] { w_0[0] });
-        call(K("Strip"), "run", new Object[] { w_0[0], list("/c", "/4") });
+        call(K("Strip"), "run", new Object[] { w_0[0], list("/c") });
         Object[] moved_2 = new Object[1]; moved_2[0] = call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] });
         call(K("Strip"), "run", new Object[] { w_0[0], list("/S.1") });
         Object[] now_2 = new Object[1]; now_2[0] = call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] });
@@ -24276,14 +24496,14 @@ static final class C_G {
         if (true) return now_2[0];
         return null;
       }));
-      if (true) return call(K("Strip"), "tell", new Object[] { "rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)", lanes_0[0], ink_0[0] });
+      if (true) return call(K("Strip"), "tell", new Object[] { "rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)", lanes_0[0], ink_0[0] });
       return null;
     });
     c.getter("transport_film", (self, a1) -> {
       Object[] ink_0 = new Object[1]; ink_0[0] = make("Ink", new Object[] {  });
       set(ink_0[0], "every", true);
       set(ink_0[0], "top", 36.0);
-      if (true) return call(K("Strip"), "tell", new Object[] { "rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)", call(self, "transport_lanes", new Object[] { ink_0[0] }), ink_0[0] });
+      if (true) return call(K("Strip"), "tell", new Object[] { "rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)", call(self, "transport_lanes", new Object[] { ink_0[0] }), ink_0[0] });
       return null;
     });
     c.method("transport_lanes", (self, a1) -> {
@@ -24295,7 +24515,7 @@ static final class C_G {
       if (true) return m_concat(list(call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] })), m_map(rng(9.0), (Fn) (a3) -> {
         Object[] t_2 = { arg(a3, 0) };
         call(K("Strip"), "begin", new Object[] { w_0[0] });
-        call(K("Strip"), "run", new Object[] { w_0[0], list("/c", "/4") });
+        call(K("Strip"), "run", new Object[] { w_0[0], list("/c") });
         Object[] moved_2 = new Object[1]; moved_2[0] = call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] });
         call(K("Strip"), "run", new Object[] { w_0[0], list("/S.1") });
         Object[] emitted_2 = new Object[1]; emitted_2[0] = call(K("Strip"), "emitting", new Object[] { moved_2[0], call(K("Strip"), "lane", new Object[] { w_0[0], ink_0[0] }) });
@@ -24933,65 +25153,28 @@ static final class C_G {
       Object[] it_1 = { arg(a2, 0) };
       if (true) return get(it_1[0], "moves");
       return null;
-    }), kw("source", "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => {\\n  u := x.cells.first.potential\\n  x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))\\n  x.advance = x.advance + x.velocity(u)\\n  g := x.world.geometry\\n  d := Array.range(g.DEG).most((e) => x.advance.along(g.V(e)))[1]\\n  if x.advance.along(g.V(d)) >= g.steps(d) { ... }\\n}\""), kw("body", (Fn) (a1) -> {
+    }), kw("source", "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => x.move\""), kw("body", (Fn) (a1) -> {
       Object[] x_0 = { arg(a1, 0) };
-      Object[] u_0 = new Object[1]; u_0[0] = get(m_first(get(x_0[0], "cells")), "potential");
-      set(x_0[0], "momentum", add(get(x_0[0], "momentum"), mul(get(m_first(get(x_0[0], "cells")), "sinks"), (div(mul(get(x_0[0], "mass"), (sub(1.0, mul(2.0, u_0[0])))), call(x_0[0], "standing", new Object[] { u_0[0] }))))));
-      set(x_0[0], "advance", add(get(x_0[0], "advance"), call(x_0[0], "velocity", new Object[] { u_0[0] })));
-      Object[] g_0 = new Object[1]; g_0[0] = get(get(x_0[0], "world"), "geometry");
-      Object[] d_0 = new Object[1]; d_0[0] = elem(m_most(rng(get(g_0[0], "DEG")), (Fn) (a3) -> {
-        Object[] e_2 = { arg(a3, 0) };
-        if (true) return call(get(x_0[0], "advance"), "along", new Object[] { call(g_0[0], "V", new Object[] { e_2[0] }) });
-        return null;
-      }), 1.0);
-      if (truthy(ge(call(get(x_0[0], "advance"), "along", new Object[] { call(g_0[0], "V", new Object[] { d_0[0] }) }), call(g_0[0], "steps", new Object[] { d_0[0] })))) {
-        Object[] there_0 = new Object[1]; there_0[0] = call(x_0[0], "ahead", new Object[] { d_0[0] });
-        if (truthy((truthy(m_every(there_0[0], (Fn) (a3) -> {
-          Object[] v_2 = { arg(a3, 0) };
-          if (true) return !eq(v_2[0], null);
-          return null;
-        })) && truthy(m_every(there_0[0], (Fn) (a3) -> {
-          Object[] v_2 = { arg(a3, 0) };
-          if (true) return (truthy(get(v_2[0], "vacuum")) || truthy(eq(get(v_2[0], "source"), x_0[0])));
-          return null;
-        }))))) {
-          for (Object e1 : items(get(x_0[0], "cells"))) {
-            Object[] c__1 = { e1 };
-            set(c__1[0], "source", null);
-          };
-          set(x_0[0], "cells", there_0[0]);
-          for (Object e1 : items(get(x_0[0], "cells"))) {
-            Object[] c__1 = { e1 };
-            set(c__1[0], "source", x_0[0]);
-          };
-          set(x_0[0], "advance", sub(get(x_0[0], "advance"), mul(call(g_0[0], "V", new Object[] { d_0[0] }), call(g_0[0], "steps", new Object[] { d_0[0] }))));
-          Object[] lean_0 = new Object[1]; lean_0[0] = call(m_first(get(x_0[0], "cells")), "drift", new Object[] { d_0[0] });
-          set(x_0[0], "advance", add(get(x_0[0], "advance"), lean_0[0]));
-          set(x_0[0], "momentum", mul(get((add(get(get(x_0[0], "momentum"), "unit"), lean_0[0])), "unit"), get(get(x_0[0], "momentum"), "norm")));
-          set(x_0[0], "stepped", true);
-          set(x_0[0], "moved_along", d_0[0]);
-        }
-      }
+      if (true) return get(x_0[0], "move");
       return null;
     })));
   }
 }
 public static final Obj G = theory(GTheory);
 
-static { set(G, "equation", make(Node, kw("latex", "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega"), kw("terms", list(
-    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("2", s -> 2.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("s.F", s -> get(s, "F"))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1", s -> 1.0)), kw("rays", at("-2", s -> neg(2.0))), kw("space", at("0", s -> 0.0)), kw("folds", at("1", s -> 1.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - s.ρ) * s.F", s -> mul((sub(1.0, get(s, "ρ"))), get(s, "F")))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("1 - s.ω", s -> sub(1.0, get(s, "ω")))), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - s.ρ) * s.F", s -> mul((sub(1.0, get(s, "ρ"))), get(s, "F")))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", s -> mul((mul(get(s, "μ"), (sub(1.0, (sub(1.0, mul(get(s, "ξ"), get(s, "ξ")))))))), get(s, "F")))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("s.μ * (1 - (1 - s.ξ * s.ξ))", s -> mul(get(s, "μ"), (sub(1.0, (sub(1.0, mul(get(s, "ξ"), get(s, "ξ"))))))))), kw("rays", at("0", s -> 0.0)), kw("space", at("-1", s -> neg(1.0))), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/c"), kw("rate", "σ"), kw("name", "Movement"), kw("over", "Ray"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), kw("rate", "σ"), kw("degree", 1.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", true), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 1.0), kw("outside", false), kw("settles", false), kw("share", at("1 - s.ω", s -> sub(1.0, get(s, "ω")))), kw("asked", at("1", s -> 1.0)), kw("around", at("1 - s.ω", s -> sub(1.0, get(s, "ω")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/c"), kw("rate", "σ"), kw("name", "Movement"), kw("over", "Ray"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), kw("rate", "σ"), kw("degree", 1.0), kw("outside", false), kw("settles", false), kw("transport", true), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", true), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 1.0), kw("outside", false), kw("settles", false), kw("share", at("s.ω", s -> get(s, "ω"))), kw("asked", at("1", s -> 1.0)), kw("around", at("s.ω", s -> get(s, "ω"))), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/4"), kw("rate", null), kw("name", "Arrival"), kw("over", "Ray"), kw("where", null), kw("source", "rule /4 \"Arrival\" (x: Ray) => x.SETTLE"))), kw("rate", null), kw("degree", 0.0), kw("outside", false), kw("settles", true), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", true), kw("share", at("1", s -> 1.0)), kw("asked", at("1", s -> 1.0)), kw("around", at("1", s -> 1.0)), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", true), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("1", s -> 1.0)), kw("rays", at("s.DEG", s -> get(s, "DEG"))), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", s -> mul(get(s, "DEG"), (mul((sub(1.0, get(s, "ω"))), (sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))))))))), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", s -> mul(div(get(s, "n_f"), get(s, "DEG")), (power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("s.n_f / s.DEG", s -> div(get(s, "n_f"), get(s, "DEG")))), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("-s.DEG", s -> neg(get(s, "DEG"))))))),
-    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("1 - (s.η * s.h + 1 - s.η)", s -> sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))))), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", s -> mul((sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))), (power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("s.η * s.h + 1 - s.η", s -> sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("s.DEG", s -> get(s, "DEG"))), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", s -> mul((mul((sub(1.0, get(s, "ω"))), (sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))))), (power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", s -> mul((sub(1.0, get(s, "ω"))), (sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))))))), kw("rays", at("0", s -> 0.0)), kw("space", at("s.DEG", s -> get(s, "DEG"))), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", make(Node, kw("source", "neutral"))), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", s -> mul((sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))), (power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))))), kw("asked", at("(1 - s.ρ) ^ s.DEG", s -> power((sub(1.0, get(s, "ρ"))), get(s, "DEG")))), kw("around", at("1 - (s.η * s.h + 1 - s.η)", s -> sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η")))))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
-    make(Node, kw("rule", make(Node, kw("id", "/S.1"), kw("rate", null), kw("name", "Emission"), kw("over", "Boundary"), kw("where", make(Node, kw("source", "emits & vertex.source.spare"))), kw("source", "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"))), kw("rate", null), kw("degree", 0.0), kw("outside", true), kw("settles", false), kw("transport", false), kw("leans", "S_f"), kw("turned", "way"), kw("doing", make(Node, kw("carries", false), kw("sets", true), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", true), kw("settles", false), kw("share", at("s.ω * (1 - s.β)", s -> mul(get(s, "ω"), (sub(1.0, get(s, "β")))))), kw("asked", at("1 - s.β", s -> sub(1.0, get(s, "β")))), kw("around", at("s.ω", s -> get(s, "ω"))), kw("rays", at("1", s -> 1.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0)))))
+static { set(G, "equation", make(Node, kw("latex", " = - 2 \\sigma F n^{2} + \\paren{\\bar{DEG} \\paren{1 - \\rho}^{4} \\paren{1 - \\paren{1 - \\rho}^{2} \\paren{1 - \\paren{1 - \\rho}^{2}}}^{\\paren{\\frac{\\bar{DEG}}{2} - 1}}} \\nu + l.\\bar{m} + 0"), kw("terms", list(
+    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("2", s -> 2.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("s.F", s -> get(s, "F"))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1", s -> 1.0)), kw("rays", at("-2", s -> neg(2.0))), kw("space", at("0", s -> 0.0)), kw("folds", at("1", s -> 1.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - s.ρ) * s.F", s -> mul((sub(1.0, get(s, "ρ"))), get(s, "F")))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("1", s -> 1.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - s.ρ) * s.F", s -> mul((sub(1.0, get(s, "ρ"))), get(s, "F")))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("1 - s.ρ", s -> sub(1.0, get(s, "ρ")))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/1"), kw("rate", "σ"), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), kw("rate", "σ"), kw("degree", 2.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 2.0), kw("outside", false), kw("settles", false), kw("share", at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", s -> mul((mul(get(s, "μ"), (sub(1.0, (sub(1.0, mul(get(s, "ξ"), get(s, "ξ")))))))), get(s, "F")))), kw("asked", at("s.F", s -> get(s, "F"))), kw("around", at("s.μ * (1 - (1 - s.ξ * s.ξ))", s -> mul(get(s, "μ"), (sub(1.0, (sub(1.0, mul(get(s, "ξ"), get(s, "ξ"))))))))), kw("rays", at("0", s -> 0.0)), kw("space", at("-1", s -> neg(1.0))), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/c"), kw("rate", "σ"), kw("name", "Movement"), kw("over", "Ray"), kw("where", make(Node, kw("source", "active"))), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), kw("rate", "σ"), kw("degree", 1.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", true), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 1.0), kw("outside", false), kw("settles", false), kw("share", at("1", s -> 1.0)), kw("asked", at("1", s -> 1.0)), kw("around", at("1", s -> 1.0)), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", true), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("1", s -> 1.0)), kw("asked", at("1", s -> 1.0)), kw("around", at("1", s -> 1.0)), kw("rays", at("s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)", s -> mul(mul(get(s, "DEG"), power((sub(1.0, get(s, "ρ"))), 4.0)), power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (sub(div(get(s, "DEG"), 2.0), 1.0)))))), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("s.DEG * (((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)))", s -> mul(get(s, "DEG"), (mul((mul((sub(1.0, get(s, "ω"))), (sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))))), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))))), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", s -> mul(div(get(s, "n_f"), get(s, "DEG")), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))), kw("asked", at("1", s -> 1.0)), kw("around", at("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", s -> mul(div(get(s, "n_f"), get(s, "DEG")), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))), kw("rays", at("0", s -> 0.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("-s.DEG", s -> neg(get(s, "DEG"))))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", s -> mul((sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", s -> mul((sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))), kw("asked", at("1", s -> 1.0)), kw("around", at("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", s -> mul((sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("s.DEG", s -> get(s, "DEG"))), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", s -> mul((mul((sub(1.0, get(s, "ω"))), (sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))))), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))), kw("asked", at("1", s -> 1.0)), kw("around", at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", s -> mul((mul((sub(1.0, get(s, "ω"))), (sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))))), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))), kw("rays", at("0", s -> 0.0)), kw("space", at("s.DEG", s -> get(s, "DEG"))), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/2"), kw("rate", "ν"), kw("name", "Creation"), kw("over", "Vertex"), kw("where", null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), kw("rate", "ν"), kw("degree", 0.0), kw("outside", false), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", true), kw("trades", false), kw("grew", at("1", s -> 1.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", false), kw("settles", false), kw("share", at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", s -> mul((sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))), kw("asked", at("1", s -> 1.0)), kw("around", at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", s -> mul((sub(1.0, (sub(add(mul(get(s, "η"), get(s, "h")), 1.0), get(s, "η"))))), (sub(power((sub(1.0, mul(power((sub(1.0, get(s, "ρ"))), 2.0), (sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0)))))), (div(get(s, "DEG"), 2.0))), power((sub(1.0, power((sub(1.0, get(s, "ρ"))), 2.0))), (div(get(s, "DEG"), 2.0)))))))), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/S.1"), kw("rate", null), kw("name", "Emission"), kw("over", "Boundary"), kw("where", make(Node, kw("source", "emits & vertex.source.spare"))), kw("source", "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}"))), kw("rate", null), kw("degree", 0.0), kw("outside", true), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", true), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", true), kw("settles", false), kw("share", at("1 - s.β", s -> sub(1.0, get(s, "β")))), kw("asked", at("1 - s.β", s -> sub(1.0, get(s, "β")))), kw("around", at("1", s -> 1.0)), kw("rays", at("1", s -> 1.0)), kw("space", at("0", s -> 0.0)), kw("folds", at("0", s -> 0.0))))),
+    make(Node, kw("rule", make(Node, kw("id", "/S.v"), kw("rate", null), kw("name", "Transport"), kw("over", "Source"), kw("where", make(Node, kw("source", "moves"))), kw("source", "rule /S.v \"Transport\" (x: Source{moves}) => x.move"))), kw("rate", null), kw("degree", 0.0), kw("outside", true), kw("settles", false), kw("transport", false), kw("leans", null), kw("turned", "kept"), kw("doing", make(Node, kw("carries", false), kw("sets", false), kw("grown", false), kw("trades", false), kw("grew", at("0", s -> 0.0)), kw("grew_apart", at("0", s -> 0.0)), kw("draws", null), kw("needs", 0.0), kw("outside", true), kw("settles", false), kw("share", at("0", s -> 0.0)), kw("asked", at("1", s -> 1.0)), kw("around", at("0", s -> 0.0)), kw("rays", at("0", s -> 0.0)), kw("space", at("1", s -> 1.0)), kw("folds", at("0", s -> 0.0)))))
 )))); }
 
 private static Object LINE2$;
@@ -25042,6 +25225,12 @@ public static Object BCC8() {
   if (!BCC8$made) { BCC8$made = true; BCC8$ = call(K("Geometry"), "shells", new Object[] { 3.0, list(3.0) }); }
   return BCC8$;
 }
+private static Object EVEN24$;
+private static boolean EVEN24$made;
+public static Object EVEN24() {
+  if (!EVEN24$made) { EVEN24$made = true; EVEN24$ = make("Geometry", new Object[] { kw("name", "even-24"), kw("offsets", m_concat(m_concat(get(FCC12(), "offsets"), get(CUBIC6(), "offsets")), get(CUBIC6(), "offsets"))) }); }
+  return EVEN24$;
+}
 private static Object sep2$;
 private static boolean sep2$made;
 public static Object sep2() {
@@ -25069,7 +25258,7 @@ public static Object nl0() {
 private static Object METHOD_SOURCES$;
 private static boolean METHOD_SOURCES$made;
 public static Object METHOD_SOURCES() {
-  if (!METHOD_SOURCES$made) { METHOD_SOURCES$made = true; METHOD_SOURCES$ = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"; }
+  if (!METHOD_SOURCES$made) { METHOD_SOURCES$made = true; METHOD_SOURCES$ = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nif this.lights_around { ... }\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"; }
   return METHOD_SOURCES$;
 }
 }

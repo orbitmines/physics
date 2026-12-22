@@ -151,7 +151,7 @@ Derivations := class {
     locals := rec == None ? None : pr.every_local(rec, settled)
     at_ := locals == None ? None : pr.at_time(locals)
     follow := locals == None ? None : pr.following(locals)
-    lean_ := locals == None ? None : pr.lean(locals)
+    lean_ := locals == None | !pr.infos.some(t => t.kernel) ? None : pr.lean(locals)
     bal := locals == None ? None : pr.balance(locals, s)
     big_s := bal == None ? None : pr.record_S(locals, folded)
     mass_eq := model.filter(x => x.via == "the mass is what the vacuum leaves over").first
@@ -163,7 +163,7 @@ Derivations := class {
     here := (big_s == None | bal == None) ? None : pr.record_here(big_s, bal)
     slope := here == None ? None : pr.record_slope(here, s)
     solved := [back, each_, known, pull, one_, rec, locals, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None)
-    old_chain := line.concat([pr.isotropic_population, filled, spaced, folded, one, whole]).concat(settled == None ? [] : [settled, short]).concat(agg == None ? [] : [agg]).concat(solved)
+    old_chain := line.concat([pr.isotropic_population(s), filled, spaced, folded, one, whole]).concat(settled == None ? [] : [settled, short]).concat(agg == None ? [] : [agg]).concat(solved)
     chain := model.empty ? old_chain : model
     named := Keyed()
     [rays_l, space_l, at_, follow, lean_, bal, big_s, bent, whole_line, quiet, as_gravity, bent_far, here, slope].filter(x => x != None).for(st => { named.set(st.fact.of, st) })

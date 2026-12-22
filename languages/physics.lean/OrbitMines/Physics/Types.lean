@@ -148,6 +148,8 @@ ray_getter "ahead" : Vertex
 ray_field "incoming" : (RList Ray)
 ray_field "going" : Ray
 ray_getter "facing" : Ray
+ray_getter "behind" : Ray
+ray_field "given" : Bool
 ray_getter "steps" : Ray
 ray_getter "turns" : Ray
 ray_field "bound" : Ray
@@ -157,7 +159,6 @@ ray_method "land" (to_0 : Ray) : Value
 ray_getter "stay" : Value
 ray_getter "settle" : Value
 ray_getter "MOVE" : Value
-ray_getter "SETTLE" : Value
 end Ray
 
 namespace Boundary
@@ -231,6 +232,8 @@ ray_getter "unjoin" : Value
 ray_getter "join" : Value
 ray_getter "unfold" : Vertex
 ray_field "returning" : Bool
+ray_getter "lights_around" : Bool
+ray_getter "trade" : Value
 ray_getter "stand_again" : Value
 ray_getter "grow" : Vertex
 ray_getter "CREATE" : Value
@@ -260,6 +263,8 @@ ray_getter "DEG" : Float
 ray_method "V" (d_0 : Float) : Vector
 ray_method "steps" (d_0 : Float) : Float
 ray_method "opposite" (d_0 : Float) : Float
+ray_field "traded" : (RList (RList Float))
+ray_getter "trades" : (RList (RList Float))
 ray_static "shells" (D_0 : Float) (squared_0 : (RList Float)) : Geometry
 ray_static "nearest" (D_0 : Float) (DEG_0 : Float) : Geometry
 ray_static "grid" (D_0 : Float) (low_0 : Float) (count_0 : Float) : (RList Vector)
@@ -340,6 +345,9 @@ ray_field "meets_at_points" : Bool
 ray_field "spreads_record" : Bool
 ray_getter "meet_at_points" : Value
 ray_getter "untangle" : Value
+ray_field "pushes" : Bool
+ray_field "handed" : Bool
+ray_getter "land" : Value
 ray_getter "settle" : Value
 ray_static "points_of" (x_0 : Value) : (RList Vertex)
 ray_static "ends_of" (x_0 : Value) : (RList Boundary)
@@ -376,6 +384,7 @@ ray_field "absorbs" : Bool
 ray_method "choose emit?" (exit : Float) : Bool
 ray_method "choose mass"  : Float
 ray_method "emits" (exit_0 : Float) : Bool
+ray_getter "move" : Value
 ray_method "ahead" (d_0 : Float) : (RList Vertex)
 end Source
 
@@ -2677,7 +2686,7 @@ ray_getter "lattice" : Geometry
 ray_method "beside" (step_0 : String) : (RList String)
 ray_sfield "rule 1" : Rule
 ray_sfield "rule c" : Rule
-ray_sfield "rule 4" : Rule
+ray_sfield "rule t" : Rule
 ray_sfield "rule 2" : Rule
 ray_sfield "rule S.1" : Rule
 ray_method "strip" (id_0 : String) : Picture

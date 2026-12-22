@@ -25,7 +25,42 @@ ray_impl_method "steps" (d_0 : Float) : Float := do
   if true then return (← ωget (← ωelem (← ωget self "offsets") (← d_0.get)) "norm")
   return ωnull
 ray_impl_method "opposite" (d_0 : Float) : Float := do
-  if true then return (← dot! (← ωget self "offsets") rindex_of ((← ωneg (← ωelem (← ωget self "offsets") (← d_0.get)))))
+  let v_0 ← IO.mkRef (← ωelem (← ωget self "offsets") (← d_0.get))
+  let k_0 ← IO.mkRef (← dot! (← dot! (← ωrrange (← d_0.get)) rfilter ((fn! [e_2] do
+    if true then return (← ωeqv (← ωelem (← ωget self "offsets") (← e_2.get)) (← v_0.get))
+    return ωnull))) rlength ())
+  if true then return (← ωelem (← dot! (← ωrrange (← ωget self "DEG")) rfilter ((fn! [e_2] do
+    if true then return (← ωeqv (← ωelem (← ωget self "offsets") (← e_2.get)) (← ωneg (← v_0.get)))
+    return ωnull))) (← k_0.get))
+  return ωnull
+ray_impl_field "traded" : (RList (RList Float)) := do
+  return ωnull
+ray_impl_getter "trades" : (RList (RList Float)) := do
+  if ωtruthy (!ωisNull (← ωget self "traded")) then
+    if true then return (← ωget self "traded")
+    pure ()
+  let pairs_0 ← IO.mkRef (← dot! (← ωrrange (← ωget self "DEG")) rreduce ((← ωlst #[]), (fn! [out_2 a_2] do
+    if true then return (← dot! (← dot! (← ωrrange (← ωget self "DEG")) rfilter ((fn! [b_5] do
+      if true then return (← ωgt (← b_5.get) (← a_2.get))
+      return ωnull))) rreduce ((← out_2.get), (fn! [o_4 b_4] do
+      if true then return (← dot! (← o_4.get) rpush ((← ωlst #[(← a_2.get), (← b_4.get)])))
+      return ωnull)))
+    return ωnull)))
+  let sum_0 ← IO.mkRef ωnull
+  sum_0.set (fn! [(p : (RList Float))] do
+      if true then return (← ωget ((← ωadd (← ωelem (← ωget self "offsets") (← ωelem p (0 : Float))) (← ωelem (← ωget self "offsets") (← ωelem p (1 : Float))))) "key")
+      return ωnull)
+  (ωsetter self "traded") (← dot! (← ωrrange (← dot! (← pairs_0.get) rlength ())) rreduce ((← ωlst #[]), (fn! [out_2 i_2] do
+    if true then return (← dot! (← dot! (← ωrrange (← dot! (← pairs_0.get) rlength ())) rfilter ((fn! [j_5] do
+      if true then return (← ωgt (← j_5.get) (← i_2.get))
+      return ωnull))) rreduce ((← out_2.get), (fn! [o_4 j_4] do
+      let p_4 ← IO.mkRef (← ωelem (← pairs_0.get) (← i_2.get))
+      let q_4 ← IO.mkRef (← ωelem (← pairs_0.get) (← j_4.get))
+      let apart_4 ← IO.mkRef (← ωandV (← ωandV (← ωandV (← ωnev (← ωelem (← p_4.get) (0 : Float)) (← ωelem (← q_4.get) (0 : Float))) (do pure (← ωnev (← ωelem (← p_4.get) (0 : Float)) (← ωelem (← q_4.get) (1 : Float))))) (do pure (← ωnev (← ωelem (← p_4.get) (1 : Float)) (← ωelem (← q_4.get) (0 : Float))))) (do pure (← ωnev (← ωelem (← p_4.get) (1 : Float)) (← ωelem (← q_4.get) (1 : Float)))))
+      if true then return (← ωtern (ωtruthy (← ωandV (← apart_4.get) (do pure (← ωeqv (← app! (← sum_0.get) ((← p_4.get))) (← app! (← sum_0.get) ((← q_4.get))))))) (do pure (← dot! (← o_4.get) rpush ((← ωlst #[(← ωelem (← p_4.get) (0 : Float)), (← ωelem (← p_4.get) (1 : Float)), (← ωelem (← q_4.get) (0 : Float)), (← ωelem (← q_4.get) (1 : Float))])))) (do pure (← o_4.get)))
+      return ωnull)))
+    return ωnull)))
+  if true then return (← ωget self "traded")
   return ωnull
 ray_impl_static "shells" (D_0 : Float) (squared_0 : (RList Float)) : Geometry := do
   let radius_0 ← IO.mkRef (← ωadd (← ωelem (← dot! (← dot! (← squared_0.get) rmap ((fn! [s_3] do

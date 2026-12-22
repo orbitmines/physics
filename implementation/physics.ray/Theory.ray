@@ -227,6 +227,7 @@ World := class < theory: Theory, geometry: Geometry, N: N, seed: N, bound: N {
     })
     this.untangle
     this.settle
+    this.land if this.handed
     this.meet_at_points if this.meets_at_points & rule.id == "/c"
     this.commit(dark)
   }
@@ -282,6 +283,24 @@ World := class < theory: Theory, geometry: Geometry, N: N, seed: N, bound: N {
 
 
   /*
+   * A SWITCH, ON IN G: a body is pushed by the folds around it rather than carried in them - what would swallow one of its
+   * points hands it momentum toward itself instead (World.settle), and the body goes by what it carries (Source.move).
+   * Off, a body on a point folded away goes with it into the hub (World.commit)
+   */
+  pushes: boolean = true
+  /* whether a ray was handed this pass: a step lands at the end of its own pass, so no rule of its own is needed for it */
+  handed: boolean = false
+  /* what was arriving is now what is here: every ray at once, when the pass that handed them is over */
+  land () => {
+    this.vertices.for(v => { v.rays.for(r => {
+      r.settle
+      r.incoming = []
+      r.going = None
+    }) })
+    this.handed = false
+  }
+
+  /*
    * THE SWALLOWS A PASS OFFERED, TAKEN TOGETHER WHEN IT IS OVER: each point goes with one of the swallows it was offered,
    * the one on its edge with the highest coin, and two points fold where each went with the other. Read off a point and
    * its own edges alone, so it is the same whichever meeting the pass took first - and a point folds at most once a pass.
@@ -298,11 +317,27 @@ World := class < theory: Theory, geometry: Geometry, N: N, seed: N, bound: N {
     this.vertices.for(v => {
       v.offers.for(b => {
         if v.chose == b & b.chose == v {
-          v.hold(b)
-          this.folded = this.folded + 1
+          /*
+           * A BODY'S POINT IS NOT SWALLOWED, IT IS PUSHED (`pushes`): the swallow it was chosen for hands it, instead, a step's
+           * worth of going the way it would have been taken - toward the point that would have held it. Two of a body's
+           * points, or a body's points against another's, neither fold nor push
+           */
+          if this.pushes & b.source != None {
+            b.source.momentum = b.source.momentum + b.rays.filter(r => r.terminal.across?.vertex == v).first.along if v.source == None
+          } elsif !(this.pushes & v.source != None & b.source != None) {
+            v.hold(b)
+            this.folded = this.folded + 1
+          }
         }
       })
     })
+    /* and what a creation lit, read off the pass as it began, is lit now */
+    this.vertices.for(v => { v.rays.for(r => {
+      if r.given {
+        r.activate
+        r.given = false
+      }
+    }) })
     this.vertices.for(v => {
       v.offers = []
       v.offered = []

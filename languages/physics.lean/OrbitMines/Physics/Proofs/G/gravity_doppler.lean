@@ -11,10 +11,9 @@ open OrbitMines.Physics.Proofs
 
 a body that is going somewhere shines on fewer of its ticks, and what it does send arrives closer together ahead of it than behind. What is that worth?
 
-Lean checked 1 of its 4 steps; 3 are premises read off the program and 0 are not checked. And the answer is CHECKED (claim 4 with the settled numbers put in).
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- step 4 (what motion does to what a body sends), checked: the inference's relation (claim 5, read off its code) with the lines it stands on put in - \bar{c} = 1 - is this line, by algebra
-- answer (the answer), checked: claim 4 with the settled numbers put in
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«gravity.doppler»
@@ -22,60 +21,15 @@ namespace OrbitMines.Physics.Proofs.G.«gravity.doppler»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho}^{DEG} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ «DEG»)) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
-  /-- step 2 (read off the continuous model): what is taken = \sigma·F·\rho^{2} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: what is taken» : «what is taken» = («\sigma» * «F» * («\rho» ^ 2))
-  /-- step 3 (read off the continuous model): \bar{c} = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: \bar{c}» : «\bar{c}» = (1 : ℝ)
-  /-- the relation its inference applies (the inference 'what motion does to what a body sends'): \mathcal{D} = \frac{1}{1 - \frac{\beta\cdot\hat{d}}{\bar{c}}} - read off its own code (Inferences.ray, or the method of Prove.ray that builds the equation's chain): run on the store as it stood when step 4 arrived, with the lines it stands on as their names, it concludes this - the relation it applies, taken from the program as every premise is -/
-  «the inference 'what motion does to what a body sends': \mathcal{D}» : «\mathcal{D}» = ((((-1 : ℝ) * «\beta\cdot\hat{d}» * («\bar{c}»)⁻¹) + (1 : ℝ)))⁻¹
+structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}» : ℝ) : Prop
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}» : ℝ) : Prop where
-  /-- 1 - \beta\cdot\hat{d} is not nought -/
-  ne_0 : (((-1 : ℝ) * «\beta\cdot\hat{d}») + (1 : ℝ)) ≠ 0
-  /-- 1 - \frac{\beta\cdot\hat{d}}{\bar{c}} is not nought -/
-  ne_1 : (((-1 : ℝ) * «\beta\cdot\hat{d}» * («\bar{c}»)⁻¹) + (1 : ℝ)) ≠ 0
-  /-- \bar{c} is not nought -/
-  ne_2 : «\bar{c}» ≠ 0
-  /-- 1 - \rho is positive: it is raised to a real power -/
-  pos_0 : 0 < ((1 : ℝ) + ((-1 : ℝ) * «\rho»))
+structure Defined ( : ℝ) : Prop
 
-/-- step 4 (what motion does to what a body sends): \mathcal{D} = \frac{1}{1 - \beta\cdot\hat{d}} - CHECKED: the inference's relation (claim 5, read off its code) with the lines it stands on put in - \bar{c} = 1 - is this line, by algebra -/
-theorem check_4 («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}») :
-    «\mathcal{D}» = ((((-1 : ℝ) * «\beta\cdot\hat{d}») + (1 : ℝ)))⁻¹ := by
-  have h5 := p.«the inference 'what motion does to what a body sends': \mathcal{D}»
-  have h3 := p.«read off the continuous model: \bar{c}»
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0] at *
-  check_algebra
 
-/-- the answer (the answer): \mathcal{D} = \frac{1}{1 - \beta\cdot\hat{d}} - CHECKED: claim 4 with the settled numbers put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}») :
-    «\mathcal{D}» = ((((-1 : ℝ) * «\beta\cdot\hat{d}») + (1 : ℝ)))⁻¹ := by
-  have h4 := check_4 «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is taken» «\bar{c}» «\mathcal{D}» «\beta\cdot\hat{d}» p u w
-  have w0 := w.ne_0
-  have w1 := w.ne_1
-  have w2 := w.ne_2
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0] at *
-  check_algebra
 
 
 

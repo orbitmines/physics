@@ -48,6 +48,44 @@ ray_impl_field "absorbs" : Bool := do
 ray_impl_method "emits" (exit_0 : Float) : Bool := do
   if true then return (← ωandV (← app! (← ωget self "choose emit?") ((← exit_0.get))) (do pure (← ωnev (← ωget self "moved_along") (← exit_0.get))))
   return ωnull
+ray_impl_getter "move" : Value := do
+  let g_0 ← IO.mkRef (← ωget (← ωget self "world") "geometry")
+  (ωsetter self "advance") (← ωadd (← ωget self "advance") (← call! self "velocity" ((0 : Float))))
+  let far_0 ← IO.mkRef (← dot! (← dot! (← ωrrange (← ωget (← g_0.get) "DEG")) rfilter ((fn! [d_3] do
+    if true then return (← ωge (← call! (← ωget self "advance") "dot" ((← ωelem (← ωget (← g_0.get) "offsets") (← d_3.get)))) (← call! (← ωelem (← ωget (← g_0.get) "offsets") (← d_3.get)) "dot" ((← ωelem (← ωget (← g_0.get) "offsets") (← d_3.get)))))
+    return ωnull))) rmost ((fn! [d_2] do
+    if true then return (← call! (← ωget self "advance") "dot" ((← ωelem (← ωget (← g_0.get) "offsets") (← d_2.get))))
+    return ωnull)))
+  if ωtruthy (ωisNull (← far_0.get)) then
+    if true then return ωnull
+    pure ()
+  let d_0 ← IO.mkRef (← ωelem (← far_0.get) (0 : Float))
+  let there_0 ← IO.mkRef (← dot! (← ωget self "cells") rmap ((fn! [c_2] do
+    if true then return (← ωgetOpt (← ωget (← ωget (← ωelem (← ωget (← c_2.get) "rays") (← d_0.get)) "terminal") "across") "vertex")
+    return ωnull)))
+  if ωtruthy (ωnotV (← dot! (← there_0.get) revery ((fn! [v_2] do
+    if true then return (← ωandV (!ωisNull (← v_2.get)) (do pure ((← ωorV (ωisNull (← ωget (← v_2.get) "source")) (do pure (← ωeqv (← ωget (← v_2.get) "source") self))))))
+    return ωnull)))) then
+    if true then return ωnull
+    pure ()
+  for e1 in (← ωitems (← ωget self "cells")) do
+    let c_1 ← IO.mkRef e1
+    (ωsetter (← c_1.get) "source") ωnull
+    pure ()
+  Value.null |> ωsink
+  (ωsetter self "cells") (← there_0.get)
+  for e1 in (← ωitems (← ωget self "cells")) do
+    let c_1 ← IO.mkRef e1
+    (ωsetter (← c_1.get) "source") self
+    if ωtruthy (ωnotV (← ωget (← c_1.get) "alive")) then
+      (ωsetter (← c_1.get) "returning") true
+      pure ()
+    pure ()
+  Value.null |> ωsink
+  (ωsetter self "advance") (← ωsub (← ωget self "advance") (← ωelem (← ωget (← g_0.get) "offsets") (← d_0.get)))
+  (ωsetter self "stepped") true
+  (ωsetter self "moved_along") (← d_0.get)
+  return ωnull
 ray_impl_method "ahead" (d_0 : Float) : (RList Vertex) := do
   if true then return (← dot! (← ωget self "cells") rmap ((fn! [c_2] do
     if true then return (← call! (← c_2.get) "outward" ((← d_0.get)))

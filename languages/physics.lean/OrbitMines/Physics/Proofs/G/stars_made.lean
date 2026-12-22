@@ -11,9 +11,9 @@ open OrbitMines.Physics.Proofs
 
 the room the vacuum made pulls as a mass does. Solved over the whole field, what do the three stars make felt?
 
-Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And the answer is NOT checked: the last step is not about g \aside{three stars, solved over the field}.
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- answer (the answer), NOT checked: the last step is not about g \aside{three stars, solved over the field}
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«stars.made»
@@ -24,19 +24,13 @@ theory's .ray. -/
 structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked ( : ℝ) : Prop where
-  /-- the answer (the answer): g \aside{three stars, solved over the field} = g_{N} - \nabla\psi, \;-\nabla^{2}\psi = \nabla\cdot\paren{F_{g} - g_{N}} - NOT CHECKED: the last step is not about g \aside{three stars, solved over the field} -/
-  unchecked_stars_made_1 : Stated "g \\aside{three stars, solved over the field} = g_{N} - \\nabla\\psi, \\;-\\nabla^{2}\\psi = \\nabla\\cdot\\paren{F_{g} - g_{N}}"
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined ( : ℝ) : Prop
 
 
 
-/-- the answer (the answer): g \aside{three stars, solved over the field} = g_{N} - \nabla\psi, \;-\nabla^{2}\psi = \nabla\cdot\paren{F_{g} - g_{N}} - NOT CHECKED: the last step is not about g \aside{three stars, solved over the field} -/
-theorem answer ( : ℝ)
-    (p : Premises ) (u : Unchecked ) (w : Defined ) :
-    Stated "g \\aside{three stars, solved over the field} = g_{N} - \\nabla\\psi, \\;-\\nabla^{2}\\psi = \\nabla\\cdot\\paren{F_{g} - g_{N}}" :=
-  u.unchecked_stars_made_1
+
 
 end OrbitMines.Physics.Proofs.G.«stars.made»

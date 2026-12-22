@@ -324,6 +324,14 @@ class Ray < Iterable
   def facing
     return self.terminal.across&.ray
   end
+  def behind
+    return Ops.elem(self.vertex.rays, self.vertex.world.geometry.opposite(self.exit))
+  end
+  def given(*args_)
+    @given = (false) unless instance_variable_defined?(:@given)
+    args_.empty? ? @given : @given.(*args_)
+  end
+  attr_writer :given
   def steps
     there = self.terminal.across&.vertex
     return (Ops.eq(there, nil) ? nil : Ops.elem(there.rays, self.exit))
@@ -378,7 +386,10 @@ class Ray < Iterable
     return straight
   end
   def hand(to)
-    return self.land(self.exchange(to))
+    self.vertex.world.handed = true
+    if !Ops.eq(to, nil)
+      self.land(self.exchange(to))
+    end
   end
   def land(to)
     Ops.m_push(to.incoming, self)
@@ -412,19 +423,10 @@ class Ray < Iterable
     self.terminal.arriving = false
   end
   def MOVE
-    to = self.turns
-    if Ops.eq(to, nil)
+    if Ops.eq(self.steps, nil)
       self.leaving.grow
-      made = self.steps
-      if !Ops.eq(made, nil)
-        self.hand(made)
-      end
-      return
     end
-    return self.hand(to)
-  end
-  def SETTLE
-    return self.settle
+    return self.hand(self.steps)
   end
   __exposed
 end
@@ -784,6 +786,65 @@ class Vertex < Ray
     args_.empty? ? @returning : @returning.(*args_)
   end
   attr_writer :returning
+  def lights_around
+    g = self.world.geometry
+    dark = Ops.filt(self.rays, ->(r) {
+      return (!(r.active) && !(Ops.elem(self.rays, g.opposite(r.exit)).active))
+    })
+    ahead = Ops.filt(Ops.m_map(dark, ->(r) {
+      return r.steps
+    }), ->(r) {
+      return !Ops.eq(r, nil)
+    })
+    if (Ops.m_empty(dark) || Ops.m_some(ahead, ->(r) {
+      return r.active
+    }))
+      return false
+    end
+    Ops.list(ahead).each do |r|
+      r.given = true
+    end
+    return true
+  end
+  def trade
+    all = self.world.geometry.trades
+    order = Ops.rng(all.length)
+    all.length.times do |i|
+      j = Ops.add(i, Ops.m_floor((Ops.mul(self.world.random.next, (Ops.sub(all.length, i))))))
+      k = Ops.elem(order, i)
+      Ops.set_at(order, i, Ops.elem(order, j))
+      Ops.set_at(order, j, k)
+    end
+    lit = Ops.m_map(self.rays, ->(r) {
+      return r.active
+    })
+    Ops.list(order).each do |k|
+      if Ops.lt(self.world.random.next, 0.5)
+        w = Ops.elem(all, k)
+        if (((Ops.elem(lit, Ops.elem(w, 0)) && Ops.elem(lit, Ops.elem(w, 1))) && !(Ops.elem(lit, Ops.elem(w, 2)))) && !(Ops.elem(lit, Ops.elem(w, 3))))
+          Ops.set_at(lit, Ops.elem(w, 0), false)
+          Ops.set_at(lit, Ops.elem(w, 1), false)
+          Ops.set_at(lit, Ops.elem(w, 2), true)
+          Ops.set_at(lit, Ops.elem(w, 3), true)
+        else
+          if (((!(Ops.elem(lit, Ops.elem(w, 0))) && !(Ops.elem(lit, Ops.elem(w, 1)))) && Ops.elem(lit, Ops.elem(w, 2))) && Ops.elem(lit, Ops.elem(w, 3)))
+            Ops.set_at(lit, Ops.elem(w, 0), true)
+            Ops.set_at(lit, Ops.elem(w, 1), true)
+            Ops.set_at(lit, Ops.elem(w, 2), false)
+            Ops.set_at(lit, Ops.elem(w, 3), false)
+          end
+        end
+      end
+    end
+    Ops.list(self.rays).each do |r|
+      if (Ops.elem(lit, r.exit) && !(r.active))
+        r.activate
+      end
+      if (!(Ops.elem(lit, r.exit)) && r.active)
+        r.deactivate
+      end
+    end
+  end
   def stand_again
     back = self
     keeper = back.folded_into
@@ -798,9 +859,10 @@ class Vertex < Ray
     return Ops.m_split(self.world, self)
   end
   def CREATE
-    self.unfold
-    Ops.m_each(self.rays).activate
-    self.world.created = Ops.add(self.world.created, 1)
+    if self.lights_around
+      self.unfold
+      self.world.created = Ops.add(self.world.created, 1)
+    end
   end
   __exposed
 end
@@ -881,7 +943,44 @@ class Geometry < Node
     return Ops.elem(self.offsets, d).norm
   end
   def opposite(d)
-    return Ops.m_index_of(self.offsets, Ops.neg(Ops.elem(self.offsets, d)))
+    v = Ops.elem(self.offsets, d)
+    k = Ops.filt(Ops.rng(d), ->(e) {
+      return Ops.eq(Ops.elem(self.offsets, e), v)
+    }).length
+    return Ops.elem(Ops.filt(Ops.rng(self.DEG), ->(e) {
+      return Ops.eq(Ops.elem(self.offsets, e), Ops.neg(v))
+    }), k)
+  end
+  def traded(*args_)
+    @traded = (nil) unless instance_variable_defined?(:@traded)
+    args_.empty? ? @traded : @traded.(*args_)
+  end
+  attr_writer :traded
+  def trades
+    if !Ops.eq(self.traded, nil)
+      return self.traded
+    end
+    pairs = Ops.m_reduce(Ops.rng(self.DEG), [], ->(out, a) {
+      return Ops.m_reduce(Ops.filt(Ops.rng(self.DEG), ->(b) {
+        return Ops.gt(b, a)
+      }), out, ->(o, b) {
+        return Ops.m_push(o, [a, b])
+      })
+    })
+    sum = ->(p) {
+      return (Ops.add(Ops.elem(self.offsets, Ops.elem(p, 0)), Ops.elem(self.offsets, Ops.elem(p, 1)))).key
+    }
+    self.traded = Ops.m_reduce(Ops.rng(pairs.length), [], ->(out, i) {
+      return Ops.m_reduce(Ops.filt(Ops.rng(pairs.length), ->(j) {
+        return Ops.gt(j, i)
+      }), out, ->(o, j) {
+        p = Ops.elem(pairs, i)
+        q = Ops.elem(pairs, j)
+        apart = (((!Ops.eq(Ops.elem(p, 0), Ops.elem(q, 0)) && !Ops.eq(Ops.elem(p, 0), Ops.elem(q, 1))) && !Ops.eq(Ops.elem(p, 1), Ops.elem(q, 0))) && !Ops.eq(Ops.elem(p, 1), Ops.elem(q, 1)))
+        return ((apart && Ops.eq(sum.(p), sum.(q))) ? Ops.m_push(o, [Ops.elem(p, 0), Ops.elem(p, 1), Ops.elem(q, 0), Ops.elem(q, 1)]) : o)
+      })
+    })
+    return self.traded
   end
   def self.shells(_D, squared)
     radius = Ops.add(Ops.elem(Ops.m_most(Ops.m_map(squared, ->(s) {
@@ -1352,6 +1451,9 @@ class World < Node
     end
     self.untangle
     self.settle
+    if self.handed
+      self.land
+    end
     if (self.meets_at_points && Ops.eq(rule.id, "/c"))
       self.meet_at_points
     end
@@ -1416,6 +1518,26 @@ class World < Node
       end
     end
   end
+  def pushes(*args_)
+    @pushes = (true) unless instance_variable_defined?(:@pushes)
+    args_.empty? ? @pushes : @pushes.(*args_)
+  end
+  attr_writer :pushes
+  def handed(*args_)
+    @handed = (false) unless instance_variable_defined?(:@handed)
+    args_.empty? ? @handed : @handed.(*args_)
+  end
+  attr_writer :handed
+  def land
+    Ops.list(self.vertices).each do |v|
+      Ops.list(v.rays).each do |r|
+        r.settle
+        r.incoming = []
+        r.going = nil
+      end
+    end
+    self.handed = false
+  end
   def settle
     Ops.list(self.vertices).each do |v|
       if v.returning
@@ -1429,8 +1551,26 @@ class World < Node
     Ops.list(self.vertices).each do |v|
       Ops.list(v.offers).each do |b|
         if (Ops.eq(v.chose, b) && Ops.eq(b.chose, v))
-          v.hold(b)
-          self.folded = Ops.add(self.folded, 1)
+          if (self.pushes && !Ops.eq(b.source, nil))
+            if Ops.eq(v.source, nil)
+              b.source.momentum = Ops.add(b.source.momentum, Ops.m_first(Ops.filt(b.rays, ->(r) {
+                return Ops.eq(r.terminal.across&.vertex, v)
+              })).along)
+            end
+          else
+            if !((((self.pushes && !Ops.eq(v.source, nil)) && !Ops.eq(b.source, nil))))
+              v.hold(b)
+              self.folded = Ops.add(self.folded, 1)
+            end
+          end
+        end
+      end
+    end
+    Ops.list(self.vertices).each do |v|
+      Ops.list(v.rays).each do |r|
+        if r.given
+          r.activate
+          r.given = false
         end
       end
     end
@@ -1635,6 +1775,40 @@ class Source < Node
   end
   def emits(exit)
     return (self.choose("emit?").(exit) && !Ops.eq(self.moved_along, exit))
+  end
+  def move
+    g = self.world.geometry
+    self.advance = Ops.add(self.advance, self.velocity(0))
+    far = Ops.m_most(Ops.filt(Ops.rng(g.DEG), ->(d) {
+      return Ops.ge(self.advance.dot(Ops.elem(g.offsets, d)), Ops.elem(g.offsets, d).dot(Ops.elem(g.offsets, d)))
+    }), ->(d) {
+      return self.advance.dot(Ops.elem(g.offsets, d))
+    })
+    if Ops.eq(far, nil)
+      return
+    end
+    d = Ops.elem(far, 0)
+    there = Ops.m_map(self.cells, ->(c) {
+      return Ops.elem(c.rays, d).terminal.across&.vertex
+    })
+    if !(Ops.m_every(there, ->(v) {
+      return (!Ops.eq(v, nil) && ((Ops.eq(v.source, nil) || Ops.eq(v.source, self))))
+    }))
+      return
+    end
+    Ops.list(self.cells).each do |c|
+      c.source = nil
+    end
+    self.cells = there
+    Ops.list(self.cells).each do |c|
+      c.source = self
+      if !(c.alive)
+        c.returning = true
+      end
+    end
+    self.advance = Ops.sub(self.advance, Ops.elem(g.offsets, d))
+    self.stepped = true
+    self.moved_along = d
   end
   def ahead(d)
     return Ops.m_map(self.cells, ->(c) {
@@ -7317,7 +7491,8 @@ class Prover < Node
     medium = s.get("isotropic", "\\delta")
     create = Prover.source_of("Vertex.CREATE")
     lit = Prover.source_of("Boundary.activate")
-    every_way = (Ops.m_contains(create, "rays.each.activate") || Ops.m_contains(create, "rays.for("))
+    around = Ops.m_contains(create, "lights_around")
+    every_way = ((Ops.m_contains(create, "rays.each.activate") || Ops.m_contains(create, "rays.for(")) || around)
     one_a_way = (Ops.m_contains(lit, "= true") && !(Ops.m_contains(lit, "+")))
     if !((((every_way && one_a_way) && !Ops.eq(medium, nil))))
       fail.("the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: #{create}) and a way holds one ray (Boundary.activate: #{lit})")
@@ -7325,7 +7500,8 @@ class Prover < Node
     st = self.population_said
     st.upon = [medium.fact.key]
     create_s = Ops.m_join(Ops.m_split(create, "\n"), "; ")
-    st.working = Ops.m_concat(["Vertex.CREATE: #{create_s} - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: #{lit} - a way is lit or not, it holds no count"], st.working)
+    alike = (around ? "both ways of every line dark at a point lit alike (Vertex.lights_around)" : "every way of a point lit alike")
+    st.working = Ops.m_concat(["Vertex.CREATE: #{create_s} - #{alike}", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: #{lit} - a way is lit or not, it holds no count"], st.working)
     return st
   end
   def population_said
@@ -7841,6 +8017,11 @@ class Prover < Node
     return (((t.outside || ((Ops.eq(t.term.rule.over, "Vertex") && !(rays))))) ? Expr.num(1) : Prover.WAYS)
   end
   def ways_at(one, behind)
+    if !(Ops.m_some(self.infos, ->(t) {
+      return t.kernel
+    }))
+      return nil
+    end
     draws = Prover.source_of("Ray.turns")
     folding = Prover.source_of("Vertex.fold")
     if (!(((Ops.m_contains(draws, "folds") || Ops.m_contains(draws, "worth")))) || !(Ops.m_contains(folding, "folds[d] + 1")))
@@ -9064,7 +9245,9 @@ class Prover < Node
     locals = (Ops.eq(rec, nil) ? nil : self.every_local(rec, settled))
     at_ = (Ops.eq(locals, nil) ? nil : self.at_time(locals))
     follow = (Ops.eq(locals, nil) ? nil : self.following(locals))
-    lean_ = (Ops.eq(locals, nil) ? nil : self.lean(locals))
+    lean_ = ((Ops.eq(locals, nil) || !(Ops.m_some(self.infos, ->(t) {
+      return t.kernel
+    }))) ? nil : self.lean(locals))
     bal = (Ops.eq(locals, nil) ? nil : self.balance(locals, s))
     big_s = (Ops.eq(bal, nil) ? nil : self.record_S(locals, folded))
     mass_eq = Ops.m_first(Ops.filt(model, ->(x) {
@@ -23288,7 +23471,7 @@ class GTheory < Theory
   end
   attr_writer :name
   def lattice
-    return Physics.BCC8
+    return Physics.EVEN24
   end
   def beside(step)
     return (Ops.eq(step, "is(l.ball\\paren{\\bar{R}}.count)") ? ["lattice.ball.2d", "lattice.ball.3d"] : [])
@@ -23303,19 +23486,17 @@ class GTheory < Theory
   }, source: "\"rule /c \\\"Movement\\\" | σ (x: Ray{active}) => x.MOVE\"", body: ->(x) {
     return x.MOVE
   })
-  RULE_4 = Rule.new(id: "/4", name: "Arrival", rate: nil, over: "Ray", single: false, where: nil, source: "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\"", body: ->(x) {
-    return x.SETTLE
+  RULE_t = Rule.new(id: "/t", name: "Refraction", rate: "ν", over: "Vertex", single: true, where: nil, source: "\"rule /t \\\"Refraction\\\" | ν (x: Vertex) => x.trade\"", body: ->(x) {
+    return x.trade
   })
-  RULE_2 = Rule.new(id: "/2", name: "Creation", rate: "ν", over: "Vertex", single: true, where: ->(it) {
-    return it.neutral
-  }, source: "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"", body: ->(x) {
+  RULE_2 = Rule.new(id: "/2", name: "Creation", rate: "ν", over: "Vertex", single: true, where: nil, source: "\"rule /2 \\\"Creation\\\" | ν (x: Vertex) => x.CREATE\"", body: ->(x) {
     return x.CREATE
   })
   RULE_S_1 = Rule.new(id: "/S.1", name: "Emission", rate: nil, over: "Boundary", single: true, where: ->(it) {
     return (it.emits && it.vertex.source.spare)
-  }, source: "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray.steps\\n  if out != None { ... }\\n}\"", body: ->(x) {
+  }, source: "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray\\n  if out != None { ... }\\n}\"", body: ->(x) {
     s = x.vertex.source
-    out = x.ray.steps
+    out = x.ray
     if !Ops.eq(out, nil)
       out.activate
       s.momentum = Ops.sub(s.momentum, x.ray.along)
@@ -23326,7 +23507,7 @@ class GTheory < Theory
     if Ops.eq(id, "rule.annihilation")
       return Strip.of(id, "two rays meet on the edge between two points and annihilate, leaving one neutral point - the other folded into it, and which way it was kept (G/1)", self, ["/1"], [Strip.meeting], ink)
     end
-    return Strip.of(id, "a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards", self, ["/2"], [->(t) {
+    return Strip.of(id, "a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards", self, ["/2"], [->(t) {
       return Strip.left(t, Strip.meeting, ["/1"])
     }], ink)
   end
@@ -23337,10 +23518,10 @@ class GTheory < Theory
     Strip.light(w, 0, 1)
     lanes = Ops.m_concat([Strip.lane(w, ink)], Ops.m_map(Ops.rng(8), ->(t) {
       Strip.begin(w)
-      Strip.run(w, ["/c", "/4"])
+      Strip.run(w, ["/c"])
       return Strip.lane(w, ink)
     }))
-    return Strip.tell("rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes, ink)
+    return Strip.tell("rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)", lanes, ink)
   end
   def annihilation_film
     ink = Ink.new()
@@ -23351,12 +23532,12 @@ class GTheory < Theory
     Strip.light(w, 8, Ops.sub(0, 1))
     lanes = Ops.m_concat([Strip.lane(w, ink)], Ops.m_map(Ops.rng(6), ->(t) {
       Strip.begin(w)
-      Strip.run(w, ["/1", "/c", "/4"])
+      Strip.run(w, ["/1", "/c"])
       return Strip.lane(w, ink)
     }))
     ink.centre = 0
     ink.span = 5.2
-    return Strip.tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes, ink)
+    return Strip.tell("rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)", lanes, ink)
   end
   def creation_film
     ink = Ink.new()
@@ -23372,7 +23553,7 @@ class GTheory < Theory
     hold.(Strip.lane(w, ink), 20)
     5.times do |t|
       Strip.begin(w)
-      Strip.run(w, ["/1", "/c", "/4"])
+      Strip.run(w, ["/1", "/c"])
       if Ops.m_some(w.vertices, ->(v) {
         return !(v.alive)
       })
@@ -23399,7 +23580,7 @@ class GTheory < Theory
     end
     ink.centre = 0.5
     ink.span = 5.2
-    return Strip.tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes, ink, 2)
+    return Strip.tell("rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)", lanes, ink, 2)
   end
   def emission_film
     ink = Ink.new()
@@ -23409,20 +23590,20 @@ class GTheory < Theory
     w.add(Scripted.new(at: Vector.new(components: [8]), plan: ["", "+", "-", "", "+-", "", "+", "-"], weight: 1))
     lanes = Ops.m_concat([Strip.lane(w, ink)], Ops.m_map(Ops.rng(8), ->(t) {
       Strip.begin(w)
-      Strip.run(w, ["/c", "/4"])
+      Strip.run(w, ["/c"])
       moved = Strip.lane(w, ink)
       Strip.run(w, ["/S.1"])
       now = Strip.lane(w, ink)
       now.says = Strip.emitting(moved, now)
       return now
     }))
-    return Strip.tell("rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)", lanes, ink)
+    return Strip.tell("rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)", lanes, ink)
   end
   def transport_film
     ink = Ink.new()
     ink.every = true
     ink.top = 36
-    return Strip.tell("rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)", self.transport_lanes(ink), ink)
+    return Strip.tell("rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)", self.transport_lanes(ink), ink)
   end
   def transport_lanes(ink)
     w = Strip.line(self, 21)
@@ -23431,7 +23612,7 @@ class GTheory < Theory
     s.momentum = Vector.new(components: [1])
     return Ops.m_concat([Strip.lane(w, ink)], Ops.m_map(Ops.rng(9), ->(t) {
       Strip.begin(w)
-      Strip.run(w, ["/c", "/4"])
+      Strip.run(w, ["/c"])
       moved = Strip.lane(w, ink)
       Strip.run(w, ["/S.1"])
       emitted = Strip.emitting(moved, Strip.lane(w, ink))
@@ -23938,36 +24119,8 @@ class GTheory < Theory
   })
   RULE_S_v = Rule.new(id: "/S.v", name: "Transport", rate: nil, over: "Source", single: true, where: ->(it) {
     return it.moves
-  }, source: "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => {\\n  u := x.cells.first.potential\\n  x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))\\n  x.advance = x.advance + x.velocity(u)\\n  g := x.world.geometry\\n  d := Array.range(g.DEG).most((e) => x.advance.along(g.V(e)))[1]\\n  if x.advance.along(g.V(d)) >= g.steps(d) { ... }\\n}\"", body: ->(x) {
-    u = Ops.m_first(x.cells).potential
-    x.momentum = Ops.add(x.momentum, Ops.mul(Ops.m_first(x.cells).sinks, (Ops.div(Ops.mul(x.mass, (Ops.sub(1, Ops.mul(2, u)))), x.standing(u)))))
-    x.advance = Ops.add(x.advance, x.velocity(u))
-    g = x.world.geometry
-    d = Ops.elem(Ops.m_most(Ops.rng(g.DEG), ->(e) {
-      return x.advance.along(g.V(e))
-    }), 1)
-    if Ops.ge(x.advance.along(g.V(d)), g.steps(d))
-      there = x.ahead(d)
-      if (Ops.m_every(there, ->(v) {
-        return !Ops.eq(v, nil)
-      }) && Ops.m_every(there, ->(v) {
-        return (v.vacuum || Ops.eq(v.source, x))
-      }))
-        Ops.list(x.cells).each do |c|
-          c.source = nil
-        end
-        x.cells = there
-        Ops.list(x.cells).each do |c|
-          c.source = x
-        end
-        x.advance = Ops.sub(x.advance, Ops.mul(g.V(d), g.steps(d)))
-        lean = Ops.m_first(x.cells).drift(d)
-        x.advance = Ops.add(x.advance, lean)
-        x.momentum = Ops.mul((Ops.add(x.momentum.unit, lean)).unit, x.momentum.norm)
-        x.stepped = true
-        x.moved_along = d
-      end
-    end
+  }, source: "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => x.move\"", body: ->(x) {
+    return x.move
   })
   __exposed
   def initialize(**kw)
@@ -23979,20 +24132,19 @@ end
 G = GTheory.new
 def self.G = G
 
-G.define_singleton_method(:equation, &(eq_ = Node.new(latex: "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", terms: [
-  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "2", at: ->(s) { 2 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "s.F", at: ->(s) { s.F }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "-2", at: ->(s) { (-2) }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "1", at: ->(s) { 1 }))),
-  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "(1 - s.ρ) * s.F", at: ->(s) { Ops.mul((Ops.sub(1, s.ρ)), s.F) }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "1 - s.ω", at: ->(s) { Ops.sub(1, s.ω) }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "(1 - s.ρ) * s.F", at: ->(s) { Ops.mul((Ops.sub(1, s.ρ)), s.F) }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", at: ->(s) { Ops.mul((Ops.mul(s.μ, (Ops.sub(1, (Ops.sub(1, Ops.mul(s.ξ, s.ξ))))))), s.F) }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "s.μ * (1 - (1 - s.ξ * s.ξ))", at: ->(s) { Ops.mul(s.μ, (Ops.sub(1, (Ops.sub(1, Ops.mul(s.ξ, s.ξ)))))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "-1", at: ->(s) { (-1) }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/c", rate: "σ", name: "Movement", over: "Ray", where: Node.new(source: "active"), source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate: "σ", degree: 1, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: true, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 1, outside: false, settles: false, share: Node.new(source: "1 - s.ω", at: ->(s) { Ops.sub(1, s.ω) }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "1 - s.ω", at: ->(s) { Ops.sub(1, s.ω) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/c", rate: "σ", name: "Movement", over: "Ray", where: Node.new(source: "active"), source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate: "σ", degree: 1, outside: false, settles: false, transport: true, leans: "S_f", turned: "way", doing: Node.new(carries: true, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 1, outside: false, settles: false, share: Node.new(source: "s.ω", at: ->(s) { s.ω }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "s.ω", at: ->(s) { s.ω }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/4", rate: nil, name: "Arrival", over: "Ray", where: nil, source: "rule /4 \"Arrival\" (x: Ray) => x.SETTLE"), rate: nil, degree: 0, outside: false, settles: true, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: true, share: Node.new(source: "1", at: ->(s) { 1 }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: true, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "s.DEG", at: ->(s) { s.DEG }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", at: ->(s) { Ops.mul(s.DEG, (Ops.mul((Ops.sub(1, s.ω)), (Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η))))))) }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", at: ->(s) { Ops.mul(Ops.div(s.n_f, s.DEG), (Ops.power((Ops.sub(1, s.ρ)), s.DEG))) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "s.n_f / s.DEG", at: ->(s) { Ops.div(s.n_f, s.DEG) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "-s.DEG", at: ->(s) { (-s.DEG) }))),
-  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "1 - (s.η * s.h + 1 - s.η)", at: ->(s) { Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η))) }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", at: ->(s) { Ops.mul((Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)), (Ops.power((Ops.sub(1, s.ρ)), s.DEG))) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "s.η * s.h + 1 - s.η", at: ->(s) { Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "s.DEG", at: ->(s) { s.DEG }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", at: ->(s) { Ops.mul((Ops.mul((Ops.sub(1, s.ω)), (Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))))), (Ops.power((Ops.sub(1, s.ρ)), s.DEG))) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", at: ->(s) { Ops.mul((Ops.sub(1, s.ω)), (Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η))))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "s.DEG", at: ->(s) { s.DEG }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: Node.new(source: "neutral"), source: "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", at: ->(s) { Ops.mul((Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))), (Ops.power((Ops.sub(1, s.ρ)), s.DEG))) }), asked: Node.new(source: "(1 - s.ρ) ^ s.DEG", at: ->(s) { Ops.power((Ops.sub(1, s.ρ)), s.DEG) }), around: Node.new(source: "1 - (s.η * s.h + 1 - s.η)", at: ->(s) { Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
-  Node.new(rule: Node.new(id: "/S.1", rate: nil, name: "Emission", over: "Boundary", where: Node.new(source: "emits & vertex.source.spare"), source: "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"), rate: nil, degree: 0, outside: true, settles: false, transport: false, leans: "S_f", turned: "way", doing: Node.new(carries: false, sets: true, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: true, settles: false, share: Node.new(source: "s.ω * (1 - s.β)", at: ->(s) { Ops.mul(s.ω, (Ops.sub(1, s.β))) }), asked: Node.new(source: "1 - s.β", at: ->(s) { Ops.sub(1, s.β) }), around: Node.new(source: "s.ω", at: ->(s) { s.ω }), rays: Node.new(source: "1", at: ->(s) { 1 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 })))
+G.define_singleton_method(:equation, &(eq_ = Node.new(latex: " = - 2 \\sigma F n^{2} + \\paren{\\bar{DEG} \\paren{1 - \\rho}^{4} \\paren{1 - \\paren{1 - \\rho}^{2} \\paren{1 - \\paren{1 - \\rho}^{2}}}^{\\paren{\\frac{\\bar{DEG}}{2} - 1}}} \\nu + l.\\bar{m} + 0", terms: [
+  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "2", at: ->(s) { 2 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "s.F", at: ->(s) { s.F }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "-2", at: ->(s) { (-2) }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "1", at: ->(s) { 1 }))),
+  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "(1 - s.ρ) * s.F", at: ->(s) { Ops.mul((Ops.sub(1, s.ρ)), s.F) }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "1", at: ->(s) { 1 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "(1 - s.ρ) * s.F", at: ->(s) { Ops.mul((Ops.sub(1, s.ρ)), s.F) }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "1 - s.ρ", at: ->(s) { Ops.sub(1, s.ρ) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/1", rate: "σ", name: "Annihilation", over: "Edge", where: Node.new(source: "active"), source: "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"), rate: "σ", degree: 2, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 2, outside: false, settles: false, share: Node.new(source: "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", at: ->(s) { Ops.mul((Ops.mul(s.μ, (Ops.sub(1, (Ops.sub(1, Ops.mul(s.ξ, s.ξ))))))), s.F) }), asked: Node.new(source: "s.F", at: ->(s) { s.F }), around: Node.new(source: "s.μ * (1 - (1 - s.ξ * s.ξ))", at: ->(s) { Ops.mul(s.μ, (Ops.sub(1, (Ops.sub(1, Ops.mul(s.ξ, s.ξ)))))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "-1", at: ->(s) { (-1) }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/c", rate: "σ", name: "Movement", over: "Ray", where: Node.new(source: "active"), source: "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"), rate: "σ", degree: 1, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: true, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 1, outside: false, settles: false, share: Node.new(source: "1", at: ->(s) { 1 }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: nil, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: true, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "1", at: ->(s) { 1 }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)", at: ->(s) { Ops.mul(Ops.mul(s.DEG, Ops.power((Ops.sub(1, s.ρ)), 4)), Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.sub(Ops.div(s.DEG, 2), 1)))) }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: nil, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "s.DEG * (((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)))", at: ->(s) { Ops.mul(s.DEG, (Ops.mul((Ops.mul((Ops.sub(1, s.ω)), (Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))))), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))))) }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: ->(s) { Ops.mul(Ops.div(s.n_f, s.DEG), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))) }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: ->(s) { Ops.mul(Ops.div(s.n_f, s.DEG), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "-s.DEG", at: ->(s) { (-s.DEG) }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: nil, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: ->(s) { Ops.mul((Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))) }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: ->(s) { Ops.mul((Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))) }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: ->(s) { Ops.mul((Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: nil, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "s.DEG", at: ->(s) { s.DEG }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: ->(s) { Ops.mul((Ops.mul((Ops.sub(1, s.ω)), (Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))))), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))) }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: ->(s) { Ops.mul((Ops.mul((Ops.sub(1, s.ω)), (Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))))), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "s.DEG", at: ->(s) { s.DEG }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/2", rate: "ν", name: "Creation", over: "Vertex", where: nil, source: "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"), rate: "ν", degree: 0, outside: false, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: false, grown: true, trades: false, grew: Node.new(source: "1", at: ->(s) { 1 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: false, settles: false, share: Node.new(source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: ->(s) { Ops.mul((Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))) }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", at: ->(s) { Ops.mul((Ops.sub(1, (Ops.sub(Ops.add(Ops.mul(s.η, s.h), 1), s.η)))), (Ops.sub(Ops.power((Ops.sub(1, Ops.mul(Ops.power((Ops.sub(1, s.ρ)), 2), (Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2)))))), (Ops.div(s.DEG, 2))), Ops.power((Ops.sub(1, Ops.power((Ops.sub(1, s.ρ)), 2))), (Ops.div(s.DEG, 2)))))) }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/S.1", rate: nil, name: "Emission", over: "Boundary", where: Node.new(source: "emits & vertex.source.spare"), source: "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}"), rate: nil, degree: 0, outside: true, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: true, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: true, settles: false, share: Node.new(source: "1 - s.β", at: ->(s) { Ops.sub(1, s.β) }), asked: Node.new(source: "1 - s.β", at: ->(s) { Ops.sub(1, s.β) }), around: Node.new(source: "1", at: ->(s) { 1 }), rays: Node.new(source: "1", at: ->(s) { 1 }), space: Node.new(source: "0", at: ->(s) { 0 }), folds: Node.new(source: "0", at: ->(s) { 0 }))),
+  Node.new(rule: Node.new(id: "/S.v", rate: nil, name: "Transport", over: "Source", where: Node.new(source: "moves"), source: "rule /S.v \"Transport\" (x: Source{moves}) => x.move"), rate: nil, degree: 0, outside: true, settles: false, transport: false, leans: nil, turned: "kept", doing: Node.new(carries: false, sets: false, grown: false, trades: false, grew: Node.new(source: "0", at: ->(s) { 0 }), grew_apart: Node.new(source: "0", at: ->(s) { 0 }), draws: nil, needs: 0, outside: true, settles: false, share: Node.new(source: "0", at: ->(s) { 0 }), asked: Node.new(source: "1", at: ->(s) { 1 }), around: Node.new(source: "0", at: ->(s) { 0 }), rays: Node.new(source: "0", at: ->(s) { 0 }), space: Node.new(source: "1", at: ->(s) { 1 }), folds: Node.new(source: "0", at: ->(s) { 0 })))
 ]); -> { eq_ }))
 
 def self.LINE2
@@ -24027,6 +24179,10 @@ def self.BCC8
   @BCC8 = (Geometry.shells(3, [3])) unless instance_variable_defined?(:@BCC8)
   @BCC8
 end
+def self.EVEN24
+  @EVEN24 = (Geometry.new(name: "even-24", offsets: Ops.m_concat(Ops.m_concat(Physics.FCC12.offsets, Physics.CUBIC6.offsets), Physics.CUBIC6.offsets))) unless instance_variable_defined?(:@EVEN24)
+  @EVEN24
+end
 def self.sep2
   @sep2 = (", ") unless instance_variable_defined?(:@sep2)
   @sep2
@@ -24044,7 +24200,7 @@ def self.nl0
   @nl0
 end
 def self.METHOD_SOURCES
-  @METHOD_SOURCES = ("\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)") unless instance_variable_defined?(:@METHOD_SOURCES)
+  @METHOD_SOURCES = ("\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nif this.lights_around { ... }\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)") unless instance_variable_defined?(:@METHOD_SOURCES)
   @METHOD_SOURCES
 end
 

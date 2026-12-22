@@ -33,8 +33,30 @@ Geometry := class < name: String, offsets: Vector[] {
   /* the length of one step along exit d - one cell, c̄ = one step a tick */
   steps (d: N): Real => this.offsets[d].norm
 
-  /* the exit pointing the other way */
-  opposite (d: N): N => this.offsets.index_of(this.offsets[d].negated)
+  /* the exit pointing the other way - where a heading is laid twice, its k-th way is paired with the k-th way back */
+  opposite (d: N): N => {
+    v := this.offsets[d]
+    k := Array.range(d).filter(e => this.offsets[e] == v).length
+    Array.range(this.DEG).filter(e => this.offsets[e] == v.negated)[k]
+  }
+
+  /*
+   * THE TRADES A POINT'S WAYS ALLOW: two ways for two others with the same sum of headings, each pair of pairs once - what a
+   * point can hand from two of its rays to two dark ways and keep both how many it has and where they head (Vertex.trade)
+   */
+  traded: N[][]? = None
+  trades (): N[][] => {
+    return this.traded if this.traded != None
+    pairs := Array.range(this.DEG).reduce([], (out, a) => Array.range(this.DEG).filter(b => b > a).reduce(out, (o, b) => o.push([a, b])))
+    sum := (p: N[]) => (this.offsets[p[0]] + this.offsets[p[1]]).key
+    this.traded = Array.range(pairs.length).reduce([], (out, i) => Array.range(pairs.length).filter(j => j > i).reduce(out, (o, j) => {
+      p := pairs[i]
+      q := pairs[j]
+      apart := p[0] != q[0] & p[0] != q[1] & p[1] != q[0] & p[1] != q[1]
+      apart & sum(p) == sum(q) ? o.push([p[0], p[1], q[0], q[1]]) : o
+    }))
+    this.traded
+  }
 
   /* the offsets of Z^D at the given squared distances - whole shells, in the order given */
   static shells (D: N, squared: N[]): Geometry => {
@@ -85,3 +107,9 @@ CUBIC18 := Geometry.shells(3, [1, 2])
 CUBIC26 := Geometry.shells(3, [1, 2, 3])
 /* the cube's corners alone: every (±1, ±1, ±1), the body-centred cubic lattice's eight nearest neighbours - three dimensions on eight ways */
 BCC8 := Geometry.shells(3, [3])
+/*
+ * THREE DIMENSIONS ON TWENTY-FOUR WAYS, A HEADING CARRIED ALIKE EVERY WAY: the twelve of (1,1,0) and the six of (1,0,0) laid
+ * twice. Its ways' fourth moments are those of a sphere (the sum of x^4 is three times that of x^2 y^2), so what a ray's heading
+ * carries spreads the same in every direction - which no single shell of Z^3 does
+ */
+EVEN24 := Geometry(name: "even-24", offsets: FCC12.offsets.concat(CUBIC6.offsets).concat(CUBIC6.offsets))

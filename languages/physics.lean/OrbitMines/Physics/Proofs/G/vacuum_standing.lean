@@ -11,9 +11,9 @@ open OrbitMines.Physics.Proofs
 
 a meeting swallows only two points that still stand, and a creation hands back only what is there to hand back. How many points stand in the settled vacuum, and what do they hold?
 
-Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And the answer is NOT checked: the last step is not about \eta.
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- answer (the answer), NOT checked: the last step is not about \eta
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«vacuum.standing»
@@ -24,19 +24,13 @@ theory's .ray. -/
 structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked ( : ℝ) : Prop where
-  /-- the answer (the answer): \eta = 0.4552392541842292 - NOT CHECKED: the last step is not about \eta -/
-  unchecked_vacuum_standing_1 : Stated "\\eta = 0.4552392541842292"
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined ( : ℝ) : Prop
 
 
 
-/-- the answer (the answer): \eta = 0.4552392541842292 - NOT CHECKED: the last step is not about \eta -/
-theorem answer ( : ℝ)
-    (p : Premises ) (u : Unchecked ) (w : Defined ) :
-    Stated "\\eta = 0.4552392541842292" :=
-  u.unchecked_vacuum_standing_1
+
 
 end OrbitMines.Physics.Proofs.G.«vacuum.standing»

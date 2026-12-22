@@ -4,7 +4,7 @@
  */
 
 /* the derivation, read: the settled vacuum comes to numbers, and a unit mass pulls toward itself at every radius the film reaches */
-law := Aggregate.of(G)
+law: Aggregate = Aggregate.of(G)
 
 /* read on the theory's own lattice (BCC8 since 2026-09-25): a refinement on another DEG never holds of `law` and is silently skipped */
 Aggregate{DEG == 8} += {
@@ -28,7 +28,7 @@ Medium{holes.length == 1 & vacuum & ticks == 1} += {
 
 /* one body alone, free to move, on a five c-bar box: nothing pulls it and it stays where it was put */
 /* named apart from motion.ray's `alone` and `pair`: a later definition of the same name shadows an earlier one, and these two never ran while they shared them */
-alone_medium := G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
+alone_medium: Medium = G.medium(16, 8, 3, 18, 2).thrown(7, 7, 1, 100, 0, 0, 1)
 
 Medium{holes.length == 1 & this.N == 16 & ticks == 12} += {
   dynamically assert holes[0].x == 7
@@ -41,7 +41,7 @@ Medium{holes.length == 1 & this.N == 16 & ticks == 12} += {
 }
 
 /* two bodies at rest thirty-six cells (twelve c-bar) apart on a sixteen c-bar box - past the band where the pull turns away: each is pulled toward the other, and neither is pushed off the line between them */
-pair_medium := G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
+pair_medium: Medium = G.medium(49, 8, 3, 18, 3).thrown(6, 24, 1, 100, 0, 0, 1).thrown(42, 24, 1, 100, 0, 0, 2)
 
 /* read once each body's rays have crossed to the other - twelve c-bar is twelve ticks - and had a beat to be met; at ten ticks nothing has arrived and nothing pulls */
 Medium{holes.length == 2 & ticks == 24} += {
@@ -62,7 +62,7 @@ Medium{holes.length == 2 & ticks == 24} += {
  * vacuum's own DEG/2, and it falls outward with what the body sends. It was wiped to nought every dark tick while the
  * clearing was read at the vacuum's own record, and nothing a body wrote ever stood
  */
-standing := G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
+standing: Medium = G.medium(37, 8, 3, 18, 2).under_vacuum.thrown(18, 18, 0.01, 100, 0, 0, 1)
 
 Medium{holes.length == 1 & vacuum & ticks == 40} += {
   /* the excess stands */

@@ -1,4 +1,4 @@
-//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 LOCATE CARRY LITCARRY LITPUT PUT TAGCARRY@z TAGPUT@z CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
+//! tick SNAP CLEAR SWEEP TOTAL MEET0 TAKE CREATE1 CREATE3 GATHER | APPLY SETTLE SNAP SWEEP ARRIVED
 
 #define f32 float
 #define u32 unsigned int
@@ -137,10 +137,10 @@ __device__ f32 meet0_gate(f32* st, f32* cel, const float4* dir, const Par P, f32
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return clampf(F, 0.0, 1.0);
 }
 
@@ -149,10 +149,10 @@ __device__ f32 meet0_rays(f32* st, f32* cel, const float4* dir, const Par P, f32
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return (-2.0);
 }
 
@@ -161,10 +161,10 @@ __device__ f32 meet0_space(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 0.0;
 }
 
@@ -173,10 +173,10 @@ __device__ f32 meet0_folds(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 1.0;
 }
 
@@ -185,10 +185,10 @@ __device__ f32 meet1_gate(f32* st, f32* cel, const float4* dir, const Par P, f32
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return clampf((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
@@ -197,10 +197,10 @@ __device__ f32 meet1_rays(f32* st, f32* cel, const float4* dir, const Par P, f32
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 0.0;
 }
 
@@ -209,10 +209,10 @@ __device__ f32 meet1_space(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 1.0;
 }
 
@@ -221,10 +221,10 @@ __device__ f32 meet1_folds(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 0.0;
 }
 
@@ -233,10 +233,10 @@ __device__ f32 meet2_gate(f32* st, f32* cel, const float4* dir, const Par P, f32
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return clampf((((1.0 - rho)) * F), 0.0, 1.0);
 }
 
@@ -245,10 +245,10 @@ __device__ f32 meet2_rays(f32* st, f32* cel, const float4* dir, const Par P, f32
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 0.0;
 }
 
@@ -257,10 +257,10 @@ __device__ f32 meet2_space(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 1.0;
 }
 
@@ -269,10 +269,10 @@ __device__ f32 meet2_folds(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 0.0;
 }
 
@@ -281,10 +281,10 @@ __device__ f32 meet3_gate(f32* st, f32* cel, const float4* dir, const Par P, f32
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return clampf((((xi * ((1.0 - ((1.0 - (xi * xi))))))) * F), 0.0, 1.0);
 }
 
@@ -293,10 +293,10 @@ __device__ f32 meet3_rays(f32* st, f32* cel, const float4* dir, const Par P, f32
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 0.0;
 }
 
@@ -305,10 +305,10 @@ __device__ f32 meet3_space(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return (-1.0);
 }
 
@@ -317,10 +317,10 @@ __device__ f32 meet3_folds(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   return 0.0;
 }
 
@@ -329,11 +329,11 @@ __device__ f32 point0_gate(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
-  return clampf((1.0 - omega), 0.0, 1.0);
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
+  return clampf(1.0, 0.0, 1.0);
 }
 
 __device__ f32 point1_gate(f32* st, f32* cel, const float4* dir, const Par P, f32 rho, f32 nf) {
@@ -341,11 +341,11 @@ __device__ f32 point1_gate(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
-  return clampf(powf(((1.0 - rho)), DEG), 0.0, 1.0);
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
+  return clampf(1.0, 0.0, 1.0);
 }
 
 __device__ f32 point2_gate(f32* st, f32* cel, const float4* dir, const Par P, f32 rho, f32 nf) {
@@ -353,11 +353,11 @@ __device__ f32 point2_gate(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
-  return clampf(((nf / DEG) * (powf(((1.0 - rho)), DEG))), 0.0, 1.0);
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
+  return clampf(((nf / DEG) * ((powf(((1.0 - (powf(((1.0 - rho)), 2.0) * ((1.0 - powf(((1.0 - rho)), 2.0)))))), ((DEG / 2.0))) - powf(((1.0 - powf(((1.0 - rho)), 2.0))), ((DEG / 2.0)))))), 0.0, 1.0);
 }
 
 __device__ f32 point3_gate(f32* st, f32* cel, const float4* dir, const Par P, f32 rho, f32 nf) {
@@ -365,11 +365,11 @@ __device__ f32 point3_gate(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
-  return clampf((((((xi * hold) + 1.0) - xi)) * (powf(((1.0 - rho)), DEG))), 0.0, 1.0);
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
+  return clampf((((((xi * hold) + 1.0) - xi)) * ((powf(((1.0 - (powf(((1.0 - rho)), 2.0) * ((1.0 - powf(((1.0 - rho)), 2.0)))))), ((DEG / 2.0))) - powf(((1.0 - powf(((1.0 - rho)), 2.0))), ((DEG / 2.0)))))), 0.0, 1.0);
 }
 
 __device__ f32 point4_gate(f32* st, f32* cel, const float4* dir, const Par P, f32 rho, f32 nf) {
@@ -377,11 +377,11 @@ __device__ f32 point4_gate(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
-  return clampf((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * (powf(((1.0 - rho)), DEG))), 0.0, 1.0);
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
+  return clampf((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * ((powf(((1.0 - (powf(((1.0 - rho)), 2.0) * ((1.0 - powf(((1.0 - rho)), 2.0)))))), ((DEG / 2.0))) - powf(((1.0 - powf(((1.0 - rho)), 2.0))), ((DEG / 2.0)))))), 0.0, 1.0);
 }
 
 __device__ f32 point5_gate(f32* st, f32* cel, const float4* dir, const Par P, f32 rho, f32 nf) {
@@ -389,11 +389,11 @@ __device__ f32 point5_gate(f32* st, f32* cel, const float4* dir, const Par P, f3
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
-  return clampf((((1.0 - ((((xi * hold) + 1.0) - xi)))) * (powf(((1.0 - rho)), DEG))), 0.0, 1.0);
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
+  return clampf((((1.0 - ((((xi * hold) + 1.0) - xi)))) * ((powf(((1.0 - (powf(((1.0 - rho)), 2.0) * ((1.0 - powf(((1.0 - rho)), 2.0)))))), ((DEG / 2.0))) - powf(((1.0 - powf(((1.0 - rho)), 2.0))), ((DEG / 2.0)))))), 0.0, 1.0);
 }
 
 //! kernel SNAP over cells*A
@@ -640,12 +640,12 @@ extern "C" __global__ void CREATE1(f32* st, f32* cel, const float4* dir, const P
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   f32 dSpace = 0.0;
-  f32 fires0 = clampf((1.0 - omega), 0.0, 1.0) * rho;
+  f32 fires0 = clampf(1.0, 0.0, 1.0) * rho;
   if (fires0 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
       st[dA(st, cel, dir, P, a, c)] = st[dA(st, cel, dir, P, a, c)] + fires0 * (0.0) / DEG;
@@ -666,7 +666,7 @@ extern "C" __global__ void CREATE3(f32* st, f32* cel, const float4* dir, const P
   if (i >= P.cells) { return; }
   f32 s = 0.0;
   for (u32 a = 0u; a < P.A; a++) {
-    s = s + clampf(st[nA(st, cel, dir, P, a, c)], 0.0, 1.0);
+    s = s + clampf(st[wA(st, cel, dir, P, a, c)] + st[tA(st, cel, dir, P, a, c)] + st[aA(st, cel, dir, P, a, c)], 0.0, 1.0);
   }
   f32 rho = s / f32_of_u(P.A);
   f32 nf = cel[1u * P.cells + c];
@@ -674,15 +674,15 @@ extern "C" __global__ void CREATE3(f32* st, f32* cel, const float4* dir, const P
   f32 omega = 1.0;
   f32 beta = 0.0;
   f32 DEG = P.DEG;
-  f32 xi = 0.6678760955876097;
-  f32 eta = 0.45523925418423106;
-  f32 hold = 0.5376988813249446;
-  f32 mu = 0.42532210393463965;
+  f32 xi = NaN.0;
+  f32 eta = NaN.0;
+  f32 hold = NaN.0;
+  f32 mu = NaN.0;
   f32 dSpace = 0.0;
-  f32 fires1 = clampf(powf(((1.0 - rho)), DEG), 0.0, 1.0) * 1.0;
+  f32 fires1 = clampf(1.0, 0.0, 1.0) * 1.0;
   if (fires1 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
-      st[dA(st, cel, dir, P, a, c)] = st[dA(st, cel, dir, P, a, c)] + clampf(point1_gate(st, cel, dir, P, clampf(st[nA(st, cel, dir, P, a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (DEG) / DEG;
+      st[dA(st, cel, dir, P, a, c)] = st[dA(st, cel, dir, P, a, c)] + clampf(point1_gate(st, cel, dir, P, clampf(st[wA(st, cel, dir, P, a, c)] + st[tA(st, cel, dir, P, a, c)] + st[aA(st, cel, dir, P, a, c)], 0.0, 1.0), nf), 0.0, 1.0) * 1.0 * (((DEG * powf(((1.0 - rho)), 4.0)) * powf(((1.0 - (powf(((1.0 - rho)), 2.0) * ((1.0 - powf(((1.0 - rho)), 2.0)))))), (((DEG / 2.0) - 1.0))))) / DEG;
     }
     dSpace = dSpace + fires1 * (0.0);
     f32 df1 = fires1 * (0.0) / DEG;
@@ -690,7 +690,7 @@ extern "C" __global__ void CREATE3(f32* st, f32* cel, const float4* dir, const P
       st[fA(st, cel, dir, P, a, c)] = maxf(0.0, st[fA(st, cel, dir, P, a, c)] + df1);
     }
   }
-  f32 fires2 = clampf(((nf / DEG) * (powf(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
+  f32 fires2 = clampf(((nf / DEG) * ((powf(((1.0 - (powf(((1.0 - rho)), 2.0) * ((1.0 - powf(((1.0 - rho)), 2.0)))))), ((DEG / 2.0))) - powf(((1.0 - powf(((1.0 - rho)), 2.0))), ((DEG / 2.0)))))), 0.0, 1.0) * 1.0;
   if (fires2 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
       st[dA(st, cel, dir, P, a, c)] = st[dA(st, cel, dir, P, a, c)] + fires2 * (0.0) / DEG;
@@ -701,7 +701,7 @@ extern "C" __global__ void CREATE3(f32* st, f32* cel, const float4* dir, const P
       st[fA(st, cel, dir, P, a, c)] = maxf(0.0, st[fA(st, cel, dir, P, a, c)] + df2);
     }
   }
-  f32 fires3 = clampf((((((xi * hold) + 1.0) - xi)) * (powf(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
+  f32 fires3 = clampf((((((xi * hold) + 1.0) - xi)) * ((powf(((1.0 - (powf(((1.0 - rho)), 2.0) * ((1.0 - powf(((1.0 - rho)), 2.0)))))), ((DEG / 2.0))) - powf(((1.0 - powf(((1.0 - rho)), 2.0))), ((DEG / 2.0)))))), 0.0, 1.0) * 1.0;
   if (fires3 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
       st[dA(st, cel, dir, P, a, c)] = st[dA(st, cel, dir, P, a, c)] + fires3 * (0.0) / DEG;
@@ -712,7 +712,7 @@ extern "C" __global__ void CREATE3(f32* st, f32* cel, const float4* dir, const P
       st[fA(st, cel, dir, P, a, c)] = maxf(0.0, st[fA(st, cel, dir, P, a, c)] + df3);
     }
   }
-  f32 fires4 = clampf((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * (powf(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
+  f32 fires4 = clampf((((((1.0 - omega)) * ((1.0 - ((((xi * hold) + 1.0) - xi)))))) * ((powf(((1.0 - (powf(((1.0 - rho)), 2.0) * ((1.0 - powf(((1.0 - rho)), 2.0)))))), ((DEG / 2.0))) - powf(((1.0 - powf(((1.0 - rho)), 2.0))), ((DEG / 2.0)))))), 0.0, 1.0) * 1.0;
   if (fires4 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
       st[dA(st, cel, dir, P, a, c)] = st[dA(st, cel, dir, P, a, c)] + fires4 * (0.0) / DEG;
@@ -723,7 +723,7 @@ extern "C" __global__ void CREATE3(f32* st, f32* cel, const float4* dir, const P
       st[fA(st, cel, dir, P, a, c)] = maxf(0.0, st[fA(st, cel, dir, P, a, c)] + df4);
     }
   }
-  f32 fires5 = clampf((((1.0 - ((((xi * hold) + 1.0) - xi)))) * (powf(((1.0 - rho)), DEG))), 0.0, 1.0) * 1.0;
+  f32 fires5 = clampf((((1.0 - ((((xi * hold) + 1.0) - xi)))) * ((powf(((1.0 - (powf(((1.0 - rho)), 2.0) * ((1.0 - powf(((1.0 - rho)), 2.0)))))), ((DEG / 2.0))) - powf(((1.0 - powf(((1.0 - rho)), 2.0))), ((DEG / 2.0)))))), 0.0, 1.0) * 1.0;
   if (fires5 > 0.0) {
     for (u32 a = 0u; a < P.A; a++) {
       st[dA(st, cel, dir, P, a, c)] = st[dA(st, cel, dir, P, a, c)] + fires5 * (0.0) / DEG;
@@ -802,10 +802,22 @@ extern "C" __global__ void CARRY(f32* st, f32* cel, const float4* dir, const Par
         folded = folded + st[fA(st, cel, dir, P, b, u32_of_i(src))] * 2.0 * (P.DEG / f32_of_u(P.A));
         evenly = evenly + moving(st, cel, dir, P, b, u32_of_i(src)) / f32_of_u(P.A);
       }
-      got = got + sw * (moving(st, cel, dir, P, a, u32_of_i(src)) + folded * evenly) / (1.0 + folded);
+      got = got + sw * (moving(st, cel, dir, P, a, u32_of_i(src))) / (1.0 + folded);
     }
   }
-
+  for (u32 w = 0u; w < P.A; w++) {
+    for (u32 q = 0u; q < 4u; q++) {
+      i32 sd = tap(st, cel, dir, P, c, w, -1.0, q);
+      if (sd >= 0) {
+        f32 dw = tapw(st, cel, dir, P, c, w, -1.0, q);
+        f32 held = 0.0;
+        for (u32 b = 0u; b < P.A; b++) {
+          held = held + st[fA(st, cel, dir, P, b, u32_of_i(sd))] * 2.0 * (P.DEG / f32_of_u(P.A));
+        }
+        got = got + dw * moving(st, cel, dir, P, a, u32_of_i(sd)) * held / (1.0 + held) / f32_of_u(P.A);
+      }
+    }
+  }
   st[nA(st, cel, dir, P, a, c)] = got;
 }
 

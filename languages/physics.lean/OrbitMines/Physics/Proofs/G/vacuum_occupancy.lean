@@ -11,10 +11,9 @@ open OrbitMines.Physics.Proofs
 
 the vacuum makes and takes at once. Left alone, where does it settle - and is that a number the rules fix, or one somebody chose?
 
-Lean checked 0 of its 4 steps; 3 are premises read off the program and 1 are not checked. And the answer is CHECKED (claim 4 with the settled numbers put in).
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- step 4 (where the making pays for the taking), NOT checked: the inference 'where the making pays for the taking' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do; and with every line of the store standing as its name: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do. So there is no relation to check the line against, and it is stated as the prover wrote it
-- answer (the answer), checked: claim 4 with the settled numbers put in
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«vacuum.occupancy»
@@ -22,40 +21,15 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.occupancy»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is made» «what is taken» «\rho_{\infty}» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho}^{DEG} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ «DEG»)) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
-  /-- step 2 (read off the continuous model): what is made = \nu·\paren{\sigma·F·\rho^{2} + 1 - \rho}^{DEG} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: what is made» : «what is made» = («\nu» * ((((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ)) ^ «DEG»))
-  /-- step 3 (read off the continuous model): what is taken = \sigma·F·\rho^{2} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
-  «read off the continuous model: what is taken» : «what is taken» = («\sigma» * «F» * («\rho» ^ 2))
+structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is made» «what is taken» «\rho_{\infty}» : ℝ) : Prop where
-  /-- step 4 (where the making pays for the taking): \rho_{\infty} = \text{the } \rho \text{ where } \paren{\rho^{2} + 1 - \rho}^{DEG} - \rho^{2} = 0 - NOT CHECKED: the inference 'where the making pays for the taking' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do; and with every line of the store standing as its name: its relation holds a root in the name the lines it cites are written in, and they are put in under the root by name - which substitution in a prover does not do. So there is no relation to check the line against, and it is stated as the prover wrote it -/
-  unchecked_vacuum_occupancy_4 : «\rho_{\infty}» = (RootOf (fun («\rho» : ℝ) => (((((-1 : ℝ) * «\rho») + («\rho» ^ 2) + (1 : ℝ)) ^ «DEG») + ((-1 : ℝ) * («\rho» ^ 2)))))
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is made» «what is taken» «\rho_{\infty}» : ℝ) : Prop where
-  /-- 1 - \rho is positive: it is raised to a real power -/
-  pos_0 : 0 < ((1 : ℝ) + ((-1 : ℝ) * «\rho»))
-  /-- \sigma·F·\rho^{2} + 1 - \rho is positive: it is raised to a real power -/
-  pos_1 : 0 < (((-1 : ℝ) * «\rho») + («\sigma» * «F» * («\rho» ^ 2)) + (1 : ℝ))
+structure Defined ( : ℝ) : Prop
 
-/-- the answer (the answer): \rho_{\infty} = \text{the } \rho \text{ where } \paren{\rho^{2} + 1 - \rho}^{DEG} - \rho^{2} = 0 - CHECKED: claim 4 with the settled numbers put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is made» «what is taken» «\rho_{\infty}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is made» «what is taken» «\rho_{\infty}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is made» «what is taken» «\rho_{\infty}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «what is made» «what is taken» «\rho_{\infty}») :
-    «\rho_{\infty}» = (RootOf (fun («\rho» : ℝ) => (((((-1 : ℝ) * «\rho») + («\rho» ^ 2) + (1 : ℝ)) ^ «DEG») + ((-1 : ℝ) * («\rho» ^ 2))))) := by
-  have h4 := u.unchecked_vacuum_occupancy_4
-  have p0 := w.pos_0
-  have r0 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_0) y
-  have q0 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_0 y).ne'
-  have p1 := w.pos_1
-  have r1 := fun (y : ℝ) => Real.rpow_neg (le_of_lt w.pos_1) y
-  have q1 := fun (y : ℝ) => (Real.rpow_pos_of_pos w.pos_1 y).ne'
-  subst_vars
-  try simp only [neg_one_mul, r0, r1] at *
-  check_algebra
+
 
 
 

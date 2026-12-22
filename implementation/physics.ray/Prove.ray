@@ -928,13 +928,16 @@ Prover := class < theory: Theory {
     medium := s.get("isotropic", "\\delta")
     create := Prover.source_of("Vertex.CREATE")
     lit := Prover.source_of("Boundary.activate")
-    every_way := create.contains("rays.each.activate") | create.contains("rays.for(")
+    /* every way alike: lit all at once, or - `lights_around` - both ways of every line dark at it, the rays a step on */
+    around := create.contains("lights_around")
+    every_way := create.contains("rays.each.activate") | create.contains("rays.for(") | around
     one_a_way := lit.contains("= true") & !lit.contains("+")
     fail("the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: {create}) and a way holds one ray (Boundary.activate: {lit})") if !(every_way & one_a_way & medium != None)
     st := this.population_said
     st.upon = [medium.fact.key]
     create_s := create.split("\n").join("; ")
-    st.working = ["Vertex.CREATE: {create_s} - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: {lit} - a way is lit or not, it holds no count"].concat(st.working)
+    alike := around ? "both ways of every line dark at a point lit alike (Vertex.lights_around)" : "every way of a point lit alike"
+    st.working = ["Vertex.CREATE: {create_s} - {alike}", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: {lit} - a way is lit or not, it holds no count"].concat(st.working)
     st
   }
   population_said (): Step => Step.of(Fact.stands("n", Prover.POPULATION), "the density is the share of ways lit", [],
@@ -1453,6 +1456,8 @@ Prover := class < theory: Theory {
   static members_at (t: TermInfo, rays: boolean): Expr => (t.outside | (t.term.rule.over == "Vertex" & !rays)) ? Expr.num(1) : Prover.WAYS
   /* THE WAYS AT A LOCAL: its own exits, and one more for every fold - `turns` draws straight on at weight one against each folded way at its folds, and `fold` writes a fold on a way */
   ways_at (one: Step, behind: Step[]): Step? => {
+    /* a fold is a way only where a rule's step draws over the folds (`kernel`) - read off the rules, not off the word */
+    return None if !this.infos.some(t => t.kernel)
     draws := Prover.source_of("Ray.turns")
     folding := Prover.source_of("Vertex.fold")
     /* the draw offers the folded ways - at their folds, or at what those folds hold (Vertex.worth); either way a fold is one way of l */
@@ -2701,7 +2706,8 @@ Prover := class < theory: Theory {
     locals := rec == None ? None : this.every_local(rec, settled)
     at_ := locals == None ? None : this.at_time(locals)
     follow := locals == None ? None : this.following(locals)
-    lean_ := locals == None ? None : this.lean(locals)
+    /* a heading is turned only where a rule's step draws a turn (`kernel`): a ray that steps straight on has no lean */
+    lean_ := locals == None | !this.infos.some(t => t.kernel) ? None : this.lean(locals)
     bal := locals == None ? None : this.balance(locals, s)
     big_s := bal == None ? None : this.record_S(locals, folded)
     /* the one equation: the mass equation with the rays' move written out, the pull inside it */

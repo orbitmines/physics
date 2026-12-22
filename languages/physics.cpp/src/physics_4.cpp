@@ -941,7 +941,8 @@ static void C_Prover(Cls& c) {
     auto medium_0 = cell(); medium_0->v = call(s_0->v, S<"get">(), { "isotropic", "\\delta" });
     auto create_0 = cell(); create_0->v = call(K(S<"Prover">()), S<"source_of">(), { "Vertex.CREATE" });
     auto lit_0 = cell(); lit_0->v = call(K(S<"Prover">()), S<"source_of">(), { "Boundary.activate" });
-    auto every_way_0 = cell(); every_way_0->v = (truthy(m_contains(create_0->v, "rays.each.activate")) || truthy(m_contains(create_0->v, "rays.for(")));
+    auto around_0 = cell(); around_0->v = m_contains(create_0->v, "lights_around");
+    auto every_way_0 = cell(); every_way_0->v = (truthy((truthy(m_contains(create_0->v, "rays.each.activate")) || truthy(m_contains(create_0->v, "rays.for(")))) || truthy(around_0->v));
     auto one_a_way_0 = cell(); one_a_way_0->v = (truthy(m_contains(lit_0->v, "= true")) && truthy((!truthy(m_contains(lit_0->v, "+")))));
     if (truthy((!truthy(((truthy((truthy(every_way_0->v) && truthy(one_a_way_0->v))) && truthy((!eq(medium_0->v, null))))))))) {
       invoke(fail, { "the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: " + str(create_0->v) + ") and a way holds one ray (Boundary.activate: " + str(lit_0->v) + ")" });
@@ -949,7 +950,8 @@ static void C_Prover(Cls& c) {
     auto st_0 = cell(); st_0->v = get(self, S<"population_said">());
     set(st_0->v, S<"upon">(), list({ get(get(medium_0->v, S<"fact">()), S<"key">()) }));
     auto create_s_0 = cell(); create_s_0->v = m_join(m_split(create_0->v, "\n"), "; ");
-    set(st_0->v, S<"working">(), m_concat(list({ "Vertex.CREATE: " + str(create_s_0->v) + " - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " + str(lit_0->v) + " - a way is lit or not, it holds no count" }), get(st_0->v, S<"working">())));
+    auto alike_0 = cell(); alike_0->v = (truthy(around_0->v) ? Value("both ways of every line dark at a point lit alike (Vertex.lights_around)") : Value("every way of a point lit alike"));
+    set(st_0->v, S<"working">(), m_concat(list({ "Vertex.CREATE: " + str(create_s_0->v) + " - " + str(alike_0->v) + "", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " + str(lit_0->v) + " - a way is lit or not, it holds no count" }), get(st_0->v, S<"working">())));
     return st_0->v;
     return null;
   });
@@ -1648,6 +1650,13 @@ static void C_Prover(Cls& c) {
   });
   c.method("ways_at", [](Value self, const Args& a1) -> Value {
     auto one_0 = cell(arg(a1, 0)); auto behind_0 = cell(arg(a1, 1));
+    if (truthy((!truthy(m_some(get(self, S<"infos">()), fn([=](const Args& a3) -> Value {
+      auto t_2 = cell(arg(a3, 0));
+      return get(t_2->v, S<"kernel">());
+      return null;
+    })))))) {
+      return null;
+    }
     auto draws_0 = cell(); draws_0->v = call(K(S<"Prover">()), S<"source_of">(), { "Ray.turns" });
     auto folding_0 = cell(); folding_0->v = call(K(S<"Prover">()), S<"source_of">(), { "Vertex.fold" });
     if (truthy((truthy((!truthy(((truthy(m_contains(draws_0->v, "folds")) || truthy(m_contains(draws_0->v, "worth"))))))) || truthy((!truthy(m_contains(folding_0->v, "folds[d] + 1"))))))) {
@@ -3113,7 +3122,11 @@ static void C_Prover(Cls& c) {
     auto locals_0 = cell(); locals_0->v = (truthy(eq(rec_0->v, null)) ? Value(null) : Value(call(self, S<"every_local">(), { rec_0->v, settled_0->v })));
     auto at__0 = cell(); at__0->v = (truthy(eq(locals_0->v, null)) ? Value(null) : Value(call(self, S<"at_time">(), { locals_0->v })));
     auto follow_0 = cell(); follow_0->v = (truthy(eq(locals_0->v, null)) ? Value(null) : Value(call(self, S<"following">(), { locals_0->v })));
-    auto lean__0 = cell(); lean__0->v = (truthy(eq(locals_0->v, null)) ? Value(null) : Value(call(self, S<"lean">(), { locals_0->v })));
+    auto lean__0 = cell(); lean__0->v = (truthy((truthy(eq(locals_0->v, null)) || truthy((!truthy(m_some(get(self, S<"infos">()), fn([=](const Args& a3) -> Value {
+      auto t_2 = cell(arg(a3, 0));
+      return get(t_2->v, S<"kernel">());
+      return null;
+    }))))))) ? Value(null) : Value(call(self, S<"lean">(), { locals_0->v })));
     auto bal_0 = cell(); bal_0->v = (truthy(eq(locals_0->v, null)) ? Value(null) : Value(call(self, S<"balance">(), { locals_0->v, s_0->v })));
     auto big_s_0 = cell(); big_s_0->v = (truthy(eq(bal_0->v, null)) ? Value(null) : Value(call(self, S<"record_S">(), { locals_0->v, folded_0->v })));
     auto mass_eq_0 = cell(); mass_eq_0->v = m_first(filt(model_0->v, fn([=](const Args& a3) -> Value {

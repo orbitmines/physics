@@ -326,6 +326,10 @@ Reading := class < theory: Theory {
   expression (e: Node, scope: {}, self: String, multiplicity: N): Doing[] => {
     return [] if e == None
     c := e.construct
+    /* `... if x.lights_around`: what it lights, and the branch at the share it lit at */
+    if c == "if" & ((e.predicate.construct == "method" & e.predicate.method == "lights_around") | (e.predicate.construct == "member" & e.predicate.name == "lights_around")) {
+      return [this.lights].concat(this.body(e.yes, scope, self, multiplicity).map(d => d.under(Reading.around_share, 0)))
+    }
     if c == "if" {
       cond := this.evaluate_predicate(e.predicate, Symbolic(kind: "element", share: Term.number(1), needs: 0, of: self), scope)
       yes := this.body(e.yes, scope, self, multiplicity).map(d => d.under(cond.share, cond.needs))
@@ -374,6 +378,9 @@ Reading := class < theory: Theory {
     /* the words the ledgers hang on, then any method with a body: its program on its receiver */
     kind := receiver.of
     return [this.carries] if name == "hand"
+    return [this.lights] if name == "lights_around"
+    /* a trade keeps how many rays a point has and where they head: no ledger moves */
+    return [] if name == "trade"
     return [this.settles] if name == "settle"
     return [this.grows] if name == "grow"
     return [this.trading] if name == "swap"
@@ -442,6 +449,20 @@ Reading := class < theory: Theory {
   }
 
   carries (): Doing => { d := Doing(); d.carries = true; d }
+  /*
+   * `x.lights_around`, counted: of a point's DEG/2 lines, line d is dark at D = (1 - ρ)^2 and the two rays it would light
+   * dark at T = (1 - ρ)^2; a line blocks where it is dark and its targets are not, 1 - D(1 - T) its share of letting it be.
+   * Line d is lit where it is dark with its targets dark and no other line blocks: D T (1 - D(1 - T))^(DEG/2 - 1), two rays
+   * each - DEG of them over the lines. A ray lit is a SET, one a way. The point lights at all where none blocks and one is
+   * dark: (1 - D(1 - T))^(DEG/2) - (1 - D)^(DEG/2) (`around_share`), the share its `unfold` is taken at
+   */
+  lights (): Doing => {
+    d := Doing()
+    d.rays = Term(source: "s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)")
+    d.sets = true
+    d
+  }
+  static around_share (): Term => Term(source: "(1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)")
   settles (): Doing => { d := Doing(); d.settles = true; d }
   trading (): Doing => { d := Doing(); d.trades = true; d }
   grows (): Doing => { d := Doing(); d.space = Term.number(1); d.grew = Term.number(1); d.grown = true; d }

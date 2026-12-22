@@ -11,9 +11,9 @@ open OrbitMines.Physics.Proofs
 
 the mass equation is nought where no body stands. Lay three stars - A, B, C, at masses 3, 2, 1 - in the settled vacuum: what does the source term become?
 
-Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And the answer is NOT checked: the last step is not about l.\bar{m} \aside{three stars}.
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- answer (the answer), NOT checked: the last step is not about l.\bar{m} \aside{three stars}
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«stars.laid»
@@ -24,19 +24,13 @@ theory's .ray. -/
 structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked ( : ℝ) : Prop where
-  /-- the answer (the answer): l.\bar{m} \aside{three stars} = 3·[l = A.l] + 2·[l = B.l] + [l = C.l] - NOT CHECKED: the last step is not about l.\bar{m} \aside{three stars} -/
-  unchecked_stars_laid_1 : Stated "l.\\bar{m} \\aside{three stars} = 3·[l = A.l] + 2·[l = B.l] + [l = C.l]"
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
 structure Defined ( : ℝ) : Prop
 
 
 
-/-- the answer (the answer): l.\bar{m} \aside{three stars} = 3·[l = A.l] + 2·[l = B.l] + [l = C.l] - NOT CHECKED: the last step is not about l.\bar{m} \aside{three stars} -/
-theorem answer ( : ℝ)
-    (p : Premises ) (u : Unchecked ) (w : Defined ) :
-    Stated "l.\\bar{m} \\aside{three stars} = 3·[l = A.l] + 2·[l = B.l] + [l = C.l]" :=
-  u.unchecked_stars_laid_1
+
 
 end OrbitMines.Physics.Proofs.G.«stars.laid»

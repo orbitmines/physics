@@ -23,6 +23,7 @@ pub(crate) fn load() {
   konst("CUBIC18", k_CUBIC18);
   konst("CUBIC26", k_CUBIC26);
   konst("BCC8", k_BCC8);
+  konst("EVEN24", k_EVEN24);
   konst("sep2", k_sep2);
   konst("plus", k_plus);
   konst("ind2", k_ind2);
@@ -170,6 +171,9 @@ pub fn k_CUBIC26(self_: &Value) -> Value {
 pub fn k_BCC8(self_: &Value) -> Value {
   own(&call(&k!("Geometry"), "shells", args![3.0, list![3.0]]))
 }
+pub fn k_EVEN24(self_: &Value) -> Value {
+  own(&make_k(&k!("Geometry"), args![kw("name", &sv!["even-24"]), kw("offsets", &m_concat(&m_concat(&get(&glob("FCC12"), "offsets"), args![get(&glob("CUBIC6"), "offsets")]), args![get(&glob("CUBIC6"), "offsets")]))]))
+}
 pub fn k_sep2(self_: &Value) -> Value {
   own(&sv![", "])
 }
@@ -183,7 +187,7 @@ pub fn k_nl0(self_: &Value) -> Value {
   own(&sv!["\n"])
 }
 pub fn k_METHOD_SOURCES(self_: &Value) -> Value {
-  own(&"\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)")
+  own(&"\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nif this.lights_around { ... }\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)")
 }
 
 pub mod c_Ray {
@@ -281,6 +285,13 @@ pub mod c_Ray {
       Value::Null
     }
   }
+  pub mod g_behind {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      return own(&elem(&get(&get(&self_, "vertex"), "rays"), &call(&get(&get(&get(&self_, "vertex"), "world"), "geometry"), "opposite", args![get(&self_, "exit")])));
+      Value::Null
+    }
+  }
   pub mod g_steps {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
@@ -358,7 +369,10 @@ pub mod c_Ray {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let to_0 = cell(&arg(a1, 0));
-      return own(&call(&self_, "land", args![call(&self_, "exchange", args![rd(&to_0)])]));
+      set(&get(&get(&self_, "vertex"), "world"), "handed", &true);
+      if truthy(&(!eq(&rd(&to_0), &Value::Null))) {
+        call(&self_, "land", args![call(&self_, "exchange", args![rd(&to_0)])]);
+      }
       Value::Null
     }
   }
@@ -413,23 +427,10 @@ pub mod c_Ray {
   pub mod g_MOVE {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-      let to_0 = cell(&Value::Null); wr(&to_0, &get(&self_, "turns"));
-      if truthy(&eq(&rd(&to_0), &Value::Null)) {
+      if truthy(&eq(&get(&self_, "steps"), &Value::Null)) {
         get(&get(&self_, "leaving"), "grow");
-        let made_0 = cell(&Value::Null); wr(&made_0, &get(&self_, "steps"));
-        if truthy(&(!eq(&rd(&made_0), &Value::Null))) {
-          call(&self_, "hand", args![rd(&made_0)]);
-        }
-        return Value::Null;
       }
-      return own(&call(&self_, "hand", args![rd(&to_0)]));
-      Value::Null
-    }
-  }
-  pub mod g_SETTLE {
-    use crate::rt::*;
-    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-      return own(&get(&self_, "settle"));
+      return own(&call(&self_, "hand", args![get(&self_, "steps")]));
       Value::Null
     }
   }
@@ -455,6 +456,8 @@ pub mod c_Ray {
     c.field("incoming", |self_: &Value| -> Value { own(&list![]) });//<
     c.field("going", |self_: &Value| -> Value { own(&Value::Null) });//<
     c.getter("facing", g_facing::f);//<
+    c.getter("behind", g_behind::f);//<
+    c.field("given", |self_: &Value| -> Value { own(&false) });//<
     c.getter("steps", g_steps::f);//<
     c.getter("turns", g_turns::f);//<
     c.field("bound", |self_: &Value| -> Value { own(&Value::Null) });//<
@@ -464,7 +467,6 @@ pub mod c_Ray {
     c.getter("stay", g_stay::f);//<
     c.getter("settle", g_settle::f);//<
     c.getter("MOVE", g_MOVE::f);//<
-    c.getter("SETTLE", g_SETTLE::f);//<
   }
 }
 
@@ -896,6 +898,92 @@ pub mod c_Vertex {
       Value::Null
     }
   }
+  pub mod g_lights_around {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      let g_0 = cell(&Value::Null); wr(&g_0, &get(&get(&self_, "world"), "geometry"));
+      let dark_0 = cell(&Value::Null); wr(&dark_0, &filt(&get(&self_, "rays"), &{ let self_: Value = self_.clone(); cl!(g_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let r_2 = cell(&arg(a3, 0));
+        return own(&(truthy(&(!truthy(&get(&rd(&r_2), "active")))) && truthy(&(!truthy(&get(&elem(&get(&self_, "rays"), &call(&rd(&g_0), "opposite", args![get(&rd(&r_2), "exit")])), "active"))))));
+        Value::Null
+      }) }));
+      let ahead_0 = cell(&Value::Null); wr(&ahead_0, &filt(&m_map(&rd(&dark_0), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a4: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let r_3 = cell(&arg(a4, 0));
+        return own(&get(&rd(&r_3), "steps"));
+        Value::Null
+      }) }]), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let r_2 = cell(&arg(a3, 0));
+        return own(&(!eq(&rd(&r_2), &Value::Null)));
+        Value::Null
+      }) }));
+      if truthy(&(truthy(&m_empty(&rd(&dark_0))) || truthy(&m_some(&rd(&ahead_0), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let r_2 = cell(&arg(a3, 0));
+        return own(&get(&rd(&r_2), "active"));
+        Value::Null
+      }) }])))) {
+        return own(&false);
+      }
+      for e1 in items(&rd(&ahead_0)) {
+        let r_1 = cell(&e1);
+        set(&rd(&r_1), "given", &true);
+      };
+      return own(&true);
+      Value::Null
+    }
+  }
+  pub mod g_trade {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      let all_0 = cell(&Value::Null); wr(&all_0, &get(&get(&get(&self_, "world"), "geometry"), "trades"));
+      let order_0 = cell(&Value::Null); wr(&order_0, &rng(&len(&rd(&all_0))));
+      for i1 in 0..(num(&len(&rd(&all_0))).ceil() as i64) {
+        let i_1 = cell(&(i1 as f64));
+        let j_1 = cell(&Value::Null); wr(&j_1, &add(&rd(&i_1), &m_floor(&(mul(&get(&get(&get(&self_, "world"), "random"), "next"), &(sub(&len(&rd(&all_0)), &rd(&i_1))))))));
+        let k_1 = cell(&Value::Null); wr(&k_1, &elem(&rd(&order_0), &rd(&i_1)));
+        set_at(&rd(&order_0), &rd(&i_1), &elem(&rd(&order_0), &rd(&j_1)));
+        set_at(&rd(&order_0), &rd(&j_1), &rd(&k_1));
+      };
+      let lit_0 = cell(&Value::Null); wr(&lit_0, &m_map(&get(&self_, "rays"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let r_2 = cell(&arg(a3, 0));
+        return own(&get(&rd(&r_2), "active"));
+        Value::Null
+      }) }]));
+      for e1 in items(&rd(&order_0)) {
+        let k_1 = cell(&e1);
+        if truthy(&lt(&get(&get(&get(&self_, "world"), "random"), "next"), &0.5)) {
+          let w_1 = cell(&Value::Null); wr(&w_1, &elem(&rd(&all_0), &rd(&k_1)));
+          if truthy(&(truthy(&(truthy(&(truthy(&elem(&rd(&lit_0), &elem(&rd(&w_1), &0.0))) && truthy(&elem(&rd(&lit_0), &elem(&rd(&w_1), &1.0))))) && truthy(&(!truthy(&elem(&rd(&lit_0), &elem(&rd(&w_1), &2.0))))))) && truthy(&(!truthy(&elem(&rd(&lit_0), &elem(&rd(&w_1), &3.0))))))) {
+            set_at(&rd(&lit_0), &elem(&rd(&w_1), &0.0), &false);
+            set_at(&rd(&lit_0), &elem(&rd(&w_1), &1.0), &false);
+            set_at(&rd(&lit_0), &elem(&rd(&w_1), &2.0), &true);
+            set_at(&rd(&lit_0), &elem(&rd(&w_1), &3.0), &true);
+          } else {
+            if truthy(&(truthy(&(truthy(&(truthy(&(!truthy(&elem(&rd(&lit_0), &elem(&rd(&w_1), &0.0))))) && truthy(&(!truthy(&elem(&rd(&lit_0), &elem(&rd(&w_1), &1.0))))))) && truthy(&elem(&rd(&lit_0), &elem(&rd(&w_1), &2.0))))) && truthy(&elem(&rd(&lit_0), &elem(&rd(&w_1), &3.0))))) {
+              set_at(&rd(&lit_0), &elem(&rd(&w_1), &0.0), &true);
+              set_at(&rd(&lit_0), &elem(&rd(&w_1), &1.0), &true);
+              set_at(&rd(&lit_0), &elem(&rd(&w_1), &2.0), &false);
+              set_at(&rd(&lit_0), &elem(&rd(&w_1), &3.0), &false);
+            }
+          }
+        }
+      };
+      for e1 in items(&get(&self_, "rays")) {
+        let r_1 = cell(&e1);
+        if truthy(&(truthy(&elem(&rd(&lit_0), &get(&rd(&r_1), "exit"))) && truthy(&(!truthy(&get(&rd(&r_1), "active")))))) {
+          get(&rd(&r_1), "activate");
+        }
+        if truthy(&(truthy(&(!truthy(&elem(&rd(&lit_0), &get(&rd(&r_1), "exit"))))) && truthy(&get(&rd(&r_1), "active")))) {
+          get(&rd(&r_1), "deactivate");
+        }
+      };
+      Value::Null
+    }
+  }
   pub mod g_stand_again {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
@@ -923,9 +1011,10 @@ pub mod c_Vertex {
   pub mod g_CREATE {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-      get(&self_, "unfold");
-      get(&m_each(&get(&self_, "rays")), "activate");
-      set(&get(&self_, "world"), "created", &add(&get(&get(&self_, "world"), "created"), &1.0));
+      if truthy(&get(&self_, "lights_around")) {
+        get(&self_, "unfold");
+        set(&get(&self_, "world"), "created", &add(&get(&get(&self_, "world"), "created"), &1.0));
+      }
       Value::Null
     }
   }
@@ -970,6 +1059,8 @@ pub mod c_Vertex {
     c.getter("join", g_join::f);//<
     c.getter("unfold", g_unfold::f);//<
     c.field("returning", |self_: &Value| -> Value { own(&false) });//<
+    c.getter("lights_around", g_lights_around::f);//<
+    c.getter("trade", g_trade::f);//<
     c.getter("stand_again", g_stand_again::f);//<
     c.getter("grow", g_grow::f);//<
     c.getter("CREATE", g_CREATE::f);//<
@@ -1148,7 +1239,70 @@ pub mod c_Geometry {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let d_0 = cell(&arg(a1, 0));
-      return own(&m_index_of(&get(&self_, "offsets"), args![neg(&elem(&get(&self_, "offsets"), &rd(&d_0)))]));
+      let v_0 = cell(&Value::Null); wr(&v_0, &elem(&get(&self_, "offsets"), &rd(&d_0)));
+      let k_0 = cell(&Value::Null); wr(&k_0, &len(&filt(&rng(&rd(&d_0)), &{ let self_: Value = self_.clone(); cl!(v_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let e_2 = cell(&arg(a3, 0));
+        return own(&eq(&elem(&get(&self_, "offsets"), &rd(&e_2)), &rd(&v_0)));
+        Value::Null
+      }) })));
+      return own(&elem(&filt(&rng(&get(&self_, "DEG")), &{ let self_: Value = self_.clone(); cl!(v_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let e_2 = cell(&arg(a3, 0));
+        return own(&eq(&elem(&get(&self_, "offsets"), &rd(&e_2)), &neg(&rd(&v_0))));
+        Value::Null
+      }) }), &rd(&k_0)));
+      Value::Null
+    }
+  }
+  pub mod g_trades {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      if truthy(&(!eq(&get(&self_, "traded"), &Value::Null))) {
+        return own(&get(&self_, "traded"));
+      }
+      let pairs_0 = cell(&Value::Null); wr(&pairs_0, &m_reduce(&rng(&get(&self_, "DEG")), args![list![], { let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let out_2 = cell(&arg(a3, 0)); let a_2 = cell(&arg(a3, 1));
+        return own(&m_reduce(&filt(&rng(&get(&self_, "DEG")), &{ let self_: Value = self_.clone(); cl!(a_2); fnv(move |a6: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let b_5 = cell(&arg(a6, 0));
+          return own(&gt(&rd(&b_5), &rd(&a_2)));
+          Value::Null
+        }) }), args![rd(&out_2), { let self_: Value = self_.clone(); cl!(a_2); fnv(move |a5: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let o_4 = cell(&arg(a5, 0)); let b_4 = cell(&arg(a5, 1));
+          return own(&m_push(&rd(&o_4), args![list![rd(&a_2), rd(&b_4)]]));
+          Value::Null
+        }) }]));
+        Value::Null
+      }) }]));
+      let sum_0 = cell(&Value::Null); wr(&sum_0, &{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let p_1 = cell(&arg(a2, 0));
+        return own(&get(&(add(&elem(&get(&self_, "offsets"), &elem(&rd(&p_1), &0.0)), &elem(&get(&self_, "offsets"), &elem(&rd(&p_1), &1.0)))), "key"));
+        Value::Null
+      }) });
+      set(&self_, "traded", &m_reduce(&rng(&len(&rd(&pairs_0))), args![list![], { let self_: Value = self_.clone(); cl!(pairs_0, sum_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let out_2 = cell(&arg(a3, 0)); let i_2 = cell(&arg(a3, 1));
+        return own(&m_reduce(&filt(&rng(&len(&rd(&pairs_0))), &{ let self_: Value = self_.clone(); cl!(i_2); fnv(move |a6: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let j_5 = cell(&arg(a6, 0));
+          return own(&gt(&rd(&j_5), &rd(&i_2)));
+          Value::Null
+        }) }), args![rd(&out_2), { let self_: Value = self_.clone(); cl!(pairs_0, i_2, sum_0); fnv(move |a5: &[&Value]| -> Value {
+          let self_: &Value = &self_;
+          let o_4 = cell(&arg(a5, 0)); let j_4 = cell(&arg(a5, 1));
+          let p_4 = cell(&Value::Null); wr(&p_4, &elem(&rd(&pairs_0), &rd(&i_2)));
+          let q_4 = cell(&Value::Null); wr(&q_4, &elem(&rd(&pairs_0), &rd(&j_4)));
+          let apart_4 = cell(&Value::Null); wr(&apart_4, &(truthy(&(truthy(&(truthy(&(!eq(&elem(&rd(&p_4), &0.0), &elem(&rd(&q_4), &0.0)))) && truthy(&(!eq(&elem(&rd(&p_4), &0.0), &elem(&rd(&q_4), &1.0)))))) && truthy(&(!eq(&elem(&rd(&p_4), &1.0), &elem(&rd(&q_4), &0.0)))))) && truthy(&(!eq(&elem(&rd(&p_4), &1.0), &elem(&rd(&q_4), &1.0))))));
+          return own(&(if truthy(&(truthy(&rd(&apart_4)) && truthy(&eq(&invoke(&rd(&sum_0), args![rd(&p_4)]), &invoke(&rd(&sum_0), args![rd(&q_4)]))))) { own(&m_push(&rd(&o_4), args![list![elem(&rd(&p_4), &0.0), elem(&rd(&p_4), &1.0), elem(&rd(&q_4), &0.0), elem(&rd(&q_4), &1.0)]])) } else { own(&rd(&o_4)) }));
+          Value::Null
+        }) }]));
+        Value::Null
+      }) }]));
+      return own(&get(&self_, "traded"));
       Value::Null
     }
   }
@@ -1266,6 +1420,8 @@ pub mod c_Geometry {
     c.method("V", m_V::f);//<
     c.method("steps", m_steps::f);//<
     c.method("opposite", m_opposite::f);//<
+    c.field("traded", |self_: &Value| -> Value { own(&Value::Null) });//<
+    c.getter("trades", g_trades::f);//<
     c.statik("shells", s_shells::f);//<
     c.statik("nearest", s_nearest::f);//<
     c.statik("grid", s_grid::f);//<
@@ -1799,6 +1955,9 @@ pub mod c_World {
       };
       get(&self_, "untangle");
       get(&self_, "settle");
+      if truthy(&get(&self_, "handed")) {
+        get(&self_, "land");
+      }
       if truthy(&(truthy(&get(&self_, "meets_at_points")) && truthy(&eq(&get(&rd(&rule_0), "id"), &sv!["/c"])))) {
         get(&self_, "meet_at_points");
       }
@@ -1883,6 +2042,22 @@ pub mod c_World {
       Value::Null
     }
   }
+  pub mod g_land {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      for e1 in items(&get(&self_, "vertices")) {
+        let v_1 = cell(&e1);
+        for e2 in items(&get(&rd(&v_1), "rays")) {
+          let r_2 = cell(&e2);
+          get(&rd(&r_2), "settle");
+          set(&rd(&r_2), "incoming", &list![]);
+          set(&rd(&r_2), "going", &Value::Null);
+        };
+      };
+      set(&self_, "handed", &false);
+      Value::Null
+    }
+  }
   pub mod g_settle {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
@@ -1902,8 +2077,31 @@ pub mod c_World {
         for e2 in items(&get(&rd(&v_1), "offers")) {
           let b_2 = cell(&e2);
           if truthy(&(truthy(&eq(&get(&rd(&v_1), "chose"), &rd(&b_2))) && truthy(&eq(&get(&rd(&b_2), "chose"), &rd(&v_1))))) {
-            call(&rd(&v_1), "hold", args![rd(&b_2)]);
-            set(&self_, "folded", &add(&get(&self_, "folded"), &1.0));
+            if truthy(&(truthy(&get(&self_, "pushes")) && truthy(&(!eq(&get(&rd(&b_2), "source"), &Value::Null))))) {
+              if truthy(&eq(&get(&rd(&v_1), "source"), &Value::Null)) {
+                set(&get(&rd(&b_2), "source"), "momentum", &add(&get(&get(&rd(&b_2), "source"), "momentum"), &get(&m_first(&filt(&get(&rd(&b_2), "rays"), &{ let self_: Value = self_.clone(); cl!(v_1); fnv(move |a5: &[&Value]| -> Value {
+                  let self_: &Value = &self_;
+                  let r_4 = cell(&arg(a5, 0));
+                  return own(&eq(&get_opt(&get(&get(&rd(&r_4), "terminal"), "across"), "vertex"), &rd(&v_1)));
+                  Value::Null
+                }) })), "along")));
+              }
+            } else {
+              if truthy(&(!truthy(&((truthy(&(truthy(&get(&self_, "pushes")) && truthy(&(!eq(&get(&rd(&v_1), "source"), &Value::Null))))) && truthy(&(!eq(&get(&rd(&b_2), "source"), &Value::Null)))))))) {
+                call(&rd(&v_1), "hold", args![rd(&b_2)]);
+                set(&self_, "folded", &add(&get(&self_, "folded"), &1.0));
+              }
+            }
+          }
+        };
+      };
+      for e1 in items(&get(&self_, "vertices")) {
+        let v_1 = cell(&e1);
+        for e2 in items(&get(&rd(&v_1), "rays")) {
+          let r_2 = cell(&e2);
+          if truthy(&get(&rd(&r_2), "given")) {
+            get(&rd(&r_2), "activate");
+            set(&rd(&r_2), "given", &false);
           }
         };
       };
@@ -2142,6 +2340,9 @@ pub mod c_World {
     c.field("spreads_record", |self_: &Value| -> Value { own(&true) });//<
     c.getter("meet_at_points", g_meet_at_points::f);//<
     c.getter("untangle", g_untangle::f);//<
+    c.field("pushes", |self_: &Value| -> Value { own(&true) });//<
+    c.field("handed", |self_: &Value| -> Value { own(&false) });//<
+    c.getter("land", g_land::f);//<
     c.getter("settle", g_settle::f);//<
     c.statik("points_of", s_points_of::f);//<
     c.statik("ends_of", s_ends_of::f);//<
@@ -2207,6 +2408,58 @@ pub mod c_Source {
       Value::Null
     }
   }
+  pub mod g_move {
+    use crate::rt::*;
+    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+      let g_0 = cell(&Value::Null); wr(&g_0, &get(&get(&self_, "world"), "geometry"));
+      set(&self_, "advance", &add(&get(&self_, "advance"), &call(&self_, "velocity", args![0.0])));
+      let far_0 = cell(&Value::Null); wr(&far_0, &m_most(&filt(&rng(&get(&rd(&g_0), "DEG")), &{ let self_: Value = self_.clone(); cl!(g_0); fnv(move |a4: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let d_3 = cell(&arg(a4, 0));
+        return own(&ge(&call(&get(&self_, "advance"), "dot", args![elem(&get(&rd(&g_0), "offsets"), &rd(&d_3))]), &call(&elem(&get(&rd(&g_0), "offsets"), &rd(&d_3)), "dot", args![elem(&get(&rd(&g_0), "offsets"), &rd(&d_3))])));
+        Value::Null
+      }) }), args![{ let self_: Value = self_.clone(); cl!(g_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let d_2 = cell(&arg(a3, 0));
+        return own(&call(&get(&self_, "advance"), "dot", args![elem(&get(&rd(&g_0), "offsets"), &rd(&d_2))]));
+        Value::Null
+      }) }]));
+      if truthy(&eq(&rd(&far_0), &Value::Null)) {
+        return Value::Null;
+      }
+      let d_0 = cell(&Value::Null); wr(&d_0, &elem(&rd(&far_0), &0.0));
+      let there_0 = cell(&Value::Null); wr(&there_0, &m_map(&get(&self_, "cells"), args![{ let self_: Value = self_.clone(); cl!(d_0); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let c__2 = cell(&arg(a3, 0));
+        return own(&get_opt(&get(&get(&elem(&get(&rd(&c__2), "rays"), &rd(&d_0)), "terminal"), "across"), "vertex"));
+        Value::Null
+      }) }]));
+      if truthy(&(!truthy(&m_every(&rd(&there_0), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let v_2 = cell(&arg(a3, 0));
+        return own(&(truthy(&(!eq(&rd(&v_2), &Value::Null))) && truthy(&((truthy(&eq(&get(&rd(&v_2), "source"), &Value::Null)) || truthy(&eq(&get(&rd(&v_2), "source"), &self_)))))));
+        Value::Null
+      }) }])))) {
+        return Value::Null;
+      }
+      for e1 in items(&get(&self_, "cells")) {
+        let c__1 = cell(&e1);
+        set(&rd(&c__1), "source", &Value::Null);
+      };
+      set(&self_, "cells", &rd(&there_0));
+      for e1 in items(&get(&self_, "cells")) {
+        let c__1 = cell(&e1);
+        set(&rd(&c__1), "source", &self_);
+        if truthy(&(!truthy(&get(&rd(&c__1), "alive")))) {
+          set(&rd(&c__1), "returning", &true);
+        }
+      };
+      set(&self_, "advance", &sub(&get(&self_, "advance"), &elem(&get(&rd(&g_0), "offsets"), &rd(&d_0))));
+      set(&self_, "stepped", &true);
+      set(&self_, "moved_along", &rd(&d_0));
+      Value::Null
+    }
+  }
   pub mod m_ahead {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
@@ -2240,6 +2493,7 @@ pub mod c_Source {
     c.method("choose emit?", |_s: &Value, _a: &[&Value]| -> Value { fail_with("the choice emit? is not defined by anyone") });//<
     c.method("choose mass", |_s: &Value, _a: &[&Value]| -> Value { fail_with("the choice mass is not defined by anyone") });//<
     c.method("emits", m_emits::f);//<
+    c.getter("move", g_move::f);//<
     c.method("ahead", m_ahead::f);//<
   }
 }
@@ -9835,7 +10089,8 @@ pub mod c_Prover {
       let medium_0 = cell(&Value::Null); wr(&medium_0, &call(&rd(&s_0), "get", args![sv!["isotropic"], sv!["\\delta"]]));
       let create_0 = cell(&Value::Null); wr(&create_0, &call(&k!("Prover"), "source_of", args![sv!["Vertex.CREATE"]]));
       let lit_0 = cell(&Value::Null); wr(&lit_0, &call(&k!("Prover"), "source_of", args![sv!["Boundary.activate"]]));
-      let every_way_0 = cell(&Value::Null); wr(&every_way_0, &(truthy(&m_contains(&rd(&create_0), args![sv!["rays.each.activate"]])) || truthy(&m_contains(&rd(&create_0), args![sv!["rays.for("]]))));
+      let around_0 = cell(&Value::Null); wr(&around_0, &m_contains(&rd(&create_0), args![sv!["lights_around"]]));
+      let every_way_0 = cell(&Value::Null); wr(&every_way_0, &(truthy(&(truthy(&m_contains(&rd(&create_0), args![sv!["rays.each.activate"]])) || truthy(&m_contains(&rd(&create_0), args![sv!["rays.for("]])))) || truthy(&rd(&around_0))));
       let one_a_way_0 = cell(&Value::Null); wr(&one_a_way_0, &(truthy(&m_contains(&rd(&lit_0), args![sv!["= true"]])) && truthy(&(!truthy(&m_contains(&rd(&lit_0), args![sv!["+"]]))))));
       if truthy(&(!truthy(&((truthy(&(truthy(&rd(&every_way_0)) && truthy(&rd(&one_a_way_0)))) && truthy(&(!eq(&rd(&medium_0), &Value::Null)))))))) {
         invoke(&fail, args![sv!["the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: ", &tos(&rd(&create_0)), ") and a way holds one ray (Boundary.activate: ", &tos(&rd(&lit_0)), ")"]]);
@@ -9843,7 +10098,8 @@ pub mod c_Prover {
       let st_0 = cell(&Value::Null); wr(&st_0, &get(&self_, "population_said"));
       set(&rd(&st_0), "upon", &list![get(&get(&rd(&medium_0), "fact"), "key")]);
       let create_s_0 = cell(&Value::Null); wr(&create_s_0, &m_join(&m_split(&rd(&create_0), args![sv!["\n"]]), args![sv!["; "]]));
-      set(&rd(&st_0), "working", &m_concat(&list![sv!["Vertex.CREATE: ", &tos(&rd(&create_s_0)), " - every way of a point lit alike"], sv!["\\delta goes every way alike: counted on the lattice's offsets"], sv!["Boundary.activate: ", &tos(&rd(&lit_0)), " - a way is lit or not, it holds no count"]], args![get(&rd(&st_0), "working")]));
+      let alike_0 = cell(&Value::Null); wr(&alike_0, &(if truthy(&rd(&around_0)) { own(&sv!["both ways of every line dark at a point lit alike (Vertex.lights_around)"]) } else { own(&sv!["every way of a point lit alike"]) }));
+      set(&rd(&st_0), "working", &m_concat(&list![sv!["Vertex.CREATE: ", &tos(&rd(&create_s_0)), " - ", &tos(&rd(&alike_0)), ""], sv!["\\delta goes every way alike: counted on the lattice's offsets"], sv!["Boundary.activate: ", &tos(&rd(&lit_0)), " - a way is lit or not, it holds no count"]], args![get(&rd(&st_0), "working")]));
       return own(&rd(&st_0));
       Value::Null
     }
@@ -10736,6 +10992,14 @@ pub mod c_Prover {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
     let one_0 = cell(&arg(a1, 0)); let behind_0 = cell(&arg(a1, 1));
+      if truthy(&(!truthy(&m_some(&get(&self_, "infos"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let t_2 = cell(&arg(a3, 0));
+        return own(&get(&rd(&t_2), "kernel"));
+        Value::Null
+      }) }])))) {
+        return own(&Value::Null);
+      }
       let draws_0 = cell(&Value::Null); wr(&draws_0, &call(&k!("Prover"), "source_of", args![sv!["Ray.turns"]]));
       let folding_0 = cell(&Value::Null); wr(&folding_0, &call(&k!("Prover"), "source_of", args![sv!["Vertex.fold"]]));
       if truthy(&(truthy(&(!truthy(&((truthy(&m_contains(&rd(&draws_0), args![sv!["folds"]])) || truthy(&m_contains(&rd(&draws_0), args![sv!["worth"]]))))))) || truthy(&(!truthy(&m_contains(&rd(&folding_0), args![sv!["folds[d] + 1"]])))))) {
@@ -12413,7 +12677,12 @@ pub mod c_Prover {
       let locals_0 = cell(&Value::Null); wr(&locals_0, &(if truthy(&eq(&rd(&rec_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "every_local", args![rd(&rec_0), rd(&settled_0)])) }));
       let at__0 = cell(&Value::Null); wr(&at__0, &(if truthy(&eq(&rd(&locals_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "at_time", args![rd(&locals_0)])) }));
       let follow_0 = cell(&Value::Null); wr(&follow_0, &(if truthy(&eq(&rd(&locals_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "following", args![rd(&locals_0)])) }));
-      let lean__0 = cell(&Value::Null); wr(&lean__0, &(if truthy(&eq(&rd(&locals_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "lean", args![rd(&locals_0)])) }));
+      let lean__0 = cell(&Value::Null); wr(&lean__0, &(if truthy(&(truthy(&eq(&rd(&locals_0), &Value::Null)) || truthy(&(!truthy(&m_some(&get(&self_, "infos"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
+        let self_: &Value = &self_;
+        let t_2 = cell(&arg(a3, 0));
+        return own(&get(&rd(&t_2), "kernel"));
+        Value::Null
+      }) }])))))) { own(&Value::Null) } else { own(&call(&self_, "lean", args![rd(&locals_0)])) }));
       let bal_0 = cell(&Value::Null); wr(&bal_0, &(if truthy(&eq(&rd(&locals_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "balance", args![rd(&locals_0), rd(&s_0)])) }));
       let big_s_0 = cell(&Value::Null); wr(&big_s_0, &(if truthy(&eq(&rd(&bal_0), &Value::Null)) { own(&Value::Null) } else { own(&call(&self_, "record_S", args![rd(&locals_0), rd(&folded_0)])) }));
       let mass_eq_0 = cell(&Value::Null); wr(&mass_eq_0, &m_first(&filt(&rd(&model_0), &{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
@@ -30297,7 +30566,7 @@ pub mod c_G {
   pub mod g_lattice {
     use crate::rt::*;
     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
-      return own(&glob("BCC8"));
+      return own(&glob("EVEN24"));
       Value::Null
     }
   }
@@ -30341,13 +30610,13 @@ pub mod c_G {
   }) })])
     }
   }
-  pub mod r_4 {
+  pub mod r_t {
     use crate::rt::*;
     pub fn f(self_: &Value) -> Value {
-      make("Rule", args![kw("id", "/4"), kw("name", "Arrival"), kw("rate", &Value::Null), kw("over", "Ray"), kw("single", &false), kw("where", &Value::Null), kw("source", "sv![\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\"]"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+      make("Rule", args![kw("id", "/t"), kw("name", "Refraction"), kw("rate", "ν"), kw("over", "Vertex"), kw("single", &true), kw("where", &Value::Null), kw("source", "sv![\"rule /t \\\"Refraction\\\" | ν (x: Vertex) => x.trade\"]"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
     let x_0 = cell(&arg(a1, 0));
-    return own(&get(&rd(&x_0), "SETTLE"));
+    return own(&get(&rd(&x_0), "trade"));
     Value::Null
   }) })])
     }
@@ -30355,12 +30624,7 @@ pub mod c_G {
   pub mod r_2 {
     use crate::rt::*;
     pub fn f(self_: &Value) -> Value {
-      make("Rule", args![kw("id", "/2"), kw("name", "Creation"), kw("rate", "ν"), kw("over", "Vertex"), kw("single", &true), kw("where", &{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
-    let self_: &Value = &self_;
-    let it_1 = cell(&arg(a2, 0));
-    return own(&get(&rd(&it_1), "neutral"));
-    Value::Null
-  }) }), kw("source", "sv![\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"]"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+      make("Rule", args![kw("id", "/2"), kw("name", "Creation"), kw("rate", "ν"), kw("over", "Vertex"), kw("single", &true), kw("where", &Value::Null), kw("source", "sv![\"rule /2 \\\"Creation\\\" | ν (x: Vertex) => x.CREATE\"]"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
     let x_0 = cell(&arg(a1, 0));
     return own(&get(&rd(&x_0), "CREATE"));
@@ -30376,11 +30640,11 @@ pub mod c_G {
     let it_1 = cell(&arg(a2, 0));
     return own(&(truthy(&get(&rd(&it_1), "emits")) && truthy(&get(&get(&get(&rd(&it_1), "vertex"), "source"), "spare"))));
     Value::Null
-  }) }), kw("source", "sv![\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray.steps\\n  if out != None { ... }\\n}\"]"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+  }) }), kw("source", "sv![\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray\\n  if out != None { ... }\\n}\"]"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
     let x_0 = cell(&arg(a1, 0));
     let s_0 = cell(&Value::Null); wr(&s_0, &get(&get(&rd(&x_0), "vertex"), "source"));
-    let out_0 = cell(&Value::Null); wr(&out_0, &get(&get(&rd(&x_0), "ray"), "steps"));
+    let out_0 = cell(&Value::Null); wr(&out_0, &get(&rd(&x_0), "ray"));
     if truthy(&(!eq(&rd(&out_0), &Value::Null))) {
       get(&rd(&out_0), "activate");
       set(&rd(&s_0), "momentum", &sub(&get(&rd(&s_0), "momentum"), &get(&get(&rd(&x_0), "ray"), "along")));
@@ -30397,7 +30661,7 @@ pub mod c_G {
       if truthy(&eq(&rd(&id_0), &sv!["rule.annihilation"])) {
         return own(&call(&k!("Strip"), "of", args![rd(&id_0), sv!["two rays meet on the edge between two points and annihilate, leaving one neutral point - the other folded into it, and which way it was kept (G/1)"], self_, list![sv!["/1"]], list![get(&k!("Strip"), "meeting")], rd(&ink_0)]));
       }
-      return own(&call(&k!("Strip"), "of", args![rd(&id_0), sv!["a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards"], self_, list![sv!["/2"]], list![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
+      return own(&call(&k!("Strip"), "of", args![rd(&id_0), sv!["a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards"], self_, list![sv!["/2"]], list![{ let self_: Value = self_.clone(); cl!(); fnv(move |a2: &[&Value]| -> Value {
         let self_: &Value = &self_;
         let t_1 = cell(&arg(a2, 0));
         return own(&call(&k!("Strip"), "left", args![rd(&t_1), get(&k!("Strip"), "meeting"), list![sv!["/1"]]]));
@@ -30417,11 +30681,11 @@ pub mod c_G {
         let self_: &Value = &self_;
         let t_2 = cell(&arg(a3, 0));
         call(&k!("Strip"), "begin", args![rd(&w_0)]);
-        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/c"], sv!["/4"]]]);
+        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/c"]]]);
         return own(&call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)]));
         Value::Null
       }) }])]));
-      return own(&call(&k!("Strip"), "tell", args![sv!["rule.movement"], sv!["every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)"], rd(&lanes_0), rd(&ink_0)]));
+      return own(&call(&k!("Strip"), "tell", args![sv!["rule.movement"], sv!["every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)"], rd(&lanes_0), rd(&ink_0)]));
       Value::Null
     }
   }
@@ -30438,13 +30702,13 @@ pub mod c_G {
         let self_: &Value = &self_;
         let t_2 = cell(&arg(a3, 0));
         call(&k!("Strip"), "begin", args![rd(&w_0)]);
-        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/1"], sv!["/c"], sv!["/4"]]]);
+        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/1"], sv!["/c"]]]);
         return own(&call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)]));
         Value::Null
       }) }])]));
       set(&rd(&ink_0), "centre", &0.0);
       set(&rd(&ink_0), "span", &5.2);
-      return own(&call(&k!("Strip"), "tell", args![sv!["rule.annihilation"], sv!["two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)"], rd(&lanes_0), rd(&ink_0)]));
+      return own(&call(&k!("Strip"), "tell", args![sv!["rule.annihilation"], sv!["two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)"], rd(&lanes_0), rd(&ink_0)]));
       Value::Null
     }
   }
@@ -30469,7 +30733,7 @@ pub mod c_G {
       for i1 in 0..(num(&5.0).ceil() as i64) {
         let t_1 = cell(&(i1 as f64));
         call(&k!("Strip"), "begin", args![rd(&w_0)]);
-        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/1"], sv!["/c"], sv!["/4"]]]);
+        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/1"], sv!["/c"]]]);
         if truthy(&m_some(&get(&rd(&w_0), "vertices"), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a4: &[&Value]| -> Value {
           let self_: &Value = &self_;
           let v_3 = cell(&arg(a4, 0));
@@ -30510,7 +30774,7 @@ pub mod c_G {
       };
       set(&rd(&ink_0), "centre", &0.5);
       set(&rd(&ink_0), "span", &5.2);
-      return own(&call(&k!("Strip"), "tell", args![sv!["rule.creation"], sv!["two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)"], rd(&lanes_0), rd(&ink_0), 2.0]));
+      return own(&call(&k!("Strip"), "tell", args![sv!["rule.creation"], sv!["two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)"], rd(&lanes_0), rd(&ink_0), 2.0]));
       Value::Null
     }
   }
@@ -30526,7 +30790,7 @@ pub mod c_G {
         let self_: &Value = &self_;
         let t_2 = cell(&arg(a3, 0));
         call(&k!("Strip"), "begin", args![rd(&w_0)]);
-        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/c"], sv!["/4"]]]);
+        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/c"]]]);
         let moved_2 = cell(&Value::Null); wr(&moved_2, &call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)]));
         call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/S.1"]]]);
         let now_2 = cell(&Value::Null); wr(&now_2, &call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)]));
@@ -30534,7 +30798,7 @@ pub mod c_G {
         return own(&rd(&now_2));
         Value::Null
       }) }])]));
-      return own(&call(&k!("Strip"), "tell", args![sv!["rule.emission"], sv!["a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)"], rd(&lanes_0), rd(&ink_0)]));
+      return own(&call(&k!("Strip"), "tell", args![sv!["rule.emission"], sv!["a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)"], rd(&lanes_0), rd(&ink_0)]));
       Value::Null
     }
   }
@@ -30544,7 +30808,7 @@ pub mod c_G {
       let ink_0 = cell(&Value::Null); wr(&ink_0, &make_k(&k!("Ink"), args![]));
       set(&rd(&ink_0), "every", &true);
       set(&rd(&ink_0), "top", &36.0);
-      return own(&call(&k!("Strip"), "tell", args![sv!["rule.transport"], sv!["a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)"], call(&self_, "transport_lanes", args![rd(&ink_0)]), rd(&ink_0)]));
+      return own(&call(&k!("Strip"), "tell", args![sv!["rule.transport"], sv!["a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)"], call(&self_, "transport_lanes", args![rd(&ink_0)]), rd(&ink_0)]));
       Value::Null
     }
   }
@@ -30560,7 +30824,7 @@ pub mod c_G {
         let self_: &Value = &self_;
         let t_2 = cell(&arg(a3, 0));
         call(&k!("Strip"), "begin", args![rd(&w_0)]);
-        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/c"], sv!["/4"]]]);
+        call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/c"]]]);
         let moved_2 = cell(&Value::Null); wr(&moved_2, &call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)]));
         call(&k!("Strip"), "run", args![rd(&w_0), list![sv!["/S.1"]]]);
         let emitted_2 = cell(&Value::Null); wr(&emitted_2, &call(&k!("Strip"), "emitting", args![rd(&moved_2), call(&k!("Strip"), "lane", args![rd(&w_0), rd(&ink_0)])]));
@@ -31703,49 +31967,10 @@ pub mod c_G {
     let it_1 = cell(&arg(a2, 0));
     return own(&get(&rd(&it_1), "moves"));
     Value::Null
-  }) }), kw("source", "sv![\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => {\\n  u := x.cells.first.potential\\n  x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))\\n  x.advance = x.advance + x.velocity(u)\\n  g := x.world.geometry\\n  d := Array.range(g.DEG).most((e) => x.advance.along(g.V(e)))[1]\\n  if x.advance.along(g.V(d)) >= g.steps(d) { ... }\\n}\"]"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
+  }) }), kw("source", "sv![\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => x.move\"]"), kw("body", &{ let self_: Value = self_.clone(); fnv(move |a1: &[&Value]| -> Value {
     let self_: &Value = &self_;
     let x_0 = cell(&arg(a1, 0));
-    let u_0 = cell(&Value::Null); wr(&u_0, &get(&m_first(&get(&rd(&x_0), "cells")), "potential"));
-    set(&rd(&x_0), "momentum", &add(&get(&rd(&x_0), "momentum"), &mul(&get(&m_first(&get(&rd(&x_0), "cells")), "sinks"), &(div(&mul(&get(&rd(&x_0), "mass"), &(sub(&1.0, &mul(&2.0, &rd(&u_0))))), &call(&rd(&x_0), "standing", args![rd(&u_0)]))))));
-    set(&rd(&x_0), "advance", &add(&get(&rd(&x_0), "advance"), &call(&rd(&x_0), "velocity", args![rd(&u_0)])));
-    let g_0 = cell(&Value::Null); wr(&g_0, &get(&get(&rd(&x_0), "world"), "geometry"));
-    let d_0 = cell(&Value::Null); wr(&d_0, &elem(&m_most(&rng(&get(&rd(&g_0), "DEG")), args![{ let self_: Value = self_.clone(); cl!(x_0, g_0); fnv(move |a3: &[&Value]| -> Value {
-      let self_: &Value = &self_;
-      let e_2 = cell(&arg(a3, 0));
-      return own(&call(&get(&rd(&x_0), "advance"), "along", args![call(&rd(&g_0), "V", args![rd(&e_2)])]));
-      Value::Null
-    }) }]), &1.0));
-    if truthy(&ge(&call(&get(&rd(&x_0), "advance"), "along", args![call(&rd(&g_0), "V", args![rd(&d_0)])]), &call(&rd(&g_0), "steps", args![rd(&d_0)]))) {
-      let there_0 = cell(&Value::Null); wr(&there_0, &call(&rd(&x_0), "ahead", args![rd(&d_0)]));
-      if truthy(&(truthy(&m_every(&rd(&there_0), args![{ let self_: Value = self_.clone(); cl!(); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let v_2 = cell(&arg(a3, 0));
-        return own(&(!eq(&rd(&v_2), &Value::Null)));
-        Value::Null
-      }) }])) && truthy(&m_every(&rd(&there_0), args![{ let self_: Value = self_.clone(); cl!(x_0); fnv(move |a3: &[&Value]| -> Value {
-        let self_: &Value = &self_;
-        let v_2 = cell(&arg(a3, 0));
-        return own(&(truthy(&get(&rd(&v_2), "vacuum")) || truthy(&eq(&get(&rd(&v_2), "source"), &rd(&x_0)))));
-        Value::Null
-      }) }])))) {
-        for e1 in items(&get(&rd(&x_0), "cells")) {
-          let c__1 = cell(&e1);
-          set(&rd(&c__1), "source", &Value::Null);
-        };
-        set(&rd(&x_0), "cells", &rd(&there_0));
-        for e1 in items(&get(&rd(&x_0), "cells")) {
-          let c__1 = cell(&e1);
-          set(&rd(&c__1), "source", &rd(&x_0));
-        };
-        set(&rd(&x_0), "advance", &sub(&get(&rd(&x_0), "advance"), &mul(&call(&rd(&g_0), "V", args![rd(&d_0)]), &call(&rd(&g_0), "steps", args![rd(&d_0)]))));
-        let lean_0 = cell(&Value::Null); wr(&lean_0, &call(&m_first(&get(&rd(&x_0), "cells")), "drift", args![rd(&d_0)]));
-        set(&rd(&x_0), "advance", &add(&get(&rd(&x_0), "advance"), &rd(&lean_0)));
-        set(&rd(&x_0), "momentum", &mul(&get(&(add(&get(&get(&rd(&x_0), "momentum"), "unit"), &rd(&lean_0))), "unit"), &get(&get(&rd(&x_0), "momentum"), "norm")));
-        set(&rd(&x_0), "stepped", &true);
-        set(&rd(&x_0), "moved_along", &rd(&d_0));
-      }
-    }
+    return own(&get(&rd(&x_0), "move"));
     Value::Null
   }) })])
     }
@@ -31756,7 +31981,7 @@ pub mod c_G {
     c.method("beside", m_beside::f);//<
     c.static_field("rule 1", r_1::f);//<
     c.static_field("rule c", r_c::f);//<
-    c.static_field("rule 4", r_4::f);//<
+    c.static_field("rule t", r_t::f);//<
     c.static_field("rule 2", r_2::f);//<
     c.static_field("rule S.1", r_S_1::f);//<
     c.method("strip", m_strip::f);//<
@@ -31854,19 +32079,18 @@ pub mod c_G {
 
 pub fn equation_G() {
   let self_: &Value = &Value::Null;
-  set(&K("G"), "equation", &make("Node", args![kw("latex", "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega"), kw("terms", &list![
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/1"), kw("rate", &Value::from("σ")), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE")])), kw("rate", &Value::from("σ")), kw("degree", &2.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("2", |s: &Value| own(&2.0))), kw("draws", &Value::Null), kw("needs", &2.0), kw("outside", &false), kw("settles", &false), kw("share", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("asked", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("around", &at("1", |s: &Value| own(&1.0))), kw("rays", &at("-2", |s: &Value| own(&neg(&2.0)))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("1", |s: &Value| own(&1.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/1"), kw("rate", &Value::from("σ")), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE")])), kw("rate", &Value::from("σ")), kw("degree", &2.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("1", |s: &Value| own(&1.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &2.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(1 - s.ρ) * s.F", |s: &Value| own(&mul(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "F"))))), kw("asked", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("around", &at("1 - s.ρ", |s: &Value| own(&sub(&1.0, &get(&s, "ρ"))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/1"), kw("rate", &Value::from("σ")), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE")])), kw("rate", &Value::from("σ")), kw("degree", &2.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("1", |s: &Value| own(&1.0))), kw("grew_apart", &at("1 - s.ω", |s: &Value| own(&sub(&1.0, &get(&s, "ω"))))), kw("draws", &Value::Null), kw("needs", &2.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(1 - s.ρ) * s.F", |s: &Value| own(&mul(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "F"))))), kw("asked", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("around", &at("1 - s.ρ", |s: &Value| own(&sub(&1.0, &get(&s, "ρ"))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/1"), kw("rate", &Value::from("σ")), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE")])), kw("rate", &Value::from("σ")), kw("degree", &2.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &2.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", |s: &Value| own(&mul(&(mul(&get(&s, "μ"), &(sub(&1.0, &(sub(&1.0, &mul(&get(&s, "ξ"), &get(&s, "ξ")))))))), &get(&s, "F"))))), kw("asked", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("around", &at("s.μ * (1 - (1 - s.ξ * s.ξ))", |s: &Value| own(&mul(&get(&s, "μ"), &(sub(&1.0, &(sub(&1.0, &mul(&get(&s, "ξ"), &get(&s, "ξ")))))))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("-1", |s: &Value| own(&neg(&1.0)))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/c"), kw("rate", &Value::from("σ")), kw("name", "Movement"), kw("over", "Ray"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE")])), kw("rate", &Value::from("σ")), kw("degree", &1.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &true), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("1", |s: &Value| own(&1.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &1.0), kw("outside", &false), kw("settles", &false), kw("share", &at("1 - s.ω", |s: &Value| own(&sub(&1.0, &get(&s, "ω"))))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("1 - s.ω", |s: &Value| own(&sub(&1.0, &get(&s, "ω"))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/c"), kw("rate", &Value::from("σ")), kw("name", "Movement"), kw("over", "Ray"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE")])), kw("rate", &Value::from("σ")), kw("degree", &1.0), kw("outside", &false), kw("settles", &false), kw("transport", &true), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &true), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &1.0), kw("outside", &false), kw("settles", &false), kw("share", &at("s.ω", |s: &Value| own(&get(&s, "ω")))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("s.ω", |s: &Value| own(&get(&s, "ω")))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/4"), kw("rate", &Value::Null), kw("name", "Arrival"), kw("over", "Ray"), kw("where", &Value::Null), kw("source", "rule /4 \"Arrival\" (x: Ray) => x.SETTLE")])), kw("rate", &Value::Null), kw("degree", &0.0), kw("outside", &false), kw("settles", &true), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &true), kw("share", &at("1", |s: &Value| own(&1.0))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("1", |s: &Value| own(&1.0))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &make("Node", args![kw("source", "neutral")])), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &true), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(1 - s.ρ) ^ s.DEG", |s: &Value| own(&power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))), kw("asked", &at("(1 - s.ρ) ^ s.DEG", |s: &Value| own(&power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))), kw("around", &at("1", |s: &Value| own(&1.0))), kw("rays", &at("s.DEG", |s: &Value| own(&get(&s, "DEG")))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &make("Node", args![kw("source", "neutral")])), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", |s: &Value| own(&mul(&get(&s, "DEG"), &(mul(&(sub(&1.0, &get(&s, "ω"))), &(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))))))))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", |s: &Value| own(&mul(&div(&get(&s, "n_f"), &get(&s, "DEG")), &(power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))))), kw("asked", &at("(1 - s.ρ) ^ s.DEG", |s: &Value| own(&power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))), kw("around", &at("s.n_f / s.DEG", |s: &Value| own(&div(&get(&s, "n_f"), &get(&s, "DEG"))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("-s.DEG", |s: &Value| own(&neg(&get(&s, "DEG")))))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &make("Node", args![kw("source", "neutral")])), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("1 - (s.η * s.h + 1 - s.η)", |s: &Value| own(&sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", |s: &Value| own(&mul(&(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))), &(power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))))), kw("asked", &at("(1 - s.ρ) ^ s.DEG", |s: &Value| own(&power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))), kw("around", &at("s.η * s.h + 1 - s.η", |s: &Value| own(&sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &make("Node", args![kw("source", "neutral")])), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("s.DEG", |s: &Value| own(&get(&s, "DEG")))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", |s: &Value| own(&mul(&(mul(&(sub(&1.0, &get(&s, "ω"))), &(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))))), &(power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))))), kw("asked", &at("(1 - s.ρ) ^ s.DEG", |s: &Value| own(&power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))), kw("around", &at("(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", |s: &Value| own(&mul(&(sub(&1.0, &get(&s, "ω"))), &(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("s.DEG", |s: &Value| own(&get(&s, "DEG")))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &make("Node", args![kw("source", "neutral")])), kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("1", |s: &Value| own(&1.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", |s: &Value| own(&mul(&(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))), &(power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))))), kw("asked", &at("(1 - s.ρ) ^ s.DEG", |s: &Value| own(&power(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "DEG"))))), kw("around", &at("1 - (s.η * s.h + 1 - s.η)", |s: &Value| own(&sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
-    make("Node", args![kw("rule", &make("Node", args![kw("id", "/S.1"), kw("rate", &Value::Null), kw("name", "Emission"), kw("over", "Boundary"), kw("where", &make("Node", args![kw("source", "emits & vertex.source.spare")])), kw("source", "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}")])), kw("rate", &Value::Null), kw("degree", &0.0), kw("outside", &true), kw("settles", &false), kw("transport", &false), kw("leans", &Value::from("S_f")), kw("turned", "way"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &true), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &true), kw("settles", &false), kw("share", &at("s.ω * (1 - s.β)", |s: &Value| own(&mul(&get(&s, "ω"), &(sub(&1.0, &get(&s, "β"))))))), kw("asked", &at("1 - s.β", |s: &Value| own(&sub(&1.0, &get(&s, "β"))))), kw("around", &at("s.ω", |s: &Value| own(&get(&s, "ω")))), kw("rays", &at("1", |s: &Value| own(&1.0))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))])
+  set(&K("G"), "equation", &make("Node", args![kw("latex", " = - 2 \\sigma F n^{2} + \\paren{\\bar{DEG} \\paren{1 - \\rho}^{4} \\paren{1 - \\paren{1 - \\rho}^{2} \\paren{1 - \\paren{1 - \\rho}^{2}}}^{\\paren{\\frac{\\bar{DEG}}{2} - 1}}} \\nu + l.\\bar{m} + 0"), kw("terms", &list![
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/1"), kw("rate", &Value::from("σ")), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE")])), kw("rate", &Value::from("σ")), kw("degree", &2.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("2", |s: &Value| own(&2.0))), kw("draws", &Value::Null), kw("needs", &2.0), kw("outside", &false), kw("settles", &false), kw("share", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("asked", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("around", &at("1", |s: &Value| own(&1.0))), kw("rays", &at("-2", |s: &Value| own(&neg(&2.0)))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("1", |s: &Value| own(&1.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/1"), kw("rate", &Value::from("σ")), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE")])), kw("rate", &Value::from("σ")), kw("degree", &2.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("1", |s: &Value| own(&1.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &2.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(1 - s.ρ) * s.F", |s: &Value| own(&mul(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "F"))))), kw("asked", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("around", &at("1 - s.ρ", |s: &Value| own(&sub(&1.0, &get(&s, "ρ"))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/1"), kw("rate", &Value::from("σ")), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE")])), kw("rate", &Value::from("σ")), kw("degree", &2.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("1", |s: &Value| own(&1.0))), kw("grew_apart", &at("1", |s: &Value| own(&1.0))), kw("draws", &Value::Null), kw("needs", &2.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(1 - s.ρ) * s.F", |s: &Value| own(&mul(&(sub(&1.0, &get(&s, "ρ"))), &get(&s, "F"))))), kw("asked", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("around", &at("1 - s.ρ", |s: &Value| own(&sub(&1.0, &get(&s, "ρ"))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/1"), kw("rate", &Value::from("σ")), kw("name", "Annihilation"), kw("over", "Edge"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE")])), kw("rate", &Value::from("σ")), kw("degree", &2.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &2.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", |s: &Value| own(&mul(&(mul(&get(&s, "μ"), &(sub(&1.0, &(sub(&1.0, &mul(&get(&s, "ξ"), &get(&s, "ξ")))))))), &get(&s, "F"))))), kw("asked", &at("s.F", |s: &Value| own(&get(&s, "F")))), kw("around", &at("s.μ * (1 - (1 - s.ξ * s.ξ))", |s: &Value| own(&mul(&get(&s, "μ"), &(sub(&1.0, &(sub(&1.0, &mul(&get(&s, "ξ"), &get(&s, "ξ")))))))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("-1", |s: &Value| own(&neg(&1.0)))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/c"), kw("rate", &Value::from("σ")), kw("name", "Movement"), kw("over", "Ray"), kw("where", &make("Node", args![kw("source", "active")])), kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE")])), kw("rate", &Value::from("σ")), kw("degree", &1.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &true), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("1", |s: &Value| own(&1.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &1.0), kw("outside", &false), kw("settles", &false), kw("share", &at("1", |s: &Value| own(&1.0))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("1", |s: &Value| own(&1.0))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &Value::Null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &true), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("1", |s: &Value| own(&1.0))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("1", |s: &Value| own(&1.0))), kw("rays", &at("s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)", |s: &Value| own(&mul(&mul(&get(&s, "DEG"), &power(&(sub(&1.0, &get(&s, "ρ"))), &4.0)), &power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(sub(&div(&get(&s, "DEG"), &2.0), &1.0))))))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &Value::Null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("s.DEG * (((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)))", |s: &Value| own(&mul(&get(&s, "DEG"), &(mul(&(mul(&(sub(&1.0, &get(&s, "ω"))), &(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))))), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", |s: &Value| own(&mul(&div(&get(&s, "n_f"), &get(&s, "DEG")), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", |s: &Value| own(&mul(&div(&get(&s, "n_f"), &get(&s, "DEG")), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("-s.DEG", |s: &Value| own(&neg(&get(&s, "DEG")))))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &Value::Null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", |s: &Value| own(&mul(&(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", |s: &Value| own(&mul(&(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", |s: &Value| own(&mul(&(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &Value::Null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("s.DEG", |s: &Value| own(&get(&s, "DEG")))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", |s: &Value| own(&mul(&(mul(&(sub(&1.0, &get(&s, "ω"))), &(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))))), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", |s: &Value| own(&mul(&(mul(&(sub(&1.0, &get(&s, "ω"))), &(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))))), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("s.DEG", |s: &Value| own(&get(&s, "DEG")))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/2"), kw("rate", &Value::from("ν")), kw("name", "Creation"), kw("over", "Vertex"), kw("where", &Value::Null), kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE")])), kw("rate", &Value::from("ν")), kw("degree", &0.0), kw("outside", &false), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &true), kw("trades", &false), kw("grew", &at("1", |s: &Value| own(&1.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &false), kw("settles", &false), kw("share", &at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", |s: &Value| own(&mul(&(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", |s: &Value| own(&mul(&(sub(&1.0, &(sub(&add(&mul(&get(&s, "η"), &get(&s, "h")), &1.0), &get(&s, "η"))))), &(sub(&power(&(sub(&1.0, &mul(&power(&(sub(&1.0, &get(&s, "ρ"))), &2.0), &(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0)))))), &(div(&get(&s, "DEG"), &2.0))), &power(&(sub(&1.0, &power(&(sub(&1.0, &get(&s, "ρ"))), &2.0))), &(div(&get(&s, "DEG"), &2.0))))))))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/S.1"), kw("rate", &Value::Null), kw("name", "Emission"), kw("over", "Boundary"), kw("where", &make("Node", args![kw("source", "emits & vertex.source.spare")])), kw("source", "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}")])), kw("rate", &Value::Null), kw("degree", &0.0), kw("outside", &true), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &true), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &true), kw("settles", &false), kw("share", &at("1 - s.β", |s: &Value| own(&sub(&1.0, &get(&s, "β"))))), kw("asked", &at("1 - s.β", |s: &Value| own(&sub(&1.0, &get(&s, "β"))))), kw("around", &at("1", |s: &Value| own(&1.0))), kw("rays", &at("1", |s: &Value| own(&1.0))), kw("space", &at("0", |s: &Value| own(&0.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))]),
+    make("Node", args![kw("rule", &make("Node", args![kw("id", "/S.v"), kw("rate", &Value::Null), kw("name", "Transport"), kw("over", "Source"), kw("where", &make("Node", args![kw("source", "moves")])), kw("source", "rule /S.v \"Transport\" (x: Source{moves}) => x.move")])), kw("rate", &Value::Null), kw("degree", &0.0), kw("outside", &true), kw("settles", &false), kw("transport", &false), kw("leans", &Value::Null), kw("turned", "kept"), kw("doing", &make("Node", args![kw("carries", &false), kw("sets", &false), kw("grown", &false), kw("trades", &false), kw("grew", &at("0", |s: &Value| own(&0.0))), kw("grew_apart", &at("0", |s: &Value| own(&0.0))), kw("draws", &Value::Null), kw("needs", &0.0), kw("outside", &true), kw("settles", &false), kw("share", &at("0", |s: &Value| own(&0.0))), kw("asked", &at("1", |s: &Value| own(&1.0))), kw("around", &at("0", |s: &Value| own(&0.0))), kw("rays", &at("0", |s: &Value| own(&0.0))), kw("space", &at("1", |s: &Value| own(&1.0))), kw("folds", &at("0", |s: &Value| own(&0.0)))]))])
 ])]));
 }

@@ -11,10 +11,9 @@ open OrbitMines.Physics.Proofs
 
 a source is a thing with a history. What does it mean to read one at a particular time?
 
-Lean checked 0 of its 1 steps; 0 are premises read off the program and 1 are not checked. And the answer is CHECKED (it names l'_{@t} again (claim 1), and its value is the earlier one's by algebra).
+Lean checked 0 of its 0 steps; 0 are premises read off the program and 0 are not checked. And no answer was concluded.
 
-- step 1 (at a particular time), NOT checked: the inference 'at a particular time' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it
-- answer (the answer), checked: it names l'_{@t} again (claim 1), and its value is the earlier one's by algebra
+
 -/
 
 namespace OrbitMines.Physics.Proofs.G.«vacuum.at»
@@ -22,22 +21,15 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.at»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («l'_{@t}» «l' \aside{at} @t» : ℝ) : Prop
+structure Premises ( : ℝ) : Prop
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («l'_{@t}» «l' \aside{at} @t» : ℝ) : Prop where
-  /-- step 1 (at a particular time): l'_{@t} = l' \aside{at} @t - NOT CHECKED: the inference 'at a particular time' reached it from what the store held in its own code (Inferences.ray, Prove.ray): the relation it applies to them is not recorded with the step, so there is nothing to check the line against - it is stated as the prover wrote it -/
-  unchecked_vacuum_at_1 : «l'_{@t}» = «l' \aside{at} @t»
+structure Unchecked ( : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («l'_{@t}» «l' \aside{at} @t» : ℝ) : Prop
+structure Defined ( : ℝ) : Prop
 
-/-- the answer (the answer): l'_{@t} = l' \aside{at} @t - CHECKED: it names l'_{@t} again (claim 1), and its value is the earlier one's by algebra -/
-theorem answer («l'_{@t}» «l' \aside{at} @t» : ℝ)
-    (p : Premises «l'_{@t}» «l' \aside{at} @t») (u : Unchecked «l'_{@t}» «l' \aside{at} @t») (w : Defined «l'_{@t}» «l' \aside{at} @t») :
-    «l'_{@t}» = «l' \aside{at} @t» := by
-  have h1 := u.unchecked_vacuum_at_1
-  check_algebra
+
 
 
 

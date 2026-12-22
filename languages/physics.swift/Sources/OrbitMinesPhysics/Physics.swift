@@ -83,6 +83,11 @@ enum C_Ray {
       return try getOpt(try get(try get(this_, "terminal"), "across"), "ray")
       return V.null
     })
+    c.getter("behind", { (this_: V, a1: [V]) throws -> V in
+      return try elem(try get(try get(this_, "vertex"), "rays"), try call(try get(try get(try get(this_, "vertex"), "world"), "geometry"), "opposite", [try get(this_, "exit")]))
+      return V.null
+    })
+    c.field("given", { (this_: V) throws -> V in return V.b(false) })
     c.getter("steps", { (this_: V, a1: [V]) throws -> V in
       var there_0: V = V.null; there_0 = try getOpt(try get(try get(this_, "terminal"), "across"), "vertex")
       return try sel(truthy(V.b(try eq(there_0, V.null))), V.null, try elem(try get(there_0, "rays"), try get(this_, "exit")))
@@ -146,7 +151,10 @@ enum C_Ray {
     })
     c.method("hand", { (this_: V, a1: [V]) throws -> V in
       var to_0: V = arg(a1, 0);
-      return try call(this_, "land", [try call(this_, "exchange", [to_0])])
+      try set(try get(try get(this_, "vertex"), "world"), "handed", V.b(true))
+      if truthy(V.b(!(try eq(to_0, V.null)))) {
+        try call(this_, "land", [try call(this_, "exchange", [to_0])])
+      }
       return V.null
     })
     c.method("land", { (this_: V, a1: [V]) throws -> V in
@@ -188,20 +196,10 @@ enum C_Ray {
       return V.null
     })
     c.getter("MOVE", { (this_: V, a1: [V]) throws -> V in
-      var to_0: V = V.null; to_0 = try get(this_, "turns")
-      if truthy(V.b(try eq(to_0, V.null))) {
+      if truthy(V.b(try eq(try get(this_, "steps"), V.null))) {
         try get(try get(this_, "leaving"), "grow")
-        var made_0: V = V.null; made_0 = try get(this_, "steps")
-        if truthy(V.b(!(try eq(made_0, V.null)))) {
-          try call(this_, "hand", [made_0])
-        }
-        return V.null
       }
-      return try call(this_, "hand", [to_0])
-      return V.null
-    })
-    c.getter("SETTLE", { (this_: V, a1: [V]) throws -> V in
-      return try get(this_, "settle")
+      return try call(this_, "hand", [try get(this_, "steps")])
       return V.null
     })
   }
@@ -545,6 +543,85 @@ enum C_Vertex {
       return V.null
     })
     c.field("returning", { (this_: V) throws -> V in return V.b(false) })
+    c.getter("lights_around", { (this_: V, a1: [V]) throws -> V in
+      var g_0: V = V.null; g_0 = try get(try get(this_, "world"), "geometry")
+      var dark_0: V = V.null; dark_0 = try filt(try get(this_, "rays"), V.fn({ (a3: [V]) throws -> V in
+        var r_2: V = arg(a3, 0);
+        return try and_(not(try get(r_2, "active")), not(try get(try elem(try get(this_, "rays"), try call(g_0, "opposite", [try get(r_2, "exit")])), "active")))
+        return V.null
+      }))
+      var ahead_0: V = V.null; ahead_0 = try filt(try m_map(dark_0, V.fn({ (a4: [V]) throws -> V in
+        var r_3: V = arg(a4, 0);
+        return try get(r_3, "steps")
+        return V.null
+      })), V.fn({ (a3: [V]) throws -> V in
+        var r_2: V = arg(a3, 0);
+        return V.b(!(try eq(r_2, V.null)))
+        return V.null
+      }))
+      if truthy(try or_(try m_empty(dark_0), try m_some(ahead_0, V.fn({ (a3: [V]) throws -> V in
+        var r_2: V = arg(a3, 0);
+        return try get(r_2, "active")
+        return V.null
+      })))) {
+        return V.b(false)
+      }
+      for e1 in try items(ahead_0) {
+        var r_1: V = e1
+        try set(r_1, "given", V.b(true))
+      }
+      return V.b(true)
+      return V.null
+    })
+    c.getter("trade", { (this_: V, a1: [V]) throws -> V in
+      var all_0: V = V.null; all_0 = try get(try get(try get(this_, "world"), "geometry"), "trades")
+      var order_0: V = V.null; order_0 = rng(try len(all_0))
+      do {
+        var i1: Double = 0
+        while i1 < num(try len(all_0)) {
+          var i_1: V = V.num(i1)
+          var j_1: V = V.null; j_1 = try add(i_1, try m_floor((try mul(try get(try get(try get(this_, "world"), "random"), "next"), (try sub(try len(all_0), i_1))))))
+          var k_1: V = V.null; k_1 = try elem(order_0, i_1)
+          try setAt(order_0, i_1, try elem(order_0, j_1))
+          try setAt(order_0, j_1, k_1)
+          i1 += 1
+        }
+      }
+      var lit_0: V = V.null; lit_0 = try m_map(try get(this_, "rays"), V.fn({ (a3: [V]) throws -> V in
+        var r_2: V = arg(a3, 0);
+        return try get(r_2, "active")
+        return V.null
+      }))
+      for e1 in try items(order_0) {
+        var k_1: V = e1
+        if truthy(try lt(try get(try get(try get(this_, "world"), "random"), "next"), 0.5)) {
+          var w_1: V = V.null; w_1 = try elem(all_0, k_1)
+          if truthy(try and_(try and_(try and_(try elem(lit_0, try elem(w_1, 0.0)), try elem(lit_0, try elem(w_1, 1.0))), not(try elem(lit_0, try elem(w_1, 2.0)))), not(try elem(lit_0, try elem(w_1, 3.0))))) {
+            try setAt(lit_0, try elem(w_1, 0.0), V.b(false))
+            try setAt(lit_0, try elem(w_1, 1.0), V.b(false))
+            try setAt(lit_0, try elem(w_1, 2.0), V.b(true))
+            try setAt(lit_0, try elem(w_1, 3.0), V.b(true))
+          } else {
+            if truthy(try and_(try and_(try and_(not(try elem(lit_0, try elem(w_1, 0.0))), not(try elem(lit_0, try elem(w_1, 1.0)))), try elem(lit_0, try elem(w_1, 2.0))), try elem(lit_0, try elem(w_1, 3.0)))) {
+              try setAt(lit_0, try elem(w_1, 0.0), V.b(true))
+              try setAt(lit_0, try elem(w_1, 1.0), V.b(true))
+              try setAt(lit_0, try elem(w_1, 2.0), V.b(false))
+              try setAt(lit_0, try elem(w_1, 3.0), V.b(false))
+            }
+          }
+        }
+      }
+      for e1 in try items(try get(this_, "rays")) {
+        var r_1: V = e1
+        if truthy(try and_(try elem(lit_0, try get(r_1, "exit")), not(try get(r_1, "active")))) {
+          try get(r_1, "activate")
+        }
+        if truthy(try and_(not(try elem(lit_0, try get(r_1, "exit"))), try get(r_1, "active"))) {
+          try get(r_1, "deactivate")
+        }
+      }
+      return V.null
+    })
     c.getter("stand_again", { (this_: V, a1: [V]) throws -> V in
       var back_0: V = V.null; back_0 = this_
       var keeper_0: V = V.null; keeper_0 = try get(back_0, "folded_into")
@@ -563,9 +640,10 @@ enum C_Vertex {
       return V.null
     })
     c.getter("CREATE", { (this_: V, a1: [V]) throws -> V in
-      try get(this_, "unfold")
-      try get(try m_each(try get(this_, "rays")), "activate")
-      try set(try get(this_, "world"), "created", try add(try get(try get(this_, "world"), "created"), 1.0))
+      if truthy(try get(this_, "lights_around")) {
+        try get(this_, "unfold")
+        try set(try get(this_, "world"), "created", try add(try get(try get(this_, "world"), "created"), 1.0))
+      }
       return V.null
     })
   }
@@ -681,7 +759,59 @@ enum C_Geometry {
     })
     c.method("opposite", { (this_: V, a1: [V]) throws -> V in
       var d_0: V = arg(a1, 0);
-      return try m_index_of(try get(this_, "offsets"), try neg(try elem(try get(this_, "offsets"), d_0)))
+      var v_0: V = V.null; v_0 = try elem(try get(this_, "offsets"), d_0)
+      var k_0: V = V.null; k_0 = try len(try filt(rng(d_0), V.fn({ (a3: [V]) throws -> V in
+        var e_2: V = arg(a3, 0);
+        return V.b(try eq(try elem(try get(this_, "offsets"), e_2), v_0))
+        return V.null
+      })))
+      return try elem(try filt(rng(try get(this_, "DEG")), V.fn({ (a3: [V]) throws -> V in
+        var e_2: V = arg(a3, 0);
+        return V.b(try eq(try elem(try get(this_, "offsets"), e_2), try neg(v_0)))
+        return V.null
+      })), k_0)
+      return V.null
+    })
+    c.field("traded", { (this_: V) throws -> V in return V.null })
+    c.getter("trades", { (this_: V, a1: [V]) throws -> V in
+      if truthy(V.b(!(try eq(try get(this_, "traded"), V.null)))) {
+        return try get(this_, "traded")
+      }
+      var pairs_0: V = V.null; pairs_0 = try m_reduce(rng(try get(this_, "DEG")), list(), V.fn({ (a3: [V]) throws -> V in
+        var out_2: V = arg(a3, 0); var a_2: V = arg(a3, 1);
+        return try m_reduce(try filt(rng(try get(this_, "DEG")), V.fn({ (a6: [V]) throws -> V in
+          var b_5: V = arg(a6, 0);
+          return try gt(b_5, a_2)
+          return V.null
+        })), out_2, V.fn({ (a5: [V]) throws -> V in
+          var o_4: V = arg(a5, 0); var b_4: V = arg(a5, 1);
+          return try m_push(o_4, list(a_2, b_4))
+          return V.null
+        }))
+        return V.null
+      }))
+      var sum_0: V = V.null; sum_0 = V.fn({ (a2: [V]) throws -> V in
+        var p_1: V = arg(a2, 0);
+        return try get((try add(try elem(try get(this_, "offsets"), try elem(p_1, 0.0)), try elem(try get(this_, "offsets"), try elem(p_1, 1.0)))), "key")
+        return V.null
+      })
+      try set(this_, "traded", try m_reduce(rng(try len(pairs_0)), list(), V.fn({ (a3: [V]) throws -> V in
+        var out_2: V = arg(a3, 0); var i_2: V = arg(a3, 1);
+        return try m_reduce(try filt(rng(try len(pairs_0)), V.fn({ (a6: [V]) throws -> V in
+          var j_5: V = arg(a6, 0);
+          return try gt(j_5, i_2)
+          return V.null
+        })), out_2, V.fn({ (a5: [V]) throws -> V in
+          var o_4: V = arg(a5, 0); var j_4: V = arg(a5, 1);
+          var p_4: V = V.null; p_4 = try elem(pairs_0, i_2)
+          var q_4: V = V.null; q_4 = try elem(pairs_0, j_4)
+          var apart_4: V = V.null; apart_4 = try and_(try and_(try and_(V.b(!(try eq(try elem(p_4, 0.0), try elem(q_4, 0.0)))), V.b(!(try eq(try elem(p_4, 0.0), try elem(q_4, 1.0))))), V.b(!(try eq(try elem(p_4, 1.0), try elem(q_4, 0.0))))), V.b(!(try eq(try elem(p_4, 1.0), try elem(q_4, 1.0)))))
+          return try sel(truthy(try and_(apart_4, V.b(try eq(try invoke(sum_0, [p_4]), try invoke(sum_0, [q_4]))))), try m_push(o_4, list(try elem(p_4, 0.0), try elem(p_4, 1.0), try elem(q_4, 0.0), try elem(q_4, 1.0))), o_4)
+          return V.null
+        }))
+        return V.null
+      })))
+      return try get(this_, "traded")
       return V.null
     })
     c.statik("shells", { (this_: V, a1: [V]) throws -> V in
@@ -1214,6 +1344,9 @@ enum C_World {
       }
       try get(this_, "untangle")
       try get(this_, "settle")
+      if truthy(try get(this_, "handed")) {
+        try get(this_, "land")
+      }
       if truthy(try and_(try get(this_, "meets_at_points"), V.b(try eq(try get(rule_0, "id"), V.s(cat("/c")))))) {
         try get(this_, "meet_at_points")
       }
@@ -1289,6 +1422,21 @@ enum C_World {
       }
       return V.null
     })
+    c.field("pushes", { (this_: V) throws -> V in return V.b(true) })
+    c.field("handed", { (this_: V) throws -> V in return V.b(false) })
+    c.getter("land", { (this_: V, a1: [V]) throws -> V in
+      for e1 in try items(try get(this_, "vertices")) {
+        var v_1: V = e1
+        for e2 in try items(try get(v_1, "rays")) {
+          var r_2: V = e2
+          try get(r_2, "settle")
+          try set(r_2, "incoming", list())
+          try set(r_2, "going", V.null)
+        }
+      }
+      try set(this_, "handed", V.b(false))
+      return V.null
+    })
     c.getter("settle", { (this_: V, a1: [V]) throws -> V in
       for e1 in try items(try get(this_, "vertices")) {
         var v_1: V = e1
@@ -1306,8 +1454,30 @@ enum C_World {
         for e2 in try items(try get(v_1, "offers")) {
           var b_2: V = e2
           if truthy(try and_(V.b(try eq(try get(v_1, "chose"), b_2)), V.b(try eq(try get(b_2, "chose"), v_1)))) {
-            try call(v_1, "hold", [b_2])
-            try set(this_, "folded", try add(try get(this_, "folded"), 1.0))
+            if truthy(try and_(try get(this_, "pushes"), V.b(!(try eq(try get(b_2, "source"), V.null))))) {
+              if truthy(V.b(try eq(try get(v_1, "source"), V.null))) {
+                try set(try get(b_2, "source"), "momentum", try add(try get(try get(b_2, "source"), "momentum"), try get(try m_first(try filt(try get(b_2, "rays"), V.fn({ (a5: [V]) throws -> V in
+                  var r_4: V = arg(a5, 0);
+                  return V.b(try eq(try getOpt(try get(try get(r_4, "terminal"), "across"), "vertex"), v_1))
+                  return V.null
+                }))), "along")))
+              }
+            } else {
+              if truthy(not((try and_(try and_(try get(this_, "pushes"), V.b(!(try eq(try get(v_1, "source"), V.null)))), V.b(!(try eq(try get(b_2, "source"), V.null))))))) {
+                try call(v_1, "hold", [b_2])
+                try set(this_, "folded", try add(try get(this_, "folded"), 1.0))
+              }
+            }
+          }
+        }
+      }
+      for e1 in try items(try get(this_, "vertices")) {
+        var v_1: V = e1
+        for e2 in try items(try get(v_1, "rays")) {
+          var r_2: V = e2
+          if truthy(try get(r_2, "given")) {
+            try get(r_2, "activate")
+            try set(r_2, "given", V.b(false))
           }
         }
       }
@@ -1530,6 +1700,51 @@ enum C_Source {
     c.method("emits", { (this_: V, a1: [V]) throws -> V in
       var exit_0: V = arg(a1, 0);
       return try and_(try invoke(try choose(this_, "emit?"), [exit_0]), V.b(!(try eq(try get(this_, "moved_along"), exit_0))))
+      return V.null
+    })
+    c.getter("move", { (this_: V, a1: [V]) throws -> V in
+      var g_0: V = V.null; g_0 = try get(try get(this_, "world"), "geometry")
+      try set(this_, "advance", try add(try get(this_, "advance"), try call(this_, "velocity", [0.0])))
+      var far_0: V = V.null; far_0 = try m_most(try filt(rng(try get(g_0, "DEG")), V.fn({ (a4: [V]) throws -> V in
+        var d_3: V = arg(a4, 0);
+        return try ge(try call(try get(this_, "advance"), "dot", [try elem(try get(g_0, "offsets"), d_3)]), try call(try elem(try get(g_0, "offsets"), d_3), "dot", [try elem(try get(g_0, "offsets"), d_3)]))
+        return V.null
+      })), V.fn({ (a3: [V]) throws -> V in
+        var d_2: V = arg(a3, 0);
+        return try call(try get(this_, "advance"), "dot", [try elem(try get(g_0, "offsets"), d_2)])
+        return V.null
+      }))
+      if truthy(V.b(try eq(far_0, V.null))) {
+        return V.null
+      }
+      var d_0: V = V.null; d_0 = try elem(far_0, 0.0)
+      var there_0: V = V.null; there_0 = try m_map(try get(this_, "cells"), V.fn({ (a3: [V]) throws -> V in
+        var c_2: V = arg(a3, 0);
+        return try getOpt(try get(try get(try elem(try get(c_2, "rays"), d_0), "terminal"), "across"), "vertex")
+        return V.null
+      }))
+      if truthy(not(try m_every(there_0, V.fn({ (a3: [V]) throws -> V in
+        var v_2: V = arg(a3, 0);
+        return try and_(V.b(!(try eq(v_2, V.null))), (try or_(V.b(try eq(try get(v_2, "source"), V.null)), V.b(try eq(try get(v_2, "source"), this_)))))
+        return V.null
+      })))) {
+        return V.null
+      }
+      for e1 in try items(try get(this_, "cells")) {
+        var c_1: V = e1
+        try set(c_1, "source", V.null)
+      }
+      try set(this_, "cells", there_0)
+      for e1 in try items(try get(this_, "cells")) {
+        var c_1: V = e1
+        try set(c_1, "source", this_)
+        if truthy(not(try get(c_1, "alive"))) {
+          try set(c_1, "returning", V.b(true))
+        }
+      }
+      try set(this_, "advance", try sub(try get(this_, "advance"), try elem(try get(g_0, "offsets"), d_0)))
+      try set(this_, "stepped", V.b(true))
+      try set(this_, "moved_along", d_0)
       return V.null
     })
     c.method("ahead", { (this_: V, a1: [V]) throws -> V in
@@ -7794,7 +8009,8 @@ enum C_Prover {
       var medium_0: V = V.null; medium_0 = try call(s_0, "get", [V.s(cat("isotropic")), V.s(cat("\\delta"))])
       var create_0: V = V.null; create_0 = try call((try K("Prover")), "source_of", [V.s(cat("Vertex.CREATE"))])
       var lit_0: V = V.null; lit_0 = try call((try K("Prover")), "source_of", [V.s(cat("Boundary.activate"))])
-      var every_way_0: V = V.null; every_way_0 = try or_(try m_contains(create_0, V.s(cat("rays.each.activate"))), try m_contains(create_0, V.s(cat("rays.for("))))
+      var around_0: V = V.null; around_0 = try m_contains(create_0, V.s(cat("lights_around")))
+      var every_way_0: V = V.null; every_way_0 = try or_(try or_(try m_contains(create_0, V.s(cat("rays.each.activate"))), try m_contains(create_0, V.s(cat("rays.for(")))), around_0)
       var one_a_way_0: V = V.null; one_a_way_0 = try and_(try m_contains(lit_0, V.s(cat("= true"))), not(try m_contains(lit_0, V.s(cat("+")))))
       if truthy(not((try and_(try and_(every_way_0, one_a_way_0), V.b(!(try eq(medium_0, V.null))))))) {
         try invoke(fail, [V.s(cat("the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: ", try str(create_0), ") and a way holds one ray (Boundary.activate: ", try str(lit_0), ")"))])
@@ -7802,7 +8018,8 @@ enum C_Prover {
       var st_0: V = V.null; st_0 = try get(this_, "population_said")
       try set(st_0, "upon", list(try get(try get(medium_0, "fact"), "key")))
       var create_s_0: V = V.null; create_s_0 = try m_join(try m_split(create_0, V.s(cat("\n"))), V.s(cat("; ")))
-      try set(st_0, "working", try m_concat(list(V.s(cat("Vertex.CREATE: ", try str(create_s_0), " - every way of a point lit alike")), V.s(cat("\\delta goes every way alike: counted on the lattice's offsets")), V.s(cat("Boundary.activate: ", try str(lit_0), " - a way is lit or not, it holds no count"))), try get(st_0, "working")))
+      var alike_0: V = V.null; alike_0 = try sel(truthy(around_0), V.s(cat("both ways of every line dark at a point lit alike (Vertex.lights_around)")), V.s(cat("every way of a point lit alike")))
+      try set(st_0, "working", try m_concat(list(V.s(cat("Vertex.CREATE: ", try str(create_s_0), " - ", try str(alike_0), "")), V.s(cat("\\delta goes every way alike: counted on the lattice's offsets")), V.s(cat("Boundary.activate: ", try str(lit_0), " - a way is lit or not, it holds no count"))), try get(st_0, "working")))
       return st_0
       return V.null
     })
@@ -8505,6 +8722,13 @@ enum C_Prover {
     })
     c.method("ways_at", { (this_: V, a1: [V]) throws -> V in
       var one_0: V = arg(a1, 0); var behind_0: V = arg(a1, 1);
+      if truthy(not(try m_some(try get(this_, "infos"), V.fn({ (a3: [V]) throws -> V in
+        var t_2: V = arg(a3, 0);
+        return try get(t_2, "kernel")
+        return V.null
+      })))) {
+        return V.null
+      }
       var draws_0: V = V.null; draws_0 = try call((try K("Prover")), "source_of", [V.s(cat("Ray.turns"))])
       var folding_0: V = V.null; folding_0 = try call((try K("Prover")), "source_of", [V.s(cat("Vertex.fold"))])
       if truthy(try or_(not((try or_(try m_contains(draws_0, V.s(cat("folds"))), try m_contains(draws_0, V.s(cat("worth")))))), not(try m_contains(folding_0, V.s(cat("folds[d] + 1")))))) {
@@ -9998,7 +10222,11 @@ enum C_Prover {
       var locals_0: V = V.null; locals_0 = try sel(truthy(V.b(try eq(rec_0, V.null))), V.null, try call(this_, "every_local", [rec_0, settled_0]))
       var at__0: V = V.null; at__0 = try sel(truthy(V.b(try eq(locals_0, V.null))), V.null, try call(this_, "at_time", [locals_0]))
       var follow_0: V = V.null; follow_0 = try sel(truthy(V.b(try eq(locals_0, V.null))), V.null, try call(this_, "following", [locals_0]))
-      var lean__0: V = V.null; lean__0 = try sel(truthy(V.b(try eq(locals_0, V.null))), V.null, try call(this_, "lean", [locals_0]))
+      var lean__0: V = V.null; lean__0 = try sel(truthy(try or_(V.b(try eq(locals_0, V.null)), not(try m_some(try get(this_, "infos"), V.fn({ (a3: [V]) throws -> V in
+        var t_2: V = arg(a3, 0);
+        return try get(t_2, "kernel")
+        return V.null
+      }))))), V.null, try call(this_, "lean", [locals_0]))
       var bal_0: V = V.null; bal_0 = try sel(truthy(V.b(try eq(locals_0, V.null))), V.null, try call(this_, "balance", [locals_0, s_0]))
       var big_s_0: V = V.null; big_s_0 = try sel(truthy(V.b(try eq(bal_0, V.null))), V.null, try call(this_, "record_S", [locals_0, folded_0]))
       var mass_eq_0: V = V.null; mass_eq_0 = try m_first(try filt(model_0, V.fn({ (a3: [V]) throws -> V in
@@ -25842,7 +26070,7 @@ enum C_G {
   static func define(_ c: Cls) throws {
     c.field("name", { (this_: V) throws -> V in return V.s(cat("G")) })
     c.getter("lattice", { (this_: V, a1: [V]) throws -> V in
-      return (try Physics.BCC8)
+      return (try Physics.EVEN24)
       return V.null
     })
     c.method("beside", { (this_: V, a1: [V]) throws -> V in
@@ -25868,16 +26096,12 @@ enum C_G {
       return try get(x_0, "MOVE")
       return V.null
     }))]) })
-    c.staticField("rule 4", { (this_: V) throws -> V in return try makeNamed("Rule", [kw("id", V.s("/4")), kw("name", V.s("Arrival")), kw("rate", V.null), kw("over", V.s("Ray")), kw("single", V.b(false)), kw("where", V.null), kw("source", V.s("V.s(cat(\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\"))")), kw("body", V.fn({ (a1: [V]) throws -> V in
+    c.staticField("rule t", { (this_: V) throws -> V in return try makeNamed("Rule", [kw("id", V.s("/t")), kw("name", V.s("Refraction")), kw("rate", V.s("ν")), kw("over", V.s("Vertex")), kw("single", V.b(true)), kw("where", V.null), kw("source", V.s("V.s(cat(\"rule /t \\\"Refraction\\\" | ν (x: Vertex) => x.trade\"))")), kw("body", V.fn({ (a1: [V]) throws -> V in
       var x_0: V = arg(a1, 0);
-      return try get(x_0, "SETTLE")
+      return try get(x_0, "trade")
       return V.null
     }))]) })
-    c.staticField("rule 2", { (this_: V) throws -> V in return try makeNamed("Rule", [kw("id", V.s("/2")), kw("name", V.s("Creation")), kw("rate", V.s("ν")), kw("over", V.s("Vertex")), kw("single", V.b(true)), kw("where", V.fn({ (a2: [V]) throws -> V in
-      var it_1: V = arg(a2, 0);
-      return try get(it_1, "neutral")
-      return V.null
-    })), kw("source", V.s("V.s(cat(\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"))")), kw("body", V.fn({ (a1: [V]) throws -> V in
+    c.staticField("rule 2", { (this_: V) throws -> V in return try makeNamed("Rule", [kw("id", V.s("/2")), kw("name", V.s("Creation")), kw("rate", V.s("ν")), kw("over", V.s("Vertex")), kw("single", V.b(true)), kw("where", V.null), kw("source", V.s("V.s(cat(\"rule /2 \\\"Creation\\\" | ν (x: Vertex) => x.CREATE\"))")), kw("body", V.fn({ (a1: [V]) throws -> V in
       var x_0: V = arg(a1, 0);
       return try get(x_0, "CREATE")
       return V.null
@@ -25886,10 +26110,10 @@ enum C_G {
       var it_1: V = arg(a2, 0);
       return try and_(try get(it_1, "emits"), try get(try get(try get(it_1, "vertex"), "source"), "spare"))
       return V.null
-    })), kw("source", V.s("V.s(cat(\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray.steps\\n  if out != None { ... }\\n}\"))")), kw("body", V.fn({ (a1: [V]) throws -> V in
+    })), kw("source", V.s("V.s(cat(\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray\\n  if out != None { ... }\\n}\"))")), kw("body", V.fn({ (a1: [V]) throws -> V in
       var x_0: V = arg(a1, 0);
       var s_0: V = V.null; s_0 = try get(try get(x_0, "vertex"), "source")
-      var out_0: V = V.null; out_0 = try get(try get(x_0, "ray"), "steps")
+      var out_0: V = V.null; out_0 = try get(x_0, "ray")
       if truthy(V.b(!(try eq(out_0, V.null)))) {
         try get(out_0, "activate")
         try set(s_0, "momentum", try sub(try get(s_0, "momentum"), try get(try get(x_0, "ray"), "along")))
@@ -25902,7 +26126,7 @@ enum C_G {
       if truthy(V.b(try eq(id_0, V.s(cat("rule.annihilation"))))) {
         return try call((try K("Strip")), "of", [id_0, V.s(cat("two rays meet on the edge between two points and annihilate, leaving one neutral point - the other folded into it, and which way it was kept (G/1)")), this_, list(V.s(cat("/1"))), list(try get((try K("Strip")), "meeting")), ink_0])
       }
-      return try call((try K("Strip")), "of", [id_0, V.s(cat("a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards")), this_, list(V.s(cat("/2"))), list(V.fn({ (a2: [V]) throws -> V in
+      return try call((try K("Strip")), "of", [id_0, V.s(cat("a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards")), this_, list(V.s(cat("/2"))), list(V.fn({ (a2: [V]) throws -> V in
         var t_1: V = arg(a2, 0);
         return try call((try K("Strip")), "left", [t_1, try get((try K("Strip")), "meeting"), list(V.s(cat("/1")))])
         return V.null
@@ -25917,11 +26141,11 @@ enum C_G {
       var lanes_0: V = V.null; lanes_0 = try m_concat(list(try call((try K("Strip")), "lane", [w_0, ink_0])), try m_map(rng(8.0), V.fn({ (a3: [V]) throws -> V in
         var t_2: V = arg(a3, 0);
         try call((try K("Strip")), "begin", [w_0])
-        try call((try K("Strip")), "run", [w_0, list(V.s(cat("/c")), V.s(cat("/4")))])
+        try call((try K("Strip")), "run", [w_0, list(V.s(cat("/c")))])
         return try call((try K("Strip")), "lane", [w_0, ink_0])
         return V.null
       })))
-      return try call((try K("Strip")), "tell", [V.s(cat("rule.movement")), V.s(cat("every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)")), lanes_0, ink_0])
+      return try call((try K("Strip")), "tell", [V.s(cat("rule.movement")), V.s(cat("every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)")), lanes_0, ink_0])
       return V.null
     })
     c.getter("annihilation_film", { (this_: V, a1: [V]) throws -> V in
@@ -25934,13 +26158,13 @@ enum C_G {
       var lanes_0: V = V.null; lanes_0 = try m_concat(list(try call((try K("Strip")), "lane", [w_0, ink_0])), try m_map(rng(6.0), V.fn({ (a3: [V]) throws -> V in
         var t_2: V = arg(a3, 0);
         try call((try K("Strip")), "begin", [w_0])
-        try call((try K("Strip")), "run", [w_0, list(V.s(cat("/1")), V.s(cat("/c")), V.s(cat("/4")))])
+        try call((try K("Strip")), "run", [w_0, list(V.s(cat("/1")), V.s(cat("/c")))])
         return try call((try K("Strip")), "lane", [w_0, ink_0])
         return V.null
       })))
       try set(ink_0, "centre", 0.0)
       try set(ink_0, "span", 5.2)
-      return try call((try K("Strip")), "tell", [V.s(cat("rule.annihilation")), V.s(cat("two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)")), lanes_0, ink_0])
+      return try call((try K("Strip")), "tell", [V.s(cat("rule.annihilation")), V.s(cat("two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)")), lanes_0, ink_0])
       return V.null
     })
     c.getter("creation_film", { (this_: V, a1: [V]) throws -> V in
@@ -25967,7 +26191,7 @@ enum C_G {
         while i1 < num(5.0) {
           var t_1: V = V.num(i1)
           try call((try K("Strip")), "begin", [w_0])
-          try call((try K("Strip")), "run", [w_0, list(V.s(cat("/1")), V.s(cat("/c")), V.s(cat("/4")))])
+          try call((try K("Strip")), "run", [w_0, list(V.s(cat("/1")), V.s(cat("/c")))])
           if truthy(try m_some(try get(w_0, "vertices"), V.fn({ (a4: [V]) throws -> V in
             var v_3: V = arg(a4, 0);
             return not(try get(v_3, "alive"))
@@ -26014,7 +26238,7 @@ enum C_G {
       }
       try set(ink_0, "centre", 0.5)
       try set(ink_0, "span", 5.2)
-      return try call((try K("Strip")), "tell", [V.s(cat("rule.creation")), V.s(cat("two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)")), lanes_0, ink_0, 2.0])
+      return try call((try K("Strip")), "tell", [V.s(cat("rule.creation")), V.s(cat("two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)")), lanes_0, ink_0, 2.0])
       return V.null
     })
     c.getter("emission_film", { (this_: V, a1: [V]) throws -> V in
@@ -26026,7 +26250,7 @@ enum C_G {
       var lanes_0: V = V.null; lanes_0 = try m_concat(list(try call((try K("Strip")), "lane", [w_0, ink_0])), try m_map(rng(8.0), V.fn({ (a3: [V]) throws -> V in
         var t_2: V = arg(a3, 0);
         try call((try K("Strip")), "begin", [w_0])
-        try call((try K("Strip")), "run", [w_0, list(V.s(cat("/c")), V.s(cat("/4")))])
+        try call((try K("Strip")), "run", [w_0, list(V.s(cat("/c")))])
         var moved_2: V = V.null; moved_2 = try call((try K("Strip")), "lane", [w_0, ink_0])
         try call((try K("Strip")), "run", [w_0, list(V.s(cat("/S.1")))])
         var now_2: V = V.null; now_2 = try call((try K("Strip")), "lane", [w_0, ink_0])
@@ -26034,14 +26258,14 @@ enum C_G {
         return now_2
         return V.null
       })))
-      return try call((try K("Strip")), "tell", [V.s(cat("rule.emission")), V.s(cat("a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)")), lanes_0, ink_0])
+      return try call((try K("Strip")), "tell", [V.s(cat("rule.emission")), V.s(cat("a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)")), lanes_0, ink_0])
       return V.null
     })
     c.getter("transport_film", { (this_: V, a1: [V]) throws -> V in
       var ink_0: V = V.null; ink_0 = try makeNamed("Ink", [])
       try set(ink_0, "every", V.b(true))
       try set(ink_0, "top", 36.0)
-      return try call((try K("Strip")), "tell", [V.s(cat("rule.transport")), V.s(cat("a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)")), try call(this_, "transport_lanes", [ink_0]), ink_0])
+      return try call((try K("Strip")), "tell", [V.s(cat("rule.transport")), V.s(cat("a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)")), try call(this_, "transport_lanes", [ink_0]), ink_0])
       return V.null
     })
     c.method("transport_lanes", { (this_: V, a1: [V]) throws -> V in
@@ -26053,7 +26277,7 @@ enum C_G {
       return try m_concat(list(try call((try K("Strip")), "lane", [w_0, ink_0])), try m_map(rng(9.0), V.fn({ (a3: [V]) throws -> V in
         var t_2: V = arg(a3, 0);
         try call((try K("Strip")), "begin", [w_0])
-        try call((try K("Strip")), "run", [w_0, list(V.s(cat("/c")), V.s(cat("/4")))])
+        try call((try K("Strip")), "run", [w_0, list(V.s(cat("/c")))])
         var moved_2: V = V.null; moved_2 = try call((try K("Strip")), "lane", [w_0, ink_0])
         try call((try K("Strip")), "run", [w_0, list(V.s(cat("/S.1")))])
         var emitted_2: V = V.null; emitted_2 = try call((try K("Strip")), "emitting", [moved_2, try call((try K("Strip")), "lane", [w_0, ink_0])])
@@ -26699,65 +26923,28 @@ enum C_G {
       var it_1: V = arg(a2, 0);
       return try get(it_1, "moves")
       return V.null
-    })), kw("source", V.s("V.s(cat(\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => {\\n  u := x.cells.first.potential\\n  x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))\\n  x.advance = x.advance + x.velocity(u)\\n  g := x.world.geometry\\n  d := Array.range(g.DEG).most((e) => x.advance.along(g.V(e)))[1]\\n  if x.advance.along(g.V(d)) >= g.steps(d) { ... }\\n}\"))")), kw("body", V.fn({ (a1: [V]) throws -> V in
+    })), kw("source", V.s("V.s(cat(\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => x.move\"))")), kw("body", V.fn({ (a1: [V]) throws -> V in
       var x_0: V = arg(a1, 0);
-      var u_0: V = V.null; u_0 = try get(try m_first(try get(x_0, "cells")), "potential")
-      try set(x_0, "momentum", try add(try get(x_0, "momentum"), try mul(try get(try m_first(try get(x_0, "cells")), "sinks"), (try div(try mul(try get(x_0, "mass"), (try sub(1.0, try mul(2.0, u_0)))), try call(x_0, "standing", [u_0]))))))
-      try set(x_0, "advance", try add(try get(x_0, "advance"), try call(x_0, "velocity", [u_0])))
-      var g_0: V = V.null; g_0 = try get(try get(x_0, "world"), "geometry")
-      var d_0: V = V.null; d_0 = try elem(try m_most(rng(try get(g_0, "DEG")), V.fn({ (a3: [V]) throws -> V in
-        var e_2: V = arg(a3, 0);
-        return try call(try get(x_0, "advance"), "along", [try call(g_0, "V", [e_2])])
-        return V.null
-      })), 1.0)
-      if truthy(try ge(try call(try get(x_0, "advance"), "along", [try call(g_0, "V", [d_0])]), try call(g_0, "steps", [d_0]))) {
-        var there_0: V = V.null; there_0 = try call(x_0, "ahead", [d_0])
-        if truthy(try and_(try m_every(there_0, V.fn({ (a3: [V]) throws -> V in
-          var v_2: V = arg(a3, 0);
-          return V.b(!(try eq(v_2, V.null)))
-          return V.null
-        })), try m_every(there_0, V.fn({ (a3: [V]) throws -> V in
-          var v_2: V = arg(a3, 0);
-          return try or_(try get(v_2, "vacuum"), V.b(try eq(try get(v_2, "source"), x_0)))
-          return V.null
-        })))) {
-          for e1 in try items(try get(x_0, "cells")) {
-            var c_1: V = e1
-            try set(c_1, "source", V.null)
-          }
-          try set(x_0, "cells", there_0)
-          for e1 in try items(try get(x_0, "cells")) {
-            var c_1: V = e1
-            try set(c_1, "source", x_0)
-          }
-          try set(x_0, "advance", try sub(try get(x_0, "advance"), try mul(try call(g_0, "V", [d_0]), try call(g_0, "steps", [d_0]))))
-          var lean_0: V = V.null; lean_0 = try call(try m_first(try get(x_0, "cells")), "drift", [d_0])
-          try set(x_0, "advance", try add(try get(x_0, "advance"), lean_0))
-          try set(x_0, "momentum", try mul(try get((try add(try get(try get(x_0, "momentum"), "unit"), lean_0)), "unit"), try get(try get(x_0, "momentum"), "norm")))
-          try set(x_0, "stepped", V.b(true))
-          try set(x_0, "moved_along", d_0)
-        }
-      }
+      return try get(x_0, "move")
       return V.null
     }))]) })
   }
 }
 
 func def_equation_G() throws {
-  try set(Physics.G, "equation", try makeNamed("Node", [kw("latex", V.s("\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega")), kw("terms", list(
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/1")), kw("rate", V.s("σ")), kw("name", V.s("Annihilation")), kw("over", V.s("Edge")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))])), kw("rate", V.s("σ")), kw("degree", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("2", { (s: V) throws -> V in return 2.0 })), kw("draws", V.null), kw("needs", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("asked", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("around", at("1", { (s: V) throws -> V in return 1.0 })), kw("rays", at("-2", { (s: V) throws -> V in return try neg(2.0) })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("1", { (s: V) throws -> V in return 1.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/1")), kw("rate", V.s("σ")), kw("name", V.s("Annihilation")), kw("over", V.s("Edge")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))])), kw("rate", V.s("σ")), kw("degree", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("1", { (s: V) throws -> V in return 1.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(1 - s.ρ) * s.F", { (s: V) throws -> V in return try mul((try sub(1.0, try get(s, "ρ"))), try get(s, "F")) })), kw("asked", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("around", at("1 - s.ρ", { (s: V) throws -> V in return try sub(1.0, try get(s, "ρ")) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/1")), kw("rate", V.s("σ")), kw("name", V.s("Annihilation")), kw("over", V.s("Edge")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))])), kw("rate", V.s("σ")), kw("degree", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("1", { (s: V) throws -> V in return 1.0 })), kw("grew_apart", at("1 - s.ω", { (s: V) throws -> V in return try sub(1.0, try get(s, "ω")) })), kw("draws", V.null), kw("needs", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(1 - s.ρ) * s.F", { (s: V) throws -> V in return try mul((try sub(1.0, try get(s, "ρ"))), try get(s, "F")) })), kw("asked", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("around", at("1 - s.ρ", { (s: V) throws -> V in return try sub(1.0, try get(s, "ρ")) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/1")), kw("rate", V.s("σ")), kw("name", V.s("Annihilation")), kw("over", V.s("Edge")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))])), kw("rate", V.s("σ")), kw("degree", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", { (s: V) throws -> V in return try mul((try mul(try get(s, "μ"), (try sub(1.0, (try sub(1.0, try mul(try get(s, "ξ"), try get(s, "ξ")))))))), try get(s, "F")) })), kw("asked", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("around", at("s.μ * (1 - (1 - s.ξ * s.ξ))", { (s: V) throws -> V in return try mul(try get(s, "μ"), (try sub(1.0, (try sub(1.0, try mul(try get(s, "ξ"), try get(s, "ξ"))))))) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("-1", { (s: V) throws -> V in return try neg(1.0) })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/c")), kw("rate", V.s("σ")), kw("name", V.s("Movement")), kw("over", V.s("Ray")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))])), kw("rate", V.s("σ")), kw("degree", V.num(1.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(true)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("1", { (s: V) throws -> V in return 1.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(1.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("1 - s.ω", { (s: V) throws -> V in return try sub(1.0, try get(s, "ω")) })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("1 - s.ω", { (s: V) throws -> V in return try sub(1.0, try get(s, "ω")) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/c")), kw("rate", V.s("σ")), kw("name", V.s("Movement")), kw("over", V.s("Ray")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))])), kw("rate", V.s("σ")), kw("degree", V.num(1.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(true)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(true)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(1.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("s.ω", { (s: V) throws -> V in return try get(s, "ω") })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("s.ω", { (s: V) throws -> V in return try get(s, "ω") })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/4")), kw("rate", V.null), kw("name", V.s("Arrival")), kw("over", V.s("Ray")), kw("where", V.null), kw("source", V.s("rule /4 \"Arrival\" (x: Ray) => x.SETTLE"))])), kw("rate", V.null), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(true)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(true)), kw("share", at("1", { (s: V) throws -> V in return 1.0 })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("1", { (s: V) throws -> V in return 1.0 })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", try makeNamed("Node", [kw("source", V.s("neutral"))])), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(true)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(1 - s.ρ) ^ s.DEG", { (s: V) throws -> V in return try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")) })), kw("asked", at("(1 - s.ρ) ^ s.DEG", { (s: V) throws -> V in return try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")) })), kw("around", at("1", { (s: V) throws -> V in return 1.0 })), kw("rays", at("s.DEG", { (s: V) throws -> V in return try get(s, "DEG") })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", try makeNamed("Node", [kw("source", V.s("neutral"))])), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", { (s: V) throws -> V in return try mul(try get(s, "DEG"), (try mul((try sub(1.0, try get(s, "ω"))), (try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η")))))))) })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", { (s: V) throws -> V in return try mul(try div(try get(s, "n_f"), try get(s, "DEG")), (try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")))) })), kw("asked", at("(1 - s.ρ) ^ s.DEG", { (s: V) throws -> V in return try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")) })), kw("around", at("s.n_f / s.DEG", { (s: V) throws -> V in return try div(try get(s, "n_f"), try get(s, "DEG")) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("-s.DEG", { (s: V) throws -> V in return try neg(try get(s, "DEG")) }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", try makeNamed("Node", [kw("source", V.s("neutral"))])), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("1 - (s.η * s.h + 1 - s.η)", { (s: V) throws -> V in return try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η")))) })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", { (s: V) throws -> V in return try mul((try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))), (try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")))) })), kw("asked", at("(1 - s.ρ) ^ s.DEG", { (s: V) throws -> V in return try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")) })), kw("around", at("s.η * s.h + 1 - s.η", { (s: V) throws -> V in return try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η")) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", try makeNamed("Node", [kw("source", V.s("neutral"))])), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("s.DEG", { (s: V) throws -> V in return try get(s, "DEG") })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", { (s: V) throws -> V in return try mul((try mul((try sub(1.0, try get(s, "ω"))), (try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))))))), (try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")))) })), kw("asked", at("(1 - s.ρ) ^ s.DEG", { (s: V) throws -> V in return try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")) })), kw("around", at("(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", { (s: V) throws -> V in return try mul((try sub(1.0, try get(s, "ω"))), (try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η")))))) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("s.DEG", { (s: V) throws -> V in return try get(s, "DEG") })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", try makeNamed("Node", [kw("source", V.s("neutral"))])), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("1", { (s: V) throws -> V in return 1.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", { (s: V) throws -> V in return try mul((try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))))), (try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")))) })), kw("asked", at("(1 - s.ρ) ^ s.DEG", { (s: V) throws -> V in return try power((try sub(1.0, try get(s, "ρ"))), try get(s, "DEG")) })), kw("around", at("1 - (s.η * s.h + 1 - s.η)", { (s: V) throws -> V in return try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η")))) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
-    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/S.1")), kw("rate", V.null), kw("name", V.s("Emission")), kw("over", V.s("Boundary")), kw("where", try makeNamed("Node", [kw("source", V.s("emits & vertex.source.spare"))])), kw("source", V.s("rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"))])), kw("rate", V.null), kw("degree", V.num(0.0)), kw("outside", V.b(true)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.s("S_f")), kw("turned", V.s("way")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(true)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(true)), kw("settles", V.b(false)), kw("share", at("s.ω * (1 - s.β)", { (s: V) throws -> V in return try mul(try get(s, "ω"), (try sub(1.0, try get(s, "β")))) })), kw("asked", at("1 - s.β", { (s: V) throws -> V in return try sub(1.0, try get(s, "β")) })), kw("around", at("s.ω", { (s: V) throws -> V in return try get(s, "ω") })), kw("rays", at("1", { (s: V) throws -> V in return 1.0 })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))])
+  try set(Physics.G, "equation", try makeNamed("Node", [kw("latex", V.s(" = - 2 \\sigma F n^{2} + \\paren{\\bar{DEG} \\paren{1 - \\rho}^{4} \\paren{1 - \\paren{1 - \\rho}^{2} \\paren{1 - \\paren{1 - \\rho}^{2}}}^{\\paren{\\frac{\\bar{DEG}}{2} - 1}}} \\nu + l.\\bar{m} + 0")), kw("terms", list(
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/1")), kw("rate", V.s("σ")), kw("name", V.s("Annihilation")), kw("over", V.s("Edge")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))])), kw("rate", V.s("σ")), kw("degree", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("2", { (s: V) throws -> V in return 2.0 })), kw("draws", V.null), kw("needs", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("asked", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("around", at("1", { (s: V) throws -> V in return 1.0 })), kw("rays", at("-2", { (s: V) throws -> V in return try neg(2.0) })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("1", { (s: V) throws -> V in return 1.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/1")), kw("rate", V.s("σ")), kw("name", V.s("Annihilation")), kw("over", V.s("Edge")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))])), kw("rate", V.s("σ")), kw("degree", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("1", { (s: V) throws -> V in return 1.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(1 - s.ρ) * s.F", { (s: V) throws -> V in return try mul((try sub(1.0, try get(s, "ρ"))), try get(s, "F")) })), kw("asked", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("around", at("1 - s.ρ", { (s: V) throws -> V in return try sub(1.0, try get(s, "ρ")) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/1")), kw("rate", V.s("σ")), kw("name", V.s("Annihilation")), kw("over", V.s("Edge")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))])), kw("rate", V.s("σ")), kw("degree", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("1", { (s: V) throws -> V in return 1.0 })), kw("grew_apart", at("1", { (s: V) throws -> V in return 1.0 })), kw("draws", V.null), kw("needs", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(1 - s.ρ) * s.F", { (s: V) throws -> V in return try mul((try sub(1.0, try get(s, "ρ"))), try get(s, "F")) })), kw("asked", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("around", at("1 - s.ρ", { (s: V) throws -> V in return try sub(1.0, try get(s, "ρ")) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/1")), kw("rate", V.s("σ")), kw("name", V.s("Annihilation")), kw("over", V.s("Edge")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))])), kw("rate", V.s("σ")), kw("degree", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(2.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", { (s: V) throws -> V in return try mul((try mul(try get(s, "μ"), (try sub(1.0, (try sub(1.0, try mul(try get(s, "ξ"), try get(s, "ξ")))))))), try get(s, "F")) })), kw("asked", at("s.F", { (s: V) throws -> V in return try get(s, "F") })), kw("around", at("s.μ * (1 - (1 - s.ξ * s.ξ))", { (s: V) throws -> V in return try mul(try get(s, "μ"), (try sub(1.0, (try sub(1.0, try mul(try get(s, "ξ"), try get(s, "ξ"))))))) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("-1", { (s: V) throws -> V in return try neg(1.0) })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/c")), kw("rate", V.s("σ")), kw("name", V.s("Movement")), kw("over", V.s("Ray")), kw("where", try makeNamed("Node", [kw("source", V.s("active"))])), kw("source", V.s("rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))])), kw("rate", V.s("σ")), kw("degree", V.num(1.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(true)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("1", { (s: V) throws -> V in return 1.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(1.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("1", { (s: V) throws -> V in return 1.0 })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("1", { (s: V) throws -> V in return 1.0 })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", V.null), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(true)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("1", { (s: V) throws -> V in return 1.0 })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("1", { (s: V) throws -> V in return 1.0 })), kw("rays", at("s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)", { (s: V) throws -> V in return try mul(try mul(try get(s, "DEG"), try power((try sub(1.0, try get(s, "ρ"))), 4.0)), try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try sub(try div(try get(s, "DEG"), 2.0), 1.0)))) })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", V.null), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("s.DEG * (((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)))", { (s: V) throws -> V in return try mul(try get(s, "DEG"), (try mul((try mul((try sub(1.0, try get(s, "ω"))), (try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))))))), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))))) })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", { (s: V) throws -> V in return try mul(try div(try get(s, "n_f"), try get(s, "DEG")), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))) })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", { (s: V) throws -> V in return try mul(try div(try get(s, "n_f"), try get(s, "DEG")), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("-s.DEG", { (s: V) throws -> V in return try neg(try get(s, "DEG")) }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", V.null), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", { (s: V) throws -> V in return try mul((try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))))), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))) })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", { (s: V) throws -> V in return try mul((try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))) })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", { (s: V) throws -> V in return try mul((try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", V.null), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("s.DEG", { (s: V) throws -> V in return try get(s, "DEG") })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", { (s: V) throws -> V in return try mul((try mul((try sub(1.0, try get(s, "ω"))), (try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))))))), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))) })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", { (s: V) throws -> V in return try mul((try mul((try sub(1.0, try get(s, "ω"))), (try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))))))), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("s.DEG", { (s: V) throws -> V in return try get(s, "DEG") })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/2")), kw("rate", V.s("ν")), kw("name", V.s("Creation")), kw("over", V.s("Vertex")), kw("where", V.null), kw("source", V.s("rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))])), kw("rate", V.s("ν")), kw("degree", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(true)), kw("trades", V.b(false)), kw("grew", at("1", { (s: V) throws -> V in return 1.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(false)), kw("settles", V.b(false)), kw("share", at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", { (s: V) throws -> V in return try mul((try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))))), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))) })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", { (s: V) throws -> V in return try mul((try sub(1.0, (try sub(try add(try mul(try get(s, "η"), try get(s, "h")), 1.0), try get(s, "η"))))), (try sub(try power((try sub(1.0, try mul(try power((try sub(1.0, try get(s, "ρ"))), 2.0), (try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0)))))), (try div(try get(s, "DEG"), 2.0))), try power((try sub(1.0, try power((try sub(1.0, try get(s, "ρ"))), 2.0))), (try div(try get(s, "DEG"), 2.0)))))) })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/S.1")), kw("rate", V.null), kw("name", V.s("Emission")), kw("over", V.s("Boundary")), kw("where", try makeNamed("Node", [kw("source", V.s("emits & vertex.source.spare"))])), kw("source", V.s("rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}"))])), kw("rate", V.null), kw("degree", V.num(0.0)), kw("outside", V.b(true)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(true)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(true)), kw("settles", V.b(false)), kw("share", at("1 - s.β", { (s: V) throws -> V in return try sub(1.0, try get(s, "β")) })), kw("asked", at("1 - s.β", { (s: V) throws -> V in return try sub(1.0, try get(s, "β")) })), kw("around", at("1", { (s: V) throws -> V in return 1.0 })), kw("rays", at("1", { (s: V) throws -> V in return 1.0 })), kw("space", at("0", { (s: V) throws -> V in return 0.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))]),
+    try makeNamed("Node", [kw("rule", try makeNamed("Node", [kw("id", V.s("/S.v")), kw("rate", V.null), kw("name", V.s("Transport")), kw("over", V.s("Source")), kw("where", try makeNamed("Node", [kw("source", V.s("moves"))])), kw("source", V.s("rule /S.v \"Transport\" (x: Source{moves}) => x.move"))])), kw("rate", V.null), kw("degree", V.num(0.0)), kw("outside", V.b(true)), kw("settles", V.b(false)), kw("transport", V.b(false)), kw("leans", V.null), kw("turned", V.s("kept")), kw("doing", try makeNamed("Node", [kw("carries", V.b(false)), kw("sets", V.b(false)), kw("grown", V.b(false)), kw("trades", V.b(false)), kw("grew", at("0", { (s: V) throws -> V in return 0.0 })), kw("grew_apart", at("0", { (s: V) throws -> V in return 0.0 })), kw("draws", V.null), kw("needs", V.num(0.0)), kw("outside", V.b(true)), kw("settles", V.b(false)), kw("share", at("0", { (s: V) throws -> V in return 0.0 })), kw("asked", at("1", { (s: V) throws -> V in return 1.0 })), kw("around", at("0", { (s: V) throws -> V in return 0.0 })), kw("rays", at("0", { (s: V) throws -> V in return 0.0 })), kw("space", at("1", { (s: V) throws -> V in return 1.0 })), kw("folds", at("0", { (s: V) throws -> V in return 0.0 }))]))])
 ))]))
 }
 
@@ -26850,6 +27037,17 @@ extension Physics {
   }
 }
 extension Physics {
+  public static var EVEN24: V {
+    get throws {
+      if let v = CONSTANTS["EVEN24"] { return v }
+      CONSTANTS["EVEN24"] = V.null
+      let v: V = try makeNamed("Geometry", [kw("name", V.s(cat("even-24"))), kw("offsets", try m_concat(try m_concat(try get((try Physics.FCC12), "offsets"), try get((try Physics.CUBIC6), "offsets")), try get((try Physics.CUBIC6), "offsets")))])
+      CONSTANTS["EVEN24"] = v
+      return v
+    }
+  }
+}
+extension Physics {
   public static var sep2: V {
     get throws {
       if let v = CONSTANTS["sep2"] { return v }
@@ -26898,7 +27096,7 @@ extension Physics {
     get throws {
       if let v = CONSTANTS["METHOD_SOURCES"] { return v }
       CONSTANTS["METHOD_SOURCES"] = V.null
-      let v: V = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
+      let v: V = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nif this.lights_around { ... }\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
       CONSTANTS["METHOD_SOURCES"] = v
       return v
     }

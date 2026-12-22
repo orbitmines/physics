@@ -111,6 +111,13 @@ func init() {
       }
       return nil
     })
+    c.Getter("behind", func(self any, a1 []any) any {
+      if true {
+        return Elem(Get(Get(self, "vertex"), "rays"), Call(Get(Get(Get(self, "vertex"), "world"), "geometry"), "opposite", []any{ Get(self, "exit") }))
+      }
+      return nil
+    })
+    c.Field("given", func(self any) any { return false })
     c.Getter("steps", func(self any, a1 []any) any {
       var there_0 any
       there_0 = GetOpt(Get(Get(self, "terminal"), "across"), "vertex")
@@ -210,8 +217,9 @@ func init() {
     })
     c.Method("hand", func(self any, a1 []any) any {
       var to_0 any = Arg(a1, 0); _ = to_0;
-      if true {
-        return Call(self, "land", []any{ Call(self, "exchange", []any{ to_0 }) })
+      Set(Get(Get(self, "vertex"), "world"), "handed", true)
+      if Truthy(!Eq(to_0, nil)) {
+        Call(self, "land", []any{ Call(self, "exchange", []any{ to_0 }) })
       }
       return nil
     })
@@ -263,29 +271,11 @@ func init() {
       return nil
     })
     c.Getter("MOVE", func(self any, a1 []any) any {
-      var to_0 any
-      to_0 = Get(self, "turns")
-      _ = to_0
-      if Truthy(Eq(to_0, nil)) {
+      if Truthy(Eq(Get(self, "steps"), nil)) {
         Get(Get(self, "leaving"), "grow")
-        var made_0 any
-        made_0 = Get(self, "steps")
-        _ = made_0
-        if Truthy(!Eq(made_0, nil)) {
-          Call(self, "hand", []any{ made_0 })
-        }
-        if true {
-          return nil
-        }
       }
       if true {
-        return Call(self, "hand", []any{ to_0 })
-      }
-      return nil
-    })
-    c.Getter("SETTLE", func(self any, a1 []any) any {
-      if true {
-        return Get(self, "settle")
+        return Call(self, "hand", []any{ Get(self, "steps") })
       }
       return nil
     })
@@ -750,6 +740,117 @@ func init() {
       return nil
     })
     c.Field("returning", func(self any) any { return false })
+    c.Getter("lights_around", func(self any, a1 []any) any {
+      var g_0 any
+      g_0 = Get(Get(self, "world"), "geometry")
+      _ = g_0
+      var dark_0 any
+      dark_0 = Filt(Get(self, "rays"), Fn(func(a3 []any) any {
+        var r_2 any = Arg(a3, 0); _ = r_2;
+        if true {
+          return (Truthy(Not(Get(r_2, "active"))) && Truthy(Not(Get(Elem(Get(self, "rays"), Call(g_0, "opposite", []any{ Get(r_2, "exit") })), "active"))))
+        }
+        return nil
+      }))
+      _ = dark_0
+      var ahead_0 any
+      ahead_0 = Filt(M_map(dark_0, Fn(func(a4 []any) any {
+        var r_3 any = Arg(a4, 0); _ = r_3;
+        if true {
+          return Get(r_3, "steps")
+        }
+        return nil
+      })), Fn(func(a3 []any) any {
+        var r_2 any = Arg(a3, 0); _ = r_2;
+        if true {
+          return !Eq(r_2, nil)
+        }
+        return nil
+      }))
+      _ = ahead_0
+      if Truthy((Truthy(M_empty(dark_0)) || Truthy(M_some(ahead_0, Fn(func(a3 []any) any {
+        var r_2 any = Arg(a3, 0); _ = r_2;
+        if true {
+          return Get(r_2, "active")
+        }
+        return nil
+      }))))) {
+        if true {
+          return false
+        }
+      }
+      for _, e1 := range Items(ahead_0) {
+        var r_1 any = e1
+        _ = r_1
+        Set(r_1, "given", true)
+      }
+      if true {
+        return true
+      }
+      return nil
+    })
+    c.Getter("trade", func(self any, a1 []any) any {
+      var all_0 any
+      all_0 = Get(Get(Get(self, "world"), "geometry"), "trades")
+      _ = all_0
+      var order_0 any
+      order_0 = Rng(Len(all_0))
+      _ = order_0
+      for i1 := 0.0; i1 < Num(Len(all_0)); i1++ {
+        var i_1 any = Box(i1)
+        _ = i_1
+        var j_1 any
+        j_1 = Add(i_1, M_floor((Mul(Get(Get(Get(self, "world"), "random"), "next"), (Sub(Len(all_0), i_1))))))
+        _ = j_1
+        var k_1 any
+        k_1 = Elem(order_0, i_1)
+        _ = k_1
+        SetAt(order_0, i_1, Elem(order_0, j_1))
+        SetAt(order_0, j_1, k_1)
+      }
+      var lit_0 any
+      lit_0 = M_map(Get(self, "rays"), Fn(func(a3 []any) any {
+        var r_2 any = Arg(a3, 0); _ = r_2;
+        if true {
+          return Get(r_2, "active")
+        }
+        return nil
+      }))
+      _ = lit_0
+      for _, e1 := range Items(order_0) {
+        var k_1 any = e1
+        _ = k_1
+        if Truthy(Lt(Get(Get(Get(self, "world"), "random"), "next"), 0.5)) {
+          var w_1 any
+          w_1 = Elem(all_0, k_1)
+          _ = w_1
+          if Truthy((Truthy((Truthy((Truthy(Elem(lit_0, Elem(w_1, 0.0))) && Truthy(Elem(lit_0, Elem(w_1, 1.0))))) && Truthy(Not(Elem(lit_0, Elem(w_1, 2.0)))))) && Truthy(Not(Elem(lit_0, Elem(w_1, 3.0)))))) {
+            SetAt(lit_0, Elem(w_1, 0.0), false)
+            SetAt(lit_0, Elem(w_1, 1.0), false)
+            SetAt(lit_0, Elem(w_1, 2.0), true)
+            SetAt(lit_0, Elem(w_1, 3.0), true)
+          } else {
+            if Truthy((Truthy((Truthy((Truthy(Not(Elem(lit_0, Elem(w_1, 0.0)))) && Truthy(Not(Elem(lit_0, Elem(w_1, 1.0)))))) && Truthy(Elem(lit_0, Elem(w_1, 2.0))))) && Truthy(Elem(lit_0, Elem(w_1, 3.0))))) {
+              SetAt(lit_0, Elem(w_1, 0.0), true)
+              SetAt(lit_0, Elem(w_1, 1.0), true)
+              SetAt(lit_0, Elem(w_1, 2.0), false)
+              SetAt(lit_0, Elem(w_1, 3.0), false)
+            }
+          }
+        }
+      }
+      for _, e1 := range Items(Get(self, "rays")) {
+        var r_1 any = e1
+        _ = r_1
+        if Truthy((Truthy(Elem(lit_0, Get(r_1, "exit"))) && Truthy(Not(Get(r_1, "active"))))) {
+          Get(r_1, "activate")
+        }
+        if Truthy((Truthy(Not(Elem(lit_0, Get(r_1, "exit")))) && Truthy(Get(r_1, "active")))) {
+          Get(r_1, "deactivate")
+        }
+      }
+      return nil
+    })
     c.Getter("stand_again", func(self any, a1 []any) any {
       var back_0 any
       back_0 = self
@@ -776,9 +877,10 @@ func init() {
       return nil
     })
     c.Getter("CREATE", func(self any, a1 []any) any {
-      Get(self, "unfold")
-      Get(M_each(Get(self, "rays")), "activate")
-      Set(Get(self, "world"), "created", Add(Get(Get(self, "world"), "created"), 1.0))
+      if Truthy(Get(self, "lights_around")) {
+        Get(self, "unfold")
+        Set(Get(self, "world"), "created", Add(Get(Get(self, "world"), "created"), 1.0))
+      }
       return nil
     })
   })
@@ -936,8 +1038,96 @@ func init() {
     })
     c.Method("opposite", func(self any, a1 []any) any {
       var d_0 any = Arg(a1, 0); _ = d_0;
+      var v_0 any
+      v_0 = Elem(Get(self, "offsets"), d_0)
+      _ = v_0
+      var k_0 any
+      k_0 = Len(Filt(Rng(d_0), Fn(func(a3 []any) any {
+        var e_2 any = Arg(a3, 0); _ = e_2;
+        if true {
+          return Eq(Elem(Get(self, "offsets"), e_2), v_0)
+        }
+        return nil
+      })))
+      _ = k_0
       if true {
-        return M_index_of(Get(self, "offsets"), Neg(Elem(Get(self, "offsets"), d_0)))
+        return Elem(Filt(Rng(Get(self, "DEG")), Fn(func(a3 []any) any {
+        var e_2 any = Arg(a3, 0); _ = e_2;
+        if true {
+          return Eq(Elem(Get(self, "offsets"), e_2), Neg(v_0))
+        }
+        return nil
+      })), k_0)
+      }
+      return nil
+    })
+    c.Field("traded", func(self any) any { return nil })
+    c.Getter("trades", func(self any, a1 []any) any {
+      if Truthy(!Eq(Get(self, "traded"), nil)) {
+        if true {
+          return Get(self, "traded")
+        }
+      }
+      var pairs_0 any
+      pairs_0 = M_reduce(Rng(Get(self, "DEG")), Lst(), Fn(func(a3 []any) any {
+        var out_2 any = Arg(a3, 0); _ = out_2; var a_2 any = Arg(a3, 1); _ = a_2;
+        if true {
+          return M_reduce(Filt(Rng(Get(self, "DEG")), Fn(func(a6 []any) any {
+          var b_5 any = Arg(a6, 0); _ = b_5;
+          if true {
+            return Gt(b_5, a_2)
+          }
+          return nil
+        })), out_2, Fn(func(a5 []any) any {
+          var o_4 any = Arg(a5, 0); _ = o_4; var b_4 any = Arg(a5, 1); _ = b_4;
+          if true {
+            return M_push(o_4, Lst(a_2, b_4))
+          }
+          return nil
+        }))
+        }
+        return nil
+      }))
+      _ = pairs_0
+      var sum_0 any
+      sum_0 = Fn(func(a2 []any) any {
+        var p_1 any = Arg(a2, 0); _ = p_1;
+        if true {
+          return Get((Add(Elem(Get(self, "offsets"), Elem(p_1, 0.0)), Elem(Get(self, "offsets"), Elem(p_1, 1.0)))), "key")
+        }
+        return nil
+      })
+      _ = sum_0
+      Set(self, "traded", M_reduce(Rng(Len(pairs_0)), Lst(), Fn(func(a3 []any) any {
+        var out_2 any = Arg(a3, 0); _ = out_2; var i_2 any = Arg(a3, 1); _ = i_2;
+        if true {
+          return M_reduce(Filt(Rng(Len(pairs_0)), Fn(func(a6 []any) any {
+          var j_5 any = Arg(a6, 0); _ = j_5;
+          if true {
+            return Gt(j_5, i_2)
+          }
+          return nil
+        })), out_2, Fn(func(a5 []any) any {
+          var o_4 any = Arg(a5, 0); _ = o_4; var j_4 any = Arg(a5, 1); _ = j_4;
+          var p_4 any
+          p_4 = Elem(pairs_0, i_2)
+          _ = p_4
+          var q_4 any
+          q_4 = Elem(pairs_0, j_4)
+          _ = q_4
+          var apart_4 any
+          apart_4 = (Truthy((Truthy((Truthy(!Eq(Elem(p_4, 0.0), Elem(q_4, 0.0))) && Truthy(!Eq(Elem(p_4, 0.0), Elem(q_4, 1.0))))) && Truthy(!Eq(Elem(p_4, 1.0), Elem(q_4, 0.0))))) && Truthy(!Eq(Elem(p_4, 1.0), Elem(q_4, 1.0))))
+          _ = apart_4
+          if true {
+            return Tern(Truthy((Truthy(apart_4) && Truthy(Eq(Invoke(sum_0, []any{ p_4 }), Invoke(sum_0, []any{ q_4 }))))), func() any { return M_push(o_4, Lst(Elem(p_4, 0.0), Elem(p_4, 1.0), Elem(q_4, 0.0), Elem(q_4, 1.0))) }, func() any { return o_4 })
+          }
+          return nil
+        }))
+        }
+        return nil
+      })))
+      if true {
+        return Get(self, "traded")
       }
       return nil
     })
@@ -1678,6 +1868,9 @@ func init() {
       }
       Get(self, "untangle")
       Get(self, "settle")
+      if Truthy(Get(self, "handed")) {
+        Get(self, "land")
+      }
       if Truthy((Truthy(Get(self, "meets_at_points")) && Truthy(Eq(Get(rule_0, "id"), "/c")))) {
         Get(self, "meet_at_points")
       }
@@ -1781,6 +1974,23 @@ func init() {
       }
       return nil
     })
+    c.Field("pushes", func(self any) any { return true })
+    c.Field("handed", func(self any) any { return false })
+    c.Getter("land", func(self any, a1 []any) any {
+      for _, e1 := range Items(Get(self, "vertices")) {
+        var v_1 any = e1
+        _ = v_1
+        for _, e2 := range Items(Get(v_1, "rays")) {
+          var r_2 any = e2
+          _ = r_2
+          Get(r_2, "settle")
+          Set(r_2, "incoming", Lst())
+          Set(r_2, "going", nil)
+        }
+      }
+      Set(self, "handed", false)
+      return nil
+    })
     c.Getter("settle", func(self any, a1 []any) any {
       for _, e1 := range Items(Get(self, "vertices")) {
         var v_1 any = e1
@@ -1802,8 +2012,34 @@ func init() {
           var b_2 any = e2
           _ = b_2
           if Truthy((Truthy(Eq(Get(v_1, "chose"), b_2)) && Truthy(Eq(Get(b_2, "chose"), v_1)))) {
-            Call(v_1, "hold", []any{ b_2 })
-            Set(self, "folded", Add(Get(self, "folded"), 1.0))
+            if Truthy((Truthy(Get(self, "pushes")) && Truthy(!Eq(Get(b_2, "source"), nil)))) {
+              if Truthy(Eq(Get(v_1, "source"), nil)) {
+                Set(Get(b_2, "source"), "momentum", Add(Get(Get(b_2, "source"), "momentum"), Get(M_first(Filt(Get(b_2, "rays"), Fn(func(a5 []any) any {
+                  var r_4 any = Arg(a5, 0); _ = r_4;
+                  if true {
+                    return Eq(GetOpt(Get(Get(r_4, "terminal"), "across"), "vertex"), v_1)
+                  }
+                  return nil
+                }))), "along")))
+              }
+            } else {
+              if Truthy(Not(((Truthy((Truthy(Get(self, "pushes")) && Truthy(!Eq(Get(v_1, "source"), nil)))) && Truthy(!Eq(Get(b_2, "source"), nil)))))) {
+                Call(v_1, "hold", []any{ b_2 })
+                Set(self, "folded", Add(Get(self, "folded"), 1.0))
+              }
+            }
+          }
+        }
+      }
+      for _, e1 := range Items(Get(self, "vertices")) {
+        var v_1 any = e1
+        _ = v_1
+        for _, e2 := range Items(Get(v_1, "rays")) {
+          var r_2 any = e2
+          _ = r_2
+          if Truthy(Get(r_2, "given")) {
+            Get(r_2, "activate")
+            Set(r_2, "given", false)
           }
         }
       }
@@ -2097,6 +2333,73 @@ func init() {
       if true {
         return (Truthy(Invoke(Choose(self, "emit?"), []any{ exit_0 })) && Truthy(!Eq(Get(self, "moved_along"), exit_0)))
       }
+      return nil
+    })
+    c.Getter("move", func(self any, a1 []any) any {
+      var g_0 any
+      g_0 = Get(Get(self, "world"), "geometry")
+      _ = g_0
+      Set(self, "advance", Add(Get(self, "advance"), Call(self, "velocity", []any{ 0.0 })))
+      var far_0 any
+      far_0 = M_most(Filt(Rng(Get(g_0, "DEG")), Fn(func(a4 []any) any {
+        var d_3 any = Arg(a4, 0); _ = d_3;
+        if true {
+          return Ge(Call(Get(self, "advance"), "dot", []any{ Elem(Get(g_0, "offsets"), d_3) }), Call(Elem(Get(g_0, "offsets"), d_3), "dot", []any{ Elem(Get(g_0, "offsets"), d_3) }))
+        }
+        return nil
+      })), Fn(func(a3 []any) any {
+        var d_2 any = Arg(a3, 0); _ = d_2;
+        if true {
+          return Call(Get(self, "advance"), "dot", []any{ Elem(Get(g_0, "offsets"), d_2) })
+        }
+        return nil
+      }))
+      _ = far_0
+      if Truthy(Eq(far_0, nil)) {
+        if true {
+          return nil
+        }
+      }
+      var d_0 any
+      d_0 = Elem(far_0, 0.0)
+      _ = d_0
+      var there_0 any
+      there_0 = M_map(Get(self, "cells"), Fn(func(a3 []any) any {
+        var c__2 any = Arg(a3, 0); _ = c__2;
+        if true {
+          return GetOpt(Get(Get(Elem(Get(c__2, "rays"), d_0), "terminal"), "across"), "vertex")
+        }
+        return nil
+      }))
+      _ = there_0
+      if Truthy(Not(M_every(there_0, Fn(func(a3 []any) any {
+        var v_2 any = Arg(a3, 0); _ = v_2;
+        if true {
+          return (Truthy(!Eq(v_2, nil)) && Truthy(((Truthy(Eq(Get(v_2, "source"), nil)) || Truthy(Eq(Get(v_2, "source"), self))))))
+        }
+        return nil
+      })))) {
+        if true {
+          return nil
+        }
+      }
+      for _, e1 := range Items(Get(self, "cells")) {
+        var c__1 any = e1
+        _ = c__1
+        Set(c__1, "source", nil)
+      }
+      Set(self, "cells", there_0)
+      for _, e1 := range Items(Get(self, "cells")) {
+        var c__1 any = e1
+        _ = c__1
+        Set(c__1, "source", self)
+        if Truthy(Not(Get(c__1, "alive"))) {
+          Set(c__1, "returning", true)
+        }
+      }
+      Set(self, "advance", Sub(Get(self, "advance"), Elem(Get(g_0, "offsets"), d_0)))
+      Set(self, "stepped", true)
+      Set(self, "moved_along", d_0)
       return nil
     })
     c.Method("ahead", func(self any, a1 []any) any {
@@ -11512,8 +11815,11 @@ func init() {
       var lit_0 any
       lit_0 = Call(K("Prover"), "source_of", []any{ "Boundary.activate" })
       _ = lit_0
+      var around_0 any
+      around_0 = M_contains(create_0, "lights_around")
+      _ = around_0
       var every_way_0 any
-      every_way_0 = (Truthy(M_contains(create_0, "rays.each.activate")) || Truthy(M_contains(create_0, "rays.for(")))
+      every_way_0 = (Truthy((Truthy(M_contains(create_0, "rays.each.activate")) || Truthy(M_contains(create_0, "rays.for(")))) || Truthy(around_0))
       _ = every_way_0
       var one_a_way_0 any
       one_a_way_0 = (Truthy(M_contains(lit_0, "= true")) && Truthy(Not(M_contains(lit_0, "+"))))
@@ -11528,7 +11834,10 @@ func init() {
       var create_s_0 any
       create_s_0 = M_join(M_split(create_0, "\n"), "; ")
       _ = create_s_0
-      Set(st_0, "working", M_concat(Lst("Vertex.CREATE: " + Str(create_s_0) + " - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " + Str(lit_0) + " - a way is lit or not, it holds no count"), Get(st_0, "working")))
+      var alike_0 any
+      alike_0 = Tern(Truthy(around_0), func() any { return "both ways of every line dark at a point lit alike (Vertex.lights_around)" }, func() any { return "every way of a point lit alike" })
+      _ = alike_0
+      Set(st_0, "working", M_concat(Lst("Vertex.CREATE: " + Str(create_s_0) + " - " + Str(alike_0) + "", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " + Str(lit_0) + " - a way is lit or not, it holds no count"), Get(st_0, "working")))
       if true {
         return st_0
       }
@@ -12784,6 +13093,17 @@ func init() {
     })
     c.Method("ways_at", func(self any, a1 []any) any {
       var one_0 any = Arg(a1, 0); _ = one_0; var behind_0 any = Arg(a1, 1); _ = behind_0;
+      if Truthy(Not(M_some(Get(self, "infos"), Fn(func(a3 []any) any {
+        var t_2 any = Arg(a3, 0); _ = t_2;
+        if true {
+          return Get(t_2, "kernel")
+        }
+        return nil
+      })))) {
+        if true {
+          return nil
+        }
+      }
       var draws_0 any
       draws_0 = Call(K("Prover"), "source_of", []any{ "Ray.turns" })
       _ = draws_0
@@ -15617,7 +15937,13 @@ func init() {
       follow_0 = Tern(Truthy(Eq(locals_0, nil)), func() any { return nil }, func() any { return Call(self, "following", []any{ locals_0 }) })
       _ = follow_0
       var lean__0 any
-      lean__0 = Tern(Truthy(Eq(locals_0, nil)), func() any { return nil }, func() any { return Call(self, "lean", []any{ locals_0 }) })
+      lean__0 = Tern(Truthy((Truthy(Eq(locals_0, nil)) || Truthy(Not(M_some(Get(self, "infos"), Fn(func(a3 []any) any {
+        var t_2 any = Arg(a3, 0); _ = t_2;
+        if true {
+          return Get(t_2, "kernel")
+        }
+        return nil
+      })))))), func() any { return nil }, func() any { return Call(self, "lean", []any{ locals_0 }) })
       _ = lean__0
       var bal_0 any
       bal_0 = Tern(Truthy(Eq(locals_0, nil)), func() any { return nil }, func() any { return Call(self, "balance", []any{ locals_0, s_0 }) })
@@ -39731,7 +40057,7 @@ func init() {
     c.Field("name", func(self any) any { return "G" })
     c.Getter("lattice", func(self any, a1 []any) any {
       if true {
-        return Def_BCC8()
+        return Def_EVEN24()
       }
       return nil
     })
@@ -39772,23 +40098,17 @@ func init() {
         return nil
       })))
     })
-    c.StaticField("rule 4", func(self any) any {
-      return Make(Rule, Kw("id", "/4"), Kw("name", "Arrival"), Kw("rate", nil), Kw("over", "Ray"), Kw("single", false), Kw("where", nil), Kw("source", "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\""), Kw("body", Fn(func(a1 []any) any {
+    c.StaticField("rule t", func(self any) any {
+      return Make(Rule, Kw("id", "/t"), Kw("name", "Refraction"), Kw("rate", "ν"), Kw("over", "Vertex"), Kw("single", true), Kw("where", nil), Kw("source", "\"rule /t \\\"Refraction\\\" | ν (x: Vertex) => x.trade\""), Kw("body", Fn(func(a1 []any) any {
         var x_0 any = Arg(a1, 0); _ = x_0;
         if true {
-          return Get(x_0, "SETTLE")
+          return Get(x_0, "trade")
         }
         return nil
       })))
     })
     c.StaticField("rule 2", func(self any) any {
-      return Make(Rule, Kw("id", "/2"), Kw("name", "Creation"), Kw("rate", "ν"), Kw("over", "Vertex"), Kw("single", true), Kw("where", Fn(func(a2 []any) any {
-      var it_1 any = Arg(a2, 0); _ = it_1;
-      if true {
-        return Get(it_1, "neutral")
-      }
-      return nil
-    })), Kw("source", "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\""), Kw("body", Fn(func(a1 []any) any {
+      return Make(Rule, Kw("id", "/2"), Kw("name", "Creation"), Kw("rate", "ν"), Kw("over", "Vertex"), Kw("single", true), Kw("where", nil), Kw("source", "\"rule /2 \\\"Creation\\\" | ν (x: Vertex) => x.CREATE\""), Kw("body", Fn(func(a1 []any) any {
         var x_0 any = Arg(a1, 0); _ = x_0;
         if true {
           return Get(x_0, "CREATE")
@@ -39803,13 +40123,13 @@ func init() {
         return (Truthy(Get(it_1, "emits")) && Truthy(Get(Get(Get(it_1, "vertex"), "source"), "spare")))
       }
       return nil
-    })), Kw("source", "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray.steps\\n  if out != None { ... }\\n}\""), Kw("body", Fn(func(a1 []any) any {
+    })), Kw("source", "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray\\n  if out != None { ... }\\n}\""), Kw("body", Fn(func(a1 []any) any {
         var x_0 any = Arg(a1, 0); _ = x_0;
         var s_0 any
         s_0 = Get(Get(x_0, "vertex"), "source")
         _ = s_0
         var out_0 any
-        out_0 = Get(Get(x_0, "ray"), "steps")
+        out_0 = Get(x_0, "ray")
         _ = out_0
         if Truthy(!Eq(out_0, nil)) {
           Get(out_0, "activate")
@@ -39829,7 +40149,7 @@ func init() {
         }
       }
       if true {
-        return Call(K("Strip"), "of", []any{ id_0, "a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards", self, Lst("/2"), Lst(Fn(func(a2 []any) any {
+        return Call(K("Strip"), "of", []any{ id_0, "a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards", self, Lst("/2"), Lst(Fn(func(a2 []any) any {
         var t_1 any = Arg(a2, 0); _ = t_1;
         if true {
           return Call(K("Strip"), "left", []any{ t_1, Get(K("Strip"), "meeting"), Lst("/1") })
@@ -39852,7 +40172,7 @@ func init() {
       lanes_0 = M_concat(Lst(Call(K("Strip"), "lane", []any{ w_0, ink_0 })), M_map(Rng(8.0), Fn(func(a3 []any) any {
         var t_2 any = Arg(a3, 0); _ = t_2;
         Call(K("Strip"), "begin", []any{ w_0 })
-        Call(K("Strip"), "run", []any{ w_0, Lst("/c", "/4") })
+        Call(K("Strip"), "run", []any{ w_0, Lst("/c") })
         if true {
           return Call(K("Strip"), "lane", []any{ w_0, ink_0 })
         }
@@ -39860,7 +40180,7 @@ func init() {
       })))
       _ = lanes_0
       if true {
-        return Call(K("Strip"), "tell", []any{ "rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", lanes_0, ink_0 })
+        return Call(K("Strip"), "tell", []any{ "rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)", lanes_0, ink_0 })
       }
       return nil
     })
@@ -39879,7 +40199,7 @@ func init() {
       lanes_0 = M_concat(Lst(Call(K("Strip"), "lane", []any{ w_0, ink_0 })), M_map(Rng(6.0), Fn(func(a3 []any) any {
         var t_2 any = Arg(a3, 0); _ = t_2;
         Call(K("Strip"), "begin", []any{ w_0 })
-        Call(K("Strip"), "run", []any{ w_0, Lst("/1", "/c", "/4") })
+        Call(K("Strip"), "run", []any{ w_0, Lst("/1", "/c") })
         if true {
           return Call(K("Strip"), "lane", []any{ w_0, ink_0 })
         }
@@ -39889,7 +40209,7 @@ func init() {
       Set(ink_0, "centre", 0.0)
       Set(ink_0, "span", 5.2)
       if true {
-        return Call(K("Strip"), "tell", []any{ "rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", lanes_0, ink_0 })
+        return Call(K("Strip"), "tell", []any{ "rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)", lanes_0, ink_0 })
       }
       return nil
     })
@@ -39921,7 +40241,7 @@ func init() {
         var t_1 any = Box(i1)
         _ = t_1
         Call(K("Strip"), "begin", []any{ w_0 })
-        Call(K("Strip"), "run", []any{ w_0, Lst("/1", "/c", "/4") })
+        Call(K("Strip"), "run", []any{ w_0, Lst("/1", "/c") })
         if Truthy(M_some(Get(w_0, "vertices"), Fn(func(a4 []any) any {
           var v_3 any = Arg(a4, 0); _ = v_3;
           if true {
@@ -39973,7 +40293,7 @@ func init() {
       Set(ink_0, "centre", 0.5)
       Set(ink_0, "span", 5.2)
       if true {
-        return Call(K("Strip"), "tell", []any{ "rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", lanes_0, ink_0, 2.0 })
+        return Call(K("Strip"), "tell", []any{ "rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)", lanes_0, ink_0, 2.0 })
       }
       return nil
     })
@@ -39991,7 +40311,7 @@ func init() {
       lanes_0 = M_concat(Lst(Call(K("Strip"), "lane", []any{ w_0, ink_0 })), M_map(Rng(8.0), Fn(func(a3 []any) any {
         var t_2 any = Arg(a3, 0); _ = t_2;
         Call(K("Strip"), "begin", []any{ w_0 })
-        Call(K("Strip"), "run", []any{ w_0, Lst("/c", "/4") })
+        Call(K("Strip"), "run", []any{ w_0, Lst("/c") })
         var moved_2 any
         moved_2 = Call(K("Strip"), "lane", []any{ w_0, ink_0 })
         _ = moved_2
@@ -40007,7 +40327,7 @@ func init() {
       })))
       _ = lanes_0
       if true {
-        return Call(K("Strip"), "tell", []any{ "rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)", lanes_0, ink_0 })
+        return Call(K("Strip"), "tell", []any{ "rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)", lanes_0, ink_0 })
       }
       return nil
     })
@@ -40018,7 +40338,7 @@ func init() {
       Set(ink_0, "every", true)
       Set(ink_0, "top", 36.0)
       if true {
-        return Call(K("Strip"), "tell", []any{ "rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)", Call(self, "transport_lanes", []any{ ink_0 }), ink_0 })
+        return Call(K("Strip"), "tell", []any{ "rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)", Call(self, "transport_lanes", []any{ ink_0 }), ink_0 })
       }
       return nil
     })
@@ -40036,7 +40356,7 @@ func init() {
         return M_concat(Lst(Call(K("Strip"), "lane", []any{ w_0, ink_0 })), M_map(Rng(9.0), Fn(func(a3 []any) any {
         var t_2 any = Arg(a3, 0); _ = t_2;
         Call(K("Strip"), "begin", []any{ w_0 })
-        Call(K("Strip"), "run", []any{ w_0, Lst("/c", "/4") })
+        Call(K("Strip"), "run", []any{ w_0, Lst("/c") })
         var moved_2 any
         moved_2 = Call(K("Strip"), "lane", []any{ w_0, ink_0 })
         _ = moved_2
@@ -41244,62 +41564,10 @@ func init() {
         return Get(it_1, "moves")
       }
       return nil
-    })), Kw("source", "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => {\\n  u := x.cells.first.potential\\n  x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))\\n  x.advance = x.advance + x.velocity(u)\\n  g := x.world.geometry\\n  d := Array.range(g.DEG).most((e) => x.advance.along(g.V(e)))[1]\\n  if x.advance.along(g.V(d)) >= g.steps(d) { ... }\\n}\""), Kw("body", Fn(func(a1 []any) any {
+    })), Kw("source", "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => x.move\""), Kw("body", Fn(func(a1 []any) any {
         var x_0 any = Arg(a1, 0); _ = x_0;
-        var u_0 any
-        u_0 = Get(M_first(Get(x_0, "cells")), "potential")
-        _ = u_0
-        Set(x_0, "momentum", Add(Get(x_0, "momentum"), Mul(Get(M_first(Get(x_0, "cells")), "sinks"), (Div(Mul(Get(x_0, "mass"), (Sub(1.0, Mul(2.0, u_0)))), Call(x_0, "standing", []any{ u_0 }))))))
-        Set(x_0, "advance", Add(Get(x_0, "advance"), Call(x_0, "velocity", []any{ u_0 })))
-        var g_0 any
-        g_0 = Get(Get(x_0, "world"), "geometry")
-        _ = g_0
-        var d_0 any
-        d_0 = Elem(M_most(Rng(Get(g_0, "DEG")), Fn(func(a3 []any) any {
-          var e_2 any = Arg(a3, 0); _ = e_2;
-          if true {
-            return Call(Get(x_0, "advance"), "along", []any{ Call(g_0, "V", []any{ e_2 }) })
-          }
-          return nil
-        })), 1.0)
-        _ = d_0
-        if Truthy(Ge(Call(Get(x_0, "advance"), "along", []any{ Call(g_0, "V", []any{ d_0 }) }), Call(g_0, "steps", []any{ d_0 }))) {
-          var there_0 any
-          there_0 = Call(x_0, "ahead", []any{ d_0 })
-          _ = there_0
-          if Truthy((Truthy(M_every(there_0, Fn(func(a3 []any) any {
-            var v_2 any = Arg(a3, 0); _ = v_2;
-            if true {
-              return !Eq(v_2, nil)
-            }
-            return nil
-          }))) && Truthy(M_every(there_0, Fn(func(a3 []any) any {
-            var v_2 any = Arg(a3, 0); _ = v_2;
-            if true {
-              return (Truthy(Get(v_2, "vacuum")) || Truthy(Eq(Get(v_2, "source"), x_0)))
-            }
-            return nil
-          }))))) {
-            for _, e1 := range Items(Get(x_0, "cells")) {
-              var c__1 any = e1
-              _ = c__1
-              Set(c__1, "source", nil)
-            }
-            Set(x_0, "cells", there_0)
-            for _, e1 := range Items(Get(x_0, "cells")) {
-              var c__1 any = e1
-              _ = c__1
-              Set(c__1, "source", x_0)
-            }
-            Set(x_0, "advance", Sub(Get(x_0, "advance"), Mul(Call(g_0, "V", []any{ d_0 }), Call(g_0, "steps", []any{ d_0 }))))
-            var lean_0 any
-            lean_0 = Call(M_first(Get(x_0, "cells")), "drift", []any{ d_0 })
-            _ = lean_0
-            Set(x_0, "advance", Add(Get(x_0, "advance"), lean_0))
-            Set(x_0, "momentum", Mul(Get((Add(Get(Get(x_0, "momentum"), "unit"), lean_0)), "unit"), Get(Get(x_0, "momentum"), "norm")))
-            Set(x_0, "stepped", true)
-            Set(x_0, "moved_along", d_0)
-          }
+        if true {
+          return Get(x_0, "move")
         }
         return nil
       })))
@@ -41309,20 +41577,19 @@ func init() {
 }
 
 func init() {
-  Set(G, "equation", Make(Node, Kw("latex", "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega"), Kw("terms", Lst(
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/1"), Kw("rate", "σ"), Kw("name", "Annihilation"), Kw("over", "Edge"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), Kw("rate", "σ"), Kw("degree", 2.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("2", func(s any) any { return 2.0 })), Kw("draws", nil), Kw("needs", 2.0), Kw("outside", false), Kw("settles", false), Kw("share", At("s.F", func(s any) any { return Get(s, "F") })), Kw("asked", At("s.F", func(s any) any { return Get(s, "F") })), Kw("around", At("1", func(s any) any { return 1.0 })), Kw("rays", At("-2", func(s any) any { return Neg(2.0) })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("1", func(s any) any { return 1.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/1"), Kw("rate", "σ"), Kw("name", "Annihilation"), Kw("over", "Edge"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), Kw("rate", "σ"), Kw("degree", 2.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("1", func(s any) any { return 1.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 2.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(1 - s.ρ) * s.F", func(s any) any { return Mul((Sub(1.0, Get(s, "ρ"))), Get(s, "F")) })), Kw("asked", At("s.F", func(s any) any { return Get(s, "F") })), Kw("around", At("1 - s.ρ", func(s any) any { return Sub(1.0, Get(s, "ρ")) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/1"), Kw("rate", "σ"), Kw("name", "Annihilation"), Kw("over", "Edge"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), Kw("rate", "σ"), Kw("degree", 2.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("1", func(s any) any { return 1.0 })), Kw("grew_apart", At("1 - s.ω", func(s any) any { return Sub(1.0, Get(s, "ω")) })), Kw("draws", nil), Kw("needs", 2.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(1 - s.ρ) * s.F", func(s any) any { return Mul((Sub(1.0, Get(s, "ρ"))), Get(s, "F")) })), Kw("asked", At("s.F", func(s any) any { return Get(s, "F") })), Kw("around", At("1 - s.ρ", func(s any) any { return Sub(1.0, Get(s, "ρ")) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/1"), Kw("rate", "σ"), Kw("name", "Annihilation"), Kw("over", "Edge"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), Kw("rate", "σ"), Kw("degree", 2.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 2.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", func(s any) any { return Mul((Mul(Get(s, "μ"), (Sub(1.0, (Sub(1.0, Mul(Get(s, "ξ"), Get(s, "ξ")))))))), Get(s, "F")) })), Kw("asked", At("s.F", func(s any) any { return Get(s, "F") })), Kw("around", At("s.μ * (1 - (1 - s.ξ * s.ξ))", func(s any) any { return Mul(Get(s, "μ"), (Sub(1.0, (Sub(1.0, Mul(Get(s, "ξ"), Get(s, "ξ"))))))) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("-1", func(s any) any { return Neg(1.0) })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/c"), Kw("rate", "σ"), Kw("name", "Movement"), Kw("over", "Ray"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), Kw("rate", "σ"), Kw("degree", 1.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", true), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("1", func(s any) any { return 1.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 1.0), Kw("outside", false), Kw("settles", false), Kw("share", At("1 - s.ω", func(s any) any { return Sub(1.0, Get(s, "ω")) })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("1 - s.ω", func(s any) any { return Sub(1.0, Get(s, "ω")) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/c"), Kw("rate", "σ"), Kw("name", "Movement"), Kw("over", "Ray"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), Kw("rate", "σ"), Kw("degree", 1.0), Kw("outside", false), Kw("settles", false), Kw("transport", true), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", true), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 1.0), Kw("outside", false), Kw("settles", false), Kw("share", At("s.ω", func(s any) any { return Get(s, "ω") })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("s.ω", func(s any) any { return Get(s, "ω") })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/4"), Kw("rate", nil), Kw("name", "Arrival"), Kw("over", "Ray"), Kw("where", nil), Kw("source", "rule /4 \"Arrival\" (x: Ray) => x.SETTLE"))), Kw("rate", nil), Kw("degree", 0.0), Kw("outside", false), Kw("settles", true), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", true), Kw("share", At("1", func(s any) any { return 1.0 })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("1", func(s any) any { return 1.0 })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", Make(Node, Kw("source", "neutral"))), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", true), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(1 - s.ρ) ^ s.DEG", func(s any) any { return Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")) })), Kw("asked", At("(1 - s.ρ) ^ s.DEG", func(s any) any { return Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")) })), Kw("around", At("1", func(s any) any { return 1.0 })), Kw("rays", At("s.DEG", func(s any) any { return Get(s, "DEG") })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", Make(Node, Kw("source", "neutral"))), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", func(s any) any { return Mul(Get(s, "DEG"), (Mul((Sub(1.0, Get(s, "ω"))), (Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η")))))))) })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", func(s any) any { return Mul(Div(Get(s, "n_f"), Get(s, "DEG")), (Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")))) })), Kw("asked", At("(1 - s.ρ) ^ s.DEG", func(s any) any { return Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")) })), Kw("around", At("s.n_f / s.DEG", func(s any) any { return Div(Get(s, "n_f"), Get(s, "DEG")) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("-s.DEG", func(s any) any { return Neg(Get(s, "DEG")) }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", Make(Node, Kw("source", "neutral"))), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("1 - (s.η * s.h + 1 - s.η)", func(s any) any { return Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η")))) })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", func(s any) any { return Mul((Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))), (Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")))) })), Kw("asked", At("(1 - s.ρ) ^ s.DEG", func(s any) any { return Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")) })), Kw("around", At("s.η * s.h + 1 - s.η", func(s any) any { return Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η")) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", Make(Node, Kw("source", "neutral"))), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("s.DEG", func(s any) any { return Get(s, "DEG") })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", func(s any) any { return Mul((Mul((Sub(1.0, Get(s, "ω"))), (Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))))))), (Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")))) })), Kw("asked", At("(1 - s.ρ) ^ s.DEG", func(s any) any { return Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")) })), Kw("around", At("(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", func(s any) any { return Mul((Sub(1.0, Get(s, "ω"))), (Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η")))))) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("s.DEG", func(s any) any { return Get(s, "DEG") })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", Make(Node, Kw("source", "neutral"))), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("1", func(s any) any { return 1.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", func(s any) any { return Mul((Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))))), (Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")))) })), Kw("asked", At("(1 - s.ρ) ^ s.DEG", func(s any) any { return Power((Sub(1.0, Get(s, "ρ"))), Get(s, "DEG")) })), Kw("around", At("1 - (s.η * s.h + 1 - s.η)", func(s any) any { return Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η")))) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
-    Make(Node, Kw("rule", Make(Node, Kw("id", "/S.1"), Kw("rate", nil), Kw("name", "Emission"), Kw("over", "Boundary"), Kw("where", Make(Node, Kw("source", "emits & vertex.source.spare"))), Kw("source", "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}"))), Kw("rate", nil), Kw("degree", 0.0), Kw("outside", true), Kw("settles", false), Kw("transport", false), Kw("leans", "S_f"), Kw("turned", "way"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", true), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", true), Kw("settles", false), Kw("share", At("s.ω * (1 - s.β)", func(s any) any { return Mul(Get(s, "ω"), (Sub(1.0, Get(s, "β")))) })), Kw("asked", At("1 - s.β", func(s any) any { return Sub(1.0, Get(s, "β")) })), Kw("around", At("s.ω", func(s any) any { return Get(s, "ω") })), Kw("rays", At("1", func(s any) any { return 1.0 })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+  Set(G, "equation", Make(Node, Kw("latex", " = - 2 \\sigma F n^{2} + \\paren{\\bar{DEG} \\paren{1 - \\rho}^{4} \\paren{1 - \\paren{1 - \\rho}^{2} \\paren{1 - \\paren{1 - \\rho}^{2}}}^{\\paren{\\frac{\\bar{DEG}}{2} - 1}}} \\nu + l.\\bar{m} + 0"), Kw("terms", Lst(
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/1"), Kw("rate", "σ"), Kw("name", "Annihilation"), Kw("over", "Edge"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), Kw("rate", "σ"), Kw("degree", 2.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("2", func(s any) any { return 2.0 })), Kw("draws", nil), Kw("needs", 2.0), Kw("outside", false), Kw("settles", false), Kw("share", At("s.F", func(s any) any { return Get(s, "F") })), Kw("asked", At("s.F", func(s any) any { return Get(s, "F") })), Kw("around", At("1", func(s any) any { return 1.0 })), Kw("rays", At("-2", func(s any) any { return Neg(2.0) })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("1", func(s any) any { return 1.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/1"), Kw("rate", "σ"), Kw("name", "Annihilation"), Kw("over", "Edge"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), Kw("rate", "σ"), Kw("degree", 2.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("1", func(s any) any { return 1.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 2.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(1 - s.ρ) * s.F", func(s any) any { return Mul((Sub(1.0, Get(s, "ρ"))), Get(s, "F")) })), Kw("asked", At("s.F", func(s any) any { return Get(s, "F") })), Kw("around", At("1 - s.ρ", func(s any) any { return Sub(1.0, Get(s, "ρ")) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/1"), Kw("rate", "σ"), Kw("name", "Annihilation"), Kw("over", "Edge"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), Kw("rate", "σ"), Kw("degree", 2.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("1", func(s any) any { return 1.0 })), Kw("grew_apart", At("1", func(s any) any { return 1.0 })), Kw("draws", nil), Kw("needs", 2.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(1 - s.ρ) * s.F", func(s any) any { return Mul((Sub(1.0, Get(s, "ρ"))), Get(s, "F")) })), Kw("asked", At("s.F", func(s any) any { return Get(s, "F") })), Kw("around", At("1 - s.ρ", func(s any) any { return Sub(1.0, Get(s, "ρ")) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/1"), Kw("rate", "σ"), Kw("name", "Annihilation"), Kw("over", "Edge"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE"))), Kw("rate", "σ"), Kw("degree", 2.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 2.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", func(s any) any { return Mul((Mul(Get(s, "μ"), (Sub(1.0, (Sub(1.0, Mul(Get(s, "ξ"), Get(s, "ξ")))))))), Get(s, "F")) })), Kw("asked", At("s.F", func(s any) any { return Get(s, "F") })), Kw("around", At("s.μ * (1 - (1 - s.ξ * s.ξ))", func(s any) any { return Mul(Get(s, "μ"), (Sub(1.0, (Sub(1.0, Mul(Get(s, "ξ"), Get(s, "ξ"))))))) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("-1", func(s any) any { return Neg(1.0) })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/c"), Kw("rate", "σ"), Kw("name", "Movement"), Kw("over", "Ray"), Kw("where", Make(Node, Kw("source", "active"))), Kw("source", "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE"))), Kw("rate", "σ"), Kw("degree", 1.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", true), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("1", func(s any) any { return 1.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 1.0), Kw("outside", false), Kw("settles", false), Kw("share", At("1", func(s any) any { return 1.0 })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("1", func(s any) any { return 1.0 })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", nil), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", true), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("1", func(s any) any { return 1.0 })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("1", func(s any) any { return 1.0 })), Kw("rays", At("s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)", func(s any) any { return Mul(Mul(Get(s, "DEG"), Power((Sub(1.0, Get(s, "ρ"))), 4.0)), Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Sub(Div(Get(s, "DEG"), 2.0), 1.0)))) })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", nil), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("s.DEG * (((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)))", func(s any) any { return Mul(Get(s, "DEG"), (Mul((Mul((Sub(1.0, Get(s, "ω"))), (Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))))))), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))))) })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", func(s any) any { return Mul(Div(Get(s, "n_f"), Get(s, "DEG")), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))) })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", func(s any) any { return Mul(Div(Get(s, "n_f"), Get(s, "DEG")), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("-s.DEG", func(s any) any { return Neg(Get(s, "DEG")) }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", nil), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", func(s any) any { return Mul((Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))))), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))) })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", func(s any) any { return Mul((Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))) })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", func(s any) any { return Mul((Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", nil), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("s.DEG", func(s any) any { return Get(s, "DEG") })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", func(s any) any { return Mul((Mul((Sub(1.0, Get(s, "ω"))), (Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))))))), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))) })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", func(s any) any { return Mul((Mul((Sub(1.0, Get(s, "ω"))), (Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))))))), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("s.DEG", func(s any) any { return Get(s, "DEG") })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/2"), Kw("rate", "ν"), Kw("name", "Creation"), Kw("over", "Vertex"), Kw("where", nil), Kw("source", "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE"))), Kw("rate", "ν"), Kw("degree", 0.0), Kw("outside", false), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", true), Kw("trades", false), Kw("grew", At("1", func(s any) any { return 1.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", false), Kw("settles", false), Kw("share", At("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", func(s any) any { return Mul((Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))))), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))) })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", func(s any) any { return Mul((Sub(1.0, (Sub(Add(Mul(Get(s, "η"), Get(s, "h")), 1.0), Get(s, "η"))))), (Sub(Power((Sub(1.0, Mul(Power((Sub(1.0, Get(s, "ρ"))), 2.0), (Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0)))))), (Div(Get(s, "DEG"), 2.0))), Power((Sub(1.0, Power((Sub(1.0, Get(s, "ρ"))), 2.0))), (Div(Get(s, "DEG"), 2.0)))))) })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/S.1"), Kw("rate", nil), Kw("name", "Emission"), Kw("over", "Boundary"), Kw("where", Make(Node, Kw("source", "emits & vertex.source.spare"))), Kw("source", "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}"))), Kw("rate", nil), Kw("degree", 0.0), Kw("outside", true), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", true), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", true), Kw("settles", false), Kw("share", At("1 - s.β", func(s any) any { return Sub(1.0, Get(s, "β")) })), Kw("asked", At("1 - s.β", func(s any) any { return Sub(1.0, Get(s, "β")) })), Kw("around", At("1", func(s any) any { return 1.0 })), Kw("rays", At("1", func(s any) any { return 1.0 })), Kw("space", At("0", func(s any) any { return 0.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
+    Make(Node, Kw("rule", Make(Node, Kw("id", "/S.v"), Kw("rate", nil), Kw("name", "Transport"), Kw("over", "Source"), Kw("where", Make(Node, Kw("source", "moves"))), Kw("source", "rule /S.v \"Transport\" (x: Source{moves}) => x.move"))), Kw("rate", nil), Kw("degree", 0.0), Kw("outside", true), Kw("settles", false), Kw("transport", false), Kw("leans", nil), Kw("turned", "kept"), Kw("doing", Make(Node, Kw("carries", false), Kw("sets", false), Kw("grown", false), Kw("trades", false), Kw("grew", At("0", func(s any) any { return 0.0 })), Kw("grew_apart", At("0", func(s any) any { return 0.0 })), Kw("draws", nil), Kw("needs", 0.0), Kw("outside", true), Kw("settles", false), Kw("share", At("0", func(s any) any { return 0.0 })), Kw("asked", At("1", func(s any) any { return 1.0 })), Kw("around", At("0", func(s any) any { return 0.0 })), Kw("rays", At("0", func(s any) any { return 0.0 })), Kw("space", At("1", func(s any) any { return 1.0 })), Kw("folds", At("0", func(s any) any { return 0.0 }))))),
   ))))
 }
 
@@ -41414,6 +41681,17 @@ func Def_BCC8() any {
   }
   return def_BCC8
 }
+var def_EVEN24 any
+var def_EVEN24_made bool
+
+// Def_EVEN24 is the top-level definition EVEN24, made on first call.
+func Def_EVEN24() any {
+  if !def_EVEN24_made {
+    def_EVEN24_made = true
+    def_EVEN24 = Make("Geometry", []any{ Kw("name", "even-24"), Kw("offsets", M_concat(M_concat(Get(Def_FCC12(), "offsets"), Get(Def_CUBIC6(), "offsets")), Get(Def_CUBIC6(), "offsets"))) }...)
+  }
+  return def_EVEN24
+}
 var def_sep2 any
 var def_sep2_made bool
 
@@ -41465,7 +41743,7 @@ var def_METHOD_SOURCES_made bool
 func Def_METHOD_SOURCES() any {
   if !def_METHOD_SOURCES_made {
     def_METHOD_SOURCES_made = true
-    def_METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
+    def_METHOD_SOURCES = "\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nif this.lights_around { ... }\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"
   }
   return def_METHOD_SOURCES
 }

@@ -803,7 +803,8 @@ ray_impl_method "isotropic_population" (s_0 : Store) : Step := do
   let medium_0 ← IO.mkRef (← call! (← s_0.get) "get" (("isotropic" : String), ("\\delta" : String)))
   let create_0 ← IO.mkRef (← call! (← cls% Prover) "source_of" (("Vertex.CREATE" : String)))
   let lit_0 ← IO.mkRef (← call! (← cls% Prover) "source_of" (("Boundary.activate" : String)))
-  let every_way_0 ← IO.mkRef (← ωorV (← dot! (← create_0.get) rcontains (("rays.each.activate" : String))) (do pure (← dot! (← create_0.get) rcontains (("rays.for(" : String)))))
+  let around_0 ← IO.mkRef (← dot! (← create_0.get) rcontains (("lights_around" : String)))
+  let every_way_0 ← IO.mkRef (← ωorV (← ωorV (← dot! (← create_0.get) rcontains (("rays.each.activate" : String))) (do pure (← dot! (← create_0.get) rcontains (("rays.for(" : String))))) (do pure (← around_0.get)))
   let one_a_way_0 ← IO.mkRef (← ωandV (← dot! (← lit_0.get) rcontains (("= true" : String))) (do pure (ωnotV (← dot! (← lit_0.get) rcontains (("+" : String))))))
   if ωtruthy (ωnotV ((← ωandV (← ωandV (← every_way_0.get) (do pure (← one_a_way_0.get))) (do pure (!ωisNull (← medium_0.get)))))) then
     (← app! fail (("the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: " ++ (← ωtoStr (← create_0.get)) ++ ") and a way holds one ray (Boundary.activate: " ++ (← ωtoStr (← lit_0.get)) ++ ")" : String))) |> ωsink
@@ -811,7 +812,8 @@ ray_impl_method "isotropic_population" (s_0 : Store) : Step := do
   let st_0 ← IO.mkRef (← ωget self "population_said")
   (ωsetter (← st_0.get) "upon") (← ωlst #[(← ωget (← ωget (← medium_0.get) "fact") "key")])
   let create_s_0 ← IO.mkRef (← dot! (← dot! (← create_0.get) rsplit (("\n" : String))) rjoin (("; " : String)))
-  (ωsetter (← st_0.get) "working") (← dot! (← ωlst #[("Vertex.CREATE: " ++ (← ωtoStr (← create_s_0.get)) ++ " - every way of a point lit alike" : String), ("\\delta goes every way alike: counted on the lattice's offsets" : String), ("Boundary.activate: " ++ (← ωtoStr (← lit_0.get)) ++ " - a way is lit or not, it holds no count" : String)]) rconcat ((← ωget (← st_0.get) "working")))
+  let alike_0 ← IO.mkRef (← ωtern (ωtruthy (← around_0.get)) (do pure ("both ways of every line dark at a point lit alike (Vertex.lights_around)" : String)) (do pure ("every way of a point lit alike" : String)))
+  (ωsetter (← st_0.get) "working") (← dot! (← ωlst #[("Vertex.CREATE: " ++ (← ωtoStr (← create_s_0.get)) ++ " - " ++ (← ωtoStr (← alike_0.get)) ++ "" : String), ("\\delta goes every way alike: counted on the lattice's offsets" : String), ("Boundary.activate: " ++ (← ωtoStr (← lit_0.get)) ++ " - a way is lit or not, it holds no count" : String)]) rconcat ((← ωget (← st_0.get) "working")))
   if true then return (← st_0.get)
   return ωnull
 ray_impl_getter "population_said" : Step := do
@@ -1341,6 +1343,11 @@ ray_impl_static "members_at" (t_0 : TermInfo) (rays_0 : Bool) : Expr := do
   if true then return (← ωtern (ωtruthy ((← ωorV (← ωget (← t_0.get) "outside") (do pure ((← ωandV (← ωeqv (← ωget (← ωget (← ωget (← t_0.get) "term") "rule") "over") ("Vertex" : String)) (do pure (ωnotV (← rays_0.get))))))))) (do pure (← call! (← cls% Expr) "num" ((1 : Float)))) (do pure (← ωget (← cls% Prover) "WAYS")))
   return ωnull
 ray_impl_method "ways_at" (one_0 : Step) (behind_0 : (RList Step)) : Step := do
+  if ωtruthy (ωnotV (← dot! (← ωget self "infos") rsome ((fn! [t_2] do
+    if true then return (← ωget (← t_2.get) "kernel")
+    return ωnull)))) then
+    if true then return ωnull
+    pure ()
   let draws_0 ← IO.mkRef (← call! (← cls% Prover) "source_of" (("Ray.turns" : String)))
   let folding_0 ← IO.mkRef (← call! (← cls% Prover) "source_of" (("Vertex.fold" : String)))
   if ωtruthy (← ωorV (ωnotV ((← ωorV (← dot! (← draws_0.get) rcontains (("folds" : String))) (do pure (← dot! (← draws_0.get) rcontains (("worth" : String))))))) (do pure (ωnotV (← dot! (← folding_0.get) rcontains (("folds[d] + 1" : String)))))) then
@@ -2640,7 +2647,9 @@ ray_impl_getter "proof" : Proof := do
   let locals_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← rec_0.get))) (do pure ωnull) (do pure (← call! self "every_local" ((← rec_0.get), (← settled_0.get)))))
   let at__0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← locals_0.get))) (do pure ωnull) (do pure (← call! self "at_time" ((← locals_0.get)))))
   let follow_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← locals_0.get))) (do pure ωnull) (do pure (← call! self "following" ((← locals_0.get)))))
-  let lean__0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← locals_0.get))) (do pure ωnull) (do pure (← call! self "lean" ((← locals_0.get)))))
+  let lean__0 ← IO.mkRef (← ωtern (ωtruthy (← ωorV (ωisNull (← locals_0.get)) (do pure (ωnotV (← dot! (← ωget self "infos") rsome ((fn! [t_2] do
+    if true then return (← ωget (← t_2.get) "kernel")
+    return ωnull))))))) (do pure ωnull) (do pure (← call! self "lean" ((← locals_0.get)))))
   let bal_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← locals_0.get))) (do pure ωnull) (do pure (← call! self "balance" ((← locals_0.get), (← s_0.get)))))
   let big_s_0 ← IO.mkRef (← ωtern (ωtruthy (ωisNull (← bal_0.get))) (do pure ωnull) (do pure (← call! self "record_S" ((← locals_0.get), (← folded_0.get)))))
   let mass_eq_0 ← IO.mkRef (← dot! (← dot! (← model_0.get) rfilter ((fn! [x_2] do

@@ -620,6 +620,9 @@ DefineClass[Ray, "Ray", Iterable, Function[{klass},
   field[klass, "going", dfn[Null]];
   getter[klass, "facing", mfn[1,
     Throw[getOpt[self["terminal"]["across"], "ray"], ret]]];
+  getter[klass, "behind", mfn[1,
+    Throw[elem[self["vertex"]["rays"], self["vertex"]["world"]["geometry"]["opposite", self["exit"]]], ret]]];
+  field[klass, "given", dfn[False]];
   getter[klass, "steps", mfn[1,
     env0["there"] = getOpt[self["terminal"]["across"], "vertex"];
     Throw[If[truthy[eq[env0["there"], Null]], Null, elem[env0["there"]["rays"], self["exit"]]], ret]]];
@@ -656,7 +659,9 @@ DefineClass[Ray, "Ray", Iterable, Function[{klass},
       Throw[env0["to"], ret]];
     Throw[env0["straight"], ret]]];
   method[klass, "hand", mfn[1, { env0["to"] = arg[args1, 0] };
-    Throw[self["land", self["exchange", env0["to"]]], ret]]];
+    self["vertex"]["world"]["handed" -> True];
+    If[truthy[(!eq[env0["to"], Null])],
+      self["land", self["exchange", env0["to"]]]]]];
   method[klass, "land", mfn[1, { env0["to"] = arg[args1, 0] };
     mPush[env0["to"]["incoming"], self];
     self["going" -> env0["to"]];
@@ -681,16 +686,9 @@ DefineClass[Ray, "Ray", Iterable, Function[{klass},
     self["initial"]["arriving" -> False];
     self["terminal"]["arriving" -> False]]];
   getter[klass, "MOVE", mfn[1,
-    env0["to"] = self["turns"];
-    If[truthy[eq[env0["to"], Null]],
-      self["leaving"]["grow"];
-      env0["made"] = self["steps"];
-      If[truthy[(!eq[env0["made"], Null])],
-        self["hand", env0["made"]]];
-      Throw[Null, ret]];
-    Throw[self["hand", env0["to"]], ret]]];
-  getter[klass, "SETTLE", mfn[1,
-    Throw[self["settle"], ret]]]]];
+    If[truthy[eq[self["steps"], Null]],
+      self["leaving"]["grow"]];
+    Throw[self["hand", self["steps"]], ret]]]]];
 
 DefineClass[Boundary, "Boundary", Ray, Function[{klass},
   field[klass, "vertex"];
@@ -875,6 +873,47 @@ DefineClass[Vertex, "Vertex", Ray, Function[{klass},
             Throw[env1["made"], ret]]]], {iter1, items[self["rays"]]}]];
     Throw[self["grow"], ret]]];
   field[klass, "returning", dfn[False]];
+  getter[klass, "lights_around", mfn[1,
+    env0["g"] = self["world"]["geometry"];
+    env0["dark"] = filt[self["rays"], lfn[3, { env2["r"] = arg[args3, 0] };
+      Throw[andV[not[env2["r"]["active"]], not[elem[self["rays"], env0["g"]["opposite", env2["r"]["exit"]]]["active"]]], ret]]];
+    env0["ahead"] = filt[mMap[env0["dark"], lfn[4, { env3["r"] = arg[args4, 0] };
+      Throw[env3["r"]["steps"], ret]]], lfn[3, { env2["r"] = arg[args3, 0] };
+      Throw[(!eq[env2["r"], Null]), ret]]];
+    If[truthy[orV[mEmpty[env0["dark"]], mSome[env0["ahead"], lfn[3, { env2["r"] = arg[args3, 0] };
+      Throw[env2["r"]["active"], ret]]]]],
+      Throw[False, ret]];
+    Do[loopScope[1, env1["r"] = iter1;
+      env1["r"]["given" -> True]], {iter1, items[env0["ahead"]]}];
+    Throw[True, ret]]];
+  getter[klass, "trade", mfn[1,
+    env0["all"] = self["world"]["geometry"]["trades"];
+    env0["order"] = rng[len[env0["all"]]];
+    Do[loopScope[1, env1["i"] = iter1;
+      env1["j"] = add[env1["i"], mFloor[(mul[self["world"]["random"]["next"], (sub[len[env0["all"]], env1["i"]])])]];
+      env1["k"] = elem[env0["order"], env1["i"]];
+      setAt[env0["order"], env1["i"], elem[env0["order"], env1["j"]]];
+      setAt[env0["order"], env1["j"], env1["k"]]], {iter1, 0., num[len[env0["all"]]] - 1.}];
+    env0["lit"] = mMap[self["rays"], lfn[3, { env2["r"] = arg[args3, 0] };
+      Throw[env2["r"]["active"], ret]]];
+    Do[loopScope[1, env1["k"] = iter1;
+      If[truthy[lt[self["world"]["random"]["next"], 0.5]],
+        env1["w"] = elem[env0["all"], env1["k"]];
+        If[truthy[andV[andV[andV[elem[env0["lit"], elem[env1["w"], 0.]], elem[env0["lit"], elem[env1["w"], 1.]]], not[elem[env0["lit"], elem[env1["w"], 2.]]]], not[elem[env0["lit"], elem[env1["w"], 3.]]]]],
+          setAt[env0["lit"], elem[env1["w"], 0.], False];
+          setAt[env0["lit"], elem[env1["w"], 1.], False];
+          setAt[env0["lit"], elem[env1["w"], 2.], True];
+          setAt[env0["lit"], elem[env1["w"], 3.], True],
+          If[truthy[andV[andV[andV[not[elem[env0["lit"], elem[env1["w"], 0.]]], not[elem[env0["lit"], elem[env1["w"], 1.]]]], elem[env0["lit"], elem[env1["w"], 2.]]], elem[env0["lit"], elem[env1["w"], 3.]]]],
+            setAt[env0["lit"], elem[env1["w"], 0.], True];
+            setAt[env0["lit"], elem[env1["w"], 1.], True];
+            setAt[env0["lit"], elem[env1["w"], 2.], False];
+            setAt[env0["lit"], elem[env1["w"], 3.], False]]]]], {iter1, items[env0["order"]]}];
+    Do[loopScope[1, env1["r"] = iter1;
+      If[truthy[andV[elem[env0["lit"], env1["r"]["exit"]], not[env1["r"]["active"]]]],
+        env1["r"]["activate"]];
+      If[truthy[andV[not[elem[env0["lit"], env1["r"]["exit"]]], env1["r"]["active"]]],
+        env1["r"]["deactivate"]]], {iter1, items[self["rays"]]}]]];
   getter[klass, "stand_again", mfn[1,
     env0["back"] = self;
     env0["keeper"] = env0["back"]["folded_into"];
@@ -886,9 +925,9 @@ DefineClass[Vertex, "Vertex", Ray, Function[{klass},
   getter[klass, "grow", mfn[1,
     Throw[mSplit[self["world"], self], ret]]];
   getter[klass, "CREATE", mfn[1,
-    self["unfold"];
-    mEach[self["rays"]]["activate"];
-    self["world"]["created" -> add[self["world"]["created"], 1.]]]]]];
+    If[truthy[self["lights_around"]],
+      self["unfold"];
+      self["world"]["created" -> add[self["world"]["created"], 1.]]]]]]];
 
 DefineClass[Vector, "Vector", Node, Function[{klass},
   field[klass, "components"];
@@ -934,7 +973,29 @@ DefineClass[Geometry, "Geometry", Node, Function[{klass},
   method[klass, "steps", mfn[1, { env0["d"] = arg[args1, 0] };
     Throw[elem[self["offsets"], env0["d"]]["norm"], ret]]];
   method[klass, "opposite", mfn[1, { env0["d"] = arg[args1, 0] };
-    Throw[mIndexOf[self["offsets"], neg[elem[self["offsets"], env0["d"]]]], ret]]];
+    env0["v"] = elem[self["offsets"], env0["d"]];
+    env0["k"] = len[filt[rng[env0["d"]], lfn[3, { env2["e"] = arg[args3, 0] };
+      Throw[eq[elem[self["offsets"], env2["e"]], env0["v"]], ret]]]];
+    Throw[elem[filt[rng[self["DEG"]], lfn[3, { env2["e"] = arg[args3, 0] };
+      Throw[eq[elem[self["offsets"], env2["e"]], neg[env0["v"]]], ret]]], env0["k"]], ret]]];
+  field[klass, "traded", dfn[Null]];
+  getter[klass, "trades", mfn[1,
+    If[truthy[(!eq[self["traded"], Null])],
+      Throw[self["traded"], ret]];
+    env0["pairs"] = mReduce[rng[self["DEG"]], list[], lfn[3, { env2["out"] = arg[args3, 0], env2["a"] = arg[args3, 1] };
+      Throw[mReduce[filt[rng[self["DEG"]], lfn[6, { env5["b"] = arg[args6, 0] };
+        Throw[gt[env5["b"], env2["a"]], ret]]], env2["out"], lfn[5, { env4["o"] = arg[args5, 0], env4["b"] = arg[args5, 1] };
+        Throw[mPush[env4["o"], list[env2["a"], env4["b"]]], ret]]], ret]]];
+    env0["sum"] = lfn[2, { env1["p"] = arg[args2, 0] };
+      Throw[(add[elem[self["offsets"], elem[env1["p"], 0.]], elem[self["offsets"], elem[env1["p"], 1.]]])["key"], ret]];
+    self["traded" -> mReduce[rng[len[env0["pairs"]]], list[], lfn[3, { env2["out"] = arg[args3, 0], env2["i"] = arg[args3, 1] };
+      Throw[mReduce[filt[rng[len[env0["pairs"]]], lfn[6, { env5["j"] = arg[args6, 0] };
+        Throw[gt[env5["j"], env2["i"]], ret]]], env2["out"], lfn[5, { env4["o"] = arg[args5, 0], env4["j"] = arg[args5, 1] };
+        env4["p"] = elem[env0["pairs"], env2["i"]];
+        env4["q"] = elem[env0["pairs"], env4["j"]];
+        env4["apart"] = andV[andV[andV[(!eq[elem[env4["p"], 0.], elem[env4["q"], 0.]]), (!eq[elem[env4["p"], 0.], elem[env4["q"], 1.]])], (!eq[elem[env4["p"], 1.], elem[env4["q"], 0.]])], (!eq[elem[env4["p"], 1.], elem[env4["q"], 1.]])];
+        Throw[If[truthy[andV[env4["apart"], eq[env0["sum"][env4["p"]], env0["sum"][env4["q"]]]]], mPush[env4["o"], list[elem[env4["p"], 0.], elem[env4["p"], 1.], elem[env4["q"], 0.], elem[env4["q"], 1.]]], env4["o"]], ret]]], ret]]]];
+    Throw[self["traded"], ret]]];
   statik[klass, "shells", mfn[1, { env0["D"] = arg[args1, 0], env0["squared"] = arg[args1, 1] };
     env0["radius"] = add[elem[mMost[mMap[env0["squared"], lfn[4, { env3["s"] = arg[args4, 0] };
       Throw[mFloor[mSqrt[env3["s"]]], ret]]], lfn[3, { env2["r"] = arg[args3, 0] };
@@ -1207,6 +1268,8 @@ DefineClass[World, "World", Node, Function[{klass},
           elem[env1["ends"], env2["i"]]["active" -> True]]], {iter2, 0., num[len[env1["ends"]]] - 1.}]], {iter1, items[env0["rule"]["matches", self]]}];
     self["untangle"];
     self["settle"];
+    If[truthy[self["handed"]],
+      self["land"]];
     If[truthy[andV[self["meets_at_points"], eq[env0["rule"]["id"], "/c"]]],
       self["meet_at_points"]];
     Throw[self["commit", env0["dark"]], ret]]];
@@ -1243,6 +1306,15 @@ DefineClass[World, "World", Node, Function[{klass},
       Do[loopScope[2, env2["r"] = iter2;
         If[truthy[not[env2["r"]["arriving"]]],
           env2["r"]["incoming" -> list[]]]], {iter2, items[env1["v"]["rays"]]}]], {iter1, items[self["vertices"]]}]]];
+  field[klass, "pushes", dfn[True]];
+  field[klass, "handed", dfn[False]];
+  getter[klass, "land", mfn[1,
+    Do[loopScope[1, env1["v"] = iter1;
+      Do[loopScope[2, env2["r"] = iter2;
+        env2["r"]["settle"];
+        env2["r"]["incoming" -> list[]];
+        env2["r"]["going" -> Null]], {iter2, items[env1["v"]["rays"]]}]], {iter1, items[self["vertices"]]}];
+    self["handed" -> False]]];
   getter[klass, "settle", mfn[1,
     Do[loopScope[1, env1["v"] = iter1;
       If[truthy[env1["v"]["returning"]],
@@ -1253,8 +1325,18 @@ DefineClass[World, "World", Node, Function[{klass},
     Do[loopScope[1, env1["v"] = iter1;
       Do[loopScope[2, env2["b"] = iter2;
         If[truthy[andV[eq[env1["v"]["chose"], env2["b"]], eq[env2["b"]["chose"], env1["v"]]]],
-          env1["v"]["hold", env2["b"]];
-          self["folded" -> add[self["folded"], 1.]]]], {iter2, items[env1["v"]["offers"]]}]], {iter1, items[self["vertices"]]}];
+          If[truthy[andV[self["pushes"], (!eq[env2["b"]["source"], Null])]],
+            If[truthy[eq[env1["v"]["source"], Null]],
+              env2["b"]["source"]["momentum" -> add[env2["b"]["source"]["momentum"], mFirst[filt[env2["b"]["rays"], lfn[5, { env4["r"] = arg[args5, 0] };
+                Throw[eq[getOpt[env4["r"]["terminal"]["across"], "vertex"], env1["v"]], ret]]]]["along"]]]],
+            If[truthy[not[(andV[andV[self["pushes"], (!eq[env1["v"]["source"], Null])], (!eq[env2["b"]["source"], Null])])]],
+              env1["v"]["hold", env2["b"]];
+              self["folded" -> add[self["folded"], 1.]]]]]], {iter2, items[env1["v"]["offers"]]}]], {iter1, items[self["vertices"]]}];
+    Do[loopScope[1, env1["v"] = iter1;
+      Do[loopScope[2, env2["r"] = iter2;
+        If[truthy[env2["r"]["given"]],
+          env2["r"]["activate"];
+          env2["r"]["given" -> False]]], {iter2, items[env1["v"]["rays"]]}]], {iter1, items[self["vertices"]]}];
     Do[loopScope[1, env1["v"] = iter1;
       env1["v"]["offers" -> list[]];
       env1["v"]["offered" -> list[]];
@@ -1357,6 +1439,30 @@ DefineClass[Source, "Source", Node, Function[{klass},
   declaredOnly[klass, "choose mass", "method", "the choice mass is not defined by anyone"];
   method[klass, "emits", mfn[1, { env0["exit"] = arg[args1, 0] };
     Throw[andV[self["choose emit?"][env0["exit"]], (!eq[self["moved_along"], env0["exit"]])], ret]]];
+  getter[klass, "move", mfn[1,
+    env0["g"] = self["world"]["geometry"];
+    self["advance" -> add[self["advance"], self["velocity", 0.]]];
+    env0["far"] = mMost[filt[rng[env0["g"]["DEG"]], lfn[4, { env3["d"] = arg[args4, 0] };
+      Throw[ge[self["advance"]["dot", elem[env0["g"]["offsets"], env3["d"]]], elem[env0["g"]["offsets"], env3["d"]]["dot", elem[env0["g"]["offsets"], env3["d"]]]], ret]]], lfn[3, { env2["d"] = arg[args3, 0] };
+      Throw[self["advance"]["dot", elem[env0["g"]["offsets"], env2["d"]]], ret]]];
+    If[truthy[eq[env0["far"], Null]],
+      Throw[Null, ret]];
+    env0["d"] = elem[env0["far"], 0.];
+    env0["there"] = mMap[self["cells"], lfn[3, { env2["c"] = arg[args3, 0] };
+      Throw[getOpt[elem[env2["c"]["rays"], env0["d"]]["terminal"]["across"], "vertex"], ret]]];
+    If[truthy[not[mEvery[env0["there"], lfn[3, { env2["v"] = arg[args3, 0] };
+      Throw[andV[(!eq[env2["v"], Null]), (orV[eq[env2["v"]["source"], Null], eq[env2["v"]["source"], self]])], ret]]]]],
+      Throw[Null, ret]];
+    Do[loopScope[1, env1["c"] = iter1;
+      env1["c"]["source" -> Null]], {iter1, items[self["cells"]]}];
+    self["cells" -> env0["there"]];
+    Do[loopScope[1, env1["c"] = iter1;
+      env1["c"]["source" -> self];
+      If[truthy[not[env1["c"]["alive"]]],
+        env1["c"]["returning" -> True]]], {iter1, items[self["cells"]]}];
+    self["advance" -> sub[self["advance"], elem[env0["g"]["offsets"], env0["d"]]]];
+    self["stepped" -> True];
+    self["moved_along" -> env0["d"]]]];
   method[klass, "ahead", mfn[1, { env0["d"] = arg[args1, 0] };
     Throw[mMap[self["cells"], lfn[3, { env2["c"] = arg[args3, 0] };
       Throw[env2["c"]["outward", env0["d"]], ret]]], ret]]]]];
@@ -4748,14 +4854,16 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["medium"] = env0["s"]["get", "isotropic", "\\delta"];
     env0["create"] = Prover["source_of", "Vertex.CREATE"];
     env0["lit"] = Prover["source_of", "Boundary.activate"];
-    env0["every_way"] = orV[mContains[env0["create"], "rays.each.activate"], mContains[env0["create"], "rays.for("]];
+    env0["around"] = mContains[env0["create"], "lights_around"];
+    env0["every_way"] = orV[orV[mContains[env0["create"], "rays.each.activate"], mContains[env0["create"], "rays.for("]], env0["around"]];
     env0["one_a_way"] = andV[mContains[env0["lit"], "= true"], not[mContains[env0["lit"], "+"]]];
     If[truthy[not[(andV[andV[env0["every_way"], env0["one_a_way"]], (!eq[env0["medium"], Null])])]],
       fail["the density is the share of ways lit only where creation lights every way of a point (Vertex.CREATE: " <> str[env0["create"]] <> ") and a way holds one ray (Boundary.activate: " <> str[env0["lit"]] <> ")"]];
     env0["st"] = self["population_said"];
     env0["st"]["upon" -> list[env0["medium"]["fact"]["key"]]];
     env0["create_s"] = mJoin[mSplit[env0["create"], "\n"], "; "];
-    env0["st"]["working" -> mConcat[list["Vertex.CREATE: " <> str[env0["create_s"]] <> " - every way of a point lit alike", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " <> str[env0["lit"]] <> " - a way is lit or not, it holds no count"], env0["st"]["working"]]];
+    env0["alike"] = If[truthy[env0["around"]], "both ways of every line dark at a point lit alike (Vertex.lights_around)", "every way of a point lit alike"];
+    env0["st"]["working" -> mConcat[list["Vertex.CREATE: " <> str[env0["create_s"]] <> " - " <> str[env0["alike"]] <> "", "\\delta goes every way alike: counted on the lattice's offsets", "Boundary.activate: " <> str[env0["lit"]] <> " - a way is lit or not, it holds no count"], env0["st"]["working"]]];
     Throw[env0["st"], ret]]];
   getter[klass, "population_said", mfn[1,
     Throw[Step["of", Fact["stands", "n", Prover["POPULATION"]], "the density is the share of ways lit", list[], "\\rho is not a second population: it is the lit ways of a point over all DEG of them, each way's count clamped to one before it is counted and the whole averaged over the headings - which is what the field computes at every cell. The line's n is the count on one heading. So the two are one name on two conditions. ISOTROPIC: the rules light every exit of a point alike and turn a heading by a record that is the same from every side, so nothing picks a heading out and the average over the headings is the count on any one. DILUTE: a way holds at most one ray, so clamping it to one changes nothing. Both hold in the vacuum the line is about; where a way carries more than one ray, \\rho saturates at one while n keeps counting, and the meeting term the reading writes as n^{2} is the field's \\rho^{2} - one pair per edge per tick. Read per point rather than per heading, n would be the rays over all the ways and the same statement is \\rho = n/DEG, the lattice's count of ways being exactly the factor that stands in l.choose and in front of the creation term", list["\\rho = \\langle \\min(1, n_{d}) \\rangle_{d} - the lit ways over all DEG of them", "isotropic: every heading alike, so \\langle n_{d} \\rangle_{d} = n", "dilute: at most one ray a way, so \\min(1, n) = n", "so \\rho = n on a heading, and \\rho = n/DEG per point"]], ret]]];
@@ -5141,6 +5249,9 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
   statik[klass, "members_at", mfn[1, { env0["t"] = arg[args1, 0], env0["rays"] = arg[args1, 1] };
     Throw[If[truthy[(orV[env0["t"]["outside"], (andV[eq[env0["t"]["term"]["rule"]["over"], "Vertex"], not[env0["rays"]]])])], Expr["num", 1.], Prover["WAYS"]], ret]]];
   method[klass, "ways_at", mfn[1, { env0["one"] = arg[args1, 0], env0["behind"] = arg[args1, 1] };
+    If[truthy[not[mSome[self["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[env2["t"]["kernel"], ret]]]]],
+      Throw[Null, ret]];
     env0["draws"] = Prover["source_of", "Ray.turns"];
     env0["folding"] = Prover["source_of", "Vertex.fold"];
     If[truthy[orV[not[(orV[mContains[env0["draws"], "folds"], mContains[env0["draws"], "worth"]])], not[mContains[env0["folding"], "folds[d] + 1"]]]],
@@ -6126,7 +6237,8 @@ DefineClass[Prover, "Prover", Node, Function[{klass},
     env0["locals"] = If[truthy[eq[env0["rec"], Null]], Null, self["every_local", env0["rec"], env0["settled"]]];
     env0["at_"] = If[truthy[eq[env0["locals"], Null]], Null, self["at_time", env0["locals"]]];
     env0["follow"] = If[truthy[eq[env0["locals"], Null]], Null, self["following", env0["locals"]]];
-    env0["lean_"] = If[truthy[eq[env0["locals"], Null]], Null, self["lean", env0["locals"]]];
+    env0["lean_"] = If[truthy[orV[eq[env0["locals"], Null], not[mSome[self["infos"], lfn[3, { env2["t"] = arg[args3, 0] };
+      Throw[env2["t"]["kernel"], ret]]]]]], Null, self["lean", env0["locals"]]];
     env0["bal"] = If[truthy[eq[env0["locals"], Null]], Null, self["balance", env0["locals"], env0["s"]]];
     env0["big_s"] = If[truthy[eq[env0["bal"], Null]], Null, self["record_S", env0["locals"], env0["folded"]]];
     env0["mass_eq"] = mFirst[filt[env0["model"], lfn[3, { env2["x"] = arg[args3, 0] };
@@ -15154,7 +15266,7 @@ DefineClass[EndCard, "EndCard", Painter, Function[{klass},
 DefineClass[G, "G", Theory, Function[{klass},
   field[klass, "name", dfn["G"]];
   getter[klass, "lattice", mfn[1,
-    Throw[global["BCC8"], ret]]];
+    Throw[global["EVEN24"], ret]]];
   method[klass, "beside", mfn[1, { env0["step"] = arg[args1, 0] };
     Throw[If[truthy[eq[env0["step"], "is(l.ball\\paren{\\bar{R}}.count)"]], list["lattice.ball.2d", "lattice.ball.3d"], list[]], ret]]];
   theoryRule[klass, "1", "Annihilation", "σ", "Edge", true, "\"rule /1 \\\"Annihilation\\\" | σ (x: 1 Edge{active}) => x.ANNIHILATE\"", lfn[2, { env1["it"] = arg[args2, 0] };
@@ -15163,15 +15275,14 @@ DefineClass[G, "G", Theory, Function[{klass},
   theoryRule[klass, "c", "Movement", "σ", "Ray", false, "\"rule /c \\\"Movement\\\" | σ (x: Ray{active}) => x.MOVE\"", lfn[2, { env1["it"] = arg[args2, 0] };
     Throw[env1["it"]["active"], ret]], lfn[1, { env0["x"] = arg[args1, 0] };
     Throw[env0["x"]["MOVE"], ret]]];
-  theoryRule[klass, "4", "Arrival", Null, "Ray", false, "\"rule /4 \\\"Arrival\\\" (x: Ray) => x.SETTLE\"", Null, lfn[1, { env0["x"] = arg[args1, 0] };
-    Throw[env0["x"]["SETTLE"], ret]]];
-  theoryRule[klass, "2", "Creation", "ν", "Vertex", true, "\"rule /2 \\\"Creation\\\" | ν (x: Vertex{neutral}) => x.CREATE\"", lfn[2, { env1["it"] = arg[args2, 0] };
-    Throw[env1["it"]["neutral"], ret]], lfn[1, { env0["x"] = arg[args1, 0] };
+  theoryRule[klass, "t", "Refraction", "ν", "Vertex", true, "\"rule /t \\\"Refraction\\\" | ν (x: Vertex) => x.trade\"", Null, lfn[1, { env0["x"] = arg[args1, 0] };
+    Throw[env0["x"]["trade"], ret]]];
+  theoryRule[klass, "2", "Creation", "ν", "Vertex", true, "\"rule /2 \\\"Creation\\\" | ν (x: Vertex) => x.CREATE\"", Null, lfn[1, { env0["x"] = arg[args1, 0] };
     Throw[env0["x"]["CREATE"], ret]]];
-  theoryRule[klass, "S.1", "Emission", Null, "Boundary", true, "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray.steps\\n  if out != None { ... }\\n}\"", lfn[2, { env1["it"] = arg[args2, 0] };
+  theoryRule[klass, "S.1", "Emission", Null, "Boundary", true, "\"rule /S.1 \\\"Emission\\\" (x: 1 Boundary{emits & vertex.source.spare}) => {\\n  s := x.vertex.source\\n  out := x.ray\\n  if out != None { ... }\\n}\"", lfn[2, { env1["it"] = arg[args2, 0] };
     Throw[andV[env1["it"]["emits"], env1["it"]["vertex"]["source"]["spare"]], ret]], lfn[1, { env0["x"] = arg[args1, 0] };
     env0["s"] = env0["x"]["vertex"]["source"];
-    env0["out"] = env0["x"]["ray"]["steps"];
+    env0["out"] = env0["x"]["ray"];
     If[truthy[(!eq[env0["out"], Null])],
       env0["out"]["activate"];
       env0["s"]["momentum" -> sub[env0["s"]["momentum"], env0["x"]["ray"]["along"]]]]]];
@@ -15179,7 +15290,7 @@ DefineClass[G, "G", Theory, Function[{klass},
     env0["ink"] = Ink[{}];
     If[truthy[eq[env0["id"], "rule.annihilation"]],
       Throw[Strip["of", env0["id"], "two rays meet on the edge between two points and annihilate, leaving one neutral point - the other folded into it, and which way it was kept (G/1)", self, list["/1"], list[Strip["meeting"]], env0["ink"]], ret]];
-    Throw[Strip["of", env0["id"], "a point nothing stands on is handed back a point of space - the one it held - and every exit it has is lit (G/2): annihilation, run backwards", self, list["/2"], list[lfn[2, { env1["t"] = arg[args2, 0] };
+    Throw[Strip["of", env0["id"], "a point lights the rays a step on along every line dark at it, both ways, and is handed back a point of space - the one it held (G/2): annihilation, run backwards", self, list["/2"], list[lfn[2, { env1["t"] = arg[args2, 0] };
       Throw[Strip["left", env1["t"], Strip["meeting"], list["/1"]], ret]]], env0["ink"]], ret]]];
   getter[klass, "movement_film", mfn[1,
     env0["ink"] = Ink[{}];
@@ -15188,9 +15299,9 @@ DefineClass[G, "G", Theory, Function[{klass},
     Strip["light", env0["w"], 0., 1.];
     env0["lanes"] = mConcat[list[Strip["lane", env0["w"], env0["ink"]]], mMap[rng[8.], lfn[3, { env2["t"] = arg[args3, 0] };
       Strip["begin", env0["w"]];
-      Strip["run", env0["w"], list["/c", "/4"]];
+      Strip["run", env0["w"], list["/c"]];
       Throw[Strip["lane", env0["w"], env0["ink"]], ret]]]];
-    Throw[Strip["tell", "rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick (G/c, settled by G/4)", env0["lanes"], env0["ink"]], ret]]];
+    Throw[Strip["tell", "rule.movement", "every active ray goes one step along its own exit, c-bar, into its neighbour, every tick, landing as the step's pass ends (G/c)", env0["lanes"], env0["ink"]], ret]]];
   getter[klass, "annihilation_film", mfn[1,
     env0["ink"] = Ink[{}];
     env0["ink"]["every" -> True];
@@ -15200,11 +15311,11 @@ DefineClass[G, "G", Theory, Function[{klass},
     Strip["light", env0["w"], 8., sub[0., 1.]];
     env0["lanes"] = mConcat[list[Strip["lane", env0["w"], env0["ink"]]], mMap[rng[6.], lfn[3, { env2["t"] = arg[args3, 0] };
       Strip["begin", env0["w"]];
-      Strip["run", env0["w"], list["/1", "/c", "/4"]];
+      Strip["run", env0["w"], list["/1", "/c"]];
       Throw[Strip["lane", env0["w"], env0["ink"]], ret]]]];
     env0["ink"]["centre" -> 0.];
     env0["ink"]["span" -> 5.2];
-    Throw[Strip["tell", "rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c and G/4)", env0["lanes"], env0["ink"]], ret]]];
+    Throw[Strip["tell", "rule.annihilation", "two rays heading at each other step in a point a tick until they face each other across an edge; there they meet and annihilate: both go dark and their two points become one neutral point, the line closing up (G/1, with G/c)", env0["lanes"], env0["ink"]], ret]]];
   getter[klass, "creation_film", mfn[1,
     env0["ink"] = Ink[{}];
     env0["ink"]["every" -> True];
@@ -15217,7 +15328,7 @@ DefineClass[G, "G", Theory, Function[{klass},
     env0["hold"][Strip["lane", env0["w"], env0["ink"]], 20.];
     Do[loopScope[1, env1["t"] = iter1;
       Strip["begin", env0["w"]];
-      Strip["run", env0["w"], list["/1", "/c", "/4"]];
+      Strip["run", env0["w"], list["/1", "/c"]];
       If[truthy[mSome[env0["w"]["vertices"], lfn[4, { env3["v"] = arg[args4, 0] };
         Throw[not[env3["v"]["alive"]], ret]]]],
         Do[loopScope[2, env2["i"] = iter2;
@@ -15236,7 +15347,7 @@ DefineClass[G, "G", Theory, Function[{klass},
       env0["hold"][env1["lit"], 20.]], {iter1, 0., num[5.] - 1.}];
     env0["ink"]["centre" -> 0.5];
     env0["ink"]["span" -> 5.2];
-    Throw[Strip["tell", "rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: both points create - each lit both ways; the two rays facing each other annihilate and their points fold into one neutral point, while the outer rays go on a point; then the two come apart again and, both neutral, each creates - two rays each. The line only grows, a point at each end a tick (G/2, with G/1, G/c and G/4)", env0["lanes"], env0["ink"], 2.], ret]]];
+    Throw[Strip["tell", "rule.creation", "two neutral points and the vacuum's rules, half a tick at a time: each point lights the rays a step on along the line dark at it, both ways - the other point's ray heading away - and makes room beyond itself; the rays run off at c-bar, and the points light again once the rays they would light are dark (G/2, with G/1 and G/c)", env0["lanes"], env0["ink"], 2.], ret]]];
   getter[klass, "emission_film", mfn[1,
     env0["ink"] = Ink[{}];
     env0["ink"]["every" -> True];
@@ -15245,18 +15356,18 @@ DefineClass[G, "G", Theory, Function[{klass},
     env0["w"]["add", Scripted[{ "at" -> Vector[{ "components" -> list[8.] }], "plan" -> list["", "+", "-", "", "+-", "", "+", "-"], "weight" -> 1. }]];
     env0["lanes"] = mConcat[list[Strip["lane", env0["w"], env0["ink"]]], mMap[rng[8.], lfn[3, { env2["t"] = arg[args3, 0] };
       Strip["begin", env0["w"]];
-      Strip["run", env0["w"], list["/c", "/4"]];
+      Strip["run", env0["w"], list["/c"]];
       env2["moved"] = Strip["lane", env0["w"], env0["ink"]];
       Strip["run", env0["w"], list["/S.1"]];
       env2["now"] = Strip["lane", env0["w"], env0["ink"]];
       env2["now"]["says" -> Strip["emitting", env2["moved"], env2["now"]]];
       Throw[env2["now"], ret]]]];
-    Throw[Strip["tell", "rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is the NEIGHBOUR's ray on that heading, and every ray already out moves on a step a tick (G/S.1, with G/c and G/4)", env0["lanes"], env0["ink"]], ret]]];
+    Throw[Strip["tell", "rule.emission", "a source on a line, held, choosing each tick whether to light a way and which: nothing, left, right or both - what it lights is its OWN ray on that heading, which steps off it the next tick, and every ray already out moves on a step a tick (G/S.1, with G/c)", env0["lanes"], env0["ink"]], ret]]];
   getter[klass, "transport_film", mfn[1,
     env0["ink"] = Ink[{}];
     env0["ink"]["every" -> True];
     env0["ink"]["top" -> 36.];
-    Throw[Strip["tell", "rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1, G/c and G/4)", self["transport_lanes", env0["ink"]], env0["ink"]], ret]]];
+    Throw[Strip["tell", "rule.transport", "a source carrying a quarter of a step a tick: it stands still while the rays it lit run off at c-bar, and steps once it has earned a whole step - its choice each tick is to stand still or to go (G/S.v, with G/S.1 and G/c)", self["transport_lanes", env0["ink"]], env0["ink"]], ret]]];
   method[klass, "transport_lanes", mfn[1, { env0["ink"] = arg[args1, 0] };
     env0["w"] = Strip["line", self, 21.];
     env0["s"] = env0["w"]["add", Scripted[{ "at" -> Vector[{ "components" -> list[9.] }], "plan" -> list["+-", "", "", "", "+-"], "weight" -> 4. }]];
@@ -15264,7 +15375,7 @@ DefineClass[G, "G", Theory, Function[{klass},
     env0["s"]["momentum" -> Vector[{ "components" -> list[1.] }]];
     Throw[mConcat[list[Strip["lane", env0["w"], env0["ink"]]], mMap[rng[9.], lfn[3, { env2["t"] = arg[args3, 0] };
       Strip["begin", env0["w"]];
-      Strip["run", env0["w"], list["/c", "/4"]];
+      Strip["run", env0["w"], list["/c"]];
       env2["moved"] = Strip["lane", env0["w"], env0["ink"]];
       Strip["run", env0["w"], list["/S.1"]];
       env2["emitted"] = Strip["emitting", env2["moved"], Strip["lane", env0["w"], env0["ink"]]];
@@ -15654,46 +15765,24 @@ DefineClass[G, "G", Theory, Function[{klass},
     Throw[Asked[{ "asks" -> "the post-Newtonian parameters say how much space one unit of the potential curves, and how much the potential adds to itself. What are they off the held metric?", "about" -> "\\gamma \\aside{PPN}" }], ret]] }]]];
   theoryRule[klass, "S.2", "Attenuation", Null, "World", true, "\"rule /S.2 \\\"Attenuation\\\" () => {\\n\\n}\"", Null, lfn[1,
     Null]];
-  theoryRule[klass, "S.v", "Transport", Null, "Source", true, "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => {\\n  u := x.cells.first.potential\\n  x.momentum = x.momentum + x.cells.first.sinks * (x.mass * (1 - 2 * u) / x.standing(u))\\n  x.advance = x.advance + x.velocity(u)\\n  g := x.world.geometry\\n  d := Array.range(g.DEG).most((e) => x.advance.along(g.V(e)))[1]\\n  if x.advance.along(g.V(d)) >= g.steps(d) { ... }\\n}\"", lfn[2, { env1["it"] = arg[args2, 0] };
+  theoryRule[klass, "S.v", "Transport", Null, "Source", true, "\"rule /S.v \\\"Transport\\\" (x: Source{moves}) => x.move\"", lfn[2, { env1["it"] = arg[args2, 0] };
     Throw[env1["it"]["moves"], ret]], lfn[1, { env0["x"] = arg[args1, 0] };
-    env0["u"] = mFirst[env0["x"]["cells"]]["potential"];
-    env0["x"]["momentum" -> add[env0["x"]["momentum"], mul[mFirst[env0["x"]["cells"]]["sinks"], (div[mul[env0["x"]["mass"], (sub[1., mul[2., env0["u"]]])], env0["x"]["standing", env0["u"]]])]]];
-    env0["x"]["advance" -> add[env0["x"]["advance"], env0["x"]["velocity", env0["u"]]]];
-    env0["g"] = env0["x"]["world"]["geometry"];
-    env0["d"] = elem[mMost[rng[env0["g"]["DEG"]], lfn[3, { env2["e"] = arg[args3, 0] };
-      Throw[env0["x"]["advance"]["along", env0["g"]["V", env2["e"]]], ret]]], 1.];
-    If[truthy[ge[env0["x"]["advance"]["along", env0["g"]["V", env0["d"]]], env0["g"]["steps", env0["d"]]]],
-      env0["there"] = env0["x"]["ahead", env0["d"]];
-      If[truthy[andV[mEvery[env0["there"], lfn[3, { env2["v"] = arg[args3, 0] };
-        Throw[(!eq[env2["v"], Null]), ret]]], mEvery[env0["there"], lfn[3, { env2["v"] = arg[args3, 0] };
-        Throw[orV[env2["v"]["vacuum"], eq[env2["v"]["source"], env0["x"]]], ret]]]]],
-        Do[loopScope[1, env1["c"] = iter1;
-          env1["c"]["source" -> Null]], {iter1, items[env0["x"]["cells"]]}];
-        env0["x"]["cells" -> env0["there"]];
-        Do[loopScope[1, env1["c"] = iter1;
-          env1["c"]["source" -> env0["x"]]], {iter1, items[env0["x"]["cells"]]}];
-        env0["x"]["advance" -> sub[env0["x"]["advance"], mul[env0["g"]["V", env0["d"]], env0["g"]["steps", env0["d"]]]]];
-        env0["lean"] = mFirst[env0["x"]["cells"]]["drift", env0["d"]];
-        env0["x"]["advance" -> add[env0["x"]["advance"], env0["lean"]]];
-        env0["x"]["momentum" -> mul[(add[env0["x"]["momentum"]["unit"], env0["lean"]])["unit"], env0["x"]["momentum"]["norm"]]];
-        env0["x"]["stepped" -> True];
-        env0["x"]["moved_along" -> env0["d"]]]]]]]];
+    Throw[env0["x"]["move"], ret]]]]];
 DefineTheory[G];
 
-G["equation" -> Node[{ "latex" -> "\\partial_{t} n + \\hat{d} \\cdot \\nabla_{l} n + \\paren{\\nabla n_{f}} \\cdot \\nabla_{\\hat{d}} n = - 2 \\sigma F n^{2} + \\bar{DEG} \\nu \\paren{\\paren{1 - \\rho}^{\\bar{DEG}}} + l.\\bar{m} \\omega", "terms" -> list[
-    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "2", "at" -> sfn[2.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "-2", "at" -> sfn[neg[2.]] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "1", "at" -> sfn[1.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - s.ρ) * s.F", "at" -> sfn[mul[(sub[1., s["ρ"]]), s["F"]]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "1 - s.ω", "at" -> sfn[sub[1., s["ω"]]] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - s.ρ) * s.F", "at" -> sfn[mul[(sub[1., s["ρ"]]), s["F"]]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", "at" -> sfn[mul[(mul[s["μ"], (sub[1., (sub[1., mul[s["ξ"], s["ξ"]]])])]), s["F"]]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "s.μ * (1 - (1 - s.ξ * s.ξ))", "at" -> sfn[mul[s["μ"], (sub[1., (sub[1., mul[s["ξ"], s["ξ"]]])])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "-1", "at" -> sfn[neg[1.]] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/c", "rate" -> "σ", "name" -> "Movement", "over" -> "Ray", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }], "rate" -> "σ", "degree" -> 1.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> true, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 1.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "1 - s.ω", "at" -> sfn[sub[1., s["ω"]]] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "1 - s.ω", "at" -> sfn[sub[1., s["ω"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/c", "rate" -> "σ", "name" -> "Movement", "over" -> "Ray", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }], "rate" -> "σ", "degree" -> 1.0, "outside" -> false, "settles" -> false, "transport" -> true, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> true, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 1.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.ω", "at" -> sfn[s["ω"]] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "s.ω", "at" -> sfn[s["ω"]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/4", "rate" -> Null, "name" -> "Arrival", "over" -> "Ray", "where" -> Null, "source" -> "rule /4 \"Arrival\" (x: Ray) => x.SETTLE" }], "rate" -> Null, "degree" -> 0.0, "outside" -> false, "settles" -> true, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> true, "share" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> true, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "s.DEG", "at" -> sfn[s["DEG"]] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "s.DEG * ((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η)))", "at" -> sfn[mul[s["DEG"], (mul[(sub[1., s["ω"]]), (sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])])])]] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.n_f / s.DEG * ((1 - s.ρ) ^ s.DEG)", "at" -> sfn[mul[div[s["n_f"], s["DEG"]], (power[(sub[1., s["ρ"]]), s["DEG"]])]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "s.n_f / s.DEG", "at" -> sfn[div[s["n_f"], s["DEG"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "-s.DEG", "at" -> sfn[neg[s["DEG"]]] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "1 - (s.η * s.h + 1 - s.η)", "at" -> sfn[sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])]] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(s.η * s.h + 1 - s.η) * ((1 - s.ρ) ^ s.DEG)", "at" -> sfn[mul[(sub[add[mul[s["η"], s["h"]], 1.], s["η"]]), (power[(sub[1., s["ρ"]]), s["DEG"]])]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "s.η * s.h + 1 - s.η", "at" -> sfn[sub[add[mul[s["η"], s["h"]], 1.], s["η"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "s.DEG", "at" -> sfn[s["DEG"]] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - s.ρ) ^ s.DEG)", "at" -> sfn[mul[(mul[(sub[1., s["ω"]]), (sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])])]), (power[(sub[1., s["ρ"]]), s["DEG"]])]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "(1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))", "at" -> sfn[mul[(sub[1., s["ω"]]), (sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "s.DEG", "at" -> sfn[s["DEG"]] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Node[{ "source" -> "neutral" }], "source" -> "rule /2 \"Creation\" | ν (x: Vertex{neutral}) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - (s.η * s.h + 1 - s.η)) * ((1 - s.ρ) ^ s.DEG)", "at" -> sfn[mul[(sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])]), (power[(sub[1., s["ρ"]]), s["DEG"]])]] }], "asked" -> Node[{ "source" -> "(1 - s.ρ) ^ s.DEG", "at" -> sfn[power[(sub[1., s["ρ"]]), s["DEG"]]] }], "around" -> Node[{ "source" -> "1 - (s.η * s.h + 1 - s.η)", "at" -> sfn[sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
-    Node[{ "rule" -> Node[{ "id" -> "/S.1", "rate" -> Null, "name" -> "Emission", "over" -> "Boundary", "where" -> Node[{ "source" -> "emits & vertex.source.spare" }], "source" -> "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray.steps\n  if out != None { ... }\n}" }], "rate" -> Null, "degree" -> 0.0, "outside" -> true, "settles" -> false, "transport" -> false, "leans" -> "S_f", "turned" -> "way", "doing" -> Node[{ "carries" -> false, "sets" -> true, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> true, "settles" -> false, "share" -> Node[{ "source" -> "s.ω * (1 - s.β)", "at" -> sfn[mul[s["ω"], (sub[1., s["β"]])]] }], "asked" -> Node[{ "source" -> "1 - s.β", "at" -> sfn[sub[1., s["β"]]] }], "around" -> Node[{ "source" -> "s.ω", "at" -> sfn[s["ω"]] }], "rays" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }]
+G["equation" -> Node[{ "latex" -> " = - 2 \\sigma F n^{2} + \\paren{\\bar{DEG} \\paren{1 - \\rho}^{4} \\paren{1 - \\paren{1 - \\rho}^{2} \\paren{1 - \\paren{1 - \\rho}^{2}}}^{\\paren{\\frac{\\bar{DEG}}{2} - 1}}} \\nu + l.\\bar{m} + 0", "terms" -> list[
+    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "2", "at" -> sfn[2.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "-2", "at" -> sfn[neg[2.]] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "1", "at" -> sfn[1.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - s.ρ) * s.F", "at" -> sfn[mul[(sub[1., s["ρ"]]), s["F"]]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - s.ρ) * s.F", "at" -> sfn[mul[(sub[1., s["ρ"]]), s["F"]]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "1 - s.ρ", "at" -> sfn[sub[1., s["ρ"]]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/1", "rate" -> "σ", "name" -> "Annihilation", "over" -> "Edge", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => x.ANNIHILATE" }], "rate" -> "σ", "degree" -> 2.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 2.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(s.μ * (1 - (1 - s.ξ * s.ξ))) * s.F", "at" -> sfn[mul[(mul[s["μ"], (sub[1., (sub[1., mul[s["ξ"], s["ξ"]]])])]), s["F"]]] }], "asked" -> Node[{ "source" -> "s.F", "at" -> sfn[s["F"]] }], "around" -> Node[{ "source" -> "s.μ * (1 - (1 - s.ξ * s.ξ))", "at" -> sfn[mul[s["μ"], (sub[1., (sub[1., mul[s["ξ"], s["ξ"]]])])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "-1", "at" -> sfn[neg[1.]] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/c", "rate" -> "σ", "name" -> "Movement", "over" -> "Ray", "where" -> Node[{ "source" -> "active" }], "source" -> "rule /c \"Movement\" | σ (x: Ray{active}) => x.MOVE" }], "rate" -> "σ", "degree" -> 1.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> true, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 1.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Null, "source" -> "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> true, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "s.DEG * (1 - s.ρ) ^ 4 * (1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2 - 1)", "at" -> sfn[mul[mul[s["DEG"], power[(sub[1., s["ρ"]]), 4.]], power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (sub[div[s["DEG"], 2.], 1.])]]] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Null, "source" -> "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "s.DEG * (((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2)))", "at" -> sfn[mul[s["DEG"], (mul[(mul[(sub[1., s["ω"]]), (sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])])]), (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])])]] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", "at" -> sfn[mul[div[s["n_f"], s["DEG"]], (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])]] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "s.n_f / s.DEG * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", "at" -> sfn[mul[div[s["n_f"], s["DEG"]], (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "-s.DEG", "at" -> sfn[neg[s["DEG"]]] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Null, "source" -> "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", "at" -> sfn[mul[(sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])]), (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])]] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", "at" -> sfn[mul[(sub[add[mul[s["η"], s["h"]], 1.], s["η"]]), (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])]] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "(s.η * s.h + 1 - s.η) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", "at" -> sfn[mul[(sub[add[mul[s["η"], s["h"]], 1.], s["η"]]), (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Null, "source" -> "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "s.DEG", "at" -> sfn[s["DEG"]] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", "at" -> sfn[mul[(mul[(sub[1., s["ω"]]), (sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])])]), (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])]] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "((1 - s.ω) * (1 - (s.η * s.h + 1 - s.η))) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", "at" -> sfn[mul[(mul[(sub[1., s["ω"]]), (sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])])]), (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "s.DEG", "at" -> sfn[s["DEG"]] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/2", "rate" -> "ν", "name" -> "Creation", "over" -> "Vertex", "where" -> Null, "source" -> "rule /2 \"Creation\" | ν (x: Vertex) => x.CREATE" }], "rate" -> "ν", "degree" -> 0.0, "outside" -> false, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> true, "trades" -> false, "grew" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> false, "settles" -> false, "share" -> Node[{ "source" -> "(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", "at" -> sfn[mul[(sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])]), (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])]] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "(1 - (s.η * s.h + 1 - s.η)) * ((1 - (1 - s.ρ) ^ 2 * (1 - (1 - s.ρ) ^ 2)) ^ (s.DEG / 2) - (1 - (1 - s.ρ) ^ 2) ^ (s.DEG / 2))", "at" -> sfn[mul[(sub[1., (sub[add[mul[s["η"], s["h"]], 1.], s["η"]])]), (sub[power[(sub[1., mul[power[(sub[1., s["ρ"]]), 2.], (sub[1., power[(sub[1., s["ρ"]]), 2.]])]]), (div[s["DEG"], 2.])], power[(sub[1., power[(sub[1., s["ρ"]]), 2.]]), (div[s["DEG"], 2.])]])]] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/S.1", "rate" -> Null, "name" -> "Emission", "over" -> "Boundary", "where" -> Node[{ "source" -> "emits & vertex.source.spare" }], "source" -> "rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n  s := x.vertex.source\n  out := x.ray\n  if out != None { ... }\n}" }], "rate" -> Null, "degree" -> 0.0, "outside" -> true, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> true, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> true, "settles" -> false, "share" -> Node[{ "source" -> "1 - s.β", "at" -> sfn[sub[1., s["β"]]] }], "asked" -> Node[{ "source" -> "1 - s.β", "at" -> sfn[sub[1., s["β"]]] }], "around" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "rays" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "space" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }],
+    Node[{ "rule" -> Node[{ "id" -> "/S.v", "rate" -> Null, "name" -> "Transport", "over" -> "Source", "where" -> Node[{ "source" -> "moves" }], "source" -> "rule /S.v \"Transport\" (x: Source{moves}) => x.move" }], "rate" -> Null, "degree" -> 0.0, "outside" -> true, "settles" -> false, "transport" -> false, "leans" -> Null, "turned" -> "kept", "doing" -> Node[{ "carries" -> false, "sets" -> false, "grown" -> false, "trades" -> false, "grew" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "grew_apart" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "draws" -> Null, "needs" -> 0.0, "outside" -> true, "settles" -> false, "share" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "asked" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "around" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "rays" -> Node[{ "source" -> "0", "at" -> sfn[0.] }], "space" -> Node[{ "source" -> "1", "at" -> sfn[1.] }], "folds" -> Node[{ "source" -> "0", "at" -> sfn[0.] }] }] }]
 ] }]];
 
 With[{f = dfn[Geometry["shells", 1., list[1.]]]}, global["LINE2"] := global["LINE2"] = f[Null]];
@@ -15704,11 +15793,12 @@ With[{f = dfn[Geometry["shells", 3., list[2.]]]}, global["FCC12"] := global["FCC
 With[{f = dfn[Geometry["shells", 3., list[1., 2.]]]}, global["CUBIC18"] := global["CUBIC18"] = f[Null]];
 With[{f = dfn[Geometry["shells", 3., list[1., 2., 3.]]]}, global["CUBIC26"] := global["CUBIC26"] = f[Null]];
 With[{f = dfn[Geometry["shells", 3., list[3.]]]}, global["BCC8"] := global["BCC8"] = f[Null]];
+With[{f = dfn[Geometry[{ "name" -> "even-24", "offsets" -> mConcat[mConcat[global["FCC12"]["offsets"], global["CUBIC6"]["offsets"]], global["CUBIC6"]["offsets"]] }]]}, global["EVEN24"] := global["EVEN24"] = f[Null]];
 With[{f = dfn[", "]}, global["sep2"] := global["sep2"] = f[Null]];
 With[{f = dfn[" + "]}, global["plus"] := global["plus"] = f[Null]];
 With[{f = dfn["  "]}, global["ind2"] := global["ind2"] = f[Null]];
 With[{f = dfn["\n"]}, global["nl0"] := global["nl0"] = f[Null]];
-With[{f = dfn["\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nthis.unfold\nthis.rays.each.activate\nthis.world.created = this.world.created + 1\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"]}, global["METHOD_SOURCES"] := global["METHOD_SOURCES"] = f[Null]];
+With[{f = dfn["\n@@ Edge.active\nthis.initial != None & this.terminal != None & this.initial.active & this.terminal.active\n@@ Ray.facing\nthis.terminal.across.ray\n@@ Ray.turns\ndraw([1, this.vertex.worth], [this.steps, (d) => this.vertex.rays[d].terminal.across.vertex.rays[d]])\n@@ Vertex.fold\nd := this.rays.index_of(this.rays.filter((r) => r.terminal.across.vertex == b).first)\nthis.folds[d] = this.folds[d] + 1 if d != None\nreturn if !this.alive | !b.alive\nthis.offers.push(b)\nb.offered.push(this)\n@@ Vertex.alive\nthis.folded_into == None\n@@ Vertex.sinks\nthis.folded_into == None ? Vector.zero(this.at.components.length) : this.folded_into.at - this.at\n@@ Vertex.hold\nthis.density = this.density + b.density\nb.folded_into = this\nthis.held.push(b)\n@@ Vertex.CREATE\nif this.lights_around { ... }\n@@ Boundary.activate\nthis.active = true\n@@ Source.spare\n!this.stepped\n@@ Source.clock_at\n1 - 2 * u * (1 - u)\n@@ Source.standing\nthis.mass * this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt\n@@ Source.velocity\nthis.momentum * (this.clock_at(u).sqrt / (this.mass * this.mass + this.momentum.norm * this.momentum.norm).sqrt)"]}, global["METHOD_SOURCES"] := global["METHOD_SOURCES"] = f[Null]];
 
 End[];
 EndPackage[];

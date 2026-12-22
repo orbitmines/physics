@@ -22,29 +22,29 @@ namespace OrbitMines.Physics.Proofs.G.«lattice.counting»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho}^{DEG} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ «DEG»)) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+structure Premises («the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
+  /-- step 1 (the reading): the continuous model = DEG·\paren{1 - \rho}^{4}·\paren{1 - \paren{1 - \rho}^{2}·\paren{1 - \paren{1 - \rho}^{2}}}^{\frac{DEG}{2} - 1}·\nu + l.\bar{m} + 0·l.\bar{m}·0 - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
+  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + («DEG» * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 4) * (((1 : ℝ) + ((-1 : ℝ) * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 2) * ((1 : ℝ) + ((-1 : ℝ) * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 2))))) ^ ((«DEG» * ((2 : ℝ))⁻¹) + ((-1 : ℝ) * (1 : ℝ)))) * «\nu») + ((1 : ℝ) * «l.\bar{m}») + ((0 : ℝ) * «l.\bar{m}» * (0 : ℝ)))
   /-- step 2 (read off the continuous model): shell grows as r^{D - 1} - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: shell» : GrowsAs "shell" («r» ^ («D» + ((-1 : ℝ) * (1 : ℝ))))
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
+structure Unchecked («the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
   /-- step 3 (the ball and the shell it is bounded by): l.ball\paren{\bar{R}}.count = \bar{R}^{D} - NOT CHECKED: the inference 'the ball and the shell it is bounded by' (Inferences.ray) was run again with the lines it cites standing as their names, to read the relation it applies off its code: it cites no line with a value; and with every line of the store standing as its name: it concluded nothing for this line (it looks inside a value, or a guard went the other way). So there is no relation to check the line against, and it is stated as the prover wrote it -/
   unchecked_lattice_counting_3 : «l.ball\paren{\bar{R}}.count» = («\bar{R}» ^ «D»)
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
-  /-- 1 - \rho is positive: it is raised to a real power -/
-  pos_0 : 0 < ((1 : ℝ) + ((-1 : ℝ) * «\rho»))
+structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ) : Prop where
+  /-- 1 - \paren{1 - \rho}^{2}·\paren{1 - \paren{1 - \rho}^{2}} is positive: it is raised to a real power -/
+  pos_0 : 0 < ((1 : ℝ) + ((-1 : ℝ) * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 2) * ((1 : ℝ) + ((-1 : ℝ) * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 2)))))
   /-- r is positive: it is raised to a real power -/
   pos_1 : 0 < «r»
   /-- \bar{R} is positive: it is raised to a real power -/
   pos_2 : 0 < «\bar{R}»
 
 /-- the answer (the answer): l.ball\paren{\bar{R}}.count = \bar{R}^{D} - CHECKED: claim 3 with the settled numbers put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») :
+theorem answer («the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» «r» «D» «l.ball\paren{\bar{R}}.count» «\bar{R}») :
     «l.ball\paren{\bar{R}}.count» = («\bar{R}» ^ «D») := by
   have h3 := u.unchecked_lattice_counting_3
   have p0 := w.pos_0

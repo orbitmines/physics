@@ -54,6 +54,10 @@ Ray += {
   going: Ray? = None
   /* the ray coming the other way across the same edge */
   facing (): Ray? => this.terminal.across?.ray
+  /* the ray straight behind it at the same point: the way it came from */
+  behind (): Ray => this.vertex.rays[this.vertex.world.geometry.opposite(this.exit)]
+  /* lit when the pass it was given in is over (World.settle): what lights it reads the tick as the pass found it */
+  given: boolean = false
   /* the boundary reached by stepping straight on: the same exit of the point ahead - one step, c̄ */
   steps (): Ray? => {
     /* onto the way the edge leads to - a point folded away included, since its ways are its hub's (Vertex.fold) */
@@ -109,9 +113,12 @@ Ray += {
     straight
   }
 
-  /* this ray steps onto `to`, arriving there; what it carries goes with it */
-  hand (to: Ray) => { this.land(this.exchange(to)) }
-  /* arriving on `to`, exactly */
+  /* this ray steps onto `to`, arriving there; what it carries goes with it. Onto nothing - off the edge of a box - it is gone when the pass lands */
+  hand (to: Ray?) => {
+    this.vertex.world.handed = true
+    this.land(this.exchange(to)) if to != None
+  }
+  /* arriving on `to`, exactly - and the pass it arrives in lands when it is over (World.one_pass) */
   land (to: Ray) => {
     to.incoming.push(this)
     this.going = to
@@ -294,6 +301,59 @@ Vertex += {
   }
   /* handed back this pass, to stand when it is over */
   returning: boolean = false
+
+  /*
+   * A POINT LIGHTS THE RAYS A STEP ON ALONG EVERY LINE DARK AT IT, BOTH WAYS: every way out of it that is dark, and whose
+   * way back is dark too, has the ray one step on along it lit - all of them, or none where one of them is lit already.
+   * Read off the pass as it began, and lit when it is over (`given`), so it is the same in any order, and what two points
+   * light at once is lit once. Whether it lit anything
+   */
+  lights_around (): boolean => {
+    g := this.world.geometry
+    dark := this.rays.filter(r => !r.active & !this.rays[g.opposite(r.exit)].active)
+    ahead := dark.map(r => r.steps).filter(r => r != None)
+    return false if dark.empty | ahead.some(r => r.active)
+    ahead.for(r => { r.given = true })
+    true
+  }
+
+  /*
+   * EVERY TRADE THE WAYS ALLOW, EACH ON ITS OWN EVEN COIN: two lit ways for two dark ones with the same sum of headings, or
+   * back - so a point keeps how many rays it has and where they head, and its rays are refracted. In an order drawn anew at
+   * every point every tick, so no order is the rule's: one fixed order is not its own mirror image, and a body would push itself
+   */
+  trade () => {
+    all := this.world.geometry.trades
+    order := Array.range(all.length)
+    Array.range(all.length).for(i => {
+      j := i + (this.world.random.next * (all.length - i)).floor
+      k := order[i]
+      order[i] = order[j]
+      order[j] = k
+    })
+    /* one trade after another at this point, each on what the ones before it left - and the point's rays as they came out */
+    lit := this.rays.map(r => r.active)
+    order.for(k => {
+      if this.world.random.next < 0.5 {
+        w := all[k]
+        if lit[w[0]] & lit[w[1]] & !lit[w[2]] & !lit[w[3]] {
+          lit[w[0]] = false
+          lit[w[1]] = false
+          lit[w[2]] = true
+          lit[w[3]] = true
+        } elsif !lit[w[0]] & !lit[w[1]] & lit[w[2]] & lit[w[3]] {
+          lit[w[0]] = true
+          lit[w[1]] = true
+          lit[w[2]] = false
+          lit[w[3]] = false
+        }
+      }
+    })
+    this.rays.for(r => {
+      r.activate if lit[r.exit] & !r.active
+      r.deactivate if !lit[r.exit] & r.active
+    })
+  }
   /* this point stands again: the point that held it holds it no longer */
   stand_again () => {
     back := this

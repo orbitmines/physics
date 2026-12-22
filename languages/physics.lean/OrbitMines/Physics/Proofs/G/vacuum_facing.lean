@@ -21,23 +21,23 @@ namespace OrbitMines.Physics.Proofs.G.«vacuum.facing»
 /-- What the prover takes from the rules: the premises, read off the program BY DESIGN - a rule's own body, the
 continuous model the rules were read into, the lattice, a count. None is believed or measured; each is already in the
 theory's .ray. -/
-structure Premises («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» : ℝ) : Prop where
-  /-- step 1 (the reading): the continuous model = \nu·\paren{1 - \rho}^{DEG} + l.\bar{m}·\omega - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
-  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + ((1 : ℝ) * «\nu» * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ «DEG»)) + ((1 : ℝ) * «l.\bar{m}» * «\omega»))
+structure Premises («the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» : ℝ) : Prop where
+  /-- step 1 (the reading): the continuous model = DEG·\paren{1 - \rho}^{4}·\paren{1 - \paren{1 - \rho}^{2}·\paren{1 - \paren{1 - \rho}^{2}}}^{\frac{DEG}{2} - 1}·\nu + l.\bar{m} + 0·l.\bar{m}·0 - \sigma·F·n^{2} - the rules read as a line (Reading.ray): the root every derivation passes through -/
+  «the reading: the continuous model» : «the continuous model» = (((-1 : ℝ) * «\sigma» * «F» * («n» ^ 2)) + («DEG» * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 4) * (((1 : ℝ) + ((-1 : ℝ) * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 2) * ((1 : ℝ) + ((-1 : ℝ) * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 2))))) ^ ((«DEG» * ((2 : ℝ))⁻¹) + ((-1 : ℝ) * (1 : ℝ)))) * «\nu») + ((1 : ℝ) * «l.\bar{m}») + ((0 : ℝ) * «l.\bar{m}» * (0 : ℝ)))
   /-- step 2 (read off the continuous model): F = 1 - read off the continuous model - a term of the line the rules were read into, or how the line is made -/
   «read off the continuous model: F» : «F» = (1 : ℝ)
 
 /-- The steps Lean does not check, each with the reason. They are hypotheses of every theorem below - stated, never proven. -/
-structure Unchecked («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» : ℝ) : Prop
+structure Unchecked («the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» : ℝ) : Prop
 
 /-- Where the lines are defined: what the prover divides by. Its algebra cancels across these, so they are taken to be nonzero. -/
-structure Defined («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» : ℝ) : Prop where
-  /-- 1 - \rho is positive: it is raised to a real power -/
-  pos_0 : 0 < ((1 : ℝ) + ((-1 : ℝ) * «\rho»))
+structure Defined («the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» : ℝ) : Prop where
+  /-- 1 - \paren{1 - \rho}^{2}·\paren{1 - \paren{1 - \rho}^{2}} is positive: it is raised to a real power -/
+  pos_0 : 0 < ((1 : ℝ) + ((-1 : ℝ) * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 2) * ((1 : ℝ) + ((-1 : ℝ) * (((1 : ℝ) + ((-1 : ℝ) * «\rho»)) ^ 2)))))
 
 /-- the answer (the answer): F = 1 - CHECKED: claim 2 with the settled numbers put in -/
-theorem answer («the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega» : ℝ)
-    (p : Premises «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega») (u : Unchecked «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega») (w : Defined «the continuous model» «\sigma» «F» «n» «\nu» «\rho» «DEG» «l.\bar{m}» «\omega») :
+theorem answer («the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}» : ℝ)
+    (p : Premises «the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}») (u : Unchecked «the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}») (w : Defined «the continuous model» «\sigma» «F» «n» «DEG» «\rho» «\nu» «l.\bar{m}») :
     «F» = (1 : ℝ) := by
   have h2 := p.«read off the continuous model: F»
   have p0 := w.pos_0
