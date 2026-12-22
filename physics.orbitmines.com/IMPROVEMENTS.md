@@ -67,11 +67,11 @@ Ordered within each part by how much it is in the way.
 Found by opening twelve projects (1D, 2D, 3D, graph, torus, Möbius, field, expansion, hydrogen…) at 1440×900, 1180×760 and 820×900, every panel and tab, with the console watched; and by reading the code. Each line: what is wrong → how it is made better. Ticked when in.
 
 ## Layout: what goes where on the screen
-- [ ] The play bar runs under the world's column at 1440 wide and less (it is centred on the window, not on the room between the columns) → centre it on the room between the columns, and as wide as that room allows.
-- [ ] The world is fitted to the whole window, so part of it lies under the columns (the 1D line runs under the rules) → fit it into the room between the columns.
+- [x] The play bar runs under the world's column at 1440 wide and less (it is centred on the window, not on the room between the columns) → centre it on the room between the columns, and as wide as that room allows.
+- [x] The world is fitted to the whole window, so part of it lies under the columns (the 1D line runs under the rules) → fit it into the room between the columns.
 - [ ] At 820 wide the two columns cover the whole world → under ~1000 px only one column at a time; the other folds to its button.
-- [ ] The rules column stops 150 px above the bottom while the world's column goes to it → both end at the same line, just above the play bar's height.
-- [ ] The rules column scrolls sideways in every project (a card's header is wider than the card: a long name pushes ⋯ out; at 1180 it is gone) → names cut with … and the header never wider than its card.
+- [x] The rules column stops 150 px above the bottom while the world's column goes to it → both end at the same line, just above the play bar's height.
+- [x] The rules column scrolls sideways in every project (a card's header is wider than the card: a long name pushes ⋯ out; at 1180 it is gone) → names cut with … and the header never wider than its card.
 - [ ] The strip of a 1D world (*a strip, one lane*) is drawn small in the far left corner → fitted and centred like everything else.
 - [ ] The caption over the stage sits over the picture where the play bar is low → above the play bar, never over the middle.
 - [ ] The key of colours bottom left floats away from everything → beside the play bar's left end (the other session owns its content; only its place changes).
@@ -87,7 +87,7 @@ Found by opening twelve projects (1D, 2D, 3D, graph, torus, Möbius, field, expa
 - [ ] *As text* wraps every line in a narrow column → the column widens while it is on text (or the text does not wrap, it scrolls).
 
 ## The world's column
-- [ ] Every *Seen as* tile is always shown, also when off (*Edges between points: hidden*, *Inside: all of it*, *A shape beside it: none*) → only what is on is a tile; the rest is one row of small buttons to put them on.
+- [x] Every *Seen as* tile is always shown, also when off (*Edges between points: hidden*, *Inside: all of it*, *A shape beside it: none*) → only what is on is a tile; the rest is one row of small buttons to put them on.
 - [ ] *Folded points* is offered in a field run and on a graph where nothing folds → offered only where something can fold.
 - [ ] A body lit only by hand says "sends 0% of its ways" → says "sends nothing by itself; lit by hand at tick 0".
 - [ ] The tile *6 rules · on the left: click one to open it* says nothing about the rules → names them, and greys those not run.
@@ -144,11 +144,11 @@ There are *Say what it should be*, *Say which*, *Say how it should run*, *Say wh
 - The tiles lose their *Say…* chips. The wheel of each thing gets *Ask about it*, which opens the box with that thing as the subject.
 - What was asked about a thing, and the answer, show on its tile (round 1 kept this).
 
-## 3. Editing the world by hand has no visible tools
+## 3. Editing the world by hand has no visible tools (in: e30f76b2)
 Look, Choose, Body, Light, Join, Part, Fold, Take out, Put in and Paint exist only as the keys 1–9 and in the wheel. Nothing on screen says they are there.
 **Rebuilt:** a thin strip of tool icons at the left edge of the world, as in Photoshop. The tool that is on is lit, its one-line hint is beside it, and the number is shown on hover.
 
-## 4. Everything is shown, also what is off
+## 4. Everything is shown, also what is off (in for the layers: 7b212189; bodies and stages still to do)
 The flow lists every layer, also hidden ones (*Edges: hidden*, *Inside: all of it*, *A shape beside it: none*), and *Folded points* even where nothing folds. Half the column is what is not there.
 **Rebuilt:** a tile is what is in the project.
 - What can be added is one row of small icon buttons at the end of each stage: + body, + layer of rays, + edges, + a cut, + a shape beside it.
