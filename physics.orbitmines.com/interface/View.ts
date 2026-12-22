@@ -22,7 +22,7 @@ uniform mat4 M; uniform float scale; out vec4 c; out float px;
 void main(){ gl_Position = M * vec4(at, 1.); float s = size * scale / max(gl_Position.w, .01); c = colour; if (s < 1.6) { c.a *= max(s, .25) / 1.6; s = 1.6; } gl_PointSize = min(s, 220.); px = s; }`,
 `#version 300 es
 precision mediump float; in vec4 c; in float px; uniform int ring; out vec4 o;
-void main(){ float d = length(gl_PointCoord - .5) * 2.; if (ring == 1) { float w = clamp(3.5 / px, .06, .5); float a = smoothstep(1., 1. - w * .4, d) * smoothstep(1. - w * 1.6, 1. - w, d); o = vec4(c.rgb * c.a * a, a * c.a); return; } float a = px < 3. ? 1. - d * .3 : smoothstep(1., .72, d) * .9 + exp(-d * d * 3.) * .25; if (d > 1.) discard; o = vec4(c.rgb * c.a * a, c.a * a * .35); }`]
+void main(){ float d = length(gl_PointCoord - .5) * 2.; if (ring == 2) { if (d > 1.) discard; float a = exp(-d * d * 5.) - exp(-5.); o = vec4(c.rgb * c.a * a, c.a * a * .35); return; } if (ring == 1) { float w = clamp(3.5 / px, .06, .5); float a = smoothstep(1., 1. - w * .4, d) * smoothstep(1. - w * 1.6, 1. - w, d); o = vec4(c.rgb * c.a * a, a * c.a); return; } float a = px < 3. ? 1. - d * .3 : smoothstep(1., .72, d) * .9 + exp(-d * d * 3.) * .25; if (d > 1.) discard; o = vec4(c.rgb * c.a * a, c.a * a * .35); }`]
 const RAYS = [`#version 300 es
 layout(location=0) in vec2 corner; layout(location=1) in vec3 at; layout(location=2) in vec3 way; layout(location=3) in vec4 colour;
 uniform mat4 M; uniform vec2 view; uniform float phase, wide, long_; out vec4 c; out vec2 q;
@@ -41,7 +41,7 @@ precision mediump float; in vec2 q; uniform sampler2D sheet; out vec4 o; void ma
 
 export type Camera = { yaw: number, pitch: number, far: number, at: [number, number, number] }
 export type Extra = { points: Float32Array, colours: Float32Array, sizes: Float32Array }
-type Side = { points: number, buffers: { at: WebGLBuffer, colour: WebGLBuffer, size: WebGLBuffer, rays: WebGLBuffer }, rays: number }
+type Side = { /** Drawn as a continuous density, each point a soft splat over its neighbours: the field. */ soft?: boolean, points: number, buffers: { at: WebGLBuffer, colour: WebGLBuffer, size: WebGLBuffer, rays: WebGLBuffer }, rays: number }
 export class View {
   readonly canvas: HTMLCanvasElement
   camera: Camera = { yaw: .7, pitch: .45, far: 60, at: [0, 0, 0] }
@@ -140,6 +140,7 @@ export class View {
   }
   private side(s: Side, m: Moment, look: Look, space: Space) {
     const rows = s === this.sides[0] && this.rows.length > 1 ? this.rows : [m], all = { at: [] as number[], colour: [] as number[], size: [] as number[], rays: [] as number[], lines: [] as number[] }
+    s.soft = m.level === 'field'
     rows.forEach((r, i) => this.part(r, look, space, this.across(space, rows.length - 1 - i), all, r === rows.at(-1) ? 1 : .8))
     this.fill(s, Float32Array.from(all.at), Float32Array.from(all.colour), Float32Array.from(all.size), Float32Array.from(all.rays))
     if (s === this.sides[0]) { this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.folds); this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(all.lines), this.gl.DYNAMIC_DRAW); this.folded = all.lines.length / 3 }
@@ -164,10 +165,12 @@ export class View {
     }
     // A field is everywhere a little, and drawn as it is it is a fog. What it says is where it differs from the vacuum: so it is
     // drawn as that, more than the vacuum's own mean warm and less cool, the largest difference strongest. Bodies are left out of the mean.
-    const relative = field && ['lit', 'folds', 'density', 'space', 'flow'].includes(look.points)
+    // The rays averaged over time are a field as well (exposure), and drawn the same way, so the two can be held side by side.
+    const relative = (field || !!exposure) && ['lit', 'folds', 'density', 'space', 'flow'].includes(look.points)
     if (relative) {
-      let sum = 0, k = 0; for (let n = 0; n < P; n++) if (tones[n] && m.source[n] < 0) { sum += values[n]; k++ }
-      const base = k ? sum / k : 0; most = 0
+      // The vacuum's own value is the middle one: a body's excess, however large, does not move it.
+      const vs: number[] = []; for (let n = 0; n < P; n++) if (tones[n] && m.source[n] < 0) vs.push(values[n])
+      vs.sort((a, b) => a - b); const base = vs.length ? vs[vs.length >> 1] : 0; most = 0
       for (let n = 0; n < P; n++) if (tones[n]) { const dv = values[n] - base; values[n] = Math.abs(dv); if (dv < 0) tones[n] = BELOW; if (m.source[n] < 0) most = Math.max(most, values[n]) }
     }
     // Signs that nearly cancel are still to be seen: what is strongest is drawn as strongest, except for how much is lit, which has a whole.
@@ -176,7 +179,7 @@ export class View {
       if (m.into[n] >= 0 && look.points !== 'nothing' && !look.folded && m.source[n] < 0) continue
       const v = values[n] / whole, body = m.source[n] >= 0, t = tones[n]
       if (body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(1, .72, .35, .95); size.push(.85 * near * look.size) }
-      if (t && v > .004 && !(body && look.points !== 'density')) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...t, Math.min(1, v ** (relative ? .45 : .8) * strength * dense)); size.push((flat ? 1.02 : .35 + .55 * Math.sqrt(v)) * near * look.size) }
+      if (t && v > .004 && !(body && look.points !== 'density')) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...t, Math.min(1, v ** (relative ? .45 : .8) * strength * dense * (field ? .6 : 1))); size.push((field ? 2.6 : flat ? 1.02 : .35 + .55 * Math.sqrt(v)) * near * look.size) }
       else if (look.dark && !body) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(.55, .55, .65, .5 * Math.max(.35, dense)); size.push(.14 * near * look.size) }
       if (this.besides && this.besides[n] > .03) { at.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); colour.push(...BESIDE, this.besides[n] * .55); size.push(.3 * near) }
     }
@@ -186,7 +189,7 @@ export class View {
       if (look.rays === 'flow') for (let n = 0; n < P; n++) { if (!see(n)) continue; let x = 0, y = 0, z = 0; for (let d = 0; d < W; d++) { const r = n * W + d, l = field ? m.rays[r] / 255 : +(m.rays[r] > 0), u = (extra ? r : d) * 3; x += l * unit[u]; y += l * unit[u + 1]; z += l * unit[u + 2] } const k = 2 * step / 256 / W, l = Math.hypot(x, y, z) * k; if (l > .01) rays.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2], x * k, y * k, z * k, ...POINT, Math.min(1, .35 + l)) }
       else {
       // The field's ways likewise: only where more comes than in the vacuum, as strongly as the most there is.
-      let base = 0, top = 1; if (field) { let sum = 0, k = 0, hi = 0; for (let n = 0; n < P; n++) if (see(n) && m.source[n] < 0) for (let d = 0; d < W; d++) { const l = m.rays[n * W + d] / 255; sum += l; k++; hi = Math.max(hi, l) } base = k ? sum / k : 0; top = Math.max(1e-6, hi - base) }
+      let base = 0, top = 1; if (field) { const ls: number[] = []; let hi = 0; for (let n = 0; n < P; n++) if (see(n) && m.source[n] < 0) for (let d = 0; d < W; d++) { const l = m.rays[n * W + d] / 255; ls.push(l); hi = Math.max(hi, l) } ls.sort((a, b) => a - b); base = ls.length ? ls[ls.length >> 1] : 0; top = Math.max(1e-6, hi - base) }
       for (let n = 0; n < P; n++) { if (!see(n)) continue; if (every > 1 && n % every) { hidden++; continue }
         for (let d = 0; d < W; d++) {
           const r = n * W + d, l = field ? (m.rays[r] / 255 - base) / top : +(m.rays[r] > 0); if (l < (field ? .05 : .02)) continue; const o = space.across[r], q = Math.floor(o / W)
@@ -227,8 +230,8 @@ export class View {
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.rays)
       }
       gl.useProgram(points); gl.uniformMatrix4fv(u(points, 'M'), false, M); gl.uniform1f(u(points, 'scale'), h / 2 / Math.tan(.45)); gl.disableVertexAttribArray(3); for (const k of [0, 1, 2, 3]) gl.vertexAttribDivisor(k, 0)
-      const put = (at: WebGLBuffer, colour: WebGLBuffer | null, size: WebGLBuffer | null, n: number, ring: 0 | 1) => { gl.uniform1i(u(points, 'ring'), ring); gl.bindBuffer(gl.ARRAY_BUFFER, at); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); if (colour) { gl.bindBuffer(gl.ARRAY_BUFFER, colour); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0) } else gl.disableVertexAttribArray(1); if (size) { gl.bindBuffer(gl.ARRAY_BUFFER, size); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0) } else gl.disableVertexAttribArray(2); gl.drawArrays(gl.POINTS, 0, n) }
-      put(s.buffers.at, s.buffers.colour, s.buffers.size, s.points, 0)
+      const put = (at: WebGLBuffer, colour: WebGLBuffer | null, size: WebGLBuffer | null, n: number, ring: 0 | 1 | 2) => { gl.uniform1i(u(points, 'ring'), ring); gl.bindBuffer(gl.ARRAY_BUFFER, at); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); if (colour) { gl.bindBuffer(gl.ARRAY_BUFFER, colour); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0) } else gl.disableVertexAttribArray(1); if (size) { gl.bindBuffer(gl.ARRAY_BUFFER, size); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0) } else gl.disableVertexAttribArray(2); gl.drawArrays(gl.POINTS, 0, n) }
+      put(s.buffers.at, s.buffers.colour, s.buffers.size, s.points, s.soft ? 2 : 0)
       if (this.space && !this.free) for (const [which, c] of [[this.chosen, [1, 1, 1, .85]], [this.hover, [1, 1, 1, .6]], [this.second, [.3, 1, .6, 1]]] as [Uint8Array | number | null, number[]][]) {
         const xs: number[] = [], { drawn } = this.space, add = (n: number) => xs.push(drawn[n * 3], drawn[n * 3 + 1], drawn[n * 3 + 2]); if (typeof which === 'number') { if (which >= 0 && which < this.space.P) add(which) } else if (which) which.forEach((on, n) => { if (on && xs.length < 60000) add(n) }); if (!xs.length) continue
         gl.bindBuffer(gl.ARRAY_BUFFER, this.ring); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(xs), gl.DYNAMIC_DRAW); gl.vertexAttrib4f(1, c[0], c[1], c[2], c[3]); gl.vertexAttrib1f(2, 1.15 * this.space.step); put(this.ring, null, null, xs.length / 3, 1)
