@@ -26,8 +26,10 @@ export type FilmLook = { kind: 'panel', K: number, ticks: number, frames: number
   | { kind: 'card' }
   /** The galaxy charts (Galaxies.ray), each SPARC galaxy run on these rules. */
   | { kind: 'curves' } | { kind: 'rar' } | { kind: 'space', title: string }
+  /** A black hole's shadow, general relativity against these rules, the same mass and camera (G.shadow). */
+  | { kind: 'shadow' }
 /** How big the film was: what a painter draws into, before the stage fits it. */
-export const FILM_SIZE: Record<FilmLook['kind'], [number, number]> = { panel: [900, 460], ball: [540, 540], card: [2560, 1440], curves: [960, 720], rar: [960, 720], space: [960, 720] }
+export const FILM_SIZE: Record<FilmLook['kind'], [number, number]> = { panel: [900, 460], ball: [540, 540], card: [2560, 1440], curves: [960, 720], rar: [960, 720], space: [960, 720], shadow: [900, 420] }
 /** What a painter draws on: as much of a 2D canvas as the films use. */
 export type Ink2D = {
   fillStyle: string | CanvasGradient | CanvasPattern, strokeStyle: string | CanvasGradient | CanvasPattern, lineWidth: number, globalAlpha: number, font: string, textAlign: CanvasTextAlign, textBaseline: CanvasTextBaseline
@@ -74,6 +76,7 @@ export function paintFilm(look: FilmLook, s: Ink2D, width: number, height: numbe
   if (look.kind === 'curves') return curvesPanel(s, width, height)
   if (look.kind === 'rar') return rarPanel(s, width, height)
   if (look.kind === 'space') return spacePanel(s, width, height, look.title)
+  if (look.kind === 'shadow') return shadow(s, width, height)
 }
 
 const NEUTRAL = '140,147,168', SOURCE = '74,168,235', smooth = (t: number) => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u) }
@@ -186,4 +189,30 @@ function panel(look: Extract<FilmLook, { kind: 'panel' }>, s: Ink2D, width: numb
     s.globalAlpha = 1
     bs.forEach((b, k) => { if (!Number.isFinite(b.x)) return; const r = Math.max(1.6, 3.5 * Math.sqrt(b.mass / heaviest)) * pz * PIX; s.strokeStyle = ring(k); s.lineWidth = 1.1; s.beginPath(); s.arc(cx + b.x * PIX * pz, cy + b.y * PIX * pz, r, 0, 2 * Math.PI); s.stroke() })
   }
+}
+
+/*
+ * G.shadow, at these rules. General relativity's critical impact parameter is 3√3 GM/c². Under these rules a ray goes straight
+ * (G/c) and nothing derived bends it, so a ray is caught only if it meets the body: the critical parameter is the body's own
+ * edge. The most compact body there is, one point lighting all its ways each tick, sends 24 rays a tick (its mass) and its edge
+ * is half a step out; in GM/c² - G a tick (derivations/G.md, gravity.newton) times that mass, c a step a tick - that is the number.
+ */
+export const SHADOW = { GR: 3 * Math.sqrt(3), model: .5 / (1.24e-4 * 24) }
+function shadow(s: Ink2D, W: number, H: number) {
+  const SPAN = 12, cx = W / 2, cy = H / 2, k = Math.min(W, H) / (2 * SPAN), CRIT = [SHADOW.GR, SHADOW.model]
+  s.globalAlpha = 1; s.fillStyle = BACK; s.fillRect(0, 0, W, H); s.lineWidth = 1.6
+  for (const side of [0, 1]) {
+    const crit = CRIT[side], from = side === 0 ? Math.PI / 2 : -Math.PI / 2
+    for (let px = Math.floor(Math.hypot(cx, cy)) + 1; px >= 0; px--) {
+      const b = px / k; let colour = 'rgb(0,0,0)'
+      if (b >= crit) { const ring = Math.max(0, 1 - Math.abs(b - crit) / .45), glow = .3 * Math.min(1, 3.2 / (b - crit + 1.6)), v = Math.min(1, ring * .95 + glow); colour = `rgb(${Math.round(Math.min(255, 8 + v * 250))},${Math.round(Math.min(255, 9 + v * 175))},${Math.round(Math.min(255, 13 + v * 105))})` }
+      s.strokeStyle = colour; s.beginPath(); s.arc(cx, cy, px, from, from + Math.PI); s.stroke()
+    }
+  }
+  s.strokeStyle = 'rgba(140,147,168,0.35)'; s.lineWidth = 1; s.beginPath(); s.moveTo(cx, 0); s.lineTo(cx, H); s.stroke()
+  s.setLineDash([3, 4]); s.strokeStyle = 'rgba(140,147,168,0.65)'
+  for (const side of [0, 1]) { const from = side === 0 ? Math.PI / 2 : -Math.PI / 2; s.beginPath(); s.arc(cx, cy, CRIT[side] * k, from, from + Math.PI); s.stroke() }
+  s.setLineDash([]); s.font = '11px system-ui, sans-serif'; s.fillStyle = 'rgba(140,147,168,0.9)'
+  s.textAlign = 'right'; s.fillText(`general relativity · ${CRIT[0].toFixed(3)} m̄`, cx - 10, H - 12)
+  s.textAlign = 'left'; s.fillText(`this model · ${CRIT[1].toFixed(3)} m̄`, cx + 10, H - 12)
 }
