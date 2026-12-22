@@ -737,3 +737,18 @@ Editor commits 26d579c9, 05dd17d6: two new words for rules, on rays AND field, a
 - NEW: DISCRETE AND CONTINUOUS DISAGREE for the automaton reading with a bright body: lit .30-.31 (rays) vs .21 (field); the field's record is flat past
   R4-R5 (no 1/R tail). They agree exactly for a dark body. In G's pass order (Gravity 1) they agree to 2.5%. The field averages each way on its own and so
   loses the beat's timing, which is what the rays carry here: the 1/R record is a correlation effect, out of reach of a one-way mean field.
+
+### Why the levels disagreed: the `was` reading orders the vacuum (2026-12-22 night, editor project Gravity 5 = 481845790d)
+Not a correlation the field misses in general: the automaton creation (`!r.active & !r.was.active`) has a second, dead state, and the rays fall into it.
+- Rays, empty box, start 2% lit: lit .20 (= field .202) to tick ~100, then lit .33: every ray on ONE of the two interleaved halves of BCC8, the halves
+  swapping each tick, almost no folds, no creation, no annihilation (a streaming gas). Same in boxes 24, 32, 40. The field from an even start stays on
+  the balanced state; it is unstable there (a start tilted between the halves grows, slowly), and started ordered both levels hold lit .330.
+- With G's own creation (`every(r => !r.active)`, the beat) from 2% lit, both levels settle in G's dynamic vacuum and stay: rays lit .363, folds 4.3,
+  folded .43; field .353, 3.5. From all lit: the perfect beat, .75 on both.
+- In that vacuum a body's net outward flow is conserved, out x R^2 flat from R3 to R16: field 1.12 / .30 / .062 at brightness 1 / .25 / .05, rays the
+  same within noise. Linear in brightness, from the rules alone: /1 takes one ray each way, /2 lights every way, so neither changes the net flow.
+- Everything else the body leaves is not linear: held folds and lit change ~brightness^1.6-2.1 and fall faster than 1/R^2; the annihilation rate drops
+  near the body. The annihilation dipole round a second body B points AWAY from A, ~bright_A^2, the same for B at .1 and .25, ~D^-4.5 (D 8, 12, 16).
+  So "steered toward the most annihilated space" repels and does not see B's mass. The only 1/R^2, mass-linear thing is the flow itself.
+- The field's remaining fault: in a streaming vacuum it keeps creating at Π(1-ρ) per point (independent ways), while the rays fill every empty point once
+  and for all; a small fold floor (.35 a point by tick 500, box 48) the rays do not have.
