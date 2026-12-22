@@ -23,6 +23,9 @@ for (const name of NAMES) for (const [geometry, carried] of [['BCC8', 'goes alon
   let far = 0; for (const s of a.species) for (let i = 0; i < a.of.f0.length; i++) far = Math.max(far, Math.abs(a.of[s.name][i] - b.of[s.name][i]))
   // Evenly spread ways can be equally good to be steered onto, and the card, which rounds sooner, then picks the other one.
   const near = name === 'XOR+XOR' && geometry === 'ways' ? 2e-2 : 1e-3
+  // A body of many points is pushed by all of them: on the card each point keeps its own share and the body gathers them, so none is lost.
+  let pushed = 0; for (let i = 0; i < a.of.push.length; i++) pushed = Math.max(pushed, Math.abs(a.of.push[i] - b.of.push[i])); for (let i = 0; i < a.world.of.momentum.length; i++) pushed = Math.max(pushed, Math.abs(a.world.of.momentum[i] - b.world.of.momentum[i]))
+  if (!(pushed < 1e-3)) bad++; console.log(pushed < 1e-3 ? '✔' : '✖', `the push on its bodies: at most ${pushed.toExponential(1)} apart`)
   if (!(far < near)) bad++; console.log(far < near ? '✔' : '✖', `the field of ${name}, ${geometry}, ${carried}: at most ${far.toExponential(1)} apart after ${T} ticks, ${(a.count() / a.of.f0.length).toFixed(3)} lit; CPU ${cpu.toFixed(0)} ms, card ${card.toFixed(0)} ms`); d.end()
 }
 if (bad) Deno.exit(1)
