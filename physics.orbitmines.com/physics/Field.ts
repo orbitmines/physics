@@ -32,7 +32,7 @@ export class Field {
     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
     this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8]]
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W]]
     let at = 0; for (const [n, length] of lists) { this.layout[n] = { at, length }; at += length }
     this.reals = new Float32Array(at); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
     if (s.weight) this.of.tap_weight.set(s.weight)
@@ -107,10 +107,34 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         if (readings.folds === 'standing points' && T === 1) kernels.push({ name: `${name}_back`, over: 'points', rule: t.rule, text: `if source[n] < 0 {\na := away[n]\nh := a / max(real(0.000001), 1 - a)\naway[n] = max(real(0), a - dark[n] * (a + (1 - a) * (1 - exp(0 - h))))\n}` })
         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `none := dark[quotient(r, W)]\n${K1.map(i => t.lit[i + 1] ? `f${i}[r] = f${i}[r] + ${num(t.lit[i + 1])} * none` : '').filter(Boolean).join('\n')}\nheld[r] = held[r] * (1 - none)` })
       }
+      if (t.does === 'trade') {
+        // The trades keep how many rays a point has and where they head, and every one of them is tried each tick in an order that
+        // is no one's: what they leave is all else spread alike - the count over every way, plus the heading over the ways,
+        // ρ_d = N/W + o_d · M⁻¹ P, M = Σ o oᵀ the ways' own spread. (Kept within [0, 1]; the rays are counted alike on every kind.)
+        const o = (d: number) => [0, 1, 2].map(i => s.offset[d * 3 + i]), M = [0, 1, 2].map(i => [0, 1, 2].map(j => Array.from({ length: W }, (_, d) => o(d)[i] * o(d)[j]).reduce((a, b) => a + b, 0)))
+        const det = M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0])
+        const inv = (i: number, j: number) => { const r = [0, 1, 2].filter(x => x !== j), c = [0, 1, 2].filter(x => x !== i); return ((i + j) % 2 ? -1 : 1) * (M[r[0]][c[0]] * M[r[1]][c[1]] - M[r[0]][c[1]] * M[r[1]][c[0]]) / det }
+        const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`
+        kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nN = N + l\npx = px + l * real(offset[d * 3])\npy = py + l * real(offset[d * 3 + 1])\npz = pz + l * real(offset[d * 3 + 2])\n})
+bx_ := ${inv(0, 0)} * px + ${inv(0, 1)} * py + ${inv(0, 2)} * pz\nby_ := ${inv(1, 0)} * px + ${inv(1, 1)} * py + ${inv(1, 2)} * pz\nbz_ := ${inv(2, 0)} * px + ${inv(2, 1)} * py + ${inv(2, 2)} * pz
+Array.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nv := max(real(0), min(real(1), N / real(W) + real(offset[d * 3]) * bx_ + real(offset[d * 3 + 1]) * by_ + real(offset[d * 3 + 2]) * bz_))
+${K1.map(i => `f${i}[r] = l > 0.000001 ? f${i}[r] * v / l : v / real(${K1.length})`).join('\n')}\n})\n}` })
+      }
+      if (t.does === 'around') {
+        // A point lights the rays a step on along every line dark at it, all of them or none where one of those is lit already: it does,
+        // and line d is dark, at D_d T_d times, for every other line, (1 - D_l (1 - T_l)) - D the line dark here, T both rays it would
+        // light dark. What lands on a ray comes from the one point behind it.
+        const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`
+        kernels.push({ name: `${name}_gain`, over: 'points', rule: t.rule, text: `all := real(1)\nnone := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b {\nq := across[r]\no := across[b]\ndl := (1 - ${L('r')}) * (1 - ${L('b')})\nt1 := q >= 0 ? 1 - ${L('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${L('opposite[o]')} : real(1)\nall = all * (1 - dl * (1 - t1 * t2))\nnone = none * (1 - dl)\n}\n})
+made := there[n] == 1 ? max(real(0), all - none) : real(0)\nmade_at_[n] = made
+Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${L('r')}) * (1 - ${L('b')})\nt1 := q >= 0 ? 1 - ${L('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${L('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
+        kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nf0[r] = min(real(1), f0[r] + gain[r])\ngain[r] = real(0)\n}` })
+        if (t.back) kernels.push({ name: `${name}_back`, over: 'points', rule: t.rule, text: `if source[n] < 0 {\na := away[n]\nh := a / max(real(0.000001), 1 - a)\naway[n] = max(real(0), a - wdark[n] * (a + (1 - a) * (1 - exp(0 - h))))\n}` })
+      }
       if (t.does === 'send') {
         // The ray lit is the one a step on: seen from it, the body is a step back.
         const is = (chosen: Record<string, number>) => theory.carried.map(f => `choose_${f}[s * W + d] == ${chosen[f]}`).join(' & ') || '1 == 1'
-        kernels.push({ name, over: 'rays', rule: t.rule, text: `b := opposite[r]\n${T === 1 ? `Array.range(1).for(k => {\nq := across[b]\npart := real(1)` : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}
+        kernels.push({ name, over: 'rays', rule: t.rule, text: `b := opposite[r]\n${t.own ? `Array.range(1).for(k => {\nq := r\npart := real(1)` : T === 1 ? `Array.range(1).for(k => {\nq := across[b]\npart := real(1)` : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}
 if q >= 0 {\nm := quotient(max(q, 0), W)\ns := source[m]\nif s >= 0 {\nd := q - m * W\nif on[s] > 0 & moved[s] == 0 & gate[s * W + d] > 0 {\nsent := part * real(bright[s * W + d]) / 2147483647.5\n${K1.map(i => `x${i} := f${i}[r]`).join('\n')}\nx := max(real(0), 1 - (${K1.map(i => `x${i}`).join(' + ')}))
 ${t.by.map(({ chosen, after }) => `if ${is(chosen)} {\n${K1.map(i => `f${i}[r] = x${i} * (1 - sent) + sent * (${terms(after.map((row, x): [number, string] => [row[i + 1], x ? `x${x - 1}` : 'x']))})`).join('\n')}\n}`).join('\n')}\n}\n}\n}\n})` })
       }

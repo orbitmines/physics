@@ -73,7 +73,7 @@ function grid(setup: SpaceSetup): Space {
   if (!named && setup.geometry !== 'ways') throw new Error(`No lattice is called "${setup.geometry}". There is ${[...Object.keys(GEOMETRIES), 'ways', 'graph'].join(', ')}`)
   const D = named?.D ?? setup.dimension ?? 3, exact: Vector[] = named?.ways ?? headings(D, clamp(setup.ways ?? 24, 128)).map(v => v.map(c => c * fine) as Vector)
   // A ray stands on a place: a direction goes to the nearest one, its opposite to the opposite one.
-  const ways = exact.map(v => v.map(c => Math.sign(c) * Math.round(Math.abs(c) - 1e-9)) as Vector), back = opposites(exact), W = ways.length
+  const ways = exact.map(v => v.map(c => Math.sign(c) * Math.round(Math.abs(c) - 1e-9)) as Vector), back = named?.back ?? opposites(exact), W = ways.length
   const size = setup.size.map((n, i) => i < D ? clamp(n, 1_000_000) : 1) as Vector, low = size.map(n => -Math.floor(n / 2)), box = size[0] * size[1] * size[2]
   if (box * W > MOST * 8 || box > MOST) throw new Error(`${box.toLocaleString('en')} points is more than this can hold (${MOST.toLocaleString('en')})`)
   const cell = (x: number, y: number, z: number) => (x - low[0]) + size[0] * ((y - low[1]) + size[1] * (z - low[2]))

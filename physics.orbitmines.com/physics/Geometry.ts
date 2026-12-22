@@ -1,7 +1,7 @@
 // The ways out of a point, as Geometry.ray has them: every whole offset at a few distances. Or as many ways as asked, spread
 // evenly, for a space that is no lattice at all.
 export type Vector = [number, number, number]
-export type Geometry = { name: string, D: 1 | 2 | 3, ways: Vector[], about: string }
+export type Geometry = { name: string, D: 1 | 2 | 3, ways: Vector[], about: string, /** which way is straight behind which, where two ways point alike */ back?: number[] }
 
 export function shells(D: number, squared: number[]): Vector[] {
   const out: Vector[] = [], R = Math.ceil(Math.sqrt(Math.max(...squared))), over = (on: boolean) => on ? Array.from({ length: 2 * R + 1 }, (_, i) => i - R) : [0]
@@ -19,6 +19,10 @@ export const GEOMETRIES: Record<string, Geometry> = Object.fromEntries([
   lattice('FCC12', 3, [2], 'Cubes: through the edges'),
   lattice('CUBIC18', 3, [1, 2], 'Cubes: faces and edges'),
   lattice('CUBIC26', 3, [1, 2, 3], 'Cubes: faces, edges and corners'),
+  // The 12 ways (1,1,0) and the 6 ways (1,0,0) twice: sum x^4 = 3 sum x^2 y^2 over the ways, so heading is carried alike in every
+  // direction (_todo_/gravity-readings/small/keepways.c, n2 = 102). Way 23 - d is straight behind way d.
+  ((): Geometry => { const u: Vector[] = [[1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1], [1, 0, 0], [1, 0, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]]
+    return { name: 'EVEN24', D: 3, ways: [...u, ...u.slice().reverse().map(v => v.map(c => 0 - c) as Vector)], back: Array.from({ length: 24 }, (_, d) => 23 - d), about: 'Cubes: edges, and faces twice - heading carried alike every way' } })(),
 ].map(g => [g.name, g]))
 
 /** `count` directions, evenly spread, each with its opposite: `d` and `d + count / 2`. */

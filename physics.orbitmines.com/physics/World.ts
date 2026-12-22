@@ -62,7 +62,7 @@ export class World {
       if (!s.plan?.length) return ''; const sign = (d: number) => d < this.space.WAYS ? Math.sign(this.space.unit[d * 3]) : 0, all = 2147483647
       void all; return [`Array.range(W).for(d => {\ngate[s * W + d] = 0\n})`, ...s.plan.map((p, t) => { const on = [...Array(W).keys()].filter(d => (sign(d) > 0 && p.includes('+')) || (sign(d) < 0 && p.includes('-'))); return on.length ? `if tick == ${t} {\n${on.map(d => `gate[s * W + ${d}] = 1`).join('\n')}\n}` : '' })].filter(Boolean).join('\n')
     })
-    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, when, begins })
+    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, when, begins, trades: tradesOf(this.space) })
 
     let at = 0; const each = { ray: P * W, point: P, source: this.S, 'source way': this.S * W }
     for (const [name, shape] of Object.entries(lists(theory))) { const length = each[shape.over] * shape.each; this.layout[name] = { at, length }; at += length }
@@ -72,7 +72,7 @@ export class World {
     this.fixed = new Int32Array(at)
     for (const [name, l] of Object.entries(this.layout)) this.of[name] = this.state.subarray(l.at, l.at + l.length)
     for (const [name, l] of Object.entries(this.fixedLayout)) this.of[name] = this.fixed.subarray(l.at, l.at + l.length)
-    this.of.across.set(this.space.across); this.of.opposite.set(this.space.opposite); this.of.unit.set(this.space.unit); this.of.offset.set(this.space.offset)
+    if (this.of.trade_of) this.of.trade_of.set(tradesOf(this.space).flat().slice(0, this.of.trade_of.length)); this.of.across.set(this.space.across); this.of.opposite.set(this.space.opposite); this.of.unit.set(this.space.unit); this.of.offset.set(this.space.offset)
 
     const js = new JavaScript(), all: { kernel: Kernel, rule: number }[] = [...this.lowered.begin.map(kernel => ({ kernel, rule: -1 })), ...this.lowered.passes.flatMap((p, rule) => p.kernels.map(kernel => ({ kernel, rule })))]
     const names = Object.keys(this.of), code = `'use strict'; const P = ${P}, W = ${W}, S = ${this.S}, WAYS = ${this.space.WAYS}, seed = ${setup.seed | 0}; let tick = 0
@@ -189,3 +189,12 @@ export const HASHED = ['active', 'folds', 'into', 'source']
 
 export const SPACE: SpaceSetup = { geometry: 'BCC8', size: [24, 24, 24], ends: ['closed', 'closed', 'closed'] }
 export { AS_WRITTEN }
+
+/** Every trade of two ways for two others with the same sum, a point's ways being the space's own (Kernel.ts `trade`). */
+export function tradesOf(space: { W: number, offset: Int32Array, extra: boolean }): number[][] {
+  if (space.extra) return []
+  const W = space.W, o = (d: number) => [0, 1, 2].map(i => space.offset[d * 3 + i]), out: number[][] = []
+  for (let a = 0; a < W; a++) for (let b = a + 1; b < W; b++) for (let e = a + 1; e < W; e++) for (let f = e + 1; f < W; f++)
+    if (e !== b && f !== b && [0, 1, 2].every(i => o(a)[i] + o(b)[i] === o(e)[i] + o(f)[i])) out.push([a, b, e, f])
+  return out
+}

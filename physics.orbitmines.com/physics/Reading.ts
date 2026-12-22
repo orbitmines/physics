@@ -55,10 +55,14 @@ export class NoField extends Error {}
 // ---- Tables ----
 export type Meeting = { does: 'meet', rule: number, /** after[a][b]: what stands on a's way, so often. 0 is dark. */ after: number[][][], fold: number[][], /** Room made behind a, where that way is dark and where it is lit; and at its own point. */ behind: [number, number][][], own: number[][], beyond: number[][] }
 export type Making = { does: 'make', rule: number, lit: number[], grows: number, /** A point a source stands on makes too. */ sources: boolean, /** Only where nothing stood when the tick began as well (`was`). */ then: boolean }
-export type Sending = { does: 'send', rule: number, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][] }[] }
+export type Sending = { does: 'send', rule: number, /** it lights its own ray, not the one a step on */ own?: boolean, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][] }[] }
 export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][] }
 export type Carrying = { does: 'carry', rule: number }
-export type Table = Meeting | Making | Sending | Moving | Carrying
+/** Two lit ways for two dark ones with the same sum (Kernel.ts `trade`). */
+export type Trading = { does: 'trade', rule: number }
+/** A point lights the rays a step on along every line dark at it (Kernel.ts `lights_around`); `back`: and hands a point back. */
+export type Around = { does: 'around', rule: number, back: boolean }
+export type Table = Meeting | Making | Sending | Moving | Carrying | Trading | Around
 /** What each rule does to how likely each kind of ray is. Throws where a rule is more than a field can say, and says why. */
 export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: number): { kinds: Kind[], tables: Table[] } {
   const every = kinds(theory, true), K = every.length, of = (k: Kind | null) => k ? 1 + every.findIndex(x => same(x, k)) : 0, out: Table[] = []
@@ -81,6 +85,8 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
       } }
       out.push(t); return
     }
+    if (rule.over === 'Vertex' && words.includes('trade')) { out.push({ does: 'trade', rule: i }); return }
+    if (rule.over === 'Vertex' && words.includes('lights_around')) { out.push({ does: 'around', rule: i, back: words.includes('unfold') }); return }
     if (rule.over === 'Vertex') {
       const p = patch(small(theory, readings, { space: { geometry: 'SQUARE4', size: [5, 5, 1], ends: ['closed', 'closed', 'closed'] } })), { of: l, space: s } = p.world, n = s.index('0,0,0'), mine = p.mine = i => i === n || Math.floor(i / s.W) === n, fill = () => { for (let r = 0; r < s.P * s.W; r++) if (Math.floor(r / s.W) !== n) p.put(r, every[0]) }
       void mine; const lit = zero(K + 1); let grows = 0
@@ -96,11 +102,11 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
     if (words.includes('emits')) {
       const by: Sending['by'] = []
       for (const chosen of kinds(theory)) {
-        const p = patch(small(theory, readings, { sources: [{ points: { at: ['0,0,0'] }, bright: 'x > 0', polarity: String(chosen.polarity ?? 1), charge: String(chosen.charge ?? 0) }] })), s = p.world.space, r = s.index('0,0,0') * 2 + (s.unit[0] > 0 ? 0 : 1), to = s.opposite[s.across[r]], after: number[][] = []
+        const p = patch(small(theory, readings, { sources: [{ points: { at: ['0,0,0'] }, bright: 'x > 0', polarity: String(chosen.polarity ?? 1), charge: String(chosen.charge ?? 0) }] })), s = p.world.space, r = s.index('0,0,0') * 2 + (s.unit[0] > 0 ? 0 : 1), to = words.includes('steps') ? s.opposite[s.across[r]] : r, after: number[][] = []
         for (let x = 0; x <= K; x++) { const row = zero(K + 1); p.each(i, m, () => p.put(to, x ? every[x - 1] : null), w => { row[of(p.got(to))] += w }); after.push(row) }
         by.push({ chosen, after })
       }
-      out.push({ does: 'send', rule: i, by }); return
+      out.push({ does: 'send', rule: i, by, own: !words.includes('steps') }); return
     }
     if (words.includes('hand')) {
       if (settle < 0) throw new NoField(`${rule.id} ${rule.name} hands rays on, but no rule lets them arrive: \`x.settle\``)
