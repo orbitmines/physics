@@ -293,3 +293,7 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 /* a law wider than its column scrolls inside itself; the column never scrolls sideways */
 aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; scrollbar-width: thin }
 .key { left: calc(var(--room-l, 0px) + 10px) }
+/* the tools, at the left edge of the world, as in a drawing program */
+.toolstrip { position: absolute; left: calc(var(--room-l, 0px) + 8px); top: 62px; display: flex; flex-direction: column; gap: 2px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; z-index: 3 }
+.toolstrip button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--soft); cursor: pointer }
+.toolstrip button:hover { background: #ffffff12; color: var(--text, #fff) } .toolstrip button.on { background: #4a3111f0; color: var(--on) }
