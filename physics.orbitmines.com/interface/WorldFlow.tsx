@@ -7,12 +7,14 @@
 import { useEffect, useState } from 'react'
 import type { Link } from './Link.ts'
 import type { View } from './View.ts'
-import { lookOf, rulesOf, sourcesOf } from '../session/Session.ts'
+import { lookOf, readingsOf, rulesOf, sourcesOf } from '../session/Session.ts'
 import { STRIP, onLine } from '../session/Strip.ts'
 import { Numbers, Seen, type Pick } from './Panels.tsx'
 import { Data } from './Data.tsx'
 import { Stage, Tile } from './Flow.tsx'
 import { Icon } from './parts.tsx'
+import { Open as ReadAs, SAYS } from './Rules.tsx'
+import { READINGS, type Readings } from '../physics/Kernel.ts'
 import { BeginsTile, BodyTile, RunAs, SeenTiles, SpaceTile, TimeTile, addBody } from './WorldTiles.tsx'
 
 export function WorldFlow({ link, pick, view, rules, body, setBody, data, setData, at, title, opened }: { /** Which tile is open, told the page (so the world shows handles for it). */ opened?: (k: string) => void,
@@ -34,6 +36,7 @@ export function WorldFlow({ link, pick, view, rules, body, setBody, data, setDat
     </Stage>
     <Stage name="Run by" icon="run">
       <Tile icon="rules" name={`${on.length} ${on.length === 1 ? 'rule' : 'rules'}`} sub={rules.shown ? 'on the left: click one to open it' : 'show them on the left'} act={rules.show} />
+      <Tile icon="rule" name="What the rules leave open" sub={(() => { const r = readingsOf(graph, id), off = (Object.keys(SAYS) as (keyof Readings)[]).filter(k => r[k] !== READINGS[k][0]); return off.length ? off.map(k => `${SAYS[k][0]}: ${SAYS[k][1][r[k] as string] ?? r[k]}`).join(' · ') : 'each read as G is written' })()} {...tile('readings')}><ReadAs link={link} readings={readingsOf(graph, id)} /></Tile>
       <RunAs link={link} />
     </Stage>
     <Stage name="Seen as" icon="eye">

@@ -38,9 +38,9 @@ Ordered within each part by how much it is in the way.
 - [x] The rules' order by dragging a card's name onto another.
 - [x] A rule's name written in place (double click its name).
 - [ ] New rule from a picture: draw before and after on the stage, the rule written from it.
-- [ ] Readings (*what the rules leave open*) as tiles in the rule's flow, each with a picture of what it changes.
+- [x] What the rules leave open: a tile in the world's *Run by*, saying which are read otherwise; out of the bottom of the rules list.
 - [ ] A theory kept, renamed, removed and compared with another (which rules differ, which theorems come out differently).
-- [ ] Data: a column plotted against another, chosen by dragging names onto axes.
+- [x] ~~Data: a column against another~~: there already (Plot, *across* and *up*).
 - [x] Measurements kept with the project (eight, newest first), seen by anyone who opens it; each forgotten by hand.
 - [ ] Two projects side by side, the same tick in both.
 

@@ -38,7 +38,6 @@ export function Rules({ link, now, opened, open, theorem, openTheorem }: { link:
       {entries.map((e, i) => <Card key={e[0]} link={link} t={t} entry={e} entries={entries} i={i} readings={readings} opened={opened === e[0]} onStage={open ? () => open(opened === e[0] ? null : e[0]) : undefined} now={e[1].on !== false && entries.slice(0, i).filter(x => x[1].on !== false).length === now} />)}
       {adding ? <div className="chips wide">{NEW.map(n => <button type="button" className="chip" key={n.name} onClick={() => { const program = read.rule(n.text); setAdding(false); link.done(`added ${program.id}`, graph.set(`${id}/theory/rules/${key()}`, { program, order: entries.length, on: true } as unknown as Value)) }}>{n.name}</button>)}</div> : <Button icon="add" small title="Another rule" act={() => setAdding(true)}>Another rule</Button>}
       <Describe link={link} kind="newrule" />
-      <Open link={link} readings={readings} />
       {openTheorem && <Follows link={link} opened={theorem ?? null} open={openTheorem} />}
     </>}
   </div>
@@ -110,12 +109,12 @@ function Proved({ link, text }: { link: Link, text: string }) {
       {shown.map(a => <section key={a.id} title={a.asks}><h3>{a.id}</h3>{a.asks && <small>{a.asks}</small>}<div>{law(a.says, a.law)}</div>{a.differs && <div className="was"><small>under G </small>{law(a.was, a.wasLaw)}</div>}</section>)}</>}
   </div>
 }
-const SAYS: Record<keyof Readings, [string, Record<string, string>]> = {
+export const SAYS: Record<keyof Readings, [string, Record<string, string>]> = {
   holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going' }],
   lights: ['A body lights', { 'its points': 'its own points', 'all it holds': 'all it holds' }], folds: ['What folds', { 'standing points': 'standing points', 'all it holds': 'all a point holds' }], grows: ['Creation with nothing to give back', { yes: 'makes space', no: 'does not' }],
 }
-function Open({ link, readings }: { link: Link, readings: Readings }) {
-  return <details className="open"><summary>What the rules leave open</summary>{(Object.keys(SAYS) as (keyof Readings)[]).map(k => <One key={k} label={SAYS[k][0]} value={readings[k] as string} of={(READINGS[k] as string[]).map((v, i) => [v, SAYS[k][1][v], i ? undefined : 'As G is written'] as const)} set={v => link.done(`read "${SAYS[k][0]}" another way`, link.graph.set(`${link.id}/readings`, { ...readings, [k]: v }))} />)}</details>
+export function Open({ link, readings }: { link: Link, readings: Readings }) {
+  return <div className="open">{(Object.keys(SAYS) as (keyof Readings)[]).map(k => <One key={k} label={SAYS[k][0]} value={readings[k] as string} of={(READINGS[k] as string[]).map((v, i) => [v, SAYS[k][1][v], i ? undefined : 'As G is written'] as const)} set={v => link.done(`read "${SAYS[k][0]}" another way`, link.graph.set(`${link.id}/readings`, { ...readings, [k]: v }))} />)}<p className="hint">Each is a place where G's text can be read more than one way; the first is as it is written.</p></div>
 }
 
 // ---- Drawings that are changed by hand ----
