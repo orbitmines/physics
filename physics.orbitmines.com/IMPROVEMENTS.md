@@ -1,0 +1,61 @@
+# Improvements: a working list
+
+What would make the editor complete, quicker to use and smaller. Each line is a change to make, not a wish; ticked when it is in.
+Ordered within each part by how much it is in the way.
+
+## Bloat and what is wrong
+
+- [x] Side panels said their name twice (header and again under it).
+- [x] Projects were a grid of large cards: a list now, one row each, sticky group names.
+- [x] The home session offered *remove*.
+- [x] A session's thumbnail was a black box until it had been open eight seconds (a blank frame is never kept): it says so now.
+- [x] The caption over the stage (*A ball sending + from its top…*) still speaks of the shape it had after space changes dimension: say it only until something is changed, and let it be written in place (it is the project's description).
+- [x] *Take it with you* showed a whole program as text in the panel: the code view was to go; keep the downloads and the "run it here" check, show the text only when asked.
+- [ ] *The project* panel lists every file of the repository as a grid: a tree that folds, the files a picture is made of first.
+- [ ] Two ways to the same rules: the *Theories* button and the *As text* tab both show the whole theory as text. One place.
+- [ ] The *Proved* tab and a theorem's flow both prove again: one place, the theorem's flow, with the tab showing what differs.
+- [ ] Old panel code no longer reached (Bodies, Space, Start panels were removed; check what else is unreachable: `Seen` and `Points` in Panels.tsx are only half used).
+- [ ] The play bar shows *1 drawn · 24 a second* for a still picture: hide time for what does not move.
+- [ ] The legend at the bottom left (+ −) floats apart from what it explains: put it in the *Seen as* tile of the points.
+- [ ] The *only where* chip at the bottom left repeats the *Inside* tile: one place.
+- [ ] `dataOpen` / `body` / `ruleOpen` / `theoremOpen` / `panel` / `talk` / `from` are each their own state in main.tsx: one "what is open" so that Esc, the path in the top bar and the back button always agree.
+- [ ] main.tsx is 42 kB in a few long lines: split by part (stage, top bar, dial, keys).
+
+## Total control
+
+- [ ] Every number in a tile can be scrubbed, typed, and reset to what it was (double click).
+- [ ] Every tile: right click gives the same dial as on the stage (copy, take away, reset, ask about it).
+- [ ] Undo and redo in the top bar, with what they would take back written in their title.
+- [ ] A key for everything, and `?` shows them all, drawn on a picture of the screen.
+- [ ] The speed of playing scrubbed in place (*8 a second*), and a tick typed to go to.
+- [ ] Things done by hand marked on the play bar where they happen; clicked, the stage goes there.
+- [ ] Camera: views kept by name (*from above*, *along x*), and the view kept with the project.
+- [ ] Selections kept by name, used anywhere a formula of points is asked for.
+- [ ] Each body: duplicate, mirror (along each axis there is), and turn over its sign, from its dial.
+- [ ] A body's momentum as an arrow dragged out of it on the stage.
+- [ ] Space's edge dragged on the stage to grow it along that axis.
+- [ ] A picture's bodies dragged on the picture.
+- [ ] The rules' order by dragging the cards.
+- [ ] A rule's name and id written in place on its card.
+- [ ] New rule from a picture: draw before and after on the stage, the rule written from it.
+- [ ] Readings (*what the rules leave open*) as tiles in the rule's flow, each with a picture of what it changes.
+- [ ] A theory kept, renamed, removed and compared with another (which rules differ, which theorems come out differently).
+- [ ] Data: a column plotted against another, chosen by dragging names onto axes.
+- [ ] Measurements kept with the project, not lost when the page is closed.
+- [ ] Two projects side by side, the same tick in both.
+
+## Quicker to use
+
+- [ ] Opening a project goes straight to what it is (a picture to its picture, a world to its world) with nothing drawn first that is then replaced.
+- [ ] The find box (Ctrl K) finds projects, rules, theorems, tiles, layers and files, and goes there.
+- [ ] Tiles remember which are open per project.
+- [ ] The left and right columns can be made wider or narrower by dragging their edge.
+- [ ] Long lists (theorems, layers, cases) are found by typing.
+- [ ] Every action says what it did in one line that can be undone from there.
+- [ ] A changed tile shows a small dot until it is seen again, so changes made by others or by the model are found.
+
+## The model
+
+- [ ] What the model is doing shown on the tile it is changing, as it changes it.
+- [ ] *Say what it should be* remembers what was asked per tile, with the answer.
+- [ ] The model can be asked to explain anything chosen on the stage, a layer, a mark, a step of a derivation.
