@@ -430,7 +430,7 @@ ${best} = along\n${side} = over\n${to} = ${n} * W + e2
           if (v.construct !== 'binary' || !'+-'.includes(v.operator) || line(v.left) !== line(t)) return this.no('Momentum is added to: `s.momentum = s.momentum - x.ray.along`')
           const by = this.expression(v.right); if (by.is !== 'along') return this.no('Momentum is what a ray\'s way is along')
           const d = this.hold(`${by.r} - quotient(${by.r}, W) * W`)
-          this.when(`${on.s} >= 0`, () => { for (const i of [0, 1, 2]) this.out.push(`momentum[${on.s} * 3 + ${i}] = momentum[${on.s} * 3 + ${i}] + ${v.operator === '-' ? '0 - ' : ''}offset[UNIT(${by.r}, ${d}) * 3 + ${i}]`) })
+          this.when(`${on.s} >= 0`, () => { for (const i of [0, 1, 2]) this.out.push(`momentum[${on.s} * 3 + ${i}] = momentum[${on.s} * 3 + ${i}] ${v.operator} offset[UNIT(${by.r}, ${d}) * 3 + ${i}]`) })
           return
         }
         const f = this.field(t.name); if (!f) return this.no(`"${t.name}" can't be given a value: this theory's rays have ${this.theory.fields.map(x => x.name).join(', ') || 'nothing more'}`)

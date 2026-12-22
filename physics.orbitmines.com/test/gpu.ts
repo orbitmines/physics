@@ -11,7 +11,8 @@ for (const name of NAMES) for (const more of [{}, { holds: 'many' }, { holds: 'x
     sources: [{ points: { where: 'r < 3' }, bright: '.5', polarity: 'sign(z)', charge: '1' }, { points: { at: ['4,4,0'] }, bright: '.3', moves: true, momentum: [3, 0, 0], mass: 6 }] }
   const a = new World(setup), b = new World(setup), d = await Device.of(b, gpu); if (!d) throw new Error('Too large')
   const T = 40; let t = performance.now(); a.run(T); const cpu = performance.now() - t; t = performance.now(); d.run(T); await d.get(); const card = performance.now() - t
-  const same = a.hash() === b.hash(); if (!same) bad++
+  // What the bodies carry is added to by many rays at once: on the card that must be one add, not the last one written.
+  const same = a.hash() === b.hash() && a.of.momentum.every((v, i) => v === b.of.momentum[i]); if (!same) bad++
   console.log(same ? '✔' : '✖', name, JSON.stringify(more), `${a.space.P} points, ${T} ticks: CPU ${cpu.toFixed(0)} ms, card ${card.toFixed(0)} ms`); d.end()
 }
 // A body pushed where its points sink (`is pushed`) is moved on the card by the field's own mean, as on the CPU.
