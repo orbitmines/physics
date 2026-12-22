@@ -261,3 +261,5 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .time .line .mark { position: absolute; top: -6px; width: 9px; height: 9px; padding: 0; border: 2px solid #0e0e16; border-radius: 5px; background: #6fe9a0; transform: translateX(-4px); cursor: pointer; z-index: 1 }
 .time .line .mark:hover { background: #fff; transform: translateX(-4px) scale(1.3) }
 .now .scrub { font-weight: 700; font-size: 14px; text-align: right }
+.card.over { box-shadow: 0 -3px 0 #ffa02a } .rule-name[draggable=true] { cursor: grab }
+.rule-name-input { flex: 1; min-width: 0; font: inherit; font-weight: 600; background: #ffffff10; border: 1px solid #ffa02a90; border-radius: 5px; color: inherit; padding: 2px 6px }

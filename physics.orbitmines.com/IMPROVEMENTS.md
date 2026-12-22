@@ -35,8 +35,8 @@ Ordered within each part by how much it is in the way.
 - [ ] A body's momentum as an arrow dragged out of it on the stage.
 - [ ] Space's edge dragged on the stage to grow it along that axis.
 - [ ] A picture's bodies dragged on the picture.
-- [ ] The rules' order by dragging the cards.
-- [ ] A rule's name and id written in place on its card.
+- [x] The rules' order by dragging a card's name onto another.
+- [x] A rule's name written in place (double click its name).
 - [ ] New rule from a picture: draw before and after on the stage, the rule written from it.
 - [ ] Readings (*what the rules leave open*) as tiles in the rule's flow, each with a picture of what it changes.
 - [ ] A theory kept, renamed, removed and compared with another (which rules differ, which theorems come out differently).
