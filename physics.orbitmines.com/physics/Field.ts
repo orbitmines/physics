@@ -145,6 +145,12 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
           joined += rest.map(j => `m${n}${j} := ${terms(side(left).flatMap(([a, x]) => side(g).map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n'; left = `m${n}`
         }
         kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\nb := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${gathered}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}` })
+        if (readings.meets === 'on a point too') {
+          // Two rays that land on one point from opposite sides meet there (Kernel.ts, `meets`): each arrival stays only where the
+          // opposite one does not come, and what met is counted as lost, as across an edge (half a meeting at each of its two rays).
+          const G = (x: string) => K1.map(i => `g${i}[${x}]`).join(' + ')
+          kernels.push({ name: `${name}_meet`, over: 'points', rule: t.rule, text: `Array.range(W).for(d => {\nr := n * W + d\no := opposite[r]\nif o > r {\na := ${G('r')}\nb := ${G('o')}\n${K1.map(i => `g${i}[r] = g${i}[r] * (1 - b)\ng${i}[o] = g${i}[o] * (1 - a)`).join('\n')}\nlost[n] = lost[n] + a * b\n}\n})` })
+        }
         copy(name, t.rule)
       }
     }

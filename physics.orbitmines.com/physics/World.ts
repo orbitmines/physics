@@ -18,7 +18,7 @@ export type SourceSetup = {
    * others, each surely; after its last, none. As the repository's Scripted source chooses (Source.ray).
    */
   plan?: string[]
-  mass?: number, moves?: boolean, momentum?: [number, number, number]
+  /** Left out: how often it sends a ray a tick. */ mass?: number, moves?: boolean, momentum?: [number, number, number]
 }
 export type Event = { tick: number, edit: Edit }
 export type Setup = {
@@ -98,6 +98,13 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
         of.bright[k * W + d] = s.plan?.length ? 2147483647 : chance(formula(s.bright || '0', undefined, 0.01).of(...v))
         for (const f of theory.carried) of[`choose_${f}`][k * W + d] = Math.max(least(f), Math.min(most(f), Math.round(formula(s[f as 'polarity'] ?? (f === 'charge' ? '0' : '1'), undefined, 0.01).of(...v)) || (least(f) < 0 && !theory.fields.find(x => x.name === f)!.values.includes(0) ? 1 : 0)))
       }
+    })
+    // A body's mass is how often it sends a ray a tick (the Physics page: "mass is simply how many of these rays we're able to emit
+    // from a source"): the chance of each way out of it, summed over its ways that lead off the body. A mass given by hand stands instead.
+    sources.forEach((s, k) => {
+      if (s.mass != null) return
+      let sends = 0; for (let n = 0; n < P; n++) if (of.source[n] === k) for (let d = 0; d < W; d++) { const o = this.space.across[n * W + d]; if (o < 0 || of.source[Math.floor(o / W)] !== k) sends += of.bright[k * W + d] / 2147483647 }
+      of.mass[k] = Math.max(1, Math.min(20000, Math.round(sends)))
     })
     if (start?.lit?.trim()) {
       const lit = formula(start.lit, undefined, this.space.step / 2), signs = theory.carried.map(f => ({ f, of: start[f as 'polarity']?.trim() ? formula(start[f as 'polarity']!, undefined, 0.01) : undefined }))

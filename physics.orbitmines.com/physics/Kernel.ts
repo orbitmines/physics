@@ -22,11 +22,13 @@ export type Readings = {
   folds: 'standing points' | 'all it holds'
   /** Whether a lone creation with nothing to hand back makes room at the edge of space. */
   grows: 'yes' | 'no'
+  /** Where two rays meet: only facing across an edge, or also landing on one point from opposite sides. */
+  meets: 'across an edge' | 'on a point too'
 }
-export const AS_WRITTEN: Readings = { holds: 'one', carried: 'goes along', lights: 'its points', folds: 'standing points', grows: 'yes' }
+export const AS_WRITTEN: Readings = { holds: 'one', carried: 'goes along', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge' }
 export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
   holds: ['one', 'many', 'xor'], carried: ['goes along', 'stays', 'goes along and keeps going', 'is pushed'], lights: ['its points', 'all it holds'],
-  folds: ['standing points', 'all it holds'], grows: ['yes', 'no'],
+  folds: ['standing points', 'all it holds'], grows: ['yes', 'no'], meets: ['across an edge', 'on a point too'],
 }
 
 export type Shape = { over: 'ray' | 'point' | 'source' | 'source way', each: number }
@@ -82,7 +84,7 @@ export const WORDS: Record<string, Record<string, string>> = {
 /** Draws that are not the rule's own: which end of an edge is called which, and which of two folds goes first. */
 export const FLIP = 15, COIN = 14
 /** What a rule's program touches, and so what has to be made so when its pass is over. */
-type Touched = { light?: true, fields?: true, folds?: true, returns?: true }
+type Touched = { light?: true, fields?: true, folds?: true, returns?: true, lands?: true }
 
 class Lowering {
   readonly out: string[] = []
@@ -282,7 +284,7 @@ class Lowering {
   /** One more point of space at m: held by whatever holds m as well, all the way up (`density` counts all a point holds). */
   private grown(m: string) { const k = this.fresh(); return `${k} := ${m}\nArray.range(64).for(i => {\nif ${k} >= 0 {\ndensity[${k}] = density[${k}] + 1\n${k} = into[${k}]\n}\n})` }
   land(r: string, to: string) {
-    this.makes = true
+    this.makes = true; this.touched.lands = true
     this.when(`${to} >= 0`, () => {
       this.out.push(`arriving[${to}] = arriving[${to}] + active[${r}]`, `came[${to}] = ${r} + 1`)
       for (const f of this.theory.carried) this.out.push(`arriving_${f}[${to}] = arriving_${f}[${to}] + ${f}[${r}]`)
@@ -481,6 +483,20 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
   else if (rule.over === 'Source') out.push(K(name, 'sources', body))
   else out.push(K(name, rule.over === 'Vertex' ? 'points' : 'rays', `if there[${rule.over === 'Vertex' ? 'n' : 'quotient(r, W)'}] == 1 {\n${body}\n}`))
 
+  // Two rays that step onto one point from opposite sides in the same tick meet there, as two facing across an edge do (the user,
+  // 2026-12-08, and the Physics page: "when two rays meet, they annihilate"). The point they meet on is the one neutral point a meeting
+  // leaves, so nothing folds. Read off one point's own ways, and only rays that came over an edge, never a pair a point made itself.
+  if (readings.meets === 'on a point too' && rule.over === 'Ray' && l.touched.lands) out.push(K(`${name}_meet`, 'points', `Array.range(W).for(d => {
+r := n * W + d
+o := opposite[r]
+if o > r & arriving[r] > 0 & arriving[o] > 0 & came[r] > 0 & came[o] > 0 {
+if quotient(came[r] - 1, W) != n & quotient(came[o] - 1, W) != n {
+arriving[r] = 0
+arriving[o] = 0
+met[n] = met[n] + 2
+}
+}
+})`))
   // The pass is over: what it put aside is made so.
   if (l.makes) out.push(K(`${name}_there`, 'points', 'if there[n] == 2 {\nthere[n] = 1\n}'))
   if (l.touched.light || l.touched.fields) {

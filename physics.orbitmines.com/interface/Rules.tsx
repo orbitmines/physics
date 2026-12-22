@@ -120,7 +120,7 @@ function Warnings({ link, t, openTheorem }: { link: Link, t: Theory, openTheorem
     {off.length > 5 && <button type="button" className="link" onClick={() => setAll(!all)}>{all ? 'fewer' : `all ${off.length}`}</button>}</div>
 }
 export const SAYS: Record<keyof Readings, [string, Record<string, string>]> = {
-  holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going', 'is pushed': 'stays whole, pushed where it sank' }],
+  holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going', 'is pushed': 'stays whole, pushed where it sank' }], meets: ['Two rays meet', { 'across an edge': 'facing across an edge', 'on a point too': 'also landing on one point' }],
   lights: ['A body lights', { 'its points': 'its own points', 'all it holds': 'all it holds' }], folds: ['What folds', { 'standing points': 'standing points', 'all it holds': 'all a point holds' }], grows: ['Creation with nothing to give back', { yes: 'makes space', no: 'does not' }],
 }
 export function Open({ link, readings }: { link: Link, readings: Readings }) {
