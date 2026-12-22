@@ -10,9 +10,9 @@ const round = (x: number) => Number.isFinite(x) ? +x.toPrecision(6) : 0
 
 export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
   const started = performance.now(), seeds = Math.max(1, Math.min(200, Math.round(ask.seeds ?? 1))), level = ask.level ?? 'rays', runs = level === 'field' ? 1 : seeds, ticks = Math.max(0, Math.min(1e6, Math.round(ask.ticks))), every = Math.max(1, Math.round(ask.every ?? Math.max(1, ticks / 40))), from = ask.from ?? Math.floor(ticks / 2)
-  const all: Row[][] = [], shells = new Map<number, Row>(); let looked = 0, last!: World
+  const all: Row[][] = [], shells = new Map<number, Row>(); let looked = 0, last!: World, lastField: Field | undefined
   for (let k = 0; k < runs; k++) {
-    const world = new World({ ...setup, seed: (setup.seed + k * 7919) | 0 }), what = level === 'field' ? new Field(world) : world, { P, W, at, unit, extra, step } = world.space, rows: Row[] = []; last = world
+    const world = new World({ ...setup, seed: (setup.seed + k * 7919) | 0 }), what = level === 'field' ? new Field(world) : world, { P, W, at, unit, extra, step } = world.space, rows: Row[] = []; last = world; lastField = what instanceof Field ? what : undefined
     const middle = typeof ask.around === 'string' ? world.space.index(ask.around) : -1, o = middle >= 0 ? [...at.subarray(middle * 3, middle * 3 + 3)] : [0, 0, 0]; if (typeof ask.around === 'string' && middle < 0) throw new Error(`There is no point ${ask.around}`)
     const lit = (r: number, sign?: 'polarity' | 'charge') => { if (what instanceof Field) { let a = 0; for (const s of what.species) a += what.of[s.name][r] * (sign ? s.kind[sign] ?? 0 : 1); return a } return world.of.active[r] * (sign ? world.of[sign]?.[r] ?? 0 : 1) }
     const folds = what instanceof Field ? what.of.held : world.of.folds, field = (f: string) => setup.theory.carried.includes(f)
@@ -37,7 +37,7 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
     all.push(rows)
   }
   const rows = all[0].map((first, i) => Object.fromEntries(Object.keys(first).flatMap(k => { const xs = all.map(r => r[i][k]), mean = xs.reduce((a, x) => a + x, 0) / runs; return k === 'tick' || runs === 1 ? [[k, first[k]]] : [[k, round(mean)], [`${k}±`, round(Math.sqrt(xs.reduce((a, x) => a + (x - mean) ** 2, 0) / (runs - 1) / runs))]] })))
-  const { P, W, at } = last.space, bodies = setup.sources.map((_, s) => { const here = [...Array(P).keys()].filter(n => last.of.source[n] === s); return { source: s, points: here.length, at: [0, 1, 2].map(i => round(here.reduce((a, n) => a + at[n * 3 + i], 0) / Math.max(1, here.length))), momentum: [...last.of.momentum.subarray(s * 3, s * 3 + 3)] } })
+  const { P, W, at } = last.space, bodies = setup.sources.map((_, s) => { const here = [...Array(P).keys()].filter(n => last.of.source[n] === s); return { source: s, points: here.length, at: [0, 1, 2].map(i => round(here.reduce((a, n) => a + at[n * 3 + i], 0) / Math.max(1, here.length))), momentum: [0, 1, 2].map(i => last.of.momentum[s * 3 + i] + round(lastField?.of.push?.[s * 3 + i] ?? 0)) } })
   return {
     ticks, points: P, ways: W, level, rows, bodies, runs, seconds: round((performance.now() - started) / 1000), ...(level === 'rays' && runs === 1 ? { hash: last.hash() } : {}),
     ...(ask.around ? { shells: [...shells.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => ({ r: round(s.r / s.points), points: Math.round(s.points / Math.max(1, looked)), lit: round(s.lit / s.points), out: round(s.out / s.points), ...(setup.theory.carried.includes('polarity') ? { polarity: round(s.polarity / s.points) } : {}), ...(setup.theory.carried.includes('charge') ? { charge: round(s.charge / s.points) } : {}), folds: round(s.folds / s.points) })) } : {}),
