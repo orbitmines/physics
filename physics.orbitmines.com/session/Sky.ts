@@ -171,17 +171,43 @@ export function step(l: ReturnType<typeof lay>, dt: number) {
  */
 export type Shot = { film: string, myr: number, span: number, seconds: number, from_zoom: number, to_zoom: number, from_sun: number, to_sun: number, from_at: number, to_at: number, tilt: number, turn: number, solar?: boolean }
 const FPS = 60, FRAMES = 100, BACK = '#07080b', LIGHT_STARS = [.95, 2.4, 3.2]
-const films = new Map<string, { laid: ReturnType<typeof lay>, frames: Float32Array[], done: number, steps: number }>()
+/** A film's frames as they are made: each star's place in c-bar, and where each galaxy is (its middle and mass), frame by frame. */
+type Frame = { xy: Float32Array, galaxies: { x: number, y: number, mass: number }[] }
+type Film = { tags?: Int8Array, sun: number, frames: Frame[], asked: number, worker?: Worker, made?: Maker }
+const films = new Map<string, Film>()
 const smooth = (t: number) => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u) }
-/** The film's frame f (of 100), every star's place in c-bar, stepped to as it is first asked for. */
-function frameOf(shot: Shot, f: number) {
-  let film = films.get(shot.film)
-  if (!film) { const laid = lay(shot.film, shot.film.startsWith('collision') ? 60000 : 100000); film = { laid, frames: [], done: -1, steps: Math.max(1, Math.ceil(shot.myr / FRAMES / (shot.film.startsWith('collision') ? 4 : 1))) }; films.set(shot.film, film) }
-  while (film.done < f) {
-    if (film.done >= 0) for (let k = 0; k < film.steps; k++) step(film.laid, shot.myr / FRAMES / film.steps)
-    const xy = new Float32Array(film.laid.stars.length * 2); film.laid.stars.forEach((s, i) => { xy[2 * i] = s.x * PER_KPC; xy[2 * i + 1] = s.y * PER_KPC }); film.frames.push(xy); film.done++
+/** Laying the stars and stepping them, a frame at a time: what the worker does (sky.worker.ts), and the page where there is none. */
+export class Maker {
+  readonly laid: ReturnType<typeof lay>; readonly steps: number; readonly shot: Pick<Shot, 'film' | 'myr'>; done = -1
+  constructor(shot: Pick<Shot, "film" | "myr">) { this.shot = shot; this.laid = lay(shot.film, shot.film.startsWith('collision') ? 60000 : 100000); this.steps = Math.max(1, Math.ceil(shot.myr / FRAMES / (shot.film.startsWith('collision') ? 4 : 1))) }
+  get tags() { return Int8Array.from(this.laid.stars, s => s.tag) }
+  next(): Frame {
+    if (this.done >= 0) for (let k = 0; k < this.steps; k++) step(this.laid, this.shot.myr / FRAMES / this.steps)
+    const xy = new Float32Array(this.laid.stars.length * 2); this.laid.stars.forEach((s, i) => { xy[2 * i] = s.x * PER_KPC; xy[2 * i + 1] = s.y * PER_KPC }); this.done++
+    return { xy, galaxies: this.laid.galaxies.map(g => ({ x: g.x, y: g.y, mass: g.mass })) }
   }
-  return { xy: film.frames[f], laid: film.laid }
+}
+/** Told when more of a film is made, so what shows it draws again. */
+let again = () => { }
+export const whenMade = (f: () => void) => { again = f }
+/**
+ * The film's frame f (of 100), made as it is first asked for: on a page, by a worker of its own, so the page never waits on
+ * it - until it is there the latest made stands in, and nothing before the stars are laid; elsewhere, here and now.
+ */
+function frameOf(shot: Shot, f: number): { frame?: Frame, film: Film } {
+  let film = films.get(shot.film)
+  if (!film) {
+    film = { sun: -1, frames: [], asked: -1 }; films.set(shot.film, film)
+    const page = typeof window !== 'undefined' && typeof Worker !== 'undefined'
+    if (page) {
+      const w = new Worker(new URL('./sky.worker.ts', import.meta.url), { type: 'module' }), it = film; it.worker = w
+      w.onmessage = (e: MessageEvent<{ tags?: Int8Array, sun?: number, frame?: Frame }>) => { if (e.data.tags) { it.tags = e.data.tags; it.sun = e.data.sun! } if (e.data.frame) it.frames.push(e.data.frame); again() }
+      w.postMessage({ shot: { film: shot.film, myr: shot.myr } })
+    } else { const m = new Maker(shot); film.made = m; film.tags = m.tags; film.sun = m.laid.sun }
+  }
+  if (film.worker) { if (f > film.asked) { film.asked = f + 8; film.worker.postMessage({ upTo: film.asked }) } }
+  else while (film.frames.length <= f) film.frames.push(film.made!.next())
+  return { frame: film.frames[Math.min(f, film.frames.length - 1)], film }
 }
 let field: HTMLCanvasElement | OffscreenCanvas | undefined
 export function paintSky(shot: Shot, s0: Ink2D, W: number, H: number, i: number) {
@@ -190,11 +216,13 @@ export function paintSky(shot: Shot, s0: Ink2D, W: number, H: number, i: number)
   // past its length the film goes on: the camera stays as the shot ends, the galaxies go on moving
   const n = Math.round(shot.seconds * FPS)
   const t = n > 1 ? i / (n - 1) : 0, e = smooth(t), u = (shot.from_at + (shot.to_at - shot.from_at) * t) * (FRAMES - 1), f0 = Math.floor(u), f1 = f0 + 1, w = u - f0
-  const A = frameOf(shot, f0), B = frameOf(shot, f1), at = (k: number, c: number) => A.xy[2 * k + c] + w * (B.xy[2 * k + c] - A.xy[2 * k + c]), stars = A.laid.stars
+  const a = frameOf(shot, f0), b = frameOf(shot, f1), film = a.film
+  if (!a.frame || !film.tags) { s.fillStyle = '#8a90a0'; s.font = '28px ui-sans-serif, system-ui, sans-serif'; s.textAlign = 'center'; s.fillText('laying the stars…', W / 2, H / 2); return }
+  const A = a.frame, B = b.frame ?? A, at = (k: number, c: number) => A.xy[2 * k + c] + w * (B.xy[2 * k + c] - A.xy[2 * k + c]), tags = film.tags
   const ez = shot.from_zoom < 1 ? 1 - (1 - smooth(t / .6)) * (1 - smooth(t / .6)) : e, across = Math.exp(Math.log(shot.from_zoom) + (Math.log(shot.to_zoom) - Math.log(shot.from_zoom)) * ez), px = H / across
-  const sun = A.laid.sun, sx = sun >= 0 ? at(sun, 0) : 0, sy = sun >= 0 ? at(sun, 1) : 0
+  const sun = film.sun, sx = sun >= 0 ? at(sun, 0) : 0, sy = sun >= 0 ? at(sun, 1) : 0
   // the film follows its galaxies' middle (the old films' camera), the Sun eased off the screen's middle in pixels
-  let mx = 0, my = 0, mm = 0; for (const g of A.laid.galaxies) { mx += g.x * g.mass; my += g.y * g.mass; mm += g.mass } mx = mx / mm * PER_KPC; my = my / mm * PER_KPC
+  let mx = 0, my = 0, mm = 0; for (const g of A.galaxies) { mx += g.x * g.mass; my += g.y * g.mass; mm += g.mass } mx = mx / mm * PER_KPC; my = my / mm * PER_KPC
   if (shot.film.startsWith('collision')) { mx = 0; my = 0 }
   const look = sun >= 0 ? shot.from_sun + (shot.to_sun - shot.from_sun) * e : 0, away = sun >= 0 ? (1 - look) * (H / shot.to_zoom) / px : 1
   let cx = mx + (sx - mx) * (1 - away), cy = my + (sy - my) * (1 - away); const ci = Math.cos(shot.tilt * Math.PI / 180)
@@ -203,8 +231,8 @@ export function paintSky(shot: Shot, s0: Ink2D, W: number, H: number, i: number)
   s.save(); s.translate(W / 2, H / 2); s.rotate(-shot.turn * Math.PI / 180)
   // the density, and for the measured films the young and the dust: counted on the grid about the film's middle
   const GRID = shot.span > 100 ? 512 : 256, span = shot.span, cs = 2 * span / GRID, D = new Float32Array(GRID * GRID), Y = new Float32Array(GRID * GRID), U = new Float32Array(GRID * GRID), lit = shot.film.endsWith('measured')
-  for (let k = 0; k < stars.length; k++) { const gx = Math.floor((at(k, 0) - mx + span) / cs), gy = Math.floor((at(k, 1) - my + span) / cs); if (gx < 0 || gy < 0 || gx >= GRID || gy >= GRID) continue; const c = gy * GRID + gx, tg = stars[k].tag; if (tg === 6) U[c]++; else if (lit && (tg === 2 || tg === 4)) Y[c]++; else D[c]++ }
-  const scale = 1e6 / stars.length; if (lit) for (const X of [D, Y, U]) { const b = X.slice(); for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) { let v = 0; for (let j = -1; j <= 1; j++) for (let i2 = -1; i2 <= 1; i2++) { const xx = x + i2, yy = y + j; if (xx >= 0 && yy >= 0 && xx < GRID && yy < GRID) v += b[yy * GRID + xx] } X[y * GRID + x] = v / 9 * scale } }
+  for (let k = 0; k < tags.length; k++) { const gx = Math.floor((at(k, 0) - mx + span) / cs), gy = Math.floor((at(k, 1) - my + span) / cs); if (gx < 0 || gy < 0 || gx >= GRID || gy >= GRID) continue; const c = gy * GRID + gx, tg = tags[k]; if (tg === 6) U[c]++; else if (lit && (tg === 2 || tg === 4)) Y[c]++; else D[c]++ }
+  const scale = 1e6 / tags.length; if (lit) for (const X of [D, Y, U]) { const b = X.slice(); for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) { let v = 0; for (let j = -1; j <= 1; j++) for (let i2 = -1; i2 <= 1; i2++) { const xx = x + i2, yy = y + j; if (xx >= 0 && yy >= 0 && xx < GRID && yy < GRID) v += b[yy * GRID + xx] } X[y * GRID + x] = v / 9 * scale } }
   // the brightest cell of a million stars is what the old films scaled by; of fewer, a lone crowded cell would stand for it, so the top is taken where the brightest 0.3% of the lit cells begin
   const topOf = (X: Float32Array) => { const v = Array.from(X).filter(x => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(.997 * (v.length - 1))] : 0 }
   const top = topOf(D), ytop = topOf(Y), utop = topOf(U)
@@ -233,7 +261,7 @@ export function paintSky(shot: Shot, s0: Ink2D, W: number, H: number, i: number)
   // the tracked stars
   if (px > (lit ? 6 : 12)) {
     s.globalAlpha = lit ? Math.min(LIGHT_STARS[0], (px - 6) / 14) : Math.min(.85, (px - 12) / 40); const half = W / 2 + 4
-    for (let k = 0; k < stars.length; k++) { const tg = stars[k].tag; if (tg === 6 || k === sun) continue; const x = (at(k, 0) - cx) * px, y = (at(k, 1) - cy) * px * ci; if (Math.abs(x) > half || Math.abs(y) > half) continue
+    for (let k = 0; k < tags.length; k++) { const tg = tags[k]; if (tg === 6 || k === sun) continue; const x = (at(k, 0) - cx) * px, y = (at(k, 1) - cy) * px * ci; if (Math.abs(x) > half || Math.abs(y) > half) continue
       s.fillStyle = tg >= 4 ? '#d4e6ff' : tg === 1 || tg === 3 ? '#ffd9a0' : tg === 2 ? '#ffc7e0' : '#dfe8ff'; const sz = lit ? (tg >= 4 ? LIGHT_STARS[2] : LIGHT_STARS[1]) : 2.4; s.fillRect(x - sz / 2, -y - sz / 2, sz, sz) }
   }
   // the inner planets the shot opens on (after solar.inner): Kepler's orbits, which these rules give (gravity.newton), shrinking into the Sun

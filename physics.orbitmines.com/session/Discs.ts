@@ -81,38 +81,66 @@ const head = (s: Ink2D, W: number, H: number, title: string, line: string) => {
 
 /* galaxy.formed: a bright disc and a dwarf, as the old film had them */
 export const FORMED = { names: ['a bright disc', 'a dwarf'], mass: [5.0118723362727e10, 1.9952623149688e9], scale: [3, 2], span: [18, 12], stars: 16384, Q: 1.2, frames: 120, gyr: 2.9333766650423683 }
-const formed: Disc[] = []
+/** The discs a film follows, laid and set going: what the worker does (discs.worker.ts), and the page where there is none. */
+export function makeDiscs(kind: 'formed' | 'medium'): Disc[] {
+  const formed: Disc[] = []
+  if (kind === 'medium') { const steps = 5, stars = disc(MEDIUM.stars, MEDIUM.mass * M_RULES, MEDIUM.scale, MEDIUM.span, 1.2, G_RULES, 5); return [{ stars, mesh: meshOf(MEDIUM.span, G_RULES), frames: [], arms: [], middles: [], k: MEDIUM.tpf / steps, steps, Rd: MEDIUM.scale, half: MEDIUM.span }] }
+  const FR = FORMED.frames, dt = 3, myr = FORMED.gyr * 1000 / (FR - 1)
+  FORMED.names.forEach((_, g) => { const stars = disc(FORMED.stars, FORMED.mass[g], FORMED.scale[g], FORMED.span[g], FORMED.Q, G_KPC, 11 + g); formed.push({ stars, mesh: meshOf(FORMED.span[g]), frames: [], arms: [], middles: [], k: myr / Math.ceil(myr / dt) * KMS_PER_KPC_MYR, steps: Math.ceil(myr / dt), Rd: FORMED.scale[g], half: FORMED.span[g] }) })
+  return formed
+}
+/** Frame f of each disc, as the film shows it: where its stars are, its middle, how much arm, and the speed it was launched at. */
+export type Shown = { frames: Float32Array[], middles: number[][], arms: number[][], speed: number }
+export function shownFrame(d: Disc, f: number) { frameOf(d, f); return { xy: d.frames[f], mid: d.middles[f], arms: d.arms[f] } }
+export function launchSpeed(d: Disc) { let v = 0, n = 0; d.stars.forEach(st => { const R = Math.hypot(st.x, st.y); if (Math.abs(R - d.Rd) < .5) { v += (st.x * st.vy - st.y * st.vx) / R; n++ } }); return n ? v / n : 0 }
+type Making = { discs: Shown[], made?: Disc[], worker?: Worker, asked: number, laid: boolean }
+const shown = new Map<string, Making>()
+let again = () => { }
+export const whenDiscsMade = (f: () => void) => { again = f }
+/** The discs up to frame f: on a page made by a worker of their own, so the page never waits on them; elsewhere, here and now. */
+function discsOf(kind: 'formed' | 'medium', f: number) {
+  let it = shown.get(kind)
+  if (!it) {
+    const n = kind === 'formed' ? FORMED.names.length : 1, x: Making = { discs: Array.from({ length: n }, () => ({ frames: [], middles: [], arms: [], speed: 0 })), asked: -1, laid: false }; it = x; shown.set(kind, x)
+    if (typeof window !== 'undefined' && typeof Worker !== 'undefined') {
+      const w = new Worker(new URL('./discs.worker.ts', import.meta.url), { type: 'module' }); x.worker = w
+      w.onmessage = (e: MessageEvent<{ g: number, xy?: Float32Array, mid?: number[], arms?: number[], speed?: number }>) => { const d = x.discs[e.data.g]; if (e.data.speed !== undefined) { d.speed = e.data.speed; x.laid = true } if (e.data.xy) { d.frames.push(e.data.xy); d.middles.push(e.data.mid!); d.arms.push(e.data.arms!) } again() }
+      w.postMessage({ kind })
+    } else { x.made = makeDiscs(kind); x.made.forEach((d, g) => { x.discs[g].speed = launchSpeed(d) }); x.laid = true }
+  }
+  if (it.worker) { if (f > it.asked) { it.asked = f + 6; it.worker.postMessage({ upTo: it.asked }) } }
+  else it.made!.forEach((d, g) => { const o = it!.discs[g]; while (o.frames.length <= f) { const k = o.frames.length, x = shownFrame(d, k); o.frames.push(x.xy); o.middles.push(x.mid); o.arms.push(x.arms) } })
+  const ready = Math.min(...it.discs.map(d => d.frames.length)) - 1
+  return { discs: it.discs, f: Math.min(f, ready), ready: ready >= 0 }
+}
+const waiting = (s: Ink2D, W: number, H: number) => { s.fillStyle = C.FAINT; s.font = '18px ui-sans-serif, system-ui, sans-serif'; s.textAlign = 'center'; s.fillText('laying the stars…', W / 2, H / 2); s.textAlign = 'left'; s.font = '11px ui-monospace, monospace' }
 export function formedPanel(s: Ink2D, W: number, H: number, frame: number) {
-  const FR = FORMED.frames, f = frame, dt = 3, myr = FORMED.gyr * 1000 / (FR - 1)
-  if (!formed.length) FORMED.names.forEach((_, g) => { const stars = disc(FORMED.stars, FORMED.mass[g], FORMED.scale[g], FORMED.span[g], FORMED.Q, G_KPC, 11 + g); formed.push({ stars, mesh: meshOf(FORMED.span[g]), frames: [], arms: [], middles: [], k: myr / Math.ceil(myr / dt) * KMS_PER_KPC_MYR, steps: Math.ceil(myr / dt), Rd: FORMED.scale[g], half: FORMED.span[g] }) })
+  const FR = FORMED.frames, got = discsOf('formed', frame), f = got.f
+  if (!got.ready) return waiting(s, W, H)
   head(s, W, H, 'GALAXIES LEFT TO THEMSELVES', `${FORMED.stars} stars each, every one pulled by every other on the rules' law (gravity.newton), no halo; launched smooth at Q ${FORMED.Q.toFixed(1)} — t = ${(FORMED.gyr * f / (FR - 1)).toFixed(2)} Gyr`)
   const side = Math.min((W - 66) / 2, H - 110)
-  formed.forEach((d, g) => {
-    const xy = frameOf(d, f), mid = d.middles[f], ox = 22 + g * (side + 22), oy = 60
-    density(s, xy, mid, d.half, 128, ox, oy, side)
+  got.discs.forEach((d, g) => {
+    const xy = d.frames[f], mid = d.middles[f], ox = 22 + g * (side + 22), oy = 60, half = FORMED.span[g]
+    density(s, xy, mid, half, 128, ox, oy, side)
     s.fillStyle = C.SEEN; s.fillText(`${FORMED.names[g]}: ${FORMED.mass[g].toExponential(1)} suns, R_d ${FORMED.scale[g].toFixed(1)} kpc`, ox, oy + side + 18)
-    s.fillStyle = C.FAINT; s.fillText(`${(2 * d.half).toFixed(0)} kpc across; followed - moved ${Math.hypot(mid[0], mid[1]).toFixed(1)} kpc, going ${Math.hypot(mid[2], mid[3]).toFixed(1)} km/s`, ox, oy + side + 34)
+    s.fillStyle = C.FAINT; s.fillText(`${(2 * half).toFixed(0)} kpc across; followed - moved ${Math.hypot(mid[0], mid[1]).toFixed(1)} kpc, going ${Math.hypot(mid[2], mid[3]).toFixed(1)} km/s`, ox, oy + side + 34)
     armsChart(s, d.arms, f, FR, ox, ox + side, oy + side + 58, oy + side + 148, '≈ 0.01')
   })
 }
 
 /* galaxy.medium: one disc in the rules' own units, R_d 6 c-bar in a box 76 across, the old film's mass and clock */
 export const MEDIUM = { stars: 100000, mass: .32670776788007616, scale: 6, span: 38, frames: 100, tpf: 100, first: 87 }
-let medium: Disc | undefined
 export function mediumPanel(s: Ink2D, W: number, H: number, frame: number) {
-  const FR = MEDIUM.frames, f = frame, steps = 5
-  // a source's mass is what it sends a tick: its brightness on each of the 24 ways (derivations/G.md, gravity.newton)
-  if (!medium) { const stars = disc(MEDIUM.stars, MEDIUM.mass * M_RULES, MEDIUM.scale, MEDIUM.span, 1.2, G_RULES, 5); medium = { stars, mesh: meshOf(MEDIUM.span, G_RULES), frames: [], arms: [], middles: [], k: MEDIUM.tpf / steps, steps, Rd: MEDIUM.scale, half: MEDIUM.span } }
-  const d = medium, xy = frameOf(d, f), mid = d.middles[f]
+  const FR = MEDIUM.frames, got = discsOf('medium', frame), f = got.f
+  if (!got.ready) return waiting(s, W, H)
+  const d = got.discs[0], xy = d.frames[f], mid = d.middles[f]
   head(s, W, H, 'A GALAXY IN THE MEDIUM, EVERY STAR ITS OWN', `${MEDIUM.stars} stars, each its own body on the rules' law - G ${G_RULES.toExponential(2)} a tick, a source's mass its rays a tick (derivations/G.md) - tick ${MEDIUM.first + f * MEDIUM.tpf}`)
   const side = Math.min(W - 44, H - 230), ox = (W - side) / 2, oy = 60
-  density(s, xy, mid, d.half, 128, ox, oy, side)
+  density(s, xy, mid, MEDIUM.span, 128, ox, oy, side)
   // the circling speed at R_d the disc launched with
-  let v = 0, n = 0; d.stars.forEach((st, i) => { if (f) return; const R = Math.hypot(st.x, st.y); if (Math.abs(R - MEDIUM.scale) < .5) { v += (st.x * st.vy - st.y * st.vx) / R; n++ } }); if (!f) speed = n ? v / n : 0
-  s.fillStyle = C.SEEN; s.fillText(`R_d ${MEDIUM.scale.toFixed(1)} c-bar, ${2 * MEDIUM.span} c-bar across; circling at R_d ${speed.toFixed(4)} c-bar a tick`, ox, oy + side + 18)
+  s.fillStyle = C.SEEN; s.fillText(`R_d ${MEDIUM.scale.toFixed(1)} c-bar, ${2 * MEDIUM.span} c-bar across; circling at R_d ${d.speed.toFixed(4)} c-bar a tick`, ox, oy + side + 18)
   armsChart(s, d.arms, f, FR, ox, ox + side, oy + side + 46, oy + side + 136, '= 1/sqrt of the stars')
 }
-let speed = 0
 
 /* galaxy.simulation: the four galaxies the old film followed, 4096 tracers each, over the old film's spans */
 export const ORBITS = { names: ['KK98-251', 'NGC0247', 'UGC08699', 'UGC02487'], reach: [4.069000148773194, 18.901999950408936, 33.41000099182129, 104.49399642944336], span: [168.4764607599846, 220.70504295208795, 471.43078521854056, 729.6887662411345], stars: 4096, frames: 120 }

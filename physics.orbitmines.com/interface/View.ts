@@ -11,6 +11,8 @@ import type { Setup } from '../physics/World.ts'
 import { onLine } from '../session/Strip.ts'
 import { StripStage, painter } from './StripStage.ts'
 import { FilmStage } from './FilmStage.ts'
+import { whenMade } from '../session/Sky.ts'
+import { whenDiscsMade } from '../session/Discs.ts'
 
 type RGB = [number, number, number]
 /** `#ffa02a` as the three numbers a colour is drawn with; nothing where it isn't one. */
@@ -103,6 +105,7 @@ export class View {
   /** The camera, moved so that what it looks at is in the middle of an area. */
   private onto(a: { from: number, to: number, x: number, y: number }) { const w = a.to - a.from, H = this.canvas.clientHeight, M = this.matrix(w / H), X = (a.x - (a.from + a.to) / 2) / (w / 2), Y = -(a.y - H / 2) / (H / 2); for (const c of [0, 4, 8, 12]) { M[c] += X * M[c + 3]; M[c + 1] += Y * M[c + 3] } return M }
   constructor(canvas: HTMLCanvasElement) {
+    whenMade(() => { this.dirty = true }); whenDiscsMade(() => { this.dirty = true })
     this.canvas = canvas; const gl = canvas.getContext('webgl2', { antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('This browser has no WebGL, which the picture is drawn with')
     this.gl = gl; this.programs = [POINTS, RAYS, LINES].map(([v, f]) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) ?? ''); gl.attachShader(p, x) } gl.linkProgram(p); return p })
     const b = () => gl.createBuffer()!; this.sides = [0, 1].map(() => ({ points: 0, rays: 0, buffers: { at: b(), colour: b(), size: b(), rays: b() } })); this.folds = b(); this.ring = b(); this.corner = b()
