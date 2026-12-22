@@ -41,3 +41,10 @@ test('a shape moved holds where it held, moved', async () => {
   }
   assert.equal(moved('max(x, 1)', [2, 0, 0], 3), 'max((x - 2), 1)'); assert.equal(moved('r < 3', [0, 0, 0], 3), 'r < 3')
 })
+
+test('a body turned over holds where it held, mirrored', async () => {
+  const { mirrored } = await import('../session/Offers.ts'), { formula } = await import('../physics/Formula.ts')
+  const at = (f: string, x: number, y: number, z: number) => formula(f).of(x, y, z, Math.hypot(x, y, z), Math.acos(z / Math.max(Math.hypot(x, y, z), 1e-9)), Math.atan2(y, x), 0, 0)
+  for (const [f, axis, D] of [['sign(z)', 2, 3], ['hypot(x - 3, y) < 2', 0, 2], ['cos(φ) > 0.5', 1, 3], ['x + 2*y', 0, 3], ['θ < 1', 2, 3]] as const)
+    for (const p of [[1, 2, 3], [-2, .5, 1], [3, 0, -1]]) { const q = p.map((v, i) => i === axis ? -v : v); assert.ok(Math.abs(at(mirrored(f, axis, D), q[0], q[1], q[2]) - at(f, p[0], p[1], p[2])) < 1e-9, `${f} along ${axis} at ${p}`) }
+})

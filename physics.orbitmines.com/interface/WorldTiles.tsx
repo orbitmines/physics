@@ -12,11 +12,11 @@ import type { View } from './View.ts'
 import type { SourceSetup, Event } from '../physics/World.ts'
 import { formula, place, counting } from '../physics/Formula.ts'
 import { eventsOf, key, levelOf, lookOf, respace, sourcesOf, LOOK, type Look, type Level } from '../session/Session.ts'
-import { lighting, looking, missing, placing, sending, shaping, signs, timing } from '../session/Offers.ts'
+import { lighting, looking, mirrored, missing, moved, placing, sending, shaping, signs, timing } from '../session/Offers.ts'
 import { GEOMETRIES } from '../physics/Geometry.ts'
 import type { End, SpaceSetup } from '../physics/Space.ts'
 import { Check, Icon, Text } from './parts.tsx'
-import { Scrub, Tile } from './Flow.tsx'
+import { Scrub, Tile, type DialItem } from './Flow.tsx'
 import { Describe } from './Describe.tsx'
 import { Points, drawnFor, Star, type Pick } from './Panels.tsx'
 
@@ -77,7 +77,7 @@ export function BodyTile({ link, k, s, pick, on, act }: { link: Link, k: string,
   const may = link.may.edit, there = link.there, carried = there.carried, set = (x: Partial<SourceSetup>, what = `changed ${s.name ?? 'a body'}`) => put(link, `sources/${k}`, { ...s, ...x }, what)
   const axes = ['x', 'y', 'z'].slice(0, there.D), lit = ways(link, s), share = lit.length ? Math.round(lit.reduce((a, w) => a + w.lit, 0) / lit.length * 100) : 0
   const sub = [s.points.where ? `where ${s.points.where}` : `${s.points.at?.length ?? 0} point${s.points.at?.length === 1 ? '' : 's'}`, `sends ${share}% of its ways`, s.when ? 'at times' : '', s.moves ? `moves, mass ${s.mass ?? 1}` : ''].filter(Boolean).join(' · ')
-  return <Tile pic={<Sending link={link} s={s} />} name={on && may ? <input className="name-input" value={s.name ?? ''} placeholder="A body" onClick={e => e.stopPropagation()} onChange={e => set({ name: e.target.value })} /> : s.name || 'A body'} sub={sub} on={on} act={() => { act(); if (!on) pick?.choose(s.points) }}
+  return <Tile pic={<Sending link={link} s={s} />} name={on && may ? <input className="name-input" value={s.name ?? ''} placeholder="A body" onClick={e => e.stopPropagation()} onChange={e => set({ name: e.target.value })} /> : s.name || 'A body'} sub={sub} on={on} act={() => { act(); if (!on) pick?.choose(s.points) }} dial={may ? bodyDial(link, k, s, on ? undefined : act) : undefined}
     side={may && <button type="button" className="eye" title="Take it away" onClick={() => link.done(`took away ${s.name ?? 'a body'}`, link.graph.drop(`${link.id}/sources/${k}`))}><Icon of="out" size={14} /></button>}>
     <Sending link={link} s={s} big toggle={may ? d => set({ bright: toggled(link, s, d) }, `changed which ways ${s.name ?? 'a body'} sends`) : undefined} />
     <p className="hint">Each line is a way out of a point of this space ({lit.length} in {there.D}D); brighter is likelier lit{carried.length ? ', orange +, blue −' : ''}. Click a way to light it or not.</p>
@@ -91,6 +91,25 @@ export function BodyTile({ link, k, s, pick, on, act }: { link: Link, k: string,
     <p className="sentence"><Check value={!!s.moves} set={moves => set({ moves })}>moves, carried by space</Check>{s.moves && <> · mass <Scrub value={s.mass ?? 1} min={1} max={20000} set={mass => set({ mass })} /> · momentum {axes.map((a, i) => <span key={a}>{a} <Scrub value={s.momentum?.[i] ?? 0} min={-20000} max={20000} set={p => set({ momentum: [0, 1, 2].map(j => j === i ? p : s.momentum?.[j] ?? 0) as [number, number, number] })} /> </span>)}</>}</p>
     <Describe link={link} kind="body" of={k} small="Say what it should be" />
   </Tile>
+}
+/** What can be done with a body as a whole, by a right click on it. */
+function bodyDial(link: Link, k: string, s: SourceSetup, open?: () => void): DialItem[] {
+  const D = link.there.D, name = s.name ?? 'a body', all = sourcesOf(link.graph, link.id), axes = ['x', 'y', 'z'].slice(0, D)
+  const add = (x: SourceSetup, what: string) => put(link, `sources/${key()}`, { ...x, order: all.length } as SourceSetup, what)
+  // the copy is put beside it, as far along the first axis as the body is wide (or three steps)
+  const wide = (() => { const sp = link.space, sel = s.points; if (!sp) return 3; let lo = Infinity, hi = -Infinity; const keys = new Set(sel.at ?? []), f = sel.where?.trim() ? (() => { try { return formula(sel.where!).of } catch { return null } })() : null
+    for (let m = 0; m < sp.P; m++) { const x = sp.at[m * 3], y = sp.at[m * 3 + 1], z = sp.at[m * 3 + 2]; if (f ? f(x, y, z, Math.hypot(x, y, z), 0, 0, 0, 0) : keys.has(sp.key(m))) { lo = Math.min(lo, x); hi = Math.max(hi, x) } } return Number.isFinite(lo) ? Math.max(1, Math.ceil(hi - lo + 2)) : 3 })()
+  const shiftKeys = (at: string[] | undefined, f: (p: number[]) => number[]) => { const sp = link.space; if (!at || !sp) return at; const where = new Map<string, number>(); for (let m = 0; m < sp.P; m++) where.set(sp.key(m), m)
+    return [...new Set(at.flatMap(a => { const m = where.get(a); if (m === undefined) return []; const q = f([sp.at[m * 3], sp.at[m * 3 + 1], sp.at[m * 3 + 2]]); let best = -1, far = Infinity; for (let n = 0; n < sp.P; n++) { const d = Math.hypot(sp.at[n * 3] - q[0], sp.at[n * 3 + 1] - q[1], sp.at[n * 3 + 2] - q[2]); if (d < far) { far = d; best = n } } return best < 0 ? [] : [sp.key(best)] }))] }
+  const turned = (x: string | undefined) => !x?.trim() ? x : /^-?\d+(\.\d+)?$/.test(x.trim()) ? String(-Number(x)) : `-(${x})`
+  return [
+    ...(open ? [{ name: 'Open it', icon: 'look', act: open }] : []),
+    { name: 'A copy beside it', icon: 'add', act: () => { const d = [wide, 0, 0]; add({ ...s, name: `${name} again`, points: { where: s.points.where ? moved(s.points.where, d, D) : undefined, at: shiftKeys(s.points.at, p => p.map((v, i) => v + (d[i] ?? 0))) }, bright: moved(s.bright, d, D), polarity: s.polarity && moved(s.polarity, d, D), charge: s.charge && moved(s.charge, d, D) }, `copied ${name}`) } },
+    ...axes.map((a, i) => ({ name: `Turned over along ${a}`, icon: 'flip', act: () => put(link, `sources/${k}`, { ...s, points: { ...s.points, where: s.points.where ? mirrored(s.points.where, i, D) : undefined, at: shiftKeys(s.points.at, p => p.map((v, j) => j === i ? -v : v)) }, bright: mirrored(s.bright, i, D), polarity: s.polarity && mirrored(s.polarity, i, D), charge: s.charge && mirrored(s.charge, i, D), momentum: s.momentum && (s.momentum.map((v, j) => j === i ? -v : v) as [number, number, number]) }, `turned ${name} over along ${a}`) })),
+    ...(link.there.carried.some(c => c === 'polarity' || c === 'charge') ? [{ name: 'Its sign the other way', icon: 'swap', act: () => put(link, `sources/${k}`, { ...s, polarity: link.there.carried.includes('polarity') ? turned(s.polarity ?? '1') : s.polarity, charge: turned(s.charge) }, `turned the sign of ${name}`) }] : []),
+    { name: s.moves ? 'Held in place' : 'Moves, carried by space', icon: 'move', act: () => put(link, `sources/${k}`, { ...s, moves: !s.moves }, s.moves ? `held ${name}` : `let ${name} move`) },
+    { name: 'Take it away', icon: 'out', act: () => link.done(`took away ${name}`, link.graph.drop(`${link.id}/sources/${k}`)) },
+  ]
 }
 export function addBody(link: Link, pick: Pick | null) {
   const all = sourcesOf(link.graph, link.id), k = key()

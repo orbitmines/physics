@@ -111,6 +111,13 @@ export const missing = (f: string | undefined, D: number) => [...new Set((f ?? '
  * the move. `x` becomes `(x - dx)`, `r` the distance from the new middle, and the angles round it. All at once, so nothing is
  * moved twice.
  */
+/** The same formula for the body turned over along an axis of space (0 x, 1 y, 2 z), through the middle. */
+export function mirrored(f: string, axis: number, D: number): string {
+  if (!f.trim() || axis >= D) return f
+  const X = axis === 0 ? '(-x)' : 'x', Y = axis === 1 ? '(-y)' : 'y', Z = axis === 2 ? '(-z)' : 'z'
+  const to: Record<string, string> = { x: X, y: Y, z: Z, r: 'r', φ: `atan2(${Y}, ${X})`, θ: D < 3 ? `atan2(${Y}, ${X})` : `acos(${Z} / max(r, 0.000000001))` }
+  return f.replace(/(?<![\p{L}\p{N}_.])([xyzrθφ])(?![\p{L}\p{N}_(])/gu, a => to[a])
+}
 export function moved(f: string, d: number[], D: number): string {
   if (!f.trim() || d.every(v => !v)) return f
   const n = (v: number) => +v.toFixed(3), axis = (a: string, v: number) => v ? `(${a} ${v < 0 ? '+' : '-'} ${Math.abs(n(v))})` : a

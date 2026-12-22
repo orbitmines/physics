@@ -25,22 +25,24 @@ export function Stage({ name, icon, children, aside }: { name: string, icon: str
   return <section className="flow-stage"><h4><Icon of={icon} size={14} /><span>{name}</span>{aside}</h4><div className="ftiles">{children}</div></section>
 }
 /** One thing that makes it. Chosen, the little there is to set of it opens here. */
-export function Tile({ name, sub, icon, thumb, pic, on, act, side, children, faded, changed, drag, title }: {
+export function Tile({ name, sub, icon, thumb, pic, on, act, side, children, faded, changed, drag, title, dial }: {
   name: ReactNode, sub?: ReactNode, icon?: string, thumb?: ImageBitmap, /** A small drawing of what it is, in place of its icon. */ pic?: ReactNode, on?: boolean, act?: () => void, side?: ReactNode, children?: ReactNode, faded?: boolean, changed?: boolean, title?: string,
-  drag?: { id: string, onDrop: (from: string) => void }
+  drag?: { id: string, onDrop: (from: string) => void },
+  /** What can be done with it: a right click opens these round it. */ dial?: DialItem[]
 }) {
-  const [over, setOver] = useState(false), ref = useRef<HTMLDivElement>(null)
+  const [over, setOver] = useState(false), ref = useRef<HTMLDivElement>(null), [wheel, setWheel] = useState<{ x: number, y: number } | null>(null)
   useEffect(() => { if (on) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [on])
   return <div ref={ref} className={`ftile${on ? ' on' : ''}${faded ? ' faded' : ''}${changed ? ' changed' : ''}${over ? ' over' : ''}`} title={title}
     draggable={!!drag} onDragStart={e => { if (drag) { e.dataTransfer.setData('text/x-layer', drag.id); e.dataTransfer.effectAllowed = 'move' } }}
     onDragOver={e => { if (drag && e.dataTransfer.types.includes('text/x-layer')) { e.preventDefault(); setOver(true) } }} onDragLeave={() => setOver(false)}
     onDrop={e => { setOver(false); const from = e.dataTransfer.getData('text/x-layer'); if (drag && from && from !== drag.id) { e.preventDefault(); drag.onDrop(from) } }}>
-    <div className="tile-head" role="button" tabIndex={0} aria-pressed={on} onClick={act} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act?.() } }}>
+    <div className="tile-head" role="button" tabIndex={0} aria-pressed={on} onClick={act} onContextMenu={dial?.length ? e => { e.preventDefault(); setWheel({ x: e.clientX, y: e.clientY }) } : undefined} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act?.() } if (dial?.length && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); setWheel({ x: r.left + 40, y: r.top + r.height / 2 }) } }}>
       {thumb ? <Thumb of={thumb} /> : pic ? <span className="tile-pic">{pic}</span> : icon ? <span className="tile-icon"><Icon of={icon} size={18} /></span> : null}
       <span className="tile-name"><b>{name}</b>{sub && <small>{sub}</small>}</span>
       {side && <span className="tile-side" onClick={e => e.stopPropagation()}>{side}</span>}
     </div>
     {on && children && <div className="tile-body">{children}</div>}
+    {wheel && dial && <Dial at={wheel} title={typeof name === 'string' ? name : 'This'} items={dial} close={() => setWheel(null)} />}
   </div>
 }
 /** A small picture of what a part adds, by itself. */

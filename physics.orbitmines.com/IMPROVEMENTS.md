@@ -31,7 +31,7 @@ Ordered within each part by how much it is in the way.
 - [x] Things done by hand marked on the play bar where they happen; clicked, the stage goes there.
 - [ ] Camera: views kept by name (*from above*, *along x*), and the view kept with the project.
 - [ ] Selections kept by name, used anywhere a formula of points is asked for.
-- [ ] Each body: duplicate, mirror (along each axis there is), and turn over its sign, from its dial.
+- [x] Each body: a copy beside it, turned over along each axis there is, its sign the other way, held or moving, taken away: a right click on its tile.
 - [ ] A body's momentum as an arrow dragged out of it on the stage.
 - [ ] Space's edge dragged on the stage to grow it along that axis.
 - [ ] A picture's bodies dragged on the picture.

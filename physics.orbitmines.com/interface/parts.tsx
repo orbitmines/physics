@@ -12,6 +12,7 @@ ICONS.data = 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14'
 ICONS.plus ??= 'M12 5v14M5 12h14'
 ICONS.project = 'M3 7h7l2 2h9v10H3zM3 7V5h7l2 2'
 ICONS.back = 'M15 5l-7 7 7 7'
+ICONS.swap = 'M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4'
 export const Icon = ({ of, size = 18 }: { of: keyof typeof ICONS & string, size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill={['play', 'stop', 'tick', 'start'].includes(of) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={['play', 'stop', 'tick', 'start'].includes(of) ? 0 : of === 'more' ? 3 : 1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[of]} /></svg>
 export function Button({ icon, children, title, on, act, small, disabled, keys }: { icon?: string, children?: ReactNode, title: string, on?: boolean, act: () => void, small?: boolean, disabled?: boolean, keys?: string }) {
   return <button type="button" className={`button${on ? ' on' : ''}${small ? ' small' : ''}${children ? '' : ' only'}`} title={keys ? `${title} (${keys})` : title} aria-label={title} aria-pressed={on} disabled={disabled} onClick={act}>{icon && <Icon of={icon} size={small ? 15 : 18} />}{children}{keys && <kbd>{keys}</kbd>}</button>
