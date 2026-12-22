@@ -724,9 +724,6 @@ q := across[n * W + going[s] - 1]
 free := 0
 if q >= 0 {
 m := quotient(q, W)
-if into[m] >= 0 {
-m = into[m]
-}
 if source[m] < 0 | source[m] == s {
 free = 1
 landing[m] = s + 1
@@ -743,14 +740,25 @@ if going[s] > 0 & blocked[s] == 0 {
 source[n] = -1
 }
 }`),
+    // A body is one thing and steps as one: each of its points onto the point across (G/S.v, every cell by the same step), so its
+    // shape is kept as the field keeps it. A point it lands on that was folded away is handed back, as creation hands one back
+    // (G/2 `unfold`): out of every hub holding it, read off the tick as it stood.
     K(`${name}_land`, 'points', `s := landing[n] - 1
 if s >= 0 {
 if blocked[s] == 0 {
 source[n] = s
 there[n] = 1
+if into[n] >= 0 {
+returning[n] = 1
+}
 }
 landing[n] = 0
 }`),
+    K(`${name}_lose`, 'points', `if returning[n] == 1 {\nk := into[n]\non := k >= 0 ? 1 : 0\nArray.range(64).for(i => {\nif on == 1 {\nlose[k] = lose[k] + density[n]\nif returning[k] == 1 | into[k] < 0 {\non = 0\n} else {\nk = into[k]\n}\n}\n})\n}`),
+    K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`),
+    K(`${name}_held`, 'points', 'last[n] = 0\nnewest[n] = 0'),
+    K(`${name}_newest`, 'points', 'k := into[n]\nif k >= 0 {\nnewest[k] = max(newest[k], folded_at[n] + 1)\n}'),
+    K(`${name}_last`, 'points', 'k := into[n]\nif k >= 0 {\nif newest[k] == folded_at[n] + 1 {\nlast[k] = max(last[k], n + 1)\n}\n}'),
     K(`${name}_moved`, 'sources', `if going[s] > 0 & blocked[s] == 0 {
 moved[s] = going[s]
 Array.range(3).for(i => {
