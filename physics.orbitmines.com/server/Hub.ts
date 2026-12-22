@@ -57,7 +57,7 @@ export function check(s: Stored, caller: Caller, commits: Commit[]): string | un
 }
 const cleaned = (cs: Commit[]) => cs.map(({ id, at, add, remove, drop }) => ({ id: String(id).slice(0, 80), at, ...(add ? { add: add.map(a => ({ id: a.id, value: a.value })) } : {}), ...(remove ? { remove } : {}), ...(drop ? { drop: true as const } : {}) }))
 export type Asks = Record<string, (o: { stored: Stored, room: Room, caller: Caller, name: string, may: One['may'] }, args: Record<string, Value>) => Promise<Value> | Value>
-/** Tickets for what a page loads by address: recordings. They hold for as long as the page is open. */
+/** Tickets for what a page loads by address: its thumbnails. They hold for as long as the page is open. */
 export const tickets = new Map<string, { id: string, here: boolean, edit: boolean }>()
 
 export function connect(socket: Socket, here: boolean, asks: Asks, said: (room: Room, text: string, name: string, may: One['may'], about?: unknown) => void) {
