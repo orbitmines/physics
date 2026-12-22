@@ -755,3 +755,6 @@ Not a correlation the field misses in general: the automaton creation (`!r.activ
 - CORRECTION, same night: round an EMITTING body the outward ways are brighter, so its meetings do see another body's flow at first order.
   Field, linear regime, steady: the dipole part needing both bodies points toward A, linear in each, x D^2 = .0088/.0083/.0088 at D 8/12/16
   (image-corrected): M_A M_B / D^2. The part from A alone (B dark) pushes away, ~D^-4. See spec section 6c.
+- CORRECTED AGAIN: the rays do not have that cross term (144 seeds a case, .4/.4 at D 8: rays +.36 +- .28 where the field says +1.82, in
+  units of the shell rate x 1000). It is the field's mean-field product, not the rules. Both levels push a dark body away from a bright one
+  (rays 1.6x). Spec 6c.

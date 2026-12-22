@@ -260,6 +260,18 @@ Run in the editor (physics.orbitmines.com), both levels from one theory; project
   -.075, -.055), so per unit of B's mass it breaks equivalence for dim bodies at short range and vanishes far out.
   Not yet checked on the rays (the term is ~1e-4 of the meeting rate at these brightnesses), nor a moving body, nor the sign of S.v's use.
 
+- **CORRECTED (same night): the rays do NOT have that cross term.** 144 seeds a case, bodies at .4, D 8, box 32 closed, ticks 200-1200,
+  dipole over the shell's own mean rate x 1000 (`scratchpad dipr.ts`, `agg.mjs`). Field / rays:
+  B dark beside A: -1.99 / -3.1 +- .3 (shell 1.8-3), -3.47 / -5.6 +- .2 (3-4.5). Cross term: **+2.07 / +.14 +- .45**, **+1.82 / +.36 +- .28**.
+  The push away from a bright body is on both levels (1.6x stronger on the rays); the attraction that needs both bodies is the field's
+  mean-field product of occupations (meetings as rho_d rho_-d of means), not the rules. Whatever the rays correlate between a ray and the
+  ray it meets cancels it. **Newton from meetings is not derived.**
+- **The carry, as G/S.v has it, made whole-body (editor bcd07844, reading `carried: 'is pushed'`)**: a body whose point is folded keeps
+  the point and is handed the step to where it sank (the repo's `sinks`). Without it, "goes along" moves points one by one and a body of 9
+  points falls apart in 50 ticks. On the field the mean is fold rate x 1/2 (which of the two holds the other) x the way, derived from the
+  same meeting table. Field, held bodies 6 apart at brightness 1: +.019 a tick toward each other, a dark body beside a bright one -.010.
+  Moving (mass 2000) on the field they fall together in ~900 ticks; on the rays the single kicks (~sqrt(N)) are as large as the pull.
+
 - **Space was counted wrongly on the rays**: a point coming back left a copy of itself in every holder further up its chain, so space
   grew exponentially. Fixed (editor eefad4a2): space made 0.53 a point a tick, linear, and the ledger balances exactly. The field counted
   a fold as lost space; fixed (64afdfb0). It now grows 0.77 against the rays' 0.53: it makes room at every creation (the rays mostly hand
