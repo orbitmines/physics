@@ -238,6 +238,28 @@ onto a folded way keeps its heading. Until the World and the continuum agree the
 
 ---
 
+## 6c. The levels agree again; what a body leaves, and what can read it (2026-12-22 night, editor projects)
+
+Run in the editor (physics.orbitmines.com), both levels from one theory; project "Gravity 5" (481845790d).
+
+- **The automaton reading of creation (`was`) is wrong for the vacuum.** With `every(r => !r.active & !r.was.active)` the rays' vacuum
+  orders after ~100 ticks: all rays on one of BCC8's two interleaved halves, swapping each tick, lit .33, no creation, no annihilation.
+  The field from an even start stays balanced (unstable). That was the whole rays/field disagreement of projects 2-4.
+- **G's own creation (a point with no ray creates) keeps G's dynamic vacuum** on both levels: rays lit .363, folds 4.3; field .353, 3.5.
+- **A body's net outward flow is conserved and linear**: out x R^2 flat from R3 to R16, 1.12 / .30 / .062 at brightness 1 / .25 / .05,
+  rays = field. From the rules alone: /1 removes one ray each way, /2 lights every way, so neither changes the net flow.
+- **Nothing that counts meetings or folds can see that flow at first order.** A pure flow is +d on a way and -d on its opposite at
+  the same density; meetings go as rho_d rho_-d, which changes by -d^2; folds and creation see only how much is lit. Measured: the record
+  and the annihilation rate change ~brightness^1.6-2 and fall faster than 1/R^2; the annihilation dipole round a second body points AWAY
+  (~bright_A^2, independent of B, ~D^-4.5), and the meeting cross term toward A goes ~(bright_A bright_B)^0.5 and ~D^-3..-4.
+  So "steered toward the most annihilated space" cannot give Newton in this vacuum; only a reading that tells directions apart can
+  (the momentum a body takes from the rays at its point). Section 2's readings are the only Newton found, and they change G.
+- **Space was counted wrongly on the rays**: a point coming back left a copy of itself in every holder further up its chain, so space
+  grew exponentially. Fixed (editor eefad4a2): space made 0.53 a point a tick, linear, and the ledger balances exactly. The field counted
+  a fold as lost space; fixed (64afdfb0). It now grows 0.77 against the rays' 0.53: it makes room at every creation (the rays mostly hand
+  back a held point, room only .026) and takes the way behind a meeting as dark at 1 - rho = .65 (rays .48). Both are closures the
+  field cannot derive without knowing what a point holds and how a meeting ray relates to the one behind it.
+
 ## 7. What is derived, combined
 
 Pieces that DO come out of the rules (or of the hub reading, which the source itself states):
@@ -263,7 +285,7 @@ What is NOT derived, and is the whole gap:
   dual lines only where duals exist (none in 1D), smooth curves; G/2 starts from two points with no separate movement step between. The
   explain films were removed (7d72bfe keeps them for later). Six rendered files await the user's approval, uncommitted.
 - **Levels audit**: one settled vacuum on derivation/Field/Medium/GPU; carry made local (no ray owners). Open: Aggregate.pull is an old
-  reading; Medium `crowd` underived; World record ~25% high; World `density` ledger grows without bound; the pull never becomes motion in the World.
+  reading; Medium `crowd` underived; World record ~25% high; World `density` ledger grew without bound (fixed 2026-12-22, see 6c); the pull never becomes motion in the World.
 
 ---
 
