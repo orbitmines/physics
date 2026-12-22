@@ -25,18 +25,14 @@ function useRule(link: Link, k: string) {
 export function RuleStage({ link, k, close, room }: { link: Link, k: string, close: () => void, room: { left: number, right: number } }) {
   const { i, t, readings, r, rule } = useRule(link, k), text = JSON.stringify([rule, t?.fields, t?.carried])
   const all = useMemo(() => { try { return t && i >= 0 ? cases(t, i, readings) : [] } catch (e) { return (e as Error).message } }, [text, JSON.stringify(readings)])
-  const [big, setBig] = useState(0), [after, setAfter] = useState(false)
+  const [big, setBig] = useState(0)
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as Element)?.closest?.('input,textarea')) close() }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
-  // The case shown largest goes from before to after and back, so what the rule does is seen happen.
-  useEffect(() => { const t = setInterval(() => setAfter(a => !a), 1400); return () => clearInterval(t) }, [])
   if (!t || !rule || !r) return <section className="stage rule-stage" style={{ left: room.left, right: room.right }}><p className="bad panel">This rule is not there any more. <button type="button" className="link" onClick={close}>Back</button></p></section>
   const at = `${link.id}/theory/rules/${k}`, may = link.may.edit
-  const shown = typeof all === 'string' ? null : all[Math.min(big, all.length - 1)]
   return <section className="stage rule-stage" style={{ left: room.left, right: room.right }} aria-label={`the rule ${rule.id} ${rule.name}`}>
     <header className="rule-head"><button type="button" className="back" onClick={close} title="Back to the world (Esc)"><Icon of="back" size={16} /> the world</button><b className="mono">{rule.id}</b>
       <input className="rule-title" value={rule.name} disabled={!may} aria-label="Its name" onChange={e => link.done(`named ${rule.id}`, link.graph.set(at, { ...r, program: { ...rule, name: e.target.value } } as unknown as Value))} />
       <button type="button" className="switch" aria-pressed={r.on !== false} title={r.on === false ? 'Off: it is not run' : 'On'} disabled={!may} onClick={() => link.done(`switched ${rule.id} ${r.on === false ? 'on' : 'off'}`, link.graph.set(at, { ...r, on: r.on === false } as unknown as Value))} /></header>
-    {shown && <div className="rule-play" aria-label="what it does, happening"><div className={after ? 'faded' : ''}><Drawn of={shown.before} scale={56} /><small>before</small></div><span className="to">→</span><div className={after ? '' : 'faded'}>{shown.after.slice(0, 1).map((a, m) => <Drawn key={m} of={a.picture} scale={56} />)}<small>after{shown.after.length > 1 ? `, ${Math.round(shown.after[0].share * 100)}% of the time` : ''}</small></div></div>}
     <RulePatch link={link} t={t} i={i} k={k} rule={rule} />
     <h3>Every case it can meet{typeof all !== 'string' ? `: ${all.length}` : ''}</h3>
     {typeof all === 'string' ? <p className="bad">{all}</p> : <div className="cases big">{all.map((c, n) => <button type="button" key={n} className={`case${n === big ? ' on' : ''}`} onClick={() => setBig(n)}><Drawn of={c.before} scale={30} /><span className="to">→</span><span>{c.after.slice(0, 4).map((a, m) => <span key={m} className="after"><Drawn of={a.picture} scale={30} />{a.share < .999 && <small>{Math.round(a.share * 100)}%</small>}</span>)}{c.after.length > 4 && <small>and {c.after.length - 4} more</small>}</span>{c.note && <small className="note">{c.note}</small>}</button>)}{!all.length && <p className="note">Nothing changes in any case it can meet.</p>}</div>}
