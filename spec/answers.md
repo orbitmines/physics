@@ -416,4 +416,15 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
 - Brightness: the body's points lit at b. Deficit on a beam (mean field) .0417 / .0208 for a point at b 0 / .5; .0386 / .0218 /
   .0047 for the 67-point ball at b 0 / .5 / .9; holes 9027 / 4789 / 1036: all in proportion to (1 - b). So in this reading the
   effect is what a body withholds, and emitting more makes it LESS: it cannot be read as the page's "mass = emission".
-- Pull (c): being measured on the rays (dark ball, test points on and off the beams, lit faces).
+- A disc (mean field, lit faces): 41 or 149 dark points in a disc of radius 7: in its plane the (1,1,0) beams are .0254-.0265 /
+  .0417 flat from 7 to 14 (power 0, R^0 again); along x the crossing-beam spill falls as about 1/R^2 from 10 on (x R^2 4.9, 4.5,
+  4.9, 4.7 at 11-14 for the full disc). No flat stretch, no root.
+- Pull (c), rays, the dark ball of 257 points, lit faces, 6 seeds x 3000 ticks, bright test points (toward the ball +): on the x
+  axis at 7 -.0118±.0014 (pushed away), at 10 -.0041±.0020; on a (1,1,0) beam at 7.1 +.0010±.0013, at 9.9 +.0162±.0027; on
+  (2,1,0) at 6.7 +.0140±.0015; on the z axis at 9 +.0085±.0015. The same tests with the ball lit (b 1, invisible): all within 2σ of
+  0 (largest +.0027±.0013). So the withheld-ray field pushes or pulls by direction and by the point's parity, about .01 a tick:
+  no round attraction, so no mass or distance law to fit.
+- WHY NOT, in one line: the only root these rules can make is holes in the full (beat) vacuum lost in pairs, and a hole can neither
+  turn alone (a trade needs two dark ways) nor meet another hole going its way, so outside a body holes never spread and never
+  pair up - the root needs holes to meet, which they do only in a closed box (q = √(s/2V)) or inside the body. Read either way
+  round, no candidate in the record gives g = √(g_N a_0).
