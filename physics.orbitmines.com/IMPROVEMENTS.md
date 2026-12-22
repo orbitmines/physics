@@ -37,7 +37,7 @@ Ordered within each part by how much it is in the way.
 - [ ] A picture's bodies dragged on the picture.
 - [x] The rules' order by dragging a card's name onto another.
 - [x] A rule's name written in place (double click its name).
-- [ ] New rule from a picture: draw before and after on the stage, the rule written from it.
+- [x] A new rule (from its kinds) gets the next free name and opens on the stage at once, to be drawn there. (Drawn from nothing on the stage: still to do.)
 - [x] What the rules leave open: a tile in the world's *Run by*, saying which are read otherwise; out of the bottom of the rules list.
 - [x] Each theory offered says how it differs from these rules (adds, lacks, otherwise); a kept one can be forgotten by whoever runs the server. (Which theorems come out differently: still to do.)
 - [x] ~~Data: a column against another~~: there already (Plot, *across* and *up*).
