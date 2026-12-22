@@ -275,3 +275,10 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .keys-button { min-width: 28px; font-weight: 700; color: var(--soft) }
 .keys-groups kbd { flex: none } .keys-groups p span { min-width: 0 }
 .kept-view { display: inline-flex; gap: 2px; align-items: center; padding: 0 2px 0 7px } .kept-view .x { background: none; border: 0; color: var(--soft); cursor: pointer; padding: 0 4px }
+/* handles drawn over the world */
+.handles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible }
+.handles .grip { pointer-events: all; cursor: grab; fill: #ffa02a30; stroke: #ffa02a; stroke-width: 2 } .handles .grip:hover { fill: #ffa02a80 } .handles .grip:active { cursor: grabbing }
+.handles .grip.end { fill: #8fd3ff30; stroke: #8fd3ff } .handles .grip.end:hover { fill: #8fd3ff80 }
+.handles .arrow { stroke: #ffa02a; stroke-width: 2.5 } .handles .arrow-head { fill: #ffa02a }
+.handles .axis-line { stroke: #8fd3ff60; stroke-width: 1.5; stroke-dasharray: 4 4 }
+.handles .handle-says { fill: #fff; font: 12px ui-monospace, monospace; paint-order: stroke; stroke: #000; stroke-width: 3 }

@@ -236,6 +236,18 @@ export class View {
     gl.useProgram(this.sheet.program); gl.bindTexture(gl.TEXTURE_2D, this.sheet.texture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.strip.canvas)
     gl.disable(gl.BLEND); for (const k of [0, 1, 2, 3]) { gl.disableVertexAttribArray(k); gl.vertexAttribDivisor(k, 0) } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
+  /** Where a place of the drawing is on the canvas (in its first area), or null when it is behind the eye. */
+  screen(a: number, b: number, c: number): [number, number] | null {
+    if (this.stripped) return null; const area = this.areas()[0]; if (!area) return null; const W = area.to - area.from, H = this.canvas.clientHeight, M = this.onto(area), w = M[3] * a + M[7] * b + M[11] * c + M[15]; if (w <= 0) return null
+    return [area.from + ((M[0] * a + M[4] * b + M[8] * c + M[12]) / w + 1) / 2 * W, (1 - (M[1] * a + M[5] * b + M[9] * c + M[13]) / w) / 2 * H]
+  }
+  /** The place of the drawing under a point of the canvas, on the plane through `at` that faces the eye. */
+  unscreen(x: number, y: number, at: number[]): number[] | null {
+    const { yaw, pitch } = this.camera, R = [Math.cos(yaw), Math.sin(yaw), 0], U = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(yaw) * Math.sin(pitch), Math.cos(pitch)]
+    const s0 = this.screen(at[0], at[1], at[2]), sr = this.screen(at[0] + R[0], at[1] + R[1], at[2] + R[2]), su = this.screen(at[0] + U[0], at[1] + U[1], at[2] + U[2]); if (!s0 || !sr || !su) return null
+    const a = sr[0] - s0[0], b = su[0] - s0[0], c = sr[1] - s0[1], d = su[1] - s0[1], det = a * d - b * c; if (Math.abs(det) < 1e-9) return null
+    const dx = x - s0[0], dy = y - s0[1], al = (d * dx - b * dy) / det, be = (a * dy - c * dx) / det; return [0, 1, 2].map(i => at[i] + al * R[i] + be * U[i])
+  }
   /** The point nearest to somewhere on the screen, or -1. */
   pick(x: number, y: number): number {
     if (this.stripped) return this.strip.pick(x, y)

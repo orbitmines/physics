@@ -30,7 +30,7 @@ generating the pictures applies the edits on top of it.
 
 ### Space (world: first stage, "From")
 - [x] Geometry as pictures of a point's ways, chosen on the tile.
-- [x] Size as scrubbed numbers, one per axis there is (1, 2 or 3), each with its ends beside it (○ ends, ↻ round again, ⟲ turned over: a click goes to the next). Dragging the edge of space on the stage: still to do.
+- [x] Size as scrubbed numbers, one per axis there is (1, 2 or 3), each with its ends beside it (○ ends, ↻ round again, ⟲ turned over: a click goes to the next). The ends of space dragged on the world while its tile is open (Handles.tsx).
 - [x] Ends beside each axis's size, as above.
 - [x] "Only where" from the dial on a point (*keep only a ball/disc/stretch round here*), the formula editable on the space tile; examples from D.
 - [x] "Drawn as" only those that fit D: a line as a circle or a wave, a plane rolled, bent or twisted, space dented or saddled.
@@ -42,7 +42,7 @@ generating the pictures applies the edits on top of it.
 - [x] Where it sends: click a way in its picture to light it or not (written as a formula over the way, `i`); the formula under it, with offers from D.
 - [x] Polarity/charge only where the theory carries them, drawn on the ways (orange +, blue −); offers from D.
 - [x] When it sends: sixteen ticks to click on or off, the question about `t` under it.
-- [x] Mass and momentum scrubbed, one component per axis there is. An arrow dragged on the stage: still to do.
+- [x] Mass and momentum scrubbed, one component per axis there is. An arrow out of the open body on the world, dragged (Handles.tsx).
 - [x] Words: examples made from D and the carried fields.
 
 ### How it begins (world: "From")

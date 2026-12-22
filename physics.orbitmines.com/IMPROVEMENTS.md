@@ -32,8 +32,8 @@ Ordered within each part by how much it is in the way.
 - [x] Seen from above, the front, the side; views kept by name with the project, which opens seen from the first.
 - [ ] Selections kept by name, used anywhere a formula of points is asked for.
 - [x] Each body: a copy beside it, turned over along each axis there is, its sign the other way, held or moving, taken away: a right click on its tile.
-- [ ] A body's momentum as an arrow dragged out of it on the stage.
-- [ ] Space's edge dragged on the stage to grow it along that axis.
+- [x] A moving body's momentum as an arrow out of it on the world, dragged; it ends where the body is in ten ticks, at the speed the kernel moves it.
+- [x] The ends of space on the world while the Space tile is open, dragged to grow or shrink it along that axis.
 - [ ] A picture's bodies dragged on the picture.
 - [x] The rules' order by dragging a card's name onto another.
 - [x] A rule's name written in place (double click its name).

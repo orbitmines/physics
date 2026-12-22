@@ -4,7 +4,7 @@
  * whether as rays or as their field; how it is seen, as layers with their eyes; what is measured of it. Each part opens in its own
  * tile and is changed there (WorldTiles.tsx); what is done to a point is done on the world itself, by a click or the dial.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Link } from './Link.ts'
 import type { View } from './View.ts'
 import { lookOf, rulesOf, sourcesOf } from '../session/Session.ts'
@@ -15,10 +15,11 @@ import { Stage, Tile } from './Flow.tsx'
 import { Icon } from './parts.tsx'
 import { BeginsTile, BodyTile, RunAs, SeenTiles, SpaceTile, TimeTile, addBody } from './WorldTiles.tsx'
 
-export function WorldFlow({ link, pick, view, rules, body, setBody, data, setData, at, title }: {
+export function WorldFlow({ link, pick, view, rules, body, setBody, data, setData, at, title, opened }: { /** Which tile is open, told the page (so the world shows handles for it). */ opened?: (k: string) => void,
   link: Link, pick: Pick | null, view: View | null, rules: { shown: boolean, show: () => void }, body: string, setBody: (k: string) => void, data: string | null, setData: (x: string | null) => void, at: number, title: string
 }) {
   const { graph, id } = link, [open, setOpen] = useState<string>(''), tile = (k: string) => ({ on: open === k, act: () => setOpen(open === k ? '' : k) })
+  useEffect(() => { opened?.(open) }, [open])
   const sources = sourcesOf(graph, id), on = rulesOf(graph, id).filter(([, r]) => r.on !== false), look = lookOf(graph, id), line = !!link.setup && onLine(link.setup), may = link.may.edit
   // A body chosen elsewhere (on the world, by the dial) opens here.
   const bodyOpen = (k: string) => open === `body:${k}` || body === k
