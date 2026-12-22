@@ -169,6 +169,8 @@ export function SeenTiles({ link, view, sel, setSel, Strip }: { link: Link, view
   const { graph, id } = link, l = lookOf(graph, id), set = (x: Partial<Look>, what = 'changed how it is seen') => put(link, 'look', { ...l, ...x }, what), there = link.there, may = link.may.edit
   const eye = (seen: boolean, flip: () => void, what: string) => <button type="button" className="eye" title={seen ? `Hide ${what}` : `Show ${what}`} disabled={!may} onClick={flip}><Icon of={seen ? 'eye' : 'hide'} size={15} /></button>
   const t = (k: string) => ({ on: sel === k, act: () => setSel(sel === k ? '' : k) })
+  // A layer's colour (where it has one tone) and how much of it shows: the same two in every layer.
+  const paint = (k: 'points' | 'rays' | 'beside' | 'bodies', tone?: string) => <span className="paint">{tone !== undefined && k !== 'bodies' && <><label className="swatch" title="Its colour, where it has one tone"><input type="color" value={l.tint?.[k] ?? tone} disabled={!may} onChange={e => set({ tint: { ...l.tint, [k]: e.target.value } }, `coloured the ${k}`)} /></label>{l.tint?.[k] && <button type="button" className="link" disabled={!may} onClick={() => { const { [k]: _, ...rest } = l.tint ?? {}; set({ tint: rest }, `gave the ${k} their own colour back`) }}>its own colour</button>} · </>}<Scrub value={l.opacity?.[k] ?? 1} min={0} max={1} step={.05} fmt={x => `${Math.round(x * 100)}%`} set={v => set({ opacity: { ...l.opacity, [k]: v } })} title="How much of it shows" /> seen</span>
   const shows = SHOWS.filter(x => !x[3] || there.carried.includes(x[3])), now = shows.find(x => x[0] === l.points)
   if (Strip) return <Tile icon="look" name="As a strip" sub="one lane, as the repository draws a rule on a line" {...t('strip')}>{Strip}</Tile>
   return <>
@@ -176,9 +178,13 @@ export function SeenTiles({ link, view, sel, setSel, Strip }: { link: Link, view
       <div className="chipset">{shows.map(([k, says, c]) => <button type="button" key={k} className={`chip${l.points === k ? ' on' : ''}`} disabled={!may} onClick={() => set({ points: k }, `coloured the points by ${says}`)}><i style={{ background: c }} />{says}</button>)}</div>
       <p className="sentence">each <Scrub value={l.size} min={.3} max={3} step={.05} fmt={x => `×${x.toFixed(2)}`} set={size => set({ size })} /> as large · <Scrub value={l.strength} min={.1} max={4} step={.05} fmt={x => `×${x.toFixed(2)}`} set={strength => set({ strength })} /> as strong</p>
       <p className="sentence"><Check value={l.exposure} set={exposure => set({ exposure })}>averaged since it was put on</Check> · <Check value={l.dark} set={dark => set({ dark })}>dark ones too</Check></p>
+      <p className="sentence">points {paint('points', ['lit', 'density', 'space', 'folds'].includes(l.points) ? (l.points === 'folds' ? '#d966ff' : '#ffa02a') : undefined)}</p>
+      <p className="sentence">bodies {paint('bodies')}</p>
+      <p className="sentence"><Check value={l.blend === 'add'} set={add => set({ blend: add ? 'add' : 'glow' }, add ? 'added the light up' : 'laid the light over')}>light on light adds up</Check></p>
     </Tile>}
     {l.rays !== 'no' && <Tile icon="rays" name="Rays" sub={l.rays === 'flow' ? 'where they go, on the whole' : 'every one'} {...t('rays')} side={eye(true, () => set({ rays: 'no' }, 'hid the rays'), 'the rays')}>
       <div className="chipset">{([['yes', 'every one'], ['flow', 'where they go, on the whole']] as const).map(([k, says]) => <button type="button" key={k} className={`chip${l.rays === k ? ' on' : ''}`} disabled={!may} onClick={() => set({ rays: k })}>{says}</button>)}</div>
+      <p className="sentence">{paint('rays', there.carried.length ? undefined : '#ffdb9e')}</p>
     </Tile>}
     {l.links && <Tile icon="links" name="Edges between points" sub="shown" side={eye(l.links, () => set({ links: !l.links }), 'the edges')} />}
     {l.folded && <Tile icon="fold" name="Folded points" sub="tied to what holds them" side={eye(l.folded, () => set({ folded: !l.folded }), 'folded points')} />}
@@ -188,6 +194,7 @@ export function SeenTiles({ link, view, sel, setSel, Strip }: { link: Link, view
     </Tile>}
     {(l.beside || sel === 'beside') && <Tile icon="shape" name="A shape beside it" sub={l.beside ? `${l.beside}, in green: not made by the rules` : 'none, to compare with'} faded={!l.beside} {...t('beside')} side={l.beside ? eye(true, () => set({ beside: '' }, 'took the shape away'), 'the shape') : undefined}>
       <Text label="A formula over the places" value={l.beside} check={reads} hint={there.D >= 3 ? 'z^2 / r^2 * exp(0 - r / 4)' : 'exp(0 - r / 4)'} set={beside => set({ beside })} />
+      {l.beside && <p className="sentence">{paint('beside', '#4df28c')}</p>}
     </Tile>}
     {(l.history ?? 0) > 0 && <Tile icon="time" name="Earlier ticks" sub={`the last ${l.history}, a row each, the oldest at the top`} {...t('history')} side={eye(true, () => set({ history: 0 }, 'took the earlier ticks away'), 'the earlier ticks')}>
       <p className="sentence">the last <Scrub value={l.history ?? 0} min={1} max={400} step={1} fmt={x => String(Math.round(x))} set={history => set({ history: Math.round(history) })} /> ticks, each drawn as a row under the one before</p>

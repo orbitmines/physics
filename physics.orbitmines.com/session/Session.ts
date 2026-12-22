@@ -29,6 +29,12 @@ export type Look = {
   size: number, strength: number, links: boolean, folded: boolean, dark: boolean
   /** Another shape laid over it, by formula: how strongly at a place. Never something the rules made, and marked so. */
   beside: string
+  /** Each layer's own colour, where it has one tone (`#ffa02a`); colours that say something (signs, more or less than the vacuum) are kept. */
+  tint?: { points?: string, rays?: string, beside?: string }
+  /** How much of each layer shows, 0 to 1. */
+  opacity?: { points?: number, rays?: number, beside?: number, bodies?: number }
+  /** Laid over each other (`glow`, as light in front hides what is behind) or added up, light on light (`add`). */
+  blend?: 'glow' | 'add'
 }
 export const LOOK: Look = { points: 'lit', rays: 'yes', exposure: false, where: '', size: 1, strength: 1, links: false, folded: true, dark: true, beside: '' }
 export type Clock = { playing: boolean, speed: number, /** Somewhere to go to; `n` so that the same tick can be asked for twice. */ to?: { tick: number, n: string }, until?: number, /** From the start again once it is there, after so many ticks' time. */ loop?: number, /** One rule further, each time this is another. */ rule?: string }
