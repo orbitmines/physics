@@ -383,3 +383,19 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
 - So no candidate, read either way round, gives a root on the current rules. Next: the record's other roots - the ray NUMBER
   round a source in an empty outside (.49-.51, heading-keeping turn) and stray rays as the stream squared (2.0-2.8, pulse) - and
   whether any quantity with no vacuum level (made by the source, lost in pairs) exists in G as written.
+- (B) once more, with the step BEFORE the meeting (scratch reading, G.ray untouched: /c, /1, /t, /2 as `if x.vacuum { x.unfold if
+  x.rays.some(r => !(r.active) & !(r.behind.active)); x.rays.filter(r => !(r.active) & !(r.behind.active)).each.activate }`, i.e.
+  a dark line relights its own two ways, which then step before they meet). Now the holes move: from .5 lit the deficit falls .061,
+  .012 at ticks 6, 60 (mean field 1/(2t): .008), the marginal vacuum is dynamic. With a body that does not light (dark), holes are
+  made and lost in pairs, and in a closed box their level is EXACTLY a root: q = √(s / 2V), s the holes a body makes a tick -
+  a dark point gives s = 5.47, 5.36, 5.36 in boxes 24, 32, 36 (level 2.87e-3, 1.84e-3, 1.55e-3: total held ∝ V^1/2); a dark
+  19-point ball s ≈ 300. Against the body's darkness (1 - b) at box 32: level as (1 - b)^.5-.7 from .1 to 1. That is q^2 = x,
+  with the root in what a body does NOT light (in a full vacuum, emission is invisible: a body is seen only by the rays it withholds
+  - the sign of the mass turned round).
+  But the holes do not spread: they run along the 12 (1,1,0) lines undiminished (deficit .045 -> .035 from 2 to 16 on that line,
+  .012-.016 off it = the box's level), because a single hole never trades (a trade needs two dark ways at a point) and holes going
+  the same way never meet. So in open space a body's holes are 12 beams, linear in s; the root is the closed box's alone. Pull on
+  a test point at 6 (box 24, 8 seeds x 3000 ticks): +.0081±.0021 toward a dark 19-point ball (dark test point +.0091±.0025), a
+  dark single point 0±.0025; box 32 at 4/8/11: +.0034±.0039/+.0024±.0031/+.0003±.0038 - unresolved, and on beams. Not a round
+  field, so not the root of rotation curves either. (Both changes - step before meeting, own-way relighting - would be rule
+  changes; not proposed.)
