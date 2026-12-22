@@ -67,6 +67,10 @@ export class Link implements Instance {
   chosen: Selection | null = null
   /** Which steps are this browser's own (Step.of). */
   ofMe = ''
+  /** What others (or a model) changed here and this page has not opened since: `space`, `sources/<k>`, `theory/rules/<k>`, `look`… */
+  fresh = new Set<string>()
+  /** Seen: no longer marked as changed by others. */
+  seen(...what: string[]) { let n = 0; for (const w of what) if (this.fresh.delete(w)) n++; if (n) this.changed() }
   /** The last of one's own steps that undo would take back, and that redo would do again. */
   get ownLast() { const own = this.steps.filter(s => s.of && s.of === this.ofMe); return { undo: own.filter(s => !s.undone).at(-1), redo: own.find((s, i) => s.undone && own.slice(i).every(y => y.undone)) } }
   private readonly name: () => string
@@ -96,7 +100,7 @@ export class Link implements Instance {
   ask<T = any>(what: string, args: Record<string, unknown> = {}): Promise<T> { const n = ++this.n; if (this.socket?.readyState !== 1) return Promise.reject(new Error('Not connected')); this.send({ ask: what, args: args as Record<string, Value>, n }); return new Promise((a, b) => this.asked.set(n, [a, b])) }
   private got(m: Down) {
     if ('welcome' in m) { const w = m.welcome; this.me = w.me; this.may = w.may; this.here = w.here; this.ticket = w.ticket; this.was = w.tick ?? 0; this.joined = true; this.away = 500; this.graph.replace(this.id, Infinity, w.entries as [string, Entry][]); this.changed() }
-    else if ('commit' in m) { /* one's own change is here already; one's own undone or done again is not */ if (m.who !== this.me || m.again) for (const c of m.commit) this.graph.apply(c) }
+    else if ('commit' in m) { /* one's own change is here already; one's own undone or done again is not */ if (m.who !== this.me || m.again) for (const c of m.commit) this.graph.apply(c); if (m.who !== this.me) for (const c of m.commit) { const p = c.at.slice(this.id.length + 1).split('/'); if (c.at.startsWith(`${this.id}/`) && p[0]) this.fresh.add(p[0] === 'sources' || p[0] === 'views' || (p[0] === 'theory' && p[1] === 'rules') ? p.slice(0, p[0] === 'theory' ? 3 : 2).join('/') : p[0]) } }
     else if ('peers' in m) { this.peers = m.peers; this.host = m.host; for (const p of m.peers) if (p.view) this.views.set(p.id, p.view); this.decide() }
     else if ('steps' in m) this.steps = m.steps
     else if ('data' in m) { if (m.data === '*') this.anew++; else this.data = { ...this.data, [m.data]: (this.data[m.data] ?? 0) + 1 }; this.dataBy = m.by }

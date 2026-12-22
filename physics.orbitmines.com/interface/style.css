@@ -282,3 +282,4 @@ aside.right.panel:has(.project) { width: min(820px, calc(100vw - 90px)); max-hei
 .handles .arrow { stroke: #ffa02a; stroke-width: 2.5 } .handles .arrow-head { fill: #ffa02a }
 .handles .axis-line { stroke: #8fd3ff60; stroke-width: 1.5; stroke-dasharray: 4 4 }
 .handles .handle-says { fill: #fff; font: 12px ui-monospace, monospace; paint-order: stroke; stroke: #000; stroke-width: 3 }
+.card.changed .rule-name span::after { content: ' •'; color: var(--on) } .card.changed { border-color: #ffa02a60 }

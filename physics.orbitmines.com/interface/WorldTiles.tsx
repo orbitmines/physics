@@ -73,11 +73,11 @@ function Ticks({ when, set, may }: { when: string, set: (x: string) => void, may
 }
 
 // ---- A body ----
-export function BodyTile({ link, k, s, pick, on, act }: { link: Link, k: string, s: SourceSetup, pick: Pick | null, on: boolean, act: () => void }) {
+export function BodyTile({ link, k, s, pick, on, act, changed }: { link: Link, k: string, s: SourceSetup, pick: Pick | null, on: boolean, act: () => void, changed?: boolean }) {
   const may = link.may.edit, there = link.there, carried = there.carried, set = (x: Partial<SourceSetup>, what = `changed ${s.name ?? 'a body'}`) => put(link, `sources/${k}`, { ...s, ...x }, what)
   const axes = ['x', 'y', 'z'].slice(0, there.D), lit = ways(link, s), share = lit.length ? Math.round(lit.reduce((a, w) => a + w.lit, 0) / lit.length * 100) : 0
   const sub = [s.points.where ? `where ${s.points.where}` : `${s.points.at?.length ?? 0} point${s.points.at?.length === 1 ? '' : 's'}`, `sends ${share}% of its ways`, s.when ? 'at times' : '', s.moves ? `moves, mass ${s.mass ?? 1}` : ''].filter(Boolean).join(' · ')
-  return <Tile pic={<Sending link={link} s={s} />} name={on && may ? <input className="name-input" value={s.name ?? ''} placeholder="A body" onClick={e => e.stopPropagation()} onChange={e => set({ name: e.target.value })} /> : s.name || 'A body'} sub={sub} on={on} act={() => { act(); if (!on) pick?.choose(s.points) }} dial={may ? bodyDial(link, k, s, on ? undefined : act) : undefined}
+  return <Tile pic={<Sending link={link} s={s} />} name={on && may ? <input className="name-input" value={s.name ?? ''} placeholder="A body" onClick={e => e.stopPropagation()} onChange={e => set({ name: e.target.value })} /> : s.name || 'A body'} sub={sub} on={on} act={() => { act(); if (!on) pick?.choose(s.points) }} dial={may ? bodyDial(link, k, s, on ? undefined : act) : undefined} changed={changed}
     side={may && <button type="button" className="eye" title="Take it away" onClick={() => link.done(`took away ${s.name ?? 'a body'}`, link.graph.drop(`${link.id}/sources/${k}`))}><Icon of="out" size={14} /></button>}>
     <Sending link={link} s={s} big toggle={may ? d => set({ bright: toggled(link, s, d) }, `changed which ways ${s.name ?? 'a body'} sends`) : undefined} />
     <p className="hint">Each line is a way out of a point of this space ({lit.length} in {there.D}D); brighter is likelier lit{carried.length ? ', orange +, blue −' : ''}. Click a way to light it or not.</p>
@@ -117,11 +117,11 @@ export function addBody(link: Link, pick: Pick | null) {
 }
 
 // ---- How it begins ----
-export function BeginsTile({ link, on, act }: { link: Link, on: boolean, act: () => void }) {
+export function BeginsTile({ link, on, act, changed }: { link: Link, on: boolean, act: () => void, changed?: boolean }) {
   const { graph, id } = link, start = (graph.at(`${id}/start`).one?.value ?? {}) as { lit?: string, polarity?: string, charge?: string }, set = (x: object) => put(link, 'start', { ...start, ...x }, 'changed how it begins'), there = link.there, seed = Number(graph.at(`${id}/seed`).one?.value ?? 1)
   const says = lighting(there).find(([f]) => f === (start.lit ?? ''))?.[1] ?? (start.lit ? `lit where ${start.lit}` : 'dark')
   const dial: DialItem[] | undefined = link.may.edit ? [{ name: 'Another draw', icon: 'reset', act: () => put(link, 'seed', seed + 1, 'took another seed') }, { name: 'Dark at the start', icon: 'hide', on: !start.lit, act: () => set({ lit: '' }) }, ...lighting(there).filter(([f]) => f).slice(0, 4).map(([f, s]) => ({ name: `Begins ${s}`, icon: 'light', on: start.lit === f, act: () => set({ lit: f }) }))] : undefined
-  return <Tile icon="start2" name="How it begins" sub={`${says} · draws by seed ${seed}`} on={on} act={act} dial={dial}>
+  return <Tile icon="start2" name="How it begins" sub={`${says} · draws by seed ${seed}`} on={on} act={act} dial={dial} changed={changed}>
     <Text label="How likely each ray is there" value={start.lit ?? ''} check={reads} hint="dark" set={lit => set({ lit })} options={lighting(there)} />
     {there.carried.includes('polarity') && <Text label="Polarity there" value={start.polarity ?? ''} check={reads} hint="each point its own, by chance" set={polarity => set({ polarity })} options={placing(there)} />}
     {there.carried.includes('charge') && <Text label="Charge there" value={start.charge ?? ''} check={reads} hint="0" set={charge => set({ charge })} options={placing(there)} />}
@@ -133,14 +133,14 @@ export function BeginsTile({ link, on, act }: { link: Link, on: boolean, act: ()
 
 // ---- Done by hand, on a line of time ----
 const DOES: Record<Event['edit']['do'], string> = { join: 'joined', part: 'parted', remove: 'taken out', add: 'added', fold: 'folded', unfold: 'unfolded', light: 'lit', darken: 'darkened' }
-export function TimeTile({ link, pick, at, on, act }: { link: Link, pick: Pick | null, at: number, on: boolean, act: () => void }) {
+export function TimeTile({ link, pick, at, on, act, changed }: { link: Link, pick: Pick | null, at: number, on: boolean, act: () => void, changed?: boolean }) {
   const events = eventsOf(link.graph, link.id), last = Math.max(20, at, ...events.map(([, e]) => e.tick)) * 1.15, bar = useRef<HTMLDivElement>(null), [chosen, setChosen] = useState('')
   const drag = (k: string, e: Event, ev: React.PointerEvent) => { if (!link.may.edit) return; const b = bar.current!.getBoundingClientRect(), x0 = ev.clientX; let tick = e.tick
     const move = (m: PointerEvent) => { tick = Math.max(0, Math.round(e.tick + (m.clientX - x0) / b.width * last)); (ev.target as HTMLElement).style.left = `${tick / last * 100}%` }
     const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); if (tick !== e.tick) put(link, `events/${k}`, { ...e, tick }, 'moved something in time') }
     addEventListener('pointermove', move); addEventListener('pointerup', up) }
   const where = (e: Event) => 'points' in e.edit ? e.edit.points : { at: [e.edit.from, e.edit.to] }
-  return <Tile dial={link.may.edit && events.length ? [{ name: `Take back all ${events.length}`, icon: 'out', act: () => link.done('took back all done by hand', ...events.map(([k]) => link.graph.drop(`${link.id}/events/${k}`))) }, { name: 'All a tick later', icon: 'tick', act: () => link.done('moved all done by hand a tick later', ...events.map(([k, e]) => link.graph.set(`${link.id}/events/${k}`, { ...e, tick: e.tick + 1 } as unknown as Value))) }, { name: 'All a tick earlier', icon: 'start', act: () => link.done('moved all done by hand a tick earlier', ...events.map(([k, e]) => link.graph.set(`${link.id}/events/${k}`, { ...e, tick: Math.max(0, e.tick - 1) } as unknown as Value))) }] : undefined} icon="time" name="Done by hand" sub={events.length ? `${events.length} thing${events.length === 1 ? '' : 's'}, ticks ${Math.min(...events.map(([, e]) => e.tick))} to ${Math.max(...events.map(([, e]) => e.tick))}` : 'right click a point: something done there, now'} on={on} act={act}>
+  return <Tile dial={link.may.edit && events.length ? [{ name: `Take back all ${events.length}`, icon: 'out', act: () => link.done('took back all done by hand', ...events.map(([k]) => link.graph.drop(`${link.id}/events/${k}`))) }, { name: 'All a tick later', icon: 'tick', act: () => link.done('moved all done by hand a tick later', ...events.map(([k, e]) => link.graph.set(`${link.id}/events/${k}`, { ...e, tick: e.tick + 1 } as unknown as Value))) }, { name: 'All a tick earlier', icon: 'start', act: () => link.done('moved all done by hand a tick earlier', ...events.map(([k, e]) => link.graph.set(`${link.id}/events/${k}`, { ...e, tick: Math.max(0, e.tick - 1) } as unknown as Value))) }] : undefined} icon="time" changed={changed} name="Done by hand" sub={events.length ? `${events.length} thing${events.length === 1 ? '' : 's'}, ticks ${Math.min(...events.map(([, e]) => e.tick))} to ${Math.max(...events.map(([, e]) => e.tick))}` : 'right click a point: something done there, now'} on={on} act={act}>
     <div className="timeline" ref={bar} aria-label="what was done by hand, in time">
       <span className="now" style={{ left: `${at / last * 100}%` }} title={`now: tick ${at}`} />
       {events.map(([k, e]) => <span key={k} className={`ev${chosen === k ? ' on' : ''}`} style={{ left: `${e.tick / last * 100}%` }} title={`tick ${e.tick}: ${DOES[e.edit.do]}`} onPointerDown={ev => { setChosen(k); pick?.choose(where(e)); drag(k, e, ev) }}>{DOES[e.edit.do][0]}</span>)}
@@ -201,7 +201,7 @@ export function RunAs({ link }: { link: Link }) {
 
 // ---- Space ----
 const ENDS: Record<End, [string, string]> = { open: ['○', 'nothing: it ends'], closed: ['↻', 'round again: the other end'], twisted: ['⟲', 'round again, turned over'] }
-export function SpaceTile({ link, on, act }: { link: Link, on: boolean, act: () => void }) {
+export function SpaceTile({ link, on, act, changed }: { link: Link, on: boolean, act: () => void, changed?: boolean }) {
   const s = link.graph.at(`${link.id}/space`).one?.value as SpaceSetup | undefined; if (!s) return <Tile icon="space" name="Space" sub="…" />
   const g = Object.hasOwn(GEOMETRIES, s.geometry) ? GEOMETRIES[s.geometry] : undefined, D = g?.D ?? s.dimension ?? 3, may = link.may.edit, set = (x: Partial<SpaceSetup>, what = 'changed space') => link.done(what, ...respace(link.graph, link.id, { ...s, ...x } as SpaceSetup)), written = s.geometry === 'graph'
   const to = (D2: number) => D2 === D ? {} : { size: D2 === 1 ? [81, 1, 1] : D2 === 2 ? [61, 61, 1] : [24, 24, 24] as [number, number, number], ends: s.ends.map((e, i) => i < D2 ? e : 'open') as SpaceSetup['ends'], ...(s.drawn ? { drawn: undefined } : {}) }
@@ -211,7 +211,7 @@ export function SpaceTile({ link, on, act }: { link: Link, on: boolean, act: () 
   const next = (e: End): End => e === 'open' ? 'closed' : e === 'closed' && D > 1 ? 'twisted' : 'open'
   const grow = (k: number) => set({ size: s.size.map((n, i) => i < D ? Math.max(3, Math.min(400, Math.round(n * k))) : n) as [number, number, number], ...(s.drawn ? { drawn: undefined } : {}) }, k > 1 ? 'made space larger' : 'made space smaller')
   const dial: DialItem[] | undefined = may && !written ? [{ name: 'Larger', icon: 'add', act: () => grow(1.25) }, { name: 'Smaller', icon: 'down', act: () => grow(.8) }, { name: s.ends.slice(0, D).some(e => e !== 'open') ? 'Ends open' : 'Ends joined', icon: 'join', act: () => set({ ends: s.ends.map((e, i) => i < D ? (s.ends.slice(0, D).some(x => x !== 'open') ? 'open' : 'closed') : e) as SpaceSetup['ends'] }, 'changed the ends of space') }, ...(s.geometry === 'ways' ? [1, 2, 3].filter(d => d !== D).map(d => ({ name: `In ${d}D`, icon: 'space', act: () => set({ dimension: d as 1 | 2 | 3, ...to(d) } as Partial<SpaceSetup>, `made space ${d}D`) })) : [])] : undefined
-  return <Tile pic={star} name="Space" sub={sub} on={on} act={act} dial={dial}>
+  return <Tile pic={star} name="Space" sub={sub} on={on} act={act} dial={dial} changed={changed}>
     <div className="lattices compact">{Object.values(GEOMETRIES).map(x => <button type="button" key={x.name} title={`${x.name}: ${x.about}`} className={s.geometry === x.name ? 'on' : ''} disabled={!may} onClick={() => set({ geometry: x.name, ...to(x.D) } as Partial<SpaceSetup>, `made space of ${x.name}`)}><Star ways={x.ways} /><small>{x.ways.length}</small></button>)}
       <button type="button" className={s.geometry === 'ways' ? 'on' : ''} title="As many ways as you like, evenly spread" disabled={!may} onClick={() => set({ geometry: 'ways', dimension: D as 1 | 2 | 3, ways: s.ways ?? 24, fine: s.fine ?? 1 })}><Star ways={Array.from({ length: 24 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12), 0])} /><small>any</small></button>
       <button type="button" className={written ? 'on' : ''} title="Points and edges, written out" disabled={!may} onClick={() => set({ geometry: 'graph', graph: s.graph ?? 'a b c d a, a c' })}><svg viewBox="-14 -14 28 28" width={34} height={34}><path d="M-8 7L-5-8 8-5 6 8-8 7 8-5" fill="none" stroke="currentColor" /></svg><small>graph</small></button></div>

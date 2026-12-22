@@ -63,7 +63,7 @@ function Card({ link, t, entry: [k, r], entries, i, readings, now, opened, onSta
       { icon: 'talk', name: 'Say what it should do', act: () => setOpen(true) },
       { icon: 'out', name: 'Take it away', act: () => link.done(`took away ${rule.id}`, graph.drop(at)) }] : []),
   ]
-  return <article className={`card${r.on === false ? ' off' : ''}${now ? ' next' : ''}${opened ? ' opened' : ''}${over ? ' over' : ''}`}
+  return <article className={`card${r.on === false ? ' off' : ''}${now ? ' next' : ''}${opened ? ' opened' : ''}${over ? ' over' : ''}${link.fresh.has(`theory/rules/${k}`) ? ' changed' : ''}`} onPointerDown={() => link.seen(`theory/rules/${k}`)}
     onDragOver={e => { if (may && e.dataTransfer.types.includes('text/x-rule')) { e.preventDefault(); setOver(true) } }} onDragLeave={() => setOver(false)} onDrop={e => { setOver(false); const from = e.dataTransfer.getData('text/x-rule'); if (from && from !== k) { e.preventDefault(); const j = entries.findIndex(([x]) => x === from); if (j >= 0) link.done(`moved ${t.rules[j]?.id ?? 'a rule'}`, ...(() => { const o = entries.filter(([x]) => x !== from); o.splice(o.findIndex(([x]) => x === k) + (j < i ? 1 : 0), 0, entries[j]); return o.flatMap(([x, q], n) => q.order === n ? [] : [graph.set(`${id}/theory/rules/${x}`, { ...q, order: n } as unknown as Value)]) })()) } }}
     onContextMenu={e => { if ((e.target as Element).closest('input,textarea')) return; e.preventDefault(); setDial({ x: e.clientX, y: e.clientY }) }}>
     {dial && <Dial at={dial} title={`${rule.id} ${rule.name}`} items={items} close={() => setDial(null)} />}

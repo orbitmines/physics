@@ -18,7 +18,7 @@ import { BeginsTile, BodyTile, RunAs, SeenTiles, SpaceTile, TimeTile, addBody } 
 export function WorldFlow({ link, pick, view, rules, body, setBody, data, setData, at, title, opened }: { /** Which tile is open, told the page (so the world shows handles for it). */ opened?: (k: string) => void,
   link: Link, pick: Pick | null, view: View | null, rules: { shown: boolean, show: () => void }, body: string, setBody: (k: string) => void, data: string | null, setData: (x: string | null) => void, at: number, title: string
 }) {
-  const { graph, id } = link, [open, setOpen] = useState<string>(''), tile = (k: string) => ({ on: open === k, act: () => setOpen(open === k ? '' : k) })
+  const { graph, id } = link, [open, setOpen] = useState<string>(''), FRESH: Record<string, string[]> = { space: ['space'], start: ['start', 'seed'], time: ['events'] }, tile = (k: string) => ({ on: open === k, changed: (FRESH[k] ?? []).some(f => link.fresh.has(f)), act: () => { link.seen(...FRESH[k] ?? []); setOpen(open === k ? '' : k) } })
   useEffect(() => { opened?.(open) }, [open])
   const sources = sourcesOf(graph, id), on = rulesOf(graph, id).filter(([, r]) => r.on !== false), look = lookOf(graph, id), line = !!link.setup && onLine(link.setup), may = link.may.edit
   // A body chosen elsewhere (on the world, by the dial) opens here.
@@ -27,7 +27,7 @@ export function WorldFlow({ link, pick, view, rules, body, setBody, data, setDat
     <header className="flow-head"><b>{title || 'This world'}</b><small>tick {at.toLocaleString('en')} · {link.space ? `${link.space.P.toLocaleString('en')} points in ${link.space.D}D` : 'laying space'}</small></header>
     <Stage name="From" icon="from" aside={may && <span className="adds"><button type="button" title={pick?.chosen ? 'A body of what is chosen' : 'Another body'} onClick={() => { const k = addBody(link, pick); setOpen(`body:${k}`); setBody(k) }}><Icon of="body" size={14} /></button></span>}>
       <SpaceTile link={link} {...tile('space')} />
-      {sources.map(([k, s]) => <BodyTile key={k} link={link} k={k} s={s} pick={pick} on={bodyOpen(k)} act={() => { const o = bodyOpen(k); setOpen(o ? '' : `body:${k}`); setBody(o ? '' : k) }} />)}
+      {sources.map(([k, s]) => <BodyTile key={k} link={link} k={k} s={s} pick={pick} on={bodyOpen(k)} changed={link.fresh.has(`sources/${k}`)} act={() => { link.seen(`sources/${k}`); const o = bodyOpen(k); setOpen(o ? '' : `body:${k}`); setBody(o ? '' : k) }} />)}
       {!sources.length && <p className="hint">No bodies. Right click a point of the world, or the body above: a body there.</p>}
       <BeginsTile link={link} {...tile('start')} />
       <TimeTile link={link} pick={pick} at={at} {...tile('time')} />
