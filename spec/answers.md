@@ -324,3 +324,21 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   3. What could escape 1: a vacuum with no draws (the page's out-of-phase beat; in these rules any body melts it, above), a vacuum that never
      settles (grows with the world's age, a0 ~ cH), or one at a critical point (a density not screened). None is in the rules as written. A rule change
      to put one in is the user's to choose; no wording is proposed, as none was found that also keeps Newton, the vacuum and the levels' agreement.
+
+### 2026-12-22 — "I want the whole old setup gone" (main, physics.orbitmines.com 66794718, 39d76efe)
+- The user: "Derive everything fix everything let the other session handle the rotation curves. I want the whole old setup gone,
+  only this new setup will remain. Still with a pipeline to generate all the code for the different languages, but through the
+  editor's setup." Then: "All old visualizations ofc still need to be accessible as preset right", and "They need to 1-1
+  reproduce the original films".
+- Asked how the 32 films the old recursive law made (gravity panels, solar system, galaxies, Milky Way, Andromeda, collision)
+  should reproduce, since these rules cannot make the same frames. The user chose: **same scene, current rules** - each film's
+  look, camera and layout ported natively into the editor, run on the trade-model rules (moving differently where the physics
+  differs). The six rule films reproduce 1-1 already (native painter, same coins, 0 differences).
+- Derivations now in the editor (physics/Derivation.ts, `npm run derive`, derivations/G.md): vacuum ρ = .197869 (field = closed
+  form); every rule keeps the total heading, exactly on the rays; a body changes the count only within 3 steps (beyond, a 1/volume
+  offset); the outflow obeys Gauss in a wrapped box, Φ(R) = Φ₀(1 − (2R+1)³/N³), Φ₀ constant to 0.37%, linear in brightness
+  (×2.014); two dark bodies repel only up close (−2.9e-7 at 6, −5.5e-9 at 8); the mixed term γ(R) gives Newton once the box's
+  images are taken out (Ewald): G = 1.24e-4 a tick (m = rays sent a tick), the same at 6 and 8 to 7%; bright bodies fall below
+  Newton (0.77× at .25, 0.24× at 1: self-shadowing); rotation curves Kepler.
+- Languages: `npm run gen` writes every theory in TS, WebGPU, Python, C, C++, Rust, JS (generated/); `--check` ran them all to
+  the editor's hash.
