@@ -156,6 +156,14 @@ export { Icon }
 
 type KeptTheory = { name: string, text: string, by: string, when: number, rules: number }
 /** Which theory this is: one of the repository's, one somebody kept here, an empty one to begin, and keeping this one. */
+/** How another theory differs from this one, rule by rule, in a few words. */
+function against(t: Theory, text: string) {
+  let o: Theory; try { o = read.theory(text) } catch { return 'unreadable' }
+  const mine = new Map(t.rules.map(r => [r.id, JSON.stringify(r)])), theirs = new Map(o.rules.map(r => [r.id, JSON.stringify(r)]))
+  const more = [...theirs.keys()].filter(k => !mine.has(k)), less = [...mine.keys()].filter(k => !theirs.has(k)), other = [...theirs.keys()].filter(k => mine.has(k) && mine.get(k) !== theirs.get(k))
+  const says = [more.length && `adds ${more.join(' ')}`, less.length && `lacks ${less.join(' ')}`, other.length && `${other.join(' ')} otherwise`, JSON.stringify(o.fields) !== JSON.stringify(t.fields) && 'other fields'].filter(Boolean)
+  return says.length ? says.join(', ') : 'the same rules as these'
+}
 function Theories({ link, t }: { link: Link, t: Theory }) {
   const [open, setOpen] = useState(false), [kept, setKept] = useState<KeptTheory[]>([]), refresh = () => void link.ask<KeptTheory[]>('theories').then(setKept).catch(() => { })
   useEffect(() => { if (open) refresh() }, [open, link.joined])
@@ -163,7 +171,7 @@ function Theories({ link, t }: { link: Link, t: Theory }) {
   const rename = (name: string) => { const n = { ...t, name: name.trim() || 'Mine' }; link.done(`called the theory ${n.name}`, ...useTheory(link.graph, link.id, n)) }
   return <div className="theories"><div className="row"><Text label="Theory" mono={false} value={t.name} set={rename} /><Button small icon="rules" on={open} title="Another theory, an empty one, or keep this one" act={() => setOpen(!open)}>Theories</Button></div>
     {open && <div className="inside"><span className="chips"><Button small icon="add" title="A theory with no rules yet: add them below, draw them, or describe them" act={() => use(`Mine: Theory = class {\n  name = "${t.name === 'Mine' ? 'Mine 2' : 'Mine'}"\n}`, 'began a theory of its own')}>An empty one</Button><Button small icon="save" title="Kept on this server under its name, for anyone here to put in their session" act={() => void link.ask<KeptTheory>('keep_theory', { text: write.theory(t) }).then(k => { link.tell(`Kept as ${k.name}: under Theories here, for everyone on this server`); refresh() }).catch((e: Error) => link.tell(e.message))}>Keep this one</Button></span>
-      <h3>The repository's</h3><span className="chips">{Object.keys(THEORIES).map(n => <button type="button" className={read.theory(THEORIES[n]).name === t.name ? 'chip on' : 'chip'} key={n} onClick={() => use(THEORIES[n], `put in ${n}`)}>{read.theory(THEORIES[n]).name}</button>)}</span>
-      <h3>Kept here</h3>{!kept.length ? <p className="note">None yet. Make one, and keep it.</p> : kept.map(k => <div className="line" key={k.name}><button type="button" className="name" onClick={() => use(k.text, `put in ${k.name}`)}><b>{k.name}</b></button><small>{k.rules} rule{k.rules === 1 ? '' : 's'} · {k.by}</small></div>)}
+      <h3>The repository's</h3><span className="chips">{Object.keys(THEORIES).map(n => <button type="button" className={read.theory(THEORIES[n]).name === t.name ? 'chip on' : 'chip'} key={n} title={`Put it in: ${against(t, THEORIES[n])}`} onClick={() => use(THEORIES[n], `put in ${n}`)}>{read.theory(THEORIES[n]).name}</button>)}</span>
+      <h3>Kept here</h3>{!kept.length ? <p className="note">None yet. Make one, and keep it.</p> : kept.map(k => <div className="line" key={k.name}><button type="button" className="name" title="Put it in, in place of these rules" onClick={() => use(k.text, `put in ${k.name}`)}><b>{k.name}</b></button><small>{k.rules} rule{k.rules === 1 ? '' : 's'} · {k.by} · {against(t, k.text)}</small>{link.here && <button type="button" className="eye" title={`No longer keep ${k.name} on this server`} onClick={() => { if (confirm(`No longer keep ${k.name}?`)) void link.ask('forget_theory', { name: k.name }).then(refresh, e => link.tell((e as Error).message)) }}><Icon of="out" size={13} /></button>}</div>)}
       <p className="note">Putting one in replaces these rules; undo brings them back. A rule is added below, drawn on its card, written as text, or described in words.</p></div>}</div>
 }

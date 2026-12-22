@@ -74,6 +74,7 @@ const asks: Asks = {
   ray_emit: async ({ may }, { file, text, classes, trace }) => { if (!may.edit) throw new Error('This link only looks'); if (String(text).length > 6e5) throw new Error('That is too long'); return await rays.emit(String(file), String(text), (Array.isArray(classes) ? classes : []).map(String).slice(0, 40), (Array.isArray(trace) ? trace : []).map(String).slice(0, 40)) },
   ray_state: () => rays.state(),
   theories: () => kept_.theories() as unknown as Value, keep_theory: ({ may, name }, { text }) => { if (!may.edit) throw new Error('This link only looks'); return kept_.keepTheory(String(text), name) as unknown as Value },
+  forget_theory: ({ caller }, { name }) => { only(caller.names); kept_.forgetTheory(String(name)); return true },
   recordings: () => recordings() as unknown as Value, pictures: () => pictures() as unknown as Value, projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
   // Only a program made here from the session itself, never one that was sent.
   run: async ({ stored, caller }, { language, ticks }) => { only(caller.names); return languages.run(String(language), new World(setupOf(stored.graph, stored.id)).written(Math.max(1, Math.min(2000, Math.round(Number(ticks)) || 50)), 'A session')) as unknown as Value },

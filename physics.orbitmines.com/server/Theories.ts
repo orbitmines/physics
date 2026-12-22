@@ -1,5 +1,5 @@
 // Theories of one's own, kept by this server for everyone who reaches it: written as Ray, read back before they are kept.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { config } from './config.ts'
 const { read, write } = await import('../ray/Program.ts')
@@ -13,6 +13,8 @@ export function keepTheory(text: string, by: string): Kept {
   const t = read.theory(text), clean = write.theory(t), k = { name: t.name, text: clean, by: by.slice(0, 40), when: Date.now(), rules: t.rules.length }
   writeFileSync(join(at, `${slug(t.name)}.json`), JSON.stringify(k)); return k
 }
+/** A kept theory no longer kept, by its name. */
+export function forgetTheory(name: string) { const f = join(at, `${slug(name)}.json`); if (!existsSync(f)) throw new Error(`No theory kept as ${name}`); rmSync(f) }
 export function theories(): Kept[] {
   return readdirSync(at).filter(f => f.endsWith('.json')).flatMap(f => { try { return [JSON.parse(readFileSync(join(at, f), 'utf8')) as Kept] } catch { return [] } }).sort((a, b) => b.when - a.when)
 }

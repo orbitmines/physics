@@ -39,7 +39,7 @@ Ordered within each part by how much it is in the way.
 - [x] A rule's name written in place (double click its name).
 - [ ] New rule from a picture: draw before and after on the stage, the rule written from it.
 - [x] What the rules leave open: a tile in the world's *Run by*, saying which are read otherwise; out of the bottom of the rules list.
-- [ ] A theory kept, renamed, removed and compared with another (which rules differ, which theorems come out differently).
+- [x] Each theory offered says how it differs from these rules (adds, lacks, otherwise); a kept one can be forgotten by whoever runs the server. (Which theorems come out differently: still to do.)
 - [x] ~~Data: a column against another~~: there already (Plot, *across* and *up*).
 - [x] Measurements kept with the project (eight, newest first), seen by anyone who opens it; each forgotten by hand.
 - [ ] Two projects side by side, the same tick in both.
