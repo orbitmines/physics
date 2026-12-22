@@ -4,7 +4,7 @@
  * F = G m m / R² (gravity.newton), so a galaxy's pull at a radius is what its baryons give, Newton's, and the speed a
  * circle needs there is the root of R g. The same panels, the same axes, the same key; the "run" is that law.
  */
-import { SPARC } from './catalogues/sparc.ts'
+import { SPARC, BTFR, GENZEL } from './catalogues/sparc.ts'
 import type { Ink2D } from './Looks.ts'
 
 export const A0_DATA = 1.2e-10
@@ -117,4 +117,60 @@ export function rarPanel(s: Ink2D, W: number, H: number) {
   s.fillStyle = C.FITTED; s.fillText('■ the same radii with Υ, D, i fitted', bx0 + 240, H - 22)
   s.fillStyle = C.MODEL; s.fillText('— where the run puts them: the law of these rules', bx0 + 520, H - 22)
   s.fillStyle = C.FAINT; s.textAlign = 'center'; s.fillText('g_baryons / 1.2e-10 m/s²', (bx0 + bx1) / 2, by1 + 34)
+}
+
+const G_NEWTON = 6.6743e-11, MSUN = 1.98892e30, C_LIGHT = 299792458, BTFRC = '#cd5c5c', DISCC = '#c98bd4', GALAXY = '#5fd18a', GALAXY_LABEL = '#8ce0a8'
+/** Galaxies.along: a label laid along a line, on a patch of the ground so it reads over what is under it. */
+function along(s: Ink2D & { translate(x: number, y: number): void, rotate(a: number): void, measureText(t: string): { width: number } }, at: (t: number) => number[], t: number, text: string, colour: string, lift: number, leans: (t: number) => number[]) {
+  const p0 = leans(t - .01), p1 = leans(t + .01), c = at(t), angle = Math.atan2(p1[1] - p0[1], p1[0] - p0[0])
+  s.save(); s.translate(c[0], c[1]); s.rotate(angle); s.font = '11px ui-monospace, monospace'; s.textAlign = 'center'; s.textBaseline = 'alphabetic'
+  const w = s.measureText(text).width; s.fillStyle = C.BACK; s.fillRect(-w / 2 - 4, lift - 9, w + 8, 12); s.fillStyle = colour; s.fillText(text, 0, lift); s.restore()
+}
+/** Every measured radius, at SPARC's own freedoms: what the baryons give and what is seen. */
+function rarPoints() { const unit = KMS * KMS / KPC, out: { gbar: number, gobs: number, g: number, R: number }[] = []; T.galaxy.forEach((g, i) => { if (T.R[i] > 0 && T.Vobs[i] > 0) out.push({ gbar: vbar(i) ** 2 / T.R[i] * unit, gobs: T.Vobs[i] ** 2 / T.R[i] * unit, g, R: T.R[i] }) }); return out }
+/**
+ * Galaxies.panel, at these rules: every galaxy there could be. A source of any mass, gathered (galaxy.point) or laid as a disc
+ * (galaxy.many), is felt at what it delivers - Newton's, derived - so the space of possible galaxies is the diagonal itself,
+ * one cell wide, whatever the arrangement; drawn as the old panel drew its space, against everything that was measured.
+ */
+export function spacePanel(s0: Ink2D, W: number, H: number, title: string) {
+  const s = s0 as Parameters<typeof along>[0]
+  s.globalAlpha = 1; s.fillStyle = C.BACK; s.fillRect(0, 0, W, H); s.font = '12px ui-monospace, monospace'
+  const bx0 = 92, bx1 = W - 26, by0 = 82, by1 = H - 132, XMIN = -4, XMAX = 3, YMIN = -3, YMAX = 3
+  const X = (l: number) => bx0 + (l - XMIN) / (XMAX - XMIN) * (bx1 - bx0), Y = (l: number) => by1 - (l - YMIN) / (YMAX - YMIN) * (by1 - by0)
+  s.strokeStyle = C.GRID; s.lineWidth = 1; s.fillStyle = C.FAINT; s.textAlign = 'center'; decades(s, X, Y, [bx0, by0, bx1, by1], [XMIN, XMAX, YMIN, YMAX], 17)
+  // Tully-Fisher: each galaxy a line parallel to the deep asymptote, fading out where the relation stops applying
+  const implied = BTFR.Vf.map((v, i) => [v, BTFR.logMb[i]]).filter(([v, m]) => v > 0 && m > 0).map(([v, m]) => Math.log10((v * 1000) ** 4 / (G_NEWTON * 10 ** m * MSUN) / A0_DATA)).sort((a, b) => a - b), med = implied[Math.floor(implied.length / 2)] ?? 0
+  s.lineWidth = 1; for (const o of implied) { const g = (s as unknown as CanvasRenderingContext2D).createLinearGradient?.(X(XMIN), 0, X(.2), 0); if (g) { g.addColorStop(0, 'rgba(205,92,92,0.62)'); g.addColorStop(.62, 'rgba(205,92,92,0.40)'); g.addColorStop(1, 'rgba(205,92,92,0)'); s.strokeStyle = g } else s.strokeStyle = 'rgba(205,92,92,0.4)'; s.beginPath(); s.moveTo(X(XMIN), Y(.5 * (XMIN + o))); s.lineTo(X(.2), Y(.5 * (.2 + o))); s.stroke() }
+  // where these rules say galaxies are: the diagonal, a cell of the old space's grid (a twentieth of a decade) wide
+  const cell = .05, wpx = cell / (XMAX - XMIN) * (bx1 - bx0), hpx = cell / (YMAX - YMIN) * (by1 - by0)
+  for (let l = Math.max(XMIN, YMIN); l <= Math.min(XMAX, YMAX); l += cell) { const t = (l - YMIN) / (YMAX - YMIN), k = .6 + .4 * t; s.fillStyle = `rgba(${Math.round(86 * k)},${Math.round(168 * k)},${Math.round(235 * k)},${(.38 + .47 * t).toFixed(3)})`; s.fillRect(X(l) - wpx / 2, Y(l) - hpx / 2, wpx + 1, hpx + 1) }
+  const pts = rarPoints(); s.fillStyle = C.POINTS; let inside = 0
+  for (const q of pts) { const lx = Math.log10(q.gbar / A0_DATA), ly = Math.log10(q.gobs / A0_DATA), px = X(lx), py = Y(ly); if (Math.abs(ly - lx) <= cell) inside++; if (px < bx0 || px > bx1 || py < by0 || py > by1) continue; s.fillRect(px - .7, py - .7, 1.4, 1.4) }
+  const best = new Map<number, typeof pts[0]>(); for (const q of pts) { const h = best.get(q.g); if (!h || q.R > h.R) best.set(q.g, q) }
+  for (const q of best.values()) { const px = X(Math.log10(q.gbar / A0_DATA)), py = Y(Math.log10(q.gobs / A0_DATA)); if (px < bx0 || px > bx1 || py < by0 || py > by1) continue; s.beginPath(); s.arc(px, py, 2.6, 0, 7); s.fillStyle = GALAXY; s.fill(); s.strokeStyle = 'rgba(8,9,13,0.85)'; s.lineWidth = .9; s.stroke() }
+  const n0 = Math.max(XMIN, YMIN), n1 = Math.min(XMAX, YMAX)
+  s.strokeStyle = C.NEWT; s.lineWidth = 1.5; s.setLineDash([6, 5]); s.beginPath(); s.moveTo(X(n0), Y(n0)); s.lineTo(X(n1), Y(n1)); s.stroke(); s.setLineDash([])
+  s.strokeStyle = BTFRC; s.lineWidth = 1.5; s.setLineDash([2, 4]); s.beginPath(); for (let l = XMIN; l <= XMAX + 1e-6; l += .05) { if (l === XMIN) s.moveTo(X(l), Y(.5 * l)); else s.lineTo(X(l), Y(.5 * l)) } s.stroke(); s.setLineDash([])
+  s.strokeStyle = C.MODEL; s.lineWidth = 3; s.beginPath(); s.moveTo(X(n0), Y(n0)); s.lineTo(X(n1), Y(n1)); s.stroke()
+  const arrival = (i: number) => G_NEWTON * GENZEL.Mb[i] * 1e11 * MSUN / (GENZEL.Re[i] * KPC) ** 2, felt = (i: number) => GENZEL.fDM[i] < 1 ? arrival(i) / (1 - GENZEL.fDM[i]) : NaN
+  GENZEL.names.forEach((_, i) => { s.fillStyle = DISCC; s.beginPath(); s.arc(X(Math.log10(arrival(i) / A0_DATA)), Y(Math.log10(felt(i) / A0_DATA)), 4, 0, 7); s.fill(); s.strokeStyle = C.BACK; s.lineWidth = 1.2; s.stroke() })
+  s.strokeStyle = '#1b2130'; s.lineWidth = 1; s.strokeRect(bx0, by0, bx1 - bx0, by1 - by0)
+  s.textAlign = 'left'; s.fillStyle = C.SEEN; s.font = '13px ui-monospace, monospace'; s.fillText(title, bx0, 26)
+  s.font = '11px ui-monospace, monospace'; s.fillStyle = C.FAINT
+  s.fillText(`these rules: a body is felt at what it delivers (gravity.newton) - no a₀; data in 1.2e-10 — ${(100 * inside / pts.length).toFixed(1)}% of SPARC inside the space`, bx0, 41)
+  let vv = 0; const c2 = C_LIGHT * C_LIGHT; for (const q of pts) vv = Math.max(vv, q.gobs * q.R * KPC / c2); GENZEL.names.forEach((_, i) => { vv = Math.max(vv, arrival(i) * GENZEL.Re[i] * KPC / c2) })
+  const dex = Math.log10(1 + vv); s.fillText(`GR is the same line: largest v²/c² here ${vv.toExponential(1)}, so at most ${dex.toExponential(1)} dex off the diagonal — ${(dex / (XMAX - XMIN) * (bx1 - bx0)).toExponential(1)} px of a 1.5 px line`, bx0, 55)
+  const diagonal = (t: number) => [X(t), Y(t)], tully = (t: number) => [X(t), Y(.5 * (t + med))], deep = (t: number) => [X(t), Y(.5 * t)]
+  along(s, diagonal, -2.2, 'Newton + GR', C.NEWT, -9, diagonal)
+  along(s, diagonal, -1.15, 'SPARC mass models', '#ffffff', -24, diagonal)
+  const gs = [...best.values()].map(q => Math.log10(q.gbar / A0_DATA)).sort((a, b) => a - b); along(s, diagonal, gs[Math.floor(gs.length * .25)], 'SPARC galaxy sample', GALAXY_LABEL, 34, diagonal)
+  along(s, tully, -3.05, 'Tully–Fisher', BTFRC, -9, tully)
+  along(s, diagonal, -3.3, 'G: every galaxy, run', C.MODEL, 14, diagonal)
+  along(s, deep, 2.0, 'deep limit  g = √(g_N a₀)', BTFRC, 11, deep)
+  // the key
+  s.font = '10px ui-monospace, monospace'; s.textAlign = 'left'; s.fillStyle = C.FAINT; s.fillText('coloured by the fewest freedoms that reach a cell:  ', bx0, by0 - 8)
+  s.fillStyle = 'rgb(86,168,235)'; s.fillText('■ the source as it starts 100%', bx0 + 330, by0 - 8)
+  const keys: [string, string][] = [['■ SPARC mass models (Table2.mrt) - every measured radius (borrowed)', C.POINTS], ['■ SPARC galaxy sample (Table1.mrt) - each at its outermost radius (borrowed)', GALAXY], ['■ Tully-Fisher (Lelli+2019): a line each, (a₀ = v⁴/GM), median at 0.5 dex', BTFRC], ['■ Genzel high-z discs (borrowed)', DISCC]]
+  keys.forEach(([t, c], k) => { s.fillStyle = c; s.fillText(t, bx0, by1 + 50 + 14 * k) })
 }

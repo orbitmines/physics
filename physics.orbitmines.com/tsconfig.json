@@ -39,9 +39,11 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     ".next-test/types/**/*.ts",
-    ".next-test/dev/types/**/*.ts"
+    ".next-test/dev/types/**/*.ts",
+    ".next-copy/types/**/*.ts",
+    ".next-copy/dev/types/**/*.ts"
   ],
-  "exclude": [
+  "exclude": [".next-copy", 
     "node_modules",
     ".data",
     ".next",

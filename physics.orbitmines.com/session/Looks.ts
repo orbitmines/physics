@@ -16,7 +16,7 @@ import type { Moment } from './Runner.ts'
 import type { SourceSetup } from '../physics/World.ts'
 import { GEOMETRIES } from '../physics/Geometry.ts'
 import { LOGO } from './logo.ts'
-import { curvesPanel, rarPanel } from './Galaxies.ts'
+import { curvesPanel, rarPanel, spacePanel } from './Galaxies.ts'
 
 /** A panel's own numbers: K cells to its unit, a frame every `ticks`, `frames` of them after `burn`, the view (in units) opening from view[0] to view[1] a unit a frame; the colours of each body's field and of its ring. */
 export type FilmLook = { kind: 'panel', K: number, ticks: number, frames: number, burn: number, view: [number, number], colours?: string[], rings?: string[] }
@@ -25,9 +25,9 @@ export type FilmLook = { kind: 'panel', K: number, ticks: number, frames: number
   /** The film's end card (Video.end). */
   | { kind: 'card' }
   /** The galaxy charts (Galaxies.ray), each SPARC galaxy run on these rules. */
-  | { kind: 'curves' } | { kind: 'rar' }
+  | { kind: 'curves' } | { kind: 'rar' } | { kind: 'space', title: string }
 /** How big the film was: what a painter draws into, before the stage fits it. */
-export const FILM_SIZE: Record<FilmLook['kind'], [number, number]> = { panel: [900, 460], ball: [540, 540], card: [2560, 1440], curves: [960, 720], rar: [960, 720] }
+export const FILM_SIZE: Record<FilmLook['kind'], [number, number]> = { panel: [900, 460], ball: [540, 540], card: [2560, 1440], curves: [960, 720], rar: [960, 720], space: [960, 720] }
 /** What a painter draws on: as much of a 2D canvas as the films use. */
 export type Ink2D = {
   fillStyle: string | CanvasGradient | CanvasPattern, strokeStyle: string | CanvasGradient | CanvasPattern, lineWidth: number, globalAlpha: number, font: string, textAlign: CanvasTextAlign, textBaseline: CanvasTextBaseline
@@ -73,6 +73,7 @@ export function paintFilm(look: FilmLook, s: Ink2D, width: number, height: numbe
   if (look.kind === 'card') return card(s, width, height, input.moment.tick)
   if (look.kind === 'curves') return curvesPanel(s, width, height)
   if (look.kind === 'rar') return rarPanel(s, width, height)
+  if (look.kind === 'space') return spacePanel(s, width, height, look.title)
 }
 
 const NEUTRAL = '140,147,168', SOURCE = '74,168,235', smooth = (t: number) => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u) }
