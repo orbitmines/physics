@@ -149,7 +149,7 @@ The frame stays as you set it: rules on the left; one column on the right for ho
 
 ## D. What cannot be controlled yet: the gaps to full editor control
 Checked against what a project holds (session/Session.ts, physics/World.ts, physics/Space.ts) and what the page can change:
-1. **Colour, opacity and blending of the world's layers.** These were asked for and exist only for pictures. The world has size and strength only. → Each layer (points, rays, edges, folded, shape) gets its colour, opacity and blend, and the order of the layers by dragging.
+1. (in: 34cfbaaa, cca11805; order by dragging still to do) **Colour, opacity and blending of the world's layers.** These were asked for and exist only for pictures. The world has size and strength only. → Each layer (points, rays, edges, folded, shape) gets its colour, opacity and blend, and the order of the layers by dragging.
 2. (moving a body: in, ee391d22; sizing, turning, the cut and the shape: to do) **Moving, sizing and turning on the world.** Only the momentum arrow and the ends of space have handles. → A body is dragged on the world to move it, dragged by its edge to size it, and turned (its shape formula is rewritten). The same goes for the cut (*only a part*) and the shape beside it.
 3. (in) **Playing a stretch.** A world's clock has *until* and *loop* that nothing on the page sets (pictures have them). → Start and end marks on the play bar, and a loop switch.
 4. (in) **History as rows.** `Look.history` (past ticks drawn beside the one shown) exists and is not reachable from the world → a layer *Earlier ticks*, with how many.
