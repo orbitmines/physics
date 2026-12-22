@@ -255,3 +255,8 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   1.5x (12/24), 1.9x (6/24), 2.1x (24/48) harder; fit dp ∝ m_pulled^0.5 m_source^1.1. Cause (Opus report): a body folds its own
   neighbours, so the more it emits the fewer stand to fold with the other's rays. Readings permuted on the field: folds 'all it
   holds' 1.4x, lights 'all it holds' unchanged - neither fixes it.
+- Why: self-shadowing. B's incoming dipole at A's edge falls as A brightens (A 0/.1/.25/.5/1: .0229/.0209/.0184/.0150/.0093): A's own
+  rays annihilate B's incoming (/1). It vanishes for weak sources, and the field then gives Newton (19-point bodies at 9): .01/.01
+  1.45e-5 each; .02/.02 5.53e-5 (x3.8, m² x4); .01/.02 2.91e-5 / 2.73e-5 (x2, product law, A/B 1.07); .005/.01 7.2e-6 / 7.4e-6
+  (.97). Equal and opposite and a = G m_other / R² in the dim limit; the departure at higher brightness (A/B 1.27 at .01/.04,
+  1.5-2.1 at .05-.2) is self-shadowing, a nonlinear correction from the rules. Rays not yet checked in the dim limit (tiny pull).
