@@ -248,3 +248,10 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   .00034; brightness .5 beside 1: .00063±.00011 / .00071 and .00018±.00012 / .00017; incoming dipole at the edge .0098 / .0096
   (was .0210); lit dipole .0134±.002 / .0189. Vacuum unchanged (.1979), no self-push. The trade model attracts on both levels.
 - Still open: unequal bodies are not pulled equal and opposite (on both levels), the reach beyond ~10, flat curves (none).
+- Mass law (field, trade model, Fermi-Dirac trade). Single points, x 6: the pull FACTORISES, f(pulled, source) = g(b_p) h(b_s)
+  (f(.25,.25) f(1,1) = f(.25,1) f(1,.25) = 3.9e-8); h is close to linear (b_s^1.1-1.35), g saturates by .25 and falls (.1 .00031,
+  .25 .00057, .5 .00071, 1 .00044; dark 0). Dim bodies of 1/7/19 points (b .1, derived mass 2/12/24), equal pairs at 9: .000006 /
+  .000185 / .000918 = 1 : 31 : 153 against m² 1 : 36 : 144. Unequal dim pairs are NOT equal and opposite: the lighter is pulled
+  1.5x (12/24), 1.9x (6/24), 2.1x (24/48) harder; fit dp ∝ m_pulled^0.5 m_source^1.1. Cause (Opus report): a body folds its own
+  neighbours, so the more it emits the fewer stand to fold with the other's rays. Readings permuted on the field: folds 'all it
+  holds' 1.4x, lights 'all it holds' unchanged - neither fixes it.
