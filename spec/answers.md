@@ -374,6 +374,12 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
 - (G) Space made and lost (field, box 24, a tick, against the empty box): a point of 1 makes more space within 3 steps (net
   +.0042 at 2, +.0011 at 3, nothing beyond but the box's even +7.5e-6); a bright 19-point ball makes LESS from 2 to 8 (net
   -.0016, -.0015, -.0008, -.0002 at 4-7). Both screened. Out.
+- (B) longer and the other way: from .7 lit, 2,900 ticks on the card, the holes at R >= 4 are the same holes, to 4 decimals, with a
+  bright ball, a dark point or nothing at the centre: they never move (a hole's partner hops onto the line's other way and meets
+  there next tick, for ever). Lighting the rays a step on per line instead (`.for(r => r.steps.activate)`): rays .705 = mean field
+  .7047, settled, slope .36 - dynamic but not marginal, so linear. Marginal and dynamic do not come together in either wording.
+- Also out on the current rules: the ray NUMBER as a root in an empty outside (G has no empty outside: a dark region is relit in
+  one tick) and stray rays as the stream squared (needs the pulse).
 - So no candidate, read either way round, gives a root on the current rules. Next: the record's other roots - the ray NUMBER
   round a source in an empty outside (.49-.51, heading-keeping turn) and stray rays as the stream squared (2.0-2.8, pulse) - and
   whether any quantity with no vacuum level (made by the source, lost in pairs) exists in G as written.
