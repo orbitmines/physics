@@ -519,3 +519,7 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   only at 400, with the ball 78% full and lit .33 in the middle, does it drop to 1.64-1.88. So in 3D a crowd pulls in proportion to
   its stars, as Newton has it: the plane's N^.75 came from its crowded middle, and no √M appears in either dimension. (R is not
   readable here: 12 is two steps from the half box.)
+- Against brightness, 3D, 100 stars in the radius-5 ball, the same tests: b .05 / .1 / .2 / .4 / .8 give at 8 -1.08, -2.22, -4.67, -9.85,
+  -19.1e-4 and at 12 -.41, -.85, -1.86, -4.39, -11.2e-4: linear to a little more than linear (doubling b gives 2.05-2.1x at 8, 2.1-2.55x
+  at 12, the source-side power ~1.2-1.35 seen 12-22), never the root's 1.41x. Packing the same 100 stars into radius 3.5 changes the pull
+  by 4% (-4.88e-4 at 8).
