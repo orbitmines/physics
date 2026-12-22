@@ -31,7 +31,10 @@ const DOES: Record<string, string> = { look: 'Looking at what there is', words: 
 
 export function Describe({ link, kind, of, small, done }: { link: Link, kind: Kind, of?: string, small?: boolean | string, done?: () => void }) {
   const [x, setX] = useState(''), [asked, setAsked] = useState(''), [open, setOpen] = useState(!small); if (!link.talks) return null
-  const [hint, fixed] = ASKS[kind], made = examples(kind, link.there), some = made.length ? made : fixed, { graph, id } = link, talk = (k: string) => graph.at(`${id}/talk/${k}`).one?.value as unknown as Talk | undefined, mine = asked ? talk(asked) : undefined
+  const [hint, fixed] = ASKS[kind], made = examples(kind, link.there), some = made.length ? made : fixed, { graph, id } = link, talk = (k: string) => graph.at(`${id}/talk/${k}`).one?.value as unknown as Talk | undefined
+  // what was said here before, about this same thing, newest last: the last of it is shown until it is put aside
+  const before = graph.children(`${id}/talk`).filter(k => { const t = talk(k); return !!t && !t.who?.startsWith('@model') && t.about?.kind === kind && (t.about?.key ?? '') === (of ?? '') }).sort((a, b) => talk(a)!.when - talk(b)!.when), [aside, setAside] = useState('')
+  const shown = asked || (before.at(-1) !== aside ? before.at(-1) ?? '' : ''), mine = shown ? talk(shown) : undefined
   const answer = mine && graph.children(`${id}/talk`).map(talk).filter((t): t is Talk => !!t?.who?.startsWith('@model') && t.when >= mine.when).sort((a, b) => a.when - b.when)[0]
   const busy = !!mine && !answer, steps = mine ? link.steps.filter(s => s.who.startsWith('@model') && s.when >= mine.when && (!answer || s.when <= answer.when + 1000) && !s.undone) : []
   const say = (text: string) => { if (!text.trim() || link.saying) return; if (!link.joined) return link.tell('Not connected'); setAsked(link.say(text, { kind, ...(of ? { key: of } : {}) })); setX(''); done?.() }
@@ -40,7 +43,8 @@ export function Describe({ link, kind, of, small, done }: { link: Link, kind: Ki
     {!mine && <span className="chips tiny">{some.map(s => <button type="button" className="chip" key={s} onClick={() => setX(s)}>{s}</button>)}</span>}
     {busy && <p className="note doing">{link.saying?.tool ? DOES[link.saying.tool] ?? link.saying.tool : link.saying?.text || 'Thinking'}…</p>}
     {answer && <p className={answer.kind === 'failed' ? 'bad' : 'note'}>{answer.text}</p>}
-    {answer && <span className="chips tiny">{steps.length > 0 && <button type="button" className="chip" title={steps.map(s => s.what).join(', ')} onClick={() => [...steps].reverse().forEach(s => link.undo(s.id))}>Take it back</button>}{answer.kind !== 'failed' && <button type="button" className="chip" onClick={() => say('Take back what you just did for this, and offer me a few other ways to read what I described')}>Other ways to read it</button>}{answer.kind === 'failed' && <button type="button" className="chip" onClick={() => say(mine!.text)}>Again</button>}<button type="button" className="chip" onClick={() => setAsked('')}>Done</button></span>}</div>
+    {answer && <span className="chips tiny">{steps.length > 0 && <button type="button" className="chip" title={steps.map(s => s.what).join(', ')} onClick={() => [...steps].reverse().forEach(s => link.undo(s.id))}>Take it back</button>}{answer.kind !== 'failed' && <button type="button" className="chip" onClick={() => say('Take back what you just did for this, and offer me a few other ways to read what I described')}>Other ways to read it</button>}{answer.kind === 'failed' && <button type="button" className="chip" onClick={() => say(mine!.text)}>Again</button>}<button type="button" className="chip" onClick={() => { setAsked(''); setAside(before.at(-1) ?? '') }}>Done</button></span>}
+    {before.length > 1 && <details className="said-before"><summary>Said here before ({before.length - 1})</summary>{before.slice(0, -1).reverse().map(k => { const t = talk(k)!; return <p key={k} className="note"><b>{t.name}:</b> {t.text}</p> })}</details>}</div>
 }
 
 /** What a model offers: each drawn as it would be, and nothing changed until one is picked. */

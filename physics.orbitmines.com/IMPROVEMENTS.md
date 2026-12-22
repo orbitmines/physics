@@ -57,5 +57,5 @@ Ordered within each part by how much it is in the way.
 ## The model
 
 - [ ] What the model is doing shown on the tile it is changing, as it changes it.
-- [ ] *Say what it should be* remembers what was asked per tile, with the answer.
+- [x] *Say what it should be* shows what was last asked about that same thing, with its answer, and what was said there before.
 - [ ] The model can be asked to explain anything chosen on the stage, a layer, a mark, a step of a derivation.
