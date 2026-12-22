@@ -272,6 +272,23 @@ Run in the editor (physics.orbitmines.com), both levels from one theory; project
   same meeting table. Field, held bodies 6 apart at brightness 1: +.019 a tick toward each other, a dark body beside a bright one -.010.
   Moving (mass 2000) on the field they fall together in ~900 ticks; on the rays the single kicks (~sqrt(N)) are as large as the pull.
 
+- **Three readings of "carried where its point sinks", rays against field (2026-12-22 night, many seeds, D 6, brightness 1, box 32)**:
+  | reading | dark body by a bright one: field / rays | two bright bodies, each: field / rays |
+  |---|---|---|
+  | annihilation dipole in a shell (bright .4, D 8, x1000 of rate) | -3.47 / -5.6 +- .2 | cross term +1.82 / +.36 +- .28 |
+  | `is pushed`: a fold of a body point hands the body the step (event) | -.010 / -.0102 +- .0026 | +.019 / +.0031 +- .0016 |
+  | held state: each tick a folded body point pulls toward its holder (G/S.v `sinks` as written, a state) | -.070 / -.068 +- .026 | +.41 / +.011 +- .027 |
+  What a single bright body does to another is the same on both levels in every reading: it pushes it AWAY (fewer meetings near a
+  source, since rays on a point stop it creating: the page's own (2)). What two bright bodies do to each other is attraction on the field
+  and ~nothing on the rays: the field's mean-field product of occupations makes it. **On the rays no local reading of the carry gives
+  attraction.** (Scripts in the scratchpad: dipr.ts, push.ts/push2.ts, held.ts, pagg.mjs; editor project Gravity 6, 713ce50716.)
+- **The page's vacuum (create all one tick, annihilate all the next) is G's own with the automaton creation (`was`), started all lit**:
+  it holds forever on both levels (rays and field, period 2). But one ray breaks it: a source of brightness .05 or .2 alike leaves, behind
+  a front moving at c, a vacuum that departs from the beat by .5 on both phases, in all 24 readings (holds one/many/xor x folds x lights
+  x grows; `scratchpad bsweep.ts`). A ray on a dark tick keeps its point from creating, its neighbours' rays find no partner and step
+  in, and so on at c. Behind the front it is the dynamic vacuum again. So "(3) a discrepancy spreads at c" holds literally, but what
+  spreads is the end of the beat, not something proportional to mass. Editor project Gravity 7 (ef741b7cc3).
+
 - **Space was counted wrongly on the rays**: a point coming back left a copy of itself in every holder further up its chain, so space
   grew exponentially. Fixed (editor eefad4a2): space made 0.53 a point a tick, linear, and the ledger balances exactly. The field counted
   a fold as lost space; fixed (64afdfb0). It now grows 0.77 against the rays' 0.53: it makes room at every creation (the rays mostly hand
