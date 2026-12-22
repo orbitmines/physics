@@ -9,6 +9,7 @@ import type { Preset } from './Session.ts'
 import type { SourceSetup } from '../physics/World.ts'
 import type { SpaceSetup } from '../physics/Space.ts'
 import type { FilmLook } from './Looks.ts'
+import type { Shot } from './Sky.ts'
 type PanelLook = Extract<FilmLook, { kind: 'panel' }>
 
 /** gravity.newton: F = G m_A m_B / R², a tick, m the rays a body sends a tick. */
@@ -47,7 +48,9 @@ const slab = (n: number, z = 9): SpaceSetup => ({ geometry: 'EVEN24', size: [n, 
  */
 const K = 3, MOVING = 4000
 const plane = (n: number): SpaceSetup => ({ geometry: 'SQUARE8', size: [n, n, 1], ends: ['open', 'open', 'open'] })
-const point = (name: string, x: number, y: number, mass: number, v?: number[]): SourceSetup => ({ name, points: { at: [`${Math.round(x * K)},${Math.round(y * K)},0`] }, bright: String(+(mass / 8).toPrecision(4)),
+/** A number as the rules' formulas read it: digits, never an exponent. */
+const plain = (x: number) => x.toFixed(Math.max(0, 6 - Math.floor(Math.log10(Math.abs(x) || 1)))).replace(/0+$/, '').replace(/\.$/, '')
+const point = (name: string, x: number, y: number, mass: number, v?: number[]): SourceSetup => ({ name, points: { at: [`${Math.round(x * K)},${Math.round(y * K)},0`] }, bright: plain(mass / 8),
   ...(v ? { moves: true, mass: MOVING, momentum: [Math.round(v[0] * MOVING), Math.round(v[1] * MOVING), 0] as [number, number, number] } : {}) })
 const panelLook = (ticks: number, frames: number, burn: number, view: [number, number], extra: Partial<PanelLook> = {}) => ({ film: { kind: 'panel' as const, K, ticks: ticks * K, frames, burn: burn * K, view, ...extra }, points: 'lit' as const, rays: 'no' as const })
 const M_OLD = 0.24576
@@ -91,26 +94,27 @@ export const PICTURES: Preset[] = [
   ...milkyways(),
 ]
 
-/** The Milky Way, Andromeda and their meeting, at a scale that runs: a bar, two arms, a disc of stars round a bright middle. */
+/*
+ * The Milky Way, Andromeda and their meeting: the old film's shots (Video.ray), each galaxy laid from what is measured of it
+ * (session/Sky.ts) and moved by the rules' law. Lengths as the old films ran them: the Milky Way's 100 frames of 400 ticks
+ * at its own clock (49.7 Myr; 58.4 as measured); Andromeda and the meeting were never recorded, so a turn's worth and 4 Gyr.
+ */
 function milkyways(): Preset[] {
-  const bar = (shift: number[], tilt = 0): SourceSetup[] => [-3, -1.5, 1.5, 3].map((x, i) => ({ name: `bar ${i + 1}`, points: ball([Math.round(x + shift[0]), Math.round(x * .35 * Math.cos(tilt) + shift[1]), Math.round(x * .35 * Math.sin(tilt) + shift[2])], 1.1), bright: '.4' }))
-  const arms = (shift: number[], n: number, tilt = 0, sign = 1): SourceSetup[] => Array.from({ length: n }, (_, k) => { const arm = k % 2, t = Math.floor(k / 2) / (n / 2), R = 6 + 14 * t, a = arm * Math.PI + 2.4 * t * sign, at = [R * Math.cos(a), R * Math.sin(a), 0]
-    const s = circling(`arm star ${k + 1}`, M_SUN * 1.6, at, 1.1, .2, sign); return { ...s, points: ball([Math.round(at[0] + shift[0]), Math.round(at[1] * Math.cos(tilt) + shift[1]), Math.round(at[1] * Math.sin(tilt) + shift[2])], 1.1) } })
-  const galaxy = (name: string, shift: number[], tilt: number, n: number, sign = 1): SourceSetup[] => [{ name, points: ball(shift, 2.2), bright: '.5' }, ...bar(shift, tilt), ...arms(shift, n, tilt, sign)]
-  const mw = (n: number) => galaxy('the middle of the Milky Way', [0, 0, 0], 0, n), m31 = (n: number, shift = [0, 0, 0]) => galaxy('the middle of Andromeda', shift, 77 * Math.PI / 180, n, -1)
-  const going = (xs: SourceSetup[], v: number) => xs.map(x => ({ ...x, moves: true, momentum: [Math.round((x.momentum?.[0] ?? 0) + v * sends(1.1, Number(x.bright))), x.momentum?.[1] ?? 0, x.momentum?.[2] ?? 0] as [number, number, number] }))
-  const meet = (mwAt: number[], m31At: number[], v: number) => [...going(galaxy('the middle of the Milky Way', mwAt, 0, 12), v), ...going(galaxy('the middle of Andromeda', m31At, 77 * Math.PI / 180, 12, -1), -v)]
-  const box = cube(64), seen = { where: 'abs(z) < 2.1' }
+  const shot = (id: string, name: string, about: string, look: Shot, seconds = look.seconds) => ({ id, group: 'Film', name, about, space: cube(4), rules: [], look: { film: { kind: 'sky' as const, ...look } }, clock: { until: Math.round(seconds * 60) - 1, speed: 60 } }) as Preset
+  const mw = (film: string, myr: number) => ({ film, myr, span: 38, tilt: 0, turn: 0 })
+  const zoomIn = { seconds: 6, from_zoom: .002, to_zoom: 60, from_sun: 1, to_sun: 0, from_at: 0, to_at: .1 }, turning = { seconds: 6, from_zoom: 60, to_zoom: 60, from_sun: 0, to_sun: 0, from_at: .1, to_at: 1 }
+  const m31 = (film: string) => ({ film, myr: 250, span: 58, seconds: 6, from_zoom: 125, to_zoom: 125, from_sun: 0, to_sun: 0, from_at: 0, to_at: 1, tilt: 77, turn: 38 })
+  const meet = (film: string, z0: number, z1: number, part: 0 | 1) => ({ film, myr: 4000, span: 220, tilt: 0, turn: 0, ...(part === 0 ? { seconds: 4, from_zoom: z0, to_zoom: z1, from_sun: 1, to_sun: 0, from_at: 0, to_at: .03 } : { seconds: 18, from_zoom: z1, to_zoom: z1, from_sun: 0, to_sun: 0, from_at: .03, to_at: 1 }) })
   return [
-    { id: 'video.to-milkyway', group: 'Film', name: 'From the Sun out to the Milky Way', about: 'The Sun\'s place in the disc, and the whole Milky Way round it: a bright middle, a bar, two arms of stars', start: fifty, space: box, look: seen, sources: mw(24) },
-    { id: 'video.milkyway', group: 'Film', name: 'The Milky Way turning', about: 'A bar and two arms round a bright middle, every star a body of its own set circling, at a scale that runs', start: fifty, space: box, look: seen, sources: mw(32) },
-    { id: 'video.to-milkyway.measured', group: 'Film', name: 'From the Sun out to the Milky Way as measured', about: 'As measured today: its bar at 27° and two main arms; here at a scale that runs', start: fifty, space: box, look: seen, sources: mw(32).map(s => s.name?.startsWith('bar') ? { ...s, bright: '.5' } : s) },
-    { id: 'video.milkyway.measured', group: 'Film', name: 'The Milky Way as measured, turning', about: 'As measured today, each star a body set circling at its own speed; here at a scale that runs', start: fifty, space: box, look: seen, sources: mw(40) },
-    { id: 'video.andromeda', group: 'Film', name: 'Andromeda turning', about: 'Seen as we see it: inclined 77°, at a scale that runs', start: fifty, space: box, look: {}, sources: m31(32) },
-    { id: 'video.andromeda.measured', group: 'Film', name: 'Andromeda as measured, turning', about: 'As measured today, inclined 77°, its long axis at 38°; here at a scale that runs', start: fifty, space: box, look: {}, sources: m31(40) },
-    { id: 'video.to-andromeda', group: 'Film', name: 'From the Milky Way to Andromeda', about: 'Both galaxies in one box, far apart and at rest toward each other', start: fifty, space: { geometry: 'EVEN24', size: [96, 48, 48], ends: ['closed', 'closed', 'closed'] }, look: {}, sources: [...galaxy('the middle of the Milky Way', [-28, 0, 0], 0, 10), ...galaxy('the middle of Andromeda', [28, 0, 0], 77 * Math.PI / 180, 10, -1)] },
-    { id: 'video.to-andromeda.measured', group: 'Film', name: 'From the Milky Way to Andromeda as measured', about: 'Both galaxies as measured, in one box at a scale that runs', start: fifty, space: { geometry: 'EVEN24', size: [96, 48, 48], ends: ['closed', 'closed', 'closed'] }, look: {}, sources: [...galaxy('the middle of the Milky Way', [-28, 0, 0], 0, 14), ...galaxy('the middle of Andromeda', [28, 0, 0], 77 * Math.PI / 180, 14, -1)] },
-    { id: 'video.collision', group: 'Film', name: 'The Milky Way meets Andromeda', about: 'The two closing on each other from much nearer than today, every body carried by the rules', start: fifty, space: { geometry: 'EVEN24', size: [96, 48, 48], ends: ['closed', 'closed', 'closed'] }, look: {}, sources: meet([-22, 0, 0], [22, 0, 0], .05) },
-    { id: 'video.collision.measured', group: 'Film', name: 'The Milky Way meets Andromeda, as measured', about: 'The two as measured, closing at their own speed, at a scale that runs', start: fifty, space: { geometry: 'EVEN24', size: [96, 48, 48], ends: ['closed', 'closed', 'closed'] }, look: {}, sources: meet([-26, 0, 0], [26, 0, 0], .07) },
+    shot('video.to-milkyway', 'From the Sun out to the Milky Way', 'From the inner planets the camera draws back to the Sun\'s star and out to the whole disc: a million suns laid as an exponential disc and bulge, each moved by what the baryons deliver', { ...mw('milkyway', 49.7), ...zoomIn, solar: true }),
+    shot('video.milkyway', 'The Milky Way turning', 'The disc turning for 50 Myr, every star pulled by the baryons inside its radius (gravity.newton)', { ...mw('milkyway', 49.7), ...turning }),
+    shot('video.to-milkyway.measured', 'From the Sun out to the Milky Way as measured', 'As measured today: the bar at 27°, the thin and thick discs round it, five arms, the young stars and dust along them', { ...mw('milkyway.measured', 58.4), ...zoomIn, solar: true }),
+    shot('video.milkyway.measured', 'The Milky Way as measured, turning', 'As measured today, each star set circling at the pull of the baryons with the stir that is measured', { ...mw('milkyway.measured', 58.4), ...turning }),
+    shot('video.andromeda', 'Andromeda turning', 'Seen as we see it: inclined 77°, its long axis at 38°', m31('andromeda')),
+    shot('video.andromeda.measured', 'Andromeda as measured, turning', 'As measured (Geehan et al. 2006), with its rings of young stars and dust', m31('andromeda.measured')),
+    shot('video.to-andromeda', 'From the Milky Way to Andromeda', 'From the Sun the camera draws back until both galaxies are in view, where the old film handed them over: 95 kpc apart, closing at 201 km/s', meet('collision', 60, 240, 0)),
+    shot('video.collision', 'The Milky Way meets Andromeda', 'The two whole galaxies, each held only by its own stars, pulling each other by the rules\' law. Under it they are not bound: 1.8e11 suns at 95 kpc hold anything slower than 126 km/s, and they close at 203, so they pass 59 kpc apart and part for good', meet('collision', 60, 240, 1)),
+    shot('video.to-andromeda.measured', 'From the Milky Way to Andromeda as measured', 'Both as measured, the camera drawing back from the Sun', meet('collision.measured', 18, 110, 0)),
+    shot('video.collision.measured', 'The Milky Way meets Andromeda, as measured', 'Both as measured: under the rules\' law they pass 59 kpc apart and part for good', meet('collision.measured', 18, 110, 1)),
   ]
 }
