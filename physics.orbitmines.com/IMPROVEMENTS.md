@@ -122,3 +122,80 @@ Found by opening twelve projects (1D, 2D, 3D, graph, torus, Möbius, field, expa
 ## Language and consistency
 - [ ] The same thing is called *project*, *session*, *world* and *setup* in different places → *project* everywhere a person sees it.
 - [ ] "Say what it should be / Say what it should do / Say which / Say what to see / Say how it should run" → one wording: "Ask for …".
+
+# Round 3: the whole interface, not single fixes
+
+Round 2 lists faults one by one. This is what is wrong with how the editor is put together, and how it is rebuilt. It keeps what you decided: rules on the left, how it is made and drawn on the right as a flow you edit in place, the world in the middle, no new panels, a wheel on right click.
+
+## 1. The right column is five different things
+Today the world's flow is swapped out for *The project*, *Take it with you*, *What was done*, *Together* and the conversation. Each one hides the flow you were working in, and each looks different. In a picture, the column is a different flow again.
+**Rebuilt:** the right column is always the flow of what is open, and nothing replaces it.
+- *The project*: the repository is a different job, so it gets the room it needs. A file opens on the stage, as a rule or theorem does now. The file tree is a section of the flow while a file is open.
+- *Take it with you* becomes the wheel of the world itself (right click on empty space: picture, film, points now, whole state, setup, rules as .ray, the run in another language) and entries in Ctrl K.
+- *What was done* drops down from the undo button, as a list to jump back to (as in Photoshop's history).
+- *Together* is a small card under the people in the top bar.
+- *The conversation* is a strip that opens under the flow, not in its place.
+
+## 2. Asking the model is spread over 18 boxes
+There are *Say what it should be*, *Say which*, *Say how it should run*, *Say what to see*, *Ask about this theorem* and more, each its own box with its own examples, in 18 places.
+**Rebuilt:** one box, the Ctrl K box, both finds and asks.
+- Whatever is chosen (a body, a rule, a layer, points, a step of a derivation) is what it asks about, shown as a chip in the box.
+- Typing a name finds and goes there; typing a sentence asks.
+- The tiles lose their *Say…* chips. The wheel of each thing gets *Ask about it*, which opens the box with that thing as the subject.
+- What was asked about a thing, and the answer, show on its tile (round 1 kept this).
+
+## 3. Editing the world by hand has no visible tools
+Look, Choose, Body, Light, Join, Part, Fold, Take out, Put in and Paint exist only as the keys 1–9 and in the wheel. Nothing on screen says they are there.
+**Rebuilt:** a thin strip of tool icons at the left edge of the world, as in Photoshop. The tool that is on is lit, its one-line hint is beside it, and the number is shown on hover.
+
+## 4. Everything is shown, also what is off
+The flow lists every layer, also hidden ones (*Edges: hidden*, *Inside: all of it*, *A shape beside it: none*), and *Folded points* even where nothing folds. Half the column is what is not there.
+**Rebuilt:** a tile is what is in the project.
+- What can be added is one row of small icon buttons at the end of each stage: + body, + layer of rays, + edges, + a cut, + a shape beside it.
+- Taking a tile away puts it back in that row.
+- This is how *As if built up from describing the bodies* reads: the flow is the description.
+
+## 5. A thing is chosen in one place at a time
+Choosing a body on the world, opening its tile, the open rule, the open layer and chosen points are separate states (`body`, `chosen`, `ruleOpen`, the flow's `open`, a picture's `sel`).
+**Rebuilt:** one chosen thing for the whole editor.
+- Chosen anywhere (on the world, its tile, the time line, Ctrl K), it is lit everywhere: its tile opens, its points glow on the world, its marks on the time line light, and its handles show.
+- Esc lets go. The breadcrumb in the top bar says what is chosen.
+
+## 6. Rules, bodies, layers, views, kept points, theorems and datasets each work differently
+Some are renamed by double click, some by an input that appears; some have a ×, some an eye, some a wheel; some can be dragged to reorder, most not.
+**Rebuilt:** one way for every item in a list.
+- It is named in place by a double click.
+- It is hidden with an eye where hiding means something, and removed from the wheel (and Delete).
+- It is reordered by dragging where order matters, copied from the wheel (and Ctrl D), and asked about from the wheel.
+- It shows the change dot, and its small picture at the left.
+
+## 7. The world and a picture are two editors
+They have different flows, play bars, hints and wheels (Visual.tsx and the world).
+**Rebuilt:** the same frame for both.
+- From (bodies) → Run → Seen / Painted as → Measured.
+- The same play bar: ticks for a world, frames for a picture.
+- The same wheel, and one hint line.
+
+## 8. Three kinds of time with no common line
+There are the ticks of the run, what was done by hand at a tick, and the steps of editing.
+**Rebuilt:**
+- The play bar holds the ticks and the marks of what is done by hand (in).
+- The steps of editing live behind undo (see 1).
+- Measured quantities are drawn faintly along the play bar's line once measured, so time and numbers are read together.
+
+## 9. What the machine is doing is hidden
+Graphics card or processor, ticks a second, "laying space", proving (seven minutes) and generating are each said in a different place, or only in a title.
+**Rebuilt:** one quiet status at the right end of the play bar.
+- It shows the card or the processor, the rate, and what is being made, with a progress line.
+- A click on it shows the rest.
+
+## 10. It does not fit smaller screens
+At 820 px the columns cover the world.
+**Rebuilt:** under ~1000 px the columns are drawers. One is open at a time over the world, and the world takes the room otherwise.
+
+## 11. Words
+The same thing is a project, a session, a world or a setup in different places. The buttons to ask have five wordings.
+**Rebuilt:** *project* wherever a person sees it, and *Ask* for every question to the model.
+
+## Order of work
+1, 2, 3 and 4 change the most for the least risk, and come first. Then 5 and 6, which rest on them. Then 9, 10 and 11, and 7 last (the biggest).
