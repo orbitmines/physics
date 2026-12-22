@@ -3,6 +3,7 @@ import http, { type IncomingMessage, type ServerResponse } from 'node:http'
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { Worker } from 'node:worker_threads'
+import { spawn } from 'node:child_process'
 import { addresses, config, local, log, named, owner } from './config.ts'
 import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
@@ -145,6 +146,13 @@ server.listen(config.port, config.host, () => {
   // Next, put together as it is asked for, answers no page's socket until a page is asked for: a page left open while this
   // started again would wait on it for ever, and its connection here behind it. So one is asked for now.
   if (developed) void fetch(`http://localhost:${config.port}/`).then(r => r.arrayBuffer()).catch(() => {})
+  // Every preset's picture that is not drawn yet is drawn now, in the background (thumbnails/make.mjs): THUMBS=0 for none.
+  if (process.env.THUMBS !== '0' && !process.env.NODE_TEST_CONTEXT) setTimeout(() => {
+    const chrome = process.env.CHROME ?? ['/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync); if (!chrome) return
+    const make = spawn(process.execPath, [join(config.here, 'thumbnails', 'make.mjs'), '--missing'], { env: { ...process.env, PORT: String(config.port), CHROME: chrome }, stdio: ['ignore', 'pipe', 'pipe'] })
+    make.stdout.on('data', x => { for (const l of String(x).split('\n')) if (l.trim()) log(`picture: ${l.trim()}`) }); make.on('error', () => {})
+    for (const s of ['SIGINT', 'SIGTERM'] as const) process.once(s, () => make.kill())
+  }, 20000)
 })
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { models.close(); store.close(); process.exit(0) })
 process.on('uncaughtException', e => log('uncaught:', e)); process.on('unhandledRejection', e => log('unhandled:', e))
