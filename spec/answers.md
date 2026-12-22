@@ -171,3 +171,19 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
 - `turns` (G.ray as written; refraction, the page's G/c) instead of `keeps`: the excess is gone by ~7 steps on both levels (screened);
   `keeps` keeps each heading's net count (n_d - n_-d), so it reaches far but only along the eight headings. Neither gives a pull that
   is both long-range and round: refraction that mixes headings loses the net count that carries the reach.
+
+### 2026-12-22 — the heading-keeping trade, in an editor project (user: "put it in a project for now, once you figure out everything replace G.ray")
+- Asked which refraction worked before: the README's "turn that keeps the heading" (_todo_/gravity-readings, keepways.c): two lit
+  ways traded for two dark ones with the same sum, creation lighting the rays around a point (all or none), a body lighting its own
+  rays, on 24 ways (the 12 of (1,1,0) and the 6 of (1,0,0) twice, Σx⁴ = 3Σx²y²: heading carried alike in every direction).
+  In the editor (7e94d5ff) as words `trade`, `lights_around`, own-ray emission; project "Gravity 11" (@f89394f282), G.ray untouched.
+- One fixed order of trades is not its own mirror image: a lone body pushed itself (.0004 a tick). The rays draw the order anew at
+  every point every tick (start, stride, direction); the field reads the trades as what is left once they have all been tried — the
+  count and the heading kept, all else spread alike: ρ_d = N/W + o_d·M⁻¹P. Lone body: no self-push on either level.
+- Vacuum: lit .1979 field / .195-.200 rays (from .02 and .6), standing .42 / .41. A body's outward flow x R²: field 8.8 → 5.8 over
+  R 2-9, rays 8.1 → 6.0 (5 seeds), round to ±12% (axis / (1,1,0) / diagonal).
+- Pull on the field, two single-point bright bodies, box 32: .00103 along x at 8, .00108 along (1,1,0) at 8.5, .00081 along the
+  diagonal at 8.7, .00033 along x at 12 (x R² .066 / .078 / .061 / .048); a dark body feels nothing; bright .5 + 1: .00063 / .00038.
+  Round to ~20%, falls a bit faster than R⁻² by 12 in a box of 32. Rays: being measured on the graphics card (σ .02 a 1000 ticks).
+- Found on the way: the editor's graphics card applied only one ray's recoil per body a tick (`(m + 0) - o` hid the add from the
+  atomic) — fixed (b72f1712), the card test now checks momentum.
