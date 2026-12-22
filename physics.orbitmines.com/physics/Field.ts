@@ -60,7 +60,9 @@ back := opposite[r]\nlit := ${K1.map(i => `f${i}[back]`).join(' + ')}
 grew[r] = (${table((x, y) => t.behind[x][y][0])}) * max(real(0), 1 - lit) + (${table((x, y) => t.behind[x][y][1])}) * min(real(1), lit)
 much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\naim[r] = 2 * (${table((x, y) => t.fold[x][y])})` })
         // Room made behind a point is made at the point there: it is gathered from the ways that lead to it.
-        kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more - gone\nlost[n] = lost[n] + gone` })
+        // A fold moves a point's space into the point that holds it, so space is not lost by folding (World: `density` of the holder);
+        // only what meets is counted as lost.
+        kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more\nlost[n] = lost[n] + gone` })
         copy(name, t.rule)
       }
       if (t.does === 'make') {
