@@ -237,3 +237,14 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   nothing is catalysed: folds never act back on rays (trade, creation and movement don't read `into`), and a held point is handed
   back one per creation, not in pairs. So the y^2 = x(1 + y) closing has nowhere to live in these rules; it would need the page's
   out-of-phase vacuum (fact 1), which no reading has kept once a ray is in it.
+
+### 2026-12-22 — the field's trade derived exactly: the levels agree on the pull
+- The field read the trade as "count and heading kept, all else spread alike" to first order (ρ_d = N/W + o·M⁻¹P). At a body's
+  neighbour the rays have more along the body's line both ways (.36 out / .12 in) and fewer across (.18-.19 vs the even .208):
+  second order. The trades keep only N and P (180 of the 531 change which kinds of ways are lit), and tried every tick in no
+  one's order they shuffle a point's rays over every way of holding N with heading P: each way then holds a ray at
+  1/(1 + e^(a + b·o_d)) (Fermi-Dirac), a and b fixed by N and P (editor commit after 7e94d5ff; card = CPU to 1.5e-7).
+- Pull, rays (C copy, trade-tm6.c) / field: x 6 .00061±.00012 / .00044; x 8 .00026±.00008 / .00023; diagonal 6.9 .00039±.00017 /
+  .00034; brightness .5 beside 1: .00063±.00011 / .00071 and .00018±.00012 / .00017; incoming dipole at the edge .0098 / .0096
+  (was .0210); lit dipole .0134±.002 / .0189. Vacuum unchanged (.1979), no self-push. The trade model attracts on both levels.
+- Still open: unequal bodies are not pulled equal and opposite (on both levels), the reach beyond ~10, flat curves (none).
