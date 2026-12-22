@@ -21,16 +21,18 @@ const scene = (name: string): Setup => ({
 })
 const RUN: Record<string, (dir: string) => [string, string[]][]> = {
   js: () => [[process.execPath, ['run.js']]], ts: () => [[process.execPath, ['run.ts']]], py: () => [['python3', ['-I', 'run.py']]],
-  c: () => [['cc', ['-O1', 'run.c', '-o', 'run']], ['./run', []]], cpp: () => [['c++', ['-O1', 'run.cpp', '-o', 'run']], ['./run', []]], rs: () => [['rustc', ['-O', 'run.rs']], ['./run', []]],
+  c: () => [['cc', ['-O1', 'run.c', '-o', 'run']], ['./run', []]], cpp: () => [['c++', ['-O1', 'run.cpp', '-o', 'run']], ['./run', []]], rs: () => [['rustc', ['-O', 'run.rs']], ['./run', []]], java: () => [['java', ['Run.java']]],
 }
 const TICKS = 20, rows: string[] = []
+/** Where a run is written: Java's file is named for its class. */
+const fileOf = (l: { id: string, extension: string }) => l.id === 'java' ? 'Run.java' : `run.${l.extension}`
 rmSync(out, { recursive: true, force: true })
 for (const file of readdirSync(join(here, 'physics/theories')).filter(f => f.endsWith('.ray')).sort()) {
   const name = file.replace(/\.ray$/, ''), s = scene(name), w = new World(s), run = w.written(TICKS, `${name}, ${TICKS} ticks`); w.run(TICKS)
   const hash = w.hash(), active = w.count('active'); mkdirSync(join(out, name), { recursive: true })
   for (const l of LANGUAGES.map(x => x())) {
-    const text = l.file(run); writeFileSync(join(out, name, `run.${l.extension}`), text); let said = ''
-    if (check && RUN[l.id]) { const dir = mkdtempSync(join(tmpdir(), 'physics-gen-')); try { writeFileSync(join(dir, `run.${l.extension}`), text); let o = ''; for (const [c, a] of RUN[l.id](dir)) o = execFileSync(c, a, { cwd: dir, encoding: 'utf8' }); const g = JSON.parse(o); said = g.hash === hash && g.active === active ? ' ✓' : ` ✗ gave ${g.hash}` } catch (e) { said = ` (not run: ${(e as Error).message.split('\n')[0].slice(0, 60)})` } finally { rmSync(dir, { recursive: true, force: true }) } }
+    const text = l.file(run); writeFileSync(join(out, name, fileOf(l)), text); let said = ''
+    if (check && RUN[l.id]) { const dir = mkdtempSync(join(tmpdir(), 'physics-gen-')); try { writeFileSync(join(dir, fileOf(l)), text); let o = ''; for (const [c, a] of RUN[l.id](dir)) o = execFileSync(c, a, { cwd: dir, encoding: 'utf8' }); const g = JSON.parse(o); said = g.hash === hash && g.active === active ? ' ✓' : ` ✗ gave ${g.hash}` } catch (e) { said = ` (not run: ${(e as Error).message.split('\n')[0].slice(0, 60)})` } finally { rmSync(dir, { recursive: true, force: true }) } }
     rows.push(`| ${name} | ${l.name} | \`generated/${name}/run.${l.extension}\` | \`${l.how}\` |`); if (check) console.log(`${name} ${l.name}${said}`)
   }
   rows.push(`| ${name} | gives | hash **${hash}**, ${active} rays lit after ${TICKS} ticks | |`)

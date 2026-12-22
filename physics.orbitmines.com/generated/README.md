@@ -10,6 +10,7 @@ Written by `npm run gen` from `physics/theories/*.ray`, through the kernels the 
 | G | C | `generated/G/run.c` | `cc -O2 run.c -o run && ./run` |
 | G | C++ | `generated/G/run.cpp` | `c++ -O2 run.cpp -o run && ./run` |
 | G | Rust | `generated/G/run.rs` | `rustc -O run.rs && ./run` |
+| G | Java | `generated/G/run.java` | `java Run.java` |
 | G | JavaScript | `generated/G/run.js` | `node run.js` |
 | G | gives | hash **285493429**, 1480 rays lit after 20 ticks | |
 | XOR+XOR | TypeScript | `generated/XOR+XOR/run.ts` | `node run.ts` |
@@ -18,6 +19,7 @@ Written by `npm run gen` from `physics/theories/*.ray`, through the kernels the 
 | XOR+XOR | C | `generated/XOR+XOR/run.c` | `cc -O2 run.c -o run && ./run` |
 | XOR+XOR | C++ | `generated/XOR+XOR/run.cpp` | `c++ -O2 run.cpp -o run && ./run` |
 | XOR+XOR | Rust | `generated/XOR+XOR/run.rs` | `rustc -O run.rs && ./run` |
+| XOR+XOR | Java | `generated/XOR+XOR/run.java` | `java Run.java` |
 | XOR+XOR | JavaScript | `generated/XOR+XOR/run.js` | `node run.js` |
 | XOR+XOR | gives | hash **1326899916**, 379 rays lit after 20 ticks | |
 | XOR | TypeScript | `generated/XOR/run.ts` | `node run.ts` |
@@ -26,5 +28,6 @@ Written by `npm run gen` from `physics/theories/*.ray`, through the kernels the 
 | XOR | C | `generated/XOR/run.c` | `cc -O2 run.c -o run && ./run` |
 | XOR | C++ | `generated/XOR/run.cpp` | `c++ -O2 run.cpp -o run && ./run` |
 | XOR | Rust | `generated/XOR/run.rs` | `rustc -O run.rs && ./run` |
+| XOR | Java | `generated/XOR/run.java` | `java Run.java` |
 | XOR | JavaScript | `generated/XOR/run.js` | `node run.js` |
 | XOR | gives | hash **22845483**, 441 rays lit after 20 ticks | |

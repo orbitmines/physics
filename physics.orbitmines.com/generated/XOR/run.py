@@ -86,12 +86,16 @@ lose = [0] * 108
 best = [0] * 108
 pick = [0] * 108
 landing = [0] * 108
+body_next = unpacked("-1 12 0 31 47 1 0 2 48 1 50 1 0 1 62 1 0 5 -47 1 0 2 -48 1 -50 1 0 1 1 1 65 1 0 1 68 1 0 2 69 1 80 1 0 4 -63 1 -65 1 0 1 -68 1 0 2 14 1 -80 1 0 1 84 1 86 1 0 7 -83 1 0 2 -84 1 -86 1 0 12")
+body_next_new = [0] * 108
 momentum = [0] * 3
 advance = [0] * 3
 moved = [0] * 1
 going = [0] * 1
 blocked = [0] * 1
 on = [0] * 1
+body_head = unpacked("43 1")
+body_size = unpacked("13 1")
 gate = unpacked("1 12")
 across = unpacked("191 1 1090 1 225 1 44 1 1267 1 402 1 1121 1 256 1 195 1 1094 1 229 1 48 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 -1248 1 48 1 264 1 -1068 1 228 1 -1068 1 228 2 -1284 1 12 1 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4 228 1 12 2 228 5 264 1 48 2 264 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 48 2 264 1 228 5 12 2 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4 228 1 12 2 228 5 264 1 48 2 264 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 48 1 -1248 1 264 1 228 1 -1068 1 228 1 -1068 1 228 1 12 1 -1284 1 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4")
 opposite = unpacked("11 1 10 1 9 1 8 1 7 1 6 1 5 1 4 1 3 1 2 1 1 1 0 1 12 1284")
@@ -236,7 +240,7 @@ def rule0_take():
                 free = 1
                 if (body >= 0):
                     free = 0
-                    if (source[u] < 0):
+                    if (source[u] != body):
                         dd = (r - (quotient(r, W) * W))
                         momentum[(body * 3)] -= offset[(dd * 3)]
                         momentum[((body * 3) + 1)] -= offset[((dd * 3) + 1)]
@@ -514,6 +518,23 @@ def rule5():
                     going[s] = (d + 1)
 
 
+def rule5_claim():
+    for n in range(P):
+        best = 0
+        for e in range(W):
+            q = across[((n * W) + e)]
+            if (q >= 0):
+                o = quotient(q, W)
+                s = source[o]
+                if (s >= 0):
+                    if (going[s] > 0):
+                        a = across[(((o * W) + going[s]) - 1)]
+                        if (a >= 0):
+                            if (quotient(a, W) == n):
+                                best = max(best, (s + 1))
+        landing[n] = best
+
+
 def rule5_ahead():
     for n in range(P):
         s = source[n]
@@ -523,9 +544,16 @@ def rule5_ahead():
                 free = 0
                 if (q >= 0):
                     m = quotient(q, W)
-                    if ((source[m] < 0) or (source[m] == s)):
+                    if (((source[m] < 0) or (source[m] == s)) and (landing[m] == (s + 1))):
                         free = 1
-                        landing[m] = (s + 1)
+                    nx = body_next[n]
+                    nn = (-1)
+                    if (nx >= 0):
+                        q2 = across[(((nx * W) + going[s]) - 1)]
+                        if (q2 >= 0):
+                            nn = quotient(q2, W)
+                    if (free == 1):
+                        body_next_new[m] = nn
                 if (free == 0):
                     blocked[s] = 1
 
@@ -545,6 +573,7 @@ def rule5_land():
             if (blocked[s] == 0):
                 source[n] = s
                 there[n] = 1
+                body_next[n] = body_next_new[n]
                 if (into[n] >= 0):
                     returning[n] = 1
             landing[n] = 0
@@ -598,6 +627,9 @@ def rule5_moved():
     for s in range(S):
         if ((going[s] > 0) and (blocked[s] == 0)):
             moved[s] = going[s]
+            h = across[(((body_head[s] * W) + going[s]) - 1)]
+            if (h >= 0):
+                body_head[s] = quotient(h, W)
             for i in range(3):
                 advance[((s * 3) + i)] -= (1024 * offset[(((going[s] - 1) * 3) + i)])
 
@@ -630,6 +662,7 @@ for tick in range(ticks):
     rule4()
     rule4_done()
     rule5()
+    rule5_claim()
     rule5_ahead()
     rule5_step()
     rule5_land()

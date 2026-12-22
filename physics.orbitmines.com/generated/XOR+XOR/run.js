@@ -85,12 +85,16 @@ const lose = new Int32Array(108)
 const best = new Int32Array(108)
 const pick = new Int32Array(108)
 const landing = new Int32Array(108)
+const body_next = unpacked('-1 12 0 31 47 1 0 2 48 1 50 1 0 1 62 1 0 5 -47 1 0 2 -48 1 -50 1 0 1 1 1 65 1 0 1 68 1 0 2 69 1 80 1 0 4 -63 1 -65 1 0 1 -68 1 0 2 14 1 -80 1 0 1 84 1 86 1 0 7 -83 1 0 2 -84 1 -86 1 0 12', 108)
+const body_next_new = new Int32Array(108)
 const momentum = new Int32Array(3)
 const advance = new Int32Array(3)
 const moved = new Int32Array(1)
 const going = new Int32Array(1)
 const blocked = new Int32Array(1)
 const on = new Int32Array(1)
+const body_head = unpacked('43 1', 1)
+const body_size = unpacked('13 1', 1)
 const gate = unpacked('1 12', 12)
 const across = unpacked('191 1 1090 1 225 1 44 1 1267 1 402 1 1121 1 256 1 195 1 1094 1 229 1 48 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 -1248 1 48 1 264 1 -1068 1 228 1 -1068 1 228 2 -1284 1 12 1 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4 228 1 12 2 228 5 264 1 48 2 264 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 48 2 264 1 228 5 12 2 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4 228 1 12 2 228 5 264 1 48 2 264 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 48 1 -1248 1 264 1 228 1 -1068 1 228 1 -1068 1 228 1 12 1 -1284 1 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4', 1296)
 const opposite = unpacked('11 1 10 1 9 1 8 1 7 1 6 1 5 1 4 1 3 1 2 1 1 1 0 1 12 1284', 1296)
@@ -244,7 +248,7 @@ function rule0_take() {
         let free = 1
         if ((body >= 0)) {
           free = 0
-          if ((source[u] < 0)) {
+          if ((source[u] !== body)) {
             let dd = (r - (((r / W) | 0) * W))
             momentum[(body * 3)] -= offset[(dd * 3)]
             momentum[((body * 3) + 1)] -= offset[((dd * 3) + 1)]
@@ -672,6 +676,30 @@ function rule5() {
   }
 }
 
+function rule5_claim() {
+  for (let n = 0; n < P; n++) {
+    let best = 0
+    for (let e = 0; e < W; e++) {
+      let q = across[((n * W) + e)]
+      if ((q >= 0)) {
+        let o = ((q / W) | 0)
+        let s = source[o]
+        if ((s >= 0)) {
+          if ((going[s] > 0)) {
+            let a = across[(((o * W) + going[s]) - 1)]
+            if ((a >= 0)) {
+              if ((((a / W) | 0) === n)) {
+                best = Math.max(best, (s + 1))
+              }
+            }
+          }
+        }
+      }
+    }
+    landing[n] = best
+  }
+}
+
 function rule5_ahead() {
   for (let n = 0; n < P; n++) {
     let s = source[n]
@@ -681,9 +709,19 @@ function rule5_ahead() {
         let free = 0
         if ((q >= 0)) {
           let m = ((q / W) | 0)
-          if (((source[m] < 0) || (source[m] === s))) {
+          if ((((source[m] < 0) || (source[m] === s)) && (landing[m] === (s + 1)))) {
             free = 1
-            landing[m] = (s + 1)
+          }
+          let nx = body_next[n]
+          let nn = (-1)
+          if ((nx >= 0)) {
+            let q2 = across[(((nx * W) + going[s]) - 1)]
+            if ((q2 >= 0)) {
+              nn = ((q2 / W) | 0)
+            }
+          }
+          if ((free === 1)) {
+            body_next_new[m] = nn
           }
         }
         if ((free === 0)) {
@@ -712,6 +750,7 @@ function rule5_land() {
       if ((blocked[s] === 0)) {
         source[n] = s
         there[n] = 1
+        body_next[n] = body_next_new[n]
         if ((into[n] >= 0)) {
           returning[n] = 1
         }
@@ -782,6 +821,10 @@ function rule5_moved() {
   for (let s = 0; s < S; s++) {
     if (((going[s] > 0) && (blocked[s] === 0))) {
       moved[s] = going[s]
+      let h = across[(((body_head[s] * W) + going[s]) - 1)]
+      if ((h >= 0)) {
+        body_head[s] = ((h / W) | 0)
+      }
       for (let i = 0; i < 3; i++) {
         advance[((s * 3) + i)] -= (1024 * offset[(((going[s] - 1) * 3) + i)])
       }
@@ -817,6 +860,7 @@ for (; tick < ticks; tick++) {
   rule4()
   rule4_done()
   rule5()
+  rule5_claim()
   rule5_ahead()
   rule5_step()
   rule5_land()
