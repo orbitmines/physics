@@ -32,7 +32,7 @@ export class Field {
     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
     this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)]]
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['win', P]]
     let at = 0; for (const [n, length] of lists) { this.layout[n] = { at, length }; at += length }
     this.reals = new Float32Array(at); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
     if (s.weight) this.of.tap_weight.set(s.weight)
@@ -91,7 +91,10 @@ ${t.by.map(({ chosen, after }) => `if ${is(chosen)} {\n${K1.map(i => `f${i}[r] =
           // The keeping turn (Kernel.ts keep): a trade swaps which lane two rays of one heading start from, so on the mean a lane
           // gives to the lane beside it at the weight of its point's folds, q/W a way, and only into room that is empty.
           const F = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`
-          kernels.push({ name: `${name}_keepq`, over: 'points', rule: t.rule, text: `folds := real(0)\nArray.range(W).for(d => {\nfolds = folds + held[n * W + d]\n})\nturn[n] = 2 * folds / (1 + 2 * folds)` })
+          kernels.push({ name: `${name}_keepq`, over: 'points', rule: t.rule, text: `folds := real(0)\nArray.range(W).for(d => {\nfolds = folds + held[n * W + d]\n})\nturn[n] = 2 * folds / (1 + 2 * folds)\nrho := real(0)\nArray.range(W).for(d => {\nrho = rho + ${F('n * W + d')}\n})\nlam := 3 * real(W - 1) / real(W) * turn[n] * rho / real(W)\nwin[n] = lam > 0.000001 ? (1 - exp(-lam)) / lam : real(1)` })
+          // A trade is made only where the bidder's coin is the highest of every bid on both lanes (Kernel.ts keep: keep_bid on r and
+          // on m). On the mean the other bids are the ray across's own and those aimed at either lane, each lane's (W - 1) candidates
+          // bidding at its point's density and turn a way: λ = 3 (W - 1)/W · turn · ρ̄, and a bid wins at E[1/(1 + K)] = (1 - e^-λ)/λ.
           kernels.push({ name: `${name}_keep`, over: 'rays', rule: t.rule, text: `n := quotient(r, W)
 d := r - n * W
 out := real(0)
@@ -102,7 +105,7 @@ q := across[n * W + e]
 if e != d & q >= 0 {
 m := across[opposite[quotient(q, W) * W + d]]
 if m >= 0 & m != r {
-out = out + turn[n] / real(W) * max(real(0), 1 - ${F('m')})
+out = out + turn[n] * win[n] / real(W) * max(real(0), 1 - ${F('m')})
 }
 }
 b := across[opposite[n * W + e]]
@@ -112,7 +115,7 @@ if a >= 0 {
 o := quotient(a, W)
 g := o * W + d
 if across[o * W + e] >= 0 & across[g] >= 0 & g != r {
-${K1.map(i => `in${i} = in${i} + turn[o] / real(W) * f${i}[g]`).join('\n')}
+${K1.map(i => `in${i} = in${i} + turn[o] * win[o] / real(W) * f${i}[g]`).join('\n')}
 }
 }
 }
