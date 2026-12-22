@@ -15,12 +15,12 @@
 import type { Ink2D } from './Looks.ts'
 const G = 4.30091e-6 // kpc (km/s)² per sun
 export const PER_KPC = 6 / 2.6, KMS_PER_KPC_MYR = 1.0227e-3
-type Star = { x: number, y: number, vx: number, vy: number, tag: number, g: number, m: number }
+export type Star = { x: number, y: number, vx: number, vy: number, tag: number, g: number, m: number }
 export type Laid = { stars: Star[], galaxies: { x: number, y: number, vx: number, vy: number, mass: number, edge: number }[], sun: number }
-const rng = (seed: number) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
-const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(Math.max(1e-12, r()))) * Math.cos(2 * Math.PI * r())
+export const rng = (seed: number) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+export const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(Math.max(1e-12, r()))) * Math.cos(2 * Math.PI * r())
 /** An exponential disc's radius, drawn: R = -Rd ln(u1 u2) is a gamma(2) draw, the surface density's own. */
-const expR = (r: () => number, Rd: number) => -Rd * Math.log(Math.max(1e-12, r() * r()))
+export const expR = (r: () => number, Rd: number) => -Rd * Math.log(Math.max(1e-12, r() * r()))
 const MW = { thin: [3.5, 2.6], thick: [.6, 2], bar: 1.83, barAngle: 27, hole: 4.688, sun: 8.2, circling: 238, sigma: [[35, 14], [50, 7.5], [10, 14]],
   arms: [[3.27, 38.5, 9.87, 0, 0], [4.29, 189, 10.51, 0, 1], [3.58, 215.2, 10.01, 0, 0], [3.98, 320.1, 8.14, 0, 1], [8.16, 50.6, 2.71, 140, 0]], width: [.336, .036, 8.15], contrast: 1.32, dust: .342 }
 const M31 = { disc: 8.4, Rd: 5.4, bulge: 3.3, bulgeScale: .61, inclination: 77, angle: 38 }
@@ -92,14 +92,15 @@ function fft2(re: Float64Array, im: Float64Array, n: number, inverse: boolean) {
   for (let x = 0; x < n; x++) { for (let y = 0; y < n; y++) { r[y] = re[y * n + x]; m[y] = im[y * n + x] } fft(r, m, n, inverse); for (let y = 0; y < n; y++) { re[y * n + x] = r[y]; im[y * n + x] = m[y] } }
   if (inverse) { const k = 1 / (n * n); for (let i = 0; i < n * n; i++) { re[i] *= k; im[i] *= k } }
 }
-type Mesh = { half: number, cell: number, kre: Float64Array, kim: Float64Array }
-function meshOf(half: number): Mesh {
+export type Mesh = { half: number, cell: number, kre: Float64Array, kim: Float64Array, g: number }
+/** A mesh `half` wide either side of its middle, the law's constant `g` in the units the stars are laid in. */
+export function meshOf(half: number, g = G): Mesh {
   const n = 2 * MESH, cell = 2 * half / MESH, eps = cell, kre = new Float64Array(n * n), kim = new Float64Array(n * n)
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (x < MESH ? x : x - n) * cell, dy = (y < MESH ? y : y - n) * cell; kre[y * n + x] = -G / Math.sqrt(dx * dx + dy * dy + eps * eps) }
-  fft2(kre, kim, n, false); return { half, cell, kre, kim }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (x < MESH ? x : x - n) * cell, dy = (y < MESH ? y : y - n) * cell; kre[y * n + x] = -g / Math.sqrt(dx * dx + dy * dy + eps * eps) }
+  fft2(kre, kim, n, false); return { half, cell, kre, kim, g }
 }
 /** Every star's pull, (km/s)² a kpc, from the stars that have mass (only those of galaxy `only`, if given), the mesh's middle at (ox, oy). */
-function pulls(l: Laid, mesh: Mesh, only = -1, ox = 0, oy = 0) {
+export function pulls(l: Pick<Laid, 'stars'>, mesh: Mesh, only = -1, ox = 0, oy = 0) {
   const n = 2 * MESH, { half, cell } = mesh, re = new Float64Array(n * n), im = new Float64Array(n * n), stars = l.stars, out = new Float64Array(stars.length * 2)
   let M = 0, Mx = 0, My = 0
   for (let k = 0; k < stars.length; k++) { const s = stars[k]; if (!s.m || (only >= 0 && s.g !== only)) continue; const x = s.x - ox, y = s.y - oy; M += s.m; Mx += s.m * x; My += s.m * y
@@ -115,7 +116,7 @@ function pulls(l: Laid, mesh: Mesh, only = -1, ox = 0, oy = 0) {
   const cx = M ? Mx / M : 0, cy = M ? My / M : 0
   for (let k = 0; k < stars.length; k++) {
     const s = stars[k], x = s.x - ox, y = s.y - oy, fx = (x + half) / cell - .5, fy = (y + half) / cell - .5, x0 = Math.floor(fx), y0 = Math.floor(fy)
-    if (x0 < 1 || y0 < 1 || x0 >= MESH - 2 || y0 >= MESH - 2) { const dx = cx - x, dy = cy - y, r = Math.hypot(dx, dy) || 1, a = G * M / (r * r); out[2 * k] = a * dx / r; out[2 * k + 1] = a * dy / r; continue }
+    if (x0 < 1 || y0 < 1 || x0 >= MESH - 2 || y0 >= MESH - 2) { const dx = cx - x, dy = cy - y, r = Math.hypot(dx, dy) || 1, a = mesh.g * M / (r * r); out[2 * k] = a * dx / r; out[2 * k + 1] = a * dy / r; continue }
     const wx = fx - x0, wy = fy - y0, o = y0 * MESH + x0, a = (1 - wx) * (1 - wy), b = wx * (1 - wy), c = (1 - wx) * wy, d = wx * wy
     out[2 * k] = a * gx[o] + b * gx[o + 1] + c * gx[o + MESH] + d * gx[o + MESH + 1]; out[2 * k + 1] = a * gy[o] + b * gy[o + 1] + c * gy[o + MESH] + d * gy[o + MESH + 1]
   }
