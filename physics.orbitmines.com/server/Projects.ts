@@ -1,6 +1,5 @@
 // Everything there is to open here, as projects: this server's sessions that were shared with everyone who reaches it,
-// the repository's pictures, the presets, and for whoever runs it their own. Each with a picture of itself.
-import * as edits from './Edits.ts'
+// the presets, and for whoever runs it their own. Each with a picture of itself.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Value } from '../ray/Graph.ts'
@@ -8,16 +7,14 @@ import { WHO } from '../ray/Location.ts'
 import { config } from './config.ts'
 import { store } from './Hub.ts'
 import { viewing, type Stored } from './Store.ts'
-import { pictures } from './Kept.ts'
-import { recorded } from './Recordings.ts'
-const { usePreset } = await import('../session/Session.ts'), { PRESETS, picture, HOME } = await import('../session/Presets.ts')
+const { usePreset } = await import('../session/Session.ts'), { PRESETS, HOME } = await import('../session/Presets.ts')
 
 export const thumbs = join(config.data, 'thumbs'), drawn = join(config.here, 'thumbnails')
 mkdirSync(thumbs, { recursive: true })
 const ID = /^@[a-z0-9]{6,20}$/
-/** A preset, a picture of the repository's (`picture:<id>`), or a copy of another session. */
-export function made(from = '', what = ''): Stored {
-  const s = store.make(), p = from.startsWith('picture:') ? picture(from.slice(8), what || pictures().find(x => x.id === from.slice(8))?.what, edits.read(from.slice(8))) : PRESETS.find(x => x.id === from) ?? picture(HOME)
+/** A preset, or a copy of another session. */
+export function made(from = ''): Stored {
+  const s = store.make(), p = PRESETS.find(x => x.id === from) ?? PRESETS.find(x => x.id === HOME)!
   s.commit(usePreset(s.graph, s.id, p), '@physics', 'physics', '-'); return s
 }
 /** A session of one's own from another one: what it is, not who may do what with it, nor what was said in it. */
@@ -30,14 +27,11 @@ export function copied(of: Stored): Stored {
 export function home(): Stored {
   const at = join(config.data, 'home.json'); let id = ''; try { id = JSON.parse(readFileSync(at, 'utf8')).id } catch { /* not yet */ }
   const had = ID.test(id) ? store.get(id) : undefined; if (had) return had
-  const s = made(`picture:${HOME}`); writeFileSync(at, JSON.stringify({ id: s.id })); return s
+  const s = made(HOME); writeFileSync(at, JSON.stringify({ id: s.id })); return s
 }
-type Project = { edits?: { params?: object, look?: object }, kind: 'session' | 'picture' | 'preset', id: string, name: string, about: string, group: string, when?: number, thumb?: string, link?: string, mine?: boolean }
-/** What a session looks like: as it last drew itself, or, of one that has not (or only black: a small file), the repository's still of its picture. */
-const thumbOf = (s: Stored) => {
-  const f = join(thumbs, `${s.id.slice(1)}.webp`); if (existsSync(f) && statSync(f).size > 1000) return `/thumbs/${s.id.slice(1)}.webp`
-  const of = (s.graph.at(`${s.id}/visual`).one?.value as { id?: string } | undefined)?.id; return of && pictures().some(x => x.id === of && x.snapshot) ? `/recordings/${encodeURIComponent(of)}/snapshot.png` : undefined
-}
+type Project = { kind: 'session' | 'preset', id: string, name: string, about: string, group: string, when?: number, thumb?: string, link?: string, mine?: boolean }
+/** What a session looks like: as it last drew itself (a black one is a small file, and is not shown). */
+const thumbOf = (s: Stored) => { const f = join(thumbs, `${s.id.slice(1)}.webp`); return existsSync(f) && statSync(f).size > 1000 ? `/thumbs/${s.id.slice(1)}.webp` : undefined }
 const published = (s: Stored) => s.graph.at(`${s.id}/published`).one?.value as { when: number } | null | undefined
 /** What there is to open, for whoever asks: their own only where they run this. */
 export function projects(here: boolean): Project[] {
@@ -47,7 +41,6 @@ export function projects(here: boolean): Project[] {
     if (here) out.push({ kind: 'session', id, name, about, group: id === home_ ? 'Home' : p ? 'Shared here' : 'Yours', when, thumb: thumbOf(s), link: `/s/${id.slice(1)}#${s.key}`, mine: true })
     else if (p) out.push({ kind: 'session', id, name, about, group: 'Shared here', when: p.when, thumb: thumbOf(s), link: `/s/${id.slice(1)}#${viewing(s.key)}` })
   }
-  for (const x of pictures()) { const p = picture(x.id, x.what), e = edits.read(x.id); out.push({ kind: 'picture', id: p.id, name: p.name, about: x.what, group: p.group, ...(e ? { edits: { params: e.params, look: e.look } } : {}), thumb: x.snapshot ? `/recordings/${encodeURIComponent(x.id)}/snapshot.png` : undefined }) }
   for (const p of PRESETS) out.push({ kind: 'preset', id: p.id, name: p.name, about: p.about, group: p.group, thumb: existsSync(join(drawn, `${p.id}.webp`)) ? `/thumbs/preset/${p.id}.webp` : undefined })
   return out
 }
@@ -62,4 +55,4 @@ export function thumbAt(name: string, mayAll: boolean): string | undefined {
   const m = /^([a-z0-9]{6,20})\.webp$/.exec(name); if (!m) return; const f = join(thumbs, `${m[1]}.webp`); if (!existsSync(f) || !statSync(f).size) return
   const s = store.get(`@${m[1]}`); return s && (mayAll || published(s)) ? f : undefined
 }
-export { recorded, type Value }
+export type { Value }

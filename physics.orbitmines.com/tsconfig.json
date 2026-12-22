@@ -49,6 +49,8 @@
     "test/gpu.ts",
     "interface/medium.worker.ts",
     "interface/visual.worker.ts",
-    "interface/make.worker.ts"
+    "interface/make.worker.ts",
+    "generated",
+    "derivations"
   ]
 }

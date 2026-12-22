@@ -1,12 +1,14 @@
-// This repository's pictures as conditions of the editor: what each starts from, not what it should look like. Those that
-// are measurements or films of runs too long to do here are the recordings themselves (session/Recording.ts).
+// What there is to start from: each says what a world begins as, not what it should look like.
 import type { Preset } from './Session.ts'
+import { FILMS } from './Films.ts'
+import { PICTURES } from './Pictures.ts'
 import type { SpaceSetup } from '../physics/Space.ts'
 
 const cube = (n: number, geometry = 'EVEN24', end: 'open' | 'closed' = 'closed'): SpaceSetup => ({ geometry, size: [n, n, n], ends: [end, end, end] })
 const square = (n: number, geometry = 'SQUARE8', end: 'open' | 'closed' = 'open'): SpaceSetup => ({ geometry, size: [n, n, 1], ends: [end, end, end] })
 const one = (key: string) => ({ at: [key] })
 export const PRESETS: Preset[] = [
+  ...FILMS,
   // ---- The rules, one at a time ----
   { id: 'rule.annihilation', group: 'Rules', name: 'Two rays meet', about: 'Both are gone, and the two points fold into one', space: { geometry: 'LINE2', size: [12, 1, 1], ends: ['open', 'open', 'open'] }, sources: [{ name: 'left', points: one('-6,0,0'), bright: '0' }], events: [{ tick: 0, edit: { do: 'light', points: one('-3,0,0'), ways: 'x > 0' } }, { tick: 0, edit: { do: 'light', points: one('2,0,0'), ways: 'x < 0' } }], look: { links: true, size: 1.6 }, speed: 1, readings: { grows: 'no' } },
   { id: 'rule.movement', group: 'Rules', name: 'A ray goes on', about: 'One step a tick, straight on. Where nothing stands, creation lights a point again right after', space: square(15, 'SQUARE4'), events: [{ tick: 0, edit: { do: 'light', points: one('-6,0,0'), ways: 'x > .5' } }], look: { links: true }, speed: 1 },
@@ -48,24 +50,8 @@ export const PRESETS: Preset[] = [
   { id: 'space.even', start: { lit: '.02' }, group: 'Space', name: 'Without a lattice', about: 'Twenty-four ways, evenly spread, landing between places', space: { geometry: 'ways', ways: 24, fine: 2, dimension: 3, size: [40, 40, 40], ends: ['closed', 'closed', 'closed'] }, level: 'field', sources: [{ name: 'body', points: { where: 'r < 1.6' }, bright: '.5' }], look: { points: 'lit', rays: 'no', where: 'abs(z) < .3' } },
   { id: 'space.wormhole', start: { lit: '.02' }, group: 'Space', name: 'Two far points joined', about: 'One edge more than the lattice has', space: square(61), sources: [{ name: 'body', points: one('-20,0,0'), bright: '.6' }], events: [{ tick: 0, edit: { do: 'join', from: '-19,1,0', to: '20,0,0' } }, { tick: 0, edit: { do: 'join', from: '-20,2,0', to: '20,2,0' } }], look: { links: false } },
   { id: 'source.span', start: { lit: '.02' }, group: 'Space', name: 'A body folded into one point', about: 'Many points, one hub: whether it lights the ways of all it holds is a reading to switch', space: cube(24), sources: [{ name: 'body', points: one('0,0,0'), bright: '.5' }], events: [{ tick: 0, edit: { do: 'fold', points: { where: 'r < 3.2' }, into: '0,0,0' } }], readings: { lights: 'all it holds' }, look: { where: 'abs(z) < 1.1' } },
+  ...PICTURES,
 ]
 
 /** What the repository's pictures are called here: by what they show, not by their file. */
-export const NAMED: Record<string, [string, string?]> = {
-  'solar.inner': ['The inner solar system', 'Gravity'], 'gravity.rain': ['Two bodies held: their field', 'Gravity'], 'gravity.rest': ['Two bodies let go', 'Gravity'], 'gravity.pass': ['Two bodies passing', 'Gravity'], 'gravity.pull': ['Two bodies circling', 'Gravity'], 'gravity.shadow': ['The shadow, against general relativity', 'Gravity'],
-  'rule.annihilation': ['Annihilation, a tick at a time', 'Rules'], 'rule.creation': ['Creation, a tick at a time', 'Rules'], 'rule.movement': ['Movement, a tick at a time', 'Rules'], 'rule.emission': ['Emission, a tick at a time', 'Rules'], 'rule.transport': ['Transport, a tick at a time', 'Rules'],
-  'space.expansion': ['Space growing from one point', 'Space'], 'lattice.ball.2d': ['The ball a body is, in two dimensions', 'Space'], 'lattice.ball.3d': ['The ball a body is, in three', 'Space'],
-  'galaxy.point': ['A galaxy as one source', 'Galaxies'], 'galaxy.many': ['A galaxy as its stars', 'Galaxies'], 'galaxy.curves': ['Rotation curves', 'Galaxies'], 'galaxy.simulation': ['A galaxy, simulated', 'Galaxies'], 'galaxy.formed': ['A galaxy forming', 'Galaxies'], 'galaxy.medium': ['A galaxy in the medium', 'Galaxies'], 'galaxy.rar': ['The radial acceleration relation', 'Galaxies'],
-  'video': ['The whole film', 'Film'], 'video.transport': ['A source stepping along a line', 'Film'], 'video.to-source': ['One source, the lattice growing round it', 'Film'], 'video.to-solar': ['From the Earth to the planets', 'Film'], 'video.to-milkyway': ['From the Sun out to the Milky Way', 'Film'], 'video.to-milkyway.measured': ['From the Sun out to the Milky Way as measured', 'Film'],
-  'video.milkyway': ['The Milky Way turning', 'Film'], 'video.milkyway.measured': ['The Milky Way as measured, turning', 'Film'], 'video.end': ['The end card', 'Film'],
-  'video.andromeda': ['Andromeda turning', 'Film'], 'video.andromeda.measured': ['Andromeda as measured, turning', 'Film'], 'video.to-andromeda': ['From the Milky Way to Andromeda', 'Film'], 'video.to-andromeda.measured': ['From the Milky Way to Andromeda, as measured', 'Film'], 'video.collision': ['The Milky Way meets Andromeda', 'Film'], 'video.collision.measured': ['The Milky Way meets Andromeda, as measured', 'Film'],
-}
-/** The world laid under a picture: the editor's own version of the same, where there is one. */
-const UNDER: Record<string, string> = { 'solar.inner': 'gravity.pull', 'gravity.rain': 'gravity.rain', 'gravity.rest': 'gravity.rest', 'gravity.pass': 'gravity.pass', 'gravity.pull': 'gravity.pull', 'gravity.shadow': 'gravity.shadow', 'rule.annihilation': 'rule.annihilation', 'rule.creation': 'rule.creation', 'rule.movement': 'rule.movement', 'rule.emission': 'rule.emission', 'space.expansion': 'space.expansion' }
-/** One of the repository's pictures as something to start from. */
-export function picture(id: string, what = '', edits?: Preset['edits']): Preset {
-  const base = PRESETS.find(p => p.id === UNDER[id]) ?? PRESETS.find(p => p.id === 'vacuum')!, [name, group] = NAMED[id] ?? [id, 'Pictures']
-  // Run as the picture from the start: nothing else is drawn first.
-  return { ...base, id: `picture:${id}`, group: group ?? 'Pictures', name, about: what || base.about, visual: id, level: 'field', ...(edits ? { edits } : {}) }
-}
 export const HOME = 'solar.inner'

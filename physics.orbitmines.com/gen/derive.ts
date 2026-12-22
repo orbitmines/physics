@@ -10,15 +10,17 @@ import { read } from '../ray/Program.ts'
 import { RUNS, closedForm, headings, theorems, vacuum, type Alone, type Numbers, type Pair } from '../physics/Derivation.ts'
 import { written } from './written.ts'
 
-const name = process.argv[2] ?? 'G', here = new URL('..', import.meta.url), theory = read.theory(readFileSync(new URL(`physics/theories/${name}.ray`, here), 'utf8'))
+// `npm run derive G`, or a theory written anywhere: `node gen/derive.ts <file.ray> <out.json>` (the server, for a session's own rules)
+const arg = process.argv[2] ?? 'G', own = arg.endsWith('.ray'), here = new URL('..', import.meta.url), text = readFileSync(own ? arg : new URL(`physics/theories/${arg}.ray`, here), 'utf8'), theory = read.theory(text), name = own ? theory.name : arg
 const t0 = Date.now(), most = Math.max(1, Math.min(6, availableParallelism() - 2)), results: (Alone | Pair)[] = new Array(RUNS.length)
 let next = 0
 const one = (): Promise<void> => { const i = next++; if (i >= RUNS.length) return Promise.resolve()
-  return new Promise<void>((ok, no) => { const w = new Worker(new URL('./derive.worker.ts', import.meta.url), { workerData: { theory: name, run: RUNS[i] } }); w.once('message', m => { results[i] = m; process.stdout.write(`  ${JSON.stringify(RUNS[i])} ${((Date.now() - t0) / 1000).toFixed(0)}s\n`); void w.terminate(); ok() }); w.once('error', no) }).then(one) }
+  return new Promise<void>((ok, no) => { const w = new Worker(new URL('./derive.worker.ts', import.meta.url), { workerData: { text, run: RUNS[i] } }); w.once('message', m => { results[i] = m; process.stdout.write(`  ${JSON.stringify(RUNS[i])} ${((Date.now() - t0) / 1000).toFixed(0)}s\n`); void w.terminate(); ok() }); w.once('error', no) }).then(one) }
 const v = vacuum(theory)
 const n: Numbers = { theory: name, made: new Date().toISOString(), vacuum: v, closed: closedForm(v.DEG), headings: headings(theory), alone: [], pairs: [] }
 await Promise.all(Array.from({ length: most }, one))
 for (const r of results) if ('outflow' in r) n.alone.push(r); else n.pairs.push(r)
+if (own) { writeFileSync(process.argv[3], JSON.stringify(n)); process.exit(0) }
 mkdirSync(new URL('derivations/', here), { recursive: true })
 writeFileSync(new URL(`derivations/${name}.json`, here), JSON.stringify(n, null, 1) + '\n')
 writeFileSync(new URL(`derivations/${name}.md`, here), written(name, theorems(theory, n)))

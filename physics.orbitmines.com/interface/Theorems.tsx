@@ -16,7 +16,7 @@ export type Theorem = { id: string, asks: string, rules: string[], answers: { th
 type Step = { kind: string, because: string, html?: string, work: string[], notes: string[], derive?: string }
 type Derivation = { id: string, asks: string, panels: Record<string, { title: string, claim?: string, says: string[], src: string[], steps: Step[] }>, theories: { theory: string, results: { concluded: string, law?: string, root?: string, stands: boolean, missing: string[], steps: { kind: string, from: string, says: string }[] }[] }[] }
 
-// Read once a page, and again when the repository says its theorems changed.
+// Read once a page, and again when the server says they were derived again.
 let all: { at: number, list: Promise<Theorem[]> } | null = null
 export function useTheorems(link: Link) {
   const [list, setList] = useState<Theorem[] | null>(null), [bad, setBad] = useState('')
@@ -55,10 +55,6 @@ export function TheoremStage({ link, id, close, openRule, room }: { link: Link, 
 
 type Answer = { id: string, says: string, was: string, law?: string, wasLaw?: string, differs: boolean }
 /** The theorem's parts, on the right: what it comes to under the rules as they are here, and the rules it rests on. */
-/** The theorem's page as the repository generated it, every picture of it: in a tab of its own, as wide as it is written. */
-function Page({ link, id }: { link: Link, id: string }) {
-  return <Tile icon="words" name="Its page" sub="as generated, every step and picture: opens in a tab of its own" act={() => window.open(`/theorem/${encodeURIComponent(id)}?t=${encodeURIComponent(link.ticket)}`, '_blank', 'noopener')} />
-}
 export function TheoremFlow({ link, id, openRule }: { link: Link, id: string, openRule: (k: string) => void }) {
   const { list } = useTheorems(link), th = list?.find(t => t.id === id), [p, setP] = useState<{ job?: number, answers?: Answer[], changed: string[], gone: string[] } | null>(null), told = link.data['@proof'] ?? 0
   const version = link.graph.version(`${link.id}/theory`), entries = rulesOf(link.graph, link.id), t = useMemo(() => { try { return theoryOf(link.graph, link.id, true) } catch { return null } }, [version])
@@ -70,11 +66,10 @@ export function TheoremFlow({ link, id, openRule }: { link: Link, id: string, op
     <Stage name="Under these rules" icon="rules">
       <Tile icon="measure" name={!p ? 'Looking…' : same ? 'These are G\'s rules' : a ? a.differs ? 'Comes to something else' : 'Comes to the same' : p.job !== undefined ? 'Proving…' : 'Not proved yet'} sub={same ? 'so it comes to what is drawn' : p?.changed.length ? `changed: ${p.changed.join('; ')}` : ''} on act={() => { }}>
         {a ? <div className="proved"><div><Law html={a.law} says={a.says} /></div>{a.differs && <div className="was"><small>under G </small><Law html={a.wasLaw} says={a.was} /></div>}</div>
-          : p && !same && p.job === undefined && (link.here ? <Button title="Asks every theorem of these rules, with the repository's prover: about seven minutes" act={() => read(true)}>Prove these rules</Button> : <p className="note">Who has this running can prove them.</p>)}
-        {p?.job !== undefined && <p className="says">Proving, about seven minutes<i className="dots" /></p>}
+          : p && !same && p.job === undefined && (link.here ? <Button title="Derives every theorem from these rules, as G's are (physics/Derivation.ts): about a minute" act={() => read(true)}>Derive from these rules</Button> : <p className="note">Who has this running can prove them.</p>)}
+        {p?.job !== undefined && <p className="says">Deriving, about a minute<i className="dots" /></p>}
       </Tile>
     </Stage>
-    <Stage name="As the repository writes it" icon="words"><Page link={link} id={id} /></Stage>
     <Stage name="Ask about it" icon="talk"><Describe link={link} kind="theorem" of={id} /></Stage>
     {th && th.rules.length > 0 && <Stage name="Rests on" icon="rules">{th.rules.map(n => { const i = t?.rules.findIndex(r => cited(r.name) === n) ?? -1, k = i >= 0 ? entries[i]?.[0] : undefined; return <Tile key={n} icon="rules" name={i >= 0 ? `${t!.rules[i].id} ${t!.rules[i].name}` : n.toLowerCase()} sub={k ? 'open it on the stage' : 'not among these rules'} on={false} act={() => { if (k) openRule(k) }} /> })}</Stage>}
   </div>

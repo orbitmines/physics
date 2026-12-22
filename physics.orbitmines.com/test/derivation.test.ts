@@ -1,21 +1,27 @@
-// What follows from the rules, as the editor reads it off the repository's own theorems: every one has its derivation, and what is
-// put on the page as HTML is never more than plain mathematics.
-import '../server/ray.ts'
-import { test } from 'node:test'
+// What follows from the rules (physics/Derivation.ts): the parts quick enough to work out here are worked out again and must be
+// what derivations/G.json keeps; every theorem read off those numbers stands, and each step that opens another opens one there is.
+import test from 'node:test'
 import assert from 'node:assert/strict'
-import { derivation, theorems } from '../server/Repository.ts'
+import { readFileSync } from 'node:fs'
+import { read } from '../ray/Program.ts'
+import { closedForm, headings, images, listed, derivationOf, theorems, vacuum, type Numbers } from '../physics/Derivation.ts'
+const G = read.theory(readFileSync(new URL('../physics/theories/G.ray', import.meta.url), 'utf8')), kept = JSON.parse(readFileSync(new URL('../derivations/G.json', import.meta.url), 'utf8')) as Numbers
 
-const PLAIN = /^(?:[^<>]|<\/?(?:i|b|sup|sub|span)>|<(?:i|b|sup|sub|span) class="[\w -]*">)*$/
-test('every theorem has its derivation, each step that opens one opens one that is there', () => {
-  const all = theorems(); assert.ok(all.length > 10)
-  for (const t of all) {
-    const d = derivation(t.id), results = d.theories.flatMap(x => x.results)
-    assert.equal(results.length, t.answers.length, t.id)
-    for (const r of results) { assert.ok(r.root && d.panels[r.root], `${t.id} has no derivation`); for (const s of d.panels[r.root].steps) if (s.derive) assert.ok(d.panels[s.derive], `${t.id}: ${s.derive}`) }
-    for (const p of Object.values(d.panels)) for (const h of [p.claim, ...p.steps.flatMap(s => [s.html, ...s.work])]) if (h !== undefined) assert.match(h, PLAIN, t.id)
-  }
+test('the vacuum is worked out from the rules, and the closed form says the same', () => {
+  const v = vacuum(G); assert.ok(Math.abs(v.rho - closedForm(v.DEG)) < 1e-5, `${v.rho} ${closedForm(v.DEG)}`); assert.ok(Math.abs(v.rho - kept.vacuum.rho) < 1e-6)
 })
-test('a theorem says which rules it rests on, and nothing outside the theorems is read', () => {
-  assert.ok(theorems().some(t => t.rules.includes('ANNIHILATION')))
-  for (const id of ['../server', 'a/b', '', 'x'.repeat(200)]) assert.throws(() => derivation(id))
+test('every rule keeps the total heading, to the last ray', () => {
+  const h = headings(G, 2, 10); for (const r of G.rules) assert.equal(h[r.id].most, 0, r.id)
+  assert.ok(h['/1'].rays < 0 && h['/2'].rays > 0)
+})
+test('the box\'s images are Newton\'s in a wrapped box', () => { assert.ok(Math.abs(images(6, 20) - .8501) < .002); assert.ok(Math.abs(images(8, 20) - .5964) < .002) })
+test('every theorem of G stands, and every step that opens one opens one that is there', () => {
+  const fs = theorems(G, kept), ids = fs.map(f => f.id)
+  for (const id of ['vacuum.equation', 'vacuum.occupancy', 'heading.kept', 'count.screened', 'outflow.kept', 'force.short', 'gravity.newton', 'gravity.shadowing', 'rotation.curve']) assert.ok(ids.includes(id), id)
+  for (const f of fs) { assert.ok(f.stands, `${f.id}: ${f.says}`); for (const s of f.steps) if (s.derive) assert.ok(ids.includes(s.derive), `${f.id} opens ${s.derive}`) }
+  const l = listed(fs, G); assert.ok(l.find(x => x.id === 'gravity.newton')!.rules.includes('ANNIHILATION'))
+  const d = derivationOf(fs, 'gravity.newton', 'G'); assert.ok(d.panels['outflow.kept'].steps.length > 0)
+})
+test('Newton\'s G is the same at two distances, once the box is taken out', () => {
+  const n = theorems(G, kept).find(f => f.id === 'gravity.newton')!; assert.match(n.says, /G = 0\.000\d+/)
 })

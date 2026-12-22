@@ -1,19 +1,14 @@
 /*
- * THE STAGE OF A STRIP. The lanes of the editor's world (session/Strip.ts), drawn by the repository's own painter, Strip.paint as
- * generated from Strip.ray, at whatever size the stage has: so a rule on a line looks here as its film does, because it is
- * drawn by the same program. Where each point was drawn is noted as it draws, which is how a point is found under the pointer.
+ * THE STAGE OF A STRIP. The lanes of the editor's world (session/Strip.ts), drawn by the strip painter (session/Paint.ts) at
+ * whatever size the stage has: so a rule on a line looks here as its film does, because it is drawn by the same program. Where each point was drawn is noted as it draws, which is how a point is found under the pointer.
  */
 import { History, INKS, type Lane, type Strip } from '../session/Strip.ts'
 import type { Setup } from '../physics/World.ts'
+import { Ink, paint, type PaintLane } from '../session/Paint.ts'
 
 type Area = { x: number, y: number, wide: number, high: number }
-let P: any, coming: Promise<unknown> | undefined
-/** The generated classes, brought in the first time something is drawn with them. */
-export const painter = (then: () => void) => P ? true : (coming ??= bring().then(x => { P = x }), void coming.then(then, () => { coming = undefined }), false)
-/** From the server and not with the page, so that it is never older than what was generated last. */
-let times = 0; const bring = (): Promise<any> => { const at = `/painter.js?${times}`; return import(/* webpackIgnore: true */ /* turbopackIgnore: true */ at) }
-/** They were generated anew: what is drawn next is drawn with those. */
-export const anew = (then: () => void) => { times = Date.now(); void bring().then(x => { P = x; then() }, () => { /* those there were are still good */ }) }
+/** Drawn here, by the painter of session/Paint.ts: always ready. */
+export const painter = (_then: () => void) => true
 
 const surface = (ctx: CanvasRenderingContext2D, width: number, height: number, dots: [number, number][]) => {
   const no = null
@@ -46,10 +41,10 @@ export class StripStage {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = strip.back ?? INKS.back; ctx.fillRect(0, 0, wide, high)
     const s = Math.min(area.wide * .97 / strip.width, area.high * .9 / strip.height) * this.k, left = area.x - strip.width * s / 2 + this.x, top = area.y - strip.height * s / 2 + this.y
     ctx.setTransform(s * ratio, 0, 0, s * ratio, left * ratio, top * ratio)
-    const ink = new P.Ink({}), given: Record<string, unknown> = { every: strip.every, even: strip.even, middle: strip.middle, top: strip.top, centre: strip.centre, span: strip.span, behind: strip.behind, front: strip.front, head: strip.head, dot: strip.dot, line: strip.line }
-    for (const [k, v] of Object.entries(given)) if (v !== undefined) ink[k] = v
-    const dots: [number, number][] = [], was = [P.Ink.NEUTRAL, P.Ink.SOURCE]; P.Ink.NEUTRAL = strip.neutral ?? INKS.neutral; P.Ink.SOURCE = strip.source ?? INKS.source
-    try { P.Strip.paint(surface(ctx, strip.width, strip.height, dots), [[lane, last]], ink, [0]) } finally { [P.Ink.NEUTRAL, P.Ink.SOURCE] = was }
+    const ink = new Ink(), given: Record<string, unknown> = { every: strip.every, even: strip.even, middle: strip.middle, top: strip.top, centre: strip.centre, span: strip.span, behind: strip.behind, front: strip.front, head: strip.head, dot: strip.dot, line: strip.line }
+    for (const [k, v] of Object.entries(given)) if (v !== undefined) (ink as unknown as Record<string, unknown>)[k] = v
+    const dots: [number, number][] = [], was = [Ink.NEUTRAL, Ink.SOURCE]; Ink.NEUTRAL = strip.neutral ?? INKS.neutral; Ink.SOURCE = strip.source ?? INKS.source
+    try { paint(surface(ctx, strip.width, strip.height, dots), [[lane as PaintLane, last as PaintLane]], ink, [0]) } finally { [Ink.NEUTRAL, Ink.SOURCE] = was }
     // The painter draws a dot for each point of a lane, in the lane's order.
     this.dots.clear(); const shown: Lane['of'] = strip.every ? lane.of : []; shown.forEach((n, i) => { const d = dots[i]; if (d) this.dots.set(n, [left + d[0] * s, top + d[1] * s]) })
     const xs = [...this.dots.values()].map(d => d[0]).sort((a, b) => a - b); this.cell = Math.max(12, xs.length > 1 ? (xs.at(-1)! - xs[0]) / (xs.length - 1) : 40)

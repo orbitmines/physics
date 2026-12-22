@@ -7,11 +7,10 @@ import { addresses, config, local, log, named, owner } from './config.ts'
 import { Socket } from './Socket.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
-const { proving } = await import('./Proving.ts')
+const thms = await import('./Theorems.ts')
 const { openPage } = await import('./Browser.ts')
-const repo_ = await import('./Repository.ts'), edits_ = await import('./Edits.ts'), rays = await import('./RayService.ts')
 const { meant } = await import('./Describing.ts')
-const { callerOf, connect, described, everyone, room, roomOf, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { recordings, recorded } = await import('./Recordings.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), { kept, keep, pictures, plain: plainOf } = await import('./Kept.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts'), memo_ = await import('./Memo.ts'), made_ = await import('./Made.ts'), data_ = await import('./Data.ts'), sets = await import('./Datasets.ts')
+const { callerOf, connect, described, everyone, room, roomOf, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts')
 const { clockOf, levelOf, lookOf, setupOf, usePreset } = await import('../session/Session.ts'), { PRESETS } = await import('../session/Presets.ts'), { World } = await import('../physics/World.ts'), { viewing } = await import('./Store.ts'), { pages } = await import('./pages.ts')
 type Room = ReturnType<typeof room>; type Asks = Parameters<typeof connect>[2]
 
@@ -41,41 +40,18 @@ function serve(r: Room) {
 const only = (names: ReadonlySet<string>) => { if (!names.has(HERE)) throw new Error('Only who has this running can do that') }
 const asks: Asks = {
   links: ({ stored, may, caller }) => ({ look: viewing(stored.key), ...(may.edit ? { edit: stored.key } : {}), ...(caller.names.has(HERE) ? { addresses: config.url ? [config.url] : [`http://localhost:${config.port}`, ...(local ? [] : addresses().map(a => `http://${a}:${config.port}`))], local: local && !config.url } : {}) }),
-  // Every dataset, read and changed the same way by anyone who may edit (and by a model, server/Tools.ts).
-  datasets: () => sets.datasets() as unknown as Value,
-  dataset: (_, { id, from, count }) => sets.readDataset(String(id), Number(from) || 0, Math.min(5000, Number(count) || 200)) as unknown as Value,
-  change_dataset: ({ may, name }, { id, change }) => { if (!may.edit) throw new Error('This link only looks'); const d = sets.changeDataset(String(id), change as never, name); everyone({ data: String(id), by: name }); return d as unknown as Value },
-  take_back_dataset: ({ may }, { id }) => { if (!may.edit) throw new Error('This link only looks'); const t = sets.takeBack(String(id)); everyone({ data: String(id), by: '' }); return t },
-  doc: (_, { classes, names }) => memo_.doc((Array.isArray(classes) ? classes : []).map(String).slice(0, 8), (Array.isArray(names) ? names : []).map(String)) as unknown as Value,
-  dataset_rows: (_, { text }) => sets.rowsOf(String(text)) as unknown as Value,
-  // The repository itself: only for who sits here, as it is their files and their computer that runs it.
-  repo: async ({ caller }) => { only(caller.names); return { root: basename(config.repository), ...await repo_.status(), sources: await repo_.sources(), commands: Object.entries(repo_.COMMANDS).filter(([, c]) => !c.own).map(([id, { name, about, names }]) => ({ id, name, about, names: names ?? '' })) } as unknown as Value },
-  repo_file: ({ caller }, { path }) => { only(caller.names); return repo_.file(String(path)) },
   /** Any session kept here, removed by who runs this server (from Projects): its peers are let go, its file and picture removed. */
   /** A session's name, from the list of projects: whoever runs this only. Who has it open is sent its state again. */
   rename: ({ caller }, { id, name }) => { only(caller.names); const k = `@${String(id).replace(/^@/, '')}`, n = String(name ?? '').trim().slice(0, 80); if (!/^@[a-z0-9]{6,20}$/.test(k)) throw new Error('No such session'); if (!n) throw new Error('A name, please'); const s = store.get(k); if (!s) throw new Error('No such session'); s.commit([s.graph.set(`${k}/name`, n)], '@physics', 'physics', `called it ${n}`); s.save(); for (const p of [...(roomOf(k)?.peers ?? [])]) p.socket?.close(); return null },
   forget: ({ caller }, { id }) => { only(caller.names); const k = `@${String(id).replace(/^@/, '')}`; if (!/^@[a-z0-9]{6,20}$/.test(k)) throw new Error('No such session'); for (const p of [...(roomOf(k)?.peers ?? [])]) p.socket?.close(); store.drop(k); return null },
-  /** What was kept beside a picture's Ray: anyone may see it. */
-  edits_of: (_, { id }) => (edits_.read(String(id)) ?? null) as never,
-  /** A picture's edits written beside its Ray, by who runs this server: at once, as they are made. */
-  edits_keep: ({ caller }, { id, params, look, split }) => { only(caller.names); return { path: edits_.write({ id: String(id), params: params as never, look: look as never, split: Array.isArray(split) ? split.map(String) : undefined }) } },
-  repo_write: async ({ caller }, { path, text, when }) => { only(caller.names); return await repo_.write(String(path), String(text), when === undefined || when === null ? undefined : Number(when)) },
-  repo_find: async ({ caller }, { text }) => { only(caller.names); return await repo_.find(String(text)) as unknown as Value },
-  repo_diff: async ({ caller }, { path, step }) => { only(caller.names); return step ? await repo_.show(String(step)) : await repo_.diff(String(path)) }, repo_log: async ({ caller }) => { only(caller.names); return await repo_.log() as unknown as Value },
-  repo_keep: async ({ caller }, { says, paths }) => { only(caller.names); return await repo_.keep(String(says), (paths as string[]).map(String)) as unknown as Value }, repo_back: async ({ caller }, { path }) => { only(caller.names); return await repo_.back(String(path)) },
-  repo_start: ({ caller, name }, { what, names }) => { only(caller.names); return repo_.start(String(what), (Array.isArray(names) ? names : []).map(String), name) as unknown as Value }, repo_stop: ({ caller }, { id }) => { only(caller.names); return repo_.stop(Number(id)) },
-  repo_jobs: ({ caller }) => { only(caller.names); return repo_.listed() as unknown as Value }, repo_printed: ({ caller }, { id, from }) => { only(caller.names); return repo_.printed(Number(id), Number(from) || 0) as unknown as Value },
-  proof: ({ stored, caller, name }, { go }) => { if (go) only(caller.names); return proving(stored, name, !!go) },
+  proof: ({ stored, caller }, { go }) => { if (go) only(caller.names); return thms.proving(stored, !!go) },
   open_browser: async ({ caller, stored }) => { only(caller.names); return await openPage(`/s/${stored.id.slice(1)}`) },
-  theorems: () => repo_.theorems() as unknown as Value,
+  theorems: () => thms.theorems(),
   /** One theorem's derivation, step by step: anyone may read what follows from the theory. */
-  derivation: (_, { id }) => repo_.derivation(String(id)) as unknown as Value,
-  // A class as a changed version of its file reads, written as `ray gen` would write it: for a picture's blocks, run at once.
-  ray_emit: async ({ may }, { file, text, classes, trace }) => { if (!may.edit) throw new Error('This link only looks'); if (String(text).length > 6e5) throw new Error('That is too long'); return await rays.emit(String(file), String(text), (Array.isArray(classes) ? classes : []).map(String).slice(0, 40), (Array.isArray(trace) ? trace : []).map(String).slice(0, 40)) },
-  ray_state: () => rays.state(),
+  derivation: (_, { id }) => thms.derivation(String(id)),
   theories: () => kept_.theories() as unknown as Value, keep_theory: ({ may, name }, { text }) => { if (!may.edit) throw new Error('This link only looks'); return kept_.keepTheory(String(text), name) as unknown as Value },
   forget_theory: ({ caller }, { name }) => { only(caller.names); kept_.forgetTheory(String(name)); return true },
-  recordings: () => recordings() as unknown as Value, pictures: () => pictures() as unknown as Value, projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
+  projects: ({ caller }) => projects.projects(caller.names.has(HERE)) as unknown as Value, languages: async ({ caller }) => caller.names.has(HERE) ? languages.here : [],
   // Only a program made here from the session itself, never one that was sent.
   run: async ({ stored, caller }, { language, ticks }) => { only(caller.names); return languages.run(String(language), new World(setupOf(stored.graph, stored.id)).written(Math.max(1, Math.min(2000, Math.round(Number(ticks)) || 50)), 'A session')) as unknown as Value },
   measure: async ({ stored, may }, a) => { if (!may.edit) throw new Error('This link only looks'); return measured(setupOf(stored.graph, stored.id), a as never) as unknown as Value },
@@ -92,16 +68,13 @@ const said = (r: Room, text: string, name: string, may: { run: boolean, edit: bo
 const make = (preset?: string) => projects.made(preset); void usePreset; void PRESETS
 
 const app = await pages()
-repo_.lend(models.works)
-// A rule that was described goes to the prover too, once it is left alone for a while: only where who has this running is there, as
-// it is minutes of their computer, and one proof a session, of the rules as they are now.
-const soon = new Map<string, NodeJS.Timeout>(), last = new Map<string, number>()
-described.add((r, who) => {
+// A rule that was described is derived too, once it is left alone for a while: only where who has this running is there, as
+// it is a minute of their computer, and the rules as they are now.
+const soon = new Map<string, NodeJS.Timeout>()
+described.add(r => {
   const { stored } = r; clearTimeout(soon.get(stored.id)); if (![...r.peers].some(p => p.socket && p.caller.names.has(HERE))) return
-  soon.set(stored.id, setTimeout(() => { try { const was = last.get(stored.id); if (was !== undefined) repo_.stop(was); const p = proving(stored, who, true) as { job?: number }; if (p.job !== undefined) last.set(stored.id, p.job); else last.delete(stored.id); r.all({ data: '@proof', by: who }) } catch (e) { log('It could not be given to the prover:', (e as Error).message) } }, 20_000).unref())
+  soon.set(stored.id, setTimeout(() => { try { thms.proving(stored, true) } catch { /* it says so when asked */ } }, 20_000))
 })
-// What the pictures run was generated again: they are put together from it, and every one that is open is made anew.
-repo_.done(j => { if (!j.code && (j.what === 'gen' || j.what === 'pictures' || j.what === 'measure' || j.what === 'data')) void app.again().then(() => everyone({ data: '*', by: j.by }), e => log('The pictures could not be put together:', (e as Error).message)) })
 // The page itself: Next, which in development puts it together again whenever a part of it changes (and keeps what is open).
 // Without a build of it (`next build`, which `npm start` makes) it is put together as it is asked for, as in development.
 const built = existsSync(join(config.here, process.env.NEXT_DIST ?? '.next', 'BUILD_ID')); if (!config.watch && !built) log('No build of the page (npm start makes one): it is put together as it is asked for')
@@ -131,52 +104,6 @@ const server = http.createServer(async (q, r) => {
         const s = from ? projects.copied(from) : make(a.preset); return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ id: s.id, key: s.key })) }
       return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ sessions: may ? store.list() : [], may: may || config.open, presets: PRESETS.map(({ id, group, name, about }) => ({ id, group, name, about })) }))
     }
-    const pk = /^\/kept\/([\w.-]+)\/plain$/.exec(path)
-    if (pk) {
-      // A picture's run as it is given: what another picture reads of it, as the repository reads `<id>.frames`.
-      if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403); const got = plainOf(pk[1]); if (!got) return end(r, 404)
-      if (url.searchParams.get('about') === '1') return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(got.about))
-      return void (r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': statSync(got.file).size }), createReadStream(got.file).pipe(r))
-    }
-    const k = /^\/kept\/([\w.-]+)\/([0-9a-f]{24})$/.exec(path)
-    if (k) {
-      // What a run made, for whoever has a session open here: shown again, or kept as it is made.
-      if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403)
-      if (q.method === 'PUT') { const x = JSON.parse(String(q.headers['x-about'] ?? '{}')); keep(k[2], { ...x, id: k[1] }, await raw(q, 64e6)); return end(r, 204) }
-      const at = kept(k[1], k[2], url.searchParams.get('stamp') ?? '', url.searchParams.get('plain') === '1'); if (!at) return end(r, 404)
-      return void (r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': statSync(at).size, 'cache-control': 'private, max-age=3600' }), createReadStream(at).pipe(r))
-    }
-    const mo = /^\/memo\/([\w.-]+)$/.exec(path)
-    if (mo) {
-      // Answers of the package's pure methods for a picture: read by anyone who has a session here, added to by those who may edit.
-      const t = tickets.get(url.searchParams.get('t') ?? ''); if (!t || !ours(q)) return end(r, 403)
-      if (q.method === 'PUT') { if (!t.edit) return end(r, 403); memo_.remember(mo[1], JSON.parse((await raw(q, 4e6)).toString('utf8'))); return end(r, 204) }
-      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(memo_.memo(mo[1])))
-    }
-    if (path === '/made') {
-      // What is measured, to be read by a browser that makes what is not; and what it made, kept.
-      const t = tickets.get(url.searchParams.get('t') ?? ''); if (!t || !ours(q)) return end(r, 403)
-      if (q.method === 'PUT') { if (!t.edit) return end(r, 403); try { made_.keepFile(url.searchParams.get('path') ?? '', await raw(q, 1.5e9)) } catch (e) { return end(r, 400, (e as Error).message) } return end(r, 204) }
-      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(made_.list()))
-    }
-    if (path === '/borrowed') { if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403); return end(r, data_.borrowed(url.searchParams.get('id') ?? '') ? 204 : 404) }
-    if (path === '/data') {
-      // A borrowed catalogue fetched by the repository's own code: what it says, line by line, then `done` or what went wrong.
-      const t = tickets.get(url.searchParams.get('t') ?? ''); if (!t || !ours(q)) return end(r, 403); if (!t.edit) return end(r, 403, 'Only someone who may edit can fetch it')
-      const ids = (url.searchParams.get('ids') ?? '').split(',').filter(Boolean); if (!ids.every(data_.borrowed)) return end(r, 404, 'The repository borrows no such catalogue')
-      r.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' })
-      data_.fetchData(ids, l => r.write(l + '\n')).then(() => r.end('done\n'), e => r.end(`failed: ${(e as Error).message}\n`)); return
-    }
-    if (path === '/asset') {
-      if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403); const a = made_.asset(url.searchParams.get('path') ?? ''); if (!a) return end(r, 404)
-      return void (r.writeHead(200, { 'content-type': /\.svg$/i.test(a) ? 'image/svg+xml' : /\.png$/i.test(a) ? 'image/png' : /\.webp$/i.test(a) ? 'image/webp' : 'image/jpeg', 'cache-control': 'private, max-age=3600' }), createReadStream(a).pipe(r))
-    }
-    if (path === '/source') {
-      // Where the repository's Ray writes a method: what drew something, and why.
-      if (!tickets.has(url.searchParams.get('t') ?? '') || !ours(q)) return end(r, 403)
-      const vi = url.searchParams.get('visual'), s = vi ? memo_.made(vi) : memo_.source(url.searchParams.get('class') ?? '', url.searchParams.get('name') ?? ''); if (!s) return end(r, 404)
-      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'private, max-age=60' }).end(JSON.stringify(s))
-    }
     if (path === '/goto') {
       // Where \`open\` takes those watching: whoever runs this gets the session to change, everyone else to look at, as Projects gives it.
       if (!ours(q)) return end(r, 403); const id = String(url.searchParams.get('id') ?? ''), s = store.get(id.startsWith('@') ? id : `@${id}`); if (!s) return end(r, 404)
@@ -188,13 +115,6 @@ const server = http.createServer(async (q, r) => {
       if (!ours(q)) return end(r, 403); const s = projects.home(), may = me || q.headers['x-owner'] === owner
       return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ id: s.id, key: may ? s.key : viewing(s.key), may: may || config.open }))
     }
-    // A theorem as the repository writes it: a page of its own, which may run nothing but itself and reach nothing.
-    const thm = /^\/theorem\/([\w.-]+)$/.exec(path)
-    if (thm) {
-      if (!tickets.has(url.searchParams.get('t') ?? '')) return end(r, 403); const got = repo_.page(thm[1]); if (!got) return end(r, 404)
-      r.setHeader('content-security-policy', `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'; sandbox allow-scripts`)
-      return void r.writeHead(200, { 'content-type': TYPES.html, 'cache-control': 'no-cache' }).end(got)
-    }
     const th = /^\/thumbs\/((?:preset\/)?[\w.-]+\.webp)$/.exec(path)
     if (th) {
       const t = tickets.get(url.searchParams.get('t') ?? '')
@@ -203,12 +123,6 @@ const server = http.createServer(async (q, r) => {
       return void (r.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'private, max-age=60' }), createReadStream(at).pipe(r))
     }
     if ((q.method !== 'GET' && q.method !== 'HEAD') && !path.startsWith('/__nextjs')) return end(r, 405)
-    const [, id, file] = /^\/recordings\/([^/]+)\/([^/]+)$/.exec(path) ?? []
-    if (id) {
-      if (!tickets.has(url.searchParams.get('t') ?? '')) return end(r, 403); const at = recorded(decodeURIComponent(id), file); if (!at) return end(r, 404); const by = url.searchParams.get('for'); if (by && file === 'meta.json') sets.wasRead(decodeURIComponent(id), by)
-      const size = statSync(at).size, part = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), start = part ? Math.min(+part[1], size - 1) : 0, last = part?.[2] ? Math.min(+part[2], size - 1) : size - 1; if (last < start) return end(r, 416)
-      r.writeHead(part ? 206 : 200, { 'content-type': TYPES[file.split('.').at(-1)!] ?? 'application/octet-stream', 'content-length': last - start + 1, 'accept-ranges': 'bytes', 'cache-control': /\.(f32|json)$/.test(file) ? 'no-cache' : 'private, max-age=600', 'last-modified': statSync(at).mtime.toUTCString(), ...(part ? { 'content-range': `bytes ${start}-${last}/${size}` } : {}) }); return void createReadStream(at, { start, end: last }).pipe(r)
-    }
     const got = app.file(path); if (got) return void r.writeHead(200, { 'content-type': TYPES[path.split('.').at(-1)!] ?? 'text/plain', 'cache-control': 'no-cache' }).end(got)
     if (path === '/' || /^\/s\/[a-z0-9]{6,20}$/.test(path) || path.startsWith('/_next/') || path.startsWith('/__nextjs')) { r.setHeader('content-security-policy', PAGE_POLICY); return void page(ours(q) ? passed(q) : q, r) }
     end(r, 404, 'There is nothing here')
@@ -232,5 +146,5 @@ server.listen(config.port, config.host, () => {
   // started again would wait on it for ever, and its connection here behind it. So one is asked for now.
   if (developed) void fetch(`http://localhost:${config.port}/`).then(r => r.arrayBuffer()).catch(() => {})
 })
-for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { rays.stop(); models.close(); repo_.close(); store.close(); process.exit(0) })
+for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { models.close(); store.close(); process.exit(0) })
 process.on('uncaughtException', e => log('uncaught:', e)); process.on('unhandledRejection', e => log('unhandled:', e))

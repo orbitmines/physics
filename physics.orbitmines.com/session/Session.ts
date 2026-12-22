@@ -50,8 +50,6 @@ export type Shape = {
   space: SpaceSetup, readings: Readings, start: NonNullable<Setup['start']>, look: Look, clock: Clock
   sources: Record<string, SourceSetup & { order: number }>
   events: Record<string, Event>
-  /** A recording being shown instead of a world. */
-  recording: string
   talk: Record<string, Talk>
   allow: { talk: boolean }
 }
@@ -84,23 +82,23 @@ export const clockOf = (graph: Graph, id: string): Clock => ({ playing: false, s
 export const levelOf = (graph: Graph, id: string): Level => { const l = value<Level>(graph, `${id}/level`); return l === 'field' || l === 'both' ? l : 'rays' }
 
 /** A theory put where another was. */
-export function useTheory(graph: Graph, id: string, t: Theory): Commit[] {
-  return [graph.drop(`${id}/theory/rules`), ...commits(graph, `${id}/theory`, { name: t.name, fields: t.fields as unknown as Value, carried: t.carried }), ...t.rules.map((program, order) => ({ id: uuid(), at: `${id}/theory/rules/${key()}`, add: [{ id: uuid(), value: { program, order, on: true } as unknown as Value }] }))]
+export function useTheory(graph: Graph, id: string, t: Theory, on: string[] | 'all' = 'all'): Commit[] {
+  return [graph.drop(`${id}/theory/rules`), ...commits(graph, `${id}/theory`, { name: t.name, fields: t.fields as unknown as Value, carried: t.carried }), ...t.rules.map((program, order) => ({ id: uuid(), at: `${id}/theory/rules/${key()}`, add: [{ id: uuid(), value: { program, order, on: on === 'all' || on.includes(program.id) } as unknown as Value }] }))]
 }
 export const key = () => uuid().slice(0, 8)
 /** Something to start from: only what it says is changed. */
 export type Preset = {
-  id: string, group: string, name: string, about: string, theory?: string, space?: SpaceSetup, sources?: SourceSetup[], events?: Event[], start?: Setup['start'], readings?: Partial<Readings>, look?: Partial<Look>, level?: Level, seed?: number, speed?: number, recording?: string
-  /** One of the repository's pictures, shown over the world (session/Picture.ts). */
-  visual?: string
-  /** What was changed of that picture and kept beside its Ray (server/Edits.ts): it starts from these. */
-  edits?: { params?: object, look?: object }
+  id: string, group: string, name: string, about: string, theory?: string, space?: SpaceSetup, sources?: SourceSetup[], events?: Event[], start?: Setup['start'], readings?: Partial<Readings>, look?: Partial<Look>, level?: Level, seed?: number, speed?: number
+  /** Only these of the theory's rules switched on: a film of a few of them. */
+  rules?: string[] | 'all'
+  /** How it plays from the start. */
+  clock?: Partial<Clock>
 }
 export function usePreset(graph: Graph, id: string, p: Preset): Commit[] {
   const put = (at: string, v: unknown): Commit => ({ id: uuid(), at: join(id, at), add: [{ id: uuid(), value: v as Value }] })
   return [
-    graph.drop(`${id}/events`), graph.drop(`${id}/sources`), ...useTheory(graph, id, read.theory(THEORIES[p.theory ?? 'G'])),
-    ...commits(graph, id, { space: (p.space ?? SPACE) as unknown as Value, readings: { ...AS_WRITTEN, ...p.readings }, start: (p.start ?? {}) as Value, look: { ...LOOK, ...p.look } as unknown as Value, level: p.level ?? 'rays', seed: p.seed ?? 1, clock: { playing: false, speed: p.speed ?? 8, to: { tick: 0, n: key() } }, recording: p.recording ?? '', visual: p.visual ? { id: p.visual, params: p.edits?.params ?? {}, ...(p.edits?.look ? { look: p.edits.look } : {}) } as unknown as Value : null, note: p.about, name: p.name }),
+    graph.drop(`${id}/events`), graph.drop(`${id}/sources`), ...useTheory(graph, id, read.theory(THEORIES[p.theory ?? 'G']), p.rules),
+    ...commits(graph, id, { space: (p.space ?? SPACE) as unknown as Value, readings: { ...AS_WRITTEN, ...p.readings }, start: (p.start ?? {}) as Value, look: { ...LOOK, ...p.look } as unknown as Value, level: p.level ?? 'rays', seed: p.seed ?? 1, clock: { playing: false, speed: p.speed ?? 8, ...p.clock, to: { tick: 0, n: key() } }, note: p.about, name: p.name }),
     ...(p.sources ?? []).map((s, order) => put(`sources/${key()}`, { ...s, order })), ...(p.events ?? []).map(e => put(`events/${key()}`, e)),
   ]
 }

@@ -10,7 +10,6 @@ import type { View } from './View.ts'
 import { lookOf, rulesOf, sourcesOf } from '../session/Session.ts'
 import { STRIP, onLine } from '../session/Strip.ts'
 import { Numbers, Seen, type Pick } from './Panels.tsx'
-import { Data } from './Data.tsx'
 import { Stage, Tile } from './Flow.tsx'
 import { Icon } from './parts.tsx'
 import { BeginsTile, BodyTile, RunAs, SeenTiles, SpaceTile, TimeTile, addBody } from './WorldTiles.tsx'
@@ -42,7 +41,6 @@ export function WorldFlow({ link, pick, view, rules, body, setBody, data, setDat
     </Stage>
     <Stage name="Measured" icon="measure">
       <Tile icon="measure" name="What is measured" sub="numbers of it as it runs, beside what you see" {...tile('measure')}><Numbers link={link} /></Tile>
-      <Tile icon="data" name="Data" sub={data ? data : 'what was measured, and borrowed'} {...tile('data')}><Data link={link} open={data ?? undefined} opened={setData} /></Tile>
     </Stage>
   </div>
 }

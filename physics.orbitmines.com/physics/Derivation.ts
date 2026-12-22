@@ -206,7 +206,9 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
 }
 
 /** As the theorems panel reads them (interface/Theorems.tsx). */
-export const listed = (fs: Found[], theory: string) => fs.map(x => ({ id: x.id, asks: x.asks, rules: x.rules.map(r => r.toUpperCase()), answers: [{ theory, says: x.says, stands: x.stands, missing: 0, steps: x.steps.length }] }))
+/** A rule as a theorem cites it: the first word of its name, in capitals (interface/Theorems.tsx, `cited`). */
+const citedIn = (t: Theory, id: string) => (t.rules.find(r => r.id === id)?.name ?? id).split(/\s+/)[0].toUpperCase()
+export const listed = (fs: Found[], t: Theory) => fs.map(x => ({ id: x.id, asks: x.asks, rules: x.rules.map(r => citedIn(t, r)), answers: [{ theory: t.name, says: x.says, stands: x.stands, missing: 0, steps: x.steps.length }] }))
 export function derivationOf(fs: Found[], id: string, theory: string) {
   const x = fs.find(y => y.id === id); if (!x) throw new Error(`No theorem ${id}`)
   const panel = (y: Found) => ({ title: y.id, claim: undefined, says: [y.says, ...y.notes], src: [], steps: y.steps.map(s => ({ kind: s.kind, because: s.because, html: undefined, work: [s.says, ...s.work], notes: s.notes, derive: s.derive })) })
