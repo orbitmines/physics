@@ -15,7 +15,7 @@ export type Readings = {
   /** What a way holds when a second ray comes onto it. */
   holds: 'one' | 'many' | 'xor'
   /** What a body on a point does when that point is folded into another. */
-  carried: 'goes along' | 'stays' | 'goes along and keeps going'
+  carried: 'goes along' | 'stays' | 'goes along and keeps going' | 'is pushed'
   /** Which ways a body lights: its own points', or also those of every point folded into it. */
   lights: 'its points' | 'all it holds'
   /** Whose edges fold: standing points only, or any edge of what a point holds. */
@@ -25,7 +25,7 @@ export type Readings = {
 }
 export const AS_WRITTEN: Readings = { holds: 'one', carried: 'goes along', lights: 'its points', folds: 'standing points', grows: 'yes' }
 export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
-  holds: ['one', 'many', 'xor'], carried: ['goes along', 'stays', 'goes along and keeps going'], lights: ['its points', 'all it holds'],
+  holds: ['one', 'many', 'xor'], carried: ['goes along', 'stays', 'goes along and keeps going', 'is pushed'], lights: ['its points', 'all it holds'],
   folds: ['standing points', 'all it holds'], grows: ['yes', 'no'],
 }
 
@@ -517,7 +517,7 @@ ${ends}if n == u & pick[v] == r + 1 & u != v {
 body := source[v]
 free := 1
 if body >= 0 {
-${readings.carried === 'stays' ? 'free = 0' : 'if moves[body] == 0 | source[u] >= 0 {\nfree = 0\n}'}
+${readings.carried === 'stays' ? 'free = 0' : readings.carried === 'is pushed' ? `free = 0\nif source[u] < 0 {\ndd := r - quotient(r, W) * W\nmomentum[body * 3] = momentum[body * 3] - offset[UNIT(r, dd) * 3]\nmomentum[body * 3 + 1] = momentum[body * 3 + 1] - offset[UNIT(r, dd) * 3 + 1]\nmomentum[body * 3 + 2] = momentum[body * 3 + 2] - offset[UNIT(r, dd) * 3 + 2]\n}` : 'if moves[body] == 0 | source[u] >= 0 {\nfree = 0\n}'}
 }
 if free == 1 {
 landing[n] = v + 1

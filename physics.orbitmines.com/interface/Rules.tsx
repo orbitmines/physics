@@ -111,7 +111,7 @@ function Proved({ link, text }: { link: Link, text: string }) {
   </div>
 }
 export const SAYS: Record<keyof Readings, [string, Record<string, string>]> = {
-  holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going' }],
+  holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going', 'is pushed': 'stays whole, pushed where it sank' }],
   lights: ['A body lights', { 'its points': 'its own points', 'all it holds': 'all it holds' }], folds: ['What folds', { 'standing points': 'standing points', 'all it holds': 'all a point holds' }], grows: ['Creation with nothing to give back', { yes: 'makes space', no: 'does not' }],
 }
 export function Open({ link, readings }: { link: Link, readings: Readings }) {
