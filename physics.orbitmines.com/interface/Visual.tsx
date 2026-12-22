@@ -8,7 +8,7 @@ import { LOOK, clockOf, rulesOf, sourcesOf, theoryOf } from '../session/Session.
 import { params as older, seeded, type Seed, type About, type Field, type Added, type Hit, type In, type Layer, type LayerLook, type Mark, type Look, type Out, type Palette, type Params, type Placed, type Shown, type Value as Val } from '../session/Picture.ts'
 import { createPortal } from 'react-dom'
 import { Describe } from './Describe.tsx'
-import { Button, Check, Icon, Num, save } from './parts.tsx'
+import { Button, Icon, Num, save } from './parts.tsx'
 import { PictureBodyTile } from './WorldTiles.tsx'
 import { Data } from './Data.tsx'
 import { Dial, Scrub, Seen, Stage, Tile, type DialItem } from './Flow.tsx'
@@ -19,7 +19,7 @@ import { make, named, plan, type Job } from './Making.ts'
 /** A colour as an input of colour takes it: #rrggbb. */
 const toHex = (c: string) => { if (/^#[0-9a-f]{6}$/i.test(c)) return c; if (/^#[0-9a-f]{3}$/i.test(c)) return '#' + [...c.slice(1)].map(x => x + x).join(''); const m = c.match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#000000' }
 export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk }: { link: Link, of: Shown, film?: boolean, room: { left: number, right: number }, shown: boolean, tool: string, open: (panel: string, what?: string) => void, toolBar: React.ReactNode, talk?: (text: string) => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null), worker = useRef<Worker | null>(null), [about, setAbout] = useState<About | null>(null), [at, setAt] = useState({ at: 0, made: 0, seconds: 0 }), [says, setSays] = useState(''), [slow, setSlow] = useState<'' | 'asks' | 'anyway'>(''), other = useRef<Worker | undefined>(undefined), [bad, setBad] = useState(''), [how, setHow] = useState<'kept' | 'run' | 'live' | ''>(''), [playing, setPlaying] = useState(true), [speed, setSpeed] = useState(24), [kept, setKept] = useState(false)
+  const canvas = useRef<HTMLCanvasElement>(null), worker = useRef<Worker | null>(null), [about, setAbout] = useState<About | null>(null), [at, setAt] = useState({ at: 0, made: 0, seconds: 0 }), [says, setSays] = useState(''), [slow, setSlow] = useState<'' | 'asks' | 'anyway'>(''), other = useRef<Worker | undefined>(undefined), [bad, setBad] = useState(''), [how, setHow] = useState<'kept' | 'run' | 'live' | ''>(''), [playing, setPlaying] = useState(true), [speed, setSpeed] = useState(24)
   const [round, setRound] = useState(0), [making, setMaking] = useState<{ jobs: Job[], at: number, says: string, failed?: string } | null>(null), needed = useRef<{ ids: string[], said: string } | null>(null)
   const [palette, setPalette] = useState<Palette | null>(null), [inspected, setInspected] = useState<{ x: number, y: number, frame: number, hits: Hit[] } | null>(null)
   const params = older((of.params ?? {}) as never), plain = !Object.keys(params).length, send = (x: In, t: Transferable[] = []) => worker.current?.postMessage(x, t)
@@ -40,7 +40,7 @@ export function Visual({ link, of, film, room, shown, tool, open, toolBar, talk 
       setHow('run'); r.onerror = e => setBad((e.message || 'The run did not start').replace(/^Uncaught (Error: )?/, ''))
       r.onmessage = ({ data: m }: MessageEvent<Out>) => {
         if ('from' in m) { const a = latest.current!, copy = m.made.slice(0); send({ frames: copy, from: m.from }, [copy]); if (!piece.length) pieceFrom = m.from; piece.push(m.made); made = m.from + 1; const done = made >= a.frames
-          if (piece.length * a.stride * 4 > 8e6 || done) { const body = new Blob(piece), from = pieceFrom; piece = []; sent = sent.then(() => fetch(`/kept/${encodeURIComponent(of.id)}/${a.key}?t=${link.ticket}`, { method: 'PUT', headers: { 'x-about': JSON.stringify({ stamp: a.stamp, params, width: a.stride, frames: a.frames, from, done }) }, body }).then(() => { }, () => { })); if (done) void sent.then(() => { setKept(true); send({ cached: 1 }) }) } }
+          if (piece.length * a.stride * 4 > 8e6 || done) { const body = new Blob(piece), from = pieceFrom; piece = []; sent = sent.then(() => fetch(`/kept/${encodeURIComponent(of.id)}/${a.key}?t=${link.ticket}`, { method: 'PUT', headers: { 'x-about': JSON.stringify({ stamp: a.stamp, params, width: a.stride, frames: a.frames, from, done }) }, body }).then(() => { }, () => { })); if (done) void sent.then(() => { send({ cached: 1 }) }) } }
         else if ('at' in m) setAt(x => ({ ...x, made: m.made, seconds: m.seconds }))
         else if ('slow' in m) setSlow('asks')
         else if ('says' in m) setSays(m.says)

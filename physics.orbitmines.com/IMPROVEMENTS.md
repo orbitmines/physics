@@ -14,7 +14,7 @@ Ordered within each part by how much it is in the way.
 - [ ] *The project* panel lists every file of the repository as a grid: a tree that folds, the files a picture is made of first.
 - [x] ~~Two ways to the same rules~~: on a closer look *Theories* picks another theory and *As text* writes this one; not the same.
 - [x] ~~*Proved* and a theorem's flow both prove~~: the tab is every answer at once, the flow one theorem; both kept.
-- [ ] Old panel code no longer reached (Bodies, Space, Start panels were removed; check what else is unreachable: `Seen` and `Points` in Panels.tsx are only half used).
+- [x] Code nothing reached: 25 unused imports and names gone (an unused `Section`, a kept-flag nothing read, a places list); every suite still passes.
 - [ ] The play bar shows *1 drawn · 24 a second* for a still picture: hide time for what does not move.
 - [ ] The legend at the bottom left (+ −) floats apart from what it explains: put it in the *Seen as* tile of the points.
 - [ ] The *only where* chip at the bottom left repeats the *Inside* tile: one place.

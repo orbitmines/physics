@@ -1,6 +1,6 @@
 import './ray.ts'
 import http, { type IncomingMessage, type ServerResponse } from 'node:http'
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { Worker } from 'node:worker_threads'
 import { addresses, config, local, log, named, owner } from './config.ts'

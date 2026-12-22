@@ -1,6 +1,5 @@
 // Who else is here, how they come, and the conversation with a model that works in the same world.
 import { useEffect, useRef, useState } from 'react'
-import type { Value } from '../ray/Graph.ts'
 import type { Talk } from '../session/Session.ts'
 import { Button, Check, Icon, One, Text, copy } from './parts.tsx'
 import type { Link } from './Link.ts'

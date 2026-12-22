@@ -6,7 +6,7 @@ import type { Commit, Value } from '../ray/Graph.ts'
 import { WHO, under, uuid } from '../ray/Location.ts'
 import type { Down, Peer, Up } from '../session/Session.ts'
 import { Socket } from './Socket.ts'
-import { Store, hashed, viewing, type Stored } from './Store.ts'
+import { Store, hashed, type Stored } from './Store.ts'
 import { log, owner } from './config.ts'
 
 export const store = new Store()

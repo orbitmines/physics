@@ -1,14 +1,13 @@
 // What stands to the right: space, the bodies in it, how it begins, how it is seen, and what can be taken out of it.
-import { lighting, looking, placing, sending, shaping, signs, timing, where as whereOffers } from '../session/Offers.ts'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { looking, where as whereOffers } from '../session/Offers.ts'
+import { useEffect, useMemo, useState } from 'react'
 import type { Value } from '../ray/Graph.ts'
-import { formula, counting, PLACE } from '../physics/Formula.ts'
-import { GEOMETRIES } from '../physics/Geometry.ts'
-import { World, type SourceSetup, type Event } from '../physics/World.ts'
-import type { Selection, SpaceSetup, End } from '../physics/Space.ts'
+import { formula } from '../physics/Formula.ts'
+import { World } from '../physics/World.ts'
+import type { Selection, End } from '../physics/Space.ts'
 import { write } from '../ray/Program.ts'
 import { LANGUAGES } from '../languages/index.ts'
-import { LOOK, clockOf, eventsOf, key, levelOf, lookOf, setupOf, sourcesOf, usePreset, type Level, type Look, type Shape } from '../session/Session.ts'
+import { LOOK, clockOf, levelOf, lookOf, setupOf, usePreset, type Level, type Look } from '../session/Session.ts'
 import { PRESETS, picture } from '../session/Presets.ts'
 /** Something to open, as the server lists it (server/Projects.ts). */
 export type Project = { /** What was kept beside a picture's Ray. */ edits?: { params?: object, look?: object }, kind: 'session' | 'picture' | 'preset', id: string, name: string, about: string, group: string, when?: number, thumb?: string, link?: string, mine?: boolean }
@@ -24,7 +23,6 @@ import type { View } from './View.ts'
 
 export type Pick = { link: Link, view: View, chosen: Selection | null, choose: (s: Selection | null) => void }
 const reads = (x: string) => { formula(x) }, put = (link: Link, at: string, v: unknown, what: string) => link.done(what, link.graph.set(`${link.id}/${at}`, v as Value))
-const PLACES = PLACE.slice(0, 6).join(', ')
 
 // ---- Space ----
 /** How space is drawn, for each dimension it fits: a line closed into a circle or waved, a sheet rolled, bent or twisted. */
@@ -56,7 +54,7 @@ function Inked({ link, strip, set }: { link: Link, strip: Strip, set: (s: Strip)
     <h3>What a tick shows</h3><p className="note">When in a tick the world is read, and for how many frames that is held.</p><div className="fields">{strip.reads.map((r, i) => <label key={i} className="row"><span>{r.after ? `after ${r.after}` : 'when it is over'}{r.steps && r.steps > 1 ? r.closed[1] > r.closed[0] ? ', a fold sliding shut' : ', a fold sliding open' : r.folded ? r.closed[0] ? ', folded' : ', opened' : ''}</span><Num value={r.frames} min={1} max={400} set={x => set({ ...strip, reads: strip.reads.map((q, k) => k === i ? { ...q, frames: x } : q) })} /></label>)}</div></>
 }
 export function Seen({ link, view }: { link: Link, view: View }) {
-  const { graph, id } = link, l = lookOf(graph, id), set = (x: Partial<Look>) => put(link, 'look', { ...l, ...x }, 'changed how it is seen'), carried = (graph.at(`${id}/theory/carried`).one?.value as string[] | undefined) ?? [], D = link.space?.D ?? 3
+  const { graph, id } = link, l = lookOf(graph, id), set = (x: Partial<Look>) => put(link, 'look', { ...l, ...x }, 'changed how it is seen'), carried = (graph.at(`${id}/theory/carried`).one?.value as string[] | undefined) ?? []
   const line = link.setup && onLine(link.setup), as = line && <One label="Drawn as" value={l.strip ? 'strip' : 'space'} of={[['strip', 'a strip', 'One lane, as the repository draws a rule on a line: a head and two bars for a ray, a square for a body'], ['space', 'points in space', 'Every point and ray where it is']]} set={v => set({ strip: v === 'strip' ? l.strip ?? STRIP : undefined })} />
   if (line && l.strip) return <><h2>How it is seen</h2><Describe link={link} kind="look" />{as}<Inked link={link} strip={l.strip} set={strip => set({ strip })} /><span className="chips"><Button small title="All of it in view" keys="F" act={() => view.fit()}>All in view</Button></span></>
   return <><h2>How it is seen</h2><Describe link={link} kind="look" />
@@ -155,5 +153,4 @@ function Manage({ link, x, done }: { link: Link, x: Project, done: () => void })
   return <>{naming !== null ? <input className="name-input" autoFocus value={naming} aria-label="Its name" onChange={e => setNaming(e.target.value)} onBlur={() => rename(naming)} onKeyDown={e => { if (e.key === 'Enter') rename(naming); if (e.key === 'Escape') setNaming(null) }} /> : <button type="button" className="chip" title="Call it something else" onClick={() => setNaming(x.name)}>rename</button>}
     {!here && x.group !== 'Home' && (sure ? <><button type="button" className="chip bad" title="It is gone for good, for everyone it was shared with" onClick={() => void link.ask('forget', { id: x.id }).then(done, (e: Error) => link.tell(e.message))}>remove it for good</button><button type="button" className="chip" onClick={() => setSure(false)}>keep</button></> : <button type="button" className="chip" title="Remove this session" onClick={() => setSure(true)}>remove</button>)}</>
 }
-export function Section({ children }: { children: ReactNode }) { return <section className="section">{children}</section> }
 export { useEffect, clockOf }
