@@ -724,3 +724,16 @@ Results, automaton timing (every rule reads the tick's state), perfect beat at t
   Started from a vacuum already disturbed (2% of ways lit), 9 bright points: 12+-4, 6+-4, -4+-4; dark -2, -4, +6. So the long 1/R is left by the first disturbance crossing a PERFECT
   vacuum, whatever made it; in a disturbed vacuum the body's own slope is seen to ~R9 only. Not Newton.
 - MEETPT=1: the extra record ends by R4-R5 (either turn).
+
+### Moved into the editor (physics.orbitmines.com, 2026-12-22), each test a project there
+Editor commits 26d579c9, 05dd17d6: two new words for rules, on rays AND field, and `open` (the watcher's page follows the model's project).
+- `was`: as it stood when the tick began (`x.was.neutral`, `r.was.active`). The automaton's creation is then a rule: `(x: Vertex{neutral & was.neutral})`,
+  transparent: `(x: Vertex) => if x.rays.every(r => !r.active & !r.was.active) {...}`. Field: creation also times Π(1-ρ) as the tick began.
+- `keeps`: automaton4's KEEP turn, made order-free (a lane in at most one trade, the highest draw wins). Field: a lane passes rays to the lane beside it,
+  ρ(x,d) -= Σe q(x)/W ρ(x,d)(1-ρ(x+e-d,d)), += Σe q(x-e+d)/W ρ(x-e+d,d)(1-ρ(x,d)).
+- Projects: Gravity 1 (79e6fdd6b4) G as written, rays .363 = C, field .354, nothing past R5. Gravity 2 (0292d08c38) transparent + automaton creation:
+  dark body exact beat on both levels. Gravity 3 (1ca85bf2d6) + keeps: rays reproduce C (slope x R^2 ~20 to R12). Gravity 4 (89fbe2abf3) disturbed start:
+  pull ends ~R8, not proportional to brightness.
+- NEW: DISCRETE AND CONTINUOUS DISAGREE for the automaton reading with a bright body: lit .30-.31 (rays) vs .21 (field); the field's record is flat past
+  R4-R5 (no 1/R tail). They agree exactly for a dark body. In G's pass order (Gravity 1) they agree to 2.5%. The field averages each way on its own and so
+  loses the beat's timing, which is what the rays carry here: the 1/R record is a correlation effect, out of reach of a one-way mean field.
