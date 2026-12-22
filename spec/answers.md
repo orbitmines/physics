@@ -428,3 +428,26 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   turn alone (a trade needs two dark ways) nor meet another hole going its way, so outside a body holes never spread and never
   pair up - the root needs holes to meet, which they do only in a closed box (q = √(s/2V)) or inside the body. Read either way
   round, no candidate in the record gives g = √(g_N a_0).
+
+### 2026-12-23 — a crowd wider than the beams, then G as written (`root2/mkgal.py`, `galan.py`, `prof.ts`)
+- Crowd, same scratch reading (step first, own-way relighting, lit faces), box 32: points placed at chance A/(1 + (r/3)^2) out to 12
+  (a cored halo, density falling as 1/r^2): 50 dark points (A .05) and 273 dim ones at b .9 (A .3). Levels agree again: hole
+  level in shells, mean field / rays, dark .0508/.0487 at 2, .0254/.0250 at 8, .0089/.0088 at 14; dim .0234/.0232, .0133/.0128,
+  .0046/.0045. Against what is local, point by point outside the bodies: correlation with the lines covered (sum over the 24 ways of
+  "a body point lies behind on that line", times 1 - b, over 24) .56/.52 dark, .85/.83 dim; with √(local production) (darkness in
+  a 5-cube) .45/.44, .78/.69; with the production itself .44/.43, .76/.68. The level is .28 (dark) / .48 (dim) of the lines
+  covered, and in shells H / lines is flat from 2 to 14 (.37-.45 dark, .48-.58 dim) while H / √prod climbs from .33 to 1.7: once
+  bodies are spread the holes still count covered lines, not the root of what is made nearby.
+- Pull inside and around the dim crowd (rays, 5 seeds x 3300 ticks, bright test points, toward the centre +): at 6 on +x -.0169±.0023,
+  -x +.0085±.0019, +y -.0019±.0028, +z -.0062±.0038, (4,4,2) -.0040±.0024, (-4,-4,-2) -.0176±.0035; at 9.4-10 +.0027, +.0036,
+  -.0001, +.0079±.0020, -.0086±.0029. Signs flip between opposite points at the same R: the pull follows the nearby points' beams,
+  not the enclosed darkness. No round law, so no rotation curve, in a crowd either.
+- G as written (no changes), the CPU field, a dim ball of radius √30 in box 20 at b .001, .01, .1, .5: every quantity the field
+  carries (lit, out, held, taken, made, lost) moves from the vacuum by exactly b^1.00 between .001 and .01, inside the crowd (R 0
+  and 3) and outside it (R 7): lit excess 7.54e-4, 7.54e-3 at the centre, 4.22e-5, 4.22e-4 at 7; held 2.33e-1, 2.33. Only above
+  b .1 does it bend (power .9-1.2). So nowhere in G - around a lone body, inside a crowd, or between - is anything the root of what is
+  made. The reason is in the rules: G's losses do go in pairs (/1), but against a vacuum that is lit everywhere at .198 (a dark
+  body still holds .1986 inside), so the loss of an excess δ is 2ρδ + δ^2, linear first; and /1 takes the two headings equally,
+  so it never removes a current at all. A root q^2 = x needs a species whose own level is zero where it is made, and G's vacuum
+  gives none: not around a body in open space, not in a crowd. Its only zero-level species are the holes of the scratch reading,
+  which need a full vacuum (not G's) and still never meet outside a closed box.
