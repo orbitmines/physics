@@ -642,3 +642,9 @@ Asked: what empties the boundary store, two held points meeting (q², a root) or
 > "Measure what the rules do"
 
 Not re-asked: xor is not G's concern ("XOR shouldnt be your concern now, youre dealing with full gravity onlu").
+
+## 2026-12-23: the shape to aim for
+
+> "Also tell it rhe recursive form of acceleration was the right shape that must be s hint. I'm thinking it's a combination of factors that recursive acceleration + boundary interaction with the vacuum"
+
+So the target is the old recursive law's shape: the acceleration compounds on itself (section 3: "interaction is acceleration, and that compounds recursively"), with the inference closure's recursive F_g, gravity.newton m m'/r² (...)(1 + a0/recur). Together with the boundary interaction with the vacuum, that should give the root.
