@@ -594,3 +594,11 @@ Not re-asked, already answered above: mass is what a body emits (section 2); the
   of 12-21) - times holds one / xor times meets across an edge / on a point too, two seeds. First look (G as written): 57% of
   boundary points are folded away in the empty vacuum, mostly for 5+ ticks, so the vacuum fills the store; a source changes it by
   a few percent.
+
+## 2026-12-23: where the boundary store sits
+
+Asked: in the deduction, is the store at the boundary of the pulled body (the old closing q² = x(1−q)), or at the vacuum's boundary with the source?
+
+> "Both"
+
+So both are probed: the pulled body's boundary and a shell round the source.
