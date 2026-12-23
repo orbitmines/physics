@@ -838,3 +838,23 @@ Asked: pulsing only scales the mean pull; the S.1 "sends only on a tick it did n
   is reads no `x.was`.
 - Seen on the way: on the field with vacuum ends, G's own fold push on a dim body is close to Newton from 6 to 10 (g R^2 flat
   within 15%), while the blocked-expansion reading falls fivefold over the same range.
+
+## 2026-12-23: the whole thought pattern, step by step
+
+Asked: should the vacuum actually be expanding in these tests (a0 is the vacuum's growth, /1 `grow`, but every box is full and grown space is only counted)?
+
+> "Its the same kind of interaciton no? It should come from the rules"
+
+Asked: which momentum change is the acceleration that drives more acceleration: S.1's recoil, S.v's push toward what would swallow its points, or both?
+
+> "The way S interacts is fully open to interpretation with what works, whether to swallow, how to accelerate, you can play with that totally."
+
+Asked: through what does a body's being pushed come back as more push: its own rays, the vacuum it meets, or the source's rays?
+
+> "The vacuum it meets"
+
+Asked: what is let go two at a time (the g² term): two rays meeting (G/1), two pushes cancelling, or not pairs?
+
+> "IM not sure permute"
+
+Read: a0 is the same kind of interaction as the source's (the vacuum's own expansion blocked by the vacuum's own rays, 95.6% of creation in empty vacuum), not a separate growth to switch on. How S (the body) takes up what it meets is free: S.v and S.1 may be read in whatever way works, as long as the vacuum's side stays G. The loop goes through the vacuum a body meets. The pairing is to be permuted.
