@@ -80,7 +80,8 @@ export type Pair = { N: number, dx: number, A: string, B: string, onA: number, o
 export function pair(theory: Theory, N: number, dx: number, A: string, B: string, from = 30, to = 90): Pair {
   const xa = -Math.floor(dx / 2), xb = xa + dx
   const w = new World({ theory, space: EVEN(N), sources: [{ name: 'A', points: point(xa), bright: A }, { name: 'B', points: point(xb), bright: B }], events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.197869' } })
-  const f = new Field(w), p = () => [0, 3].map(i => w.of.momentum[i] + f.of.push[i]); f.run(from); const a = p(); f.run(to - from); const b = p()
+  // what each body is sent, not what it holds of it: Newton's own (rotation.curve holds it)
+  const f = new Field(w, true), p = () => [0, 3].map(i => w.of.momentum[i] + f.of.push[i]); f.run(from); const a = p(); f.run(to - from); const b = p()
   return { N, dx, A, B, onA: (b[0] - a[0]) / (to - from), onB: -(b[1] - a[1]) / (to - from) }
 }
 

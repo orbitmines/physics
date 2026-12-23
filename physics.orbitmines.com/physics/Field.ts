@@ -28,8 +28,11 @@ export class Field {
   pass = 0
   private setTick: (t: number) => void
 
-  /** `world` gives the space and the bodies, and is not run itself. */
-  constructor(world: World) {
+  /**
+   * `world` gives the space and the bodies, and is not run itself. `sent`: bodies take in only what they are sent, without S
+   * holding it - what the derivation measures Newton's G on (gravity.newton); held is what they feel (rotation.curve).
+   */
+  constructor(world: World, sent = false) {
     this.world = world; this.setup = world.setup
     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
@@ -102,7 +105,7 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
           // past Newton on top: g = g_N (1/2 + sqrt(1/4 + a0 / g_N)), g_N the held mean over its mass, a0 what that vacuum would
           // make of itself (wdark, the share of creation it does not block itself) at its gross growth (fresh, room a point a tick)
           // a third of it for a length (Derivation.ts law). Read at the points next to the body's own, off the body.
-          kernels.push({ name: `${name}_pushed`, over: 'sources', rule: t.rule, text: `k := body_head[s]\nmx := real(0)\nmy := real(0)\nmz := real(0)\nvac := real(0)\nseen := real(0)\nArray.range(body_size[s]).for(i => {\nif k >= 0 {\nmx = mx + pushp[k * 3]\nmy = my + pushp[k * 3 + 1]\nmz = mz + pushp[k * 3 + 2]\nArray.range(W).for(d => {\no := across[k * W + d]\nif o >= 0 {\nq := quotient(o, W)\nif source[q] != s {\nvac = vac + wdark[q] * fresh[q] / 3\nseen = seen + 1\n}\n}\n})\nk = body_next[k]\n}\n})\nstore[s * 3] = store[s * 3] / 2 + mx\nstore[s * 3 + 1] = store[s * 3 + 1] / 2 + my\nstore[s * 3 + 2] = store[s * 3 + 2] / 2 + mz\nhx := store[s * 3] / 2\nhy := store[s * 3 + 1] / 2\nhz := store[s * 3 + 2] / 2\ng := sqrt(hx * hx + hy * hy + hz * hz)\nm := max(real(1), real(mass[s]))\na0 := seen > 0 ? vac / seen : real(0)\nnu := g > 0 ? sqrt(0.25 + a0 * m / g) - 0.5 : real(0)\npush[s * 3] = push[s * 3] + mx + nu * hx\npush[s * 3 + 1] = push[s * 3 + 1] + my + nu * hy\npush[s * 3 + 2] = push[s * 3 + 2] + mz + nu * hz\nArray.range(3).for(i => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})` })
+          kernels.push({ name: `${name}_pushed`, over: 'sources', rule: t.rule, text: `k := body_head[s]\nmx := real(0)\nmy := real(0)\nmz := real(0)\nvac := real(0)\nseen := real(0)\nArray.range(body_size[s]).for(i => {\nif k >= 0 {\nmx = mx + pushp[k * 3]\nmy = my + pushp[k * 3 + 1]\nmz = mz + pushp[k * 3 + 2]\nArray.range(W).for(d => {\no := across[k * W + d]\nif o >= 0 {\nq := quotient(o, W)\nif source[q] != s {\nvac = vac + wdark[q] * fresh[q] / 3\nseen = seen + 1\n}\n}\n})\nk = body_next[k]\n}\n})\nstore[s * 3] = store[s * 3] / 2 + mx\nstore[s * 3 + 1] = store[s * 3 + 1] / 2 + my\nstore[s * 3 + 2] = store[s * 3 + 2] / 2 + mz\nhx := store[s * 3] / 2\nhy := store[s * 3 + 1] / 2\nhz := store[s * 3 + 2] / 2\ng := sqrt(hx * hx + hy * hy + hz * hz)\nm := max(real(1), real(mass[s]))\na0 := seen > 0 ? vac / seen : real(0)\nnu := ${sent ? 'real(0)' : 'g > 0 ? sqrt(0.25 + a0 * m / g) - 0.5 : real(0)'}\npush[s * 3] = push[s * 3] + mx + nu * hx\npush[s * 3 + 1] = push[s * 3 + 1] + my + nu * hy\npush[s * 3 + 2] = push[s * 3 + 2] + mz + nu * hz\nArray.range(3).for(i => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})` })
         }
         copy(name, t.rule)
         // a point taken in a fold is swallowed: one of the two, either alike
@@ -242,7 +245,7 @@ function root(x) { return Math.floor(Math.sqrt(x)) }\nfunction sqrt(x) { return 
 ${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t }, runs: [${order.map(x => x.kernel.name).join(', ')}] }`
     const run = new Function('lists', code)({ ...world.of, ...this.of, ...this.extra }) as { set: (t: number) => void, runs: (() => void)[] }
     this.setTick = run.set; this.kernels = order.map((x, i) => ({ ...x, run: run.runs[i] })); this.begin(); void K
-    if (world.twin && s.calm) { this.twin = new Field(world.twin); this.perPoint = Object.entries(this.layout).filter(([n, l]) => n !== 'push' && n !== 'store' && n !== 'tap_weight' && l.length % P === 0).map(([n, l]) => [l.at, this.twin!.layout[n].at, l.length / P]); this.calm() }
+    if (world.twin && s.calm) { this.twin = new Field(world.twin, sent); this.perPoint = Object.entries(this.layout).filter(([n, l]) => n !== 'push' && n !== 'store' && n !== 'tap_weight' && l.length % P === 0).map(([n, l]) => [l.at, this.twin!.layout[n].at, l.length / P]); this.calm() }
   }
   /** The empty run beside the box, where an end is `vacuum` (Calm.ts). */
   twin?: Field
