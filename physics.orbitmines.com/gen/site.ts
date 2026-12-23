@@ -14,10 +14,10 @@ type Proved = Record<string, unknown> & { theorem: string, steps: unknown[], cit
 
 /** A theorem as the article's registry has it. */
 const proved = (theory: string, x: Found): Proved => ({
-  theorem: x.id, theory, asks: x.asks, about: '', concluded: x.line ?? null, also: null, leads: x.says, then: null, space: null, standing: x.stands, missing: [],
-  cites: x.steps.flatMap(s => s.derive ? [s.derive] : []), beneath: [],
-  steps: x.steps.map(s => ({ kind: s.kind === 'theorem' ? 'theorem' : 'rule', via: s.because, line: s.says, working: s.work, because: s.notes.join(' '), films: [] })),
-  standingFor: [], parts: [],
+  theorem: x.id, theory, asks: x.asks, about: x.about ?? '', concluded: x.line ?? null, also: null, leads: x.says, then: null, space: null, standing: x.stands, missing: [],
+  cites: x.steps.flatMap(s => s.derive ? [s.derive] : []), beneath: x.beneath ?? [],
+  steps: x.steps.map(s => ({ kind: s.kind === 'theorem' ? 'theorem' : 'rule', via: s.because, line: s.eq ?? s.says, working: s.work, because: [s.eq ? s.says : '', ...s.notes].filter(Boolean).join(' '), films: [] })),
+  standingFor: (x.standing ?? []).map(t => ({ name: t.name, is: t.is, because: t.because })), parts: (x.parts ?? []).map(t => ({ part: t.part, is: t.is, because: t.because })),
 })
 
 export function site(put: (path: string, text: string) => void, d: string) {
