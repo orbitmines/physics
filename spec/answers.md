@@ -858,3 +858,8 @@ Asked: what is let go two at a time (the g² term): two rays meeting (G/1), two 
 > "IM not sure permute"
 
 Read: a0 is the same kind of interaction as the source's (the vacuum's own expansion blocked by the vacuum's own rays, 95.6% of creation in empty vacuum), not a separate growth to switch on. How S (the body) takes up what it meets is free: S.v and S.1 may be read in whatever way works, as long as the vacuum's side stays G. The loop goes through the vacuum a body meets. The pairing is to be permuted.
+
+## 2026-12-23: S takes up what it meets in a store (user: "gogogo")
+
+The permutation, solved exactly (main session): with q what S holds and its push = q, fills F (the source's arriving rays) or F·(A + q) (arrivals coinciding with the vacuum's own blocked expansion A, or with what is held: "the vacuum it meets"), empties one at a time (μq), in pairs (q²) or opposite sides cancelling (q₊q₋): only F·(A + q) with pairs gives q² = F·q + F·A, Newton near, √(F·A) far. Every other pairing is Newton only, a root everywhere, or runs away.
+- Step 1, does G give the fill (scratch `store/coin.ts`; field, vacuum ends, box 36, ticks 30-42, six axis probes): the coincidences C (a ray arriving along m -> n where creation at m is blocked; the missing ray leaves a push toward m) come out C = A·F to 2-6%, A = .938 the vacuum's blocked share, pointing toward the source. C·R² from R 4 to 8: b .1 1.45-1.51, b .3 5.05-5.46, b 1 20.2-21.9 (b^1.15). So the fill F·A is G's own. But the arriving flux thins past R 8 (C·R² at 9-13, b .3: 4.29, 3.83, 3.29, 2.65, 1.97), being checked in a box of 48 and at later ticks.
