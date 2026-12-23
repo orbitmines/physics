@@ -214,13 +214,15 @@ s\paren{.25} = 0.877, \quad s\paren{1} = 0.487
 \frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}
 ```
 
-**it stands still less, and only standing does it send: its clock runs at √(1 − β²)**
+**its rays go a step a tick, and what of that goes along with it is not left for standing; only standing does it send: its clock runs at √(1 − β²)**
 
-1. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - how fast a body goes for what it carries, m its own rays and p what it was pushed by
-2. **rule** · /S.1 Emission: `\rho \leftarrow \rho + \varepsilon (1 - \rho)` - a body sends only on a tick it didn't step: a source moves or it emits, so what it sends is its clock
-3. **computed** · the step it doesn't go: `\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}}` - a body is rays turning, every one still a step a tick: what goes along with it is p of it, and what is left for turning, and so for standing, is the rest of the step at right angles  
+1. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - how fast a body goes for what it carries, m its own rays and p what it was pushed by: of the step its rays take a tick, p/√(m² + p²) goes along
+2. **rule** · /S.1 Emission: `\rho \leftarrow \rho + \varepsilon (1 - \rho)` - a body sends on what it stands of its step: what goes along is not left for standing
+3. **computed** · what it stands of the step: `\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}} = \sqrt{1 - v^{2}}` - going and standing are the two parts of one step, at right angles  
    `\paren{\frac{m}{\sqrt{m^{2} + p^{2}}}}^{2} + \paren{\frac{p}{\sqrt{m^{2} + p^{2}}}}^{2} = 1`
-4. **computed** · with β = v: `\frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}` - read the other way, as the share of ticks it stands (1 − β), there is no Newton in the clock it gives below (A ≈ 1 − 2√(2Φ)): only this one survives
+4. **computed** · a body going, on the field, only movement, emission and transport on: `0.88 \aside{at} \beta = 0.447, \quad 0.686 \aside{at} \beta = 0.707, \quad 0.428 \aside{at} \beta = 0.894` - what it sends over what it sends held, beside √(1 − β²)  
+   `\sqrt{1 - 0.447^{2}} = 0.894`; `\sqrt{1 - 0.707^{2}} = 0.707`; `\sqrt{1 - 0.894^{2}} = 0.447`
+5. **computed** · with β = v: `\frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}`
 
 ## gravity.fall
 

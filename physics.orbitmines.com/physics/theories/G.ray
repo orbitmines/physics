@@ -22,7 +22,7 @@ G: Theory = class {
   /* a point lights the rays a step on along every line dark at it, both ways - and where it lit them it is handed back a point */
   rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
 
-  /* a body sends only on a tick it did not step - its own ray on that heading - and is pushed back by what it sends */
+  /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and it is pushed back by what it sends */
   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
     s := x.vertex.source
     out := x.ray

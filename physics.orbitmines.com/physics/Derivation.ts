@@ -126,6 +126,19 @@ export function off(theory: Theory, N: number, dx: number, T0 = 60, T = 130): Of
 /** When a pull first hears that its source went dark (it is still 97% of what it was the tick before), and how long it keeps what it heard after, in ticks. */
 export const heard = (o: Off) => { const i = o.after.findIndex(v => v < .97), front = i < 0 ? NaN : i + 1; return { front, kept: o.after.slice(Math.max(0, i)).reduce((x, y) => x + y, 0) } }
 
+/**
+ * RUN: what a body going at p/m = q sends over ten ticks, on the field, over what it sends held: only movement, emission and
+ * transport on, in a wrapped box, so nothing takes a ray it sent. Its speed, p/√(m² + p²), beside.
+ */
+export type Sends = { q: number, v: number, sent: number }
+export function sends(theory: Theory, q: number, T = 10): Sends {
+  const only = { ...theory, rules: theory.rules.filter(r => ['/c', '/S.1', '/S.v'].includes(r.id)) }, M = 2000
+  const go = (p: number) => { const w = new World({ theory: only, space: EVEN(24), events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '0' }, sources: [{ name: 'A', points: point(0), bright: '.5', moves: p !== 0, mass: M, momentum: [Math.round(p * M), 0, 0] }] })
+    // the first tick it sends whole, as it is laid down before /S.v has weighed it: counted from the tick after
+    const f = new Field(w, true), all = () => { let lit = 0; for (const s of f.species) for (const v of f.of[s.name]) lit += v; return lit }; f.run(1); const first = all(); f.run(T); return all() - first }
+  return { q, v: q / Math.sqrt(1 + q * q), sent: go(q) / go(0) }
+}
+
 /** Newton's pull in a wrapped box of side L, beside the pull in open space: the box's images (Ewald, with the even background the box's vacuum is). */
 export function images(R: number, L: number) {
   const a = 5.6 / L, r = [R, 0, 0], F = [0, 0, 0], n = [-3, -2, -1, 0, 1, 2, 3]
@@ -148,16 +161,16 @@ export const RUNS = [
   { alone: [16, '.01'] }, { alone: [16, '.02'] }, { alone: [16, '.1'] }, { alone: [16, '.4'] },
   ...[6, 8].flatMap(dx => [['0', '0'], ['0', B], [B, B]].map(([a, b]) => ({ pair: [20, dx, a, b] }))),
   ...BRIGHT.flatMap(b => [['0', b], [b, b]].map(([x, y]) => ({ pair: [20, 6, x, y] }))),
-  { off: [28, 6] }, { off: [28, 10] },
-] as ({ alone: [number, string] } | { pair: [number, number, string, string] } | { off: [number, number] })[]
-export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
+  { off: [28, 6] }, { off: [28, 10] }, { sends: [.5] }, { sends: [1] }, { sends: [2] },
+] as ({ alone: [number, string] } | { pair: [number, number, string, string] } | { off: [number, number] } | { sends: [number] })[]
+export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** a moving body: what it sends (sends) */ sent?: Sends[], /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
 /** Only the runs the law of a body rests on (law): the vacuum, one dim body alone, and the pairs its pull is read off. */
 export function lawRuns(theory: Theory, made = ''): Numbers {
   const v = vacuum(theory), n: Numbers = { theory: theory.name, made, vacuum: v, closed: closedForm(v.DEG), headings: [] as unknown as Numbers['headings'], alone: [], pairs: [], matter: withMatter(theory, v.rho) }
-  for (const x of RUNS) { if ('off' in x) continue; if ('alone' in x) { if (x.alone[1] === '.01') n.alone.push(alone(theory, ...x.alone)) } else if (x.pair[3] === B || x.pair[2] === '0' && x.pair[3] === '0') n.pairs.push(pair(theory, ...x.pair)) }
+  for (const x of RUNS) { if ('off' in x || 'sends' in x) continue; if ('alone' in x) { if (x.alone[1] === '.01') n.alone.push(alone(theory, ...x.alone)) } else if (x.pair[3] === B || x.pair[2] === '0' && x.pair[3] === '0') n.pairs.push(pair(theory, ...x.pair)) }
   return n
 }
-export function run(theory: Theory, x: (typeof RUNS)[number]): Alone | Pair | Off { return 'off' in x ? off(theory, ...x.off) : 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
+export function run(theory: Theory, x: (typeof RUNS)[number]): Alone | Pair | Off | Sends { return 'sends' in x ? sends(theory, ...x.sends) : 'off' in x ? off(theory, ...x.off) : 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
 
 const f = (x: number, d = 4) => Number(x.toPrecision(d)).toString()
 /** The mixed part of a pull: what is there only because both bodies send, divided by both brightnesses. */
@@ -389,13 +402,14 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         let rc = 0, bc = Infinity; for (let r = 1.01; r < 5; r += 1e-4) { const b = r / Math.sqrt(A(r, 1)); if (b < bc) { bc = b; rc = r } }
         const CLOCK = R`\frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}`, FALL = R`\beta^{2} = 2\Phi = \frac{2\bar{G}\bar{m}}{\bar{R}}`, METRIC = R`A = 1 - \frac{r_{s}}{r}, \quad B = \frac{1}{A}`
         out.push({
-          id: 'gravity.clock', about: R`\frac{d\tau}{dt}`, asks: 'A body moving: what does it do less of?', rules: ids, stands: true, notes: [],
-          line: CLOCK, says: 'it stands still less, and only standing does it send: its clock runs at √(1 − β²)',
+          id: 'gravity.clock', about: R`\frac{d\tau}{dt}`, asks: 'A body moving: what does it do less of?', rules: ids, stands: !!n.sent?.length && n.sent.every(x => Math.abs(x.sent / Math.sqrt(1 - x.v * x.v) - 1) < .05), notes: [],
+          line: CLOCK, says: 'its rays go a step a tick, and what of that goes along with it is not left for standing; only standing does it send: its clock runs at √(1 − β²)',
           steps: [
-            ruleStep('/S.v', 'how fast a body goes for what it carries, m its own rays and p what it was pushed by'),
-            ruleStep('/S.1', 'a body sends only on a tick it didn\'t step: a source moves or it emits, so what it sends is its clock'),
-            { kind: 'computed', because: 'the step it doesn\'t go', eq: R`\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}}`, says: 'a body is rays turning, every one still a step a tick: what goes along with it is p of it, and what is left for turning, and so for standing, is the rest of the step at right angles', work: [R`\paren{\frac{m}{\sqrt{m^{2} + p^{2}}}}^{2} + \paren{\frac{p}{\sqrt{m^{2} + p^{2}}}}^{2} = 1`], notes: [] },
-            { kind: 'computed', because: 'with β = v', eq: CLOCK, says: 'read the other way, as the share of ticks it stands (1 − β), there is no Newton in the clock it gives below (A ≈ 1 − 2√(2Φ)): only this one survives', work: [], notes: [] },
+            ruleStep('/S.v', 'how fast a body goes for what it carries, m its own rays and p what it was pushed by: of the step its rays take a tick, p/√(m² + p²) goes along'),
+            ruleStep('/S.1', 'a body sends on what it stands of its step: what goes along is not left for standing'),
+            { kind: 'computed', because: 'what it stands of the step', eq: R`\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}} = \sqrt{1 - v^{2}}`, says: 'going and standing are the two parts of one step, at right angles', work: [R`\paren{\frac{m}{\sqrt{m^{2} + p^{2}}}}^{2} + \paren{\frac{p}{\sqrt{m^{2} + p^{2}}}}^{2} = 1`], notes: [] },
+            ...(n.sent?.length ? [{ kind: 'computed' as const, because: 'a body going, on the field, only movement, emission and transport on', eq: n.sent.map(x => R`${f(x.sent, 3)} \aside{at} \beta = ${f(x.v, 3)}`).join(R`, \quad `), says: 'what it sends over what it sends held, beside √(1 − β²)', work: n.sent.map(x => R`\sqrt{1 - ${f(x.v, 3)}^{2}} = ${f(Math.sqrt(1 - x.v * x.v), 3)}`), notes: [] }] : []),
+            { kind: 'computed', because: 'with β = v', eq: CLOCK, says: '', work: [], notes: [] },
           ],
         })
         out.push({

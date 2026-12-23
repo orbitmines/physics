@@ -145,7 +145,7 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
       const lay = (n: number) => { if (n >= 0 && of.source[n] < 0 && !this.space.holes?.[n]) { of.source[n] = k; of.there[n] = 1 } }
       if (!s.points.where?.trim()) for (const key of s.points.at ?? []) lay(this.space.index(key))
       else { const on = selected(this.space, s.points); for (let n = 0; n < P; n++) if (on[n]) lay(n) }
-      of.mass[k] = Math.max(1, Math.min(20000, Math.round(s.mass ?? 1))); of.moves[k] = s.moves ? 1 : 0
+      of.mass[k] = Math.max(1, Math.min(20000, Math.round(s.mass ?? 1))); of.moves[k] = s.moves ? 1 : 0; of.stand[k] = 1024
       s.momentum?.forEach((p, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(p) || 0)) })
       for (let d = 0; d < W; d++) {
         const v = d < WAYS ? place(...[0, 1, 2].map(i => this.space.unit[d * 3 + i] / 256) as [number, number, number], flat, 0, d) : place(0, 0, 0, flat, 0, d)

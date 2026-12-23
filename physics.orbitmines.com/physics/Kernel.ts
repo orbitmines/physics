@@ -48,7 +48,7 @@ export function lists(theory: Theory): Record<string, Shape> {
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
   for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'body_next', 'body_next_new']) out[x] = point
-  Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, moved: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
+  Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, moved: source, stand: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
   return out
 }
 /** What never changes in a run: the space, and what the sources were told. */
@@ -138,7 +138,7 @@ class Lowering {
   }
   private emits(r: string) {
     const n = this.point(r), s = this.sourceAt(n), e = this.fresh()
-    this.out.push(`${e} := 0\nif ${s} >= 0 {\nif on[${s}] > 0 & moved[${s}] == 0 & gate[${s} * W + ${r} - ${n} * W] > 0 & rnd(${this.next()}, ${r}) < bright[${s} * W + ${r} - ${n} * W] {\n${e} = 1\n}\n}`)
+    this.out.push(`${e} := 0\nif ${s} >= 0 {\nif on[${s}] > 0 & gate[${s} * W + ${r} - ${n} * W] > 0 & rnd(${this.next()}, ${r}) < bright[${s} * W + ${r} - ${n} * W] {\n${e} = 1\n}\n}`)
     return { is: 'truth', text: `${e} == 1` } as Thing
   }
   private draws = 0
@@ -200,7 +200,8 @@ class Lowering {
       if (name === 'momentum') return { is: 'momentum', s: x.s }
       if (name === 'moves') return { is: 'truth', text: `moves[${x.s}] > 0` }
       if (name === 'move') { this.moving = x.s; return { is: 'none' } }
-      if (name === 'spare') return { is: 'truth', text: `moved[${x.s}] == 0` }
+      // what it stands of its step (/S.v sets it, of 1024): a tick spent going is one not spent standing, and only standing does it send
+      if (name === 'spare') return { is: 'truth', text: `quotient(rnd(${this.next()}, ${x.s}), 2097152) < stand[${x.s}]` }
     }
     if (x.is === 'world' && name === 'ticks') return { is: 'number', text: 'tick' }
     return this.no(`"${name}" is not something ${x.is === 'edge' ? 'an edge' : `a ${x.is}`} has here`)
@@ -787,8 +788,8 @@ was_p[s * 3 + i] = momentum[s * 3 + i]
 /** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. */
 function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel, readings?: Readings): Kernel[] {
   return [
-    // whether it stepped is kept until it next may (/S.v): /S.1 comes first in a tick, so `spare` reads the tick before - a
-    // tick spent crossing a cell is one not spent sending
+    // what it stands of its step is set here and read by /S.1 the tick after (`spare`): its rays go a step a tick, p/√(m² + p²)
+    // of it goes along, and m/√(m² + p²) is left for standing - a tick spent going is one not spent sending
     K(name, 'sources', `moved[s] = 0
 going[s] = 0
 blocked[s] = 0
@@ -803,6 +804,7 @@ px = px * fine
 py = py * fine
 pz = pz * fine
 size := max(1, root(m * m + px * px + py * py + pz * pz))
+stand[s] = quotient(m * 1024, size)
 advance[s * 3] = advance[s * 3] + quotient(px * 1024, size)
 advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * 1024, size)
 advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * 1024, size)
