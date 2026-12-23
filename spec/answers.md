@@ -529,3 +529,11 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   gives 2.00-2.03x (N^1.0), and against b .2 at N 100 the pull is 1/11.8 for 1/10 the brightness. So in G as written mass is what a body
   emits: a body that withholds and emits nothing is not there for the others, and the pull is linear in N and in brightness at the
   weak end. The sign of "mass = withheld" does not turn round into an attraction; it is zero.
+
+## 2026-12-23: how stars sit in the derived field
+
+Asked: the galaxy films run on the Field level (the continuous model derived from any rule set), with the films' painters, cameras and scenes kept. Should stars sit inside cells (each with its own position and momentum, sending into the cell it is in and pushed by that cell's push, many sharing a point), or as one-point bodies?
+
+> "Its fine to do that, but based on the power of the GPU. 1."
+
+So: stars inside cells, and the field's box as large as the card can run.
