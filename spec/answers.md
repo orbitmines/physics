@@ -580,3 +580,17 @@ Not re-asked, already answered above: mass is what a body emits (section 2); the
   body reach one or two steps further (b .4: 27.9 outside) but no slower fall.
 - (3) and (4) not reached: with the store confined to the edge and linear at the weak end, no reading passes (2). The user's next answer
   (12-23, below) says what the stopped point must also do: not hand space back. That is being run overnight.
+- User, 12-23, on this: "Effect is that that point then doesnt hand back space as well just keep reasoning about the rules. Properly
+  consider what I said iin the context of all my other answers on the topic. We had a deduction before where we got the rotation curves
+  out of it by this boundary condition with the other factors, perhaps several I've already given you. if you question something, run its
+  permutation, run overnight". Read with sections 3, 4 and 6: the deduction is the closing q^2 = x(1 - q) at the PULLED body's boundary
+  (memory root-as-a-store): q the share of its boundary points that hold space (folded, not handed back), filled where the source's rays
+  land on points not yet held (x(1 - q)), emptied two at a time (q^2), a0 = v·H_Λ the growth those points would have handed back. For a
+  root the vacuum's own rays must not fill it (fact 1: they are in phase, the source's fall in between).
+- Running overnight (`root4/store.ts`, `night.py`): at test bodies 4, 6, 8 from a source of brightness 0 / .1 / .3 / 1, the share of
+  their boundary points folded away (not handed back), holding others, and for how long; creation read three ways from the existing
+  wording - as written (`x.unfold if x.lights_around`), the user's literal "a point with nothing on it creates on all its ways and hands
+  back" (`Vertex{neutral}`, the editor's pre-trade G), and the same read at the tick's start (`x.was.neutral`, the automaton reading
+  of 12-21) - times holds one / xor times meets across an edge / on a point too, two seeds. First look (G as written): 57% of
+  boundary points are folded away in the empty vacuum, mostly for 5+ ticks, so the vacuum fills the store; a source changes it by
+  a few percent.
