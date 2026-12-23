@@ -309,14 +309,14 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
     })
     out.push({
       id: 'gravity.saturation', about: R`\bar{m}`, asks: 'And with the space round it taken out of it: what is a body worth once R no longer matters?', rules: ids, stands: spread < .03, notes: [],
-      line: R`\bar{m} = \lim_{\bar{R} \to \infty}\bar{m}\paren{\bar{R}}, \quad l.reach\paren{\bar{R}} \to l.reach\paren{\infty}`, beneath: [R`\frac{\bar{m}}{\bar{m}\paren{0}} = 1 - l.reach\paren{\infty} = ${f(kInf, 3)}`],
+      line: R`\bar{m} = \lim_{\bar{R} \to \infty}\bar{m}\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, beneath: [R`1 - l.reach\paren{\infty} = ${f(kInf, 3)}`],
       says: `a few ℓ out the space round it stops mattering: a body is worth ${f(kInf, 3)} of what it lights, whatever R`,
       steps: [
         { kind: 'theorem', because: 'gravity.mass', eq: MASSR, says: '', work: [REACH], notes: [], derive: 'gravity.mass' },
         { kind: 'computed', because: 'past a few ℓ', eq: R`e^{-\bar{R}/\ell} \to 0 \Rightarrow l.reach\paren{\bar{R}} \to l.reach\paren{\infty}`, says: `at 3ℓ it is ${f(Math.exp(-3), 3)} of the way off`, work: [], notes: [] },
-        { kind: 'computed', because: 'so', eq: R`\bar{m} = \bar{m}\paren{0}·\paren{1 - l.reach\paren{\infty}}, \quad \bar{m}\paren{0} = ${CHOOSE}·\paren{1 - \rho}`, says: `and the same for twice the brightness (${f(phi2 / phi, 4)}× the outflow): what it is worth is in proportion to what it sends`, work: [], notes: [] },
+        { kind: 'computed', because: 'so', eq: R`\bar{m} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, says: `and the same for twice the brightness (${f(phi2 / phi, 4)}× the outflow): what it is worth is in proportion to what it sends`, work: [], notes: [] },
       ],
-      standing: [{ name: R`\bar{m}\paren{0}`, is: R`${CHOOSE}·\paren{1 - \rho}`, because: 'what it lights, at the body' }, { name: R`l.reach\paren{\infty}`, is: R`${f(reachInf, 3)}`, because: 'what of that the vacuum takes back in all' }],
+      parts: massParts.slice(0, 2).concat([{ part: R`\paren{1 - l.reach\paren{\infty}}`, is: 'what of those gets out for good', because: 'past a few ℓ the vacuum takes nothing more back' }]), standing: [{ name: R`l.reach\paren{\infty}`, is: R`${f(reachInf, 3)}`, because: 'what of that the vacuum takes back in all' }],
     })
     const rows = [6, 8].flatMap(dx => [20].map(N2 => { const g = mixed(n.pairs, dx, B); return g === undefined ? [] : [{ dx, N: N2, g, e: images(dx, N2), G: g * dx * dx / images(dx, N2) / (W * W) }] })).flat()
     const none = (dx: number) => n.pairs.find(p => p.dx === dx && p.A === '0' && p.B === '0')

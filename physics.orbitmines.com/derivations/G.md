@@ -147,8 +147,8 @@ l.reach\paren{\infty} = 0.654, \quad \ell = 0.747 \aside{steps}
 *And with the space round it taken out of it: what is a body worth once R no longer matters?*
 
 ```
-\bar{m} = \lim_{\bar{R} \to \infty}\bar{m}\paren{\bar{R}}, \quad l.reach\paren{\bar{R}} \to l.reach\paren{\infty}
-\frac{\bar{m}}{\bar{m}\paren{0}} = 1 - l.reach\paren{\infty} = 0.346
+\bar{m} = \lim_{\bar{R} \to \infty}\bar{m}\paren{\bar{R}} = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}
+1 - l.reach\paren{\infty} = 0.346
 ```
 
 **a few ℓ out the space round it stops mattering: a body is worth 0.346 of what it lights, whatever R**
@@ -156,7 +156,7 @@ l.reach\paren{\infty} = 0.654, \quad \ell = 0.747 \aside{steps}
 1. **theorem** · gravity.mass: `\bar{m}\paren{\bar{R}} = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\bar{R}}}`  
    `l.reach\paren{\bar{R}} = l.reach\paren{\infty}·\paren{1 - e^{-\bar{R}/\ell}}`
 2. **computed** · past a few ℓ: `e^{-\bar{R}/\ell} \to 0 \Rightarrow l.reach\paren{\bar{R}} \to l.reach\paren{\infty}` - at 3ℓ it is 0.0498 of the way off
-3. **computed** · so: `\bar{m} = \bar{m}\paren{0}·\paren{1 - l.reach\paren{\infty}}, \quad \bar{m}\paren{0} = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\paren{1 - \rho}` - and the same for twice the brightness (2.014× the outflow): what it is worth is in proportion to what it sends
+3. **computed** · so: `\bar{m} = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}` - and the same for twice the brightness (2.014× the outflow): what it is worth is in proportion to what it sends
 
 ## force.short
 
