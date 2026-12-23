@@ -550,3 +550,15 @@ So: stars inside cells, and the field's box as large as the card can run.
 - The spread over the 24 directions (±1e-4 at 13-19, ±7e-4 at 8-10) is the lattice's direction dependence, not noise (the field is
   deterministic). No rise of g R^2 outward anywhere: in the weak regime this box reaches (g down to 1/13 of its value at 8), G as written
   is Newton, with no √(g_N a_0) tail.
+
+## 2026-12-23: the rotation search's questions
+
+Asked: is the species a root needs (none in empty vacuum, made by a body, lost two at a time) the rays out of the vacuum's phase?
+
+> "Something like that it's at the boundary. test the permutations. But it would be that at the boundary the ray would be pushed onto the vacuum therefore disallowing the vacuum to have dynamics there right for instance? Something like that."
+
+Asked: the wrong-sign root needed two changes (step before meeting, a dark line relights its own ways). Are they how the rules read, or dropped?
+
+> "Drop them"
+
+Not re-asked, already answered above: mass is what a body emits (section 2); the root comes from creation at the boundary of a mass's field, a0 per meeting from the vacuum's potential growth (section 6).
