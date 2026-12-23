@@ -897,3 +897,15 @@ Asked: fix a0 (A c H0 came out 5.3x high). Answer: "fix 1 as well".
   world as a whole grows at the net, which is the H0 measured. a0 = .165 c H0 = 1.12e-10 m/s^2 (H0 70).
 - Milky Way as the film lays it, circular speed (km/s) at R 3-17 kpc, held: 191, 203, 212, 219, 220, 224, 223, 220, 216, 217,
   215, 214 (flat; observed ~230). Newton alone falls to 143.
+
+Asked: holding should be part of the S rules, not a new rule; a0 read off the vacuum the body meets. Answer: "Shouldnt need a new
+rule, should be apart of the S rules right?"; reading: "The vacuum it meets".
+
+- Field level (editor dcc49c15): S.v's push. Each tick the body keeps half of what it held and takes in the
+  push it met; let go in pairs, it is handed (nu - 1) times the held mean on top, nu = 1/2 + sqrt(1/4 + a0 m / held), a0 read at
+  the points next to the body as wdark x fresh / 3 (the share of creation that vacuum leaves, at its gross growth, a third for a
+  length). Read there: .0156 a tick squared, the same as the settled vacuum's (1 - A) grown / 3.
+- Checked (box 24, vacuum ends, b .3 still, dim probe): pull a tick 6.4e-7 -> 1.0e-4 at 4 steps, 1.26e-7 -> 4.4e-5 at 6: exactly
+  sqrt(g_N a0). Every lattice pull is far below a0, so the lattice is deep in the root everywhere. It holds whatever G pushes: a
+  dark body's own push away (3.1e-7 at 6 steps) is held to 7e-5 too. CPU and graphics card agree (test/gpu.ts).
+- Not yet: the rays level (World), where there is no wdark or fresh to read; G.ray's /S.v comment.
