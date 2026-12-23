@@ -772,3 +772,11 @@ Read: the expansion a body is in the way of is a ray going into the body's bound
   (momentum 1.00 -> .93 -> 1.007 in 380 ticks): no net gain either.
 - Where it stops: the sign that makes the blocked expansion attract (a ray going into a body pushes it the way the ray goes)
   is the sign that makes it a drag on a moving body. With the other sign it would compound, and the source would push away.
+
+## 2026-12-23: report 13's question
+
+Asked: a ray of the vacuum's blocked expansion going into a body: does it push the body along its heading (attracts toward sources, drags a moving body), toward where it came from (motion compounds, sources repel), or along its heading with the body's own rays reaching the vacuum ahead before it steps there (no drag)?
+
+> "Whichever makes sense physically. Bodies are sources?"
+
+Read: yes, bodies are sources (mass is what a body sends, section 2). Physically a ray pushes what it goes into along its heading (momentum carried, the same as emission's recoil `s.momentum - x.ray.along`), so that sign stands: it attracts. A drag on uniform motion is not physical (a body coasting must keep its speed), so the drag found is the body's own near zone lagging behind it on the field (the creation it holds back round itself refills in 2-3 ticks, so on each step the points ahead are fresh). What must hold: a coasting body's own blocked zone moves with it. Then whatever is left of the lag goes with the acceleration, not the speed ("think in acceleration not velocity", earlier).
