@@ -602,3 +602,6 @@ Asked: in the deduction, is the store at the boundary of the pulled body (the ol
 > "Both"
 
 So both are probed: the pulled body's boundary and a shell round the source.
+- 12-23, after the user's "Both" (where the boundary store sits): the overnight probe now reads both stores in the same runs - the
+  rings round the test bodies (the pulled body's boundary) and every shell round the source out to 11 (the source's), the empty-vacuum
+  run under the same reading subtracted from each. Restarted 02:24, same 96 cases.
