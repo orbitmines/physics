@@ -919,3 +919,10 @@ everything to work on the continuous derivation fully off the rules."
 - Every galaxy picture on that law (editor 86b2eb1f): SPARC 3166 radii at SPARC's own freedoms 0.089 dex off (Newton 0.262), the
   outskirts 3% high; the twelve curves 23% off, 14% fitted; the Milky Way film flat at ~220 km/s; the collision bound.
 - Still on G's numbers only: the SPARC panels read G's law, not the session's edited rules (the films do work it out).
+
+Asked: what is the difference between the a0 readings .165 and .136? Answer (2026-12-23): "Why not rephrase it like saying one is
+the empty vacuum, the other is with matter measured. I expect a theorem which properly describes the difference between these. And
+one which is dynamic, since this thing is actually dynamic right?"
+- Done as derivations/G.md a0.empty (.165 c H, the empty vacuum) and a0.measured: the vacuum run with matter in it (an eighth of
+  the points bodies, brightness .025-.3): H rises with matter, and a0 rises too but less; where H = H_empty/√Ω_Λ (Ω_Λ .685, the
+  one measured input) a0 = .151 c H0 = 1.03e-10 m/s². Now the law everywhere (editor afa5bae5).
