@@ -537,3 +537,16 @@ Asked: the galaxy films run on the Field level (the continuous model derived fro
 > "Its fine to do that, but based on the power of the GPU. 1."
 
 So: stars inside cells, and the field's box as large as the card can run.
+
+### 2026-12-23 — g(R) outside a crowd out to 22, G as written, CPU field 48^3 (`root2/gal3c.ts`, `ewald.py`, `g6an.py`)
+- 200 stars at b .2 at random in a ball of radius 5, 144 dim test stars (b .02) on shells at 8, 10, 13, 16, 19, 22 (24 directions each),
+  burn 600 + 300 ticks, minus the same tests with no stars; editor 0534f3f1; open and closed ends. The crowd lifts lit to .260 in the
+  middle and leaves .1977-.1981 (the vacuum) from 10 out.
+- Closed box: inward push -9.80e-4, -5.81e-4, -3.61e-4, -2.29e-4, -1.44e-4, -8.6e-5 at 8 ... 22; g R^2 -.063, -.058, -.061, -.059, -.052,
+  -.042. Newton with the Ewald sum for a 48-box (radial part over the same 24 test places; .98, .96, .92, .85, .74, .60 of plain Newton),
+  fixed at 8: measured / Ewald 1.00, .95, 1.04, 1.08, 1.09, 1.09. Newton to within 9% out to 22.
+- Open ends: -9.69e-4, -5.70e-4, -3.50e-4, -2.18e-4, -1.34e-4, -7.4e-5; g R^2 flat from 8 to 16 (-.062, -.057, -.059, -.056), then falling
+  (.78, .58 of 1/R^2 at 19, 22): the open faces at 24 take from it, as the plane's open ends did.
+- The spread over the 24 directions (±1e-4 at 13-19, ±7e-4 at 8-10) is the lattice's direction dependence, not noise (the field is
+  deterministic). No rise of g R^2 outward anywhere: in the weak regime this box reaches (g down to 1/13 of its value at 8), G as written
+  is Newton, with no √(g_N a_0) tail.
