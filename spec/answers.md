@@ -605,3 +605,26 @@ So both are probed: the pulled body's boundary and a shell round the source.
 - 12-23, after the user's "Both" (where the boundary store sits): the overnight probe now reads both stores in the same runs - the
   rings round the test bodies (the pulled body's boundary) and every shell round the source out to 11 (the source's), the empty-vacuum
   run under the same reading subtracted from each. Restarted 02:24, same 96 cases.
+
+### 2026-12-23 — the boundary store overnight: held space round the source and at the pulled bodies (`root4/store.ts`, `night.py`, `ann.py`)
+- 96 runs on the rays (CPU, box 20 closed, 4000 ticks, 2 seeds): a source ball (radius 2) at brightness 0 / .1 / .3 / 1, dim test bodies
+  (b .02, fixed) at 4, 6, 8 on the six axes. Held = a point folded into another and not handed back. Measured: the share held on the
+  rings round the test bodies (the pulled body's store) and on every shell round the source (the source's store), minus the same run
+  with no source. Creation read three ways from the existing wording - C0 as written (`x.unfold if x.lights_around`), C1 the user's
+  literal "a point with nothing on it creates on all its ways and hands back" (`Vertex{neutral}`), C2 the same read at the tick's
+  start (`x.was.neutral`, the beat) - times holds one / xor, times meets across an edge / on a point too.
+- The empty vacuum already holds a large share everywhere: C0 .48-.59, C1 .16-.41 (and frozen: rings at 6 change by exactly 0 with any
+  source - the ordered dead state of 12-19), C2 .13-.20 with holds one, .57-.68 with xor. So in every reading the vacuum fills the store.
+- Source's store: in C0, C1 and C2 with holds one it is the source's own points (C0: -.08 to -.25 at R 2, fewer held) plus at most
+  .005 past R 3 - noise level .001-.005. Only C2 with xor (the beat, a way holding two rays cancels them) has a store reaching out:
+  b 1, meets across an edge, R 3-11: +.231, .076, .047, .031, .019, .015, .0093, .0075, .0053 (R^-2.3 from 4 to 8, steeper beyond, in a box
+  of 20); on a point too much the same (.240, .082, .056, .033, .019, .0094, .0061, .0040, .0011). Against brightness it grows faster than
+  b: at R 5 .0080 at b .3, .0466 at b 1 (b^1.5).
+- Pulled body's store: rings at 4 under C2 xor: +.0077, +.0267, +.0949 (b .1, .3, 1; seed spread ±.001-.002) - b^1.1; at 6 and 8 under
+  .02. Under C2 holds one: +.008, .017, .016 at 4 and .004, .010, .014 at 6 for b .1, .3, 1, with seed spreads ±.010, ±.004, ±.001 -
+  flattening, but within its noise it cannot be told from linear-then-saturating. C0 and C1: under .01 everywhere.
+- Do they combine? Where the source has a store, the ring reads about what the source's shell holds there (C2 xor, b 1: shell .076 /
+  ring .095 at 4, .031 / .013 at 6, .015 / .011 at 8): the pulled body sits in the source's store and adds no store of its own on
+  top, so no closing q^2 = x(1 - q) is formed there.
+- So, of 12 readings: none gives δq ∝ √b, none falls as 1/R. The only far-reaching held space (beat + xor) falls as R^-2.3 or faster and
+  grows as b^1.5. The vacuum filling the store (57% held with no body, as written) is still what kills the root.
