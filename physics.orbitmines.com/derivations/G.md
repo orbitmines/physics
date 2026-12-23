@@ -325,12 +325,13 @@ a_{0} = 1.03e-10 \aside{m/s² at} H_{0} = 70
 *Now let both send: how do they pull each other?*
 
 ```
-F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{g}}
-g = \text{the } g \text{ where } g^{2} = g_{N}·g + g_{N}·a_{0}
+F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}
+recur = \frac{F_{g}}{\bar{m}'} = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}
+F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}
 \bar{G} = 0.000124 \aside{a tick}, \quad a_{0} = 0.151\,\bar{c}H_{0}
 ```
 
-**each pulled toward the other alike, as m m' / R² G = 0.000124 a tick, with the masses read on the shells far out, held by each body as (1 + a₀/g): Newton where the pull is strong, flat where it is weak**
+**each pulled toward the other alike, as m m' / R² G = 0.000124 a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak**
 
 1. **theorem** · outflow.kept: `j_{A}\paren{\bar{R}} = \frac{\Phi_{0,A}}{4\pi\bar{R}^{2}}` - what A sends arrives at B spread over the shell
 2. **theorem** · gravity.saturation: `\bar{m} = \Phi_{0} = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\paren{1 - \rho}·\kappa` - what crosses the shells far out is its mass
@@ -344,10 +345,12 @@ g = \text{the } g \text{ where } g^{2} = g_{N}·g + g_{N}·a_{0}
 8. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets  
    `h \leftarrow h - \frac{h}{HOLD} + \Delta p`; `p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`
 9. **theorem** · a0.measured: `a_{0} = 0.151\,\bar{c}H_{0}` - the room the vacuum it meets would make
-10. **computed** · held, with |h| = m̄ g_N: `g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}`
-11. **computed** · so: `g^{2} = g_{N}·g + g_{N}·a_{0} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}` - where g_N is far above a₀ that's g_N, Newton, and the solar system doesn't change; where it's far below, g = √(g_N a₀)  
+10. **computed** · held, with |h| = m̄ g_N: `g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}` - what it is pushed by, and on top what it holds let go
+11. **computed** · ν over ν + 1: `\nu = \frac{a_{0}}{g_{N}\paren{1 + \nu}} = \frac{a_{0}}{g} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}` - what it holds is what it is pulled by: the whole pull sits again in its own place
+12. **computed** · put in again, and again: `g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}` - acceleration driving more acceleration: each held pull adds to the next
+13. **computed** · times g: `g^{2} = g_{N}·g + g_{N}·a_{0}` - where g_N is far above a₀ that's g_N, Newton, and the solar system doesn't change; where it's far below, g = √(g_N a₀)  
    `g^{2} = g_{N}^{2}\paren{1 + \nu}^{2} = g_{N}^{2}\paren{1 + \nu} + g_{N}^{2}\paren{\nu + \nu^{2}} = g_{N}g + g_{N}a_{0}`
-12. **computed** · on a body of mass m̄': `F_{g} = \bar{m}'·g = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{g}}`
+14. **computed** · on a body of mass m̄': `F_{g} = \bar{m}'·recur = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}` - the force, with the whole of it in its own place
 
 ## rotation.curve
 
@@ -360,6 +363,6 @@ v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = 0.151\,\bar{c}H_{0
 
 **Newton where the pull is strong, and flat where it is weak**
 
-1. **theorem** · gravity.newton: `g = g_{N}\paren{1 + \frac{a_{0}}{g}}, \quad g_{N} = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}` - what pulls something going round it  
+1. **theorem** · gravity.newton: `g = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}` - what pulls something going round it  
    `g^{2} = g_{N}·g + g_{N}·a_{0}`
 2. **computed** · going round: `\frac{v^{2}}{\bar{R}} = g \to \frac{\sqrt{\bar{G}\bar{m}a_{0}}}{\bar{R}} \Rightarrow v^{4} = \bar{G}·\bar{m}·a_{0}` - R drops out: the speed stops falling
