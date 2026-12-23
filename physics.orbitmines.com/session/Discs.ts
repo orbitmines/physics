@@ -10,7 +10,7 @@
  */
 import type { Ink2D } from './Looks.ts'
 import { SPARC } from './catalogues/sparc.ts'
-import { C, curveBox, curveKey, run, rows } from './Galaxies.ts'
+import { C, curveBox, curveKey, run, rows, vbar } from './Galaxies.ts'
 import { expR, gauss, LAW, rng, type Star } from './Sky.ts'
 import { short } from './Waiting.ts'
 import { carried, carriedOf, heldField, type Carried } from '../physics/Carry.ts'
@@ -156,14 +156,14 @@ function tracersOf(g: number, reach: number) {
   const had = tracers.get(g); if (had) return had
   // laid where the baryons' mass is: M(<R) = R v_bar² / G along the rows, kept rising, and each tracer at a radius drawn from it
   const rs = rows(g).filter(i => T.R[i] > 0 && T.Vobs[i] > 0), v0 = run(g).v0, R = rs.map(i => T.R[i]), M: number[] = []
-  R.forEach((r, k) => M.push(Math.max(M[k - 1] ?? 0, r * v0[k] * v0[k] / G_KPC)))
-  const vAt = (x: number) => { if (x <= R[0]) return v0[0] * x / R[0]; for (let k = 1; k < R.length; k++) if (x <= R[k]) return v0[k - 1] + (v0[k] - v0[k - 1]) * (x - R[k - 1]) / (R[k] - R[k - 1]); return v0[v0.length - 1] * Math.sqrt(R[R.length - 1] / x) }
+  rs.forEach((i, k) => M.push(Math.max(M[k - 1] ?? 0, R[k] * vbar(i) ** 2 / G_KPC)))
+  const vAt = (x: number) => { if (x <= R[0]) return v0[0] * x / R[0]; for (let k = 1; k < R.length; k++) if (x <= R[k]) return v0[k - 1] + (v0[k] - v0[k - 1]) * (x - R[k - 1]) / (R[k] - R[k - 1]); const gN = G_KPC * M[M.length - 1] / (x * x); return Math.sqrt(gN * (.5 + Math.sqrt(.25 + (LAW.a0 ?? 0) / gN)) * x) }
   const r = rng(31 + g), out: { R: number, v: number, t0: number }[] = [], top = M[M.length - 1]
   for (let q = 0; q < ORBITS.stars; q++) { const want = r() * top; let k = M.findIndex(m => m >= want); if (k < 0) k = M.length - 1; const lo = k ? M[k - 1] : 0, r0 = k ? R[k - 1] : 0, x = Math.min(reach * 1.3, r0 + (R[k] - r0) * (M[k] > lo ? (want - lo) / (M[k] - lo) : r())); out.push({ R: x, v: vAt(x), t0: 2 * Math.PI * r() }) }
   tracers.set(g, out); return out
 }
 export function orbitsPanel(s: Ink2D, W: number, H: number, frame: number) {
-  head(s, W, H, 'GALAXIES, RUN', 'laid from the gas, disc and bulge SPARC measured; every tracer pulled at what the rules\' law gives where it is (gravity.newton: Newton, no a₀)')
+  head(s, W, H, 'GALAXIES, RUN', 'laid from the gas, disc and bulge SPARC measured; every tracer pulled at what the rules\' law gives where it is (the baryons\' Newton, held: g² = g_N g + g_N a₀, a₀ from the rules)')
   const film = ORBITS.names.map(n => names.indexOf(n)), FR = ORBITS.frames, f = frame, rowsN = Math.ceil(film.length / 2), h = (H - 96) / rowsN, w = (W - 44) / 2
   film.forEach((g, k) => {
     const col = k % 2, row = Math.floor(k / 2), ox = 22 + col * w, oy = 58 + row * h, side = Math.min(h - 20, w * .48), cx = ox + side / 2 + 4, cy = oy + side / 2 + 6, reach = ORBITS.reach[k], scale = side / 2 / reach
