@@ -356,7 +356,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
     const rows = [6, 8].flatMap(dx => [20].map(N2 => { const g = mixed(n.pairs, dx, B); return g === undefined ? [] : [{ dx, N: N2, g, e: images(dx, N2), G: g * dx * dx / images(dx, N2) / (W * W) }] })).flat()
     const none = (dx: number) => n.pairs.find(p => p.dx === dx && p.A === '0' && p.B === '0')
     if (rows.length === 2) {
-      const [r6, r8] = rows, shell = ((1 - rho) * kInf) ** 2, Gm = (r6.G + r8.G) / 2 / shell, f6 = none(6)!.onA, f8 = none(8)!.onA, ellF = 2 / Math.log(f6 / f8)
+      const [r6, r8] = rows, shell = (1 - rho) * kInf, Gm = (r6.G + r8.G) / 2 / shell, f6 = none(6)!.onA, f8 = none(8)!.onA, ellF = 2 / Math.log(f6 / f8)
       const NEWTON = R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}`
       out.push({
         id: 'force.short', about: R`F_{0}\paren{\bar{R}}`, asks: 'Two bodies that send nothing: do they do anything to each other?', rules: ids, stands: Math.abs(f8) < Math.abs(f6) / 20, notes: [],
@@ -476,7 +476,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
             { kind: 'computed' as const, because: 'while both are dim, it is linear in what A sends, tick by tick', eq: R`F_{B}\paren{t} = \sum_{s} b_{A}\paren{s}·g\paren{\bar{R}_{s}, t - s}, \quad g = 0 \aside{for} t - s < \bar{R}_{s} - 1`, says: 'a moving body pulls from where it was when it sent. Its sendings bunch up ahead of it as it goes - that is the Doppler shift - and it is all in this sum, with no factor of its own; how often it sends, 1 − β, is in l.choose', work: [], notes: [] },
           ] : []),
           { kind: 'computed', because: `both at ${B}, box of 20, the parts with one or neither sending taken away`, eq: rows.map(r => R`\gamma\paren{${r.dx}} = ${f(r.g)}`).join(R`, \quad `), says: 'equal on both, and toward each other', work: n.pairs.filter(p => p.A === B && p.B === B).map(p => R`F_{A} = ${f(p.onA)}, \quad F_{B} = ${f(p.onB)} \aside{at ${p.dx}}`), notes: [] },
-          { kind: 'computed', because: 'with the box\'s copies of each body taken out (Ewald)', eq: R`\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·\paren{DEG·\paren{1 - \rho}·\kappa}^{2}} = ${f(Gm, 3)}`, says: `the same at 6 and 8 to ${f(Math.abs(r6.G / r8.G - 1) * 100, 2)}%: the pull falls as 1/R²`, work: rows.map(r => R`${f(r.G / shell, 3)} \aside{at ${r.dx}, images ${f(r.e, 3)}}`), notes: [] },
+          { kind: 'computed', because: 'the box\'s copies of each body taken out (Ewald); what B gains a tick over what it weighs (DEG·b), with A\'s mass read on the shells (DEG·b·(1 − ρ)·κ)', eq: R`\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·DEG^{2}·\paren{1 - \rho}·\kappa} = ${f(Gm, 3)}`, says: `the same at 6 and 8 to ${f(Math.abs(r6.G / r8.G - 1) * 100, 2)}%: the pull falls as 1/R²`, work: rows.map(r => R`${f(r.G / shell, 3)} \aside{at ${r.dx}, images ${f(r.e, 3)}}`), notes: [] },
           { kind: 'computed', because: 'so, as sent', eq: NEWTON, says: 'g_N = Ḡ m̄ / R², what it is sent', work: [], notes: [] },
           ruleStep('/S.v', 'a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets', [R`h \leftarrow h - \frac{h}{HOLD} + \Delta p`, R`p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`]),
           ...(a0 === undefined ? [] : [

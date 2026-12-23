@@ -5,7 +5,7 @@
  * rules' law gives where they are (gravity.newton: the baryons' speed, the blue line beside it).
  * galaxy.formed: discs of stars left to themselves, every star pulled by every other on that law and nothing else - launched
  * smooth at Toomre's Q 1.2 - and whatever forms; under each, how much arm there is.
- * galaxy.medium: the same in the rules' own units - c-bar and ticks, G 1.24e-4 a tick with a source's mass its rays a tick
+ * galaxy.medium: the same in the rules' own units - c-bar and ticks, G 4.46e-4 a tick with a source's mass (1 - rho) kappa of its rays a tick
  * (derivations/G.md) - a disc of R_d 6 c-bar and the old film's mass.
  */
 import type { Ink2D } from './Looks.ts'

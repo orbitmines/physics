@@ -3,7 +3,7 @@
  * the galaxies, the film's scenes, the lattice's balls) is here the same scene laid in the editor's world and run by the rules
  * as they are: same name, same id. Where a picture had more than a world here can hold (every star of the Milky Way), it is
  * laid at a scale that runs, and its note says so. A body that circles starts at the speed the derived pull gives it
- * (derivations/G.md, gravity.newton): v² = G M / R, with a body's mass the rays it sends a tick.
+ * (derivations/G.md, gravity.newton): v² = G M / R, with a body's mass on the shells, (1 - rho) kappa of the rays it sends a tick.
  */
 import type { Preset } from './Session.ts'
 import type { SourceSetup } from '../physics/World.ts'
@@ -15,7 +15,10 @@ import { TO_SOLAR, TO_SOURCE } from './Lattice.ts'
 type PanelLook = Extract<FilmLook, { kind: 'panel' }>
 
 /** gravity.newton: F = G m_A m_B / R², a tick, m the rays a body sends a tick. */
-export const G_DERIVED = 1.24e-4
+/** gravity.saturation: a body's mass is what crosses the shells far out, (1 − ρ)κ of what it sends (ρ .197869, κ .346, derivations/G.md). */
+export const SHELL = (1 - .197869) * .346
+/** gravity.newton: g = Ḡ m̄ / R², a tick, m̄ the mass on the shells. */
+export const G_DERIVED = 4.46e-4
 const cube = (n: number, end: 'open' | 'closed' = 'closed'): SpaceSetup => ({ geometry: 'EVEN24', size: [n, n, n], ends: [end, end, end] })
 const WAYS = [...[[1, 1, 0], [1, -1, 0], [-1, 1, 0], [-1, -1, 0], [1, 0, 1], [1, 0, -1], [-1, 0, 1], [-1, 0, -1], [0, 1, 1], [0, 1, -1], [0, -1, 1], [0, -1, -1]], ...[0, 1].flatMap(() => [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]])]
 /** The rays a ball of radius r sends a tick at brightness b: every way from one of its points to a point not its own, as World counts it. */
@@ -27,7 +30,7 @@ export function sends(r: number, b: number) {
 const ball = (at: number[], r: number) => ({ where: `hypot(x - ${at[0]}, y - ${at[1]}, z - ${at[2]}) < ${r}` })
 /** A body circling another of mass M at its middle, in the plane z = 0, the way round that `sign` says. */
 function circling(name: string, M: number, at: number[], r: number, b: number, sign = 1): SourceSetup {
-  const R = Math.hypot(at[0], at[1]), v = Math.sqrt(G_DERIVED * M / R), m = sends(r, b), p = v * m
+  const R = Math.hypot(at[0], at[1]), v = Math.sqrt(G_DERIVED * M * SHELL / R), m = sends(r, b), p = v * m
   return { name, points: ball(at, r), bright: String(b), moves: true, momentum: [Math.round(-sign * p * at[1] / R), Math.round(sign * p * at[0] / R), 0] }
 }
 /** A disc of bodies round a middle one: `n` of them on rings, each set circling what is inside its ring. */
@@ -93,7 +96,7 @@ export const PICTURES: Preset[] = [
   { id: 'galaxy.curves', group: 'Galaxies', name: 'Rotation curves', about: 'Twelve SPARC galaxies across the sample, each laid from its own gas, disc and bulge and run on these rules: the speed a circle needs on its field, what its tracers move at, and the same with the data\'s freedoms fitted, against what was measured', space: cube(4), rules: 'all', look: { film: { kind: 'curves' } } },
   { id: 'galaxy.simulation', group: 'Galaxies', name: 'Galaxies, run', about: 'Four SPARC galaxies, each laid from its own gas, disc and bulge, 4096 tracers going round at what the rules\' law gives where they are, beside the curve they trace against what was measured', space: cube(4), rules: 'all', look: { film: { kind: 'orbits' } }, clock: { until: 119, speed: 24 } },
   { id: 'galaxy.formed', group: 'Galaxies', name: 'Galaxies left to themselves', about: 'A bright disc and a dwarf, 16384 stars each, every star pulled by every other on the rules\' law and nothing else, launched smooth at Toomre\'s Q 1.2: whatever forms over 2.9 Gyr, and how much arm', space: cube(4), rules: [], look: { film: { kind: 'formed' } }, clock: { until: 119, speed: 24 } },
-  { id: 'galaxy.medium', group: 'Galaxies', name: 'A galaxy in the medium', about: 'A disc of stars in the rules\' own units - c-bar and ticks, G 1.24e-4 a tick - each its own body: whatever forms, and how much arm', space: cube(4), rules: [], look: { film: { kind: 'medium' } }, clock: { until: 99, speed: 24 } },
+  { id: 'galaxy.medium', group: 'Galaxies', name: 'A galaxy in the medium', about: 'A disc of stars in the rules\' own units - c-bar and ticks, G 4.46e-4 a tick on the shell masses - each its own body: whatever forms, and how much arm', space: cube(4), rules: [], look: { film: { kind: 'medium' } }, clock: { until: 99, speed: 24 } },
   { id: 'galaxy.rar', group: 'Galaxies', name: 'The radial acceleration relation', about: 'Every SPARC galaxy run at every measured radius on these rules, against the data at SPARC\'s own freedoms and with them fitted', space: cube(4), rules: 'all', look: { film: { kind: 'rar' } } },
   ...videoTransport(),
   { id: 'video.to-source', group: 'Film', name: 'One source, the lattice growing round it', about: 'The S.v film\'s last frame, and the lattice growing round its source: the plane, then space, eight ways a point; the source lighting its ways as its plan has it', space: cube(4), rules: [], look: { film: { kind: 'to-source' } }, clock: { until: TO_SOURCE - 1, speed: 60 } },

@@ -223,7 +223,7 @@ function panel(look: Extract<FilmLook, { kind: 'panel' }>, s: Ink2D, width: numb
  * edge. The most compact body there is, one point lighting all its ways each tick, sends 24 rays a tick (its mass) and its edge
  * is half a step out; in GM/c² - G a tick (derivations/G.md, gravity.newton) times that mass, c a step a tick - that is the number.
  */
-export const SHADOW = { GR: 3 * Math.sqrt(3), model: .5 / (1.24e-4 * 24) }
+export const SHADOW = { GR: 3 * Math.sqrt(3), model: .5 / (4.46e-4 * 24 * (1 - .197869) * .346) }
 function shadow(s: Ink2D, W: number, H: number) {
   const SPAN = 12, cx = W / 2, cy = H / 2, k = Math.min(W, H) / (2 * SPAN), CRIT = [SHADOW.GR, SHADOW.model]
   s.globalAlpha = 1; s.fillStyle = BACK; s.fillRect(0, 0, W, H); s.lineWidth = 1.6
