@@ -6,7 +6,7 @@
 import { Worker } from 'node:worker_threads'
 import { availableParallelism } from 'node:os'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { read } from '../ray/Program.ts'
+import { read, write } from '../ray/Program.ts'
 import { RUNS, closedForm, headings, theorems, vacuum, type Alone, type Numbers, type Pair } from '../physics/Derivation.ts'
 import { written } from './written.ts'
 
@@ -17,7 +17,7 @@ let next = 0
 const one = (): Promise<void> => { const i = next++; if (i >= RUNS.length) return Promise.resolve()
   return new Promise<void>((ok, no) => { const w = new Worker(new URL('./derive.worker.ts', import.meta.url), { workerData: { text, run: RUNS[i] } }); w.once('message', m => { results[i] = m; process.stdout.write(`  ${JSON.stringify(RUNS[i])} ${((Date.now() - t0) / 1000).toFixed(0)}s\n`); void w.terminate(); ok() }); w.once('error', no) }).then(one) }
 const v = vacuum(theory)
-const n: Numbers = { theory: name, made: new Date().toISOString(), vacuum: v, closed: closedForm(v.DEG), headings: headings(theory), alone: [], pairs: [] }
+const n: Numbers = { theory: name, text: write.theory(theory), made: new Date().toISOString(), vacuum: v, closed: closedForm(v.DEG), headings: headings(theory), alone: [], pairs: [] }
 await Promise.all(Array.from({ length: most }, one))
 for (const r of results) if ('outflow' in r) n.alone.push(r); else n.pairs.push(r)
 if (own) { writeFileSync(process.argv[3], JSON.stringify(n)); process.exit(0) }

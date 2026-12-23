@@ -18,6 +18,7 @@ import { GEOMETRIES } from '../physics/Geometry.ts'
 import { LOGO } from './logo.ts'
 import { curvesPanel, rarPanel, spacePanel } from './Galaxies.ts'
 import { paintSky, type Shot } from './Sky.ts'
+import type { Theory } from '../ray/Program.ts'
 import { formedPanel, mediumPanel, orbitsPanel } from './Discs.ts'
 import { toSolar, toSource } from './Lattice.ts'
 import { paintStars, type StarsLook } from './Stars.ts'
@@ -55,7 +56,7 @@ export class Remembered {
   gone?: Float32Array; lastMet?: Float32Array[]; frames = 0
   reset(key: string) { this.key = key; this.tick = -1; this.shot = -Infinity; this.trails = []; this.gone = this.lastMet = undefined; this.frames = 0 }
 }
-export type FilmInput = { space: Space, moment: Moment, sources: SourceSetup[], memory: Remembered }
+export type FilmInput = { space: Space, moment: Moment, sources: SourceSetup[], memory: Remembered, /** the rules the session runs, which the films move by */ theory?: Theory }
 
 const BACK = '#08090d', SEEN = '#eef0f5', ONE = '#4aa8eb', TWO = '#8bd48b', PAIR = '#eef0f5'
 const lg = (v: number, floor: number) => v <= 0 ? 0 : Math.log(1 + v / floor) / Math.log(1 + 1 / floor)
@@ -90,7 +91,7 @@ export function paintFilm(look: FilmLook, s: Ink2D, width: number, height: numbe
   if (look.kind === 'rar') return rarPanel(s, width, height)
   if (look.kind === 'space') return spacePanel(s, width, height, look.title)
   if (look.kind === 'shadow') return shadow(s, width, height)
-  if (look.kind === 'sky') return paintSky(look, s, width, height, input.moment.tick)
+  if (look.kind === 'sky') return paintSky(look, s, width, height, input.moment.tick, input.theory)
   if (look.kind === 'orbits') return orbitsPanel(s, width, height, input.moment.tick)
   if (look.kind === 'formed') return formedPanel(s, width, height, input.moment.tick)
   if (look.kind === 'medium') return mediumPanel(s, width, height, input.moment.tick)

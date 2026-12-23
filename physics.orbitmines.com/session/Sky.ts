@@ -13,8 +13,10 @@
  * galaxy together but its own stars: where the rules give no flat curve, the outer disc circles slower than it is seen to.
  */
 import type { Ink2D } from './Looks.ts'
-import { carried, carriedOf, held, type Carried, type Law } from '../physics/Carry.ts'
-import { law as lawOf, type Numbers } from '../physics/Derivation.ts'
+import { short } from './Waiting.ts'
+import { carried, carriedOf, heldField, type Carried, type Law } from '../physics/Carry.ts'
+import { law as lawOf, lawRuns, type Numbers } from '../physics/Derivation.ts'
+import { write, type Theory } from '../ray/Program.ts'
 import numbers from '../derivations/G.json' with { type: 'json' }
 const G = 4.30091e-6 // kpc (km/s)² per sun
 export const PER_KPC = 6 / 2.6, KMS_PER_KPC_MYR = 1.0227e-3
@@ -87,9 +89,21 @@ function layGalaxy(which: 'milkyway' | 'milkyway.measured' | 'andromeda' | 'andr
  * (physics/Carry.ts); in the films' units, where a sun's mass is what pulls at G_phys. */
 // a0 in the films' units: the rules give a0 / c H0 (Derivation.ts `law`, a body holding what it meets); c and H0 as measured
 const C_KMS = 299792.458, H0_KPC = 70 / 1000
-export const LAW: Law = { G, reach: lawOf(numbers as Numbers)?.reach ?? Infinity, a0: (lawOf(numbers as Numbers)?.a0cH ?? 0) * C_KMS * H0_KPC }
+/**
+ * The law the film's stars move by, off the rules the session runs: G's own are worked out already (derivations/G.json); any other
+ * rules have the runs the law rests on made for them (physics/Derivation.ts lawRuns, a minute or so). What the rules decide is
+ * whether a body pulls or pushes (G's sign: its size is what a sun is), and a0 = A c H0. A reach in steps has no length in kpc, so
+ * a screened law is drawn unscreened.
+ */
+export function lawFor(n: Numbers | undefined): Law {
+  const l = n && lawOf(n); if (!l) return { G: 0, reach: Infinity, a0: 0 }
+  return { G: Math.sign(l.G) * G, reach: Infinity, a0: Math.max(0, l.a0cH ?? 0) * C_KMS * H0_KPC }
+}
+export const LAW: Law = lawFor(numbers as Numbers)
+/** The film's law for these rules: off G's numbers when they are G's rules as written, else from their own runs. */
+export const lawOfRules = (theory?: Theory) => !theory || write.theory(theory) === (numbers as Numbers).text ? LAW : lawFor(lawRuns(theory))
 /** The galaxies of a film, laid, and set going. */
-export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Carried[], pull?: Float64Array } {
+export function lay(film: string, n = 60000, seed = 7, law: Law = LAW): Laid & { law: Law, meshes: Carried[], whole?: Carried, past: Carried, pull?: Float64Array } {
   const r = rng(seed), stars: Star[] = [], galaxies: Laid['galaxies'] = [], launch: { k: number, sigma: number[], m: number, sense: number, at: number[], v: number[], ci: number }[] = []
   const edge = film.startsWith('andromeda') ? 25 : 16.5
   const add = (which: Parameters<typeof layGalaxy>[0], at: number[], v: number[], tilt = 0, count = n) => {
@@ -108,9 +122,11 @@ export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Carried
   // the Sun: a star 8.2 kpc out on the Milky Way's -x side
   let sun = -1
   if (film.startsWith('milkyway') || film.startsWith('collision')) { const g = galaxies[0]; sun = stars.length; launch.push({ k: sun, sigma: [0, 1], m: 0, sense: -1, at: [g.x, g.y], v: [g.vx, g.vy], ci: 1 }); stars.push({ x: g.x - MW.sun, y: g.y, vx: 0, vy: 0, tag: 0, g: 0, m: 0 } as Star) }
-  const l = { stars, galaxies, sun, meshes: galaxies.map(g => carriedOf(1.25 * g.edge, LAW)) }
+  // the pair's box spans both as they swing apart; one galaxy's is its own
+  const wide = galaxies.length > 1 ? 1.25 * (Math.hypot(galaxies[0].x - galaxies[1].x, galaxies[0].y - galaxies[1].y) + 2 * edge) : 1.25 * edge
+  const l = { law, stars, galaxies, sun, meshes: galaxies.map(g => carriedOf(1.25 * g.edge, law)), whole: galaxies.length > 1 ? carriedOf(wide, law) : undefined, past: carriedOf(wide, law) }
   // set going: each star circling at its own galaxy's pull where it is (the field's, not a guess), less the drift of the stir that is measured
-  const own = galaxies.map((g, i) => held(carried(l.stars, carriedOf(1.25 * g.edge, LAW), i, g.x, g.y), LAW.a0))
+  const own = galaxies.map((g, i) => { const c = carriedOf(1.25 * g.edge, law); return heldField(l.stars, c, carriedOf(1.25 * g.edge, law), law.a0 ?? 0, carried(l.stars, c, i, g.x, g.y), g.x, g.y) })
   for (const q of launch) {
     const s = stars[q.k], g = galaxies[s.g], x = s.x - q.at[0], y = (s.y - q.at[1]) / q.ci, R = Math.max(.05, Math.hypot(x, y)), a = own[s.g], ar = -(a[2 * q.k] * x + a[2 * q.k + 1] * y / q.ci) / R
     const vc = Math.sqrt(Math.max(0, ar * R)), sR = q.k === sun ? 0 : q.sigma[0] * Math.exp(-(R - MW.sun) / q.sigma[1]) * (q.m ? 1 : .3)
@@ -121,11 +137,14 @@ export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Carried
 }
 /** A tick of `dt` Myr, leapfrog: every star kicked by every galaxy's pull (each on a mesh that goes with it), drifted, kicked again. */
 export function step(l: ReturnType<typeof lay>, dt: number) {
-  const k = dt * KMS_PER_KPC_MYR, all = () => { const out = new Float64Array(l.stars.length * 2); l.galaxies.forEach((g, i) => { const p = carried(l.stars, l.meshes[i], i, g.x, g.y); for (let j = 0; j < out.length; j++) out[j] += p[j] }); held(out, LAW.a0)
-    // a body holds what it meets on its own, so the held pulls are not equal and opposite between bodies of unequal mass: what the
-    // bodies gain together is what the vacuum between them carries off, and the bodies' middle stays where it was
-    let ax = 0, ay = 0, m = 0; l.stars.forEach((s, i) => { if (s.m) { ax += s.m * out[2 * i]; ay += s.m * out[2 * i + 1]; m += s.m } })
-    if (m && l.galaxies.length > 1) { ax /= m; ay /= m; for (let i = 0; i < l.stars.length; i++) { out[2 * i] -= ax; out[2 * i + 1] -= ay } }
+  const k = dt * KMS_PER_KPC_MYR, all = () => { const out = new Float64Array(l.stars.length * 2); l.galaxies.forEach((g, i) => { const p = carried(l.stars, l.meshes[i], i, g.x, g.y); for (let j = 0; j < out.length; j++) out[j] += p[j] })
+    // the part past Newton, held in the vacuum: off all the bodies' g_N together, on one box about their middle
+    let mx = 0, my = 0, mm = 0; for (const g of l.galaxies) { mx += g.x * g.mass; my += g.y * g.mass; mm += g.mass } mx /= mm; my /= mm
+    if (l.galaxies.length === 1) heldField(l.stars, l.meshes[0], l.past, l.law.a0 ?? 0, out, mx, my)
+    else { carried(l.stars, l.whole!, -1, mx, my); heldField(l.stars, l.whole!, l.past, l.law.a0 ?? 0, out, mx, my) }
+    // each galaxy's own box reads the other's pull a little off from what it sends back: what the bodies would gain together
+    // that way is the boxes' error, not the law's, so it is taken out
+    if (l.galaxies.length > 1) { let ax = 0, ay = 0, m = 0; l.stars.forEach((s, i) => { if (s.m) { ax += s.m * out[2 * i]; ay += s.m * out[2 * i + 1]; m += s.m } }); ax /= m; ay /= m; for (let i = 0; i < l.stars.length; i++) { out[2 * i] -= ax; out[2 * i + 1] -= ay } }
     return out }
   if (!l.pull) l.pull = all()
   l.stars.forEach((s, i) => { s.vx += l.pull![2 * i] * k / 2; s.vy += l.pull![2 * i + 1] * k / 2; s.x += s.vx * k; s.y += s.vy * k })
@@ -140,17 +159,17 @@ export function step(l: ReturnType<typeof lay>, dt: number) {
  * `from_at` to `to_at` of its length; the Sun's star kept on the screen in pixels; the density on GRID x GRID cells, the
  * films that keep young stars drawn as light (Video.light), the tracked stars once a c-bar is wide enough to tell them apart.
  */
-export type Shot = { film: string, myr: number, span: number, seconds: number, from_zoom: number, to_zoom: number, from_sun: number, to_sun: number, from_at: number, to_at: number, tilt: number, turn: number, solar?: boolean }
+export type Shot = { film: string, myr: number, span: number, seconds: number, from_zoom: number, to_zoom: number, from_sun: number, to_sun: number, from_at: number, to_at: number, tilt: number, turn: number, solar?: boolean, /** how many stars are laid: more draw sharper and take longer to make */ stars?: number }
 const FPS = 60, FRAMES = 100, BACK = '#07080b', LIGHT_STARS = [.95, 2.4, 3.2]
 /** A film's frames as they are made: each star's place in c-bar, and where each galaxy is (its middle and mass), frame by frame. */
 type Frame = { xy: Float32Array, galaxies: { x: number, y: number, mass: number }[] }
 type Film = { tags?: Int8Array, sun: number, frames: Frame[], asked: number, worker?: Worker, made?: Maker }
-const films = new Map<string, Film>()
+const films = new Map<string, Film>(), starsOf = (shot: Pick<Shot, 'film' | 'stars'>) => Math.max(1000, Math.min(2e6, Math.round(shot.stars ?? (shot.film.startsWith('collision') ? 120000 : 100000))))
 const smooth = (t: number) => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u) }
 /** Laying the stars and stepping them, a frame at a time: what the worker does (sky.worker.ts), and the page where there is none. */
 export class Maker {
-  readonly laid: ReturnType<typeof lay>; readonly steps: number; readonly shot: Pick<Shot, 'film' | 'myr'>; done = -1
-  constructor(shot: Pick<Shot, "film" | "myr">) { this.shot = shot; this.laid = lay(shot.film, shot.film.startsWith('collision') ? 60000 : 100000); this.steps = Math.max(1, Math.ceil(shot.myr / FRAMES / (shot.film.startsWith('collision') ? 4 : 1))) }
+  readonly laid: ReturnType<typeof lay>; readonly steps: number; readonly shot: Pick<Shot, 'film' | 'myr' | 'stars'>; done = -1
+  constructor(shot: Pick<Shot, 'film' | 'myr' | 'stars'>, theory?: Theory) { this.shot = shot; this.laid = lay(shot.film, starsOf(shot), 7, lawOfRules(theory)); this.steps = Math.max(1, Math.ceil(shot.myr / FRAMES / (shot.film.startsWith('collision') ? 4 : 1))) }
   get tags() { return Int8Array.from(this.laid.stars, s => s.tag) }
   next(): Frame {
     if (this.done >= 0) for (let k = 0; k < this.steps; k++) step(this.laid, this.shot.myr / FRAMES / this.steps)
@@ -165,30 +184,30 @@ export const whenMade = (f: () => void) => { again = f }
  * The film's frame f (of 100), made as it is first asked for: on a page, by a worker of its own, so the page never waits on
  * it - until it is there the latest made stands in, and nothing before the stars are laid; elsewhere, here and now.
  */
-function frameOf(shot: Shot, f: number): { frame?: Frame, film: Film } {
-  let film = films.get(shot.film)
+function frameOf(shot: Shot, f: number, theory?: Theory): { frame?: Frame, film: Film } {
+  const key = `${shot.film} ${starsOf(shot)} ${theory ? write.theory(theory) : ''}`; let film = films.get(key)
   if (!film) {
-    film = { sun: -1, frames: [], asked: -1 }; films.set(shot.film, film)
+    film = { sun: -1, frames: [], asked: -1 }; films.set(key, film)
     const page = typeof window !== 'undefined' && typeof Worker !== 'undefined'
     if (page) {
       const w = new Worker(new URL('./sky.worker.ts', import.meta.url), { type: 'module' }), it = film; it.worker = w
       w.onmessage = (e: MessageEvent<{ tags?: Int8Array, sun?: number, frame?: Frame }>) => { if (e.data.tags) { it.tags = e.data.tags; it.sun = e.data.sun! } if (e.data.frame) it.frames.push(e.data.frame); again() }
-      w.postMessage({ shot: { film: shot.film, myr: shot.myr } })
-    } else { const m = new Maker(shot); film.made = m; film.tags = m.tags; film.sun = m.laid.sun }
+      w.postMessage({ shot: { film: shot.film, myr: shot.myr, stars: starsOf(shot) }, theory })
+    } else { const m = new Maker(shot, theory); film.made = m; film.tags = m.tags; film.sun = m.laid.sun }
   }
   if (film.worker) { if (f > film.asked) { film.asked = f + 8; film.worker.postMessage({ upTo: film.asked }) } }
   else while (film.frames.length <= f) film.frames.push(film.made!.next())
   return { frame: film.frames[Math.min(f, film.frames.length - 1)], film }
 }
 let field: HTMLCanvasElement | OffscreenCanvas | undefined
-export function paintSky(shot: Shot, s0: Ink2D, W: number, H: number, i: number) {
+export function paintSky(shot: Shot, s0: Ink2D, W: number, H: number, i: number, theory?: Theory) {
   const s = s0 as Ink2D & { translate(x: number, y: number): void, rotate(a: number): void }
   s.globalAlpha = 1; s.fillStyle = BACK; s.fillRect(0, 0, W, H)
   // past its length the film goes on: the camera stays as the shot ends, the galaxies go on moving
   const n = Math.round(shot.seconds * FPS)
   const t = n > 1 ? i / (n - 1) : 0, e = smooth(t), u = (shot.from_at + (shot.to_at - shot.from_at) * t) * (FRAMES - 1), f0 = Math.floor(u), f1 = f0 + 1, w = u - f0
-  const a = frameOf(shot, f0), b = frameOf(shot, f1), film = a.film
-  if (!a.frame || !film.tags) { s.fillStyle = '#8a90a0'; s.font = '28px ui-sans-serif, system-ui, sans-serif'; s.textAlign = 'center'; s.fillText('laying the stars…', W / 2, H / 2); return }
+  const a = frameOf(shot, f0, theory), b = frameOf(shot, f1, theory), film = a.film; short.now = !b.frame || film.frames.length <= f1
+  if (!a.frame || !film.tags) { s.fillStyle = '#8a90a0'; s.font = '28px ui-sans-serif, system-ui, sans-serif'; s.textAlign = 'center'; s.fillText(theory && write.theory(theory) !== (numbers as Numbers).text ? 'working out the law these rules give, then laying the stars…' : 'laying the stars…', W / 2, H / 2); return }
   const A = a.frame, B = b.frame ?? A, at = (k: number, c: number) => A.xy[2 * k + c] + w * (B.xy[2 * k + c] - A.xy[2 * k + c]), tags = film.tags
   const ez = shot.from_zoom < 1 ? 1 - (1 - smooth(t / .6)) * (1 - smooth(t / .6)) : e, zoom = Math.exp(Math.log(shot.from_zoom) + (Math.log(shot.to_zoom) - Math.log(shot.from_zoom)) * ez)
   // two galaxies that swing out further than the shot was framed for are both kept in view: the camera draws back as they part

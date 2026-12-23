@@ -113,7 +113,7 @@ function videoTransport(): Preset[] {
  * at its own clock (49.7 Myr; 58.4 as measured); Andromeda and the meeting were never recorded, so a turn's worth and 4 Gyr.
  */
 function milkyways(): Preset[] {
-  const shot = (id: string, name: string, about: string, look: Shot, seconds = look.seconds) => ({ id, group: 'Film', name, about, space: cube(4), rules: [], look: { film: { kind: 'sky' as const, ...look } }, clock: { until: Math.round(seconds * 60) - 1, speed: 60 } }) as Preset
+  const shot = (id: string, name: string, about: string, look: Shot, seconds = look.seconds) => ({ id, group: 'Film', name, about, space: cube(4), rules: 'all', look: { film: { kind: 'sky' as const, ...look } }, clock: { until: Math.round(seconds * 60) - 1, speed: 60 } }) as Preset
   const mw = (film: string, myr: number) => ({ film, myr, span: 38, tilt: 0, turn: 0 })
   const zoomIn = { seconds: 6, from_zoom: .002, to_zoom: 60, from_sun: 1, to_sun: 0, from_at: 0, to_at: .1 }, turning = { seconds: 6, from_zoom: 60, to_zoom: 60, from_sun: 0, to_sun: 0, from_at: .1, to_at: 1 }
   const m31 = (film: string) => ({ film, myr: 250, span: 58, seconds: 6, from_zoom: 125, to_zoom: 125, from_sun: 0, to_sun: 0, from_at: 0, to_at: 1, tilt: 77, turn: 38 })
@@ -126,8 +126,8 @@ function milkyways(): Preset[] {
     shot('video.andromeda', 'Andromeda turning', 'Seen as we see it: inclined 77°, its long axis at 38°', m31('andromeda')),
     shot('video.andromeda.measured', 'Andromeda as measured, turning', 'As measured (Geehan et al. 2006), with its rings of young stars and dust', m31('andromeda.measured')),
     shot('video.to-andromeda', 'From the Milky Way to Andromeda', 'From the Sun the camera draws back until both galaxies are in view, where the old film handed them over: 95 kpc apart, closing at 201 km/s', meet('collision', 60, 240, 0)),
-    shot('video.collision', 'The Milky Way meets Andromeda', 'The two whole galaxies, each held only by its own stars, pulling each other by the rules\' law. Under it they are not bound: 1.8e11 suns at 95 kpc hold anything slower than 126 km/s, and they close at 203, so they pass 59 kpc apart and part for good', meet('collision', 60, 240, 1)),
+    shot('video.collision', 'The Milky Way meets Andromeda', 'The two whole galaxies, each held only by its own stars, pulling each other by the rules\' law - with what each holds of the vacuum it meets (a0 = A c H0). Under it they are bound: they pass some 45 kpc apart, swing back out to 70, and fall together within 2 Gyr', meet('collision', 60, 240, 1)),
     shot('video.to-andromeda.measured', 'From the Milky Way to Andromeda as measured', 'Both as measured, the camera drawing back from the Sun', meet('collision.measured', 18, 110, 0)),
-    shot('video.collision.measured', 'The Milky Way meets Andromeda, as measured', 'Both as measured: under the rules\' law they pass 59 kpc apart and part for good', meet('collision.measured', 18, 110, 1)),
+    shot('video.collision.measured', 'The Milky Way meets Andromeda, as measured', 'Both as measured: under the rules\' law they pass, swing back and fall together', meet('collision.measured', 18, 110, 1)),
   ]
 }
