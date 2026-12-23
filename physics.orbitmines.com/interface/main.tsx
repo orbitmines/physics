@@ -31,6 +31,21 @@ const kept = { get: (k: string) => { try { return localStorage.getItem(k) } catc
 /** What is not how it is made, but done with it: in the top bar, and opened in the right column in place of the flow. */
 const TOP = [['save', 'Take it with you'], ['history', 'What was done'], ['share', 'Together']] as const
 
+/**
+ * A film of a session, made off the stage (gen/visuals.mjs, by way of `physics.record` on localhost): every tick from 0 to `last`
+ * drawn at the old film's size times `ratio`, as a WebM, and its last frame at twice that as the snapshot - both as base64.
+ */
+async function record(link: Link, view: View, goto: (t: number) => void, last: number, speed: number, ratio: number) {
+  const r = view.recorder(ratio), big = view.recorder(2 * ratio); if (!r || !big) throw new Error('Not a film')
+  const wait = async (t: number) => { if (link.shown?.tick !== t) goto(t); const until = Date.now() + 600_000
+    for (;;) { await new Promise(x => setTimeout(x, 8)); if (Date.now() > until) throw new Error(`Tick ${t} did not come`); if (link.shown?.tick === t && view.tick === t) return } }
+  const show = async (t: number, phase: number) => { await wait(t); for (let k = 0; k < 2000; k++) { short.now = false; view.phase = phase; r.draw(); if (!short.now) return; await new Promise(x => setTimeout(x, 30)) } }
+  const blob = await filmTicks({ show, canvas: r.canvas }, 0, last, speed, () => { }, () => false)
+  await show(last, 1); big.draw()
+  const b64 = async (b: Blob) => { const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s) }
+  const png = await new Promise<Blob>((ok, no) => big.canvas.toBlob(b => b ? ok(b) : no(new Error('No snapshot')), 'image/png'))
+  return { webm: await b64(blob), png: await b64(png), width: r.canvas.width, height: r.canvas.height }
+}
 function World({ link, name, rename }: { link: Link, name: string, rename: (x: string) => void }) {
   useLink(link); const [dataOpen, setDataOpen] = useState<string | null>(null), [begun, setBegun] = useState(''), [ruleOpen, setRuleOpen_] = useState<string | null>(null), [theoremOpen, setTheoremOpen_] = useState<string | null>(null), setRuleOpen = (k: string | null) => { setRuleOpen_(k); setTheoremOpen_(null) }, setTheoremOpen = (id: string | null) => { setTheoremOpen_(id); setRuleOpen_(null) }, staged = !!(ruleOpen || theoremOpen); const ruleNamed = (k: string) => { try { const e = rulesOf(graph, id), i = e.findIndex(x => x[0] === k), r = theoryOf(graph, id, true).rules[i]; return r ? `${r.id} ${r.name}` : k } catch { return k } }; const { graph, id } = link, canvas = useRef<HTMLCanvasElement>(null), [view, setView] = useState<View | null>(null), [broken, setBroken] = useState(''), [panel, setPanel] = useState<string>(''), [left, setLeft] = useState(() => innerWidth > 1000), [talk, setTalk] = useState(false), [from, setFrom] = useState(false), [palette, setPalette] = useState(false), [body, setBody] = useState(''), [chosen, setChosen] = useState<Selection | null>(null), [known, setKnown] = useState(-1), [follow, setFollow] = useState(''), [languages, setLanguages] = useState<string[]>([]), [, tick] = useState(0), [filming, setFilming] = useState<{ stop: boolean, done: number, of: number } | null>(null), [bare, setBare] = useState(false)
   const look = lookOf(graph, id), clock = clockOf(graph, id), level = levelOf(graph, id), events = eventsOf(graph, id), title = String(graph.at(`${id}/name`).one?.value ?? ''), note = String(graph.at(`${id}/note`).one?.value ?? ''), theory = useMemo(() => { try { return theoryOf(graph, id) } catch { return null } }, [graph.version(`${id}/theory`)])
@@ -55,7 +70,7 @@ function World({ link, name, rename }: { link: Link, name: string, rename: (x: s
   useEffect(() => {
     let v: View; try { v = new View(canvas.current!) } catch (e) { setBroken((e as Error).message); return }
     setView(v); let on = true, shown = link.shown, drawn = '', sent = '', when = 0
-    if (location.hostname === 'localhost') (globalThis as { physics?: unknown }).physics = { link, view: v }
+    if (location.hostname === 'localhost') (globalThis as { physics?: unknown }).physics = { link, view: v, record: (ratio = 1, last?: number, speed?: number) => record(link, v, t => gotoRef.current(t), last ?? latest.current.clock?.until ?? link.shown?.tick ?? 0, speed ?? latest.current.clock?.speed ?? 60, ratio) }
     const frame = (now: number) => {
       if (!on) return; const { look, clock, theory, follow } = latest.current, is = `${JSON.stringify(look)}${link.graph.version(`${link.id}/theory`)}`
       if (theory && link.space && (link.shown !== shown || drawn !== is || v.space !== link.space)) { shown = link.shown; drawn = is; v.dress(link.space, theory, shown, look); tick(n => n + 1) }
@@ -71,6 +86,7 @@ function World({ link, name, rename }: { link: Link, name: string, rename: (x: s
   useEffect(() => { if (link.joined) { if (link.here) void link.ask<string[]>('languages').then(setLanguages).catch(() => { }) } }, [link.joined])
   useEffect(() => { if (view && link.space) { try { view.chosen = chosen ? selected(link.space, chosen) : null } catch { view.chosen = null } view.dirty = true } }, [chosen, view, link.space])
   const setClock = (x: Partial<Clock>) => { const { to: _, ...now } = clock; void _; link.done('', graph.set(`${id}/clock`, { ...clock, ...now, ...x } as unknown as Value)) }, goto = (t: number) => setClock({ to: { tick: Math.max(0, Math.round(t)), n: key() }, playing: false })
+  const gotoRef = useRef(goto); gotoRef.current = goto
   const pick: Pick | null = view && { link, view, chosen, choose: setChosen }, at = link.shown?.tick ?? 0
   /** Done in space at the tick that is shown: from the start if nothing ran yet. */
   const hand = (edit: Edit, what: string) => link.done(what, graph.set(`${id}/events/${key()}`, { tick: edit.do === 'join' || edit.do === 'part' || edit.do === 'remove' ? 0 : at, edit } as unknown as Value))

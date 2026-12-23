@@ -17,7 +17,8 @@ import { equation } from './Reading.ts'
 import type { Theory } from '../ray/Program.ts'
 
 export type Step = { kind: 'rule' | 'exact' | 'computed' | 'theorem' | 'reading', because: string, says: string, work: string[], notes: string[], derive?: string }
-export type Found = { id: string, asks: string, says: string, stands: boolean, rules: string[], steps: Step[], notes: string[] }
+/** A theorem: what it `asks`, what it `says` in words, and the same as a `line` in the article's notation (\\frac, _{ }, \\aside, …). */
+export type Found = { id: string, asks: string, says: string, line?: string, stands: boolean, rules: string[], steps: Step[], notes: string[] }
 
 // ---- The runs every number comes from ----
 const EVEN = (N: number): Setup['space'] => ({ geometry: 'EVEN24', size: [N, N, N], ends: ['closed', 'closed', 'closed'] })
@@ -181,26 +182,31 @@ export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi:
 export function theorems(theory: Theory, n: Numbers): Found[] {
   const ids = theory.rules.map(r => r.id), vac = ids.filter(id => !/^\/S/.test(id)), out: Found[] = [], W = n.vacuum.DEG
   const eq = equation(theory)
+  // Written as the article is (orbitmines.com, Physics.tsx): `asks` the question, `says` the answer in words, `line` the same as
+  // an equation in the package's notation (\frac, _{ }, ^{ }, \bar, \paren, \aside), and each step what was done and why.
   out.push({
-    id: 'vacuum.equation', asks: 'What do the rules say about how likely a ray is, as a field?', stands: true, rules: ids, notes: [],
+    id: 'vacuum.equation', asks: 'Every rule, as a line: what do the rules say about how likely a ray is?', stands: true, rules: ids, notes: [],
+    line: '\\rho\\paren{x, d} \\aside{how likely the way d out of x holds a ray, rule by rule}',
     says: eq.map(e => `${e.rule}: ${e.lines[0] ?? '(nothing)'}`).join('; '),
-    steps: eq.map(e => ({ kind: 'rule' as const, because: `${e.rule} ${e.name}`, says: e.lines.join('\n'), work: [], notes: ['Read off by running the rule in every small neighbourhood it can find itself in, with every draw it can make (Reading.ts).'] })),
+    steps: eq.map(e => ({ kind: 'rule' as const, because: `${e.rule} ${e.name}`, says: e.lines.join('\n'), work: [], notes: ['Nothing here is written by hand: the rule is run in every small neighbourhood it can find itself in, with every draw it can make, and what comes out on average is the line (Reading.ts). Change the rule and the line changes with it.'] })),
   })
   out.push({
-    id: 'vacuum.occupancy', asks: 'How much of empty space is lit, once it settles?', rules: vac, stands: Math.abs(n.vacuum.rho - n.closed) < 1e-5, notes: [],
+    id: 'vacuum.occupancy', asks: 'Leave empty space alone: how much of it is lit once it settles?', rules: vac, stands: Math.abs(n.vacuum.rho - n.closed) < 1e-5, notes: [],
+    line: `\\rho = ${f(n.vacuum.rho, 4)} \\aside{about a fifth of every way}`,
     says: `ρ = ${f(n.vacuum.rho, 6)}: about a fifth of every way lit`,
     steps: [
-      { kind: 'theorem', because: 'vacuum.equation', says: 'the field, every way alike', work: [], notes: [], derive: 'vacuum.equation' },
-      { kind: 'computed', because: 'the even field, run until it stops changing', says: `ρ: ${n.vacuum.path.map(x => f(x)).join(' → ')} → ${f(n.vacuum.rho, 6)}`, work: [], notes: ['From a fiftieth lit. It settles in a few ticks: the vacuum is not kept, it is made again every tick.'] },
-      { kind: 'computed', because: 'written out', says: `ρ₁ = ρ(1 − ρ) after /1; D = T = (1 − ρ₁)²; ρ ← ρ₁ + (1 − ρ₁)⁴ (1 − D(1 − T))^(${W}/2 − 1) after /2: ρ = ${f(n.closed, 6)}`, work: [], notes: ['/c moves every ray on, /t trades them at a point; neither changes how many are lit. /2 lights the two rays a step on along a line dark at a point, where both are dark and no other line there is blocked.'] },
-      { kind: 'reading', because: 'the rays agree', says: 'rays .1992 ± .0012 against the field .1979 (test/field.test.ts)', work: [], notes: ['From a perfectly empty box the rays all light, all meet and all light again: nothing breaks that symmetry, on either level. Any start with chance in it settles here.'] },
+      { kind: 'theorem', because: 'vacuum.equation', says: 'the lines of every rule, with nothing in space, so every way alike', work: [], notes: [], derive: 'vacuum.equation' },
+      { kind: 'computed', because: 'start nearly empty and let it run', says: `ρ: ${n.vacuum.path.map(x => f(x)).join(' → ')} → ${f(n.vacuum.rho, 6)}`, work: [], notes: ['From a fiftieth lit it settles within a few ticks. Note that this isn\'t a vacuum that\'s kept somewhere: rays meet and are gone, points light up again, and every tick it comes out at the same fifth.'] },
+      { kind: 'computed', because: 'the same, written out', says: `ρ₁ = ρ(1 − ρ) after /1; D = T = (1 − ρ₁)²; ρ ← ρ₁ + (1 − ρ₁)⁴ (1 − D(1 − T))^(${W}/2 − 1) after /2: ρ = ${f(n.closed, 6)}`, work: [], notes: ['/c moves every ray on and /t trades them at a point, and neither changes how many are lit. So it\'s only (G/1) taking and (G/2) making, and where they balance is the vacuum.'] },
+      { kind: 'reading', because: 'and the rays themselves', says: 'rays .1992 ± .0012 against the field .1979 (test/field.test.ts)', work: [], notes: ['They agree in three dimensions. On a flat plane they don\'t yet, by about 8% (TODO.md): a correlation along a line that the field doesn\'t carry.'] },
     ],
   })
   const h = n.headings, kept = ids.every(id => (h[id]?.most ?? 0) === 0)
   out.push({
-    id: 'heading.kept', asks: 'What does every rule keep?', rules: ids, stands: kept, notes: [],
-    says: kept ? 'the total heading Σ d̂ over every ray: no rule changes it, and the rays carry it at one step a tick' : 'not every rule keeps the heading',
-    steps: ids.map(id => ({ kind: 'exact' as const, because: id, says: `heading changed by at most ${h[id]?.most ?? '?'} in ${h[id]?.passes ?? 0} passes; rays ${(h[id]?.rays ?? 0) >= 0 ? '+' : ''}${h[id]?.rays ?? 0}`, work: [], notes: [] })),
+    id: 'heading.kept', asks: 'Is there anything none of the rules can change?', rules: ids, stands: kept, notes: [],
+    line: kept ? '\\sum \\hat{d} \\aside{over every ray, kept by every rule}' : '\\sum \\hat{d} \\aside{not kept}',
+    says: kept ? 'the total heading Σ d̂ over every ray: no rule changes it, and the rays carry it on at one step a tick' : 'not every rule keeps the heading',
+    steps: ids.map(id => ({ kind: 'exact' as const, because: id, says: `the heading changed by at most ${h[id]?.most ?? '?'} in ${h[id]?.passes ?? 0} passes; rays ${(h[id]?.rays ?? 0) >= 0 ? '+' : ''}${h[id]?.rays ?? 0}`, work: [], notes: id === '/1' ? ['Annihilation takes two rays heading opposite ways: their headings add to nothing.'] : id === '/2' ? ['Creation makes two going opposite ways: again nothing.'] : id === '/t' ? ['Refraction trades two ways for two with the same sum.'] : [] })),
   })
   const A1 = n.alone.find(a => a.bright === '.01'), A2 = n.alone.find(a => a.bright === '.02')
   if (A1 && A2) {
@@ -208,21 +214,23 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
     const phi = g1.reduce((s, x) => s + x.phi, 0) / g1.length, spread = Math.max(...g1.map(x => Math.abs(x.phi / phi - 1))), phi2 = g2.reduce((s, x) => s + x.phi, 0) / g2.length
     const far = A1.excess.at(-1)!, screen = A1.R.find((_, i) => Math.abs(A1.excess[i] - far) < .3 * far) ?? 0
     out.push({
-      id: 'count.screened', asks: 'How far does a body change how many rays there are?', rules: vac, stands: screen > 0 && screen <= 4, notes: [],
-      says: `within ${screen} steps; beyond, only by the same small amount everywhere in the box (${f(far)} a point), which goes as 1/volume`,
+      id: 'count.screened', asks: 'Put a body in it: how far out does it change how many rays there are?', rules: vac, stands: screen > 0 && screen <= 4, notes: [],
+      line: `\\Delta\\rho \\aside{only within ${screen} steps of a body}`,
+      says: `only within ${screen} steps; past that, by the same tiny amount everywhere in the box (${f(far)} a point), which goes as 1/volume`,
       steps: [
         { kind: 'theorem', because: 'vacuum.occupancy', says: 'the vacuum is made again every tick', work: [], notes: [], derive: 'vacuum.occupancy' },
-        { kind: 'computed', because: `one body of brightness .01, box ${N}, minus the same box empty`, says: A1.R.map((R, i) => `R ${R}: ${f(A1.excess[i], 3)}`).join(', '), work: [], notes: ['A ray too many meets more, and is made less often: the count is pulled back to the vacuum\'s within a few steps. What it cannot undo is spread over the whole box.'] },
+        { kind: 'computed', because: `one body of brightness .01 in a box of ${N}, less the same box empty`, says: A1.R.map((R, i) => `R ${R}: ${f(A1.excess[i], 3)}`).join(', '), work: [], notes: ['A ray too many meets more, and so is made less often: the count is pulled back to the vacuum\'s within a few steps. What it can\'t undo is spread out over the whole box.'] },
       ],
     })
     out.push({
-      id: 'outflow.kept', asks: 'What does a body send through any sphere round it?', rules: ids, stands: spread < .03 && Math.abs(phi2 / phi - 2) < .05, notes: [],
-      says: `the same through every one: Φ₀ = ${f(phi)} a tick for brightness .01, so the current at R is Φ₀ / 4πR² - and twice that for twice the brightness (${f(phi2 / phi, 4)})`,
+      id: 'outflow.kept', asks: 'Then where does what it sends go?', rules: ids, stands: spread < .03 && Math.abs(phi2 / phi - 2) < .05, notes: [],
+      line: `\\Phi\\paren{R} = \\Phi_{0} \\aside{through every sphere alike, so} j = \\frac{\\Phi_{0}}{4\\pi R^{2}}`,
+      says: `through every sphere round it, the same: Φ₀ = ${f(phi)} a tick for brightness .01, so the current at R is Φ₀ / 4πR², and twice that for twice the brightness (${f(phi2 / phi, 4)})`,
       steps: [
         { kind: 'theorem', because: 'heading.kept', says: 'the current of rays is the heading they carry, and no rule changes it', work: [], notes: [], derive: 'heading.kept' },
-        { kind: 'theorem', because: 'count.screened', says: 'beyond a few steps nothing is made or taken that the vacuum would not', work: [], notes: [], derive: 'count.screened' },
-        { kind: 'computed', because: `the net count leaving each cube of half-size R, box ${N}`, says: A1.R.map((R, i) => `R ${R}: ${f(A1.outflow[i])}`).join(', '), work: [], notes: [] },
-        { kind: 'computed', because: 'Gauss, in a wrapped box', says: `Φ(R) = Φ₀ (1 − (2R+1)³/${N}³): Φ₀ = ${g1.map(x => f(x.phi)).join(', ')} for R ${g1.map(x => x.R).join(', ')} - within ${f(spread * 100, 2)}%`, work: [], notes: ['In a wrapped box what is sent must come back: the box\'s even excess takes it, a little in every point. In open space the box is infinite and Φ is the same through every sphere.'] },
+        { kind: 'theorem', because: 'count.screened', says: 'past a few steps, nothing is made or taken that the vacuum wouldn\'t', work: [], notes: [], derive: 'count.screened' },
+        { kind: 'computed', because: `what leaves each cube of half-size R round it, box ${N}`, says: A1.R.map((R, i) => `R ${R}: ${f(A1.outflow[i])}`).join(', '), work: [], notes: [] },
+        { kind: 'computed', because: 'Gauss, in a box whose ends are joined', says: `Φ(R) = Φ₀ (1 − (2R+1)³/${N}³): Φ₀ = ${g1.map(x => f(x.phi)).join(', ')} for R ${g1.map(x => x.R).join(', ')}, within ${f(spread * 100, 2)}%`, work: [], notes: ['In a box whose ends are joined, what is sent has to come back: the whole box takes it, a little at every point. In open space the box is endless, and Φ is simply the same through every sphere.'] },
       ],
     })
     const rows = [6, 8].flatMap(dx => [20].map(N2 => { const g = mixed(n.pairs, dx, B); return g === undefined ? [] : [{ dx, N: N2, g, e: images(dx, N2), G: g * dx * dx / images(dx, N2) / (W * W) }] })).flat()
@@ -230,62 +238,68 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
     if (rows.length === 2) {
       const [r6, r8] = rows, Gm = (r6.G + r8.G) / 2
       out.push({
-        id: 'force.short', asks: 'Do bodies that send nothing push or pull each other?', rules: ids, stands: Math.abs(none(8)!.onA) < Math.abs(none(6)!.onA) / 20, notes: [],
+        id: 'force.short', asks: 'Two bodies that send nothing: do they do anything to each other?', rules: ids, stands: Math.abs(none(8)!.onA) < Math.abs(none(6)!.onA) / 20, notes: [],
+        line: `F \\aside{apart, ${f(none(6)!.onA, 3)} at 6 and ${f(none(8)!.onA, 3)} at 8}`,
         says: `they push apart, but only up close: ${f(none(6)!.onA, 3)} at 6, ${f(none(8)!.onA, 3)} at 8 a tick`,
         steps: [
-          { kind: 'theorem', because: 'count.screened', says: 'a body that sends nothing changes the count only, and only within a few steps', work: [], notes: [], derive: 'count.screened' },
-          { kind: 'computed', because: 'two dark points, box 20', says: `pulled ${f(none(6)!.onA, 3)} at 6 and ${f(none(8)!.onA, 3)} at 8 (negative: apart)`, work: [], notes: [] },
+          { kind: 'theorem', because: 'count.screened', says: 'a body that sends nothing only changes the count, and only within a few steps', work: [], notes: [], derive: 'count.screened' },
+          { kind: 'computed', because: 'two dark points in a box of 20', says: `pulled ${f(none(6)!.onA, 3)} at 6 and ${f(none(8)!.onA, 3)} at 8 (negative: apart)`, work: [], notes: ['Each changes the vacuum a little around it, so up close they feel each other. A couple of steps further and it\'s gone.'] },
         ],
       })
       out.push({
-        id: 'gravity.newton', asks: 'How do two bodies pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [],
-        says: `F = G m_A m_B / R², each pulled toward the other alike, m the rays a body sends a tick (brightness × ${W} ways at a point), G = ${f(Gm, 3)} a tick`,
+        id: 'gravity.newton', asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [],
+        line: `F = \\frac{\\bar{G} \\bar{m}_{A} \\bar{m}_{B}}{\\bar{R}^{2}} \\aside{with} \\bar{G} = ${f(Gm, 3)}`,
+        says: `F = G m_A m_B / R², each pulled toward the other alike, m the rays a body sends a tick (its brightness × ${W} ways at a point), G = ${f(Gm, 3)} a tick`,
         steps: [
-          { kind: 'theorem', because: 'outflow.kept', says: 'A\'s current at B is Φ_A / 4πR², and Φ_A is in proportion to what A sends', work: [], notes: [], derive: 'outflow.kept' },
-          { kind: 'theorem', because: 'force.short', says: 'what is there without both sending is gone beyond a few steps', work: [], notes: [], derive: 'force.short' },
-          { kind: 'reading', because: 'both are dim', says: 'every rule draws, so a pull is smooth in each brightness: F = F₀ + F_A b_A + F_B b_B + γ b_A b_B + …; the part that needs both to send is γ', work: [], notes: [] },
-          { kind: 'computed', because: `both at ${B}, box 20, the parts with one or neither sending taken away`, says: rows.map(r => `γ(${r.dx}) = ${f(r.g)}`).join(', ') + `; the same on both bodies (${n.pairs.filter(p => p.A === B && p.B === B).map(p => `${f(p.onA)} / ${f(p.onB)}`).join(', ')})`, work: [], notes: [] },
-          { kind: 'computed', because: 'with the box\'s images taken out (Ewald)', says: rows.map(r => `γ R² / images / ${W}² = ${f(r.G, 3)} at ${r.dx} (images ${f(r.e, 3)})`).join('; '), work: [], notes: [`The same at 6 and 8 to ${f(Math.abs(r6.G / r8.G - 1) * 100, 2)}%: the pull falls as 1/R². The rotation session found the same out to 13: pull × R² over the images .0222 to .0207 from 6 to 13.`] },
+          { kind: 'theorem', because: 'outflow.kept', says: 'what A sends arrives at B as Φ_A / 4πR², and Φ_A is in proportion to what A sends', work: [], notes: [], derive: 'outflow.kept' },
+          { kind: 'theorem', because: 'force.short', says: 'whatever is there without both sending is gone past a few steps', work: [], notes: [], derive: 'force.short' },
+          { kind: 'reading', because: 'while both are dim', says: 'every rule draws, so a pull changes smoothly with each brightness: F = F₀ + F_A b_A + F_B b_B + γ b_A b_B + …; the part that\'s only there because both send is γ', work: [], notes: ['That\'s their rays meeting each other. Everything else is a body on its own, or the vacuum.'] },
+          { kind: 'computed', because: `both at ${B} in a box of 20, the parts with one or neither sending taken away`, says: rows.map(r => `γ(${r.dx}) = ${f(r.g)}`).join(', ') + `; the same on both bodies (${n.pairs.filter(p => p.A === B && p.B === B).map(p => `${f(p.onA)} / ${f(p.onB)}`).join(', ')})`, work: [], notes: ['Equal on both, and towards each other: a pull, not a push.'] },
+          { kind: 'computed', because: 'with the box\'s copies of each body taken out (Ewald)', says: rows.map(r => `γ R² / images / ${W}² = ${f(r.G, 3)} at ${r.dx} (images ${f(r.e, 3)})`).join('; '), work: [], notes: [`The same at 6 and at 8 to ${f(Math.abs(r6.G / r8.G - 1) * 100, 2)}%, so the pull falls as 1/R². And further out it stays that way: pull × R² over the images goes .0222 to .0207 from 6 to 13.`] },
         ],
       })
       const shade = BRIGHT.map(b => ({ b, g: mixed(n.pairs, 6, b) })).filter(x => x.g !== undefined)
       if (shade.length) out.push({
-        id: 'gravity.shadowing', asks: 'Does Newton hold for bright bodies too?', rules: ids, stands: true, notes: [],
-        says: `no: the pull per brightness² falls as they brighten, ${shade.map(x => `${f(x.g! / r6.g, 3)}× Newton at ${x.b}`).join(', ')} (at 6)`,
+        id: 'gravity.shadowing', asks: 'Does that hold for bright bodies too?', rules: ids, stands: true, notes: [],
+        line: `\\frac{F}{F_{Newton}} \\aside{${shade.map(x => `${f(x.g! / r6.g, 3)} at ${x.b}`).join(', ')}}`,
+        says: `no: the brighter they get, the less they pull for what they send, ${shade.map(x => `${f(x.g! / r6.g, 3)}× Newton at ${x.b}`).join(', ')} (at 6)`,
         steps: [
-          { kind: 'theorem', because: 'gravity.newton', says: `γ(6) = ${f(r6.g)} when both are dim`, work: [], notes: [], derive: 'gravity.newton' },
-          { kind: 'computed', because: 'both bright, box 20, at 6', says: shade.map(x => `brightness ${x.b}: ${f(x.g!)}`).join(', '), work: [], notes: ['A bright body\'s own rays meet the rays coming in from the other (/1): what it is pulled by depends on what it sends itself. This is the rules\' own correction to Newton, not one put in.'] },
+          { kind: 'theorem', because: 'gravity.newton', says: `γ(6) = ${f(r6.g)} while both are dim`, work: [], notes: [], derive: 'gravity.newton' },
+          { kind: 'computed', because: 'both bright, box of 20, at 6', says: shade.map(x => `brightness ${x.b}: ${f(x.g!)}`).join(', '), work: [], notes: ['A bright body\'s own rays get in the way of the rays coming in from the other (G/1): what it\'s pulled by depends on what it sends itself. That\'s the rules\' own correction to Newton, nothing put in.'] },
         ],
       })
       const v = n.vacuum, lw = law(n), a0 = lw?.a0cH, e0 = lw?.a0cHempty, now = lw?.now, SI = (x: number) => f(x * 299792458 * 70 / 3.0856775814913673e19, 3)
       if (e0 !== undefined) out.push({
         id: 'a0.empty', asks: 'By how much does a body keep the vacuum it meets from growing, in a world with nothing else in it?', rules: vac, stands: true, notes: [],
+        line: `a_{0} = \\paren{1 - A} \\frac{H_{gross}}{H} c H = ${f(e0, 3)} c H`,
         says: `a₀ = ${f(e0, 3)} c H, H the empty vacuum's own growth`,
         steps: [
-          { kind: 'computed', because: 'the settled vacuum, box 4', says: `it blocks A = ${f(v.blocked)} of the creation it tries; it would make ${f(v.grown ?? NaN)} of room a point a tick, ${f(v.grows)} of it left once folds take theirs`, work: [], notes: [] },
-          { kind: 'reading', because: 'what a body keeps from growing', says: `only what the vacuum would make of itself, 1 − A = ${f(1 - v.blocked)} (the A it blocks is blocked with or without the body), at its gross growth: a₀ = (1 − A) c H_gross, H_gross = ${f(v.grown ?? NaN)}/3 a tick`, work: [], notes: ['"Per meeting, gross, not net" (spec/answers.md).'] },
-          { kind: 'reading', because: 'the empty world as a whole', says: `grows at what is left, H = ${f(v.grows)}/3 a tick: a₀ / c H = (1 − A) · ${f(v.grown ?? NaN)} / ${f(v.grows)} = ${f(e0, 3)}`, work: [], notes: ['A tick is read as the vacuum\'s own growth time: that is a unit, not a number of the rules.'] },
+          { kind: 'computed', because: 'the settled vacuum', says: `it blocks A = ${f(v.blocked)} of the creation it tries itself; it would make ${f(v.grown ?? NaN)} of room a point a tick, and ${f(v.grows)} of that is left once the folds take theirs`, work: [], notes: [] },
+          { kind: 'reading', because: 'what a body can keep from growing', says: `only what the vacuum would actually have made of itself, 1 − A = ${f(1 - v.blocked)}, and at the rate it makes room before folds take any back: a₀ = (1 − A) c H_gross, H_gross = ${f(v.grown ?? NaN)}/3 a tick`, work: [], notes: ['The A it blocks, it blocks whether the body is there or not. So that part was never the body\'s to keep.'] },
+          { kind: 'reading', because: 'the empty world as a whole', says: `grows at what's left, H = ${f(v.grows)}/3 a tick: a₀ / c H = (1 − A) · ${f(v.grown ?? NaN)} / ${f(v.grows)} = ${f(e0, 3)}`, work: [], notes: ['A tick is read as the vacuum\'s own growth time here. That\'s a unit, not something the rules say.'] },
         ],
       })
       if (now?.rows.length) out.push({
-        id: 'a0.measured', asks: 'And in the world as measured, with matter in it?', rules: ids, stands: now.a0cH !== undefined, notes: [],
-        says: now.a0cH === undefined ? 'matter never makes the world grow 1/√Ω_Λ faster here' : `a₀ = ${f(now.a0cH, 3)} c H₀ (${SI(now.a0cH)} m/s² at H₀ 70): matter makes the world grow faster, and what a body is kept from growing by grows with it, but more slowly`,
+        id: 'a0.measured', asks: 'And in the world we measure, with matter in it?', rules: ids, stands: now.a0cH !== undefined, notes: [],
+        line: now.a0cH === undefined ? 'a_{0} \\aside{not reached}' : `a_{0} = ${f(now.a0cH, 3)} c H_{0} \\aside{= ${SI(now.a0cH)} m/s² at H₀ 70}`,
+        says: now.a0cH === undefined ? 'matter never makes the world grow 1/√Ω_Λ faster here' : `a₀ = ${f(now.a0cH, 3)} c H₀ (${SI(now.a0cH)} m/s² at H₀ 70): matter makes the world grow faster, and a₀ grows with it, but more slowly`,
         steps: [
           { kind: 'theorem', because: 'a0.empty', says: `a₀ = ${f(e0 ?? NaN, 3)} c H in an empty world`, work: [], notes: [], derive: 'a0.empty' },
-          { kind: 'computed', because: 'an eighth of the points a body, box 4, from the settled vacuum', says: now.rows.map(r => `${f(r.rays, 2)} rays a point: H ${f(r.H, 4)}× empty, a₀ ${f(r.a0, 4)}× empty, a₀ / c H = ${f(r.a0cH, 3)}`).join('; '), work: [], notes: ['Matter sends rays the vacuum meets and makes room from: the world grows faster with it, as the measured one does. The vacuum a body meets changes with it too, so a₀ is not fixed either.'] },
-          { kind: 'reading', because: 'the two ends', says: `were a₀ the empty world's and only H to grow, a₀ / c H₀ = ${f(e0 ?? NaN, 3)} √Ω_Λ = ${f((e0 ?? NaN) * Math.sqrt(OMEGA_L), 3)}; were a₀ to grow as H does, ${f(e0 ?? NaN, 3)}. The rules do neither`, work: [], notes: [] },
-          ...(now.a0cH === undefined ? [] : [{ kind: 'computed' as const, because: `the measured world grows 1/√Ω_Λ = ${f(now.want, 4)}× faster than its vacuum alone would (Ω_Λ ${OMEGA_L}, measured)`, says: `there, at ${f(now.rays!, 2)} rays a point, a₀ is ${f(now.a0!, 4)}× the empty world's and a₀ / c H₀ = ${f(now.a0cH, 3)}`, work: [], notes: ['How much matter there is is the one thing taken from the measured world; everything else is the rules\'. Earlier, with more matter, a₀ / c H was smaller: a₀ follows the world\'s growth, but not all the way.'] }]),
+          { kind: 'computed', because: 'an eighth of the points a body, from the settled vacuum', says: now.rows.map(r => `${f(r.rays, 2)} rays a point: H ${f(r.H, 4)}× empty, a₀ ${f(r.a0, 4)}× empty, a₀ / c H = ${f(r.a0cH, 3)}`).join('; '), work: [], notes: ['Matter sends rays the vacuum makes room from, so the world grows faster with it, as ours does. And it changes the vacuum a body meets, so a₀ isn\'t fixed either.'] },
+          { kind: 'reading', because: 'the two easy answers', says: `were a₀ the empty world's and only H to grow, a₀ / c H₀ = ${f(e0 ?? NaN, 3)} √Ω_Λ = ${f((e0 ?? NaN) * Math.sqrt(OMEGA_L), 3)}; were a₀ to grow right along with H, ${f(e0 ?? NaN, 3)}. The rules do neither`, work: [], notes: [] },
+          ...(now.a0cH === undefined ? [] : [{ kind: 'computed' as const, because: `our world grows 1/√Ω_Λ = ${f(now.want, 4)}× faster than its vacuum alone would (Ω_Λ ${OMEGA_L}, measured)`, says: `there, at ${f(now.rays!, 2)} rays a point, a₀ is ${f(now.a0!, 4)}× the empty world's, and a₀ / c H₀ = ${f(now.a0cH, 3)}`, work: [], notes: ['How much matter there is, is the one thing taken from measurement. Everything else is the rules\'. Which also makes a₀ dynamic: earlier, with more matter around, a₀ / c H was smaller.'] }]),
         ],
       })
       out.push({
-        id: 'rotation.curve', asks: 'How fast does something circle a body, by how far out it is?', rules: ids, stands: a0 !== undefined, notes: [],
-        says: a0 === undefined ? 'v² = G M / R: Kepler, falling as 1/√R; the vacuum does not grow, so nothing is held' : `g² = g_N g + g_N a₀: Newton where the pull is strong, and where it is weak v⁴ = G M a₀ - flat, with a₀ = ${f(a0, 3)} c H₀ (${SI(a0)} m/s² at H₀ 70)`,
+        id: 'rotation.curve', asks: 'How fast does something go round a body, by how far out it is?', rules: ids, stands: a0 !== undefined, notes: [],
+        line: a0 === undefined ? 'v^{2} = \\frac{G M}{R}' : 'g^{2} = g_{N} g + g_{N} a_{0} \\aside{so far out} v^{4} = G M a_{0}',
+        says: a0 === undefined ? 'v² = G M / R: Kepler, falling as 1/√R; the vacuum doesn\'t grow, so nothing is held' : `g² = g_N g + g_N a₀: Newton where the pull is strong, and where it's weak v⁴ = G M a₀, flat, with a₀ = ${f(a0, 3)} c H₀ (${SI(a0)} m/s² at H₀ 70)`,
         steps: [
           { kind: 'theorem', because: 'gravity.newton', says: 'what a body is sent: g_N = G M / R²', work: [], notes: [], derive: 'gravity.newton' },
-          { kind: 'reading', because: '/S.v', says: 'a body holds what it meets: each tick it keeps half of what it held and takes in what it meets, and lets what it holds go in pairs', work: [], notes: ['How S takes up what it meets is the theory\'s to read (spec/answers.md, 2026-12-23); the vacuum\'s side is the rules as written.'] },
-          { kind: 'computed', because: 'held in pairs', says: 'filled at g_N for all it holds and for the room the vacuum it meets would make, emptied two at a time: g² = g_N (g + a₀), so g = g_N (1/2 + √(1/4 + a₀ / g_N))', work: [], notes: ['Where g_N ≫ a₀ it is g_N: Newton. Where g_N ≪ a₀ it is √(g_N a₀).'] },
+          { kind: 'reading', because: '(G/S.v)', says: 'a source holds what it meets: it keeps what it\'s pushed by over a while, it\'s an aggregate after all, and lets what it holds go in pairs', work: [], notes: ['What a source does with the rays it meets is its own freedom (G/S.v, G/S.2). This is the reading that agrees with what we measure; the vacuum\'s side is the rules as written.'] },
+          { kind: 'computed', because: 'held, let go in pairs', says: 'filled with g_N, for all it holds and for the room the vacuum it meets would have made, and emptied two at a time: g² = g_N (g + a₀), so g = g_N (1/2 + √(1/4 + a₀ / g_N))', work: [], notes: ['Where g_N is far above a₀ that\'s just g_N: Newton, so the solar system doesn\'t change. Where it\'s far below, it\'s √(g_N a₀).'] },
           now?.a0cH !== undefined ? { kind: 'theorem', because: 'a0.measured', says: `a₀ = ${f(a0!, 3)} c H₀`, work: [], notes: [], derive: 'a0.measured' } : { kind: 'theorem', because: 'a0.empty', says: `a₀ = ${f(a0 ?? NaN, 3)} c H`, work: [], notes: [], derive: 'a0.empty' },
-          { kind: 'computed', because: 'circling', says: 'v² / R = g: far out g → √(G M a₀) / R, so v⁴ = G M a₀ - the speed stops falling', work: [], notes: [] },
+          { kind: 'computed', because: 'going round', says: 'v² / R = g: far out g → √(G M a₀) / R, so R drops out, v⁴ = G M a₀, and the speed stops falling', work: [], notes: [] },
         ],
       })
     }

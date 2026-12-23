@@ -11,6 +11,7 @@ import type { Setup } from '../physics/World.ts'
 import { onLine } from '../session/Strip.ts'
 import { StripStage, painter } from './StripStage.ts'
 import { FilmStage } from './FilmStage.ts'
+import { FILM_SIZE } from '../session/Looks.ts'
 import { whenLawMade, whenMade } from '../session/Sky.ts'
 import { whenDiscsMade } from '../session/Discs.ts'
 
@@ -225,6 +226,18 @@ export class View {
     const R = [cy, sy, 0], U = [-sy * sp, cy * sp, cp], B = [sy * cp, -cy * cp, sp], eye = at.map((x, i) => x + B[i] * far), dot = (v: number[]) => -(v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2]), f = 1 / Math.tan(.45), n = Math.max(.01, far / 200), z = far * 20
     const V = [R[0], U[0], B[0], 0, R[1], U[1], B[1], 0, R[2], U[2], B[2], 0, dot(R), dot(U), dot(B), 1], p = [f / wide, 0, 0, 0, 0, f, 0, 0, 0, 0, (z + n) / (n - z), -1, 0, 0, 2 * z * n / (n - z), 0], out = new Float32Array(16)
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) out[j * 4 + i] += p[k * 4 + i] * V[j * 4 + k]; return out
+  }
+  /**
+   * What is shown, drawn on a canvas of its own at the size the old film had (FILM_SIZE, or the strip's own) times `ratio`:
+   * what a film of it is made of, frame by frame, without the stage around it (the package's visuals, gen/visuals.mjs).
+   */
+  recorder(ratio = 1): { canvas: HTMLCanvasElement, draw: () => void } | null {
+    const look = this.look, told = this.told, space = this.space; if (!look || !told || !space) return null
+    if (look.film) { const st = new FilmStage(), [W, H] = FILM_SIZE[look.film.kind], area = { x: W / 2, y: H / 2, wide: W, high: H }
+      return { canvas: st.canvas, draw: () => st.draw(look.film!, space, this.shown[0], told.setup.sources, area, ratio, W * ratio, H * ratio, told.setup.theory) } }
+    if (look.strip) { const st = new StripStage(), s = look.strip, W = s.width, H = s.height, area = { x: W / 2, y: H / 2, wide: W, high: H }
+      return { canvas: st.canvas, draw: () => { const m = this.shown[0]; st.draw(told.setup, s, { tick: m.tick, phase: this.phase, rules: m.pass, until: told.until }, area, ratio, W * ratio, H * ratio, []) } } }
+    return null
   }
   /** The tick drawn. */
   get tick() { return this.shown[0]?.tick }
