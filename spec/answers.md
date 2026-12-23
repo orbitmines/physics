@@ -754,3 +754,21 @@ Asked: for "more vacuum" to matter it must be something a rule reads: more point
 
 Read: the expansion a body is in the way of is a ray going into the body's boundary, so it pushes the body; the push is the interaction. First look (field, vacuum ends, box 24, ball r 2; at a probe point (R,0,0) the creation made at each neighbour times the direction a ray from there into the probe goes): the net push points TOWARD the source, from blocked expansion alone. b .3: -.163, -.029, -.0031, -.0014, -.0018 at R 3-7; b .1 and 1 in step; steeper than b near the ball. The tail is being read in a box of 36.
 - Box 36 (field, vacuum ends, ticks 40-60): the blocked-expansion push still points toward the source but is short-ranged. b .3: -3.36e-3, -1.28e-3, -4.9e-4, -2.2e-4, -1.33e-4, -8.1e-5 at R 5-10 (a factor 2.6 a step at 5-7, 1.6 at 9-10; 1/R^2 would be 1.4); b 1: -.068, -.026, -.0087, -.0041, -.0023, -.0014. The flat stretch at 5-7 in the box of 24 was its edge. It follows the creation deficit at the probe's neighbours, which the vacuum refills within a few steps (made .06164, .06188, .06193, .06196 at R 5-8 against .06199 empty, b .3), so it is screened: neither Newton nor a root, on a fixed probe.
+
+### 2026-12-23 — the push as blocked expansion, (1) a moving body: it drags, it does not compound (scratch `root7/M.ts`; session 848a180820)
+- The push read as the user has it: G/2 lights "the rays a step on along every line dark at a point, both ways"; at a neighbour m
+  of a body's point n, on the line m -> n, the ray a step on is the one that would go into the body. Push on the body = sum over
+  its ways of the creation made at m (field `wdark`) times the way from m into n, one unit a ray. It replaces S.v's fold push on
+  the test body (G as is otherwise), field, vacuum ends, one test body (b .02) a run.
+- Held at 9 from a ball of b .3 (box 36): -1.42e-4 a tick toward the ball, against S.v's fold push -1.88e-4 at the same place:
+  the same sign, three quarters of it.
+- Let go there (mass 3): until it steps, its push is the held body's to four digits (-1.449e-4 ... -1.423e-4): the field does
+  not see a body's speed, only the point it stands on.
+- A lone body coasting with no source (box 28): each time it steps, the points ahead of it are vacuum its rays have not reached,
+  so they make more creation into it than the points behind, which its rays still block: -7.8e-4 a tick against its motion in the
+  ticks after a step. Over the run: momentum 1 -> .83 in 560 ticks at speed .02, 3 -> 2.84 in 200 at .057: a drag of about
+  -0.015 x speed a tick (mass 50: slowed by e in some 3000 ticks). Motion is damped; acceleration does not drive more.
+- The same lone body under S.v's fold push: a kick back of -2.8e-3 on stepping, won back at +3e-4 to +6e-4 a tick after it
+  (momentum 1.00 -> .93 -> 1.007 in 380 ticks): no net gain either.
+- Where it stops: the sign that makes the blocked expansion attract (a ray going into a body pushes it the way the ray goes)
+  is the sign that makes it a drag on a moving body. With the other sign it would compound, and the source would push away.
