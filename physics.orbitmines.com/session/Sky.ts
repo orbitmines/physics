@@ -269,10 +269,13 @@ export function paintSky(shot: Shot, s0: Ink2D, W: number, H: number, i: number,
   const A = a.frame, B = b.frame ?? A, at = (k: number, c: number) => A.xy[2 * k + c] + w * (B.xy[2 * k + c] - A.xy[2 * k + c]), tags = film.tags
   const ez = shot.from_zoom < 1 ? 1 - (1 - smooth(t / .6)) * (1 - smooth(t / .6)) : e, zoom = Math.exp(Math.log(shot.from_zoom) + (Math.log(shot.to_zoom) - Math.log(shot.from_zoom)) * ez)
   // two galaxies that swing out further than the shot was framed for are both kept in view: the camera draws back as they part
-  const [g1, g2] = A.galaxies, apart = shot.film.startsWith('collision') && g2 ? 1.6 * Math.hypot(g1.x - g2.x, g1.y - g2.y) * PER_KPC : 0, across = Math.max(zoom, apart), px = H / across
+  // the camera eases back over the widest the two are within some 20 frames either side, so it draws back before they part and
+  // does not follow every swing
+  const widest = (f: number) => { let most = 0; for (let k = Math.max(0, f - 20); k <= f + 20; k++) { const g = frameOf(shot, k, theory).frame?.galaxies; if (g?.[1]) most = Math.max(most, Math.hypot(g[0].x - g[1].x, g[0].y - g[1].y)) } return most }
+  const apart = shot.film.startsWith('collision') && A.galaxies[1] ? 1.6 * PER_KPC * (widest(f0) + w * (widest(f1) - widest(f0))) : 0, across = Math.max(zoom, apart), px = H / across
   const sun = film.sun, sx = sun >= 0 ? at(sun, 0) : 0, sy = sun >= 0 ? at(sun, 1) : 0
   // the film follows its galaxies' middle (the old films' camera), the Sun eased off the screen's middle in pixels
-  let mx = 0, my = 0, mm = 0; for (const g of A.galaxies) { mx += g.x * g.mass; my += g.y * g.mass; mm += g.mass } mx = mx / mm * PER_KPC; my = my / mm * PER_KPC
+  let mx = 0, my = 0, mm = 0; A.galaxies.forEach((g, k) => { const h = B.galaxies[k] ?? g; mx += (g.x + w * (h.x - g.x)) * g.mass; my += (g.y + w * (h.y - g.y)) * g.mass; mm += g.mass }); mx = mx / mm * PER_KPC; my = my / mm * PER_KPC
   const look = sun >= 0 ? shot.from_sun + (shot.to_sun - shot.from_sun) * e : 0, away = sun >= 0 ? Math.min(1, (1 - look) * (H / shot.to_zoom) / px) : 1
   let cx = mx + (sx - mx) * (1 - away), cy = my + (sy - my) * (1 - away); const ci = Math.cos(shot.tilt * Math.PI / 180)
   const LAST = 2.1 * (1.52368 * 1.0934 + 1.00037), pxs = H / LAST * (shot.from_zoom / across)
