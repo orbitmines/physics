@@ -10,7 +10,7 @@
  */
 import type { Ink2D } from './Looks.ts'
 import { SPARC } from './catalogues/sparc.ts'
-import { C, curveBox, curveKey, run, rows, vbar } from './Galaxies.ts'
+import { C, curveBox, curveKey, lawInUse, onLaw, run, rows, vbar } from './Galaxies.ts'
 import { expR, gauss, LAW, rng, type Star } from './Sky.ts'
 import { short } from './Waiting.ts'
 import { carried, carriedOf, heldField, type Carried } from '../physics/Carry.ts'
@@ -151,13 +151,13 @@ export function mediumPanel(s: Ink2D, W: number, H: number, frame: number) {
 
 /* galaxy.simulation: the four galaxies the old film followed, 4096 tracers each, over the old film's spans */
 export const ORBITS = { names: ['KK98-251', 'NGC0247', 'UGC08699', 'UGC02487'], reach: [4.069000148773194, 18.901999950408936, 33.41000099182129, 104.49399642944336], span: [168.4764607599846, 220.70504295208795, 471.43078521854056, 729.6887662411345], stars: 4096, frames: 120 }
-const tracers = new Map<number, { R: number, v: number, t0: number }[]>()
+const tracers = new Map<number, { R: number, v: number, t0: number }[]>(); onLaw.push(() => tracers.clear())
 function tracersOf(g: number, reach: number) {
   const had = tracers.get(g); if (had) return had
   // laid where the baryons' mass is: M(<R) = R v_bar² / G along the rows, kept rising, and each tracer at a radius drawn from it
   const rs = rows(g).filter(i => T.R[i] > 0 && T.Vobs[i] > 0), v0 = run(g).v0, R = rs.map(i => T.R[i]), M: number[] = []
   rs.forEach((i, k) => M.push(Math.max(M[k - 1] ?? 0, R[k] * vbar(i) ** 2 / G_KPC)))
-  const vAt = (x: number) => { if (x <= R[0]) return v0[0] * x / R[0]; for (let k = 1; k < R.length; k++) if (x <= R[k]) return v0[k - 1] + (v0[k] - v0[k - 1]) * (x - R[k - 1]) / (R[k] - R[k - 1]); const gN = G_KPC * M[M.length - 1] / (x * x); return Math.sqrt(gN * (.5 + Math.sqrt(.25 + (LAW.a0 ?? 0) / gN)) * x) }
+  const vAt = (x: number) => { if (x <= R[0]) return v0[0] * x / R[0]; for (let k = 1; k < R.length; k++) if (x <= R[k]) return v0[k - 1] + (v0[k] - v0[k - 1]) * (x - R[k - 1]) / (R[k] - R[k - 1]); const gN = G_KPC * M[M.length - 1] / (x * x), l = lawInUse(); return l.G > 0 ? Math.sqrt(gN * (.5 + Math.sqrt(.25 + (l.a0 ?? 0) / gN)) * x) : 0 }
   const r = rng(31 + g), out: { R: number, v: number, t0: number }[] = [], top = M[M.length - 1]
   for (let q = 0; q < ORBITS.stars; q++) { const want = r() * top; let k = M.findIndex(m => m >= want); if (k < 0) k = M.length - 1; const lo = k ? M[k - 1] : 0, r0 = k ? R[k - 1] : 0, x = Math.min(reach * 1.3, r0 + (R[k] - r0) * (M[k] > lo ? (want - lo) / (M[k] - lo) : r())); out.push({ R: x, v: vAt(x), t0: 2 * Math.PI * r() }) }
   tracers.set(g, out); return out

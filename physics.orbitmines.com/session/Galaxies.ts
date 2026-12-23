@@ -8,6 +8,7 @@
 import { SPARC, BTFR, GENZEL } from './catalogues/sparc.ts'
 import type { Ink2D } from './Looks.ts'
 import { LAW } from './Sky.ts'
+import type { Law } from '../physics/Carry.ts'
 
 export const A0_DATA = 1.2e-10
 const KPC = 3.0856775814913673e19, KMS = 1000, YD = .5, YB = .7, YLIGHT = .3, YHEAVY = .8
@@ -21,10 +22,15 @@ export const rows = (g: number) => rowsOf.get(g) ?? []
  * What these rules make of the baryons' pull: a body holds what it meets and lets it go in pairs, g² = g_N g + g_N a0, with a0
  * worked out from the rules' own vacuum (Derivation.ts law: the share of creation it leaves, at its gross growth, a0 = .165 c H0).
  */
-const A0_RULES = LAW.a0 ?? 0, A0_SI = A0_RULES * KMS * KMS / KPC
-export const heldOf = (gN: number, a0 = A0_SI) => gN > 0 ? gN * (.5 + Math.sqrt(.25 + a0 / gN)) : 0
+let current: Law = LAW
+/** The law the panels draw: the session's rules' (Sky.ts lawNow), G's own until it is worked out. Every run is made again when it changes. */
+export function useLaw(l: Law) { if (l.G !== current.G || l.a0 !== current.a0) { current = l; runs.clear(); onLaw.forEach(f => f()) } }
+export const lawInUse = () => current, onLaw: (() => void)[] = []
+const a0k = () => current.a0 ?? 0, a0si = () => a0k() * KMS * KMS / KPC
+/** Where the rules' bodies do not pull (G nought or a push), nothing circles: no speed. */
+export const heldOf = (gN: number, a0 = a0si()) => current.G > 0 && gN > 0 ? gN * (.5 + Math.sqrt(.25 + a0 / gN)) : 0
 /** The speed a circle needs at a row: the baryons' Newton (vbar) held, in km/s. */
-const vrun = (i: number, yd = YD, yb = YB) => { const v = vbar(i, yd, yb), R = T.R[i]; return R > 0 ? Math.sqrt(heldOf(v * v / R, A0_RULES) * R) : v }
+const vrun = (i: number, yd = YD, yb = YB) => { const v = vbar(i, yd, yb), R = T.R[i]; return R > 0 ? Math.sqrt(heldOf(v * v / R, a0k()) * R) : v }
 export const vbar = (i: number, yd = YD, yb = YB) => Math.sqrt(Math.max(0, T.Vgas[i] * Math.abs(T.Vgas[i]) + yd * T.Vdisk[i] * Math.abs(T.Vdisk[i]) + yb * T.Vbul[i] * Math.abs(T.Vbul[i])))
 /**
  * A galaxy run, as these rules have it: at SPARC's own freedoms the speed is the baryons' (v0); with the freedoms fitted - Υ of
@@ -41,7 +47,7 @@ export function run(g: number): Run {
   for (let a = 0; a <= 10; a++) for (let b = 0; b <= 4; b++) for (let c = -2; c <= 2; c++) for (let d = -2; d <= 2; d++) {
     const yd = YLIGHT + (YHEAVY - YLIGHT) * a / 10, yb = YLIGHT + (YHEAVY - YLIGHT) * b / 4, f = Math.max(.2, (D + c * eD) / D), inc = Math.min(89.9, Math.max(5, I + d * eI))
     // at another distance a speed of the baryons goes as its root (mass as D², radius as D); at another inclination the data's own speed goes as 1/sin
-    const seen = Math.sin(inc * Math.PI / 180) / Math.sin(I * Math.PI / 180), v = rs.map(i => { const vb = vbar(i, yd, yb) * Math.sqrt(f), R = T.R[i] * f; return Math.sqrt(heldOf(vb * vb / R, A0_RULES) * R) * seen })
+    const seen = Math.sin(inc * Math.PI / 180) / Math.sin(I * Math.PI / 180), v = rs.map(i => { const vb = vbar(i, yd, yb) * Math.sqrt(f), R = T.R[i] * f; return Math.sqrt(heldOf(vb * vb / R, a0k()) * R) * seen })
     const e = rms(v); if (e < best.e) best = { e, yd, yb, f, inc, v }
   }
   const out: Run = { g, v0, v1: best.v, rms0: rms(v0), rms1: best.e, yd: best.yd, yb: best.yb, f: best.f, inc: best.inc }
@@ -87,7 +93,7 @@ export function curvesPanel(s: Ink2D, W: number, H: number) {
   s.globalAlpha = 1; s.fillStyle = C.BACK; s.fillRect(0, 0, W, H)
   s.font = '13px ui-monospace, monospace'; s.fillStyle = C.SEEN; s.textAlign = 'left'; s.fillText('ROTATION CURVES, EACH GALAXY RUN', 22, 26)
   s.font = '11px ui-monospace, monospace'; s.fillStyle = C.FAINT
-  s.fillText(`each laid from its own gas, disc and bulge and run on these rules (the baryons' Newton, held: g² = g_N g + g_N a₀, a₀ ${A0_SI.toExponential(2)} m/s² from the rules); all ${percent(sampleOff(false))} off, ${percent(sampleOff(true))} with Υ, D, i fitted`, 22, 44)
+  s.fillText(`each laid from its own gas, disc and bulge and run on these rules (the baryons' Newton, held: g² = g_N g + g_N a₀, a₀ ${a0si().toExponential(2)} m/s² from the rules); all ${percent(sampleOff(false))} off, ${percent(sampleOff(true))} with Υ, D, i fitted`, 22, 44)
   const cols = 4, rowsN = 3, picked = pick(cols * rowsN), w = (W - 44) / cols, h = (H - 96) / rowsN
   picked.forEach((g, k) => { const col = k % cols, row = Math.floor(k / cols), ox = 22 + col * w, oy = 62 + row * h; curveBox(s, g, ox + 34, oy + 16, ox + w - 10, oy + h - 26) })
   curveKey(s, H - 16)
@@ -122,7 +128,7 @@ export function rarPanel(s: Ink2D, W: number, H: number) {
   s.strokeStyle = '#1b2130'; s.strokeRect(bx0, by0, bx1 - bx0, by1 - by0)
   const rms = (v: number[]) => Math.sqrt(v.reduce((a, x) => a + x * x, 0) / Math.max(1, v.length))
   s.textAlign = 'left'; s.font = '13px ui-monospace, monospace'; s.fillStyle = C.SEEN; s.fillText('THE RADIAL ACCELERATION RELATION, EVERY GALAXY RUN', bx0, 26)
-  s.font = '11px ui-monospace, monospace'; s.fillStyle = C.FAINT; s.fillText(`${radii} radii, ${seenG.size} galaxies: ${percent(rms(spread0))} off in speed at the published Υ, D, i, ${percent(rms(spread1))} fitted (these rules: g² = g_N g + g_N a₀, a₀ ${A0_SI.toExponential(2)} m/s² from the rules)`, bx0, 44)
+  s.font = '11px ui-monospace, monospace'; s.fillStyle = C.FAINT; s.fillText(`${radii} radii, ${seenG.size} galaxies: ${percent(rms(spread0))} off in speed at the published Υ, D, i, ${percent(rms(spread1))} fitted (these rules: g² = g_N g + g_N a₀, a₀ ${a0si().toExponential(2)} m/s² from the rules)`, bx0, 44)
   s.fillStyle = 'rgba(238,240,245,0.7)'; s.fillText('■ SPARC at its own freedoms', bx0, H - 22)
   s.fillStyle = C.FITTED; s.fillText('■ the same radii with Υ, D, i fitted', bx0 + 240, H - 22)
   s.fillStyle = C.MODEL; s.fillText('— where the run puts them: the law of these rules', bx0 + 520, H - 22)
@@ -168,7 +174,7 @@ export function spacePanel(s0: Ink2D, W: number, H: number, title: string) {
   s.strokeStyle = '#1b2130'; s.lineWidth = 1; s.strokeRect(bx0, by0, bx1 - bx0, by1 - by0)
   s.textAlign = 'left'; s.fillStyle = C.SEEN; s.font = '13px ui-monospace, monospace'; s.fillText(title, bx0, 26)
   s.font = '11px ui-monospace, monospace'; s.fillStyle = C.FAINT
-  s.fillText(`these rules: what a body delivers, held - g² = g_N g + g_N a₀, a₀ ${A0_SI.toExponential(2)} m/s² from the rules; data in 1.2e-10 — ${(100 * inside / pts.length).toFixed(1)}% of SPARC inside the space`, bx0, 41)
+  s.fillText(`these rules: what a body delivers, held - g² = g_N g + g_N a₀, a₀ ${a0si().toExponential(2)} m/s² from the rules; data in 1.2e-10 — ${(100 * inside / pts.length).toFixed(1)}% of SPARC inside the space`, bx0, 41)
   let vv = 0; const c2 = C_LIGHT * C_LIGHT; for (const q of pts) vv = Math.max(vv, q.gobs * q.R * KPC / c2); GENZEL.names.forEach((_, i) => { vv = Math.max(vv, arrival(i) * GENZEL.Re[i] * KPC / c2) })
   const dex = Math.log10(1 + vv); s.fillText(`GR is the same line: largest v²/c² here ${vv.toExponential(1)}, so at most ${dex.toExponential(1)} dex off the diagonal — ${(dex / (XMAX - XMIN) * (bx1 - bx0)).toExponential(1)} px of a 1.5 px line`, bx0, 55)
   const diagonal = (t: number) => [X(t), Y(t)], tully = (t: number) => [X(t), Y(.5 * (t + med))], deep = (t: number) => [X(t), Y(.5 * t)]

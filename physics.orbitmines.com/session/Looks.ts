@@ -16,8 +16,8 @@ import type { Moment } from './Runner.ts'
 import type { SourceSetup } from '../physics/World.ts'
 import { GEOMETRIES } from '../physics/Geometry.ts'
 import { LOGO } from './logo.ts'
-import { curvesPanel, rarPanel, spacePanel } from './Galaxies.ts'
-import { paintSky, type Shot } from './Sky.ts'
+import { curvesPanel, rarPanel, spacePanel, useLaw } from './Galaxies.ts'
+import { lawNow, paintSky, type Shot } from './Sky.ts'
 import type { Theory } from '../ray/Program.ts'
 import { formedPanel, mediumPanel, orbitsPanel } from './Discs.ts'
 import { toSolar, toSource } from './Lattice.ts'
@@ -82,11 +82,16 @@ export function bodies(space: Space, m: Moment, sources: SourceSetup[]) {
 /** How lit a point is, of one: the share of its ways with a ray. */
 function lit(m: Moment, n: number) { if (m.lit) return m.lit[n]; let v = 0; for (let d = 0; d < m.W; d++) v += m.level === 'field' ? m.rays[n * m.W + d] / 255 : +(m.rays[n * m.W + d] > 0); return v / m.W }
 
+const lawWaiting = (s: Ink2D, W: number, H: number) => { s.globalAlpha = 1; s.fillStyle = '#08090d'; s.fillRect(0, 0, W, H); s.fillStyle = '#8a90a0'; s.font = '22px ui-sans-serif, system-ui, sans-serif'; s.textAlign = 'center'; s.fillText('working out the law these rules give…', W / 2, H / 2); s.textAlign = 'left' }
 export function paintFilm(look: FilmLook, s: Ink2D, width: number, height: number, input: FilmInput) {
   if (look.kind === 'panel') return panel(look, s, width, height, input)
   if (look.kind === 'stars') return paintStars(look, s, width, height, input)
   if (look.kind === 'ball') return ball(look, s, width, height, input.moment.tick)
   if (look.kind === 'card') return card(s, width, height, input.moment.tick)
+  if (look.kind === 'curves' || look.kind === 'rar' || look.kind === 'space' || look.kind === 'orbits') {
+    // the galaxy panels draw the law the session's rules give; other rules' is worked out first
+    const law = lawNow(input.theory); if (!law) return lawWaiting(s, width, height); useLaw(law)
+  }
   if (look.kind === 'curves') return curvesPanel(s, width, height)
   if (look.kind === 'rar') return rarPanel(s, width, height)
   if (look.kind === 'space') return spacePanel(s, width, height, look.title)

@@ -103,6 +103,18 @@ export function lawFor(n: Numbers | undefined): Law {
 export const LAW: Law = lawFor(numbers as Numbers)
 /** The film's law for these rules: off G's numbers when they are G's rules as written, else from their own runs. */
 export const lawOfRules = (theory?: Theory) => !theory || write.theory(theory) === (numbers as Numbers).text ? LAW : lawFor(lawRuns(theory))
+const laws = new Map<string, Law | 'working'>(); let lawMade = () => { }
+export const whenLawMade = (f: () => void) => { lawMade = f }
+/** The law of the session's rules as soon as it is there: G's own at once, any other worked out by a worker of its own (undefined till then). */
+export function lawNow(theory?: Theory): Law | undefined {
+  if (!theory) return LAW; const text = write.theory(theory); if (text === (numbers as Numbers).text) return LAW
+  const had = laws.get(text); if (had) return had === 'working' ? undefined : had
+  if (typeof window !== 'undefined' && typeof Worker !== 'undefined') {
+    laws.set(text, 'working'); const w = new Worker(new URL('./law.worker.ts', import.meta.url), { type: 'module' })
+    w.onmessage = (e: MessageEvent<Law>) => { laws.set(text, e.data); w.terminate(); lawMade() }; w.postMessage(theory); return undefined
+  }
+  const l = lawOfRules(theory); laws.set(text, l); return l
+}
 /**
  * HOW THE TWO DISCS LIE, as measured, in the frame of their orbit: x from the Milky Way to Andromeda as they are now, y along
  * Andromeda's motion across that line, z the orbit's turning (the frame the old film ran their orbit in, collision.orbit).
