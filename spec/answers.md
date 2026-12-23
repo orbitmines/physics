@@ -745,3 +745,11 @@ Read: no new rule and no handing on; it is the interaction as stated before ("th
   the circle cannot rise above the empty vacuum's rate. The space it makes is counted but read by no rule: the field's `space` is
   written by two kernels and read by none (World: `density`). What a creation makes cannot, as written, make more creation or
   more blocking, so "more vacuum, more of this effect" has nothing to act through in a box whose points are all there.
+
+## 2026-12-23: report 12's question
+
+Asked: for "more vacuum" to matter it must be something a rule reads: more points (space with room to grow), or more held space handed back?
+
+> "THe inability to expand would interact with the body and thus accelerate it no? as it isd a ray going inside the boundary? that's the whole reasoning"
+
+Read: the expansion a body is in the way of is a ray going into the body's boundary, so it pushes the body; the push is the interaction. First look (field, vacuum ends, box 24, ball r 2; at a probe point (R,0,0) the creation made at each neighbour times the direction a ray from there into the probe goes): the net push points TOWARD the source, from blocked expansion alone. b .3: -.163, -.029, -.0031, -.0014, -.0018 at R 3-7; b .1 and 1 in step; steeper than b near the ball. The tail is being read in a box of 36.
