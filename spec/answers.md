@@ -697,3 +697,23 @@ The user, 12-23, again on what yields the rotation curves:
 > "He'res once again my suggestions on what yields the rotation curves, acceleration drives more acceleration recursively, and the effect is the boundary of the vacuum with the body trying to expand , unable to expand since there's a body in the way the interaction happens there and cascades -> more vacuum more of this effect."
 
 Read: the vacuum at a body's boundary tries to expand (creation, handing space back); the body is in the way, so it cannot; that blocked expansion is the interaction, and it cascades: it makes more vacuum, which makes more of the effect. The recursion (acceleration driving more acceleration) is that cascade. The search follows this directly from here on.
+
+### 2026-12-23 — directed search, steps A and B: blocked expansion at a body's boundary (scratch `root6/A.ts`, `anA.py`; session 5da4e0b585)
+- The chain followed (the user's mechanism): the vacuum at a body's boundary tries to expand, the body is in the way, the blocked
+  expansion is the interaction, and it cascades (more vacuum, more of the effect). G as is, field, vacuum ends (editor 84353ca2),
+  box 24, CPU. Read off the kernels that run: creation (/2, Field `around`) at a point is attempted where a line is dark there
+  (1 - none), made where every such line also has both rays a step on dark (all - none), and blocked otherwise (1 - all); the part
+  of the blocking whose ray stands on a body's point is the body being in the way.
+- A, the attempt. Empty vacuum: creation is attempted at every point every tick (1.0000), 95.6% of it blocked by the vacuum's
+  own rays, 4.4% made; held .580. At the source (ball r 2): its rays block a further .048 / .038 / .020 of creation (b .1 / .3 /
+  1) in the first shell outside it, .003-.004 in the next, nothing from 4 steps out; held there +.08 / +.10 / -.21. At a dim test
+  body (b .02): its own rays block .012-.015 of the creation round it, and its boundary holds .604-.607 against .580: the blocked
+  expansion is real at both boundaries. The source changes the test body's own-ray blocking by under .003 at R 6, with no trend
+  in brightness.
+- B, where the blocked expansion goes: nowhere. In the rules a creation is all or none at its point (G/2 `x.unfold if
+  x.lights_around`; field `made := all - none`): blocked, it is skipped that tick, the point keeps what it holds, and nothing is
+  passed to the next vacuum point. Measured: the source's blocking is gone 4 steps out, and creation next to it is lower, not
+  higher (-6e-3 at shell 3, b .3). Between two sources in one box (b 1 minus b .1), creation at 6-7 changes by under 5e-4 and
+  held and lit by a level with no slope (the box's raise). No outward cascade: the chain stops at B.
+- The test bodies' push was dominated by their pushes on each other (±1.8e-3 a tick with no source at all): to be redone with one
+  test body a run.
