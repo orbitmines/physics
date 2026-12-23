@@ -30,9 +30,10 @@ export function vacuum(theory: Theory) {
   for (let t = 0; t < 400; t++) { f.run(); now = f.count() / L; if (t < 8) path.push(now); if (Math.abs(now - was) < 1e-9) break; was = now }
   // Once settled: how much of the creation tried is blocked (A), and how much room the vacuum would make a point a tick, net of
   // what it folds away (grows) - which it cannot use where every point is there already.
-  const P = f.world.space.P, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0) / P, T = 40, s0 = sum(f.of.space) - sum(f.of.lost)
+  const P = f.world.space.P, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0) / P, T = 40, s0 = sum(f.of.space) - sum(f.of.lost), g0 = sum(f.of.space)
   let made = 0; for (let t = 0; t < T; t++) { f.run(); made += sum(f.of.wdark) / T }
-  return { rho: now, path, DEG: f.world.space.W, blocked: 1 - made, grows: (sum(f.of.space) - sum(f.of.lost) - s0) / T }
+  // grown: the room it would make a point a tick before any of it is folded away again (gross); grows: what is left of it (net)
+  return { rho: now, path, DEG: f.world.space.W, blocked: 1 - made, grown: (sum(f.of.space) - g0) / T, grows: (sum(f.of.space) - sum(f.of.lost) - s0) / T }
 }
 /** The same, written out: the field's equation on an even vacuum, as G's rules make it (Reading.ts, the lines of /1 and /2). */
 export function closedForm(DEG: number) {
@@ -139,10 +140,12 @@ export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi:
   const fall = Math.log(g[0].phi / g.at(-1)!.phi) / (g.at(-1)!.R - g[0].R), reach = kept || !(fall > 0) ? Infinity : 1 / fall
   const Gs = [6, 8].map(dx => { const m = mixed(n.pairs, dx, B); return m === undefined ? undefined : m * dx * dx / images(dx, 20) / (W * W) }).filter((x): x is number => x !== undefined)
   if (!Gs.length) return
-  // What a body holds of what it meets (S), let go in pairs at the vacuum's own growth: g² = g_N g + g_N a0 (spec/answers.md,
-  // 2026-12-23), a0 = A c H with A the share of creation the vacuum blocks itself, H its growth a tick (a third of the room it would
-  // make a point a tick: room is volume). Read with a tick of the universe's own growth, a0 / c H0 = A.
-  const a0cH = n.vacuum.blocked !== undefined && (n.vacuum.grows ?? 0) > 0 ? n.vacuum.blocked : undefined
+  // What a body holds of what it meets (S), let go in pairs at the vacuum's growth there: g² = g_N g + g_N a0 (spec/answers.md,
+  // 2026-12-23). What a body can keep from growing is only what the vacuum would make of itself - the share of creation it does
+  // not block itself (1 - A); the A it blocks is blocked with or without the body. And it is kept from growing at the vacuum's
+  // gross growth, the room it would make had no fold taken any back ("per meeting, gross, not net"): a0 = (1 - A) c H_gross.
+  // The world as a whole grows at what is left after the folds, H_net, which is the H0 measured: a0 / c H0 = (1 - A) grown/grows.
+  const v = n.vacuum, a0cH = v.blocked !== undefined && (v.grows ?? 0) > 0 && (v.grown ?? 0) > 0 ? (1 - v.blocked) * v.grown! / v.grows! : undefined
   return { G: Gs.reduce((a, b) => a + b, 0) / Gs.length, kept, reach, phi: g.map(x => x.phi), R: g.map(x => x.R), a0cH }
 }
 export function theorems(theory: Theory, n: Numbers): Found[] {
