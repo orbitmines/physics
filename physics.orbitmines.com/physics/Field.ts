@@ -34,7 +34,7 @@ export class Field {
     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
     this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['pushp', 3 * P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4]]
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4]]
     let at = 0; for (const [n, length] of lists) { this.layout[n] = { at, length }; at += length }
     this.reals = new Float32Array(at); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
     if (s.weight) this.of.tap_weight.set(s.weight)
@@ -88,7 +88,7 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         // Room made behind a point is made at the point there: it is gathered from the ways that lead to it.
         // A fold moves a point's space into the point that holds it, so space is not lost by folding (World: `density` of the holder);
         // only what meets is counted as lost.
-        kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more\nlost[n] = lost[n] + gone` })
+        kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more\nfresh[n] = more\nlost[n] = lost[n] + gone` })
         if (readings.carried === 'is pushed') {
           // A body whose point is folded stays whole and is handed the way to where its point sank (Kernel.ts swallow, G/S.v
           // `sinks`). An edge from a body's point to a point not the body's folds at the rate the meeting table gives, and which
@@ -97,7 +97,12 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
           // Each point keeps its own share (`pushp`) and each body gathers its points' after, along its own list of them (`body_head`,
           // `body_next`, kept as the body steps): on the graphics card many points adding to one body at once lost some.
           kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `px := real(0)\npy := real(0)\npz := real(0)\nif source[n] >= 0 {\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] != source[n] {\nk := ${readings.folds === 'standing points' && T === 1 ? 'taken[r] / 2' : 'aim[r] / 4'}\nu := ${s.extra ? 'r' : 'd'}\npx = px + k * real(offset[u * 3])\npy = py + k * real(offset[u * 3 + 1])\npz = pz + k * real(offset[u * 3 + 2])\n}\n}\n})\n}\npushp[n * 3] = px\npushp[n * 3 + 1] = py\npushp[n * 3 + 2] = pz` })
-          kernels.push({ name: `${name}_pushed`, over: 'sources', rule: t.rule, text: `k := body_head[s]\nArray.range(body_size[s]).for(i => {\nif k >= 0 {\npush[s * 3] = push[s * 3] + pushp[k * 3]\npush[s * 3 + 1] = push[s * 3 + 1] + pushp[k * 3 + 1]\npush[s * 3 + 2] = push[s * 3 + 2] + pushp[k * 3 + 2]\nk = body_next[k]\n}\n})\nArray.range(3).for(i => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})` })
+          // S holds what it meets (spec/answers.md 2026-12-23): each tick it keeps half of what it held and takes in the push it met,
+          // so what it holds is twice the push it meets on the mean. Let go in pairs at the vacuum it meets, it is handed the part
+          // past Newton on top: g = g_N (1/2 + sqrt(1/4 + a0 / g_N)), g_N the held mean over its mass, a0 what that vacuum would
+          // make of itself (wdark, the share of creation it does not block itself) at its gross growth (fresh, room a point a tick)
+          // a third of it for a length (Derivation.ts law). Read at the points next to the body's own, off the body.
+          kernels.push({ name: `${name}_pushed`, over: 'sources', rule: t.rule, text: `k := body_head[s]\nmx := real(0)\nmy := real(0)\nmz := real(0)\nvac := real(0)\nseen := real(0)\nArray.range(body_size[s]).for(i => {\nif k >= 0 {\nmx = mx + pushp[k * 3]\nmy = my + pushp[k * 3 + 1]\nmz = mz + pushp[k * 3 + 2]\nArray.range(W).for(d => {\no := across[k * W + d]\nif o >= 0 {\nq := quotient(o, W)\nif source[q] != s {\nvac = vac + wdark[q] * fresh[q] / 3\nseen = seen + 1\n}\n}\n})\nk = body_next[k]\n}\n})\nstore[s * 3] = store[s * 3] / 2 + mx\nstore[s * 3 + 1] = store[s * 3 + 1] / 2 + my\nstore[s * 3 + 2] = store[s * 3 + 2] / 2 + mz\nhx := store[s * 3] / 2\nhy := store[s * 3 + 1] / 2\nhz := store[s * 3 + 2] / 2\ng := sqrt(hx * hx + hy * hy + hz * hz)\nm := max(real(1), real(mass[s]))\na0 := seen > 0 ? vac / seen : real(0)\nnu := g > 0 ? sqrt(0.25 + a0 * m / g) - 0.5 : real(0)\npush[s * 3] = push[s * 3] + mx + nu * hx\npush[s * 3 + 1] = push[s * 3 + 1] + my + nu * hy\npush[s * 3 + 2] = push[s * 3 + 2] + mz + nu * hz\nArray.range(3).for(i => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})` })
         }
         copy(name, t.rule)
         // a point taken in a fold is swallowed: one of the two, either alike
@@ -233,11 +238,11 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
     const names = [...Object.keys(world.of), ...Object.keys(this.of), ...Object.keys(this.extra)].filter((n, i, all) => all.indexOf(n) === i)
     const code = `'use strict'; const P = ${P}, W = ${W}, S = ${world.S}, WAYS = ${s.WAYS}, seed = 0; let tick = 0
 ${names.map(n => `const ${n} = lists.${n}`).join('\n')}
-function root(x) { return Math.floor(Math.sqrt(x)) }\nfunction rnd() { return 0 }
+function root(x) { return Math.floor(Math.sqrt(x)) }\nfunction sqrt(x) { return Math.sqrt(x) }\nfunction rnd() { return 0 }
 ${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t }, runs: [${order.map(x => x.kernel.name).join(', ')}] }`
     const run = new Function('lists', code)({ ...world.of, ...this.of, ...this.extra }) as { set: (t: number) => void, runs: (() => void)[] }
     this.setTick = run.set; this.kernels = order.map((x, i) => ({ ...x, run: run.runs[i] })); this.begin(); void K
-    if (world.twin && s.calm) { this.twin = new Field(world.twin); this.perPoint = Object.entries(this.layout).filter(([n, l]) => n !== 'push' && n !== 'tap_weight' && l.length % P === 0).map(([n, l]) => [l.at, this.twin!.layout[n].at, l.length / P]); this.calm() }
+    if (world.twin && s.calm) { this.twin = new Field(world.twin); this.perPoint = Object.entries(this.layout).filter(([n, l]) => n !== 'push' && n !== 'store' && n !== 'tap_weight' && l.length % P === 0).map(([n, l]) => [l.at, this.twin!.layout[n].at, l.length / P]); this.calm() }
   }
   /** The empty run beside the box, where an end is `vacuum` (Calm.ts). */
   twin?: Field
