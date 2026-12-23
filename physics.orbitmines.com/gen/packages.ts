@@ -91,7 +91,7 @@ name: release
 on:
   push:
     branches: [main]
-    paths: [languages/VERSION]
+    paths: [languages/VERSION, .github/workflows/release.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -133,8 +133,8 @@ ${check('physics-<tl>')}
       - run: pip install build && python -m build languages/physics.py --outdir out
       - uses: actions/upload-artifact@v4
         with: { name: python, path: out }
-      - name: publish to PyPI
-        if: github.event_name == 'push'
+      - name: publish to PyPI (off for now)
+        if: false
         uses: pypa/gh-action-pypi-publish@release/v1
         with: { packages-dir: out, skip-existing: true }
   rust:
