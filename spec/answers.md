@@ -884,3 +884,16 @@ Asked: how does a body deep inside read H?
 - Built in (editor 4f3c7d40 or the latest commit): Derivation.ts `vacuum` reads A (.938, share of creation the vacuum blocks itself) and the vacuum's net would-be growth (.284 a point a tick) from the settled field; `law` gives a0 / c H0 = A (a tick read as the vacuum's growth time, H = growth / 3, room being volume). Carry.ts `held`: each pull taken from g_N to g, g² = g_N g + g_N a0. The galaxy films (Sky.ts, Discs.ts) use it with c and H0 as measured: a0 = 6.4e-10 m/s² (observed 1.2e-10, so 5.3 times high).
 - The Milky Way as the film lays it, circular speed (km/s) at R 3-17 kpc: Newton 169, 174, 177, 179, 176, 175, 169, 162, 155, 152, 146, 143 (falling); held 240, 261, 276, 289, 295, 302, 304, 304, 301, 304, 304, 304 (flat from 9 kpc). Observed ~230 flat: the shape is right, the level is high because a0 is.
 - The Milky Way meets Andromeda, as measured: with the held pull the two now fall together and are one body by the film's end (tick 1079); before, they passed each other.
+
+## 2026-12-23: a0's factor, permuted
+
+Asked: fix a0 (A c H0 came out 5.3x high). Answer: "fix 1 as well".
+
+- Permuted a0 / c H0 = share x (store's growth / growth the tick is set by) x (sqrt(Omega_L) or 1), with share in {A, 1 - A, 1}
+  and growths in {net .284, gross .754, lost .470} (G's settled field, derivations/G.json). Kept if in the measured band .13-.22
+  (a0 1.0-1.3e-10, H0 67-73). Two survive, both (1 - A) x gross / net: .165 without sqrt(Omega_L), .136 with it.
+- Implemented .165 (editor branch held-in-s, 52705c3c): a body can only keep the vacuum from growing by what the vacuum would make
+  of itself (1 - A; the A it blocks is blocked with or without a body), at the gross growth ("per meeting, gross, not net"); the
+  world as a whole grows at the net, which is the H0 measured. a0 = .165 c H0 = 1.12e-10 m/s^2 (H0 70).
+- Milky Way as the film lays it, circular speed (km/s) at R 3-17 kpc, held: 191, 203, 212, 219, 220, 224, 223, 220, 216, 217,
+  215, 214 (flat; observed ~230). Newton alone falls to 143.
