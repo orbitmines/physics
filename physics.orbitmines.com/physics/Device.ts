@@ -45,6 +45,23 @@ export class Device {
   private get world() { return this.what instanceof Field ? this.what.world : this.what }
   /** What is held here, put on the card. */
   put() { write(this.gpu, this.buffers.state, this.world.state); if (this.what instanceof Field) write(this.gpu, this.buffers.reals!, this.what.reals) }
+  /** Only these of what is held here, put on the card: lists of the world's changing numbers, of its fixed ones, of the field's. */
+  putSome(state: string[], fixed: string[] = [], field: string[] = []) {
+    const w = this.world, f = this.what instanceof Field ? this.what : undefined
+    for (const n of state) { const l = w.layout[n]; this.gpu.queue.writeBuffer(this.buffers.state, l.at * 4, w.state as Int32Array<ArrayBuffer>, l.at, l.length) }
+    for (const n of fixed) { const l = w.fixedLayout[n]; this.gpu.queue.writeBuffer(this.buffers.fixed, l.at * 4, w.fixed as Int32Array<ArrayBuffer>, l.at, l.length) }
+    if (f) for (const n of field) { const l = f.layout[n]; this.gpu.queue.writeBuffer(this.buffers.reals!, l.at * 4, f.reals as Float32Array<ArrayBuffer>, l.at, l.length) }
+  }
+  /** Only these of the field's lists, put back here. */
+  async getSome(field: string[]) {
+    const f = this.what as Field
+    for (const n of field) {
+      const l = f.layout[n], size = l.length * 4, back = this.gpu.createBuffer({ size, usage: 1 | 8 }), encoder = this.gpu.createCommandEncoder()
+      encoder.copyBufferToBuffer(this.buffers.reals!, l.at * 4, back, 0, size); this.gpu.queue.submit([encoder.finish()])
+      try { await back.mapAsync(1, 0, size); f.of[n].set(new Float32Array(back.getMappedRange(0, size))) } finally { back.destroy() }
+    }
+    if (broken.has(this.gpu)) throw new Error('The graphics card stopped')
+  }
   /** This many whole ticks. What is held here is behind until `get`. */
   run(ticks: number) {
     const { gpu, what, buffers } = this; if (what.pass) throw new Error('In the middle of a tick')
