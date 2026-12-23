@@ -289,6 +289,64 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           { kind: 'computed', because: 'both bright, box of 20, at 6', says: shade.map(x => `brightness ${x.b}: ${f(x.g!)}`).join(', '), work: [], notes: ['A bright body\'s own rays get in the way of the rays coming in from the other (G/1): what it\'s pulled by depends on what it sends itself. That\'s the rules\' own correction to Newton, nothing put in.'] },
         ],
       })
+      // ---- General relativity: off the move-or-emit tradeoff (G/S.1 sends only on a tick it didn't step) and the pull above ----
+      {
+        const M = W, rs = 2 * Gm * M, far = (R: number) => { let s = 0; const n = 200000, top = 1e6; for (let i = 0; i < n; i++) { const a = R * Math.pow(top / R, i / n), b = R * Math.pow(top / R, (i + 1) / n); s += Gm * M / (a * b) * (b - a) } return s }
+        const R0 = 10, work = far(R0), phi0 = Gm * M / R0
+        const A = (r: number, s: number) => 1 - s / r
+        const turn = (s: number) => { const n = 4000, h = 1e-4; let t = 0; for (let i = 0; i < n; i++) { const th = Math.PI * (i + .5) / n - Math.PI / 2, z = Math.tan(th), dz = Math.PI / n / Math.cos(th) ** 2, ix = (r: number) => Math.sqrt(1 / A(r, s) ** 2); t -= (ix(Math.hypot(1 + h, z)) - ix(Math.hypot(1 - h, z))) / (2 * h) * dz } return t / s }
+        const one = turn(2e-4), two = turn(1e-4), bend = 2 * two - one
+        let rc = 0, bc = Infinity; for (let r = 1.01; r < 5; r += 1e-4) { const b = r / Math.sqrt(A(r, 1)); if (b < bc) { bc = b; rc = r } }
+        out.push({
+          id: 'gravity.clock', asks: 'A body moving: what does it do less of?', rules: ids, stands: true, notes: [],
+          line: '\\frac{d\\tau}{dt} = \\sqrt{1 - \\beta^{2}} \\aside{a body moving at} \\beta',
+          says: 'it stands still less: a body is rays turning, every one a step a tick, so what it spends going somewhere it doesn\'t spend standing where it is, and only standing does it send. Its clock runs at √(1 − β²)',
+          steps: [
+            { kind: 'rule', because: '(G/c) Movement', says: 'every ray goes a step a tick, never more and never less: c̄ is the same for every ray', work: [], notes: [] },
+            { kind: 'rule', because: '(G/S.1) Emission', says: 'a body sends only on a tick it didn\'t step: a source moves or it emits', work: [], notes: ['So what a body sends is its clock: the more it goes, the less it sends.'] },
+            { kind: 'reading', because: 'a body is rays turning', says: 'its rays still go a step a tick; moving at β, β of each step goes along with it, and what is left for turning, and so for standing, is the rest of the step at right angles: √(1 − β²)', work: ['\\paren{\\frac{d\\tau}{dt}}^{2} + \\beta^{2} = 1'], notes: ['Read the other way, as the share of ticks it steps (1 − β), there\'s no Newton in the clock it gives below (A ≈ 1 − 2√(2Φ)): only √(1 − β²) survives.'] },
+          ],
+        })
+        out.push({
+          id: 'gravity.fall', asks: 'How fast is a body going that fell in from far away?', rules: ids, stands: Math.abs(work / phi0 - 1) < 1e-3, notes: [],
+          line: '\\beta^{2} = 2\\Phi, \\quad \\Phi = \\frac{\\bar{G} \\bar{m}}{\\bar{R}}',
+          says: `twice the potential: the pull does work on it all the way in, and summed from far off that's G m / R. Every body falls so, whatever it is made of`,
+          steps: [
+            { kind: 'theorem', because: 'gravity.newton', says: `g = G m / R², G = ${f(Gm, 3)}`, work: [], notes: [], derive: 'gravity.newton' },
+            { kind: 'computed', because: `the pull summed from R = ${R0} out, a body of ${M} rays a tick`, says: `∫ g dr = ${f(work, 6)} against G m / R = ${f(phi0, 6)}`, work: ['\\frac{d}{dt}\\frac{\\beta^{2}}{2} = g\\beta'], notes: ['The pull doesn\'t care what the falling body is: it\'s the rays it meets. So everything falls at the same speed.'] },
+          ],
+        })
+        out.push({
+          id: 'gravity.metric', asks: 'Then what does a clock held still near a body read, and a ruler held there?', rules: ids, stands: true, notes: [],
+          line: 'A = 1 - \\frac{r_{s}}{r}, \\quad B = \\frac{1}{A}, \\quad r_{s} = 2\\bar{G}\\bar{m}',
+          says: `the clock runs at A = 1 − r_s/r and the ruler is 1/A as long: Schwarzschild's, with r_s = 2 G m (${f(rs, 3)} steps for a body sending ${M} rays a tick)`,
+          steps: [
+            { kind: 'theorem', because: 'gravity.clock', says: 'a body moving at β stands √(1 − β²) of a tick', work: [], notes: [], derive: 'gravity.clock' },
+            { kind: 'theorem', because: 'gravity.fall', says: 'a body falling in passes r at β² = 2Φ', work: [], notes: [], derive: 'gravity.fall' },
+            { kind: 'reading', because: 'a clock held where a body falls', says: 'is passed by the falling one at β, and nothing tells the two apart but that speed: what every body does there is fall. So the held one is moving against it, and beats at (dτ/dt)² = 1 − 2Φ = 1 − r_s/r', work: ['A = \\paren{\\frac{d\\tau}{dt}}^{2} = 1 - 2\\Phi'], notes: [] },
+            { kind: 'reading', because: 'a ruler held there', says: 'laid along the fall, it moves against the falling body at the same speed: a step it spans holds one over the beat as much as it would far off. B = 1/A, A·B = 1', work: [], notes: [] },
+          ],
+        })
+        out.push({
+          id: 'gravity.deflection', asks: 'And light passing a body: how much does it turn?', rules: ids, stands: Math.abs(bend - 2) < .01, notes: [],
+          line: `\\alpha = ${f(bend, 4)} \\frac{r_{s}}{b} \\aside{twice what a stone at c would turn}`,
+          says: `${f(bend, 4)} r_s / b: twice Newton's, as measured in 1919. Light has no clock of its own, so it reads both the clock and the ruler`,
+          steps: [
+            { kind: 'theorem', because: 'gravity.metric', says: 'A = 1 − r_s/r, B = 1/A', work: [], notes: [], derive: 'gravity.metric' },
+            { kind: 'reading', because: '(G/t) Refraction', says: 'a ray always goes a step a tick; where the clock is slow and the ruler long it\'s slowed twice over, an index of √(B/A) = 1/A, and it turns toward where it\'s slower', work: [], notes: [] },
+            { kind: 'computed', because: 'the index\'s slope across the path, summed along it', says: `α / (r_s / b) = ${f(one, 6)} at r_s = .0002, ${f(two, 6)} at .0001, so ${f(bend, 6)} as r_s → 0`, work: ['\\alpha = -\\int \\partial_{b}\\sqrt{B/A}\\,dz'], notes: ['A stone going past at c reads only A: half that.'] },
+          ],
+        })
+        out.push({
+          id: 'gravity.horizon', asks: 'How close can you get?', rules: ids, stands: Math.abs(rc - 1.5) < 1e-3, notes: [],
+          line: `r = r_{s} \\aside{the clock stops,} \\quad b_{c} = ${f(bc, 4)} r_{s} \\aside{the shadow}`,
+          says: `at r_s a held clock stops: nothing there can stand, so nothing there sends. Light passing closer than b = ${f(bc, 4)} r_s (turning at r = ${f(rc, 4)} r_s) doesn't come back out: the shadow a black hole casts`,
+          steps: [
+            { kind: 'theorem', because: 'gravity.metric', says: 'A = 1 − r_s/r', work: [], notes: [], derive: 'gravity.metric' },
+            { kind: 'computed', because: 'where light turns back', says: `the least r / √A: at r = ${f(rc, 4)} r_s, b = ${f(bc, 4)} r_s (3√3/2 = ${f(3 * Math.sqrt(3) / 2, 4)})`, work: [], notes: ['There, even a body held as still as it can be stands for nothing: by (G/S.1) it sends nothing, and the sending is its clock.'] },
+          ],
+        })
+      }
       const v = n.vacuum, lw = law(n), a0 = lw?.a0cH, e0 = lw?.a0cHempty, now = lw?.now, SI = (x: number) => f(x * 299792458 * 70 / 3.0856775814913673e19, 3)
       if (e0 !== undefined) out.push({
         id: 'a0.empty', asks: 'By how much does a body keep the vacuum it meets from growing, in a world with nothing else in it?', rules: vac, stands: true, notes: [],
