@@ -793,3 +793,11 @@ Read: yes, bodies are sources (mass is what a body sends, section 2). Physically
   b 1,  carried on: 1.47 1.45 .80  .51   .34   .24   .16   .13
 - Carrying the ray on multiplies the pull by about 3-4 (b .3) or 1.5-1.9 (b 1) at every R, but leaves its fall the same: g R^2
   still drops about tenfold from 5 to 12, so faster than Newton, and nowhere as 1/R. The rise at 13 is the vacuum end's band.
+
+## 2026-12-23: what carries the memory
+
+Asked: for acceleration to drive more acceleration something round a body must remember far longer than 2-3 ticks: held (folded) points, the grown space (read by no rule), or the body's own rays still travelling outward?
+
+> "I think the latter part, but test it, and this vacuum not remember longer than 2-3 ticks just depends on what kind of pulse schedule the source has right?"
+
+Read: the body's own rays, which carry its past outward at a step a tick, are the memory; and the 2-3 ticks was measured with sources sending the same chance every tick, so the memory time may be set by the body's pulse schedule. Both to be tested.
