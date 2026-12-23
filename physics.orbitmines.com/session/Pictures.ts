@@ -52,18 +52,28 @@ const K = 3, MOVING = 4000
 const plane = (n: number): SpaceSetup => ({ geometry: 'SQUARE8', size: [n, n, 1], ends: ['open', 'open', 'open'] })
 /** A number as the rules' formulas read it: digits, never an exponent. */
 const plain = (x: number) => x.toFixed(Math.max(0, 6 - Math.floor(Math.log10(Math.abs(x) || 1)))).replace(/0+$/, '').replace(/\.$/, '')
-const point = (name: string, x: number, y: number, mass: number, v?: number[]): SourceSetup => ({ name, points: { at: [`${Math.round(x * K)},${Math.round(y * K)},0`] }, bright: plain(mass / 8),
+/*
+ * In 3D (2026-12-23): on the plane the rays and the field disagree by 7.6% in the vacuum itself (TODO.md, "2D agreement"), in
+ * 3D they agree, so the gravity films run in a cube of EVEN24, one cell to the old c-bar (K3), the middle plane drawn. Each body
+ * lights each of its 24 ways at its old mass over 24, so it sends what it sent.
+ */
+const K3 = 1
+/** On the plane, as the old films were (the inner solar system: too wide for a cube yet). */
+const point2 = (name: string, x: number, y: number, mass: number, v?: number[]): SourceSetup => ({ name, points: { at: [`${Math.round(x * K)},${Math.round(y * K)},0`] }, bright: plain(mass / 8),
   ...(v ? { moves: true, mass: MOVING, momentum: [Math.round(v[0] * MOVING), Math.round(v[1] * MOVING), 0] as [number, number, number] } : {}) })
-const panelLook = (ticks: number, frames: number, burn: number, view: [number, number], extra: Partial<PanelLook> = {}) => ({ film: { kind: 'panel' as const, K, ticks: ticks * K, frames, burn: burn * K, view, ...extra }, points: 'lit' as const, rays: 'no' as const })
+const point = (name: string, x: number, y: number, mass: number, v?: number[]): SourceSetup => ({ name, points: { at: [`${Math.round(x * K3)},${Math.round(y * K3)},0`] }, bright: plain(mass / 24),
+  ...(v ? { moves: true, mass: MOVING, momentum: [Math.round(v[0] * MOVING), Math.round(v[1] * MOVING), 0] as [number, number, number] } : {}) })
+const panelLook2 = (ticks: number, frames: number, burn: number, view: [number, number], extra: Partial<PanelLook> = {}) => ({ film: { kind: 'panel' as const, K, ticks: ticks * K, frames, burn: burn * K, view, ...extra }, points: 'lit' as const, rays: 'no' as const })
+const panelLook = (ticks: number, frames: number, burn: number, view: [number, number], extra: Partial<PanelLook> = {}) => ({ film: { kind: 'panel' as const, K: K3, ticks: ticks * K3, frames, burn: burn * K3, view, ...extra }, points: 'lit' as const, rays: 'no' as const })
 const M_OLD = 0.24576
 export const PANELS: Preset[] = [
-  { id: 'gravity.rain', group: 'Gravity', name: 'The field around two bodies', about: 'Two bodies held twenty apart: on the left what each lights above the vacuum, coloured by whose it is; on the right where more is annihilated than in the vacuum, over the film so far', start: { lit: '.02' }, space: plane(241), level: 'field', look: panelLook(2, 150, 64, [16, 20]), clock: { until: (64 + 2 * 150) * K },
+  { id: 'gravity.rain', group: 'Gravity', name: 'The field around two bodies', about: 'Two bodies held twenty apart: on the left what each lights above the vacuum, coloured by whose it is; on the right where more is annihilated than in the vacuum, over the film so far', start: { lit: '.02' }, space: cube(81, 'open'), level: 'field', look: panelLook(2, 150, 64, [16, 20]), clock: { until: (64 + 2 * 150) * K3 },
     sources: [point('one', -10, 0, M_OLD), point('two', 10, 0, M_OLD)] },
-  { id: 'gravity.rest', group: 'Gravity', name: 'Two bodies let go', about: 'Put down at rest twelve apart and let go: each pulled toward the other as the rules have it', start: { lit: '.02' }, space: plane(241), level: 'field', look: panelLook(2, 2, 4, [16, 20]), clock: { until: (4 + 2 * 2) * K },
+  { id: 'gravity.rest', group: 'Gravity', name: 'Two bodies let go', about: 'Put down at rest twelve apart and let go: each pulled toward the other as the rules have it', start: { lit: '.02' }, space: cube(81, 'open'), level: 'field', look: panelLook(2, 2, 4, [16, 20]), clock: { until: (4 + 2 * 2) * K3 },
     sources: [point('one', -6, 0, M_OLD, [0, 0]), point('two', 6, 0, M_OLD, [0, 0])] },
-  { id: 'gravity.pass', group: 'Gravity', name: 'Two bodies passing', about: 'Flying past each other, opposite ways on lines sixteen apart, at a fiftieth of c', start: { lit: '.02' }, space: plane(241), level: 'field', look: panelLook(16, 120, 64, [20, 20]), clock: { until: (64 + 16 * 120) * K },
+  { id: 'gravity.pass', group: 'Gravity', name: 'Two bodies passing', about: 'Flying past each other, opposite ways on lines sixteen apart, at a fiftieth of c', start: { lit: '.02' }, space: cube(81, 'open'), level: 'field', look: panelLook(16, 120, 64, [20, 20]), clock: { until: (64 + 16 * 120) * K3 },
     sources: [point('one', 17.68, -8, M_OLD, [-0.020062, 0.000063]), point('two', -17.68, 8, M_OLD, [0.020062, -0.000063])] },
-  { id: 'gravity.pull', group: 'Gravity', name: 'Two bodies circling', about: 'Thirty-six apart, each moving across the line between them as the old film launched them, and left to the rules', start: { lit: '.02' }, space: plane(241), level: 'field', look: panelLook(104, 150, 69, [16, 20]), clock: { until: (69 + 104 * 150) * K },
+  { id: 'gravity.pull', group: 'Gravity', name: 'Two bodies circling', about: 'Thirty-six apart, each moving across the line between them as the old film launched them, and left to the rules', start: { lit: '.02' }, space: cube(81, 'open'), level: 'field', look: panelLook(104, 150, 69, [16, 20]), clock: { until: (69 + 104 * 150) * K3 },
     sources: [point('one', -17.984, 0.534, M_OLD, [0.000462, 0.005125]), point('two', 17.984, -0.534, M_OLD, [-0.000462, -0.005125])] },
 ]
 const SUN = { r: 2.2, b: .5 }, M_SUN = sends(SUN.r, SUN.b)
@@ -73,8 +83,8 @@ const look = { where: 'abs(z) < 1.1' }, fifty = { lit: '.02' }
 export const PICTURES: Preset[] = [
   ...PANELS,
   { id: 'solar.inner', group: 'Gravity', name: 'The inner solar system', about: 'JPL\'s inner planets laid as the old film had them - Mercury\'s semi-major axis at twelve, Mars\' aphelion at the view\'s edge - the Sun held, each planet put down at its aphelion moving across, and left to the rules', start: fifty, space: plane(415), level: 'field',
-    look: panelLook(72, 400, 138, [52, 52], { colours: ['#4aa8eb', '#9a9a9a', '#e8d3a0', '#4a90e2', '#c1440e'], rings: ['#f0b429', '#9a9a9a', '#e8d3a0', '#4a90e2', '#c1440e'] }), clock: { until: (138 + 72 * 400) * K },
-    sources: [point('the Sun', 0, 0, M_OLD), point('Mercury', 14.52, -1.041, 4.0799e-8, [-0.001958, -0.014375]), point('Venus', 22.712, -0.932, 6.0158e-7, [-0.000806, -0.012931]), point('the Earth', 31.749, -0.785, 7.3814e-7, [-0.000417, -0.010889]), point('Mars', 51.996, -0.589, 7.9311e-8, [-0.000153, -0.008181])] },
+    look: panelLook2(72, 400, 138, [52, 52], { colours: ['#4aa8eb', '#9a9a9a', '#e8d3a0', '#4a90e2', '#c1440e'], rings: ['#f0b429', '#9a9a9a', '#e8d3a0', '#4a90e2', '#c1440e'] }), clock: { until: (138 + 72 * 400) * K },
+    sources: [point2('the Sun', 0, 0, M_OLD), point2('Mercury', 14.52, -1.041, 4.0799e-8, [-0.001958, -0.014375]), point2('Venus', 22.712, -0.932, 6.0158e-7, [-0.000806, -0.012931]), point2('the Earth', 31.749, -0.785, 7.3814e-7, [-0.000417, -0.010889]), point2('Mars', 51.996, -0.589, 7.9311e-8, [-0.000153, -0.008181])] },
   { id: 'lattice.ball.2d', group: 'Space', name: 'The ball a body is, in two dimensions', about: 'One point and its exits walked a step a tick, seen in two dimensions: every place first reached at r is a shell, and everything within R steps is the ball - the lattice\'s own exits, the last component dropped', space: cube(11, 'open'), rules: ['/c'], look: { film: { kind: 'ball', D: 2, R: 5, per: 40, hold: 2, geometry: 'EVEN24' } }, clock: { until: (5 + 1 + 2) * 40 - 1, speed: 40 } },
   { id: 'lattice.ball.3d', group: 'Space', name: 'The ball a body is, in three', about: 'One point and the lattice\'s exits walked a step a tick: every place first reached at r is a shell, and everything within R steps is the ball, turning once round', space: cube(11, 'open'), rules: ['/c'], look: { film: { kind: 'ball', D: 3, R: 4, per: 40, hold: 2, geometry: 'EVEN24' } }, clock: { until: (4 + 1 + 2) * 40 - 1, speed: 40 } },
   // ---- Galaxies ----
