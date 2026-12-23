@@ -233,6 +233,27 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         { kind: 'computed', because: 'Gauss, in a box whose ends are joined', says: `Φ(R) = Φ₀ (1 − (2R+1)³/${N}³): Φ₀ = ${g1.map(x => f(x.phi)).join(', ')} for R ${g1.map(x => x.R).join(', ')}, within ${f(spread * 100, 2)}%`, work: [], notes: ['In a box whose ends are joined, what is sent has to come back: the whole box takes it, a little at every point. In open space the box is endless, and Φ is simply the same through every sphere.'] },
       ],
     })
+    const sent = .01 * W, worth = A1.R.map((R, i) => ({ R, m: A1.outflow[i] / sent }))
+    out.push({
+      id: 'gravity.mass', asks: 'A source only says how often it sends a ray, and which ways. What is that worth to everything around it, through a shell at R?', rules: ids, stands: true, notes: [],
+      line: '\\bar{m}\\paren{\\bar{R}} = \\frac{\\Phi\\paren{\\bar{R}}}{l.choose\\paren{\\bar{m}_{x·l.DEG}}} \\aside{what gets through the shell at R, of what it sends}',
+      says: `what it sends a tick, b × ${W} ways, less what the vacuum round it takes back before the shell: ${worth.map(x => `${f(x.m, 3)} at R ${x.R}`).join(', ')}`,
+      steps: [
+        { kind: 'rule', because: '(G/S.1) Emission', says: `a source of brightness b lights each of its ${W} ways with chance b a tick: l.choose(m_x·l.DEG) = b · ${W} rays a tick`, work: [], notes: ['That\'s the free parameter a source is given: which ways, and how often each.'] },
+        { kind: 'theorem', because: 'outflow.kept', says: 'what crosses each shell round it a tick', work: [], notes: [], derive: 'outflow.kept' },
+        { kind: 'computed', because: `brightness .01, box ${N}`, says: worth.map((x, i) => `R ${x.R}: ${f(A1.outflow[i])} / ${f(sent)} = ${f(x.m, 3)}`).join(', '), work: [], notes: [`Up close the vacuum round it still takes some back. Further out it falls as 1 − (2R+1)³/${N}³: in a box whose ends are joined, what is sent has to come back through the box. The next theorem takes that out.`] },
+      ],
+    })
+    out.push({
+      id: 'gravity.saturation', asks: 'And with the space round it taken out of it: what is a body worth once R no longer matters?', rules: ids, stands: spread < .03, notes: [],
+      line: `\\bar{m} = \\lim_{R \\to \\infty} \\bar{m}\\paren{\\bar{R}} = ${f(phi / sent, 3)} \\aside{of every ray it sends}`,
+      says: `${f(phi / sent, 3)} of every ray it sends gets out for good, the same through every shell past the first few steps, and the same for twice the brightness (${f(phi2 / phi, 4)}×)`,
+      steps: [
+        { kind: 'theorem', because: 'gravity.mass', says: 'what gets through the shell at R', work: [], notes: [], derive: 'gravity.mass' },
+        { kind: 'theorem', because: 'count.screened', says: 'past a few steps the vacuum takes nothing back that it wouldn\'t anyway', work: [], notes: [], derive: 'count.screened' },
+        { kind: 'computed', because: 'with the box taken out (Gauss)', says: `Φ₀ / (b · ${W}) = ${f(phi)} / ${f(sent)} = ${f(phi / sent, 3)}, within ${f(spread * 100, 2)}% for R ${g1.map(x => x.R).join(', ')}`, work: [], notes: ['So past a few steps the spatial structure round it stops mattering, and a body is worth a fixed share of what it sends. That\'s the mass Newton\'s law below is in.'] },
+      ],
+    })
     const rows = [6, 8].flatMap(dx => [20].map(N2 => { const g = mixed(n.pairs, dx, B); return g === undefined ? [] : [{ dx, N: N2, g, e: images(dx, N2), G: g * dx * dx / images(dx, N2) / (W * W) }] })).flat()
     const none = (dx: number) => n.pairs.find(p => p.dx === dx && p.A === '0' && p.B === '0')
     if (rows.length === 2) {
