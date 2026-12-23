@@ -14,14 +14,15 @@
  */
 import type { Ink2D } from './Looks.ts'
 import { short } from './Waiting.ts'
+import { box3, carried3, held3, type Body3, type Box3 } from '../physics/Carry3.ts'
 import { carried, carriedOf, heldField, type Carried, type Law } from '../physics/Carry.ts'
 import { law as lawOf, lawRuns, type Numbers } from '../physics/Derivation.ts'
 import { write, type Theory } from '../ray/Program.ts'
 import numbers from '../derivations/G.json' with { type: 'json' }
 const G = 4.30091e-6 // kpc (km/s)² per sun
 export const PER_KPC = 6 / 2.6, KMS_PER_KPC_MYR = 1.0227e-3
-export type Star = { x: number, y: number, vx: number, vy: number, tag: number, g: number, m: number }
-export type Laid = { stars: Star[], galaxies: { x: number, y: number, vx: number, vy: number, mass: number, edge: number }[], sun: number }
+export type Star = { x: number, y: number, vx: number, vy: number, tag: number, g: number, m: number, z?: number, vz?: number }
+export type Laid = { stars: Star[], galaxies: { x: number, y: number, vx: number, vy: number, mass: number, edge: number, z?: number, vz?: number, turn?: number[][] }[], sun: number }
 export const rng = (seed: number) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 export const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(Math.max(1e-12, r()))) * Math.cos(2 * Math.PI * r())
 /** An exponential disc's radius, drawn: R = -Rd ln(u1 u2) is a gamma(2) draw, the surface density's own. */
@@ -102,41 +103,98 @@ export function lawFor(n: Numbers | undefined): Law {
 export const LAW: Law = lawFor(numbers as Numbers)
 /** The film's law for these rules: off G's numbers when they are G's rules as written, else from their own runs. */
 export const lawOfRules = (theory?: Theory) => !theory || write.theory(theory) === (numbers as Numbers).text ? LAW : lawFor(lawRuns(theory))
+/**
+ * HOW THE TWO DISCS LIE, as measured, in the frame of their orbit: x from the Milky Way to Andromeda as they are now, y along
+ * Andromeda's motion across that line, z the orbit's turning (the frame the old film ran their orbit in, collision.orbit).
+ * Andromeda's place and motion about the Galaxy's middle: van der Marel et al. 2012 (ApJ 753, 8): (-378.9, 612.7, -283.1) kpc,
+ * (66.1, -76.3, 45.1) km/s. Its disc: at RA 10.6847°, Dec 41.2690°, the long axis at 37.7° east of north, tilted 77.5° to us,
+ * the north-west side near and the north-east side going away (Walterbos & Kennicutt 1987; Chemin et al. 2009). The Milky Way's
+ * disc is the Galaxy's own plane, turning clockwise seen from its north pole. Each disc's turn: the columns are where its own x, y
+ * and z (its turning, its stars going round anticlockwise about it, or clockwise for the Milky Way's) point.
+ */
+const DISCS = (() => {
+  const d = Math.PI / 180, cr = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  const unit = (a: number[]) => { const l = Math.hypot(...a); return a.map(x => x / l) }, add = (a: number[], b: number[], k = 1) => a.map((x, i) => x + k * b[i])
+  // from the sky's north, east and line of sight at Andromeda to the Galaxy's x (to its middle), y (its turning's way), z (its north)
+  const ra = 10.6847 * d, de = 41.2690 * d, pa = 37.7 * d, inc = 77.5 * d
+  const los = [Math.cos(de) * Math.cos(ra), Math.cos(de) * Math.sin(ra), Math.sin(de)], E = [-Math.sin(ra), Math.cos(ra), 0], N = [-Math.sin(de) * Math.cos(ra), -Math.sin(de) * Math.sin(ra), Math.cos(de)]
+  const ICRS = [[-0.0548755604, -0.8734370902, -0.4838350155], [0.4941094279, -0.4448296300, 0.7469822445], [-0.8676661490, -0.1980763734, 0.4559837762]], gal = (v: number[]) => ICRS.map(r => dot(r, v))
+  const long = add(N.map(x => x * Math.cos(pa)), E, Math.sin(pa)), far = add(N.map(x => -x * Math.sin(pa)), E, Math.cos(pa)), across = add(far.map(x => x * Math.cos(inc)), los, Math.sin(inc))
+  const spin = gal(unit(cr(long, across))), major = gal(long)
+  // the orbit's frame
+  const r = [-378.9, 612.7, -283.1], v = [66.1, -76.3, 45.1], X = unit(r), Y = unit(add(v, X, -dot(v, X))), Z = cr(X, Y), into = (a: number[]) => [dot(X, a), dot(Y, a), dot(Z, a)]
+  const cols = (a: number[], b: number[], c: number[]) => [0, 1, 2].map(i => [a[i], b[i], c[i]])
+  return { milkyway: cols(into([1, 0, 0]), into([0, 1, 0]), into([0, 0, 1])), andromeda: cols(into(major), into(cr(spin, major)), into(spin)) }
+})()
+const turned = (R: number[][], x: number, y: number) => [R[0][0] * x + R[0][1] * y, R[1][0] * x + R[1][1] * y, R[2][0] * x + R[2][1] * y]
 /** The galaxies of a film, laid, and set going. */
-export function lay(film: string, n = 60000, seed = 7, law: Law = LAW): Laid & { law: Law, meshes: Carried[], whole?: Carried, past: Carried, pull?: Float64Array } {
-  const r = rng(seed), stars: Star[] = [], galaxies: Laid['galaxies'] = [], launch: { k: number, sigma: number[], m: number, sense: number, at: number[], v: number[], ci: number }[] = []
+export function lay(film: string, n = 60000, seed = 7, law: Law = LAW): Laid & { law: Law, meshes: Carried[], whole?: Carried, past: Carried, pull?: Float64Array, three?: { meshes: Box3[], whole: Box3 } } {
+  const r = rng(seed), stars: Star[] = [], galaxies: Laid['galaxies'] = [], launch: { k: number, sigma: number[], m: number, sense: number, at: number[], v: number[], ci: number, lx: number, ly: number }[] = []
   const edge = film.startsWith('andromeda') ? 25 : 16.5
-  const add = (which: Parameters<typeof layGalaxy>[0], at: number[], v: number[], tilt = 0, count = n) => {
+  const add = (which: Parameters<typeof layGalaxy>[0], at: number[], v: number[], tilt = 0, count = n, turn?: number[][]) => {
     const sense = which.startsWith('milkyway') ? -1 : 1, laid = layGalaxy(which, count, r).filter(s => Math.hypot(s.x, s.y) < (which.startsWith('andromeda') ? 25 : 16.5))
     const massOf = which.startsWith('milkyway') ? (MW.thin[0] + MW.thick[0] + MW.bar) * 1e10 : (M31.disc + M31.bulge) * 1e10, old = laid.filter(s => s.m > 0).length, g = galaxies.length
-    galaxies.push({ x: at[0], y: at[1], vx: v[0], vy: v[1], mass: massOf, edge: which.startsWith('andromeda') ? 25 : 16.5 })
+    galaxies.push({ x: at[0], y: at[1], vx: v[0], vy: v[1], mass: massOf, edge: which.startsWith('andromeda') ? 25 : 16.5, ...(turn ? { z: 0, vz: 0, turn } : {}) })
     const ci = Math.cos(tilt * Math.PI / 180)
-    for (const s of laid) { launch.push({ k: stars.length, sigma: s.sigma, m: s.m, sense, at, v, ci }); stars.push({ x: at[0] + s.x, y: at[1] + s.y * ci, vx: 0, vy: 0, tag: s.tag, g, m: s.m ? massOf / old : 0 } as Star) }
+    for (const s of laid) {
+      launch.push({ k: stars.length, sigma: s.sigma, m: s.m, sense, at, v, ci, lx: s.x, ly: s.y })
+      if (turn) { const p = turned(turn, s.x, s.y); stars.push({ x: at[0] + p[0], y: at[1] + p[1], z: p[2], vx: 0, vy: 0, vz: 0, tag: s.tag, g, m: s.m ? massOf / old : 0 }) }
+      else stars.push({ x: at[0] + s.x, y: at[1] + s.y * ci, vx: 0, vy: 0, tag: s.tag, g, m: s.m ? massOf / old : 0 } as Star)
+    }
   }
   if (film.startsWith('collision')) {
     // the two whole bodies where the old film handed them over (collision.orbit): 95 kpc apart, closing at 201 km/s and 27 across - about their middle
     const m1 = (MW.thin[0] + MW.thick[0] + MW.bar), m2 = M31.disc + M31.bulge, sep = [59.63, 74.21], vel = [-200.83, -26.56], f1 = m2 / (m1 + m2), f2 = m1 / (m1 + m2)
-    add(film.endsWith('measured') ? 'milkyway.measured' : 'milkyway', [-sep[0] * f1, -sep[1] * f1], [-vel[0] * f1, -vel[1] * f1], 0, Math.round(n / 2))
-    add(film.endsWith('measured') ? 'andromeda.measured' : 'andromeda', [sep[0] * f2, sep[1] * f2], [vel[0] * f2, vel[1] * f2], 0, Math.round(n / 2))
+    // each disc at its own measured angle to the orbit (DISCS); the camera looks down on the orbit
+    add(film.endsWith('measured') ? 'milkyway.measured' : 'milkyway', [-sep[0] * f1, -sep[1] * f1], [-vel[0] * f1, -vel[1] * f1], 0, Math.round(n / 2), DISCS.milkyway)
+    add(film.endsWith('measured') ? 'andromeda.measured' : 'andromeda', [sep[0] * f2, sep[1] * f2], [vel[0] * f2, vel[1] * f2], 0, Math.round(n / 2), DISCS.andromeda)
   } else add(film as Parameters<typeof layGalaxy>[0], [0, 0], [0, 0])
   // the Sun: a star 8.2 kpc out on the Milky Way's -x side
   let sun = -1
-  if (film.startsWith('milkyway') || film.startsWith('collision')) { const g = galaxies[0]; sun = stars.length; launch.push({ k: sun, sigma: [0, 1], m: 0, sense: -1, at: [g.x, g.y], v: [g.vx, g.vy], ci: 1 }); stars.push({ x: g.x - MW.sun, y: g.y, vx: 0, vy: 0, tag: 0, g: 0, m: 0 } as Star) }
+  if (film.startsWith('milkyway') || film.startsWith('collision')) { const g = galaxies[0]; sun = stars.length; launch.push({ k: sun, sigma: [0, 1], m: 0, sense: -1, at: [g.x, g.y], v: [g.vx, g.vy], ci: 1, lx: -MW.sun, ly: 0 })
+    if (g.turn) { const p = turned(g.turn, -MW.sun, 0); stars.push({ x: g.x + p[0], y: g.y + p[1], z: p[2], vx: 0, vy: 0, vz: 0, tag: 0, g: 0, m: 0 }) } else stars.push({ x: g.x - MW.sun, y: g.y, vx: 0, vy: 0, tag: 0, g: 0, m: 0 } as Star) }
   // the pair's box spans both as they swing apart; one galaxy's is its own
   const wide = galaxies.length > 1 ? 1.25 * (Math.hypot(galaxies[0].x - galaxies[1].x, galaxies[0].y - galaxies[1].y) + 2 * edge) : 1.25 * edge
-  const l = { law, stars, galaxies, sun, meshes: galaxies.map(g => carriedOf(1.25 * g.edge, law)), whole: galaxies.length > 1 ? carriedOf(wide, law) : undefined, past: carriedOf(wide, law) }
-  // set going: each star circling at its own galaxy's pull where it is (the field's, not a guess), less the drift of the stir that is measured
-  const own = galaxies.map((g, i) => { const c = carriedOf(1.25 * g.edge, law); return heldField(l.stars, c, carriedOf(1.25 * g.edge, law), law.a0 ?? 0, carried(l.stars, c, i, g.x, g.y), g.x, g.y) })
+  const l0 = { law, stars, galaxies, sun, meshes: galaxies.map(g => carriedOf(1.25 * g.edge, law)), whole: galaxies.length > 1 ? carriedOf(wide, law) : undefined, past: carriedOf(wide, law) }
+  const three = galaxies[0].turn ? { meshes: galaxies.map(g => box3(1.25 * g.edge, law.G)), whole: box3(wide, law.G) } : undefined
+  const l = { ...l0, three }
+  // set going: each star circling at its own galaxy's pull where it is (the field's, not a guess), less the drift of the stir that is
+  // measured; a disc at an angle feels it in its own plane
+  const own = galaxies.map((g, i) => {
+    if (g.turn) { const b = box3(1.25 * g.edge, law.G), o = [g.x, g.y, 0], out = new Float64Array(3 * stars.length); carried3(stars as Body3[], b, o, i, out); held3(stars as Body3[], b, law.a0 ?? 0, o, out)
+      const T = g.turn, a = new Float64Array(2 * stars.length); for (let k = 0; k < stars.length; k++) for (let c = 0; c < 2; c++) a[2 * k + c] = T[0][c] * out[3 * k] + T[1][c] * out[3 * k + 1] + T[2][c] * out[3 * k + 2]; return a }
+    const c = carriedOf(1.25 * g.edge, law); return heldField(l.stars, c, carriedOf(1.25 * g.edge, law), law.a0 ?? 0, carried(l.stars, c, i, g.x, g.y), g.x, g.y) })
   for (const q of launch) {
-    const s = stars[q.k], g = galaxies[s.g], x = s.x - q.at[0], y = (s.y - q.at[1]) / q.ci, R = Math.max(.05, Math.hypot(x, y)), a = own[s.g], ar = -(a[2 * q.k] * x + a[2 * q.k + 1] * y / q.ci) / R
+    const s = stars[q.k], g = galaxies[s.g], x = q.lx, y = q.ly, R = Math.max(.05, Math.hypot(x, y)), a = own[s.g], ar = -(a[2 * q.k] * x + a[2 * q.k + 1] * y / (g.turn ? 1 : q.ci)) / R
     const vc = Math.sqrt(Math.max(0, ar * R)), sR = q.k === sun ? 0 : q.sigma[0] * Math.exp(-(R - MW.sun) / q.sigma[1]) * (q.m ? 1 : .3)
     const sp = Math.min(sR, .7 * vc), vphi = Math.sqrt(Math.max(0, vc * vc - sp * sp)) + (sp ? gauss(r) * sp / Math.SQRT2 : 0), vr = sp ? gauss(r) * sp : 0, ux = x / R, uy = y / R
-    s.vx = g.vx + vr * ux - q.sense * vphi * uy; s.vy = g.vy + (vr * uy + q.sense * vphi * ux) * q.ci
+    const vx = vr * ux - q.sense * vphi * uy, vy = vr * uy + q.sense * vphi * ux
+    if (g.turn) { const w = turned(g.turn, vx, vy); s.vx = g.vx + w[0]; s.vy = g.vy + w[1]; s.vz = w[2] } else { s.vx = g.vx + vx; s.vy = g.vy + vy * q.ci }
   }
   return l
 }
+/** The same tick with the stars in space: each galaxy's own cube goes with it, one cube about both holds the part past Newton. */
+function step3(l: ReturnType<typeof lay>, dt: number) {
+  const k = dt * KMS_PER_KPC_MYR, S = l.stars as (Star & Body3 & { vz: number })[], { meshes, whole } = l.three!, a0 = l.law.a0 ?? 0
+  const all = () => {
+    const out = new Float64Array(3 * S.length); l.galaxies.forEach((g, i) => carried3(S, meshes[i], [g.x, g.y, g.z ?? 0], i, out))
+    let mx = 0, my = 0, mz = 0, mm = 0; for (const g of l.galaxies) { mx += g.x * g.mass; my += g.y * g.mass; mz += (g.z ?? 0) * g.mass; mm += g.mass } const o = [mx / mm, my / mm, mz / mm]
+    carried3(S, whole, o); held3(S, whole, a0, o, out)
+    // each galaxy's own cube reads the other's pull a little off from what it sends back: what the bodies would gain together that
+    // way is the cubes' error, not the law's, so it is taken out
+    const a = [0, 0, 0]; let m = 0; S.forEach((s, i) => { if (s.m) { for (let c = 0; c < 3; c++) a[c] += s.m * out[3 * i + c]; m += s.m } })
+    for (let i = 0; i < S.length; i++) for (let c = 0; c < 3; c++) out[3 * i + c] -= a[c] / m
+    return out
+  }
+  if (!l.pull) l.pull = all()
+  let p = l.pull; S.forEach((s, i) => { s.vx += p[3 * i] * k / 2; s.vy += p[3 * i + 1] * k / 2; s.vz += p[3 * i + 2] * k / 2; s.x += s.vx * k; s.y += s.vy * k; s.z += s.vz * k })
+  l.galaxies.forEach((g, gi) => { let x = 0, y = 0, z = 0, m = 0; for (const s of S) if (s.g === gi && s.m && Math.hypot(s.x - g.x, s.y - g.y, s.z - (g.z ?? 0)) < g.edge) { x += s.x * s.m; y += s.y * s.m; z += s.z * s.m; m += s.m } if (m) { g.x = x / m; g.y = y / m; g.z = z / m } })
+  p = l.pull = all()
+  S.forEach((s, i) => { s.vx += p[3 * i] * k / 2; s.vy += p[3 * i + 1] * k / 2; s.vz += p[3 * i + 2] * k / 2 })
+}
 /** A tick of `dt` Myr, leapfrog: every star kicked by every galaxy's pull (each on a mesh that goes with it), drifted, kicked again. */
 export function step(l: ReturnType<typeof lay>, dt: number) {
+  if (l.three) return step3(l, dt)
   const k = dt * KMS_PER_KPC_MYR, all = () => { const out = new Float64Array(l.stars.length * 2); l.galaxies.forEach((g, i) => { const p = carried(l.stars, l.meshes[i], i, g.x, g.y); for (let j = 0; j < out.length; j++) out[j] += p[j] })
     // the part past Newton, held in the vacuum: off all the bodies' g_N together, on one box about their middle
     let mx = 0, my = 0, mm = 0; for (const g of l.galaxies) { mx += g.x * g.mass; my += g.y * g.mass; mm += g.mass } mx /= mm; my /= mm
