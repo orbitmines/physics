@@ -691,3 +691,9 @@ Asked: empty vacuum already holds 58% of its points, so every response is linear
 Asked: is g = g_N(1 + a0/g), read as g² = g_N·g + g_N·a0 (the store fills where the source's rays land, in proportion to what is already held plus the vacuum's growth a0, emptied two at a time), the intended reading?
 
 > "I think so. I feel like youre not actually searching in a directed way. Do that now keeping all my notes in mind keep me up to date."
+
+The user, 12-23, again on what yields the rotation curves:
+
+> "He'res once again my suggestions on what yields the rotation curves, acceleration drives more acceleration recursively, and the effect is the boundary of the vacuum with the body trying to expand , unable to expand since there's a body in the way the interaction happens there and cascades -> more vacuum more of this effect."
+
+Read: the vacuum at a body's boundary tries to expand (creation, handing space back); the body is in the way, so it cannot; that blocked expansion is the interaction, and it cascades: it makes more vacuum, which makes more of the effect. The recursion (acceleration driving more acceleration) is that cascade. The search follows this directly from here on.
