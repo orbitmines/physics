@@ -717,3 +717,15 @@ Read: the vacuum at a body's boundary tries to expand (creation, handing space b
   held and lit by a level with no slope (the box's raise). No outward cascade: the chain stops at B.
 - The test bodies' push was dominated by their pushes on each other (±1.8e-3 a tick with no source at all): to be redone with one
   test body a run.
+
+## 2026-12-23: report 11's questions
+
+Asked: when a body blocks the vacuum's expansion, G/2 skips creation there that tick and nothing passes on. Where should the blocked expansion go (handed on outward, retried next door, or measure both)?
+
+> "It would always be the edge of the vacuum and ofc real bodies dont emit every tick which is important for you to consider. But it could be the outward circle of the ball around a bodyy. But ofc we dont emit always so this would still be taken into account and a vacuum would still have its effect close to a body, and the more vacuum there is the more this might happen maybe?"
+
+Asked: should handing on fall out of `x.unfold if x.lights_around` as written, or is G/2 read differently?
+
+> "Properly read my previous message"
+
+Read: no new rule and no handing on; it is the interaction as stated before ("the boundary of the vacuum with the body trying to expand, unable to expand since there's a body in the way the interaction happens there and cascades -> more vacuum more of this effect"). What the search left out: a real body does not emit every tick. In the ticks it is dark, the vacuum at the outward circle of the ball round the body expands; in the ticks it sends, that expansion is in its way. A steady brightness (the field's b, the same every tick) averages exactly that away. So: sources that send on some ticks only (`when`), read tick by tick at the outward circle, and whether more vacuum there gives more of the effect.
