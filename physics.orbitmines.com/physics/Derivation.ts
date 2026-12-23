@@ -116,6 +116,21 @@ function mixed(ps: Pair[], dx: number, b: string) {
 }
 
 /** The theorems, from the rules and the numbers their runs gave. */
+/**
+ * The law a body carries, as the runs of a theory found it (the same numbers its theorems are written from): how much of what a
+ * body sends goes on through each sphere round it (`kept`, 1 at every R where nothing is lost on the way; else as far as it goes,
+ * `reach`), and how hard it pulls, `G` a tick, a mass being the rays a body sends a tick. Undefined where the runs are not there.
+ */
+export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi: number[], R: number[] } | undefined {
+  const A1 = n.alone.find(a => a.bright === '.01'), W = n.vacuum.DEG; if (!A1) return
+  const N = A1.N, g = A1.R.map((R, i) => ({ R, phi: A1.outflow[i] / (1 - (2 * R + 1) ** 3 / N ** 3) })).filter(x => x.R >= 3)
+  const mean = g.reduce((s, x) => s + x.phi, 0) / g.length, kept = g.every(x => Math.abs(x.phi / mean - 1) < .03)
+  // where it is not kept: how far it goes, off how it falls from the first sphere to the last
+  const fall = Math.log(g[0].phi / g.at(-1)!.phi) / (g.at(-1)!.R - g[0].R), reach = kept || !(fall > 0) ? Infinity : 1 / fall
+  const Gs = [6, 8].map(dx => { const m = mixed(n.pairs, dx, B); return m === undefined ? undefined : m * dx * dx / images(dx, 20) / (W * W) }).filter((x): x is number => x !== undefined)
+  if (!Gs.length) return
+  return { G: Gs.reduce((a, b) => a + b, 0) / Gs.length, kept, reach, phi: g.map(x => x.phi), R: g.map(x => x.R) }
+}
 export function theorems(theory: Theory, n: Numbers): Found[] {
   const ids = theory.rules.map(r => r.id), vac = ids.filter(id => !/^\/S/.test(id)), out: Found[] = [], W = n.vacuum.DEG
   const eq = equation(theory)

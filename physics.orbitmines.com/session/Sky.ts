@@ -7,12 +7,15 @@
  * the dust along each arm's inner edge (Vallée 2014) - or, for the films that are not "measured", the plain exponential disc
  * and bulge. Andromeda from Geehan et al. 2006, seen at 77°, its long axis at 38°.
  *
- * Every star then moves as these rules move a body: pulled by what its galaxy's baryons deliver, Newton's (derivations/G.md,
- * gravity.newton) - the mass inside its radius over the radius squared - launched circling at that pull with the stir that is
+ * Every star then moves as these rules move a body: pulled by what every other star sends, carried from place to place by the
+ * law the theory's own runs found (physics/Carry.ts, derivations/G.json: all of it goes on through every sphere) - launched circling at that pull with the stir that is
  * measured (σ_R), and integrated tick by tick. Two galaxies pull each other, and every star, the same way. Nothing holds a
  * galaxy together but its own stars: where the rules give no flat curve, the outer disc circles slower than it is seen to.
  */
 import type { Ink2D } from './Looks.ts'
+import { carried, carriedOf, type Carried, type Law } from '../physics/Carry.ts'
+import { law as lawOf, type Numbers } from '../physics/Derivation.ts'
+import numbers from '../derivations/G.json' with { type: 'json' }
 const G = 4.30091e-6 // kpc (km/s)² per sun
 export const PER_KPC = 6 / 2.6, KMS_PER_KPC_MYR = 1.0227e-3
 export type Star = { x: number, y: number, vx: number, vy: number, tag: number, g: number, m: number }
@@ -80,50 +83,11 @@ function layGalaxy(which: 'milkyway' | 'milkyway.measured' | 'andromeda' | 'andr
  * mesh against -G m / √(d² + ε²) - the derived law (gravity.newton), softened over a cell - summed by Fourier transform on a
  * mesh twice as wide, so nothing wraps; a star off the mesh is pulled by the mesh's whole mass at its middle.
  */
-const MESH = 128
-function fft(re: Float64Array, im: Float64Array, n: number, inverse: boolean) {
-  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t } }
-  for (let len = 2; len <= n; len <<= 1) { const a = (inverse ? 2 : -2) * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a)
-    for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const p = i + k, q = p + len / 2, tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr; re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti; const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr } } }
-}
-function fft2(re: Float64Array, im: Float64Array, n: number, inverse: boolean) {
-  const r = new Float64Array(n), m = new Float64Array(n)
-  for (let y = 0; y < n; y++) { const o = y * n; r.set(re.subarray(o, o + n)); m.set(im.subarray(o, o + n)); fft(r, m, n, inverse); re.set(r, o); im.set(m, o) }
-  for (let x = 0; x < n; x++) { for (let y = 0; y < n; y++) { r[y] = re[y * n + x]; m[y] = im[y * n + x] } fft(r, m, n, inverse); for (let y = 0; y < n; y++) { re[y * n + x] = r[y]; im[y * n + x] = m[y] } }
-  if (inverse) { const k = 1 / (n * n); for (let i = 0; i < n * n; i++) { re[i] *= k; im[i] *= k } }
-}
-export type Mesh = { half: number, cell: number, kre: Float64Array, kim: Float64Array, g: number }
-/** A mesh `half` wide either side of its middle, the law's constant `g` in the units the stars are laid in. */
-export function meshOf(half: number, g = G): Mesh {
-  const n = 2 * MESH, cell = 2 * half / MESH, eps = cell, kre = new Float64Array(n * n), kim = new Float64Array(n * n)
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (x < MESH ? x : x - n) * cell, dy = (y < MESH ? y : y - n) * cell; kre[y * n + x] = -g / Math.sqrt(dx * dx + dy * dy + eps * eps) }
-  fft2(kre, kim, n, false); return { half, cell, kre, kim, g }
-}
-/** Every star's pull, (km/s)² a kpc, from the stars that have mass (only those of galaxy `only`, if given), the mesh's middle at (ox, oy). */
-export function pulls(l: Pick<Laid, 'stars'>, mesh: Mesh, only = -1, ox = 0, oy = 0) {
-  const n = 2 * MESH, { half, cell } = mesh, re = new Float64Array(n * n), im = new Float64Array(n * n), stars = l.stars, out = new Float64Array(stars.length * 2)
-  let M = 0, Mx = 0, My = 0
-  for (let k = 0; k < stars.length; k++) { const s = stars[k]; if (!s.m || (only >= 0 && s.g !== only)) continue; const x = s.x - ox, y = s.y - oy; M += s.m; Mx += s.m * x; My += s.m * y
-    const fx = (x + half) / cell - .5, fy = (y + half) / cell - .5, x0 = Math.floor(fx), y0 = Math.floor(fy), wx = fx - x0, wy = fy - y0
-    if (x0 < 0 || y0 < 0 || x0 >= MESH - 1 || y0 >= MESH - 1) continue
-    const o = y0 * n + x0; re[o] += s.m * (1 - wx) * (1 - wy); re[o + 1] += s.m * wx * (1 - wy); re[o + n] += s.m * (1 - wx) * wy; re[o + n + 1] += s.m * wx * wy }
-  fft2(re, im, n, false)
-  const kre = mesh.kre, kim = mesh.kim; for (let i = 0; i < n * n; i++) { const a = re[i], b = im[i]; re[i] = a * kre[i] - b * kim[i]; im[i] = a * kim[i] + b * kre[i] }
-  fft2(re, im, n, true)
-  // the pull on the mesh's own points, then each star's from the four round it
-  const gx = new Float64Array(MESH * MESH), gy = new Float64Array(MESH * MESH)
-  for (let y = 1; y < MESH - 1; y++) for (let x = 1; x < MESH - 1; x++) { gx[y * MESH + x] = -(re[y * n + x + 1] - re[y * n + x - 1]) / (2 * cell); gy[y * MESH + x] = -(re[(y + 1) * n + x] - re[(y - 1) * n + x]) / (2 * cell) }
-  const cx = M ? Mx / M : 0, cy = M ? My / M : 0
-  for (let k = 0; k < stars.length; k++) {
-    const s = stars[k], x = s.x - ox, y = s.y - oy, fx = (x + half) / cell - .5, fy = (y + half) / cell - .5, x0 = Math.floor(fx), y0 = Math.floor(fy)
-    if (x0 < 1 || y0 < 1 || x0 >= MESH - 2 || y0 >= MESH - 2) { const dx = cx - x, dy = cy - y, r = Math.hypot(dx, dy) || 1, a = mesh.g * M / (r * r); out[2 * k] = a * dx / r; out[2 * k + 1] = a * dy / r; continue }
-    const wx = fx - x0, wy = fy - y0, o = y0 * MESH + x0, a = (1 - wx) * (1 - wy), b = wx * (1 - wy), c = (1 - wx) * wy, d = wx * wy
-    out[2 * k] = a * gx[o] + b * gx[o + 1] + c * gx[o + MESH] + d * gx[o + MESH + 1]; out[2 * k + 1] = a * gy[o] + b * gy[o + 1] + c * gy[o + MESH] + d * gy[o + MESH + 1]
-  }
-  return out
-}
+/** The pull as the theory's own runs found it (derivations/G.json: what a body sends goes on through every sphere, and pulls at G), carried locally
+ * (physics/Carry.ts); in the films' units, where a sun's mass is what pulls at G_phys. */
+export const LAW: Law = { G, reach: lawOf(numbers as Numbers)?.reach ?? Infinity }
 /** The galaxies of a film, laid, and set going. */
-export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Mesh[], pull?: Float64Array } {
+export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Carried[], pull?: Float64Array } {
   const r = rng(seed), stars: Star[] = [], galaxies: Laid['galaxies'] = [], launch: { k: number, sigma: number[], m: number, sense: number, at: number[], v: number[], ci: number }[] = []
   const edge = film.startsWith('andromeda') ? 25 : 16.5
   const add = (which: Parameters<typeof layGalaxy>[0], at: number[], v: number[], tilt = 0, count = n) => {
@@ -142,9 +106,9 @@ export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Mesh[],
   // the Sun: a star 8.2 kpc out on the Milky Way's -x side
   let sun = -1
   if (film.startsWith('milkyway') || film.startsWith('collision')) { const g = galaxies[0]; sun = stars.length; launch.push({ k: sun, sigma: [0, 1], m: 0, sense: -1, at: [g.x, g.y], v: [g.vx, g.vy], ci: 1 }); stars.push({ x: g.x - MW.sun, y: g.y, vx: 0, vy: 0, tag: 0, g: 0, m: 0 } as Star) }
-  const l = { stars, galaxies, sun, meshes: galaxies.map(g => meshOf(1.25 * g.edge)) }
-  // set going: each star circling at its own galaxy's pull where it is (the mesh's, not a guess), less the drift of the stir that is measured
-  const own = galaxies.map((g, i) => pulls(l, meshOf(1.25 * g.edge), i, g.x, g.y))
+  const l = { stars, galaxies, sun, meshes: galaxies.map(g => carriedOf(1.25 * g.edge, LAW)) }
+  // set going: each star circling at its own galaxy's pull where it is (the field's, not a guess), less the drift of the stir that is measured
+  const own = galaxies.map((g, i) => carried(l.stars, carriedOf(1.25 * g.edge, LAW), i, g.x, g.y))
   for (const q of launch) {
     const s = stars[q.k], g = galaxies[s.g], x = s.x - q.at[0], y = (s.y - q.at[1]) / q.ci, R = Math.max(.05, Math.hypot(x, y)), a = own[s.g], ar = -(a[2 * q.k] * x + a[2 * q.k + 1] * y / q.ci) / R
     const vc = Math.sqrt(Math.max(0, ar * R)), sR = q.k === sun ? 0 : q.sigma[0] * Math.exp(-(R - MW.sun) / q.sigma[1]) * (q.m ? 1 : .3)
@@ -155,7 +119,7 @@ export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Mesh[],
 }
 /** A tick of `dt` Myr, leapfrog: every star kicked by every galaxy's pull (each on a mesh that goes with it), drifted, kicked again. */
 export function step(l: ReturnType<typeof lay>, dt: number) {
-  const k = dt * KMS_PER_KPC_MYR, all = () => { const out = new Float64Array(l.stars.length * 2); l.galaxies.forEach((g, i) => { const p = pulls(l, l.meshes[i], i, g.x, g.y); for (let j = 0; j < out.length; j++) out[j] += p[j] }); return out }
+  const k = dt * KMS_PER_KPC_MYR, all = () => { const out = new Float64Array(l.stars.length * 2); l.galaxies.forEach((g, i) => { const p = carried(l.stars, l.meshes[i], i, g.x, g.y); for (let j = 0; j < out.length; j++) out[j] += p[j] }); return out }
   if (!l.pull) l.pull = all()
   l.stars.forEach((s, i) => { s.vx += l.pull![2 * i] * k / 2; s.vy += l.pull![2 * i + 1] * k / 2; s.x += s.vx * k; s.y += s.vy * k })
   // where each galaxy is now: the middle of its stars within its own reach of where it was (its own mesh goes with it)
