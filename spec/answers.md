@@ -729,3 +729,19 @@ Asked: should handing on fall out of `x.unfold if x.lights_around` as written, o
 > "Properly read my previous message"
 
 Read: no new rule and no handing on; it is the interaction as stated before ("the boundary of the vacuum with the body trying to expand, unable to expand since there's a body in the way the interaction happens there and cascades -> more vacuum more of this effect"). What the search left out: a real body does not emit every tick. In the ticks it is dark, the vacuum at the outward circle of the ball round the body expands; in the ticks it sends, that expansion is in its way. A steady brightness (the field's b, the same every tick) averages exactly that away. So: sources that send on some ticks only (`when`), read tick by tick at the outward circle, and whether more vacuum there gives more of the effect.
+
+### 2026-12-23 — directed search A'-B': a source that does not send every tick (scratch `root6/Gt.ts`, `anG.py`; session 5da4e0b585)
+- G as is, field, vacuum ends, box 24, ball r 2, no test body. Steady b .15 / .3 / .6 against gated sources with the same mean
+  (.15): duty 1/2 (period 2, 8, 16), 1/3, 2/3, 1/4. Read at each phase of the cycle, shells 2-8, minus the empty box.
+- A' (the outward circle, tick by tick): on sending ticks the ball's rays block creation in the first shell outside it (made
+  -.029 below empty vacuum, period 16), and on dark ticks creation there comes back to the empty vacuum's rate within 2-3 ticks
+  (-.0005) and never above it. Shell 3 follows at a fifth of that; shell 4 carries a ripple of +-.0015.
+- B' (more vacuum than steady, and further out?): only at the first two shells. Mean creation deficit at shell 2: steady -.019,
+  duty 2/3 -.018, 1/2 -.015/-.016, 1/3 -.013, 1/4 -.010, and held there +.094 steady against +.030-.084 gated. From shell 4 out
+  the mean depends only on the mean sent: made +8.5e-5 +-5% and held +1.1e-3 at R 5-7 in every run. Gating leaves more vacuum
+  only where the steady source already did, and no further out than the steady one's 4 steps. (The coordinator's blink run
+  agrees: held from R 4 out the same to 4-5 digits on the field, and the same within +-.002 on the rays.)
+- Where it stops, in the rules: on a dark tick, G/2 `x.unfold if x.lights_around` reads only that tick's lit rays, so creation at
+  the circle cannot rise above the empty vacuum's rate. The space it makes is counted but read by no rule: the field's `space` is
+  written by two kernels and read by none (World: `density`). What a creation makes cannot, as written, make more creation or
+  more blocking, so "more vacuum, more of this effect" has nothing to act through in a box whose points are all there.
