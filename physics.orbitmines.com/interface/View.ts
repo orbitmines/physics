@@ -77,6 +77,7 @@ export class View {
   private strip = new StripStage()
   /** A world drawn as one of the old films was. */
   private reel = new FilmStage()
+  private reel2 = new FilmStage(this.reel)
   private told?: { setup: Setup, until: number }
   private sheet?: { texture: WebGLTexture, program: WebGLProgram }
   /** What it is a view of, for what draws it from the setup itself. */
@@ -232,7 +233,7 @@ export class View {
     const { gl, canvas } = this, ratio = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; this.dirty = true }
     if (!this.dirty && this.phase >= 1 || !w || !h) return; this.dirty = false; this.frame++
     gl.viewport(0, 0, w, h); gl.clearColor(.027, .027, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, this.look?.blend === 'add' ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA)
-    const areas = this.areas(); if (this.filmed) { this.reel.draw(this.look!.film!, this.space!, this.shown[0], this.told!.setup.sources, areas[0], ratio, w, h, this.told!.setup.theory); return this.sheetOut(this.reel.canvas) }
+    const areas = this.areas(); if (this.filmed) { this.reel.draw(this.look!.film!, this.space!, this.shown[0], this.told!.setup.sources, areas[0], ratio, w, h, this.told!.setup.theory); if (areas.length > 1 && this.shown[1]) { this.reel2.k = this.reel.k; this.reel2.x = this.reel.x; this.reel2.y = this.reel.y; this.reel2.draw(this.look!.film!, this.space!, this.shown[1], this.told!.setup.sources, areas[1], ratio, w, h, this.told!.setup.theory, true) } return this.sheetOut(this.reel.canvas) }
     if (this.stripped && painter(() => { this.dirty = true })) return this.film(areas[0], ratio, w, h); if (this.stripped) { gl.clearColor(.031, .035, .051, 1); gl.clear(gl.COLOR_BUFFER_BIT); return }
     for (let i = 0; i < areas.length; i++) {
       const vx = Math.round(areas[i].from * ratio), vw = Math.round(areas[i].to * ratio) - vx, M = this.onto(areas[i]), s = this.sides[i], [points, rays, lines] = this.programs; gl.viewport(vx, 0, vw, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(vx, 0, vw, h); const u = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n)
