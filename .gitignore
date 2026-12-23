@@ -6,6 +6,8 @@ __pycache__
 
 .claude
 _*.*
+# the Python package's modules (_G.py, __init__.py) are its code, not scratch
+!languages/physics.py/src/orbitmines_physics/_*.py
 probe*.ts
 search.ts
 SIMLOG

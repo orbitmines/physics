@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.orbitmines</groupId>
   <artifactId>physics</artifactId>
-  <version>0.0.1-test.3</version>
+  <version>0.0.1-test.4</version>
   <name>OrbitMines physics</name>
   <description>The OrbitMines physics theories (G, XOR, XOR+XOR) as runs: each gives the same world, ray for ray, in every language.</description>
   <url>https://orbitmines.com/physics</url>

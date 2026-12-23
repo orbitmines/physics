@@ -26,4 +26,4 @@ Each prints the world it ends with; the same as every other language gives:
 | XOR | 22845483 | 441 |
 | XOR+XOR | 1326899916 | 379 |
 
-Version 0.0.1-test.3. MIT License.
+Version 0.0.1-test.4. MIT License.

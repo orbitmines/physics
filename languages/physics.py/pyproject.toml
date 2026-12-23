@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orbitmines-physics"
-version = "0.0.1.dev3"
+version = "0.0.1.dev4"
 description = "The OrbitMines physics theories (G, XOR, XOR+XOR) as runs: each gives the same world, ray for ray, in every language."
 readme = "README.md"
 license = "MIT"

@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, registry-url: 'https://registry.npmjs.org' }
+      - name: npm new enough to publish as a trusted publisher (11.5.1 or later)
+        run: npm install -g npm@latest
       - name: check
         working-directory: languages/physics.ts
         run: |
@@ -26,10 +28,13 @@ jobs:
       - run: mkdir -p out && cd languages/physics.ts && npm pack --pack-destination ../../out
       - uses: actions/upload-artifact@v4
         with: { name: typescript, path: out }
-      - name: publish to npm
+      - name: publish to npm (as a trusted publisher when npm has one for this workflow, else with NPM_TOKEN; a test version under the tag test)
         if: github.event_name == 'push'
         working-directory: languages/physics.ts
-        run: npm view "@orbitmines/physics@$(cat ../VERSION)" version >/dev/null 2>&1 || npm publish --access public --provenance
+        run: |
+          v=$(cat ../VERSION)
+          if npm view "@orbitmines/physics@$v" version >/dev/null 2>&1; then echo "@orbitmines/physics@$v is on npm already"
+          else npm publish --access public --provenance --tag $(case "$v" in *-*) echo test ;; *) echo latest ;; esac); fi
         env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' }
   python:
     runs-on: ubuntu-latest

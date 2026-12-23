@@ -10,4 +10,4 @@ Every language's package of the theories, written by `npm run gen` in physics.or
 | com.orbitmines:physics | Maven Central | physics.java |
 | C, C++ | GitHub release | physics.c, physics.cpp |
 
-Version 0.0.1-test.3: change VERSION and push to main to release (.github/workflows/release.yml).
+Version 0.0.1-test.4: change VERSION and push to main to release (.github/workflows/release.yml).
