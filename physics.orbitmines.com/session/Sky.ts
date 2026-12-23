@@ -121,7 +121,12 @@ export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Carried
 }
 /** A tick of `dt` Myr, leapfrog: every star kicked by every galaxy's pull (each on a mesh that goes with it), drifted, kicked again. */
 export function step(l: ReturnType<typeof lay>, dt: number) {
-  const k = dt * KMS_PER_KPC_MYR, all = () => { const out = new Float64Array(l.stars.length * 2); l.galaxies.forEach((g, i) => { const p = carried(l.stars, l.meshes[i], i, g.x, g.y); for (let j = 0; j < out.length; j++) out[j] += p[j] }); return held(out, LAW.a0) }
+  const k = dt * KMS_PER_KPC_MYR, all = () => { const out = new Float64Array(l.stars.length * 2); l.galaxies.forEach((g, i) => { const p = carried(l.stars, l.meshes[i], i, g.x, g.y); for (let j = 0; j < out.length; j++) out[j] += p[j] }); held(out, LAW.a0)
+    // a body holds what it meets on its own, so the held pulls are not equal and opposite between bodies of unequal mass: what the
+    // bodies gain together is what the vacuum between them carries off, and the bodies' middle stays where it was
+    let ax = 0, ay = 0, m = 0; l.stars.forEach((s, i) => { if (s.m) { ax += s.m * out[2 * i]; ay += s.m * out[2 * i + 1]; m += s.m } })
+    if (m && l.galaxies.length > 1) { ax /= m; ay /= m; for (let i = 0; i < l.stars.length; i++) { out[2 * i] -= ax; out[2 * i + 1] -= ay } }
+    return out }
   if (!l.pull) l.pull = all()
   l.stars.forEach((s, i) => { s.vx += l.pull![2 * i] * k / 2; s.vy += l.pull![2 * i + 1] * k / 2; s.x += s.vx * k; s.y += s.vy * k })
   // where each galaxy is now: the middle of its stars within its own reach of where it was (its own mesh goes with it)
@@ -185,12 +190,13 @@ export function paintSky(shot: Shot, s0: Ink2D, W: number, H: number, i: number)
   const a = frameOf(shot, f0), b = frameOf(shot, f1), film = a.film
   if (!a.frame || !film.tags) { s.fillStyle = '#8a90a0'; s.font = '28px ui-sans-serif, system-ui, sans-serif'; s.textAlign = 'center'; s.fillText('laying the stars…', W / 2, H / 2); return }
   const A = a.frame, B = b.frame ?? A, at = (k: number, c: number) => A.xy[2 * k + c] + w * (B.xy[2 * k + c] - A.xy[2 * k + c]), tags = film.tags
-  const ez = shot.from_zoom < 1 ? 1 - (1 - smooth(t / .6)) * (1 - smooth(t / .6)) : e, across = Math.exp(Math.log(shot.from_zoom) + (Math.log(shot.to_zoom) - Math.log(shot.from_zoom)) * ez), px = H / across
+  const ez = shot.from_zoom < 1 ? 1 - (1 - smooth(t / .6)) * (1 - smooth(t / .6)) : e, zoom = Math.exp(Math.log(shot.from_zoom) + (Math.log(shot.to_zoom) - Math.log(shot.from_zoom)) * ez)
+  // two galaxies that swing out further than the shot was framed for are both kept in view: the camera draws back as they part
+  const [g1, g2] = A.galaxies, apart = shot.film.startsWith('collision') && g2 ? 1.6 * Math.hypot(g1.x - g2.x, g1.y - g2.y) * PER_KPC : 0, across = Math.max(zoom, apart), px = H / across
   const sun = film.sun, sx = sun >= 0 ? at(sun, 0) : 0, sy = sun >= 0 ? at(sun, 1) : 0
   // the film follows its galaxies' middle (the old films' camera), the Sun eased off the screen's middle in pixels
   let mx = 0, my = 0, mm = 0; for (const g of A.galaxies) { mx += g.x * g.mass; my += g.y * g.mass; mm += g.mass } mx = mx / mm * PER_KPC; my = my / mm * PER_KPC
-  if (shot.film.startsWith('collision')) { mx = 0; my = 0 }
-  const look = sun >= 0 ? shot.from_sun + (shot.to_sun - shot.from_sun) * e : 0, away = sun >= 0 ? (1 - look) * (H / shot.to_zoom) / px : 1
+  const look = sun >= 0 ? shot.from_sun + (shot.to_sun - shot.from_sun) * e : 0, away = sun >= 0 ? Math.min(1, (1 - look) * (H / shot.to_zoom) / px) : 1
   let cx = mx + (sx - mx) * (1 - away), cy = my + (sy - my) * (1 - away); const ci = Math.cos(shot.tilt * Math.PI / 180)
   const LAST = 2.1 * (1.52368 * 1.0934 + 1.00037), pxs = H / LAST * (shot.from_zoom / across)
   if (shot.solar && sun >= 0) { cx -= -1.00037 * pxs / px }
