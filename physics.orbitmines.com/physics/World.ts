@@ -163,6 +163,8 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     sources.forEach((s, k) => { if (s.mass == null) of.mass[k] = Math.max(1, Math.min(20000, Math.round(sends[k]))) })
     // One of a crowd goes at the speed it was laid with: p = m v / √(1 - v²), as the step rule (Kernel.ts move) reads a speed off a momentum.
     sources.forEach((s, k) => { const v = s.velocity; if (!v) return; const q = Math.min(.999, Math.hypot(...v)), g = 1 / Math.sqrt(1 - q * q), u = Math.hypot(...v) || 1; v.forEach((x, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(of.mass[k] * g * q * x / u))) }) })
+    // what a body was laid with is not a push it met (Kernel.ts holding)
+    if (of.was_p) of.was_p.set(of.momentum.subarray(0, of.was_p.length))
     if (start?.lit?.trim()) {
       const lit = formula(start.lit, undefined, this.space.step / 2), signs = theory.carried.map(f => ({ f, of: start[f as 'polarity']?.trim() ? formula(start[f as 'polarity']!, undefined, 0.01) : undefined }))
       for (let n = 0; n < P; n++) if (of.there[n] && of.source[n] < 0) {

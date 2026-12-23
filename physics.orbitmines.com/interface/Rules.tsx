@@ -35,7 +35,7 @@ export function Rules({ link, now, opened, open, theorem, openTheorem }: { link:
     <>
       {entries.map((e, i) => <Card key={e[0]} link={link} t={t} entry={e} entries={entries} i={i} readings={readings} opened={opened === e[0]} onStage={open ? () => open(opened === e[0] ? null : e[0]) : undefined} now={e[1].on !== false && entries.slice(0, i).filter(x => x[1].on !== false).length === now} />)}
       {adding ? <div className="chips wide">{NEW.map(n => <button type="button" className="chip" key={n.name} title="Added, and opened on the stage to be drawn as it should be" onClick={() => { const ids = new Set(t.rules.map(r => r.id)), first = read.rule(n.text); let id_ = first.id, m = 2; while (ids.has(id_)) id_ = `${first.id}.${m++}`; const program = { ...first, id: id_ }, k = key(); setAdding(false); link.done(`added ${program.id}`, graph.set(`${id}/theory/rules/${k}`, { program, order: entries.length, on: true } as unknown as Value)); open?.(k) }}>{n.name}</button>)}</div> : <Button icon="add" small title="Another rule" act={() => setAdding(true)}>Another rule</Button>}
-      <details className="readings"><summary><b>What the rules leave open</b><small>{(() => { const off = (Object.keys(SAYS) as (keyof Readings)[]).filter(k => readings[k] !== READINGS[k][0]); return off.length ? off.map(k => `${SAYS[k][0]}: ${SAYS[k][1][readings[k] as string] ?? readings[k]}`).join(' · ') : 'each read as G is written' })()}</small></summary><Open link={link} readings={readings} /></details>
+      <details className="readings"><summary><b>What the rules leave open</b><small>{(() => { const off = (Object.keys(SAYS) as (keyof Readings)[]).filter(k => (readings[k] ?? READINGS[k][0]) !== READINGS[k][0]); return off.length ? off.map(k => `${SAYS[k][0]}: ${SAYS[k][1][readings[k] as string] ?? readings[k]}`).join(' · ') : 'each read as G is written' })()}</small></summary><Open link={link} readings={readings} /></details>
       <Describe link={link} kind="newrule" />
     </>
   </div>
@@ -120,6 +120,7 @@ function Warnings({ link, t, openTheorem }: { link: Link, t: Theory, openTheorem
     {off.length > 5 && <button type="button" className="link" onClick={() => setAll(!all)}>{all ? 'fewer' : `all ${off.length}`}</button>}</div>
 }
 export const SAYS: Record<keyof Readings, [string, Record<string, string>]> = {
+  keeps: ['A body keeps', { 'what it meets': 'what it meets, let go in pairs', nothing: 'nothing it meets' }],
   holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going', 'is pushed': 'stays whole, pushed where it sank' }], meets: ['Two rays meet', { 'across an edge': 'facing across an edge', 'on a point too': 'also landing on one point' }],
   lights: ['A body lights', { 'its points': 'its own points', 'all it holds': 'all it holds' }], folds: ['What folds', { 'standing points': 'standing points', 'all it holds': 'all a point holds' }], grows: ['Creation with nothing to give back', { yes: 'makes space', no: 'does not' }],
 }

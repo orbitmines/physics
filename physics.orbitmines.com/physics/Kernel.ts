@@ -24,11 +24,13 @@ export type Readings = {
   grows: 'yes' | 'no'
   /** Where two rays meet: only facing across an edge, or also landing on one point from opposite sides. */
   meets: 'across an edge' | 'on a point too'
+  /** What a body keeps of what it meets (/S.v holding, g² = g_N g + g_N a0); left out, what it meets. */
+  keeps: 'what it meets' | 'nothing'
 }
-export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge' }
+export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge', keeps: 'what it meets' }
 export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
   holds: ['one', 'many', 'xor'], carried: ['goes along', 'stays', 'goes along and keeps going', 'is pushed'], lights: ['its points', 'all it holds'],
-  folds: ['standing points', 'all it holds'], grows: ['yes', 'no'], meets: ['across an edge', 'on a point too'],
+  folds: ['standing points', 'all it holds'], grows: ['yes', 'no'], meets: ['across an edge', 'on a point too'], keeps: ['what it meets', 'nothing'],
 }
 
 export type Shape = { over: 'ray' | 'point' | 'source' | 'source way', each: number }
@@ -45,8 +47,8 @@ export function lists(theory: Theory): Record<string, Shape> {
   if (/"trade"/.test(says)) out.trade_of = ray
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
-  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'body_next', 'body_next_new']) out[x] = point
-  Object.assign(out, { momentum: { over: 'source', each: 3 }, advance: { over: 'source', each: 3 }, moved: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
+  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'body_next', 'body_next_new']) out[x] = point
+  Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, moved: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
   return out
 }
 /** What never changes in a run: the space, and what the sources were told. */
@@ -291,7 +293,7 @@ class Lowering {
   /** A point of space on the other side of a way: made where there is none yet (2: it stands when the pass is over, so nothing in the pass sees it), one more where there is. */
   private room(m: string) { this.makes = true; this.out.push(`if there[${m}] != 1 {\nthere[${m}] = 2\n} else {\n${this.grown(m)}\n}`) }
   /** One more point of space at m: held by whatever holds m as well, all the way up (`density` counts all a point holds). */
-  private grown(m: string) { const k = this.fresh(); return `${k} := ${m}\nArray.range(64).for(i => {\nif ${k} >= 0 {\ndensity[${k}] = density[${k}] + 1\n${k} = into[${k}]\n}\n})` }
+  private grown(m: string) { const k = this.fresh(); return `grew_n[${m}] = grew_n[${m}] + 1\n${k} := ${m}\nArray.range(64).for(i => {\nif ${k} >= 0 {\ndensity[${k}] = density[${k}] + 1\n${k} = into[${k}]\n}\n})` }
   land(r: string, to: string) {
     this.makes = true; this.touched.lands = true
     this.when(`${to} >= 0`, () => {
@@ -506,7 +508,7 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
   }
   else if (l.turning) out.push(K(name, 'points', turn(theory, l)))
   else if (l.keeping) out.push(...keep(l, name, K))
-  else if (l.moving) out.push(...move(theory, name, where, K))
+  else if (l.moving) out.push(...move(theory, name, where, K, readings))
   else if (rule.over === 'Edge') out.push(K(name, 'rays', `o := across[r]\nif o > r {\nif there[quotient(r, W)] == 1 & there[quotient(o, W)] == 1 {\nflip := rnd(${(i + 1) * 16 + FLIP}, r) % 2\na := flip == 0 ? r : o\nb := flip == 0 ? o : r\n${body}\n}\n}`))
   else if (rule.over === 'Source') out.push(K(name, 'sources', body))
   else out.push(K(name, rule.over === 'Vertex' ? 'points' : 'rays', `if there[${rule.over === 'Vertex' ? 'n' : 'quotient(r, W)'}] == 1 {\n${body}\n}`))
@@ -722,12 +724,72 @@ keep_dest[r] = 0`),
   ]
 }
 
+/**
+ * What a body holds of what it meets (/S.v, as Field.ts _pushed has it): a source is an aggregate, it keeps what it is pushed by
+ * over HOLD ticks (the mean of it, h) and, over as long, how often creation fires at the points next to it and how often room is
+ * made there: a0 is the one times the other, a third (as the field has it, wdark fresh / 3), and is pushed on by ν h, ν = √(1/4 + a0 m / |h|) − 1/2: g² = g_N g + g_N a0. The
+ * same on both levels, in whole numbers here (×4096). A source holds for as long as it takes the fold kicks to average out.
+ */
+export const HOLD = 256
+const holding = `k := body_head[s]
+seen := 0
+fired := 0
+grew := 0
+Array.range(body_size[s]).for(i => {
+if k >= 0 {
+Array.range(W).for(d => {
+o := across[k * W + d]
+if o >= 0 {
+q := quotient(o, W)
+if source[q] != s {
+seen = seen + 1
+if made_at[q] == tick + 1 {
+fired = fired + 1
+}
+grew = grew + grew_n[q]
+}
+}
+})
+k = body_next[k]
+}
+})
+room_s[s * 2] = room_s[s * 2] - quotient(room_s[s * 2], ${HOLD}) + quotient(fired * 4096, max(1, seen))
+room_s[s * 2 + 1] = room_s[s * 2 + 1] - quotient(room_s[s * 2 + 1], ${HOLD}) + quotient(grew * 4096, max(1, seen))
+a0 := quotient(quotient(room_s[s * 2], ${HOLD}) * quotient(room_s[s * 2 + 1], ${HOLD}), 4096 * 3)
+Array.range(3).for(i => {
+kick := momentum[s * 3 + i] - was_p[s * 3 + i]
+hold_p[s * 3 + i] = hold_p[s * 3 + i] - quotient(hold_p[s * 3 + i], ${HOLD}) + max(-64, min(64, kick)) * 4096
+})
+hx := max(-26000, min(26000, quotient(hold_p[s * 3], ${HOLD})))
+hy := max(-26000, min(26000, quotient(hold_p[s * 3 + 1], ${HOLD})))
+hz := max(-26000, min(26000, quotient(hold_p[s * 3 + 2], ${HOLD})))
+g := root(hx * hx + hy * hy + hz * hz)
+nu := 0
+if g > 0 {
+r := min(500000, quotient(a0 * 4096, g) * max(1, mass[s]))
+nu = root(4096 * (1024 + r)) - 2048
+}
+Array.range(3).for(i => {
+h := max(-26000, min(26000, quotient(hold_p[s * 3 + i], ${HOLD})))
+owed_p[s * 3 + i] = owed_p[s * 3 + i] + quotient(nu * h, 4096)
+whole := 0
+if owed_p[s * 3 + i] >= 4096 {
+whole = quotient(owed_p[s * 3 + i], 4096)
+}
+if owed_p[s * 3 + i] <= -4096 {
+whole = 0 - quotient(0 - owed_p[s * 3 + i], 4096)
+}
+momentum[s * 3 + i] = momentum[s * 3 + i] + whole
+owed_p[s * 3 + i] = owed_p[s * 3 + i] - whole * 4096
+was_p[s * 3 + i] = momentum[s * 3 + i]
+})
+`
 /** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. */
-function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel): Kernel[] {
+function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel, readings?: Readings): Kernel[] {
   return [
     K(name, 'sources', `going[s] = 0
 blocked[s] = 0
-if ${where} {
+${readings?.keeps === 'nothing' ? '' : holding}if ${where} {
 px := momentum[s * 3]
 py := momentum[s * 3 + 1]
 pz := momentum[s * 3 + 2]
@@ -752,6 +814,8 @@ going[s] = d + 1
 }`),
     // Where two bodies would step onto one point, the one counted last has it and the other waits: each point looks round at who
     // would land on it (so nothing is written twice, and every machine gives the same), and a body steps only where it has all its landings.
+    // the room made this tick is read; the next tick counts anew
+    K(`${name}_room`, 'points', 'grew_n[n] = 0'),
     K(`${name}_claim`, 'points', `best := 0
 Array.range(W).for(e => {
 q := across[n * W + e]
