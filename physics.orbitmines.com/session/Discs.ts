@@ -19,7 +19,7 @@ import numbers from '../derivations/G.json' with { type: 'json' }
 
 const G_KPC = 4.30091e-6, KMS_PER_KPC_MYR = 1.0227e-3, G_RULES = lawOf(numbers as Numbers)?.G ?? NaN, M_RULES = 24
 // a0 in the rules' own units (steps a tick a tick): A H, H the vacuum's growth a tick (Derivation.ts `law`)
-const V = (numbers as Numbers).vacuum, A0_RULES = (lawOf(numbers as Numbers)?.a0cH ?? 0) * Math.max(0, V.grows ?? 0) / 3 // a0 / c H with H the net growth a tick (a third of the room: room is volume), c a step a tick
+const V = (numbers as Numbers).vacuum, A0_RULES = (lawOf(numbers as Numbers)?.a0cHempty ?? 0) * Math.max(0, V.grows ?? 0) / 3 // a0 / c H with H the net growth a tick (a third of the room: room is volume), c a step a tick
 const { curves: T, names } = SPARC
 
 /** A disc of stars on the law, stepped (leapfrog) as it is first asked for, its frames kept. */

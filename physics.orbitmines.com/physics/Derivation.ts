@@ -35,6 +35,24 @@ export function vacuum(theory: Theory) {
   // grown: the room it would make a point a tick before any of it is folded away again (gross); grows: what is left of it (net)
   return { rho: now, path, DEG: f.world.space.W, blocked: 1 - made, grown: (sum(f.of.space) - g0) / T, grows: (sum(f.of.space) - sum(f.of.lost) - s0) / T }
 }
+/**
+ * The vacuum with matter in it: every other point of every other row a body (an eighth of the points), at a brightness, run from
+ * the settled vacuum - how much room it would make and keep a point a tick, and how much creation it does not block, as in vacuum().
+ * The world as measured is this one, not the empty one.
+ */
+export const MATTER = [.025, .05, .1, .15, .2, .25, .3]
+export function withMatter(theory: Theory, rho = .197869) {
+  return MATTER.map(b => {
+    const at = [-2, 0].flatMap(x => [-2, 0].flatMap(y => [-2, 0].map(z => `(x - ${x}) * (x - ${x}) + (y - ${y}) * (y - ${y}) + (z - ${z}) * (z - ${z}) < .5`)))
+    const w = new World({ theory, space: EVEN(4), sources: at.map((where, k) => ({ name: `B${k}`, points: { where }, bright: String(b) })), events: [], readings: AS_WRITTEN, seed: 1, start: { lit: String(rho) } })
+    const f = new Field(w, true); f.run(60)
+    const P = w.space.P, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0) / P, T = 40, s0 = sum(f.of.space) - sum(f.of.lost), g0 = sum(f.of.space)
+    let made = 0; for (let t = 0; t < T; t++) { f.run(); made += sum(f.of.wdark) / T }
+    return { b, rays: at.length / P * b * w.space.W, blocked: 1 - made, grown: (sum(f.of.space) - g0) / T, grows: (sum(f.of.space) - sum(f.of.lost) - s0) / T }
+  })
+}
+/** Ω_Λ as measured (Planck 2018): how much of the world's growth is the vacuum's own, H_Λ / H0 = √Ω_Λ. Measured, not the rules'. */
+export const OMEGA_L = .685
 /** The same, written out: the field's equation on an even vacuum, as G's rules make it (Reading.ts, the lines of /1 and /2). */
 export function closedForm(DEG: number) {
   let r = .02
@@ -108,10 +126,10 @@ export const RUNS = [
   ...[6, 8].flatMap(dx => [['0', '0'], ['0', B], [B, B]].map(([a, b]) => ({ pair: [20, dx, a, b] }))),
   ...BRIGHT.flatMap(b => [['0', b], [b, b]].map(([x, y]) => ({ pair: [20, 6, x, y] }))),
 ] as ({ alone: [number, string] } | { pair: [number, number, string, string] })[]
-export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[] }
+export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
 /** Only the runs the law of a body rests on (law): the vacuum, one dim body alone, and the pairs its pull is read off. */
 export function lawRuns(theory: Theory, made = ''): Numbers {
-  const v = vacuum(theory), n: Numbers = { theory: theory.name, made, vacuum: v, closed: closedForm(v.DEG), headings: [] as unknown as Numbers['headings'], alone: [], pairs: [] }
+  const v = vacuum(theory), n: Numbers = { theory: theory.name, made, vacuum: v, closed: closedForm(v.DEG), headings: [] as unknown as Numbers['headings'], alone: [], pairs: [], matter: withMatter(theory, v.rho) }
   for (const x of RUNS) { if ('alone' in x) { if (x.alone[1] === '.01') n.alone.push(alone(theory, ...x.alone)) } else if (x.pair[3] === B || x.pair[2] === '0' && x.pair[3] === '0') n.pairs.push(pair(theory, ...x.pair)) }
   return n
 }
@@ -133,7 +151,15 @@ function mixed(ps: Pair[], dx: number, b: string) {
  * body sends goes on through each sphere round it (`kept`, 1 at every R where nothing is lost on the way; else as far as it goes,
  * `reach`), and how hard it pulls, `G` a tick, a mass being the rays a body sends a tick. Undefined where the runs are not there.
  */
-export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi: number[], R: number[], a0cH?: number } | undefined {
+/** With matter in: H / H_empty and a0 / c H at each brightness, and both where H / H_empty = 1/√Ω_Λ (between the two that bracket it). */
+export function measured(n: Numbers) {
+  const v = n.vacuum, rows = (n.matter ?? []).filter(m => m.grows > 0).map(m => ({ ...m, H: m.grows / v.grows!, a0cH: (1 - m.blocked) * m.grown / m.grows, a0: (1 - m.blocked) * m.grown / ((1 - v.blocked) * v.grown!) }))
+  const want = 1 / Math.sqrt(OMEGA_L), k = rows.findIndex((r, i) => i > 0 && rows[i - 1].H <= want && r.H >= want)
+  if (k < 0) return { rows, want }
+  const a = rows[k - 1], b = rows[k], t = (want - a.H) / (b.H - a.H), at = (x: number, y: number) => x + (y - x) * t
+  return { rows, want, a0cH: at(a.a0cH, b.a0cH), a0: at(a.a0, b.a0), rays: at(a.rays, b.rays) }
+}
+export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi: number[], R: number[], a0cH?: number, a0cHempty?: number, now?: ReturnType<typeof measured> } | undefined {
   const A1 = n.alone.find(a => a.bright === '.01'), W = n.vacuum.DEG; if (!A1) return
   const N = A1.N, g = A1.R.map((R, i) => ({ R, phi: A1.outflow[i] / (1 - (2 * R + 1) ** 3 / N ** 3) })).filter(x => x.R >= 3)
   const mean = g.reduce((s, x) => s + x.phi, 0) / g.length, kept = g.every(x => Math.abs(x.phi / mean - 1) < .03)
@@ -146,8 +172,11 @@ export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi:
   // not block itself (1 - A); the A it blocks is blocked with or without the body. And it is kept from growing at the vacuum's
   // gross growth, the room it would make had no fold taken any back ("per meeting, gross, not net"): a0 = (1 - A) c H_gross.
   // The world as a whole grows at what is left after the folds, H_net, which is the H0 measured: a0 / c H0 = (1 - A) grown/grows.
-  const v = n.vacuum, a0cH = v.blocked !== undefined && (v.grows ?? 0) > 0 && (v.grown ?? 0) > 0 ? (1 - v.blocked) * v.grown! / v.grows! : undefined
-  return { G: Gs.reduce((a, b) => a + b, 0) / Gs.length, kept, reach, phi: g.map(x => x.phi), R: g.map(x => x.R), a0cH }
+  const v = n.vacuum, empty = v.blocked !== undefined && (v.grows ?? 0) > 0 && (v.grown ?? 0) > 0 ? (1 - v.blocked) * v.grown! / v.grows! : undefined
+  // That is the empty vacuum's. The world measured has matter in it, and matter changes both: the world grows faster, and what a
+  // body is kept from growing by changes with it (withMatter). Read where the world grows 1/√Ω_Λ faster than empty, as measured.
+  const now = empty === undefined ? undefined : measured(n)
+  return { G: Gs.reduce((a, b) => a + b, 0) / Gs.length, kept, reach, phi: g.map(x => x.phi), R: g.map(x => x.R), a0cH: now?.a0cH ?? empty, a0cHempty: empty, now }
 }
 export function theorems(theory: Theory, n: Numbers): Found[] {
   const ids = theory.rules.map(r => r.id), vac = ids.filter(id => !/^\/S/.test(id)), out: Found[] = [], W = n.vacuum.DEG
@@ -228,17 +257,34 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           { kind: 'computed', because: 'both bright, box 20, at 6', says: shade.map(x => `brightness ${x.b}: ${f(x.g!)}`).join(', '), work: [], notes: ['A bright body\'s own rays meet the rays coming in from the other (/1): what it is pulled by depends on what it sends itself. This is the rules\' own correction to Newton, not one put in.'] },
         ],
       })
-      const v = n.vacuum, lw = law(n), a0 = lw?.a0cH
+      const v = n.vacuum, lw = law(n), a0 = lw?.a0cH, e0 = lw?.a0cHempty, now = lw?.now, SI = (x: number) => f(x * 299792458 * 70 / 3.0856775814913673e19, 3)
+      if (e0 !== undefined) out.push({
+        id: 'a0.empty', asks: 'By how much does a body keep the vacuum it meets from growing, in a world with nothing else in it?', rules: vac, stands: true, notes: [],
+        says: `a₀ = ${f(e0, 3)} c H, H the empty vacuum's own growth`,
+        steps: [
+          { kind: 'computed', because: 'the settled vacuum, box 4', says: `it blocks A = ${f(v.blocked)} of the creation it tries; it would make ${f(v.grown ?? NaN)} of room a point a tick, ${f(v.grows)} of it left once folds take theirs`, work: [], notes: [] },
+          { kind: 'reading', because: 'what a body keeps from growing', says: `only what the vacuum would make of itself, 1 − A = ${f(1 - v.blocked)} (the A it blocks is blocked with or without the body), at its gross growth: a₀ = (1 − A) c H_gross, H_gross = ${f(v.grown ?? NaN)}/3 a tick`, work: [], notes: ['"Per meeting, gross, not net" (spec/answers.md).'] },
+          { kind: 'reading', because: 'the empty world as a whole', says: `grows at what is left, H = ${f(v.grows)}/3 a tick: a₀ / c H = (1 − A) · ${f(v.grown ?? NaN)} / ${f(v.grows)} = ${f(e0, 3)}`, work: [], notes: ['A tick is read as the vacuum\'s own growth time: that is a unit, not a number of the rules.'] },
+        ],
+      })
+      if (now?.rows.length) out.push({
+        id: 'a0.measured', asks: 'And in the world as measured, with matter in it?', rules: ids, stands: now.a0cH !== undefined, notes: [],
+        says: now.a0cH === undefined ? 'matter never makes the world grow 1/√Ω_Λ faster here' : `a₀ = ${f(now.a0cH, 3)} c H₀ (${SI(now.a0cH)} m/s² at H₀ 70): matter makes the world grow faster, and what a body is kept from growing by grows with it, but more slowly`,
+        steps: [
+          { kind: 'theorem', because: 'a0.empty', says: `a₀ = ${f(e0 ?? NaN, 3)} c H in an empty world`, work: [], notes: [], derive: 'a0.empty' },
+          { kind: 'computed', because: 'an eighth of the points a body, box 4, from the settled vacuum', says: now.rows.map(r => `${f(r.rays, 2)} rays a point: H ${f(r.H, 4)}× empty, a₀ ${f(r.a0, 4)}× empty, a₀ / c H = ${f(r.a0cH, 3)}`).join('; '), work: [], notes: ['Matter sends rays the vacuum meets and makes room from: the world grows faster with it, as the measured one does. The vacuum a body meets changes with it too, so a₀ is not fixed either.'] },
+          { kind: 'reading', because: 'the two ends', says: `were a₀ the empty world's and only H to grow, a₀ / c H₀ = ${f(e0 ?? NaN, 3)} √Ω_Λ = ${f((e0 ?? NaN) * Math.sqrt(OMEGA_L), 3)}; were a₀ to grow as H does, ${f(e0 ?? NaN, 3)}. The rules do neither`, work: [], notes: [] },
+          ...(now.a0cH === undefined ? [] : [{ kind: 'computed' as const, because: `the measured world grows 1/√Ω_Λ = ${f(now.want, 4)}× faster than its vacuum alone would (Ω_Λ ${OMEGA_L}, measured)`, says: `there, at ${f(now.rays!, 2)} rays a point, a₀ is ${f(now.a0!, 4)}× the empty world's and a₀ / c H₀ = ${f(now.a0cH, 3)}`, work: [], notes: ['How much matter there is is the one thing taken from the measured world; everything else is the rules\'. Earlier, with more matter, a₀ / c H was smaller: a₀ follows the world\'s growth, but not all the way.'] }]),
+        ],
+      })
       out.push({
         id: 'rotation.curve', asks: 'How fast does something circle a body, by how far out it is?', rules: ids, stands: a0 !== undefined, notes: [],
-        says: a0 === undefined ? 'v² = G M / R: Kepler, falling as 1/√R; the vacuum does not grow, so nothing is held' : `g² = g_N g + g_N a₀: Newton where the pull is strong, and where it is weak v⁴ = G M a₀ - flat, with a₀ = ${f(a0, 3)} c H₀ (${f(a0 * 299792458 * 70 / 3.0856775814913673e19, 3)} m/s² at H₀ 70)`,
+        says: a0 === undefined ? 'v² = G M / R: Kepler, falling as 1/√R; the vacuum does not grow, so nothing is held' : `g² = g_N g + g_N a₀: Newton where the pull is strong, and where it is weak v⁴ = G M a₀ - flat, with a₀ = ${f(a0, 3)} c H₀ (${SI(a0)} m/s² at H₀ 70)`,
         steps: [
           { kind: 'theorem', because: 'gravity.newton', says: 'what a body is sent: g_N = G M / R²', work: [], notes: [], derive: 'gravity.newton' },
           { kind: 'reading', because: '/S.v', says: 'a body holds what it meets: each tick it keeps half of what it held and takes in what it meets, and lets what it holds go in pairs', work: [], notes: ['How S takes up what it meets is the theory\'s to read (spec/answers.md, 2026-12-23); the vacuum\'s side is the rules as written.'] },
           { kind: 'computed', because: 'held in pairs', says: 'filled at g_N for all it holds and for the room the vacuum it meets would make, emptied two at a time: g² = g_N (g + a₀), so g = g_N (1/2 + √(1/4 + a₀ / g_N))', work: [], notes: ['Where g_N ≫ a₀ it is g_N: Newton. Where g_N ≪ a₀ it is √(g_N a₀).'] },
-          { kind: 'computed', because: 'the settled vacuum, box 4', says: `it blocks A = ${f(v.blocked)} of the creation it tries; it would make ${f(v.grown ?? NaN)} of room a point a tick, ${f(v.grows)} of it left once folds take theirs`, work: [], notes: [] },
-          { kind: 'reading', because: 'what a body keeps from growing', says: `only what the vacuum would make of itself, 1 − A = ${f(1 - v.blocked)} (the A it blocks is blocked with or without the body), at its gross growth: a₀ = (1 − A) c H_gross, H_gross = ${f(v.grown ?? NaN)}/3 a tick`, work: [], notes: ['"Per meeting, gross, not net" (spec/answers.md).'] },
-          { kind: 'reading', because: 'the world as a whole', says: `grows at what is left, H₀ = ${f(v.grows)}/3 a tick: a₀ / c H₀ = (1 − A) · ${f(v.grown ?? NaN)} / ${f(v.grows)} = ${a0 === undefined ? '-' : f(a0, 3)}`, work: [], notes: ['A tick is read as the vacuum\'s own growth time: that is a unit, not a number of the rules.'] },
+          now?.a0cH !== undefined ? { kind: 'theorem', because: 'a0.measured', says: `a₀ = ${f(a0!, 3)} c H₀`, work: [], notes: [], derive: 'a0.measured' } : { kind: 'theorem', because: 'a0.empty', says: `a₀ = ${f(a0 ?? NaN, 3)} c H`, work: [], notes: [], derive: 'a0.empty' },
           { kind: 'computed', because: 'circling', says: 'v² / R = g: far out g → √(G M a₀) / R, so v⁴ = G M a₀ - the speed stops falling', work: [], notes: [] },
         ],
       })

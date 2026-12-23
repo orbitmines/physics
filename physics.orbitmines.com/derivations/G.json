@@ -1,7 +1,7 @@
 {
  "theory": "G",
  "text": "G: Theory = class {\n  name = \"G\"\n\n  rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    a.deactivate\n    b.deactivate\n    a.behind.leaving.grow if !(a.behind.active)\n    b.behind.leaving.grow if !(b.behind.active)\n    a.vertex.fold(b.vertex)\n  }\n\n  rule /c \"Movement\" | σ (x: Ray{active}) => x.hand(x.steps)\n\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  rule /2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      out.activate\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n",
- "made": "2026-12-23T17:39:58.988Z",
+ "made": "2026-12-23T17:59:48.023Z",
  "vacuum": {
   "rho": 0.19786909222602844,
   "path": [
@@ -192,6 +192,57 @@
    "B": "1",
    "onA": 0.00040407773728171986,
    "onB": 0.00040407632477581503
+  }
+ ],
+ "matter": [
+  {
+   "b": 0.025,
+   "rays": 0.07500000000000001,
+   "blocked": 0.9393293778412044,
+   "grown": 0.7766385674476624,
+   "grows": 0.2903843939304352
+  },
+  {
+   "b": 0.05,
+   "rays": 0.15000000000000002,
+   "blocked": 0.9406040194444358,
+   "grown": 0.7999959349632263,
+   "grows": 0.29671993255615237
+  },
+  {
+   "b": 0.1,
+   "rays": 0.30000000000000004,
+   "blocked": 0.9430014002136886,
+   "grown": 0.8480474829673768,
+   "grows": 0.3088523864746094
+  },
+  {
+   "b": 0.15,
+   "rays": 0.44999999999999996,
+   "blocked": 0.9451863872818649,
+   "grown": 0.897854495048523,
+   "grows": 0.32011780738830564
+  },
+  {
+   "b": 0.2,
+   "rays": 0.6000000000000001,
+   "blocked": 0.9471499449573457,
+   "grown": 0.9492986083030701,
+   "grows": 0.33028786778450014
+  },
+  {
+   "b": 0.25,
+   "rays": 0.75,
+   "blocked": 0.9488866892643273,
+   "grown": 1.0022091269493103,
+   "grows": 0.339119017124176
+  },
+  {
+   "b": 0.3,
+   "rays": 0.8999999999999999,
+   "blocked": 0.9503949470818043,
+   "grown": 1.0563341856002808,
+   "grows": 0.34631413221359253
   }
  ]
 }
