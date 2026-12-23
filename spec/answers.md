@@ -648,3 +648,32 @@ Not re-asked: xor is not G's concern ("XOR shouldnt be your concern now, youre d
 > "Also tell it rhe recursive form of acceleration was the right shape that must be s hint. I'm thinking it's a combination of factors that recursive acceleration + boundary interaction with the vacuum"
 
 So the target is the old recursive law's shape: the acceleration compounds on itself (section 3: "interaction is acceleration, and that compounds recursively"), with the inference closure's recursive F_g, gravity.newton m m'/r² (...)(1 + a0/recur). Together with the boundary interaction with the vacuum, that should give the root.
+
+### 2026-12-23 — everything redone on the derived field, no torus: what stands, what goes (scratch `root5/`, session 5da4e0b585)
+- The user: discard every finding made on the rays (the lattice) alone unless it was shown to agree with the derived field; redo
+  them on the field; "closed" ends are a torus, so test gravity without it; run the tests in the session they watch.
+- Discarded (rays only, never checked on the field): the overnight boundary-store permutations (96 runs, `root4/store.ts`), the
+  held-point classification (`root4/held.ts`), the closed-box holes and the withheld-ray halo (`root2/rprof2.ts`). The one rays
+  number checked against the field stands: empty vacuum holds .583 of its points on the rays, .578 on the field.
+- On a torus, to be redone with a proper boundary: the 48^3 g(R) (Newton with Ewald), the 3D crowds, the moving-body runs.
+- The held store on the field, open ends, box 24, G as is (`fheld.ts`, `fan.py`): outside the source the held share rises in step
+  with brightness (slope 1.08-1.10 from b .01 to .1), and by the same amount from 6 to 11 (a raise of the whole box, not a 1/R
+  tail); rings at the pulled bodies read the same as the shells. No sqrt(b), no 1/R. Meets on a point too: the same, slope 1.1-1.5.
+  Creation read at the tick start (C2): not monotone in brightness, superlinear between .03 and .1. Creation only on neutral
+  points (C1): creation stops everywhere.
+- Why it is linear, read off the field's own release (Field.ts `_back`): a held point is handed back by the creation that acts on
+  it, one point a creation, at rate creation share x (a + (1-a)(1-e^(-a/(1-a)))): about 2a for small a, so it scales with the
+  held share, not with its square, and there are no pairs. Also, empty vacuum already holds 58% of its points because its own
+  rays block creation 94% of the time. A response round a full background is linear, so a root needs a store that empty vacuum
+  holds none of.
+- Recursion: a moving body on the field gets the same push as a fixed one at the same place: ratio 0.97-1.01 +- .01 for masses
+  100-2500 (speeds .002-.011), so its own motion or acceleration does not feed back (torus 28; the ratio compares within one box).
+- Open ends are not clean either: within about 3 points of an open face the vacuum differs (lit .23 / .17 against .197), and
+  bodies near it are pushed by about 1e-3 a tick, as much as a bulge pulls at 9. A galaxy of 24 stars round a bulge in an open
+  box of 28 (the session's setup, run on the card) had every star flung to the faces at .3-.99 c.
+- The editor's galaxy engines: the films (Carry.ts) solve Poisson with a G fitted from the rules' runs, so Newton is in their form
+  and they cannot show a root. Swarm.ts runs stars inside the derived field, which is the right engine, but its G is measured in an
+  open box, where the faces' push dominates (G .042 in a box of 20, .055 in 28). A bright point changes the push its neighbours
+  feel by less than 0.5% of what that G says: on the field a single point's light is back to the vacuum's .198 one step away.
+- Open: a boundary where the vacuum goes on past the box (rays coming in at the vacuum's own state), so that neither images nor
+  faces enter. Then galaxies of stars in the field (Swarm) are the rotation-curve test.
