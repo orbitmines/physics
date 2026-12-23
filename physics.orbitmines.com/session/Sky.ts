@@ -17,7 +17,7 @@ import { short } from './Waiting.ts'
 import { box3, carried3, held3, type Body3, type Box3 } from '../physics/Carry3.ts'
 import { carried, carriedOf, heldField, type Carried, type Law } from '../physics/Carry.ts'
 import { law as lawOf, lawRuns, type Numbers } from '../physics/Derivation.ts'
-import { write, type Theory } from '../ray/Program.ts'
+import { read, write, type Theory } from '../ray/Program.ts'
 import numbers from '../derivations/G.json' with { type: 'json' }
 const G = 4.30091e-6 // kpc (km/s)² per sun
 export const PER_KPC = 6 / 2.6, KMS_PER_KPC_MYR = 1.0227e-3
@@ -102,16 +102,20 @@ export function lawFor(n: Numbers | undefined): Law {
 }
 export const LAW: Law = lawFor(numbers as Numbers)
 /** The film's law for these rules: off G's numbers when they are G's rules as written, else from their own runs. */
-export const lawOfRules = (theory?: Theory) => !theory || write.theory(theory) === (numbers as Numbers).text ? LAW : lawFor(lawRuns(theory))
+/** The rules alone, as Ray: what a theory is called and what is said about its rules does not change its law. */
+const rulesOf = (t: Theory) => write.theory({ ...t, name: 'G' }).split('\n').filter(l => !/^\s*(\/\*.*\*\/)?\s*$/.test(l)).join('\n')
+const G_RULES = (() => { try { return rulesOf(read.theory((numbers as Numbers).text ?? '')) } catch { return '' } })()
+export const lawOfRules = (theory?: Theory) => !theory || rulesOf(theory) === G_RULES ? LAW : lawFor(lawRuns(theory))
 const laws = new Map<string, Law | 'working'>(); let lawMade = () => { }
 export const whenLawMade = (f: () => void) => { lawMade = f }
 /** The law of the session's rules as soon as it is there: G's own at once, any other worked out by a worker of its own (undefined till then). */
 export function lawNow(theory?: Theory): Law | undefined {
-  if (!theory) return LAW; const text = write.theory(theory); if (text === (numbers as Numbers).text) return LAW
+  if (!theory) return LAW; const text = rulesOf(theory); if (text === G_RULES) return LAW
   const had = laws.get(text); if (had) return had === 'working' ? undefined : had
   if (typeof window !== 'undefined' && typeof Worker !== 'undefined') {
     laws.set(text, 'working'); const w = new Worker(new URL('./law.worker.ts', import.meta.url), { type: 'module' })
-    w.onmessage = (e: MessageEvent<Law>) => { laws.set(text, e.data); w.terminate(); lawMade() }; w.postMessage(theory); return undefined
+    w.onmessage = (e: MessageEvent<{ law?: Law, error?: string }>) => { if (e.data.error) console.error('the law of these rules:', e.data.error); laws.set(text, e.data.law ?? { ...LAW, G: 0, a0: 0 }); w.terminate(); lawMade() }
+    w.postMessage(write.theory(theory)); return undefined
   }
   const l = lawOfRules(theory); laws.set(text, l); return l
 }
