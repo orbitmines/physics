@@ -227,10 +227,19 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           { kind: 'computed', because: 'both bright, box 20, at 6', says: shade.map(x => `brightness ${x.b}: ${f(x.g!)}`).join(', '), work: [], notes: ['A bright body\'s own rays meet the rays coming in from the other (/1): what it is pulled by depends on what it sends itself. This is the rules\' own correction to Newton, not one put in.'] },
         ],
       })
+      const v = n.vacuum, lw = law(n), a0 = lw?.a0cH
       out.push({
-        id: 'rotation.curve', asks: 'How fast does something circle a body, by how far out it is?', rules: ids, stands: true, notes: ['Flat curves do not follow from these rules. Every rule draws, so a pull is smooth in brightness: no square root of the mass at the weak end; and the outflow is kept beyond a few steps, so nothing grows as R. The rotation session permuted the readings and five rewordings of /2, /t and /S.1: none gives them (spec/answers.md, 2026-12-22 night).'],
-        says: 'v² = G M / R: Kepler, falling as 1/√R. No flat curves.',
-        steps: [{ kind: 'theorem', because: 'gravity.newton', says: 'F = G M m / R²', work: [], notes: [], derive: 'gravity.newton' }, { kind: 'reading', because: 'circling', says: 'm v² / R = G M m / R², so v² = G M / R', work: [], notes: [] }],
+        id: 'rotation.curve', asks: 'How fast does something circle a body, by how far out it is?', rules: ids, stands: a0 !== undefined, notes: [],
+        says: a0 === undefined ? 'v² = G M / R: Kepler, falling as 1/√R; the vacuum does not grow, so nothing is held' : `g² = g_N g + g_N a₀: Newton where the pull is strong, and where it is weak v⁴ = G M a₀ - flat, with a₀ = ${f(a0, 3)} c H₀ (${f(a0 * 299792458 * 70 / 3.0856775814913673e19, 3)} m/s² at H₀ 70)`,
+        steps: [
+          { kind: 'theorem', because: 'gravity.newton', says: 'what a body is sent: g_N = G M / R²', work: [], notes: [], derive: 'gravity.newton' },
+          { kind: 'reading', because: '/S.v', says: 'a body holds what it meets: each tick it keeps half of what it held and takes in what it meets, and lets what it holds go in pairs', work: [], notes: ['How S takes up what it meets is the theory\'s to read (spec/answers.md, 2026-12-23); the vacuum\'s side is the rules as written.'] },
+          { kind: 'computed', because: 'held in pairs', says: 'filled at g_N for all it holds and for the room the vacuum it meets would make, emptied two at a time: g² = g_N (g + a₀), so g = g_N (1/2 + √(1/4 + a₀ / g_N))', work: [], notes: ['Where g_N ≫ a₀ it is g_N: Newton. Where g_N ≪ a₀ it is √(g_N a₀).'] },
+          { kind: 'computed', because: 'the settled vacuum, box 4', says: `it blocks A = ${f(v.blocked)} of the creation it tries; it would make ${f(v.grown ?? NaN)} of room a point a tick, ${f(v.grows)} of it left once folds take theirs`, work: [], notes: [] },
+          { kind: 'reading', because: 'what a body keeps from growing', says: `only what the vacuum would make of itself, 1 − A = ${f(1 - v.blocked)} (the A it blocks is blocked with or without the body), at its gross growth: a₀ = (1 − A) c H_gross, H_gross = ${f(v.grown ?? NaN)}/3 a tick`, work: [], notes: ['"Per meeting, gross, not net" (spec/answers.md).'] },
+          { kind: 'reading', because: 'the world as a whole', says: `grows at what is left, H₀ = ${f(v.grows)}/3 a tick: a₀ / c H₀ = (1 − A) · ${f(v.grown ?? NaN)} / ${f(v.grows)} = ${a0 === undefined ? '-' : f(a0, 3)}`, work: [], notes: ['A tick is read as the vacuum\'s own growth time: that is a unit, not a number of the rules.'] },
+          { kind: 'computed', because: 'circling', says: 'v² / R = g: far out g → √(G M a₀) / R, so v⁴ = G M a₀ - the speed stops falling', work: [], notes: [] },
+        ],
       })
     }
   }
