@@ -17,10 +17,21 @@
     "physics-xor": "js/XOR.js",
     "physics-xor_xor": "js/XOR_XOR.js"
   },
+  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./theorems": "./theorems.ts",
+    "./notation": "./notation.ts",
+    "./visuals/*": "./visuals/*"
+  },
   "files": [
+    "index.ts",
+    "theorems.ts",
+    "notation.ts",
     "src",
     "js",
     "wgsl",
+    "visuals",
     "README.md"
   ],
   "scripts": {

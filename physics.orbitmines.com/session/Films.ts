@@ -81,7 +81,7 @@ export const FILMS: Preset[] = [
     "even": true,
     "middle": false,
     "top": 0,
-    "centre": -5,
+    "centre": 0,
     "span": 5.2,
     "behind": 0.32,
     "front": 1,

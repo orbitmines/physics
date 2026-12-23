@@ -68,6 +68,7 @@ public class XOR {
   static int[] met = new int[108];
   static int[] made = new int[108];
   static int[] made_at = new int[108];
+  static int[] grew_n = new int[108];
   static int[] folded_at = new int[108];
   static int[] last = new int[108];
   static int[] newest = new int[108];
@@ -79,6 +80,10 @@ public class XOR {
   static int[] body_next = new int[108];
   static int[] body_next_new = new int[108];
   static int[] momentum = new int[3];
+  static int[] hold_p = new int[3];
+  static int[] was_p = new int[3];
+  static int[] owed_p = new int[3];
+  static int[] room_s = new int[2];
   static int[] advance = new int[3];
   static int[] moved = new int[1];
   static int[] going = new int[1];
@@ -135,6 +140,7 @@ public class XOR {
                 if ((there[v1] != 1)) {
                   there[v1] = 2;
                 } else {
+                  grew_n[v1] += 1;
                   int v2 = v1;
                   for (int i = 0; i < 64; i++) {
                     if ((v2 >= 0)) {
@@ -567,6 +573,58 @@ public class XOR {
     for (int s = 0; s < S; s++) {
       going[s] = 0;
       blocked[s] = 0;
+      int k = body_head[s];
+      int seen = 0;
+      int fired = 0;
+      int grew = 0;
+      for (int i = 0; i < body_size[s]; i++) {
+        if ((k >= 0)) {
+          for (int d = 0; d < W; d++) {
+            int o = across[((k * W) + d)];
+            if ((o >= 0)) {
+              int q = (o / W);
+              if ((source[q] != s)) {
+                seen = (seen + 1);
+                if ((made_at[q] == (tick + 1))) {
+                  fired = (fired + 1);
+                }
+                grew = (grew + grew_n[q]);
+              }
+            }
+          }
+          k = body_next[k];
+        }
+      }
+      room_s[(s * 2)] = ((room_s[(s * 2)] - (room_s[(s * 2)] / 256)) + ((fired * 4096) / Math.max(1, seen)));
+      room_s[((s * 2) + 1)] = ((room_s[((s * 2) + 1)] - (room_s[((s * 2) + 1)] / 256)) + ((grew * 4096) / Math.max(1, seen)));
+      int a0 = (((room_s[(s * 2)] / 256) * (room_s[((s * 2) + 1)] / 256)) / (4096 * 3));
+      for (int i = 0; i < 3; i++) {
+        int kick = (momentum[((s * 3) + i)] - was_p[((s * 3) + i)]);
+        hold_p[((s * 3) + i)] = ((hold_p[((s * 3) + i)] - (hold_p[((s * 3) + i)] / 256)) + (Math.max((-64), Math.min(64, kick)) * 4096));
+      }
+      int hx = Math.max((-26000), Math.min(26000, (hold_p[(s * 3)] / 256)));
+      int hy = Math.max((-26000), Math.min(26000, (hold_p[((s * 3) + 1)] / 256)));
+      int hz = Math.max((-26000), Math.min(26000, (hold_p[((s * 3) + 2)] / 256)));
+      int g = root((((hx * hx) + (hy * hy)) + (hz * hz)));
+      int nu = 0;
+      if ((g > 0)) {
+        int r = Math.min(500000, (((a0 * 4096) / g) * Math.max(1, mass[s])));
+        nu = (root((4096 * (1024 + r))) - 2048);
+      }
+      for (int i = 0; i < 3; i++) {
+        int h = Math.max((-26000), Math.min(26000, (hold_p[((s * 3) + i)] / 256)));
+        owed_p[((s * 3) + i)] += ((nu * h) / 4096);
+        int whole = 0;
+        if ((owed_p[((s * 3) + i)] >= 4096)) {
+          whole = (owed_p[((s * 3) + i)] / 4096);
+        }
+        if ((owed_p[((s * 3) + i)] <= (-4096))) {
+          whole = (0 - ((0 - owed_p[((s * 3) + i)]) / 4096));
+        }
+        momentum[((s * 3) + i)] += whole;
+        owed_p[((s * 3) + i)] -= (whole * 4096);
+        was_p[((s * 3) + i)] = momentum[((s * 3) + i)];
+      }
       if ((moves[s] > 0)) {
         int px = momentum[(s * 3)];
         int py = momentum[((s * 3) + 1)];
@@ -590,6 +648,12 @@ public class XOR {
           }
         }
       }
+    }
+  }
+
+  static void rule5_room() {
+    for (int n = 0; n < P; n++) {
+      grew_n[n] = 0;
     }
   }
 
@@ -795,6 +859,7 @@ public class XOR {
       rule4();
       rule4_done();
       rule5();
+      rule5_room();
       rule5_claim();
       rule5_ahead();
       rule5_step();

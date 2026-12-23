@@ -100,6 +100,8 @@ export class History {
   last(tick: number): Lane { return this.at(tick).filter(r => r.length).at(-1)!.at(-1)! }
   /** After so many rules of the tick that follows `tick`. */
   within(tick: number, rules: number): Lane { this.at(tick); this.world.load(this.ticks[tick].state); for (let i = 0; i < rules; i++) this.world.step(); return this.lane(1) }
+  /** How many frames its film has, to `until`: the first, every read a tick shows, and the last. */
+  frames(until: number): number { let n = this.strip.first + this.strip.last; for (let t = 1; t <= until; t++) n += this.at(t).reduce((a, r, i) => a + (r.length ? this.strip.reads[i]?.frames ?? 1 : 0), 0); return n }
   /** What the repository's painter shows at a frame of its film: tick after tick, each for as long as what is read in it is shown. */
   frame(f: number, until = Infinity): Lane {
     if (f < this.strip.first) return this.at(0)[0][0]; f -= this.strip.first

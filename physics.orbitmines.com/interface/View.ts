@@ -231,12 +231,15 @@ export class View {
    * What is shown, drawn on a canvas of its own at the size the old film had (FILM_SIZE, or the strip's own) times `ratio`:
    * what a film of it is made of, frame by frame, without the stage around it (the package's visuals, gen/visuals.mjs).
    */
-  recorder(ratio = 1): { canvas: HTMLCanvasElement, draw: () => void } | null {
+  recorder(ratio = 1): { canvas: HTMLCanvasElement, draw: () => void, frames?: number, frame?: (k: number) => void } | null {
     const look = this.look, told = this.told, space = this.space; if (!look || !told || !space) return null
     if (look.film) { const st = new FilmStage(), [W, H] = FILM_SIZE[look.film.kind], area = { x: W / 2, y: H / 2, wide: W, high: H }
       return { canvas: st.canvas, draw: () => st.draw(look.film!, space, this.shown[0], told.setup.sources, area, ratio, W * ratio, H * ratio, told.setup.theory) } }
-    if (look.strip) { const st = new StripStage(), s = look.strip, W = s.width, H = s.height, area = { x: W / 2, y: H / 2, wide: W, high: H }
-      return { canvas: st.canvas, draw: () => { const m = this.shown[0]; st.draw(told.setup, s, { tick: m.tick, phase: this.phase, rules: m.pass, until: told.until }, area, ratio, W * ratio, H * ratio, []) } } }
+    // a strip is drawn frame by frame as the old films were (first, a read's frames a tick, last), at its own size: one cell is one cell
+    if (look.strip) { const st = new StripStage(), s = look.strip, W = s.width, H = s.height, area = { x: W / 2, y: H / 2, wide: W / .97, high: H / .9 }, until = told.until
+      const at = (frame: number) => st.draw(told.setup, s, { tick: 0, phase: 1, rules: 0, until, frame }, area, ratio, W * ratio, H * ratio, [])
+      const n = st.frames(told.setup, s, until)
+      return { canvas: st.canvas, draw: () => at(n - 1), frames: n, frame: at } }
     return null
   }
   /** The tick drawn. */

@@ -34,9 +34,9 @@ export class StripStage {
   private cell = 20
   fit() { this.k = 1; this.x = this.y = 0 }
   /** Drawn: the moment `phase` into the tick, or after `rules` of the one that follows; how far it is looked at is up to `until`. */
-  draw(setup: Setup, strip: Strip, at: { tick: number, phase: number, rules: number, until: number }, area: Area, ratio: number, wide: number, high: number, marks: { points: number[], colour: string }[]) {
+  draw(setup: Setup, strip: Strip, at: { tick: number, phase: number, rules: number, until: number, frame?: number }, area: Area, ratio: number, wide: number, high: number, marks: { points: number[], colour: string }[]) {
     const said = JSON.stringify([setup, strip]); if (said !== this.said) { this.said = said; this.history = new History(setup, strip) }
-    const h = this.history!, lane = at.rules ? h.within(at.tick, at.rules) : h.shown(at.tick, at.phase), last = strip.span !== undefined ? lane : h.last(Math.max(at.tick, Math.min(2000, at.until)))
+    const h = this.history!, lane = at.frame !== undefined ? h.frame(at.frame, at.until) : at.rules ? h.within(at.tick, at.rules) : h.shown(at.tick, at.phase), last = strip.span !== undefined ? lane : h.last(Math.max(at.tick, Math.min(2000, at.until)))
     const { canvas } = this, ctx = canvas.getContext('2d')!; if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = strip.back ?? INKS.back; ctx.fillRect(0, 0, wide, high)
     const s = Math.min(area.wide * .97 / strip.width, area.high * .9 / strip.height) * this.k, left = area.x - strip.width * s / 2 + this.x, top = area.y - strip.height * s / 2 + this.y
@@ -50,5 +50,7 @@ export class StripStage {
     const xs = [...this.dots.values()].map(d => d[0]).sort((a, b) => a - b); this.cell = Math.max(12, xs.length > 1 ? (xs.at(-1)! - xs[0]) / (xs.length - 1) : 40)
     for (const m of marks) { ctx.strokeStyle = m.colour; ctx.lineWidth = 1.5 / s; for (const n of m.points) { const d = this.dots.get(n); if (!d) continue; ctx.beginPath(); ctx.arc((d[0] - left) / s, (d[1] - top) / s, 12 / Math.max(1, s * .6), 0, 7); ctx.stroke() } }
   }
+  /** How many frames the film of a strip has, to `until` (gen/visuals.mjs films it frame by frame). */
+  frames(setup: Setup, strip: Strip, until: number): number { const said = JSON.stringify([setup, strip]); if (said !== this.said) { this.said = said; this.history = new History(setup, strip) } return this.history!.frames(until) }
   pick(x: number, y: number): number { let best = -1, least = Math.max(14, this.cell * .6); for (const [n, d] of this.dots) { const far = Math.hypot(d[0] - x, (d[1] - y) * .6); if (far < least) { least = far; best = n } } return best }
 }

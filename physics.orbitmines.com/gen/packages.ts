@@ -4,7 +4,8 @@
  * world generated/README.md says it must. languages/VERSION is the version all of them carry; the release workflow
  * (.github/workflows/release.yml, written here too) builds, checks and publishes them when it changes.
  */
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { films, filmsDir, site } from './site.ts'
 import { join } from 'node:path'
 
 const here = new URL('..', import.meta.url).pathname, root = join(here, '..'), out = join(root, 'languages'), from = join(here, 'generated')
@@ -23,7 +24,8 @@ const readme = (name: string, install: string, use: string) => `# ${name}\n\n${A
   const d = 'physics.ts'
   for (const t of theories) { put(`${d}/src/${id(t)}.ts`, run(t, 'run.ts')); put(`${d}/js/${id(t)}.js`, run(t, 'run.js')); put(`${d}/wgsl/${id(t)}.wgsl`, run(t, 'run.wgsl')) }
   put(`${d}/package.json`, JSON.stringify({ name: '@orbitmines/physics', version: VERSION, description: ABOUT, license: 'MIT', type: 'module', repository: { type: 'git', url: 'git+https://github.com/orbitmines/physics.git' }, homepage: 'https://orbitmines.com/physics', engines: { node: '>=22.18' },
-    bin: Object.fromEntries(theories.map(t => [`physics-${id(t).toLowerCase()}`, `js/${id(t)}.js`])), files: ['src', 'js', 'wgsl', 'README.md'], scripts: { test: theories.map(t => `node js/${id(t)}.js`).join(' && ') } }, null, 2) + '\n')
+    bin: Object.fromEntries(theories.map(t => [`physics-${id(t).toLowerCase()}`, `js/${id(t)}.js`])), main: './index.ts', exports: { '.': './index.ts', './theorems': './theorems.ts', './notation': './notation.ts', './visuals/*': './visuals/*' }, files: ['index.ts', 'theorems.ts', 'notation.ts', 'src', 'js', 'wgsl', 'visuals', 'README.md'], scripts: { test: theories.map(t => `node js/${id(t)}.js`).join(' && ') } }, null, 2) + '\n')
+  site(put, d)
   put(`${d}/README.md`, readme('@orbitmines/physics', 'npm install @orbitmines/physics', theories.map(t => `npx physics-${id(t).toLowerCase()}        # or: node src/${id(t)}.ts`).join('\n') + '\n# wgsl/<theory>.wgsl: the same kernels for WebGPU'))
 }
 // Python: PyPI, orbitmines-physics
@@ -187,5 +189,7 @@ ${check('languages/physics.cpp/<t>')}
 `
 rmSync(out, { recursive: true, force: true })
 for (const [path, text] of Object.entries(files)) { mkdirSync(join(out, path, '..'), { recursive: true }); writeFileSync(join(out, path), text) }
+// The films are files as they are, not text: films/<id>/ → physics.ts/visuals/<id>/
+for (const id of films()) { mkdirSync(join(out, 'physics.ts/visuals', id), { recursive: true }); for (const f of ['animation.webm', 'snapshot.png']) copyFileSync(join(filmsDir, id, f), join(out, 'physics.ts/visuals', id, f)) }
 mkdirSync(join(root, '.github/workflows'), { recursive: true }); writeFileSync(join(root, '.github/workflows/release.yml'), workflow)
 console.log(`languages/: ${Object.keys(files).length} files, version ${VERSION}`)

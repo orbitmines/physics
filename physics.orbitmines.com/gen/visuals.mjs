@@ -1,7 +1,7 @@
 /*
  * `node gen/visuals.mjs [id ...]`: every visual the article plays, made by the editor itself from its presets - each opened in a
  * session of its own in a headless Chrome with the graphics card, run on the rules, and filmed tick by tick off the stage at the
- * old film's size (View.recorder): languages/physics.ts/visuals/<id>/animation.webm, and snapshot.png (its last frame, twice the
+ * old film's size (View.recorder): films/<id>/animation.webm, and snapshot.png (its last frame, twice the
  * size). The editor must be running (`npm run dev`, PORT or 4191). Films already there are kept unless named.
  */
 import { spawn } from 'node:child_process'
@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
-const base = `http://localhost:${process.env.PORT ?? 4191}`, here = new URL('..', import.meta.url).pathname, out = join(here, '..', 'languages', 'physics.ts', 'visuals')
+const base = `http://localhost:${process.env.PORT ?? 4191}`, here = new URL('..', import.meta.url).pathname, out = join(here, 'films')
 /** Each visual the article plays, and the preset it is made from (the rule films are the editor's strips, film.*). */
 export const VISUALS = Object.fromEntries([...['annihilation', 'creation', 'movement', 'emission', 'transport'].map(r => [`rule.${r}`, `film.${r}`]), ['space.expansion', 'film.expansion'],
   ...['gravity.rain', 'gravity.rest', 'gravity.pass', 'gravity.pull', 'solar.inner', 'galaxy.curves', 'galaxy.rar', 'galaxy.point', 'galaxy.many', 'galaxy.simulation', 'galaxy.medium', 'galaxy.formed',
@@ -29,7 +29,7 @@ for (const id of ids) {
   let made
   for (let k = 0; k < 60 && !made; k++) { await sleep(1000)
     const r = await cmd('Runtime.evaluate', { expression: 'globalThis.physics?.view?.recorder ? physics.record(1) : null', awaitPromise: true, returnByValue: true }, sessionId)
-    if (r.result?.exceptionDetails) { console.log(id, 'failed:', r.result.exceptionDetails.exception?.description?.split('\n')[0]); break }
+    if (r.result?.exceptionDetails) { const why = r.result.exceptionDetails.exception?.description?.split('\n')[0]; if (/Not a film/.test(why) && k < 30) continue; console.log(id, 'failed:', why); break }
     made = r.result?.result?.value }
   if (made) { mkdirSync(join(out, id), { recursive: true }); writeFileSync(join(out, id, 'animation.webm'), Buffer.from(made.webm, 'base64')); writeFileSync(join(out, id, 'snapshot.png'), Buffer.from(made.png, 'base64'))
     console.log(id, `${made.width}×${made.height}`, `${((Date.now() - t0) / 1000).toFixed(0)}s`) }

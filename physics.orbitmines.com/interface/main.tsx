@@ -40,11 +40,14 @@ async function record(link: Link, view: View, goto: (t: number) => void, last: n
   const wait = async (t: number) => { if (link.shown?.tick !== t) goto(t); const until = Date.now() + 600_000
     for (;;) { await new Promise(x => setTimeout(x, 8)); if (Date.now() > until) throw new Error(`Tick ${t} did not come`); if (link.shown?.tick === t && view.tick === t) return } }
   const show = async (t: number, phase: number) => { await wait(t); for (let k = 0; k < 2000; k++) { short.now = false; view.phase = phase; r.draw(); if (!short.now) return; await new Promise(x => setTimeout(x, 30)) } }
+  if (r.frames) { const blob = await filmTicks({ show: async t => r.frame!(t), canvas: r.canvas }, 0, r.frames - 1, 60, () => { }, () => false); big.draw(); return out(blob, big.canvas, r.canvas) }
   const blob = await filmTicks({ show, canvas: r.canvas }, 0, last, speed, () => { }, () => false)
-  await show(last, 1); big.draw()
+  await show(last, 1); big.draw(); return out(blob, big.canvas, r.canvas)
+}
+async function out(blob: Blob, big: HTMLCanvasElement, small: HTMLCanvasElement) {
   const b64 = async (b: Blob) => { const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s) }
-  const png = await new Promise<Blob>((ok, no) => big.canvas.toBlob(b => b ? ok(b) : no(new Error('No snapshot')), 'image/png'))
-  return { webm: await b64(blob), png: await b64(png), width: r.canvas.width, height: r.canvas.height }
+  const png = await new Promise<Blob>((ok, no) => big.toBlob(b => b ? ok(b) : no(new Error('No snapshot')), 'image/png'))
+  return { webm: await b64(blob), png: await b64(png), width: small.width, height: small.height }
 }
 function World({ link, name, rename }: { link: Link, name: string, rename: (x: string) => void }) {
   useLink(link); const [dataOpen, setDataOpen] = useState<string | null>(null), [begun, setBegun] = useState(''), [ruleOpen, setRuleOpen_] = useState<string | null>(null), [theoremOpen, setTheoremOpen_] = useState<string | null>(null), setRuleOpen = (k: string | null) => { setRuleOpen_(k); setTheoremOpen_(null) }, setTheoremOpen = (id: string | null) => { setTheoremOpen_(id); setRuleOpen_(null) }, staged = !!(ruleOpen || theoremOpen); const ruleNamed = (k: string) => { try { const e = rulesOf(graph, id), i = e.findIndex(x => x[0] === k), r = theoryOf(graph, id, true).rules[i]; return r ? `${r.id} ${r.name}` : k } catch { return k } }; const { graph, id } = link, canvas = useRef<HTMLCanvasElement>(null), [view, setView] = useState<View | null>(null), [broken, setBroken] = useState(''), [panel, setPanel] = useState<string>(''), [left, setLeft] = useState(() => innerWidth > 1000), [talk, setTalk] = useState(false), [from, setFrom] = useState(false), [palette, setPalette] = useState(false), [body, setBody] = useState(''), [chosen, setChosen] = useState<Selection | null>(null), [known, setKnown] = useState(-1), [follow, setFollow] = useState(''), [languages, setLanguages] = useState<string[]>([]), [, tick] = useState(0), [filming, setFilming] = useState<{ stop: boolean, done: number, of: number } | null>(null), [bare, setBare] = useState(false)
