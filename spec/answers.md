@@ -909,3 +909,13 @@ rule, should be apart of the S rules right?"; reading: "The vacuum it meets".
   sqrt(g_N a0). Every lattice pull is far below a0, so the lattice is deep in the root everywhere. It holds whatever G pushes: a
   dark body's own push away (3.1e-7 at 6 steps) is held to 7e-5 too. CPU and graphics card agree (test/gpu.ts).
 - Not yet: the rays level (World), where there is no wdark or fresh to read; G.ray's /S.v comment.
+
+Asked: get everything working on the continuous derivation fully off the rules first; the lattice after. Answer: "Let's get first
+everything to work on the continuous derivation fully off the rules."
+
+- derivations/G.md `rotation.curve` (editor ca40dc39, a93b8328): g_N from gravity.newton (measured on what bodies are sent, the
+  derivation's Field runs without S holding); S holds in pairs -> g^2 = g_N (g + a0); a0 / c H0 = (1 - A) grown / grows = .165
+  from the settled vacuum; far out v^4 = G M a0.
+- Every galaxy picture on that law (editor 86b2eb1f): SPARC 3166 radii at SPARC's own freedoms 0.089 dex off (Newton 0.262), the
+  outskirts 3% high; the twelve curves 23% off, 14% fitted; the Milky Way film flat at ~220 km/s; the collision bound.
+- Still on G's numbers only: the SPARC panels read G's law, not the session's edited rules (the films do work it out).
